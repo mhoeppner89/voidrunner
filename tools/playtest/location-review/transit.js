@@ -1,10 +1,16 @@
-import {Vector3,Quaternion} from 'three';
+import {Vector3,Quaternion,Euler} from 'three';
 import {GATE_LENS_LEAD,GATE_SETTLE_SECONDS} from '/src/game/jumpArrival.js';
 import {GATE_APERTURE,transferGatePose} from '/src/game/gateGeometry.js';
 import {LOCATIONS,DEFAULT_DOCK_LOCATION_BY_SYSTEM} from '/src/game/data.js';
 
-const nose=new Vector3(0,0,-1), aft=new Quaternion(0,1,0,0);
-const side=new Quaternion().setFromAxisAngle(new Vector3(0,1,0),Math.PI/2);
+const nose=new Vector3(0,0,-1);
+const look=(yaw,pitch=0,roll=0)=>new Quaternion().setFromEuler(new Euler(pitch,yaw,roll,'YXZ'));
+const views={
+    pass:look(0),aft:look(Math.PI),side:look(Math.PI/2),right:look(-Math.PI/2),
+    up:look(0,Math.PI/2),down:look(0,-Math.PI/2),
+    oblique:look(1.1,.5,.4),quarter:look(-1.95),banked:look(.85,-.68,-.6),
+};
+export const gateViews=Object.keys(views);
 export const approachSeconds=6, insideSeconds=2.8;
 export const passSeconds=approachSeconds+4;
 export const firstTick=-Math.round((insideSeconds+1.5)*60), lastTick=Math.round((GATE_SETTLE_SECONDS+1.5)*60);
@@ -16,10 +22,13 @@ const phases={
     'Crossing':['crossing',GATE_LENS_LEAD+GATE_SETTLE_SECONDS,GATE_LENS_LEAD/(GATE_LENS_LEAD+GATE_SETTLE_SECONDS)],
     'Looking back':['wake',3,.63],
 };
-export const paths={'Full gate passage':['pass','pass'],'Rear view through the gate':['aft','aft'],
-    'Side view of the ring':['side','side'],'Full hyperdrive':['drive','drive']};
-export const pathSeconds={'Full gate passage':passSeconds,'Rear view through the gate':passSeconds,
-    'Side view of the ring':passSeconds,'Full hyperdrive':4.98},captures={},moments={};
+export const paths={},pathSeconds={},captures={},moments={};
+const labels={pass:'Full gate passage',aft:'Rear view through the gate',side:'Side view of the ring',
+    right:'Right side',up:'Looking up',down:'Looking down',oblique:'Oblique view',quarter:'Rear quarter',banked:'Banked view'};
+for(const name of gateViews){
+    paths[labels[name]]=[name,name];pathSeconds[labels[name]]=passSeconds;
+}
+paths['Full hyperdrive']=['drive','drive'];pathSeconds['Full hyperdrive']=4.98;
 for(const [label,[name,seconds,fraction]] of Object.entries(phases)){
     paths[label]=[name,name];pathSeconds[label]=seconds;captures[label]=name;moments[name]=fraction;
 }
@@ -43,10 +52,10 @@ export async function makeCamera(rt) {
             jump={entrySign:1,fromLocationId:gate.id,toLocationId:exit.id,fromSystemId:gate.systemId,toSystemId:exit.systemId};
             r.gateSkies?.prepare(gate);
         }
-        const rear=phase==='aft',lateral=phase==='side',pass=phase==='pass'||rear||lateral;
+        const view=views[phase];
         // 6 s from arming to the plane at constant speed. Live flight
         // controls that interval, only the last 0.3 s is on a fixed clock.
-        let time=pass?seconds-approachSeconds:phase==='crossing'?f*(GATE_LENS_LEAD+GATE_SETTLE_SECONDS)-GATE_LENS_LEAD:
+        let time=view?seconds-approachSeconds:phase==='crossing'?f*(GATE_LENS_LEAD+GATE_SETTLE_SECONDS)-GATE_LENS_LEAD:
             phase==='entry'?(f-1)*approachSeconds:undefined;
         if(Math.abs(time)<1e-8)time=0;
         if(time!==undefined)phase=time<0?'entry':time<GATE_SETTLE_SECONDS?'crossing':'clear';
@@ -69,8 +78,7 @@ export async function makeCamera(rt) {
         axis.fromArray(start.position).normalize();
         position.fromArray(start.position).addScaledVector(axis,-range);
         q.setFromUnitVectors(nose,axis);
-        if(rear)q.multiply(aft);
-        if(lateral)q.multiply(side);
+        if(view)q.multiply(view);
         position.toArray(p.position);q.toArray(p.rotation);
         axis.multiplyScalar(time!==undefined?velocity:0).toArray(p.velocity);
         if(time>=0)transferGatePose(p,gate,exit,jump.entrySign);

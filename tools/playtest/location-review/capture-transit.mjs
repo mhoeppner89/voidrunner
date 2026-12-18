@@ -6,7 +6,8 @@ import {mkdir,writeFile} from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
 
 
-const dir=process.env.OUT??'output/vfx-wormhole-same-place';
+const seam=process.env.VR_CAPTURE==='seam';
+const dir=process.env.OUT??(seam?'output/vfx-wormhole-seam':'output/vfx-wormhole-same-place');
 const chrome='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 async function launch(){
     const cwd=process.cwd();
@@ -18,11 +19,13 @@ async function launch(){
     }finally{process.chdir(cwd);}
 }
 
-const labels={pass:'Forward',aft:'Aft',side:'Side'};
+const areaViews=['pass','aft','side'],stripViews=seam?['side','up','oblique']:areaViews;
+const labels={pass:'Forward',aft:'Aft',side:'Side',up:'Up',oblique:'Oblique'};
 async function strip(page,folder,view,rows,index){
     const path=folder+'/'+view, link=path.slice(dir.length+1);
     await mkdir(path,{recursive:true});
-    index.push('','### '+labels[view],'','[Filmstrip]('+link+'.png) · [Film]('+link+'.mp4) · [Area trace]('+folder.slice(dir.length+1)+'/area-'+view+'.json)','',
+    const trace=areaViews.includes(view)?'[Area trace]('+folder.slice(dir.length+1)+'/area-'+view+'.json)':'[Sky checks]('+folder.slice(dir.length+1)+'/lens.json)';
+    index.push('','### '+labels[view],'','[Filmstrip]('+link+'.png) · [Film]('+link+'.mp4) · '+trace,'',
         '| From plane (s) | Frame | Ring | Event |','| ---: | --- | --- | --- |');
     let count=0;
     for(const row of rows){
@@ -48,7 +51,7 @@ export async function reviewTransit(capture,gateContinuity){
         'Each strip runs from 1.5 s before sphere entry to 1.5 s after control returns. Read left to right, six frames per row.',
         'The review pilot flies at constant speed. From arming, sphere entry is at 3.2 s, the plane and lens peak at 6 s, and control and hyperDrop at 6.3 s. In flight the pilot sets the approach speed.',
         'The area traces sample the real frame at 60 Hz before cockpit paint. The phone preset uses Chrome touch emulation.','',
-        '| Viewport | Route | Forward | Aft | Side |','| --- | --- | --- | --- | --- |'];
+        '| Viewport | Route | '+stripViews.map(view=>labels[view]).join(' | ')+' |','| --- | --- | --- | --- | --- |'];
     const frames=[];
     try {
         for(const [name,width,height] of [['desktop',1280,720],['phone',844,390]]){
@@ -75,17 +78,18 @@ export async function reviewTransit(capture,gateContinuity){
                 await page.selectOption('#route',route,{force:true});
                 const folder=dir+'/'+name+'/'+route;
                 await mkdir(folder,{recursive:true});
+                const traces={};
+                for(const view of areaViews)traces[view]=await gateContinuity(page,folder,view);
+                if(!capture || (seam&&!route.startsWith('verge-')))continue;
                 const label=await page.locator('#route option:checked').innerText();
                 frames.push('','## '+name+' · '+label);
-                const links=Object.keys(labels).map(view=>{
+                const links=stripViews.map(view=>{
                     const path=name+'/'+route+'/'+view;
                     return '[Strip]('+path+'.png) · [Film]('+path+'.mp4)';
                 });
                 index.push('| '+name+' '+width+' × '+height+' | '+label+' | '+links.join(' | ')+' |');
-                for(const view of Object.keys(labels)){
-                    const rows=await gateContinuity(page,folder,view);
-                    if(capture)await strip(page,folder,view,rows,frames);
-                }
+                // Every camera follows the same pilot and physical gate.
+                for(const view of stripViews)await strip(page,folder,view,traces[view]??traces.side,frames);
             }
             await page.close();
             if(errors.length)throw Error(errors.join('\n'));

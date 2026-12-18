@@ -150,12 +150,26 @@ export function createWormhole(gate) {
         vertexShader:`
             uniform float aperture;
             uniform mat3 viewToPath;
-            varying vec3 ray, center;
+            uniform vec4 state;
+            varying vec3 ray;
+            varying vec4 lensRay;
             void main(){
                 vec4 view=modelViewMatrix*vec4(position,1.);
-                center=viewToPath*modelViewMatrix[3].xyz/aperture;
-                view.xyz*=max(1.,(length(center)+2.5)*aperture/max(.001,length(view.xyz)));
+                vec3 center=viewToPath*modelViewMatrix[3].xyz/aperture;
+                float distance=length(center);
+                view.xyz*=max(1.,(distance+2.5)*aperture/max(.001,length(view.xyz)));
                 ray=viewToPath*view.xyz;
+                // Lock to the physical axis near the plane, including a
+                // glancing pass where the centre moves across the canopy.
+                vec3 axis=center/max(distance,.0001);
+                float inside=max(state.z,1.-smoothstep(.2,1.08,distance));
+                vec3 aim=mix(state.w>=0.?-axis:axis,vec3(0.,0.,-1.),inside);
+                aim/=max(length(aim),.0001);
+                // Rotate aim onto -Z. Projecting the tangent onto the gate's
+                // XY plane would flatten the bearing on off-axis approaches.
+                float along=dot(ray,aim);
+                vec2 tangent=ray.xy+aim.xy*((ray.z-along)/max(1.-aim.z,.0001));
+                lensRay=vec4(tangent,-along,max(distance,1.58));
                 gl_Position=projectionMatrix*view;
             }`,
         fragmentShader:`
@@ -163,36 +177,40 @@ export function createWormhole(gate) {
             uniform mat3 nearFrame, farFrame;
             uniform vec4 state;
             uniform float opening;
-            varying vec3 ray, center;
+            varying vec3 ray;
+            varying vec4 lensRay;
             ${FINITE_COLOUR_GLSL}
             vec3 skyRay(vec2 bearing,float angle){
                 return vec3(bearing*sin(angle),-cos(angle));
             }
             void main(){
-                vec3 dir=ray/max(length(ray),.0001);
+                vec3 dir=normalize(lensRay.xyz);
                 float time=state.x, charge=state.y, pulse=state.z;
                 bool returning=state.w>=0.;
                 float release=max(0.,state.w);
-                float distance=length(center);
-                vec3 axis=center/max(distance,.0001);
-                // Lock to the physical axis near the plane, including a
-                // glancing pass where the centre moves across the canopy.
-                float inside=max(pulse,1.-smoothstep(.2,1.08,distance));
-                vec3 aim=mix(returning?-axis:axis,vec3(0.,0.,-1.),inside);
-                aim/=max(length(aim),.0001);
-                float along=dot(dir,aim);
-                bool rear=along<0.;
-                float alpha=returning?mix(1.,.86*smoothstep(0.,.16,-along),release):mix(.86,1.,charge);
+                bool rear=dir.z>0.;
+                // The projected radius flattens at a right angle. Fade both
+                // caps into the same unbent sky before the outer curve stalls
+                // (b < 1.44 at rest). Even at peak leave the equator clear.
+                float lens=smoothstep(.60,.76,abs(dir.z)+.44*pulse);
+                float alpha=returning?mix(1.,rear?.86*lens:0.,release):mix(.86,1.,charge);
                 if(alpha<=0.)discard;
-                vec3 tangent=dir-aim*along;
-                float angle=length(tangent);
-                vec2 bearing=tangent.xy/max(length(tangent.xy),.0001);
+                vec3 flash=vec3(.075,.145,.225)*pulse*pulse*pulse;
+                float gain=.49+charge*.89;
+                vec3 sky=vec3(0.);
+                if(lens<1.)sky=textureCube(origin,nearFrame*ray).rgb*gain;
+                if(lens==0.){
+                    gl_FragColor=vec4(finiteColour(sky+flash),alpha);
+                    return;
+                }
+                float angle=length(dir.xy);
+                vec2 bearing=dir.xy/max(angle,.0001);
                 float wobble=sin(dot(bearing,vec2(4.,-2.))+time)*.006
                             +sin(dot(bearing,vec2(3.,7.))-time*.74)*.003;
                 // Only the rear lens contracts. The forward curve continues
                 // out past the canopy and never sweeps back into the view.
                 float boundary=.89+.56*(rear?pulse:opening);
-                float b=angle*max(distance,1.58)/(boundary*(1.+wobble));
+                float b=angle*lensRay.w/(boundary*(1.+wobble));
                 float edge=b-1., width=abs(edge);
                 float ring=1./(1.+640.*edge*edge);
                 float focus=1./(1.+55.*edge*edge);
@@ -210,16 +228,15 @@ export function createWormhole(gate) {
                         :textureCube(origin,nearFrame*skyRay(bearing,nearAngle)).rgb;
                     color=mix(color,nearLight,smoothstep(-.032,.02,edge));
                 }
-                color*=(.49+charge*.89)+focus*(2.+charge*3.)+ring*3.;
+                color*=gain+focus*(2.+charge*3.)+ring*3.;
                 float highlight=.54+.46*sin(dot(bearing,vec2(-2.,3.))+time*.33);
                 vec3 spectral=mix(vec3(.23,.095,.028),vec3(.07,.20,.32),smoothstep(-.016,.016,edge));
                 color+=spectral*(ring+.09*focus)*(.4+charge)*(.48+highlight);
                 // Resolve forward rays to the true unbent sky while bringing
                 // the live destination scene up through it. Keep home aft.
                 if(returning && !rear && release>0.)
-                    color=mix(color,textureCube(destination,farFrame*dir).rgb,smoothstep(0.,.55,release));
-                color+=vec3(.075,.145,.225)*pulse*pulse*pulse;
-                gl_FragColor=vec4(finiteColour(color),alpha);
+                    color=mix(color,textureCube(destination,farFrame*ray).rgb,smoothstep(0.,.55,release));
+                gl_FragColor=vec4(finiteColour(mix(sky,color,lens)+flash),alpha);
             }`,
     });
     const mesh=new THREE.Mesh(new THREE.SphereGeometry(radius,56,36),material);
