@@ -1,4 +1,4 @@
-## Unreleased
+## 0.8.2tc — Gates, ports and berths
 
 - Every dock now has a market and an outfitter. Sell legal cargo anywhere, including goods the local market doesn’t stock. Outposts carry local goods and rotate eight parts every half hour, with choices for your active ship. Larger ports offer more parts and a better chance of rare gear.
 - Every transfer berth now has scheduled traffic. Watch for ferries between Azure and Helix, repair crews at remote relays and Brigid frigates bringing supplies to the shipyards.
