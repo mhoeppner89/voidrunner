@@ -4,7 +4,7 @@ import {startFleet} from './careerFleet.js';
 import {fighting, fleetRoom, fleetReady, joinFleet, FLEET_LIVE_CAP, FLEET_LINES} from './fleet.js';
 import {EJECTION_CHANCE, CAPTURE_BOUNTY_MULTIPLIER, civilian, canEject, launchPod, abandonHull, escapePodExpired, checkpointEjections, restoreEjections} from './careerEjection.js';
 export {CAPTURE_BOUNTY_MULTIPLIER};
-import {gateNormal,GATE_APERTURE,fitsGate,gateRun,gateWaypoint} from './gateGeometry.js';
+import {gateNormal,transferGatePose,GATE_APERTURE,fitsGate,gateRun,gateWaypoint} from './gateGeometry.js';
 import {missionGoals,missionMarkers,missionObjects,missionPickup,missionShip,missionWreck} from './missionMarkers.js';
 import {FLAGSHIP_POSITION,storySite,setFlagshipEntry,StoryRuntimeMethods} from './storyRuntime.js';
 import {COPY,SCRIP,KEY,storyCargo,storyDestination,CLERK,WRECKS,HOME,MEETING,RELAY,READ_SECONDS,TAG_READ} from './storyCampaign.js';
@@ -50,7 +50,7 @@ import {advancePicketRotor,capitalRelation,fieldRackProgress,jammed,jammedRound,
 import {TRAFFIC_HULLS,restorePicketMounts,restoreRookeryBays,FRIGATE_TRAFFIC,CORVETTE_TRAFFIC,patrolCapital,convoyVariant,raidCorvette,raidCarrier} from './corvetteMounts.js';
 import {CRUISER_GUN,equipCruiser,updateCruiserAttack,updateCruiserBatteries,damageCruiserMount,segmentCruiserMountHit,cruiserSubsystemExplosionScale} from './cruiserCombat.js';
 import { briefHunter, prepareLocalPursuit, updateLocalPursuit, recoverDrive, driveRecoveryRemaining, PLAYER_RADAR_RANGE, PIRATE_ARRIVAL_MIN, HOSTILE_ENTRY, hostileEntry } from './combatTravel.js';
-import { gateExitDistance, GATE_EXIT_SPEED, GATE_SWAP_SECONDS, GATE_TRANSIT_SECONDS, ARRIVAL_DROP_SECONDS, DEPLOYMENT_SECONDS, DEPLOYMENT_DISTANCE, ARENA_COUNTDOWN_SECONDS, DEPLOYMENT_EASE } from './jumpArrival.js';
+import { GATE_SETTLE_SECONDS, ARRIVAL_DROP_SECONDS, DEPLOYMENT_SECONDS, DEPLOYMENT_DISTANCE, ARENA_COUNTDOWN_SECONDS, DEPLOYMENT_EASE } from './jumpArrival.js';
 import { nearestPlayerBerth, playerBerth, playerBerths, setPlayerBerthResolver, preparePlayerLaunch, stepPlayerDocking } from './playerDocking.js';
 import {fittedPlayerBerths,fitSessionPlayerBerths} from './shipLanding.js';
 setPlayerBerthResolver(fitSessionPlayerBerths);
@@ -3425,10 +3425,12 @@ export class GameSession extends FieldCollision {
             this.updatePdcDrones(dt);
             const jump = this.galaxyJump, now = this.save.world.time;
             if (jump.emerging) {
-                this.flyGateExit(jump, now);
+                this.coastThroughGate(dt);
+                this.updateShips(dt);
+                this.cleanupEntities();
                 if (now + 1e-8 >= jump.completeAt)
                     this.completeGateArrival(jump, jump.emerging);
-            } else if (now + 1e-8 >= (jump.swapAt ?? jump.completeAt)) {
+            } else if (now + 1e-8 >= jump.completeAt) {
                 this.finishGalaxyJump(jump);
             }
             return;
@@ -3468,6 +3470,7 @@ export class GameSession extends FieldCollision {
         // the ship reaches the station hull, not one step after the collision.
         this.updateStationLandingGuidance();
         this.updatePlayer(dt, actions);
+        if (this.galaxyJump) return; // the crossing consumed this step
         this.updatePlayerRackLocks(dt);
         this.updateTutorialSurveyProgress();
         this.updateTutorialFlightChecks(dt, actions);
@@ -3522,7 +3525,7 @@ export class GameSession extends FieldCollision {
         }
     }
     handleActions(actions) {
-        if (this.playerDocking || this.galaxyJump?.swapAt || this.deploymentActive() || (this.arena?.run && this.save.arenaRun?.countdown > 0)) return;
+        if (this.playerDocking || this.galaxyJump?.entrySign || this.deploymentActive() || (this.arena?.run && this.save.arenaRun?.countdown > 0)) return;
         if(this.save.player.raceReturn){actions.missile=actions.utility=actions.miningDrones=actions.autopilot=actions.jettison=actions.weaponSelect=actions.weaponCycle=actions.launcherCycle=false;}
         // Absolute slider input is an edge: apply even on a zero-step frame.
         if (actions.throttleSet !== undefined) {
@@ -7488,6 +7491,7 @@ export class GameSession extends FieldCollision {
         if (!this.requestDroneDeparture('arm-gate', jumpPoint.id)) return false;
         const playerPosition = vec(this.save.player.position, this.tmpGateRelative);
         const normal = this.jumpPointNormal(jumpPoint);
+        this.enteredGateSphere = false;
         this.armedJumpPointId = jumpPoint.id;
         this.armedJumpPointSide = playerPosition.sub(vec(jumpPoint.position)).dot(normal);
         this.renderer.setArmedJumpPoint?.(jumpPoint.id);
@@ -7510,14 +7514,10 @@ export class GameSession extends FieldCollision {
             fromLocationId: jumpPoint.id,
             toLocationId: jumpPoint.destinationLocationId,
             startedAt: this.save.world.time,
-            swapAt: route.kind === 'ungated' ? undefined : this.save.world.time + GATE_SWAP_SECONDS,
-            completeAt: this.save.world.time + (route.kind === 'ungated' ? PASSAGE_SECONDS : GATE_TRANSIT_SECONDS),
+            completeAt: this.save.world.time + (route.kind === 'ungated' ? PASSAGE_SECONDS : GATE_SETTLE_SECONDS),
             returnThrottle: this.save.player.throttle,
         };
-        if (jump.swapAt) {
-            jump.entrySign = entrySign;
-            jump.entryRotation = [...this.save.player.rotation];
-        }
+        if (route.kind !== 'ungated') jump.entrySign = entrySign;
         this.armedJumpPointId = null;
         this.armedJumpPointSide = 0;
         this.renderer.setArmedJumpPoint?.();
@@ -7533,12 +7533,16 @@ export class GameSession extends FieldCollision {
         this.hyperdriveSpoolStartedAt = this.save.world.time;
         this.hyperdriveFxUntil = jump.completeAt;
         this.hyperdriveEncounterAt = null;
-        this.save.player.velocity = [0, 0, 0];
-        this.save.player.angularVelocity = [0, 0, 0];
+        if (!jump.entrySign) {
+            this.save.player.velocity = [0, 0, 0];
+            this.save.player.angularVelocity = [0, 0, 0];
+            this.audio.play('hyperActive');
+        }
         this.setHyperdriveStatus(t(route.kind === 'ungated' ? 'UNCHARTED PASSAGE · {system}' : 'GATE TRANSIT · {system}', { system: SYSTEMS[jump.toSystemId].name }), 3600, t('JUMP IN PROGRESS'));
-        this.audio.play('hyperActive');
+        // Checkpoint the origin pose. A reload during the blend completes
+        // this same transfer once, without replaying the arrival cues.
         this.persistSave();
-        return true;
+        return jump.entrySign ? this.finishGalaxyJump(jump) : true;
     }
     checkArmedGalaxyGateCrossing(position) {
         const jumpPoint = LOCATIONS[this.armedJumpPointId];
@@ -7569,6 +7573,16 @@ export class GameSession extends FieldCollision {
         const crossedPlane = (previousAxial > 0 && axial <= 0)
             || (previousAxial < 0 && axial >= 0);
         this.armedJumpPointSide = axial;
+        const apertureRadius = jumpPoint.radius * GATE_APERTURE;
+        const inside = distanceSq <= apertureRadius * apertureRadius;
+        const entered = this.enteredGateSphere;
+        if (inside && !entered) {
+            this.audio.play('hyperActive');
+            // Give the destination archive the rest of the approach to load.
+            if (!globalThis.navigator?.connection?.saveData)
+                this.renderer.prefetchStationSystem?.(jumpPoint.destinationSystemId, 'low');
+        }
+        this.enteredGateSphere = inside;
         if (!crossedPlane)
             return false;
         // Evaluate the aperture at the exact point where the movement segment
@@ -7584,7 +7598,6 @@ export class GameSession extends FieldCollision {
         const radialSq = intersectionX * intersectionX + intersectionY * intersectionY + intersectionZ * intersectionZ;
         // Match the visible portal disc and the inner edge of the energized
         // ring: anything that looks like open aperture is traversable.
-        const apertureRadius = jumpPoint.radius * GATE_APERTURE;
         if (radialSq > apertureRadius * apertureRadius) {
             this.setHyperdriveStatus(t('MISSED APERTURE · TURN AND PASS THROUGH THE GATE'), 3200, t('GATE MISSED'));
             this.audio.play('deny');
@@ -7596,6 +7609,9 @@ export class GameSession extends FieldCollision {
             this.audio.play('deny');
             return false;
         }
+        // A single fast movement can span both sphere surfaces.
+        if (!inside && !entered)
+            this.audio.play('hyperActive');
         return this.beginGalaxyGateTransition(jumpPoint, previousAxial < 0 ? 1 : -1);
     }
     clearCombatDebris(localBoundary = false) {
@@ -7725,18 +7741,22 @@ export class GameSession extends FieldCollision {
         this.abandonMiningDrones('system-jump');
         player.systemId = jump.toSystemId;
         player.dockedAt = undefined;
-        const outward = vec(arrival.position).normalize();
-        if (outward.lengthSq() < 0.01)
-            outward.set(0, 0, 1);
-        const exitDirection = outward.clone().negate();
         const physical = route.kind !== 'ungated';
-        const flyingExit = physical && jump === this.galaxyJump && jump.swapAt !== undefined;
-        const arrivalDistance = physical ? gateExitDistance(GATE_TRANSIT_SECONDS) : Math.max(180, arrival.radius * 0.82);
+        const crossed = physical && jump.entrySign && jump.swapAt === undefined;
+        const settling = crossed && jump === this.galaxyJump;
         this.save.world.arrivalGateId = physical ? arrival.id : undefined;
-        const position = vec(arrival.position).addScaledVector(exitDirection, arrivalDistance);
-        player.position = tuple(position);
-        player.velocity = tuple(exitDirection.clone().multiplyScalar(GATE_EXIT_SPEED));
-        player.angularVelocity = [0, 0, 0];
+        if (crossed) {
+            transferGatePose(player, LOCATIONS[jump.fromLocationId], arrival, jump.entrySign);
+        } else {
+            // Ungated passages, debug travel and legacy checkpoints have
+            // no flight segment to transform.
+            const exitDirection = gateNormal(arrival,new THREE.Vector3()).negate();
+            const distance = physical ? 100 : Math.max(180, arrival.radius * .82);
+            player.position = tuple(vec(arrival.position).addScaledVector(exitDirection, distance));
+            player.velocity = tuple(exitDirection.clone().multiplyScalar(28));
+            player.angularVelocity = [0, 0, 0];
+            player.rotation = quatTuple(new THREE.Quaternion().setFromUnitVectors(FORWARD, exitDirection));
+        }
         player.throttle = clamp(jump.returnThrottle ?? this.hyperdriveReturnThrottle, 0, 1);
 
         const plannedSystemId = this.save.world.plannedSystemId;
@@ -7753,15 +7773,11 @@ export class GameSession extends FieldCollision {
             ?? localDestination
             ?? this.arrivalTargetId(arrival);
         player.currentTargetId = player.navTargetId;
-        player.rotation = quatTuple(new THREE.Quaternion().setFromUnitVectors(FORWARD, exitDirection));
         if (!onward) {
             this.save.world.plannedSystemId = null;
             this.save.world.plannedDestinationId = null;
         }
-        if (flyingExit) {
-            jump.emerging = {announce, spawnTraffic, rollPiracy, tutorialArrival, birthJump};
-            this.flyGateExit(jump, this.save.world.time);
-        }
+        if (settling) jump.emerging = {announce, rollPiracy, tutorialArrival, birthJump};
         // A gate exit leaves a bright wake even if the identity transmitter is
         // dark. The wake cools through the normal emission model after arrival.
         this.playerDriveHeat = 430;
@@ -7771,17 +7787,29 @@ export class GameSession extends FieldCollision {
         this.renderer.setTarget(undefined, undefined, undefined, player.navTargetId);
         this.updateActiveInstance(true);
         this.updateAssetWarmup(true);
+        if (settling) {
+            // Submit the destination traffic beneath the same sky fade as
+            // the stations. Its hulls retain their normal arrival coverage.
+            if (spawnTraffic) this.spawnInitialTraffic();
+            return true;
+        }
         this.resetPlayerInterpolation(true);
-        if (flyingExit) return true;
         return this.completeGateArrival(jump, {announce, spawnTraffic, rollPiracy, tutorialArrival, birthJump});
     }
-    flyGateExit(jump, now) {
-        const gate = LOCATIONS[jump.toLocationId], player = this.save.player;
-        const axis = this.jumpPointNormal(gate);
-        const t = now - jump.startedAt, distance = gateExitDistance(t);
-        const speed = (gateExitDistance(t + SIM_STEP) - distance) / SIM_STEP;
-        this.tmpGateRelative.fromArray(gate.position).addScaledVector(axis, -distance).toArray(player.position);
-        this.tmpGateRelative.copy(axis).multiplyScalar(-Math.max(GATE_EXIT_SPEED, speed)).toArray(player.velocity);
+    coastThroughGate(dt) {
+        const player = this.save.player;
+        const position = this.tmpGateRelative.fromArray(player.position);
+        const velocity = this.tmpGateNormal.fromArray(player.velocity);
+        const orientation = this.tmpPlayerOrientation.fromArray(player.rotation);
+        const spin = this.tmpC.fromArray(player.angularVelocity);
+        integrateFlightTurn(orientation, spin, 0, 0, 0, 0, this.playerStats().angularDamping,
+            this.save.settings.flightAssist, false, dt);
+        orientation.toArray(player.rotation);
+        spin.toArray(player.angularVelocity);
+        position.addScaledVector(velocity, dt);
+        this.resolvePlayerCollisions(position, velocity);
+        position.toArray(player.position);
+        velocity.toArray(player.velocity);
     }
     completeGateArrival(jump, {announce, spawnTraffic, rollPiracy, tutorialArrival, birthJump}) {
         const route = getRoute(jump.routeId), arrival = LOCATIONS[jump.toLocationId], player = this.save.player;
@@ -7832,7 +7860,7 @@ export class GameSession extends FieldCollision {
         this.save.player.navTargetId = locationId;
     }
     disengageHyperdrive({intercept=false}={}) {
-        if (this.galaxyJump?.swapAt) return;
+        if (this.galaxyJump?.entrySign) return;
         this.hyperdriveEntrySteering=undefined;
         this.hyperdriveWaypoint=undefined;this.tutorialSurveyTrack=undefined;
         // Any reason to leave the leg also cancels a call that was still due
@@ -8146,7 +8174,7 @@ export class GameSession extends FieldCollision {
         if (this.deploymentDropUntil > now)
             return { fx: 'drop', progress: clamp((this.deploymentDropUntil - now) / ARRIVAL_DROP_SECONDS, 0, 1) };
         if (this.hyperdriveFx === 'gate')
-            return { fx: 'gate', progress: clamp(1 - (this.hyperdriveFxUntil - now) / (this.galaxyJump?.swapAt ? GATE_TRANSIT_SECONDS : PASSAGE_SECONDS), 0, 1) };
+            return { fx: 'gate', progress: clamp(1 - (this.hyperdriveFxUntil - now) / (this.galaxyJump?.entrySign ? GATE_SETTLE_SECONDS : PASSAGE_SECONDS), 0, 1) };
         if (this.hyperdriveFx === 'spooling' && this.autopilot)
             return { fx: 'spooling', progress: clamp((now - this.hyperdriveSpoolStartedAt) / HYPERDRIVE_SPOOL_SECONDS, 0, 1) };
         if (this.hyperdriveFx === 'drop' || this.hyperdriveFx === 'interrupt') {
@@ -16678,8 +16706,10 @@ export class GameSession extends FieldCollision {
         this.renderer.hullCameraSpeed = speed;
         this.renderer.reducedHyperdriveMotion = Boolean(this.save.settings.reducedDamageEffects || this.renderer.motionPreference?.matches);
         this.renderer.raceSpeedIntensity=this.activeRace?.state==='running'?clamp((speed/Math.max(1,stats.maxSpeed)-.8)/.9,0,1):0;
-        this.renderer.updateCamera(this.save.player.position, this.save.player.prevPosition, this.save.player.rotation, this.save.player.prevRotation, this.save.player.angularVelocity, clamp(speed / Math.max(1, stats.afterburnSpeed), 0, 2), this.afterburning, dt, alpha, fxState.fx);
-        this.renderer.setHyperdriveFx(fxState.fx, fxState.progress, dt, this.galaxyJump, this.save.world.arrivalGateId);
+        this.renderer.updateCamera(this.save.player.position, this.save.player.prevPosition, this.save.player.rotation, this.save.player.prevRotation, this.save.player.angularVelocity, clamp(speed / Math.max(1, stats.afterburnSpeed), 0, 2), this.afterburning, dt, alpha, this.galaxyJump?.entrySign ? 'none' : fxState.fx);
+        const progress = this.galaxyJump?.entrySign && dt > 0
+            ? Math.max(0, fxState.progress - (1 - alpha) * SIM_STEP / GATE_SETTLE_SECONDS) : fxState.progress;
+        this.renderer.setHyperdriveFx(fxState.fx, progress, dt, this.galaxyJump, this.save.world.arrivalGateId, vv);
         if(!this.save.settings.reducedDamageEffects && this.shakeStrength>0){
             const age=this.save.world.time-this.shakeAt, fade=Math.max(0,1-age/.24);
             if(fade>0 && age>=0){

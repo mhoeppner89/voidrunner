@@ -71,6 +71,7 @@ $('reverse').onclick=()=>{
 $('normal').onclick=()=>play('Full gate passage',1);
 $('slow').onclick=()=>play('Full gate passage',.25);
 $('aft').onclick=()=>play('Rear view through the gate');
+$('side').onclick=()=>play('Side view of the ring');
 $('warpSpeed').oninput=()=>{
     $('warpRate').value=Number($('warpSpeed').value)+'×';
     if(camera&&selected.gateRoutes)pose(...selected.paths[$('preset').value],elapsed/pathDuration(),elapsed);

@@ -1,11 +1,12 @@
 // The same camera drives the audition, the area probe and the 10 fps strips.
 import {chromium} from 'playwright';
+import {execFileSync} from 'node:child_process';
 import {existsSync} from 'node:fs';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
 
 
-const dir=process.env.OUT??'output/vfx-warp-wormhole-2';
+const dir=process.env.OUT??'output/vfx-wormhole-same-place';
 const chrome='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 async function launch(){
     const cwd=process.cwd();
@@ -17,39 +18,38 @@ async function launch(){
     }finally{process.chdir(cwd);}
 }
 
+const labels={pass:'Forward',aft:'Aft',side:'Side'};
 async function strip(page,folder,view,rows,index){
-    const path=folder+'/'+view;
+    const path=folder+'/'+view, link=path.slice(dir.length+1);
     await mkdir(path,{recursive:true});
-    index.push('','### '+(view==='pass'?'Forward':'Aft'),'','| Time (s) | Frame | Origin | Destination | Event |','| ---: | --- | --- | --- | --- |');
-    let previous='';
+    index.push('','### '+labels[view],'','[Filmstrip]('+link+'.png) · [Film]('+link+'.mp4) · [Area trace]('+folder.slice(dir.length+1)+'/area-'+view+'.json)','',
+        '| From plane (s) | Frame | Ring | Event |','| ---: | --- | --- | --- |');
+    let count=0;
     for(const row of rows){
         if(row.tick%6)continue;
-        const t=row.tick/60, file=String((row.tick+264)/6).padStart(3,'0')+'.png';
+        const t=row.tick/60, file=String(count++).padStart(3,'0')+'.png';
+        const event={[-2.8]:'Sphere entry · hyperActive',[-.2]:'Lens starts',0:'Plane · swap · lens peak',.3:'Control · hyperDrop'}[t];
         await page.evaluate(async ([view,t])=>{
             const {passSeconds,approachSeconds}=await import('./transit.js');
             window.reviewMoment(view,(approachSeconds+t)/passSeconds);
         },[view,t]);
         await page.screenshot({path:path+'/'+file});
-        const origin=!row.origin?'hidden':row.tunnel?'rear mouth':'real';
-        const exit=!row.exit?'hidden':row.tunnel?'front mouth':'real';
-        const state=origin+'/'+exit,events=[];
-        if(state!==previous)events.push('**'+(previous?'owner change':'initial')+'**');
-        previous=state;
-        if(t===0)events.push('entry plane, mouth cameras take over');
-        if(t===2)events.push('system swap');
-        if(t===2.4)events.push('end of tunnel, exit camera takes over');
-        if(t===3.5)events.push('control and hyperDrop');
-        index.push('| '+t.toFixed(1)+' | ['+file+']('+path.slice(dir.length+1)+'/'+file+') | '+origin+' | '+exit+' | '+events.join(', ')+' |');
+        index.push('| '+t.toFixed(1)+' | ['+file+']('+link+'/'+file+') | '+row.frame+' | '+(event??'')+' |');
     }
+    const args=['-y','-loglevel','error','-framerate','10','-i',path+'/%03d.png'];
+    execFileSync('ffmpeg',[...args,'-frames:v','1','-vf','scale=360:-2,tile=6x'+Math.ceil(count/6)+':padding=2',path+'.png']);
+    execFileSync('ffmpeg',[...args,'-frames:v',String(count),'-pix_fmt','yuv420p','-crf','16',path+'.mp4']);
 }
 
 export async function reviewTransit(capture,gateContinuity){
     gateContinuity??=(await import('../probes/gate-continuity.mjs')).gateContinuity;
     const browser=await launch();
-    const index=['# Gate passage at 10 fps','',
-        'Times are relative to the aperture plane. The strip starts 1.5 s before the sphere surface and ends 1 s after handover.',
-        'Each gate uses its own assembly and lighting in the mouth. Hidden means no solid pixels in the flight viewport before cockpit paint.',
-        'Area traces sample the live depth and lens passes at 60 Hz. The phone preset uses touch emulation in Chrome.'];
+    const index=['# One gate at 10 fps','',
+        'Each strip runs from 1.5 s before sphere entry to 1.5 s after control returns. Read left to right, six frames per row.',
+        'The review pilot flies at constant speed. From arming, sphere entry is at 3.2 s, the plane and lens peak at 6 s, and control and hyperDrop at 6.3 s. In flight the pilot sets the approach speed.',
+        'The area traces sample the real frame at 60 Hz before cockpit paint. The phone preset uses Chrome touch emulation.','',
+        '| Viewport | Route | Forward | Aft | Side |','| --- | --- | --- | --- | --- |'];
+    const frames=[];
     try {
         for(const [name,width,height] of [['desktop',1280,720],['phone',844,390]]){
             const phone=name==='phone';
@@ -71,28 +71,26 @@ export async function reviewTransit(capture,gateContinuity){
             await page.addStyleTag({content:'iframe{position:fixed;inset:0;width:100vw;height:100vh;border:0;z-index:1}'});
             await page.waitForFunction(()=>!document.querySelector('#play').disabled,null,{timeout:120000});
             await mkdir(dir+'/'+name,{recursive:true});
-            if(capture){
-                const moments=await page.locator('#capture option').evaluateAll(options=>options.map(o=>o.value));
-                for(const moment of moments){
-                    await page.evaluate(id=>window.reviewMoment(id),moment);
-                    await page.screenshot({path:dir+'/'+name+'/'+moment+'.png'});
-                }
-            }
-            // The ring finishes differ on these two ends of the route.
-            for(const route of ['verge-redwake-point','redwake-verge-point']){
+            for(const route of ['verge-redwake-point','redwake-verge-point','verge-meridian-point','meridian-verge-point']){
                 await page.selectOption('#route',route,{force:true});
                 const folder=dir+'/'+name+'/'+route;
                 await mkdir(folder,{recursive:true});
-                index.push('','## '+name+' · '+await page.locator('#route option:checked').innerText());
-                for(const view of ['pass','aft']){
+                const label=await page.locator('#route option:checked').innerText();
+                frames.push('','## '+name+' · '+label);
+                const links=Object.keys(labels).map(view=>{
+                    const path=name+'/'+route+'/'+view;
+                    return '[Strip]('+path+'.png) · [Film]('+path+'.mp4)';
+                });
+                index.push('| '+name+' '+width+' × '+height+' | '+label+' | '+links.join(' | ')+' |');
+                for(const view of Object.keys(labels)){
                     const rows=await gateContinuity(page,folder,view);
-                    if(capture)await strip(page,folder,view,rows,index);
+                    if(capture)await strip(page,folder,view,rows,frames);
                 }
             }
             await page.close();
             if(errors.length)throw Error(errors.join('\n'));
         }
-        if(capture)await writeFile(dir+'/frames.md',index.join('\n')+'\n');
+        if(capture)await writeFile(dir+'/frames.md',index.concat(frames).join('\n')+'\n');
     }finally{await browser.close();}
 }
 if(import.meta.url===pathToFileURL(process.argv[1]).href)await reviewTransit(true);

@@ -138,47 +138,43 @@ test('a loaded Hestia must fly through the armed gate before the destination loc
     const atRange = d => new Vector3(...gate.position).addScaledVector(new Vector3(...gate.position).normalize(), d);
     assert.equal(s.readyJumpPoint(atRange(999))?.id, gate.id);
     assert.equal(s.readyJumpPoint(atRange(1002)), undefined);
+    const sounds=[];
+    s.audio.play=id=>sounds.push({id,time:s.save.world.time,range:new Vector3(...p.position).distanceTo(center)});
     const seconds = approach(s, gate, () => !s.galaxyJump);
     assert.ok(seconds > 7 && seconds < 10, seconds);
     const arrival=LOCATIONS[gate.destinationLocationId];
     const axis=new Vector3(...arrival.position).normalize(), origin=new Vector3(...arrival.position);
     const axial=()=>new Vector3(...p.position).sub(origin).dot(axis);
-    const sounds=[];
-    s.audio.play=id=>sounds.push(id);
+    const cue=sounds.filter(c=>c.id==='hyperActive');
+    assert.equal(cue.length,1);
+    assert.ok(cue[0].range<=gate.radius*.515 && cue[0].range>gate.radius*.515-2);
+    assert.ok(cue[0].time<s.galaxyJump.startedAt);
+    assert.equal(p.systemId,arrival.systemId);
     assert.equal(s.save.world.pendingJump.toLocationId,arrival.id);
-    for(let i=1;i<=210;i++){
+    const startDistance=axial(),velocity=p.velocity.slice();
+    assert.ok(startDistance<=0 && startDistance>-2);
+    assert.ok(new Vector3(...p.prevPosition).sub(origin).dot(axis)>0);
+    assert.ok(new Vector3(...velocity).dot(axis)<0);
+    assert.ok(new Vector3(0,0,-1).applyQuaternion(new Quaternion(...p.rotation)).dot(axis)<-.9999);
+    for(let i=1;i<=18;i++){
+        assert.equal(s.hyperdriveFxState().fx,'gate');
+        s.handleActions({autopilot:true});
+        assert.ok(s.galaxyJump.emerging);
         s.updateSimulation(step,{});
-        if(i===90){
-            assert.equal(p.systemId,gate.systemId);
-            assert.equal(s.hyperdriveFxState().fx,'gate');
-            s.handleActions({autopilot:true});
-            assert.ok(s.galaxyJump);
-        }
-        if(i===120){
-            assert.equal(p.systemId,arrival.systemId);
-            assert.ok(Math.abs(axial())<.01,'emergence starts at the aperture plane');
-            assert.ok(s.galaxyJump.emerging);
-        }
-        if(i===150){
-            assert.ok(axial()<-40 && axial()>-50);
-            assert.ok(new Vector3(...p.velocity).dot(axis)<0);
-            assert.ok(new Vector3(0,0,-1).applyQuaternion(new Quaternion(...p.rotation)).dot(axis)<-.9999);
-        }
-        if(i>=120)assert.ok(axial()<.01,'never move behind the destination gate');
-        if(i<210)assert.ok(s.galaxyJump);
+        assert.ok(Math.abs(axial()-startDistance-i*step*new Vector3(...velocity).dot(axis))<1e-6);
+        assert.deepEqual(p.velocity,velocity);
     }
     assert.equal(s.galaxyJump,null);
+    assert.equal(s.autopilot,false);
     assert.equal(s.save.world.pendingJump,null);
-    assert.ok(Math.abs(axial()+100)<.01);
-    assert.ok(Math.abs(Math.hypot(...p.velocity)-28)<.01);
-    assert.equal(sounds.filter(id=>id==='hyperDrop').length,1);
+    assert.equal(sounds.filter(c=>c.id==='hyperDrop').length,1);
     assert.equal(p.navTargetId, 'march-breakwater-bastion');
     assert.equal(p.currentTargetId, p.navTargetId);
     s.updateSimulation(step,{});
     assert.match(s.hyperdriveStatus,/JUMP COMPLETE|SPRUNG ABGESCHLOSSEN/);
     assert.equal(s.armedJumpPointId,null);
     assert.equal(s.startGalaxyJump(arrival),false,'a manual command cannot bypass the lockout');
-    assert.ok(!sounds.includes('hyperSpool'));
+    assert.ok(!sounds.some(c=>c.id==='hyperSpool'));
     p.position=origin.clone().addScaledVector(axis,-1005).toArray();
     s.updateSimulation(step,{});
     assert.equal(s.save.world.arrivalGateId,undefined);

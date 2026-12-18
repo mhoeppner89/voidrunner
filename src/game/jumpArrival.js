@@ -20,16 +20,7 @@ export function takeShipJumpArrival(ship, now) {
         && (!ship.tutorialCompanion || ship.storyWing);
 }
 
-// A physical crossing remains on the fixed clock. Replace the system while
-// the throat fills the view, then fly down the exit axis and hand back at 28.
-export const GATE_SWAP_SECONDS = 2;
-export const GATE_TUNNEL_SECONDS = 2.4;
-export const GATE_TRANSIT_SECONDS = 3.5;
-export const GATE_EXIT_SPEED = 28;
-export function gateExitDistance(seconds) {
-    // Begin on the aperture plane at swap. Coast out to 100 units and
-    // match normal flight's 28 units/s exactly as control returns.
-    const duration = GATE_TRANSIT_SECONDS - GATE_SWAP_SECONDS;
-    const left = Math.min(duration, Math.max(0, GATE_TRANSIT_SECONDS - seconds));
-    return (duration - left) * (GATE_EXIT_SPEED + (100 / duration - GATE_EXIT_SPEED) * (1 + left / duration));
-}
+// The player flies the approach. At the plane the system changes in one
+// step, then the ship coasts under its own momentum for 18 ticks.
+export const GATE_LENS_LEAD = .2;
+export const GATE_SETTLE_SECONDS = .3;

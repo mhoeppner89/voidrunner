@@ -14,6 +14,29 @@ export function gateOrientation(gate) {
     return new Quaternion().setFromUnitVectors(axis,gateNormal(gate,new Vector3()));
 }
 
+// In this frame -Z is through the aperture. An approach from inside the
+// system uses the other face. Flip around local Y to keep the pylons aligned.
+const oppositeFace = new Quaternion(0,1,0,0);
+export function gateTravelFrame(gate, sign = -1) {
+    const frame = gateOrientation(gate);
+    return sign > 0 ? frame.multiply(oppositeFace) : frame;
+}
+
+// Carry the whole movement segment through the plane, including overshoot,
+// lateral drift and cockpit roll. Angular rates are already ship-local.
+export function transferGatePose(player, from, to, entrySign) {
+    const turn = gateTravelFrame(to).multiply(gateTravelFrame(from,entrySign).invert());
+    const origin = new Vector3(...from.position), exit = new Vector3(...to.position);
+    const v = new Vector3(), q = new Quaternion();
+    function transfer(position, rotation) {
+        v.fromArray(position).sub(origin).applyQuaternion(turn).add(exit).toArray(position);
+        q.fromArray(rotation).premultiply(turn).normalize().toArray(rotation);
+    }
+    transfer(player.position,player.rotation);
+    if (player.prevPosition && player.prevRotation) transfer(player.prevPosition,player.prevRotation);
+    v.fromArray(player.velocity).applyQuaternion(turn).toArray(player.velocity);
+}
+
 // Use the same tangent/radial/axial frame as jumpGate.part. Each piece
 // enters the ordinary centre and ray grids with its own enclosing radius.
 // Objects carry query stamps and must belong to just one session.
