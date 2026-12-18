@@ -15,7 +15,7 @@
 - Unplanned jumps select a clear route to a port or onward gate. Nine map labels now distinguish a port from the planet or moon that shares its name.
 
 - Stars and dust streak past the warp bubble as the hyperdrive engages. The trails bend around its rim and break apart if the drive cuts out. Nearby ships leave a brief ripple when they jump.
-- Fly through a single ring to cross between systems. The sky ahead bends into view as you pass through, and you keep your speed and heading. Look back to see the system you left. The gate reopens when you leave its range and return.
+- Fly through a single ring to cross between systems. The sky ahead bends into view as you pass through, and you keep your speed and heading. Look back to see the system you left. Once you clear the opening, you can turn around and fly straight back through.
 - Jump gates have their own sound. The ring powers up when it arms, the field hums as you enter the aperture and a rising pull peaks as you cross the plane.
 - A hostile interception knocks out the hyperdrive for 30 seconds. The target monitor counts down to the next jump. Reinforcements leave that countdown alone.
 - Some pirates carry long-range Snare missiles. A hit slips through shields and halves your top speed and afterburner speed for eight seconds. Break on the cue or use flares. Salvage a rare Snare rack to slow other ships the same way.

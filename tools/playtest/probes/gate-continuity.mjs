@@ -19,10 +19,14 @@ async function outsideContinuity(page,dir) {
         const target=new T.WebGLRenderTarget(w,h),pixels=new Uint8Array(w*h*4);
         const rows=[],alpha=gl.getClearAlpha();
         try {
-            for(const view of Object.values(captures).filter(name=>/^(front|back)-/.test(name))){
-                window.reviewMoment(view);
+            const views=Object.values(captures).filter(name=>/^(front|back)-/.test(name)).map(name=>[name,.5,1]);
+            // Looking back inside the protected sphere and again at 391
+            // units, after rearming. Both must fit the same two caps.
+            views.push(['wake-side',0,-1],['wake-side',.5,1]);
+            for(const [view,fraction,face] of views){
+                window.reviewMoment(view,fraction);
                 const gate=r.jumpPointVisuals.find(v=>v.portal.visible);
-                if(!gate || r.insideWormhole)throw Error('Missing exterior at '+view);
+                if(!gate || gate.portal.material.uniforms.face.value!==face)throw Error('Missing exterior at '+view);
                 gl.setRenderTarget(target);gl.setClearAlpha(0);gl.clear();
                 gl.render(gate.portal,r.camera);
                 gl.readRenderTargetPixels(target,0,0,w,h,pixels);
@@ -40,13 +44,13 @@ async function outsideContinuity(page,dir) {
                     if(inside){expected++;if(!lit)missing++;}
                     else if(lit)spill++;
                 }
-                rows.push({view,expected,missing,spill});
+                rows.push({view,fraction,expected,missing,spill});
             }
         }finally{gl.setRenderTarget(null);gl.setClearAlpha(alpha);target.dispose();}
         return rows;
     });
     await writeFile(dir+'/outside.json',JSON.stringify(trace,null,2));
-    assert.ok(trace.length>=10);
+    assert.equal(trace.length,14);
     for(const row of trace)assert.ok(row.expected>0 && row.spill+row.missing<=Math.max(4,row.expected*.002),
         dir+' incorrect membrane silhouette '+JSON.stringify(row));
     console.log(dir,trace.length,'exterior masks passed');
@@ -61,7 +65,7 @@ export async function lensContinuity(page,dir) {
         const r=document.querySelector('iframe').contentWindow.__VOID_PRIVATEER__.getRuntime().renderer;
         const gl=r.renderer,h=180,w=2*Math.round(h*r.camera.aspect/2);
         const target=new T.WebGLRenderTarget(w,h,{type:T.FloatType});
-        const on=new Float32Array(w*h*4),off=new Float32Array(on.length);
+        const on=new Float32Array(w*h*4),off=new Float32Array(on.length),before=new Float32Array(on.length);
         function draw(pixels){
             gl.setRenderTarget(target);
             r.drawFlightScene();
@@ -90,22 +94,34 @@ export async function lensContinuity(page,dir) {
         }
         const rows=[];
         try {
-            for(const view of gateViews)for(const t of [-1.7,-.1,0,.15,.35]){
+            for(const view of [...gateViews,'angle25','angle45','angle60','offset'])for(const t of [-1.7,-.1,-.00001,0,.15,.35]){
                 window.reviewMoment(view,(approachSeconds+t)/passSeconds);
                 const gate=r.jumpPointVisuals.find(v=>v.portal.visible);
                 if(!gate || r.warpLens.uniforms.warp.value.x!==0 || r.warpStreaks.visible)
-                    throw Error('Expected only the gate lens at '+view+' '+t);
-                const inside=r.insideWormhole;
+                    throw Error('Expected only the gate membrane at '+view+' '+t);
+                const covered=r.gateCoversSky;
                 try {
                     gate.frame.visible=false;
                     draw(on);
-                    gate.portal.visible=false;r.insideWormhole=false;
+                    gate.portal.visible=false;r.gateCoversSky=false;
                     draw(off);
                 }finally{
                     gl.setRenderTarget(null);
-                    gate.frame.visible=gate.portal.visible=true;r.insideWormhole=inside;
+                    gate.frame.visible=gate.portal.visible=true;r.gateCoversSky=covered;
                 }
-                if(t<=0&&!on.some((v,i)=>Math.abs(v-off[i])>.02))throw Error('Missing gate lens at '+view+' '+t);
+                // Facing away from the aperture should leave the live scene
+                // clear. Compare the actual split on both sides of the swap
+                // with the metal hidden so even a one-frame hole is visible.
+                if(((t<0 && view==='pass') || (t>=0 && view==='aft')) && !on.some((v,i)=>Math.abs(v-off[i])>.02))
+                    throw Error('Missing portal at '+view+' '+t);
+                if(t===-.00001)before.set(on);
+                if(t===0){
+                    let changed=0;
+                    for(let i=0;i<on.length;i+=4){
+                        if(Math.max(Math.abs(on[i]-before[i]),Math.abs(on[i+1]-before[i+1]),Math.abs(on[i+2]-before[i+2]))>.04)changed++;
+                    }
+                    if(changed>w*h*.002)throw Error(view+' sky jumped at swap on '+changed+' pixels of '+w*h);
+                }
                 rows.push({view,t,column:worst(w,h,4,w*4),row:worst(h,w,w*4,4)});
             }
         }finally{target.dispose();}
@@ -114,7 +130,7 @@ export async function lensContinuity(page,dir) {
     await writeFile(dir+'/lens.json',JSON.stringify(trace,null,2));
     for(const {view,t,column,row} of trace)for(const [axis,{line,fraction}] of Object.entries({column,row}))
         assert.ok(fraction<.5,dir+' '+view+' '+t+' s, discontinuity across '+(100*fraction).toFixed(1)+'% of '+axis+' '+line);
-    console.log(dir,trace.length,'gate lens poses passed');
+    console.log(dir,trace.length,'portal poses passed');
 }
 
 export async function gateContinuity(page,dir,view) {

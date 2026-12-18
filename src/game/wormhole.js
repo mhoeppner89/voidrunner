@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import {LOCATIONS,sunPositionForSystem} from './data.js';
 import {SYSTEMS} from './galaxy.js';
 import {GATE_APERTURE,gateTravelFrame,gateNormal} from './gateGeometry.js';
-import {GATE_LENS_LEAD,GATE_SETTLE_SECONDS} from './jumpArrival.js';
+import {GATE_SETTLE_SECONDS} from './jumpArrival.js';
 import {systemStarProfile,companionSunPosition} from './spaceLighting.js';
 import {createFlightEffectMaterial} from './flightDepth.js';
 import {FINITE_COLOUR_GLSL} from './pixelResolve.js';
@@ -139,169 +139,131 @@ export class GateSkies {
 // are +/-2.4 and their radii 2.6, leaving 0.2 of rise on each face.
 const rise=.2, offset=(1-rise*rise)/(2*rise);
 
-// One depth-tested draw behind the real frame and nearby ships. The mesh
-// bounds the rays to trace. Both skies use transferGatePose's -Z travel axis.
-export function createWormhole(gate, membrane=false) {
+// The back of a closed, slightly oversized proxy supplies rays even when
+// the eye or its near plane is between the caps. Move vertices only along
+// those rays so the near clip cannot cut a hole in the projected aperture.
+// Keep the draw behind the real, depth-tested ring and passing traffic.
+export function createWormhole(gate) {
     const radius=gate.radius*GATE_APERTURE;
     const material=createFlightEffectMaterial({
-        defines:{GATE_MEMBRANE:Number(membrane)},
         uniforms:{
-            origin:{value:null},destination:{value:null},
-            nearFrame:{value:new THREE.Matrix3()},farFrame:{value:new THREE.Matrix3()},
+            localSky:{value:null},remoteSky:{value:null},
+            localFrame:{value:new THREE.Matrix3()},remoteFrame:{value:new THREE.Matrix3()},
             viewToPath:{value:new THREE.Matrix3()},aperture:{value:radius},
-            state:{value:new THREE.Vector4()},opening:{value:0},
             eye:{value:new THREE.Vector3(0,0,2)},accent:{value:new THREE.Color(gate.accent)},
-            membrane:{value:Number(membrane)},swell:{value:0},
+            face:{value:0},skin:{value:0},time:{value:0},swell:{value:0},wave:{value:new THREE.Vector4()},
         },
         transparent:true,depthWrite:false,side:THREE.BackSide,
         vertexShader:`
-            uniform float aperture;
             uniform mat3 viewToPath;
-            uniform vec4 state;
+            uniform float aperture;
             varying vec3 ray;
-            varying vec4 lensRay;
             void main(){
                 vec4 view=modelViewMatrix*vec4(position,1.);
-                vec3 center=viewToPath*modelViewMatrix[3].xyz/aperture;
-                float distance=length(center);
-                view.xyz*=max(1.,(distance+2.5)*aperture/max(.001,length(view.xyz)));
+                view.xyz*=max(1.,(length(modelViewMatrix[3].xyz)+2.5*aperture)/max(.001,length(view.xyz)));
                 ray=viewToPath*view.xyz;
-                // Lock to the physical axis near the plane, including a
-                // glancing pass where the centre moves across the canopy.
-                vec3 axis=center/max(distance,.0001);
-                float inside=max(state.z,1.-smoothstep(.2,1.08,distance));
-                vec3 aim=mix(state.w>=0.?-axis:axis,vec3(0.,0.,-1.),inside);
-                aim/=max(length(aim),.0001);
-                // Rotate aim onto -Z. Projecting the tangent onto the gate's
-                // XY plane would flatten the bearing on off-axis approaches.
-                float along=dot(ray,aim);
-                vec2 tangent=ray.xy+aim.xy*((ray.z-along)/max(1.-aim.z,.0001));
-                lensRay=vec4(tangent,-along,max(distance,1.58));
                 gl_Position=projectionMatrix*view;
             }`,
         fragmentShader:`
-            uniform samplerCube origin, destination;
-            uniform mat3 nearFrame, farFrame;
-            uniform vec4 state;
-            uniform float opening;
-            varying vec3 ray;
-            varying vec4 lensRay;
-            ${FINITE_COLOUR_GLSL}
-            vec3 skyRay(vec2 bearing,float angle){
-                return vec3(bearing*sin(angle),-cos(angle));
-            }
-            #if GATE_MEMBRANE
+            uniform samplerCube localSky, remoteSky;
+            uniform mat3 localFrame, remoteFrame;
             uniform vec3 eye, accent;
-            uniform float membrane, swell;
-            // Intersect the two ray intervals, including at a grazing angle
-            // where the ray can hit either cap without crossing the plane.
-            vec4 horizon(){
+            uniform float face, skin, time, swell;
+            uniform vec4 wave;
+            varying vec3 ray;
+            ${FINITE_COLOUR_GLSL}
+            // The dormant gate retains its dim, two-colour halo. Measure
+            // the ring on the glass so it also fits an edge-on aperture.
+            vec3 idle(vec2 p){
+                float r=length(p);
+                vec2 bearing=p/max(.0001,r);
+                float wobble=sin(dot(bearing,vec2(4.,-2.))+time)*.006
+                            +sin(dot(bearing,vec2(3.,7.))-time*.74)*.003;
+                float b=r/(.89*(1.+wobble));
+                float edge=b-1., width=abs(edge);
+                float ring=1./(1.+640.*edge*edge);
+                float focus=1./(1.+55.*edge*edge);
+                float curve=1./(.15+width);
+                float bend=b*(1.55+.4786*curve);
+                vec3 color=textureCube(remoteSky,remoteFrame*vec3(bearing*sin(bend),-cos(bend))).rgb;
+                if(edge>-.032){
+                    float angle=1.36-b*(.8+.65*curve)+.24*sin(time*.45);
+                    vec3 local=textureCube(localSky,localFrame*vec3(bearing*sin(angle),-cos(angle))).rgb;
+                    color=mix(color,local,smoothstep(-.032,.02,edge));
+                }
+                float highlight=.54+.46*sin(dot(bearing,vec2(-2.,3.))+time*.33);
+                vec3 light=mix(vec3(.23,.095,.028),vec3(.07,.20,.32),smoothstep(-.016,.016,edge));
+                return color*(.606+2.65*focus+3.*ring)+light*(ring+.09*focus)*.53*(.48+highlight);
+            }
+            void main(){
                 vec3 d=normalize(ray);
                 const vec2 centers=vec2(${offset},-${offset});
                 vec2 b=dot(eye,d)+centers*d.z;
                 vec2 det=b*b+1.-dot(eye,eye)-2.*centers*eye.z;
                 vec2 span=sqrt(max(det,vec2(0.)));
                 vec2 enter=-b-span, leave=-b+span;
-                float t=max(enter.x,enter.y);
-                if(min(det.x,det.y)<0. || min(leave.x,leave.y)<max(t,0.))return vec4(0.);
-                vec3 hit=eye+t*d;
-                vec3 normal=normalize(hit+vec3(0.,0.,enter.x>enter.y?centers.x:centers.y));
-                float r=length(hit.xy);
-                float rim=smoothstep(.76,.975,r);
-                float grazing=1.-smoothstep(.16,.43,eye.z/length(eye));
-                float fresnel=1.-clamp(-dot(d,normal),0.,1.);
-                // The centre looks down the pilot's actual sight line. Only
-                // the last fifth of the aperture gathers a wider arc of sky.
-                float time=state.x;
-                vec2 wave=sin(vec2(dot(hit.xy,vec2(4.3,2.1))+time,
-                                   dot(hit.xy,vec2(-2.6,5.7))-time*.81));
-                vec3 through=d*(1.-.72*rim);
-                through.xy+=hit.xy*(.12+.94*rim)+wave*(.009+.028*swell)*(1.-rim);
-                vec3 color=textureCube(destination,farFrame*through).rgb;
-                float reflection=max(grazing,rim*fresnel*fresnel);
-                if(reflection>0.)
-                    color=mix(color,textureCube(origin,nearFrame*reflect(d,normal)).rgb,reflection);
-                // A dark photon band separates the compressed sky from
-                // the charge rail. All of its light stays on the caps.
-                float seam=smoothstep(.968,1.,r);
-                float band=smoothstep(.923,.959,r);
-                color*=mix(1.55+rim*2.7,.065,band);
-                color+=accent*seam*(2.85+1.5*fresnel*fresnel);
-                return vec4(color,1.);
-            }
-            #endif
-            vec4 transit(){
-                vec3 dir=normalize(lensRay.xyz);
-                float time=state.x, charge=state.y, pulse=state.z;
-                bool returning=state.w>=0.;
-                float release=max(0.,state.w);
-                bool rear=dir.z>0.;
-                // The projected radius flattens at a right angle. Fade both
-                // caps into the same unbent sky before the outer curve stalls
-                // (b < 1.44 at rest). Even at peak leave the equator clear.
-                float lens=smoothstep(.60,.76,abs(dir.z)+.44*pulse);
-                float alpha=returning?mix(1.,rear?.86*lens:0.,release):mix(.86,1.,charge);
+                float first=max(enter.x,enter.y), last=min(leave.x,leave.y);
+                if(min(det.x,det.y)<0. || last<max(first,0.))discard;
+                vec3 hit=eye+max(first,0.)*d;
+                if(face==0.){
+                    gl_FragColor=vec4(finiteColour(idle(first<0.?eye.xy+last*d.xy:hit.xy)),.8782);
+                    return;
+                }
+                // Outside, shade the visible cap. Inside, the side the ray
+                // leaves on tells us whether it crossed the open disk. The
+                // two weights exchange roles at the swap, even for rays
+                // almost parallel to the plane. Leave the local scene live.
+                float exitZ=eye.z+last*d.z;
+                float through=smoothstep(-.018,.018,-face*exitZ);
+                float surface=smoothstep(0.,.28,first);
+                float alpha=mix(through,1.,max(surface,skin));
                 if(alpha<=0.)discard;
-                vec3 flash=vec3(.075,.145,.225)*pulse*pulse*pulse;
-                float gain=.49+charge*.89;
-                vec3 sky=vec3(0.);
-                if(lens<1.)sky=textureCube(origin,nearFrame*ray).rgb*gain;
-                if(lens==0.){
-                    return vec4(sky+flash,alpha);
+                vec3 color;
+                if(surface>0.){
+                    vec3 normal=normalize(hit+vec3(0.,0.,enter.x>enter.y?centers.x:centers.y));
+                    float r=length(hit.xy);
+                    float rim=smoothstep(.76,.975,r);
+                    float grazing=1.-smoothstep(.16,.43,abs(eye.z)/length(eye));
+                    float fresnel=1.-clamp(-dot(d,normal),0.,1.);
+                    vec2 shimmer=sin(vec2(dot(hit.xy,vec2(4.3,2.1))+time,
+                                          dot(hit.xy,vec2(-2.6,5.7))-time*.81));
+                    vec3 bent=d*(1.-.72*rim);
+                    bent.xy+=hit.xy*(.12+.94*rim)+shimmer*(.009+.028*swell)*(1.-rim);
+                    color=textureCube(remoteSky,remoteFrame*mix(d,bent,surface)).rgb;
+                    float reflection=max(grazing,rim*fresnel*fresnel)*surface;
+                    if(reflection>0.)
+                        color=mix(color,textureCube(localSky,localFrame*reflect(d,normal)).rgb,reflection);
+                    float seam=smoothstep(.968,1.,r);
+                    float band=smoothstep(.923,.959,r);
+                    color*=mix(1.,mix(1.55+rim*2.7,.065,band),surface);
+                    color+=accent*seam*(2.85+1.5*fresnel*fresnel)*surface;
+                }else{
+                    // At the join, match each live sky to its own cube on
+                    // its side of the glass. This keeps individual stars and
+                    // distant bodies from popping when the worlds exchange.
+                    if(through<=0.)color=textureCube(localSky,localFrame*d).rgb;
+                    else{
+                        color=textureCube(remoteSky,remoteFrame*d).rgb;
+                        if(skin>0. && through<1.)
+                            color=mix(textureCube(localSky,localFrame*d).rgb,color,through/alpha);
+                    }
                 }
-                float angle=length(dir.xy);
-                vec2 bearing=dir.xy/max(angle,.0001);
-                float wobble=sin(dot(bearing,vec2(4.,-2.))+time)*.006
-                            +sin(dot(bearing,vec2(3.,7.))-time*.74)*.003;
-                // Only the rear lens contracts. The forward curve continues
-                // out past the canopy and never sweeps back into the view.
-                float boundary=.89+.56*(rear?pulse:opening);
-                float b=angle*lensRay.w/(boundary*(1.+wobble));
-                float edge=b-1., width=abs(edge);
-                float ring=1./(1.+640.*edge*edge);
-                float focus=1./(1.+55.*edge*edge);
-                float curve=1./(.15+width);
-                float bend=b*(1.55+(.45+.22*charge)*curve);
-                vec3 color=vec3(0.);
-                if(edge<.02){
-                    vec3 sampleRay=skyRay(bearing,bend);
-                    color=rear?textureCube(origin,nearFrame*(sampleRay*vec3(1.,1.,-1.))).rgb
-                        :textureCube(destination,farFrame*sampleRay).rgb;
+                // The crest starts at the swept intersection, in aperture
+                // coordinates. It remains on the glass after control returns.
+                if(wave.w>0. && through>0.){
+                    float t=clamp(-eye.z/(abs(d.z)<.00001?.00001:d.z),0.,last);
+                    float radial=length(eye.xy+t*d.xy-wave.xy);
+                    float radius=wave.z*(.24+.19*wave.z);
+                    float edge=(radial-radius)/clamp(.09*radius,.001,.012);
+                    float crest=1./(1.+edge*edge);
+                    float fringe=1./(1.+.13*edge*edge);
+                    color+=accent*(.085*crest+.015*fringe)*wave.w*through;
                 }
-                if(edge>-.032){
-                    float nearAngle=1.36-b*(.8+.65*curve)+.24*sin(time*.45);
-                    vec3 nearLight=rear?textureCube(destination,farFrame*skyRay(bearing,nearAngle)).rgb
-                        :textureCube(origin,nearFrame*skyRay(bearing,nearAngle)).rgb;
-                    color=mix(color,nearLight,smoothstep(-.032,.02,edge));
-                }
-                color*=gain+focus*(2.+charge*3.)+ring*3.;
-                float highlight=.54+.46*sin(dot(bearing,vec2(-2.,3.))+time*.33);
-                vec3 spectral=mix(vec3(.23,.095,.028),vec3(.07,.20,.32),smoothstep(-.016,.016,edge));
-                color+=spectral*(ring+.09*focus)*(.4+charge)*(.48+highlight);
-                // Resolve forward rays to the true unbent sky while bringing
-                // the live destination scene up through it. Keep home aft.
-                if(returning && !rear && release>0.)
-                    color=mix(color,textureCube(destination,farFrame*ray).rgb,smoothstep(0.,.55,release));
-                return vec4(mix(sky,color,lens)+flash,alpha);
-            }
-            void main(){
-                #if GATE_MEMBRANE
-                vec4 result=horizon();
-                if(membrane<1.){
-                    vec4 crossing=transit();
-                    // The live local sky remains visible on rays that
-                    // miss the membrane until the crossing covers them.
-                    if(result.a==0.)result=vec4(crossing.rgb,1.-membrane);
-                    else result=mix(crossing,result,membrane);
-                }
-                if(result.a==0.)discard;
-                #else
-                vec4 result=transit();
-                #endif
-                gl_FragColor=vec4(finiteColour(result.rgb),result.a);
+                gl_FragColor=vec4(finiteColour(color),alpha);
             }`,
     });
     const mesh=new THREE.Mesh(new THREE.SphereGeometry(radius,56,36),material);
+    mesh.scale.set(1.005,1.005,rise+.005);
     mesh.name='jump-aperture';
     mesh.renderOrder=1;
     mesh.visible=false;
@@ -344,7 +306,7 @@ function illuminate(visual,pulse) {
 
 export function updateWormholes(flight,jump,arrivalGateId) {
     const skies=flight.gateSkies;
-    flight.insideWormhole=false;
+    flight.gateCoversSky=false;
     let active;
     for(const visual of flight.jumpPointVisuals){
         const gate=LOCATIONS[visual.id];
@@ -371,48 +333,43 @@ export function updateWormholes(flight,jump,arrivalGateId) {
     const sign=returning?(active.entrySign??1):axial>0?-1:1;
     if(active.sign!==sign || active.returning!==returning){
         active.sign=sign;active.returning=returning;
-        const entry=gateTravelFrame(returning?other:point,sign);
-        const exit=gateTravelFrame(returning?point:other);
-        active.toPath=(returning?exit:entry).clone().invert();
-        u.nearFrame.value.setFromMatrix4(matrix.makeRotationFromQuaternion(entry));
-        u.farFrame.value.setFromMatrix4(matrix.makeRotationFromQuaternion(exit));
+        const here=gateTravelFrame(point,returning?-1:sign);
+        const there=gateTravelFrame(other,returning?sign:-1);
+        active.toPath=here.clone().invert();
+        u.localFrame.value.setFromMatrix4(matrix.makeRotationFromQuaternion(here));
+        u.remoteFrame.value.setFromMatrix4(matrix.makeRotationFromQuaternion(there));
     }
     rotation.copy(active.toPath).multiply(flight.camera.quaternion);
     u.viewToPath.value.setFromMatrix4(matrix.makeRotationFromQuaternion(rotation));
-    u.origin.value=returning?remote.texture:local.texture;
-    u.destination.value=returning?local.texture:remote.texture;
+    u.localSky.value=local.texture;
+    u.remoteSky.value=remote.texture;
     const radius=point.radius*GATE_APERTURE;
     const eye=u.eye.value.copy(relative).applyQuaternion(active.toPath).multiplyScalar(1/radius);
-    // Predict only the light, never the crossing. A pilot who stops or
-    // turns away inside the sphere keeps control and the ordinary lens.
-    const closing=armed && flight.gateVelocity?sign*relative.fromArray(flight.gateVelocity).dot(axis):0;
-    const lead=closing>0 && active.distance<radius**2?Math.abs(axial)/closing:Infinity;
-    const age=returning && jump?.entrySign?flight.hyperdriveFxProgress*GATE_SETTLE_SECONDS:Infinity;
-    const release=returning?THREE.MathUtils.smoothstep(age,.085,GATE_SETTLE_SECONDS):-1;
-    const pulse=returning?1-THREE.MathUtils.smoothstep(age,.035,.25):1-THREE.MathUtils.smoothstep(lead,0,GATE_LENS_LEAD);
+    // A pilot can reverse inside the protected sphere after the coast.
+    // The local side changes then, even though no jump was triggered.
+    u.face.value=returning?(jump?.entrySign || axial<=0?-1:1):armed?1:0;
     const reduced=flight.reducedHyperdriveMotion;
-    const charge=armed?1:returning?1-.87*release:.13;
-    // Start the handoff at sphere entry. Dividing by axial distance
-    // shortens it on glancing passes, before the eye reaches either cap.
-    const depth=(1-eye.lengthSq())/Math.max(.00001,eye.z);
-    u.membrane.value=armed?1-Math.max(pulse,THREE.MathUtils.smoothstep(depth,0,.9)):0;
-    // Both variants are warm. Drop the cap intersection entirely once the
-    // crossing fills the view, especially on software WebGL.
-    const membrane=Number(u.membrane.value>0);
-    if(mesh.material.defines.GATE_MEMBRANE!==membrane){
-        mesh.material.defines.GATE_MEMBRANE=membrane;
-        mesh.material.needsUpdate=true;
-    }
+    u.time.value=reduced?0:flight.skyTime*.54;
     const sinceEntry=flight.skyTime-(flight.gateEnteredAt??-Infinity);
     u.swell.value=armed&&!reduced?THREE.MathUtils.smoothstep(sinceEntry,0,.12)*
         (1-THREE.MathUtils.smoothstep(sinceEntry,.12,.68)):0;
-    // Tighten the proxy outside. The slight overscan covers the chords
-    // between mesh vertices. The exact ray intersection clips the edge.
-    if(armed && active.distance>=radius**2)mesh.scale.set(1.005,1.005,rise+.005);
-    else mesh.scale.setScalar(1);
-    u.opening.value=(reduced?.3:1)*(returning?1+release:pulse);
-    u.state.value.set(reduced?0:flight.skyTime*.54,charge,reduced?pulse*.3:pulse,release);
-    illuminate(active,(reduced?.25:1)*(1-THREE.MathUtils.smoothstep(Math.min(age,lead),.025,.115)));
+    if(returning && jump?.entrySign){
+        active.crossedAt=flight.skyTime-flight.hyperdriveFxProgress*GATE_SETTLE_SECONDS;
+        active.contact=jump.contact;
+    }
+    const age=flight.skyTime-(active.crossedAt??-Infinity);
+    // Restrict the join to the glass, including near its tapered rim.
+    const thickness=Math.min(.085,Math.max(0,1-eye.x*eye.x-eye.y*eye.y)*rise);
+    const skin=thickness>0?1-THREE.MathUtils.smoothstep(Math.abs(eye.z),.1*thickness,thickness):0;
+    u.skin.value=returning?skin*(1-THREE.MathUtils.smoothstep(age,.025,GATE_SETTLE_SECONDS)):armed?skin:0;
+    flight.gateCoversSky=u.skin.value===1;
+    const strength=reduced?.25:1;
+    if((armed || returning) && age>=0 && age<2.8){
+        // Re-arming from the system side turns the travel frame over.
+        const x=(active.contact?.[0]??0)*(!returning && sign>0?-1:1);
+        u.wave.value.set(x,active.contact?.[1]??0,age,strength*
+            THREE.MathUtils.smoothstep(age,0,.09)*(1-THREE.MathUtils.smoothstep(age,1.6,2.8)));
+    }else u.wave.value.set(0,0,0,0);
+    illuminate(active,strength*u.skin.value);
     mesh.visible=true;
-    flight.insideWormhole=(armed||release===0) && !u.membrane.value && active.distance<(radius*.99)**2;
 }

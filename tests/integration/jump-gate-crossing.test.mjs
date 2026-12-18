@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import {tutorialFixture} from '../helpers/tutorial.mjs';
 import {LOCATIONS} from '../../src/game/data.js';
 import {SpaceRenderer} from '../../src/game/render.js';
-import {GATE_APERTURE,gateOrientation,transferGatePose} from '../../src/game/gateGeometry.js';
+import {GATE_APERTURE,gateOrientation,gateTravelFrame,transferGatePose} from '../../src/game/gateGeometry.js';
 import {alignGateFrames,updateWormholes} from '../../src/game/wormhole.js';
 
 test('both approaches cross the visible opening and reject the surrounding frame',()=>{
@@ -17,8 +17,28 @@ test('both approaches cross the visible opening and reject the surrounding frame
         const base=new THREE.Vector3(...gate.position).addScaledVector(tangent,gate.radius*radial);
         save.player.prevPosition=base.clone().addScaledVector(normal,side*10).toArray();
         const after=base.clone().addScaledVector(normal,-side*10);
-        session.beginGalaxyGateTransition=(point,sign)=>point===gate && sign===-side;
+        session.beginGalaxyGateTransition=(point,sign,contact)=>{
+            const local=base.clone().sub(new THREE.Vector3(...gate.position))
+                .applyQuaternion(gateTravelFrame(gate,sign).invert()).divideScalar(gate.radius*GATE_APERTURE);
+            assert.ok(Math.hypot(contact[0]-local.x,contact[1]-local.y)<1e-8);
+            return point===gate && sign===-side;
+        };
         assert.equal(session.checkArmedGalaxyGateCrossing(after),expected,`side=${side}, radius=${radial}`);
+    }
+});
+
+test('a rearmed gate still rejects crossings during a race and drive recovery',()=>{
+    const gate=LOCATIONS['verge-meridian-point'];
+    const normal=new THREE.Vector3(...gate.position).normalize(),center=new THREE.Vector3(...gate.position);
+    for(const race of [false,true]){
+        const {session,save}=tutorialFixture('complete');
+        save.player.systemId=gate.systemId;
+        save.player.prevPosition=center.clone().addScaledVector(normal,-1).toArray();
+        session.armedJumpPointId=gate.id;session.setHyperdriveStatus=()=>{};
+        if(race)session.activeRace={};
+        else save.world.combatDriveReadyAt=save.world.time+1;
+        session.beginGalaxyGateTransition=()=>assert.fail('blocked crossing triggered a jump');
+        assert.equal(session.checkArmedGalaxyGateCrossing(center.clone().add(normal)),false);
     }
 });
 
@@ -37,7 +57,7 @@ test('the wormhole fits the clear aperture and faces its gameplay crossing axis'
     assert.ok(forward.distanceTo(new THREE.Vector3(...gate.position).normalize())<1e-9);
 });
 
-test('both armed faces keep the local sky until the crossing covers it and swell only on entry',()=>{
+test('both armed faces keep the shallow membrane throughout sphere entry',()=>{
     const gate=LOCATIONS['redwake-verge-point'],camera=new THREE.PerspectiveCamera();
     const targets=new Map([gate.systemId,gate.destinationSystemId].map(id=>[id,{texture:new THREE.CubeTexture()}]));
     const r=Object.assign(Object.create(SpaceRenderer.prototype),{
@@ -54,17 +74,16 @@ test('both armed faces keep the local sky until the crossing covers it and swell
         };
         r.armedJumpPointId=null;r.gateEnteredAt=undefined;
         pose(1.05);
-        assert.equal(u.membrane.value,0);
+        assert.equal(u.face.value,0);
         r.armedJumpPointId=gate.id;
         pose(1.05);
-        assert.equal(u.membrane.value,1);
+        assert.equal(u.face.value,1);
         assert.ok(u.accent.value.equals(new THREE.Color(gate.accent)));
         assert.equal(u.swell.value,0);
         assert.ok(Math.abs(u.eye.value.z-1.05)<1e-8);
         r.gateEnteredAt=r.skyTime-.12;
         pose(.85);
-        assert.ok(u.membrane.value>0 && u.membrane.value<1);
-        assert.equal(r.insideWormhole,false);
+        assert.equal(u.face.value,1);
         assert.ok(u.swell.value>.99);
         r.reducedHyperdriveMotion=true;
         pose(.85);
@@ -73,9 +92,10 @@ test('both armed faces keep the local sky until the crossing covers it and swell
         r.skyTime+=.7;
         pose(.6);
         assert.equal(u.swell.value,0);
-        assert.equal(u.membrane.value,0);
-        assert.equal(r.insideWormhole,true);
-        assert.equal(u.state.value.z,0,'a stationary ship must not start the crossing pulse');
+        assert.equal(u.face.value,1);
+        assert.ok(portal.scale.z<.21);
+        assert.equal(u.skin.value,0,'the near-plane join stays inside the caps');
+        assert.equal(u.wave.value.w,0,'a stationary ship must not start the crossing ripple');
     }
 });
 
@@ -123,7 +143,7 @@ test('the cockpit, drift and the entire ring agree across every charted route fr
     }
 });
 
-test('one depth-tested aperture covers the swap, then fades to the live scene ahead and home aft',()=>{
+test('the same depth-tested caps face home on arrival and carry the contact ripple past the settle',()=>{
     const from=LOCATIONS['verge-redwake-point'],to=LOCATIONS[from.destinationLocationId];
     const targets=new Map([from,to].map(g=>[g.systemId,{texture:new THREE.CubeTexture()}]));
     const camera=new THREE.PerspectiveCamera(70,844/390,.08,2e6);
@@ -135,41 +155,45 @@ test('one depth-tested aperture covers the swap, then fades to the live scene ah
     for(const point of [from,to])flight.createGenericLocation(point.id);
     const [a,b]=flight.jumpPointVisuals;
     const axis=new THREE.Vector3(...from.position).normalize();
-    flight.gateVelocity=axis.clone().multiplyScalar(90).toArray();
     camera.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,-1),axis);
     camera.rotateZ(.4);
     const u=a.portal.material.uniforms,w=b.portal.material.uniforms;
-    for(const [seconds,pulse] of [[-.25,0],[-.1,.5],[-.000001,1]]){
-        camera.position.fromArray(from.position).addScaledVector(axis,seconds*90);
-        updateWormholes(flight);
-        assert.ok(Math.abs(u.state.value.z-pulse)<1e-6);
-        assert.ok(flight.insideWormhole && a.portal.visible && !b.portal.visible);
-    }
-    const jump={entrySign:1,fromLocationId:from.id,toLocationId:to.id};
-    const p={position:from.position.slice(),rotation:camera.quaternion.toArray(),velocity:flight.gateVelocity};
+    camera.position.fromArray(from.position).addScaledVector(axis,-.00001);
+    updateWormholes(flight);
+    assert.ok(a.portal.visible && !b.portal.visible && u.skin.value>.999);
+    const jump={entrySign:1,fromLocationId:from.id,toLocationId:to.id,contact:[.4,-.23]};
+    const p={position:from.position.slice(),rotation:camera.quaternion.toArray(),velocity:[0,0,90]};
     transferGatePose(p,from,to,1);
     camera.position.fromArray(p.position);camera.quaternion.fromArray(p.rotation);
     flight.systemId=to.systemId;flight.armedJumpPointId=null;
     alignGateFrames(flight.jumpPointVisuals,jump);
-    const frame=progress=>{
-        flight.hyperdriveFxProgress=progress;
-        updateWormholes(flight,progress<1?jump:null,to.id);
+    const frame=age=>{
+        flight.skyTime=8+age;
+        flight.hyperdriveFxProgress=age/.3;
+        updateWormholes(flight,age<.3?jump:null,to.id);
         assert.ok(!a.portal.visible && b.portal.visible && b.frame.visible);
         assert.ok(b.portal.material.depthTest);
-        assert.equal(w.origin.value,targets.get(from.systemId).texture);
-        assert.equal(w.destination.value,targets.get(to.systemId).texture);
+        assert.deepEqual(b.portal.scale,a.portal.scale);
+        assert.equal(w.face.value,-1);
+        assert.equal(w.localSky.value,u.remoteSky.value);
+        assert.equal(w.remoteSky.value,u.localSky.value);
+        assert.ok(w.localFrame.value.equals(u.remoteFrame.value));
+        assert.ok(w.remoteFrame.value.equals(u.localFrame.value));
     };
     frame(0);
-    assert.equal(w.state.value.z,1);
-    for(const key of ['nearFrame','farFrame','viewToPath'])
-        u[key].value.elements.forEach((n,i)=>assert.ok(Math.abs(n-w[key].value.elements[i])<1e-8));
-    frame(5/18); // first draw even after a six-step catch-up
-    assert.equal(w.state.value.w,0);
-    frame(.6);
-    assert.ok(w.state.value.w>0 && w.state.value.w<1);
-    assert.equal(flight.insideWormhole,false);
+    assert.equal(w.skin.value,1);
+    u.viewToPath.value.elements.forEach((n,i)=>assert.ok(Math.abs(n-w.viewToPath.value.elements[i])<1e-8));
+    frame(.15);
+    assert.deepEqual(w.wave.value.toArray().slice(0,2),jump.contact);
+    assert.ok(w.wave.value.w>.99);
     camera.rotateY(Math.PI);
-    frame(1);
-    assert.equal(w.state.value.w,1);
+    frame(.6);
+    assert.equal(w.skin.value,0);
+    assert.ok(Math.abs(w.wave.value.z-.6)<1e-8);
     assert.equal(b.lit,false);
+    flight.reducedHyperdriveMotion=true;
+    frame(.65);
+    assert.equal(w.wave.value.w,.25);
+    frame(3);
+    assert.equal(w.wave.value.w,0);
 });

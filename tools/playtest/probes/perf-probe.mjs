@@ -408,9 +408,9 @@ try {
                             rt.syncRender(0,start);
                             if(enabled && ${scene==='hyperdrive'} && r.warpStreaks.material.uniforms.flow.value.y!==1)
                                 throw Error('Expected sustained travel at benchmark pose');
-                            if(enabled && ${scene==='gatecrossing'} && (!r.gateJump?.entrySign || !r.insideWormhole || r.hyperdriveFxProgress>1e-6))
-                                throw Error('Expected the covered destination on the crossing step');
-                            if(enabled && ${scene==='gateentry'||scene==='gateapproach'} && (!r.armedJumpPointId || r.insideWormhole!==${scene==='gateentry'}))
+                            if(enabled && ${scene==='gatecrossing'} && (!r.gateJump?.entrySign || !r.arrivalGateId || r.hyperdriveFxProgress>1e-6))
+                                throw Error('Expected the arrival gate on the crossing step');
+                            if(enabled && ${scene==='gateentry'||scene==='gateapproach'} && (!r.armedJumpPointId || (r.jumpPointVisuals.find(v=>v.portal.visible)?.portal.material.uniforms.eye.value.lengthSq()<1)!==${scene==='gateentry'}))
                                 throw Error('Incorrect side of the armed sphere at benchmark pose');
                             gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel);
                             if(i>=2)(enabled?on:off).push(performance.now()-start);

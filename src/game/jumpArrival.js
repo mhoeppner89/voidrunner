@@ -22,5 +22,4 @@ export function takeShipJumpArrival(ship, now) {
 
 // The player flies the approach. At the plane the system changes in one
 // step, then the ship coasts under its own momentum for 18 ticks.
-export const GATE_LENS_LEAD = .2;
 export const GATE_SETTLE_SECONDS = .3;

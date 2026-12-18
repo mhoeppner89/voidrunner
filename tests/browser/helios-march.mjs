@@ -93,6 +93,7 @@ try {
     assert.equal(await page.evaluate(() => __VOID_PRIVATEER__.launch()), true);
     await page.evaluate(async () => {
         const runtime = __VOID_PRIVATEER__.getRuntime();
+        const { GATE_APERTURE } = await import('./src/game/gateGeometry.js');
         const { LOCATIONS, hyperdriveArrivalRadius } = await import('./src/game/data.js');
         const { JUMP_ROUTES, SYSTEMS, getRoute, planRoute } = await import('./src/game/galaxy.js');
         const { stationModelOffsetZ, stationSurfaceDistance, stationVisualSurfaceRadius } = await import('./src/game/stationTraffic.js');
@@ -147,7 +148,7 @@ try {
                 const normal = runtime.jumpPointNormal(point, new Vector3());
                 const back = normal.clone().negate();
                 if (runtime.save.world.arrivalGateId === point.id) {
-                    stage(new Vector3(...point.position).addScaledVector(normal, 1010), back, 55);
+                    stage(new Vector3(...point.position).addScaledVector(normal, point.radius * GATE_APERTURE + 2), back, 55);
                     step();
                 }
                 stage(new Vector3(...point.position).addScaledVector(normal, 3), back, 55);
@@ -171,7 +172,7 @@ try {
                 if (fromGate) {
                     const gate = runtime.readyJumpPoint();
                     if (!gate) throw Error('The pilot is outside the arrival gate zone');
-                    // The gate stays inhibited until we leave its activation zone.
+                    // The gate stays inhibited through the emergence drift inside the aperture sphere.
                     step();
                     if (runtime.armedJumpPointId) throw Error('The inbound gate re-armed on arrival');
                 }

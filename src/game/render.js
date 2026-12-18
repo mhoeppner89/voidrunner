@@ -5688,7 +5688,7 @@ export class SpaceRenderer {
         this.observerPlacementPlane.constant = -planeY;
         return this.raycaster.ray.intersectPlane(this.observerPlacementPlane, out) ?? undefined;
     }
-    setHyperdriveFx(fx, progress, dt = 0, jump, arrivalGateId, velocity) {
+    setHyperdriveFx(fx, progress, dt = 0, jump, arrivalGateId) {
         const state = fx || 'none';
         if (state !== this.hyperdriveFxState) this.hyperdriveFxPhase = 0;
         if (Number.isFinite(dt)) this.hyperdriveFxPhase += dt;
@@ -5703,7 +5703,6 @@ export class SpaceRenderer {
             this.hyperdriveFxPhase,Number.isFinite(dt)?dt:0,this.reducedHyperdriveMotion);
         if (jump?.entrySign && this.gateJump !== jump) alignGateFrames(this.jumpPointVisuals,jump);
         this.gateJump = jump;
-        this.gateVelocity = velocity;
         this.arrivalGateId = arrivalGateId;
     }
     updateObserverCamera(center, zoom, dt = 0) {
@@ -6745,9 +6744,9 @@ export class SpaceRenderer {
         }
     }
     drawFlightScene() {
-        // The entire sky is behind the opaque mouth. Keep nearby hulls,
+        // Skip sky overdraw only inside the fully opaque join. Keep nearby hulls,
         // frame geometry and ordnance on their usual depth-tested path.
-        const hideSky=this.insideWormhole && this.skyRoot.visible;
+        const hideSky=this.gateCoversSky && this.skyRoot.visible;
         if(hideSky)this.skyRoot.visible=false;
         try {
             if (!this.turretMeshes?.size) return this.renderer.render(this.scene, this.camera);
@@ -6831,11 +6830,9 @@ export class SpaceRenderer {
             root.add(mesh);
         }
         this.departureHulls=undefined;
-        for(const membrane of [false,true]){
-            const mouth=createWormhole(LOCATIONS['verge-meridian-point'],membrane);
-            mouth.visible=true;
-            root.add(mouth);
-        }
+        const mouth=createWormhole(LOCATIONS['verge-meridian-point']);
+        mouth.visible=true;
+        root.add(mouth);
         const streaks=createWarpStreaks(this.touchDevice);
         streaks.visible=true;
         root.add(jumpRipple(0x9adaff),streaks);
@@ -7895,9 +7892,7 @@ export class SpaceRenderer {
             this.azureRingSurface.visible = ringWeight < 1;
             this.azureRingSurface.material.uniforms.uPlaneWeight.value = 1 - ringWeight;
         }
-        // The opaque throat already shades its halo analytically. Avoid
-        // downsampling and blurring the same highlight a second time.
-        const bloomOn = this.bloomEnabled() && !this.insideWormhole;
+        const bloomOn = this.bloomEnabled() && !this.gateCoversSky;
         // An existing bloom pipeline can resolve the same HDR scene with
         // strength zero. Keep using its colour and depth buffers on Low.
         if (!bloomOn && !ringWeight && !this.bloomSceneTarget) {

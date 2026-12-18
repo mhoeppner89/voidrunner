@@ -4,7 +4,8 @@ import { Vector3, Quaternion } from 'three';
 import { GameSession } from '../../src/game/game.js';
 import { GameUI } from '../../src/game/ui.js';
 import { LOCATIONS, hyperdriveArrivalRadius } from '../../src/game/data.js';
-import { createNewSave } from '../../src/game/save.js';
+import { createNewSave, hydrateSave } from '../../src/game/save.js';
+import { GATE_APERTURE } from '../../src/game/gateGeometry.js';
 import { knownMarketQuotes, quoteCommodityTrade } from '../../src/game/economy.js';
 import { getTutorialQuest } from '../../src/game/tutorialCampaign.js';
 import { setLanguage } from '../../src/game/i18n.js';
@@ -138,7 +139,14 @@ test('a loaded Hestia must fly through the armed gate before the destination loc
     const atRange = d => new Vector3(...gate.position).addScaledVector(new Vector3(...gate.position).normalize(), d);
     assert.equal(s.readyJumpPoint(atRange(999))?.id, gate.id);
     assert.equal(s.readyJumpPoint(atRange(1002)), undefined);
-    const sounds=[];
+    const sounds=[],arrivals=[];
+    let raids=0;
+    s.spawnJumpPointPirates=()=>{raids++;return false;};
+    const tutorial=s.handleTutorialEvent.bind(s);
+    s.handleTutorialEvent=(event,payload)=>{
+        if(event==='system-arrived')arrivals.push(payload.locationId);
+        return tutorial(event,payload);
+    };
     s.audio.play=id=>sounds.push({id,time:s.save.world.time,range:new Vector3(...p.position).distanceTo(center)});
     const seconds = approach(s, gate, () => !s.galaxyJump);
     assert.ok(seconds > 7 && seconds < 10, seconds);
@@ -158,6 +166,9 @@ test('a loaded Hestia must fly through the armed gate before the destination loc
     assert.ok(cue[0].range<=gate.radius*.515 && cue[0].range>gate.radius*.515-2);
     assert.ok(cue[0].time<s.galaxyJump.startedAt);
     assert.equal(p.systemId,arrival.systemId);
+    assert.equal(raids,0);
+    assert.deepEqual(arrivals,[]);
+    s.save.world.memoryArrival={at:Infinity};
     assert.equal(s.save.world.pendingJump.toLocationId,arrival.id);
     const startDistance=axial(),velocity=p.velocity.slice();
     assert.ok(startDistance<=0 && startDistance>-2);
@@ -175,20 +186,59 @@ test('a loaded Hestia must fly through the armed gate before the destination loc
     assert.equal(s.galaxyJump,null);
     assert.equal(s.autopilot,false);
     assert.equal(s.save.world.pendingJump,null);
+    assert.equal(raids,1);
+    assert.deepEqual(arrivals,[arrival.id]);
+    assert.notEqual(s.save.world.memoryArrival?.at,Infinity,'the new system replaces the old memory schedule');
     assert.equal(sounds.filter(c=>c.id==='hyperDrop').length,0,'the crossing carries the arrival');
     assert.equal(p.navTargetId, 'march-breakwater-bastion');
     assert.equal(p.currentTargetId, p.navTargetId);
     s.updateSimulation(step,{});
     assert.match(s.hyperdriveStatus,/JUMP COMPLETE|SPRUNG ABGESCHLOSSEN/);
     assert.equal(s.armedJumpPointId,null);
-    assert.equal(s.startGalaxyJump(arrival),false,'a manual command cannot bypass the lockout');
+    assert.equal(s.startGalaxyJump(arrival),false,'still inside the arrival aperture');
     assert.ok(!sounds.some(c=>c.id==='hyperSpool'));
-    p.position=origin.clone().addScaledVector(axis,-1005).toArray();
-    s.updateSimulation(step,{});
+    const radius=arrival.radius*GATE_APERTURE;
+    for(let i=0;i<600 && !s.armedJumpPointId;i++){
+        s.updateSimulation(step,{throttleSet:1});
+        assert.equal(p.systemId,arrival.systemId,'emergence drift must never jump');
+        assert.equal(s.galaxyJump,null);
+        if(new Vector3(...p.position).distanceTo(origin)<=radius)
+            assert.equal(s.armedJumpPointId,null);
+    }
     assert.equal(s.save.world.arrivalGateId,undefined);
-    p.position=origin.clone().addScaledVector(axis,-995).toArray();
-    s.updateSimulation(step,{});
     assert.equal(s.armedJumpPointId,arrival.id);
+    assert.ok(Math.abs(axial())<radius+2,'re-arm on the first step clear of the sphere');
+    assert.equal(sounds.filter(c=>c.id==='gateCross').length,1);
+
+    // Turn the pilot straight back at the first opportunity. Let the
+    // normal fixed-step crossing and arrival handlers do both transfers.
+    new Quaternion().setFromUnitVectors(new Vector3(0,0,-1),axis).toArray(p.rotation);
+    axis.clone().multiplyScalar(50).toArray(p.velocity);
+    p.angularVelocity.fill(0);
+    for(let i=0;i<600 && !s.galaxyJump;i++)s.updateSimulation(step,{throttleSet:1});
+    assert.equal(p.systemId,gate.systemId);
+    assert.equal(s.galaxyJump.toLocationId,gate.id);
+    for(let i=0;i<18;i++)s.updateSimulation(step,{});
+    assert.equal(s.galaxyJump,null);
+    assert.equal(s.save.world.arrivalGateId,gate.id);
+    assert.equal(sounds.filter(c=>c.id==='gateCross').length,2);
+    assert.equal(raids,2);
+    assert.deepEqual(arrivals,[arrival.id,gate.id]);
+});
+
+test('saved arrival protection expires on either side of the aperture, including before the first tick',()=>{
+    const gate=LOCATIONS['verge-meridian-point'];
+    const direction=new Vector3(...gate.position).normalize();
+    for(const side of [-1,1])for(const extra of [-.01,.01]){
+        const s=docked(), save=s.save;
+        save.player.dockedAt=undefined;
+        save.player.position=new Vector3(...gate.position)
+            .addScaledVector(direction,side*(gate.radius*GATE_APERTURE+extra)).toArray();
+        save.world.arrivalGateId=gate.id;
+        s.save=hydrateSave(save);
+        assert.equal(s.startGalaxyJump(gate),extra>0);
+        assert.equal(s.save.world.arrivalGateId,extra>0?undefined:gate.id);
+    }
 });
 
 for (const id of ['vesper', 'azure']) test(id + ' has a roughly 15 second glide including braking', async () => {
