@@ -40,6 +40,8 @@ The 0.8.2ph suite passed all 1,388 checks.
 
 On the combined review build `98d5201b`, the pinned pre-fleet raid test in `tests/integration/fleet.test.mjs` can stop with `Missing port raid` before it exercises save restoration. At Cinderfall the formation search can exhaust its 1 ms allowance on the first candidate and schedule a retry for 100.5 s. The fixture checks for a raid immediately at 100 s. This also reproduced with the original transit code.
 
+The Thunderhead arrival in `tests/integration/career-arrivals.test.mjs` can also get no formation on its first call. The single test failed at `assert.ok(entry)` with both the original `b5cefe87` runtime and the revised gate. All 12 arrival cases passed together, as did the full suite on a second run. The fixture checks the first search result without a retry.
+
 Browser, fixed in 0.8.2ph: `controller.mjs` asserted the long-gone 0.8.2of title version (now any 0.8.x build), and `menu-clarity.mjs` failed on the desktop concourse's sideways overflow (the composite canvas is now clipped by its host). Browser: `tests/browser/space-pickups.mjs` is stale (found in 0.8.2pg). Its exploration-review scene `convoy` was renamed `distress-convoy` and the convoy choice it presses is no longer shown on that scene; the test needs the current distress flow. It also requires `node tools/playtest/exploration-review.mjs` to have generated `output/exploration-review/`.
 
 Browser: `tests/browser/story-menus.mjs` expects Mara's post-reactor line to mention an "Abbauauftrag"; since the first-combat dialogue revision (`abc1744`) the line reads "… ich habe einen Auftrag für uns." The test needs the current wording (found in 0.8.2pk; layout unaffected).

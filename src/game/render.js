@@ -4944,6 +4944,7 @@ export class SpaceRenderer {
     }
     setArmedJumpPoint(id) {
         this.armedJumpPointId = id;
+        this.gateEnteredAt = undefined;
         this.queuedStationGate = LOCATIONS[id];
         if (id && this.gateSkies) this.gateSkies.prepare(LOCATIONS[id]);
     }
@@ -6830,11 +6831,14 @@ export class SpaceRenderer {
             root.add(mesh);
         }
         this.departureHulls=undefined;
-        const mouth=createWormhole(LOCATIONS['verge-meridian-point']);
-        mouth.visible=true;
+        for(const membrane of [false,true]){
+            const mouth=createWormhole(LOCATIONS['verge-meridian-point'],membrane);
+            mouth.visible=true;
+            root.add(mouth);
+        }
         const streaks=createWarpStreaks(this.touchDevice);
         streaks.visible=true;
-        root.add(jumpRipple(0x9adaff),mouth,streaks);
+        root.add(jumpRipple(0x9adaff),streaks);
         // The lens captures point-source brightness in vertex alpha. Compile
         // that PointsMaterial variant before the first Acheron sky capture.
         const stars=this.skyRoot?.children.find(child=>child.isPoints);

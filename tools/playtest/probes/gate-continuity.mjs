@@ -6,6 +6,52 @@ import {writeFile} from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
 import assert from 'node:assert/strict';
 
+// Draw only the membrane. The metal can hide a detached edge, particularly
+// at 88°. Compare the alpha mask with rays through the two physical caps.
+async function outsideContinuity(page,dir) {
+    const trace=await page.evaluate(async()=>{
+        const T=await import('three');
+        const {captures}=await import('./transit.js');
+        const {GATE_APERTURE}=await import('/src/game/gateGeometry.js');
+        const {LOCATIONS}=await import('/src/game/data.js');
+        const r=document.querySelector('iframe').contentWindow.__VOID_PRIVATEER__.getRuntime().renderer;
+        const gl=r.renderer,h=180,w=2*Math.round(h*r.camera.aspect/2);
+        const target=new T.WebGLRenderTarget(w,h),pixels=new Uint8Array(w*h*4);
+        const rows=[],alpha=gl.getClearAlpha();
+        try {
+            for(const view of Object.values(captures).filter(name=>/^(front|back)-/.test(name))){
+                window.reviewMoment(view);
+                const gate=r.jumpPointVisuals.find(v=>v.portal.visible);
+                if(!gate || r.insideWormhole)throw Error('Missing exterior at '+view);
+                gl.setRenderTarget(target);gl.setClearAlpha(0);gl.clear();
+                gl.render(gate.portal,r.camera);
+                gl.readRenderTargetPixels(target,0,0,w,h,pixels);
+                gl.setRenderTarget(null);
+                const radius=LOCATIONS[gate.id].radius*GATE_APERTURE;
+                const center=gate.landmark.getWorldPosition(new T.Vector3());
+                const axis=gate.landmark.getWorldDirection(new T.Vector3());
+                const cap=sign=>new T.Sphere(center.clone().addScaledVector(axis,sign*2.4*radius),2.6*radius);
+                const a=cap(1),b=cap(-1),ray=new T.Ray(r.camera.position),hit=new T.Vector3();
+                let expected=0,missing=0,spill=0;
+                for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+                    ray.direction.set((2*x+1)/w-1,(2*y+1)/h-1,.5).unproject(r.camera).sub(ray.origin).normalize();
+                    const inside=ray.intersectSphere(a,hit)&&b.containsPoint(hit) || ray.intersectSphere(b,hit)&&a.containsPoint(hit);
+                    const lit=pixels[(y*w+x)*4+3]>0;
+                    if(inside){expected++;if(!lit)missing++;}
+                    else if(lit)spill++;
+                }
+                rows.push({view,expected,missing,spill});
+            }
+        }finally{gl.setRenderTarget(null);gl.setClearAlpha(alpha);target.dispose();}
+        return rows;
+    });
+    await writeFile(dir+'/outside.json',JSON.stringify(trace,null,2));
+    assert.ok(trace.length>=10);
+    for(const row of trace)assert.ok(row.expected>0 && row.spill+row.missing<=Math.max(4,row.expected*.002),
+        dir+' incorrect membrane silhouette '+JSON.stringify(row));
+    console.log(dir,trace.length,'exterior masks passed');
+}
+
 // Measure the sky behind the frame as well. At the swap the metal can hide
 // the whole join between the two hemispheres from a sideways camera.
 export async function lensContinuity(page,dir) {
@@ -72,7 +118,10 @@ export async function lensContinuity(page,dir) {
 }
 
 export async function gateContinuity(page,dir,view) {
-    if(view==='pass')await lensContinuity(page,dir);
+    if(view==='pass'){
+        await outsideContinuity(page,dir);
+        await lensContinuity(page,dir);
+    }
     const trace=await page.evaluate(async view=>{
         const T=await import('three');
         const {passSeconds,approachSeconds,firstTick,lastTick}=await import('./transit.js');

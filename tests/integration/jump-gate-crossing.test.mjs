@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import {tutorialFixture} from '../helpers/tutorial.mjs';
 import {LOCATIONS} from '../../src/game/data.js';
 import {SpaceRenderer} from '../../src/game/render.js';
-import {gateOrientation,transferGatePose} from '../../src/game/gateGeometry.js';
+import {GATE_APERTURE,gateOrientation,transferGatePose} from '../../src/game/gateGeometry.js';
 import {alignGateFrames,updateWormholes} from '../../src/game/wormhole.js';
 
 test('both approaches cross the visible opening and reject the surrounding frame',()=>{
@@ -35,6 +35,48 @@ test('the wormhole fits the clear aperture and faces its gameplay crossing axis'
     assert.equal(visual.portal.raycast(),undefined);
     const forward=new THREE.Vector3(0,0,1).applyQuaternion(root.quaternion);
     assert.ok(forward.distanceTo(new THREE.Vector3(...gate.position).normalize())<1e-9);
+});
+
+test('both armed faces keep the local sky until the crossing covers it and swell only on entry',()=>{
+    const gate=LOCATIONS['redwake-verge-point'],camera=new THREE.PerspectiveCamera();
+    const targets=new Map([gate.systemId,gate.destinationSystemId].map(id=>[id,{texture:new THREE.CubeTexture()}]));
+    const r=Object.assign(Object.create(SpaceRenderer.prototype),{
+        gateSkies:{current:()=>true,targets},camera,systemId:gate.systemId,skyTime:8,
+        jumpPointVisuals:[],radialTexture:()=>new THREE.Texture(),
+    });
+    r.createJumpPointVisual(gate.id,gate,new THREE.Color(gate.accent),new THREE.Color(gate.secondary),()=>.5);
+    const {portal}=r.jumpPointVisuals[0],u=portal.material.uniforms;
+    const axis=new THREE.Vector3(...gate.position).normalize();
+    for(const sign of [-1,1]){
+        const pose=distance=>{
+            camera.position.fromArray(gate.position).addScaledVector(axis,sign*distance*gate.radius*GATE_APERTURE);
+            updateWormholes(r);
+        };
+        r.armedJumpPointId=null;r.gateEnteredAt=undefined;
+        pose(1.05);
+        assert.equal(u.membrane.value,0);
+        r.armedJumpPointId=gate.id;
+        pose(1.05);
+        assert.equal(u.membrane.value,1);
+        assert.ok(u.accent.value.equals(new THREE.Color(gate.accent)));
+        assert.equal(u.swell.value,0);
+        assert.ok(Math.abs(u.eye.value.z-1.05)<1e-8);
+        r.gateEnteredAt=r.skyTime-.12;
+        pose(.85);
+        assert.ok(u.membrane.value>0 && u.membrane.value<1);
+        assert.equal(r.insideWormhole,false);
+        assert.ok(u.swell.value>.99);
+        r.reducedHyperdriveMotion=true;
+        pose(.85);
+        assert.equal(u.swell.value,0);
+        r.reducedHyperdriveMotion=false;
+        r.skyTime+=.7;
+        pose(.6);
+        assert.equal(u.swell.value,0);
+        assert.equal(u.membrane.value,0);
+        assert.equal(r.insideWormhole,true);
+        assert.equal(u.state.value.z,0,'a stationary ship must not start the crossing pulse');
+    }
 });
 
 test('the cockpit, drift and the entire ring agree across every charted route from both faces',()=>{

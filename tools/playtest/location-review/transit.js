@@ -13,6 +13,8 @@ const views={
 export const gateViews=Object.keys(views);
 export const approachSeconds=6, insideSeconds=2.8;
 export const passSeconds=approachSeconds+4;
+const turnSeconds=6, sideApproach=turnSeconds+insideSeconds;
+const outside={};
 export const firstTick=-Math.round((insideSeconds+1.5)*60), lastTick=Math.round((GATE_SETTLE_SECONDS+1.5)*60);
 const phases={
     'Spool':['wind-up',2,.76], 'Engage':['engage',.38,.42], 'Travel':['travel',2,.57],
@@ -27,6 +29,12 @@ const labels={pass:'Full gate passage',aft:'Rear view through the gate',side:'Si
     right:'Right side',up:'Looking up',down:'Looking down',oblique:'Oblique view',quarter:'Rear quarter',banked:'Banked view'};
 for(const name of gateViews){
     paths[labels[name]]=[name,name];pathSeconds[labels[name]]=passSeconds;
+}
+paths['Side approach']=['approach','approach'];pathSeconds['Side approach']=sideApproach+4;
+for(const face of ['front','back'])for(const [degrees,distance] of [[0,700],[30,700],[55,600],[75,500],[75,250],[88,900]]){
+    const name=face+'-'+degrees+'-'+distance;
+    outside[name]={angle:degrees*Math.PI/180,distance,sign:face==='front'?1:-1};
+    phases['Outside · '+face+' '+degrees+'° · '+distance]=[name,5,.5];
 }
 paths['Full hyperdrive']=['drive','drive'];pathSeconds['Full hyperdrive']=4.98;
 for(const [label,[name,seconds,fraction]] of Object.entries(phases)){
@@ -43,7 +51,7 @@ export async function makeCamera(rt) {
     rt.ui.setCockpitShip(p.shipId);
     await rt.ui.cockpitArtwork?.ready;
     rt.ui.cockpitArtwork?.invalidate();
-    const axis=new Vector3(), position=new Vector3(), q=new Quaternion();
+    const axis=new Vector3(), position=new Vector3(), q=new Quaternion(), tangent=new Vector3();
     let gate,exit,jump;
     rt.deploymentRemaining=0;rt.deploymentDropUntil=0;
     return (phase,_to,f=0,seconds=0,route='verge-meridian-point',speed=1)=>{
@@ -52,12 +60,14 @@ export async function makeCamera(rt) {
             jump={entrySign:1,fromLocationId:gate.id,toLocationId:exit.id,fromSystemId:gate.systemId,toSystemId:exit.systemId};
             r.gateSkies?.prepare(gate);
         }
-        const view=views[phase];
+        const view=views[phase], fixed=outside[phase], turning=phase==='approach';
+        if(fixed)phase='armed';
         // 6 s from arming to the plane at constant speed. Live flight
         // controls that interval, only the last 0.3 s is on a fixed clock.
-        let time=view?seconds-approachSeconds:phase==='crossing'?f*(GATE_LENS_LEAD+GATE_SETTLE_SECONDS)-GATE_LENS_LEAD:
+        let time=turning?seconds-sideApproach:view?seconds-approachSeconds:phase==='crossing'?f*(GATE_LENS_LEAD+GATE_SETTLE_SECONDS)-GATE_LENS_LEAD:
             phase==='entry'?(f-1)*approachSeconds:undefined;
         if(Math.abs(time)<1e-8)time=0;
+        if(Math.abs(time-GATE_SETTLE_SECONDS)<1e-8)time=GATE_SETTLE_SECONDS;
         if(time!==undefined)phase=time<0?'entry':time<GATE_SETTLE_SECONDS?'crossing':'clear';
         if(phase==='drive'){
             if(seconds<2){phase='wind-up';f=seconds/2;}
@@ -76,8 +86,23 @@ export async function makeCamera(rt) {
             time!==undefined?-time*velocity:500;
         const start=phase==='wake'?exit:gate;
         axis.fromArray(start.position).normalize();
-        position.fromArray(start.position).addScaledVector(axis,-range);
+        position.fromArray(start.position);
         q.setFromUnitVectors(nose,axis);
+        if(fixed){
+            tangent.set(0,1,0).cross(axis).normalize();
+            axis.multiplyScalar(fixed.sign*Math.cos(fixed.angle)).addScaledVector(tangent,-Math.sin(fixed.angle));
+            position.addScaledVector(axis,-fixed.distance);
+            q.setFromUnitVectors(nose,axis);
+        }else if(turning && time < -insideSeconds){
+            // Start 69° off axis. Follow the centre with the nose while
+            // rounding the pylons, joining the straight run at sphere entry.
+            const s=(-time-insideSeconds)/turnSeconds;
+            const lateral=850*s*s*(2-s), depth=velocity*(insideSeconds+1-(1-s)**6);
+            tangent.set(1,0,0).applyQuaternion(q);
+            position.addScaledVector(axis,-depth).addScaledVector(tangent,lateral);
+            q.multiply(look(Math.atan2(lateral,depth)));
+            axis.multiplyScalar((1-s)**5).addScaledVector(tangent,-850*s*(4-3*s)/(turnSeconds*velocity));
+        }else position.addScaledVector(axis,-range);
         if(view)q.multiply(view);
         position.toArray(p.position);q.toArray(p.rotation);
         axis.multiplyScalar(time!==undefined?velocity:0).toArray(p.velocity);
@@ -107,6 +132,7 @@ export async function makeCamera(rt) {
         r.warpStreaks.material.uniforms.flow.value.x=(drift*speed*.79*(r.reducedHyperdriveMotion?.22:1))%1;
         r.warpStreaks.quaternion.copy(q);
         r.skyTime=seconds;
+        r.gateEnteredAt=time>=-insideSeconds?seconds-time-insideSeconds:undefined;
         for(const v of r.jumpPointVisuals){
             if(v.id===gate.id || v.id===exit.id)v.spinner.rotation.z=seconds*.24+Math.min(seconds,approachSeconds)*1.51;
         }
