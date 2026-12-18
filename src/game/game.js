@@ -1,4 +1,4 @@
-import {locationCharted, locationTargetable, targetIdsForSystem} from './locationTargets.js';
+import {locationCharted, locationTargetable, resolveLocationId, targetIdsForSystem} from './locationTargets.js';
 import {beginLootStep, placePickup, placeWreck} from './lootSeparation.js';
 import {launchCargo, pickupReady, stepLaunch} from './pickupLaunch.js';
 import {startFleet} from './careerFleet.js';
@@ -4591,8 +4591,8 @@ export class GameSession extends FieldCollision {
             // Predictive drop: settle exactly on the arrival sphere this frame instead of
             // overshooting it by up to a full frame step at 50000 u/s cruise.
             const nav = this.hyperdriveDestination();
-            const arrivalRadius = hyperdriveArrivalRadius(nav);
-            const navPos = this.tmpD.set(nav.position[0], nav.position[1], nav.position[2]);
+            const arrivalRadius = nav.surfaceArrival ? 0 : hyperdriveArrivalRadius(nav);
+            const navPos = this.tmpD.fromArray(nav.surfaceArrival ?? nav.position);
             const approach = position.distanceTo(navPos);
             // Include the arrival tolerance below for gates too. Otherwise a
             // last step within ten units skips the aperture alignment.
@@ -4606,7 +4606,13 @@ export class GameSession extends FieldCollision {
                 // instead of snapping through the ring and turning around.
                 if (nav.kind === 'jump-point' && !nav.discoveryRouteId && this.tmpF.copy(position).sub(navPos).dot(outward) < 0)
                     outward.negate();
-                if (nav.kind === 'field' || nav.kind === 'graveyard' || nav.kind === 'rings')
+                if (nav.surfaceArrival) {
+                    position.copy(navPos);
+                    outward.fromArray(nav.surfaceNormal);
+                    orientation.setFromUnitVectors(FORWARD, this.tmpF.copy(outward).negate());
+                    this.ensurePlayerEntryClearance(position, nav.id, outward);
+                }
+                else if (nav.kind === 'field' || nav.kind === 'graveyard' || nav.kind === 'rings')
                     this.setFieldEntryPosition(position, nav.id, outward, orientation);
                 else {
                     position.copy(navPos).addScaledVector(outward, arrivalRadius + (nav.kind === 'jump-point' ? 0 : 8));
@@ -4645,7 +4651,7 @@ export class GameSession extends FieldCollision {
         const np = nav.position;
         const navDistance = Math.hypot(position.x - np[0], position.y - np[1], position.z - np[2]);
         const arrivalRadius = hyperdriveArrivalRadius(nav);
-        if (this.autopilot && (hyperdriveDropped || navDistance <= arrivalRadius + 10)) {
+        if (this.autopilot && (hyperdriveDropped || !nav.surfaceArrival && navDistance <= arrivalRadius + 10)) {
             hyperdriveArrived = true;
             if (!hyperdriveDropped) {
                 const outward = this.tmpD.copy(position).sub(this.tmpE.set(nav.position[0], nav.position[1], nav.position[2])).normalize();
@@ -4699,10 +4705,11 @@ export class GameSession extends FieldCollision {
     }
     steerAutopilot(position, orientation, angularVelocity, dt) {
         const nav = this.hyperdriveDestination();
-        const desired = this.tmpD.set(nav.position[0], nav.position[1], nav.position[2]).sub(position).normalize();
-        // Local survey hops follow the clear line checked at engagement.
-        // Low-speed avoidance would bend that line into adjacent wreckage.
-        if(nav.kind!=='waypoint'){
+        const desired = this.tmpD.fromArray(nav.surfaceArrival ?? nav.position).sub(position).normalize();
+        // Follow the exact line checked at engagement for survey hops and
+        // fixed orbital drops. A small drift can clip wreckage or the limb.
+        const direct = nav.kind === 'waypoint' || nav.surfaceArrival;
+        if(!direct){
             const avoidance = this.getAvoidanceVector(position, desired, 65);
             desired.add(avoidance.multiplyScalar(0.85)).normalize();
         }
@@ -4716,7 +4723,7 @@ export class GameSession extends FieldCollision {
         this.tmpQ2.setFromRotationMatrix(this.tmpM4.makeBasis(right, up, this.tmpG.copy(desired).negate()));
         // At cruise speed a widening miss can turn into an endless orbit.
         // Reacquire the approach line before it leaves the forward cone.
-        if (this.hyperdriveFx === 'active' && (nav.kind === 'waypoint'
+        if (this.hyperdriveFx === 'active' && (direct
             || this.tmpG.copy(FORWARD).applyQuaternion(orientation).dot(desired) < .98))
             orientation.copy(this.tmpQ2);
         else orientation.slerp(this.tmpQ2, 1 - Math.exp(-1.15 * dt));
@@ -7138,6 +7145,7 @@ export class GameSession extends FieldCollision {
         return {kind:'location',id:location.id,position:location.position,name:location.name};
     }
     localNavigationTarget(destinationId) {
+        destinationId = resolveLocationId(destinationId, this.save);
         const destination = LOCATIONS[destinationId];
         if (!locationTargetable(destination, this.save))
             return undefined;
@@ -7156,6 +7164,7 @@ export class GameSession extends FieldCollision {
         };
     }
     plotSystemRoute(systemId, destinationId = null, { deferLock = false } = {}) {
+        destinationId = resolveLocationId(destinationId, this.save);
         if (!hasSystem(systemId) || (destinationId && !locationTargetable(LOCATIONS[destinationId], this.save)))
             return false;
         const plan = planRoute({systemId:this.save.player.systemId}, destinationId ?? {systemId}, {discoveredRouteIds:this.save.world.discoveredRouteIds});
@@ -7214,7 +7223,7 @@ export class GameSession extends FieldCollision {
         if (kind === 'location') {
             if (!Object.prototype.hasOwnProperty.call(LOCATIONS, id))
                 return;
-            const locationId = id;
+            const locationId = resolveLocationId(id, this.save);
             const location = LOCATIONS[locationId];
             if (!locationTargetable(location, this.save)) return;
             if (location.systemId !== this.save.player.systemId) {
@@ -8100,13 +8109,14 @@ export class GameSession extends FieldCollision {
             return { message: t('Ship not aligned with jump target.'), kind: 'warning', duration: 3800 };
         // We stop at the arrival shell, not at the station/planet core or
         // field center. Obstacles beyond that shell cannot obstruct this leg.
-        const pathEnd = toNav.multiplyScalar(Math.max(0, 1 - arrivalRadius / toNav.length())).add(player);
+        const pathEnd = nav.surfaceArrival ? vec(nav.surfaceArrival)
+            : toNav.multiplyScalar(Math.max(0, 1 - arrivalRadius / toNav.length())).add(player);
         // The local obstacle grid only knows the active instance. A long leg
         // can cross a different planet before that planet's collision loads.
         const center = new THREE.Vector3();
         for (const id of navLocationIdsForSystem(this.save.player.systemId)) {
             const body = LOCATIONS[id];
-            if (body.kind !== 'planet' || !(body.bodyKind || body.dockRadius)) continue;
+            if (body.kind !== 'planet' || body.surfaceHostId || !(body.bodyKind || body.dockRadius)) continue;
             center.fromArray(body.position);
             const radius = this.locationCollisionRadius(body);
             if (player.distanceToSquared(center) > radius * radius &&
@@ -10829,6 +10839,18 @@ export class GameSession extends FieldCollision {
         const orientation = this.tmpQ.set(ship.rotation[0], ship.rotation[1], ship.rotation[2], ship.rotation[3]);
         const leg = waypoint ?? ship.destination;
         let destination = leg ? this.tmpD.fromArray(leg) : undefined;
+        // Ordinary terrain avoidance turns shuttles away from the ground
+        // before touchdown. Settle the last 80 units at landing speed.
+        const surfaceApproach = ship.task?.kind === 'scheduled'
+            ? ship.schedule.phase === 'approach' && ship.schedule.berth?.surfacePad
+            : (ship.task?.kind === 'trade' || ship.task?.kind === 'smuggle') && LOCATIONS[ship.task.port]?.surfaceHostId;
+        if (!waypoint && surfaceApproach && destination && position.distanceToSquared(destination) < 80 ** 2) {
+            velocity.subVectors(destination,position).multiplyScalar(.55).clampLength(0,15);
+            position.addScaledVector(velocity,dt);
+            tupleInto(ship.position,position);
+            tupleInto(ship.velocity,velocity);
+            return;
+        }
         const inFormation = ship.formationPoint && leg === ship.formationPoint;
         if (!waypoint && !inFormation && (!destination || position.distanceTo(destination) < 30)) {
             if (ship.seekClearSpace) {
@@ -15396,6 +15418,7 @@ export class GameSession extends FieldCollision {
         for (const m of this.save.activeMissions) if (m.plan || m.authored) delete m.escapedVisit;
         this.save.world.combatDriveReadyAt = this.save.player.snaredUntil = 0;
         this.save.player.dockedAt = locationId;
+        if (LOCATIONS[locationId].surfaceHostId) this.save.player.position = [...LOCATIONS[locationId].position];
         this.lostTargetId = undefined;
         this.save.player.lastDockedAt = locationId;
         this.save.player.velocity = [0, 0, 0];
@@ -15514,12 +15537,10 @@ export class GameSession extends FieldCollision {
                 this.departureClearance = undefined;
                 const center = vec(location.position);
                 const launchDistance = (location.dockRadius ?? location.radius * 1.7) + 8;
-                const host = LOCATIONS[location.surfaceHostId];
-                // Surface ports use an atmospheric entry above the globe.
-                // Leave radially so the live cockpit points out of that globe.
+                // Depart straight up from a pad, clear of the host and orbital lifts.
                 const obstacleRadius = location.kind === 'planet' ? location.radius + 60 : location.radius * 0.73;
-                const others = host ? [] : this.chartedLocationIds().filter((id) => id !== locationId);
-                let direction = host ? center.clone().sub(vec(host.position)).normalize() : center.clone().normalize();
+                const others = location.surfaceNormal ? [] : this.chartedLocationIds().filter((id) => id !== locationId);
+                let direction = location.surfaceNormal ? vec(location.surfaceNormal) : center.clone().normalize();
                 if (direction.lengthSq() < 0.1)
                     direction.set(0, 0, 1);
                 let bestCount = -1;
@@ -15610,6 +15631,7 @@ export class GameSession extends FieldCollision {
     }
 
     setNav(locationId, options = {}) {
+        locationId = resolveLocationId(locationId, this.save);
         if (!locationTargetable(LOCATIONS[locationId], this.save) || LOCATIONS[locationId].systemId !== this.save.player.systemId)
             return false;
         if (!options.preservePlan) {

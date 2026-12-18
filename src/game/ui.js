@@ -1,4 +1,4 @@
-import {locationCharted, locationTargetable} from './locationTargets.js';
+import {isSurfaceHost, locationCharted, locationTargetable} from './locationTargets.js';
 import {warrantRisk} from './warrantPlan.js';
 import {shipModel,shipNumber} from './shipInstances.js';
 import {marketReport, marketLine} from './marketEvents.js';
@@ -1172,9 +1172,11 @@ const layoutSystemMapPoints = (locationIds, systemId, dots, player) => {
     return new Map(points.filter(p => !p.fixed).map(({ id, left, top }) => [id, { left, top }]));
 };
 const mapObjectiveCount = count => count === 1 ? t('1 objective') : t('{count} objectives', {count});
+const mapBodyLabel = site => site.bodyKind?.endsWith('-moon')
+    ? t('{name} · Moon', {name:site.name}) : t('{name} · Planet', {name:site.name});
 const mapLocationLabel = (location) => location?.kind === 'jump-point' && location.destinationSystemId
     ? t('TO {system}', { system: SYSTEMS[location.destinationSystemId]?.shortName ?? location.shortName })
-    : location?.shortName ?? '';
+    : isSurfaceHost(location) ? mapBodyLabel(location) : location?.shortName ?? '';
 // Talker identity for the comms surfaces: the color follows the speaker's
 // relation to the player — hostiles red, allies blue, neutral white — so the
 // strip reads at a glance. Flight uses a short label; the transcript keeps
@@ -7503,8 +7505,7 @@ export class GameUI {
                 ${scenery.map(id => {
             const site = LOCATIONS[id], point = localMapPoints.get(id);
             const body = site.kind === 'planet';
-            const label = body && site.bodyKind !== 'comet' ? (site.bodyKind?.endsWith('-moon') ? t('{name} · Moon', {name:site.name})
-                : t('{name} · Planet', {name:site.name})) : site.name;
+            const label = body && site.bodyKind !== 'comet' ? mapBodyLabel(site) : site.name;
             const shared = body && !dots.has(id);
             const signal = signalDetails(this.save, site);
             return `<span class="map-scenery ${body ? 'body' : ''}" data-scenery-id="${id}" style="left:${point.left.toFixed(2)}%;top:${point.top.toFixed(2)}%" role="img" aria-label="${escapeHtml(label)}" title="${escapeHtml(signal?.progress ?? label)}">${shared ? escapeHtml(label) : ''}</span>`;

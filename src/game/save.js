@@ -1,4 +1,4 @@
-import {locationTargetable} from './locationTargets.js';
+import {locationTargetable, resolveLocationId} from './locationTargets.js';
 import {validFleet} from './fleet.js';
 import {restoreWarrant,validBattle} from './warrantPlan.js';
 import {shipModel} from './shipInstances.js';
@@ -1109,6 +1109,14 @@ export const hydrateSave = (candidate) => {
     migrateTutorialCampaign(save);
     // Validate after restoring contracts, tutorial steps and story progress.
     const {player, world} = save;
+    // Docked positions used to be anywhere in a buoy's capture sphere.
+    // In flight the position is the actual ship. Keep it and rebind the
+    // course by ID, just as timetables rebuild their berths from port IDs.
+    const dock = LOCATIONS[player.dockedAt];
+    if (dock?.surfaceHostId) player.position = [...dock.position];
+    world.plannedDestinationId = resolveLocationId(world.plannedDestinationId, save);
+    player.navTargetId = resolveLocationId(player.navTargetId, save);
+    player.currentTargetId = resolveLocationId(player.currentTargetId, save);
     if (!locationTargetable(LOCATIONS[player.navTargetId], save))
         player.navTargetId = DEFAULT_NAV_LOCATION_BY_SYSTEM[player.systemId] ?? 'shardbelt';
     if (player.currentTargetId && !locationTargetable(LOCATIONS[player.currentTargetId], save))

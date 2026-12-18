@@ -5,7 +5,7 @@ import {Vector3} from 'three';
 import {LOCATIONS} from '../../src/game/data.js';
 import {beaconKind, relayAttitude} from '../../src/game/beaconLayout.js';
 import {flashStrength} from '../../src/game/beacons.js';
-import {marchSiteObstacles} from '../../src/game/marchSiteFixtures.js';
+import {marchSiteObstacles, siteFixtureMesh} from '../../src/game/marchSiteFixtures.js';
 import {combatWreckNode} from '../../src/game/careerLoot.js';
 
 test('one beacon atlas and one draw per fixed body or dish stay within the mobile budgets', async () => {
@@ -63,4 +63,31 @@ test('only the recorder call changes the appearance of a derelict drop', () => {
     assert.equal(combatWreckNode(record,{id:'7',variant:'recorder'}).flightRecorder,true);
     assert.equal(combatWreckNode(record,{id:'7',variant:'wreck'}).flightRecorder,false);
     assert.equal(combatWreckNode(record,{id:'8',variant:'recorder'}).flightRecorder,false);
+});
+
+test('empty navigation fixes keep their chart records without scenery boxes or collision surfaces', () => {
+    const scenery = [
+        'acheron:inner-accretion-disk','acheron:work-crownfall-workface','argent:ingot-turn',
+        'boreal:whitewater-ascent','braidwater:transfer-plane','bulwark:aurora-line',
+        'crosswind:turntable','crownlight:pale-steps','harrowbank:dead-straight',
+        'horizon-drift:far-transfer','ironlock:truce-gap','keelworks:tenon-reserve',
+        'meridian:inspection-lane','morrow:dusk-gardens','pale-ring:outer-transect',
+        'redwake:loading-ledge','ringflame:coldtrap-seam','serein:white-eye',
+        'slatefall:work-grey-chute-workface','spindle:bonded-neck','tripoint:receiving-arms',
+        'verdant:mirror-arc','vireo:shoal-transfer','wardline:civil-handoff',
+        'wardstone:last-baseline','watchfire:stoneblind',
+    ];
+    const boxes = id => marchSiteObstacles(LOCATIONS[id].systemId).filter(o=>o.id.startsWith(id+'-fixture-'));
+    for (const id of scenery) {
+        assert.equal(LOCATIONS[id].kind,'waypoint',id);
+        assert.equal(siteFixtureMesh(id),undefined,id);
+        assert.equal(boxes(id).length,0,id);
+    }
+    // A survey and a warrant can promote these quiet sites. Their authored
+    // fixtures must keep the same meshes and matching collision boxes.
+    for (const [id,count] of [['lumen:ferry-crossing',6],['thalassa:cold-shelf',30],['anvil:hammer-scar',16]]) {
+        const mesh=siteFixtureMesh(id);
+        assert.equal(mesh.children.reduce((sum,m)=>sum+m.count,0),count,id);
+        assert.equal(boxes(id).length,count,id);
+    }
 });

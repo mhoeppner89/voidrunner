@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {DEFAULT_NAV_LOCATION_BY_SYSTEM, DOCK_LOCATION_IDS, LOCATIONS, locationIdsForSystem} from '../../src/game/data.js';
 import {SYSTEM_IDS} from '../../src/game/galaxy.js';
-import {locationTargetable, targetIdsForSystem} from '../../src/game/locationTargets.js';
+import {locationTargetable, resolveLocationId, targetIdsForSystem} from '../../src/game/locationTargets.js';
 import {createNewSave, hydrateSave} from '../../src/game/save.js';
 import {RELAY} from '../../src/game/storyCampaign.js';
 
@@ -18,7 +18,14 @@ test('free flight offers only ports, public jumps, scans, race fields and salvag
             const active = DOCK_LOCATION_IDS.includes(id) || sites.has(id) || !!site.scanRouteId
                 || site.kind === 'jump-point' && !site.discoveryRouteId;
             assert.equal(ids.includes(id), active, id);
-            if (site.kind === 'planet' && !site.dockRadius) assert.ok(!ids.includes(id), id);
+            if (site.kind === 'planet' && !site.dockRadius) {
+                assert.equal(locationTargetable(site,save),!!site.surfaceLandingPortIds?.length,id);
+                assert.ok(!ids.includes(id), 'cycle and radar list the pad only: '+id);
+            }
+            if (site.kind === 'field' && site.surfaceLandingPortIds?.length) {
+                assert.equal(locationTargetable(site,save),false,id);
+                assert.equal(resolveLocationId(id,save),id);
+            }
         }
     }
 });

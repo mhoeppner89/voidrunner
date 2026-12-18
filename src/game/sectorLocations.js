@@ -1,6 +1,6 @@
 import { GALAXY_LOCATIONS } from './galaxyContent.js';
 import { GENERIC_STATION_PORTS } from './genericStationPorts.js';
-import { marchPortId, MARCH_SYSTEMS, MARCH_GATE_POSITIONS, MARCH_LOCATIONS } from './heliosMarch.js';
+import { surfacePad, marchPortId, MARCH_SYSTEMS, MARCH_GATE_POSITIONS, MARCH_LOCATIONS } from './heliosMarch.js';
 import { MODEL_ROUTES, MODEL_SECTORS, MODEL_SYSTEMS } from './sectorModel.js';
 import { SECTOR_LAYOUTS } from './sectorLayouts.js';
 
@@ -113,13 +113,14 @@ for (const system of integrated) {
         SECTOR_LOCATIONS[id] = {
             ...metadata, id, systemId, faction:port.factionId, name:port.name,
             shortName:port.name.split(' ')[0].toUpperCase(), description:port.placement.description,
-            kind:surface ? 'planet' : 'station', major:true, position:shifted(host.position,layout.portOffsets[port.id]),
-            radius, dockRadius:surface ? 680 : radius + 650, accent, secondary, economy, marketBias, guilds,
+            kind:surface ? 'planet' : 'station', major:true,
+            radius, accent, secondary, economy, marketBias, guilds,
             services:{repair:true,ordnance:true,market:true,missions:true,outfitting:yard || patrol,shipyard:yard,bar:!!contact || !!source?.services?.bar},
             shipsForSale:yard ? source?.shipsForSale ?? (port.factionId === 'alliance' ? ['astra','speedster','lancer'] : ['prospector','mule','atlas']) : [],
             people:[...(source?.people ?? []), ...(contact ? [{...contact, dockRegular:true}] : [])],
-            ...(surface ? {surfaceHostId:anchorId, dockArt:port.visual.sourceLocationId}
-                : {stationLayout:variant, dockArt:source?.dockArt ?? dockArt[family] ?? (legacy[variant] ? variant : 'haven'),
+            ...(surface ? {...surfacePad(host,layout.portOffsets[port.id]), dockArt:port.visual.sourceLocationId}
+                : {position:shifted(host.position,layout.portOffsets[port.id]), dockRadius:radius + 650,
+                    stationLayout:variant, dockArt:source?.dockArt ?? dockArt[family] ?? (legacy[variant] ? variant : 'haven'),
                     ...(family.startsWith('generic-') ? {stationTemplate:family} : {}),
                     ...(source?.assemblyHull ? {assemblyHull:source.assemblyHull} : {})}),
         };

@@ -1,6 +1,7 @@
 import {buildAtlas, hull, GALAXY_SECTORS, LOCATIONS, SYSTEMS, STAGING_RANGE, POLICE_RADIUS, distress} from './model.js';
 import {encounterDistances,raidSpawnDistance} from '../../../src/game/careerDanger.js';
 import {hyperdriveArrivalRadius,locationCollisionRadius} from '../../../src/game/data.js';
+import {isSurfaceHost} from '../../../src/game/locationTargets.js';
 
 const {systems,links,services,checks}=buildAtlas();
 const byId=Object.fromEntries(systems.map(s=>[s.id,s]));
@@ -77,10 +78,10 @@ const formation=f=>f?.map(i=>i.count+' × '+i.hullId).join(', ')||'none';
 const serviceIcons={market:'¤',repair:'✚',missions:'▤',shipyard:'⚙',ordnance:'◆',bar:'★',outfitting:'⊕',race:'⚑'};
 const serviceList=l=>Object.entries(l.services||{}).filter(([,v])=>v).map(([k])=>(serviceIcons[k]||'•')+' '+k).join(' · ');
 function locationDetail(l) {
-    const r=links.find(v=>v.id===l.routeId), target=byId[l.systemId].targets.includes(l);
+    const r=links.find(v=>v.id===l.routeId), target=byId[l.systemId].targets.includes(l) && !isSurfaceHost(l);
     return [l.bodyKind||l.kind,l.faction,'radius '+fmt(l.radius)+' km',target&&('drop '+fmt(hyperdriveArrivalRadius(l))+' km'),
         l.destinationSystemId&&('to '+byId[l.destinationSystemId]?.name),r&&(r.charted?'charted by default':r.discovery?.action),
-        r&&!r.charted&&('scan targets: '+r.fixes.map(f=>f.name).join(', ')),l.scanRouteId&&('scan for '+l.scanRouteId),l.kind==='planet'&&('obstruction radius '+fmt(locationCollisionRadius(l))+' km'),target&&('arrival encounter '+pct(l.encounterRate)),serviceList(l)].filter(Boolean).join(' · ');
+        r&&!r.charted&&('scan targets: '+r.fixes.map(f=>f.name).join(', ')),l.scanRouteId&&('scan for '+l.scanRouteId),l.kind==='planet'&&!l.surfaceHostId&&('obstruction radius '+fmt(locationCollisionRadius(l))+' km'),target&&('arrival encounter '+pct(l.encounterRate)),serviceList(l)].filter(Boolean).join(' · ');
 }
 function serviceDetail(v){
     return `${v.cadence.departuresPerTenMinutes} departures / 10 min (${v.cadence.basis}) · ${v.hullId}. ${v.stops.map(k=>LOCATIONS[k]?.name??k).join(' → ')}. Out: ${manifest(v.outbound)}. Return: ${manifest(v.backhaul)}. Escort: ${v.escort?formation(v.escort.formation)+' every '+v.escort.everyNthDeparture+' departure(s)':'none'}.`;
@@ -153,10 +154,11 @@ function drawLocal(s) {
         const [px,py]=project(l.position),port=s.ports.includes(l),gate=l.kind==='jump-point',selected=l.id===focus;
         const color=l.discoveryRouteId?'#efc37d':gate?'#a4c5dd':port?fc[l.faction]||'#ddd':l.accent||'#7b99a8';
         if(toggles.Arrivals && s.targets.includes(l)) {
-            out+=overlay(l.position,hyperdriveArrivalRadius(l),'#8cabc6','2 3');
+            if(l.surfaceArrival) out+=dot(...project(l.surfaceArrival),2,'#fff');
+            else if(!isSurfaceHost(l)) out+=overlay(l.position,hyperdriveArrivalRadius(l),'#8cabc6','2 3');
             if(gate){const d=Math.hypot(...l.position)||1;out+=dot(...project(l.position.map(v=>v*(1+hyperdriveArrivalRadius(l)/d))),2,'#fff');}
         }
-        if(l.kind==='planet') out+=dot(px,py,Math.max(.5,l.radius*k),color,'opacity=".35"')+overlay(l.position,locationCollisionRadius(l),color);
+        if(l.kind==='planet'&&!l.surfaceHostId) out+=dot(px,py,Math.max(.5,l.radius*k),color,'opacity=".35"')+overlay(l.position,locationCollisionRadius(l),color);
         if(px < -50 || px > 1000 || py < -30 || py>560) continue;
         const glyph=gate?`<path d="M${px} ${py-5}l5 5 -5 5 -5 -5z" fill="#12242f" stroke="${color}" stroke-width="2"/>`:
             port?`<rect x="${px-3.5}" y="${py-3.5}" width="7" height="7" fill="${color}"/>`:dot(px,py,2.7,color);

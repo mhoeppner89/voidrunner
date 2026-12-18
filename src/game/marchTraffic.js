@@ -9,7 +9,7 @@ import { seededRandom } from './random.js';
 import { loadCivilianCollider, SHIP_COLLIDERS } from './shipCollision.js';
 import { NPC_CAPITAL_SCALE, npcShipScaleForVariant } from './render.js';
 import { reserveStationDock } from './stationTraffic.js';
-import { getTransferApproach } from './transferBerths.js';
+import { getTransferApproach, settleOnPad } from './transferBerths.js';
 import { MARCH_HULLS, MARCH_SERVICES, MARCH_TRAFFIC_CAPS, MARCH_TRAFFIC_SYSTEMS } from './marchTrafficData.js';
 
 const forward = new Vector3(0, 0, -1);
@@ -507,8 +507,12 @@ export function tickMarchTraffic(session,ship) {
     // Dockside cranes and hoses have reach along their exterior lane.
     // Begin the handover before a long hull overshoots the coupling and
     // attempts a full turn beside the station.
-    const capture = Math.max(30,(MARCH_HULLS[s.hullId]?.length ?? 0) * .85);
-    if (!s.isPad && distance(ship.position,s.berth.position) > capture) return;
+    if (s.berth.surfacePad) {
+        if (!settleOnPad(ship,s.berth.position)) return;
+    } else if (!s.isPad) {
+        const capture = Math.max(30,(MARCH_HULLS[s.hullId]?.length ?? 0) * .85);
+        if (distance(ship.position,s.berth.position) > capture) return;
+    }
     if (s.terminal) {
         finishCall(session,s.token,s.targetId,ship.cargo);
         ship.cargo = {};

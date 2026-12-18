@@ -2883,3 +2883,9 @@ Follow-up on the armed gate from an oblique approach
 - The first shader also carried the membrane code during full-screen crossings. Splitting it into two warmed variants kept the one-draw budget. Both variants were linked before flight on desktop and in the touch preset. All 96 exterior masks, 360 sky checks and 24 ring traces passed. The largest silhouette change on the swap was 0.48 percentage points.
 - All 2,537 automated tests passed on the final run. The build packaged 2,382,293 offline bytes and the cold launch transferred 13,955,879 bytes with no request failures. The phone comparisons used Chrome touch emulation on the same Mac.
 - At 75° and 250 units the desktop median went from 2.7 to 2.4 ms on Metal and from 56.2 to 53.6 ms on SwiftShader. During the entry blend it went from 2.2 to 2.8 ms and from 48.5 to 61.3 ms respectively. The desktop SwiftShader comparison ran separately after the test suite finished.
+
+Follow-up on landable planets and empty waypoints
+- Six existing ports now use their pads for landing, launches, navigation and NPC traffic. Siltbank resolves a globe selection to the planned stop, then a contract, then the nearer pad. Docked saves move to the deck and ships in flight keep their coordinates.
+- On both capture sizes the four recorded approaches landed in 15.57–15.68 simulated seconds. All 16 public gate approaches to the six pads were clear. The closest passed 388 units above Siltbank. The Boreal courier reached the deck and departed without a terrain hit.
+- Removed 291 collision boxes and the matching geometry at 24 of 26 scenery-only fixes. The other two had none. Checked the surviving collision data against 7332369b. The five-system radar sample and the 1280 × 720 desktop and 844 × 390 Chrome touch captures are linked in output/surface-ports/index.md.
+- All 2,554 tests passed. The build packaged 2,385,060 offline bytes. The cold first flight transferred 13,958,070 bytes with no request failures.

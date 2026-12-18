@@ -1568,7 +1568,7 @@ export class SpaceRenderer {
             this.crucibleView=createCrucible(group,this.touchDevice || this.sceneQuality==='low');
         }
         else if (location.surfaceHostId) {
-            group.add(createSurfacePort(location, LOCATIONS[location.surfaceHostId]), this.beaconModel('Nav',location,group));
+            group.add(createSurfacePort(location));
         }
         else if (id === DRYDOCK) {
             const dock = createDockMesh(this.touchDevice);

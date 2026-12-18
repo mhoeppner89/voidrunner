@@ -1,5 +1,8 @@
 ## Unreleased
 
+- Target a planet or moon to fly straight to its surface port. Hyperdrive leaves you facing the pad. Keep it locked and slow down to land.
+- On Siltbank, targeting the planet picks your planned stop, then a contract destination, then the nearer pad. You can also choose Siltbank Colony or Netloft Workshop on the map or cycle between them.
+- Removed stray structures at 24 navigation points. You can fly through the space they occupied.
 - Cargo crates, ore and escape pods now nudge each other apart when they drift together.
 - An armed jump gate now shows the destination sky inside the ring, even when you approach from the side.
 - Rare and better loot now glows with a soft, pulsing light in its rarity colour instead of raising a light beam. Epic and legendary drops pulse faster and brighter.

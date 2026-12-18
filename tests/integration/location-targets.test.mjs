@@ -72,9 +72,13 @@ test('remote maps in both languages distinguish all nine shared port and body na
             for (const [body,port] of pairs) {
                 ui.showMap(model, port);
                 const kind = body.bodyKind.endsWith('-moon') ? (language === 'de' ? 'Mond' : 'Moon') : 'Planet';
-                assert.ok(panel.innerHTML.includes('>'+body.name+' · '+kind+'</span>'), body.id);
+                const selectable = !!body.surfaceLandingPortIds?.length;
+                const label = body.name+' · '+kind;
+                assert.ok(panel.innerHTML.includes(selectable ? '<b>'+label+'</b>' : '>'+label+'</span>'), body.id);
                 assert.ok(panel.innerHTML.includes('data-map-target-id="'+port+'"'), port);
-                assert.ok(!panel.innerHTML.includes('data-map-target-id="'+body.id+'"'), body.id);
+                assert.equal(panel.innerHTML.includes('data-map-target-id="'+body.id+'"'),selectable,body.id);
+                for (const id of body.surfaceLandingPortIds)
+                    assert.ok(panel.innerHTML.includes('data-map-target-id="'+id+'"'),id);
             }
         }
     } finally { setLanguage(original); }
