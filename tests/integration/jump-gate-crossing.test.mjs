@@ -4,6 +4,8 @@ import * as THREE from 'three';
 import {tutorialFixture} from '../helpers/tutorial.mjs';
 import {LOCATIONS} from '../../src/game/data.js';
 import {SpaceRenderer} from '../../src/game/render.js';
+import {gateOrientation,transferGatePose} from '../../src/game/gateGeometry.js';
+import {alignGateFrames,updateWormholes} from '../../src/game/wormhole.js';
 
 test('both approaches cross the visible opening and reject the surrounding frame',()=>{
     const gate=LOCATIONS['verge-meridian-point'];
@@ -35,93 +37,97 @@ test('the wormhole fits the clear aperture and faces its gameplay crossing axis'
     assert.ok(forward.distanceTo(new THREE.Vector3(...gate.position).normalize())<1e-9);
 });
 
-test('the first destination draw runs under full tunnel cover even on a six-step frame',async()=>{
-    const {createWormhole,updateWormholes}=await import('../../src/game/wormhole.js');
-    const from=LOCATIONS['verge-meridian-point'],to=LOCATIONS[from.destinationLocationId];
-    const renderer=Object.create(SpaceRenderer.prototype),draws=[];
-    const jump={fromLocationId:from.id,toSystemId:to.systemId,swapAt:2};
-    const targets=new Map([from,to].map(gate=>[gate.systemId,{texture:new THREE.CubeTexture()}]));
-    Object.assign(renderer,{systemId:from.systemId,gateJump:jump,gateTunnel:createWormhole(),jumpPointVisuals:[],
-        gateSkies:{current:id=>targets.has(id),targets},skyTime:9,scene:new THREE.Scene(),
-        camera:new THREE.PerspectiveCamera(70,16/9,.1,1e6),locationMeshes:new Map(),locationRoot:new THREE.Group(),
-        radialTexture:()=>new THREE.Texture(),renderer:{autoClear:true,clearDepth(){},render:object=>draws.push(object)}});
-    renderer.createGenericLocation(from.id);
-    renderer.camera.position.fromArray(from.position);
-    renderer.camera.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,-1),renderer.camera.position.clone().normalize());
-    const frame=seconds=>{
-        renderer.hyperdriveFxProgress=seconds/3.5;
-        updateWormholes(renderer,jump);
-        renderer.drawFlightScene();
-        return renderer.gateTunnel.material.uniforms.state.value.w;
-    };
-    assert.equal(frame(1.99),1);
-    const {front,rear}=renderer.passage;
-    assert.equal(front.visual.landmark.parent,renderer.locationMeshes.get(to.id));
-    assert.equal(rear.visual.landmark.parent,renderer.locationMeshes.get(from.id));
-    renderer.systemId=to.systemId;
-    renderer.camera.position.fromArray(to.position);
-    renderer.camera.quaternion.copy(front.frame);
-    assert.equal(frame(2.09),1);
-    assert.deepEqual(draws,[renderer.gateTunnel,front.scene,renderer.scene,front.scene]);
-    renderer.camera.rotateY(Math.PI);
-    frame(2.1);
-    assert.equal(draws.at(-1),rear.scene,'the rear mouth comes into view looking aft');
-    renderer.camera.quaternion.copy(front.frame);
-    assert.equal(front.visual.frame.visible,true);
-    assert.equal(renderer.renderer.autoClear,true);
-    assert.ok(frame(2.25)<1);
-    frame(2.4-1e-7);
-    assert.ok(front.camera.position.distanceTo(renderer.camera.position)<.001);
-    assert.ok(front.camera.quaternion.angleTo(renderer.camera.quaternion)<1e-6);
-    frame(2.41);
-    assert.equal(renderer.gateTunnel.visible,false);
-});
-
-test('both mouth cameras match their own gate on every charted route, entering either face',async()=>{
-    const {createWormhole,updateWormholes}=await import('../../src/game/wormhole.js');
-    const {gateExitDistance}=await import('../../src/game/jumpArrival.js');
-    const camera=new THREE.PerspectiveCamera(70,844/390,.08,2e6),nose=new THREE.Vector3(0,0,-1);
-    const targets=new Map();
-    const flight=Object.assign(Object.create(SpaceRenderer.prototype),{
-        gateTunnel:createWormhole(),gateSkies:{current:id=>targets.has(id),targets},skyTime:8,
-        camera,jumpPointVisuals:[],locationMeshes:new Map(),locationRoot:new THREE.Group(),scene:new THREE.Scene(),
-        radialTexture:()=>new THREE.Texture(),
-    });
-    for(const gate of Object.values(LOCATIONS)){
-        if(gate.kind!=='jump-point'||gate.discoveryRouteId)continue;
-        const exit=LOCATIONS[gate.destinationLocationId];
-        assert.equal(exit.destinationLocationId,gate.id);
-        for(const point of [gate,exit]){
-            if(!targets.has(point.systemId))targets.set(point.systemId,{texture:new THREE.CubeTexture()});
-        }
+test('the cockpit, drift and the entire ring agree across every charted route from both faces',()=>{
+    const v=new THREE.Vector3(), q=new THREE.Quaternion();
+    const points=Object.values(LOCATIONS).filter(p=>p.kind==='jump-point'&&!p.discoveryRouteId);
+    assert.ok(points.length>0);
+    for(const from of points){
+        const to=LOCATIONS[from.destinationLocationId];
+        assert.equal(to.destinationLocationId,from.id);
+        assert.equal(from.radius,to.radius);
         for(const entrySign of [-1,1]){
-            flight.systemId=gate.systemId;
-            camera.position.fromArray(gate.position);
-            camera.quaternion.setFromUnitVectors(nose,camera.position.clone().normalize().multiplyScalar(entrySign));
-            camera.rotateZ(.37);camera.rotateY(.24);camera.translateX(90);
-            const jump={swapAt:2,fromLocationId:gate.id,entrySign,entryRotation:camera.quaternion.toArray()};
-            const frame=t=>{flight.hyperdriveFxProgress=t/3.5;updateWormholes(flight,jump,exit.id);};
-            frame(0);
-            const {front,rear}=flight.passage;
-            assert.equal(rear.visual.id,gate.id);assert.equal(front.visual.id,exit.id);
-            assert.ok(rear.camera.position.distanceTo(camera.position)<1e-5);
-            assert.ok(rear.camera.quaternion.angleTo(camera.quaternion)<1e-6);
-            frame(2-1e-8);
-            const before=front.camera.position.clone(),orientation=front.camera.quaternion.clone();
-            flight.systemId=exit.systemId;
-            camera.position.fromArray(exit.position);
-            camera.quaternion.setFromUnitVectors(nose,camera.position.clone().normalize().negate());
-            frame(2);
-            assert.ok(before.distanceTo(front.camera.position)<.001);
-            assert.ok(orientation.angleTo(front.camera.quaternion)<1e-6);
-            camera.translateZ(-gateExitDistance(2.4));
-            frame(2.4-1e-8);
-            assert.ok(front.camera.position.distanceTo(camera.position)<.001);
-            assert.ok(front.camera.quaternion.angleTo(camera.quaternion)<1e-6);
-            assert.ok(front.camera.projectionMatrix.equals(camera.projectionMatrix));
-            frame(2.41);
-            assert.equal(front.visual.portal.material.uniforms.destination.value,targets.get(gate.systemId).texture);
-            assert.equal(front.visual.portal.visible,true);
+            const entry=gateOrientation(from),exit=gateOrientation(to);
+            const player={
+                position:new THREE.Vector3(85,-34,.7*entrySign).applyQuaternion(entry).add(v.fromArray(from.position)).toArray(),
+                velocity:new THREE.Vector3(7,3,69*entrySign).applyQuaternion(entry).toArray(),
+                rotation:entry.clone().multiply(q.setFromEuler(new THREE.Euler(.1,.22,.35))).toArray(),
+                angularVelocity:[.12,.34,.56],
+            };
+            player.prevPosition=new Float64Array(player.position.map((x,i)=>x-player.velocity[i]/60));
+            player.prevRotation=new Float64Array(entry.toArray());
+            const before=structuredClone(player);
+            const frame=()=>new THREE.Group();
+            const a={id:from.id,frame:frame(),spinner:frame(),phase:1.75};
+            const b={id:to.id,frame:frame(),spinner:frame()};
+            a.spinner.rotation.z=1.3;
+            transferGatePose(player,from,to,entrySign);
+            alignGateFrames([a,b],{fromLocationId:a.id,toLocationId:b.id,entrySign});
+            assert.equal(a.spinner.rotation.z,b.spinner.rotation.z);
+            assert.equal(a.phase,b.phase);
+            const eye=(p,prev)=>new THREE.Matrix4().compose(v.fromArray(prev?p.prevPosition:p.position),
+                q.fromArray(prev?p.prevRotation:p.rotation),new THREE.Vector3(1,1,1)).invert();
+            const ring=(point,visual)=>new THREE.Matrix4().compose(v.fromArray(point.position),
+                gateOrientation(point).multiply(visual.frame.quaternion),new THREE.Vector3().setScalar(point.radius));
+            for(const prev of [false,true]){
+                const left=eye(before,prev).multiply(ring(from,a)),right=eye(player,prev).multiply(ring(to,b));
+                left.elements.forEach((value,i)=>assert.ok(Math.abs(value-right.elements[i])<1e-7,from.id+' face '+entrySign));
+            }
+            const local=v.fromArray(player.position).sub(new THREE.Vector3(...to.position)).applyQuaternion(exit.invert());
+            assert.ok(Math.abs(local.z+.7)<1e-7);
+            assert.ok(Math.abs(Math.hypot(local.x,local.y)-Math.hypot(85,34))<1e-7);
+            assert.ok(v.fromArray(player.velocity).applyQuaternion(exit).distanceTo(new THREE.Vector3(-entrySign*7,3,-69))<1e-7);
+            assert.deepEqual(player.angularVelocity,before.angularVelocity);
         }
     }
+});
+
+test('one depth-tested aperture covers the swap, then fades to the live scene ahead and home aft',()=>{
+    const from=LOCATIONS['verge-redwake-point'],to=LOCATIONS[from.destinationLocationId];
+    const targets=new Map([from,to].map(g=>[g.systemId,{texture:new THREE.CubeTexture()}]));
+    const camera=new THREE.PerspectiveCamera(70,844/390,.08,2e6);
+    const flight=Object.assign(Object.create(SpaceRenderer.prototype),{
+        gateSkies:{current:id=>targets.has(id),targets},skyTime:8,camera,jumpPointVisuals:[],
+        locationMeshes:new Map(),locationRoot:new THREE.Group(),radialTexture:()=>new THREE.Texture(),
+        systemId:from.systemId,armedJumpPointId:from.id,
+    });
+    for(const point of [from,to])flight.createGenericLocation(point.id);
+    const [a,b]=flight.jumpPointVisuals;
+    const axis=new THREE.Vector3(...from.position).normalize();
+    flight.gateVelocity=axis.clone().multiplyScalar(90).toArray();
+    camera.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,-1),axis);
+    camera.rotateZ(.4);
+    const u=a.portal.material.uniforms,w=b.portal.material.uniforms;
+    for(const [seconds,pulse] of [[-.25,0],[-.1,.5],[-.000001,1]]){
+        camera.position.fromArray(from.position).addScaledVector(axis,seconds*90);
+        updateWormholes(flight);
+        assert.ok(Math.abs(u.state.value.z-pulse)<1e-6);
+        assert.ok(flight.insideWormhole && a.portal.visible && !b.portal.visible);
+    }
+    const jump={entrySign:1,fromLocationId:from.id,toLocationId:to.id};
+    const p={position:from.position.slice(),rotation:camera.quaternion.toArray(),velocity:flight.gateVelocity};
+    transferGatePose(p,from,to,1);
+    camera.position.fromArray(p.position);camera.quaternion.fromArray(p.rotation);
+    flight.systemId=to.systemId;flight.armedJumpPointId=null;
+    alignGateFrames(flight.jumpPointVisuals,jump);
+    const frame=progress=>{
+        flight.hyperdriveFxProgress=progress;
+        updateWormholes(flight,progress<1?jump:null,to.id);
+        assert.ok(!a.portal.visible && b.portal.visible && b.frame.visible);
+        assert.ok(b.portal.material.depthTest);
+        assert.equal(w.origin.value,targets.get(from.systemId).texture);
+        assert.equal(w.destination.value,targets.get(to.systemId).texture);
+    };
+    frame(0);
+    assert.equal(w.state.value.z,1);
+    for(const key of ['nearFrame','farFrame','viewToPath'])
+        u[key].value.elements.forEach((n,i)=>assert.ok(Math.abs(n-w[key].value.elements[i])<1e-8));
+    frame(5/18); // first draw even after a six-step catch-up
+    assert.equal(w.state.value.w,0);
+    frame(.6);
+    assert.ok(w.state.value.w>0 && w.state.value.w<1);
+    assert.equal(flight.insideWormhole,false);
+    camera.rotateY(Math.PI);
+    frame(1);
+    assert.equal(w.state.value.w,1);
+    assert.equal(b.lit,false);
 });

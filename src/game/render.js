@@ -59,7 +59,7 @@ import { createRingParticles } from './ringParticles.js';
 import {createBlackHole,updateBlackHole,bindBlackHoleShadow,createLensLayer} from './blackHole.js';
 import {gateOrientation} from './gateGeometry.js';
 import {createWarpLens,updateWarp,createWarpStreaks,updateWarpStreaks,jumpRipple} from './warpFx.js';
-import {createWormhole,GateSkies,updateWormholes,drawGatePassage} from './wormhole.js';
+import {createWormhole,GateSkies,updateWormholes,alignGateFrames} from './wormhole.js';
 import {createJumpGateStructure} from './jumpGate.js';
 import { SYSTEMS } from './galaxy.js';
 import {CRUCIBLE} from './locations/crucibleLayout.js';
@@ -3023,15 +3023,13 @@ export class SpaceRenderer {
         this.warpStreaks = createWarpStreaks(this.touchDevice);
         this.scene.add(this.warpStreaks);
         this.gateSkies = new GateSkies(this, SYSTEM_RENDER_STYLE);
-        this.gateTunnel = createWormhole();
-        this.scene.add(this.gateTunnel);
     }
     hyperdriveFxSnapshot() {
         return {
             state: this.hyperdriveFxState,
             progress: this.hyperdriveFxProgress,
             distortion: this.warpLens?.uniforms.warp.value.x ?? 0,
-            tunnel: Boolean(this.gateTunnel?.visible),
+            crossing: Boolean(this.gateJump?.entrySign),
         };
     }
     createCockpit() {
@@ -5683,7 +5681,7 @@ export class SpaceRenderer {
         this.observerPlacementPlane.constant = -planeY;
         return this.raycaster.ray.intersectPlane(this.observerPlacementPlane, out) ?? undefined;
     }
-    setHyperdriveFx(fx, progress, dt = 0, jump, arrivalGateId) {
+    setHyperdriveFx(fx, progress, dt = 0, jump, arrivalGateId, velocity) {
         const state = fx || 'none';
         if (state !== this.hyperdriveFxState) this.hyperdriveFxPhase = 0;
         if (Number.isFinite(dt)) this.hyperdriveFxPhase += dt;
@@ -5692,11 +5690,13 @@ export class SpaceRenderer {
         if (this.shell && this.shell.dataset.hyperdriveFx !== state)
             this.shell.dataset.hyperdriveFx = state;
         if (!this.warpLens) return;
-        updateWarp(this.warpLens, jump?.swapAt ? 'none' : state, this.hyperdriveFxProgress,
+        updateWarp(this.warpLens, jump?.entrySign ? 'none' : state, this.hyperdriveFxProgress,
             this.hyperdriveFxPhase, this.camera.aspect, this.reducedHyperdriveMotion);
         updateWarpStreaks(this.warpStreaks,this.camera,state,this.hyperdriveFxProgress,
             this.hyperdriveFxPhase,Number.isFinite(dt)?dt:0,this.reducedHyperdriveMotion);
+        if (jump?.entrySign && this.gateJump !== jump) alignGateFrames(this.jumpPointVisuals,jump);
         this.gateJump = jump;
+        this.gateVelocity = velocity;
         this.arrivalGateId = arrivalGateId;
     }
     updateObserverCamera(center, zoom, dt = 0) {
@@ -6537,8 +6537,7 @@ export class SpaceRenderer {
             this.starShimmer.opacity = baseOpacity + Math.sin(this.skyTime * 2.4) * 0.055;
         }
         for (const visual of this.jumpPointVisuals) {
-            if (LOCATIONS[visual.id]?.systemId !== this.systemId && visual.id !== this.gateJump?.toLocationId &&
-                visual.id !== this.gateJump?.fromLocationId) continue;
+            if (LOCATIONS[visual.id]?.systemId !== this.systemId) continue;
             const armed = visual.id === this.armedJumpPointId;
             const radius = LOCATIONS[visual.id]?.radius ?? 460;
             visual.spinner.rotation.z += dt * (armed ? 1.75 : 0.24);
@@ -6739,7 +6738,6 @@ export class SpaceRenderer {
         }
     }
     drawFlightScene() {
-        if (this.gateTunnel?.visible) return drawGatePassage(this);
         // The entire sky is behind the opaque mouth. Keep nearby hulls,
         // frame geometry and ordnance on their usual depth-tested path.
         const hideSky=this.insideWormhole && this.skyRoot.visible;
@@ -6826,11 +6824,11 @@ export class SpaceRenderer {
             root.add(mesh);
         }
         this.departureHulls=undefined;
-        const tunnel=createWormhole(), mouth=createWormhole(LOCATIONS['verge-meridian-point']);
-        tunnel.visible=mouth.visible=true;
+        const mouth=createWormhole(LOCATIONS['verge-meridian-point']);
+        mouth.visible=true;
         const streaks=createWarpStreaks(this.touchDevice);
         streaks.visible=true;
-        root.add(jumpRipple(0x9adaff),tunnel,mouth,streaks);
+        root.add(jumpRipple(0x9adaff),mouth,streaks);
         // The lens captures point-source brightness in vertex alpha. Compile
         // that PointsMaterial variant before the first Acheron sky capture.
         const stars=this.skyRoot?.children.find(child=>child.isPoints);
@@ -7889,8 +7887,7 @@ export class SpaceRenderer {
         }
         // The opaque throat already shades its halo analytically. Avoid
         // downsampling and blurring the same highlight a second time.
-        const bloomOn = this.bloomEnabled() && !this.insideWormhole &&
-            !(this.gateTunnel?.visible && this.gateTunnel.material.uniforms.state.value.w === 1);
+        const bloomOn = this.bloomEnabled() && !this.insideWormhole;
         // An existing bloom pipeline can resolve the same HDR scene with
         // strength zero. Keep using its colour and depth buffers on Low.
         if (!bloomOn && !ringWeight && !this.bloomSceneTarget) {

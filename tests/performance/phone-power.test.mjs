@@ -39,7 +39,7 @@ test('a drive tap runs once on both a zero-step frame and a six-step catch-up fr
     s.updateFrame(108);
     assert.equal(s.steps,6);
     assert.equal(presses,2);
-    s.galaxyJump={swapAt:2};
+    s.galaxyJump={entrySign:1};
     s.updateFrame(125);
     assert.equal(presses,2,'a tap cannot cancel a physical crossing');
 });
