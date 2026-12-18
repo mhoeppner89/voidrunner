@@ -1,11 +1,78 @@
 // Measure the real depth-tested metal at 60 Hz. From the side the ring is
 // visible on the plane, so compare its silhouette as well as its total area.
 // Run with VR_BASE_URL=... node tools/playtest/probes/gate-continuity.mjs
+// VR_CAPTURE=seam records the side, up and oblique views of both outbound trips.
 import {writeFile} from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
 import assert from 'node:assert/strict';
 
+// Measure the sky behind the frame as well. At the swap the metal can hide
+// the whole join between the two hemispheres from a sideways camera.
+export async function lensContinuity(page,dir) {
+    const trace=await page.evaluate(async()=>{
+        const T=await import('three');
+        const {gateViews,passSeconds,approachSeconds}=await import('./transit.js');
+        const r=document.querySelector('iframe').contentWindow.__VOID_PRIVATEER__.getRuntime().renderer;
+        const gl=r.renderer,h=180,w=2*Math.round(h*r.camera.aspect/2);
+        const target=new T.WebGLRenderTarget(w,h,{type:T.FloatType});
+        const on=new Float32Array(w*h*4),off=new Float32Array(on.length);
+        function draw(pixels){
+            gl.setRenderTarget(target);
+            r.drawFlightScene();
+            gl.readRenderTargetPixels(target,0,0,w,h,pixels);
+            for(let i=0;i<pixels.length;i++){
+                if(!Number.isFinite(pixels[i]))throw Error('Non-finite sky pixel');
+                pixels[i]=Math.sqrt(Math.max(0,Math.min(1,pixels[i])));
+            }
+        }
+        function jump(p,i,d){
+            return Math.max(Math.abs(p[i]-p[i-d]),Math.abs(p[i+1]-p[i+1-d]),Math.abs(p[i+2]-p[i+2-d]));
+        }
+        // Count isolated steps over 2% of display range along each line.
+        // Discount the plain sky and the slopes of broad, bright lens rings.
+        function worst(lines,length,d,stride){
+            let fraction=0,line=0;
+            for(let k=2;k<lines-1;k++){
+                let count=0;
+                for(let j=0,i=k*d;j<length;j++,i+=stride){
+                    const background=Math.max(jump(off,i,d),jump(on,i-d,d),jump(on,i+d,d));
+                    if(jump(on,i,d)>background+.02)count++;
+                }
+                if(count>fraction*length){fraction=count/length;line=k;}
+            }
+            return {line,fraction};
+        }
+        const rows=[];
+        try {
+            for(const view of gateViews)for(const t of [-1.7,-.1,0,.15,.35]){
+                window.reviewMoment(view,(approachSeconds+t)/passSeconds);
+                const gate=r.jumpPointVisuals.find(v=>v.portal.visible);
+                if(!gate || r.warpLens.uniforms.warp.value.x!==0 || r.warpStreaks.visible)
+                    throw Error('Expected only the gate lens at '+view+' '+t);
+                const inside=r.insideWormhole;
+                try {
+                    gate.frame.visible=false;
+                    draw(on);
+                    gate.portal.visible=false;r.insideWormhole=false;
+                    draw(off);
+                }finally{
+                    gl.setRenderTarget(null);
+                    gate.frame.visible=gate.portal.visible=true;r.insideWormhole=inside;
+                }
+                if(t<=0&&!on.some((v,i)=>Math.abs(v-off[i])>.02))throw Error('Missing gate lens at '+view+' '+t);
+                rows.push({view,t,column:worst(w,h,4,w*4),row:worst(h,w,w*4,4)});
+            }
+        }finally{target.dispose();}
+        return rows;
+    });
+    await writeFile(dir+'/lens.json',JSON.stringify(trace,null,2));
+    for(const {view,t,column,row} of trace)for(const [axis,{line,fraction}] of Object.entries({column,row}))
+        assert.ok(fraction<.5,dir+' '+view+' '+t+' s, discontinuity across '+(100*fraction).toFixed(1)+'% of '+axis+' '+line);
+    console.log(dir,trace.length,'gate lens poses passed');
+}
+
 export async function gateContinuity(page,dir,view) {
+    if(view==='pass')await lensContinuity(page,dir);
     const trace=await page.evaluate(async view=>{
         const T=await import('three');
         const {passSeconds,approachSeconds,firstTick,lastTick}=await import('./transit.js');
@@ -84,5 +151,5 @@ export async function gateContinuity(page,dir,view) {
 
 if(import.meta.url===pathToFileURL(process.argv[1]).href){
     const {reviewTransit}=await import('../location-review/capture-transit.mjs');
-    await reviewTransit(process.env.VR_CAPTURE==='1',gateContinuity);
+    await reviewTransit(['1','seam'].includes(process.env.VR_CAPTURE),gateContinuity);
 }
