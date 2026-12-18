@@ -1,6 +1,6 @@
 import {join} from 'node:path';
 import {readFile} from 'node:fs/promises';
-import {digest, lockJob, optionalJson, output} from './common.mjs';
+import {digest, lockJob, optionalJson, output, referenceSpeaker} from './common.mjs';
 import {reference} from './references.mjs';
 import {matchTranscript} from './transcript.mjs';
 
@@ -12,6 +12,12 @@ export function median(values) {
     if (!values.length) return null;
     const sorted=values.toSorted((a,b)=>a-b), mid=Math.floor(sorted.length/2);
     return sorted.length%2 ? sorted[mid] : (sorted[mid-1]+sorted[mid])/2;
+}
+
+// A German audition cloned into English scores lower against the original.
+// Keep this floor out of the take hash and apply it on offline rechecks too.
+export function similarityOptions(ref,language,threshold=0.8) {
+    return (ref.language??'en')===language ? {threshold} : {threshold:Math.min(threshold,0.65),crossLanguage:true};
 }
 
 export function judgeTake(attempt, {text,language,vocabulary,baseline,threshold=0.8,crossLanguage=false}) {
@@ -93,7 +99,7 @@ export async function savedAnchors(lines,languages,vocabulary,checkAudio) {
         if (!take) {
             // Older accepted states store only the final checksum. Identify the
             // original take and measure speech before scoring the first new cue.
-            const ref=await reference(actor+(language==='de'?'-de':''),line.register).catch(error=>{
+            const ref=await reference(referenceSpeaker(actor,language),line.register).catch(error=>{
                 if (error.code!=='ENOENT') throw error;
             });
             if (!ref || state.reference!==ref.sha256) continue;

@@ -59,9 +59,18 @@ if (typeof document !== 'undefined')
 
 export const getLanguage = () => currentLanguage;
 
+const languageListeners = new Set();
+export function onLanguageChange(listener) {
+    languageListeners.add(listener);
+    return () => languageListeners.delete(listener);
+}
+
 export const setLanguage = (language) => {
     const next = normalizeLanguage(language);
-    currentLanguage = next;
+    if (next !== currentLanguage) {
+        currentLanguage = next;
+        for (const listener of languageListeners) listener(next);
+    }
     try {
         if (typeof localStorage !== 'undefined')
             localStorage.setItem(LANGUAGE_KEY, next);

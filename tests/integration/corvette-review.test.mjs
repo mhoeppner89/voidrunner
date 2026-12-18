@@ -168,7 +168,7 @@ test('an Ironjaw searching a last-known position cannot shoot the dark player', 
     assert.deepEqual(shots, []);
 });
 
-test('the title static import graph excludes flight collision data', () => {
+test('the title static import graph excludes flight collision data and voice playback', () => {
     const pending = [resolve('src/main.js')], seen = new Set();
     const staticImport = /(?:^|\n)\s*(?:import\s+(?:[^;'"]*?\s*from\s*)?|export\s+(?:\{[^}]*\}|\*)\s*from\s*)['"](\.[^'"]+)['"]/g;
     while (pending.length) {
@@ -179,6 +179,9 @@ test('the title static import graph excludes flight collision data', () => {
             pending.push(resolve(dirname(file),match[1]));
     }
     const modules = [...seen].map(file => relative(process.cwd(),file));
-    for (const name of ['shipCollisionData','graveyardCollisionProfiles','capitalMarkers'])
+    for (const name of ['shipCollisionData','graveyardCollisionProfiles','capitalMarkers','voiceChannel','voiceManifest','voiceManifest-en'])
         assert.ok(!modules.includes('src/game/'+name+'.js'), name);
+    const worker=readFileSync('sw.js','utf8');
+    const core=worker.slice(worker.indexOf('const CORE_ASSETS'),worker.indexOf('];',worker.indexOf('const CORE_ASSETS')));
+    assert.doesNotMatch(core,/voiceManifest|assets\/audio\/voice\//);
 });

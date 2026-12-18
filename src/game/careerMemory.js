@@ -15,7 +15,7 @@ import {restoreFighterDrive} from './weaponFlight.js';
 import {stationSurfaceDistance, STATION_LANDING_CLEARANCE_RANGE} from './stationTraffic.js';
 import {rivalReading, rivalVoices, voicedIndex} from './shipVoices.js';
 import {DEED_LINES, deedLineIndex, recentDeed, recordDeed} from './worldDeeds.js';
-import {getLanguage,t} from './i18n.js';
+import {t} from './i18n.js';
 
 export const MEMORY_LINES = {
     backup: ["We've got your wing.", "Two patrol ships on your six.", "Stay on them. We're with you."],
@@ -41,7 +41,7 @@ const pickLine = (s,ship, kind, params) => {
     const index=voicedIndex(s.voice,ship,pool,Math.floor(ship.proxRng()*pool.length),params);
     const line=t(pool[index],params);
     const guaranteed=rivalReading(ship.voiceId,kind,params?.system);
-    return getLanguage()!=='de' || guaranteed===undefined || s.voice?.barkTexts?.get(ship.voiceId)?.has(line)
+    return guaranteed===undefined || s.voice?.barkTexts?.get(ship.voiceId)?.has(line)
         ? line : t(pool[guaranteed],params);
 };
 export const hunterChance = rep => rep <= HOSTILE_REPUTATION ? .1 + .3*Math.min(1,(-30-rep)/70) : 0;

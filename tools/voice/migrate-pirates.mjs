@@ -2,7 +2,7 @@
 // stay intact, so an interrupted migration or a newer delivery can be replayed.
 import {join,basename} from 'node:path';
 import {readFile,readdir} from 'node:fs/promises';
-import {author,output,root,atomic,digest,optionalJson,readJson,writeJson,lockJob} from './common.mjs';
+import {author,output,root,atomic,digest,optionalJson,readJson,readApprovals,writeJson,lockJob} from './common.mjs';
 import {actorOf} from './cast-references.mjs';
 import {lockProduction,reviewReason,takesSettled} from './production-qa.mjs';
 
@@ -14,7 +14,7 @@ const release=await lockJob('phase3-runner');
 let unlock;
 try {
     unlock=await lockProduction(actors);
-    const approvals=await readJson(approvalPath),delivery=await optionalJson(deliveryPath)??{};
+    const allApprovals=await readApprovals(approvalPath),approvals=allApprovals.de,delivery=await optionalJson(deliveryPath)??{};
     const refs=new Map(),bank=new Map();
     for(const actor of actors)for(const register of ['calm','urgent']){
         const ref=await optionalJson(join(author,'refs',actor+'-de-'+register+'.json'));
@@ -87,7 +87,7 @@ try {
         selectedAudioHashes:accepted.size,attemptHashes:attempts.size,held,assignments:assigned};
     if(apply){
         for(const [actor,rows] of reviews)await writeJson(join(output,'generation-review-'+actor+'-de.json'),rows);
-        await writeJson(approvalPath,approvals);
+        await writeJson(approvalPath,allApprovals);
         await writeJson(deliveryPath,delivery);
         await writeJson(join(output,'pirate-migration.json'),report);
     }

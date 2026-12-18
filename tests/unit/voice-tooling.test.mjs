@@ -241,9 +241,12 @@ test('a voice requires the displayed wording and the selected speaker and cue',a
     assert.equal(findCue(distress,'stock-false-distress',hash,undefined,'Echo: „Sendet Hilfe!“\n\nEin Kontakt blinkt.'),distress['stock-false-distress.signal']);
     assert.equal(findCue(distress,'stock-distress',hash,undefined,'Echo: „Sendet Hilfe!“'),undefined);
     assert.equal(findCue(distress,'pirate-veteran-a',hash,undefined,'Sendet Hilfe!'),undefined);
+    const english={'stock-distress.signal':{speaker:'civil-a',text:'Send help!',hash:'other'}};
+    assert.equal(findCue(english,'civil-a',null,undefined,'Echo: “Send help!”'),english['stock-distress.signal']);
+    assert.equal(findCue(english,'civil-a',null,undefined,'Echo: “Send help.”'),undefined);
 });
 
-test('a rival plays its greeting and upgrades as one exact, same-actor transmission',async()=>{
+test('a rival plays its greeting and upgrades as one exact, same-actor transmission',async t=>{
     const {VoiceChannel}=await import('../../src/game/voiceChannel.js');
     const actor='pirate-veteran-b';
     const clips=[['fled.0.system-test','Meridian!'],['drive.0','Neuer Antrieb.'],['guns.2','Bessere Waffen.']];
@@ -260,6 +263,7 @@ test('a rival plays its greeting and upgrades as one exact, same-actor transmiss
         }},
         startSpeech(buffer){rendered.push([...buffer.samples]);started(true);return {stop(){},disconnect(){}};},endSpeech(){},
     });
+    t.after(()=>channel.dispose());
     channel.available=()=>true;
     channel.manifest=async()=>manifest;
     channel.buffer=async cue=>({length:1,sampleRate:24000,getChannelData:()=>Float32Array.of(Number(cue.file))});
@@ -273,12 +277,13 @@ test('a rival plays its greeting and upgrades as one exact, same-actor transmiss
     assert.equal(await channel.play('pirate-veteran-a',full).done,false);
 });
 
-test('a late decode stays silent and a story line owns the voice channel',async()=>{
+test('a late decode stays silent and a story line owns the voice channel',async t=>{
     const {VoiceChannel}=await import('../../src/game/voiceChannel.js');
     let started=0,stopped=0,release;
     const channel=new VoiceChannel({
         context:{state:'running'}, startSpeech(){started++;return {stop(){stopped++;},disconnect(){}};},endSpeech(){},
     });
+    t.after(()=>channel.dispose());
     channel.available=()=>true;
     const text='Hallo',cue={speaker:'rin',hash:(await import('../../tools/voice/common.mjs')).digest(text),text,file:'rin.mp3'};
     channel.manifest=async()=>({rin:cue});
@@ -349,6 +354,17 @@ test('short voice QA uses the raw score and a speaker or reference baseline only
     assert.equal(judgeTake(take,{...options,text:'Kein Feuer!'}).passed,false);
     const weak=judgeTake(take,options),strong=judgeTake({...take,n:2,similarity:0.79},options);
     assert.equal(bestTake([weak,strong]).n,2);
+});
+
+test('cross-language QA uses the same ceiling on short and long English takes',async()=>{
+    const {similarityOptions,judgeTake}=await import('../../tools/voice/production-qa.mjs');
+    const take={transcript:'Fire!',similarity:0.65,speechSeconds:1.9,paddedSimilarity:0.95,windowMedian:0.91};
+    const options={text:'Fire!',language:'en',...similarityOptions({language:'de'},'en')};
+    assert.equal(judgeTake(take,options).passed,true);
+    assert.equal(judgeTake({...take,speechSeconds:2},options).passed,true);
+    assert.equal(judgeTake({...take,similarity:0.649},options).passed,false);
+    assert.deepEqual(similarityOptions({language:'en'},'en'),{threshold:0.8});
+    assert.deepEqual(similarityOptions({language:'de'},'de'),{threshold:0.8});
 });
 
 test('an ordinary line gets one retake before it waits for the listener',async()=>{

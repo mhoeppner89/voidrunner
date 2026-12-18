@@ -5,12 +5,19 @@ import {atomic,author,digest,lockJob,optionalJson,output,pooled,readJson,run,wri
 import {reference} from './references.mjs';
 
 export const actorOf = line => line.voice ?? line.speaker;
-export const eligible = line => !line.reuseOnly && !line.silent && line.spoken?.de && !line.recordingId?.de;
+export const eligibleFor = (line,language) => !line.reuseOnly && !line.silent && line.spoken?.[language] && !line.recordingId?.[language];
+export const eligible = line => eligibleFor(line,'de');
 export function productionOrder(cast) {
     const first=['ash-moth','sera','pirate-novice-a','pirate-novice-b','pirate-veteran-a','pirate-veteran-b',
         'concord-a','concord-b','alliance-a','alliance-b','civil-a','civil-b','civil-c','civil-d',
         'wing-a','wing-b','pirate-ace-a','pirate-ace-b','announcer-a','announcer-b'];
     return [...first,...Object.keys(cast).filter(v=>!first.includes(v)&&!['rin','mara','paul'].includes(v)).sort()];
+}
+export function englishProductionOrder(cast) {
+    const story=['rin','mara','paul','tamsin-orl','vey-corne','relay-clerk','ada-vek','aron-vek',
+        'concord-flagship','courier-captain','mother-ione','ash-moth','sera','ira-venn','juno-reed'];
+    const rest=productionOrder(cast).filter(v=>cast[v] && !story.includes(v));
+    return [...story.filter(v=>cast[v]),...rest.filter(v=>!cast[v].groups),...rest.filter(v=>cast[v].groups)];
 }
 const duration=async path=>Number((await run('ffprobe',['-v','error','-show_entries','format=duration','-of','csv=p=0',path])).stdout.trim());
 async function publish(stem,clip,metadata){

@@ -1,21 +1,17 @@
 import {basename,join} from 'node:path';
 import {readFile, mkdir, rm} from 'node:fs/promises';
 import {parseArgs} from 'node:util';
-import {atomic, author, digest, optionalJson, output, readJson, run, slug, writeJson} from './common.mjs';
+import {atomic, author, digest, optionalJson, output, readJson, readApprovals, referenceSpeaker, run, slug, writeJson} from './common.mjs';
 import {createClient, model} from './client.mjs';
 import {qaWorker} from './qa.mjs';
 import {scriptVocabulary} from './transcript.mjs';
-import {actorBaseline, addAnchor, bestTake, judgeTake, lockProduction, measurements, reviewReason, savedAnchors, takesSettled} from './production-qa.mjs';
+import {actorBaseline, addAnchor, bestTake, judgeTake, lockProduction, measurements, reviewReason, savedAnchors, similarityOptions, takesSettled} from './production-qa.mjs';
 import {actorOf,productionOrder,selectedAudition} from './cast-references.mjs';
 import {piratePriority} from './production-order.mjs';
 import {reference} from './references.mjs';
 
-const {values} = parseArgs({options:{phase3:{type:'boolean'},'cached-only':{type:'boolean'},speaker:{type:'string'}, language:{type:'string'}, threshold:{type:'string', default:'0.80'}}});
+const {values} = parseArgs({options:{phase3:{type:'boolean'},'cached-only':{type:'boolean'},speaker:{type:'string',multiple:true}, language:{type:'string'}, threshold:{type:'string', default:'0.80'}}});
 const threshold = Number(values.threshold);
-// A voice cast from a German audition speaks English through a German reference.
-// Its own approved English samples measure 0.70–0.90 against that reference, so
-// cross-language clones use a lower floor. The floor stays out of the take hash.
-const CROSS_LANGUAGE_MINIMUM = 0.65;
 if (!Number.isFinite(threshold) || threshold < 0 || threshold > 1) throw Error('threshold must be between 0 and 1');
 const languages = values.language ? [values.language] : ['en','de'];
 if (languages.some(l => !['de','en'].includes(l))) throw Error('Select en or de');
@@ -23,12 +19,16 @@ const script = await readJson(join(author, 'script.json'));
 const vocabulary = scriptVocabulary(script.lines);
 const cast=await readJson(join(author,'casting.json'));
 const phase3=new Set(productionOrder(cast)),cachedOnly=values['cached-only'];
-const approvals=await optionalJson(join(author,'approvals.json'))??{};
+const approvals=await readApprovals();
+// A nightly English batch shares one QA worker. Finish each requested actor
+// in order, while keeping combat barks ahead of place names within that actor.
+const speakers=values.speaker,requestedOrder=new Map(speakers?.map((id,i)=>[id,i]));
+const order=line=>requestedOrder.get(actorOf(line))??requestedOrder.get(line.speaker)??0;
 const lines = script.lines.filter(l => (!values.phase3 || phase3.has(actorOf(l)) && cast[actorOf(l)]?.pick) &&
-    (!values.speaker || l.speaker === values.speaker || l.voice === values.speaker));
+    (!speakers || requestedOrder.has(l.speaker) || requestedOrder.has(l.voice)));
 const castOrder=new Map([...phase3].map((actor,index)=>[actor,index]));
 const openingCue=line=>Number(/nodes\.welcome|return-mining|applytutorialtransition.*0$/.test(line.id));
-lines.sort((a,b)=>piratePriority(a)-piratePriority(b)
+lines.sort((a,b)=>order(a)-order(b) || piratePriority(a)-piratePriority(b)
     || (castOrder.get(actorOf(a))??0)-(castOrder.get(actorOf(b))??0)
     || openingCue(b)-openingCue(a));
 if (!lines.length) throw Error('No matching script entries');
@@ -85,7 +85,7 @@ try {
             if(!line.silent) review.push({...info, reason:'missing text'});
             continue;
         }
-        const actor = (line.voice ?? line.speaker) + (language === 'de' ? '-de' : '');
+        const actor = referenceSpeaker(actorOf(line),language);
         const key = actor + '-' + line.register;
         if (!refs.has(key)) {
             try { refs.set(key, await reference(actor, line.register)); }
@@ -111,7 +111,7 @@ try {
         const attemptStem = join(folder,hash);
         const panel=(line.voice??line.speaker)+'/'+language;
         const options={text,language,vocabulary,baseline:actorBaseline(anchors,panel),
-            ...((ref.language??'en')===language ? {threshold} : {threshold:Math.min(threshold,CROSS_LANGUAGE_MINIMUM),crossLanguage:true})};
+            ...similarityOptions(ref,language,threshold)};
         for (const a of state.attempts) {
             if (a.speechSeconds==null) {
                 const path=attemptStem+'.take-'+a.n+'.mp3';
@@ -121,7 +121,7 @@ try {
             a.rawEdits??=a.edits;
         }
         state.attempts=state.attempts.map(a=>judgeTake(a,options));
-        const approval=approvals[line.id];
+        const approval=approvals[language][line.id];
         let good=(approval?.displayHash===line.hash[language] && state.attempts.find(a=>a.takeHash===approval.takeHash)) || state.attempts.find(a=>a.passed && a.takeHash===state.audioHash) || bestTake(state.attempts);
         for (let n=state.attempts.length+1; !good && !takesSettled(state.attempts,line); n++) {
             const path = attemptStem + '.take-' + n + '.mp3';
@@ -179,7 +179,7 @@ try {
     if(!/request cap reached/i.test(error.message))throw error;
     console.log(error.message+'; saved all completed takes.');
 } finally {
-    if(!cachedOnly)await writeJson(join(output, 'generation-review-' + (values.speaker ? slug(values.speaker) : 'all') + '-' + languages.join('-') + '.json'), review);
+    if(!cachedOnly)await writeJson(join(output, 'generation-review-' + (speakers?.length===1 ? slug(speakers[0]) : 'all') + '-' + languages.join('-') + '.json'), review);
     try {client?.close(); if (qa) await qa.close();} finally {unlock();}
 }
 console.log(review.length + ' line/language entries require review.');

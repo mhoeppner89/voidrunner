@@ -35,13 +35,16 @@ function show(parent,id,a){
         el(section,'h3',(a.language??'en').toUpperCase()+' '+register+' auditions');el(section,'p',takes[0].text);
         takes.forEach((t,i)=>takeRow(section,t,id,i+1));
     }
-    if(a.production.length){
-        const d=fold(section,'In game · '+a.production.length+' German cues');
-        for(const c of a.production){el(d,'p',c.text);player(d,c.file,c.text);showQA(d,c.qa);}
-    }
-    if(a.review.length){
-        const d=fold(section,'Needs review · '+a.review.length+' cues');
-        for(const c of a.review){el(d,'h3',c.text);if(c.reason)el(d,'p',c.reason);c.takes.forEach(t=>takeRow(d,t,c.id,t.n));}
+    for(const [language,label] of [['de','German'],['en','English']]){
+        const production=a.production.filter(c=>c.language===language),review=a.review.filter(c=>c.language===language);
+        if(production.length){
+            const d=fold(section,'In game · '+production.length+' '+label+' cues');
+            for(const c of production){el(d,'p',c.text);player(d,c.file,c.text);showQA(d,c.qa);}
+        }
+        if(review.length){
+            const d=fold(section,'Needs review · '+review.length+' '+label+' cues');
+            for(const c of review){el(d,'h3',c.text);if(c.reason)el(d,'p',c.reason);c.takes.forEach(t=>takeRow(d,t,c.id,t.n));}
+        }
     }
 }
 try {

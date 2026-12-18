@@ -1,4 +1,8 @@
-import {getLanguage} from './i18n.js';
+import {getLanguage,onLanguageChange} from './i18n.js';
+const manifests={
+    de:()=>import('./voiceManifest.js'),
+    en:()=>import('./voiceManifest-en.js'),
+};
 const aliases={'ash moth':'ash-moth','kestrel nine':'civil-d','rin vek':'rin','rin-vek':'rin','mara vek':'mara','mara-vek':'mara'};
 export function speakerId(name) {
     const key=String(name??'').split(' · ')[0].trim().toLowerCase();
@@ -21,7 +25,7 @@ export function findCue(manifest,speaker,hash,id,text) {
     // The encounter card can put a caller's quoted speech beside silent
     // narration. Compare complete displayed quotes or paragraphs verbatim.
     for(const paragraph of text.split('\n\n')){
-        const quote=paragraph.match(/^[^„“]*„([^“]+)“$/u);
+        const quote=paragraph.match(/^[^„“”]*„([^„“”]+)“$/u) ?? paragraph.match(/^[^„“”]*“([^„“”]+)”$/u);
         const wording=quote?.[1]??paragraph;
         if(wording===text)continue;
         const segment=entries.find(([key,c])=>/^stock-(?:false-)?distress\./.test(key) &&
@@ -57,16 +61,32 @@ const stepCues={
     'complete':['applytutorialtransition.showpilotline.3'],
 };
 export class VoiceChannel {
-    constructor(audio){this.audio=audio;this.buffers=new Map();this.loading=new Map();this.queue=new Set();}
-    manifest(){return this.index??=import('./voiceManifest.js').then(({voiceManifest})=>{
-        this.barkTexts=new Map();
-        for(const [id,cue] of Object.entries(voiceManifest))if(id.startsWith('stock-') || cue.speaker.startsWith('pirate-')){
-            if(!this.barkTexts.has(cue.speaker))this.barkTexts.set(cue.speaker,new Set());
-            this.barkTexts.get(cue.speaker).add(cue.text);
-        }
-        return voiceManifest;
-    }).catch(()=>{this.index=null;return {};});}
-    available(){return !this.closed&&getLanguage()==='de'&&this.audio.voiceVolume>0&&!!this.audio.context;}
+    constructor(audio){
+        this.audio=audio;
+        this.buffers=new Map();
+        this.loading=new Map();
+        this.queue=new Set();
+        this.unsubscribe=onLanguageChange(()=>{
+            this.stop();
+            this.index=null;
+            this.barkTexts=undefined;
+            this.queue.clear();
+        });
+    }
+    manifest(){
+        if(this.index)return this.index;
+        const request=manifests[getLanguage()]().then(({voiceManifest})=>{
+            if(this.index!==request || this.closed)return {};
+            this.barkTexts=new Map();
+            for(const [id,cue] of Object.entries(voiceManifest))if(id.startsWith('stock-') || cue.speaker.startsWith('pirate-')){
+                if(!this.barkTexts.has(cue.speaker))this.barkTexts.set(cue.speaker,new Set());
+                this.barkTexts.get(cue.speaker).add(cue.text);
+            }
+            return voiceManifest;
+        }).catch(()=>{if(this.index===request)this.index=null;return {};});
+        return this.index=request;
+    }
+    available(){return !this.closed&&!!manifests[getLanguage()]&&this.audio.voiceVolume>0&&!!this.audio.context;}
     async buffer(cue) {
         const key=cue.file,cache=this.buffers;
         if(cache.has(key)){const b=cache.get(key);cache.delete(key);cache.set(key,b);return b;}
@@ -89,7 +109,9 @@ export class VoiceChannel {
     async warm(select){
         const net=globalThis.navigator?.connection;
         if(!this.available()||net?.saveData||['slow-2g','2g'].includes(net?.effectiveType))return;
-        for(const [id,cue] of Object.entries(await this.manifest()))if(select(id,cue)&&!this.buffers.has(cue.file)){this.queue.add(cue);if(cue.context==='radio')void this.audio.bank?.load('voice');}
+        const request=this.manifest(),manifest=await request;
+        if(request!==this.index || !this.available())return;
+        for(const [id,cue] of Object.entries(manifest))if(select(id,cue)&&!this.buffers.has(cue.file)){this.queue.add(cue);if(cue.context==='radio')void this.audio.bank?.load('voice');}
         if(this.warming)return;
         this.warming=true;
         try{
@@ -153,5 +175,5 @@ export class VoiceChannel {
         })().catch(()=>this.stop(ticket));
         return ticket;
     }
-    dispose(){this.closed=true;this.stop();this.queue.clear();this.buffers.clear();}
+    dispose(){this.closed=true;this.unsubscribe();this.stop();this.queue.clear();this.buffers.clear();}
 }

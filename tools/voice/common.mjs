@@ -1,3 +1,4 @@
+import {parseArgs} from 'node:util';
 import {createHash, randomUUID} from 'node:crypto';
 import {dirname, resolve} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
@@ -54,4 +55,24 @@ export async function lockJob(name) {
     try { db.exec('BEGIN EXCLUSIVE'); }
     catch (error) { db.close(); throw Error('Another voice job holds ' + name, {cause:error}); }
     return () => db.close();
+}
+
+// Keep existing German reports and mastered-take checksums across upgrades.
+export const reportPath = (name,language) => resolve(output,name+(language==='de'?'':'-'+language)+'.json');
+export const referenceSpeaker = (actor,language) => actor+(language==='de'?'-de':'');
+
+export function voiceArgs(flags) {
+    const options=Object.fromEntries(flags.map(flag=>[flag,{type:'boolean'}]));
+    const {values,positionals}=parseArgs({options:{...options,language:{type:'string'}},allowPositionals:true});
+    if(!['de','en',undefined].includes(values.language))throw Error('Select en or de');
+    return {...values,positionals};
+}
+
+export async function readApprovals(path=resolve(author,'approvals.json')) {
+    const data=await optionalJson(path)??{};
+    if(data.de || data.en)return {de:{},en:{},...data};
+    // Older production checkouts keyed the German listener decisions by cue alone.
+    const approvals={de:{},en:{}};
+    for(const [id,entry] of Object.entries(data))approvals[entry.language][id]=entry;
+    return approvals;
 }

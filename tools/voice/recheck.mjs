@@ -1,33 +1,32 @@
-// Re-score existing German recordings. This command has no generation client.
+// Re-score existing recordings. This command has no generation client.
 import {join} from 'node:path';
 import {readFile, rm} from 'node:fs/promises';
-import {author,output,atomic,digest,readJson,writeJson,optionalJson,slug} from './common.mjs';
+import {author,output,atomic,digest,readJson,writeJson,optionalJson,slug,voiceArgs,referenceSpeaker,reportPath,readApprovals} from './common.mjs';
 import {reference} from './references.mjs';
 import {qaWorker} from './qa.mjs';
 import {scriptVocabulary,matchTranscript} from './transcript.mjs';
-import {lockProduction,measurements,addAnchor,actorBaseline,judgeTake,bestTake,reviewReason,takesSettled} from './production-qa.mjs';
+import {lockProduction,measurements,addAnchor,actorBaseline,similarityOptions,judgeTake,bestTake,reviewReason,takesSettled} from './production-qa.mjs';
 
-const language='de';
+const {language='de',held:heldOnly,positionals:selected}=voiceArgs(['held']);
 const cast=await readJson(join(author,'casting.json'));
-const args=process.argv.slice(2),heldOnly=args.includes('--held'),selected=args.filter(arg=>arg!=='--held');
 const actors=selected.length?[...new Set(selected)]:Object.keys(cast);
 if(actors.some(id=>!cast[id]))throw Error('Unknown voice in recheck selection');
 const {lines}=await readJson(join(author,'script.json'));
 const vocabulary=scriptVocabulary(lines), rows=[], refs=new Map(), anchors=new Map();
 const reviews=new Map(actors.map(actor=>[actor,[]]));
 // Listener approvals (tools/voice/approve.mjs) outrank the automatic judgement.
-const approvals=(await optionalJson(join(author,'approvals.json')))??{};
+const approvals=(await readApprovals())[language];
 const cache=new Map(), unlock=await lockProduction(actors);
 let qa;
 try {
-    for (const line of lines.filter(l=>actors.includes(l.voice??l.speaker) && !l.silent && !l.recordingId?.de)) {
-        const actor=line.voice??line.speaker, key=actor+'-de-'+line.register;
+    for (const line of lines.filter(l=>actors.includes(l.voice??l.speaker) && !l.silent && !l.recordingId?.[language])) {
+        const actor=line.voice??line.speaker, speaker=referenceSpeaker(actor,language), key=speaker+'-'+line.register;
         const dir=join(output,'lines',line.speaker,language), stem=join(dir,slug(line.id));
         const state=await optionalJson(stem+'.json');
         if(!state || !state.audioHash && !takesSettled(state.attempts,line))continue;
-        if (!refs.has(key)) refs.set(key,await reference(actor+'-de',line.register));
-        const ref=refs.get(key), text=line.spoken.de;
-        if (state.spoken!==text || line.hash.de!==state.displayHash || state.reference!==ref.sha256)
+        if (!refs.has(key)) refs.set(key,await reference(speaker,line.register));
+        const ref=refs.get(key), text=line.spoken[language];
+        if (state.spoken!==text || line.hash[language]!==state.displayHash || state.reference!==ref.sha256)
             throw Error('Script or reference has changed for '+line.id);
         if (state.audioHash && digest(await readFile(stem+'.mp3'))!==state.audioHash)
             throw Error('Selected audio checksum mismatch for '+line.id);
@@ -51,16 +50,16 @@ try {
         if (!state.beforeRecheck && !takesSettled(state.attempts,line)) throw Error('Incomplete take set for '+line.id);
         if (original?.speechSeconds<2 && !matchTranscript(text,original.transcript,language,original.similarity,vocabulary).edits.length)
             addAnchor(anchors,actor,original);
-        if(!heldOnly || !state.audioHash)rows.push({line,actor,text,state,stem,path,original});
+        if(!heldOnly || !state.audioHash)rows.push({line,actor,text,state,stem,path,original,ref});
     }
     const audit={language,baselines:{},cues:[]};
     for (const actor of actors) audit.baselines[actor]={median:actorBaseline(anchors,actor),samples:anchors.get(actor)?.size??0};
-    for (const {line,actor,text,state,stem,path,original} of rows) {
+    for (const {line,actor,text,state,stem,path,original,ref} of rows) {
         const baseline=audit.baselines[actor].median;
-        state.attempts=state.attempts.map(a=>judgeTake(a,{text,language,vocabulary,baseline}));
+        state.attempts=state.attempts.map(a=>judgeTake(a,{text,language,vocabulary,baseline,...similarityOptions(ref,language)}));
         const prior=original && state.attempts.find(a=>a.n===original.n);
         const approval=approvals[line.id];
-        const approved=approval?.displayHash===line.hash.de && state.attempts.find(a=>a.takeHash===approval.takeHash);
+        const approved=approval?.displayHash===line.hash[language] && state.attempts.find(a=>a.takeHash===approval.takeHash);
         const best=approved || (prior?.passed ? prior : bestTake(state.attempts));
         const reason=best ? null : reviewReason(state.attempts);
         if (best) {
@@ -78,8 +77,8 @@ try {
         audit.cues.push({id:line.id,speaker:actor,text,originalTake:prior?.n??null,
             originalTranscriptFlag:!!prior?.edits.length,selectedTake:best?.n??null,reason,attempts:state.attempts});
     }
-    for (const [actor,list] of reviews) await writeJson(join(output,'generation-review-'+actor+'-de.json'),list);
-    await writeJson(join(output,heldOnly?'qa-held.json':'qa-recheck.json'),audit);
+    for (const [actor,list] of reviews) await writeJson(join(output,'generation-review-'+actor+'-'+language+'.json'),list);
+    await writeJson(reportPath(heldOnly?'qa-held':'qa-recheck',language),audit);
     console.log(JSON.stringify({baselines:audit.baselines,previouslyHeld:audit.cues.filter(c=>!c.originalTake).length,
         promoted:audit.cues.filter(c=>!c.originalTake && c.selectedTake).length,stillHeld:audit.cues.filter(c=>!c.selectedTake).length,
         transcriptRegressions:audit.cues.filter(c=>c.originalTranscriptFlag).length}));
