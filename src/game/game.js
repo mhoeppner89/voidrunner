@@ -13788,6 +13788,8 @@ export class GameSession extends FieldCollision {
             return;
         if(location.kind==='planet' && location.berthClasses && !stagesMarchTraffic(location.systemId)
             && !isTutorialGuided(this.save) && stageLighter(this,location))return;
+        if (location.systemId === 'helios-verge' && !this.arena && !isTutorialGuided(this.save)
+            && stageMarchTraffic(this,id)) return;
         const {rng,role,position,options}=this.portTrafficDraw(location,clearance,++this.stationTrafficCounter);
         const ship=this.spawnShip(role,position,undefined,undefined,undefined,options);
         ship.stationTraffic = id;

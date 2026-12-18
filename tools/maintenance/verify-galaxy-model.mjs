@@ -103,14 +103,14 @@ for (const system of systems.values()) {
         }
         const {variantId, sourceAsset, sourceLocationId} = port.visual;
         if (sourceAsset) assets.add(sourceAsset);
-        if (sourceLocationId) assert.equal(LOCATIONS[sourceLocationId]?.kind, 'planet', port.id);
+        if (sourceLocationId) assert.equal(LOCATIONS[careerPortId(sourceLocationId)]?.kind, 'planet', port.id);
         if (variantId.startsWith('generic-')) {
             assert.ok(STATION_TEMPLATES[variantId], port.id);
             assert.equal(sourceAsset, 'assets/models/stations/' + variantId + '.glb', port.id);
         }
         if (port.legacyLocationId) {
             const legacy = GENERIC_STATION_PORTS[port.legacyLocationId];
-            assert.equal((LOCATIONS[port.legacyLocationId] ?? legacy)?.name, port.name, port.id);
+            assert.equal((legacy ?? LOCATIONS[careerPortId(port.legacyLocationId)])?.name, port.name, port.id);
             if (legacy) assert.equal(variantId, legacy.stationLayout ?? legacy.stationTemplate, port.id);
         }
     }
@@ -137,7 +137,7 @@ for (const system of systems.values()) {
 assert.deepEqual(model.systems.flatMap(system => system.ports)
     .filter(port => port.placement.keepAuthoredPose).map(port => port.id).sort(), originalHelios.sort());
 const expectedDocks = new Set([...ports.values()].map(port => port.legacyLocationId)
-    .filter(id => id && !RETIRED_HELIOS_PORTS.has(id)));
+    .filter(id => id && !RETIRED_HELIOS_PORTS.has(id)).map(careerPortId));
 assert.deepEqual(Object.keys(SYSTEMS).sort(), [...systems.keys()].sort());
 for (const system of model.systems) {
     assert.ok(SYSTEMS[system.id].trafficModel, system.id);
@@ -161,13 +161,12 @@ for (const system of model.systems) {
         expectedDocks.add(id);
         const live = LOCATIONS[id];
         assert.equal(live.systemId, system.id, port.id);
+        assert.deepEqual(live.berthClasses, port.berthClasses, port.id);
         if (system.id === 'helios-verge') {
             assert.ok(port.placement.keepAuthoredPose);
-            assert.equal(live.berthClasses, undefined);
             continue;
         }
         assert.equal(live.authoredPortId, port.id);
-        assert.deepEqual(live.berthClasses, port.berthClasses);
         assert.deepEqual(live.visual, port.visual);
     }
 }

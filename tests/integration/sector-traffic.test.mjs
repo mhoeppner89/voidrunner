@@ -4,10 +4,11 @@ import {Quaternion,Vector3} from 'three';
 import {CAPITAL_HULLS} from '../../src/game/capitalHulls.js';
 import {LOCATIONS} from '../../src/game/data.js';
 import {planRoute,SYSTEMS} from '../../src/game/galaxy.js';
-import {MARCH_SERVICES} from '../../src/game/marchTrafficData.js';
-import {settleUnloadedMarchFreight,stageMarchTraffic,stagesMarchTraffic,tickMarchTraffic,transferReleaseDistance} from '../../src/game/marchTraffic.js';
+import {MARCH_SERVICES,MARCH_TRAFFIC_SYSTEMS} from '../../src/game/marchTrafficData.js';
+import {makeTimetable,settleUnloadedMarchFreight,stageMarchTraffic,stagesMarchTraffic,tickMarchTraffic,transferReleaseDistance} from '../../src/game/marchTraffic.js';
 import {npcShipScaleForVariant} from '../../src/game/render.js';
 import {hydrateSave} from '../../src/game/save.js';
+import {startTutorialCampaign} from '../../src/game/tutorialCampaign.js';
 import {SHIP_COLLIDERS,shipVsStation} from '../../src/game/shipCollision.js';
 import {updateShipAI} from '../../src/game/shipAI.js';
 import {buildStationCollider} from '../../src/game/stationCollision.js';
@@ -97,6 +98,71 @@ for (const sectorId of new Set(Object.values(SYSTEMS).filter(s => s.trafficModel
         }
     });
 }
+
+test('every non-pad berth has a repeatable, matching civilian call in the live timetable', () => {
+    let count = 0;
+    for (const system of Object.keys(MARCH_TRAFFIC_SYSTEMS)) {
+        const calls = makeTimetable(system,718);
+        const plan = list => list.map(c => [c.slot,c.service?.id,c.incoming,c.phase,c.period]);
+        assert.deepEqual(plan(calls),plan(makeTimetable(system,718)),system);
+        for (const port of Object.values(LOCATIONS).filter(p => p.systemId === system && p.berthClasses)) {
+            for (const type of port.berthClasses) {
+                if (type === 'pad') continue;
+                const slot = port.id + '/' + type;
+                const matches = calls.filter(c => c.service && c.slot === slot);
+                assert.ok(matches.length,slot);
+                for (const call of matches) {
+                    assert.equal(call.hull.berthClass,type,slot);
+                    assert.equal(call.berth.type,type,slot);
+                    assert.ok(call.berth.facing.every(Number.isFinite),slot);
+                }
+                count++;
+            }
+        }
+    }
+    assert.equal(count,157);
+});
+
+test('Verge ferries and the Bastion tender take a local slot outside the tutorial', () => {
+    for (const [id,type] of [['helix','passenger'],['azure','passenger'],['rook','capital']]) {
+        const game = fieldWorld(718), slot = id + '/' + type;
+        game.arena = undefined;
+        const call = makeTimetable('helios-verge',718).find(c => c.slot === slot && c.incoming);
+        game.save.world.time = call.phase + 1;
+        game.save.player.position = call.berth.position.map((n,i) => n + [400,150,0][i]);
+        for (let i=0; i<5; i++) game.updateStationTraffic();
+        const visits = game.ships.filter(s => s.schedule?.slot === slot);
+        assert.equal(visits.length,1,slot);
+        assert.equal(visits[0].variant,call.service.hullId);
+        assert.ok(game.ships.filter(s => s.stationTraffic === id).length <= 3);
+        if (LOCATIONS[id].kind === 'station') flyToTransfer(game,visits[0]);
+    }
+});
+
+test('the guided prologue keeps Helix lanes free of scheduled ferries', () => {
+    const game = fieldWorld(718);
+    game.arena = undefined;
+    startTutorialCampaign(game.save);
+    const call = makeTimetable('helios-verge',718).find(c => c.slot === 'helix/passenger' && c.incoming);
+    game.save.world.time = call.phase + 1;
+    game.save.player.position = call.berth.position.map((n,i) => n + [400,150,0][i]);
+    game.updateStationTraffic();
+    assert.ok(game.ships.length && game.ships.every(s => !s.schedule));
+});
+
+test('a scheduled Brigid waits for combat room and misses an expired rotation', () => {
+    const game = session(), call = timetable(game,'watchfire').find(c => c.slot === 'reserve-collar/capital' && c.incoming);
+    game.marchTraffic.calls = [call];
+    for (let i=0; i<19; i++) game.spawnShip('patrol',[100000+i*300,0,0]);
+    assert.equal(visit(game,call),undefined);
+    game.ships.pop();
+    game.save.world.time = call.phase + 151;
+    stageMarchTraffic(game);
+    assert.ok(!game.ships.some(s => s.schedule?.slot === call.slot));
+    game.save.world.time = call.phase + call.period + 1;
+    stageMarchTraffic(game);
+    assert.ok(game.ships.some(s => s.schedule?.slot === call.slot));
+});
 
 test('Helios has its original local traffic and its ore convoy appears from Meridian onward', () => {
     const game = fieldWorld(175), serviceId = 'argent-vesper-ore-orders';

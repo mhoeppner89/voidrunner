@@ -554,7 +554,9 @@
         "cairn-certified-salvaged-steel",
         "helix-small-claimant-supplies",
         "njord-march-heavy-convoy",
-        "azure-market-provisions"
+        "azure-market-provisions",
+        "verge-commuter",
+        "bastion-refit"
       ]
     },
     {
@@ -684,7 +686,8 @@
         "mirror-basin-shuttles",
         "coolant-inputs-from-boreal",
         "reach-medical-cold-chain",
-        "morrow-medical-crops"
+        "morrow-medical-crops",
+        "tideglass-pallets"
       ]
     },
     {
@@ -851,7 +854,8 @@
         "keelward-sorted-plate",
         "saffron-auction-freight",
         "cairn-certified-salvaged-steel",
-        "njord-march-heavy-convoy"
+        "njord-march-heavy-convoy",
+        "drifthead-stores"
       ]
     },
     {
@@ -1082,7 +1086,9 @@
       ],
       "serviceIds": [
         "rookhaven-equipment-rotation",
-        "breakwater-watch-rotation"
+        "breakwater-watch-rotation",
+        "bastion-refit",
+        "drifthead-stores"
       ]
     },
     {
@@ -1440,7 +1446,8 @@
         "march-passenger-feeder",
         "march-resort-connection",
         "core-through-liner",
-        "saffron-auction-freight"
+        "saffron-auction-freight",
+        "drifthead-stores"
       ]
     },
     {
@@ -1546,7 +1553,8 @@
         "kestrel-rescue-sortie",
         "kestrel-release-tow",
         "keelward-sorted-plate",
-        "saffron-auction-freight"
+        "saffron-auction-freight",
+        "kestrel-parts"
       ]
     },
     {
@@ -1802,7 +1810,9 @@
         "concord-survey-outfits",
         "njord-march-heavy-convoy",
         "bulwark-medical-draw",
-        "meridian-municipal-water"
+        "meridian-municipal-water",
+        "crownlight-passenger",
+        "meridian-repairs"
       ]
     },
     {
@@ -1919,7 +1929,9 @@
         "argent-vesper-ore-orders",
         "argent-serial-lines",
         "anvil-frame-delivery",
-        "keelworks-refit-supplies"
+        "keelworks-refit-supplies",
+        "keelworks-refit",
+        "argent-lift"
       ]
     },
     {
@@ -2043,7 +2055,8 @@
       "serviceIds": [
         "argent-serial-lines",
         "anvil-frame-delivery",
-        "anvil-freight-dispatch"
+        "anvil-freight-dispatch",
+        "argent-lift"
       ]
     },
     {
@@ -2187,7 +2200,9 @@
         "fleet-resupply",
         "muster-flight-orders",
         "archived-duty-records",
-        "bulwark-medical-draw"
+        "bulwark-medical-draw",
+        "keelworks-refit",
+        "bulwark-salvage"
       ]
     },
     {
@@ -2333,7 +2348,8 @@
       "serviceIds": [
         "keelworks-refit-supplies",
         "twinlift-crane-team",
-        "fleet-resupply"
+        "fleet-resupply",
+        "keelworks-refit"
       ]
     },
     {
@@ -2472,7 +2488,8 @@
         "accredited-unity-freight",
         "serein-clean-water",
         "njord-march-heavy-convoy",
-        "bulwark-medical-draw"
+        "bulwark-medical-draw",
+        "wardline-yard"
       ]
     },
     {
@@ -2596,7 +2613,9 @@
         "wardline-handoff-mail",
         "public-clearance-freight",
         "accredited-unity-freight",
-        "registry-border-posting"
+        "registry-border-posting",
+        "wardline-coolant",
+        "wardline-yard"
       ]
     },
     {
@@ -2916,7 +2935,8 @@
         "core-through-liner",
         "meridian-luxury-market",
         "archipelago-passenger-loop",
-        "saffron-auction-freight"
+        "saffron-auction-freight",
+        "crownlight-passenger"
       ]
     },
     {
@@ -3096,7 +3116,9 @@
         "unity-engine-trials",
         "watchfire-reserve-supply",
         "brigid-recovery-convoy",
-        "reserve-frontline-electronics"
+        "reserve-frontline-electronics",
+        "watchfire-refit",
+        "cinderfall-coolant"
       ]
     },
     {
@@ -3221,7 +3243,8 @@
         "verdant-bulk-irrigation",
         "unmoored-staple-run",
         "unmoored-labor-transport",
-        "verdant-irrigation-shunt"
+        "verdant-irrigation-shunt",
+        "morrow-repairs"
       ]
     },
     {
@@ -3338,7 +3361,8 @@
         "morrow-medical-crops",
         "saffron-auction-freight",
         "morrow-crew-post",
-        "unmoored-labor-transport"
+        "unmoored-labor-transport",
+        "morrow-repairs"
       ]
     },
     {
@@ -3460,7 +3484,8 @@
         "reach-medical-cold-chain",
         "morrow-medical-crops",
         "vireo-hospital-water",
-        "vireo-medevac-tender"
+        "vireo-medevac-tender",
+        "wardline-coolant"
       ]
     },
     {
@@ -3678,7 +3703,8 @@
         "keelward-claim-clearance",
         "keelward-sorted-plate",
         "saffron-auction-freight",
-        "brigid-recovery-convoy"
+        "brigid-recovery-convoy",
+        "kestrel-parts"
       ]
     },
     {
@@ -3921,7 +3947,8 @@
         "morrow-medical-crops",
         "vireo-hospital-water",
         "survey-and-reach-water",
-        "common-reserve-transfer"
+        "common-reserve-transfer",
+        "wardline-coolant"
       ]
     },
     {
@@ -4054,7 +4081,8 @@
       "serviceIds": [
         "watchfire-reserve-supply",
         "watchfire-dispatch-wings",
-        "reserve-frontline-electronics"
+        "reserve-frontline-electronics",
+        "watchfire-refit"
       ]
     },
     {
@@ -4133,7 +4161,8 @@
       "serviceIds": [
         "unmoored-staple-run",
         "unmoored-labor-transport",
-        "released-crew-passage"
+        "released-crew-passage",
+        "morrow-repairs"
       ]
     },
     {
@@ -4268,7 +4297,8 @@
         "boreal-sensor-delivery",
         "concord-survey-outfits",
         "pale-neutral-courier",
-        "meridian-municipal-water"
+        "meridian-municipal-water",
+        "nacre-sensor-service"
       ]
     },
     {
@@ -4394,7 +4424,8 @@
         "survey-and-reach-water",
         "boreal-sensor-delivery",
         "triskel-clean-supplies",
-        "meridian-municipal-water"
+        "meridian-municipal-water",
+        "nacre-sensor-service"
       ]
     },
     {
@@ -4867,7 +4898,8 @@
         "pale-neutral-courier",
         "tripoint-pier-dispatch",
         "lazaret-certified-messages",
-        "cinder-protected-supply"
+        "cinder-protected-supply",
+        "cinder-crew-change"
       ]
     },
     {
@@ -4986,7 +5018,8 @@
       "serviceIds": [
         "triskel-clean-supplies",
         "triskel-isolation-courier",
-        "exposed-hull-decontamination"
+        "exposed-hull-decontamination",
+        "lazaret-cleared-freight"
       ]
     },
     {
@@ -5077,7 +5110,8 @@
       ],
       "serviceIds": [
         "exposed-hull-decontamination",
-        "lazaret-certified-messages"
+        "lazaret-certified-messages",
+        "lazaret-cleared-freight"
       ]
     },
     {
@@ -5373,7 +5407,10 @@
         "torchwell-protected-route",
         "kiln-metal-shipment",
         "cinder-process-gas",
-        "blackglass-restricted-shipment"
+        "blackglass-restricted-shipment",
+        "cinder-crew-change",
+        "torchwell-tanks",
+        "ember-recovery"
       ]
     },
     {
@@ -5468,7 +5505,8 @@
       "serviceIds": [
         "coppercut-feedstock",
         "kiln-metal-shipment",
-        "kiln-process-coolant"
+        "kiln-process-coolant",
+        "ember-recovery"
       ]
     },
     {
@@ -5813,7 +5851,8 @@
       ],
       "serviceIds": [
         "high-draw-harvest",
-        "raw-volatile-trunk"
+        "raw-volatile-trunk",
+        "ringflame-repairs"
       ]
     },
     {
@@ -5933,7 +5972,8 @@
         "raw-volatile-trunk",
         "ringflame-reserve-shunt",
         "cinder-process-gas",
-        "kiln-process-coolant"
+        "kiln-process-coolant",
+        "ringflame-repairs"
       ]
     },
     {
@@ -6017,7 +6057,8 @@
       ],
       "serviceIds": [
         "impound-transfers",
-        "detention-service-run"
+        "detention-service-run",
+        "stockade-tow"
       ]
     },
     {
@@ -6267,7 +6308,8 @@
       ],
       "serviceIds": [
         "blackglass-restricted-shipment",
-        "impound-transfers"
+        "impound-transfers",
+        "stockade-tow"
       ]
     },
     {
@@ -6368,7 +6410,8 @@
       "serviceIds": [
         "torchwell-protected-route",
         "torchwell-quiet-repairs",
-        "released-crew-passage"
+        "released-crew-passage",
+        "torchwell-tanks"
       ]
     }
   ],
@@ -6667,6 +6710,10 @@
         {
           "systemId": "helios-verge",
           "portId": "rook"
+        },
+        {
+          "systemId": "breakwater",
+          "portId": "breakwater-bastion"
         },
         {
           "systemId": "breakwater",
@@ -7151,7 +7198,8 @@
           "portId": "cipher-relay"
         },
         {
-          "systemId": "crosswind"
+          "systemId": "crosswind",
+          "portId": "turntable-mooring"
         },
         {
           "systemId": "siltbank",
@@ -11516,6 +11564,779 @@
           }
         ]
       }
+    },
+    {
+      "id": "tideglass-pallets",
+      "name": "Tideglass pallet shuttle",
+      "hullId": "portunus-alpha",
+      "operatorFactionId": "independents",
+      "cadence": {
+        "basis": "per-direction",
+        "departuresPerTenMinutes": 0.25
+      },
+      "itinerary": [
+        {
+          "systemId": "thalassa",
+          "portId": "weir-exchange"
+        },
+        {
+          "systemId": "thalassa",
+          "portId": "tideglass-cooperative"
+        }
+      ],
+      "routeIds": [],
+      "outbound": [
+        {
+          "manifest": "empty sterile vessels"
+        }
+      ],
+      "backhaul": [
+        {
+          "manifest": "insulated stock"
+        }
+      ],
+      "escort": null
+    },
+    {
+      "id": "verge-commuter",
+      "name": "Verge commuter ferry",
+      "hullId": "theia-alpha",
+      "operatorFactionId": "independents",
+      "cadence": {
+        "basis": "per-direction",
+        "departuresPerTenMinutes": 0.5
+      },
+      "itinerary": [
+        {
+          "systemId": "helios-verge",
+          "portId": "azure"
+        },
+        {
+          "systemId": "helios-verge",
+          "portId": "helix"
+        }
+      ],
+      "routeIds": [],
+      "outbound": [
+        {
+          "manifest": "shift crews"
+        }
+      ],
+      "backhaul": [
+        {
+          "manifest": "off-duty crews"
+        }
+      ],
+      "escort": null
+    },
+    {
+      "id": "crownlight-passenger",
+      "name": "Crownlight passenger ferry",
+      "hullId": "theia-alpha",
+      "operatorFactionId": "independents",
+      "cadence": {
+        "basis": "per-direction",
+        "departuresPerTenMinutes": 0.5
+      },
+      "itinerary": [
+        {
+          "systemId": "meridian",
+          "portId": "meridian-prime"
+        },
+        {
+          "systemId": "crownlight",
+          "portId": "crownlight-city"
+        }
+      ],
+      "routeIds": [
+        "meridian--crownlight"
+      ],
+      "outbound": [
+        {
+          "manifest": "passengers"
+        }
+      ],
+      "backhaul": [
+        {
+          "manifest": "crew rotations"
+        }
+      ],
+      "escort": null
+    },
+    {
+      "id": "cinder-crew-change",
+      "name": "Cinder crew change",
+      "hullId": "theia-alpha",
+      "operatorFactionId": "independents",
+      "cadence": {
+        "basis": "per-direction",
+        "departuresPerTenMinutes": 0.25
+      },
+      "itinerary": [
+        {
+          "systemId": "tripoint",
+          "portId": "handshake-pier"
+        },
+        {
+          "systemId": "redwake",
+          "portId": "cinder"
+        }
+      ],
+      "routeIds": [
+        "tripoint--redwake"
+      ],
+      "outbound": [
+        {
+          "manifest": "shift crews"
+        }
+      ],
+      "backhaul": [
+        {
+          "manifest": "off-duty crews"
+        }
+      ],
+      "escort": null
+    },
+    {
+      "id": "bastion-refit",
+      "name": "Bastion refit tender",
+      "hullId": "caravan",
+      "operatorFactionId": "independents",
+      "cadence": {
+        "basis": "per-direction",
+        "departuresPerTenMinutes": 0.1
+      },
+      "itinerary": [
+        {
+          "systemId": "helios-verge",
+          "portId": "rook"
+        },
+        {
+          "systemId": "breakwater",
+          "portId": "breakwater-bastion"
+        }
+      ],
+      "routeIds": [
+        "helios-verge--breakwater"
+      ],
+      "outbound": [
+        {
+          "manifest": "refit sections"
+        }
+      ],
+      "backhaul": [
+        {
+          "manifest": "damaged injector modules"
+        }
+      ],
+      "escort": null,
+      "capitalGroup": true
+    },
+    {
+      "id": "keelworks-refit",
+      "name": "Keelworks refit circuit",
+      "hullId": "caravan",
+      "operatorFactionId": "independents",
+      "cadence": {
+        "basis": "per-direction",
+        "departuresPerTenMinutes": 0.1
+      },
+      "itinerary": [
+        {
+          "systemId": "argent",
+          "portId": "argent"
+        },
+        {
+          "systemId": "keelworks",
+          "portId": "keelworks-yard"
+        },
+        {
+          "systemId": "keelworks",
+          "portId": "twinlift-drydock"
+        },
+        {
+          "systemId": "bulwark",
+          "portId": "sentinel-anchorage"
+        }
+      ],
+      "routeIds": [
+        "argent--keelworks",
+        "keelworks--bulwark"
+      ],
+      "outbound": [
+        {
+          "manifest": "refitted support modules"
+        }
+      ],
+      "backhaul": [
+        {
+          "manifest": "repairable engines"
+        }
+      ],
+      "escort": null,
+      "capitalGroup": true
+    },
+    {
+      "id": "watchfire-refit",
+      "name": "Watchfire relief tender",
+      "hullId": "caravan",
+      "operatorFactionId": "independents",
+      "cadence": {
+        "basis": "per-direction",
+        "departuresPerTenMinutes": 0.1
+      },
+      "itinerary": [
+        {
+          "systemId": "acheron",
+          "portId": "league-yard"
+        },
+        {
+          "systemId": "watchfire",
+          "portId": "reserve-collar"
+        }
+      ],
+      "routeIds": [
+        "acheron--watchfire"
+      ],
+      "outbound": [
+        {
+          "manifest": "support stores"
+        }
+      ],
+      "backhaul": [
+        {
+          "manifest": "repairable engines"
+        }
+      ],
+      "escort": null,
+      "capitalGroup": true
+    },
+    {
+      "id": "cinderfall-coolant",
+      "name": "Cinderfall coolant shuttle",
+      "hullId": "ran-alpha",
+      "operatorFactionId": "independents",
+      "cadence": {
+        "basis": "per-direction",
+        "departuresPerTenMinutes": 0.25
+      },
+      "itinerary": [
+        {
+          "systemId": "acheron",
+          "portId": "haven"
+        },
+        {
+          "systemId": "acheron",
+          "portId": "cinderfall"
+        }
+      ],
+      "routeIds": [],
+      "outbound": [
+        {
+          "manifest": "processed coolant"
+        }
+      ],
+      "backhaul": [
+        {
+          "manifest": "recovered coolant"
+        }
+      ],
+      "escort": null
+    },
+    {
+      "id": "wardline-coolant",
+      "name": "Wardline coolant exchange",
+      "hullId": "ran-alpha",
+      "operatorFactionId": "independents",
+      "cadence": {
+        "basis": "per-direction",
+        "departuresPerTenMinutes": 0.25
+      },
+      "itinerary": [
+        {
+          "systemId": "wardline",
+          "portId": "oath-quay"
+        },
+        {
+          "systemId": "braidwater",
+          "portId": "braidwater-locks"
+        },
+        {
+          "systemId": "vireo",
+          "portId": "shorecall-clinic"
+        }
+      ],
+      "routeIds": [
+        "wardline--braidwater",
+        "braidwater--vireo"
+      ],
+      "outbound": [
+        {
+          "manifest": "processed coolant"
+        }
+      ],
+      "backhaul": [
+        {
+          "manifest": "returning tanks"
+        }
+      ],
+      "escort": null
+    },
+    {
+      "id": "torchwell-tanks",
+      "name": "Torchwell tanker",
+      "hullId": "ran-alpha",
+      "operatorFactionId": "independents",
+      "cadence": {
+        "basis": "per-direction",
+        "departuresPerTenMinutes": 0.25
+      },
+      "itinerary": [
+        {
+          "systemId": "hushstep",
+          "portId": "torchwell"
+        },
+        {
+          "systemId": "redwake",
+          "portId": "cinder"
+        }
+      ],
+      "routeIds": [
+        "redwake--hushstep"
+      ],
+      "outbound": [
+        {
+          "manifest": "processed coolant"
+        }
+      ],
+      "backhaul": [
+        {
+          "manifest": "returning tanks"
+        }
+      ],
+      "escort": null
+    },
+    {
+      "id": "drifthead-stores",
+      "name": "Drifthead supply run",
+      "hullId": "portunus-alpha",
+      "operatorFactionId": "independents",
+      "cadence": {
+        "basis": "per-direction",
+        "departuresPerTenMinutes": 0.25
+      },
+      "itinerary": [
+        {
+          "systemId": "breakwater",
+          "portId": "resolute-garrison"
+        },
+        {
+          "systemId": "crosswind",
+          "portId": "turntable-mooring"
+        },
+        {
+          "systemId": "horizon-drift",
+          "portId": "drifthead-terminal"
+        }
+      ],
+      "routeIds": [
+        "breakwater--crosswind",
+        "crosswind--horizon-drift"
+      ],
+      "outbound": [
+        {
+          "manifest": "maintenance crates"
+        }
+      ],
+      "backhaul": [
+        {
+          "manifest": "empty pallets"
+        }
+      ],
+      "escort": null
+    },
+    {
+      "id": "kestrel-parts",
+      "name": "Kestrel recovery stores",
+      "hullId": "portunus-alpha",
+      "operatorFactionId": "independents",
+      "cadence": {
+        "basis": "per-direction",
+        "departuresPerTenMinutes": 0.25
+      },
+      "itinerary": [
+        {
+          "systemId": "keelward",
+          "portId": "towline-exchange"
+        },
+        {
+          "systemId": "kestrel-gap",
+          "portId": "kestrel-shelter"
+        }
+      ],
+      "routeIds": [
+        "kestrel-gap--keelward"
+      ],
+      "outbound": [
+        {
+          "manifest": "repair supplies"
+        }
+      ],
+      "backhaul": [
+        {
+          "manifest": "used drive casings"
+        }
+      ],
+      "escort": null
+    },
+    {
+      "id": "lazaret-cleared-freight",
+      "name": "Lazaret clinic stores",
+      "hullId": "portunus-alpha",
+      "operatorFactionId": "independents",
+      "cadence": {
+        "basis": "per-direction",
+        "departuresPerTenMinutes": 0.25
+      },
+      "itinerary": [
+        {
+          "systemId": "triskel",
+          "portId": "clean-berth"
+        },
+        {
+          "systemId": "lazaret",
+          "portId": "lazaret-annex"
+        }
+      ],
+      "routeIds": [
+        "triskel--lazaret"
+      ],
+      "outbound": [
+        {
+          "manifest": "finished emergency kits"
+        }
+      ],
+      "backhaul": [
+        {
+          "manifest": "empty sterile vessels"
+        }
+      ],
+      "escort": null
+    },
+    {
+      "id": "meridian-repairs",
+      "name": "Meridian relay maintenance",
+      "hullId": "daedalus-beta",
+      "operatorFactionId": "independents",
+      "cadence": {
+        "basis": "per-direction",
+        "departuresPerTenMinutes": 0.25
+      },
+      "itinerary": [
+        {
+          "systemId": "meridian",
+          "portId": "aperture-exchange"
+        },
+        {
+          "systemId": "meridian",
+          "portId": "gatehouse-twelve"
+        }
+      ],
+      "routeIds": [],
+      "outbound": [
+        {
+          "manifest": "replacement avionics"
+        }
+      ],
+      "backhaul": [
+        {
+          "manifest": "damaged tracking instruments"
+        }
+      ],
+      "escort": null
+    },
+    {
+      "id": "argent-lift",
+      "name": "Argent frame tug",
+      "hullId": "khepri-alpha",
+      "operatorFactionId": "independents",
+      "cadence": {
+        "basis": "per-direction",
+        "departuresPerTenMinutes": 0.25
+      },
+      "itinerary": [
+        {
+          "systemId": "argent",
+          "portId": "argent"
+        },
+        {
+          "systemId": "argent",
+          "portId": "foundry-exchange"
+        },
+        {
+          "systemId": "anvil",
+          "portId": "anvil-assembly-yard"
+        }
+      ],
+      "routeIds": [
+        "argent--anvil"
+      ],
+      "outbound": [
+        {
+          "manifest": "rigging gear"
+        }
+      ],
+      "backhaul": [
+        {
+          "manifest": "repairable engines"
+        }
+      ],
+      "escort": null
+    },
+    {
+      "id": "wardline-yard",
+      "name": "Wardline maintenance circuit",
+      "hullId": "daedalus-alpha",
+      "operatorFactionId": "independents",
+      "cadence": {
+        "basis": "per-direction",
+        "departuresPerTenMinutes": 0.25
+      },
+      "itinerary": [
+        {
+          "systemId": "spindle",
+          "portId": "spindle-exchange"
+        },
+        {
+          "systemId": "wardline",
+          "portId": "oath-quay"
+        },
+        {
+          "systemId": "wardline",
+          "portId": "wardline-garrison"
+        }
+      ],
+      "routeIds": [
+        "spindle--wardline"
+      ],
+      "outbound": [
+        {
+          "manifest": "mobile yard services"
+        }
+      ],
+      "backhaul": [
+        {
+          "manifest": "worn mechanisms"
+        }
+      ],
+      "escort": null
+    },
+    {
+      "id": "bulwark-salvage",
+      "name": "Bulwark recovery tug",
+      "hullId": "khepri-beta",
+      "operatorFactionId": "independents",
+      "cadence": {
+        "basis": "per-direction",
+        "departuresPerTenMinutes": 0.25
+      },
+      "itinerary": [
+        {
+          "systemId": "bulwark",
+          "portId": "bulwark-garrison"
+        },
+        {
+          "systemId": "bulwark",
+          "portId": "sentinel-anchorage"
+        }
+      ],
+      "routeIds": [],
+      "outbound": [
+        {
+          "manifest": "rescue and tow rig"
+        }
+      ],
+      "backhaul": [
+        {
+          "manifest": "recoverable light hull"
+        }
+      ],
+      "escort": null
+    },
+    {
+      "id": "morrow-repairs",
+      "name": "Morrow pump maintenance",
+      "hullId": "daedalus-beta",
+      "operatorFactionId": "independents",
+      "cadence": {
+        "basis": "per-direction",
+        "departuresPerTenMinutes": 0.25
+      },
+      "itinerary": [
+        {
+          "systemId": "unmoored",
+          "portId": "unmoored-assembly"
+        },
+        {
+          "systemId": "verdant",
+          "portId": "verdant-reserve"
+        },
+        {
+          "systemId": "morrow",
+          "portId": "morrow-gardens"
+        }
+      ],
+      "routeIds": [
+        "verdant--unmoored",
+        "morrow--verdant"
+      ],
+      "outbound": [
+        {
+          "manifest": "repair teams"
+        }
+      ],
+      "backhaul": [
+        {
+          "manifest": "worn mechanisms"
+        }
+      ],
+      "escort": null
+    },
+    {
+      "id": "nacre-sensor-service",
+      "name": "Nacre instrument service",
+      "hullId": "daedalus",
+      "operatorFactionId": "independents",
+      "cadence": {
+        "basis": "per-direction",
+        "departuresPerTenMinutes": 0.25
+      },
+      "itinerary": [
+        {
+          "systemId": "boreal",
+          "portId": "whitewater-loadout"
+        },
+        {
+          "systemId": "pale-ring",
+          "portId": "nacre"
+        }
+      ],
+      "routeIds": [
+        "pale-ring--boreal"
+      ],
+      "outbound": [
+        {
+          "manifest": "replacement avionics"
+        }
+      ],
+      "backhaul": [
+        {
+          "manifest": "damaged tracking instruments"
+        }
+      ],
+      "escort": null
+    },
+    {
+      "id": "ember-recovery",
+      "name": "Ember quarry recovery",
+      "hullId": "khepri",
+      "operatorFactionId": "independents",
+      "cadence": {
+        "basis": "per-direction",
+        "departuresPerTenMinutes": 0.25
+      },
+      "itinerary": [
+        {
+          "systemId": "redwake",
+          "portId": "cinder"
+        },
+        {
+          "systemId": "ember-drift",
+          "portId": "ember-quarry"
+        }
+      ],
+      "routeIds": [
+        "redwake--ember-drift"
+      ],
+      "outbound": [
+        {
+          "manifest": "rescue and tow rig"
+        }
+      ],
+      "backhaul": [
+        {
+          "manifest": "recoverable light hull"
+        }
+      ],
+      "escort": null
+    },
+    {
+      "id": "ringflame-repairs",
+      "name": "Gasworks maintenance",
+      "hullId": "daedalus-beta",
+      "operatorFactionId": "independents",
+      "cadence": {
+        "basis": "per-direction",
+        "departuresPerTenMinutes": 0.25
+      },
+      "itinerary": [
+        {
+          "systemId": "ringflame",
+          "portId": "ringflame-works"
+        },
+        {
+          "systemId": "torchline",
+          "portId": "torchline-gasworks"
+        }
+      ],
+      "routeIds": [
+        "ringflame--torchline"
+      ],
+      "outbound": [
+        {
+          "manifest": "repair teams"
+        }
+      ],
+      "backhaul": [
+        {
+          "manifest": "worn mechanisms"
+        }
+      ],
+      "escort": null
+    },
+    {
+      "id": "stockade-tow",
+      "name": "Stockade impound tug",
+      "hullId": "khepri-alpha",
+      "operatorFactionId": "independents",
+      "cadence": {
+        "basis": "per-direction",
+        "departuresPerTenMinutes": 0.25
+      },
+      "itinerary": [
+        {
+          "systemId": "saltvault",
+          "portId": "saltvault-stockade"
+        },
+        {
+          "systemId": "sable-cut",
+          "portId": "sable-stockade"
+        }
+      ],
+      "routeIds": [
+        "saltvault--sable-cut"
+      ],
+      "outbound": [
+        {
+          "manifest": "rigging gear"
+        }
+      ],
+      "backhaul": [
+        {
+          "manifest": "recoverable light hull"
+        }
+      ],
+      "escort": null
     }
   ],
   "industry": [

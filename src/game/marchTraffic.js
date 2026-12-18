@@ -1,5 +1,6 @@
 import { Quaternion, Vector3 } from 'three';
 import {groupRadio} from './combatRadio.js';
+import {fleetRoom} from './fleet.js';
 import { LOCATIONS } from './data.js';
 import {fitsGate,gateRun,gateWaypoint} from './gateGeometry.js';
 import { deliverCargo } from './economy.js';
@@ -257,6 +258,8 @@ function stageCall(session, call, departure, token) {
     const pos = offset(berthTarget,berth.outward,range);
     const heading = incoming ? berth.outward.map(n=>-n) : berth.outward;
     const escorts = escortPositions(call,departure,pos,berth.outward,gate && heading).filter(escort => !alreadyCompleted(session,escort.token));
+    const combatants = escorts.length + Number(!!watch || call.capital);
+    if (combatants && !fleetRoom(session,combatants)) return;
     if (!stagingClear(session,pos,hull.length*.65) || escorts.some(escort => !stagingClear(session,escort.position,22))) return;
     const faction = watch?.factionId ?? service.operatorFactionId;
     let lead;
@@ -357,16 +360,18 @@ export function stageLighter(session,port) {
     return ship;
 }
 
-export function stageMarchTraffic(session) {
+// Helios keeps its scripted lanes. The local spawner can spend one of its
+// available station slots on a scheduled ferry or frigate at this port.
+export function stageMarchTraffic(session, localPortId) {
     const {player,world} = session.save, systemId = player.systemId;
-    if (!stagesMarchTraffic(systemId)) return;
+    if (!stagesMarchTraffic(systemId) && !(systemId === 'helios-verge' && localPortId)) return;
     let state = session.marchTraffic;
     if (state?.systemId !== systemId) state = session.marchTraffic = {
         systemId, calls:makeTimetable(systemId,world.seed), last:new Map(), loading:new Set(), next:0,
     };
-    if (state.next > world.time) return;
+    if (state.next > world.time) return localPortId && state.loading.size > 0;
     state.next = world.time + 4;
-    session.updateStationTraffic?.(true);
+    if (!localPortId) session.updateStationTraffic?.(true);
     const caps = MARCH_TRAFFIC_CAPS[MARCH_TRAFFIC_SYSTEMS[systemId].density];
     const active = session.ships.filter(ship => ship.schedule && ship.hull > 0);
     const occupied = new Set(active.filter(ship => ship.stationDock || ship.stationQueue || ship.schedule.phase !== 'depart'
@@ -377,13 +382,14 @@ export function stageMarchTraffic(session) {
     let patrols = active.filter(ship=>ship.schedule.patrol).length, civilians = active.length-patrols;
     let capital = session.ships.some(ship=>ship.capitalClass && ship.hull>0);
     for(const ship of session.ships)if(ship.lighter && ship.hull>0)civilians++;
-    for(const id of session.currentDockLocationIds?.()??[]){
+    if (!localPortId) for(const id of session.currentDockLocationIds?.()??[]){
         const port=LOCATIONS[id];
         if(port.kind!=='planet'||!port.berthClasses)continue;
         if(civilians<caps.civilian && stageLighter(session,port))civilians++;
     }
     const due = [];
     for (const call of state.calls) {
+        if (localPortId && (call.id !== localPortId || !['passenger','capital'].includes(call.hull.berthClass))) continue;
         if (!call.berth || occupied.has(call.slot)) continue;
         const reach = distance(player.position,call.berth.gate ?? call.berth.position);
         if (reach > STAGING_RANGE) continue;
@@ -391,7 +397,7 @@ export function stageMarchTraffic(session) {
         const age = world.time - (call.phase + departure * call.period);
         // A rare rotation occupies the airspace only during its actual sortie.
         // Ordinary vessels can already be on their leg when the pilot arrives.
-        if ((call.watch || call.capital) && age > Math.min(150,call.period * .7)) continue;
+        if ((localPortId || call.watch || call.capital || call.period > 1200) && age > Math.min(150,call.period * .7)) continue;
         if (state.last.get(call) === departure) continue;
         const token = sailingToken(systemId,call.service?.id ?? call.key,call.reverse,call.index??0,departure);
         if (alreadyCompleted(session,token)) continue;
@@ -413,6 +419,7 @@ export function stageMarchTraffic(session) {
         if (!staged) continue;
         occupied.add(call.slot);
         if (staged !== 'loading') state.last.set(call,departure);
+        if (localPortId) return true;
         if (call.watch) patrols++; else civilians++;
         if (call.capital) capital = true;
     }
