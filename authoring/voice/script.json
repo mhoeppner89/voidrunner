@@ -9025,12 +9025,12 @@
         "key": "tutorialFlightGuidance.local-jump"
       },
       "text": {
-        "en": "Aim at the survey star and engage HYPERDRIVE.",
-        "de": "Richte dein Schiff auf den Kartierungsstern und aktiviere HYPERDRIVE."
+        "en": "Aim at the survey marker and engage HYPERDRIVE.",
+        "de": "Richte dein Schiff auf den Vermessungsmarker und aktiviere HYPERDRIVE."
       },
       "hash": {
-        "en": "35f18b436a50479b4d1bd33d28dc8e60e986f8faaded837fd140a9709e0df05d",
-        "de": "842dd8aedd46ef42cda757c255c3b282b41c3d50e44f8f5da73b4a7a36786bc4"
+        "en": "d7b9558a60e8bb0dcf8e6f621448471690644b75b7443c32a26d037fa8cf9aba",
+        "de": "6700e2995898f431ce148a2821ed79ee05207b2013084de2a7e9bc6b5c70ed08"
       },
       "flags": [],
       "silent": true,
@@ -9197,12 +9197,12 @@
         "key": "tutorialFlightGuidance.waypoint"
       },
       "text": {
-        "en": "Fly within 100 km of the survey star.",
-        "de": "Nähere dich dem Kartierungsstern auf unter 100 km."
+        "en": "Fly within 100 km of the survey marker.",
+        "de": "Nähere dich dem Vermessungsmarker auf unter 100 km."
       },
       "hash": {
-        "en": "8ae15b6c2cc2815f03740565804d758b1623c4377454a967d1f4e7400c75f219",
-        "de": "fdad0ee73b204ab99cd826b75dd048f1f4d91f1461fd10f77a0461931b13e4ba"
+        "en": "66cdbcd37f161ca124c96467cd2e86c8ce861f5da9cc8f86774c3db1dad51f0f",
+        "de": "b9da1f583568c2a39a67c4e0ad8a96c60180a07d50c3b76b9ebfe76095e7e318"
       },
       "flags": [],
       "silent": true,
@@ -102359,12 +102359,12 @@
         "key": "tutorialFlightGuidance.local-jump"
       },
       "text": {
-        "en": "Aim at the survey star and engage HYPERDRIVE.",
-        "de": "Richte dein Schiff auf den Kartierungsstern und aktiviere HYPERDRIVE."
+        "en": "Aim at the survey marker and engage HYPERDRIVE.",
+        "de": "Richte dein Schiff auf den Vermessungsmarker und aktiviere HYPERDRIVE."
       },
       "hash": {
-        "en": "35f18b436a50479b4d1bd33d28dc8e60e986f8faaded837fd140a9709e0df05d",
-        "de": "842dd8aedd46ef42cda757c255c3b282b41c3d50e44f8f5da73b4a7a36786bc4"
+        "en": "d7b9558a60e8bb0dcf8e6f621448471690644b75b7443c32a26d037fa8cf9aba",
+        "de": "6700e2995898f431ce148a2821ed79ee05207b2013084de2a7e9bc6b5c70ed08"
       },
       "flags": [],
       "silent": true,
@@ -102424,12 +102424,12 @@
         "key": "tutorialFlightGuidance.waypoint"
       },
       "text": {
-        "en": "Fly within 100 km of the survey star.",
-        "de": "Nähere dich dem Kartierungsstern auf unter 100 km."
+        "en": "Fly within 100 km of the survey marker.",
+        "de": "Nähere dich dem Vermessungsmarker auf unter 100 km."
       },
       "hash": {
-        "en": "8ae15b6c2cc2815f03740565804d758b1623c4377454a967d1f4e7400c75f219",
-        "de": "fdad0ee73b204ab99cd826b75dd048f1f4d91f1461fd10f77a0461931b13e4ba"
+        "en": "66cdbcd37f161ca124c96467cd2e86c8ce861f5da9cc8f86774c3db1dad51f0f",
+        "de": "b9da1f583568c2a39a67c4e0ad8a96c60180a07d50c3b76b9ebfe76095e7e318"
       },
       "flags": [],
       "silent": true,

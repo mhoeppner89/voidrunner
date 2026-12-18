@@ -545,7 +545,7 @@ export const TutorialRuntimeMethods={
             if(marker.kind==='waypoint'){
                 if(this.autopilot)return say('cruise','Stay on course until hyperdrive drops at {destination}.',{destination:marker.name});
                 if(range>SURVEY_JUMP_MIN_DISTANCE&&p.currentTargetId!==marker.id)return say('select-marker','Select the highlighted marker as your target.');
-                return range>SURVEY_JUMP_MIN_DISTANCE?say('local-jump','Aim at the survey star and engage HYPERDRIVE.'):say('waypoint','Fly within 100 km of the survey star.');
+                return range>SURVEY_JUMP_MIN_DISTANCE?say('local-jump','Aim at the survey marker and engage HYPERDRIVE.'):say('waypoint','Fly within 100 km of the survey marker.');
             }
             if(range>stats.scanRange)return say('marker','Fly towards the highlighted marker.');
             if(p.currentTargetId!==marker.id)return say('select-marker','Select the highlighted marker as your target.');

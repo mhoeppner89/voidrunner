@@ -1,5 +1,7 @@
 ## Unreleased
 
+- A spinning SV-12 probe now marks the five wreck surveys, the carrier hiding spot and Deadwater’s passive marker. Look for its pulsing green ring and brief white thruster puffs. Survey contracts at ordinary navigation points also have a probe beside the mast.
+
 - The radar and target cycle now show places you can use. Scenery stays visible on the system map as dim, unselectable points. Jobs and story objectives bring their destinations into view when needed.
 - Unplanned jumps select a clear route to a port or onward gate. Nine map labels now distinguish a port from the planet or moon that shares its name.
 

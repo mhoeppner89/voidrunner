@@ -13,7 +13,7 @@ export const DRIVE_CRIPPLE_WEAR = .18; // weaponFlight.js wearFighterDrive
 export const DAMAGE_STAGE_LIMITS = Object.freeze([.65, .4, .2]);
 export const DAMAGE_POOL = Object.freeze({desktop:1024, phone:384});
 export const DAMAGE_EMIT_RANGE = 1800;
-export const KIND = Object.freeze({light:0, dark:1, fire:2, spark:3, puff:4, arc:5});
+export const KIND = Object.freeze({light:0, dark:1, fire:2, spark:3, puff:4, arc:5, coldGas:6});
 const SITES = 3;
 const gunNormal = new THREE.Vector3(0, .3, -1).normalize();
 
@@ -93,17 +93,17 @@ export function recordDamageSite(mesh, position, normal) {
 const VERTEX = `attribute vec2 corner;attribute vec4 birth;attribute vec4 motion;attribute vec2 kindScale;
 uniform float time;uniform vec3 lightDir;
 varying vec2 vUv;varying float vT;varying float vKind;varying float vSeed;varying vec3 vLight;
-float lifeOf(float k){return k<.5?2.6:k<1.5?3.4:k<2.5?.55:k<3.5?.5:k<4.5?1.5:.22;}
+float lifeOf(float k){return k<.5?2.6:k<1.5?3.4:k<2.5?.55:k<3.5?.5:k<4.5?1.5:k<5.5?.22:.78;}
 void main(){
     float kind=kindScale.x,scale=kindScale.y,age=time-birth.w,life=lifeOf(kind)*mix(.85,1.2,fract(motion.w*7.3));
     if(age<0.||age>life){gl_Position=vec4(2.,2.,2.,1.);return;}
     float t=age/life,seed=motion.w;
-    bool spark=kind>2.5&&kind<3.5||kind>4.5;
+    bool spark=kind>2.5&&kind<3.5||kind>4.5&&kind<5.5;
     float k=spark?2.2:1.15;
     vec3 p=birth.xyz+motion.xyz*(1.-exp(-k*age))/k;
     if(!spark)p+=vec3(sin(seed*37.+age*1.3),cos(seed*53.+age*1.1),sin(seed*71.+age*.9))*age*.55*scale;
     float grow=sqrt(t);
-    float size=kind<.5?mix(2.6,6.4,grow):kind<1.5?mix(2.4,8.4,grow):kind<2.5?mix(2.8,4.2,sqrt(t)):kind<4.5&&!spark?mix(1.5,4.8,grow):.09;
+    float size=kind<.5?mix(2.6,6.4,grow):kind<1.5?mix(2.4,8.4,grow):kind<2.5?mix(2.8,4.2,sqrt(t)):!spark?mix(1.5,4.8,grow):.09;
     size*=scale;
     vec4 view=modelViewMatrix*vec4(p,1.);
     vec2 offset;
@@ -128,7 +128,7 @@ void main(){
     float r=length(vUv);
     if(r>1.)discard;
     vec3 rgb;float alpha;vec3 glow=vec3(0.);
-    if(vKind>2.5&&vKind<3.5||vKind>4.5){
+    if(vKind>2.5&&vKind<3.5||vKind>4.5&&vKind<5.5){
         float shape=(1.-abs(vUv.y))*(1.-vUv.x*vUv.x);
         vec3 hot=vKind>4.5?mix(vec3(.45,.75,1.),vec3(.95,1.,1.),shape):mix(vec3(1.,.42,.1),vec3(1.,.93,.7),shape);
         gl_FragColor=vec4(hot*shape*(1.-vT*.7)*1.6,0.);return;
@@ -147,7 +147,8 @@ void main(){
         vec3 flame=mix(vec3(1.,.25,.03),vec3(1.,.72,.32),heat*(1.-r));
         glow=flame*edge*heat*1.1;
         rgb=vec3(.008);alpha=edge*smoothstep(.25,.9,vT)*(1.-smoothstep(.8,1.,vT))*.55;
-    }else{rgb=vec3(.19,.19,.2)*shade;alpha=edge*fade*.32;}
+    }else if(vKind>5.5){rgb=vec3(.88,.94,1.)*shade;alpha=edge*fade*.48;}
+    else{rgb=vec3(.19,.19,.2)*shade;alpha=edge*fade*.32;}
     gl_FragColor=vec4(rgb*alpha+glow,alpha);
 }`;
 

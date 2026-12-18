@@ -21,11 +21,11 @@ for(const [name,engine,device]of [['desktop',chromium,{viewport:{width:1440,heig
     frame(){r.lastFrame=performance.now()-20;r.frame(performance.now());cancelAnimationFrame(r.frameId);r.syncRender(0,performance.now());r.ui.updateHud(r.buildHudModel());r.renderer.render();},
     aim(position,target){p.position.splice(0,3,...position);p.velocity.fill(0);p.angularVelocity.fill(0);p.throttle=0;const dir=new surveyT.Vector3(...target).sub(new surveyT.Vector3(...position)).normalize();p.rotation.splice(0,4,...new surveyT.Quaternion().setFromUnitVectors(new surveyT.Vector3(0,0,-1),dir).toArray());r.resetPlayerInterpolation(true);r.updateActiveInstance(true);},
    };
-   r.ships=[];const m=r.ensureTutorialFieldTarget();survey.aim(m.position.map((v,i)=>v+(i===2?500:0)),m.position);await r.renderer.ensureGraveyardModels();survey.frame();
+   r.ships=[];const m=r.ensureTutorialFieldTarget();survey.aim(m.position.map((v,i)=>v+(i===2?500:0)),m.position);await r.renderer.ensureGraveyardModels();survey.frame();await r.renderer.surveyMarkers.ready;survey.frame();
   });
-  await page.screenshot({path:`${out}/${name}-survey-star.png`});
-  const star=await page.evaluate(()=>{const r=__VOID_PRIVATEER__.getRuntime(),m=r.renderer.missionMarker,b=r.buildHudModel();return{type:m.children[0].geometry.type,visible:m.visible,readout:b.target.readout,step:r.tutorialSummary().stepId};});
-  assert.equal(star.type,'ShapeGeometry');assert.ok(star.visible);assert.doesNotMatch(star.readout,/SLOW|LANGSAM/);report.push(star);
+  await page.screenshot({path:`${out}/${name}-survey-marker.png`});
+  const probe=await page.evaluate(()=>{const r=__VOID_PRIVATEER__.getRuntime(),m=r.renderer.surveyMarkers.mesh,b=r.buildHudModel();return{instanced:m.isInstancedMesh,count:m.count,atlas:m.material.map.image.width,visible:m.visible,readout:b.target.readout,step:r.tutorialSummary().stepId};});
+  assert.ok(probe.instanced&&probe.visible);assert.equal(probe.count,1);assert.equal(probe.atlas,512);assert.doesNotMatch(probe.readout,/SLOW|LANGSAM/);report.push(probe);
   const visit=async expected=>{
    const result=await page.evaluate(()=>{const r=__VOID_PRIVATEER__.getRuntime(),p=r.save.player,m=r.tutorialFieldTarget();r.tutorialSurveyTrack=undefined;const direction=new surveyT.Vector3(...p.position).sub(new surveyT.Vector3(...m.position)).normalize(),near=new surveyT.Vector3(...m.position).addScaledVector(direction,79);survey.aim(near.toArray(),m.position);p.velocity.splice(0,3,...direction.multiplyScalar(-180).toArray());survey.tick(.1);return{step:r.tutorialSummary().stepId,index:r.save.quests.find(q=>q.id==='the-spare-key').flags.surveyIndex,error:r.frameErrorAt??null};});assert.equal(result.step,expected);assert.equal(result.error,null);return result;
   };
@@ -48,13 +48,23 @@ for(const [name,engine,device]of [['desktop',chromium,{viewport:{width:1440,heig
    if(index===2){
     await page.evaluate(()=>{
      const r=__VOID_PRIVATEER__.getRuntime();
-     for(const enemy of r.ships.filter(s=>s.tutorialEncounter==='rescue'))r.damageShip(enemy,100000,'player',enemy.position);
-     for(let wave=1;wave<3;wave++){
-      r.ensureTutorialEnemy();r.save.world.time+=5;r.ensureTutorialEnemy();
-      const reserve=r.ships.filter(s=>s.tutorialEncounter==='rescue'&&s.hull>0);
-      if(reserve.length!==3)throw Error('Missing rescue reinforcements');
-      for(const wing of reserve)r.damageShip(wing,100000,'player',wing.position);
+     // Formation searches can take several half-second retries in wreckage.
+     // Wait for each full flight, including the opening three ships.
+     for(let wave=0;wave<3;wave++){
+      const deadline=r.save.world.time+35;
+      let flight;
+      do{
+       r.ensureTutorialEnemy();
+       flight=r.ships.filter(s=>s.tutorialEncounter==='rescue'&&s.hull>0);
+       if(flight.length)break;
+       r.save.world.time+=.5;
+      }while(r.save.world.time<=deadline);
+      if(flight.length!==3)throw Error(`Rescue flight ${wave+1} has ${flight.length} ships`);
+      for(const enemy of flight)r.damageShip(enemy,100000,'player',enemy.position);
      }
+     // The scripted kills finish before the normal post-combat drive recovery.
+     const world=r.save.world;
+     world.time=Math.max(world.time,world.combatDriveReadyAt??0);
      r.updateTutorialCampaignRuntime();survey.frame();
     });
     while(await page.locator('#adventure-panel [data-ui-command="adventure-choice"]').last().isVisible())await press(page.locator('#adventure-panel [data-ui-command="adventure-choice"]').last());

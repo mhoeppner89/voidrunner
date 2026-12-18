@@ -16696,6 +16696,7 @@ export class GameSession extends FieldCollision {
             ? undefined : this.save.world.time;
         // Let the first two flight draws finish before distant traffic shares the link.
         const allowDistantPrefetch = dt > 0 && !this.launchPreparing && this.renderFrameCount - this.flightStartFrame >= 2;
+        this.renderer.surveyMissions = this.save.activeMissions;
         this.renderer.syncShips(this.ships, alpha, arrivalTime, dt, this.deckWeather, allowDistantPrefetch);
         this.renderer.syncDistressBeacons?.(this.distressBeaconView());
         this.renderer.syncDistressPocket?.(this.distressPocketView(),dt);
