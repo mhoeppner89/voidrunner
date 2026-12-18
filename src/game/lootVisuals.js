@@ -7,13 +7,14 @@ const QUALITIES=RARITY_ORDER;
 // good drops read from a distance (owner: a sphere, not a light beam).
 const HALO_FROM=QUALITIES.indexOf('rare');
 const haloTime={value:0};
-// A fresnel shell: bright at the limb, nearly clear in front of the crate.
-// The shell breathes in the vertex shader; every grade shares one program.
+// A soft ball of light (owner: soft glow, not a bubble): brightest through
+// its middle, fading to nothing at the edge, so it has no visible rim.
+// It breathes in the vertex shader; every grade shares one program.
 function haloMaterial(color,rank){
     const epic=rank>=QUALITIES.indexOf('epic'), named=QUALITIES[rank]==='named';
     return new THREE.ShaderMaterial({
         uniforms:{time:haloTime,color:{value:new THREE.Color(color)},
-            pulse:{value:new THREE.Vector3(named?3.4:epic?2.4:1.6, epic?.09:.06, named?1.25:epic?1.05:.8)}},
+            pulse:{value:new THREE.Vector3(named?3.4:epic?2.4:1.6, epic?.09:.06, named?1.35:epic?1.2:rank>=HALO_FROM?1.05:.8)}},
         vertexShader:`
             uniform float time; uniform vec3 pulse;
             varying vec3 vNormal, vView; varying float vBeat;
@@ -29,9 +30,10 @@ function haloMaterial(color,rank){
             uniform vec3 color; uniform vec3 pulse;
             varying vec3 vNormal, vView; varying float vBeat;
             void main(){
-                float facing=abs(dot(normalize(vNormal),normalize(vView)));
-                float rim=1.-facing; rim*=rim;
-                float glow=(.05+.75*rim)*(.55+.45*vBeat)*pulse.z;
+                float facing=clamp(dot(normalize(vNormal),normalize(vView)),0.,1.);
+                // Path length through a sphere is proportional to facing; the
+                // square keeps a wide, gentle falloff toward the edge.
+                float glow=(.6*facing*facing+.4*facing*facing*facing*facing)*(.62+.38*vBeat)*pulse.z*.34;
                 gl_FragColor=vec4(color*glow,1.);
             }`,
         transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false,
@@ -95,12 +97,12 @@ export function setLootVisualRarity(root,resources,rarity){
         halo.material=quality.halo;halo.visible=true;
     }else if(halo)halo.visible=false;
 }
-// The shell clears the crate's corners by a third of its half-diagonal.
+// The glow reaches well past the crate's corners.
 function sizeHalo(root){
     const halo=root.userData.lootHalo;
     if(!halo)return;
     const [x,y,z]=sizes[root.userData.container??'CargoS'];
-    halo.userData.radius=Math.hypot(x,y,z)*.5*1.35;
+    halo.userData.radius=Math.hypot(x,y,z)*.5*1.8;
     halo.scale.setScalar(halo.userData.radius);
 }
 export function setContainer(root,kind) {
