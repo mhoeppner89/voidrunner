@@ -27,7 +27,9 @@ export const GATE_TUNNEL_SECONDS = 2.4;
 export const GATE_TRANSIT_SECONDS = 3.5;
 export const GATE_EXIT_SPEED = 28;
 export function gateExitDistance(seconds) {
-    const left = Math.max(0, GATE_TRANSIT_SECONDS - seconds);
-    const t = left / (GATE_TRANSIT_SECONDS - GATE_TUNNEL_SECONDS);
-    return 100 - left * GATE_EXIT_SPEED - 630 * t * t;
+    // Begin on the aperture plane at swap. Coast out to 100 units and
+    // match normal flight's 28 units/s exactly as control returns.
+    const duration = GATE_TRANSIT_SECONDS - GATE_SWAP_SECONDS;
+    const left = Math.min(duration, Math.max(0, GATE_TRANSIT_SECONDS - seconds));
+    return (duration - left) * (GATE_EXIT_SPEED + (100 / duration - GATE_EXIT_SPEED) * (1 + left / duration));
 }

@@ -3,7 +3,8 @@ import {LOCATIONS,sunPositionForSystem} from './data.js';
 import {SYSTEMS} from './galaxy.js';
 import {GATE_APERTURE} from './gateGeometry.js';
 import {GATE_SWAP_SECONDS,GATE_TUNNEL_SECONDS,GATE_TRANSIT_SECONDS} from './jumpArrival.js';
-import {systemStarProfile,companionSunPosition} from './spaceLighting.js';
+import {skipHiddenWorldMatrices} from './renderWork.js';
+import {systemStarProfile,companionSunPosition,applySpaceLighting} from './spaceLighting.js';
 import {createFlightEffectMaterial} from './flightDepth.js';
 import {FINITE_COLOUR_GLSL} from './pixelResolve.js';
 
@@ -151,6 +152,7 @@ export function createWormhole(gate) {
             origin:{value:null},destination:{value:null},
             nearFrame:{value:gate?skyFrame(gate,1):new THREE.Matrix3()},
             farFrame:{value:gate?skyFrame(LOCATIONS[gate.destinationLocationId],-1):new THREE.Matrix3()},
+            viewToPath:{value:new THREE.Matrix3()},mouths:{value:new THREE.Vector2()},
             state:{value:new THREE.Vector4()},aperture:{value:gate?gate.radius*GATE_APERTURE:0},
         },
         transparent:true,depthWrite:false,depthTest:!tunnel,side:tunnel?THREE.FrontSide:THREE.BackSide,
@@ -160,8 +162,12 @@ export function createWormhole(gate) {
             void main(){
                 if(aperture>0.){
                     vec4 view=modelViewMatrix*vec4(position,1.);
-                    ray=view.xyz;
+                    // The lens is a view *through* the frame. Its near
+                    // surface must never paint over the rim or an entering
+                    // hull, even with the eye just inside the sphere.
                     center=modelViewMatrix[3].xyz/aperture;
+                    view.xyz*=max(1.,(length(center)+2.5)*aperture/max(.001,length(view.xyz)));
+                    ray=view.xyz;
                     gl_Position=projectionMatrix*view;
                 }else{
                     ray=vec3(position.x/projectionMatrix[0][0],position.y/projectionMatrix[1][1],-1.);
@@ -171,7 +177,8 @@ export function createWormhole(gate) {
             }`,
         fragmentShader:`
             uniform samplerCube origin, destination;
-            uniform mat3 nearFrame, farFrame;
+            uniform mat3 nearFrame, farFrame, viewToPath;
+            uniform vec2 mouths;
             uniform vec4 state;
             uniform float aperture;
             varying vec3 ray, center;
@@ -181,39 +188,57 @@ export function createWormhole(gate) {
             }
             void main(){
                 vec3 dir=ray/max(length(ray),.0001);
+                float time=state.x, charge=state.y, transit=state.z;
                 float distance=length(center);
                 vec3 axis=center/max(distance,.0001);
-                // At the centre use the nose. A zero-length camera-to-gate
-                // vector must never reach normalize or a cube sampler.
+                bool tunnel=aperture==0.;
+                if(tunnel)dir=viewToPath*dir;
+                bool rear=tunnel && dir.z>0.;
                 float inside=1.-smoothstep(.2,1.08,distance);
                 vec3 aim=mix(axis,vec3(0.,0.,-1.),inside);
+                float alpha=state.w;
+                if(transit<0.){
+                    // From inside the return sphere, only rays looking back
+                    // through the plane see home. Never mask the exit sky.
+                    aim=axis;
+                    alpha*=smoothstep(0.,.16,dot(axis,dir));
+                    if(alpha<=0.)discard;
+                }
                 aim/=max(length(aim),.0001);
-                vec3 tangent=dir-aim*dot(dir,aim);
+                vec3 tangent=tunnel?vec3(dir.xy,0.):dir-aim*dot(dir,aim);
                 float angle=length(tangent);
                 vec2 bearing=tangent.xy/max(length(tangent.xy),.0001);
-                float time=state.x, charge=state.y, transit=state.z;
                 float r=angle*max(distance,1.58);
-                float swell=smoothstep(.04,1.,transit);
-                float boundary=mix(.89,1.96,swell*swell*swell);
+                float boundary=.89;
+                if(tunnel){
+                    float opening=rear?mouths.y:mouths.x;
+                    r=angle;boundary=opening;
+                }
                 float wobble=sin(dot(bearing,vec2(4.,-2.))+time)*.006
                             +sin(dot(bearing,vec2(3.,7.))-time*.74)*.003;
-                float b=r/max(.1,boundary+wobble);
+                float b=r/max(.0001,boundary*(1.+wobble));
+                // Keep the outside sky bounded as the opening tends to a
+                // point. Otherwise the first frames wrap thousands of times.
+                if(tunnel && b>1.)b=1.+(b-1.)*boundary/(boundary+.29);
                 float edge=b-1., width=abs(edge);
                 float ring=1./(1.+640.*edge*edge);
                 float focus=1./(1.+55.*edge*edge);
                 float curve=1./(.15+width);
                 float bend=b*(1.55+(.45+.22*charge)*curve);
                 // Unwind onto the exit camera as the original sky retreats.
-                float release=smoothstep(.65,1.,transit);
+                float release=tunnel?smoothstep(.65,1.,transit):0.;
                 vec3 color=vec3(0.);
                 if(edge<.02){
                     float farAngle=bend;
                     if(release>0.)farAngle=mix(bend,atan(angle,max(.001,-dir.z)),release);
-                    color=textureCube(destination,farFrame*skyRay(bearing,farAngle)).rgb;
+                    vec3 sampleRay=skyRay(bearing,farAngle);
+                    color=rear?textureCube(origin,nearFrame*(sampleRay*vec3(1.,1.,-1.))).rgb
+                        :textureCube(destination,farFrame*sampleRay).rgb;
                 }
                 if(edge>-.032){
                     float nearAngle=1.36-b*(.8+.65*curve)+.24*sin(time*.45);
-                    vec3 nearLight=textureCube(origin,nearFrame*skyRay(bearing,nearAngle)).rgb;
+                    vec3 nearLight=rear?textureCube(destination,farFrame*skyRay(bearing,nearAngle)).rgb
+                        :textureCube(origin,nearFrame*skyRay(bearing,nearAngle)).rgb;
                     color=mix(color,nearLight,smoothstep(-.032,.02,edge));
                 }
                 float amplification=(.49+charge*.89)+focus*(2.+charge*3.)+ring*3.;
@@ -221,7 +246,7 @@ export function createWormhole(gate) {
                 float highlight=.54+.46*sin(dot(bearing,vec2(-2.,3.))+time*.33);
                 vec3 spectral=mix(vec3(.23,.095,.028),vec3(.07,.20,.32),smoothstep(-.016,.016,edge));
                 color+=spectral*(ring+.09*focus)*(.4+charge)*(.48+highlight);
-                gl_FragColor=vec4(finiteColour(color),state.w);
+                gl_FragColor=vec4(finiteColour(color),alpha);
             }`,
     });
     const mesh=new THREE.Mesh(tunnel?new THREE.PlaneGeometry(2,2):
@@ -234,6 +259,131 @@ export function createWormhole(gate) {
     return mesh;
 }
 
+// Composite the *actual* two gate assemblies into the throat, with a
+// perspective camera and light rig in each system. Nothing is baked into the
+// sky cubes. The same buffers, spinner and beacons draw on both sides of the
+// handoff, even if the two ends of the route use different models.
+class Mouth {
+    constructor() {
+        this.scene=new THREE.Scene();
+        this.camera=new THREE.PerspectiveCamera();
+        this.frame=new THREE.Quaternion();
+        this.direction=new THREE.Vector3();
+        this.rig={hemi:new THREE.HemisphereLight(),fill:new THREE.AmbientLight(),
+            key:new THREE.DirectionalLight(),rim:new THREE.DirectionalLight()};
+        this.scene.add(...Object.values(this.rig));
+    }
+    bind(flight,gate,sign) {
+        this.gate=gate;
+        if(!flight.locationMeshes.has(gate.id)){
+            flight.createGenericLocation(gate.id);
+            const root=flight.locationMeshes.get(gate.id);
+            root.updateMatrix();root.matrixAutoUpdate=false;skipHiddenWorldMatrices(root);
+            root.visible=gate.systemId===flight.systemId;
+        }
+        this.visual=flight.jumpPointVisuals.find(v=>v.id===gate.id);
+        this.direction.fromArray(gate.position).normalize().multiplyScalar(sign);
+        this.frame.setFromUnitVectors(forward,this.direction);
+        this.scene.environment=flight.scene.environment;
+        applySpaceLighting(this.rig,gate.systemId);
+    }
+    place(eye,look,progress,rear,offset) {
+        const {camera,gate}=this;
+        // Interpolate apparent radius, not distance. The far end starts
+        // below a pixel and the near end reaches the real aperture plane.
+        // Spend more of the crossing sliding the armour past the glass,
+        // where a small axial advance sweeps the most screen area.
+        const fraction=progress*(1+.8*(1-progress)**2);
+        const d=gate.radius*.95*(1-fraction)/Math.max(fraction,.0001);
+        camera.position.fromArray(gate.position).addScaledVector(this.direction,rear?d:-d).add(offset);
+        camera.quaternion.copy(this.frame).multiply(look);
+        // A sphere around the ring can surround the eye even with all the
+        // metal behind it. Bound the spine tips (1.168 R) and both faces
+        // (.157 R), with room for the beacons, against the eye plane.
+        const gaze=axis.copy(forward).applyQuaternion(camera.quaternion);
+        const cosine=gaze.dot(this.direction);
+        const depth=(rear?d:-d)*cosine+offset.dot(gaze);
+        this.behind=depth>gate.radius*(.22+1.3*Math.sqrt(Math.max(0,1-cosine*cosine)));
+        camera._reversedDepth=eye.reversedDepth;
+        camera.projectionMatrix.copy(eye.projectionMatrix);
+        camera.projectionMatrixInverse.copy(eye.projectionMatrixInverse);
+        camera.near=eye.near;camera.far=eye.far;
+        const radius=gate.radius*GATE_APERTURE;
+        return radius/Math.hypot(radius,d);
+    }
+    draw(renderer) {
+        if(this.behind)return;
+        const {scene,camera,visual}=this;
+        // Borrow the branch only for submission. Its real transform and
+        // parent are unchanged, including while its system is dormant.
+        visual.landmark.updateWorldMatrix(true,false);
+        scene.children.push(visual.frame);
+        try { renderer.render(scene,camera); }
+        finally { scene.children.pop(); }
+    }
+}
+
+class Passage {
+    front=new Mouth();
+    rear=new Mouth();
+    look=new THREE.Quaternion();
+    entry=new THREE.Quaternion();
+    offset=new THREE.Vector3();
+    update(flight,jump,gate,t,u) {
+        const exit=LOCATIONS[gate.destinationLocationId], eye=flight.camera;
+        if(this.id!==gate.id||this.sign!==jump.entrySign||!this.front.visual.landmark.parent ||
+            flight.locationMeshes.get(exit.id)!==this.front.visual.landmark.parent ||
+            flight.locationMeshes.get(gate.id)!==this.rear.visual.landmark.parent){
+            this.id=gate.id;this.sign=jump.entrySign;
+            this.rear.bind(flight,gate,jump.entrySign??1);
+            this.front.bind(flight,exit,-1);
+            u.nearFrame.value.setFromMatrix4(matrix.makeRotationFromQuaternion(this.rear.frame));
+            u.farFrame.value.setFromMatrix4(matrix.makeRotationFromQuaternion(this.front.frame));
+        }
+        // Centre an oblique entry gradually in passage coordinates. Extra
+        // camera rotation (e.g. looking aft) is independent of that steering.
+        const far=flight.systemId===exit.systemId, centre=THREE.MathUtils.smoothstep(t,0,.85);
+        if(far)this.look.copy(this.front.frame).invert().multiply(eye.quaternion);
+        else {
+            if(jump.entryRotation)this.entry.fromArray(jump.entryRotation);
+            else this.entry.copy(this.rear.frame);
+            this.look.copy(this.rear.frame).invert().multiply(this.entry).slerp(identity,centre);
+            this.look.multiply(this.entry.invert()).multiply(eye.quaternion);
+        }
+        u.viewToPath.value.setFromMatrix4(matrix.makeRotationFromQuaternion(this.look));
+        const q=t/GATE_TUNNEL_SECONDS;
+        this.offset.set(0,0,0);
+        if(far)this.offset.copy(eye.position).sub(axis.fromArray(exit.position));
+        const front=this.front.place(eye,this.look,q,false,this.offset);
+        this.offset.set(0,0,0);
+        if(!far)this.offset.copy(eye.position).sub(axis.fromArray(gate.position)).multiplyScalar(1-centre);
+        const rear=this.rear.place(eye,this.look,1-q,true,this.offset);
+        u.mouths.value.set(front,rear);
+    }
+}
+const identity=new THREE.Quaternion();
+
+export function drawGatePassage(flight) {
+    const {renderer,camera,gateTunnel:tunnel,passage}=flight;
+    // Submit the destination world beneath the opaque throat for at least
+    // one catch-up frame before exposing it. Its frame is already provided
+    // at the correct perspective by the front mouth, so never draw it twice.
+    const far=flight.systemId===flight.gateJump.toSystemId;
+    if(far || tunnel.material.uniforms.state.value.w<1){
+        const frame=(far?passage.front:passage.rear).visual.frame;
+        frame.visible=false;
+        try {renderer.render(flight.scene,camera);}
+        finally {frame.visible=true;}
+    }else renderer.render(tunnel,camera);
+    const clear=renderer.autoClear;
+    try {
+        renderer.autoClear=false;
+        renderer.clearDepth();
+        passage.front.draw(renderer);
+        passage.rear.draw(renderer);
+    } finally {renderer.autoClear=clear;}
+}
+
 export function updateWormholes(flight,jump,arrivalGateId) {
     const skies=flight.gateSkies, tunnel=flight.gateTunnel;
     const t=jump?.swapAt?flight.hyperdriveFxProgress*GATE_TRANSIT_SECONDS:-1;
@@ -243,8 +393,8 @@ export function updateWormholes(flight,jump,arrivalGateId) {
     flight.insideWormhole=false;
     let active;
     for(const visual of flight.jumpPointVisuals){
-        const gate=LOCATIONS[visual.id], mesh=visual.portal;
-        mesh.visible=false;
+        const gate=LOCATIONS[visual.id];
+        visual.portal.visible=false;
         if(gate.systemId!==flight.systemId)continue;
         const distance=flight.camera.position.distanceToSquared(axis.fromArray(gate.position));
         if(distance>18000**2)continue;
@@ -254,9 +404,6 @@ export function updateWormholes(flight,jump,arrivalGateId) {
     }
     const point=tunnel.visible?LOCATIONS[jump.fromLocationId]:active&&LOCATIONS[active.id];
     if(!point)return;
-    const entry=active?.id===point.id?active:undefined;
-    // Warm on destination selection or arming. Manual approaches with no
-    // selected gate, and direct restores inside the zone, can arrive first.
     if(!skies.current(point.systemId)||!skies.current(point.destinationSystemId)){
         if(tunnel.visible||point.id===flight.armedJumpPointId)skies.prepare(point);
         else skies.queue(point);
@@ -265,28 +412,21 @@ export function updateWormholes(flight,jump,arrivalGateId) {
     if(!local||!remote)return;
     if(tunnel.visible){
         const u=tunnel.material.uniforms;
-        if(tunnel.userData.entry!==point.id){
-            u.nearFrame.value.copy(entry?.portal.material.uniforms.nearFrame.value??skyFrame(point,1));
-            u.farFrame.value.copy(entry?.portal.material.uniforms.farFrame.value??skyFrame(LOCATIONS[point.destinationLocationId],-1));
-            tunnel.userData.entry=point.id;
-        }
+        flight.passage??=new Passage();
+        flight.passage.update(flight,jump,point,t,u);
         u.origin.value=local.texture;u.destination.value=remote.texture;
-        // Hold cover for at least one full six-step catch-up frame.
-        const blend=THREE.MathUtils.smoothstep(t,0,.18)*(1-THREE.MathUtils.smoothstep(t,GATE_SWAP_SECONDS+.12,GATE_TUNNEL_SECONDS));
-        u.state.value.set(clock+(moving?t*1.25:0),1,THREE.MathUtils.smoothstep(t,moving?0:.45,moving?2.36:1.9),blend);
+        const blend=THREE.MathUtils.smoothstep(t,0,.24)*(1-THREE.MathUtils.smoothstep(t,GATE_SWAP_SECONDS+.12,GATE_TUNNEL_SECONDS));
+        u.state.value.set(clock+(moving?t*1.25:0),1,t/GATE_TUNNEL_SECONDS,blend);
+        if(flight.systemId===point.systemId && blend===1)return;
     }
-    if(!entry||point.systemId!==flight.systemId||t>.18)return;
-    const mesh=entry.portal,u=mesh.material.uniforms;
-    const armed=point.id===flight.armedJumpPointId||t>=0;
-    // The pilot exits the back of this mouth. Only the rearward half of
-    // the sky should contain the return view while leaving its influence.
-    if(point.id===arrivalGateId){
-        if(t>=0)return;
-        flight.camera.getWorldDirection(axis);
-        if(axis.dot(entry.landmark.getWorldPosition(flight.tmpPosition).sub(flight.camera.position))<=0)return;
-    }
+    if(!active)return;
+    const mesh=active.portal,u=mesh.material.uniforms;
+    const armed=active.id===flight.armedJumpPointId || (tunnel.visible && flight.systemId===point.systemId);
+    const returning=active.id===arrivalGateId;
     mesh.visible=true;
-    flight.insideWormhole=armed && entry.distance < (point.radius*GATE_APERTURE*.99)**2;
-    u.origin.value=local.texture;u.destination.value=remote.texture;
-    u.state.value.set(clock,armed?1:.13,0,armed?1:.86);
+    flight.insideWormhole=armed && active.distance < (LOCATIONS[active.id].radius*GATE_APERTURE*.99)**2;
+    const swapped=flight.systemId!==point.systemId;
+    u.origin.value=swapped?remote.texture:local.texture;
+    u.destination.value=swapped?local.texture:remote.texture;
+    u.state.value.set(clock,armed?1:.13,returning?-1:0,armed?1:.86);
 }

@@ -8,7 +8,7 @@ export function createWarpLens() {
     return {
         // Concentrate rings at the critical radius instead of processing
         // small triangles in the quiet corners of the viewport.
-        grid:new THREE.RingGeometry(0,1,80,30),
+        grid:new THREE.RingGeometry(0,1,56,22),
         uniforms:{warp:{value:new THREE.Vector4()},wave:{value:new THREE.Vector4()}},
         vertexShader:`
             uniform vec4 warp, wave;
@@ -27,7 +27,7 @@ export function createWarpLens() {
                               sin(dot(n,vec2(3.,-6.))-time*.7)*.006;
                 float rimRadius=warp.w*(1.+tremor);
                 float r=k<.5 ? rimRadius*(1.-(1.-2.*k)*(1.-2.*k))
-                    :rimRadius+(.44+1.6*max(0.,2.*k-1.))*(2.*k-1.);
+                    :rimRadius+(.26+1.78*max(0.,2.*k-1.))*(2.*k-1.);
                 // The last annulus covers every aspect ratio, including
                 // ultra-wide screens, and has no displacement at either edge.
                 if(k>.999)r=max(r,warp.z+1.);
@@ -69,6 +69,94 @@ export function updateWarp(lens, state, progress, age, aspect, reduced) {
     lens.uniforms.wave.value.set(collapse?1.6*p:shock*1.65,reduced?0:Math.sin(Math.PI*shock),state==='interrupt'?1:0,0);
 }
 
+// The drive steers along the ship's -Z axis. Recycle a hollow column in
+// that frame, before HDR resolve, so the lens folds the trails with the sky.
+// The GPU owns all positions. The inner dust and outer stars share one draw.
+export function createWarpStreaks(touch) {
+    // Instance small groups instead of hundreds of four-vertex batches.
+    // Rotating and staggering each group removes visible repetition.
+    const groups=touch?8:12, size=28;
+    const geometry=new THREE.InstancedBufferGeometry();
+    const points=[],indices=[],seeds=[],turns=[];
+    let bits=9817;
+    const rand=()=>((bits=Math.imul(bits,1664525)+1013904223>>>0)/4294967296);
+    for(let i=0;i<size;i++){
+        const angle=i*2.39996323, radius=23+100*Math.sqrt(rand());
+        const x=Math.cos(angle)*radius,y=Math.sin(angle)*radius,phase=rand(),dust=rand();
+        const j=i*4;
+        points.push(-1,0,0, 1,0,0, -1,1,0, 1,1,0);
+        indices.push(j,j+1,j+2,j+2,j+1,j+3);
+        for(let v=0;v<4;v++)seeds.push(x,y,phase,dust);
+    }
+    for(let i=0;i<groups;i++){
+        const angle=i*1.73014;
+        turns.push(Math.cos(angle),Math.sin(angle),rand(),rand());
+    }
+    geometry.setIndex(indices);
+    geometry.setAttribute('position',new THREE.Float32BufferAttribute(points,3));
+    geometry.setAttribute('dustPoint',new THREE.Float32BufferAttribute(seeds,4));
+    geometry.setAttribute('turn',new THREE.InstancedBufferAttribute(new Float32Array(turns),4));
+    geometry.instanceCount=groups;
+    const material=createFlightEffectMaterial({
+        uniforms:{flow:{value:new THREE.Vector4()}},transparent:true,depthWrite:false,
+        blending:THREE.AdditiveBlending,toneMapped:false,
+        vertexShader:`
+            attribute vec4 dustPoint,turn;
+            uniform vec4 flow;
+            varying vec2 uvTrail;
+            varying vec3 energy;
+            void main(){
+                vec4 seed=vec4(mat2(turn.x,turn.y,-turn.y,turn.x)*dustPoint.xy,fract(dustPoint.zw+turn.zw));
+                float z=fract(seed.z-flow.x)*196.-32.;
+                float dust=seed.w, depth=clamp(z/164.,0.,1.);
+                vec2 normal=normalize(seed.xy), across=vec2(-normal.y,normal.x);
+                float width=(.12+.26*dust*dust)*(.66+depth);
+                float stretch=flow.y*(.33+.67*dust)*(34.-20.*depth);
+                float spread=flow.w*(seed.z-.5);
+                vec2 xy=seed.xy+width*position.x*across;
+                xy+=spread*(normal*28.+across*(16.+position.y*37.));
+                vec3 p=vec3(xy,-z-position.y*(width*3.+stretch));
+                gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
+                uvTrail=position.xy;
+                float fade=smoothstep(-30.,6.,z)*(1.-smoothstep(122.,164.,z));
+                energy=vec3(fade*flow.z*(.28+1.25*dust*dust),min(1.,stretch),flow.w);
+            }`,
+        fragmentShader:`
+            varying vec2 uvTrail;
+            varying vec3 energy;
+            void main(){
+                float t=uvTrail.y, width=1.-abs(uvTrail.x);
+                float tail=1.-t, head=1.-smoothstep(.0,.28,t);
+                float light=width*width*tail*(.62+head*1.65)*smoothstep(.0,.085,t);
+                float tear=mix(1.,smoothstep(.17,.22,abs(t-.46)),energy.z);
+                vec3 tint=mix(vec3(.48,.78,1.3),vec3(1.,.51,.24),energy.y*t*t);
+                gl_FragColor=vec4(tint,energy.x*light*tear);
+            }`,
+    });
+    const field=new THREE.Mesh(geometry,material);
+    field.name='warp-streaks';
+    field.frustumCulled=field.visible=false;
+    field.raycast=()=>{};
+    return field;
+}
+
+export function updateWarpStreaks(field,camera,state,p,age,dt,reduced) {
+    const charge=state==='spooling', active=state==='active', broken=state==='interrupt';
+    const flow=field.material.uniforms.flow.value;
+    field.visible=charge||active||broken||state==='drop';
+    if(!field.visible){flow.set(0,0,0,0);return;}
+    const jump=active?THREE.MathUtils.smoothstep(age,0,.115):0;
+    const flash=active?Math.sin(Math.PI*Math.min(1,age/.38)):0;
+    const tear=broken?THREE.MathUtils.smoothstep(1-p,0,.28):0;
+    const speed=(charge?.13*p*p:active?.13+.87*jump:broken?p*p*p:p*p)*(field.userData.speed??1);
+    const light=charge?THREE.MathUtils.smoothstep(p,.04,.68):active?1:THREE.MathUtils.smoothstep(p,broken?.27:0,.86);
+    field.position.copy(camera.position);
+    if(charge||active||!flow.z)field.quaternion.copy(camera.quaternion);
+    const motion=reduced?.22:1;
+    flow.set((flow.x+dt*speed*motion*.79)%1,speed*motion*(1.+.82*flash),
+        light*(reduced?.34:1.+.82*flash),tear*motion);
+}
+
 // A small world-space refraction and flash. The hull's shared launch/fade
 // owns motion. No camera or screen-space trail follows an off-screen ship.
 export function jumpRipple(color) {
@@ -98,7 +186,9 @@ export function jumpRipple(color) {
                 float r=length(p), d=r-(.12+.78*phase);
                 float lens=1./(1.+700.*d*d);
                 float flash=1./(1.+100.*r*r);
-                vec3 glow=tint*(lens*.38+flash*3.);
+                // Short rays inside the same billboard and draw as the ripple.
+                float flick=1./(1.+1500.*p.y*p.y);
+                vec3 glow=tint*(lens*.38+flash*3.+flick*(1.-phase)*.7);
                 if(hasSky){
                     vec3 bent=ray/max(length(ray),.001)+vec3(p*.85,0.)*mat3(viewMatrix)*lens;
                     glow+=textureCube(sky,bent).rgb*lens*2.;

@@ -32,9 +32,9 @@
 
 ## Warp and gate transit
 
-- The warp bubble bends the existing HDR resolve. Keep the painted cockpit fixed. Warm both wormhole materials and the shared NPC ripple with combat effects. Each gate caches only the two real skies. Never include flight geometry in those captures or rebuild them every frame.
-- A physical crossing starts the fixed clock. Swap systems under opaque cover at 2 s, uncover the ring by 2.4 s and return control at 3.5 s. Preserve the pending jump through emergence. Keep the return gate inhibited until the pilot leaves the activation zone. Ungated passages keep their 0.52 s transit.
-- Review at `tools/playtest/location-review/index.html?site=transit`. The desktop and device probes support `hyperdrive,gateidle,gateapproach,gateentry,gatecrossing`. Desktop compares the same view with and without lensing. For device controls append `base` to each scene name.
+- The warp bubble bends the existing HDR resolve. Keep the painted cockpit fixed. Warm the single instanced streak field, both wormhole materials and the shared NPC ripple with combat effects. Each gate caches only the two real skies. Never include flight geometry in those captures or rebuild them every frame. Each mouth projects its own live assembly over the lens with a separate camera and the lighting of its system.
+- A physical crossing starts the fixed clock. Swap systems under opaque cover at 2 s on the exit plane, match the mouth to the real camera by 2.4 s and return control at 3.5 s. Never start the pilot behind the exit plane. Preserve the pending jump through emergence. Keep the return gate inhibited until the pilot leaves the activation zone. Ungated passages keep their 0.52 s transit.
+- Review at `tools/playtest/location-review/index.html?site=transit`. With VR_BASE_URL set, run `node tools/playtest/probes/gate-continuity.mjs` for the projected area check or `node tools/playtest/location-review/capture-transit.mjs` to include 10 fps strips. The desktop and device probes support `hyperdrive,gateidle,gateapproach,gateentry,gatecrossing`. Desktop compares the same view with and without lensing. For device controls append `base` to each scene name.
 
 ## Flat entity store (entityStore.js)
 

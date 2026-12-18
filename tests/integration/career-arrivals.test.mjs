@@ -387,3 +387,26 @@ test('scheduled ships and escorts emerge independently on the plane with no seco
     }
     assert.equal(r.effects.length,2);
 });
+
+test('retiring a gate flight keeps the hull and each escort moving into the mouth',()=>{
+    const s=flight(),r=arrivalRenderer(s);
+    const [x,y,z]=s.save.player.position;
+    for(const escort of [false,true]){
+        const ship=s.spawnShip(escort?'patrol':'trader',[x,y,z+305]);
+        const run={aligned:true,along:.1};
+        if(escort)ship.escortRun=run;
+        else ship.schedule={gate:true,incoming:true,run};
+        ship.velocity=[0,0,45];
+        r.syncShips(s.ships,1,s.save.world.time);
+        const mesh=r.shipMeshes.get(ship.id);
+        mesh.userData.entryCoverage=1;
+        r.syncShips(s.ships,1,s.save.world.time);
+        ship.hull=-1;
+        r.syncShips(s.ships,1,s.save.world.time);
+        const effect=r.effects.find(e=>e.object===mesh);
+        assert.ok(effect);
+        effect.update(.2);
+        assert.ok(mesh.position.z>ship.position[2]+8);
+        assert.ok(mesh.userData.coverage>0 && mesh.userData.coverage<1);
+    }
+});

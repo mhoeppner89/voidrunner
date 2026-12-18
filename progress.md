@@ -2854,3 +2854,9 @@ Follow-up: warp bubble and destination wormholes. Audition on /tools/playtest/lo
 - The live crossing switches systems at 2 s under full cover. The pilot crosses the exit plane at about 3.09 s, then takes control at 3.5 s. Return activation waits for a new approach.
 - Matched desktop draw medians rose 5.4% in cruise and 2.7–2.9% near the gate. The fully covered tunnel cost 34% less. The physical phone runs could not complete because Android lost USB debugging authorization and Safari could not connect.
 - The full suite passed 2,515 tests. Focused checks also cover the hidden destination draw and one drive tap per frame. The build, 13.7 MB download check, offline startup, cockpit checks and 103 ship continuity passes succeeded. The touch harness now waits for the departure cover to release the stick.
+
+Follow-up on warp motion and gate continuity
+- The renderer draws a single instanced field of stars and dust before the warp lens. High travel overhead measured 3.4% on desktop, 8.0% at 844 × 390 and 5.2% at 915 × 412 in headless Chrome with SwiftShader. The phone figures use emulation.
+- Each wormhole mouth projects its own gate model. The pilot starts at the exit plane at 2 s and flies outward. The mouth camera matches normal flight at 2.4 s. Control and hyperDrop return at 3.5 s.
+- Use /tools/playtest/location-review/index.html?site=transit for both directions and the phase controls. The 720 frames, ownership changes, eight strips and matched timing table are indexed in output/vfx-warp-wormhole-2/frames.md. The gate area probe peaked at 2.33 percentage points per 60 Hz frame. All 152 directed routes matched at the handoffs. The ship probe passed 103 cases.
+- The build and download checks passed. The full suite passed 2,525 of 2,526 tests. The Cinderfall raid setup failure also reproduced on 98d5201b. See docs/REPOSITORY_CLEANUP.md.

@@ -1,20 +1,25 @@
 import {Vector3,Quaternion} from 'three';
 import {gateExitDistance,GATE_SWAP_SECONDS,GATE_TUNNEL_SECONDS,GATE_TRANSIT_SECONDS} from '/src/game/jumpArrival.js';
-import {LOCATIONS} from '/src/game/data.js';
+import {LOCATIONS,DEFAULT_DOCK_LOCATION_BY_SYSTEM} from '/src/game/data.js';
 
-const gate=LOCATIONS['verge-meridian-point'], exit=LOCATIONS[gate.destinationLocationId];
-const nose=new Vector3(0,0,-1);
+const nose=new Vector3(0,0,-1), aft=new Quaternion(0,1,0,0);
 const phases={
-    'Wind-up':['wind-up',2,.76], 'Engage':['engage',.38,.42], 'Travel':['travel',2,.57],
-    'Drop':['drop',.6,.48], 'Unarmed gate':['unarmed',4,.68], 'Armed gate':['armed',5,.44],
+    'Spool':['wind-up',2,.76], 'Engage':['engage',.38,.42], 'Travel':['travel',2,.57],
+    'Drop':['drop',.6,.48], 'Interrupt':['interrupt',1.1,.35],
+    'Unarmed gate':['unarmed',4,.68], 'Armed gate':['armed',5,.44],
     'Entering the sphere':['entry',6,.72], 'Crossing':['crossing',2.4,.51],
     'Emergence':['emergence',1.1,.14], 'Looking back':['wake',3,.63],
 };
-const flyThrough='Full gate passage';
-export const paths={[flyThrough]:['pass','pass']},pathSeconds={[flyThrough]:6+GATE_TRANSIT_SECONDS},captures={},moments={};
+export const approachSeconds=6,passSeconds=approachSeconds+GATE_TRANSIT_SECONDS+1;
+export const paths={'Full gate passage':['pass','pass'],'Rear view through the gate':['aft','aft'],'Full hyperdrive':['drive','drive']};
+export const pathSeconds={'Full gate passage':passSeconds,'Rear view through the gate':passSeconds,'Full hyperdrive':4.98},captures={},moments={};
 for(const [label,[name,seconds,fraction]] of Object.entries(phases)){
     paths[label]=[name,name];pathSeconds[label]=seconds;captures[label]=name;moments[name]=fraction;
 }
+
+export const gateRoutes=Object.values(LOCATIONS).filter(p=>p.kind==='jump-point'&&!p.discoveryRouteId)
+    .map(p=>[p.id,LOCATIONS[p.destinationLocationId].shortName.replace(/^TO /,'')+' → '+p.shortName.replace(/^TO /,''),p.destinationLocationId]);
+export const drivePhases=['Full hyperdrive','Spool','Engage','Travel','Drop','Interrupt'];
 
 // Only move the review camera. No career, route discovery or traffic changes.
 export async function makeCamera(rt) {
@@ -23,48 +28,69 @@ export async function makeCamera(rt) {
     await rt.ui.cockpitArtwork?.ready;
     rt.ui.cockpitArtwork?.invalidate();
     const axis=new Vector3(), position=new Vector3(), q=new Quaternion();
-    const jump={swapAt:GATE_SWAP_SECONDS,fromLocationId:gate.id,toLocationId:exit.id,fromSystemId:gate.systemId,toSystemId:exit.systemId};
+    let gate,exit,jump;
     rt.deploymentRemaining=0;rt.deploymentDropUntil=0;
-    r.gateSkies?.prepare(gate);
-    return (phase,_to,f=0,seconds=0)=>{
-        if(phase==='pass'){
-            if(seconds<6){phase='entry';f=seconds/6;}
-            else if(seconds<6+GATE_TUNNEL_SECONDS){phase='crossing';f=(seconds-6)/GATE_TUNNEL_SECONDS;}
-            else {phase='emergence';f=(seconds-6-GATE_TUNNEL_SECONDS)/(GATE_TRANSIT_SECONDS-GATE_TUNNEL_SECONDS);}
+    return (phase,_to,f=0,seconds=0,route='verge-meridian-point',speed=1)=>{
+        if(gate?.id!==route){
+            gate=LOCATIONS[route];exit=LOCATIONS[gate.destinationLocationId];
+            jump={swapAt:GATE_SWAP_SECONDS,fromLocationId:gate.id,toLocationId:exit.id,fromSystemId:gate.systemId,toSystemId:exit.systemId};
+            r.gateSkies?.prepare(gate);
+        }
+        const rear=phase==='aft',pass=phase==='pass'||rear;
+        const time=pass?seconds-approachSeconds:phase==='emergence'?GATE_TUNNEL_SECONDS+(GATE_TRANSIT_SECONDS-GATE_TUNNEL_SECONDS)*f:
+            phase==='crossing'?GATE_TUNNEL_SECONDS*f:-1;
+        if(pass){
+            if(time<0){phase='entry';f=seconds/approachSeconds;}
+            else phase=time<GATE_TRANSIT_SECONDS?'crossing':'clear';
+        }
+        if(phase==='drive'){
+            if(seconds<2){phase='wind-up';f=seconds/2;}
+            else if(seconds<2.38){phase='engage';f=(seconds-2)/.38;}
+            else if(seconds<4.38){phase='travel';f=(seconds-2.38)/2;}
+            else {phase='drop';f=(seconds-4.38)/.6;}
         }
         const travel=phase==='travel'||phase==='engage';
-        const tunnel=phase==='crossing'||phase==='emergence';
-        const time=phase==='emergence'?GATE_TUNNEL_SECONDS+(GATE_TRANSIT_SECONDS-GATE_TUNNEL_SECONDS)*f:GATE_TUNNEL_SECONDS*f;
-        const far=phase==='wake'||(tunnel&&time>=GATE_SWAP_SECONDS);
+        const tunnel=time>=0&&time<GATE_TRANSIT_SECONDS;
+        const far=phase==='wake'||time>=GATE_SWAP_SECONDS;
         const point=far?exit:gate;
         if(r.systemId!==point.systemId){
             p.systemId=point.systemId;r.setSystem(p.systemId);rt.updateActiveInstance(true);
         }
-        let range=phase==='wind-up'?100500:travel?100500-96000*f:phase==='unarmed'?1700-690*f:
-            phase==='armed'?950-440*f:phase==='entry'?500*(1-f):phase==='wake'?390+440*f:500;
-        if(tunnel)range=far?gateExitDistance(time):0;
+        const age=phase==='engage'?.38*f:phase==='travel'?.38+2*f:0;
+        let range=phase==='wind-up'?119500:travel?119500-50000*age:phase==='unarmed'?1700-690*f:
+            phase==='armed'?950-440*f:phase==='entry'?500*(1-f):phase==='wake'?100+720*f:phase==='interrupt'?24000:500;
+        if(time>=0)range=far?gateExitDistance(time)+28*Math.max(0,time-GATE_TRANSIT_SECONDS):0;
         axis.fromArray(point.position).normalize();
         position.fromArray(point.position).addScaledVector(axis,-range);
         if(far&&phase!=='wake')axis.negate();
         q.setFromUnitVectors(nose,axis);
-        p.position=position.toArray();p.rotation=q.toArray();p.velocity.fill(0);
-        p.navTargetId=p.currentTargetId=far?'meridian-prime':gate.id;
+        if(rear)q.multiply(aft);
+        position.toArray(p.position);q.toArray(p.rotation);p.velocity.fill(0);
+        p.navTargetId=p.currentTargetId=far?DEFAULT_DOCK_LOCATION_BY_SYSTEM[exit.systemId]??exit.id:gate.id;
         rt.armedJumpPointId=['drop','armed','entry'].includes(phase)?gate.id:null;
         if(r.armedJumpPointId!==rt.armedJumpPointId)r.setArmedJumpPoint(rt.armedJumpPointId);
         rt.galaxyJump=tunnel?jump:null;
         rt.save.world.arrivalGateId=far?exit.id:undefined;
-        rt.hyperdriveFx=travel?'active':phase==='wind-up'?'spooling':phase==='drop'?'drop':tunnel?'gate':'none';
+        rt.hyperdriveFx=travel?'active':phase==='wind-up'?'spooling':phase==='drop'||phase==='interrupt'?phase:tunnel?'gate':'none';
         rt.autopilot=travel||phase==='wind-up'||tunnel;
         const now=rt.save.world.time;
         rt.hyperdriveSpoolStartedAt=now-f*2;
-        rt.hyperdriveFxUntil=now+(tunnel?GATE_TRANSIT_SECONDS-time:.6*(1-f));
+        rt.hyperdriveFxUntil=now+(tunnel?GATE_TRANSIT_SECONDS-time:(phase==='interrupt'?1.1:.6)*(1-f));
         r.hyperdriveFxState=rt.hyperdriveFx;
-        r.hyperdriveFxPhase=phase==='engage'?.38*f:phase==='travel'?.38+2*f:seconds;
+        r.hyperdriveFxPhase=travel?age:phase==='drop'?.6*f:phase==='interrupt'?1.1*f:seconds;
+        // The review seeks either way with dt=0. Integrate the speed envelope
+        // analytically so the field also matches across phase boundaries.
+        const snap=Math.min(1,age/.115);
+        const drift=phase==='wind-up'?.26*f**3/3:.26/3+(travel?
+            .13*age+.87*(.115*(snap**3-.5*snap**4)+Math.max(0,age-.115)):
+            2.38-.87*.115/2+(phase==='interrupt'?1.1*(1-(1-f)**4)/4:.2*(1-(1-f)**3)));
+        r.warpStreaks.userData.speed=speed;
+        r.warpStreaks.material.uniforms.flow.value.x=(drift*speed*.79*(r.reducedHyperdriveMotion?.22:1))%1;
+        r.warpStreaks.quaternion.copy(q);
         r.skyTime=seconds;
-        for(const v of r.jumpPointVisuals)v.spinner.rotation.z=seconds*(rt.armedJumpPointId===v.id?1.75:.24);
+        for(const v of r.jumpPointVisuals)v.spinner.rotation.z=seconds*.24+(gate.id===v.id?Math.min(seconds,approachSeconds)*1.51:0);
         r.camera.fov=travel?74:70;r.camera.updateProjectionMatrix();
         rt.simAccumulator=0;rt.snapshotInterpolationState();rt.lastHudUpdate=-Infinity;
-        // The review stops the flight loop, including its normal layout pass.
         rt.ui.updateCockpitKit(0);
         rt.syncRender(0,performance.now());
     };
@@ -82,9 +108,15 @@ export async function stageTransit(rt,scene){
     rt.galaxyJump=null;rt.autopilot=false;rt.hyperdriveFx='none';
     rt.updateSimulation=dt=>{rt.save.world.time+=dt;r.updateWorld(dt);};
     const set=r.setHyperdriveFx.bind(r);
+    const age=r.hyperdriveFxPhase,offset=r.warpStreaks.material.uniforms.flow.value.x;
     const toggle=enabled=>{
         r.gateSkies=enabled?skies:undefined;
-        if(!enabled){
+        // Switching the effect back on must not restart the engagement
+        // flash or collapse the column to its first points at dt=0.
+        if(enabled){
+            r.hyperdriveFxState=state.fx;r.hyperdriveFxPhase=age;
+            r.warpStreaks.material.uniforms.flow.value.x=offset;
+        }else{
             r.gateTunnel.visible=false;r.insideWormhole=false;
             for(const v of r.jumpPointVisuals)v.portal.visible=false;
         }
