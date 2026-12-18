@@ -104,6 +104,48 @@
     "displayHash": "3fa8341e02b91b3cdad73efe73efbdf8482a53f8b0debbfba7de38f24c528cbd",
     "approved": "2026-12-07"
   },
+  "mara.storycampaign.checktamsin": {
+    "language": "de",
+    "take": 1,
+    "takeHash": "afcbe7d3a853b7d38911cefae87aeee547c0548b80821259716b75651d6a204d",
+    "displayHash": "78dedd68c4c926f6ba175c8aa67eeb9361d0441298913f4bb75671bb9de7f4a5",
+    "approved": "2026-12-18"
+  },
+  "mara.storycampaign.clearance": {
+    "language": "de",
+    "take": 1,
+    "takeHash": "9f38f30bc403e57ec09e340559ebca5e808ccc7499d9856e7c9f7685cf9ccff6",
+    "displayHash": "191098837e74a9eb22c8ded0c0f3e67d04fbd7113b451b3b811e6cbcb34831c7",
+    "approved": "2026-12-18"
+  },
+  "mara.storycampaign.deny": {
+    "language": "de",
+    "take": 1,
+    "takeHash": "d1102ae7d4017c340392e9896cd8c6d3abecfb17796d29c69ab7c89bd2b94ba6",
+    "displayHash": "ad67ad2b7da94ff01abb6ec4b31ce8e517d30fecd5620791456a61d46a15cfb1",
+    "approved": "2026-12-18"
+  },
+  "mara.storycampaign.findtamsin": {
+    "language": "de",
+    "take": 1,
+    "takeHash": "942717bea22ecb20fdd35ef25d9ba44f73f4f95f37130509212e0c368d3f7992",
+    "displayHash": "be3224e548a21ff7546d01b059d2747e6a466d882d7951f22b82a2bf3fe8c062",
+    "approved": "2026-12-18"
+  },
+  "mara.storycampaign.relay": {
+    "language": "de",
+    "take": 1,
+    "takeHash": "522ee50442a8e01d3f51c143f76f7d2b5350e6f5642e63050072c0b6840bc222",
+    "displayHash": "1ac756d05c3278bc87f4066e47d2861775b14994b7142b6b7193249c603466c7",
+    "approved": "2026-12-18"
+  },
+  "mara.storycampaign.rest": {
+    "language": "de",
+    "take": 1,
+    "takeHash": "3a445c6d18677c4a91356c65c03b27dd62798babe77bb99a56a4251d880e88b7",
+    "displayHash": "2e46ebaab52338d1893a815d83cddc3c45955a54e55921399da778c6c45154ef",
+    "approved": "2026-12-18"
+  },
   "mara.ui.dialogueresponse.6": {
     "language": "de",
     "take": 2,
@@ -131,6 +173,13 @@
     "takeHash": "6606b67f8d3f70fe28389f78207b3c001b36f61542fa529f6519bcd16ec8c390",
     "displayHash": "9d1818628c901692bcd20f1854967d8651ad4990b33d77ffa21fc369711d1cab",
     "approved": "2026-12-15"
+  },
+  "mother-ione.storycampaign.lanes": {
+    "language": "de",
+    "take": 1,
+    "takeHash": "7d5452106351f9f98a625de56a79ce397ce651d168dca6a0ff18bef6a30018da",
+    "displayHash": "2745dc394fccec08ea840dd84c0567514f014b9d9425773c1275e1cc1bb83cc0",
+    "approved": "2026-12-18"
   },
   "nis-kern.ui.dialogueresponse.6": {
     "language": "de",
@@ -194,6 +243,20 @@
     "takeHash": "d8c52e4db9868bd32dd412c383ecf0263c2d4ef4acd9b669e24867e77cf3d11f",
     "displayHash": "ea3881e6c1026c09dafd6e4121c4f8c0b1b8b917985d3187fbd41610000594cb",
     "approved": "2026-12-07"
+  },
+  "paul.storycampaign.paulwarning": {
+    "language": "de",
+    "take": 1,
+    "takeHash": "01a7e7c767f36bfd18feafb11533e642a65d4730f77cbd1b1f813641b4b1683d",
+    "displayHash": "b949b56f2632cc12480ac0f18eda9628b2a75b49fd9d1301c7924cffb6942abf",
+    "approved": "2026-12-18"
+  },
+  "paul.tutorialruntime.applytutorialtransition.showpilotline.2": {
+    "language": "de",
+    "take": 1,
+    "takeHash": "04a36fadf97ccbd068e0490fd293055a6eff1696b67c4d971d98b3339220836c",
+    "displayHash": "2974878d3610a2dd7bcdec245f57f21d447ad030f00d1c941cee96d0300f14c0",
+    "approved": "2026-12-18"
   },
   "paul.ui.dialogueresponse.6": {
     "language": "de",
@@ -593,6 +656,13 @@
     "takeHash": "33573e0f79cf61cb1f93f60dfa61de412e85c2ca7d4fbdd90032427aa77f8ade",
     "displayHash": "652b001b48897868ead5f441487d1fd4fca787590fc428d3862df984ef5d230c",
     "approved": "2026-12-11"
+  },
+  "pirate-novice-b.pilots.pilot_lines.flamboyant.ejection.1": {
+    "language": "de",
+    "take": 1,
+    "takeHash": "acd0d09502304c9ddd36ccad26f6561de2a29e24bcbd331880f40c50ec78dc96",
+    "displayHash": "1c5e4261df1f5acbe5c15bc11bf204972abd3c59a562f88d017d1f5d93fb7961",
+    "approved": "2026-12-18"
   },
   "pirate-novice-b.pilots.pilot_lines.flamboyant.greet.0": {
     "language": "de",
@@ -1049,6 +1119,13 @@
     "displayHash": "c63116ada7640cf6345159a9e547175d9403ff8225f40b371ead7facbba69c17",
     "approved": "2026-12-12"
   },
+  "pirate-veteran-b.storycampaign.demand": {
+    "language": "de",
+    "take": 2,
+    "takeHash": "07b07949cac764d57c8197a74b70ac66208e6d2cf208d773e1deb027ceaf4681",
+    "displayHash": "b6c1ca1fd934fa4579ca42cc30a5b8b573e759fe005b27101efcd76c315322e2",
+    "approved": "2026-12-18"
+  },
   "pirate-veteran-b.worlddeeds.deed_lines.pirate.rival.0": {
     "language": "de",
     "take": 3,
@@ -1063,6 +1140,20 @@
     "displayHash": "9d1818628c901692bcd20f1854967d8651ad4990b33d77ffa21fc369711d1cab",
     "approved": "2026-12-15"
   },
+  "relay-clerk.storycampaign.absent": {
+    "language": "de",
+    "take": 1,
+    "takeHash": "2a0a3db77c2549faa8c5f1c04d0cd5c47798cab4a9cd4625b36a19a514f419a0",
+    "displayHash": "9ab3034fafb0d60201064dd8dd206f52473d5c5c525b573ec04843e90939526a",
+    "approved": "2026-12-18"
+  },
+  "relay-clerk.storycampaign.detained": {
+    "language": "de",
+    "take": 1,
+    "takeHash": "3377ca55aac278113e63f7a7e280b0d4b290d60edf53ac22383c91e8f20a777d",
+    "displayHash": "23f6c0b7e29cb0df9d3defc2411280f40274aaeb5be027a497802a1ec456a8f0",
+    "approved": "2026-12-18"
+  },
   "ren-cair.heliosmarch.ren-cair.lines.0": {
     "language": "de",
     "take": 3,
@@ -1076,6 +1167,13 @@
     "takeHash": "941f5e70e525281e064099a0fbd99a810c0df038c9f187d0b2ec68d65015454e",
     "displayHash": "43d41c8cdd3be97fca4d6e3e8967065df614a7b76f77c1e2595f8af38dce67a0",
     "approved": "2026-12-07"
+  },
+  "rin.adventuredialogues.ejection.nodes.pod.text": {
+    "language": "de",
+    "take": 2,
+    "takeHash": "6c39a97fb9a320d795ae3e092a758765eb8439c53024c8f53eb50c605314989d",
+    "displayHash": "5d18eb73757c9a87bc84fcea6436a32c34dcb9a2463f56b30e0a671fc68f8720",
+    "approved": "2026-12-18"
   },
   "rin.adventuredialogues.reactor-gift.nodes.gift.text": {
     "language": "de",
@@ -1097,6 +1195,27 @@
     "takeHash": "eae3d6f677a2ac004251630a47f3db1acf0e8cac2205584533f84c686b8c3fc7",
     "displayHash": "c63116ada7640cf6345159a9e547175d9403ff8225f40b371ead7facbba69c17",
     "approved": "2026-12-07"
+  },
+  "rin.localcontracts.rin-film-2.briefing": {
+    "language": "de",
+    "take": 1,
+    "takeHash": "0d65fa5e777ffc3ffd35b1bfcaec1c9347fbed954c578c848178ded80c0bcd21",
+    "displayHash": "d87d14ec05b00874e9d2612fa3cb9822311eeff533fbbb4072b89cabeef6d1ee",
+    "approved": "2026-12-18"
+  },
+  "rin.storycampaign.doubt": {
+    "language": "de",
+    "take": 1,
+    "takeHash": "c8b316b922c96563ec6560adc4422c4106f39e84c75f49347888e5dcc7b3c2f5",
+    "displayHash": "19fe4864559809501ca54bd8107e95fbb2434e3d0761efeb64288d4e4bed50d2",
+    "approved": "2026-12-18"
+  },
+  "rin.storycampaign.short": {
+    "language": "de",
+    "take": 1,
+    "takeHash": "0ac43b0ca1849ae6b447a500b790f43e3df6be1aff20a5a09fdc6f44779c1765",
+    "displayHash": "21bebe823c0ba587900cd0b0b451ec1de3907b0540b5b6fcfc2647b97b2b7a18",
+    "approved": "2026-12-18"
   },
   "sana-veyr.ui.dialogueresponse.6": {
     "language": "de",
@@ -1657,6 +1776,20 @@
     "takeHash": "9bcec2d9783ab62175cc18b671c74aebc2c5f69b987bdbc21491c4868e1d4f4a",
     "displayHash": "3bfbb87c4f7d91b70c0eae3e5d4ce66db39bb97ce00e7689203bcfcaaeb3e3a6",
     "approved": "2026-12-10"
+  },
+  "tamsin-orl.storycampaign.inquiry": {
+    "language": "de",
+    "take": 1,
+    "takeHash": "8ec7adb9a078cc3d53c303f159de1037bf44024ebda10bd9fb951ee3997c702f",
+    "displayHash": "8b212484ccc8363942dcf8121ab8be978a063c467118f94311db2adceb1bfa79",
+    "approved": "2026-12-18"
+  },
+  "tamsin-orl.storycampaign.unseen": {
+    "language": "de",
+    "take": 1,
+    "takeHash": "2fa38a3931712d1091005ec871141ad74932409f2d0bd9353032de27722a0e3b",
+    "displayHash": "4f52e2d8b581280eb30ef77587946ffcd47dff2e9bf2e3e41cf24526275939bf",
+    "approved": "2026-12-18"
   },
   "vitti-dall.ui.dialogueresponse.6": {
     "language": "de",

@@ -1,0 +1,24 @@
+{
+  "speaker": "juno-reed",
+  "register": "calm",
+  "language": "de",
+  "inputHash": "91002cf756c84d1735c614f1c83c706a59b68d1de069a3ebe5c5c97ff3247ea1",
+  "take": "take-1.mp3",
+  "similarity": 0.9596,
+  "similarityToPick": 0.9596,
+  "parts": [
+    {
+      "take": 2,
+      "similarity": 0.9239,
+      "transcript": "Heute Abend habe ich eine Hochzeit auf der oberen Terrasse."
+    },
+    {
+      "take": 2,
+      "similarity": 0.8824,
+      "transcript": "Die Küche braucht noch frische Vorräte."
+    }
+  ],
+  "text": "Heute Abend habe ich eine Hochzeit auf der oberen Terrasse. Die Küche braucht noch frische Vorräte.",
+  "sha256": "d62d66a81817cdc2ccc1e94acd45aff701b3a21051d5cd96895990c3c8b953d8",
+  "duration": 5.093878
+}

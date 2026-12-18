@@ -14,7 +14,7 @@ export function median(values) {
     return sorted.length%2 ? sorted[mid] : (sorted[mid-1]+sorted[mid])/2;
 }
 
-export function judgeTake(attempt, {text,language,vocabulary,baseline,threshold=0.8}) {
+export function judgeTake(attempt, {text,language,vocabulary,baseline,threshold=0.8,crossLanguage=false}) {
     const {speechSeconds,similarity}=attempt;
     if (!(speechSeconds>0) || !Number.isFinite(similarity)) throw Error('Missing voiced audio or similarity');
     const {edits,minor,matches}=matchTranscript(text,attempt.transcript,language,similarity,vocabulary);
@@ -22,7 +22,10 @@ export function judgeTake(attempt, {text,language,vocabulary,baseline,threshold=
     const shortBaseline=short ? baseline ?? attempt.windowMedian : null;
     if (short && (!Number.isFinite(shortBaseline) || !Number.isFinite(attempt.paddedSimilarity)))
         throw Error('Short take is missing its reference measurement');
-    const minimum=short ? Number((shortBaseline-0.10).toFixed(6)) : threshold;
+    // A cross-language clone sits lower against its reference on every cue,
+    // so the short-cue window baseline cannot ask more than the full-line floor.
+    const shortMinimum=short ? Number((shortBaseline-0.10).toFixed(6)) : null;
+    const minimum=short ? (crossLanguage ? Math.min(shortMinimum,threshold) : shortMinimum) : threshold;
     const passed=edits.length===0 && similarity>=minimum;
     return {...attempt,edits,minor,matches,minimum,shortBaseline,passed,
         baselineSource:short ? baseline==null?'reference windows':'accepted short cues' : null};
@@ -43,8 +46,10 @@ export function repeatedMishearing(attempts) {
     return attempts[1].edits.some(e=>first.has(key(e)));
 }
 
+// The daily quota is precious (owner): an ordinary line gets one retake, then
+// waits for the listener. Long tutorial lines keep their sentence-by-sentence third take.
 export function takesSettled(attempts, line) {
-    return attempts.length>=3 || !line?.flags?.includes('long-tutorial') && repeatedMishearing(attempts);
+    return attempts.length>=(line?.flags?.includes('long-tutorial') ? 3 : 2);
 }
 
 export function reviewReason(attempts) {

@@ -1,0 +1,26 @@
+{
+  "speaker": "courier-captain",
+  "register": "urgent",
+  "language": "de",
+  "inputHash": "87d8074bd2f26211a9d3e4468a0df6ac88faca97ac9ac932f8a8a3116100c05c",
+  "take": "urgent-take-2.mp3",
+  "similarity": 0.9447,
+  "similarityToPick": 0.9447,
+  "parts": [
+    {
+      "cue": "courier-captain.storycampaign.baylost",
+      "take": 1,
+      "similarity": 1,
+      "transcript": "Die Fracht ist weg! Springt sobald ihr könnt!"
+    },
+    {
+      "cue": "courier-captain.storycampaign.spool",
+      "take": 1,
+      "similarity": 0.8641,
+      "transcript": "Wir werden beschossen! Sprungantrieb hochfahren!"
+    }
+  ],
+  "text": "Die Fracht ist weg! Springt sobald ihr könnt! Wir werden beschossen! Sprungantrieb hochfahren!",
+  "sha256": "efcb59e8ea0de363881f7792b55f7182e87ac9a4d77dcb7fc42e0be63051f952",
+  "duration": 5.877551
+}

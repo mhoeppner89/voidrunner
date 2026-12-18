@@ -2,11 +2,32 @@
   "speaker": "pirate-timid-a",
   "register": "urgent",
   "language": "de",
+  "inputHash": "622547f082ba41c51286069d17bba24a640fe63e4e9fd5238161a7cb2ed86573",
   "take": "take-2.mp3",
-  "inputHash": "d0755ed526a8ad30bc54e7f8f8fe0e469ef4243f4912612df81d1452fabf9392",
-  "similarityToPick": 0.7963,
-  "chosenCandidate": "0-1.mp3",
-  "text": "Können wir nicht darüber reden?",
-  "sha256": "9dd31fe2431d9de50fca03fa1c66395812a5575d287f631a5e6503e688147873",
-  "duration": 1.671813
+  "similarity": 0.8247,
+  "similarityToPick": 0.7531,
+  "parts": [
+    {
+      "cue": "pirate-timid-a.pilots.pilot_lines.timid.contact.3",
+      "take": 1,
+      "similarity": 0.7531,
+      "transcript": "Können wir nicht darüber reden?"
+    },
+    {
+      "cue": "pirate-timid-a.game.tactical_lines.flank.1",
+      "take": 1,
+      "similarity": 0.7019,
+      "transcript": "Zieh ihr Feuer auf dich. Ich greife von der Seite an."
+    },
+    {
+      "cue": "pirate-timid-a.game.tactical_lines.cover.2",
+      "take": 1,
+      "similarity": 0.6621,
+      "transcript": "Gib mir Deckung, die Schilder halten nicht."
+    }
+  ],
+  "text": "Können wir nicht darüber reden? Zieh ihr Feuer auf dich. Ich greife von der Seite an. Gib mir Deckung, die Schilder halten nicht.",
+  "sha256": "81e085ec017b8baff02c6a3c6b17839178a67db1a1e914a9a83ec64daebf4ec0",
+  "duration": 6.922449,
+  "chosenCandidate": "take-2.mp3+de-urgent excerpts (audition alone had under 2 s of speech)"
 }

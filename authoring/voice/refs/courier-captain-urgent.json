@@ -1,0 +1,12 @@
+{
+  "speaker": "courier-captain",
+  "register": "urgent",
+  "language": "de",
+  "take": "urgent-take-2.mp3",
+  "inputHash": "696de733c79114fa8432f6e97e865934343aa83044d9156f312634f80c87bd8f",
+  "similarityToPick": 1,
+  "chosenCandidate": "urgent-take-2.mp3",
+  "text": "Die Fracht ist weg! Springt sobald ihr könnt!",
+  "sha256": "46d5c72997c6486ddde9e3f1d6157905b11c74732b9c33d60fffff907eb5e3b2",
+  "duration": 2.821188
+}

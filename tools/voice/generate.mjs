@@ -12,6 +12,10 @@ import {reference} from './references.mjs';
 
 const {values} = parseArgs({options:{phase3:{type:'boolean'},'cached-only':{type:'boolean'},speaker:{type:'string'}, language:{type:'string'}, threshold:{type:'string', default:'0.80'}}});
 const threshold = Number(values.threshold);
+// A voice cast from a German audition speaks English through a German reference.
+// Its own approved English samples measure 0.70–0.90 against that reference, so
+// cross-language clones use a lower floor. The floor stays out of the take hash.
+const CROSS_LANGUAGE_MINIMUM = 0.65;
 if (!Number.isFinite(threshold) || threshold < 0 || threshold > 1) throw Error('threshold must be between 0 and 1');
 const languages = values.language ? [values.language] : ['en','de'];
 if (languages.some(l => !['de','en'].includes(l))) throw Error('Select en or de');
@@ -106,7 +110,8 @@ try {
         if(cachedOnly && (!local.length || state.attempts.length>=local.length && !state.attempts.some(a=>a.passed)))continue;
         const attemptStem = join(folder,hash);
         const panel=(line.voice??line.speaker)+'/'+language;
-        const options={text,language,vocabulary,baseline:actorBaseline(anchors,panel),threshold};
+        const options={text,language,vocabulary,baseline:actorBaseline(anchors,panel),
+            ...((ref.language??'en')===language ? {threshold} : {threshold:Math.min(threshold,CROSS_LANGUAGE_MINIMUM),crossLanguage:true})};
         for (const a of state.attempts) {
             if (a.speechSeconds==null) {
                 const path=attemptStem+'.take-'+a.n+'.mp3';

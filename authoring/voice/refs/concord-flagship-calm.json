@@ -1,0 +1,12 @@
+{
+  "speaker": "concord-flagship",
+  "register": "calm",
+  "language": "de",
+  "take": "take-1.mp3",
+  "inputHash": "dadbb4ff291eafe49e024f9c25632cd46e6fa37e9b85d107fd2a2379ee2860d2",
+  "similarityToPick": 1,
+  "chosenCandidate": "take-1.mp3",
+  "text": "Verstanden, Wanderer. An alle Einheiten. Feuer auf die obere Sektion einstellen. Viel Glück!",
+  "sha256": "90244c018a8e5d25d2d59b00af9f8ea92e436f0aaa226a339aad8ce9223e28bb",
+  "duration": 6.687313
+}

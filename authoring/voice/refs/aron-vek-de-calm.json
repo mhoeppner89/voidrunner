@@ -1,0 +1,26 @@
+{
+  "speaker": "aron-vek",
+  "register": "calm",
+  "language": "de",
+  "inputHash": "a02343ab51485a6af18e74a4dcb43c66a307d624c0d470f01acf020e75bb6a76",
+  "take": "take-1.mp3",
+  "similarity": 0.95,
+  "similarityToPick": 0.95,
+  "parts": [
+    {
+      "cue": "aron-vek.storycampaign.dorsal",
+      "take": 1,
+      "similarity": 1,
+      "transcript": "Wir liegen direkt an der oberen Sektion."
+    },
+    {
+      "cue": "aron-vek.storycampaign.cover",
+      "take": 2,
+      "similarity": 0.8691,
+      "transcript": "Wir brauchen Deckung und bitte schießt nicht auf unseren Bereich."
+    }
+  ],
+  "text": "Wir liegen direkt an der oberen Sektion. Wir brauchen Deckung und bitte schießt nicht auf unseren Bereich.",
+  "sha256": "e2ad0ca46f2cc913c08017c7bfd66b6f1651eb076fac64fb2cb84b75a191b92a",
+  "duration": 6.582857
+}

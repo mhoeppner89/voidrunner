@@ -1,0 +1,26 @@
+{
+  "speaker": "concord-flagship",
+  "register": "calm",
+  "language": "de",
+  "inputHash": "b6ff6aecae42143703763a642eb4d844b4eab98ce3eefebdbbd6ee83e713136e",
+  "take": "take-1.mp3",
+  "similarity": 0.9784,
+  "similarityToPick": 0.9784,
+  "parts": [
+    {
+      "cue": "concord-flagship.storycampaign.hold",
+      "take": 1,
+      "similarity": 1,
+      "transcript": "Verstanden, Wanderer. An alle Einheiten. Feuer auf die obere Sektion einstellen. Viel Glück!"
+    },
+    {
+      "cue": "concord-flagship.storycampaign.repeat",
+      "take": 2,
+      "similarity": 0.8636,
+      "transcript": "Wanderer, bitte wiederholen Sie. Wo liegen Sie?"
+    }
+  ],
+  "text": "Verstanden, Wanderer. An alle Einheiten. Feuer auf die obere Sektion einstellen. Viel Glück! Wanderer, bitte wiederholen Sie. Wo liegen Sie?",
+  "sha256": "46221c0ec4725de95e15889b3633041e65feddb25797917ac94f5716715d6131",
+  "duration": 9.848163
+}

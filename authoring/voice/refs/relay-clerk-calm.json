@@ -1,0 +1,12 @@
+{
+  "speaker": "relay-clerk",
+  "register": "calm",
+  "language": "de",
+  "take": "take-1.mp3",
+  "inputHash": "45b609b811ac8e44c71ea1992f2e00f0b9ee9f40f8ee8848d69ae0e8d9f212a1",
+  "similarityToPick": 1,
+  "chosenCandidate": "take-1.mp3",
+  "text": "Orl ist nicht zur Arbeit gekommen. Als ich hier ankam, lagen die Schubladen von ihrem Schreibtisch auf dem Boden.",
+  "sha256": "7adc967e3228edf555da96e3e3bfbc1490ae75b00be1fcfbc6823190e6464362",
+  "duration": 6.0865
+}

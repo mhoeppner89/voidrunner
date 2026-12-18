@@ -1,0 +1,26 @@
+{
+  "speaker": "ada-vek",
+  "register": "calm",
+  "language": "de",
+  "inputHash": "023850e3acf28344ddd7b837b5fca5f8eb02fad51d7f440723b8a2ee0ab7e1fd",
+  "take": "take-1.mp3",
+  "similarity": 0.9762,
+  "similarityToPick": 0.9762,
+  "parts": [
+    {
+      "cue": "ada-vek.storycampaign.conduit",
+      "take": 1,
+      "similarity": 1,
+      "transcript": "Wunderer an das Concorde-Flagschiff. Hier ist Ada weg. Aaron ist bei mir. Wir liegen längstseits und haben eine Idee, wie wir es stoppen können."
+    },
+    {
+      "cue": "ada-vek.storycampaign.withdraw",
+      "take": 2,
+      "similarity": 0.8734,
+      "transcript": "Gebt uns eine Minute. Danach zieht alle Schiffe ab. Wirklich alle. Das wird einen Knall geben."
+    }
+  ],
+  "text": "Wunderer an das Concorde-Flagschiff. Hier ist Ada weg. Aaron ist bei mir. Wir liegen längstseits und haben eine Idee, wie wir es stoppen können. Gebt uns eine Minute. Danach zieht alle Schiffe ab. Wirklich alle. Das wird einen Knall geben.",
+  "sha256": "e244c04299b81528c6a02259b44f57258aea9813e5c631f6571d3b8c5bbcfae1",
+  "duration": 13.531429
+}

@@ -1,0 +1,32 @@
+{
+  "speaker": "tamsin-orl",
+  "register": "calm",
+  "language": "de",
+  "inputHash": "d0bea3225e6f6953becf65a93c2b6ca319b7c40c446ee62243995ef4b79930e9",
+  "take": "take-1.mp3",
+  "similarity": 0.9701,
+  "similarityToPick": 0.9701,
+  "parts": [
+    {
+      "cue": "tamsin-orl.storycampaign.inquiry",
+      "take": 1,
+      "similarity": 1,
+      "transcript": "Relais-Protokolle von vor 15 Jahren? Die gebe ich nicht einfach so raus. Was genau suchst du?"
+    },
+    {
+      "cue": "tamsin-orl.storycampaign.favour",
+      "take": 2,
+      "similarity": 0.8663,
+      "transcript": "Ich schulde den beiden noch was. Okay, ich helfe dir."
+    },
+    {
+      "cue": "tamsin-orl.storycampaign.match",
+      "take": 1,
+      "similarity": 0.89,
+      "transcript": "Wanderer an Flaggschiff. Der Zeitstempel passt zu deiner Kopie."
+    }
+  ],
+  "text": "Relais-Protokolle von vor 15 Jahren? Die gebe ich nicht einfach so raus. Was genau suchst du? Ich schulde den beiden noch was. Okay, ich helfe dir. Wanderer an Flaggschiff. Der Zeitstempel passt zu deiner Kopie.",
+  "sha256": "df62b08f98efb02b376f6a24be9c248eee02e0ae9fc830c0809ca5b154ed8c1d",
+  "duration": 14.628571
+}

@@ -18,7 +18,9 @@ const cast=await readJson(join(author,'casting.json')), {lines}=await readJson(j
 const groups=Map.groupBy(lines,l=>actorOf(l));
 // A newly cast voice waits for its audition pick and its script lines.
 const voices=productionOrder(cast).filter(v=>cast[v].pick && groups.get(v)?.some(eligible));
-if(!voices.length){
+// The leads keep their own English-derived references; production only adds new lines.
+const leads=['rin','mara','paul'].filter(v=>cast[v]?.pick && groups.get(v)?.some(eligible));
+if(!voices.length && !leads.length){
     console.log('No voices with a selected audition and production lines.');
     process.exit(0);
 }
@@ -40,7 +42,7 @@ async function child(name,args=[]){
 }
 async function progress(){
     const delivery=await optionalJson(join(output,'delivery.json'))??{}, counts={};
-    for(const speaker of voices){
+    for(const speaker of [...leads,...voices]){
         const references={},cues=groups.get(speaker).filter(l=>eligible(l) || l.reuseOnly && delivery[l.id] && !l.recordingId?.de);
         for(const register of new Set(cues.map(l=>l.register))){
             const base=await optionalJson(join(author,'refs',speaker+'-'+register+'.json'));
@@ -69,10 +71,11 @@ try{
     }catch(error){if(!/request cap reached/i.test(error.message))throw error;console.log(error.message);}
     await child('generate',['--phase3','--cached-only','--language','de']);
     if(!full() && voices.length)await child('generate',['--phase3','--language','de']);
+    for(const lead of leads)if(!full())await child('generate',['--speaker',lead,'--language','de']);
 }finally{
     try{
-        await child('recheck',['--held',...voices]);
-        await child('package',['--phase3']);
+        await child('recheck',['--held',...leads,...voices]);
+        await child('package',leads.length?[]:['--phase3']);
         await progress();
         console.log('UTC requests',ledger.used(day),'of',ledger.cap,'including',ledger.used(day)-startUsed,'this run');
     }finally{ledger.close();release();}

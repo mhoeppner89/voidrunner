@@ -21,35 +21,75 @@
   },
   "ada-vek": {
     "name": "Ada Vek",
-    "description": "[woman in her forties, gate engineer, calm and precise under pressure, warm low voice, heard over a damaged long-range channel]"
+    "description": "[woman in her forties, gate engineer, calm and precise under pressure, warm low voice, heard over a damaged long-range channel]",
+    "language": "de",
+    "auditionCue": "ada-vek.storycampaign.conduit",
+    "auditionRegister": "calm",
+    "audition": "Wanderer an das Concord-Flaggschiff. Hier ist Ada Vek, Aron ist bei mir. Wir liegen längsseits und haben eine Idee, wie wir es stoppen können.",
+    "pick": "take-1.mp3"
   },
   "aron-vek": {
     "name": "Aron Vek",
-    "description": "[man in his forties, engineer, quiet, steady, few words]"
+    "description": "[man in his forties, engineer, very deep bass voice, quiet and steady, a man of few words]",
+    "language": "de",
+    "auditionCue": "aron-vek.storycampaign.dorsal",
+    "auditionRegister": "calm",
+    "audition": "Wir liegen direkt an der oberen Sektion.",
+    "pick": "take-1.mp3"
   },
   "concord-flagship": {
     "name": "Concord flagship",
-    "description": "[older fleet officer, clipped and formal, strain breaking through at the end]"
+    "description": "[man in his sixties, senior fleet officer, clipped and formal, strain breaking through at the end]",
+    "language": "de",
+    "auditionCue": "concord-flagship.storycampaign.hold",
+    "auditionRegister": "calm",
+    "audition": "Verstanden, Wanderer. An alle Einheiten: Feuer auf die obere Sektion einstellen. Viel Glück.",
+    "pick": "take-1.mp3"
   },
   "tamsin-orl": {
     "name": "Tamsin Orl",
-    "description": "[night-shift gate clerk in their thirties, dry humour, tired but curious]"
+    "description": "[woman who sounds older than her years, low rough smoker's voice, gravelly, night-shift gate clerk, dry humour, tired but curious]",
+    "language": "de",
+    "auditionCue": "tamsin-orl.storycampaign.inquiry",
+    "auditionRegister": "calm",
+    "audition": "Relaisprotokolle von vor fünfzehn Jahren? Die geb ich nicht einfach so raus. Was genau suchst du?",
+    "pick": "take-1.mp3"
   },
   "vey-corne": {
     "name": "Vey Corne",
-    "description": "[cold, controlled professional pilot, low and economical, a quiet warning without a trace of anger]"
+    "description": "[man in his late fifties, very rough gravelly low voice, cold and controlled professional pilot, economical, a quiet warning without a trace of anger]",
+    "language": "de",
+    "auditionCue": "vey-corne.storycampaign.warning",
+    "auditionRegister": "calm",
+    "audition": "Falsches Wrack. Dreh um.",
+    "pick": "take-1.mp3"
   },
   "relay-clerk": {
     "name": "Gatehouse duty clerk",
-    "description": "[middle-aged gate clerk on a long night shift, dry, wary of strangers, lowers the voice when mentioning a colleague]"
+    "description": "[man in his fifties, gate clerk on a long night shift, dry, wary of strangers, lowers his voice when mentioning a colleague]",
+    "language": "de",
+    "auditionCue": "relay-clerk.storycampaign.absent",
+    "auditionRegister": "calm",
+    "audition": "Orl ist nicht zur Arbeit gekommen. Als ich hier ankam, lagen die Schubladen von ihrem Schreibtisch auf dem Boden.",
+    "pick": "take-1.mp3"
   },
   "courier-captain": {
     "name": "Courier captain",
-    "description": "[experienced flight captain under fire, clipped orders on an open channel, steady until the last command]"
+    "description": "[woman in her forties, experienced flight captain under fire, clipped orders on an open channel, steady until the last command]",
+    "language": "de",
+    "auditionCue": "courier-captain.storycampaign.baylost",
+    "auditionRegister": "urgent",
+    "audition": "Die Fracht ist weg! Springt, sobald ihr könnt!",
+    "pick": "urgent-take-2.mp3"
   },
   "mother-ione": {
     "name": "Mother Ione",
-    "description": "[elderly settler, slow and gentle, reads lane numbers like a prayer]"
+    "description": "[elderly woman in her seventies, very deep low contralto voice, slow and gentle, reads lane numbers like a prayer]",
+    "language": "de",
+    "auditionCue": "mother-ione.storycampaign.lanes",
+    "auditionRegister": "calm",
+    "audition": "Route sieben, offen. Route zwölf, offen. Route neunzehn, offen. Wir hören zu.",
+    "pick": "take-1.mp3"
   },
   "ari-tovin": {
     "name": "Ari Tovin",
@@ -565,5 +605,23 @@
       "stock-pirate-steady"
     ],
     "pick": "take-5.mp3"
+  },
+  "ira-venn": {
+    "name": "Ira Venn",
+    "description": "[woman in her fifties, promenade host, warm and unhurried, a little wistful, soft mid voice]",
+    "language": "de",
+    "auditionCue": "ira-venn.genericstationports.ira-venn.lines.0",
+    "auditionRegister": "calm",
+    "audition": "Früher kamen meine Stammgäste wegen der Gärten. Heute kommen sie wegen des frischen Brots.",
+    "pick": "take-1.mp3"
+  },
+  "juno-reed": {
+    "name": "Juno Reed",
+    "description": "[man in his thirties, terrace host, cheerful and busy, quick friendly voice]",
+    "language": "de",
+    "auditionCue": "juno-reed.genericstationports.juno-reed.lines.0",
+    "auditionRegister": "calm",
+    "audition": "Heute Abend habe ich eine Hochzeit auf der oberen Terrasse. Die Küche braucht noch frische Vorräte.",
+    "pick": "take-1.mp3"
   }
 }

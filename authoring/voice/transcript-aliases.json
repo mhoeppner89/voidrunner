@@ -20,7 +20,10 @@
       "Innen"
     ],
     "Cairn Yard": [
-      "Carnyard"
+      "Carnyard",
+      "Kernjahr",
+      "Kernjahrt",
+      "Karnjad"
     ],
     "Balor": [
       "Barlor",
@@ -33,7 +36,9 @@
     "Vesper": [
       "Vespa",
       "Wesper",
-      "Wespa"
+      "Wespa",
+      "Fesper",
+      "Fespa"
     ],
     "PDC": [
       "PDCDC"
@@ -254,6 +259,28 @@
     ],
     "Pale Ring": [
       "PailRing"
+    ],
+    "Cairn": [
+      "Kern"
+    ],
+    "Log": [
+      "Lock"
+    ],
+    "Logs": [
+      "Locks"
+    ],
+    "Scrips": [
+      "Scripts"
+    ],
+    "Torrelais": [
+      "Torrelet"
+    ],
+    "Vek": [
+      "weg",
+      "Weck"
+    ],
+    "Aron": [
+      "Aaron"
     ]
   },
   "en": {
@@ -269,6 +296,55 @@
     ],
     "Rin": [
       "Rinn"
+    ],
+    "Mourning": [
+      "Morning"
+    ],
+    "Aron": [
+      "Aaron"
+    ],
+    "eleven forty": [
+      "one thousand one hundred forty",
+      "eleven hundred forty"
+    ],
+    "Keelward": [
+      "Keel word",
+      "Keelword"
+    ],
+    "Orl": [
+      "oral",
+      "all"
+    ],
+    "Sera": [
+      "Sarah"
+    ],
+    "ferries": [
+      "fairies"
+    ],
+    "cores": [
+      "corps"
+    ],
+    "tenons": [
+      "tenens"
+    ],
+    "arc": [
+      "ark"
+    ],
+    "vernier": [
+      "vernia"
+    ],
+    "buoys": [
+      "buies"
+    ],
+    "Vek": [
+      "vec",
+      "vex"
+    ],
+    "Aron's": [
+      "Aaron's"
+    ],
+    "towed": [
+      "toed"
     ]
   }
 }

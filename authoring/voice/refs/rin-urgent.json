@@ -3,9 +3,9 @@
   "register": "urgent",
   "language": "en",
   "take": "take-2.mp3",
-  "text": "Break left. He's on your tail.",
-  "duration": 2.115875,
-  "sha256": "b4f8a94f4792ecd04a08274fb9ed96cce55d40504581a871b7086949a884f974",
-  "chosenCandidate": "urgent-take-1.mp3",
+  "text": "Break left! He's on your tail! Break left! He's on your tail!",
+  "duration": 4.688571,
+  "sha256": "368070ebcd46349322283de493c02d974911c61e1bb4720bd98fa4210b85fff1",
+  "chosenCandidate": "urgent-take-1.mp3+urgent-take-3.mp3",
   "similarityToCalm": 0.7729
 }

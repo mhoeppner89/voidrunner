@@ -1,0 +1,33 @@
+{
+  "speaker": "vey-corne",
+  "register": "calm",
+  "language": "de",
+  "inputHash": "3151ada6a86e8720a2e4afdc9b8ee48faea06805a1f8a7160bfb1ea380aee333",
+  "take": "take-1.mp3",
+  "similarity": 0.8531,
+  "similarityToPick": 0.8531,
+  "parts": [
+    {
+      "cue": "vey-corne.storycampaign.warning",
+      "take": 1,
+      "similarity": 1,
+      "transcript": "Falsches Wrack. Dreh um."
+    },
+    {
+      "cue": "vey-corne.storycampaign.leave",
+      "take": 1,
+      "similarity": 0.7807,
+      "transcript": "Speicher ist an Bord. Alle Schiffe, Sprung vorbereiten."
+    },
+    {
+      "cue": "vey-corne.storycampaign.cutcore",
+      "take": 1,
+      "similarity": 0.7167,
+      "transcript": "beeilt euch und schneidet den Speicher frei."
+    }
+  ],
+  "text": "Falsches Wrack. Dreh um. Speicher ist an Bord. Alle Schiffe, Sprung vorbereiten. beeilt euch und schneidet den Speicher frei.",
+  "sha256": "5280e824b8d8c71de47c433021015dab48bcad03e69ccbb0bf11df5aad57eec8",
+  "duration": 8.515918,
+  "chosenCandidate": "take-1.mp3+de-calm excerpts (audition alone had under 2 s of speech)"
+}

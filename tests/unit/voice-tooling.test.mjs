@@ -351,17 +351,16 @@ test('short voice QA uses the raw score and a speaker or reference baseline only
     assert.equal(bestTake([weak,strong]).n,2);
 });
 
-test('a word misheard on two takes holds the line instead of recording a third take',async()=>{
+test('an ordinary line gets one retake before it waits for the listener',async()=>{
     const {takesSettled}=await import('../../tools/voice/production-qa.mjs');
     const misheard=(n,heard)=>({n,passed:false,edits:[{expected:['vermasselt'],heard:[heard]}]});
     const timbre=n=>({n,passed:false,edits:[]});
     const line={flags:[]};
     assert.equal(takesSettled([misheard(1,'vermuzzelt')],line),false);
     assert.ok(takesSettled([misheard(1,'vermuzzelt'),misheard(2,'vermasselte')],line));
-    assert.equal(takesSettled([misheard(1,'vermuzzelt'),{n:2,passed:false,edits:[{expected:['riegeln'],heard:['regeln']}]}],line),false);
-    assert.equal(takesSettled([timbre(1),timbre(2)],line),false);
+    assert.ok(takesSettled([timbre(1),timbre(2)],line));
     assert.equal(takesSettled([misheard(1,'x'),misheard(2,'y')],{flags:['long-tutorial']}),false);
-    assert.ok(takesSettled([timbre(1),timbre(2),timbre(3)],line));
+    assert.ok(takesSettled([timbre(1),timbre(2),timbre(3)],{flags:['long-tutorial']}));
 });
 
 test('retired radio slots never enter runtime pools and surviving recordings retain their source indices',async()=>{

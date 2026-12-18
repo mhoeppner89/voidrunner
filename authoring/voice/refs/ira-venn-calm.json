@@ -1,0 +1,12 @@
+{
+  "speaker": "ira-venn",
+  "register": "calm",
+  "language": "de",
+  "take": "take-1.mp3",
+  "inputHash": "91ca9de3a18371dd0766556c657cb84a9d2148c9da641cf063b039a35f48ceff",
+  "similarityToPick": 1,
+  "chosenCandidate": "take-1.mp3",
+  "text": "Früher kamen meine Stammgäste wegen der Gärten. Heute kommen sie wegen des frischen Brots.",
+  "sha256": "8e8c8bb43b9b0404cfedcd4a7587a15e8d2d702f12ee92458b0531817dd926b8",
+  "duration": 5.433438
+}

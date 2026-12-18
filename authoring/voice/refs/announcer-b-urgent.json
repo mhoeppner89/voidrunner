@@ -1,0 +1,31 @@
+{
+  "speaker": "announcer-b",
+  "register": "urgent",
+  "language": "de",
+  "inputHash": "63bb02771a7e1fc924c4850a9768472401d44f3597016beaa94ee85ac4f40171",
+  "take": "take-4.mp3",
+  "similarity": 0.802,
+  "similarityToPick": 0.8036,
+  "parts": [
+    {
+      "cue": "stock-range.arenabattle.warning.hunters",
+      "take": 2,
+      "similarity": 0.8035,
+      "transcript": "Jäger im Anflug."
+    },
+    {
+      "take": 2,
+      "similarity": 0.7485,
+      "transcript": "Transponder an beim Anflug. Ohne Identität, keine schnelle Kontrolle."
+    },
+    {
+      "take": 2,
+      "similarity": 0.7659,
+      "transcript": "Die äußeren Ringe warten auf Fracht. Wasser und Medikamentenlieferungen zuerst, bitte!"
+    }
+  ],
+  "text": "Jäger im Anflug. Transponder an beim Anflug. Ohne Identität, keine schnelle Kontrolle. Die äußeren Ringe warten auf Fracht. Wasser und Medikamentenlieferungen zuerst, bitte!",
+  "sha256": "8530789ec04914112eede1fa181a7ebff490c8ecfebb50fa78f4141fc6774f34",
+  "duration": 10.44898,
+  "chosenCandidate": "take-4.mp3+de-urgent excerpts (audition alone had under 2 s of speech)"
+}

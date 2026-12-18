@@ -1,0 +1,12 @@
+{
+  "speaker": "juno-reed",
+  "register": "calm",
+  "language": "de",
+  "take": "take-1.mp3",
+  "inputHash": "61a82a3f9e932b986b34bd286072e51b9b02949fc10d016fab546fe24ed69f35",
+  "similarityToPick": 1,
+  "chosenCandidate": "take-1.mp3",
+  "text": "Heute Abend habe ich eine Hochzeit auf der oberen Terrasse. Die Küche braucht noch frische Vorräte.",
+  "sha256": "51e1b22c19a4a09649f9b776193af5d4190c6f9b44102bdfc93a39760225eccc",
+  "duration": 5.381188
+}

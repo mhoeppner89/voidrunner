@@ -1,0 +1,29 @@
+{
+  "speaker": "mother-ione",
+  "register": "calm",
+  "language": "de",
+  "inputHash": "bf04972600a0a15f6d01c1341949931c345848f37a3ad6d29660585152232c64",
+  "take": "take-1.mp3",
+  "similarity": 0.934,
+  "similarityToPick": 0.934,
+  "parts": [
+    {
+      "take": 2,
+      "similarity": 0.8997,
+      "transcript": "Rote Sieben. Offen."
+    },
+    {
+      "take": 2,
+      "similarity": 0.8809,
+      "transcript": "Route 12 offen"
+    },
+    {
+      "take": 2,
+      "similarity": 0.8413,
+      "transcript": "Route 19, Offen"
+    }
+  ],
+  "text": "Rote Sieben. Offen. Route 12 offen Route 19, Offen",
+  "sha256": "a8aa599fc13fe1d9fe20a34bc84b76922957f8bb8480fa44c50c3e1c21ad1e92",
+  "duration": 6.086531
+}

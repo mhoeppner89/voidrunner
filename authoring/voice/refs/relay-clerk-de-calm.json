@@ -1,0 +1,32 @@
+{
+  "speaker": "relay-clerk",
+  "register": "calm",
+  "language": "de",
+  "inputHash": "592ce92334536b4bc7b2a2de4ea27d23a05e106615838332bfaf2430441ceaaa",
+  "take": "take-1.mp3",
+  "similarity": 0.9763,
+  "similarityToPick": 0.9763,
+  "parts": [
+    {
+      "cue": "relay-clerk.storycampaign.absent",
+      "take": 1,
+      "similarity": 1,
+      "transcript": "Orl ist nicht zur Arbeit gekommen. Als ich hier ankam, lagen die Schubladen von ihrem Schreibtisch auf dem Boden."
+    },
+    {
+      "cue": "relay-clerk.storycampaign.detained",
+      "take": 2,
+      "similarity": 0.9147,
+      "transcript": "Concorde hat All zum Verhör mitgenommen. Ich hoffe, du hast nichts damit zu tun."
+    },
+    {
+      "cue": "relay-clerk.storycampaign.tag",
+      "take": 2,
+      "similarity": 0.9362,
+      "transcript": "Auf ihrem Schreibtisch liegt ein Wartungszettel für die alte Boje. Das ist ihre Handschrift."
+    }
+  ],
+  "text": "Orl ist nicht zur Arbeit gekommen. Als ich hier ankam, lagen die Schubladen von ihrem Schreibtisch auf dem Boden. Concorde hat All zum Verhör mitgenommen. Ich hoffe, du hast nichts damit zu tun. Auf ihrem Schreibtisch liegt ein Wartungszettel für die alte Boje. Das ist ihre Handschrift.",
+  "sha256": "0353381a378f82fe9eabe8dd05459d60ed20fab97a0ed7d7886e2c6889cd5e5b",
+  "duration": 15.699592
+}

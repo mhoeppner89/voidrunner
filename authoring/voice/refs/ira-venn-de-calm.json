@@ -1,0 +1,24 @@
+{
+  "speaker": "ira-venn",
+  "register": "calm",
+  "language": "de",
+  "inputHash": "fb3737085ccfadd66cd9f808cfd0017cd972dc86a1de487a7cb856ad601fb3a3",
+  "take": "take-1.mp3",
+  "similarity": 0.9556,
+  "similarityToPick": 0.9556,
+  "parts": [
+    {
+      "take": 2,
+      "similarity": 0.9077,
+      "transcript": "Früher kam meine Stammgäste wegen der Gärten."
+    },
+    {
+      "take": 1,
+      "similarity": 0.908,
+      "transcript": "Heute kommen sie wegen des frischen Brots."
+    }
+  ],
+  "text": "Früher kam meine Stammgäste wegen der Gärten. Heute kommen sie wegen des frischen Brots.",
+  "sha256": "b837d1f2ba86d1dfc7f5f5d995b443a8706ffbab24f44c72063475b7eefffc0a",
+  "duration": 5.32898
+}
