@@ -15,7 +15,7 @@ import {PickupFx,createEscapePod,posePod} from './pickupFx.js';
 import {PASSIVE_MARKER, syncSurveyMarkers} from './surveyMarkers.js';
 import {POD_BURN} from './pickupLaunch.js';
 import {CargoProps,CargoInstances,SALVAGE_MODELS,mineralVein,oreModel} from './cargoProps.js';
-import {poseLoot,pickupContainer,createLootVisualResources,createLootVisual,setLootVisualRarity,disposeLootVisualResources,pulseLootHalos} from './lootVisuals.js';
+import {poseLoot,pickupContainer,createLootVisualResources,createLootVisual,setLootVisualRarity,disposeLootVisualResources,pulseLootHalos,tumbleObject} from './lootVisuals.js';
 import {FLEET_EQUIPMENT,equipmentHullId,droneDock} from './fleetEquipmentData.js';
 import {applyCustomShipPaint,hasCustomPaintSurface} from './customShipPaint.js';
 import {editablePaint} from './paintDesign.js';
@@ -4434,7 +4434,7 @@ export class SpaceRenderer {
                 posePod(mesh,pickup,time,this.camera,smoke);
             } else {
                 if(mesh.userData.lootBody)poseLoot(mesh,time,pickup.launch);
-                else mesh.rotation.set(time*.055,time*.085,time*.025);
+                else tumbleObject(mesh,pickup.id,time);
                 this.pickupInstances?.submit(mesh,mesh.userData.container,mesh.userData.ink);
             }
         });

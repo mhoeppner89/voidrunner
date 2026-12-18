@@ -59,7 +59,9 @@ test('loot rendering shares resources, updates colour, obeys system/range visibi
  assert.equal(meshes[0].children[0].material,meshes[1].children[0].material);
  const ids=meshes.map(m=>m.userData.lootFrame.material.id);for(let i=0;i<50;i++)r.updateCombatLootNodes();assert.deepEqual(meshes.map(m=>m.userData.lootFrame.material.id),ids);
  nodes[1].lootRarity='rare';r.updateCombatLootNodes();assert.equal(meshes[1].userData.lootFrame.material,meshes[2].userData.lootFrame.material);
- const angle=meshes[2].rotation.y;r.skyTime=3;r.updateCombatLootNodes();assert.ok(meshes[2].rotation.y>angle);
+ const pose=meshes[2].quaternion.clone();r.skyTime=3;r.updateCombatLootNodes();assert.ok(meshes[2].quaternion.angleTo(pose)>1e-3,'settled loot keeps tumbling');
+ // Each drop has its own seeded attitude, so a spill never moves in lockstep.
+ assert.ok(meshes[0].quaternion.angleTo(meshes[2].quaternion)>.05,'two drops do not share one attitude');
  nodes[0].systemId='meridian';nodes[2].position[2]=-3000;r.updateCombatLootNodes();assert.equal(meshes[0].visible,false);
  r.removeCombatLootNode(nodes[1].id);assert.equal(r.combatLootMeshes.size,2);assert.equal(meshes[1].parent,null);
  const ray=new THREE.Raycaster(new THREE.Vector3(40,0,0),new THREE.Vector3(0,0,-1));r.scene.updateMatrixWorld(true);assert.ok(ray.intersectObject(meshes[2],true).some(hit=>hit.object.userData.targetId===nodes[2].id));

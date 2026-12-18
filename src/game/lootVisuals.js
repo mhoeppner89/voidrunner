@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import {COMMODITIES} from './data.js';
 import {EQUIPMENT_RARITIES,RARITY_ORDER} from './equipmentCatalog.js';
+import {hashString} from './random.js';
 
 const QUALITIES=RARITY_ORDER;
 // Rare and better crates sit in a pulsing sphere of their rarity colour, so
@@ -133,30 +134,53 @@ export function disposeLootVisualResources(resources){
     resources.qualities.clear();
 }
 
+// Every drop tumbles from its own starting attitude about its own axes, so
+// a spill never drifts in lockstep (owner). The id seeds it, so the pose is
+// stable across frames and reloads. A reused mesh reseeds on a new id.
+function tumbleFor(data,key){
+    if(data.tumble && data.tumbleKey===key) return data.tumble;
+    let h=hashString(String(key))>>>0;
+    const next=()=>{h=Math.imul(h^(h>>>15),2246822507)>>>0;h=Math.imul(h^(h>>>13),3266489909)>>>0;h^=h>>>16;return (h>>>0)/4294967296;};
+    // Uniform random rotation (Shoemake).
+    const u1=next(),u2=next()*Math.PI*2,u3=next()*Math.PI*2,a=Math.sqrt(1-u1),b=Math.sqrt(u1);
+    const rate=base=>(next()<.5?-1:1)*base*(.6+next());
+    data.tumbleKey=key;
+    data.tumble={start:new THREE.Quaternion(a*Math.sin(u2),a*Math.cos(u2),b*Math.sin(u3),b*Math.cos(u3)),
+        x:rate(.055),y:rate(.085),z:rate(.025),spin:.75+.5*next()};
+    return data.tumble;
+}
+// Plain pickups without a crate body (ore lumps) use the same seeded drift.
+export function tumbleObject(object,key,time){
+    const t=tumbleFor(object.userData,key);
+    object.quaternion.copy(t.start);
+    object.rotateX(time*t.x);object.rotateY(time*t.y);object.rotateZ(time*t.z);
+}
+
 // Tumble the box inside the marker. Materials are shared by rarity, so
 // switch and grow the shell on its own mesh.
 export function poseLoot(root,time,launch,blast=false) {
     const {lootFrame,lootHalo,lootBody,lootNode,lootRarity}=root.userData;
     if (lootNode.container && root.userData.container!==lootNode.container) setContainer(root,lootNode.container);
+    const t=tumbleFor(root.userData,lootNode.id??root.userData.targetId??root.id);
     if(!launch){
-        root.rotation.set(time*.055,time*.085,time*.025);
+        tumbleObject(root,root.userData.tumbleKey,time);
         return;
     }
     root.rotation.set(0,0,0);
     const age=Math.max(0,launch.age);
     if(blast)lootBody.scale.setScalar(THREE.MathUtils.smoothstep(age,.085,.16));
-    const spin=(blast?4.6:1.55)*(1-Math.exp(-1.6*age));
+    const spin=(blast?4.6:1.55)*(1-Math.exp(-1.6*age))*t.spin;
     if(launch.rotation)lootBody.quaternion.fromArray(launch.rotation);
-    else lootBody.quaternion.identity();
-    lootBody.rotateX(.2+time*.055+spin);
-    lootBody.rotateY(.35+time*.085+spin*.32);
-    lootBody.rotateZ(.15+time*.025-spin*.65);
+    else lootBody.quaternion.copy(t.start);
+    lootBody.rotateX(time*t.x+spin);
+    lootBody.rotateY(time*t.y+spin*.32);
+    lootBody.rotateZ(time*t.z-spin*.65);
     const onset=age-(blast?1.8:1.05);
     const lit=onset>=0 && !(onset>.055 && onset<.12 || onset>.2 && onset<.24);
     lootFrame.visible=lit;
     if(lootHalo){
         lootHalo.visible=lit && (lootNode.prize || QUALITIES.indexOf(lootRarity)>=HALO_FROM);
-        // The shell swells out of the crate as its lights come on.
+        // The glow swells out of the crate as its lights come on.
         const grow=Math.min(1,Math.max(0,onset*3.4));
         lootHalo.scale.setScalar(lootHalo.userData.radius*(.35+.65*grow*(2-grow)));
     }
