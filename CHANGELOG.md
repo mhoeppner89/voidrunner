@@ -1,3 +1,10 @@
+## 0.8.2td — Story voices
+
+- The Last Call is fully voiced in German: Tamsin at Gatehouse Twelve, Vey Corne, the relay clerk, Ada and Aron Vek, the Concord flagship, the courier captain and Mother Ione.
+- With the game set to English, Mara, Rin and Paul, the chapter-one cast, Sera, Ash Moth, the promenade and terrace hosts and most of the people in the bars now speak English. Pirates, patrols and other radio voices follow in later updates.
+- Changing the language stops the line being spoken, so you never hear the other language.
+- German pirates now use the short ejection calls, and recordings of retired lines are gone.
+
 ## 0.8.2tc — Gates, ports and berths
 
 - Every dock now has a market and an outfitter. Sell legal cargo anywhere, including goods the local market doesn’t stock. Outposts carry local goods and rotate eight parts every half hour, with choices for your active ship. Larger ports offer more parts and a better chance of rare gear.

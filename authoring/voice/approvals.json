@@ -1807,5 +1807,139 @@
       "approved": "2026-12-15"
     }
   },
-  "en": {}
+  "en": {
+    "mara.adventuredialogues.mara.nodes.rin.noprologue.text": {
+      "language": "en",
+      "take": 2,
+      "takeHash": "24426425f85a524d0b59005e34ea4ac36e7dc8083a827c482cf579b3db67aac2",
+      "displayHash": "8580287de6ed0f4931ee42310bb818ce480c47a83f6c6dd7d1839f130bf5b6a5",
+      "approved": "2026-12-18"
+    },
+    "mara.data.mara-vek.lines.0": {
+      "language": "en",
+      "take": 1,
+      "takeHash": "7e7d4b7b5eeeb544195582c96a9f51d8f14cb2a7b33d1e618f67ae0b615dda5e",
+      "displayHash": "5ebfac7c664fff472e4653e8b9e7575158cd8556610ef49ee5afc2eb13e8ebbd",
+      "approved": "2026-12-18"
+    },
+    "mara.storycampaign.scrip": {
+      "language": "en",
+      "take": 1,
+      "takeHash": "05663f0d44d31f12acd302589a28dbbe1e5ee7e0b4eee91c64a64be888363686",
+      "displayHash": "176e09dd9189e3150bcb660d18eda60022964351b09ec69029141c9e39abf956",
+      "approved": "2026-12-18"
+    },
+    "mara.worlddeeds.deed_lines.family.assist.0": {
+      "language": "en",
+      "take": 2,
+      "takeHash": "12d0b902a819f4f17b4141511f163d56118e63c32988f9ade9d7e5f480923735",
+      "displayHash": "5a9f4415172db7e0b3495eb9bcce1bc024ceedfaf7aa43325fb0ead210807d20",
+      "approved": "2026-12-18"
+    },
+    "mara.worlddeeds.deed_lines.family.busted.0": {
+      "language": "en",
+      "take": 2,
+      "takeHash": "af0b49012a33f0812b7e6b0631966edd1a65d141691ea38cff95ad665a0308f0",
+      "displayHash": "9b4f551d79a7e51048e519548c483a259112c95f50a0f764c13d0e188d87b2aa",
+      "approved": "2026-12-18"
+    },
+    "paul.adventuredialogues.paul-clear.nodes.ports.text": {
+      "language": "en",
+      "take": 2,
+      "takeHash": "a4ec7569374a361c80ec2e7b51358330d8d1a6e58d4944f7a0e2cb65076c6925",
+      "displayHash": "fad4d8060352b651cb2385368f07db8251d68f8431d104ffc0d820b2c16ea2dc",
+      "approved": "2026-12-18"
+    },
+    "paul.adventuredialogues.paul-farewell.nodes.goodbye.text": {
+      "language": "en",
+      "take": 1,
+      "takeHash": "c20d4fba72fd3353bfafefb84eda8806ce6efdd8233dd5a3ee0f38e836669d43",
+      "displayHash": "830f8f53e8f4560d3f894bada9923542b19c2285c1ef4f9bc1d24bde4348c97e",
+      "approved": "2026-12-18"
+    },
+    "paul.adventuredialogues.paul-rescue.nodes.route.text": {
+      "language": "en",
+      "take": 1,
+      "takeHash": "e98b8598e1ddd903eb13f65bcc4b8e5ef298dc213bea9b177f21c7a5285feecb",
+      "displayHash": "be15f457d32eaad3f318e8b5304d2663443a64e0321abcc668c7623e242b9e7d",
+      "approved": "2026-12-18"
+    },
+    "paul.adventuredialogues.paul-rescue.nodes.support.text": {
+      "language": "en",
+      "take": 1,
+      "takeHash": "9f46798303ca2622f65f063ff07ff20caa2b5fdca3f11f585cc28ee82db87387",
+      "displayHash": "157c8c994ac6270c984db192cfffdb3582bc2501a567c7ab823eeffd7505f6f1",
+      "approved": "2026-12-18"
+    },
+    "rin.adventuredialogues.cairn.nodes.gate-status.text": {
+      "language": "en",
+      "take": 2,
+      "takeHash": "10b3d57010ab589e32996625610959b6ec2736134dc598bdc01a1c1ba5c03605",
+      "displayHash": "651cc8a16ee8c0bc45a8cecaf9de02d87479838f3b32dd410116572473aff6db",
+      "approved": "2026-12-18"
+    },
+    "rin.adventuredialogues.loot.nodes.rarity.text": {
+      "language": "en",
+      "take": 1,
+      "takeHash": "72ea7994c6de0ac3727123d261aa44183eaa745f3a85f938a6896797198331ab",
+      "displayHash": "6a3f4787a062c343556bde6433e2240c1075492005af4e550e1bad08b9b36f06",
+      "approved": "2026-12-18"
+    },
+    "rin.adventuredialogues.rin.nodes.parents.text": {
+      "language": "en",
+      "take": 1,
+      "takeHash": "d26736c8e0704cd724c31fc018cc1d348c4fb6b6d3d1aa4b60d91e77e0d3dfca",
+      "displayHash": "b31c9ffd926cb6a09eccd606c507394116dca83d6a68da5763993e8db52024b7",
+      "approved": "2026-12-18"
+    },
+    "rin.adventuredialogues.salvage.nodes.risk.text": {
+      "language": "en",
+      "take": 2,
+      "takeHash": "1f30ee7887cb4e93247ebe4077b3f3648f198701445d4a2772db9a351f42b3d0",
+      "displayHash": "50c1e4a82df9071937688237aef2d0d869100d17f251cdabbf80fc822139bf9d",
+      "approved": "2026-12-18"
+    },
+    "rin.adventuredialogues.survey-ready.nodes.survey.text": {
+      "language": "en",
+      "take": 3,
+      "takeHash": "fab4f99770a92b764b389766da7fa88833d911e5d814aa50836a2f8af6ddb9c5",
+      "displayHash": "d761f7b150cba2b6e4816b1b57d34a403d90146c155830534deb62179fe9e065",
+      "approved": "2026-12-18"
+    },
+    "rin.storycampaign.mum": {
+      "language": "en",
+      "take": 2,
+      "takeHash": "1401e67bcaf801d4ae2ca50e2e05d1abad746217005f49e7d3380a793d6e4c7e",
+      "displayHash": "45130587057bdd8b2ca9e88427eada483592c6e8d74de5298ad570bcfd72eb9b",
+      "approved": "2026-12-18"
+    },
+    "rin.storycampaign.repair": {
+      "language": "en",
+      "take": 1,
+      "takeHash": "08f0ea6800bd176a3aaf15512cb33e45595fc8e51965bd1d7dd36fb5d884b23c",
+      "displayHash": "14f480930328fdfb1583e191363d99b597b630b546c3fcb403e02976635b793b",
+      "approved": "2026-12-18"
+    },
+    "rin.worlddeeds.deed_lines.family.assist.0": {
+      "language": "en",
+      "take": 1,
+      "takeHash": "79b0177aea0ae11aa486d151b587bfc3fcd063a0749476e60542f6ba330a3ff5",
+      "displayHash": "5a9f4415172db7e0b3495eb9bcce1bc024ceedfaf7aa43325fb0ead210807d20",
+      "approved": "2026-12-18"
+    },
+    "rin.worlddeeds.deed_lines.family.busted.0": {
+      "language": "en",
+      "take": 2,
+      "takeHash": "26db41fefc27264b5070e794677d172baf3c05899ff896ba90194e1f8d4f2c65",
+      "displayHash": "9b4f551d79a7e51048e519548c483a259112c95f50a0f764c13d0e188d87b2aa",
+      "approved": "2026-12-18"
+    },
+    "rin.worlddeeds.deed_lines.family.rival.0": {
+      "language": "en",
+      "take": 2,
+      "takeHash": "89eaee952e9fe278f200ffc61f8a41977741c4e133f3effa7a1f8d9150c65f34",
+      "displayHash": "6f7272194f219870391cfcb2aa24eb25c0acec42c36a5e8b4fb8041f544d3754",
+      "approved": "2026-12-18"
+    }
+  }
 }
