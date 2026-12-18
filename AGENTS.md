@@ -297,6 +297,13 @@
 
 ## Repository housekeeping
 
+- Keep disk writes minimal to protect the owner's SSD. In December 2026, 42 worktrees and their captures had grown to 52 GB.
+  - Use one worktree per workstream. Continue follow-up rounds in that worktree instead of creating a new one.
+  - After merging, archive only the small text reports, then remove the worktree and delete the merged branch.
+  - Keep review captures to a few key views in WebP or JPEG. Do not produce full before/after PNG grids.
+  - Record CDP or performance traces only to diagnose a specific problem.
+  - Run `npm run build`, `test:downloads` and station or wreck bakes only when the change affects shipped output or for a release.
+  - Write generated files only under `output/` and delete scratch files when the task ends.
 - Open the [career system atlas](tools/playtest/system-atlas/README.md) to review gates, scan unlocks, service timetables, clearance checks and measured radar traffic across all systems.
 
 - `npm run clean:generated` previews cleanup; `npm run clean:generated -- --apply` archives non-raster output (including dialogue exports, native drafts and source snapshots) locally before removing `output/`, `dist/` and Python caches under `tools/`. The archive is ignored under `.workbench/generated-archives/`; keep it until its retained files are no longer needed.
