@@ -7495,7 +7495,7 @@ export class GameSession extends FieldCollision {
         this.audio.play('hyperSpool');
         return true;
     }
-    beginGalaxyGateTransition(jumpPoint) {
+    beginGalaxyGateTransition(jumpPoint, entrySign = 1) {
         if (driveRecoveryRemaining(this) > 0) return false;
         if(!tutorialGateOpen(this.save)){this.setHyperdriveStatus(t('JUMP GATE CLOSED · REPAIRS IN PROGRESS'),5000, t('GATE CLOSED'));return false;}
         const route = getRoute(jumpPoint.routeId);
@@ -7514,6 +7514,10 @@ export class GameSession extends FieldCollision {
             completeAt: this.save.world.time + (route.kind === 'ungated' ? PASSAGE_SECONDS : GATE_TRANSIT_SECONDS),
             returnThrottle: this.save.player.throttle,
         };
+        if (jump.swapAt) {
+            jump.entrySign = entrySign;
+            jump.entryRotation = [...this.save.player.rotation];
+        }
         this.armedJumpPointId = null;
         this.armedJumpPointSide = 0;
         this.renderer.setArmedJumpPoint?.();
@@ -7592,7 +7596,7 @@ export class GameSession extends FieldCollision {
             this.audio.play('deny');
             return false;
         }
-        return this.beginGalaxyGateTransition(jumpPoint);
+        return this.beginGalaxyGateTransition(jumpPoint, previousAxial < 0 ? 1 : -1);
     }
     clearCombatDebris(localBoundary = false) {
         if(this.coverSections?.length){

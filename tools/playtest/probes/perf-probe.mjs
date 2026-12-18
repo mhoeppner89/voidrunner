@@ -172,10 +172,14 @@ try {
     await send('Page.enable');
     await send('Runtime.enable');
     if (PHONE) {
-        await send('Emulation.setUserAgentOverride', {
+        const ios=process.env.VR_PHONE==='844x390';
+        await send('Emulation.setUserAgentOverride', ios?{
+            userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 16_5 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1',platform:'iPhone',
+        }:{
             userAgent:'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/133.0.0.0 Mobile Safari/537.36',platform:'Linux armv8l',
         });
-        await send('Emulation.setDeviceMetricsOverride', {width:915,height:412,deviceScaleFactor:2.625,mobile:true});
+        await send('Emulation.setDeviceMetricsOverride', ios?{width:844,height:390,deviceScaleFactor:3,mobile:true}:
+            {width:915,height:412,deviceScaleFactor:2.625,mobile:true});
         await send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5});
     }
     if (process.env.NO_CLIP_CONTROL) {
@@ -234,7 +238,7 @@ try {
                 return true;
             })()`);
         } else {
-            if (rings || veil) await evaluate(`(() => {
+            if (transit || rings || veil) await evaluate(`(() => {
                 const now=Date.now, random=Math.random;
                 Date.now=()=>{
                     if(new Error().stack.includes('at createNewSave')){
@@ -350,7 +354,7 @@ try {
                 rt.setSetting('quality', baseMode);
                 if (${PHONE || rings || drydock || veil}) {
                     rt.sampleFlightQuality = () => {};
-                    rt.renderer.setQualityScale(.72);
+                    rt.renderer.setQualityScale(${transit?1:.72});
                 }
                 if (requested === 'high-no-bloom') {
                     rt.renderer.bloomEnabled = () => false;
@@ -402,6 +406,8 @@ try {
                         for(let i=0;i<14;i++){
                             const start=performance.now();
                             rt.syncRender(0,start);
+                            if(enabled && ${scene==='hyperdrive'} && r.warpStreaks.material.uniforms.flow.value.y!==1)
+                                throw Error('Expected sustained travel at benchmark pose');
                             gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel);
                             if(i>=2)(enabled?on:off).push(performance.now()-start);
                         }

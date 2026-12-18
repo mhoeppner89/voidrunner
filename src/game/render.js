@@ -57,8 +57,8 @@ import { createRingVolume, ringColorAttachment } from './ringVolume.js';
 import { createRingParticles } from './ringParticles.js';
 import {createBlackHole,updateBlackHole,bindBlackHoleShadow,createLensLayer} from './blackHole.js';
 import {gateOrientation} from './gateGeometry.js';
-import {createWarpLens,updateWarp,jumpRipple} from './warpFx.js';
-import {createWormhole,GateSkies,updateWormholes} from './wormhole.js';
+import {createWarpLens,updateWarp,createWarpStreaks,updateWarpStreaks,jumpRipple} from './warpFx.js';
+import {createWormhole,GateSkies,updateWormholes,drawGatePassage} from './wormhole.js';
 import {createJumpGateStructure} from './jumpGate.js';
 import { SYSTEMS } from './galaxy.js';
 import {CRUCIBLE} from './locations/crucibleLayout.js';
@@ -1843,9 +1843,11 @@ export class SpaceRenderer {
             depthWrite: false,
             fog: false,
         });
-        landmark.add(freezeStaticTransforms(createJumpGateStructure(radius, accent)));
+        const frame = new THREE.Group();
+        landmark.add(frame);
+        frame.add(freezeStaticTransforms(createJumpGateStructure(radius, accent)));
         const innerRing = new THREE.Mesh(new THREE.TorusGeometry(radius * 0.535, radius * 0.018, 8, 72), energizedMaterial);
-        landmark.add(innerRing);
+        frame.add(innerRing);
 
         const portal = createWormhole(location);
         landmark.add(portal);
@@ -1862,7 +1864,7 @@ export class SpaceRenderer {
             charge.updateMatrix();
             spinner.setMatrixAt(index, charge.matrix);
         }
-        landmark.add(spinner);
+        frame.add(spinner);
         const beaconTexture = this.radialTexture('#ffffff', cssHex(accent.getHex()));
         const beacons = [];
         for (let index = 0; index < 4; index += 1) {
@@ -1878,10 +1880,10 @@ export class SpaceRenderer {
             }));
             beacon.position.set(Math.cos(angle) * radius * 0.91, Math.sin(angle) * radius * 0.91, radius * 0.04);
             beacon.scale.setScalar(radius * 0.18);
-            landmark.add(beacon);
+            frame.add(beacon);
             beacons.push(beacon);
         }
-        this.jumpPointVisuals.push({ id, landmark, spinner, innerRing, portal, beacons, phase: rng() * Math.PI * 2 });
+        this.jumpPointVisuals.push({ id, landmark, frame, spinner, innerRing, portal, beacons, phase: rng() * Math.PI * 2 });
         return landmark;
     }
     createRegionalAsteroidField(group, id, location, accent, secondary) {
@@ -3051,6 +3053,8 @@ export class SpaceRenderer {
         this.motionPreference = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
         this.reducedHyperdriveMotion = Boolean(this.motionPreference?.matches);
         this.warpLens = createWarpLens();
+        this.warpStreaks = createWarpStreaks(this.touchDevice);
+        this.scene.add(this.warpStreaks);
         this.gateSkies = new GateSkies(this, SYSTEM_RENDER_STYLE);
         this.gateTunnel = createWormhole();
         this.scene.add(this.gateTunnel);
@@ -3662,15 +3666,21 @@ export class SpaceRenderer {
         const dispose = () => mesh.userData.glb ? this.disposeGlbShip(mesh) : this.disposeObject(mesh);
         mesh.removeFromParent();
         if (!this.scene || !mesh.visible || !mesh.userData.presented) { dispose(); return; }
+        const run = ship?.escortRun ?? ship?.escapeRun ?? ship?.schedule?.run;
+        const crossing = reason === 'exit' && run?.aligned && run.along >= 0;
         const jump = reason === 'exit' && !ship?.carrierLaunch && (!ship?.launchOwner || mesh.userData.departureColor) && !ship?.stationDock && this.inJumpView(mesh, ship);
         const duration = reason === 'model' ? .4 : reason === 'destroy' ? .18 : jump ? .55 : 1.1;
         const initial = mesh.userData.coverage ?? 1;
         if (jump) this.spawnShipArrival(mesh, ship, true);
+        // Keep a scheduled hull moving through the surface for the last
+        // fraction of a second after the sim has retired its centre.
+        const drift = crossing ? new THREE.Vector3().fromArray(ship.velocity) : null;
         let age = 0;
         this.scene.add(mesh);
         this.effects.push({object:mesh, hullId:ship?.id, life:duration, maxLife:duration, dispose, update:dt => {
             age += dt;
             const t = Math.min(1, age / duration);
+            if (drift) mesh.position.addScaledVector(drift, dt);
             if (replacement) {
                 mesh.position.copy(replacement.position);
                 mesh.quaternion.copy(replacement.quaternion);
@@ -5704,6 +5714,8 @@ export class SpaceRenderer {
         if (!this.warpLens) return;
         updateWarp(this.warpLens, jump?.swapAt ? 'none' : state, this.hyperdriveFxProgress,
             this.hyperdriveFxPhase, this.camera.aspect, this.reducedHyperdriveMotion);
+        updateWarpStreaks(this.warpStreaks,this.camera,state,this.hyperdriveFxProgress,
+            this.hyperdriveFxPhase,Number.isFinite(dt)?dt:0,this.reducedHyperdriveMotion);
         this.gateJump = jump;
         this.arrivalGateId = arrivalGateId;
     }
@@ -6544,8 +6556,8 @@ export class SpaceRenderer {
             this.starShimmer.opacity = baseOpacity + Math.sin(this.skyTime * 2.4) * 0.055;
         }
         for (const visual of this.jumpPointVisuals) {
-            if (LOCATIONS[visual.id]?.systemId !== this.systemId)
-                continue;
+            if (LOCATIONS[visual.id]?.systemId !== this.systemId && visual.id !== this.gateJump?.toLocationId &&
+                visual.id !== this.gateJump?.fromLocationId) continue;
             const armed = visual.id === this.armedJumpPointId;
             const radius = LOCATIONS[visual.id]?.radius ?? 460;
             visual.spinner.rotation.z += dt * (armed ? 1.75 : 0.24);
@@ -6746,12 +6758,7 @@ export class SpaceRenderer {
         }
     }
     drawFlightScene() {
-        // Skip the covered origin. Once the system changes, submit the
-        // destination's first normal draw under the still-opaque tunnel so
-        // its surface programs and buffers are ready before the fade.
-        if (this.gateTunnel?.visible && this.gateTunnel.material.uniforms.state.value.w === 1 &&
-            this.gateJump?.toSystemId !== this.systemId)
-            return this.renderer.render(this.gateTunnel, this.camera);
+        if (this.gateTunnel?.visible) return drawGatePassage(this);
         // The entire sky is behind the opaque mouth. Keep nearby hulls,
         // frame geometry and ordnance on their usual depth-tested path.
         const hideSky=this.insideWormhole && this.skyRoot.visible;
@@ -6838,7 +6845,9 @@ export class SpaceRenderer {
         this.departureHulls=undefined;
         const tunnel=createWormhole(), mouth=createWormhole(LOCATIONS['verge-meridian-point']);
         tunnel.visible=mouth.visible=true;
-        root.add(jumpRipple(0x9adaff),tunnel,mouth);
+        const streaks=createWarpStreaks(this.touchDevice);
+        streaks.visible=true;
+        root.add(jumpRipple(0x9adaff),tunnel,mouth,streaks);
         // The lens captures point-source brightness in vertex alpha. Compile
         // that PointsMaterial variant before the first Acheron sky capture.
         const stars=this.skyRoot?.children.find(child=>child.isPoints);

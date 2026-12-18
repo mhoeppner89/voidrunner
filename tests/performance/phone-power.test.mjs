@@ -466,3 +466,25 @@ test('a late launch callback runs only the fixed ticks remaining under the cover
     s.updateFrame(100);
     assert.equal(s.steps,3);assert.equal(releases,1);
 });
+test('the warp field recycles one instanced column and stops after the drop',()=>{
+    const r=Object.assign(Object.create(SpaceRenderer.prototype),{
+        scene:new THREE.Scene(),camera:new THREE.PerspectiveCamera(),touchDevice:true,
+    });
+    r.createHyperdriveFx();
+    const field=r.warpStreaks,seed=field.geometry.attributes.turn;
+    assert.ok(field.geometry.isInstancedBufferGeometry);
+    const flow=field.material.uniforms.flow.value;
+    r.setHyperdriveFx('spooling',.95,.016);
+    const before=flow.y;
+    r.setHyperdriveFx('active',1,.19);
+    const snap=flow.y,clock=flow.x;
+    r.setHyperdriveFx('active',1,.5);
+    assert.ok(before<flow.y && snap>flow.y && clock!==flow.x);
+    r.setHyperdriveFx('interrupt',.6,.02);
+    assert.ok(flow.w>.5 && flow.y<1);
+    r.setHyperdriveFx('drop',.1,.02);
+    assert.ok(flow.y<.02 && flow.z<.1);
+    r.setHyperdriveFx('none',0,.02);
+    assert.equal(field.visible,false);
+    assert.equal(seed.version,0);
+});

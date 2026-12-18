@@ -16,17 +16,29 @@ function compare(){
 }
 function stop(){cancelAnimationFrame(animation);previous=0;$('pause').disabled=true;}
 function pathDuration(){return (selected.pathSeconds??selected.timedPaths)?.[$('preset').value]??12;}
+function pose(from,to,f=0,seconds=0){
+    if(selected.gateRoutes)camera(from,to,f,seconds,$('route').value,Number($('warpSpeed').value));
+    else camera(from,to,f,seconds);
+}
 function draw(now){
     const dt=previous?Math.min(.06,(now-previous)/1000)*Number($('speed').value):0;previous=now;elapsed+=dt;
     const [from,to]=selected.paths[$('preset').value],fraction=Math.min(1,elapsed/pathDuration());
     if(selected.simulationPaths?.includes($('preset').value)){
         for(let i=0;i<Math.floor(elapsed*60)-Math.floor((elapsed-dt)*60);i++)flight.updateSimulation(1/60,{});
     }else flight.renderer.updateWorld(dt);
-    camera(from,to,(selected.pathSeconds??selected.timedPaths)?.[$('preset').value]?fraction:fraction*fraction*(3-2*fraction),elapsed);
+    pose(from,to,(selected.pathSeconds??selected.timedPaths)?.[$('preset').value]?fraction:fraction*fraction*(3-2*fraction),elapsed);
     if(fraction<1)animation=requestAnimationFrame(draw);else stop();
 }
 async function select(){
     stop();selected=locations[$('location').value];
+    $('transit').hidden=!selected.gateRoutes;
+    if(selected.gateRoutes){
+        choices($('route'),selected.gateRoutes);
+        $('phases').replaceChildren(...selected.drivePhases.map(label=>{
+            const button=document.createElement('button');button.textContent=label;
+            button.onclick=()=>play(label);return button;
+        }));
+    }
     choices($('preset'),Object.keys(selected.paths).map(key=>[key,key]));
     $('capture').parentElement.firstChild.textContent=selected.moments?'Freeze at ':'Compare captures ';
     choices($('capture'),Object.entries(selected.captures).map(([label,key])=>[key,label]));compare();
@@ -39,11 +51,29 @@ async function select(){
     camera=await selected.makeCamera(flight);$('play').disabled=false;
     reset();$('status').textContent='';
 }
-function reset(){stop();elapsed=0;camera(selected.paths[$('preset').value][0]);}
+function reset(){stop();elapsed=0;pose(selected.paths[$('preset').value][0]);}
 window.reviewMoment=(name,fraction)=>{
     const label=Object.keys(selected.paths).find(label=>selected.paths[label][0]===name);
     $('preset').value=label;$('capture').value=name;stop();elapsed=pathDuration()*(fraction??selected.moments[name]);
-    camera(name,name,elapsed/pathDuration(),elapsed);
+    pose(name,name,elapsed/pathDuration(),elapsed);
+};
+function play(label,speed){
+    if(!camera)return;
+    $('preset').value=label;
+    if(speed){$('speed').value=speed;$('speed').oninput();}
+    reset();$('play').click();
+}
+$('route').onchange=()=>camera&&reset();
+$('reverse').onclick=()=>{
+    $('route').value=selected.gateRoutes[$('route').selectedIndex][2];
+    if(camera)reset();
+};
+$('normal').onclick=()=>play('Full gate passage',1);
+$('slow').onclick=()=>play('Full gate passage',.25);
+$('aft').onclick=()=>play('Rear view through the gate');
+$('warpSpeed').oninput=()=>{
+    $('warpRate').value=Number($('warpSpeed').value)+'×';
+    if(camera&&selected.gateRoutes)pose(...selected.paths[$('preset').value],elapsed/pathDuration(),elapsed);
 };
 choices($('location'),locations.map((item,i)=>[i,item.name]));
 const requestedSite=new URLSearchParams(window.location.search).get('site');

@@ -156,14 +156,15 @@ test('a loaded Hestia must fly through the armed gate before the destination loc
         }
         if(i===120){
             assert.equal(p.systemId,arrival.systemId);
-            assert.ok(axial()>600,'the world changes behind the throat, outside the far ring');
+            assert.ok(Math.abs(axial())<.01,'emergence starts at the aperture plane');
             assert.ok(s.galaxyJump.emerging);
         }
         if(i===150){
-            assert.ok(axial()>300 && axial()<500);
+            assert.ok(axial()<-40 && axial()>-50);
             assert.ok(new Vector3(...p.velocity).dot(axis)<0);
             assert.ok(new Vector3(0,0,-1).applyQuaternion(new Quaternion(...p.rotation)).dot(axis)<-.9999);
         }
+        if(i>=120)assert.ok(axial()<.01,'never move behind the destination gate');
         if(i<210)assert.ok(s.galaxyJump);
     }
     assert.equal(s.galaxyJump,null);
