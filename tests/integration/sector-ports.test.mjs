@@ -3,13 +3,14 @@ import assert from 'node:assert/strict';
 import { LOCATIONS, SHIPS } from '../../src/game/data.js';
 import { SECTOR_LOCATIONS } from '../../src/game/sectorLocations.js';
 import { addStationDressing } from '../../src/game/stationDressing.js';
-import { createTransferFixtures } from '../../src/game/marchScenery.js';
+import { createTransferFixtures } from '../../src/game/transferModels.js';
 import { loadStationAssemblyShip } from '../../src/game/render.js';
-import { stationYaw } from '../../src/game/stationOrientation.js';
 import { modelGeometry, stationModel } from '../helpers/station-model.mjs';
 import { buildStationCollider } from '../../src/game/stationCollision.js';
 import { fittedPlayerBerths } from '../../src/game/shipLanding.js';
 import { stationTrafficBerthCount } from '../../src/game/stationTraffic.js';
+
+const transfers = modelGeometry('assets/models/props/transfer-berths.glb');
 
 for (const port of Object.values(SECTOR_LOCATIONS).filter(l => l.kind === 'station')) {
     test(port.id + ' has an accessible deck for each player hull', async () => {
@@ -17,10 +18,7 @@ for (const port of Object.values(SECTOR_LOCATIONS).filter(l => l.kind === 'stati
         if (port.stationTemplate) addStationDressing(mesh,port.faction,0,0,port.stationTemplate,port);
         if (port.assemblyHull) await loadStationAssemblyShip(mesh,port,modelGeometry);
         if (port.berthClasses.some(type => type !== 'pad')) {
-            const rigs = createTransferFixtures(port);
-            rigs.scale.setScalar(1 / mesh.scale.x);
-            rigs.rotation.y = -stationYaw(port.id);
-            mesh.add(rigs);
+            mesh.add(createTransferFixtures(port, transfers, undefined, mesh));
         }
         const collider = buildStationCollider(mesh, port.position);
         const host = LOCATIONS[port.placement.anchorId];

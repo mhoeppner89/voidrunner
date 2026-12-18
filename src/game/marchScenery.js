@@ -1,7 +1,6 @@
 import {createFlightEffectMaterial} from './flightDepth.js';
 import * as THREE from 'three';
 import { hashString } from './random.js';
-import { getTransferApproach } from './transferBerths.js';
 
 const surfaceColors = {
     rocky: [0x343740, 0xb18e70], 'rocky-moon': [0x423e42, 0xa49c93],
@@ -335,68 +334,4 @@ export function createSurfacePort(location) {
     for(const x of [-24,24])block(root,paint,[25,5,2],[x,.4,-15]);
     block(root,paint,[18,12,16],[42,5,0]);block(root,steel,[13,5,14],[42,13,0]);
     return root;
-}
-
-// Free-standing transfer rigs use flight units. The working face stops short
-// of the moored hull's bow and the rear of the terminal holds the machinery.
-export function createTransferFixtures(location) {
-    const group=new THREE.Group();group.name='Exterior transfer berths';
-    const steel=paintedMetal(0x495561),paint=paintedMetal(0xc6a367);
-    const lights=new THREE.MeshBasicMaterial({color:0x8ee0de,fog:false});
-    for(const type of location.berthClasses??[]){
-        if(type==='pad' && (location.kind!=='planet' || location.surfaceHostId))continue;
-        const berth=getTransferApproach(location,type);
-        if(!berth)continue;
-        const rig=new THREE.Group();rig.name=type+' transfer berth';
-        rig.position.fromArray(berth.fixture).sub(new THREE.Vector3(...location.position));
-        rig.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),new THREE.Vector3(...berth.outward));
-        if(type==='pad'){
-            block(rig,steel,[26,2,34],[0,-4,4]);
-            for(const sign of [-1,1])block(rig,lights,[1,1,25],[sign*11,-2,4]);
-            group.add(rig);continue;
-        }
-        const span=type==='capital'?95:type==='cargo'?70:type==='utility'?32:48;
-        block(rig,steel,[span,5,20],[0,0,-10]);
-        for(const sign of [-1,1]){
-            const x=sign*span*.44;
-            block(rig,paint,[4,type==='cargo'?22:12,5],[x,4,-5]);
-            block(rig,lights,[4.6,2,5.6],[x,type==='cargo'?15:10,-5]);
-            if(type==='tanker'){
-                const tank=new THREE.Mesh(new THREE.CylinderGeometry(5.5,5.5,22,12),paint);
-                tank.rotation.x=Math.PI/2;tank.position.set(x*.6,5,-14);rig.add(tank);
-            }
-        }
-        if(type==='passenger')block(rig,paint,[span*.66,8,10],[0,6,-11]);
-        if(type==='cargo'||type==='capital')block(rig,paint,[span*.9,3,3],[0,13,-7]);
-        group.add(rig);
-    }
-    return group;
-}
-
-// The flight collider has already consumed the authored boxes. Batch each
-// berth separately so a bay on the far side still gets its own frustum test.
-export function batchTransferFixtures(model) {
-    const fixtures=model.getObjectByName('Exterior transfer berths');
-    if(!fixtures)return;
-    for(const berth of fixtures.children){
-        const paints=new Map();
-        for(const mesh of berth.children){
-            if(mesh.geometry?.type!=='BoxGeometry')continue;
-            const parts=paints.get(mesh.material)??[];
-            parts.push(mesh);paints.set(mesh.material,parts);
-        }
-        for(const [paint,parts] of paints){
-            if(parts.length<2)continue;
-            const batch=new THREE.InstancedMesh(new THREE.BoxGeometry(),paint,parts.length);
-            batch.name=berth.name+' fittings';
-            const matrix=new THREE.Matrix4(),size=new THREE.Vector3();
-            for(let i=0;i<parts.length;i++){
-                const mesh=parts[i],box=mesh.geometry.parameters;
-                mesh.updateMatrix();
-                matrix.copy(mesh.matrix).scale(size.set(box.width,box.height,box.depth));
-                batch.setMatrixAt(i,matrix);berth.remove(mesh);mesh.geometry.dispose();
-            }
-            batch.computeBoundingSphere();berth.add(batch);
-        }
-    }
 }

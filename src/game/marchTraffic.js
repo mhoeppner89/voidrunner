@@ -6,10 +6,11 @@ import { deliverCargo } from './economy.js';
 import { getRoute, SYSTEMS } from './galaxy.js';
 import { careerPortId } from './sectorLocations.js';
 import { seededRandom } from './random.js';
-import { loadCivilianCollider, SHIP_COLLIDERS } from './shipCollision.js';
+import { loadCivilianCollider, SHIP_COLLIDERS, MARCH_HULL_EXTENTS } from './shipCollision.js';
 import { NPC_CAPITAL_SCALE, npcShipScaleForVariant } from './render.js';
 import { reserveStationDock } from './stationTraffic.js';
-import { getTransferApproach, settleOnPad } from './transferBerths.js';
+import { lighterRoute } from './transferFlight.js';
+import { getTransferApproach, settleOnPad, broadsideApproach } from './transferBerths.js';
 import { MARCH_HULLS, MARCH_SERVICES, MARCH_TRAFFIC_CAPS, MARCH_TRAFFIC_SYSTEMS } from './marchTrafficData.js';
 
 const forward = new Vector3(0, 0, -1);
@@ -50,7 +51,7 @@ export function serviceStops(service) {
     return stops;
 }
 
-function transferAt(id, hull, patrol) {
+function transferAt(id, hull, patrol, variant) {
     const location = LOCATIONS[id];
     if (!location) return;
     if (location.kind === 'jump-point') {
@@ -65,6 +66,10 @@ function transferAt(id, hull, patrol) {
     }
     const berth = getTransferApproach(location, patrol ? 'capital' : hull.berthClass, hull.length);
     if (patrol && berth) return {position: offset(berth.position, berth.outward, 500 + hull.length), outward: berth.outward};
+    if(variant && berth?.rotation && location.berthClasses?.includes(hull.berthClass)){
+        const extent=MARCH_HULL_EXTENTS[variant] ?? SHIP_COLLIDERS[variant].extent.map(n=>n*npcShipScaleForVariant(variant));
+        return broadsideApproach(berth,variant,hull.berthClass,extent);
+    }
     return berth;
 }
 
@@ -90,7 +95,7 @@ export function makeTimetable(systemId, seed) {
                 // The workface visit includes recovery and departure on the
                 // same hull. The home port still sees the inbound return leg.
                 if (service.cadence.basis === 'round-trip' && reverse && i === 0) continue;
-                const hull = MARCH_HULLS[service.hullId], berth = transferAt(id, hull);
+                const hull = MARCH_HULLS[service.hullId], berth = transferAt(id, hull, false, service.hullId);
                 // Even at intermediate gates the same ship and escorts are
                 // represented. Never invent an extra loading stop at a gate.
                 const incoming = i > 0 && LOCATIONS[route[i-1]].systemId === systemId;
@@ -295,6 +300,10 @@ function stageCall(session, call, departure, token) {
     else lead.cargo = cargoInTransit(session.save.world,name,call.reverse,departure,manifestCargo(manifest,hull));
     if (gate && incoming) schedule.run = gateRun(zone,pos,true);
     face(lead, heading);
+    if(berth.facing){
+        schedule.releaseDistance=hull.length*.65+55;
+        for(let i=0;i<4;i++)lead.rotation[i]=berth.facing[i];
+    }
     if (isPad && !incoming && !watch && range === 0)
         reserveStationDock(session,lead,id,true);
     const patrol = watch && lead.hostile ? [lead] : undefined;
@@ -308,6 +317,39 @@ function stageCall(session, call, departure, token) {
     }
     if (patrol?.length > 1) groupRadio(patrol);
     return lead;
+}
+
+// One shuttle per nearby port, included in the existing civilian budget.
+// Start at a physical dock, and wait if a pilot or another ship is there.
+export function stageLighter(session,port) {
+    if(session.ships.some(s=>s.hull>0 && s.lighter && s.stationTraffic===port.id))return;
+    if(session.lighterLoading?.has(port.id))return 'loading';
+    if((session.lighterRetry?.get(port.id)??0)>session.save.world.time)return;
+    const route=lighterRoute(port);
+    if(distance(session.save.player.position,route.points[0])>STAGING_RANGE)return;
+    session.lighterRetry??=new Map();
+    if(!Object.hasOwn(SHIP_COLLIDERS,'lighter')){
+        (session.lighterLoading??=new Set()).add(port.id);
+        loadCivilianCollider('lighter')
+            .then(()=>{if(session.marchTraffic)session.marchTraffic.next=0;})
+            .catch(()=>session.lighterRetry.set(port.id,session.save.world.time+20))
+            .finally(()=>session.lighterLoading.delete(port.id));
+        return 'loading';
+    }
+    session.lighterRetry.set(port.id,session.save.world.time+4);
+    const last=route.points.length-1;
+    const next=stagingClear(session,route.points[0],12)?1:stagingClear(session,route.points[last],12)?last-1:0;
+    if(!next)return;
+    const start=route.points[next===1?0:last];
+    const ship=session.spawnShip('trader',start,undefined,'LS-04 · '+port.shortName,undefined,
+        {hullId:'wayfarer',faction:port.faction,placed:true,convoy:false});
+    if(!ship)return;
+    Object.assign(ship,{variant:'lighter',stationTraffic:port.id,task:{kind:'lighter'},speed:68,afterburnSpeed:68,turnRate:1.28,
+        lighter:{...route,next,direction:next===1?1:-1,wait:2},destination:route.points[next]});
+    session.lighterRetry.set(port.id,session.save.world.time+90);
+    ship.velocity.fill(0);
+    for(let i=0;i<4;i++)ship.rotation[i]=(next===1?route.down:route.up)[i];
+    return ship;
 }
 
 export function stageMarchTraffic(session) {
@@ -329,6 +371,12 @@ export function stageMarchTraffic(session) {
         .map(ship=>ship.schedule.slot));
     let patrols = active.filter(ship=>ship.schedule.patrol).length, civilians = active.length-patrols;
     let capital = session.ships.some(ship=>ship.capitalClass && ship.hull>0);
+    for(const ship of session.ships)if(ship.lighter && ship.hull>0)civilians++;
+    for(const id of session.currentDockLocationIds?.()??[]){
+        const port=LOCATIONS[id];
+        if(port.kind!=='planet'||!port.berthClasses)continue;
+        if(civilians<caps.civilian && stageLighter(session,port))civilians++;
+    }
     const due = [];
     for (const call of state.calls) {
         if (!call.berth || occupied.has(call.slot)) continue;
@@ -439,7 +487,7 @@ export function settleUnloadedMarchFreight(session) {
                 const cargo = manifestCargo(sailingManifest(reverse ? service.backhaul : service.outbound), MARCH_HULLS[service.hullId]);
                 if (!world.market?.[targetId] || !Object.keys(cargo).length) continue;
                 const index = stops.length - 1, phase = sailingPhase(service,world.seed,period,reverse,index,stops.length);
-                const approach = transferAt(targetId,MARCH_HULLS[service.hullId]);
+                const approach = transferAt(targetId,MARCH_HULLS[service.hullId],false,service.hullId);
                 session.marchFreightCalendar.push({targetId,systemId,cargo,name:service.id,index,phase,period,reverse,
                     approach:approach.gate ?? approach.position});
             }
@@ -476,7 +524,7 @@ export function tickMarchTraffic(session,ship) {
         // thrust. Long tankers cannot reverse inside a station approach.
         const turn = session.tmpQ.fromArray(ship.rotation);
         const heading = session.tmpQ2.setFromUnitVectors(forward,session.tmpD.fromArray(s.berth.outward));
-        turn.rotateTowards(heading, Math.PI / (12 * 60)).toArray(ship.rotation);
+        if(!s.berth.facing)turn.rotateTowards(heading, Math.PI / (12 * 60)).toArray(ship.rotation);
         if (now >= s.until) {
             s.phase='depart';
             ship.destination=s.exit;
@@ -507,7 +555,7 @@ export function tickMarchTraffic(session,ship) {
     // Dockside cranes and hoses have reach along their exterior lane.
     // Begin the handover before a long hull overshoots the coupling and
     // attempts a full turn beside the station.
-    if (s.berth.surfacePad) {
+    if (s.berth.surfacePad || s.berth.facing) {
         if (!settleOnPad(ship,s.berth.position)) return;
     } else if (!s.isPad) {
         const capture = Math.max(30,(MARCH_HULLS[s.hullId]?.length ?? 0) * .85);

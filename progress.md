@@ -2889,3 +2889,10 @@ Follow-up on landable planets and empty waypoints
 - On both capture sizes the four recorded approaches landed in 15.57–15.68 simulated seconds. All 16 public gate approaches to the six pads were clear. The closest passed 388 units above Siltbank. The Boreal courier reached the deck and departed without a terrain hit.
 - Removed 291 collision boxes and the matching geometry at 24 of 26 scenery-only fixes. The other two had none. Checked the surviving collision data against 7332369b. The five-system radar sample and the 1280 × 720 desktop and 844 × 390 Chrome touch captures are linked in output/surface-ports/index.md.
 - All 2,554 tests passed. The build packaged 2,385,060 offline bytes. The cold first flight transferred 13,958,070 bytes with no request failures.
+
+Follow-up: model and integrate transfer berths, orbital depots and lighter traffic. Verify real hull and freight scale against the v2 elevations.
+- Authored the transfer family and lighter in Blender with one trim atlas, baked ambient occlusion and full-size B-M/B-L meshes. Measured the actual flight hulls and seats. Rebuilt the station silhouettes, lighter collider and fracture layouts.
+- Fitted measured side contacts for service calls and separate working heights for cargo holds. Added one ordinary civilian lighter per nearby planet port, with an off-axis landing apron and a five-second dwell at each end.
+- The real GLB loader freezes local matrices. Re-enabled placement for the support beams, apron and free-flyer equipment, then froze their fitted transforms. Rebuilt 80 distant stations and retained the closed-volume mask digest.
+- The 16 public gate legs to the six surface ports stayed clear. The lighter stayed at least 29.26 m off the pilot axis. The visibility probe recorded 103 visible passes in 4,562 frames without a violation.
+- All 2,564 tests passed. Production install was 2,385,117 bytes. Cold first flight used 15,267,339 bytes, with no request failures. The turntables, elevation overlays, flight captures, hull measurements and Metal and SwiftShader frame times are in output/transfer-berths/index.md.

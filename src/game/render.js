@@ -69,7 +69,8 @@ import { createDockMesh } from './locations/drydock.js';
 import {BeaconModels} from './beacons.js';
 import {beaconKind} from './beaconLayout.js';
 import { siteFixtureMesh } from './marchSiteFixtures.js';
-import { createChartedBody,prepareChartedSurface,createRingPlane,createCometTail,createSurfacePort,createTransferFixtures,batchTransferFixtures } from './marchScenery.js';
+import { createChartedBody,prepareChartedSurface,createRingPlane,createCometTail,createSurfacePort } from './marchScenery.js';
+import { TransferModels, createTransferFixtures, addMooringShoes } from './transferModels.js';
 import { LOCATIONS, SUN_POSITION, JUMP_POINT_ACTIVATION_RADIUS, sunPositionForSystem } from './data.js';
 import { createVoxelShipModel, paletteForFaction, shipVariantForRole } from './voxelModels.js';
 import { clamp, seededRandom } from './random.js';
@@ -179,6 +180,11 @@ export const GLB_SHIP_CONFIG = {
         placeholderVariant: 'atlas-freighter', placeholderScale: hull.length / 28,
         flareSize: Math.min(3, hull.length * .024),
     }])),
+    lighter: {
+        file:'lighter.glb', scale:1, baseScale:1, yaw:0, flightScale:1,
+        enginePorts:[[-4.11,0,9],[4.11,0,9]], flareSize:.65, preload:false,
+        preserveColor:true, authoredPaint:true, placeholderVariant:'mule', placeholderScale:.83,
+    },
     blade: {file:'blade.glb',preload:false,yaw:Math.PI,scale:7,preserveColor:true,enginePorts:[[.4,.014,-.853],[-.4,.014,-.853],[.615,-.096,-.828],[-.615,-.096,-.828]]},
     speedster: {"file":"speedster.glb","preload":false,"yaw":-1.5707963267948966,"scale":5.5,"preserveColor":true,"enginePorts":[[1.0001183,0.03203719975870786,-0.2366122063879456],[1.0001183,-0.1416319903051757,-0.2366122063879456],[1.0001183,0.03203719975870786,0.2366060063879455],[1.0001183,-0.1416319903051757,0.2366060063879455]],"baseScale":1},
     legionary: {"file":"legionary.glb","preload":false,"yaw":3.141592653589793,"scale":6.2,"preserveColor":true,"enginePorts":[[-0.22998502814076316,0.09499940654455041,-0.9942740614435436],[0.23022086814076315,0.09499940654455041,-0.9942740614435436]],"baseScale":1},
@@ -1660,11 +1666,26 @@ export class SpaceRenderer {
             group.add(far);
             group.stationLod={far,farReady:false,coverage,radius:stationVisualSurfaceRadius(id),center:group.position.clone().add(far.position)};
         }
-        if (location.kind==='planet' && location.berthClasses?.some(type => type!=='pad'))
-            group.add(createTransferFixtures(location));
+        if (location.kind==='planet' && location.berthClasses) this.attachFreightDepot(group,location);
         this.tagTargetable(group, 'location', id);
         this.locationRoot.add(group);
         this.locationMeshes.set(id, group);
+    }
+    async attachFreightDepot(group,location) {
+        const {id}=location;
+        const models=this.transferModels??=new TransferModels(this.renderer);
+        const source=await models.ready;
+        const stale=()=>this.disposed || this.locationMeshes.get(id)!==group;
+        if(!source || stale())return;
+        const depot=createTransferFixtures(location,source,models.time);
+        // Build detached in port-relative space. The surface body's own sphere
+        // still protects the ground even while a depot is the nearest obstacle.
+        const collider=await buildStationColliderAsync(depot,location.position,{shouldCancel:stale});
+        if(!collider || stale()){this.disposeObject(depot);return;}
+        (this.depotColliders??=new Map()).set(id,collider);
+        this.tagTargetable(depot,'location',id);
+        group.add(depot);
+        this.renderRevision=(this.renderRevision??0)+1;
     }
     prefetchStationSystem(id, priority = 'auto') {
         if (!STATION_SYSTEMS.has(id)) return;
@@ -1738,15 +1759,15 @@ export class SpaceRenderer {
                 // Include the fixed assembly ship and exclude traffic and lights.
                 placeStation(model,id);
                 if (location.berthClasses?.some(type=>type!=='pad')) {
-                    const rigs=createTransferFixtures(location);
-                    rigs.scale.setScalar(1/model.scale.x);rigs.rotation.y=-stationYaw(id);
-                    model.add(rigs);
+                    const models=this.transferModels??=new TransferModels(this.renderer);
+                    const source=await models.ready;
+                    if(stale()){this.disposeObject(model);return;}
+                    if(source)model.add(createTransferFixtures(location,source,models.time,model));
                 }
                 const collider = await buildStationColliderAsync(model, LOCATIONS[id].position, {shouldCancel: stale});
                 if (!collider) { this.disposeObject(model); return; }
                 const archive = root.stationLod?.archive;
                 if (archive) prepareStationSides(model,stationModelId(location),archive);
-                batchTransferFixtures(model);
                 try { if (!location.stationTemplate) await addStationOccupants(model, stationModelId(location), loadStationAsset, hull => stationOccupantScale(id,hull)); }
                 catch (error) { console.warn(`Station ${id} dock occupants unavailable.`, error); }
                 if (stale()) { this.disposeObject(model); return; }
@@ -2202,10 +2223,7 @@ export class SpaceRenderer {
         // solid surface may be picked; the shells are render-only.
         halo.traverse((object) => { object.raycast = () => undefined; });
         haze.traverse((object) => { object.raycast = () => undefined; });
-        if(location.berthClasses?.some(type=>type!=='pad')){
-            const rigs=createTransferFixtures(location);
-            this.tagTargetable(rigs,'location',id);group.add(rigs);
-        }
+        if(location.berthClasses)this.attachFreightDepot(group,location);
         this.tagTargetable(surface, 'location', id);
         this.locationRoot.add(group);
         this.locationMeshes.set(id, group);
@@ -3482,6 +3500,7 @@ export class SpaceRenderer {
             wrapper.userData.embeddedTurrets=[seat];
         }
         if(variant==='mule')wrapper.userData.embeddedTurrets=FLEET_EQUIPMENT.mule.turrets.map(t=>{const gun=group.getObjectByName(t.embedded);gun.userData.yaw=group.getObjectByName(t.embedded.replace('.Root','.Yaw'));gun.userData.pitch=group.getObjectByName(t.embedded.replace('.Root','.Pitch'));gun.userData.inverse=new THREE.Quaternion();gun.userData.local=new THREE.Vector3();return gun;});
+        if(entity.schedule?.berth?.facing)addMooringShoes(wrapper,variant,entity.schedule.berth.type);
         this.tagTargetable(wrapper, 'ship', entity.id);
         wrapper.userData.baseScale = baseScale;
         wrapper.userData.variant = variant;
@@ -3571,6 +3590,8 @@ export class SpaceRenderer {
                 if(effect.object.parent===mesh){effect.dispose();this.effects.splice(i,1);}
             }
         }
+        const shoes=mesh.getObjectByName('Mooring hardpoints');
+        if(shoes){shoes.dispose();shoes.geometry.dispose();}
         mesh.userData.shell?.geometry.dispose();
         mesh.userData.driveLeak?.dispose();
         const ports = mesh.getObjectByName('drone-docking-ports');
@@ -3783,7 +3804,7 @@ export class SpaceRenderer {
                     data.awaitingGate = false;
                 }
             } else data.awaitingGate = false;
-            const physical = entity.carrierLaunch || entity.launchOwner || entity.stationDock || entity.race;
+            const physical = entity.lighter || entity.carrierLaunch || entity.launchOwner || entity.stationDock || entity.race;
             if (!flight && (cue || (first && arrivalTime !== undefined && !physical)))
                 data.jumpReveal = this.spawnShipArrival(mesh, entity, false, cue && entity.careerJump);
             if (first) data.entryCoverage = 0;
@@ -5452,6 +5473,7 @@ export class SpaceRenderer {
             root.stationLod?.surfaceDetail?.dispose();
             this.stationModelLoads?.delete(id);
             this.stationColliders?.delete(id);
+            this.depotColliders?.delete(id);
             this.stationDockObstacles?.delete(id);
             root.removeFromParent();
             this.disposeObject(root);
@@ -6505,6 +6527,7 @@ export class SpaceRenderer {
         this.pendingWorldVisualDt = 0;
         if (dt <= 0) return;
         this.beacons?.update(this.skyTime,dt);
+        if(this.transferModels)this.transferModels.time.value=this.skyTime;
         if (this.cargoProps) this.cargoProps.time.value=this.skyTime;
         if(this.activeInstanceId==='pale-rings' && this.paleDrifters) {
             const {entries,mesh,location}=this.paleDrifters;
@@ -7688,7 +7711,7 @@ export class SpaceRenderer {
             // Stations and parked hulls can finish loading after the primitive
             // scene. Include them before compiling, not on the first flyby.
             const encounterAssets = wait(Promise.race([
-                Promise.allSettled([layouts,nearby,this.cargoProps?.ready,this.galacticBandReady, this.stationLodLoad, ...(this.stationModelLoads?.values() ?? []), ...(this.glbShipLoading?.values() ?? [])]),
+                Promise.allSettled([layouts,nearby,this.transferModels?.ready,this.cargoProps?.ready,this.galacticBandReady, this.stationLodLoad, ...(this.stationModelLoads?.values() ?? []), ...(this.glbShipLoading?.values() ?? [])]),
                 new Promise(resolve => { timeoutId = setTimeout(resolve, assetTimeoutMs); }),
             ]));
             // Build flight effects and request the drone models while nearby
@@ -8198,6 +8221,8 @@ export class SpaceRenderer {
     disposeResources() {
         this.clearEffects();
         this.beacons?.dispose();
+        this.transferModels?.dispose();
+        this.depotColliders?.clear();
         this.cargoProps?.dispose();
         if(this.pickupFx){
             this.pickupFx.root.removeFromParent();

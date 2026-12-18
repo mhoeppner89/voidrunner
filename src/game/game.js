@@ -104,7 +104,7 @@ import { dealerOpen, dealerPrice, COMMODITIES, CONCORD_CAPITAL_CLASSES, DEFAULT_
 import { DRYDOCK, dockLight, dockSensorRange, closeInShadow, dockConceals, dockLockDistance, upperHuntPoint } from './locations/drydockLayout.js';
 import { advanceDock, dockSalvage } from './locations/drydock.js';
 import { MARCH_HULLS } from './marchTrafficData.js';
-import { cancelScheduledSailing, checkpointSailingCargo, settleUnloadedMarchFreight, stageMarchTraffic, stagesMarchTraffic } from './marchTraffic.js';
+import { cancelScheduledSailing, checkpointSailingCargo, settleUnloadedMarchFreight, stageMarchTraffic, stagesMarchTraffic, stageLighter } from './marchTraffic.js';
 import { SYSTEMS, routeAvailable, getRoute, hasSystem, jumpPiracyRisk, planRoute } from './galaxy.js';
 import {strengthenHostileFighter,careerLootTier,STATION_TRAFFIC_RANGE,STATION_TRAFFIC_TARGET,POLICE_RADIUS,encounterDistances,raidSpawnDistance,traderRaidChance,ambientEncounterCutoffs,DARK_ENCOUNTER_MULT,liveRegion,careerRegion,encounterDelay,careerRaidTier,careerGroupSize,careerPilotTier,pirateFighter, independentFighter, careerCombatHull,portPoliceStrength} from './careerDanger.js';
 import { tradeCommodity, cargoCapacity, cargoFree, cargoMass, recordMarketVisit, refreshAllPrices, SYNDICATE_DEN_FAVOR, tickEconomy } from './economy.js';
@@ -4769,6 +4769,15 @@ export class GameSession extends FieldCollision {
             this.autopilot = false;
         };
         this.resolveCoverContacts(this.save.player,position,velocity,shipQuat,collisionVariant,this.playerHullScale(),hullExtents,contact);
+        if(!this.arena && this.renderer?.depotColliders instanceof Map) {
+            for(const [id,collider] of this.renderer.depotColliders){
+                if(LOCATIONS[id].systemId!==this.save.player.systemId)continue;
+                for(let pass=0;pass<3;pass++){
+                    if(!shipVsStation(position,shipQuat,collisionVariant,this.playerHullScale(),collider,contact))break;
+                    resolveContact(LOCATIONS[id].name);
+                }
+            }
+        }
         const dock = this.activeDockObstacle();
         if (dock) {
             const departure = this.departureClearance?.id === dock.id ? this.departureClearance : undefined;
@@ -9675,6 +9684,7 @@ export class GameSession extends FieldCollision {
             return t('IN TRANSIT');
         const short = (id) => (id && LOCATIONS[id] ? LOCATIONS[id].shortName : undefined);
         switch (task.kind) {
+            case 'lighter': return ship.name;
             case 'scheduled': return ship.schedule.patrol ? ship.schedule.airspace : ship.name;
             case 'trade': {
                 const from = short(task.origin);
@@ -9732,6 +9742,7 @@ export class GameSession extends FieldCollision {
         if (ship.hostile)
             return 'HUNT';
         switch (ship.task?.kind) {
+            case 'lighter': return ship.lighter.wait>0 ? 'TRANSFER' : 'IN TRANSIT';
             case 'scheduled':
                 return ship.schedule.patrol ? 'PATROL' : ship.schedule.phase === 'transfer' ? 'TRANSFER' : 'IN TRANSIT';
             case 'mine':
@@ -11057,6 +11068,15 @@ export class GameSession extends FieldCollision {
             if (id === 'blackglass' && shipVsSphere(position,shipQuat,collisionVariant,collisionScale,
                 location.position[0],location.position[1],location.position[2],location.radius*.82,contact)) resolveContact();
         });
+        if(!this.arena && this.renderer?.depotColliders instanceof Map) {
+            for(const [id,collider] of this.renderer.depotColliders){
+                if(LOCATIONS[id].systemId!==this.save.player.systemId)continue;
+                for(let pass=0;pass<3;pass++){
+                    if(!shipVsStation(position,shipQuat,collisionVariant,collisionScale,collider,contact))break;
+                    resolveContact();
+                }
+            }
+        }
         if (!this.arena) for (const body of flightBodies.get(this.save.player.systemId) ?? []) {
             if (!body.planet) continue;
             const range = body.collisionRadius + SHIP_COLLIDERS[collisionVariant].radius * collisionScale;
@@ -13764,6 +13784,8 @@ export class GameSession extends FieldCollision {
         const existing = this.ships.filter((ship) => ship.hull > 0 && ship.stationTraffic === id).length;
         if (existing >= STATION_TRAFFIC_TARGET)
             return;
+        if(location.kind==='planet' && location.berthClasses && !stagesMarchTraffic(location.systemId)
+            && !isTutorialGuided(this.save) && stageLighter(this,location))return;
         const {rng,role,position,options}=this.portTrafficDraw(location,clearance,++this.stationTrafficCounter);
         const ship=this.spawnShip(role,position,undefined,undefined,undefined,options);
         ship.stationTraffic = id;

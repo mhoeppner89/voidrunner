@@ -19,9 +19,7 @@ import {stationModelId,stationModelPath} from '../../src/game/stationTemplates.j
 import {addStationDressing,paintStation,stationFinish} from '../../src/game/stationDressing.js';
 import {addStationOccupants} from '../../src/game/stationOccupants.js';
 import {loadStationAssemblyShip,stationOccupantScale} from '../../src/game/render.js';
-import {stationVisualSurfaceRadius} from '../../src/game/stationTraffic.js';
-import {stationYaw} from '../../src/game/stationOrientation.js';
-import {createTransferFixtures} from '../../src/game/marchScenery.js';
+import {createTransferFixtures, transferModelUrl} from '../../src/game/transferModels.js';
 
 await MeshoptSimplifier.ready;
 const meanColors=new Map();
@@ -111,6 +109,7 @@ function bake(groups,error){
     }
     return parts;
 }
+const transferModels=await load(transferModelUrl);
 const layouts={},ports={},solids={};
 for(const l of Object.values(LOCATIONS).filter(l=>l.kind==='station')){
     const layout=stationModelId(l),palettes=[];
@@ -141,7 +140,7 @@ for(const l of Object.values(LOCATIONS).filter(l=>l.kind==='station')){
         if(l.assemblyHull){const ship=await loadStationAssemblyShip(station,l,load);extra.add(ship);}
         if(!l.stationTemplate)await addStationOccupants(extra,layout,load,h=>stationOccupantScale(l.id,h));
         if(l.berthClasses?.some(b=>b!=='pad')){
-            const rigs=createTransferFixtures(l);rigs.scale.setScalar(100/stationVisualSurfaceRadius(l.id));rigs.rotation.y=-stationYaw(l.id);extra.add(rigs);
+            extra.add(createTransferFixtures(l,transferModels,undefined,station));
         }
         const attachments=collect(extra);
         if(!selection)ports[l.id]={extra:bake(attachments,4),palettes};

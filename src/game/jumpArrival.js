@@ -16,7 +16,7 @@ export function takeShipJumpArrival(ship, now) {
     if (at === undefined || at > now) return false;
     ship.jumpArrivalAt = undefined;
     return now - at <= SHIP_ARRIVAL_WINDOW && ship.hull > 0 && !ship.jumpPursuit
-        && !ship.launchOwner && !ship.carrierLaunch && !ship.stationDock && !ship.race
+        && !ship.launchOwner && !ship.carrierLaunch && !ship.stationDock && !ship.lighter && !ship.race
         && (!ship.tutorialCompanion || ship.storyWing);
 }
 

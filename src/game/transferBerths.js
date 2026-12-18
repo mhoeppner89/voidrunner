@@ -1,5 +1,6 @@
+import { Matrix4, Quaternion, Vector3 } from 'three';
 import { LOCATIONS } from './data.js';
-import { stationBerth, stationVisualSurfaceRadius } from './stationTraffic.js';
+import { stationBerth, stationModelOffsetZ, stationVisualSurfaceRadius } from './stationTraffic.js';
 import { stationRotatePoint, stationYaw } from './stationOrientation.js';
 
 // These are exterior service approaches. A station keeps its player pad and
@@ -33,29 +34,97 @@ function clearBearing(location, gate, outward, length) {
     return outward;
 }
 
+const up = new Vector3(0,1,0);
+const broadside = new Quaternion().setFromAxisAngle(up,-Math.PI/2);
+const vector = values => new Vector3(...values);
+function basis(outward, normal) {
+    const z=vector(outward), x=vector(normal).cross(z).normalize();
+    return new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(x,z.clone().cross(x),z));
+}
+
+// The depot's Y axis points away from the surface. The two end berths
+// face apart. Azure also uses a third socket on the front of the hub.
+export function lighterApron(location) {
+    const normal=vector(location.surfaceNormal??[0,1,0]);
+    const rotation=new Quaternion().setFromUnitVectors(up,normal);
+    const position=new Vector3(-26,2.1,14).applyQuaternion(rotation).add(vector(location.position));
+    if(!location.surfaceHostId)position.addScaledVector(normal,location.radius);
+    return {position,rotation};
+}
+
+export function freightDepot(location) {
+    const normal=location.surfaceNormal ?? [0,1,0];
+    const tangent=Math.hypot(normal[0],normal[2]) < 1e-8 ? [1,0,0] : unit([normal[2],0,-normal[0]]);
+    const side=vector(tangent).applyAxisAngle(vector(normal),-.18).toArray();
+    const height=location.surfaceHostId ? location.dockRadius+300 : location.radius+900;
+    const center=offset(offset(location.position,normal,height),side,location.surfaceHostId ? 930 : 510);
+    return {center,normal,side,rotation:basis(side,normal)};
+}
+
+// Moor on the port side. A ship slides in and backs clear before turning.
+// Model-space X runs along the pier, Y across decks and Z towards the ship.
+// The boarding-end coordinates below use the liner GLBs' socket_dock nodes.
+// Local centre of the ship, then the measured Z of the hull at each shoe.
+// Z includes conservative cell clearance for the rigid hull. The soft seal
+// and replaceable receiving pads bridge that last gap, never the metalwork.
+const seats = {
+    theia:[21.943,13.301,39,24.06], 'theia-alpha':[19.29,12.559,45.65,22.61], 'theia-beta':[1.758,14.43,36.78,22.62],
+    ran:[0,-5.813,47.325,27.17], 'ran-alpha':[2.714,-2.357,63.4,26.97], 'ran-beta':[0,-6.052,35.62,26.97],
+    dvergr:[6.548,4.172,41.123,27.28,29.11], 'dvergr-alpha':[-15.381,2.602,29.413,27.29,27.28],
+    'dvergr-beta':[-6.81,6.716,45.151,27.28,29.6], khepri:[-2.333,5,40.588,27.3,27.28],
+    'khepri-alpha':[4.976,5,36.68,27.28,28.28], 'khepri-beta':[0,7.429,40.046,27.28,28.06],
+    daedalus:[17.405,2.769,41.854,27.28,27.28], 'daedalus-alpha':[-11.143,5,43.786,27.28,27.62],
+    'daedalus-beta':[8.143,-.976,39.9,27.28,27.28], astra:[0,5,34.4,28,28],
+    caravan:[3,5.22,42.515,26.02,26.68,25.76], skidbladnir:[0,.324,39.976,26.83,26.76,26.83],
+    'concord-frigate':[42.804,24.686,63.143,25.76,27.53,26.92],
+    'concord-cruiser':[50.771,-33.632,149.733,26.76,26.76,26.76],
+    'concord-carrier':[41.588,123.258,346.36,27.76,27.76,27.76],
+    'concord-battleship':[313.952,203.655,384.134,26.76,27.65,28.42],
+};
+// A bridge or antenna can be over twenty metres taller than the working
+// cargo deck. Centre the sled over the open bays and keep that superstructure
+// beyond the tracks. Positions were swept against the shipping colliders.
+const holds={
+    aegir:[0,-4], 'aegir-alpha':[-10,-5], 'aegir-beta':[0,-9],
+    portunus:[-10,-2], 'portunus-alpha':[-10,-3], 'portunus-beta':[0,2],
+    mule:[0,-1], drover:[-10,0],
+};
+export function mooringSeat(variant, type, extent) {
+    if (seats[variant]) return seats[variant];
+    if (type==='cargo') {
+        const [x,y]=holds[variant]??[0,3-extent[1]];
+        return [x,y,12+extent[0]];
+    }
+    return [0,5,27.5+extent[0]];
+}
+
+export function mooringShoes(variant,type) {
+    const seat=seats[variant];
+    if(!seat)return [];
+    const [x,y,z]=seat;
+    const contacts=type==='capital' ? [[-30,6.85,25.25,5.1],[0,5.22,25.15,5],[30,6.85,25.25,5.1]]
+        : type==='utility' ? [[-12,4.9,26.82,2.8],[12,4.9,26.82,2.8]]
+        : type==='passenger' ? [[0,7.3,21,3.8]] : [[0,-1.15,26.5,2.4]];
+    return contacts.map(([u,v,face,width],i)=>({
+        position:[face-z,v-y,x-u],depth:seat[3+i]-face+.35,width,
+    }));
+}
+
 export function getTransferApproach(location, berthClass, hullLength = 0) {
     if (!location || !(berthClass in serviceBearing)) return undefined;
     const bearing = serviceBearing[berthClass] + stationYaw(location.id);
-    const cliffTransfer = location.id === 'blackglass' && berthClass !== 'pad';
-    if (location.kind === 'planet' || cliffTransfer) {
-        const normal = cliffTransfer ? stationRotatePoint(location.id,[0,0,1]) : location.surfaceNormal ?? [0, 1, 0];
-        // Small transports descend directly to the real pad. Keep the centre
-        // of the landed hull above the deck, including room for its turn.
-        if (location.surfaceHostId && berthClass === 'pad')
-            return {position:offset(location.position,normal,hullLength / 2 + 8),fixture:location.position,outward:normal,surfacePad:true};
-        // Tangents separate orbital lifts over the same surface site. A remote
-        // transfer is high enough for the arriving ship to turn clear of ground.
-        const tangent = Math.hypot(normal[0],normal[2]) < 1e-8 ? [1,0,0] : unit([normal[2],0,-normal[0]]);
-        const cross = [normal[1]*tangent[2]-normal[2]*tangent[1], normal[2]*tangent[0]-normal[0]*tangent[2], normal[0]*tangent[1]-normal[1]*tangent[0]];
-        const side = tangent.map((v, i) => v * Math.cos(bearing) + cross[i] * Math.sin(bearing));
-        const apron = berthClass === 'pad';
-        // The lifts sit outside landing clearance and off the radial glide.
-        // Each transfer lane runs farther outward from there.
-        const hub = location.surfaceHostId
-            ? offset(offset(location.position,normal,location.dockRadius + 300),side,900)
-            : offset(offset(location.position,normal,location.radius + (apron ? 36 : 900)),side,apron ? 70 : 450);
-        const outward = unit(side.map((v,i) => v + normal[i] * .25));
-        return {position: offset(hub, outward, hullLength / 2 + 12), fixture: hub, outward};
+    if (location.kind === 'planet') {
+        const {center,normal,side,rotation} = freightDepot(location);
+        if (berthClass === 'pad') {
+            if (location.surfaceHostId)
+                return {position:offset(location.position,normal,hullLength / 2 + 8),fixture:location.position,outward:normal,surfacePad:true};
+            const fixture=offset(offset(location.position,normal,location.radius+36),side,70);
+            return {position:offset(fixture,normal,hullLength/2+12),fixture,outward:normal};
+        }
+        const index=(location.berthClasses??[]).filter(type=>type!=='pad').indexOf(berthClass);
+        const outward=index<0 || index===2 ? side : new Vector3(index?-1:1,0,0).applyQuaternion(rotation).toArray();
+        const fixture=offset(center,outward,index===2 ? 55 : 44);
+        return {position:offset(fixture,outward,hullLength/2+12),fixture,outward,rotation:basis(outward,normal)};
     }
     if (berthClass === 'pad') {
         const berth = stationBerth(location.id, 0, Math.max(3, hullLength * .16));
@@ -73,7 +142,14 @@ export function getTransferApproach(location, berthClass, hullLength = 0) {
         const radial = outward.reduce((sum,n,i) => sum + n * normal[i],0);
         outward = unit(outward.map((n,i) => n + Math.max(0,.5-radial) * normal[i]));
     }
-    outward = clearBearing(location,location.position,outward,hullLength);
-    const hub = offset(location.position, outward, stationVisualSurfaceRadius(location.id) + 45 + hullLength);
-    return {position: offset(hub, outward, hullLength / 2 + 16), fixture: hub, outward};
+    const origin=offset(location.position,stationRotatePoint(location.id,[0,0,1]),stationModelOffsetZ(location.id));
+    if(location.id==='blackglass') outward=unit(stationRotatePoint(location.id,[.55,.72,1]));
+    outward = clearBearing(location,origin,outward,200);
+    const fixture=offset(origin,outward,stationVisualSurfaceRadius(location.id)+95);
+    return {position:offset(fixture,outward,hullLength/2+12),fixture,outward,rotation:basis(outward,[0,1,0])};
+}
+
+export function broadsideApproach(berth, variant, type, extent) {
+    const point=vector(mooringSeat(variant,type,extent)).applyQuaternion(berth.rotation).add(vector(berth.fixture));
+    return {...berth, type, position:point.toArray(), facing:berth.rotation.clone().multiply(broadside).toArray()};
 }

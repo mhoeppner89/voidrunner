@@ -23,6 +23,7 @@ import { stationApproach, reserveStationDock, updateStationDock } from './statio
 // call, keyed exactly like the old travel-AI re-roll) — never the ship's
 // aiRng/proxRng combat streams, so headless combat probes stay byte-identical.
 import { COMMODITIES, LOCATIONS, activityLocationIdsForSystem, dockLocationIdsForSystem, marketLocationIdsForSystem } from './data.js';
+import { flyTransfer } from './transferFlight.js';
 import { tickMarchTraffic } from './marchTraffic.js';
 import { getTransferApproach, settleOnPad } from './transferBerths.js';
 import { deliverCargo } from './economy.js';
@@ -248,7 +249,7 @@ export function updateShipAI(session, ship, dt) {
         ship.targetId = undefined;
         if (!updateCivilianEscape(session, ship, dt, threat)) {
             tickTask(ship, session, threat);
-            if (!updateStationDock(session, ship, dt)) session.updateTravelAI(ship, dt);
+            if (!flyTransfer(ship,dt) && !updateStationDock(session, ship, dt)) session.updateTravelAI(ship, dt);
         }
         return;
     }
@@ -320,7 +321,7 @@ export function updateShipAI(session, ship, dt) {
     if(ship.explorationGroup||ship.distressActor){session.updateTravelAI(ship,dt);return;}
     // Task layer: what the ship wants right now, yielding the travel waypoint.
     tickTask(ship, session);
-    if (!updateStationDock(session, ship, dt)) session.updateTravelAI(ship, dt);
+    if (!flyTransfer(ship,dt) && !updateStationDock(session, ship, dt)) session.updateTravelAI(ship, dt);
 }
 
 // ---------------------------------------------------------------------------
@@ -404,6 +405,7 @@ export function tickTask(ship, session, knownThreat) {
         return;
     }
     switch (task.kind) {
+        case 'lighter': break;
         case 'scheduled':
             tickMarchTraffic(session, ship);
             break;

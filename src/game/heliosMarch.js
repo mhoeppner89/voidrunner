@@ -13,6 +13,8 @@ const branchNames = {
     'cipher-relay': 'Cipher Relay (Thread)',
 };
 export const marchPortId = id => Object.hasOwn(branchNames, id) ? 'march-' + id : id;
+export const HELIOS_BERTH_CLASSES = Object.fromEntries(MARCH_PORTS
+    .filter(port => port.systemId === 'helios-verge').map(port => [port.id, port.berthClasses]));
 export const RETIRED_HELIOS_PORTS = new Map(MARCH_PORTS
     .filter(port => port.legacySystemId === 'helios-verge' && port.systemId !== 'helios-verge')
     .map(port => [port.legacyLocationId, marchPortId(port.id)]));

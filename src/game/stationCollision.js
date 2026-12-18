@@ -1,4 +1,4 @@
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three.module.min.js';
 
 // Static station surfaces, before docked ships, lights and traffic are added.
 // Keep concave hangar mouths and gaps; a station-wide box/sphere fills them in.
@@ -146,4 +146,45 @@ export function hullVsStation(position, hull, inverse, collider, contact) {
         }
     }
     return hit;
+}
+
+const sightRay = new THREE.Ray(), sightBox = new THREE.Box3();
+const sightPoint = new THREE.Vector3(), sightEnd = new THREE.Vector3();
+
+// Use the contact BVH for shots and sight lines too. A single bound across a
+// depot and its apron would block the whole shuttle lane between the meshes.
+export function segmentStationHit(start, end, collider, anyHit = false) {
+    if (!collider?.nodes?.length) return;
+    const {vertices, order, nodes, stack, origin} = collider;
+    const from = sightRay.origin.fromArray(origin).negate().add(start);
+    sightEnd.fromArray(origin).negate().add(end);
+    const length = sightRay.direction.subVectors(sightEnd, from).length();
+    if (length < 1e-8) return;
+    sightRay.direction.multiplyScalar(1 / length);
+    let pending = 1, nearest = Infinity;
+    stack[0] = 0;
+    while (pending) {
+        const node = nodes[stack[--pending]];
+        sightBox.min.fromArray(node.min);
+        sightBox.max.fromArray(node.max);
+        if (!sightBox.containsPoint(from) && (!sightRay.intersectBox(sightBox, sightPoint)
+            || from.distanceToSquared(sightPoint) > Math.min(nearest, length * length))) continue;
+        if (node.left >= 0) {
+            stack[pending++] = node.left;
+            stack[pending++] = node.right;
+            continue;
+        }
+        for (let i=node.first; i<node.last; i++) {
+            const index = order[i] * 9;
+            triangle.a.fromArray(vertices, index);
+            triangle.b.fromArray(vertices, index + 3);
+            triangle.c.fromArray(vertices, index + 6);
+            if (!sightRay.intersectTriangle(triangle.a, triangle.b, triangle.c, false, sightPoint)) continue;
+            const distance = from.distanceToSquared(sightPoint);
+            if (distance > length * length) continue;
+            if (anyHit) return Math.sqrt(distance) / length;
+            nearest = Math.min(nearest, distance);
+        }
+    }
+    if (nearest < Infinity) return Math.sqrt(nearest) / length;
 }

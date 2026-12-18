@@ -2,6 +2,7 @@ import * as THREE from '../../vendor/three.module.min.js';
 import { LOCATIONS } from './data.js';
 import {gateObstacles} from './gateGeometry.js';
 import { clamp } from './random.js';
+import { segmentStationHit } from './stationCollision.js';
 import { segmentMeshHit } from './meshQueries.js';
 import { addOrderedObstacle, removeObstacleFromCell, addObstacleToSegmentGrid, hullObstacleReach, indexObstacleCells, visitObstacleCells } from './obstacleQueries.js';
 import { asteroidCollisionMesh, ASTEROID_COLLISION_FACTOR, graveyardCollisionMesh, wreckNodeCollisionMesh, GRAVEYARD_GEOMETRY_PROFILES, GRAVEYARD_MODEL_COLLIDERS } from './worldData.js';
@@ -1017,9 +1018,29 @@ export class FieldCollision {
         const dock = this.activeDockObstacle();
         if (dock){
             test(dock);
+            if (dock.id !== ignoreId && dock.stationCollider && !(anyHit && best !== undefined)) {
+                const hit = segmentStationHit(start, end, dock.stationCollider, anyHit);
+                if (hit !== undefined && (best === undefined || hit < best)) {
+                    best = hit;
+                    bestObstacle = dock;
+                }
+            }
             visitCover(this, test, steering);
         }else
             this.forEachObstacleAlongSegment(start, end, test, steering);
+        // Surface depots sit beyond the active pad, out in open space.
+        if (!this.arena && (dock || !this.activeInstanceId) && this.renderer?.depotColliders instanceof Map) {
+            for (const [id, surface] of this.renderer.depotColliders) {
+                if (anyHit && best !== undefined) break;
+                const port = LOCATIONS[id];
+                if (id === ignoreId || port.systemId !== this.save.player.systemId) continue;
+                const hit = segmentStationHit(start, end, surface, anyHit);
+                if (hit !== undefined && (best === undefined || hit < best)) {
+                    best = hit;
+                    bestObstacle = port;
+                }
+            }
+        }
         if (visibilityOnly) return best;
         return best === undefined ? undefined : { t: best, obstacle: bestObstacle };
     }

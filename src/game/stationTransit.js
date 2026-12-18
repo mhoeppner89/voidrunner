@@ -6,7 +6,7 @@ import {playerBerth} from './playerDocking.js';
 import {stationDockSpec,stationModelOffsetZ,stationVisualSurfaceRadius} from './stationTraffic.js';
 import {addStationOccupants} from './stationOccupants.js';
 import {paintStation, stationFinish, addStationDressing,stationFinishIndex} from './stationDressing.js';
-import {createTransferFixtures,batchTransferFixtures} from './marchScenery.js';
+import {createTransferFixtures, transferModelUrl} from './transferModels.js';
 import {stationModelId,stationModelPath} from './stationTemplates.js';
 import {loadStationSystem} from './stationArchives.js';
 import {installStationDrawRanges,prepareStationSides} from './stationLod.js';
@@ -94,9 +94,10 @@ export class StationTransit {
    if(this.disposed||generation!==this.generation){disposeObject(model);return false;}
    if(this.model){this.scene.remove(this.model);disposeObject(this.model);}
    if(location.berthClasses?.some(type=>type!=='pad')){
-    const rigs=createTransferFixtures(location);rigs.scale.setScalar(100/stationVisualSurfaceRadius(id));rigs.rotation.y=-stationYaw(id);model.add(rigs);
+    const source=await this.loadModel(transferModelUrl).catch(()=>undefined);
+    if(this.disposed||generation!==this.generation){if(source)disposeObject(source);disposeObject(model);return false;}
+    if(source)model.add(createTransferFixtures(location,source,this.berthTime??={value:0},model));
    }
-   batchTransferFixtures(model);
    this.model=model;model.scale.setScalar(.18);model.name=`cinematic-station-${id}`;
    freezeStaticTransforms(model);
    model.traverse(o=>{if(!o.isMesh)return;for(const m of Array.isArray(o.material)?o.material:[o.material]){m.fog=false;m.envMapIntensity=.3;this.patchMaterial?.(m);for(const t of Object.values(m))if(t?.isTexture){t.anisotropy=2;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.NearestFilter;}}});
@@ -124,6 +125,7 @@ export class StationTransit {
  }
  resize(aspect){this.camera.aspect=aspect;this.camera.zoom=Math.min(1,aspect/1.35);this.camera.updateProjectionMatrix();}
  update(t){
+  if(this.berthTime)this.berthTime.value=t*this.duration/1000;
   this.progress=t;const q=ease(THREE.MathUtils.clamp(t,0,1)),entry=this.direction==='entry';
   this.point.lerpVectors(entry?this.gate:this.pad,entry?this.pad:this.gate,q);
   // Establish the station, then reach the close three-quarter shot before

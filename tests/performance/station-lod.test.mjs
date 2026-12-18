@@ -27,7 +27,7 @@ test('every career port starts with one indexed hull in its authored docking fra
     }
 });
 
-test('system files partition every port and retain both 0.8.2rl finishes and all face masks',async()=>{
+test('system files include the fitted transfer berths, both station finishes and all face masks',async()=>{
     const directory=new URL('../../assets/station-lod/',import.meta.url),ports=new Map(),solids=new Map();
     const files=await readdir(directory);
     assert.deepEqual(files.sort(),Object.keys(SYSTEMS).map(id=>id+'.bin.gz').sort());
@@ -61,7 +61,7 @@ test('system files partition every port and retain both 0.8.2rl finishes and all
                 geometry.update(Buffer.from(a.buffer,a.byteOffset,a.byteLength));
         }
     }
-    assert.equal(geometry.digest('hex'),'bf1cf52ffe5721ed8e6706e3fcc9829898e6b63b356d184c20d0a9693cffa218');
+    assert.equal(geometry.digest('hex'),'5dc85121d4a7df69069c0a6a4612ff822c563b03bdde7ef866f43b386707e6f8');
     const faces=createHash('sha256');
     for(const layout of [...solids.keys()].sort()){
         faces.update(layout+'\0');

@@ -6,7 +6,7 @@ import { GENERIC_STATION_PORTS } from './genericStationPorts.js';
 import { JUMP_ROUTES, SYSTEMS, systemHops } from './galaxy.js';
 import {careerRegion} from './careerDanger.js';
 import {relocatedPortIds, SECTOR_LOCATIONS, SECTOR_LEGACY_METADATA, SECTOR_GATE_POSITIONS, SECTOR_DEFAULT_DOCKS, SECTOR_SUN_POSITIONS} from './sectorLocations.js';
-import {MARCH_LOCATIONS, MARCH_DEFAULT_DOCKS, MARCH_SUN_POSITIONS, RETIRED_HELIOS_PORTS} from './heliosMarch.js';
+import {HELIOS_BERTH_CLASSES, MARCH_LOCATIONS, MARCH_DEFAULT_DOCKS, MARCH_SUN_POSITIONS, RETIRED_HELIOS_PORTS} from './heliosMarch.js';
 
 export {FACTION_NAMES} from './factions.js';
 export const GUILD_NAMES = {
@@ -327,6 +327,7 @@ const ACTIVITY_SERVICES = Object.freeze({
 });
 const HELIOS_WITH_SYSTEM = Object.fromEntries(Object.entries(HELIOS_LOCATIONS).map(([id, location]) => [id, {
     ...location,
+    berthClasses: HELIOS_BERTH_CLASSES[id],
     systemId: 'helios-verge',
     services: ['station', 'planet'].includes(location.kind) ? FULL_DOCK_SERVICES : ACTIVITY_SERVICES,
 }]));

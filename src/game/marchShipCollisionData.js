@@ -24,4 +24,5 @@ export const CIVILIAN_COLLIDER_LOADERS = {
     "ran-beta": () => import('./civilianColliders/ran-beta.js'),
     "daedalus-alpha": () => import('./civilianColliders/daedalus-alpha.js'),
     "daedalus-beta": () => import('./civilianColliders/daedalus-beta.js'),
+    "lighter": () => import('./civilianColliders/lighter.js'),
 };
