@@ -173,7 +173,9 @@ export class ControllerUI {
         const index = Math.max(0, tabs.findIndex(tab => tab.getAttribute('aria-selected') === 'true' || tab.classList.contains('is-active')));
         const next = tabs[(index + direction + tabs.length) % tabs.length];
         next.click();
-        this.focus(next);
+        // Opening a station counter replaces the directory, including its tabs.
+        this.focus(next.dataset.dockJump
+            ? scope.querySelector(`[data-dock-jump="${next.dataset.dockJump}"]`) : next);
     }
     scroll(scope, amount) {
         let node = this.focused?.parentElement;

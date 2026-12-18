@@ -3,8 +3,8 @@ import {crewHull} from './careerCrew.js';
 import {shipModel,shipNumber,localFits} from './shipInstances.js';
 import {PDC_TURRET,TRACKING_LASER,weaponForOutfit,launcherForOutfit} from './weapons.js';
 import {modifiedWeapon,equipmentName,EQUIPMENT_RARITIES,resolveEquipmentDefinition,registerEquipmentDefinition,equipmentRating,equipmentAffixLines} from './equipmentCatalog.js';
-import {OUTFIT_ITEMS,BASE_OUTFIT_ITEMS,itemAvailable} from './outfitting.js';
-import {junkQuote,inventoryMounts,mountItemId,normalizeEquipmentInventory,shopEquipmentTiers,specialEquipmentOffers,equipmentFitsMount,equipmentInstallMount,equipmentSaleEligibility,equipmentSaleValue} from './equipmentInventory.js';
+import {OUTFIT_ITEMS,BASE_OUTFIT_ITEMS,shopEquipmentStock,shopItemTiers} from './outfitting.js';
+import {junkQuote,inventoryMounts,mountItemId,normalizeEquipmentInventory,specialEquipmentOffers,equipmentFitsMount,equipmentInstallMount,equipmentSaleEligibility,equipmentSaleValue} from './equipmentInventory.js';
 import {getEffectiveShipStats,higherTierLoadFraction} from './shipStats.js';
 import {cargoMass} from './economy.js';
 import {dealerOpen,dealerPrice,COMMODITIES,LOCATIONS,SHIPS} from './data.js';
@@ -134,7 +134,7 @@ export function renderEquipmentInventory(ui,{embedded=false}={}){
  const view=tabs.includes(ui.inventoryTab)?ui.inventoryTab:!docked&&wreck?'loot':'cargo';
  const selectedId=ui.inventoryItemId;
  const shop=[];
- if(docked&&LOCATIONS[player.dockedAt]?.services?.outfitting)for(const base of Object.values(BASE_OUTFIT_ITEMS))if(!base.lootOnly&&itemAvailable(player,base,player.dockedAt))for(const tier of shopEquipmentTiers(player.dockedAt).filter(tier=>tier>=(base.tier??1)&&(base.category!=='drone'||tier===1))){
+ if(docked)for(const base of shopEquipmentStock(owner,owner.dockedAt,ui.save.world))for(const tier of shopItemTiers(base,owner.dockedAt)){
   const id=`shop-${base.id}-${tier}`,definition=resolveEquipmentDefinition(base,{id,baseId:base.id,tier,rarity:'common',affixes:[]});
   registerEquipmentDefinition(id,definition);shop.push({id,baseId:base.id,tier,shop:true});
  }

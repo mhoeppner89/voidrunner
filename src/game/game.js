@@ -107,7 +107,7 @@ import { MARCH_HULLS } from './marchTrafficData.js';
 import { cancelScheduledSailing, checkpointSailingCargo, settleUnloadedMarchFreight, stageMarchTraffic, stagesMarchTraffic, stageLighter } from './marchTraffic.js';
 import { SYSTEMS, routeAvailable, getRoute, hasSystem, jumpPiracyRisk, planRoute } from './galaxy.js';
 import {strengthenHostileFighter,careerLootTier,STATION_TRAFFIC_RANGE,STATION_TRAFFIC_TARGET,POLICE_RADIUS,encounterDistances,raidSpawnDistance,traderRaidChance,ambientEncounterCutoffs,DARK_ENCOUNTER_MULT,liveRegion,careerRegion,encounterDelay,careerRaidTier,careerGroupSize,careerPilotTier,pirateFighter, independentFighter, careerCombatHull,portPoliceStrength} from './careerDanger.js';
-import { tradeCommodity, cargoCapacity, cargoFree, cargoMass, recordMarketVisit, refreshAllPrices, SYNDICATE_DEN_FAVOR, tickEconomy } from './economy.js';
+import { tradeCommodity, marketLists, cargoCapacity, cargoFree, cargoMass, recordMarketVisit, refreshAllPrices, SYNDICATE_DEN_FAVOR, tickEconomy } from './economy.js';
 import { InputManager } from './input.js';
 import { fliesLane, acceptMission, changeClaimTerms, checkWarrantCargo, awardCareerProgress, completeBountyMission, completeChartContracts, completeSiteWork, completeMissionsAtDock, discardMission as discardActiveMission, failExpiredMissions, failMission, joinGuild, missionTargetId, missionTitle, refreshMissionOffers, } from './missions.js';
 import { RACE_QUEST_ID, createRaceRacers, crossedRaceGate, generateRaceCourse, normalizeRaceRecord, raceCourseUnlocked, racePayout, raceRankLabel, raceRacerTarget, recordRaceResult, stageRaceRacers, updateRaceRacer, advanceRaceRacerGates } from './racing.js';
@@ -9053,8 +9053,10 @@ export class GameSession extends FieldCollision {
     giveMarketTip(rng) {
         const favorites = ['medicine', 'electronics', 'machinery', 'luxuries', 'arms'];
         const locationId = MARKET_LOCATION_IDS[Math.floor(rng() * MARKET_LOCATION_IDS.length)];
-        const commodityId = favorites[Math.floor(rng() * favorites.length)];
+        const roll = rng();
         const sellTip = rng() < 0.5;
+        const goods = sellTip ? favorites : favorites.filter(id => marketLists(locationId, id));
+        const commodityId = goods[Math.floor(roll * goods.length)];
         const item = this.save.world.market[locationId][commodityId];
         if (sellTip)
             item.demand += 15;
@@ -16274,6 +16276,7 @@ export class GameSession extends FieldCollision {
     previewOutfitting(shipId, draft, options = {}) {
         return quoteOutfitting(this.save.player, shipId, draft, {
             ...options,
+            world: this.save.world,
             locationId: options.locationId ?? this.save.player.dockedAt,
             cargoMass: options.cargoMass ?? cargoMass(this.save.player),
         });
@@ -16317,6 +16320,7 @@ export class GameSession extends FieldCollision {
             return {ok:false,code:'tutorial-reactor-reserved'};
         }
         const result = commitOutfitting(this.save.player, quote, {
+            world: this.save.world,
             locationId: this.save.player.dockedAt,
             cargoMass: cargoMass(this.save.player),
         });

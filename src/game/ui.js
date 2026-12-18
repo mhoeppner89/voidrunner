@@ -26,7 +26,7 @@ import {RUN_EQUIPMENT_RARITY,RUN_WAVES,HULL_STAGES,DECISION_STAGES,isPendingDeci
 import {MAX_RUN_WINGMEN,PLAYER_FLYABLE_HULLS} from './shipPool.js';
 import { dealerOpen, dealerPrice, COMMODITIES, CONCORD_CAPITAL_CLASSES, DOCK_LOCATION_IDS, EQUIPMENT, FACTION_NAMES, GUILD_NAMES, GUILD_RANK_NAMES, guildStanding, dockArtId, LOCATIONS, SHIPS, SYSTEM_MAP_EXTENT, commodityIds, displaySpeed, navLocationIdsForSystem, routeDistanceBetween, ROUTE_DISTANCE_SCALE } from './data.js';
 import { GALAXY_SECTORS, JUMP_ROUTES, SYSTEMS, planRoute, routeAvailable } from './galaxy.js';
-import { cargoCapacity, cargoFree, cargoMass, currentProfitableRoutes, denPrice, knownMarketQuotes, liveBid, quoteCommodityTrade, SYNDICATE_DEN_FAVOR } from './economy.js';
+import { cargoCapacity, cargoFree, cargoMass, currentProfitableRoutes, denPrice, knownMarketQuotes, liveBid, marketLists, quoteCommodityTrade, SYNDICATE_DEN_FAVOR } from './economy.js';
 import { clamp, formatCredits, formatDuration, formatNumber } from './random.js';
 import { equipmentUnlocked, getEffectiveShipStats, dockServiceQuote, repaintCost } from './shipStats.js';
 import { AMMO_CAPACITY, WEAPON_ORDER, WEAPONS, TRACKING_LASER, LAUNCHERS, weaponForOutfit, launcherForOutfit, weaponRange, weaponShotDamage, weaponIdForOutfit, launcherMagazineEntries, weaponOwned } from './weapons.js';
@@ -4025,6 +4025,10 @@ export class GameUI {
         const quotes = [];
         for (const [id, bias] of Object.entries(event.goods)) {
             if (id === except) continue;
+            if (bias < 0 && !marketLists(event.port, id)) {
+                quotes.push(t(COMMODITIES[id].name) + ' · ' + t('Not stocked here'));
+                continue;
+            }
             const item = this.save.world.market[event.port][id];
             const price = bias > 0 ? formatCredits(tutorialTradePrice(this.save,event.port,id) ?? liveBid(this.save.world,event.port,id))
                 : item.supply > 0 ? formatCredits(item.lastPrice) : t('NOT STOCKED');
@@ -4535,6 +4539,7 @@ export class GameUI {
         return age < 10 ? t('JUST NOW') : t('{time} AGO', { time: formatDuration(age) });
     }
     tradeFailureLabel(reason) {
+        if (reason === 'unlisted') return t('Not stocked here');
         if (reason === 'stock' || reason === 'out-of-stock')
             return t('Market stock exhausted.');
         if (reason === 'credits' || reason === 'insufficient-credits')
@@ -4555,7 +4560,7 @@ export class GameUI {
             return { ...quote, port, hops, distance, margin: quote.price - price };
         });
         routes.sort((a, b) => b.margin - a.margin || a.hops - b.hops || (b.seenAt ?? -Infinity) - (a.seenAt ?? -Infinity));
-        const best = this.save.world.market[this.dockLocation][commodityId].supply > 0 && routes.find(route => route.margin > 0 && Number.isFinite(route.hops));
+        const best = marketLists(this.dockLocation, commodityId) && this.save.world.market[this.dockLocation][commodityId].supply > 0 && routes.find(route => route.margin > 0 && Number.isFinite(route.hops));
         const courseKey = route => `<button type="button" class="sx-btn sx-btn-secondary" data-mission-course="${escapeHtml(route.port.id)}" ${Number.isFinite(route.hops) ? '' : 'disabled'}>${t('SET COURSE')}</button>`;
         const bestBanner = best ? `<div class="best-known-route"><span>${t('BEST KNOWN ROUTE')}</span>
             <b><strong>${escapeHtml(best.port.name)}</strong> · ${best.distance} · +${formatCredits(best.margin)}/${t('UNIT')}</b>
@@ -4572,15 +4577,18 @@ export class GameUI {
     }
     renderCommodityExchange(den = false) {
         const market = this.save.world.market[this.dockLocation];
-        const ids = commodityIds.filter((id) => den ? !COMMODITIES[id].legal : true);
+        const player = this.save.player;
+        const listed = id => marketLists(this.dockLocation, id);
+        const ids = commodityIds.filter(id => den ? !COMMODITIES[id].legal : listed(id) || player.cargo[id] > 0);
         if (!ids.includes(this.marketCommodityId))
             this.marketCommodityId = ids[0];
         const commodityId = this.marketCommodityId;
         const commodity = COMMODITIES[commodityId];
         const item = market[commodityId];
-        const player = this.save.player;
+        const sellOnly = !listed(commodityId);
         const owned = player.cargo[commodityId] ?? 0;
-        const marketPriceFor = (id) => den ? denPrice(this.dockLocation, id, market[id], this.save.world.seed, this.save.world.economyClock, this.save.world) ?? 0 : tutorialTradePrice(this.save,this.dockLocation,id) ?? market[id].lastPrice;
+        const marketPriceFor = (id) => !listed(id) ? liveBid(this.save.world, this.dockLocation, id)
+            : den ? denPrice(this.dockLocation, id, market[id], this.save.world.seed, this.save.world.economyClock, this.save.world) ?? 0 : tutorialTradePrice(this.save,this.dockLocation,id) ?? market[id].lastPrice;
         const price = marketPriceFor(commodityId);
         const quantity = Math.max(1, Math.min(999, Math.floor(this.marketQuantity || 1)));
         const buyKind = den ? 'den-buy' : 'buy', sellKind = den ? 'den-sell' : 'sell';
@@ -4599,13 +4607,14 @@ export class GameUI {
             const entry = COMMODITIES[id], entryPrice = marketPriceFor(id), entryOwned = player.cargo[id] ?? 0;
             return `<button type="button" class="commodity-card sx-row ${id === commodityId ? 'selected' : ''} ${entryOwned > 0 ? 'has-cargo' : ''} ${entry.legal ? '' : 'restricted'}" data-commodity-id="${id}" role="option" aria-selected="${id === commodityId}" style="--accent:${entry.accent}">
               <span class="commodity-art sx-row-icon" aria-hidden="true">${commodityIcon(entry)}${entryOwned > 0 ? `<em class="commodity-hold-badge" title="${t('HOLD')} ${entryOwned}">${entryOwned}</em>` : ''}</span>
-              <span class="commodity-card-copy sx-row-main"><b>${escapeHtml(t(entry.name))}</b><small>${escapeHtml(t(entry.category))}</small></span>
+              <span class="commodity-card-copy sx-row-main"><b>${escapeHtml(t(entry.name))}</b><small>${escapeHtml(t(listed(id) ? entry.category : 'Sell only'))}</small></span>
               <span class="commodity-card-price sx-row-side"><b class="sx-price">${formatCredits(entryPrice)}</b>${den ? '' : bandTag(entry, entryPrice)}</span>
             </button>`;
         }).join('');
-        const mass = cargoMass(player), capacity = cargoCapacity(player), adding = buyQuote.massDelta;
+        const mass = cargoMass(player), capacity = cargoCapacity(player), adding = sellOnly ? sellQuote.massDelta : buyQuote.massDelta;
         const pct = (value) => Math.max(0, Math.min(100, value / Math.max(1, capacity) * 100)).toFixed(1);
-        const sliderMax = Math.max(1, maxBuy.quantity, owned, quantity);
+        const maxOrder = sellOnly ? sellAll.quantity : maxBuy.quantity;
+        const sliderMax = Math.max(1, maxOrder, owned, quantity);
         // What "Sell cargo" would pay right now for everything this counter buys.
         const cargoValue = ids.filter((id) => (player.cargo[id] ?? 0) > 0 && COMMODITIES[id].legal !== den)
             .reduce((sum, id) => sum + (quoteCommodityTrade(this.save, this.dockLocation, id, sellKind, player.cargo[id]).total || 0), 0);
@@ -4623,7 +4632,7 @@ export class GameUI {
               </div>
               <dl class="trade-market-readout sx-stats">
                 <div><dt>${t('PRICE')}</dt><dd class="sx-big">${formatCredits(price)}</dd><small class="sx-tag price-${band.className} ${band.className === 'low' ? 'is-down' : band.className === 'high' ? 'is-up' : 'is-flat'}">${band.className === 'low' ? '▼' : band.className === 'high' ? '▲' : '■'} ${band.label}</small></div>
-                <div><dt>${t('MARKET')}</dt><dd>${condition.label}</dd><i class="sx-dual" aria-hidden="true"><i style="--v:${Math.min(100, item.supply)}%"></i><i style="--v:${Math.min(100, item.demand)}%"></i></i><small>${item.supply} ${t('SUPPLY')} · ${item.demand} ${t('DEMAND')}</small></div>
+                <div><dt>${t('MARKET')}</dt>${sellOnly ? `<dd>${t('Sell only')}</dd>` : `<dd>${condition.label}</dd><i class="sx-dual" aria-hidden="true"><i style="--v:${Math.min(100, item.supply)}%"></i><i style="--v:${Math.min(100, item.demand)}%"></i></i><small>${item.supply} ${t('SUPPLY')} · ${item.demand} ${t('DEMAND')}</small>`}</div>
                 <div><dt>${t('DIRECTION')}</dt><dd class="price-${trend.className}">${trend.symbol} ${trend.label}</dd><small>${intel?.previousPrice ? t('SINCE LAST VISIT') : t('FIRST RECORDED QUOTE')}</small></div>
                 <div><dt>${t('YOUR HOLD')}</dt><dd>${owned} ${t('UNITS')}</dd><small>${(owned * commodity.mass).toFixed(1)} ${t('MASS')}</small></div>
               </dl>
@@ -4635,14 +4644,15 @@ export class GameUI {
                 <span class="sx-label trade-quantity-label">${t('QUANTITY')}</span>
                 <div class="trade-quantity"><button type="button" data-market-qty="minus" aria-label="${t('Decrease quantity')}">−</button><output aria-live="polite">${quantity}</output><button type="button" data-market-qty="plus" aria-label="${t('Increase quantity')}">+</button></div>
                 <input class="trade-range" type="range" min="1" max="${sliderMax}" value="${Math.min(quantity, sliderMax)}" data-market-qty-range aria-label="${t('QUANTITY')}">
-                <div class="trade-presets"><button type="button" data-market-qty="one" aria-pressed="${quantity === 1}">1</button><button type="button" data-market-qty="five" aria-pressed="${quantity === 5}">5</button><button type="button" data-market-qty="ten" aria-pressed="${quantity === 10}">10</button><button type="button" data-market-qty="set:${Math.max(1, maxBuy.quantity)}" ${maxBuy.quantity > 0 ? '' : 'disabled'}>${t('MAX')}</button></div>
+                <div class="trade-presets"><button type="button" data-market-qty="one" aria-pressed="${quantity === 1}">1</button><button type="button" data-market-qty="five" aria-pressed="${quantity === 5}">5</button><button type="button" data-market-qty="ten" aria-pressed="${quantity === 10}">10</button><button type="button" data-market-qty="set:${Math.max(1, maxOrder)}" ${maxOrder > 0 ? '' : 'disabled'}>${t('MAX')}</button></div>
                 <div class="trade-summary">
                   <div><span>${t('First unit')}</span><b>${formatCredits(price)}</b></div>
-                  <div class="is-total"><span>${t('Purchase total')}</span><b>${formatCredits(buyQuote.total)}</b></div>
+                  <div class="is-total"><span>${sellOnly ? t('Sale total') : t('Purchase total')}</span><b>${formatCredits(sellOnly ? sellQuote.total : buyQuote.total)}</b></div>
                   <div><span>${t('Cargo')}</span><b>${mass.toFixed(1)} → ${(mass + adding).toFixed(1)} / ${capacity}</b></div>
-                  <i class="sx-bar trade-capacity" aria-hidden="true"><i style="width:${pct(mass)}%"></i><i class="${mass + adding > capacity + 1e-6 ? 'is-out' : ''}" style="--from:${pct(mass)}%;width:${Math.min(100 - Number(pct(mass)), Number(pct(adding))).toFixed(1)}%"></i></i>
+                  <i class="sx-bar trade-capacity" aria-hidden="true"><i style="width:${pct(sellOnly ? mass + adding : mass)}%"></i><i class="${mass + adding > capacity + 1e-6 ? 'is-out' : ''}" style="--from:${pct(mass)}%;width:${Math.min(100 - Number(pct(mass)), Number(pct(adding))).toFixed(1)}%"></i></i>
                 </div>
-                <div class="trade-actions-ticket">
+                <div class="trade-actions-ticket${sellOnly ? ' sell-only' : ''}">
+                  ${sellOnly ? `<span class="sx-hint">${t('Not stocked here')}</span>` : ''}
                   <button type="button" class="trade-buy sx-btn sx-btn-primary" data-trade="${buyKind}:${commodityId}:${quantity}" ${buyQuote.quantity > 0 ? '' : 'disabled'}><span>${t('BUY')} ${buyQuote.quantity || quantity}</span><small>${buyQuote.quantity > 0 ? formatCredits(buyQuote.total) : escapeHtml(this.tradeFailureLabel(buyQuote.reason))}</small></button>
                   <button type="button" class="trade-sell sx-btn sx-btn-secondary" data-trade="${sellKind}:${commodityId}:${quantity}" ${sellQuote.quantity > 0 ? '' : 'disabled'}><span>${t('SELL')} ${sellQuote.quantity || quantity}</span><small>${sellQuote.quantity > 0 ? formatCredits(sellQuote.total) : escapeHtml(this.tradeFailureLabel(sellQuote.reason))}</small></button>
                   <button type="button" class="trade-buy-max sx-btn sx-btn-ghost" data-trade="${buyKind}:${commodityId}:999" ${maxBuy.quantity > 0 ? '' : 'disabled'}><span>${t('BUY MAX')} · ${maxBuy.quantity}</span>${maxBuy.quantity > 0 ? `<small>${formatCredits(maxBuy.total)}</small>` : ''}</button>
@@ -5229,6 +5239,7 @@ export class GameUI {
     outfittingQuote(draft, options = {}) {
         return quoteOutfitting(this.save.player, this.save.player.shipId, draft, {
             ...options,
+            world: this.save.world,
             locationId: this.dockLocation,
             cargoMass: cargoMass(this.save.player),
         });

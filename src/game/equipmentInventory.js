@@ -1,4 +1,6 @@
 import {shipModel} from './shipInstances.js';
+import {dealerPeriod, shopEquipmentStock, shopItemTiers} from './outfitting.js';
+export {shopEquipmentTiers} from './outfitting.js';
 import {recoveredEquipment,resaleValue,BASE_OUTFIT_ITEMS,OUTFIT_ITEMS,HULL_HARDPOINTS,LOADOUT_KEYS,normalizeOutfitting,normalizeLoadout,projectLegacyEquipment,projectLegacyWeaponId,itemFitsMount,itemAvailable} from './outfitting.js';
 import {equipmentRating,resolveEquipmentDefinition,migratePulseRecord,runtimeEquipmentId,registerEquipmentDefinition,equipmentBaseId,forgetEquipmentDefinition,EQUIPMENT_RARITIES,EQUIPMENT_AFFIXES,NAMED_EQUIPMENT,RARITY_ORDER} from './equipmentCatalog.js';
 import {getEffectiveShipStats} from './shipStats.js';
@@ -130,20 +132,22 @@ export function equipmentInstallMount(player,item,requestedId){
  const slots=inventoryMounts(player.shipId).filter(slot=>equipmentFitsMount(item,slot)),fit=player.outfitting.loadouts[player.shipId];
  return slots.find(slot=>slot.mount.id===requestedId)??slots.find(slot=>!mountItemId(fit,slot));
 }
-export function shopEquipmentTiers(stationId){return ['rook','argent','league-yard','haven','cinderfall'].includes(stationId)?[1,2,3]:['helix','azure','vesper','blackglass'].includes(stationId)?[1,2]:[1];}
+const specialChance = {hub:.7, port:.5, outpost:.3};
 // Small, rotating station stock. The generated offers depend only on the
 // saved world seed and time; a purchase ledger prevents duplicates after reload.
 export function specialEquipmentOffers(player, stationId, world = {}) {
  if(!LOCATIONS[stationId]?.services?.outfitting||!dealerOpen(player,stationId))return [];
- const period=Math.floor(Math.max(0,Number(world.time)||0)/1800);
+ const size=LOCATIONS[stationId].portSize,period=dealerPeriod(world);
  const rng=seededRandom(`${world.seed??0}:special-equipment:${stationId}:${period}`);
- if(rng()>=.7)return [];
+ if(rng()>=specialChance[size])return [];
  const candidates=Object.values(BASE_OUTFIT_ITEMS).filter(base=>!base.lootOnly&&base.category!=='drone'&&itemAvailable(player,base,stationId));
  const result=[];
- for(let i=0;i<2&&candidates.length;i++){
+ for(let i=0;i<(size==='hub'?2:1)&&candidates.length;i++){
   const base=candidates.splice(Math.floor(rng()*candidates.length),1)[0];
-  const tiers=shopEquipmentTiers(stationId).filter(t=>t>=(base.tier??1));if(!tiers.length)continue;
-  const tier=tiers[Math.floor(rng()*tiers.length)],grade=rng(),rarity=grade<.06?'epic':grade<.3?'rare':'uncommon';
+  const tiers=shopItemTiers(base,stationId);if(!tiers.length)continue;
+  const tier=tiers[Math.floor(rng()*tiers.length)],grade=rng();
+  const rarity=size==='hub' ? (grade<.06?'epic':grade<.3?'rare':'uncommon')
+      : size==='port' && grade<.15 ? 'rare' : 'uncommon';
   const {affixes,rolls}=rollAffixes(base.category,rarity,rng,base.affixPool);
   const offerId=`${stationId}:${period}:${i}`;
   if(!player.inventory?.shopPurchases?.[offerId])result.push({offerId,baseId:base.id,tier,rarity,affixes,rolls});
@@ -217,10 +221,11 @@ export function equipmentAction(player,action,{id,baseId,tier=1,mountId,stationI
  const accessible=item=>item&&(item.location.kind==='cargo'||item.location.kind==='station'&&item.location.stationId===stationId);
  let item=inventory.items[id],credit=0;
  if(action==='buy'){
-  if(!LOCATIONS[stationId]?.services?.outfitting)return {ok:false,code:'Equipment unavailable.'};
-  if(!Object.hasOwn(BASE_OUTFIT_ITEMS,baseId)||BASE_OUTFIT_ITEMS[baseId].lootOnly||!itemAvailable(player,baseId,stationId)||Number(tier)<(BASE_OUTFIT_ITEMS[baseId].tier??1)||!shopEquipmentTiers(stationId).includes(Number(tier)))return {ok:false,code:'Equipment unavailable.'};
   const offer=offerId?specialEquipmentOffers(player,stationId,world).find(entry=>entry.offerId===offerId):undefined;
-  if(offerId&&(!offer||offer.baseId!==baseId||offer.tier!==Number(tier)))return {ok:false,code:'Equipment unavailable.'};
+  const base=BASE_OUTFIT_ITEMS[baseId];
+  if(offerId ? !offer || offer.baseId!==baseId || offer.tier!==Number(tier)
+      : !shopEquipmentStock(player,stationId,world).includes(base) || !shopItemTiers(base,stationId).includes(Number(tier)))
+   return {ok:false,code:'Equipment unavailable.'};
   const type=BASE_OUTFIT_ITEMS[baseId].droneType,fleet=draft.droneFleet;
   if(type&&(Number(tier)!==1||!Number.isSafeInteger(fleet?.nextUnitId)||fleet.nextUnitId>=Number.MAX_SAFE_INTEGER))return {ok:false,code:'Equipment unavailable.'};
   const unitId=type?`drone-unit-${fleet.nextUnitId}`:undefined;

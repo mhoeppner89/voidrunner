@@ -39,6 +39,39 @@ const reliefGoods = {
     ironlock: ['water', 'food', 'medicine', 'electronics'],
 };
 const goldLimit = id => LOCATIONS[id].guilds?.includes('mining') && LOCATIONS[id].economy?.ore < 1 ? 3 : 0;
+const guildGoods = { mining: ['ore'], salvage: ['scrap'], merchant: ['electronics', 'machinery'] };
+const ordinaryGoods = commodityIds.filter(id => COMMODITIES[id].legal && id !== 'gold');
+
+// The retail list is independent of warehouse stock. A delivery changes the
+// bid, but never turns an importer into a shop for that cargo.
+function marketListings(id) {
+    const {portSize, systemId, marketBias = {}, economy = {}, guilds = []} = LOCATIONS[id];
+    const listed = new Set(['water', 'food', 'medicine']);
+    const byPrice = [...ordinaryGoods].sort((a,b) => (economy[a] ?? 1) - (economy[b] ?? 1));
+    const exports = ordinaryGoods.filter(g => marketBias[g] >= 6).sort((a,b) => marketBias[b] - marketBias[a]);
+    const guild = guilds.flatMap(g => guildGoods[g] ?? []);
+    if (portSize === 'hub') {
+        for (const good of ordinaryGoods) listed.add(good);
+    } else if (portSize === 'port') {
+        const imports = ordinaryGoods.filter(g => marketBias[g] < 0).sort((a,b) => marketBias[a] - marketBias[b]);
+        for (const good of [...exports, ...guild, ...imports.slice(0, 2)]) listed.add(good);
+    } else {
+        const local = new Set([...exports, ...guild, ...byPrice]);
+        for (const good of [...local].slice(0, 2)) listed.add(good);
+    }
+    for (const good of reliefGoods[systemId] ?? []) listed.add(good);
+    for (const good of byPrice) {
+        if (listed.size >= (portSize === 'port' ? 6 : 4)) break;
+        listed.add(good);
+    }
+    if (goldLimit(id)) listed.add('gold');
+    // Restricted counters keep their own licence and pricing rules.
+    for (const good of commodityIds) if (!COMMODITIES[good].legal) listed.add(good);
+    return listed;
+}
+const listings = new Map(MARKET_LOCATION_IDS.map(id => [id, marketListings(id)]));
+export const marketLists = (port, good) => listings.get(port)?.has(good) ?? false;
+
 const dealerStock = (id, good, supply) => good === 'gold' ? Math.min(goldLimit(id), supply) : supply;
 export const createInitialMarket = (seed) => {
     const market = {};
@@ -150,6 +183,7 @@ export const TRADE_FAILURE_REASONS = Object.freeze({
     INVALID_KIND: 'kind',
     INVALID_MARKET: 'market',
     INVALID_QUANTITY: 'quantity',
+    NOT_STOCKED: 'unlisted',
     STOCK_EXHAUSTED: 'stock',
     INSUFFICIENT_CREDITS: 'credits',
     INSUFFICIENT_CAPACITY: 'capacity',
@@ -259,6 +293,8 @@ export const recordMarketVisit = (worldOrSave, locationId, seenAt) => {
 
 const tradeMessage = (reason) => {
     switch (reason) {
+        case TRADE_FAILURE_REASONS.NOT_STOCKED:
+            return t('Not stocked here');
         case TRADE_FAILURE_REASONS.STOCK_EXHAUSTED:
             return t('Market stock exhausted.');
         case TRADE_FAILURE_REASONS.INSUFFICIENT_CREDITS:
@@ -315,6 +351,8 @@ export const quoteCommodityTrade = (save, locationId, commodityId, kind, request
         return emptyTradeQuote(save, locationId, commodityId, kind, requestedQuantity, 0, TRADE_FAILURE_REASONS.INVALID_MARKET);
     if (kind.startsWith('den-') && commodity.legal)
         return emptyTradeQuote(save, locationId, commodityId, kind, requestedQuantity, 0, TRADE_FAILURE_REASONS.INVALID_MARKET);
+    if (isBuy && !marketLists(locationId, commodityId))
+        return emptyTradeQuote(save, locationId, commodityId, kind, requestedQuantity, 0, TRADE_FAILURE_REASONS.NOT_STOCKED);
     const fixed = tutorialTradePrice(save, locationId, commodityId);
     const { seed, economyClock } = save.world;
     const curve = stockCurve(locationId, commodityId, item, seed, economyClock, kind === 'sell', save.world);
@@ -560,7 +598,7 @@ export const bestKnownTradeRoute = (worldOrSave, originId, commodityId) => {
         return undefined;
     const routes = [];
     for (const id of routeCommodityIds(commodityId)) {
-        if (!world.market[originId][id]?.supply) continue;
+        if (!marketLists(originId, id) || !world.market[originId][id]?.supply) continue;
         const buyPrice = tutorialTradePrice(worldOrSave, originId, id) ?? livePriceFor(world, originId, id);
         if (buyPrice === undefined)
             continue;
@@ -594,7 +632,7 @@ export const currentProfitableRoutes = (worldOrSave, originId, limit = 3) => {
     const routes = [];
     for (const id of commodityIds) {
         const commodity = COMMODITIES[id];
-        if (!commodity.legal)
+        if (!commodity.legal || !marketLists(originId, id))
             continue;
         const originItem = world.market[originId][id];
         const buyPrice = tutorialTradePrice(worldOrSave, originId, id) ?? livePriceFor(world, originId, id);

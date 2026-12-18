@@ -136,7 +136,7 @@ assert.equal(validateLoadout(stockedAtVesper, 'wayfarer', vesperDraft).ok, true,
 const vesperQuote = quoteOutfitting(stockedAtVesper, 'wayfarer', vesperDraft);
 assert.equal(vesperQuote.ok, true);
 assert.deepEqual(vesperQuote.purchases, {}, 'local stock restriction only blocks purchases');
-const noOutfittingService = capablePlayer({ shipId: 'wayfarer', ownedShips: ['wayfarer'], dockedAt: 'cairn' });
+const noOutfittingService = capablePlayer({ shipId: 'wayfarer', ownedShips: ['wayfarer'], dockedAt: 'shardbelt' });
 assert.equal(quoteOutfitting(noOutfittingService, 'wayfarer', noOutfittingService.outfitting.loadouts.wayfarer).code, 'service-unavailable');
 assert.equal(quoteOutfitting(player, 'wayfarer', player.outfitting.loadouts.wayfarer, { locationId: 'helix' }).code, 'location-mismatch', 'a location override cannot shop at another dock');
 

@@ -1,5 +1,5 @@
-import { HARDPOINT_SPECS, BASE_OUTFIT_ITEMS, OUTFIT_ITEMS, itemAvailable, itemFitsMount, installedItemIds } from './outfitting.js';
-import {dealerOpen, dealerPrice} from './data.js';
+import { HARDPOINT_SPECS, BASE_OUTFIT_ITEMS, OUTFIT_ITEMS, shopEquipmentStock, itemFitsMount, installedItemIds } from './outfitting.js';
+import {dealerPrice} from './data.js';
 import {equipmentBaseId} from './equipmentCatalog.js';
 
 // Career pacing is measured in real game-time seconds. The ledger is deliberately
@@ -49,6 +49,7 @@ export const nextMeaningfulUpgrade = (save, locationId = save?.player?.dockedAt 
     // Recommend a catalog upgrade or a copy actually accessible to this pilot.
     const ownedByBase = new Map(Object.entries(locker).filter(([, n]) => whole(n) > 0)
         .map(([id]) => [equipmentBaseId(id), id]));
+    const stock = shopEquipmentStock(player, locationId, save.world);
     const candidates = Object.values(BASE_OUTFIT_ITEMS)
         .filter((item) => UPGRADE_CATEGORIES.has(item.category)
             && !item.factoryFit
@@ -58,7 +59,7 @@ export const nextMeaningfulUpgrade = (save, locationId = save?.player?.dockedAt 
             const rank = finite(player.guildRank?.[item.requiredGuild] ?? player.guildRep?.[item.requiredGuild]);
             const requiredRank = finite(item.requiredRank);
             const locked = Boolean(item.requiredGuild && rank < requiredRank);
-            const available = !locked && dealerOpen(player, locationId) && itemAvailable(player, item, locationId);
+            const available = stock.includes(item);
             const ownedId = ownedByBase.get(item.id);
             const owned = Boolean(ownedId);
             const price = whole(OUTFIT_ITEMS[ownedId]?.price ?? dealerPrice(player, item.price, locationId));

@@ -453,6 +453,13 @@ const expansionConcourse = {
     'whitewater-loadout': 'whitewater-loadout',
 };
 
+// Classify the authored services before adding the two universal counters.
+function dockServices({dockRadius, services}) {
+    if (!dockRadius || !Object.values(services ?? {}).some(Boolean)) return;
+    const portSize = services.shipyard ? 'hub' : services.outfitting || services.bar ? 'port' : 'outpost';
+    return {portSize, services: Object.freeze({...services, market: true, outfitting: true})};
+}
+
 export const LOCATIONS = Object.freeze(Object.fromEntries(Object.entries({
     ...HELIOS_WITH_SYSTEM, ...GALAXY_LOCATIONS, ...GENERIC_STATION_PORTS, ...MARCH_LOCATIONS, ...jumpPointLocations, ...SECTOR_LOCATIONS,
     'meridian:old-relay': {
@@ -462,6 +469,7 @@ export const LOCATIONS = Object.freeze(Object.fromEntries(Object.entries({
         accent:'#ae8963',secondary:'#364453',description:'Restricted gate approach. Maintenance traffic only.',
     },
 }).filter(([id]) => !RETIRED_HELIOS_PORTS.has(id) && !relocatedPortIds.has(id)).map(([id,location])=>[id,{...location,...SECTOR_LEGACY_METADATA[id],
+    ...dockServices(location),
     // Cairn Yard comes from GALAXY_LOCATIONS, the other Helios ports from HELIOS_WITH_SYSTEM.
     ...(HELIOS_BERTH_CLASSES[id] ? {berthClasses:HELIOS_BERTH_CLASSES[id]} : {}),
     ...(expansionConcourse[id] ? {
@@ -513,8 +521,7 @@ export function supplySponsor(port) {
 }
 export const dockArtId = id => LOCATIONS[id]?.dockArt ?? id;
 
-export const DOCK_LOCATION_IDS = Object.freeze(Object.keys(LOCATIONS).filter((id) =>
-    LOCATIONS[id].dockRadius && Object.values(LOCATIONS[id].services ?? {}).some(Boolean)));
+export const DOCK_LOCATION_IDS = Object.freeze(Object.keys(LOCATIONS).filter(id => LOCATIONS[id].portSize));
 export const MARKET_LOCATION_IDS = Object.freeze(DOCK_LOCATION_IDS.filter((id) => LOCATIONS[id].services?.market));
 export const MISSION_LOCATION_IDS = Object.freeze(DOCK_LOCATION_IDS.filter((id) =>
     LOCATIONS[id].services?.missions || LOCATIONS[id].services?.race));

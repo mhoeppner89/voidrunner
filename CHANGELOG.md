@@ -1,5 +1,6 @@
 ## Unreleased
 
+- Every dock now has a market and an outfitter. Sell legal cargo anywhere, including goods the local market doesn’t stock. Outposts carry local goods and rotate eight parts every half hour, with choices for your active ship. Larger ports offer more parts and a better chance of rare gear.
 - Freighters slide under cargo rails, tankers connect to fuel lines and liners meet passenger gangways at stations. Look for the cyan lights along the docking edge.
 - Short, braced booms now anchor the berths to station hulls. The six surface ports have lighted landing strips, control towers and cargo cranes beside the shuttle pads.
 - At planet ports, small freight shuttles carry containers between an orbital depot and a marked spot beside the landing pad.

@@ -4,7 +4,7 @@ import {session} from '../helpers/session.mjs';
 import {createNewSave, hydrateSave} from '../../src/game/save.js';
 import {COMMODITIES, LOCATIONS, MARKET_LOCATION_IDS} from '../../src/game/data.js';
 import {SYSTEMS} from '../../src/game/galaxy.js';
-import {buyCommodity, sellCommodity, quoteCommodityTrade, liveBid, tickEconomy, deliverCargo} from '../../src/game/economy.js';
+import {buyCommodity, sellCommodity, quoteCommodityTrade, liveBid, marketLists, tickEconomy, deliverCargo} from '../../src/game/economy.js';
 import {convoyLost, createMarketEvents, marketReport, marketLine, MARKET_RADIO, protectConvoy,
     startMarketEvent, tickMarketEvents} from '../../src/game/marketEvents.js';
 import {GameUI} from '../../src/game/ui.js';
@@ -83,6 +83,14 @@ test('all supported port and event pairs use the same rounded crossings for prev
                 if (kind !== 'strike') assert.ok(Math.abs(item.lastPrice - original[id].lastPrice * (1 + bias)) <= 1.2);
                 deliverCargo(w.market, port, {[id]: 5}, w.seed, w.economyClock);
                 const quote = quoteCommodityTrade(save, port, id, 'buy', 30);
+                if (!marketLists(port, id)) {
+                    assert.equal(quote.reason, 'unlisted');
+                    const bid = liveBid(w, port, id);
+                    p.cargo[id] = 1;
+                    assert.equal(sellCommodity(save, port, id, 1).total, bid);
+                    p.credits -= bid;
+                    continue;
+                }
                 assert.equal(item.lastPrice, quote.unitPrice);
                 const buy = buyCommodity(save, port, id, 30);
                 assert.equal(buy.total, quote.total);

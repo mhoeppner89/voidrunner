@@ -14,10 +14,11 @@ const nextStart = (seed, now) => now + 60 * randomInt(seededRandom(seed + ':mark
 // out of ordinary export lots. Only ore producers have bullion on the desk.
 export function goodsAt(port, kind) {
     const location = LOCATIONS[port];
-    const goods = Object.keys(location.marketBias).filter(id => COMMODITIES[id]?.legal && id !== 'gold')
-        .sort((a,b) => location.marketBias[a] - location.marketBias[b]);
+    const bias = location.marketBias ?? {};
+    const goods = Object.keys(bias).filter(id => COMMODITIES[id]?.legal && id !== 'gold')
+        .sort((a,b) => bias[a] - bias[b]);
     const incoming = goods[0], outgoing = goods.at(-1);
-    const imports = location.marketBias[incoming] < 0, exports = location.marketBias[outgoing] > 0;
+    const imports = bias[incoming] < 0, exports = bias[outgoing] > 0;
     switch (kind) {
         case 'convoy': return imports && {[incoming]: .30};
         case 'strike': return location.guilds?.includes('mining') && location.economy?.ore < 1 && {ore: .25};

@@ -1,4 +1,6 @@
 import {shipModel} from './shipInstances.js';
+import {careerEquipmentTier} from './careerDanger.js';
+import {seededRandom} from './random.js';
 import {TIER_CURVE,equipmentRecord, equipmentBaseId,registerEquipmentDefinition,resolveEquipmentDefinition} from './equipmentCatalog.js';
 import { TURRET_LAYOUTS } from './turretLayouts.js';
 import { createDefaultDroneBays, droneBayLayoutFor, normalizeDroneBays, validateDroneBays, DRONE_TYPES } from './droneData.js';
@@ -984,17 +986,62 @@ export const outfittingUsage = (player, shipId = player?.shipId, draft) => {
 };
 
 const guildRank = (player, guild) => Number(player?.guildRank?.[guild] ?? player?.guildRep?.[guild] ?? 0);
+// Ordinary availability names the original dealers with bespoke ranges.
+// A restricted item, unlike those ranges, has a galaxy-wide allowlist.
+const localDealers = new Set(itemRecords.flatMap(item => item.restrictedStock ? [] : item.availability ?? []));
 export const itemAvailable = (player, itemOrId, locationId = player?.dockedAt) => {
     const item = itemFor(itemOrId);
     if (!item)
         return false;
     if (item.lootOnly) return false;
-    if (item.availability?.length && locationId && (item.restrictedStock || LOCATIONS[locationId]?.faction !== 'alliance') && !item.availability.includes(locationId))
+    const location = LOCATIONS[locationId];
+    const localRange = (!location?.services?.outfitting || localDealers.has(locationId)) && location?.faction !== 'alliance';
+    if (item.availability?.length && locationId && (item.restrictedStock || localRange) && !item.availability.includes(locationId))
         return false;
     if (item.requiredGuild && guildRank(player, item.requiredGuild) < (item.requiredRank ?? 0))
         return false;
     return true;
 };
+
+const dealerFloor = {rook:3, argent:3, 'league-yard':3, haven:3, cinderfall:3, helix:2, azure:2, vesper:2, blackglass:2};
+export function shopEquipmentTiers(stationId) {
+    const location = LOCATIONS[stationId];
+    if (!location?.services?.outfitting) return [];
+    const tier = Math.max(dealerFloor[stationId] ?? 1, careerEquipmentTier(location.security));
+    if (tier === 3) return location.portSize === 'outpost' ? [1, 3] : [1, 2, 3];
+    return tier === 2 ? [1, 2] : [1];
+}
+
+export const dealerPeriod = world => Math.floor(Math.max(0, Number(world?.time) || 0) / 1800);
+export function shopEquipmentStock(player, stationId, world) {
+    const location = LOCATIONS[stationId];
+    if (!location?.services?.outfitting || !dealerOpen(player, stationId)) return [];
+    const stock = Object.values(BASE_OUTFIT_ITEMS).filter(base => itemAvailable(player, base, stationId));
+    if (location.portSize !== 'outpost') return stock;
+
+    // Shuffle once, reserve compatible parts, then fill from the same draw.
+    // An outfitter previewing a parked ship still orders for the active hull.
+    const rng = seededRandom(`${world?.seed ?? 0}:equipment:${stationId}:${dealerPeriod(world)}`);
+    for (let i = stock.length - 1; i > 0; --i) {
+        const j = Math.floor(rng() * (i + 1));
+        [stock[i], stock[j]] = [stock[j], stock[i]];
+    }
+    const spec = specFor(player.shipId);
+    const selected = new Set();
+    for (const [category, key] of [['gun','guns'], ['launcher','launchers'], ['defense','utility'], ['power','utility'], ['drive','utility']]) {
+        const part = stock.find(base => base.category === category && spec?.[key].some(mount => itemFitsMount(base, mount)));
+        if (part) selected.add(part);
+    }
+    for (const part of stock) {
+        if (selected.size === 8) break;
+        selected.add(part);
+    }
+    return [...selected];
+}
+
+export function shopItemTiers(base, stationId) {
+    return shopEquipmentTiers(stationId).filter(tier => tier >= (base.tier ?? 1) && (base.category !== 'drone' || tier === 1));
+}
 
 const addError = (errors, code, detail = {}) => errors.push({ code, ...detail });
 
@@ -1195,8 +1242,11 @@ export const quoteOutfitting = (player = {}, shipId = player.shipId, draft, opti
     if (JSON.stringify(requested.droneBays) !== JSON.stringify(current.droneBays))
         return { ok: false, code: 'drone-refit-unavailable', errors: [{ code: 'drone-refit-unavailable' }], shipId, spent };
     const request = normalizedRequest(shipId, requested, explicitPurchases, explicitSales);
+    const stock = Object.keys(purchases).length ? shopEquipmentStock(player, locationId, safeOptions.world) : [];
     for (const [id, count] of Object.entries(purchases)) {
-        if (!itemAvailable(player, id, locationId))
+        const base = BASE_OUTFIT_ITEMS[equipmentBaseId(id)];
+        const item = itemFor(id);
+        if (!stock.includes(base) || (item.rarity ?? 'common') !== 'common' || !shopItemTiers(base, locationId).includes(item.tier ?? 1))
             return { ok: false, code: 'item-unavailable', errors: [{ code: 'item-unavailable', itemId: id, count }], shipId, spent };
     }
     // Required purchases are consumed by the desired fit. Only copies already
@@ -1316,6 +1366,7 @@ export const commitOutfitting = (player, quote, currentOptions = {}) => {
     // context. Mutable presentation fields on a quote (netCost, afterState,
     // validation, etc.) are never trusted as write input.
     const freshQuote = quoteOutfitting(player, request.shipId, request.loadout, {
+        world: safeOptions.world,
         purchases: request.purchases,
         sales: request.sales,
         locationId: currentLocation,
