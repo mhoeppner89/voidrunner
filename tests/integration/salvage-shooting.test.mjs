@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from '../../vendor/three.module.min.js';
 import {tutorialFixture} from '../helpers/tutorial.mjs';
-import {wreckNodeCollisionMesh,salvageImpactFace,getDamagedWreckNodeGeometry} from '../../src/game/worldData.js';
+import {wreckNodeCollisionMesh,salvageImpactFace,getDamagedWreckNodeGeometry,salvageShape,recorderMount} from '../../src/game/worldData.js';
 import {recoverWreckEntry,combatWreckNode} from '../../src/game/careerLoot.js';
 import {hydrateSave} from '../../src/game/save.js';
 import {generateWreckNodes} from '../../src/game/worldData.js';
@@ -42,7 +42,9 @@ test('actual projectile impacts release cargo; misses and enemy weapons do not',
 test('flight recorder waits for cargo pickup and its drop survives reload',()=>{
  const {session:s,save,quest,node}=setup('salvage-black-box');quest.flags.blackBoxTargetId=node.id;
  s.ensureTutorialFieldTarget();
- assert.deepEqual([...wreckNodeCollisionMesh(node).halfExtents],[3,2,2]);
+ const mounted=wreckNodeCollisionMesh(node);
+ assert.ok(mounted.halfExtents[0]>=3 && mounted.halfExtents[1]>=2);
+ assert.ok(Math.abs(mounted.halfExtents[2]-recorderMount(node)-2)<1e-5,'mounted case and host both stop shots');
  fireBeam(s);assert.equal(node.flightRecorder,false);
  assert.equal(quest.stepId,'salvage-black-box');const id=quest.flags.blackBoxDropId,drop=save.world.combatWrecks[id];assert.ok(drop);assert.equal(drop.contents[0].tutorialRecorder,true);
  const loaded=hydrateSave(JSON.parse(JSON.stringify(save))),restored=tutorialFixture('salvage-black-box',loaded);restored.save.player.dockedAt=undefined;restored.session.activeInstanceId='mourning-line';
@@ -74,7 +76,7 @@ test('damage reveals a collidable remnant that remains targetable and depleted a
  assert.equal(node.salvageScorched,true);assert.equal(node.salvageDamaged,false);assert.equal(wreckNodeCollisionMesh(node),original);
  s.hitSalvageWreck(node.id,29,[0,0,-90],new THREE.Vector3(0,0,-1));
  assert.equal(node.remaining,0);assert.equal(node.salvageDamaged,true);assert.notEqual(wreckNodeCollisionMesh(node),original);
- const face=salvageImpactFace(node);assert.ok(face>=0&&face<6);assert.ok(getDamagedWreckNodeGeometry(node.shape,face).getAttribute('position').count>0);
+ const face=salvageImpactFace(node);assert.ok(face>=0&&face<6);assert.ok(getDamagedWreckNodeGeometry(salvageShape(node),face).getAttribute('position').count>0);
  assert.equal(s.getTargetRef()?.id,node.id);s.renderer.projectTargetToScreen=()=>({});assert.match(s.buildHudModel().target.readout,/STRIPPED|AUSGESCHLACHTET/);
  const count=Object.keys(save.world.combatWrecks).length;s.hitSalvageWreck(node.id,300,[0,0,-90],new THREE.Vector3(0,0,-1));assert.equal(Object.keys(save.world.combatWrecks).length,count);
  const loaded=hydrateSave(JSON.parse(JSON.stringify(save))),restored=generateWreckNodes(loaded.world.seed,loaded.world.depletedWrecks,loaded.world.scannedNodes).find(n=>n.id===node.id);

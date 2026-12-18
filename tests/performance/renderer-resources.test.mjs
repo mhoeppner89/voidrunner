@@ -78,7 +78,8 @@ test('debris compaction preserves edge objects, restores visibility and refreshe
 test('salvage batches draw and pick only the current hull and breach plate for each visible node', () => {
     const r = fieldRenderer();
     r.wreckNodes = [[0, 0, -20], [40, 0, -20], [80000, 0, -20]].map((position, index) => ({
-        id: String(index), position, rotation: [0, 0, 0], shape: 2, salvage: 'scrap', radius: 2, remaining: 1,
+        // Keep all three in the same seeded plate batch to exercise compaction.
+        id: ['0','7','10'][index], position, rotation: [0, 0, 0], shape: 2, salvage: 'scrap', radius: 2, remaining: 1,
     }));
     Object.assign(r, {
         wreckBatches: [], wreckRenderEntries: [], wreckNodeMeshes: new Map(), instanceRoots: new Map(),

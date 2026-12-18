@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {COMMODITIES} from './data.js';
 import {EQUIPMENT_RARITIES,RARITY_ORDER} from './equipmentCatalog.js';
 
 const QUALITIES=RARITY_ORDER;
@@ -15,37 +16,70 @@ export function highestLootRarity(contents=[]){
     for(const entry of contents)best=Math.max(best,QUALITIES.indexOf(entry.item?.rarity));
     return QUALITIES[best];
 }
+const sizes = {CargoS:[3,3,3], CargoM:[6,3,3], CargoL:[12,4,4]};
+const plain = new THREE.Color(0,0,0);
+const tan = new THREE.Color(-1.07,-.83,-.57);
+const sage = new THREE.Color(-.49,-.64,-.51);
+const slate = new THREE.Color(-.48,-.55,-.64);
+
+export function containerSize(units, trade=false) {
+    return units>=8 ? 'CargoL' : units>1 || trade ? 'CargoM' : 'CargoS';
+}
+export function pickupContainer(pickup) {
+    if (!Object.hasOwn(COMMODITIES,pickup.commodity)) return 'CargoS';
+    // Mounted combat cargo is a detached pod or stack. The courier key
+    // and credit chips are deliberately excluded by the commodity check.
+    return pickup.source==='combat' ? 'CargoL' : containerSize(pickup.amount,pickup.source==='jettison');
+}
+function commodityPaint(commodity) {
+    switch (commodity) {
+        case 'food': case 'medicine': case 'water': return sage;
+        case 'electronics': case 'machinery': case 'arms': return slate;
+        default: return tan;
+    }
+}
 export function createLootVisualResources(){
-    const box=new THREE.BoxGeometry(1,.65,.8),edges=new THREE.EdgesGeometry(box);
+    // The solid proxies are used only while streaming, or offline on a first visit.
+    const boxes=Object.fromEntries(Object.entries(sizes).map(([name,size])=>[name,new THREE.BoxGeometry(...size)]));
+    const edges=new THREE.EdgesGeometry(new THREE.BoxGeometry());
+    const rock=new THREE.IcosahedronGeometry(1.19);
     const hull=new THREE.MeshStandardMaterial({color:0x283846,roughness:.7,metalness:.65});
-    const released=new THREE.MeshStandardMaterial({color:0x788898,emissive:0x222a33,roughness:.55,metalness:.4});
+    const stone=new THREE.MeshStandardMaterial({color:0x72695d,roughness:.96});
     const beam=beamGeometry();
     const qualities=new Map(QUALITIES.map((rarity,rank)=>[rarity,{
         frame:new THREE.LineBasicMaterial({color:EQUIPMENT_RARITIES[rarity].color,toneMapped:false}),
         beam:new THREE.MeshBasicMaterial({color:EQUIPMENT_RARITIES[rarity].color,vertexColors:true,transparent:true,opacity:rank>=QUALITIES.indexOf('epic')?.55:.38,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}),
     }]));
     const materials=[...qualities.values()].flatMap(q=>q.beam?[q.frame,q.beam]:[q.frame]);
-    for(const resource of [box,edges,hull,released,beam,...materials])resource.userData.shared=true;
-    return {box,edges,hull,released,beam,qualities};
+    for(const resource of [...Object.values(boxes),rock,edges,hull,stone,beam,...materials])resource.userData.shared=true;
+    return {boxes,rock,edges,hull,stone,beam,qualities};
 }
 export function setLootVisualRarity(root,resources,rarity){
     const quality=resources.qualities.get(rarity)??resources.qualities.get('common');
     root.userData.lootFrame.material=quality.frame;
     root.userData.lootRarity=resources.qualities.has(rarity)?rarity:'common';
+    root.userData.ink=root.userData.lootNode.commodity ? commodityPaint(root.userData.lootNode.commodity)
+        : root.userData.lootRarity==='common' ? plain : quality.frame.color;
     let beam=root.userData.lootBeam;
     if(resources.beam && (root.userData.lootNode?.prize || QUALITIES.indexOf(rarity)>=BEAM_FROM)){
         if(!beam){beam=new THREE.Mesh(resources.beam,quality.beam);beam.raycast=()=>{};beam.renderOrder=2;root.add(beam);root.userData.lootBeam=beam;}
         beam.material=quality.beam;beam.visible=true;
     }else if(beam)beam.visible=false;
 }
+export function setContainer(root,kind) {
+    const data=root.userData;
+    data.container=kind;
+    data.lootBody.geometry=data.lootPaint.boxes[kind];
+    data.lootFrame.scale.fromArray(sizes[kind]);
+}
 export function createLootVisual(node,resources){
-    const root=new THREE.Group(),body=new THREE.Mesh(resources.box,resources.hull);
+    const root=new THREE.Group(),body=new THREE.Mesh(resources.boxes.CargoS,resources.hull);
     const frame=new THREE.LineSegments(resources.edges,resources.qualities.get('common').frame);
-    // Keep the visible crate small even when its collection radius is large.
-    const bodySize=Math.min(2.2,node.radius);
-    body.add(frame);body.scale.setScalar(bodySize);
+    frame.raycast=()=>{};
+    body.add(frame);
     body.rotation.set(.2,.35,.15);root.add(body);root.position.fromArray(node.position);
-    Object.assign(root.userData,{lootNode:node,lootBody:body,lootPaint:resources,lootFrame:frame,lootBodySize:bodySize});
+    Object.assign(root.userData,{lootNode:node,lootBody:body,lootPaint:resources,lootFrame:frame});
+    setContainer(root,node.container??'CargoS');
     setLootVisualRarity(root,resources,node.lootRarity);
     return root;
 }
@@ -58,7 +92,7 @@ export function pulseLootBeams(resources,time){
 }
 export function disposeLootVisualResources(resources){
     if(!resources)return;
-    for(const resource of [resources.box,resources.edges,resources.hull,resources.released,resources.beam,...[...resources.qualities.values()].flatMap(q=>q.beam?[q.frame,q.beam]:[q.frame])])resource?.dispose();
+    for(const resource of [...Object.values(resources.boxes),resources.rock,resources.edges,resources.hull,resources.stone,resources.beam,...[...resources.qualities.values()].flatMap(q=>q.beam?[q.frame,q.beam]:[q.frame])])resource?.dispose();
     resources.qualities.clear();
 }
 
@@ -66,14 +100,14 @@ export function disposeLootVisualResources(resources){
 // shared by rarity, so switch and grow the beam on its own mesh.
 export function poseLoot(root,time,launch,blast=false) {
     const {lootFrame,lootBeam,lootBody,lootNode,lootRarity}=root.userData;
-    lootBody.material=launch?root.userData.lootPaint.released:root.userData.lootPaint.hull;
+    if (lootNode.container && root.userData.container!==lootNode.container) setContainer(root,lootNode.container);
     if(!launch){
         root.rotation.set(time*.055,time*.085,time*.025);
         return;
     }
     root.rotation.set(0,0,0);
     const age=Math.max(0,launch.age);
-    if(blast)lootBody.scale.setScalar(root.userData.lootBodySize*THREE.MathUtils.smoothstep(age,.085,.16));
+    if(blast)lootBody.scale.setScalar(THREE.MathUtils.smoothstep(age,.085,.16));
     const spin=(blast?4.6:1.55)*(1-Math.exp(-1.6*age));
     if(launch.rotation)lootBody.quaternion.fromArray(launch.rotation);
     else lootBody.quaternion.identity();

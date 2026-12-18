@@ -1,5 +1,9 @@
 ## Unreleased
 
+- Loot containers now carry a white locator lamp and a painted band in the best surviving item’s rarity colour. Common loot and jettisoned freight have no band. Cargo lots and detached stacks use larger containers.
+- Mineral veins glint on loose ore. In the Mourning Line, look for a failing light on a torn hull plate, broken engine or bent cargo rack. The tutorial flight recorder sits against its wreck until you shoot it free.
+- Targeting a salvage node turns the fire pad teal and labels it SALVAGE. Scanned contents fit the target monitor on short phone screens.
+
 - Navigation beacons flash amber, relay dishes blink red and orange distress pods double-flash white. Meridian’s old relay has a bent radiator and a failing lamp. The flight recorder keeps its orange case when you shoot it free.
 - A spinning SV-12 probe now marks the five wreck surveys, the carrier hiding spot and Deadwater’s passive marker. Look for its pulsing green ring and brief white thruster puffs. Survey contracts at ordinary navigation points also have a probe beside the mast.
 

@@ -10,6 +10,7 @@ import {launchPod} from '../../../src/game/careerEjection.js';
 import {launchCargo} from '../../../src/game/pickupLaunch.js';
 import {throwWreck,stepWreckDrift} from '../../../src/game/careerLoot.js';
 import {createLootVisualResources,createLootVisual,poseLoot} from '../../../src/game/lootVisuals.js';
+import {CargoProps,CargoInstances} from '../../../src/game/cargoProps.js';
 import {createHullDebris} from '../../../src/game/explosionFx.js';
 
 export async function releaseReview({scene,camera,fx,hull,effects,explode,focus,mode}) {
@@ -33,6 +34,12 @@ export async function releaseReview({scene,camera,fx,hull,effects,explode,focus,
         pickupSyncRevision:0,tmpPrevPos:new THREE.Vector3(),combatLootResources:createLootVisualResources(),
     });
     scene.add(renderer.dynamicRoot);
+    if (loot) {
+        renderer.cargoProps=new CargoProps();
+        await renderer.cargoProps.ready;
+        renderer.pickupInstances=new CargoInstances(renderer.dynamicRoot,renderer.cargoProps);
+        renderer.dropInstances=new CargoInstances(scene,renderer.cargoProps);
+    }
     const session=Object.assign(Object.create(GameSession.prototype),{
         renderer,ships:[ship],pickups:[],pickupStore:new EntityStore(),pickupCounter:0,
         save:{world:{seed:7,time:0},player:{position:[0,0,10000],hull:0}},playerStats:()=>({}),
@@ -79,10 +86,13 @@ export async function releaseReview({scene,camera,fx,hull,effects,explode,focus,
             for(const box of boxes)stepWreckDrift(box,1/60);
         }
         const t=renderer.skyTime=session.save.world.time;
+        renderer.dropInstances?.begin();
         for(const box of boxes){
             box.mesh.position.fromArray(box.position);
             poseLoot(box.mesh,t,box.blast,true);
+            renderer.dropInstances.submit(box.mesh,box.mesh.userData.container,box.mesh.userData.ink);
         }
+        renderer.dropInstances?.end();
         if(loot)fighter.visible=t<.09;
         else focus.y=1.5+session.pickupStore.pos[1]*.48;
         smoke.begin(dt,camera);

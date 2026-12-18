@@ -5,7 +5,7 @@ import {getPaleBergMeshes} from './paleIceGeometry.js';
 import {coreNodes} from './locations/thunderheadLayout.js';
 import {paleIceBergs} from './paleRingBands.js';
 import { LOCATIONS } from './data.js';
-import { pick, randomBetween, randomInt, seededRandom } from './random.js';
+import { hashString, pick, randomBetween, randomInt, seededRandom } from './random.js';
 import { t } from './i18n.js';
 import {raceBoostLayout} from './raceDynamics.js';
 import { RACE_COURSES } from './racing.js';
@@ -596,56 +596,74 @@ export const salvageImpactFace = (node) => {
     const axis=Math.abs(p[0])>=Math.abs(p[1])&&Math.abs(p[0])>=Math.abs(p[2])?0:Math.abs(p[1])>=Math.abs(p[2])?1:2;
     return axis*2+(p[axis]<0?1:0);
 };
-export const getWreckNodeGeometry = (shape = 0) => {
-    const index = Math.abs(Math.trunc(shape)) % 4;
-    if (!wreckNodeGeometryCache[index]) {
-        wreckNodeGeometryCache[index] = [
-            () => new THREE.IcosahedronGeometry(1, 1),
-            () => new THREE.DodecahedronGeometry(1, 0),
-            () => new THREE.BoxGeometry(1.2, 0.7, 1.6),
-            () => new THREE.CylinderGeometry(0.55, 0.8, 1.5, 8),
-        ][index]();
-        wreckNodeGeometryCache[index].computeBoundingBox();
-        wreckNodeGeometryCache[index].computeBoundingSphere();
+// Keep the generator's seeded clearance envelopes and draw order intact.
+// These synchronous hulls also serve as stand-ins before the painted GLB arrives.
+export const salvageShape = node => hashString(node.id) % 3;
+const salvageReach = [6.9,5.75,5.1];
+export const wreckNodeVisualScale = node => Math.min(1,node.radius*1.6/salvageReach[salvageShape(node)]);
+export const recorderMount = node => 2 + (salvageShape(node) === 0 ? .7 : 1.94)*wreckNodeVisualScale(node);
+function combineSurfaces(parts) {
+    const points = [];
+    for (const part of parts) {
+        const mesh = part.index ? part.toNonIndexed() : part;
+        points.push(...mesh.attributes.position.array);
     }
-    return wreckNodeGeometryCache[index];
-};
-export const wreckNodeVisualScale = (node) => node.radius * 1.6;
-// Fold one side inward into an uneven exposed bulkhead. Geometry is shared by
-// every opened chunk of the same shape, and the collision mesh uses it too.
-export const getDamagedWreckNodeGeometry = (shape = 0, face = 0) => {
-    const index = Math.abs(Math.trunc(shape)) % 4;
-    const key=index*6+face, axis=Math.floor(face/2), sign=face%2?-1:1;
-    if (!damagedWreckNodeGeometryCache[key]) {
-        const base = getWreckNodeGeometry(index);
-        const geometry = base.index ? base.toNonIndexed() : base.clone();
-        const positions = geometry.getAttribute('position');
-        const colors = new Float32Array(positions.count * 3);
-        for (let i=0;i<positions.count;i++) {
-            const x=positions.getX(i), y=positions.getY(i), z=positions.getZ(i);
-            const xyz=[x,y,z], edge=.08+.07*Math.sin(x*9+y*7+z*5);
-            const exposed=xyz[axis]*sign>edge;
-            if(exposed)positions.setComponent(i,axis,sign*edge);
-            colors[i*3]=exposed ? .36 : 1;colors[i*3+1]=exposed ? .31 : 1;colors[i*3+2]=exposed ? .27 : 1;
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position',new THREE.Float32BufferAttribute(points,3));
+    geometry.computeVertexNormals();
+    return geometry;
+}
+export function getWreckNodeGeometry(shape) {
+    if (wreckNodeGeometryCache[shape]) return wreckNodeGeometryCache[shape];
+    let geometry;
+    if (shape === 0) {
+        geometry = new THREE.BoxGeometry(11.9,5.9,1.42);
+    } else if (shape === 1) {
+        geometry = combineSurfaces([
+            new THREE.CylinderGeometry(2,1.72,7.65,10).rotateZ(-Math.PI/2).translate(1,0,0),
+            new THREE.CylinderGeometry(1.3,1,2.1,7).rotateZ(-Math.PI/2).translate(-3.85,0,0),
+        ]);
+    } else {
+        const parts = [new THREE.BoxGeometry(3.6,2.2,2.7).translate(-.67,-.56,0)];
+        for (const sign of [-1,1]) for (const side of [-1,1]) {
+            parts.push(new THREE.BoxGeometry(8,.26,.26).translate(0,1.84*sign,1.88*side),
+                new THREE.BoxGeometry(.26,3.8,.26).translate(3.83*sign,0,1.88*side),
+                new THREE.BoxGeometry(.26,.26,4).translate(3.83*sign,1.84*side,0));
         }
-        geometry.setAttribute('color',new THREE.BufferAttribute(colors,3));
-        geometry.computeVertexNormals();geometry.computeBoundingBox();geometry.computeBoundingSphere();
-        damagedWreckNodeGeometryCache[key]=geometry;
+        geometry = combineSurfaces(parts);
     }
-    return damagedWreckNodeGeometryCache[key];
-};
-let recorderCollider;
-export const wreckNodeCollisionMesh = (node) => {
-    // The mounted recorder replaces one ordinary rotating salvage chunk.
-    // Once released, the remaining salvage uses its original damaged shape.
-    if (node.flightRecorder)
-        return recorderCollider ??= scaledGeometryCollisionMesh(new THREE.BoxGeometry(6,4,4), [1,1,1]);
-    const damaged=Boolean(node.salvageDamaged || node.remaining<=0);
-    const face=salvageImpactFace(node);
-    if(!node._collisionMesh || node._collisionDamaged!==damaged || damaged&&node._collisionFace!==face){
-        node._collisionMesh = scaledGeometryCollisionMesh(damaged?getDamagedWreckNodeGeometry(node.shape,face):getWreckNodeGeometry(node.shape), [wreckNodeVisualScale(node), wreckNodeVisualScale(node), wreckNodeVisualScale(node)]);
-        node._collisionDamaged=damaged;
-        node._collisionFace=face;
+    return wreckNodeGeometryCache[shape] = geometry;
+}
+// Fold the struck face of the painted mesh and its hit surface along the same seam.
+export function openSalvageGeometry(base,face) {
+    const geometry = base.clone(), axis = face >> 1, sign = face % 2 ? -1 : 1;
+    const positions = geometry.attributes.position, colors = geometry.attributes.color;
+    for (let i=0;i<positions.count;i++) {
+        const edge = .08+.07*Math.sin(positions.getX(i)*9+positions.getY(i)*7+positions.getZ(i)*5);
+        if (positions.getComponent(i,axis)*sign <= edge) continue;
+        positions.setComponent(i,axis,sign*edge);
+        colors?.setXYZ(i,.36,.31,.27);
+    }
+    geometry.computeVertexNormals();
+    geometry.computeBoundingBox();
+    geometry.computeBoundingSphere();
+    return geometry;
+}
+export const getDamagedWreckNodeGeometry = (shape,face) =>
+    damagedWreckNodeGeometryCache[shape*6+face] ??= openSalvageGeometry(getWreckNodeGeometry(shape),face);
+
+export const wreckNodeCollisionMesh = node => {
+    const damaged = Boolean(node.salvageDamaged || node.remaining<=0), face = damaged ? salvageImpactFace(node) : -1;
+    const recorder = !!node.flightRecorder;
+    if (!node._collisionMesh || node._collisionFace!==face || node._collisionRecorder!==recorder) {
+        const shape = salvageShape(node), scale = wreckNodeVisualScale(node);
+        const base = damaged ? getDamagedWreckNodeGeometry(shape,face) : getWreckNodeGeometry(shape);
+        const geometry = recorder ? combineSurfaces([base.clone().scale(scale,scale,scale),
+            new THREE.BoxGeometry(6,4,4).translate(0,0,recorderMount(node))]) : base;
+        const mesh = scaledGeometryCollisionMesh(geometry,recorder ? [1,1,1] : [scale,scale,scale]);
+        node._collisionMesh = recorder || shape===2 ? {...mesh,minReach:0} : mesh;
+        node._collisionFace = face;
+        node._collisionRecorder = recorder;
     }
     return node._collisionMesh;
 };
