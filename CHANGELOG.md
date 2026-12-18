@@ -1,5 +1,6 @@
 ## Unreleased
 
+- Cargo crates, ore and escape pods now nudge each other apart when they drift together.
 - Rare and better loot now glows with a soft, pulsing light in its rarity colour instead of raising a light beam. Epic and legendary drops pulse faster and brighter.
 - Every drop tumbles from its own starting angle at its own pace, so a spill of crates or ore never drifts in lockstep.
 - Loot containers now carry a white locator lamp and a painted band in the best surviving item’s rarity colour. Common loot and jettisoned freight have no band. Cargo lots and detached stacks use larger containers.

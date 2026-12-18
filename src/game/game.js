@@ -1,4 +1,5 @@
 import {locationCharted, locationTargetable, targetIdsForSystem} from './locationTargets.js';
+import {beginLootStep, placePickup, placeWreck} from './lootSeparation.js';
 import {launchCargo, pickupReady, stepLaunch} from './pickupLaunch.js';
 import {startFleet} from './careerFleet.js';
 import {fighting, fleetRoom, fleetReady, joinFleet, FLEET_LIVE_CAP, FLEET_LINES} from './fleet.js';
@@ -31,7 +32,7 @@ import {planRaceTactics} from './raceTactics.js';
 import {createRaceDrive,stepRaceDrive,collectRaceStabilizer,sweptBoostHit,raceDistance,raceDraft,RACE_BOOST_SECONDS} from './raceDynamics.js';
 import {createRepairDroneState,prepareRepairDrone,applyDroneRepair} from './repairDrones.js';
 import {checkpointFrigateEncounter,restoreFrigateEncounter} from './frigateEncounters.js';
-import {orphanNpcDrone,equipCareerItems,equipCapitalLoot,makeCareerWreck,combatWreckNode,announceWreckDrop,recoverWreckEntry,lootInReach,lootCollectionEnabled,updateCombatLoot} from './careerLoot.js';
+import {orphanNpcDrone,equipCareerItems,equipCapitalLoot,makeCareerWreck,combatWreckNode,announceWreckDrop,recoverWreckEntry,lootInReach,lootCollectionEnabled,advanceCombatLoot,updateCombatLoot} from './careerLoot.js';
 import {equipmentAction,sellJunk,normalizeEquipmentInventory,refreshInventoryProjection,rollEquipmentRecord,inventoryMounts,registerInventoryDefinitions} from './equipmentInventory.js';
 import {highestLootRarity} from './lootVisuals.js';
 import {equipmentBaseId,forgetEquipmentDefinition} from './equipmentCatalog.js';
@@ -6460,6 +6461,7 @@ export class GameSession extends FieldCollision {
             const spread=(rng()-.5)*2;
             const position=[hit[0]-direction.x/shotLength*offset+lateral.x*spread,hit[1]-direction.y/shotLength*offset+lateral.y*spread,hit[2]-direction.z/shotLength*offset+lateral.z*spread];
             const drop={id,name:`${node.name} — ${t('Loot')}`,position,velocity:[-direction.x/shotLength*7+lateral.x*spread,-direction.y/shotLength*7+lateral.y*spread,-direction.z/shotLength*7+lateral.z*spread],driftActive:true,salvageDrift:true,radius:3,systemId:this.save.player.systemId,instanceId:this.activeInstanceId,contents:[entry],scanned:true};
+            placeWreck(this,drop);
             lastDrop=drop;
             this.save.world.combatWrecks??={};this.save.world.combatWrecks[id]=drop;
             const live=combatWreckNode(drop);this.wreckNodes.push(live);this.renderer.addCombatLootNode?.(live);
@@ -6678,7 +6680,7 @@ export class GameSession extends FieldCollision {
         }
         this.audio.play('threat');
     }
-    spawnPickup(commodity, origin, source, amount = 1) {
+    spawnPickup(commodity, origin, source, amount = 1, launching = false) {
         const rng = seededRandom(`${this.save.world.seed}:pickup:${++this.pickupCounter}:${this.save.world.time}`);
         const offset = new THREE.Vector3(rng() - 0.5, rng() - 0.5, rng() - 0.5).normalize().multiplyScalar(2.2 + rng() * 2.5);
         const slot = this.pickupStore.alloc();
@@ -6687,7 +6689,6 @@ export class GameSession extends FieldCollision {
         this.pickupStore.setPos(slot, originPos.x, originPos.y, originPos.z);
         const speed = source === 'mining' ? 2 : source==='jettison' ? 16 : 5;
         this.pickupStore.setVel(slot, offset.x*speed/offset.length(), offset.y*speed/offset.length(), offset.z*speed/offset.length());
-        this.pickupStore.snapshot(slot);
         const pickup = {
             id: `pickup-${this.pickupCounter}`,
             commodity,
@@ -6696,6 +6697,7 @@ export class GameSession extends FieldCollision {
             source,
             life: 140,
         };
+        if(!launching)placePickup(this,pickup);
         this.pickups.push(pickup);
         return pickup;
     }
@@ -6703,6 +6705,7 @@ export class GameSession extends FieldCollision {
         const player = vec(this.save.player.position, this.tmpP1);
         const range = this.playerStats().lootRange ?? 0;
         const enabled = lootCollectionEnabled(this);
+        const contacts=beginLootStep(this);
         const decay = Math.exp(-1.25 * dt), travel = (1 - decay) / 1.25;
         for (const pickup of this.pickups) {
             if (pickup.life<=0) continue;
@@ -6722,6 +6725,14 @@ export class GameSession extends FieldCollision {
             if (velocity.lengthSq() < .0009) velocity.set(0, 0, 0);
             this.pickupStore.setPosV(pickup.slot, position);
             this.pickupStore.setVelV(pickup.slot, velocity);
+        }
+        advanceCombatLoot(this,dt,contacts);
+        for (const pickup of this.pickups) {
+            if (pickup.life<=0) continue;
+            // A queued canister just left its hatch. Place it against the
+            // resolved positions and start interpolation at that point.
+            if (dt>0 && pickup.launch?.age===0) placePickup(this,pickup);
+            const position = this.pickupStore.getPos(pickup.slot, this.tmpP0);
             if (pickup.plea && this.save.player.currentTargetId === pickup.id && player.distanceToSquared(position) <= PROXIMITY_RANGE ** 2)
                 this.maybePodPlea(pickup);
             const canCollect = pickupReady(pickup) && this.save.world.time >= (pickup.collectAfter ?? 0);
@@ -6740,7 +6751,7 @@ export class GameSession extends FieldCollision {
                 }
             }
         }
-        updateCombatLoot(this,dt);
+        updateCombatLoot(this);
     }
 
     collectPickup(pickup) {
@@ -12630,6 +12641,7 @@ export class GameSession extends FieldCollision {
         const position=new THREE.Vector3(0,0,-18).applyQuaternion(rotation).add(new THREE.Vector3(...player.position)).toArray();
         const velocity=new THREE.Vector3(0,0,-4).applyQuaternion(rotation).toArray();
         const crate={id,name:t('EJECTED CARGO'),collectAfter:this.save.world.time+8,ownerMustLeave:true,position,velocity,driftActive:true,radius:3,systemId:player.systemId,instanceId:this.activeInstanceId,scanned:true,contents};
+        placeWreck(this,crate);
         this.save.world.combatWrecks??={};this.save.world.combatWrecks[id]=crate;
         const node=combatWreckNode(crate);this.wreckNodes.push(node);this.renderer.addCombatLootNode?.(node);
         return crate;

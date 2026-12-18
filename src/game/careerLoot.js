@@ -1,7 +1,8 @@
 import {Quaternion,Vector3} from 'three';
 import {t} from './i18n.js';
 import {KEY,SCRIP,SURVEY} from './storyCampaign.js';
-import {highestLootRarity,containerSize} from './lootVisuals.js';
+import {highestLootRarity,tradeCommodity,wreckContainer} from './lootVisuals.js';
+import {beginLootStep,placeWreck,resolveLootContacts} from './lootSeparation.js';
 import {capitalHull} from './capitalHulls.js';
 import {registerInventoryDefinitions,refreshInventoryProjection} from './equipmentInventory.js';
 import {LAUNCHERS, weaponForOutfit} from './weapons.js';
@@ -81,22 +82,17 @@ export function equipCapitalLoot(session,ship){
  }
  for(const baseId of ['sustained-reactor',...(mounts.length?[]:['shield-mk2','engine-mk2','engine-mk2','pulse-cannon'])])ship.equipmentRecords.push({item:createEquipmentRecord(baseId),key:'utility',index:-1});
 }
-// Derived from the current manifest, never persisted or rolled separately.
-function cargoUnits(contents) {
- let units=0;
- for(const entry of contents)
-  if(entry.kind==='cargo' && Object.hasOwn(COMMODITIES,entry.commodity))units+=entry.quantity;
- return units;
-}
+// Only the live node needs interpolation history. Keep it out of the save.
+const previousPositions=new WeakMap();
 export function combatWreckNode(wreck, distress){
+ const prevPosition=new Float64Array(wreck.position);
+ previousPositions.set(wreck,prevPosition);
  const flightRecorder = wreck.contents.some(entry => entry.tutorialRecorder) ||
   (distress?.variant === 'recorder' && distress.id === wreck.distressEventId);
  for(const entry of wreck.contents)if(entry.item)registerInventoryDefinitions({items:{[entry.item.id]:entry.item}});
  const count=wreck.contents.reduce((n,e)=>n+(e.quantity??1),0);
- const trade=wreck.id?.startsWith('wreck-jettison-') || wreck.distressEventId && !wreck.derelict && wreck.id?.startsWith('wreck-distress-');
- const commodity=trade ? wreck.contents[0]?.commodity : undefined;
- const container=containerSize(cargoUnits(wreck.contents),!!commodity);
- return {id:wreck.id,flightRecorder,container,commodity,name:wreck.name,position:wreck.position,blast:wreck.blast,rotation:[0,0,0],radius:wreck.radius,shape:0,salvage:'scrap',remaining:count,scanned:wreck.scanned??false,combatLoot:true,prize:wreck.prize===true,locked:Boolean(wreck.locked),derelict:wreck.derelict,sensorRange:wreck.sensorRange,lootRarity:highestLootRarity(wreck.contents),systemId:wreck.systemId,instanceId:wreck.instanceId};
+ const commodity=tradeCommodity(wreck),container=wreckContainer(wreck);
+ return {id:wreck.id,flightRecorder,container,commodity,name:wreck.name,position:wreck.position,prevPosition,blast:wreck.blast,rotation:[0,0,0],radius:wreck.radius,shape:0,salvage:'scrap',remaining:count,scanned:wreck.scanned??false,combatLoot:true,prize:wreck.prize===true,locked:Boolean(wreck.locked),derelict:wreck.derelict,sensorRange:wreck.sensorRange,lootRarity:highestLootRarity(wreck.contents),systemId:wreck.systemId,instanceId:wreck.instanceId};
 }
 const DROP_LABELS={rare:'RARE DROP',epic:'EPIC DROP',named:'LEGENDARY DROP'};
 export function announceWreckDrop(session,wreck,node){
@@ -182,6 +178,7 @@ export function makeCareerWreck(session,ship,{intact=false,blast=false}={}){
  const ext=session.npcHullExtents(ship),wreck={id:`wreck-${ship.lootKey}`,name:`${ship.name} — ${t('Loot')}`,position:[...ship.position],velocity:drift,driftActive:true,radius:Math.max(3,Math.min(35,Math.max(...ext)*.5)),systemId:session.save.player.systemId,instanceId:session.activeInstanceId,contents,scanned:intact};
  if(blast)throwWreck(wreck,ship,ext);
  if(ship.prizeGunId)wreck.prize=true;
+ placeWreck(session,wreck);
  session.save.world.combatWrecks[wreck.id]=wreck;return wreck;
 }
 // Test the swept hull envelope so a fast fly-over cannot
@@ -218,18 +215,23 @@ export function stepWreckDrift(wreck,dt){
   if(Math.hypot(wreck.velocity[0],wreck.velocity[1],wreck.velocity[2])<.03){wreck.velocity.fill(0);wreck.driftActive=false;}
 }
 const insideHull=wreck=>wreck.blast && wreck.blast.age<wreck.blast.clearAt;
-export function updateCombatLoot(session,dt=0){
+export function advanceCombatLoot(session,dt,contacts=beginLootStep(session)){
  // Only newly released boxes drift; anchored exploration wrecks and legacy
  // saves remain in place. Their bounded momentum is persisted with the box.
  if(dt>0)for(const id in session.save.world.combatWrecks){
   const wreck=session.save.world.combatWrecks[id];
   if(wreck.derelict||wreck.systemId!==session.save.player.systemId)continue;
+  previousPositions.get(wreck)?.set(wreck.position);
   if(!wreck.driftActive){
    if(wreck.blast?.age<3.3)wreck.blast.age+=dt;
    continue;
   }
   stepWreckDrift(wreck,dt);
  }
+ resolveLootContacts(contacts);
+}
+export function updateCombatLoot(session,dt=0){
+ if(dt>0)advanceCombatLoot(session,dt);
  if(session.arena||!lootCollectionEnabled(session))return;
  const range=session.playerStats().lootRange??0;
  const retry=session.lootRetryAt??=new WeakMap();
@@ -314,7 +316,7 @@ function transferWreckEntry(session,wreck,entryId,bulk){
   session.recordClaimSalvage?.(entry.sourceNodeId,result.amount??1,entry.sourceClaimId);
  if(entry.kind!=='cargo'||entry.quantity<=0)wreck.contents.splice(index,1);
  node.lootRarity=highestLootRarity(wreck.contents);
- node.container=containerSize(cargoUnits(wreck.contents),!!node.commodity);
+ node.container=wreckContainer(wreck);
  if(!DROP_LABELS[node.lootRarity])delete node.lootPulseUntil;
  node.remaining=wreck.contents.reduce((n,e)=>n+(e.quantity??1),0);session._statsDirty=true;
  if(!node.remaining&&!wreck.derelict){delete session.save.world.combatWrecks[wreck.id];session.wreckNodes.splice(session.wreckNodes.indexOf(node),1);session.renderer?.removeCombatLootNode?.(node.id);if(session.save.player.currentTargetId===node.id)session.save.player.currentTargetId=undefined;}
@@ -351,7 +353,9 @@ export function normalizeCareerLoot(world, player) {
   const validDrift=raw.driftActive===true&&!raw.derelict&&tuple(raw.velocity,3);
   const blast=Number.isFinite(raw.blast?.age) && raw.blast.age>=0 && Number.isFinite(raw.blast.clearAt)
    ? {age:raw.blast.age,clearAt:Math.max(0,Math.min(3.2,raw.blast.clearAt))} : undefined;
-  const limit=blast?400:8;
+  // Any crate can pick up blast momentum from another drop. The initial
+  // non-blast drift still caps at 8 when the wreck is created.
+  const limit=400;
   const speed=validDrift?Math.hypot(...raw.velocity):0,scale=speed>limit?limit/speed:1;
   wrecks[id]={...raw,blast,name:String(raw.name??'Ship wreck').slice(0,150),contents,radius:Math.max(1,Math.min(35,Number(raw.radius)||3)),velocity:validDrift?raw.velocity.map(v=>v*scale):[0,0,0],driftActive:validDrift&&speed>.03,scanned:Boolean(raw.scanned)};
  }

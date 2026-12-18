@@ -17,6 +17,7 @@ import {restoreFighterDrive} from './weaponFlight.js';
 // and all checks run at 2 Hz. One unresolved encounter exists at a time.
 import * as THREE from '../../vendor/three.module.min.js';
 import {combatWreckNode} from './careerLoot.js';
+import {placeWreck} from './lootSeparation.js';
 import {LOCATIONS, marketLocationIdsForSystem} from './data.js';
 import {activateMission, dangerPay} from './missions.js';
 import {recordSortieCredit} from './careerMetrics.js';
@@ -1228,6 +1229,7 @@ export const DistressMethods = {
                     distressEventId: active.id,
                     contents: [{id: `distress-cargo-${active.id}-${serial}`, kind: 'cargo', commodity: container.commodity, quantity: 1}],
                 };
+                placeWreck(this,record);
                 this.save.world.combatWrecks[id] = record;
                 const node = combatWreckNode(record);
                 this.wreckNodes.push(node);

@@ -1,17 +1,19 @@
 // Fixed-step motion only. A negative age reserves a cargo slot before its
 // hatch opens. No delayed callbacks, extra random streams or live ship refs.
 import {Quaternion, Vector3} from 'three';
+import {placePickup} from './lootSeparation.js';
 
 export const POD_BURN = 1;
 const rotation = new Quaternion(), axis = new Vector3(), offset = new Vector3();
 const podSpeed = t => t < .45 ? 9 + 37*t/.45 : 46 - 30*(t-.45)/.55;
 
-export function startPod(store, pod, ship, point) {
+export function startPod(session, pod, ship, point) {
+    const store=session.pickupStore;
     pod.launch = {age:0, rotation:[...ship.rotation]};
     const up = axis.set(0,1,0).applyQuaternion(rotation.fromArray(ship.rotation));
     store.setPosV(pod.slot,point);
     store.setVelV(pod.slot,offset.fromArray(ship.velocity).addScaledVector(up,podSpeed(0)));
-    store.snapshot(pod.slot);
+    placePickup(session,pod);
 }
 
 function releaseCargo(session, pickup, position, velocity) {
@@ -27,7 +29,7 @@ function releaseCargo(session, pickup, position, velocity) {
 // Reuse spawnPickup's four draws. The old random direction gives successive
 // canisters slightly different push angles even at the same hatch.
 export function launchCargo(session, ship, commodity, amount, index=0, mount) {
-    const pickup=session.spawnPickup(commodity,ship.position,mount?'combat':'jettison',amount);
+    const pickup=session.spawnPickup(commodity,ship.position,mount?'combat':'jettison',amount,true);
     const store=session.pickupStore, slot=pickup.slot;
     const half=session.npcHullExtents(ship);
     const local=mount ? offset.fromArray(mount).sub(axis.fromArray(ship.position)).applyQuaternion(rotation.fromArray(ship.rotation).invert())
@@ -51,7 +53,7 @@ export function launchCargo(session, ship, commodity, amount, index=0, mount) {
     if(!index)releaseCargo(session,pickup,point,velocity);
     store.setPosV(slot,point);
     store.setVelV(slot,velocity);
-    store.snapshot(slot);
+    placePickup(session,pickup);
     return pickup;
 }
 
@@ -70,8 +72,6 @@ export function stepLaunch(session,pickup,position,velocity,dt) {
         launch.age+=dt;
         if(launch.age>=-1e-8) {
             releaseCargo(session,pickup,position,velocity);
-            session.pickupStore.setPosV(pickup.slot,position);
-            session.pickupStore.snapshot(pickup.slot);
         }
         return;
     }

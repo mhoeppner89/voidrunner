@@ -2911,6 +2911,8 @@ export class SpaceRenderer {
             this.updateExplorationDerelict(mesh,node,node.systemId===this.systemId&&dx*dx+dy*dy+dz*dz<WRECK_RENDER_DISTANCE_SQ);
             if(mesh.visible){
                 mesh.position.fromArray(node.position);
+                if(this.pickupAlpha>0 && node.prevPosition)
+                    mesh.position.lerpVectors(this.tmpPrevPos.fromArray(node.prevPosition),mesh.position,this.pickupAlpha);
                 if (node.flightRecorder) continue;
                 if(mesh.userData.lootRarity!==(node.lootRarity??'common'))setLootVisualRarity(mesh,this.combatLootResources,node.lootRarity);
                 if(!node.derelict)poseLoot(mesh,this.skyTime??0,node.blast,true);
@@ -4368,6 +4370,7 @@ export class SpaceRenderer {
         this.preparePickupFx().vent(point,velocity);
     }
     syncPickups(pickups, store, alpha = 0) {
+        this.pickupAlpha=alpha;
         let smoke;
         this.pickupInstances?.begin();
         const revision = ++this.pickupSyncRevision;
@@ -4431,7 +4434,10 @@ export class SpaceRenderer {
                 }
                 posePod(mesh,pickup,time,this.camera,smoke);
             } else {
-                if(mesh.userData.lootBody)poseLoot(mesh,time,pickup.launch);
+                if(mesh.userData.lootBody){
+                    mesh.userData.lootNode.container=pickupContainer(pickup);
+                    poseLoot(mesh,time,pickup.launch);
+                }
                 else tumbleObject(mesh,pickup.id,time);
                 this.pickupInstances?.submit(mesh,mesh.userData.container,mesh.userData.ink);
             }

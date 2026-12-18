@@ -8,7 +8,8 @@ import {SpaceRenderer,npcShipScaleForVariant} from '../../../src/game/render.js'
 import {ShipDamageFx} from '../../../src/game/shipDamageFx.js';
 import {launchPod} from '../../../src/game/careerEjection.js';
 import {launchCargo} from '../../../src/game/pickupLaunch.js';
-import {throwWreck,stepWreckDrift} from '../../../src/game/careerLoot.js';
+import {throwWreck} from '../../../src/game/careerLoot.js';
+import {placeWreck} from '../../../src/game/lootSeparation.js';
 import {createLootVisualResources,createLootVisual,poseLoot} from '../../../src/game/lootVisuals.js';
 import {CargoProps,CargoInstances} from '../../../src/game/cargoProps.js';
 import {createHullDebris} from '../../../src/game/explosionFx.js';
@@ -50,6 +51,7 @@ export async function releaseReview({scene,camera,fx,hull,effects,explode,focus,
     function start() {
         for(const box of boxes)scene.remove(box.mesh);
         boxes.length=0;
+        session.save.world.combatWrecks={};
         smoke.clear();
         renderer.pickupFx?.clear();
         for(const p of session.pickups)session.pickupStore.free(p.slot);
@@ -66,8 +68,10 @@ export async function releaseReview({scene,camera,fx,hull,effects,explode,focus,
             scene.add(debris.object);
             effects.push(debris);
             for(const [velocity,lootRarity] of [[[-1,-.38,.22],'rare'],[[.55,-.84,.5],'common']]){
-                const box={position:[...center],velocity,radius:3,contents:[{}],lootRarity};
+                const box={id:lootRarity,position:[...center],velocity,driftActive:true,radius:3,contents:[{}],lootRarity};
                 throwWreck(box,{},[10.5,2.8,9]);
+                placeWreck(session,box);
+                session.save.world.combatWrecks[box.id]=box;
                 box.mesh=createLootVisual(box,renderer.combatLootResources);
                 scene.add(box.mesh);
                 boxes.push(box);
@@ -83,7 +87,6 @@ export async function releaseReview({scene,camera,fx,hull,effects,explode,focus,
             accumulator-=1/60;
             session.save.world.time+=1/60;
             session.updatePickups(1/60);
-            for(const box of boxes)stepWreckDrift(box,1/60);
         }
         const t=renderer.skyTime=session.save.world.time;
         renderer.dropInstances?.begin();

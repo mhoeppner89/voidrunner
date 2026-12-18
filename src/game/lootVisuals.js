@@ -46,6 +46,7 @@ export function highestLootRarity(contents=[]){
     return QUALITIES[best];
 }
 const sizes = {CargoS:[3,3,3], CargoM:[6,3,3], CargoL:[12,4,4]};
+export const containerRadius=Object.fromEntries(Object.entries(sizes).map(([kind,size])=>[kind,Math.hypot(...size)*.5]));
 const plain = new THREE.Color(0,0,0);
 const tan = new THREE.Color(-1.07,-.83,-.57);
 const sage = new THREE.Color(-.49,-.64,-.51);
@@ -53,6 +54,17 @@ const slate = new THREE.Color(-.48,-.55,-.64);
 
 export function containerSize(units, trade=false) {
     return units>=8 ? 'CargoL' : units>1 || trade ? 'CargoM' : 'CargoS';
+}
+export function tradeCommodity(wreck) {
+    const trade=wreck.id?.startsWith('wreck-jettison-') || wreck.distressEventId && !wreck.derelict && wreck.id?.startsWith('wreck-distress-');
+    return trade ? wreck.contents[0]?.commodity : undefined;
+}
+// Derived from the current manifest, including after a partial collection.
+export function wreckContainer(wreck) {
+    let units=0;
+    for(const entry of wreck.contents)
+        if(entry.kind==='cargo' && Object.hasOwn(COMMODITIES,entry.commodity))units+=entry.quantity;
+    return containerSize(units,!!tradeCommodity(wreck));
 }
 export function pickupContainer(pickup) {
     if (!Object.hasOwn(COMMODITIES,pickup.commodity)) return 'CargoS';
@@ -102,8 +114,7 @@ export function setLootVisualRarity(root,resources,rarity){
 function sizeHalo(root){
     const halo=root.userData.lootHalo;
     if(!halo)return;
-    const [x,y,z]=sizes[root.userData.container??'CargoS'];
-    halo.userData.radius=Math.hypot(x,y,z)*.5*1.8;
+    halo.userData.radius=containerRadius[root.userData.container??'CargoS']*1.8;
     halo.scale.setScalar(halo.userData.radius);
 }
 export function setContainer(root,kind) {

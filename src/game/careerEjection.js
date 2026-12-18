@@ -2,6 +2,7 @@
 // have independent lifetimes, so neither belongs in the combat roster.
 import {Vector3, Quaternion} from 'three';
 import {startPod} from './pickupLaunch.js';
+import {placePickup,placeWreck} from './lootSeparation.js';
 import {checkpointShip, restoreEncounterMembers} from './frigateEncounters.js';
 import {rememberPilot} from './careerMemory.js';
 import {releaseUnavailablePilot} from './combatTactics.js';
@@ -25,8 +26,8 @@ export function launchPod(session, ship, tutorial = false) {
     const to=point.clone().addScaledVector(up,-2*half[1]-1);
     const hit=session.shipSurfaceHit?.(ship,from,to);
     if(hit!==undefined)point.lerpVectors(from,to,hit);
-    const pod=session.spawnPickup('escapePod',point.toArray(),'escapePod');
-    startPod(session.pickupStore,pod,ship,point);
+    const pod=session.spawnPickup('escapePod',point.toArray(),'escapePod',1,true);
+    startPod(session,pod,ship,point);
     session.renderer?.jettisonCanopy?.(point,ship,Math.min(3.2,Math.max(1.6,half[0]*.35)));
     session.playWorldSound?.('eject',1,...ship.position);
     pod.life = 60;
@@ -103,6 +104,8 @@ export function checkpointEjections(s) {
 export function restoreEjections(s) {
     if (s.arena || s.ejectionsRestored) return;
     s.ejectionsRestored=true;
+    // Separate legacy spills before the first frame. Clear saves stay exact.
+    for(const id in s.save.world.combatWrecks)placeWreck(s,s.save.world.combatWrecks[id]);
     const saved=s.save.world.ejections;
     if (!saved || saved.systemId!==s.save.player.systemId) return;
     s.entityCounter=Math.max(s.entityCounter,saved.entityCounter);
@@ -112,7 +115,8 @@ export function restoreEjections(s) {
         const slot=s.pickupStore.alloc();
         s.pickupStore.setPos(slot,...position);
         s.pickupStore.setVel(slot,...velocity);
-        s.pickupStore.snapshot(slot);
-        s.pickups.push({...pod,slot,launch:pod.launch && structuredClone(pod.launch)});
+        const pickup={...pod,slot,launch:pod.launch && structuredClone(pod.launch)};
+        placePickup(s,pickup);
+        s.pickups.push(pickup);
     }
 }
