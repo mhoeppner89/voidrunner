@@ -57,6 +57,7 @@ async function fixture(t){
     line.hash={en:digest(line.text.en),de:digest(line.text.de)};
     const alias={...line,id:'rin.alias',recordingId:{en:line.id}};
     await writeJson(join(author,'casting.json'),{rin:{name:'Rin'}});
+    await writeJson(join(author,'legacy-picks.json'),{'test-actor':digest('original audition')});
     await writeJson(join(author,'script.json'),{lines:[line,alias]});
     for(const lang of ['de','en']){
         const english=lang==='en',ref=english?'rin-calm':'rin-de-calm';
@@ -79,6 +80,43 @@ async function fixture(t){
     const cli=(name,...args)=>run(process.execPath,[path('tools/voice',name+'.mjs'),...args],{cwd:dir});
     return {path,author,output,line,cli};
 }
+
+test('nightly reference steps preserve both locked composites until the audition changes',async t=>{
+    const {path,author,output,line}=await fixture(t);
+    const {lockGermanCast,germanRegisters}=await import(pathToFileURL(path('tools/voice/cast-references.mjs')));
+    const speaker='test-actor',actor={pick:'take-1.mp3'},dir=join(output,'auditions',speaker);
+    const entry={file:actor.pick,text:'Hallo!',register:'calm'};
+    await writeJson(join(dir,'index.json'),[entry]);
+    async function audition(bytes){
+        await atomic(join(dir,actor.pick),bytes);
+        await writeJson(join(dir,actor.pick+'.json'),{...entry,sha256:digest(bytes)});
+    }
+    await audition('original audition');
+    const files=new Map();
+    for(const slot of ['calm','de-calm']){
+        const stem=join(author,'refs',speaker+'-'+slot),audio='hand-built '+slot;
+        const meta={speaker,take:'old-name.mp3',chosenCandidate:'two excerpts',text:'Hallo! Weiter!',
+            inputHash:'old script',sha256:digest(audio),register:'calm'};
+        if(slot==='de-calm')meta.pickSha256=digest('original audition');
+        files.set(stem+'.mp3',audio);
+        files.set(stem+'.json',JSON.stringify(meta));
+    }
+    for(const [file,bytes] of files)await atomic(file,bytes);
+    const services={speech:()=>assert.fail('unexpected synthesis'),check:()=>assert.fail('unexpected QA')};
+    for(const step of [lockGermanCast,germanRegisters])await step(speaker,actor,[line],services);
+    for(const [file,bytes] of files)assert.equal(await readFile(file,'utf8'),bytes);
+
+    // A replacement may reuse the filename. Reject it locally before the
+    // first write or any synthesis for another register.
+    await audition('new short audition');
+    services.check=job=>{
+        assert.deepEqual(job,{path:join(dir,actor.pick),referenceOnly:true});
+        return {hasReferenceWindow:false};
+    };
+    await assert.rejects(lockGermanCast(speaker,actor,[line,{...line,register:'urgent'}],services),
+        /Production reference needs two seconds of speech: .*test-actor-calm/);
+    for(const [file,bytes] of files)assert.equal(await readFile(file,'utf8'),bytes);
+});
 
 test('recheck, approval, delivery, aliases and stale cleanup stay within the selected language',async t=>{
     const {path,author,output,line,cli}=await fixture(t);

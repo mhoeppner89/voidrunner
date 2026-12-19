@@ -1,9 +1,9 @@
 // Three independent readings keep the new language anchored to the chosen actor.
 import {join} from 'node:path';
 import {readFile} from 'node:fs/promises';
-import {author,output,readJson,optionalJson,atomic,writeJson,digest,lockJob,pooled,run} from './common.mjs';
+import {author,output,readJson,atomic,writeJson,digest,lockJob,pooled,run} from './common.mjs';
 import {createClient} from './client.mjs';
-import {reference} from './references.mjs';
+import {lockedPick,publishReference,reference,legacyPicks} from './references.mjs';
 import {qaWorker} from './qa.mjs';
 
 const selections = {
@@ -33,7 +33,8 @@ for (const [key,ids] of Object.entries(selections)) {
         const texts=cues.map(l=>l.spoken?.de ?? l.text.de);
         const hash=digest(JSON.stringify([ref.sha256,texts]));
         const stem=join(author,'refs',speaker+'-de-'+register);
-        if ((await optionalJson(stem+'.json'))?.inputHash===hash && await reference(speaker+'-de',register)) continue;
+        const pickSha256=ref.pickSha256 ?? legacyPicks[speaker];
+        if (await lockedPick(stem,pickSha256)) continue;
         const folder=join(output,'reference-builds',key+'-de-'+hash.slice(0,12));
         const jobs=texts.flatMap((text,i)=>[1,2].map(n=>({i,n,text,path:join(folder,i+'-'+n+'.mp3')})));
         client=await createClient();
@@ -53,10 +54,7 @@ for (const [key,ids] of Object.entries(selections)) {
             '[0:a][1:a][2:a]concat=n=3:v=0:a=1[a]','-map','[a]','-ac','1','-ar','44100','-b:a','128k',path]);
         const text=texts.join(' ');
         const score=await qa.check({path,text,language:'de',references:[ref.path]});
-        const bytes=await readFile(path);
-        await atomic(stem+'.mp3',bytes);
-        await writeJson(stem+'.json',{speaker,register,language:'de',text,inputHash:hash,sha256:digest(bytes),
-            duration:Number((await run('ffprobe',['-v','error','-show_entries','format=duration','-of','csv=p=0',path])).stdout),
-            similarity:score.scores[ref.path],parts:parts.map(j=>({cue:cues[j.i].id,take:j.n,similarity:j.similarity,transcript:j.transcript}))});
+        await publishReference(stem,{path,text},{speaker,register,language:'de',inputHash:hash,pickSha256,
+            similarity:score.scores[ref.path],parts:parts.map(j=>({cue:cues[j.i].id,take:j.n,similarity:j.similarity,transcript:j.transcript}))},qa);
     } finally {client?.close(); if(qa)await qa.close();unlock();}
 }

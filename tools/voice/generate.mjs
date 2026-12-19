@@ -55,13 +55,17 @@ async function localReadings(line,ref){
             add(job.text,job.path,'German reference alternate '+(job.i+1)+'/'+job.n);usedHashes.add(sha);
         }
         const base=await reference(speaker,line.register);
-        if(base.register!==pick.register){
+        if(base.register===pick.register){
+            if(!usedHashes.has(pick.sha256))add(pick.scriptText,pick.path,'selected audition '+pick.take);
+        }else if(base.inputHash && !base.parts){
+            // A composite copied from the German slot has its excerpt bank
+            // above, but no separate register audition folder for that hash.
             const folder=join(output,'reference-builds',speaker+'-'+line.register+'-'+base.inputHash.slice(0,12));
             for(const job of (await readJson(join(folder,'takes.json'))).sort((a,b)=>b.similarity-a.similarity)){
                 if(basename(job.path)===base.chosenCandidate || usedHashes.has(job.sha256))continue;
                 add(job.text,job.path,'register audition alternate '+basename(job.path));usedHashes.add(job.sha256);
             }
-        }else if(!usedHashes.has(pick.sha256))add(pick.scriptText,pick.path,'selected audition '+pick.take);
+        }
         readBanks.set(key,bank);
     }
     return readBanks.get(key).get(line.spoken.de)??[];

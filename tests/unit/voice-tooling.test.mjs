@@ -312,11 +312,27 @@ test('voice QA accepts directional name aliases, spaced compounds and close phon
         ['Rin','Rinn'],['Rin','RIN'],['Rin','innen'],['Cairn Yard','Carnyard'],['Balor','Barlor'],
         ['Vesper','Vespa'],['P-D-C','PDCDC'],['Hangar','Hanger'],['Drohnen','Dronen'],['Backbord','Backboard'],
         ['Nachbrenner weg!','Nach Brennaweck'],['Trägerhangar','Trägerhanger'],['Reparaturdrohnen','Reparaturdronen'],
-        ['Backbordkanone','Backboard-Kanone'],['Concord-Patrouillen','Konkordpatrouillen'],
+        ['Backbordkanone','Backboard-Kanone'],['Concord-Patrouillen','Konkordpatrouillen'],['Navrechner','Nafrechner'],
         ['hier freizulegen','hier frei zu legen'],['zweitausend Kilometer','2.000 km'],['dreißig Kilometer','30km'],
         ['Triskel','Triskal'],['Schildleitung','Schiltleitung'],
     ]) assert.deepEqual(matchTranscript(expected,heard,'de',0.90,vocab).edits,[],expected+' / '+heard);
     assert.ok(matchTranscript('Wracks','Wrax','en',0.95,vocab).edits.length);
+});
+
+test('voice QA aligns complete phrase aliases in both directions, including shared end words',async()=>{
+    const {matchTranscript}=await import('../../tools/voice/transcript.mjs');
+    for(const [a,b] of [
+        ['eleven forty','1140'],['eleven forty','one thousand one hundred forty'],
+        ['eleven forty','eleven hundred forty'],["Ada Vek’s","out of Vex's"],["Cargo's",'Car goes'],
+    ])for(const [expected,heard] of [[a,b],[b,a]]){
+        const result=matchTranscript('Say '+expected+' again.','Say '+heard+' again.','en',0.9);
+        assert.deepEqual(result.edits,[],expected+' / '+heard);
+        assert.deepEqual(result.matches.map(m=>m.type),['alias']);
+    }
+    for(const [expected,heard] of [
+        ['eleven forty','one thousand forty'],['eleven forty','1141'],["Ada Vek's","out of not Vex's"],
+        ["Cargo's not here",'Car goes here'],["Cargo's here",'Car goes nowhere here'],['vex','Vek'],
+    ])assert.ok(matchTranscript(expected,heard,'en',0.99).edits.length,expected+' / '+heard);
 });
 
 test('voice QA retains content words, negation, verb meaning and the minor-inflection gate',async()=>{

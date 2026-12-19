@@ -1,8 +1,8 @@
 // German auditions already provide a recording and transcript in the production language.
 import {join, basename} from 'node:path';
 import {readFile} from 'node:fs/promises';
-import {atomic,author,digest,lockJob,optionalJson,output,pooled,readJson,run,writeJson} from './common.mjs';
-import {reference} from './references.mjs';
+import {atomic,author,digest,lockJob,output,pooled,readJson,run,writeJson} from './common.mjs';
+import {lockedPick,publishReference,reference} from './references.mjs';
 
 export const actorOf = line => line.voice ?? line.speaker;
 export const eligibleFor = (line,language) => !line.reuseOnly && !line.silent && line.spoken?.[language] && !line.recordingId?.[language];
@@ -18,24 +18,6 @@ export function englishProductionOrder(cast) {
         'concord-flagship','courier-captain','mother-ione','ash-moth','sera','ira-venn','juno-reed'];
     const rest=productionOrder(cast).filter(v=>cast[v] && !story.includes(v));
     return [...story.filter(v=>cast[v]),...rest.filter(v=>!cast[v].groups),...rest.filter(v=>cast[v].groups)];
-}
-const duration=async path=>Number((await run('ffprobe',['-v','error','-show_entries','format=duration','-of','csv=p=0',path])).stdout.trim());
-async function publish(stem,clip,metadata){
-    const bytes=await readFile(clip.path);
-    await atomic(stem+'.mp3',bytes);
-    await writeJson(stem+'.json',{...metadata,text:clip.text,sha256:digest(bytes),duration:await duration(clip.path)});
-}
-async function current(stem,hash){
-    const prior=await optionalJson(stem+'.json');
-    if(prior?.inputHash!==hash)return false;
-    const bytes=await readFile(stem+'.mp3').catch(e=>{if(e.code!=='ENOENT')throw e;});
-    return bytes && digest(bytes)===prior.sha256;
-}
-// A script recast can rename every excerpt. Production must keep cloning from
-// the locked audition, or all accepted takes would acquire a new input hash.
-async function lockedPick(stem,pick) {
-    const meta=await optionalJson(stem+'.json');
-    return meta?.take===pick.take && meta.sha256===digest(await readFile(stem+'.mp3'));
 }
 export async function selectedAudition(speaker,actor,take=actor.pick,transcript){
     if(!/^(urgent-)?take-[1-9]\d*\.mp3$/.test(take))throw Error('Invalid casting pick for '+speaker);
@@ -65,17 +47,16 @@ async function clone(path,text,anchor,direction,services){
     if(!bytes){bytes=await services.speech(direction+text,anchor);await atomic(path,bytes);}
     return {path,text,sha256:digest(bytes)};
 }
-export async function lockGermanCast(speaker,actor,lines,services,{take,transcript,keepLocked=false}={}){
+export async function lockGermanCast(speaker,actor,lines,services,{take,transcript}={}){
     const release=await lockJob('reference-'+speaker);
     try{
         const pick=await selectedAudition(speaker,actor,take,transcript);
         const registers=new Set([pick.register,...lines.filter(eligible).map(l=>l.register)]);
         for(const register of registers){
             const stem=join(author,'refs',speaker+'-'+register);
-            if(keepLocked && await lockedPick(stem,pick))continue;
+            if(await lockedPick(stem,pick.sha256))continue;
             const texts=(actor.referenceLines??excerpts(lines,register,actor).map(l=>l.text)).slice(0,2);
             const inputHash=digest(JSON.stringify([pick.sha256,pick.text,register,texts]));
-            if(await current(stem,inputHash))continue;
             let source=pick,similarityToPick=1;
             if(register!==pick.register){
                 const folder=join(output,'reference-builds',speaker+'-'+register+'-'+inputHash.slice(0,12));
@@ -90,17 +71,17 @@ export async function lockGermanCast(speaker,actor,lines,services,{take,transcri
                 if(!source)throw Error('No intelligible reference candidate for '+speaker+' '+register);
                 similarityToPick=source.similarity;source={...source,text:source.transcript};
             }
-            await publish(stem,source,{speaker,register,language:'de',take:pick.take,inputHash,similarityToPick,chosenCandidate:basename(source.path)});
+            await publishReference(stem,source,{speaker,register,language:'de',take:pick.take,pickSha256:pick.sha256,inputHash,similarityToPick,chosenCandidate:basename(source.path)},services);
         }
     }finally{release();}
 }
-export async function germanRegisters(speaker,actor,lines,services,{keepLocked=false}={}){
+export async function germanRegisters(speaker,actor,lines,services){
     const pick=await selectedAudition(speaker,actor);
     for(const register of new Set(lines.filter(eligible).map(l=>l.register))){
         const release=await lockJob('de-reference-'+speaker+'-'+register);
         try{
             const stem=join(author,'refs',speaker+'-de-'+register);
-            if(keepLocked && await lockedPick(stem,pick))continue;
+            if(await lockedPick(stem,pick.sha256))continue;
             const ref=await reference(speaker,register);
             const samples=excerpts(lines,register,actor);
             // A one-line role has only one independent excerpt. Where possible
@@ -116,7 +97,6 @@ export async function germanRegisters(speaker,actor,lines,services,{keepLocked=f
                 for(const excerpt of excerpts(lines,other,actor).slice(0,2))samples.push({text:excerpt.text,direction:'['+register+'] '});
             }
             const inputHash=digest(JSON.stringify([ref.sha256,ref.text,pick.sha256,samples]));
-            if(await current(stem,inputHash))continue;
             const folder=join(output,'reference-builds',speaker+'-de-'+register+'-'+inputHash.slice(0,12));
             const jobs=samples.flatMap(({text,cue,direction},i)=>[1,2].map(n=>({text,cue,direction,i,n,path:join(folder,i+'-'+n+'.mp3')})));
             await pooled(jobs,async j=>{
@@ -136,8 +116,8 @@ export async function germanRegisters(speaker,actor,lines,services,{keepLocked=f
                 parts.map((_,i)=>'['+i+':a]').join('')+'concat=n='+parts.length+':v=0:a=1[a]','-map','[a]','-ac','1','-ar','44100','-b:a','128k',path]);
             const text=parts.map(p=>p.transcript).join(' ');
             const score=await services.check({path,acousticOnly:true,references:[pick.path,ref.path]});
-            await publish(stem,{path,text},{speaker,register,language:'de',inputHash,take:pick.take,similarity:score.scores[ref.path],
-                similarityToPick:score.scores[pick.path],parts:parts.map(j=>({cue:j.cue,take:j.n,similarity:j.similarity,transcript:j.transcript}))});
+            await publishReference(stem,{path,text},{speaker,register,language:'de',inputHash,take:pick.take,pickSha256:pick.sha256,similarity:score.scores[ref.path],
+                similarityToPick:score.scores[pick.path],parts:parts.map(j=>({cue:j.cue,take:j.n,similarity:j.similarity,transcript:j.transcript}))},services);
             console.log('German reference',speaker,register,score.scores[pick.path]);
         }finally{release();}
     }

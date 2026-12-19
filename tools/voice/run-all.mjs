@@ -66,7 +66,7 @@ try{
     try{
         await withVoiceServices(async services=>{
             for(const step of [lockGermanCast,germanRegisters]){
-                for(const v of voices){if(full())return; await step(v,cast[v],groups.get(v),services,{keepLocked:v.startsWith('pirate-')});}
+                for(const v of voices){if(full())return; await step(v,cast[v],groups.get(v),services);}
             }
         });
     }catch(error){if(!/request cap reached/i.test(error.message))throw error;console.log(error.message);}

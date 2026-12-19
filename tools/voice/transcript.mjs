@@ -90,14 +90,25 @@ function minorEnding(want, got, language, vocab, previous) {
 
 const protectedWords = /^(?:nicht|nichts|nie|niemals|niemand\p{L}*|kein\p{L}*|ohne|weder|noch|nein|no|not|never|none|nor|without|nothing|nobody|(?:is|are|was|were|do|does|did|ca|could|wo|would|should|must|has|have|had|need)nt)$/u;
 const compounds = new Set(['hangar','drohnen','backbord','concord','pdc']);
-const entries = Object.fromEntries(Object.entries(aliases).map(([lang, records])=>[lang,
-    Object.entries(records).flatMap(([key, forms])=>forms.map(form=>[
-        tokens(key,lang).join(''), tokens(form,lang).join(''),
-    ])),
-]));
+function aliasIndex(language, records) {
+    const joined = [], phrases = [];
+    for (const [key, variants] of Object.entries(records)) {
+        const left = tokens(key,language);
+        for (const variant of variants) {
+            const right = tokens(variant,language);
+            if (left.some(w=>protectedWords.test(w)) || right.some(w=>protectedWords.test(w))) continue;
+            // Preserve directional matches across spelling and spacing changes
+            // such as Nav-Rechner written as one German compound.
+            joined.push([left.join(''),right.join('')]);
+            if (left.length>1 || right.length>1) phrases.push([left,right],[right,left]);
+        }
+    }
+    return {joined, phrases:Map.groupBy(phrases, ([from])=>from[0])};
+}
+const entries = Object.fromEntries(Object.entries(aliases).map(([lang, records])=>[lang,aliasIndex(lang,records)]));
 
 function alias(want, got, language) {
-    return entries[language].some(([key, variant])=>{
+    return entries[language].joined.some(([key, variant])=>{
         if (want===key) return got===variant;
         if (language!=='de' || !compounds.has(key)) return false;
         return (want.startsWith(key) && got===variant+want.slice(key.length))
@@ -123,13 +134,21 @@ function wordMatch(want, got, language, similarity, vocab, previous) {
 }
 
 function spans(words) {
-    return words.map((_,i)=>Array.from({length:Math.min(5,words.length-i)},(_,k)=>words.slice(i,i+k+1).join('')));
+    return words.map((word,i)=>{
+        const choices=[word];
+        if (!protectedWords.test(word)) for (let k=i+1; k<Math.min(words.length,i+5); k++) {
+            if (protectedWords.test(words[k])) break;
+            choices.push(choices.at(-1)+words[k]);
+        }
+        return choices;
+    });
 }
 
 export function matchTranscript(text, transcript, language, similarity, vocab=emptyVocabulary) {
     const expected = tokens(text,language), heard = tokens(transcript,language);
     const edits=[], minor=[], matches=[];
     if (expected.length===heard.length && expected.every((w,i)=>w===heard[i])) return {edits,minor,matches};
+    const {phrases}=entries[language];
     const left=spans(expected), right=spans(heard);
     const rows=Array.from({length:expected.length+1},()=>Array(heard.length+1));
     rows[0][0]={cost:0};
@@ -144,6 +163,12 @@ export function matchTranscript(text, transcript, language, similarity, vocab=em
         if (j<heard.length) advance(0,1,'edit',100);
         if (i===expected.length || j===heard.length) continue;
         advance(1,1,'edit',100);
+        // Consume an entire listed phrase before pruning ordinary compounds.
+        // The two sides can share endpoints and have different word counts.
+        for (const [from,to] of phrases.get(expected[i]) ?? []) {
+            if (from.every((word,k)=>word===expected[i+k]) && to.every((word,k)=>word===heard[j+k]))
+                advance(from.length,to.length,'alias',0.1+(from.length+to.length-2)*0.01);
+        }
         for (const [a,want] of left[i].entries()) for (const [b,got] of right[j].entries()) {
             if (a && b && (expected[i]===heard[j] || expected[i+a]===heard[j+b])) continue;
             if (want===got) advance(a+1,b+1,a||b?'compound':'exact',a||b?0.02:0);

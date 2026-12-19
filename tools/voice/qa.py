@@ -39,6 +39,10 @@ def speech_seconds(wav):
     return round(count * 0.03, 2)
 
 
+def reference_windows(wav):
+    return [wav[i:i+WINDOW] for i in range(0, len(wav)-WINDOW+1, WINDOW)]
+
+
 def main():
     encoder = VoiceEncoder(device="cpu", verbose=False)
     recognizer = None
@@ -51,7 +55,7 @@ def main():
     @lru_cache(maxsize=64)
     def short_reference(path):
         wav, voice = reference(path)
-        windows = [wav[i:i+WINDOW] for i in range(0, len(wav)-WINDOW+1, WINDOW)]
+        windows = reference_windows(wav)
         if not windows:
             raise ValueError(f"Production reference needs two seconds of speech: {path}")
         scores = [float(encoder.embed_utterance(w) @ voice) for w in windows]
@@ -61,6 +65,11 @@ def main():
 
     for line in sys.stdin:
         job = json.loads(line)
+        if job.get("referenceOnly"):
+            with contextlib.redirect_stdout(sys.stderr):
+                usable = bool(reference_windows(samples(job["path"])))
+            print(json.dumps({"hasReferenceWindow": usable}), flush=True)
+            continue
         result = {}
         with contextlib.redirect_stdout(sys.stderr):
             if not job.get("acousticOnly"):

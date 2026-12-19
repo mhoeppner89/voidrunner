@@ -4,6 +4,7 @@ import {parseArgs} from 'node:util';
 import {atomic, author, digest, integer, lockJob, optionalJson, output, readJson, run, slug, writeJson} from './common.mjs';
 import {createClient} from './client.mjs';
 import {qaWorker} from './qa.mjs';
+import {lockedPick,publishReference} from './references.mjs';
 
 const {values, positionals:[speaker, choice]} = parseArgs({allowPositionals:true, options:{transcript:{type:'string'}}});
 const actor = (await readJson(join(author,'casting.json')))[slug(speaker)];
@@ -18,18 +19,16 @@ if(actor.language==='de'){
 }
 const base = join(output, 'auditions', speaker, take);
 const meta = await readJson(base + '.json');
-if (meta.sha256 && meta.sha256 !== digest(await readFile(base))) throw Error('Damaged chosen take');
-const locked=await optionalJson(join(author,'refs',speaker+'-calm.json'));
-if(locked?.take===take && !values.transcript && locked.sha256===digest(await readFile(join(author,'refs',speaker+'-calm.mp3')))){
-    const urgent=await optionalJson(join(author,'refs',speaker+'-urgent.json'));
-    if(!actor.urgent || urgent?.sha256===digest(await readFile(join(author,'refs',speaker+'-urgent.mp3')).catch(()=>Buffer.alloc(0)))){
-        console.log('Already locked',speaker,take);process.exit(0);
-    }
+const pickSha256 = digest(await readFile(base));
+if (meta.sha256 && meta.sha256 !== pickSha256) throw Error('Damaged chosen take');
+if(!values.transcript && await lockedPick(join(author,'refs',speaker+'-calm'),pickSha256) &&
+    (!actor.urgent || await lockedPick(join(author,'refs',speaker+'-urgent'),pickSha256))){
+    console.log('Already locked',speaker,take);process.exit(0);
 }
 const chosen = {path:base, text:values.transcript?.trim() || meta.text};
 const parent = join(output, 'reference-builds');
 await mkdir(parent, {recursive:true});
-const stage = join(parent, speaker + '-' + digest(JSON.stringify([chosen.text,meta.sha256,actor.referenceLines])).slice(0,12));
+const stage = join(parent, speaker + '-' + digest(JSON.stringify([chosen.text,pickSha256,actor.referenceLines])).slice(0,12));
 const duration = async path => Number((await run('ffprobe', ['-v','error','-show_entries','format=duration','-of','csv=p=0',path])).stdout.trim());
 const baseDuration = await duration(base);
 const wordCount = text => text.trim().split(/\s+/).length;
@@ -50,7 +49,7 @@ const qa = qaWorker();
 const results = [];
 async function candidate(label, text, ref, direction = '') {
     const path = join(stage, label + '.mp3');
-    const recipe = digest(JSON.stringify([text,ref.text,meta.sha256,direction]));
+    const recipe = digest(JSON.stringify([text,ref.text,pickSha256,direction]));
     const prior = await optionalJson(path+'.json');
     if(prior?.recipe!==recipe || prior.sha256!==digest(await readFile(path).catch(()=>Buffer.alloc(0)))){
         const bytes=await client.speech(direction+text,ref);
@@ -67,12 +66,9 @@ async function inspect(clip, ref) {
     return result;
 }
 async function publish(register, ref) {
-    const bytes = await readFile(ref.path);
     const stem = join(author,'refs',speaker + '-' + register);
-    await atomic(stem + '.mp3', bytes);
-    await writeJson(stem + '.json', {speaker, register, language:'en', take, text:ref.text,
-        duration:await duration(ref.path), sha256:digest(bytes),
-        ...(register==='urgent'?{chosenCandidate:basename(ref.path),similarityToCalm:ref.similarity}:{})});
+    await publishReference(stem, ref, {speaker, register, language:'en', take, pickSha256,
+        ...(register==='urgent'?{chosenCandidate:basename(ref.path),similarityToCalm:ref.similarity}:{})}, qa);
 }
 try {
     const parts = [chosen];
