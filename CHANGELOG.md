@@ -1,6 +1,6 @@
 ## 0.8.2tf — English patrols
 
-- Concord patrols now speak English, and so do many Alliance patrol calls.
+- Concord patrols now speak English, and so do some Alliance patrol calls.
 - Veteran pirates now speak English.
 
 ## 0.8.2te — English voices
