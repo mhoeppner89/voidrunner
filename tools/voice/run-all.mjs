@@ -3,7 +3,7 @@ import {join} from 'node:path';
 import {spawn,spawnSync} from 'node:child_process';
 import {author,output,root,lockJob,readJson,optionalJson,writeJson,reportPath} from './common.mjs';
 import {takesSettled} from './production-qa.mjs';
-import {Ledger} from './client.mjs';
+import {createClient,Ledger} from './client.mjs';
 import {actorOf,eligible,eligibleFor,englishProductionOrder,germanRegisters,lockGermanCast,productionOrder,withVoiceServices} from './cast-references.mjs';
 
 // Record only text that has reached main: every later rewrite of a recorded
@@ -34,9 +34,6 @@ const day=new Date().toISOString().slice(0,10);
 process.env.VOICE_RUN_DAY=day;
 const ledger=new Ledger();
 const startUsed=ledger.used(day);
-const batchUsed=()=>ledger.db.prepare('SELECT count(*) AS n FROM requests WHERE batch=?').get(ledger.batch).n;
-const full=()=>!onMain || new Date().toISOString().slice(0,10)!==day || ledger.used(day)>=ledger.cap ||
-    (Number.isFinite(ledger.batchCap) && batchUsed()>=ledger.batchCap);
 async function child(name,args=[]){
     const p=spawn(process.execPath,[join(root,'tools/voice',name+'.mjs'),...args],{stdio:'inherit'});
     await new Promise((ok,fail)=>{p.once('error',fail);p.once('exit',(code,signal)=>code===0?ok():fail(Error(name+' exited '+(signal??code))));});
@@ -60,20 +57,22 @@ async function progress(language,actors){
         counts[speaker]={done,held,pending:cues.length-done-held,attempts,references};
     }
     await writeJson(reportPath('progress',language),{day,dailyCap:ledger.cap,requestsUsedToday:ledger.used(day),
-        phaseRequests:batchUsed(),voices:counts});
+        phaseRequests:ledger.batchUsed(),voices:counts});
 }
 try{
+    const client=onMain && await createClient({ledger});
+    const full=()=>!onMain || client.full();
     try{
         await withVoiceServices(async services=>{
             for(const step of [lockGermanCast,germanRegisters]){
-                for(const v of voices){if(full())return; await step(v,cast[v],groups.get(v),services);}
+                for(const v of voices){if(await full())return; await step(v,cast[v],groups.get(v),services);}
             }
         });
     }catch(error){if(!/request cap reached/i.test(error.message))throw error;console.log(error.message);}
     if(onMain && voices.length)await child('generate',['--phase3','--cached-only','--language','de']);
-    if(!full() && voices.length)await child('generate',['--phase3','--language','de']);
-    for(const lead of leads)if(!full())await child('generate',['--speaker',lead,'--language','de']);
-    if(!full() && english.length)await child('generate',['--language','en',...english.flatMap(id=>['--speaker',id])]);
+    if(!await full() && voices.length)await child('generate',['--phase3','--language','de']);
+    for(const lead of leads)if(!await full())await child('generate',['--speaker',lead,'--language','de']);
+    if(!await full() && english.length)await child('generate',['--language','en',...english.flatMap(id=>['--speaker',id])]);
 }finally{
     try{
         const german=[...leads,...voices];
@@ -82,6 +81,6 @@ try{
         await child('package',leads.length?[]:['--phase3']);
         await progress('de',german);
         await progress('en',english);
-        console.log('UTC requests',ledger.used(day),'of',ledger.cap,'including',ledger.used(day)-startUsed,'this run');
+        console.log('UTC requests',ledger.used(day),'including',ledger.used(day)-startUsed,'this run');
     }finally{ledger.close();release();}
 }

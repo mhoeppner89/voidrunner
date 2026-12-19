@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {adventureScript, extract, makeLine, preservePoolIds} from '../../tools/voice/extract-script.mjs';
 import {author, readJson} from '../../tools/voice/common.mjs';
-import {Ledger} from '../../tools/voice/client.mjs';
+import {createClient, Ledger} from '../../tools/voice/client.mjs';
 
 test('adventure nodes preserve bilingual wording, variants and stable keys across text edits', () => {
     const sample={rin:{nodes:{ready:{text:{en:'Hi {callsign}.',de:'Hallo {callsign}.'},
@@ -67,8 +67,117 @@ test('separate clients share four slots and the batch ceiling, including across 
     assert.throws(()=>new Ledger(file,{cap:NaN}),/daily cap/);
 });
 
+const keyUrl='https://openrouter.ai/api/v1/key';
+const quotaResponse=remaining=>Response.json({data:{label:'private-account',
+    free_model_daily_requests:{used:1000-remaining,limit:1000,remaining}}});
+
+function mockVoice(t,quota) {
+    t.mock.property(process,'env',{OPENROUTER_API_KEY:'fixture-secret'});
+    const calls={checks:0,posts:0,logs:[]};
+    t.mock.method(console,'log',(...args)=>calls.logs.push(args));
+    t.mock.method(globalThis,'fetch',async(url,request)=>{
+        assert.equal(request.headers.Authorization,'Bearer fixture-secret');
+        if(url===keyUrl){
+            assert.equal(request.method,'GET');
+            assert.ok(request.signal);
+            return quota(++calls.checks);
+        }
+        assert.equal(url,'https://openrouter.ai/api/v1/audio/speech');
+        calls.posts++;
+        return new Response('ID3test',{headers:{'content-type':'audio/mpeg'}});
+    });
+    return calls;
+}
+
+function seededLedger(t,count,options={}) {
+    const ledger=new Ledger(':memory:',options);
+    t.after(()=>ledger.close());
+    ledger.db.prepare(`WITH RECURSIVE n(i) AS (VALUES(1) UNION ALL SELECT i+1 FROM n WHERE i<?)
+        INSERT INTO requests(day,batch,lease) SELECT ?, '', 0 FROM n`).run(count,new Date().toISOString().slice(0,10));
+    return ledger;
+}
+
+test('OpenRouter allows speech past 900 UTC attempts and keeps ten requests in reserve',async t=>{
+    const calls=mockVoice(t,()=>quotaResponse(11));
+    const ledger=seededLedger(t,900);
+    const client=await createClient({ledger});
+    assert.equal(await client.full(),false);
+    await client.speech('Last available take');
+    assert.equal(ledger.used(),901);
+    assert.equal(await client.full(),true);
+    await assert.rejects(client.speech('Over quota'),/OpenRouter.*cap reached/);
+    assert.equal(calls.posts,1);
+    assert.equal(calls.checks,1);
+    assert.equal(calls.logs.length,1);
+    assert.match(JSON.stringify(calls.logs),/OpenRouter/);
+    assert.doesNotMatch(JSON.stringify(calls.logs),/private-account|fixture-secret/);
+});
+
+test('concurrent requests share one refresh after 25 reservations',async t=>{
+    const calls=mockVoice(t,n=>quotaResponse(n===1?333:10));
+    const client=await createClient({file:':memory:'});
+    t.after(()=>client.close());
+    for(let i=0;i<25;i++)await client.speech('Take');
+    assert.equal(calls.checks,1);
+    await Promise.all(Array.from({length:4},()=>assert.rejects(client.speech('Over quota'),/OpenRouter/)));
+    assert.equal(calls.checks,2);
+    assert.equal(calls.posts,25);
+});
+
+test('a second connection counts live leases and reservations made during its key check',async t=>{
+    const pending=Promise.withResolvers();
+    const calls=mockVoice(t,n=>n===1?quotaResponse(12):pending.promise);
+    const dir=mkdtempSync(join(tmpdir(),'vr-voice-')), file=join(dir,'requests.sqlite');
+    const a=new Ledger(file), b=new Ledger(file);
+    t.after(()=>{a.close();b.close();rmSync(dir,{recursive:true,force:true});});
+    const first=await createClient({ledger:a});
+    const id=a.reserve();
+    const opening=createClient({ledger:b});
+    a.release(id);
+    await first.speech('Second reservation');
+    pending.resolve(quotaResponse(12));
+    const second=await opening;
+    assert.equal(await second.full(),true);
+    await assert.rejects(first.speech('Over quota'),/OpenRouter/);
+    assert.equal(calls.posts,1);
+});
+
+test('failed, timed out or missing key counters fall back to 900 UTC attempts without leaking details',async t=>{
+    const calls=mockVoice(t,n=>{
+        if(n===1)return new Response('private-account',{status:503});
+        if(n===2)throw new DOMException('private-account','TimeoutError');
+        return Response.json({data:{label:'private-account'}});
+    });
+    for(let i=0;i<3;i++){
+        const ledger=seededLedger(t,899,{cap:1000});
+        const client=await createClient({ledger});
+        await client.speech('Last fallback take');
+        assert.equal(await client.full(),true);
+        await assert.rejects(client.speech('Over quota'),/UTC daily/);
+    }
+    assert.equal(calls.posts,3);
+    assert.equal(calls.logs.length,3);
+    for(const log of calls.logs)assert.match(log.join(' '),/900.*fallback/);
+    assert.doesNotMatch(JSON.stringify(calls.logs),/private-account|fixture-secret/);
+});
+
+test('explicit UTC and batch caps still limit remote allowance',async t=>{
+    const calls=mockVoice(t,()=>quotaResponse(333));
+    process.env.VOICE_DAILY_CAP='1000';
+    const daily=await createClient({ledger:seededLedger(t,999)});
+    await daily.speech('Last UTC attempt');
+    await assert.rejects(daily.speech('Over quota'),/UTC daily/);
+    process.env.VOICE_BATCH='phase';
+    process.env.VOICE_BATCH_CAP='1';
+    const batch=await createClient({file:':memory:'});
+    t.after(()=>batch.close());
+    await batch.speech('Last batch attempt');
+    assert.equal(await batch.full(),true);
+    await assert.rejects(batch.speech('Over quota'),/batch/);
+    assert.equal(calls.posts,2);
+});
+
 test('TTS retries are metered and only successful MP3 responses are accepted', async t=>{
-    const {createClient} = await import('../../tools/voice/client.mjs');
     const {writeFileSync} = await import('node:fs');
     const dir=mkdtempSync(join(tmpdir(),'vr-voice-'));
     const keyFile=join(dir,'key'), file=join(dir,'requests.sqlite'), path=join(dir,'ref.mp3');
@@ -82,6 +191,7 @@ test('TTS retries are metered and only successful MP3 responses are accepted', a
     });
     const delays=[],statuses=[429,502,200,200,401];
     t.mock.method(globalThis,'fetch',async(url,request)=>{
+        if(url===keyUrl)return quotaResponse(333);
         assert.equal(url,'https://openrouter.ai/api/v1/audio/speech');
         assert.equal(request.headers.Authorization,'Bearer fixture');
         const body=JSON.parse(request.body);
