@@ -208,6 +208,14 @@ export const voiceManifest = {
     "speaker": "corin-noll",
     "context": "station"
   },
+  "corin-noll.ui.dialogueresponse.6": {
+    "file": "assets/audio/voice/en/corin-noll/ui.dialogueresponse.6.mp3",
+    "hash": "52c6a4f68307d05bfd6460d1dd807e2fa05d65b94fefedb74c63296b3c78642a",
+    "text": "What do you need?",
+    "duration": 1.018792,
+    "speaker": "corin-noll",
+    "context": "station"
+  },
   "corin-noll.worlddeeds.deed_lines.patron.assist.0": {
     "file": "assets/audio/voice/en/corin-noll/worlddeeds.deed_lines.patron.assist.0.mp3",
     "hash": "58a90438a23f986c0e94fc2e264962d621c0c0a53a6ef7ed1bfb12cf05146ed9",
@@ -1000,6 +1008,14 @@ export const voiceManifest = {
     "speaker": "lis-aru",
     "context": "station"
   },
+  "lis-aru.ui.dialogueresponse.6": {
+    "file": "assets/audio/voice/en/lis-aru/ui.dialogueresponse.6.mp3",
+    "hash": "52c6a4f68307d05bfd6460d1dd807e2fa05d65b94fefedb74c63296b3c78642a",
+    "text": "What do you need?",
+    "duration": 0.914292,
+    "speaker": "lis-aru",
+    "context": "station"
+  },
   "lis-aru.worlddeeds.deed_lines.patron.assist.0": {
     "file": "assets/audio/voice/en/lis-aru/worlddeeds.deed_lines.patron.assist.0.mp3",
     "hash": "58a90438a23f986c0e94fc2e264962d621c0c0a53a6ef7ed1bfb12cf05146ed9",
@@ -1480,6 +1496,14 @@ export const voiceManifest = {
     "speaker": "mara",
     "context": "station"
   },
+  "mara.ui.dialogueresponse.6": {
+    "file": "assets/audio/voice/en/mara/ui.dialogueresponse.6.mp3",
+    "hash": "52c6a4f68307d05bfd6460d1dd807e2fa05d65b94fefedb74c63296b3c78642a",
+    "text": "What do you need?",
+    "duration": 0.966542,
+    "speaker": "mara",
+    "context": "station"
+  },
   "mara.worlddeeds.deed_lines.family.assist.0": {
     "file": "assets/audio/voice/en/mara/worlddeeds.deed_lines.family.assist.0.mp3",
     "hash": "5a9f4415172db7e0b3495eb9bcce1bc024ceedfaf7aa43325fb0ead210807d20",
@@ -1733,6 +1757,14 @@ export const voiceManifest = {
     "hash": "00e23ebd59e342676020669aba21f5acc3f980fb233d828e71e50e69ad43fc1f",
     "text": "Back already? Your job's still open.",
     "duration": 2.403292,
+    "speaker": "mira-bas",
+    "context": "station"
+  },
+  "mira-bas.ui.dialogueresponse.6": {
+    "file": "assets/audio/voice/en/mira-bas/ui.dialogueresponse.6.mp3",
+    "hash": "52c6a4f68307d05bfd6460d1dd807e2fa05d65b94fefedb74c63296b3c78642a",
+    "text": "What do you need?",
+    "duration": 1.018792,
     "speaker": "mira-bas",
     "context": "station"
   },
@@ -2104,6 +2136,14 @@ export const voiceManifest = {
     "speaker": "oss-perrin",
     "context": "station"
   },
+  "oss-perrin.ui.dialogueresponse.6": {
+    "file": "assets/audio/voice/en/oss-perrin/ui.dialogueresponse.6.mp3",
+    "hash": "52c6a4f68307d05bfd6460d1dd807e2fa05d65b94fefedb74c63296b3c78642a",
+    "text": "What do you need?",
+    "duration": 0.966542,
+    "speaker": "oss-perrin",
+    "context": "station"
+  },
   "oss-perrin.worlddeeds.deed_lines.patron.assist.0": {
     "file": "assets/audio/voice/en/oss-perrin/worlddeeds.deed_lines.patron.assist.0.mp3",
     "hash": "58a90438a23f986c0e94fc2e264962d621c0c0a53a6ef7ed1bfb12cf05146ed9",
@@ -2189,6 +2229,14 @@ export const voiceManifest = {
     "hash": "00e23ebd59e342676020669aba21f5acc3f980fb233d828e71e50e69ad43fc1f",
     "text": "Back already? Your job's still open.",
     "duration": 2.351042,
+    "speaker": "ottil-veen",
+    "context": "station"
+  },
+  "ottil-veen.ui.dialogueresponse.6": {
+    "file": "assets/audio/voice/en/ottil-veen/ui.dialogueresponse.6.mp3",
+    "hash": "52c6a4f68307d05bfd6460d1dd807e2fa05d65b94fefedb74c63296b3c78642a",
+    "text": "What do you need?",
+    "duration": 0.966542,
     "speaker": "ottil-veen",
     "context": "station"
   },
@@ -2400,6 +2448,14 @@ export const voiceManifest = {
     "speaker": "paul",
     "context": "radio"
   },
+  "paul.game.tactical_lines.drive.1": {
+    "file": "assets/audio/voice/en/paul/game.tactical_lines.drive.1.mp3",
+    "hash": "5655259842a2ec1ff7a4a5794e1121d39967230dfb6e7c87d673468d1c098ba9",
+    "text": "Lost my burner!",
+    "duration": 1.489958,
+    "speaker": "paul",
+    "context": "radio"
+  },
   "paul.game.tactical_lines.drive.2": {
     "file": "assets/audio/voice/en/paul/game.tactical_lines.drive.2.mp3",
     "hash": "9bbd275d0162923442ed51a28efab039acae663609b707a0015443a4a941d2d6",
@@ -2456,11 +2512,35 @@ export const voiceManifest = {
     "speaker": "paul",
     "context": "radio"
   },
+  "paul.game.tactical_lines.kill.0": {
+    "file": "assets/audio/voice/en/paul/game.tactical_lines.kill.0.mp3",
+    "hash": "3e3ad79ed27bfc3974b7864bb6c2ca56c03b018c056294897d2952a6d1ad8358",
+    "text": "Splash one!",
+    "duration": 1.43675,
+    "speaker": "paul",
+    "context": "radio"
+  },
   "paul.game.tactical_lines.kill.1": {
     "file": "assets/audio/voice/en/paul/game.tactical_lines.kill.1.mp3",
     "hash": "d5bfd669a9a1a5f5cb48d52a860a4ef11997a98bda1c74512eac104b02701a5d",
     "text": "Scratch that one.",
     "duration": 1.149417,
+    "speaker": "paul",
+    "context": "radio"
+  },
+  "paul.game.tactical_lines.kill.2": {
+    "file": "assets/audio/voice/en/paul/game.tactical_lines.kill.2.mp3",
+    "hash": "8650668e34bae1aeb6d86a9fa4978f974bf9e297716876e8a1524865ae3978ae",
+    "text": "Got one. Moving on.",
+    "duration": 1.489958,
+    "speaker": "paul",
+    "context": "radio"
+  },
+  "paul.game.tactical_lines.spring.0": {
+    "file": "assets/audio/voice/en/paul/game.tactical_lines.spring.0.mp3",
+    "hash": "5707225d4b5150e4f523d34cfefd5ad9e25f994a6cad4f67ed196ff6879a0d43",
+    "text": "Now! Hit them!",
+    "duration": 1.567375,
     "speaker": "paul",
     "context": "radio"
   },
@@ -2493,6 +2573,14 @@ export const voiceManifest = {
     "hash": "5f2534d97108ab96e71219b7be90bde8c62313f398e0376c0eaaecbc475dd366",
     "text": "Check six. You've got company.",
     "duration": 2.168167,
+    "speaker": "paul",
+    "context": "radio"
+  },
+  "paul.game.tactical_lines.tail.2": {
+    "file": "assets/audio/voice/en/paul/game.tactical_lines.tail.2.mp3",
+    "hash": "fd0714cd6d4750459cd61b09eb64d72fe7fca2a5ce07f35a25dfd0616fc1bd8a",
+    "text": "Tail! Get off that line!",
+    "duration": 2.037542,
     "speaker": "paul",
     "context": "radio"
   },
@@ -2599,6 +2687,14 @@ export const voiceManifest = {
     "duration": 3.186958,
     "speaker": "paul",
     "context": "station"
+  },
+  "paul.tutorialruntime.applytutorialtransition.showpilotline.2": {
+    "file": "assets/audio/voice/en/paul/tutorialruntime.applytutorialtransition.showpilotline.2.mp3",
+    "hash": "110f753381880ed7cf9cedda7bba6e3eda4ec42bc9ef96f29cf6f4a9fbbebca4",
+    "text": "Mayday! Balors on my tail by the cruiser. I could use a hand!",
+    "duration": 4.075125,
+    "speaker": "paul",
+    "context": "radio"
   },
   "paul.tutorialruntime.hidingconversation.hidedebt": {
     "file": "assets/audio/voice/en/paul/tutorialruntime.hidingconversation.hidedebt.mp3",
@@ -2720,6 +2816,4414 @@ export const voiceManifest = {
     "speaker": "paul",
     "context": "radio"
   },
+  "pirate-novice-a.game.gold_demand_lines.0": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-game.gold_demand_lines.0.mp3",
+    "hash": "f58054ab9e15b6a3a377af0744fea65914635e53fa361f1f270a428391d22e50",
+    "text": "Jettison the gold and we all fly home. 9 seconds.",
+    "duration": 4.545333,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.game.gold_demand_lines.1": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-game.gold_demand_lines.1.mp3",
+    "hash": "efa475ce4b5474762593ea2a4fc58c5b28aba34aa08edcf7497b734f7f19458b",
+    "text": "We know what you sold. Drop the gold, keep the ship. 9 seconds.",
+    "duration": 5.851458,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.game.gold_demand_lines.2": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-game.gold_demand_lines.2.mp3",
+    "hash": "15ac8ced673d04026399229ed502f229ce175c1de08de1213db06463f881eb3a",
+    "text": "The syndicate wants its cut. Eject the gold or we take it off the wreck. 9 seconds.",
+    "duration": 6.45225,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.game.gold_demand_lines.3": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-game.gold_demand_lines.3.mp3",
+    "hash": "e85f35aedcec5996a4ec13d2ecdae8235f9d6ad73256e089214e74cc42d028fb",
+    "text": "Nice haul, miner. Leave the gold drifting and nothing gets scuffed. 9 seconds.",
+    "duration": 6.687375,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.game.mug_empty_lines.0": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-game.mug_empty_lines.0.mp3",
+    "hash": "ef3220460ac405d5e1bc891a4bfaea3d622d6d910b2676045ab861fae8b983cd",
+    "text": "Nothing worth taking. Clear off, spacer.",
+    "duration": 3.004083,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.game.mug_empty_lines.1": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-game.mug_empty_lines.1.mp3",
+    "hash": "d6b9c8205ca8ed40cc3c6480bced4834e4ae6ac28fd10ec7ed88a12df91b6f36",
+    "text": "An empty hold. Not worth the ammo — fly on.",
+    "duration": 3.9445,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.game.mug_empty_lines.2": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-game.mug_empty_lines.2.mp3",
+    "hash": "83bd7abb34158a0683d7583b34bc75db1204b0a42c0f0a5a1b855968c23ff5a2",
+    "text": "You are not worth our time. Go.",
+    "duration": 3.056333,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.game.mug_scare_lines.0": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-game.mug_scare_lines.0.mp3",
+    "hash": "6911a76e5f04e29eb7844a04131ab883985bb63526373c41954b4df7cb6832eb",
+    "text": "Forget it — this one fights. We will find easier prey.",
+    "duration": 4.493083,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.game.mug_scare_lines.1": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-game.mug_scare_lines.1.mp3",
+    "hash": "5d4857fc6d1fef73a3bbf1a57791ff7b520165b978cc4acca567a94060c69f1e",
+    "text": "Not worth the hull damage. Break off!",
+    "duration": 2.769,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.game.mug_scare_lines.2": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-game.mug_scare_lines.2.mp3",
+    "hash": "4dcd39c74c1c2b4363a0efa0c28b62be9646016c481ecb2e7f39fdc6558bd738",
+    "text": "They shoot back! Disengage, disengage!",
+    "duration": 3.578792,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.game.opportunity_empty_lines.0": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-game.opportunity_empty_lines.0.mp3",
+    "hash": "955ad565d7688c642183bd3dbb9001699d5149642981dedd12701620b5ea4b5c",
+    "text": "All that work for nothing? Get lost.",
+    "duration": 3.160833,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.game.opportunity_empty_lines.1": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-game.opportunity_empty_lines.1.mp3",
+    "hash": "31e00162fab34461210087dfddae44a205511672998805d4f0a803bd879eea9e",
+    "text": "An empty hold after all that effort. Clear off.",
+    "duration": 3.78775,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.game.opportunity_empty_lines.2": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-game.opportunity_empty_lines.2.mp3",
+    "hash": "c6e82745f2e53786363d93f6f735a6526252c99212546e2760553964c4a924cb",
+    "text": "All that work and nothing to show. Fly on.",
+    "duration": 4.022875,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.game.pirate_chase_lines.aggressive.0": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-game.pirate_chase_lines.aggressive.0.mp3",
+    "hash": "45f2236ee57c097652ec7d599f963919517149dbe2db9886c174d308e510547e",
+    "text": "Run and I'll burn your tail off. Hold course.",
+    "duration": 3.84,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.game.pirate_chase_lines.aggressive.1": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-game.pirate_chase_lines.aggressive.1.mp3",
+    "hash": "363ed08103b8248179c3b76c370a79dfb7235d919f7cf9a09089922a6b6d73a2",
+    "text": "Stop or I will shred you, freighter.",
+    "duration": 2.82125,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.game.search_lost_hostile_lines.0": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-game.search_lost_hostile_lines.0.mp3",
+    "hash": "9d2c4d5a42b5c07691a6e34f3ea7ffb5b483b9a70a346e167a449abfa25b1163",
+    "text": "Where'd you go? Rocks will not save you.",
+    "duration": 3.239208,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.game.search_lost_hostile_lines.1": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-game.search_lost_hostile_lines.1.mp3",
+    "hash": "543d40e4215dc66081fd1865041f266047683ecf49d769ff8a270604b1427abb",
+    "text": "Lost you for a second. I will find you again.",
+    "duration": 3.526542,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.game.search_lost_hostile_lines.2": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-game.search_lost_hostile_lines.2.mp3",
+    "hash": "dee403844a4939cbac85375c15e1cf7aedd0e8542d9928e2438497df2c121ec1",
+    "text": "Slipped away, did you? Not far enough.",
+    "duration": 3.369792,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.game.tactical_lines.cover.0": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-game.tactical_lines.cover.0.mp3",
+    "hash": "8a2abbf970265e03cf438e1b03969f37efb0204bd3ef2c917dc9ceca31b714aa",
+    "text": "Shields failing. Taking cover!",
+    "duration": 2.50775,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.game.tactical_lines.cover.1": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-game.tactical_lines.cover.1.mp3",
+    "hash": "cff203bcb2edc720cca323b5d71ba799af32d092446481b86ac14b7fec37a0a2",
+    "text": "Too hot! Ducking behind cover.",
+    "duration": 2.533875,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.game.tactical_lines.cover.2": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-game.tactical_lines.cover.2.mp3",
+    "hash": "704e86e3f60b9cfbd3ae146c0032fe950af9c45264566ccc6937d5e201e6b905",
+    "text": "Cover me. Shields won't hold.",
+    "duration": 2.220417,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.game.tactical_lines.drive.0": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-game.tactical_lines.drive.0.mp3",
+    "hash": "2c9dafa6c666fd6050983ee9db139924fdb94ed97bf196ede26b797e00cf409e",
+    "text": "Drive's hit. No boost!",
+    "duration": 2.115917,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.game.tactical_lines.drive.1": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-game.tactical_lines.drive.1.mp3",
+    "hash": "5655259842a2ec1ff7a4a5794e1121d39967230dfb6e7c87d673468d1c098ba9",
+    "text": "Lost my burner!",
+    "duration": 1.489958,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.game.tactical_lines.drive.2": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-game.tactical_lines.drive.2.mp3",
+    "hash": "9bbd275d0162923442ed51a28efab039acae663609b707a0015443a4a941d2d6",
+    "text": "Drive's limping. Still here.",
+    "duration": 2.220417,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.game.tactical_lines.flank.0": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-game.tactical_lines.flank.0.mp3",
+    "hash": "715714c2b2dfccf637de601b14c97d2cf9b274a96160d3cbe88b968bd50ecc97",
+    "text": "Going around. Keep them busy!",
+    "duration": 2.351042,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.game.tactical_lines.flank.1": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-game.tactical_lines.flank.1.mp3",
+    "hash": "601d522427323b24538cab387239826d4ed606c786de85135ef1671551365c79",
+    "text": "Draw their fire. I'll take the flank.",
+    "duration": 2.586125,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.game.tactical_lines.flank.2": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-game.tactical_lines.flank.2.mp3",
+    "hash": "2bb8550b6d1d427bf5e28efcb2ace9aab199bd0506c0c28ef7011451ab79d85d",
+    "text": "Stay on them. Coming in wide.",
+    "duration": 2.324917,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.game.tactical_lines.guns.0": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-game.tactical_lines.guns.0.mp3",
+    "hash": "1d696b2e5689db75a064cf3b086dd2accbe8487de55abf1f1abd91914e8cf8c6",
+    "text": "Port gun keeps cutting out.",
+    "duration": 1.933083,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.game.tactical_lines.guns.1": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-game.tactical_lines.guns.1.mp3",
+    "hash": "3651d134310dd8252078497e115ec0148a4a389002a4fb8e56f081b0a536b296",
+    "text": "Guns are skipping.",
+    "duration": 1.567375,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.game.tactical_lines.guns.2": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-game.tactical_lines.guns.2.mp3",
+    "hash": "bf26bc2fa8857df4b968cb322bb1432e5ce711a95cc76aafc337eac98f356ca4",
+    "text": "Half my bursts are blanks.",
+    "duration": 2.220417,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.game.tactical_lines.kill.0": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-game.tactical_lines.kill.0.mp3",
+    "hash": "3e3ad79ed27bfc3974b7864bb6c2ca56c03b018c056294897d2952a6d1ad8358",
+    "text": "Splash one!",
+    "duration": 1.3845,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.game.tactical_lines.kill.1": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-game.tactical_lines.kill.1.mp3",
+    "hash": "d5bfd669a9a1a5f5cb48d52a860a4ef11997a98bda1c74512eac104b02701a5d",
+    "text": "Scratch that one.",
+    "duration": 1.149417,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.game.tactical_lines.kill.2": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-game.tactical_lines.kill.2.mp3",
+    "hash": "8650668e34bae1aeb6d86a9fa4978f974bf9e297716876e8a1524865ae3978ae",
+    "text": "Got one. Moving on.",
+    "duration": 1.750208,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.game.tactical_lines.spring.0": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-game.tactical_lines.spring.0.mp3",
+    "hash": "5707225d4b5150e4f523d34cfefd5ad9e25f994a6cad4f67ed196ff6879a0d43",
+    "text": "Now! Hit them!",
+    "duration": 1.671833,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.game.tactical_lines.spring.1": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-game.tactical_lines.spring.1.mp3",
+    "hash": "6e8df49152dd2307422e1bbab4705ebfd63d368dff979173f140c84a1b8155b1",
+    "text": "There's our mark. Jump them!",
+    "duration": 2.168167,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.game.tactical_lines.spring.2": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-game.tactical_lines.spring.2.mp3",
+    "hash": "ac52367909fa872ef70fb08419c3e09a17543380b2bc81604e91ede40493e796",
+    "text": "Right on cue. Guns hot!",
+    "duration": 2.586125,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.game.updatedynamicencounters.saypilotline.0": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-game.updatedynamicencounters.saypilotline.0.mp3",
+    "hash": "a97d4a09329d8dcca873ad43955d839f79cf93fde0e3f1ead6e957981f2dd431",
+    "text": "Nothing worth the wait. Fly on, spacer.",
+    "duration": 3.343667,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.game.updatedynamicencounters.saypilotline.1": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-game.updatedynamicencounters.saypilotline.0.mp3",
+    "hash": "a97d4a09329d8dcca873ad43955d839f79cf93fde0e3f1ead6e957981f2dd431",
+    "text": "Nothing worth the wait. Fly on, spacer.",
+    "duration": 3.343667,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.pilots.pilot_lines.ace.gloat.1": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-pilots.pilot_lines.ace.gloat.1.mp3",
+    "hash": "ca2a3c21726e65f0c002f71995d7140646fe7eeef50fab29337e2bd75d4cf581",
+    "text": "You're coming apart.",
+    "duration": 1.619583,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.pilots.pilot_lines.ace.gloat.2": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-pilots.pilot_lines.ace.gloat.2.mp3",
+    "hash": "4a0ea4e5d66f5b1c0a46c23ae9b391d01adbed9eb6f368850bfb94232a78fa35",
+    "text": "I know every move you've got.",
+    "duration": 2.50775,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.pilots.pilot_lines.ace.taunt.0": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-pilots.pilot_lines.ace.taunt.0.mp3",
+    "hash": "319051ede80801ccaa3e9c524b7a9660a0e98f42bd9389d9beb9ff52f67131a6",
+    "text": "Too slow.",
+    "duration": 1.097167,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.pilots.pilot_lines.ace.taunt.1": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-pilots.pilot_lines.ace.taunt.1.mp3",
+    "hash": "52fb4fb44513ec50e5730b955b569cc68ea60f079af71a0ffe16f993ce32b67d",
+    "text": "Didn't see that one, did you?",
+    "duration": 1.671833,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.pilots.pilot_lines.aggressive.cargo.0": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-pilots.pilot_lines.aggressive.cargo.0.mp3",
+    "hash": "be277e115b9a87ff2d13ab27afd19c522331518c83d6cf8c7a619f2804c422da",
+    "text": "That hold's coming with me.",
+    "duration": 2.089958,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.pilots.pilot_lines.aggressive.cargo.1": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-pilots.pilot_lines.aggressive.cargo.1.mp3",
+    "hash": "59d3ed5fb0fcc3e6044ffac1094e3894f2aba3b6f05be618c56a1cc2d7e993a9",
+    "text": "Nice hold. Shame about the pilot.",
+    "duration": 2.533875,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.pilots.pilot_lines.aggressive.cargo.2": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-pilots.pilot_lines.aggressive.cargo.2.mp3",
+    "hash": "4f4442daefef46d9b3ae8a7b23c8ae2b0f9f395ba282471f287b1bbf366f471e",
+    "text": "Your haul is my retirement fund.",
+    "duration": 3.108583,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.pilots.pilot_lines.aggressive.case.0": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-pilots.pilot_lines.aggressive.case.0.mp3",
+    "hash": "06f0459bf5940549dceef41d8c5290a73fe0ed0ee9f3151fd19541b7c99f57e4",
+    "text": "Whatever's in that case, it's mine.",
+    "duration": 2.8735,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.pilots.pilot_lines.aggressive.case.1": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-pilots.pilot_lines.aggressive.case.1.mp3",
+    "hash": "6c00e0d3cd723f66dc1e360fcae433b08697179a18061909cf973d0e58ef9452",
+    "text": "Hand over the case and I might let you keep the ship.",
+    "duration": 3.526542,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.pilots.pilot_lines.aggressive.case.2": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-pilots.pilot_lines.aggressive.case.2.mp3",
+    "hash": "fb3e6e9ffba0419ee8137e6f3a2f8c1ced387b41b8c9b3bd25ad0b735e63b242",
+    "text": "Everyone wants that case. I'm the one taking it.",
+    "duration": 3.604917,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.pilots.pilot_lines.aggressive.contact.2": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-pilots.pilot_lines.aggressive.contact.2.mp3",
+    "hash": "d1e46b3f5ed82d80fb9499798a966509543f8433ea9488cb5a678869cc4c7472",
+    "text": "Don't bother running — it just makes this fun.",
+    "duration": 3.239208,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.pilots.pilot_lines.aggressive.contact.3": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-pilots.pilot_lines.aggressive.contact.3.mp3",
+    "hash": "68b96b23f71c10e2879b1272a9ac692c0d4abcdcd3f525b460cb910c290f3dc2",
+    "text": "There you are.",
+    "duration": 1.201958,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.pilots.pilot_lines.aggressive.deference.0": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-pilots.pilot_lines.aggressive.deference.0.mp3",
+    "hash": "1dd247e61e02362db36ef9570976fd3432bd3204f873d6dd385976c0e5700685",
+    "text": "You again. Not today.",
+    "duration": 2.324917,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.pilots.pilot_lines.aggressive.deference.1": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-pilots.pilot_lines.aggressive.deference.1.mp3",
+    "hash": "7e01b2818fdfe8d75939eede21ef9e7a7b6e98a82a2a86e1cd98a26a611a8357",
+    "text": "We both know how this ends. I'm leaving.",
+    "duration": 2.925708,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.pilots.pilot_lines.aggressive.deference.2": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-pilots.pilot_lines.aggressive.deference.2.mp3",
+    "hash": "48cace732cf0fad46fd2b2fe78e6fb12b2ba3a8e723531b384dae02d09c2c745",
+    "text": "I remember you. Best for both of us if I go.",
+    "duration": 3.369792,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.pilots.pilot_lines.aggressive.ejection.0": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-pilots.pilot_lines.aggressive.ejection.0.mp3",
+    "hash": "f4c2c4acaa74135922fd3c30282d9f6ddd0003004f22215c849367794db8ea9e",
+    "text": "Damn it! Punching out!",
+    "duration": 1.802458,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.pilots.pilot_lines.aggressive.ejection.1": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-pilots.pilot_lines.aggressive.ejection.1.mp3",
+    "hash": "b13574e2e00d9620510876e059d001cfa7e0eafe2cb4607cc3e83595db985da1",
+    "text": "I'm bailing. Damn you!",
+    "duration": 2.272667,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.pilots.pilot_lines.aggressive.gloat.0": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-pilots.pilot_lines.aggressive.gloat.0.mp3",
+    "hash": "13f408ef84aca227ae2a2abad621b27577f9f9d8e17e9d21e5b14e46a8b070c1",
+    "text": "Panicking yet?",
+    "duration": 1.201958,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.pilots.pilot_lines.aggressive.gloat.2": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-pilots.pilot_lines.aggressive.gloat.2.mp3",
+    "hash": "1934984ec8bc6bca7274db37604d3c4e3ce910f5186c8cc84e412127299c49ef",
+    "text": "Your ship's gonna sell nice.",
+    "duration": 2.272667,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.pilots.pilot_lines.aggressive.greet.0": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-pilots.pilot_lines.aggressive.greet.0.mp3",
+    "hash": "e813131b2e5ff1fe3371b36c451ba4cccb978477513d67d62177aa91b1224c2b",
+    "text": "Keep your distance and we get along fine.",
+    "duration": 2.82125,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.pilots.pilot_lines.aggressive.greet.1": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-pilots.pilot_lines.aggressive.greet.1.mp3",
+    "hash": "d8d5cd17386639b650c1758e67deb112e5bceb421248fd7524c33fa06b13b99d",
+    "text": "Just passing. Do not give me a reason.",
+    "duration": 2.82125,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.pilots.pilot_lines.aggressive.greet.2": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-pilots.pilot_lines.aggressive.greet.2.mp3",
+    "hash": "df6d3712af527d7901c572e73db5a0724ce8fc07da4915d4ab2e096adaa482b4",
+    "text": "You are in my lane, spacer. Move along.",
+    "duration": 3.108583,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.pilots.pilot_lines.aggressive.plead.0": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-pilots.pilot_lines.aggressive.plead.0.mp3",
+    "hash": "fa4c35b2111afe06310a9f8176629c39ae2175df00de61fd650f408a64e487ca",
+    "text": "Don't! I'm done!",
+    "duration": 1.697958,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.pilots.pilot_lines.aggressive.plead.1": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-pilots.pilot_lines.aggressive.plead.1.mp3",
+    "hash": "d48d86fac8520b7980f07c0ff54f2c3520d07a48ff37570efd4cf8c2addd557d",
+    "text": "Hold fire! I gave up!",
+    "duration": 2.220417,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.pilots.pilot_lines.aggressive.plead.2": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-pilots.pilot_lines.aggressive.plead.2.mp3",
+    "hash": "bfdf5e20e884e7edf58997acfb558769aa88179867a856f74cce0198b6abd94c",
+    "text": "You won. That's enough — let me live.",
+    "duration": 3.343667,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.pilots.pilot_lines.aggressive.pressed.0": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-pilots.pilot_lines.aggressive.pressed.0.mp3",
+    "hash": "8e1dc9fa7ebbc31da27c858bb199f79e0a6ec01dbb5aa3ce6c42594021595a0f",
+    "text": "Is that all you've got?",
+    "duration": 1.515125,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.pilots.pilot_lines.aggressive.pressed.3": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-pilots.pilot_lines.aggressive.pressed.3.mp3",
+    "hash": "dafe08e9d48361624cd25b3e1efcaae9b0565f3e5c2583d99a83418259abc9d5",
+    "text": "Now I'm angry.",
+    "duration": 1.750208,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.pilots.pilot_lines.aggressive.proximity.1": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-pilots.pilot_lines.aggressive.proximity.1.mp3",
+    "hash": "dbaa756a73f5cbb68bb5e60a12cca443ba289d5b55f121c699ec6602a5e50d7f",
+    "text": "Closer. Come on.",
+    "duration": 1.489958,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.pilots.pilot_lines.aggressive.rank.0": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-pilots.pilot_lines.aggressive.rank.0.mp3",
+    "hash": "9608cb5f14406c451f51c28d2a22bdc3fc7aa5b87a06b320765bacb015a160e0",
+    "text": "So you're the famous one. Huh.",
+    "duration": 2.586125,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.pilots.pilot_lines.aggressive.rank.1": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-pilots.pilot_lines.aggressive.rank.1.mp3",
+    "hash": "244d3f2325aab7b7bc4ed46fea6115e6d19f00f963fe13676989133ed667e78e",
+    "text": "Big name. Small ship.",
+    "duration": 2.351042,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.pilots.pilot_lines.aggressive.rank.2": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-pilots.pilot_lines.aggressive.rank.2.mp3",
+    "hash": "fb2dfafe38262f37e0b3d4e91e5bbc40228f5b1b56b7059b1a6f61346dbcff8d",
+    "text": "Heard about you. Not impressed.",
+    "duration": 2.403292,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.pilots.pilot_lines.aggressive.surrender.eject.0": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-pilots.pilot_lines.aggressive.surrender.eject.0.mp3",
+    "hash": "fbf911c820fd4e20b4d5ff699206eba45af414418aa9393ec16b83c523da4ce5",
+    "text": "Fine! Cargo's out. Take it!",
+    "duration": 2.533875,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.pilots.pilot_lines.aggressive.surrender.eject.1": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-pilots.pilot_lines.aggressive.surrender.eject.1.mp3",
+    "hash": "f9d9bbe12e8444fbfca4b2fa6154c692dcb1be557252e68d60444f59eb0d4b3e",
+    "text": "Take the damn cargo! We're done!",
+    "duration": 2.742875,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.pilots.pilot_lines.aggressive.surrender.flee.0": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-pilots.pilot_lines.aggressive.surrender.flee.0.mp3",
+    "hash": "bb639aef097ff113d364d6030502b39054abca7b86138476a1707a8136423925",
+    "text": "Forget it! I'm gone!",
+    "duration": 2.089958,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.pilots.pilot_lines.aggressive.surrender.flee.1": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-pilots.pilot_lines.aggressive.surrender.flee.1.mp3",
+    "hash": "2f553afc639fcd2f15b34818b3c843670dfb9f281bfcd41e7c0b0e23b76dd857",
+    "text": "You win this one. I'm out!",
+    "duration": 2.272667,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.pilots.pilot_lines.aggressive.surrender.pay.0": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-pilots.pilot_lines.aggressive.surrender.pay.0.mp3",
+    "hash": "b92ec774b91086d199fec02efff623eb870c3b6fad9873b59cff0f9f0a6ee691",
+    "text": "Fine! Credits sent. We're done!",
+    "duration": 2.925708,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.pilots.pilot_lines.aggressive.surrender.pay.1": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-pilots.pilot_lines.aggressive.surrender.pay.1.mp3",
+    "hash": "02d3d75a259af262ae8790c6455fba5c807f0be6fe460cde0d1f92b90bc5e3ad",
+    "text": "Take the money and back off!",
+    "duration": 2.089958,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.pilots.pilot_lines.aggressive.threat.0": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-pilots.pilot_lines.aggressive.threat.0.mp3",
+    "hash": "0551d4e062bd95d6e55cba2d73e4495b3bab7129fd51c348e4fb30bb2362475b",
+    "text": "You're mine.",
+    "duration": 1.515125,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.pilots.pilot_lines.aggressive.threat.2": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-pilots.pilot_lines.aggressive.threat.2.mp3",
+    "hash": "227aef8ff9cae520ef47eb7ba1d04be19a4e2dc94941db0ec4e70c4ccd817c3e",
+    "text": "You're not getting away.",
+    "duration": 1.671833,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.pilots.pilot_lines.aggressive.wary.0": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-pilots.pilot_lines.aggressive.wary.0.mp3",
+    "hash": "06fbaf33e48f176be11b4258068f8f4826ba133d598acdf8ccc4bbd8c29bedeb",
+    "text": "Last time you got lucky. Luck runs out.",
+    "duration": 3.343667,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.pilots.pilot_lines.aggressive.wary.1": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-pilots.pilot_lines.aggressive.wary.1.mp3",
+    "hash": "6f10f0c0bcac5aebf83a938716d5cb74e93d40c327c2c4f7cbec624933b3794d",
+    "text": "You think I'd let you close twice?",
+    "duration": 2.351042,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.pilots.pilot_lines.aggressive.wary.2": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-pilots.pilot_lines.aggressive.wary.2.mp3",
+    "hash": "e6d07963ce7d1d2a8c369b2e80c3d07d2fe4c43c2e27e47ea6a14a1ead44b72c",
+    "text": "I learned from you. Now deal with it.",
+    "duration": 2.4555,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.worlddeeds.deed_lines.pirate.assist.0": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-worlddeeds.deed_lines.pirate.assist.0.mp3",
+    "hash": "99a711405ccb79eebd70f79a4c837b090c40b31eebaa13b88dc5eaf997f47cdf",
+    "text": "Where are your patrol friends now?",
+    "duration": 2.403292,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.worlddeeds.deed_lines.pirate.rescue.0": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-worlddeeds.deed_lines.pirate.rescue.0.mp3",
+    "hash": "3d91096ae169446d4379555a9c8a53e78555ab9b84504019ab0ab542a163735b",
+    "text": "You spoiled our last catch!",
+    "duration": 2.272667,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.worlddeeds.deed_lines.pirate.rival.0": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-worlddeeds.deed_lines.pirate.rival.0.mp3",
+    "hash": "7a3adc5de22eadefdd1526c052cabf544e680a8b79d216f766cbee80d21a3bcc",
+    "text": "You killed my wingmate. I owe you one.",
+    "duration": 3.239208,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.worlddeeds.deed_lines.pirate.rival.1": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-worlddeeds.deed_lines.pirate.rival.1.mp3",
+    "hash": "da6bfc4d5cda56aa27d6eb8f6c7f90440ee81ba31c46138eb3371d650c69e190",
+    "text": "Oh hell. You’re the one who killed my friend.",
+    "duration": 3.369792,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.worlddeeds.deed_lines.pirate.warrant.0": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-worlddeeds.deed_lines.pirate.warrant.0.mp3",
+    "hash": "afa01eec9960e64c3a860fba6b6621fee78ed9ecee35d1d7773de0edf06b5c6b",
+    "text": "You got lucky on that last hunt.",
+    "duration": 2.324917,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.worlddeeds.deed_lines.pirate.warrant.1": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-worlddeeds.deed_lines.pirate.warrant.1.mp3",
+    "hash": "113c3264f2b30a1e8b133755452126f3e71b86badd184fd4191b909cd0c37415",
+    "text": "You took one of ours. Try me.",
+    "duration": 2.638375,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-b.game.gold_demand_lines.0": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-game.gold_demand_lines.0.mp3",
+    "hash": "f58054ab9e15b6a3a377af0744fea65914635e53fa361f1f270a428391d22e50",
+    "text": "Jettison the gold and we all fly home. 9 seconds.",
+    "duration": 3.99675,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.game.gold_demand_lines.1": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-game.gold_demand_lines.1.mp3",
+    "hash": "efa475ce4b5474762593ea2a4fc58c5b28aba34aa08edcf7497b734f7f19458b",
+    "text": "We know what you sold. Drop the gold, keep the ship. 9 seconds.",
+    "duration": 5.093875,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.game.gold_demand_lines.2": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-game.gold_demand_lines.2.mp3",
+    "hash": "15ac8ced673d04026399229ed502f229ce175c1de08de1213db06463f881eb3a",
+    "text": "The syndicate wants its cut. Eject the gold or we take it off the wreck. 9 seconds.",
+    "duration": 6.112667,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.game.gold_demand_lines.3": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-game.gold_demand_lines.3.mp3",
+    "hash": "e85f35aedcec5996a4ec13d2ecdae8235f9d6ad73256e089214e74cc42d028fb",
+    "text": "Nice haul, miner. Leave the gold drifting and nothing gets scuffed. 9 seconds.",
+    "duration": 5.668583,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.game.mug_empty_lines.0": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-game.mug_empty_lines.0.mp3",
+    "hash": "ef3220460ac405d5e1bc891a4bfaea3d622d6d910b2676045ab861fae8b983cd",
+    "text": "Nothing worth taking. Clear off, spacer.",
+    "duration": 3.056333,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.game.mug_empty_lines.1": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-game.mug_empty_lines.1.mp3",
+    "hash": "d6b9c8205ca8ed40cc3c6480bced4834e4ae6ac28fd10ec7ed88a12df91b6f36",
+    "text": "An empty hold. Not worth the ammo — fly on.",
+    "duration": 3.526542,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.game.mug_empty_lines.2": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-game.mug_empty_lines.2.mp3",
+    "hash": "83bd7abb34158a0683d7583b34bc75db1204b0a42c0f0a5a1b855968c23ff5a2",
+    "text": "You are not worth our time. Go.",
+    "duration": 2.586125,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.game.mug_scare_lines.0": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-game.mug_scare_lines.0.mp3",
+    "hash": "6911a76e5f04e29eb7844a04131ab883985bb63526373c41954b4df7cb6832eb",
+    "text": "Forget it — this one fights. We will find easier prey.",
+    "duration": 4.127375,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.game.mug_scare_lines.1": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-game.mug_scare_lines.1.mp3",
+    "hash": "5d4857fc6d1fef73a3bbf1a57791ff7b520165b978cc4acca567a94060c69f1e",
+    "text": "Not worth the hull damage. Break off!",
+    "duration": 2.638375,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.game.mug_scare_lines.2": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-game.mug_scare_lines.2.mp3",
+    "hash": "4dcd39c74c1c2b4363a0efa0c28b62be9646016c481ecb2e7f39fdc6558bd738",
+    "text": "They shoot back! Disengage, disengage!",
+    "duration": 3.160833,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.game.opportunity_empty_lines.0": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-game.opportunity_empty_lines.0.mp3",
+    "hash": "955ad565d7688c642183bd3dbb9001699d5149642981dedd12701620b5ea4b5c",
+    "text": "All that work for nothing? Get lost.",
+    "duration": 3.004083,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.game.opportunity_empty_lines.1": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-game.opportunity_empty_lines.1.mp3",
+    "hash": "31e00162fab34461210087dfddae44a205511672998805d4f0a803bd879eea9e",
+    "text": "An empty hold after all that effort. Clear off.",
+    "duration": 3.604917,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.game.opportunity_empty_lines.2": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-game.opportunity_empty_lines.2.mp3",
+    "hash": "c6e82745f2e53786363d93f6f735a6526252c99212546e2760553964c4a924cb",
+    "text": "All that work and nothing to show. Fly on.",
+    "duration": 3.422042,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.game.pirate_chase_lines.flamboyant.0": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-game.pirate_chase_lines.flamboyant.0.mp3",
+    "hash": "da4fe1f7228f4a03ca9cafa8d38adc53b0f0c05c8ef6c2d57ddfa9f6a89d7a59",
+    "text": "Hold still, darling. This won't take long.",
+    "duration": 2.4555,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.game.pirate_chase_lines.flamboyant.1": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-game.pirate_chase_lines.flamboyant.1.mp3",
+    "hash": "8b5b2fe38943c410f5f64d87ed1805c71b58c5a64ce6e23185b23091821a73cb",
+    "text": "Do not make me work for it, freighter.",
+    "duration": 2.324917,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.game.search_lost_hostile_lines.0": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-game.search_lost_hostile_lines.0.mp3",
+    "hash": "9d2c4d5a42b5c07691a6e34f3ea7ffb5b483b9a70a346e167a449abfa25b1163",
+    "text": "Where'd you go? Rocks will not save you.",
+    "duration": 3.056333,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.game.search_lost_hostile_lines.1": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-game.search_lost_hostile_lines.1.mp3",
+    "hash": "543d40e4215dc66081fd1865041f266047683ecf49d769ff8a270604b1427abb",
+    "text": "Lost you for a second. I will find you again.",
+    "duration": 3.343667,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.game.search_lost_hostile_lines.2": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-game.search_lost_hostile_lines.2.mp3",
+    "hash": "dee403844a4939cbac85375c15e1cf7aedd0e8542d9928e2438497df2c121ec1",
+    "text": "Slipped away, did you? Not far enough.",
+    "duration": 3.108583,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.game.tactical_lines.cover.0": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-game.tactical_lines.cover.0.mp3",
+    "hash": "8a2abbf970265e03cf438e1b03969f37efb0204bd3ef2c917dc9ceca31b714aa",
+    "text": "Shields failing. Taking cover!",
+    "duration": 2.50775,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.game.tactical_lines.cover.1": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-game.tactical_lines.cover.1.mp3",
+    "hash": "cff203bcb2edc720cca323b5d71ba799af32d092446481b86ac14b7fec37a0a2",
+    "text": "Too hot! Ducking behind cover.",
+    "duration": 2.403292,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.game.tactical_lines.cover.2": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-game.tactical_lines.cover.2.mp3",
+    "hash": "704e86e3f60b9cfbd3ae146c0032fe950af9c45264566ccc6937d5e201e6b905",
+    "text": "Cover me. Shields won't hold.",
+    "duration": 2.115917,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.game.tactical_lines.drive.0": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-game.tactical_lines.drive.0.mp3",
+    "hash": "2c9dafa6c666fd6050983ee9db139924fdb94ed97bf196ede26b797e00cf409e",
+    "text": "Drive's hit. No boost!",
+    "duration": 2.089958,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.game.tactical_lines.drive.1": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-game.tactical_lines.drive.1.mp3",
+    "hash": "5655259842a2ec1ff7a4a5794e1121d39967230dfb6e7c87d673468d1c098ba9",
+    "text": "Lost my burner!",
+    "duration": 1.619583,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.game.tactical_lines.drive.2": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-game.tactical_lines.drive.2.mp3",
+    "hash": "9bbd275d0162923442ed51a28efab039acae663609b707a0015443a4a941d2d6",
+    "text": "Drive's limping. Still here.",
+    "duration": 2.168167,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.game.tactical_lines.flank.0": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-game.tactical_lines.flank.0.mp3",
+    "hash": "715714c2b2dfccf637de601b14c97d2cf9b274a96160d3cbe88b968bd50ecc97",
+    "text": "Going around. Keep them busy!",
+    "duration": 2.115917,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.game.tactical_lines.flank.1": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-game.tactical_lines.flank.1.mp3",
+    "hash": "601d522427323b24538cab387239826d4ed606c786de85135ef1671551365c79",
+    "text": "Draw their fire. I'll take the flank.",
+    "duration": 2.324917,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.game.tactical_lines.flank.2": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-game.tactical_lines.flank.2.mp3",
+    "hash": "2bb8550b6d1d427bf5e28efcb2ace9aab199bd0506c0c28ef7011451ab79d85d",
+    "text": "Stay on them. Coming in wide.",
+    "duration": 2.220417,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.game.tactical_lines.guns.0": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-game.tactical_lines.guns.0.mp3",
+    "hash": "1d696b2e5689db75a064cf3b086dd2accbe8487de55abf1f1abd91914e8cf8c6",
+    "text": "Port gun keeps cutting out.",
+    "duration": 1.750208,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.game.tactical_lines.guns.1": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-game.tactical_lines.guns.1.mp3",
+    "hash": "3651d134310dd8252078497e115ec0148a4a389002a4fb8e56f081b0a536b296",
+    "text": "Guns are skipping.",
+    "duration": 1.33225,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.game.tactical_lines.guns.2": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-game.tactical_lines.guns.2.mp3",
+    "hash": "bf26bc2fa8857df4b968cb322bb1432e5ce711a95cc76aafc337eac98f356ca4",
+    "text": "Half my bursts are blanks.",
+    "duration": 2.037542,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.game.tactical_lines.kill.0": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-game.tactical_lines.kill.0.mp3",
+    "hash": "3e3ad79ed27bfc3974b7864bb6c2ca56c03b018c056294897d2952a6d1ad8358",
+    "text": "Splash one!",
+    "duration": 1.28,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.game.tactical_lines.kill.1": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-game.tactical_lines.kill.1.mp3",
+    "hash": "d5bfd669a9a1a5f5cb48d52a860a4ef11997a98bda1c74512eac104b02701a5d",
+    "text": "Scratch that one.",
+    "duration": 1.149417,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.game.tactical_lines.kill.2": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-game.tactical_lines.kill.2.mp3",
+    "hash": "8650668e34bae1aeb6d86a9fa4978f974bf9e297716876e8a1524865ae3978ae",
+    "text": "Got one. Moving on.",
+    "duration": 1.671833,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.game.tactical_lines.spring.0": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-game.tactical_lines.spring.0.mp3",
+    "hash": "5707225d4b5150e4f523d34cfefd5ad9e25f994a6cad4f67ed196ff6879a0d43",
+    "text": "Now! Hit them!",
+    "duration": 1.619583,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.game.tactical_lines.spring.1": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-game.tactical_lines.spring.1.mp3",
+    "hash": "6e8df49152dd2307422e1bbab4705ebfd63d368dff979173f140c84a1b8155b1",
+    "text": "There's our mark. Jump them!",
+    "duration": 2.037542,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.game.tactical_lines.spring.2": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-game.tactical_lines.spring.2.mp3",
+    "hash": "ac52367909fa872ef70fb08419c3e09a17543380b2bc81604e91ede40493e796",
+    "text": "Right on cue. Guns hot!",
+    "duration": 2.272667,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.game.updatedynamicencounters.saypilotline.0": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-game.updatedynamicencounters.saypilotline.0.mp3",
+    "hash": "a97d4a09329d8dcca873ad43955d839f79cf93fde0e3f1ead6e957981f2dd431",
+    "text": "Nothing worth the wait. Fly on, spacer.",
+    "duration": 3.056333,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.game.updatedynamicencounters.saypilotline.1": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-game.updatedynamicencounters.saypilotline.0.mp3",
+    "hash": "a97d4a09329d8dcca873ad43955d839f79cf93fde0e3f1ead6e957981f2dd431",
+    "text": "Nothing worth the wait. Fly on, spacer.",
+    "duration": 3.056333,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.pilots.pilot_lines.ace.gloat.1": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-pilots.pilot_lines.ace.gloat.1.mp3",
+    "hash": "ca2a3c21726e65f0c002f71995d7140646fe7eeef50fab29337e2bd75d4cf581",
+    "text": "You're coming apart.",
+    "duration": 1.515125,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.pilots.pilot_lines.ace.gloat.2": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-pilots.pilot_lines.ace.gloat.2.mp3",
+    "hash": "4a0ea4e5d66f5b1c0a46c23ae9b391d01adbed9eb6f368850bfb94232a78fa35",
+    "text": "I know every move you've got.",
+    "duration": 2.351042,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.pilots.pilot_lines.ace.taunt.0": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-pilots.pilot_lines.ace.taunt.0.mp3",
+    "hash": "319051ede80801ccaa3e9c524b7a9660a0e98f42bd9389d9beb9ff52f67131a6",
+    "text": "Too slow.",
+    "duration": 1.071042,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.pilots.pilot_lines.ace.taunt.1": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-pilots.pilot_lines.ace.taunt.1.mp3",
+    "hash": "52fb4fb44513ec50e5730b955b569cc68ea60f079af71a0ffe16f993ce32b67d",
+    "text": "Didn't see that one, did you?",
+    "duration": 1.671833,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.pilots.pilot_lines.flamboyant.cargo.0": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-pilots.pilot_lines.flamboyant.cargo.0.mp3",
+    "hash": "83c0a102f6f77b16e5a185368d845c4be9a96521e19e4d1dc8246485ce01ebca",
+    "text": "I do love a target with a full hold.",
+    "duration": 2.769,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.pilots.pilot_lines.flamboyant.cargo.1": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-pilots.pilot_lines.flamboyant.cargo.1.mp3",
+    "hash": "99195047c22fcf9f0f1631fd86d63e1e382c174ef34e4b9833297f433d1b4cda",
+    "text": "That cargo of yours? Consider it a gift to me.",
+    "duration": 3.474292,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.pilots.pilot_lines.flamboyant.cargo.2": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-pilots.pilot_lines.flamboyant.cargo.2.mp3",
+    "hash": "d32bba51b45ae917dacd10b2288d3c371b8bd6f9a5ff98d04a9b5d29cf792122",
+    "text": "You haul, I take. It's the natural order.",
+    "duration": 3.186958,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.pilots.pilot_lines.flamboyant.case.0": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-pilots.pilot_lines.flamboyant.case.0.mp3",
+    "hash": "87f9ce0e78824d5146027205e1367b46dcb444a9161c653888eefb2d63f256b2",
+    "text": "Ooh, a little case. For me?",
+    "duration": 2.82125,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.pilots.pilot_lines.flamboyant.case.1": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-pilots.pilot_lines.flamboyant.case.1.mp3",
+    "hash": "e7d7d6b94e2ba2ec2e2c341decb8271fe3a05c00629a62e439b6ea32eecd4075",
+    "text": "Pretty case. I'll take it.",
+    "duration": 1.854708,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.pilots.pilot_lines.flamboyant.case.2": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-pilots.pilot_lines.flamboyant.case.2.mp3",
+    "hash": "c1db883aa75d10907b8c91854b4afbc12c2294c0350d044908451c7edd279111",
+    "text": "I'll take the case and leave you a story to tell.",
+    "duration": 3.160833,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.pilots.pilot_lines.flamboyant.contact.0": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-pilots.pilot_lines.flamboyant.contact.0.mp3",
+    "hash": "3cca3e54c6d3d452ca50f810ec1f20c25ddcfd03624ad64582e96e105c7d6117",
+    "text": "Oh, a new playmate. Wonderful.",
+    "duration": 2.82125,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.pilots.pilot_lines.flamboyant.contact.3": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-pilots.pilot_lines.flamboyant.contact.3.mp3",
+    "hash": "f0500c53810415dbce08c40e2581f524b36cd345823198b5a77035ec2377a8df",
+    "text": "Let's make this pretty.",
+    "duration": 1.619583,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.pilots.pilot_lines.flamboyant.deference.0": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-pilots.pilot_lines.flamboyant.deference.0.mp3",
+    "hash": "de6e9e75119d0d82b53e89d2af4b6667032988153a5ab82f91ec5c088e1f7967",
+    "text": "Darling, I still owe you one. Best not to collect.",
+    "duration": 3.604917,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.pilots.pilot_lines.flamboyant.deference.1": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-pilots.pilot_lines.flamboyant.deference.1.mp3",
+    "hash": "207d2571c704f3af53c62c52c5a58e8a3fbc713437353800bcce2e0842dd1805",
+    "text": "You won our last dance. I'll sit this one out.",
+    "duration": 3.056333,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.pilots.pilot_lines.flamboyant.deference.2": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-pilots.pilot_lines.flamboyant.deference.2.mp3",
+    "hash": "63dab2d271c9e0307701b7a0fe818544ee97eb263fd5c0fb0edb093cb20ddfde",
+    "text": "The famous victor returns. I'll bow out gracefully.",
+    "duration": 3.89225,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.pilots.pilot_lines.flamboyant.ejection.0": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-pilots.pilot_lines.flamboyant.ejection.0.mp3",
+    "hash": "2e6707d3b3d07444029b81c996648922199e25e660fc3253ca69eebb054b10c3",
+    "text": "Time for my grand exit!",
+    "duration": 2.220417,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.pilots.pilot_lines.flamboyant.ejection.1": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-pilots.pilot_lines.flamboyant.ejection.1.mp3",
+    "hash": "4f8879a8414807a462ab2eb943cee4c99e27fd81e127494e704db9073653ef01",
+    "text": "Farewell, darling! I'm out!",
+    "duration": 2.324917,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.pilots.pilot_lines.flamboyant.gloat.0": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-pilots.pilot_lines.flamboyant.gloat.0.mp3",
+    "hash": "f56916b98ae6a973e4a19fb44ce427fb6dbc713e9710c03765e30cf29db657b6",
+    "text": "You're falling apart beautifully.",
+    "duration": 2.4555,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.pilots.pilot_lines.flamboyant.gloat.3": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-pilots.pilot_lines.flamboyant.gloat.3.mp3",
+    "hash": "3bf019f8100083a11b114e9d39fa7c6f62e7aa04472fed68c20564a3fa96152d",
+    "text": "Almost over. Don't worry.",
+    "duration": 1.985333,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.pilots.pilot_lines.flamboyant.greet.0": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-pilots.pilot_lines.flamboyant.greet.0.mp3",
+    "hash": "07cbe0c416fdfd33a99e49c1cc6de3585291de4bc654498c7daf99c493351a8f",
+    "text": "Well, hello there. Lovely ship you are flying.",
+    "duration": 3.291458,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.pilots.pilot_lines.flamboyant.greet.1": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-pilots.pilot_lines.flamboyant.greet.1.mp3",
+    "hash": "5570ee1b5bf0269c686580fa44b737d88957d830e1d7ab0c61db9aee1359403a",
+    "text": "We must stop meeting like this — though I would not mind.",
+    "duration": 4.075125,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.pilots.pilot_lines.flamboyant.greet.2": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-pilots.pilot_lines.flamboyant.greet.2.mp3",
+    "hash": "b2945d5062c0885cfbab224b9fbc9099afc653dc721de02b4fe54857033317e6",
+    "text": "Do keep up, dear.",
+    "duration": 1.515125,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.pilots.pilot_lines.flamboyant.plead.0": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-pilots.pilot_lines.flamboyant.plead.0.mp3",
+    "hash": "10db64b90cf3a301786855ba0545e5c9905d12df6cf2646abc48da4b620c158b",
+    "text": "Oh, you wouldn't shoot me now... would you?",
+    "duration": 3.108583,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.pilots.pilot_lines.flamboyant.plead.1": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-pilots.pilot_lines.flamboyant.plead.1.mp3",
+    "hash": "18408c0a9c96ad72f70a05a80935699c7962c251886b4a030635a5fc2a750f51",
+    "text": "I've had my moment — do be a dear and let me live.",
+    "duration": 3.422042,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.pilots.pilot_lines.flamboyant.plead.2": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-pilots.pilot_lines.flamboyant.plead.2.mp3",
+    "hash": "b593f7bda32bbab1d7b98da4e8853a7694be9ed59f6e03d28000942266455d18",
+    "text": "You wouldn't deny me an encore, surely?",
+    "duration": 2.769,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.pilots.pilot_lines.flamboyant.pressed.0": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-pilots.pilot_lines.flamboyant.pressed.0.mp3",
+    "hash": "9eafc92aad7f72d9677a73d97bb59fc69d8977f3393253323341b9c38eb46c13",
+    "text": "You got lucky. Very lucky.",
+    "duration": 2.638375,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.pilots.pilot_lines.flamboyant.pressed.2": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-pilots.pilot_lines.flamboyant.pressed.2.mp3",
+    "hash": "d4fa81307d2bbcdc22d7b9c46643605053ab0d155167ef7967cdb7dcafb708b5",
+    "text": "This is getting interesting. I like it.",
+    "duration": 3.108583,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.pilots.pilot_lines.flamboyant.proximity.1": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-pilots.pilot_lines.flamboyant.proximity.1.mp3",
+    "hash": "423f2b90a4bc91f6042cb77b9c8d31fed60ec90d89e47311a4d48276a6378068",
+    "text": "Come closer — I don't bite. Much.",
+    "duration": 3.004083,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.pilots.pilot_lines.flamboyant.rank.0": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-pilots.pilot_lines.flamboyant.rank.0.mp3",
+    "hash": "f8936fbcf6079dbd827ac0f7d7e19162a62c397cd10ea002ebd01b22a7c79521",
+    "text": "Oh, the famous one! I'm flattered.",
+    "duration": 2.951833,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.pilots.pilot_lines.flamboyant.rank.1": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-pilots.pilot_lines.flamboyant.rank.1.mp3",
+    "hash": "b7a429aafa88f3eec533ee27f18b6aebb91c927089f4cc4eae9a2bbfe9763e41",
+    "text": "You're smaller in person.",
+    "duration": 1.697958,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.pilots.pilot_lines.flamboyant.rank.2": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-pilots.pilot_lines.flamboyant.rank.2.mp3",
+    "hash": "6771094f95744475ab06d8d7ac007558d54c2e19b646539605980db38b4d2ec6",
+    "text": "They say you fly pretty. Show me.",
+    "duration": 2.50775,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.pilots.pilot_lines.flamboyant.surrender.eject.0": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-pilots.pilot_lines.flamboyant.surrender.eject.0.mp3",
+    "hash": "abb3f099d4f1f413ff8a685eb295b40e4dcd2619ec9824459da79f60ca2e6f0a",
+    "text": "Cargo's yours, darling! Catch!",
+    "duration": 2.403292,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.pilots.pilot_lines.flamboyant.surrender.eject.1": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-pilots.pilot_lines.flamboyant.surrender.eject.1.mp3",
+    "hash": "cd4569cee0cdbb292eaf63393e8dc01f2fa6e9cdf266390045d7586e24f065e1",
+    "text": "Take the cargo! Let me go!",
+    "duration": 2.586125,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.pilots.pilot_lines.flamboyant.surrender.flee.0": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-pilots.pilot_lines.flamboyant.surrender.flee.0.mp3",
+    "hash": "17770d12bda9e241af95f872227b795853b25404ea8c1ee0d239cff1ad90ca06",
+    "text": "Au revoir, darling! I'm off!",
+    "duration": 2.220417,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.pilots.pilot_lines.flamboyant.surrender.flee.1": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-pilots.pilot_lines.flamboyant.surrender.flee.1.mp3",
+    "hash": "279ce2a897e7720efe1a34ec0ad56158138b291720810538d6be1c5a3ac2dae6",
+    "text": "Your round, darling! I'm leaving!",
+    "duration": 2.4555,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.pilots.pilot_lines.flamboyant.surrender.pay.0": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-pilots.pilot_lines.flamboyant.surrender.pay.0.mp3",
+    "hash": "169cd51f44d7c0a340831d990fbb641e5df07ef3bd53bb4866d7f09351df5aab",
+    "text": "Credits sent! Spend them well!",
+    "duration": 2.272667,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.pilots.pilot_lines.flamboyant.surrender.pay.1": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-pilots.pilot_lines.flamboyant.surrender.pay.1.mp3",
+    "hash": "3953a93b8ab98a3685b820b5d74ce949b8be00e0e70ee36925ff271418e0fabc",
+    "text": "Take the money, darling! Please!",
+    "duration": 2.586125,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.pilots.pilot_lines.flamboyant.taunt.0": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-pilots.pilot_lines.flamboyant.taunt.0.mp3",
+    "hash": "3bdf9b2b38db8984a61ec6327f7c4db91dec71353f5e247f6f446a5b83b6b5a9",
+    "text": "Hold still — I want to look at you.",
+    "duration": 2.220417,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.pilots.pilot_lines.flamboyant.taunt.2": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-pilots.pilot_lines.flamboyant.taunt.2.mp3",
+    "hash": "541557d3413d5ded555d31e7c61151149bb6bf073f91dee1baa499acfd0ffb19",
+    "text": "Did you catch that? Of course you didn't.",
+    "duration": 2.638375,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.pilots.pilot_lines.flamboyant.taunt.4": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-pilots.pilot_lines.flamboyant.taunt.4.mp3",
+    "hash": "6c4921b2246251259de951e93a2e24ce821a94ae740e970a23646ae8b6db7262",
+    "text": "Try to keep up, darling.",
+    "duration": 1.567375,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.pilots.pilot_lines.flamboyant.wary.0": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-pilots.pilot_lines.flamboyant.wary.0.mp3",
+    "hash": "22c1731f035f6bdb8461b8e17a8ef2bb42c716a113bd32e4c3e771ccd27e44d8",
+    "text": "You think I'd give you a second shot at me? Hardly.",
+    "duration": 3.526542,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.pilots.pilot_lines.flamboyant.wary.1": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-pilots.pilot_lines.flamboyant.wary.1.mp3",
+    "hash": "173c40b58070062180b8ccf654ceb190d7f4ce1d8d963a59632a0fe68acf9bf3",
+    "text": "I slipped away once, darling. Watch me do it again.",
+    "duration": 3.474292,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.worlddeeds.deed_lines.pirate.assist.0": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-worlddeeds.deed_lines.pirate.assist.0.mp3",
+    "hash": "99a711405ccb79eebd70f79a4c837b090c40b31eebaa13b88dc5eaf997f47cdf",
+    "text": "Where are your patrol friends now?",
+    "duration": 1.985333,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.worlddeeds.deed_lines.pirate.rescue.0": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-worlddeeds.deed_lines.pirate.rescue.0.mp3",
+    "hash": "3d91096ae169446d4379555a9c8a53e78555ab9b84504019ab0ab542a163735b",
+    "text": "You spoiled our last catch!",
+    "duration": 2.168167,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.worlddeeds.deed_lines.pirate.rival.0": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-worlddeeds.deed_lines.pirate.rival.0.mp3",
+    "hash": "7a3adc5de22eadefdd1526c052cabf544e680a8b79d216f766cbee80d21a3bcc",
+    "text": "You killed my wingmate. I owe you one.",
+    "duration": 2.8735,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.worlddeeds.deed_lines.pirate.rival.1": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-worlddeeds.deed_lines.pirate.rival.1.mp3",
+    "hash": "da6bfc4d5cda56aa27d6eb8f6c7f90440ee81ba31c46138eb3371d650c69e190",
+    "text": "Oh hell. You’re the one who killed my friend.",
+    "duration": 3.160833,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.worlddeeds.deed_lines.pirate.warrant.0": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-worlddeeds.deed_lines.pirate.warrant.0.mp3",
+    "hash": "afa01eec9960e64c3a860fba6b6621fee78ed9ecee35d1d7773de0edf06b5c6b",
+    "text": "You got lucky on that last hunt.",
+    "duration": 2.220417,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.worlddeeds.deed_lines.pirate.warrant.1": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-worlddeeds.deed_lines.pirate.warrant.1.mp3",
+    "hash": "113c3264f2b30a1e8b133755452126f3e71b86badd184fd4191b909cd0c37415",
+    "text": "You took one of ours. Try me.",
+    "duration": 2.50775,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.death.2": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.death.2.mp3",
+    "hash": "c26576106f70543d9de6284ef24d59de12a993699fbcb8efe0103db447be1ba9",
+    "text": "Ah, hell.",
+    "duration": 1.201958,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.drive.1": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.drive.1.mp3",
+    "hash": "290ac456f1e7b29cd84e3792b869656cb8fade9968575164b9338c5acbb826f2",
+    "text": "New engines. Try running now.",
+    "duration": 2.272667,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.escape.0": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.escape.0.mp3",
+    "hash": "2d788e59d7ba79a13e4ca6ae789a8160f4b36c3b07955d56c930a3bc43e24cb7",
+    "text": "I've had enough.",
+    "duration": 1.253875,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.fled.0.system-050abeeaddb5": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.fled.0.system-050abeeaddb5.mp3",
+    "hash": "5b98b9a23e4e39b4586299c92bce624d2b6ecd1ac36877ad5eca3767a42c4822",
+    "text": "Had to limp home from Ash Register.",
+    "duration": 2.351042,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.fled.0.system-1fcd1d74f19c": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.fled.0.system-1fcd1d74f19c.mp3",
+    "hash": "d6c554d8befaed6888b97ecfab68513be71a9e1a66837e15cf1a95e17ff0eed9",
+    "text": "Had to limp home from Kestrel Gap.",
+    "duration": 2.351042,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.fled.0.system-231e16361ddb": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.fled.0.system-231e16361ddb.mp3",
+    "hash": "20a6b2dbd1b1548a39bbdf0130280ffdbda85d71173e1a2de885c7b76b6aca7b",
+    "text": "Had to limp home from Watchfire.",
+    "duration": 2.168167,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.fled.0.system-297fa03ced0b": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.fled.0.system-297fa03ced0b.mp3",
+    "hash": "5675164157a76a6f02a49763b5027d94bf9ef2b145756bd93f835fb7939e56f7",
+    "text": "Had to limp home from Anvil.",
+    "duration": 1.985333,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.fled.0.system-2da5e2bef107": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.fled.0.system-2da5e2bef107.mp3",
+    "hash": "351121af0a87fd6c9b34c03849cb82ee86eeb32a0b89536fac0e117b30dfcedf",
+    "text": "Had to limp home from Thalassa.",
+    "duration": 2.089958,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.fled.0.system-2f34f236c256": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.fled.0.system-2f34f236c256.mp3",
+    "hash": "80bfdc4215fcff2a46c08437ed4acd44a31c0e4e0dcd691969dc5b0f252f30a9",
+    "text": "Had to limp home from Unmoored.",
+    "duration": 2.115917,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.fled.0.system-33bc51e8e728": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.fled.0.system-33bc51e8e728.mp3",
+    "hash": "c0954a69839900ec6228b73062eaaff873cf8a2a5ce50bfe66a020b169311920",
+    "text": "Had to limp home from Dovetail.",
+    "duration": 2.089958,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.fled.0.system-3b1e5b533abb": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.fled.0.system-3b1e5b533abb.mp3",
+    "hash": "3c0b5a96a249052c7eae5c7758014f3551f172955e39d45c944cbda5ba0f324d",
+    "text": "Had to limp home from Meridian.",
+    "duration": 1.985333,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.fled.0.system-3c521bf4e6fe": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.fled.0.system-3c521bf4e6fe.mp3",
+    "hash": "15b733a8854bd2333afeb7f63f93e65b4270c849bb81fa442d975ebb6c3271f5",
+    "text": "Had to limp home from Sidereal.",
+    "duration": 2.168167,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.fled.0.system-4126f2038bd3": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.fled.0.system-4126f2038bd3.mp3",
+    "hash": "46a92b19df7fb756b108148304575c9136b5e3f7ecc1b69a2a16e4b06eed43d2",
+    "text": "Had to limp home from Longwatch.",
+    "duration": 2.168167,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.fled.0.system-42626f0af57a": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.fled.0.system-42626f0af57a.mp3",
+    "hash": "b4871f34eaa6e7588decbe63f5a0443c3a5be1f30f15976f84e6f4b9204ec748",
+    "text": "Had to limp home from Triskel.",
+    "duration": 2.089958,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.fled.0.system-4391cb22afd3": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.fled.0.system-4391cb22afd3.mp3",
+    "hash": "ffedb00b88deb6fe87ff1d0f4df42d7ded5ed3b21e7ba5d57bac49b2f948a4e2",
+    "text": "Had to limp home from Wardstone.",
+    "duration": 2.168167,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.fled.0.system-450155e55f90": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.fled.0.system-450155e55f90.mp3",
+    "hash": "eb2b965f780a2838c8a1b0781aad1f76d8acdea20fe7f338054ede81c19e1d8e",
+    "text": "Had to limp home from Crownlight.",
+    "duration": 2.115917,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.fled.0.system-4671cee279d8": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.fled.0.system-4671cee279d8.mp3",
+    "hash": "b99805c146782ac3adca5db6853c8116ecfca09212ff768317db8e14d4d56e3f",
+    "text": "Had to limp home from Verdant.",
+    "duration": 1.933083,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.fled.0.system-4b1c1a87a549": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.fled.0.system-4b1c1a87a549.mp3",
+    "hash": "41c161239da732336eb4599b3b7934a0a6c572e5bcec4e6a817737f30247f1d0",
+    "text": "Had to limp home from Keelward.",
+    "duration": 2.168167,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.fled.0.system-4ba0ca7bd8ad": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.fled.0.system-4ba0ca7bd8ad.mp3",
+    "hash": "f00b95102c2f1eada5b86013753613a0012f6a1aecf0bd1814ab81ced291dbf5",
+    "text": "Had to limp home from Bulwark.",
+    "duration": 2.037542,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.fled.0.system-4fbdc62b041c": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.fled.0.system-4fbdc62b041c.mp3",
+    "hash": "1a42c103fd85338acb9dc25b767ea67c0ba0e1eb28782ca4d66a26d7780b8bb1",
+    "text": "Had to limp home from Siltbank.",
+    "duration": 2.115917,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.fled.0.system-4fe1a52ce7fa": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.fled.0.system-4fe1a52ce7fa.mp3",
+    "hash": "780f6ffbd5be143314ca4091b0a64d8edd244d64fabf4d97ec9bf74c92cf96a6",
+    "text": "Had to limp home from Serein.",
+    "duration": 2.089958,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.fled.0.system-545d3d8573e4": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.fled.0.system-545d3d8573e4.mp3",
+    "hash": "9dcdea1a6f9659470c3b95c50625b8b225aca2f3f91a06f5c4a4177caea601a0",
+    "text": "Had to limp home from Crosswind.",
+    "duration": 2.115917,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.fled.0.system-551911648188": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.fled.0.system-551911648188.mp3",
+    "hash": "adad0cfcaada3ab0ba48d8238581dae66da31853c4df857c452aa02749dd1d5b",
+    "text": "Had to limp home from Breakwater.",
+    "duration": 2.115917,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.fled.0.system-5a6a759337a8": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.fled.0.system-5a6a759337a8.mp3",
+    "hash": "4ef0f21336bcc9cb4dbded40b39ecb6c8b773b87f81e576ac0a028c7f1f72f55",
+    "text": "Had to limp home from Tripoint.",
+    "duration": 2.089958,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.fled.0.system-5b5328749be7": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.fled.0.system-5b5328749be7.mp3",
+    "hash": "628fb85d409c771c202e5e1455fee4501a283fe6a3f2047df575d985e68abe9d",
+    "text": "Had to limp home from Needlepoint.",
+    "duration": 2.115917,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.fled.0.system-5f36b5fa4d70": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.fled.0.system-5f36b5fa4d70.mp3",
+    "hash": "46ddb5058f8b83e5eb7aaa63169c5c418e9c0c2ee266d7eaca6a970ee9e1c5c8",
+    "text": "Had to limp home from Morrow.",
+    "duration": 1.985333,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.fled.0.system-6764c4097ca2": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.fled.0.system-6764c4097ca2.mp3",
+    "hash": "961af496b50b9cdf2c7a6593acc7c60f9876a2a2b9438d7539b062366f68e146",
+    "text": "Had to limp home from Ironlock.",
+    "duration": 2.115917,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.fled.0.system-6cea608a5911": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.fled.0.system-6cea608a5911.mp3",
+    "hash": "3abcd0ad08d3dc397dcb0ed8d7734da30235a00a120e507d0e834e32967dff3c",
+    "text": "Had to limp home from Boreal.",
+    "duration": 2.037542,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.fled.0.system-6d25732a8c00": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.fled.0.system-6d25732a8c00.mp3",
+    "hash": "3f5e6997941ca819fc17d27a9751996eaf8bb3805d806cf2cf579fa3502a18f3",
+    "text": "Had to limp home from Braidwater.",
+    "duration": 2.168167,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.fled.0.system-7d2c14755389": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.fled.0.system-7d2c14755389.mp3",
+    "hash": "e698e9ab5a7512dc2b5bbc9ecc994b142b6adefc4d9a1638a01cb151e3262aa5",
+    "text": "Had to limp home from Hushstep.",
+    "duration": 2.037542,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.fled.0.system-814f8f5f8164": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.fled.0.system-814f8f5f8164.mp3",
+    "hash": "1199f37c8e0be204a645f44b58b00887ee4d6dd4827a80e6b5443b0c1c4b86af",
+    "text": "Had to limp home from Parallax.",
+    "duration": 2.168167,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.fled.0.system-84123ed06c23": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.fled.0.system-84123ed06c23.mp3",
+    "hash": "592d65a486865cb18834a61e4735c15891e47291208c5fe48ab79693f34824df",
+    "text": "Had to limp home from Ember Drift.",
+    "duration": 2.220417,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.fled.0.system-841e7bce9a08": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.fled.0.system-841e7bce9a08.mp3",
+    "hash": "92de65441e1b5a1c8b69356727e721713df21c6c29ee36481006cd87418c98a9",
+    "text": "Had to limp home from Harrowbank.",
+    "duration": 2.089958,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.fled.0.system-8b4cb1d7a90f": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.fled.0.system-8b4cb1d7a90f.mp3",
+    "hash": "d2005bab037dfdf8ac48ab5031fdb729dd6e8e50482533a50b52d51b4f7c9d70",
+    "text": "Had to limp home from Helios Verge.",
+    "duration": 2.403292,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.fled.0.system-8d35f8e03bca": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.fled.0.system-8d35f8e03bca.mp3",
+    "hash": "a3b3446478764eb58552a066e0f749e3fc333709d8b9d211e6837b28b65849fa",
+    "text": "Had to limp home from Lazaret.",
+    "duration": 2.089958,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.fled.0.system-8f518d3bedbf": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.fled.0.system-8f518d3bedbf.mp3",
+    "hash": "97768cae532aa5dca11bd3a0ba23c0e53402cda1eea6ac7caffdfd830edb538d",
+    "text": "Had to limp home from Coppercut.",
+    "duration": 2.089958,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.fled.0.system-96ed5cbf02a4": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.fled.0.system-96ed5cbf02a4.mp3",
+    "hash": "a411fb6ac88ba5412d0781e081c5907008fe6791ddaf69816ec479289b02bae9",
+    "text": "Had to limp home from Torchline.",
+    "duration": 2.115917,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.fled.0.system-9c1180e3cc17": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.fled.0.system-9c1180e3cc17.mp3",
+    "hash": "00aa9728560681d4165a241f63780bb80fb70b9ae30bfbf718a5dcd294664e29",
+    "text": "Had to limp home from Pale Ring.",
+    "duration": 2.115917,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.fled.0.system-adaf87ca1028": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.fled.0.system-adaf87ca1028.mp3",
+    "hash": "4d35b0284149080d270123748488bdd0013e67dd25dd2f892fd3d3afb1277201",
+    "text": "Had to limp home from Acheron.",
+    "duration": 2.037542,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.fled.0.system-b1a4d08216c5": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.fled.0.system-b1a4d08216c5.mp3",
+    "hash": "7652a0cf234b912b887b0d7d4f30f6812bfe07b3e205a33aa70b33c5fa61d6db",
+    "text": "Had to limp home from Slatefall.",
+    "duration": 2.168167,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.fled.0.system-b857f05ca2f9": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.fled.0.system-b857f05ca2f9.mp3",
+    "hash": "205541554920104368223a46ca16577b8cc2d90dd62da6a0ac3c387c9920cfc6",
+    "text": "Had to limp home from Sable Cut.",
+    "duration": 2.220417,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.fled.0.system-c4d1315ef932": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.fled.0.system-c4d1315ef932.mp3",
+    "hash": "8dedf4ce1383b40847fa7165c8dc49fb3d3259d62acdbade5222062022add48d",
+    "text": "Had to limp home from Horizon Drift.",
+    "duration": 2.403292,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.fled.0.system-d35ca763f1cf": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.fled.0.system-d35ca763f1cf.mp3",
+    "hash": "7f68844227c180b1ca499dd9e07a36596c592ad773761c03f2553dd806231ed4",
+    "text": "Had to limp home from Saltvault.",
+    "duration": 2.115917,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.fled.0.system-d58f29443238": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.fled.0.system-d58f29443238.mp3",
+    "hash": "7cbab2f56eb2230968fafc53584f2ac57587130a61a45b76ac5d0fcf0a222d78",
+    "text": "Had to limp home from Spindle.",
+    "duration": 1.985333,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.fled.0.system-e1150860a97a": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.fled.0.system-e1150860a97a.mp3",
+    "hash": "141f630cfc87eaeea598a4a9d584eaafc97c0306b0985ffbd8ab42ba56377d75",
+    "text": "Had to limp home from Vireo.",
+    "duration": 2.037542,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.fled.0.system-e25d1e557114": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.fled.0.system-e25d1e557114.mp3",
+    "hash": "71d0512885a0a512bad6657a9c6c2fe18d02504557d9a19471e5a2f20e8be2c5",
+    "text": "Had to limp home from Wardline.",
+    "duration": 2.115917,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.fled.0.system-e575f491c5f8": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.fled.0.system-e575f491c5f8.mp3",
+    "hash": "596488d97e484aadb2457ba8a80f97a15c178d3740d03516e35d8fef387a4fd5",
+    "text": "Had to limp home from Redwake.",
+    "duration": 2.037542,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.fled.0.system-eb38f871c592": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.fled.0.system-eb38f871c592.mp3",
+    "hash": "7b8900a3a50b6f2ef49c71e19eec264889a2a7cb9d355df763729611ff97ccbe",
+    "text": "Had to limp home from Argent.",
+    "duration": 2.037542,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.fled.0.system-eebc8586996c": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.fled.0.system-eebc8586996c.mp3",
+    "hash": "af8a1cbd1846529f7f77e979ee668696904188a8b8ce1e2a3d0dec35980a3d6c",
+    "text": "Had to limp home from Farwatch.",
+    "duration": 2.220417,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.fled.0.system-ef1d1f0ced68": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.fled.0.system-ef1d1f0ced68.mp3",
+    "hash": "ea3b9f48cfc19c66a9504dff0d308a77176c0a4070970b27b5acf7445d31e788",
+    "text": "Had to limp home from Latchkey.",
+    "duration": 1.985333,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.fled.0.system-ef4152b8ba34": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.fled.0.system-ef4152b8ba34.mp3",
+    "hash": "11fb534bc46aa140dc205a9bbd0324688b84b0f23e2493e55675fc7d2a07812f",
+    "text": "Had to limp home from Ringflame.",
+    "duration": 2.168167,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.fled.0.system-f04755b0cc52": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.fled.0.system-f04755b0cc52.mp3",
+    "hash": "36fde01f212e7730607be2b9ab62705cf42ff86217f0dba1f433b7df1052c07b",
+    "text": "Had to limp home from Keelworks.",
+    "duration": 2.115917,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.fled.0.system-faae7186de42": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.fled.0.system-faae7186de42.mp3",
+    "hash": "051072894a59535d99f426badb85ff209a7fcebdcf9dbbb2748c564996151b63",
+    "text": "Had to limp home from Lumen.",
+    "duration": 1.906958,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.guns.1": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.guns.1.mp3",
+    "hash": "452a0fb79bf97f1b1ea99849d7647ddf92f24cd58c420022ba4ee466f0a0d663",
+    "text": "New guns. Just for you.",
+    "duration": 2.115917,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-050abeeaddb5": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.killed-player.0.system-050abeeaddb5.mp3",
+    "hash": "9b2c096f66c070b08db3108f039812a582cd8d1d6327e9dabf74becfad1c5046",
+    "text": "Left you drifting at Ash Register.",
+    "duration": 2.403292,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-1fcd1d74f19c": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.killed-player.0.system-1fcd1d74f19c.mp3",
+    "hash": "64115ef203b54634bcd28d8e2b066e847a96e3dd5f29501b97b39db74f8ad955",
+    "text": "Left you drifting at Kestrel Gap.",
+    "duration": 2.351042,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-231e16361ddb": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.killed-player.0.system-231e16361ddb.mp3",
+    "hash": "de7e4f50390fd27fd302bf3c8b95fa03293f6033f4bd4e9abe7c2374e4c0d352",
+    "text": "Left you drifting at Watchfire.",
+    "duration": 2.272667,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-297fa03ced0b": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.killed-player.0.system-297fa03ced0b.mp3",
+    "hash": "287152123e777d4d626c3a4bd28ccf21f1f07d10c6738f7135b123caccc86453",
+    "text": "Left you drifting at Anvil.",
+    "duration": 1.933083,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-2da5e2bef107": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.killed-player.0.system-2da5e2bef107.mp3",
+    "hash": "93b09d40c204076c205283bb7817fddb34a7afc25da3dbce17e0c08073a92fcf",
+    "text": "Left you drifting at Thalassa.",
+    "duration": 2.037542,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-2f34f236c256": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.killed-player.0.system-2f34f236c256.mp3",
+    "hash": "a3fbcb9c3821553be6ac9005fbf3a141af35cab68fa06be0ede6a73bb5eb287a",
+    "text": "Left you drifting at Unmoored.",
+    "duration": 2.168167,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-33bc51e8e728": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.killed-player.0.system-33bc51e8e728.mp3",
+    "hash": "e99a6afec93949a7bb73209573441093d259ff8f308029b9a9e2565dc67c7f16",
+    "text": "Left you drifting at Dovetail.",
+    "duration": 2.168167,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-3b1e5b533abb": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.killed-player.0.system-3b1e5b533abb.mp3",
+    "hash": "893e4f91f4d1f02e13396b3dbed41ca419e3ba7356040c374941eb4cd869987e",
+    "text": "Left you drifting at Meridian.",
+    "duration": 1.906958,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-3c521bf4e6fe": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.killed-player.0.system-3c521bf4e6fe.mp3",
+    "hash": "62031cd0e2a9c6246527b50855c04ea63ffcd02084d74eff9ad51f92df65ac16",
+    "text": "Left you drifting at Sidereal.",
+    "duration": 2.168167,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-4126f2038bd3": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.killed-player.0.system-4126f2038bd3.mp3",
+    "hash": "903fc5147a8e9b24d31905844d48ab0c32ccd2ac92e68654ce4ecdc39e8f7b0b",
+    "text": "Left you drifting at Longwatch.",
+    "duration": 2.168167,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-42626f0af57a": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.killed-player.0.system-42626f0af57a.mp3",
+    "hash": "fe3c4ce49eac82f193f41a30416120268bb3771a7b4a8ec30a5862a76c6c7774",
+    "text": "Left you drifting at Triskel.",
+    "duration": 2.089958,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-4391cb22afd3": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.killed-player.0.system-4391cb22afd3.mp3",
+    "hash": "9cb1454f41d60a234f70179a2a90cbc3adb43cc8489c65ea9a27e1f9c3a19672",
+    "text": "Left you drifting at Wardstone.",
+    "duration": 2.220417,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-450155e55f90": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.killed-player.0.system-450155e55f90.mp3",
+    "hash": "5b0307f18877ea026f742a3a70468457106e9696912ab2a6dbccb193d24a33dd",
+    "text": "Left you drifting at Crownlight.",
+    "duration": 2.089958,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-4671cee279d8": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.killed-player.0.system-4671cee279d8.mp3",
+    "hash": "4e0b59a3e55ea79e86ba80cf4fae246bd0252bb12fa56b699ee8d247739e2be9",
+    "text": "Left you drifting at Verdant.",
+    "duration": 1.985333,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-4b1c1a87a549": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.killed-player.0.system-4b1c1a87a549.mp3",
+    "hash": "cb5cc5a97d5b7b2c560b933b82acc654bdd8e071dc44c2a89fe10211197d483a",
+    "text": "Left you drifting at Keelward.",
+    "duration": 2.115917,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-4ba0ca7bd8ad": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.killed-player.0.system-4ba0ca7bd8ad.mp3",
+    "hash": "0558a823862b842af75467d57fe610109f0a59a56fe7aaa08d2e56f995f340c2",
+    "text": "Left you drifting at Bulwark.",
+    "duration": 1.985333,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-4fbdc62b041c": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.killed-player.0.system-4fbdc62b041c.mp3",
+    "hash": "55e8cf9de53c215a9049c9cbbcc8f7991cddca27834dc1c399941f1ea5745292",
+    "text": "Left you drifting at Siltbank.",
+    "duration": 2.115917,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-4fe1a52ce7fa": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.killed-player.0.system-4fe1a52ce7fa.mp3",
+    "hash": "bf693d57d67f8296c162b73c93b623eb79bce1901f73d409bcfded5b5d10e4f8",
+    "text": "Left you drifting at Serein.",
+    "duration": 1.985333,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-545d3d8573e4": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.killed-player.0.system-545d3d8573e4.mp3",
+    "hash": "354180aaf61b58784f9a9606b2babc7e7b5c7ffb0a3724172e317790f5631f98",
+    "text": "Left you drifting at Crosswind.",
+    "duration": 2.115917,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-551911648188": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.killed-player.0.system-551911648188.mp3",
+    "hash": "a81ead0a84ad00e6847b26bdddf7ad8acb8b1e1b735941c91b1be664187ae6af",
+    "text": "Left you drifting at Breakwater.",
+    "duration": 2.115917,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-5a6a759337a8": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.killed-player.0.system-5a6a759337a8.mp3",
+    "hash": "3980bdf456fc26c81d93f59d7acf984dec9db3141e47b417f3790f84bf173210",
+    "text": "Left you drifting at Tripoint.",
+    "duration": 2.037542,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-5b5328749be7": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.killed-player.0.system-5b5328749be7.mp3",
+    "hash": "e8666e103a0f8aa502dbbfd109ca65848bfef73b1d580ea5aebedf2f3f108c18",
+    "text": "Left you drifting at Needlepoint.",
+    "duration": 2.089958,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-5f36b5fa4d70": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.killed-player.0.system-5f36b5fa4d70.mp3",
+    "hash": "692b99645b59bb517c9cc5da18eac1c80c73261866cd8e76f825df376eb0473b",
+    "text": "Left you drifting at Morrow.",
+    "duration": 1.854708,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-6764c4097ca2": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.killed-player.0.system-6764c4097ca2.mp3",
+    "hash": "11b0b9c2ba911b35b25ed55a2f7d54dee684879523bb85581e81cc66494231e8",
+    "text": "Left you drifting at Ironlock.",
+    "duration": 2.220417,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-6cea608a5911": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.killed-player.0.system-6cea608a5911.mp3",
+    "hash": "197e7a68c2042c20064a6dc42be996970fbe4ebe8c46b0f9addfca647ac8461e",
+    "text": "Left you drifting at Boreal.",
+    "duration": 1.985333,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-6d25732a8c00": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.killed-player.0.system-6d25732a8c00.mp3",
+    "hash": "0ae1d5fa69e6c4662198f8515ee4a748bbbcfbfcead69359a5c7341c111a10c5",
+    "text": "Left you drifting at Braidwater.",
+    "duration": 2.168167,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-7d2c14755389": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.killed-player.0.system-7d2c14755389.mp3",
+    "hash": "fc995e89876903bfde0af7edb532abd19dae1a4520eae2a0bf04c2e6675fc0e1",
+    "text": "Left you drifting at Hushstep.",
+    "duration": 2.089958,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-814f8f5f8164": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.killed-player.0.system-814f8f5f8164.mp3",
+    "hash": "caf9deb09d0be63ffdb2c39aceb985cb223d66cdb8ec47b21442feb6f4eb3d4c",
+    "text": "Left you drifting at Parallax.",
+    "duration": 2.168167,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-84123ed06c23": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.killed-player.0.system-84123ed06c23.mp3",
+    "hash": "c74a81c0d6adcd22cb26de533c2dd78b5140c7cc3eb3f393a75a28e985a5a0e2",
+    "text": "Left you drifting at Ember Drift.",
+    "duration": 2.324917,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-841e7bce9a08": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.killed-player.0.system-841e7bce9a08.mp3",
+    "hash": "275497e1d77c955cf17b0fc388db05db3809bc643ac59d84bd87d13ecab06e91",
+    "text": "Left you drifting at Harrowbank.",
+    "duration": 2.037542,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-8b4cb1d7a90f": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.killed-player.0.system-8b4cb1d7a90f.mp3",
+    "hash": "42b1faeb6940775e1cdabac1df3ad64d6510437d36660c905ed63fbd8a489189",
+    "text": "Left you drifting at Helios Verge.",
+    "duration": 2.4555,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-8d35f8e03bca": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.killed-player.0.system-8d35f8e03bca.mp3",
+    "hash": "bfad09fbf90aff1ce9023e2d6f1d5bf315dcd8e0256911638bce9d74c48e1be7",
+    "text": "Left you drifting at Lazaret.",
+    "duration": 2.089958,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-8f518d3bedbf": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.killed-player.0.system-8f518d3bedbf.mp3",
+    "hash": "15751207e4f92c004cee2413c1d52752fc842ab6e2beb9f809a1b8586a0aa545",
+    "text": "Left you drifting at Coppercut.",
+    "duration": 2.089958,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-96ed5cbf02a4": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.killed-player.0.system-96ed5cbf02a4.mp3",
+    "hash": "556139e041da9e645346e7e0adf1c3548d712d6cf1d945ce46152be3a4f7296c",
+    "text": "Left you drifting at Torchline.",
+    "duration": 2.220417,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-9c1180e3cc17": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.killed-player.0.system-9c1180e3cc17.mp3",
+    "hash": "3adf98061494e4525853e85d827eadaf827d7d0c2f9d8481008230222a026250",
+    "text": "Left you drifting at Pale Ring.",
+    "duration": 2.272667,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-adaf87ca1028": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.killed-player.0.system-adaf87ca1028.mp3",
+    "hash": "be9a0c09f339484ae5ec0700b7b063277fbb398d562efc8fe0714860941f5f5e",
+    "text": "Left you drifting at Acheron.",
+    "duration": 2.089958,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-b1a4d08216c5": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.killed-player.0.system-b1a4d08216c5.mp3",
+    "hash": "8308b3420f481c277f678663f2850d73319f41d5430d2b26da5a39da8bc8cfab",
+    "text": "Left you drifting at Slatefall.",
+    "duration": 2.089958,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-b857f05ca2f9": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.killed-player.0.system-b857f05ca2f9.mp3",
+    "hash": "7a92ab41d8059e8c5062faecfa2fc7434e5736dd3b74450fff8dee946faf7fe5",
+    "text": "Left you drifting at Sable Cut.",
+    "duration": 2.220417,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-c4d1315ef932": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.killed-player.0.system-c4d1315ef932.mp3",
+    "hash": "22acef7dacbecbc89331c385eaf5344c66f92701d99e1ce289799a7651a7bcf4",
+    "text": "Left you drifting at Horizon Drift.",
+    "duration": 2.4555,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-d35ca763f1cf": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.killed-player.0.system-d35ca763f1cf.mp3",
+    "hash": "742ea6f78138eb792acb5dff72e3eeb97368f9f87c26434f7045cfad1d779271",
+    "text": "Left you drifting at Saltvault.",
+    "duration": 2.115917,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-d58f29443238": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.killed-player.0.system-d58f29443238.mp3",
+    "hash": "f53a8b0f75d7a3dfa0daf7ea3b0dfbf77b37138288d8aae2643948a56d60c78c",
+    "text": "Left you drifting at Spindle.",
+    "duration": 2.115917,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-e1150860a97a": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.killed-player.0.system-e1150860a97a.mp3",
+    "hash": "6362022a22a1bb07b5b236830dfa1ac6b272278594b694502a126b3cf10bd97c",
+    "text": "Left you drifting at Vireo.",
+    "duration": 2.037542,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-e25d1e557114": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.killed-player.0.system-e25d1e557114.mp3",
+    "hash": "2c11848901252baf580d481b40d209a5520c2b9809503732ba7201ce2eb7e31e",
+    "text": "Left you drifting at Wardline.",
+    "duration": 2.115917,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-e575f491c5f8": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.killed-player.0.system-e575f491c5f8.mp3",
+    "hash": "221954b9cd5229ece42205efb083064e9bebb981dcc3e9e934e9a67a1e6d90a0",
+    "text": "Left you drifting at Redwake.",
+    "duration": 2.037542,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-eb38f871c592": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.killed-player.0.system-eb38f871c592.mp3",
+    "hash": "b385fff34e9ff62e5f22494ee7dbc21c6852dfb2feb3a1fd4a480f9387be3956",
+    "text": "Left you drifting at Argent.",
+    "duration": 1.933083,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-eebc8586996c": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.killed-player.0.system-eebc8586996c.mp3",
+    "hash": "27419fc8cbe05158e46dac026d7d8632b798d92a500ce91dc0f534091cc3f1aa",
+    "text": "Left you drifting at Farwatch.",
+    "duration": 2.115917,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-ef1d1f0ced68": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.killed-player.0.system-ef1d1f0ced68.mp3",
+    "hash": "70ce8db9a7c8829363cbccae00a74bfc97f8cbd76a574e3596f1ef7379dc5d8d",
+    "text": "Left you drifting at Latchkey.",
+    "duration": 2.037542,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-ef4152b8ba34": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.killed-player.0.system-ef4152b8ba34.mp3",
+    "hash": "cf89382b02e5c55ff81bb4df71796801d082eb8ea60f6919abaf83bcb3b791d3",
+    "text": "Left you drifting at Ringflame.",
+    "duration": 2.168167,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-f04755b0cc52": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.killed-player.0.system-f04755b0cc52.mp3",
+    "hash": "a46cbf760f83e50271493b181a070786abdeff16c08af66bc6811acb7f9ea3b9",
+    "text": "Left you drifting at Keelworks.",
+    "duration": 2.168167,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-faae7186de42": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.killed-player.0.system-faae7186de42.mp3",
+    "hash": "1c5979f0b6a879756353f1ee9b511cf8e33afb415d6c711865637a7722aaf56e",
+    "text": "Left you drifting at Lumen.",
+    "duration": 1.906958,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-050abeeaddb5": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.player-ran.0.system-050abeeaddb5.mp3",
+    "hash": "d11c563eed8a239cc1b39f4b12e05e1b51359e461840bdd1d2749269f4713e1b",
+    "text": "You ran at Ash Register.",
+    "duration": 2.115917,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-1fcd1d74f19c": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.player-ran.0.system-1fcd1d74f19c.mp3",
+    "hash": "9f4c235a6d839226321c9fb71969883071750c385fa72d4048f68d0828d94ae0",
+    "text": "You ran at Kestrel Gap.",
+    "duration": 2.089958,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-231e16361ddb": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.player-ran.0.system-231e16361ddb.mp3",
+    "hash": "20204c8e99f4108353c9d70ac1151621e0aeaa79457c73b8f3f7b7e5746b5862",
+    "text": "You ran at Watchfire.",
+    "duration": 1.854708,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-297fa03ced0b": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.player-ran.0.system-297fa03ced0b.mp3",
+    "hash": "236c304e55f08763b82db3e09aa696cbfb8d4c71411833ce102b77eed5f8a892",
+    "text": "You ran at Anvil.",
+    "duration": 1.697958,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-2da5e2bef107": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.player-ran.0.system-2da5e2bef107.mp3",
+    "hash": "5cfd4a4590d57744d1a36bf39401a6b214cfb70f127d85ae1fd2d201efa36a1e",
+    "text": "You ran at Thalassa.",
+    "duration": 1.750208,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-2f34f236c256": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.player-ran.0.system-2f34f236c256.mp3",
+    "hash": "56a5198d2e1610a890384f1ca1832454571481b9a3b18a310d56e5cb9dd4847a",
+    "text": "You ran at Unmoored.",
+    "duration": 1.750208,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-33bc51e8e728": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.player-ran.0.system-33bc51e8e728.mp3",
+    "hash": "ce194f21452266f4b791e8c79300472e175e469a24a89adb5681fb9935aad5eb",
+    "text": "You ran at Dovetail.",
+    "duration": 1.750208,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-3b1e5b533abb": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.player-ran.0.system-3b1e5b533abb.mp3",
+    "hash": "7bfd7ac010a73237de8e81725e3206734f49595a9e137f101ffd2d1174cd03fa",
+    "text": "You ran at Meridian.",
+    "duration": 1.671833,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-3c521bf4e6fe": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.player-ran.0.system-3c521bf4e6fe.mp3",
+    "hash": "28042d44b8cf3e4976ab0a25735613c20d19abe937c2d0a05fe991f0509ef1a4",
+    "text": "You ran at Sidereal.",
+    "duration": 1.906958,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-4126f2038bd3": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.player-ran.0.system-4126f2038bd3.mp3",
+    "hash": "d4f20c3d6f499e8a2885eb5f5d0da5e781aae0c912785acedd254a9aabfb1322",
+    "text": "You ran at Longwatch.",
+    "duration": 1.854708,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-42626f0af57a": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.player-ran.0.system-42626f0af57a.mp3",
+    "hash": "bc8fb5dbd792a377d25faee2732420a3ffe7faa13887f67e203e5709e220365e",
+    "text": "You ran at Triskel.",
+    "duration": 1.802458,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-4391cb22afd3": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.player-ran.0.system-4391cb22afd3.mp3",
+    "hash": "9eb80e06802f8b4e72d7fd5f4826d3482da56831f8c8025125283d0e8b93a4d8",
+    "text": "You ran at Wardstone.",
+    "duration": 1.906958,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-450155e55f90": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.player-ran.0.system-450155e55f90.mp3",
+    "hash": "e4417a322be22f588bbdddc6c6a0e368c65a5df16e381164e2bc8945eead698f",
+    "text": "You ran at Crownlight.",
+    "duration": 1.854708,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-4671cee279d8": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.player-ran.0.system-4671cee279d8.mp3",
+    "hash": "ba1fc4700e0a4111cb505912455b978498af9e4e728432ffd6bda9e634fea400",
+    "text": "You ran at Verdant.",
+    "duration": 1.671833,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-4b1c1a87a549": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.player-ran.0.system-4b1c1a87a549.mp3",
+    "hash": "1eb0afc43d2708a5d3070015191c70c61561a874d5cad698264a505571a55803",
+    "text": "You ran at Keelward.",
+    "duration": 1.802458,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-4ba0ca7bd8ad": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.player-ran.0.system-4ba0ca7bd8ad.mp3",
+    "hash": "a59caf04a07f54af6f9ed748d50666c8832d0f76e0d6d3e3c9142924e78d4208",
+    "text": "You ran at Bulwark.",
+    "duration": 1.697958,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-4fbdc62b041c": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.player-ran.0.system-4fbdc62b041c.mp3",
+    "hash": "d46ffac1d65f6a1367778f22837a7067d0e5597fbd62e8d29a1d0c234d2cbf46",
+    "text": "You ran at Siltbank.",
+    "duration": 1.750208,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-4fe1a52ce7fa": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.player-ran.0.system-4fe1a52ce7fa.mp3",
+    "hash": "a0653df49ae57774f191245b9f6c9885c98c2f27dd6784aa36b657f3c1f55a02",
+    "text": "You ran at Serein.",
+    "duration": 1.854708,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-545d3d8573e4": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.player-ran.0.system-545d3d8573e4.mp3",
+    "hash": "937df0592a3804f306dba456634f5aabfb6a20927c36a0303794743a40b16c3d",
+    "text": "You ran at Crosswind.",
+    "duration": 1.750208,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-551911648188": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.player-ran.0.system-551911648188.mp3",
+    "hash": "80ff139e51040b0dd72d754af697fab73c0b4966543bae1095fd4da4efec5155",
+    "text": "You ran at Breakwater.",
+    "duration": 1.697958,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-5a6a759337a8": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.player-ran.0.system-5a6a759337a8.mp3",
+    "hash": "0be15968d952dcec2a45731af85012ee9451b0e6aedb1c3328a6f214ba186e91",
+    "text": "You ran at Tripoint.",
+    "duration": 1.671833,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-5b5328749be7": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.player-ran.0.system-5b5328749be7.mp3",
+    "hash": "8982954a826a191e7ae20c5dca4b885793addcb51bc1fe71e37896664af2ac17",
+    "text": "You ran at Needlepoint.",
+    "duration": 1.802458,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-5f36b5fa4d70": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.player-ran.0.system-5f36b5fa4d70.mp3",
+    "hash": "19440a839565cbd53fe14685ae961769f727b89d294ebcacfd3eae586af3343f",
+    "text": "You ran at Morrow.",
+    "duration": 1.619583,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-6764c4097ca2": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.player-ran.0.system-6764c4097ca2.mp3",
+    "hash": "b2346e885aace889f2d9371f66de3fa21d943649d74cd076c9063c641ba135e2",
+    "text": "You ran at Ironlock.",
+    "duration": 1.802458,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-6cea608a5911": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.player-ran.0.system-6cea608a5911.mp3",
+    "hash": "4145236f8a7eb3fdcd069ee09d2430f8418cee8f88f1bfd9503f9a7617d69655",
+    "text": "You ran at Boreal.",
+    "duration": 1.671833,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-6d25732a8c00": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.player-ran.0.system-6d25732a8c00.mp3",
+    "hash": "94e8e3f2596ccf7d71320256a8fded04ff4471fd75c11abd5b330c581b9dee06",
+    "text": "You ran at Braidwater.",
+    "duration": 1.802458,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-7d2c14755389": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.player-ran.0.system-7d2c14755389.mp3",
+    "hash": "fbf84b388b5dfba869340a2ccca2bc06c29172eb57fd3a332540c65cc0c58d0c",
+    "text": "You ran at Hushstep.",
+    "duration": 1.671833,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-814f8f5f8164": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.player-ran.0.system-814f8f5f8164.mp3",
+    "hash": "deba84e0f93743cab0989f90eb063c4f06d4d6f1c0853d89a79643f047d51e10",
+    "text": "You ran at Parallax.",
+    "duration": 1.906958,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-84123ed06c23": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.player-ran.0.system-84123ed06c23.mp3",
+    "hash": "8b0f93497356a9c1cfd6d61656f473fe3cf7fedd54bf4d0c6d5145fccea6f1a0",
+    "text": "You ran at Ember Drift.",
+    "duration": 1.985333,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-841e7bce9a08": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.player-ran.0.system-841e7bce9a08.mp3",
+    "hash": "f45b411990da49d95d063a957fa41b2aabf42f1117c2713fd96a104534a34ee9",
+    "text": "You ran at Harrowbank.",
+    "duration": 1.802458,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-8b4cb1d7a90f": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.player-ran.0.system-8b4cb1d7a90f.mp3",
+    "hash": "5139c0656f1f6e940194cf50e9d497b820e229d77bc277a536b94ab2bb3d404a",
+    "text": "You ran at Helios Verge.",
+    "duration": 2.115917,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-8d35f8e03bca": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.player-ran.0.system-8d35f8e03bca.mp3",
+    "hash": "a7297097b1a71b6496b495fbc681ce487983a9f2550ce8c088126b23f973b419",
+    "text": "You ran at Lazaret.",
+    "duration": 1.802458,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-8f518d3bedbf": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.player-ran.0.system-8f518d3bedbf.mp3",
+    "hash": "6584342b1c5bc45d915f45d3a4bf7a6e77dc90b6f67e3b2ec1a9ea486d4f040d",
+    "text": "You ran at Coppercut.",
+    "duration": 1.802458,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-96ed5cbf02a4": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.player-ran.0.system-96ed5cbf02a4.mp3",
+    "hash": "786bed1c0cb5868be53def610428196d73bd3b04f59d0939633abb5b4c9ebed2",
+    "text": "You ran at Torchline.",
+    "duration": 1.906958,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-9c1180e3cc17": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.player-ran.0.system-9c1180e3cc17.mp3",
+    "hash": "8d9ffa781bc0af28ec506fe9eddf8334fdfe23349849db43edba4549b40f48a8",
+    "text": "You ran at Pale Ring.",
+    "duration": 1.854708,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-adaf87ca1028": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.player-ran.0.system-adaf87ca1028.mp3",
+    "hash": "49bd3087a2f8b5e89cc73664664d0299ade0a5af91080bcadd3cbba1be347eb0",
+    "text": "You ran at Acheron.",
+    "duration": 1.802458,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-b1a4d08216c5": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.player-ran.0.system-b1a4d08216c5.mp3",
+    "hash": "24b7502a46c2956cb3ae1d13d8b6cd97f74ae35c7fabe772c7d7987a5449bf49",
+    "text": "You ran at Slatefall.",
+    "duration": 1.906958,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-b857f05ca2f9": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.player-ran.0.system-b857f05ca2f9.mp3",
+    "hash": "0210f25998575e5109e73c139383f643e6d49a586ce99e5d0f9c9ca694754007",
+    "text": "You ran at Sable Cut.",
+    "duration": 1.802458,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-c4d1315ef932": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.player-ran.0.system-c4d1315ef932.mp3",
+    "hash": "a70cf5f3a6faf4b40bc64b690251c0bb53c0591de5cc266ddf7a7bdd321a391c",
+    "text": "You ran at Horizon Drift.",
+    "duration": 1.985333,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-d35ca763f1cf": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.player-ran.0.system-d35ca763f1cf.mp3",
+    "hash": "68685d7166014d09448bcbb4971ba51d426d756278f1d0d74e06bbf8ff1ae0aa",
+    "text": "You ran at Saltvault.",
+    "duration": 1.802458,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-d58f29443238": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.player-ran.0.system-d58f29443238.mp3",
+    "hash": "08b614b4a92159eabd4d754a95ba86a15e4992d90597d14143fb9fe901dc70aa",
+    "text": "You ran at Spindle.",
+    "duration": 1.697958,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-e1150860a97a": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.player-ran.0.system-e1150860a97a.mp3",
+    "hash": "10887a89f056cfacd8adc16e2bd6bb5f8468a913c26eb49fbaa72cf7422dfb82",
+    "text": "You ran at Vireo.",
+    "duration": 1.697958,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-e25d1e557114": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.player-ran.0.system-e25d1e557114.mp3",
+    "hash": "892ce717b9e95537e009da53270c5f3f31121bc967867fa7ec21a2921380a2dd",
+    "text": "You ran at Wardline.",
+    "duration": 1.802458,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-e575f491c5f8": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.player-ran.0.system-e575f491c5f8.mp3",
+    "hash": "dd159f3521e8ca621ff76785dcfba031d6a68a67af637ac1f71459d6b606502c",
+    "text": "You ran at Redwake.",
+    "duration": 1.697958,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-eb38f871c592": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.player-ran.0.system-eb38f871c592.mp3",
+    "hash": "1c15fdeaa3c3cc8cc39b3bb03e18648c467712f1f364d36942bca0fd6a23d2da",
+    "text": "You ran at Argent.",
+    "duration": 1.697958,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-eebc8586996c": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.player-ran.0.system-eebc8586996c.mp3",
+    "hash": "b8658abaef36f84cd987fedede41a806614dd5c1c2401da0cdf1cded35fe2dd3",
+    "text": "You ran at Farwatch.",
+    "duration": 1.854708,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-ef1d1f0ced68": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.player-ran.0.system-ef1d1f0ced68.mp3",
+    "hash": "b9d6827f463b67aa207ca2d128cd3b4725e749c880ee3556229dceb208728dae",
+    "text": "You ran at Latchkey.",
+    "duration": 1.750208,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-ef4152b8ba34": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.player-ran.0.system-ef4152b8ba34.mp3",
+    "hash": "dc05448ce6da69852450384a5772bda398e664a54e137f83ba72dae949b43b65",
+    "text": "You ran at Ringflame.",
+    "duration": 1.802458,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-f04755b0cc52": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.player-ran.0.system-f04755b0cc52.mp3",
+    "hash": "ec7dd74f14f2f8086ea5a3e9573635a9f9006f0d4fab9db84fa9bd4e48c26444",
+    "text": "You ran at Keelworks.",
+    "duration": 1.906958,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-faae7186de42": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.player-ran.0.system-faae7186de42.mp3",
+    "hash": "626de3e62edc125b873b6aeab0aae03c491feac8e365de41994a08fe33b5b704",
+    "text": "You ran at Lumen.",
+    "duration": 1.619583,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.game.gold_demand_lines.0": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-game.gold_demand_lines.0.mp3",
+    "hash": "f58054ab9e15b6a3a377af0744fea65914635e53fa361f1f270a428391d22e50",
+    "text": "Jettison the gold and we all fly home. 9 seconds.",
+    "duration": 4.205708,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.game.gold_demand_lines.1": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-game.gold_demand_lines.1.mp3",
+    "hash": "efa475ce4b5474762593ea2a4fc58c5b28aba34aa08edcf7497b734f7f19458b",
+    "text": "We know what you sold. Drop the gold, keep the ship. 9 seconds.",
+    "duration": 5.38125,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.game.gold_demand_lines.2": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-game.gold_demand_lines.2.mp3",
+    "hash": "15ac8ced673d04026399229ed502f229ce175c1de08de1213db06463f881eb3a",
+    "text": "The syndicate wants its cut. Eject the gold or we take it off the wreck. 9 seconds.",
+    "duration": 6.582875,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.game.gold_demand_lines.3": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-game.gold_demand_lines.3.mp3",
+    "hash": "e85f35aedcec5996a4ec13d2ecdae8235f9d6ad73256e089214e74cc42d028fb",
+    "text": "Nice haul, miner. Leave the gold drifting and nothing gets scuffed. 9 seconds.",
+    "duration": 6.2955,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.game.mug_empty_lines.0": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-game.mug_empty_lines.0.mp3",
+    "hash": "ef3220460ac405d5e1bc891a4bfaea3d622d6d910b2676045ab861fae8b983cd",
+    "text": "Nothing worth taking. Clear off, spacer.",
+    "duration": 3.056333,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.game.mug_empty_lines.1": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-game.mug_empty_lines.1.mp3",
+    "hash": "d6b9c8205ca8ed40cc3c6480bced4834e4ae6ac28fd10ec7ed88a12df91b6f36",
+    "text": "An empty hold. Not worth the ammo — fly on.",
+    "duration": 3.604917,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.game.mug_empty_lines.2": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-game.mug_empty_lines.2.mp3",
+    "hash": "83bd7abb34158a0683d7583b34bc75db1204b0a42c0f0a5a1b855968c23ff5a2",
+    "text": "You are not worth our time. Go.",
+    "duration": 2.8735,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.game.mug_scare_lines.0": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-game.mug_scare_lines.0.mp3",
+    "hash": "6911a76e5f04e29eb7844a04131ab883985bb63526373c41954b4df7cb6832eb",
+    "text": "Forget it — this one fights. We will find easier prey.",
+    "duration": 4.362458,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.game.mug_scare_lines.1": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-game.mug_scare_lines.1.mp3",
+    "hash": "5d4857fc6d1fef73a3bbf1a57791ff7b520165b978cc4acca567a94060c69f1e",
+    "text": "Not worth the hull damage. Break off!",
+    "duration": 2.742875,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.game.mug_scare_lines.2": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-game.mug_scare_lines.2.mp3",
+    "hash": "4dcd39c74c1c2b4363a0efa0c28b62be9646016c481ecb2e7f39fdc6558bd738",
+    "text": "They shoot back! Disengage, disengage!",
+    "duration": 3.369792,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.game.opportunity_empty_lines.0": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-game.opportunity_empty_lines.0.mp3",
+    "hash": "955ad565d7688c642183bd3dbb9001699d5149642981dedd12701620b5ea4b5c",
+    "text": "All that work for nothing? Get lost.",
+    "duration": 3.004083,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.game.opportunity_empty_lines.1": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-game.opportunity_empty_lines.1.mp3",
+    "hash": "31e00162fab34461210087dfddae44a205511672998805d4f0a803bd879eea9e",
+    "text": "An empty hold after all that effort. Clear off.",
+    "duration": 3.578792,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.game.opportunity_empty_lines.2": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-game.opportunity_empty_lines.2.mp3",
+    "hash": "c6e82745f2e53786363d93f6f735a6526252c99212546e2760553964c4a924cb",
+    "text": "All that work and nothing to show. Fly on.",
+    "duration": 3.578792,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.game.pirate_chase_lines.aggressive.0": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-game.pirate_chase_lines.aggressive.0.mp3",
+    "hash": "45f2236ee57c097652ec7d599f963919517149dbe2db9886c174d308e510547e",
+    "text": "Run and I'll burn your tail off. Hold course.",
+    "duration": 3.526542,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.game.pirate_chase_lines.aggressive.1": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-game.pirate_chase_lines.aggressive.1.mp3",
+    "hash": "363ed08103b8248179c3b76c370a79dfb7235d919f7cf9a09089922a6b6d73a2",
+    "text": "Stop or I will shred you, freighter.",
+    "duration": 2.769,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.game.search_lost_hostile_lines.0": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-game.search_lost_hostile_lines.0.mp3",
+    "hash": "9d2c4d5a42b5c07691a6e34f3ea7ffb5b483b9a70a346e167a449abfa25b1163",
+    "text": "Where'd you go? Rocks will not save you.",
+    "duration": 3.343667,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.game.search_lost_hostile_lines.1": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-game.search_lost_hostile_lines.1.mp3",
+    "hash": "543d40e4215dc66081fd1865041f266047683ecf49d769ff8a270604b1427abb",
+    "text": "Lost you for a second. I will find you again.",
+    "duration": 3.369792,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.game.search_lost_hostile_lines.2": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-game.search_lost_hostile_lines.2.mp3",
+    "hash": "dee403844a4939cbac85375c15e1cf7aedd0e8542d9928e2438497df2c121ec1",
+    "text": "Slipped away, did you? Not far enough.",
+    "duration": 3.186958,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.game.tactical_lines.cover.0": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-game.tactical_lines.cover.0.mp3",
+    "hash": "8a2abbf970265e03cf438e1b03969f37efb0204bd3ef2c917dc9ceca31b714aa",
+    "text": "Shields failing. Taking cover!",
+    "duration": 2.403292,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.game.tactical_lines.cover.1": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-game.tactical_lines.cover.1.mp3",
+    "hash": "cff203bcb2edc720cca323b5d71ba799af32d092446481b86ac14b7fec37a0a2",
+    "text": "Too hot! Ducking behind cover.",
+    "duration": 2.4555,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.game.tactical_lines.cover.2": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-game.tactical_lines.cover.2.mp3",
+    "hash": "704e86e3f60b9cfbd3ae146c0032fe950af9c45264566ccc6937d5e201e6b905",
+    "text": "Cover me. Shields won't hold.",
+    "duration": 2.168167,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.game.tactical_lines.drive.0": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-game.tactical_lines.drive.0.mp3",
+    "hash": "2c9dafa6c666fd6050983ee9db139924fdb94ed97bf196ede26b797e00cf409e",
+    "text": "Drive's hit. No boost!",
+    "duration": 2.115917,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.game.tactical_lines.drive.1": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-game.tactical_lines.drive.1.mp3",
+    "hash": "5655259842a2ec1ff7a4a5794e1121d39967230dfb6e7c87d673468d1c098ba9",
+    "text": "Lost my burner!",
+    "duration": 1.567375,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.game.tactical_lines.drive.2": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-game.tactical_lines.drive.2.mp3",
+    "hash": "9bbd275d0162923442ed51a28efab039acae663609b707a0015443a4a941d2d6",
+    "text": "Drive's limping. Still here.",
+    "duration": 2.089958,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.game.tactical_lines.flank.0": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-game.tactical_lines.flank.0.mp3",
+    "hash": "715714c2b2dfccf637de601b14c97d2cf9b274a96160d3cbe88b968bd50ecc97",
+    "text": "Going around. Keep them busy!",
+    "duration": 2.168167,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.game.tactical_lines.flank.1": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-game.tactical_lines.flank.1.mp3",
+    "hash": "601d522427323b24538cab387239826d4ed606c786de85135ef1671551365c79",
+    "text": "Draw their fire. I'll take the flank.",
+    "duration": 2.403292,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.game.tactical_lines.flank.2": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-game.tactical_lines.flank.2.mp3",
+    "hash": "2bb8550b6d1d427bf5e28efcb2ace9aab199bd0506c0c28ef7011451ab79d85d",
+    "text": "Stay on them. Coming in wide.",
+    "duration": 2.220417,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.game.tactical_lines.guns.0": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-game.tactical_lines.guns.0.mp3",
+    "hash": "1d696b2e5689db75a064cf3b086dd2accbe8487de55abf1f1abd91914e8cf8c6",
+    "text": "Port gun keeps cutting out.",
+    "duration": 1.854708,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.game.tactical_lines.guns.1": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-game.tactical_lines.guns.1.mp3",
+    "hash": "3651d134310dd8252078497e115ec0148a4a389002a4fb8e56f081b0a536b296",
+    "text": "Guns are skipping.",
+    "duration": 1.489958,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.game.tactical_lines.guns.2": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-game.tactical_lines.guns.2.mp3",
+    "hash": "bf26bc2fa8857df4b968cb322bb1432e5ce711a95cc76aafc337eac98f356ca4",
+    "text": "Half my bursts are blanks.",
+    "duration": 2.115917,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.game.tactical_lines.kill.0": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-game.tactical_lines.kill.0.mp3",
+    "hash": "3e3ad79ed27bfc3974b7864bb6c2ca56c03b018c056294897d2952a6d1ad8358",
+    "text": "Splash one!",
+    "duration": 1.3845,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.game.tactical_lines.kill.1": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-game.tactical_lines.kill.1.mp3",
+    "hash": "d5bfd669a9a1a5f5cb48d52a860a4ef11997a98bda1c74512eac104b02701a5d",
+    "text": "Scratch that one.",
+    "duration": 1.149417,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.game.tactical_lines.kill.2": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-game.tactical_lines.kill.2.mp3",
+    "hash": "8650668e34bae1aeb6d86a9fa4978f974bf9e297716876e8a1524865ae3978ae",
+    "text": "Got one. Moving on.",
+    "duration": 1.671833,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.game.tactical_lines.spring.0": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-game.tactical_lines.spring.0.mp3",
+    "hash": "5707225d4b5150e4f523d34cfefd5ad9e25f994a6cad4f67ed196ff6879a0d43",
+    "text": "Now! Hit them!",
+    "duration": 1.671833,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.game.tactical_lines.spring.1": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-game.tactical_lines.spring.1.mp3",
+    "hash": "6e8df49152dd2307422e1bbab4705ebfd63d368dff979173f140c84a1b8155b1",
+    "text": "There's our mark. Jump them!",
+    "duration": 2.115917,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.game.tactical_lines.spring.2": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-game.tactical_lines.spring.2.mp3",
+    "hash": "ac52367909fa872ef70fb08419c3e09a17543380b2bc81604e91ede40493e796",
+    "text": "Right on cue. Guns hot!",
+    "duration": 2.403292,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.game.updatedynamicencounters.saypilotline.0": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-game.updatedynamicencounters.saypilotline.0.mp3",
+    "hash": "a97d4a09329d8dcca873ad43955d839f79cf93fde0e3f1ead6e957981f2dd431",
+    "text": "Nothing worth the wait. Fly on, spacer.",
+    "duration": 3.160833,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.game.updatedynamicencounters.saypilotline.1": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-game.updatedynamicencounters.saypilotline.0.mp3",
+    "hash": "a97d4a09329d8dcca873ad43955d839f79cf93fde0e3f1ead6e957981f2dd431",
+    "text": "Nothing worth the wait. Fly on, spacer.",
+    "duration": 3.160833,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.pilots.pilot_lines.ace.gloat.1": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-pilots.pilot_lines.ace.gloat.1.mp3",
+    "hash": "ca2a3c21726e65f0c002f71995d7140646fe7eeef50fab29337e2bd75d4cf581",
+    "text": "You're coming apart.",
+    "duration": 1.43675,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.pilots.pilot_lines.ace.gloat.2": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-pilots.pilot_lines.ace.gloat.2.mp3",
+    "hash": "4a0ea4e5d66f5b1c0a46c23ae9b391d01adbed9eb6f368850bfb94232a78fa35",
+    "text": "I know every move you've got.",
+    "duration": 2.4555,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.pilots.pilot_lines.ace.taunt.0": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-pilots.pilot_lines.ace.taunt.0.mp3",
+    "hash": "319051ede80801ccaa3e9c524b7a9660a0e98f42bd9389d9beb9ff52f67131a6",
+    "text": "Too slow.",
+    "duration": 1.253875,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.pilots.pilot_lines.ace.taunt.1": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-pilots.pilot_lines.ace.taunt.1.mp3",
+    "hash": "52fb4fb44513ec50e5730b955b569cc68ea60f079af71a0ffe16f993ce32b67d",
+    "text": "Didn't see that one, did you?",
+    "duration": 1.671833,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.pilots.pilot_lines.aggressive.cargo.0": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-pilots.pilot_lines.aggressive.cargo.0.mp3",
+    "hash": "be277e115b9a87ff2d13ab27afd19c522331518c83d6cf8c7a619f2804c422da",
+    "text": "That hold's coming with me.",
+    "duration": 1.906958,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.pilots.pilot_lines.aggressive.cargo.1": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-pilots.pilot_lines.aggressive.cargo.1.mp3",
+    "hash": "59d3ed5fb0fcc3e6044ffac1094e3894f2aba3b6f05be618c56a1cc2d7e993a9",
+    "text": "Nice hold. Shame about the pilot.",
+    "duration": 2.533875,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.pilots.pilot_lines.aggressive.cargo.2": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-pilots.pilot_lines.aggressive.cargo.2.mp3",
+    "hash": "4f4442daefef46d9b3ae8a7b23c8ae2b0f9f395ba282471f287b1bbf366f471e",
+    "text": "Your haul is my retirement fund.",
+    "duration": 2.690625,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.pilots.pilot_lines.aggressive.case.0": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-pilots.pilot_lines.aggressive.case.0.mp3",
+    "hash": "06f0459bf5940549dceef41d8c5290a73fe0ed0ee9f3151fd19541b7c99f57e4",
+    "text": "Whatever's in that case, it's mine.",
+    "duration": 2.742875,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.pilots.pilot_lines.aggressive.case.1": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-pilots.pilot_lines.aggressive.case.1.mp3",
+    "hash": "6c00e0d3cd723f66dc1e360fcae433b08697179a18061909cf973d0e58ef9452",
+    "text": "Hand over the case and I might let you keep the ship.",
+    "duration": 3.474292,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.pilots.pilot_lines.aggressive.case.2": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-pilots.pilot_lines.aggressive.case.2.mp3",
+    "hash": "fb3e6e9ffba0419ee8137e6f3a2f8c1ced387b41b8c9b3bd25ad0b735e63b242",
+    "text": "Everyone wants that case. I'm the one taking it.",
+    "duration": 3.604917,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.pilots.pilot_lines.aggressive.contact.2": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-pilots.pilot_lines.aggressive.contact.2.mp3",
+    "hash": "d1e46b3f5ed82d80fb9499798a966509543f8433ea9488cb5a678869cc4c7472",
+    "text": "Don't bother running — it just makes this fun.",
+    "duration": 2.951833,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.pilots.pilot_lines.aggressive.contact.3": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-pilots.pilot_lines.aggressive.contact.3.mp3",
+    "hash": "68b96b23f71c10e2879b1272a9ac692c0d4abcdcd3f525b460cb910c290f3dc2",
+    "text": "There you are.",
+    "duration": 1.149417,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.pilots.pilot_lines.aggressive.deference.0": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-pilots.pilot_lines.aggressive.deference.0.mp3",
+    "hash": "1dd247e61e02362db36ef9570976fd3432bd3204f873d6dd385976c0e5700685",
+    "text": "You again. Not today.",
+    "duration": 2.115917,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.pilots.pilot_lines.aggressive.deference.1": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-pilots.pilot_lines.aggressive.deference.1.mp3",
+    "hash": "7e01b2818fdfe8d75939eede21ef9e7a7b6e98a82a2a86e1cd98a26a611a8357",
+    "text": "We both know how this ends. I'm leaving.",
+    "duration": 2.769,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.pilots.pilot_lines.aggressive.deference.2": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-pilots.pilot_lines.aggressive.deference.2.mp3",
+    "hash": "48cace732cf0fad46fd2b2fe78e6fb12b2ba3a8e723531b384dae02d09c2c745",
+    "text": "I remember you. Best for both of us if I go.",
+    "duration": 3.186958,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.pilots.pilot_lines.aggressive.ejection.0": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-pilots.pilot_lines.aggressive.ejection.0.mp3",
+    "hash": "f4c2c4acaa74135922fd3c30282d9f6ddd0003004f22215c849367794db8ea9e",
+    "text": "Damn it! Punching out!",
+    "duration": 1.854708,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.pilots.pilot_lines.aggressive.ejection.1": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-pilots.pilot_lines.aggressive.ejection.1.mp3",
+    "hash": "b13574e2e00d9620510876e059d001cfa7e0eafe2cb4607cc3e83595db985da1",
+    "text": "I'm bailing. Damn you!",
+    "duration": 2.168167,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.pilots.pilot_lines.aggressive.gloat.0": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-pilots.pilot_lines.aggressive.gloat.0.mp3",
+    "hash": "13f408ef84aca227ae2a2abad621b27577f9f9d8e17e9d21e5b14e46a8b070c1",
+    "text": "Panicking yet?",
+    "duration": 1.149417,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.pilots.pilot_lines.aggressive.gloat.2": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-pilots.pilot_lines.aggressive.gloat.2.mp3",
+    "hash": "1934984ec8bc6bca7274db37604d3c4e3ce910f5186c8cc84e412127299c49ef",
+    "text": "Your ship's gonna sell nice.",
+    "duration": 2.220417,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.pilots.pilot_lines.aggressive.greet.0": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-pilots.pilot_lines.aggressive.greet.0.mp3",
+    "hash": "e813131b2e5ff1fe3371b36c451ba4cccb978477513d67d62177aa91b1224c2b",
+    "text": "Keep your distance and we get along fine.",
+    "duration": 2.403292,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.pilots.pilot_lines.aggressive.greet.1": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-pilots.pilot_lines.aggressive.greet.1.mp3",
+    "hash": "d8d5cd17386639b650c1758e67deb112e5bceb421248fd7524c33fa06b13b99d",
+    "text": "Just passing. Do not give me a reason.",
+    "duration": 2.638375,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.pilots.pilot_lines.aggressive.greet.2": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-pilots.pilot_lines.aggressive.greet.2.mp3",
+    "hash": "df6d3712af527d7901c572e73db5a0724ce8fc07da4915d4ab2e096adaa482b4",
+    "text": "You are in my lane, spacer. Move along.",
+    "duration": 2.82125,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.pilots.pilot_lines.aggressive.plead.0": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-pilots.pilot_lines.aggressive.plead.0.mp3",
+    "hash": "fa4c35b2111afe06310a9f8176629c39ae2175df00de61fd650f408a64e487ca",
+    "text": "Don't! I'm done!",
+    "duration": 1.671833,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.pilots.pilot_lines.aggressive.plead.1": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-pilots.pilot_lines.aggressive.plead.1.mp3",
+    "hash": "d48d86fac8520b7980f07c0ff54f2c3520d07a48ff37570efd4cf8c2addd557d",
+    "text": "Hold fire! I gave up!",
+    "duration": 1.933083,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.pilots.pilot_lines.aggressive.plead.2": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-pilots.pilot_lines.aggressive.plead.2.mp3",
+    "hash": "bfdf5e20e884e7edf58997acfb558769aa88179867a856f74cce0198b6abd94c",
+    "text": "You won. That's enough — let me live.",
+    "duration": 3.186958,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.pilots.pilot_lines.aggressive.pressed.0": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-pilots.pilot_lines.aggressive.pressed.0.mp3",
+    "hash": "8e1dc9fa7ebbc31da27c858bb199f79e0a6ec01dbb5aa3ce6c42594021595a0f",
+    "text": "Is that all you've got?",
+    "duration": 1.43675,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.pilots.pilot_lines.aggressive.pressed.3": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-pilots.pilot_lines.aggressive.pressed.3.mp3",
+    "hash": "dafe08e9d48361624cd25b3e1efcaae9b0565f3e5c2583d99a83418259abc9d5",
+    "text": "Now I'm angry.",
+    "duration": 1.619583,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.pilots.pilot_lines.aggressive.proximity.1": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-pilots.pilot_lines.aggressive.proximity.1.mp3",
+    "hash": "dbaa756a73f5cbb68bb5e60a12cca443ba289d5b55f121c699ec6602a5e50d7f",
+    "text": "Closer. Come on.",
+    "duration": 1.3845,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.pilots.pilot_lines.aggressive.rank.0": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-pilots.pilot_lines.aggressive.rank.0.mp3",
+    "hash": "9608cb5f14406c451f51c28d2a22bdc3fc7aa5b87a06b320765bacb015a160e0",
+    "text": "So you're the famous one. Huh.",
+    "duration": 2.50775,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.pilots.pilot_lines.aggressive.rank.1": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-pilots.pilot_lines.aggressive.rank.1.mp3",
+    "hash": "244d3f2325aab7b7bc4ed46fea6115e6d19f00f963fe13676989133ed667e78e",
+    "text": "Big name. Small ship.",
+    "duration": 2.272667,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.pilots.pilot_lines.aggressive.rank.2": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-pilots.pilot_lines.aggressive.rank.2.mp3",
+    "hash": "fb2dfafe38262f37e0b3d4e91e5bbc40228f5b1b56b7059b1a6f61346dbcff8d",
+    "text": "Heard about you. Not impressed.",
+    "duration": 2.50775,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.pilots.pilot_lines.aggressive.surrender.eject.0": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-pilots.pilot_lines.aggressive.surrender.eject.0.mp3",
+    "hash": "fbf911c820fd4e20b4d5ff699206eba45af414418aa9393ec16b83c523da4ce5",
+    "text": "Fine! Cargo's out. Take it!",
+    "duration": 2.690625,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.pilots.pilot_lines.aggressive.surrender.eject.1": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-pilots.pilot_lines.aggressive.surrender.eject.1.mp3",
+    "hash": "f9d9bbe12e8444fbfca4b2fa6154c692dcb1be557252e68d60444f59eb0d4b3e",
+    "text": "Take the damn cargo! We're done!",
+    "duration": 2.82125,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.pilots.pilot_lines.aggressive.surrender.flee.0": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-pilots.pilot_lines.aggressive.surrender.flee.0.mp3",
+    "hash": "bb639aef097ff113d364d6030502b39054abca7b86138476a1707a8136423925",
+    "text": "Forget it! I'm gone!",
+    "duration": 2.089958,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.pilots.pilot_lines.aggressive.surrender.flee.1": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-pilots.pilot_lines.aggressive.surrender.flee.1.mp3",
+    "hash": "2f553afc639fcd2f15b34818b3c843670dfb9f281bfcd41e7c0b0e23b76dd857",
+    "text": "You win this one. I'm out!",
+    "duration": 2.324917,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.pilots.pilot_lines.aggressive.surrender.pay.0": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-pilots.pilot_lines.aggressive.surrender.pay.0.mp3",
+    "hash": "b92ec774b91086d199fec02efff623eb870c3b6fad9873b59cff0f9f0a6ee691",
+    "text": "Fine! Credits sent. We're done!",
+    "duration": 2.638375,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.pilots.pilot_lines.aggressive.surrender.pay.1": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-pilots.pilot_lines.aggressive.surrender.pay.1.mp3",
+    "hash": "02d3d75a259af262ae8790c6455fba5c807f0be6fe460cde0d1f92b90bc5e3ad",
+    "text": "Take the money and back off!",
+    "duration": 2.324917,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.pilots.pilot_lines.aggressive.threat.0": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-pilots.pilot_lines.aggressive.threat.0.mp3",
+    "hash": "0551d4e062bd95d6e55cba2d73e4495b3bab7129fd51c348e4fb30bb2362475b",
+    "text": "You're mine.",
+    "duration": 1.489958,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.pilots.pilot_lines.aggressive.threat.2": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-pilots.pilot_lines.aggressive.threat.2.mp3",
+    "hash": "227aef8ff9cae520ef47eb7ba1d04be19a4e2dc94941db0ec4e70c4ccd817c3e",
+    "text": "You're not getting away.",
+    "duration": 1.697958,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.pilots.pilot_lines.aggressive.wary.0": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-pilots.pilot_lines.aggressive.wary.0.mp3",
+    "hash": "06fbaf33e48f176be11b4258068f8f4826ba133d598acdf8ccc4bbd8c29bedeb",
+    "text": "Last time you got lucky. Luck runs out.",
+    "duration": 3.108583,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.pilots.pilot_lines.aggressive.wary.1": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-pilots.pilot_lines.aggressive.wary.1.mp3",
+    "hash": "6f10f0c0bcac5aebf83a938716d5cb74e93d40c327c2c4f7cbec624933b3794d",
+    "text": "You think I'd let you close twice?",
+    "duration": 2.115917,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.pilots.pilot_lines.aggressive.wary.2": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-pilots.pilot_lines.aggressive.wary.2.mp3",
+    "hash": "e6d07963ce7d1d2a8c369b2e80c3d07d2fe4c43c2e27e47ea6a14a1ead44b72c",
+    "text": "I learned from you. Now deal with it.",
+    "duration": 2.403292,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.worlddeeds.deed_lines.pirate.assist.0": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-worlddeeds.deed_lines.pirate.assist.0.mp3",
+    "hash": "99a711405ccb79eebd70f79a4c837b090c40b31eebaa13b88dc5eaf997f47cdf",
+    "text": "Where are your patrol friends now?",
+    "duration": 2.351042,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.worlddeeds.deed_lines.pirate.rescue.0": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-worlddeeds.deed_lines.pirate.rescue.0.mp3",
+    "hash": "3d91096ae169446d4379555a9c8a53e78555ab9b84504019ab0ab542a163735b",
+    "text": "You spoiled our last catch!",
+    "duration": 2.324917,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.worlddeeds.deed_lines.pirate.rival.0": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-worlddeeds.deed_lines.pirate.rival.0.mp3",
+    "hash": "7a3adc5de22eadefdd1526c052cabf544e680a8b79d216f766cbee80d21a3bcc",
+    "text": "You killed my wingmate. I owe you one.",
+    "duration": 2.82125,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.worlddeeds.deed_lines.pirate.rival.1": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-worlddeeds.deed_lines.pirate.rival.1.mp3",
+    "hash": "da6bfc4d5cda56aa27d6eb8f6c7f90440ee81ba31c46138eb3371d650c69e190",
+    "text": "Oh hell. You’re the one who killed my friend.",
+    "duration": 3.239208,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.worlddeeds.deed_lines.pirate.warrant.0": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-worlddeeds.deed_lines.pirate.warrant.0.mp3",
+    "hash": "afa01eec9960e64c3a860fba6b6621fee78ed9ecee35d1d7773de0edf06b5c6b",
+    "text": "You got lucky on that last hunt.",
+    "duration": 2.168167,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.worlddeeds.deed_lines.pirate.warrant.1": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-worlddeeds.deed_lines.pirate.warrant.1.mp3",
+    "hash": "113c3264f2b30a1e8b133755452126f3e71b86badd184fd4191b909cd0c37415",
+    "text": "You took one of ours. Try me.",
+    "duration": 2.586125,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.death.1": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.death.1.mp3",
+    "hash": "5e1554fd40862cd4aa06497e721e981aa7b22319ce1189fe979652e3a92531be",
+    "text": "No, no, no!",
+    "duration": 1.619583,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.drive.0": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.drive.0.mp3",
+    "hash": "ede4f4a05e39e6b94f766a5496ab4a602f94c7d47b81363285b64b807ff82f0a",
+    "text": "Faster than last time.",
+    "duration": 1.567375,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.escape.1": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.escape.1.mp3",
+    "hash": "793690bd99d5cf574e958250192e86abc8dd7c916f8b23cad37a1ebfb842b4a4",
+    "text": "Keep the wreckage.",
+    "duration": 1.28,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.fled.0.system-050abeeaddb5": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.fled.0.system-050abeeaddb5.mp3",
+    "hash": "5b98b9a23e4e39b4586299c92bce624d2b6ecd1ac36877ad5eca3767a42c4822",
+    "text": "Had to limp home from Ash Register.",
+    "duration": 2.533875,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.fled.0.system-1fcd1d74f19c": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.fled.0.system-1fcd1d74f19c.mp3",
+    "hash": "d6c554d8befaed6888b97ecfab68513be71a9e1a66837e15cf1a95e17ff0eed9",
+    "text": "Had to limp home from Kestrel Gap.",
+    "duration": 2.324917,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.fled.0.system-231e16361ddb": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.fled.0.system-231e16361ddb.mp3",
+    "hash": "20a6b2dbd1b1548a39bbdf0130280ffdbda85d71173e1a2de885c7b76b6aca7b",
+    "text": "Had to limp home from Watchfire.",
+    "duration": 2.324917,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.fled.0.system-297fa03ced0b": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.fled.0.system-297fa03ced0b.mp3",
+    "hash": "5675164157a76a6f02a49763b5027d94bf9ef2b145756bd93f835fb7939e56f7",
+    "text": "Had to limp home from Anvil.",
+    "duration": 1.985333,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.fled.0.system-2da5e2bef107": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.fled.0.system-2da5e2bef107.mp3",
+    "hash": "351121af0a87fd6c9b34c03849cb82ee86eeb32a0b89536fac0e117b30dfcedf",
+    "text": "Had to limp home from Thalassa.",
+    "duration": 2.220417,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.fled.0.system-2f34f236c256": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.fled.0.system-2f34f236c256.mp3",
+    "hash": "80bfdc4215fcff2a46c08437ed4acd44a31c0e4e0dcd691969dc5b0f252f30a9",
+    "text": "Had to limp home from Unmoored.",
+    "duration": 2.115917,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.fled.0.system-33bc51e8e728": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.fled.0.system-33bc51e8e728.mp3",
+    "hash": "c0954a69839900ec6228b73062eaaff873cf8a2a5ce50bfe66a020b169311920",
+    "text": "Had to limp home from Dovetail.",
+    "duration": 2.115917,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.fled.0.system-3b1e5b533abb": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.fled.0.system-3b1e5b533abb.mp3",
+    "hash": "3c0b5a96a249052c7eae5c7758014f3551f172955e39d45c944cbda5ba0f324d",
+    "text": "Had to limp home from Meridian.",
+    "duration": 2.089958,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.fled.0.system-3c521bf4e6fe": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.fled.0.system-3c521bf4e6fe.mp3",
+    "hash": "15b733a8854bd2333afeb7f63f93e65b4270c849bb81fa442d975ebb6c3271f5",
+    "text": "Had to limp home from Sidereal.",
+    "duration": 2.272667,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.fled.0.system-4126f2038bd3": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.fled.0.system-4126f2038bd3.mp3",
+    "hash": "46a92b19df7fb756b108148304575c9136b5e3f7ecc1b69a2a16e4b06eed43d2",
+    "text": "Had to limp home from Longwatch.",
+    "duration": 2.168167,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.fled.0.system-42626f0af57a": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.fled.0.system-42626f0af57a.mp3",
+    "hash": "b4871f34eaa6e7588decbe63f5a0443c3a5be1f30f15976f84e6f4b9204ec748",
+    "text": "Had to limp home from Triskel.",
+    "duration": 2.089958,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.fled.0.system-4391cb22afd3": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.fled.0.system-4391cb22afd3.mp3",
+    "hash": "ffedb00b88deb6fe87ff1d0f4df42d7ded5ed3b21e7ba5d57bac49b2f948a4e2",
+    "text": "Had to limp home from Wardstone.",
+    "duration": 2.168167,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.fled.0.system-450155e55f90": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.fled.0.system-450155e55f90.mp3",
+    "hash": "eb2b965f780a2838c8a1b0781aad1f76d8acdea20fe7f338054ede81c19e1d8e",
+    "text": "Had to limp home from Crownlight.",
+    "duration": 2.272667,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.fled.0.system-4671cee279d8": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.fled.0.system-4671cee279d8.mp3",
+    "hash": "b99805c146782ac3adca5db6853c8116ecfca09212ff768317db8e14d4d56e3f",
+    "text": "Had to limp home from Verdant.",
+    "duration": 2.037542,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.fled.0.system-4b1c1a87a549": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.fled.0.system-4b1c1a87a549.mp3",
+    "hash": "41c161239da732336eb4599b3b7934a0a6c572e5bcec4e6a817737f30247f1d0",
+    "text": "Had to limp home from Keelward.",
+    "duration": 2.220417,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.fled.0.system-4ba0ca7bd8ad": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.fled.0.system-4ba0ca7bd8ad.mp3",
+    "hash": "f00b95102c2f1eada5b86013753613a0012f6a1aecf0bd1814ab81ced291dbf5",
+    "text": "Had to limp home from Bulwark.",
+    "duration": 2.168167,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.fled.0.system-4fbdc62b041c": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.fled.0.system-4fbdc62b041c.mp3",
+    "hash": "1a42c103fd85338acb9dc25b767ea67c0ba0e1eb28782ca4d66a26d7780b8bb1",
+    "text": "Had to limp home from Siltbank.",
+    "duration": 2.220417,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.fled.0.system-4fe1a52ce7fa": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.fled.0.system-4fe1a52ce7fa.mp3",
+    "hash": "780f6ffbd5be143314ca4091b0a64d8edd244d64fabf4d97ec9bf74c92cf96a6",
+    "text": "Had to limp home from Serein.",
+    "duration": 2.089958,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.fled.0.system-545d3d8573e4": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.fled.0.system-545d3d8573e4.mp3",
+    "hash": "9dcdea1a6f9659470c3b95c50625b8b225aca2f3f91a06f5c4a4177caea601a0",
+    "text": "Had to limp home from Crosswind.",
+    "duration": 2.272667,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.fled.0.system-551911648188": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.fled.0.system-551911648188.mp3",
+    "hash": "adad0cfcaada3ab0ba48d8238581dae66da31853c4df857c452aa02749dd1d5b",
+    "text": "Had to limp home from Breakwater.",
+    "duration": 2.168167,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.fled.0.system-5a6a759337a8": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.fled.0.system-5a6a759337a8.mp3",
+    "hash": "4ef0f21336bcc9cb4dbded40b39ecb6c8b773b87f81e576ac0a028c7f1f72f55",
+    "text": "Had to limp home from Tripoint.",
+    "duration": 2.220417,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.fled.0.system-5b5328749be7": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.fled.0.system-5b5328749be7.mp3",
+    "hash": "628fb85d409c771c202e5e1455fee4501a283fe6a3f2047df575d985e68abe9d",
+    "text": "Had to limp home from Needlepoint.",
+    "duration": 2.220417,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.fled.0.system-5f36b5fa4d70": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.fled.0.system-5f36b5fa4d70.mp3",
+    "hash": "46ddb5058f8b83e5eb7aaa63169c5c418e9c0c2ee266d7eaca6a970ee9e1c5c8",
+    "text": "Had to limp home from Morrow.",
+    "duration": 1.985333,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.fled.0.system-6764c4097ca2": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.fled.0.system-6764c4097ca2.mp3",
+    "hash": "961af496b50b9cdf2c7a6593acc7c60f9876a2a2b9438d7539b062366f68e146",
+    "text": "Had to limp home from Ironlock.",
+    "duration": 2.220417,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.fled.0.system-6cea608a5911": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.fled.0.system-6cea608a5911.mp3",
+    "hash": "3abcd0ad08d3dc397dcb0ed8d7734da30235a00a120e507d0e834e32967dff3c",
+    "text": "Had to limp home from Boreal.",
+    "duration": 2.037542,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.fled.0.system-6d25732a8c00": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.fled.0.system-6d25732a8c00.mp3",
+    "hash": "3f5e6997941ca819fc17d27a9751996eaf8bb3805d806cf2cf579fa3502a18f3",
+    "text": "Had to limp home from Braidwater.",
+    "duration": 2.220417,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.fled.0.system-7d2c14755389": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.fled.0.system-7d2c14755389.mp3",
+    "hash": "e698e9ab5a7512dc2b5bbc9ecc994b142b6adefc4d9a1638a01cb151e3262aa5",
+    "text": "Had to limp home from Hushstep.",
+    "duration": 2.115917,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.fled.0.system-814f8f5f8164": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.fled.0.system-814f8f5f8164.mp3",
+    "hash": "1199f37c8e0be204a645f44b58b00887ee4d6dd4827a80e6b5443b0c1c4b86af",
+    "text": "Had to limp home from Parallax.",
+    "duration": 2.220417,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.fled.0.system-84123ed06c23": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.fled.0.system-84123ed06c23.mp3",
+    "hash": "592d65a486865cb18834a61e4735c15891e47291208c5fe48ab79693f34824df",
+    "text": "Had to limp home from Ember Drift.",
+    "duration": 2.272667,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.fled.0.system-841e7bce9a08": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.fled.0.system-841e7bce9a08.mp3",
+    "hash": "92de65441e1b5a1c8b69356727e721713df21c6c29ee36481006cd87418c98a9",
+    "text": "Had to limp home from Harrowbank.",
+    "duration": 2.115917,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.fled.0.system-8b4cb1d7a90f": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.fled.0.system-8b4cb1d7a90f.mp3",
+    "hash": "d2005bab037dfdf8ac48ab5031fdb729dd6e8e50482533a50b52d51b4f7c9d70",
+    "text": "Had to limp home from Helios Verge.",
+    "duration": 2.4555,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.fled.0.system-8d35f8e03bca": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.fled.0.system-8d35f8e03bca.mp3",
+    "hash": "a3b3446478764eb58552a066e0f749e3fc333709d8b9d211e6837b28b65849fa",
+    "text": "Had to limp home from Lazaret.",
+    "duration": 2.115917,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.fled.0.system-8f518d3bedbf": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.fled.0.system-8f518d3bedbf.mp3",
+    "hash": "97768cae532aa5dca11bd3a0ba23c0e53402cda1eea6ac7caffdfd830edb538d",
+    "text": "Had to limp home from Coppercut.",
+    "duration": 2.168167,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.fled.0.system-96ed5cbf02a4": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.fled.0.system-96ed5cbf02a4.mp3",
+    "hash": "a411fb6ac88ba5412d0781e081c5907008fe6791ddaf69816ec479289b02bae9",
+    "text": "Had to limp home from Torchline.",
+    "duration": 2.220417,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.fled.0.system-9c1180e3cc17": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.fled.0.system-9c1180e3cc17.mp3",
+    "hash": "00aa9728560681d4165a241f63780bb80fb70b9ae30bfbf718a5dcd294664e29",
+    "text": "Had to limp home from Pale Ring.",
+    "duration": 2.168167,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.fled.0.system-adaf87ca1028": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.fled.0.system-adaf87ca1028.mp3",
+    "hash": "4d35b0284149080d270123748488bdd0013e67dd25dd2f892fd3d3afb1277201",
+    "text": "Had to limp home from Acheron.",
+    "duration": 2.089958,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.fled.0.system-b1a4d08216c5": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.fled.0.system-b1a4d08216c5.mp3",
+    "hash": "7652a0cf234b912b887b0d7d4f30f6812bfe07b3e205a33aa70b33c5fa61d6db",
+    "text": "Had to limp home from Slatefall.",
+    "duration": 2.220417,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.fled.0.system-b857f05ca2f9": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.fled.0.system-b857f05ca2f9.mp3",
+    "hash": "205541554920104368223a46ca16577b8cc2d90dd62da6a0ac3c387c9920cfc6",
+    "text": "Had to limp home from Sable Cut.",
+    "duration": 2.220417,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.fled.0.system-c4d1315ef932": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.fled.0.system-c4d1315ef932.mp3",
+    "hash": "8dedf4ce1383b40847fa7165c8dc49fb3d3259d62acdbade5222062022add48d",
+    "text": "Had to limp home from Horizon Drift.",
+    "duration": 2.403292,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.fled.0.system-d35ca763f1cf": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.fled.0.system-d35ca763f1cf.mp3",
+    "hash": "7f68844227c180b1ca499dd9e07a36596c592ad773761c03f2553dd806231ed4",
+    "text": "Had to limp home from Saltvault.",
+    "duration": 2.168167,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.fled.0.system-d58f29443238": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.fled.0.system-d58f29443238.mp3",
+    "hash": "7cbab2f56eb2230968fafc53584f2ac57587130a61a45b76ac5d0fcf0a222d78",
+    "text": "Had to limp home from Spindle.",
+    "duration": 2.037542,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.fled.0.system-e1150860a97a": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.fled.0.system-e1150860a97a.mp3",
+    "hash": "141f630cfc87eaeea598a4a9d584eaafc97c0306b0985ffbd8ab42ba56377d75",
+    "text": "Had to limp home from Vireo.",
+    "duration": 2.168167,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.fled.0.system-e25d1e557114": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.fled.0.system-e25d1e557114.mp3",
+    "hash": "71d0512885a0a512bad6657a9c6c2fe18d02504557d9a19471e5a2f20e8be2c5",
+    "text": "Had to limp home from Wardline.",
+    "duration": 2.168167,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.fled.0.system-e575f491c5f8": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.fled.0.system-e575f491c5f8.mp3",
+    "hash": "596488d97e484aadb2457ba8a80f97a15c178d3740d03516e35d8fef387a4fd5",
+    "text": "Had to limp home from Redwake.",
+    "duration": 2.089958,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.fled.0.system-eb38f871c592": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.fled.0.system-eb38f871c592.mp3",
+    "hash": "7b8900a3a50b6f2ef49c71e19eec264889a2a7cb9d355df763729611ff97ccbe",
+    "text": "Had to limp home from Argent.",
+    "duration": 2.037542,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.fled.0.system-eebc8586996c": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.fled.0.system-eebc8586996c.mp3",
+    "hash": "af8a1cbd1846529f7f77e979ee668696904188a8b8ce1e2a3d0dec35980a3d6c",
+    "text": "Had to limp home from Farwatch.",
+    "duration": 2.220417,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.fled.0.system-ef1d1f0ced68": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.fled.0.system-ef1d1f0ced68.mp3",
+    "hash": "ea3b9f48cfc19c66a9504dff0d308a77176c0a4070970b27b5acf7445d31e788",
+    "text": "Had to limp home from Latchkey.",
+    "duration": 2.089958,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.fled.0.system-ef4152b8ba34": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.fled.0.system-ef4152b8ba34.mp3",
+    "hash": "11fb534bc46aa140dc205a9bbd0324688b84b0f23e2493e55675fc7d2a07812f",
+    "text": "Had to limp home from Ringflame.",
+    "duration": 2.168167,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.fled.0.system-f04755b0cc52": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.fled.0.system-f04755b0cc52.mp3",
+    "hash": "36fde01f212e7730607be2b9ab62705cf42ff86217f0dba1f433b7df1052c07b",
+    "text": "Had to limp home from Keelworks.",
+    "duration": 2.272667,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.fled.0.system-faae7186de42": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.fled.0.system-faae7186de42.mp3",
+    "hash": "051072894a59535d99f426badb85ff209a7fcebdcf9dbbb2748c564996151b63",
+    "text": "Had to limp home from Lumen.",
+    "duration": 1.933083,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.guns.0": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.guns.0.mp3",
+    "hash": "6090ab455572ac5b85a05ced05f46123ecf8e09dd547f16ea749f1ac1b3de483",
+    "text": "Bigger guns this time.",
+    "duration": 1.697958,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-050abeeaddb5": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-050abeeaddb5.mp3",
+    "hash": "9b2c096f66c070b08db3108f039812a582cd8d1d6327e9dabf74becfad1c5046",
+    "text": "Left you drifting at Ash Register.",
+    "duration": 2.403292,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-1fcd1d74f19c": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-1fcd1d74f19c.mp3",
+    "hash": "64115ef203b54634bcd28d8e2b066e847a96e3dd5f29501b97b39db74f8ad955",
+    "text": "Left you drifting at Kestrel Gap.",
+    "duration": 2.351042,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-297fa03ced0b": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-297fa03ced0b.mp3",
+    "hash": "287152123e777d4d626c3a4bd28ccf21f1f07d10c6738f7135b123caccc86453",
+    "text": "Left you drifting at Anvil.",
+    "duration": 1.933083,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-2da5e2bef107": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-2da5e2bef107.mp3",
+    "hash": "93b09d40c204076c205283bb7817fddb34a7afc25da3dbce17e0c08073a92fcf",
+    "text": "Left you drifting at Thalassa.",
+    "duration": 2.115917,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-33bc51e8e728": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-33bc51e8e728.mp3",
+    "hash": "e99a6afec93949a7bb73209573441093d259ff8f308029b9a9e2565dc67c7f16",
+    "text": "Left you drifting at Dovetail.",
+    "duration": 2.089958,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-3b1e5b533abb": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-3b1e5b533abb.mp3",
+    "hash": "893e4f91f4d1f02e13396b3dbed41ca419e3ba7356040c374941eb4cd869987e",
+    "text": "Left you drifting at Meridian.",
+    "duration": 1.985333,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-450155e55f90": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-450155e55f90.mp3",
+    "hash": "5b0307f18877ea026f742a3a70468457106e9696912ab2a6dbccb193d24a33dd",
+    "text": "Left you drifting at Crownlight.",
+    "duration": 2.115917,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-4671cee279d8": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-4671cee279d8.mp3",
+    "hash": "4e0b59a3e55ea79e86ba80cf4fae246bd0252bb12fa56b699ee8d247739e2be9",
+    "text": "Left you drifting at Verdant.",
+    "duration": 1.985333,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-4ba0ca7bd8ad": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-4ba0ca7bd8ad.mp3",
+    "hash": "0558a823862b842af75467d57fe610109f0a59a56fe7aaa08d2e56f995f340c2",
+    "text": "Left you drifting at Bulwark.",
+    "duration": 1.985333,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-4fbdc62b041c": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-4fbdc62b041c.mp3",
+    "hash": "55e8cf9de53c215a9049c9cbbcc8f7991cddca27834dc1c399941f1ea5745292",
+    "text": "Left you drifting at Siltbank.",
+    "duration": 2.089958,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-4fe1a52ce7fa": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-4fe1a52ce7fa.mp3",
+    "hash": "bf693d57d67f8296c162b73c93b623eb79bce1901f73d409bcfded5b5d10e4f8",
+    "text": "Left you drifting at Serein.",
+    "duration": 1.985333,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-545d3d8573e4": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-545d3d8573e4.mp3",
+    "hash": "354180aaf61b58784f9a9606b2babc7e7b5c7ffb0a3724172e317790f5631f98",
+    "text": "Left you drifting at Crosswind.",
+    "duration": 2.115917,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-551911648188": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-551911648188.mp3",
+    "hash": "a81ead0a84ad00e6847b26bdddf7ad8acb8b1e1b735941c91b1be664187ae6af",
+    "text": "Left you drifting at Breakwater.",
+    "duration": 2.115917,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-5b5328749be7": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-5b5328749be7.mp3",
+    "hash": "e8666e103a0f8aa502dbbfd109ca65848bfef73b1d580ea5aebedf2f3f108c18",
+    "text": "Left you drifting at Needlepoint.",
+    "duration": 2.168167,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-8b4cb1d7a90f": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-8b4cb1d7a90f.mp3",
+    "hash": "42b1faeb6940775e1cdabac1df3ad64d6510437d36660c905ed63fbd8a489189",
+    "text": "Left you drifting at Helios Verge.",
+    "duration": 2.4555,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-9c1180e3cc17": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-9c1180e3cc17.mp3",
+    "hash": "3adf98061494e4525853e85d827eadaf827d7d0c2f9d8481008230222a026250",
+    "text": "Left you drifting at Pale Ring.",
+    "duration": 2.168167,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-adaf87ca1028": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-adaf87ca1028.mp3",
+    "hash": "be9a0c09f339484ae5ec0700b7b063277fbb398d562efc8fe0714860941f5f5e",
+    "text": "Left you drifting at Acheron.",
+    "duration": 2.220417,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-c4d1315ef932": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-c4d1315ef932.mp3",
+    "hash": "22acef7dacbecbc89331c385eaf5344c66f92701d99e1ce289799a7651a7bcf4",
+    "text": "Left you drifting at Horizon Drift.",
+    "duration": 2.403292,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-d58f29443238": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-d58f29443238.mp3",
+    "hash": "f53a8b0f75d7a3dfa0daf7ea3b0dfbf77b37138288d8aae2643948a56d60c78c",
+    "text": "Left you drifting at Spindle.",
+    "duration": 2.037542,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-e25d1e557114": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-e25d1e557114.mp3",
+    "hash": "2c11848901252baf580d481b40d209a5520c2b9809503732ba7201ce2eb7e31e",
+    "text": "Left you drifting at Wardline.",
+    "duration": 2.089958,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-e575f491c5f8": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-e575f491c5f8.mp3",
+    "hash": "221954b9cd5229ece42205efb083064e9bebb981dcc3e9e934e9a67a1e6d90a0",
+    "text": "Left you drifting at Redwake.",
+    "duration": 2.115917,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-eb38f871c592": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-eb38f871c592.mp3",
+    "hash": "b385fff34e9ff62e5f22494ee7dbc21c6852dfb2feb3a1fd4a480f9387be3956",
+    "text": "Left you drifting at Argent.",
+    "duration": 1.933083,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-ef1d1f0ced68": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-ef1d1f0ced68.mp3",
+    "hash": "70ce8db9a7c8829363cbccae00a74bfc97f8cbd76a574e3596f1ef7379dc5d8d",
+    "text": "Left you drifting at Latchkey.",
+    "duration": 2.037542,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-f04755b0cc52": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-f04755b0cc52.mp3",
+    "hash": "a46cbf760f83e50271493b181a070786abdeff16c08af66bc6811acb7f9ea3b9",
+    "text": "Left you drifting at Keelworks.",
+    "duration": 2.220417,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.game.gold_demand_lines.0": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-game.gold_demand_lines.0.mp3",
+    "hash": "f58054ab9e15b6a3a377af0744fea65914635e53fa361f1f270a428391d22e50",
+    "text": "Jettison the gold and we all fly home. 9 seconds.",
+    "duration": 4.022875,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.game.gold_demand_lines.1": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-game.gold_demand_lines.1.mp3",
+    "hash": "efa475ce4b5474762593ea2a4fc58c5b28aba34aa08edcf7497b734f7f19458b",
+    "text": "We know what you sold. Drop the gold, keep the ship. 9 seconds.",
+    "duration": 5.093875,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.game.gold_demand_lines.2": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-game.gold_demand_lines.2.mp3",
+    "hash": "15ac8ced673d04026399229ed502f229ce175c1de08de1213db06463f881eb3a",
+    "text": "The syndicate wants its cut. Eject the gold or we take it off the wreck. 9 seconds.",
+    "duration": 5.877542,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.game.gold_demand_lines.3": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-game.gold_demand_lines.3.mp3",
+    "hash": "e85f35aedcec5996a4ec13d2ecdae8235f9d6ad73256e089214e74cc42d028fb",
+    "text": "Nice haul, miner. Leave the gold drifting and nothing gets scuffed. 9 seconds.",
+    "duration": 5.929958,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.game.mug_empty_lines.0": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-game.mug_empty_lines.0.mp3",
+    "hash": "ef3220460ac405d5e1bc891a4bfaea3d622d6d910b2676045ab861fae8b983cd",
+    "text": "Nothing worth taking. Clear off, spacer.",
+    "duration": 3.004083,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.game.mug_empty_lines.1": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-game.mug_empty_lines.1.mp3",
+    "hash": "d6b9c8205ca8ed40cc3c6480bced4834e4ae6ac28fd10ec7ed88a12df91b6f36",
+    "text": "An empty hold. Not worth the ammo — fly on.",
+    "duration": 3.604917,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.game.mug_empty_lines.2": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-game.mug_empty_lines.2.mp3",
+    "hash": "83bd7abb34158a0683d7583b34bc75db1204b0a42c0f0a5a1b855968c23ff5a2",
+    "text": "You are not worth our time. Go.",
+    "duration": 2.638375,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.game.mug_scare_lines.0": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-game.mug_scare_lines.0.mp3",
+    "hash": "6911a76e5f04e29eb7844a04131ab883985bb63526373c41954b4df7cb6832eb",
+    "text": "Forget it — this one fights. We will find easier prey.",
+    "duration": 4.310208,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.game.mug_scare_lines.1": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-game.mug_scare_lines.1.mp3",
+    "hash": "5d4857fc6d1fef73a3bbf1a57791ff7b520165b978cc4acca567a94060c69f1e",
+    "text": "Not worth the hull damage. Break off!",
+    "duration": 2.690625,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.game.mug_scare_lines.2": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-game.mug_scare_lines.2.mp3",
+    "hash": "4dcd39c74c1c2b4363a0efa0c28b62be9646016c481ecb2e7f39fdc6558bd738",
+    "text": "They shoot back! Disengage, disengage!",
+    "duration": 3.291458,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.game.opportunity_empty_lines.0": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-game.opportunity_empty_lines.0.mp3",
+    "hash": "955ad565d7688c642183bd3dbb9001699d5149642981dedd12701620b5ea4b5c",
+    "text": "All that work for nothing? Get lost.",
+    "duration": 3.004083,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.game.opportunity_empty_lines.1": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-game.opportunity_empty_lines.1.mp3",
+    "hash": "31e00162fab34461210087dfddae44a205511672998805d4f0a803bd879eea9e",
+    "text": "An empty hold after all that effort. Clear off.",
+    "duration": 3.604917,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.game.opportunity_empty_lines.2": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-game.opportunity_empty_lines.2.mp3",
+    "hash": "c6e82745f2e53786363d93f6f735a6526252c99212546e2760553964c4a924cb",
+    "text": "All that work and nothing to show. Fly on.",
+    "duration": 3.526542,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.game.pirate_chase_lines.steady.0": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-game.pirate_chase_lines.steady.0.mp3",
+    "hash": "e09b91afb285a91f44d5886622d2e2d05870bb07ebd49eaf9f2288b6d36362e6",
+    "text": "You're hauling something good. Hold course.",
+    "duration": 2.742875,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.game.pirate_chase_lines.steady.1": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-game.pirate_chase_lines.steady.1.mp3",
+    "hash": "64f736c19fe76e1608867a0f8fc0087e022c9e6be4ee7181fe2daa23bb98205b",
+    "text": "Cut your engines. I will inspect the cargo.",
+    "duration": 2.951833,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.game.search_lost_hostile_lines.0": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-game.search_lost_hostile_lines.0.mp3",
+    "hash": "9d2c4d5a42b5c07691a6e34f3ea7ffb5b483b9a70a346e167a449abfa25b1163",
+    "text": "Where'd you go? Rocks will not save you.",
+    "duration": 3.239208,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.game.search_lost_hostile_lines.1": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-game.search_lost_hostile_lines.1.mp3",
+    "hash": "543d40e4215dc66081fd1865041f266047683ecf49d769ff8a270604b1427abb",
+    "text": "Lost you for a second. I will find you again.",
+    "duration": 3.422042,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.game.search_lost_hostile_lines.2": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-game.search_lost_hostile_lines.2.mp3",
+    "hash": "dee403844a4939cbac85375c15e1cf7aedd0e8542d9928e2438497df2c121ec1",
+    "text": "Slipped away, did you? Not far enough.",
+    "duration": 3.108583,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.game.tactical_lines.cover.0": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-game.tactical_lines.cover.0.mp3",
+    "hash": "8a2abbf970265e03cf438e1b03969f37efb0204bd3ef2c917dc9ceca31b714aa",
+    "text": "Shields failing. Taking cover!",
+    "duration": 2.324917,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.game.tactical_lines.cover.1": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-game.tactical_lines.cover.1.mp3",
+    "hash": "cff203bcb2edc720cca323b5d71ba799af32d092446481b86ac14b7fec37a0a2",
+    "text": "Too hot! Ducking behind cover.",
+    "duration": 2.50775,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.game.tactical_lines.cover.2": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-game.tactical_lines.cover.2.mp3",
+    "hash": "704e86e3f60b9cfbd3ae146c0032fe950af9c45264566ccc6937d5e201e6b905",
+    "text": "Cover me. Shields won't hold.",
+    "duration": 2.115917,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.game.tactical_lines.drive.0": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-game.tactical_lines.drive.0.mp3",
+    "hash": "2c9dafa6c666fd6050983ee9db139924fdb94ed97bf196ede26b797e00cf409e",
+    "text": "Drive's hit. No boost!",
+    "duration": 2.089958,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.game.tactical_lines.drive.1": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-game.tactical_lines.drive.1.mp3",
+    "hash": "5655259842a2ec1ff7a4a5794e1121d39967230dfb6e7c87d673468d1c098ba9",
+    "text": "Lost my burner!",
+    "duration": 1.489958,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.game.tactical_lines.drive.2": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-game.tactical_lines.drive.2.mp3",
+    "hash": "9bbd275d0162923442ed51a28efab039acae663609b707a0015443a4a941d2d6",
+    "text": "Drive's limping. Still here.",
+    "duration": 2.168167,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.game.tactical_lines.flank.0": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-game.tactical_lines.flank.0.mp3",
+    "hash": "715714c2b2dfccf637de601b14c97d2cf9b274a96160d3cbe88b968bd50ecc97",
+    "text": "Going around. Keep them busy!",
+    "duration": 2.089958,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.game.tactical_lines.flank.1": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-game.tactical_lines.flank.1.mp3",
+    "hash": "601d522427323b24538cab387239826d4ed606c786de85135ef1671551365c79",
+    "text": "Draw their fire. I'll take the flank.",
+    "duration": 2.351042,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.game.tactical_lines.flank.2": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-game.tactical_lines.flank.2.mp3",
+    "hash": "2bb8550b6d1d427bf5e28efcb2ace9aab199bd0506c0c28ef7011451ab79d85d",
+    "text": "Stay on them. Coming in wide.",
+    "duration": 2.220417,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.game.tactical_lines.guns.0": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-game.tactical_lines.guns.0.mp3",
+    "hash": "1d696b2e5689db75a064cf3b086dd2accbe8487de55abf1f1abd91914e8cf8c6",
+    "text": "Port gun keeps cutting out.",
+    "duration": 1.854708,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.game.tactical_lines.guns.1": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-game.tactical_lines.guns.1.mp3",
+    "hash": "3651d134310dd8252078497e115ec0148a4a389002a4fb8e56f081b0a536b296",
+    "text": "Guns are skipping.",
+    "duration": 1.3845,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.game.tactical_lines.guns.2": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-game.tactical_lines.guns.2.mp3",
+    "hash": "bf26bc2fa8857df4b968cb322bb1432e5ce711a95cc76aafc337eac98f356ca4",
+    "text": "Half my bursts are blanks.",
+    "duration": 2.115917,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.game.tactical_lines.kill.0": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-game.tactical_lines.kill.0.mp3",
+    "hash": "3e3ad79ed27bfc3974b7864bb6c2ca56c03b018c056294897d2952a6d1ad8358",
+    "text": "Splash one!",
+    "duration": 1.28,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.game.tactical_lines.kill.1": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-game.tactical_lines.kill.1.mp3",
+    "hash": "d5bfd669a9a1a5f5cb48d52a860a4ef11997a98bda1c74512eac104b02701a5d",
+    "text": "Scratch that one.",
+    "duration": 1.149417,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.game.tactical_lines.kill.2": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-game.tactical_lines.kill.2.mp3",
+    "hash": "8650668e34bae1aeb6d86a9fa4978f974bf9e297716876e8a1524865ae3978ae",
+    "text": "Got one. Moving on.",
+    "duration": 1.567375,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.game.tactical_lines.spring.0": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-game.tactical_lines.spring.0.mp3",
+    "hash": "5707225d4b5150e4f523d34cfefd5ad9e25f994a6cad4f67ed196ff6879a0d43",
+    "text": "Now! Hit them!",
+    "duration": 1.515125,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.game.tactical_lines.spring.1": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-game.tactical_lines.spring.1.mp3",
+    "hash": "6e8df49152dd2307422e1bbab4705ebfd63d368dff979173f140c84a1b8155b1",
+    "text": "There's our mark. Jump them!",
+    "duration": 2.089958,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.game.tactical_lines.spring.2": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-game.tactical_lines.spring.2.mp3",
+    "hash": "ac52367909fa872ef70fb08419c3e09a17543380b2bc81604e91ede40493e796",
+    "text": "Right on cue. Guns hot!",
+    "duration": 2.403292,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.game.updatedynamicencounters.saypilotline.0": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-game.updatedynamicencounters.saypilotline.0.mp3",
+    "hash": "a97d4a09329d8dcca873ad43955d839f79cf93fde0e3f1ead6e957981f2dd431",
+    "text": "Nothing worth the wait. Fly on, spacer.",
+    "duration": 3.160833,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.game.updatedynamicencounters.saypilotline.1": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-game.updatedynamicencounters.saypilotline.0.mp3",
+    "hash": "a97d4a09329d8dcca873ad43955d839f79cf93fde0e3f1ead6e957981f2dd431",
+    "text": "Nothing worth the wait. Fly on, spacer.",
+    "duration": 3.160833,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.pilots.pilot_lines.ace.gloat.1": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-pilots.pilot_lines.ace.gloat.1.mp3",
+    "hash": "ca2a3c21726e65f0c002f71995d7140646fe7eeef50fab29337e2bd75d4cf581",
+    "text": "You're coming apart.",
+    "duration": 1.567375,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.pilots.pilot_lines.ace.gloat.2": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-pilots.pilot_lines.ace.gloat.2.mp3",
+    "hash": "4a0ea4e5d66f5b1c0a46c23ae9b391d01adbed9eb6f368850bfb94232a78fa35",
+    "text": "I know every move you've got.",
+    "duration": 2.324917,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.pilots.pilot_lines.ace.taunt.0": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-pilots.pilot_lines.ace.taunt.0.mp3",
+    "hash": "319051ede80801ccaa3e9c524b7a9660a0e98f42bd9389d9beb9ff52f67131a6",
+    "text": "Too slow.",
+    "duration": 1.018792,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.pilots.pilot_lines.ace.taunt.1": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-pilots.pilot_lines.ace.taunt.1.mp3",
+    "hash": "52fb4fb44513ec50e5730b955b569cc68ea60f079af71a0ffe16f993ce32b67d",
+    "text": "Didn't see that one, did you?",
+    "duration": 1.697958,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.pilots.pilot_lines.steady.deference.0": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-pilots.pilot_lines.steady.deference.0.mp3",
+    "hash": "1ace54007cd37d2e2457d0deddc52299b4d2725bdd071c3969f82da194837ff1",
+    "text": "You spared me. I owe you a clean passage.",
+    "duration": 3.160833,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.pilots.pilot_lines.steady.deference.1": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-pilots.pilot_lines.steady.deference.1.mp3",
+    "hash": "fcbc4e6edef0bd7c8b93b3f6daba1df1b8fbca143ee0539eac68b3623096e5cc",
+    "text": "I remember what you did. I won't raise a hand.",
+    "duration": 3.004083,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.pilots.pilot_lines.steady.deference.2": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-pilots.pilot_lines.steady.deference.2.mp3",
+    "hash": "bcc7b0dfa4b0ad725f64dd1f811ade0a340d3d73b47053a4878cfcaa70040464",
+    "text": "We've done this before. I'm taking the long way.",
+    "duration": 2.638375,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.pilots.pilot_lines.steady.ejection.0": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-pilots.pilot_lines.steady.ejection.0.mp3",
+    "hash": "8f6910b0e3151afda8a3d581abda2a9a58dcb6edd5d03ab5e76914da99f940fd",
+    "text": "Punching out!",
+    "duration": 1.097167,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.pilots.pilot_lines.steady.ejection.1": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-pilots.pilot_lines.steady.ejection.1.mp3",
+    "hash": "65f68aeeaf6a248abb6f25d1f74f93abe8297716ae3d2d0a1a63f15b857a2fdd",
+    "text": "Ejecting now.",
+    "duration": 1.201958,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.pilots.pilot_lines.steady.greet.0": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-pilots.pilot_lines.steady.greet.0.mp3",
+    "hash": "c4e623e5578c01329723307a0a2b31951160edf9e2787979744f27d487f96197",
+    "text": "Afternoon, spacer. Quiet run so far?",
+    "duration": 2.638375,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.pilots.pilot_lines.steady.greet.1": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-pilots.pilot_lines.steady.greet.1.mp3",
+    "hash": "c67cd69544193d99f04214279549a702e2f9a8864f9fc7f9c427b5a14eccd432",
+    "text": "Lanes look clear. Watch your six.",
+    "duration": 2.272667,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.pilots.pilot_lines.steady.greet.2": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-pilots.pilot_lines.steady.greet.2.mp3",
+    "hash": "4a2175bf987fd3fc91453fc3ce61b12aa561e0e4996bd6f2f0ebf8cf9530df93",
+    "text": "Safe travels, pilot.",
+    "duration": 1.567375,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.pilots.pilot_lines.steady.wary.0": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-pilots.pilot_lines.steady.wary.0.mp3",
+    "hash": "3667e659a017a3fd4d2a61bd18c1228fa87fac73d507b9aa847c74209b393636",
+    "text": "You caught me once. I won't let it happen again.",
+    "duration": 2.951833,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.pilots.pilot_lines.steady.wary.1": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-pilots.pilot_lines.steady.wary.1.mp3",
+    "hash": "af105963fc2723b15d718940216b2187b7aada7eb006264507a3bfe4a19af5cc",
+    "text": "I escaped you once. I'll do it again.",
+    "duration": 2.769,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.routeradio.skirmish.thanks.pirates": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-routeradio.skirmish.thanks.pirates.mp3",
+    "hash": "1d814e719ec84b6e260a850b063e1ff215892d5dd5bcd2f60fa5b50b0eae1f3b",
+    "text": "Ha! You fly with us any time.",
+    "duration": 2.690625,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.storycampaign.cleanup": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-storycampaign.cleanup.mp3",
+    "hash": "70c70bec58ac9ca0a8145f6ca3fe63f456fed2d998bb7d1cff19c6f172543f31",
+    "text": "Got it. Now the ship.",
+    "duration": 1.854708,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.storycampaign.demand": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-storycampaign.demand.mp3",
+    "hash": "ea3c999f0698918b27e5561bb8bdc30dbf4c3da1552053224b8b91e409afbd42",
+    "text": "Drop the recorder copy and keep flying. That's all we want.",
+    "duration": 3.9445,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.worlddeeds.deed_lines.pirate.assist.0": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-worlddeeds.deed_lines.pirate.assist.0.mp3",
+    "hash": "99a711405ccb79eebd70f79a4c837b090c40b31eebaa13b88dc5eaf997f47cdf",
+    "text": "Where are your patrol friends now?",
+    "duration": 2.089958,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.worlddeeds.deed_lines.pirate.rescue.0": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-worlddeeds.deed_lines.pirate.rescue.0.mp3",
+    "hash": "3d91096ae169446d4379555a9c8a53e78555ab9b84504019ab0ab542a163735b",
+    "text": "You spoiled our last catch!",
+    "duration": 2.220417,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.worlddeeds.deed_lines.pirate.rival.0": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-worlddeeds.deed_lines.pirate.rival.0.mp3",
+    "hash": "7a3adc5de22eadefdd1526c052cabf544e680a8b79d216f766cbee80d21a3bcc",
+    "text": "You killed my wingmate. I owe you one.",
+    "duration": 3.004083,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.worlddeeds.deed_lines.pirate.rival.1": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-worlddeeds.deed_lines.pirate.rival.1.mp3",
+    "hash": "da6bfc4d5cda56aa27d6eb8f6c7f90440ee81ba31c46138eb3371d650c69e190",
+    "text": "Oh hell. You’re the one who killed my friend.",
+    "duration": 3.186958,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.worlddeeds.deed_lines.pirate.warrant.0": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-worlddeeds.deed_lines.pirate.warrant.0.mp3",
+    "hash": "afa01eec9960e64c3a860fba6b6621fee78ed9ecee35d1d7773de0edf06b5c6b",
+    "text": "You got lucky on that last hunt.",
+    "duration": 2.272667,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.worlddeeds.deed_lines.pirate.warrant.1": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-worlddeeds.deed_lines.pirate.warrant.1.mp3",
+    "hash": "113c3264f2b30a1e8b133755452126f3e71b86badd184fd4191b909cd0c37415",
+    "text": "You took one of ours. Try me.",
+    "duration": 2.533875,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "rae-gonto.palesurvey.rae-gonto.lines.0": {
     "file": "assets/audio/voice/en/rae-gonto/palesurvey.rae-gonto.lines.0.mp3",
     "hash": "12fb0ecdad48359b91e65b57fff46f54d3a4217a9a7b8add6512a2de1558850a",
@@ -2757,6 +7261,14 @@ export const voiceManifest = {
     "hash": "00e23ebd59e342676020669aba21f5acc3f980fb233d828e71e50e69ad43fc1f",
     "text": "Back already? Your job's still open.",
     "duration": 2.403292,
+    "speaker": "rae-gonto",
+    "context": "station"
+  },
+  "rae-gonto.ui.dialogueresponse.6": {
+    "file": "assets/audio/voice/en/rae-gonto/ui.dialogueresponse.6.mp3",
+    "hash": "52c6a4f68307d05bfd6460d1dd807e2fa05d65b94fefedb74c63296b3c78642a",
+    "text": "What do you need?",
+    "duration": 0.914292,
     "speaker": "rae-gonto",
     "context": "station"
   },
@@ -2901,6 +7413,78 @@ export const voiceManifest = {
     "hash": "00e23ebd59e342676020669aba21f5acc3f980fb233d828e71e50e69ad43fc1f",
     "text": "Back already? Your job's still open.",
     "duration": 2.403292,
+    "speaker": "ren-cair",
+    "context": "station"
+  },
+  "ren-cair.ui.dialogueresponse.6": {
+    "file": "assets/audio/voice/en/ren-cair/ui.dialogueresponse.6.mp3",
+    "hash": "52c6a4f68307d05bfd6460d1dd807e2fa05d65b94fefedb74c63296b3c78642a",
+    "text": "What do you need?",
+    "duration": 1.018792,
+    "speaker": "ren-cair",
+    "context": "station"
+  },
+  "ren-cair.worlddeeds.deed_lines.patron.assist.0": {
+    "file": "assets/audio/voice/en/ren-cair/worlddeeds.deed_lines.patron.assist.0.mp3",
+    "hash": "58a90438a23f986c0e94fc2e264962d621c0c0a53a6ef7ed1bfb12cf05146ed9",
+    "text": "Heard you got a patrol out of a tight spot. Usually it’s the other way round.",
+    "duration": 4.257958,
+    "speaker": "ren-cair",
+    "context": "station"
+  },
+  "ren-cair.worlddeeds.deed_lines.patron.busted.0": {
+    "file": "assets/audio/voice/en/ren-cair/worlddeeds.deed_lines.patron.busted.0.mp3",
+    "hash": "29ea8b9531d5f2e57967e526cc85f020f4c26d219a10019a7b26ab557bf3af43",
+    "text": "They caught you smuggling? I hope you got paid up front.",
+    "duration": 3.578792,
+    "speaker": "ren-cair",
+    "context": "station"
+  },
+  "ren-cair.worlddeeds.deed_lines.patron.cleared.0": {
+    "file": "assets/audio/voice/en/ren-cair/worlddeeds.deed_lines.patron.cleared.0.mp3",
+    "hash": "1451279dc868ee6cb714a06069b6486ae346e95e2b8e98cb289e589225f00ecb",
+    "text": "First time in weeks I’ve flown through here alone. I hear I owe you a drink.",
+    "duration": 4.310208,
+    "speaker": "ren-cair",
+    "context": "station"
+  },
+  "ren-cair.worlddeeds.deed_lines.patron.nest.0": {
+    "file": "assets/audio/voice/en/ren-cair/worlddeeds.deed_lines.patron.nest.0.mp3",
+    "hash": "cb10b352b1044a382ca91df280952b2ea64f42978fb8b1f90d62d5be93a3bc24",
+    "text": "Two freighters hit in one night. The Talons have a nest by one of the gates.",
+    "duration": 4.780417,
+    "speaker": "ren-cair",
+    "context": "station"
+  },
+  "ren-cair.worlddeeds.deed_lines.patron.refused.0": {
+    "file": "assets/audio/voice/en/ren-cair/worlddeeds.deed_lines.patron.refused.0.mp3",
+    "hash": "9ef28b166347796fb6362a439edaee0e8ba513f67751779ebe01f23abae15d65",
+    "text": "Two patrol pilots were in here arguing over why you wouldn’t stop.",
+    "duration": 3.709417,
+    "speaker": "ren-cair",
+    "context": "station"
+  },
+  "ren-cair.worlddeeds.deed_lines.patron.rescue.0": {
+    "file": "assets/audio/voice/en/ren-cair/worlddeeds.deed_lines.patron.rescue.0.mp3",
+    "hash": "a8f9680beb3440b6d32be8f6ab2bf26af959141160187c1356a746e39ffebcf8",
+    "text": "That crew you pulled out of trouble? They’re still arguing over who called for help.",
+    "duration": 4.675917,
+    "speaker": "ren-cair",
+    "context": "station"
+  },
+  "ren-cair.worlddeeds.deed_lines.patron.rival.0": {
+    "file": "assets/audio/voice/en/ren-cair/worlddeeds.deed_lines.patron.rival.0.mp3",
+    "hash": "c2ab1bd8d2b491fcea6d675f5177ba001f787c5255a0502f254e829f99624928",
+    "text": "I hear you killed the pirate who kept coming after you. Think the others will let it go?",
+    "duration": 4.675917,
+    "speaker": "ren-cair",
+    "context": "station"
+  },
+  "ren-cair.worlddeeds.deed_lines.patron.warrant.0": {
+    "file": "assets/audio/voice/en/ren-cair/worlddeeds.deed_lines.patron.warrant.0.mp3",
+    "hash": "f50cc8d9db510221b6a8986e651e8ab91060a27b5a76fab09589133f06271c2e",
+    "text": "Three hunters were after that bounty. You beat them all to it.",
+    "duration": 4.179583,
     "speaker": "ren-cair",
     "context": "station"
   },
@@ -3488,6 +8072,14 @@ export const voiceManifest = {
     "speaker": "rin",
     "context": "station"
   },
+  "rin.storycampaign.short": {
+    "file": "assets/audio/voice/en/rin/storycampaign.short.mp3",
+    "hash": "c4697ef5ff684e017872ccbd5695cda8d55e36ae434017bc384a075ee257f5b3",
+    "text": "Eleven forty. Ours is seven forty.",
+    "duration": 2.690625,
+    "speaker": "rin",
+    "context": "station"
+  },
   "rin.tutorialcampaign.tutorialdialogue.rin-vek.launch-black-box": {
     "file": "assets/audio/voice/en/rin/tutorialcampaign.tutorialdialogue.rin-vek.launch-black-box.mp3",
     "hash": "b079e35097b92752324c0c1e2c329be9c16125b21b176529c3466c8d23a7b6ac",
@@ -3680,6 +8272,150 @@ export const voiceManifest = {
     "speaker": "rin",
     "context": "station"
   },
+  "sana-veyr.heliosmarch.sana-veyr.lines.0": {
+    "file": "assets/audio/voice/en/sana-veyr/heliosmarch.sana-veyr.lines.0.mp3",
+    "hash": "8d28f1fd4ce1a80c58a1426757c6acd763fa6aa267ab669688a615483a8097b6",
+    "text": "Another late liner. How am I supposed to feed half of Halcyon on one crate of Protein?",
+    "duration": 5.851458,
+    "speaker": "sana-veyr",
+    "context": "station"
+  },
+  "sana-veyr.ui.dialogueresponse.2": {
+    "file": "assets/audio/voice/en/sana-veyr/ui.dialogueresponse.2.mp3",
+    "hash": "d3e63c9f49894efe93862570081dbe07f24caa597cd6053bbe9d215fd9175853",
+    "text": "Nothing new on the board.",
+    "duration": 1.515125,
+    "speaker": "sana-veyr",
+    "context": "station"
+  },
+  "sana-veyr.ui.dialogueresponse.3": {
+    "file": "assets/audio/voice/en/sana-veyr/ui.dialogueresponse.3.mp3",
+    "hash": "6a840f68b79b12bdbf4557b016742793b09973e4746c0dfcff94b724f6bdceb1",
+    "text": "Nothing worth hauling from here, as far as I know.",
+    "duration": 2.82125,
+    "speaker": "sana-veyr",
+    "context": "station"
+  },
+  "sana-veyr.ui.dialogueresponse.5": {
+    "file": "assets/audio/voice/en/sana-veyr/ui.dialogueresponse.5.mp3",
+    "hash": "00e23ebd59e342676020669aba21f5acc3f980fb233d828e71e50e69ad43fc1f",
+    "text": "Back already? Your job's still open.",
+    "duration": 2.50775,
+    "speaker": "sana-veyr",
+    "context": "station"
+  },
+  "sana-veyr.ui.dialogueresponse.6": {
+    "file": "assets/audio/voice/en/sana-veyr/ui.dialogueresponse.6.mp3",
+    "hash": "52c6a4f68307d05bfd6460d1dd807e2fa05d65b94fefedb74c63296b3c78642a",
+    "text": "What do you need?",
+    "duration": 1.018792,
+    "speaker": "sana-veyr",
+    "context": "station"
+  },
+  "sana-veyr.worlddeeds.deed_lines.patron.assist.0": {
+    "file": "assets/audio/voice/en/sana-veyr/worlddeeds.deed_lines.patron.assist.0.mp3",
+    "hash": "58a90438a23f986c0e94fc2e264962d621c0c0a53a6ef7ed1bfb12cf05146ed9",
+    "text": "Heard you got a patrol out of a tight spot. Usually it’s the other way round.",
+    "duration": 4.205708,
+    "speaker": "sana-veyr",
+    "context": "station"
+  },
+  "sana-veyr.worlddeeds.deed_lines.patron.busted.0": {
+    "file": "assets/audio/voice/en/sana-veyr/worlddeeds.deed_lines.patron.busted.0.mp3",
+    "hash": "29ea8b9531d5f2e57967e526cc85f020f4c26d219a10019a7b26ab557bf3af43",
+    "text": "They caught you smuggling? I hope you got paid up front.",
+    "duration": 3.578792,
+    "speaker": "sana-veyr",
+    "context": "station"
+  },
+  "sana-veyr.worlddeeds.deed_lines.patron.cleared.0": {
+    "file": "assets/audio/voice/en/sana-veyr/worlddeeds.deed_lines.patron.cleared.0.mp3",
+    "hash": "1451279dc868ee6cb714a06069b6486ae346e95e2b8e98cb289e589225f00ecb",
+    "text": "First time in weeks I’ve flown through here alone. I hear I owe you a drink.",
+    "duration": 4.545333,
+    "speaker": "sana-veyr",
+    "context": "station"
+  },
+  "sana-veyr.worlddeeds.deed_lines.patron.nest.0": {
+    "file": "assets/audio/voice/en/sana-veyr/worlddeeds.deed_lines.patron.nest.0.mp3",
+    "hash": "cb10b352b1044a382ca91df280952b2ea64f42978fb8b1f90d62d5be93a3bc24",
+    "text": "Two freighters hit in one night. The Talons have a nest by one of the gates.",
+    "duration": 4.858792,
+    "speaker": "sana-veyr",
+    "context": "station"
+  },
+  "sana-veyr.worlddeeds.deed_lines.patron.refused.0": {
+    "file": "assets/audio/voice/en/sana-veyr/worlddeeds.deed_lines.patron.refused.0.mp3",
+    "hash": "9ef28b166347796fb6362a439edaee0e8ba513f67751779ebe01f23abae15d65",
+    "text": "Two patrol pilots were in here arguing over why you wouldn’t stop.",
+    "duration": 3.84,
+    "speaker": "sana-veyr",
+    "context": "station"
+  },
+  "sana-veyr.worlddeeds.deed_lines.patron.rescue.0": {
+    "file": "assets/audio/voice/en/sana-veyr/worlddeeds.deed_lines.patron.rescue.0.mp3",
+    "hash": "a8f9680beb3440b6d32be8f6ab2bf26af959141160187c1356a746e39ffebcf8",
+    "text": "That crew you pulled out of trouble? They’re still arguing over who called for help.",
+    "duration": 4.729958,
+    "speaker": "sana-veyr",
+    "context": "station"
+  },
+  "sana-veyr.worlddeeds.deed_lines.patron.rival.0": {
+    "file": "assets/audio/voice/en/sana-veyr/worlddeeds.deed_lines.patron.rival.0.mp3",
+    "hash": "c2ab1bd8d2b491fcea6d675f5177ba001f787c5255a0502f254e829f99624928",
+    "text": "I hear you killed the pirate who kept coming after you. Think the others will let it go?",
+    "duration": 4.832667,
+    "speaker": "sana-veyr",
+    "context": "station"
+  },
+  "sana-veyr.worlddeeds.deed_lines.patron.warrant.0": {
+    "file": "assets/audio/voice/en/sana-veyr/worlddeeds.deed_lines.patron.warrant.0.mp3",
+    "hash": "f50cc8d9db510221b6a8986e651e8ab91060a27b5a76fab09589133f06271c2e",
+    "text": "Three hunters were after that bounty. You beat them all to it.",
+    "duration": 4.075125,
+    "speaker": "sana-veyr",
+    "context": "station"
+  },
+  "sela-orr.genericstationports.sela-orr.lines.0": {
+    "file": "assets/audio/voice/en/sela-orr/genericstationports.sela-orr.lines.0.mp3",
+    "hash": "cc2ef6db660595e360b0f1a835ef25dc806540970585690f81cf84cd363c005c",
+    "text": "I open the glass gardens early for the night shift. Some of those pilots sleep right through sunrise.",
+    "duration": 6.164917,
+    "speaker": "sela-orr",
+    "context": "station"
+  },
+  "sela-orr.ui.dialogueresponse.2": {
+    "file": "assets/audio/voice/en/sela-orr/ui.dialogueresponse.2.mp3",
+    "hash": "d3e63c9f49894efe93862570081dbe07f24caa597cd6053bbe9d215fd9175853",
+    "text": "Nothing new on the board.",
+    "duration": 1.515125,
+    "speaker": "sela-orr",
+    "context": "station"
+  },
+  "sela-orr.ui.dialogueresponse.3": {
+    "file": "assets/audio/voice/en/sela-orr/ui.dialogueresponse.3.mp3",
+    "hash": "6a840f68b79b12bdbf4557b016742793b09973e4746c0dfcff94b724f6bdceb1",
+    "text": "Nothing worth hauling from here, as far as I know.",
+    "duration": 2.8735,
+    "speaker": "sela-orr",
+    "context": "station"
+  },
+  "sela-orr.ui.dialogueresponse.5": {
+    "file": "assets/audio/voice/en/sela-orr/ui.dialogueresponse.5.mp3",
+    "hash": "00e23ebd59e342676020669aba21f5acc3f980fb233d828e71e50e69ad43fc1f",
+    "text": "Back already? Your job's still open.",
+    "duration": 2.50775,
+    "speaker": "sela-orr",
+    "context": "station"
+  },
+  "sela-orr.ui.dialogueresponse.6": {
+    "file": "assets/audio/voice/en/sela-orr/ui.dialogueresponse.6.mp3",
+    "hash": "52c6a4f68307d05bfd6460d1dd807e2fa05d65b94fefedb74c63296b3c78642a",
+    "text": "What do you need?",
+    "duration": 1.018792,
+    "speaker": "sela-orr",
+    "context": "station"
+  },
   "sera.exploration.offer.showstoryline.0": {
     "file": "assets/audio/voice/en/sera/exploration.offer.showstoryline.0.mp3",
     "hash": "2d0384a6ad9ccffd30681b24f410dda1a8a9c8c1cee32fceb2757cead5456952",
@@ -3704,11 +8440,147 @@ export const voiceManifest = {
     "speaker": "sera",
     "context": "radio"
   },
+  "stock-false-distress.distressdata.dialogue.trap.exposed": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/distressdata.dialogue.trap.exposed.mp3",
+    "hash": "4bba19eca8748a838565e96c16629d0287f300578a06129508a017b96ab9203b",
+    "text": "Surprise. Hands off your guns.",
+    "duration": 2.4555,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-false-distress.distressdata.intercepts.0": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/distressdata.intercepts.0.mp3",
+    "hash": "8d122aea36feac8fda6aa378f6be83ee2262d4394c8b1f164fd407e810b3dc6f",
+    "text": "Mayday, mayday. We are drifting without power. Is anyone on this frequency?",
+    "duration": 4.911042,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-false-distress.distressdata.intercepts.10": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/distressdata.intercepts.10.mp3",
+    "hash": "a1048470bb506d4ce064fa42fc5d7ba9297c6a23380c5fd7dbf0fe2891977274",
+    "text": "Mayday. The bridge is sealed, the rest is scrap. Get us out of here.",
+    "duration": 4.623667,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-false-distress.distressdata.intercepts.11": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/distressdata.intercepts.11.mp3",
+    "hash": "c4f48044746fefff0167990bd46b14d5ab81bf294fcf1b2d9e3ba8f8fff6a747",
+    "text": "To anyone in range: we pay for power, parts or a tow. Whatever you have.",
+    "duration": 5.250625,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-false-distress.distressdata.intercepts.13": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/distressdata.intercepts.13.mp3",
+    "hash": "134ff769e889c02799936625b4be440cc55ab87a1883329cde42fd254061a4cb",
+    "text": "Distress call. We shut down everything that draws power. Please, we need someone.",
+    "duration": 5.694708,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-false-distress.distressdata.intercepts.14": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/distressdata.intercepts.14.mp3",
+    "hash": "35758cc206010b82560c1a80c7bbedb6dc2a6a186472faca0b3c9bf733ad147a",
+    "text": "I have a few hours of air left. After that it does not matter. Please hurry.",
+    "duration": 5.093875,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-false-distress.distressdata.intercepts.3": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/distressdata.intercepts.3.mp3",
+    "hash": "d7d1e9f37c003a5f95c488680efdb9c008b4fd829d719448e863df016de2ff28",
+    "text": "Is anyone there? The main transmitter is dead — I do not know how far this carries.",
+    "duration": 5.4335,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-false-distress.distressdata.intercepts.4": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/distressdata.intercepts.4.mp3",
+    "hash": "ff1da41b115cafae9bd5d4100d95d51bb0d943f7d20de434dd222f5c73427935",
+    "text": "SOS. Two of us are hurt, and we cannot get out under our own power.",
+    "duration": 5.4335,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-false-distress.distressdata.intercepts.6": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/distressdata.intercepts.6.mp3",
+    "hash": "89d47e9ed0122156c36553f9aff83f310415e6050ea6947cf2878d9c9948523c",
+    "text": "Mayday … (static) … we are holding, but not for much longer.",
+    "duration": 3.709417,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-false-distress.distressdata.intercepts.7": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/distressdata.intercepts.7.mp3",
+    "hash": "82eb52f5ed2e7f78e1b173a2a09663da4d1d1c7dfa50137fd2a53c19f695780b",
+    "text": "This is the surviving crew. Drive dead, life support on reserve. Please, anyone.",
+    "duration": 6.269417,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-false-distress.distressdata.intercepts.9": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/distressdata.intercepts.9.mp3",
+    "hash": "29beebfa1ca6c986c44c999fceca66803ecc4d361a9786a5c49c1e0724a57630",
+    "text": "We have been drifting out here for hours. Does anyone have us on scope?",
+    "duration": 4.205708,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-false-distress.distressdata.trap.0.arrival": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/distressdata.trap.0.arrival.mp3",
+    "hash": "b90810ac2bf8f51e6d3bee79f4c0d0fc208a8ee7b90653a07eccaec78afbea03",
+    "text": "Oh. You got here faster than I expected.",
+    "duration": 2.82125,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-false-distress.distressdata.trap.0.signal": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/distressdata.trap.0.signal.mp3",
+    "hash": "fb650b2ff7f45a7576402eb0163ec3a46c75eab192265e0ac83c05f2771874a4",
+    "text": "Bright Mercy, civilian freight. Drive damaged, we need assistance. Please come closer — we have no reserve left.",
+    "duration": 7.418792,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-false-distress.distressdata.trap.1.endings.foughtoff.farewell": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/distressdata.trap.1.endings.foughtoff.farewell.mp3",
+    "hash": "81946b3f192b95a91de85ccc5a5ea13a12080d5aa99e52cf38884cbec0275a0a",
+    "text": "A clean scan. Next time I will invite you in.",
+    "duration": 3.186958,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-false-distress.distressdata.trap.1.signal": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/distressdata.trap.1.signal.mp3",
+    "hash": "5db9589e828daeac085c042802b1bfbd3bfe915ae943a36fac71e982db4cda70",
+    "text": "Prospector Vela to anyone in range. My mining drive is gone. Pays well if someone knows a way out.",
+    "duration": 6.34775,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-false-distress.distressevents.choosedistress.expose.playdistressline.0": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/distressevents.choosedistress.expose.playdistressline.0.mp3",
+    "hash": "5b26e520b6a93634835a7539a334ce148b28536cb9000609a71530d3978a0266",
+    "text": "You should have kept flying.",
+    "duration": 1.933083,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
   "tamsin-orl.storycampaign.envelope": {
     "file": "assets/audio/voice/en/tamsin-orl/storycampaign.envelope.mp3",
     "hash": "d50414f4fa334ef6a6ede987516baadc97e99f192b3b632a053420544ad7df64",
     "text": "Relay only keeps the header. The audio's on your recorder, or in the flagship's comms core. Nobody ever pulled it. It's probably still out in the Mourning Line.",
     "duration": 9.978792,
+    "speaker": "tamsin-orl",
+    "context": "station"
+  },
+  "tamsin-orl.storycampaign.face": {
+    "file": "assets/audio/voice/en/tamsin-orl/storycampaign.face.mp3",
+    "hash": "7832a9036d59bb22ba0397985e31680721242e5a01a217c0d54b150f63661751",
+    "text": "The Wanderer? Wait a minute. You've got Ada Vek's eyes.",
+    "duration": 5.198375,
     "speaker": "tamsin-orl",
     "context": "station"
   },
@@ -3744,6 +8616,14 @@ export const voiceManifest = {
     "speaker": "tamsin-orl",
     "context": "station"
   },
+  "tamsin-orl.storycampaign.missing": {
+    "file": "assets/audio/voice/en/tamsin-orl/storycampaign.missing.mp3",
+    "hash": "cc2dcf543a3cada954c8da419a230416f3b2b709f980d1c39a124e85ac7fc5e6",
+    "text": "Length doesn't. The relay logged eleven forty. Yours runs seven forty. Four minutes short.",
+    "duration": 7.131458,
+    "speaker": "tamsin-orl",
+    "context": "station"
+  },
   "tamsin-orl.storycampaign.nightshift": {
     "file": "assets/audio/voice/en/tamsin-orl/storycampaign.nightshift.mp3",
     "hash": "7e60b4799a980577dd6cdc0d7f72a7fb7340d0075735bf188de8a3b8e8948a9f",
@@ -3772,7 +8652,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/en/vey-corne/storycampaign.cutcore.mp3",
     "hash": "6d51d1e647556b607bd92f4a5a1b358cb9c2c51f2f2029e39b9cdf9a3b69e229",
     "text": "Cutters, hurry and get that core free.",
-    "duration": 2.4555,
+    "duration": 2.351042,
     "speaker": "vey-corne",
     "context": "radio"
   },
@@ -3791,5 +8671,125 @@ export const voiceManifest = {
     "duration": 2.403292,
     "speaker": "vey-corne",
     "context": "radio"
+  },
+  "vitti-dall.passagediscovery.rumourlines.ember-drift--hushstep.0": {
+    "file": "assets/audio/voice/en/vitti-dall/passagediscovery.rumourlines.ember-drift--hushstep.0.mp3",
+    "hash": "54ed462fdf13562c926ff7fb2a529cb412437d23b1c219d5eaf6ebc9879aaae3",
+    "text": "We lost the repair crew behind Anchor. By supper they were buying rounds in Ember Drift.",
+    "duration": 5.746958,
+    "speaker": "vitti-dall",
+    "context": "station"
+  },
+  "vitti-dall.passagediscovery.rumourlines.ember-drift--hushstep.1": {
+    "file": "assets/audio/voice/en/vitti-dall/passagediscovery.rumourlines.ember-drift--hushstep.1.mp3",
+    "hash": "522729ee7037ee97e2166d21e20b52865f01b65b8265965712880df1664efa55",
+    "text": "Deadwater crews never lit their way home. They left a marker where Anchor blocks the light.",
+    "duration": 5.929958,
+    "speaker": "vitti-dall",
+    "context": "station"
+  },
+  "vitti-dall.redwakeexpanse.vitti-dall.lines.0": {
+    "file": "assets/audio/voice/en/vitti-dall/redwakeexpanse.vitti-dall.lines.0.mp3",
+    "hash": "8b1d195772a7d6335f576b760d1cc78eaef9dc167e14b53ed39ff181b45d213a",
+    "text": "I weigh every load that leaves the upper deck. Most of it’s ore for Ember Quarry.",
+    "duration": 5.38125,
+    "speaker": "vitti-dall",
+    "context": "station"
+  },
+  "vitti-dall.ui.dialogueresponse.2": {
+    "file": "assets/audio/voice/en/vitti-dall/ui.dialogueresponse.2.mp3",
+    "hash": "d3e63c9f49894efe93862570081dbe07f24caa597cd6053bbe9d215fd9175853",
+    "text": "Nothing new on the board.",
+    "duration": 1.567375,
+    "speaker": "vitti-dall",
+    "context": "station"
+  },
+  "vitti-dall.ui.dialogueresponse.3": {
+    "file": "assets/audio/voice/en/vitti-dall/ui.dialogueresponse.3.mp3",
+    "hash": "6a840f68b79b12bdbf4557b016742793b09973e4746c0dfcff94b724f6bdceb1",
+    "text": "Nothing worth hauling from here, as far as I know.",
+    "duration": 2.769,
+    "speaker": "vitti-dall",
+    "context": "station"
+  },
+  "vitti-dall.ui.dialogueresponse.5": {
+    "file": "assets/audio/voice/en/vitti-dall/ui.dialogueresponse.5.mp3",
+    "hash": "00e23ebd59e342676020669aba21f5acc3f980fb233d828e71e50e69ad43fc1f",
+    "text": "Back already? Your job's still open.",
+    "duration": 2.586125,
+    "speaker": "vitti-dall",
+    "context": "station"
+  },
+  "vitti-dall.ui.dialogueresponse.6": {
+    "file": "assets/audio/voice/en/vitti-dall/ui.dialogueresponse.6.mp3",
+    "hash": "52c6a4f68307d05bfd6460d1dd807e2fa05d65b94fefedb74c63296b3c78642a",
+    "text": "What do you need?",
+    "duration": 1.018792,
+    "speaker": "vitti-dall",
+    "context": "station"
+  },
+  "vitti-dall.worlddeeds.deed_lines.patron.assist.0": {
+    "file": "assets/audio/voice/en/vitti-dall/worlddeeds.deed_lines.patron.assist.0.mp3",
+    "hash": "58a90438a23f986c0e94fc2e264962d621c0c0a53a6ef7ed1bfb12cf05146ed9",
+    "text": "Heard you got a patrol out of a tight spot. Usually it’s the other way round.",
+    "duration": 4.441958,
+    "speaker": "vitti-dall",
+    "context": "station"
+  },
+  "vitti-dall.worlddeeds.deed_lines.patron.busted.0": {
+    "file": "assets/audio/voice/en/vitti-dall/worlddeeds.deed_lines.patron.busted.0.mp3",
+    "hash": "29ea8b9531d5f2e57967e526cc85f020f4c26d219a10019a7b26ab557bf3af43",
+    "text": "They caught you smuggling? I hope you got paid up front.",
+    "duration": 3.709417,
+    "speaker": "vitti-dall",
+    "context": "station"
+  },
+  "vitti-dall.worlddeeds.deed_lines.patron.cleared.0": {
+    "file": "assets/audio/voice/en/vitti-dall/worlddeeds.deed_lines.patron.cleared.0.mp3",
+    "hash": "1451279dc868ee6cb714a06069b6486ae346e95e2b8e98cb289e589225f00ecb",
+    "text": "First time in weeks I’ve flown through here alone. I hear I owe you a drink.",
+    "duration": 4.780417,
+    "speaker": "vitti-dall",
+    "context": "station"
+  },
+  "vitti-dall.worlddeeds.deed_lines.patron.nest.0": {
+    "file": "assets/audio/voice/en/vitti-dall/worlddeeds.deed_lines.patron.nest.0.mp3",
+    "hash": "cb10b352b1044a382ca91df280952b2ea64f42978fb8b1f90d62d5be93a3bc24",
+    "text": "Two freighters hit in one night. The Talons have a nest by one of the gates.",
+    "duration": 5.198375,
+    "speaker": "vitti-dall",
+    "context": "station"
+  },
+  "vitti-dall.worlddeeds.deed_lines.patron.refused.0": {
+    "file": "assets/audio/voice/en/vitti-dall/worlddeeds.deed_lines.patron.refused.0.mp3",
+    "hash": "9ef28b166347796fb6362a439edaee0e8ba513f67751779ebe01f23abae15d65",
+    "text": "Two patrol pilots were in here arguing over why you wouldn’t stop.",
+    "duration": 4.022875,
+    "speaker": "vitti-dall",
+    "context": "station"
+  },
+  "vitti-dall.worlddeeds.deed_lines.patron.rescue.0": {
+    "file": "assets/audio/voice/en/vitti-dall/worlddeeds.deed_lines.patron.rescue.0.mp3",
+    "hash": "a8f9680beb3440b6d32be8f6ab2bf26af959141160187c1356a746e39ffebcf8",
+    "text": "That crew you pulled out of trouble? They’re still arguing over who called for help.",
+    "duration": 4.832667,
+    "speaker": "vitti-dall",
+    "context": "station"
+  },
+  "vitti-dall.worlddeeds.deed_lines.patron.rival.0": {
+    "file": "assets/audio/voice/en/vitti-dall/worlddeeds.deed_lines.patron.rival.0.mp3",
+    "hash": "c2ab1bd8d2b491fcea6d675f5177ba001f787c5255a0502f254e829f99624928",
+    "text": "I hear you killed the pirate who kept coming after you. Think the others will let it go?",
+    "duration": 5.041958,
+    "speaker": "vitti-dall",
+    "context": "station"
+  },
+  "vitti-dall.worlddeeds.deed_lines.patron.warrant.0": {
+    "file": "assets/audio/voice/en/vitti-dall/worlddeeds.deed_lines.patron.warrant.0.mp3",
+    "hash": "f50cc8d9db510221b6a8986e651e8ab91060a27b5a76fab09589133f06271c2e",
+    "text": "Three hunters were after that bounty. You beat them all to it.",
+    "duration": 4.414708,
+    "speaker": "vitti-dall",
+    "context": "station"
   }
 };

@@ -1808,6 +1808,20 @@
     }
   },
   "en": {
+    "corin-noll.ui.dialogueresponse.6": {
+      "language": "en",
+      "take": 1,
+      "takeHash": "14bbe228672272eab33a60e2d5ff6d14935fe99efbb9ad95f02005a79902436a",
+      "displayHash": "52c6a4f68307d05bfd6460d1dd807e2fa05d65b94fefedb74c63296b3c78642a",
+      "approved": "2026-12-19"
+    },
+    "lis-aru.ui.dialogueresponse.6": {
+      "language": "en",
+      "take": 1,
+      "takeHash": "a8201b205f2c372be0f9067cfa3c9c8a36a0913af9d8992bcd75956bc796cd89",
+      "displayHash": "52c6a4f68307d05bfd6460d1dd807e2fa05d65b94fefedb74c63296b3c78642a",
+      "approved": "2026-12-19"
+    },
     "mara.adventuredialogues.mara.nodes.rin.noprologue.text": {
       "language": "en",
       "take": 2,
@@ -1829,6 +1843,13 @@
       "displayHash": "176e09dd9189e3150bcb660d18eda60022964351b09ec69029141c9e39abf956",
       "approved": "2026-12-18"
     },
+    "mara.ui.dialogueresponse.6": {
+      "language": "en",
+      "take": 1,
+      "takeHash": "41d0532186c0c0fcf093b644a49e8d9f4048cae8a0bf4e9c0d082086a3542732",
+      "displayHash": "52c6a4f68307d05bfd6460d1dd807e2fa05d65b94fefedb74c63296b3c78642a",
+      "approved": "2026-12-19"
+    },
     "mara.worlddeeds.deed_lines.family.assist.0": {
       "language": "en",
       "take": 2,
@@ -1842,6 +1863,27 @@
       "takeHash": "af0b49012a33f0812b7e6b0631966edd1a65d141691ea38cff95ad665a0308f0",
       "displayHash": "9b4f551d79a7e51048e519548c483a259112c95f50a0f764c13d0e188d87b2aa",
       "approved": "2026-12-18"
+    },
+    "mira-bas.ui.dialogueresponse.6": {
+      "language": "en",
+      "take": 1,
+      "takeHash": "7be4a07665610cf357f76f070c193138b9fab4b1e1dd4c360c3cd858fad51ee8",
+      "displayHash": "52c6a4f68307d05bfd6460d1dd807e2fa05d65b94fefedb74c63296b3c78642a",
+      "approved": "2026-12-19"
+    },
+    "oss-perrin.ui.dialogueresponse.6": {
+      "language": "en",
+      "take": 1,
+      "takeHash": "002849b5df83f9442abb48dc5d2604c99cdb6c256b4901c5dad77eae82e10f6e",
+      "displayHash": "52c6a4f68307d05bfd6460d1dd807e2fa05d65b94fefedb74c63296b3c78642a",
+      "approved": "2026-12-19"
+    },
+    "ottil-veen.ui.dialogueresponse.6": {
+      "language": "en",
+      "take": 1,
+      "takeHash": "fd491f0278260cde6d7bc5782e26331f5185915bbd3c8daca4ec0f5351bb0d54",
+      "displayHash": "52c6a4f68307d05bfd6460d1dd807e2fa05d65b94fefedb74c63296b3c78642a",
+      "approved": "2026-12-19"
     },
     "paul.adventuredialogues.paul-clear.nodes.ports.text": {
       "language": "en",
@@ -1870,6 +1912,153 @@
       "takeHash": "9f46798303ca2622f65f063ff07ff20caa2b5fdca3f11f585cc28ee82db87387",
       "displayHash": "157c8c994ac6270c984db192cfffdb3582bc2501a567c7ab823eeffd7505f6f1",
       "approved": "2026-12-18"
+    },
+    "paul.game.tactical_lines.drive.1": {
+      "language": "en",
+      "take": 1,
+      "takeHash": "1caf3846f756a69739c146f8698f05857f922f1ccc9dd32fb58765781530f181",
+      "displayHash": "5655259842a2ec1ff7a4a5794e1121d39967230dfb6e7c87d673468d1c098ba9",
+      "approved": "2026-12-19"
+    },
+    "paul.game.tactical_lines.kill.0": {
+      "language": "en",
+      "take": 1,
+      "takeHash": "39464b4247426dc2655ad411e3573c59f8be5e5fe00e988c54e1860f516de639",
+      "displayHash": "3e3ad79ed27bfc3974b7864bb6c2ca56c03b018c056294897d2952a6d1ad8358",
+      "approved": "2026-12-19"
+    },
+    "paul.game.tactical_lines.kill.2": {
+      "language": "en",
+      "take": 1,
+      "takeHash": "5089d43e8886517d5e03ddf0a292fa92993c7a17842e2f62f371bdcdd0b1bf0a",
+      "displayHash": "8650668e34bae1aeb6d86a9fa4978f974bf9e297716876e8a1524865ae3978ae",
+      "approved": "2026-12-19"
+    },
+    "paul.game.tactical_lines.spring.0": {
+      "language": "en",
+      "take": 1,
+      "takeHash": "7fc6d856d807ba65d18bb2a22877fb5b7c09a975ead1e90996a9c39560661f41",
+      "displayHash": "5707225d4b5150e4f523d34cfefd5ad9e25f994a6cad4f67ed196ff6879a0d43",
+      "approved": "2026-12-19"
+    },
+    "paul.game.tactical_lines.tail.2": {
+      "language": "en",
+      "take": 1,
+      "takeHash": "8b957f7e960b889b0714fce59afff7ee8eba55593a7e97f41066256a0ac3ad4f",
+      "displayHash": "fd0714cd6d4750459cd61b09eb64d72fe7fca2a5ce07f35a25dfd0616fc1bd8a",
+      "approved": "2026-12-19"
+    },
+    "paul.tutorialruntime.applytutorialtransition.showpilotline.2": {
+      "language": "en",
+      "take": 1,
+      "takeHash": "141938256ec98e4cf2496af4b7a745c099de63db1a484a775a119d00d60fcbd6",
+      "displayHash": "110f753381880ed7cf9cedda7bba6e3eda4ec42bc9ef96f29cf6f4a9fbbebca4",
+      "approved": "2026-12-19"
+    },
+    "pirate-novice-a.game.tactical_lines.spring.1": {
+      "language": "en",
+      "take": 1,
+      "takeHash": "e7d59ad5f417832cd0adf7bf1a3d2e60d65495e47058aa864a5306b26ed2d740",
+      "displayHash": "6e8df49152dd2307422e1bbab4705ebfd63d368dff979173f140c84a1b8155b1",
+      "approved": "2026-12-19"
+    },
+    "pirate-novice-a.pilots.pilot_lines.aggressive.surrender.pay.0": {
+      "language": "en",
+      "take": 1,
+      "takeHash": "ae97da16090d53bd502b019360d04702e289d3ae1257e45daf61f60e273b8b70",
+      "displayHash": "b92ec774b91086d199fec02efff623eb870c3b6fad9873b59cff0f9f0a6ee691",
+      "approved": "2026-12-19"
+    },
+    "pirate-novice-a.pilots.pilot_lines.aggressive.threat.0": {
+      "language": "en",
+      "take": 1,
+      "takeHash": "3079065953fd3a5b15c2a9753a9c69546fec04cbc0427bacba9fd4b2dc0f355e",
+      "displayHash": "0551d4e062bd95d6e55cba2d73e4495b3bab7129fd51c348e4fb30bb2362475b",
+      "approved": "2026-12-19"
+    },
+    "pirate-novice-b.pilots.pilot_lines.flamboyant.cargo.2": {
+      "language": "en",
+      "take": 2,
+      "takeHash": "d436d8571553f9eec76de1cd0f34414867226bfd0f091f1e4e4002a174922d27",
+      "displayHash": "d32bba51b45ae917dacd10b2288d3c371b8bd6f9a5ff98d04a9b5d29cf792122",
+      "approved": "2026-12-19"
+    },
+    "pirate-novice-b.pilots.pilot_lines.flamboyant.surrender.flee.1": {
+      "language": "en",
+      "take": 2,
+      "takeHash": "d93fcf089e46393d445d7db56933d02ce2730e4f936ee9abb19306dc4c75c233",
+      "displayHash": "279ce2a897e7720efe1a34ec0ad56158138b291720810538d6be1c5a3ac2dae6",
+      "approved": "2026-12-19"
+    },
+    "pirate-novice-b.pilots.pilot_lines.flamboyant.surrender.pay.0": {
+      "language": "en",
+      "take": 2,
+      "takeHash": "84f8a034af9d3479951551bbd27e178d2c0c07d96c46ca24387454ccacf1b866",
+      "displayHash": "169cd51f44d7c0a340831d990fbb641e5df07ef3bd53bb4866d7f09351df5aab",
+      "approved": "2026-12-19"
+    },
+    "pirate-veteran-a.careermemory.memory_lines.death.2": {
+      "language": "en",
+      "take": 1,
+      "takeHash": "3f46816e4ef9b9c9a8104e568ba7ea0c123a86af212b14bf31766d87c0111204",
+      "displayHash": "c26576106f70543d9de6284ef24d59de12a993699fbcb8efe0103db447be1ba9",
+      "approved": "2026-12-19"
+    },
+    "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-231e16361ddb": {
+      "language": "en",
+      "take": 1,
+      "takeHash": "da88f8c66cd3c24f220e68995db82908a5d61c224c7539a196d576bec3fd1327",
+      "displayHash": "20204c8e99f4108353c9d70ac1151621e0aeaa79457c73b8f3f7b7e5746b5862",
+      "approved": "2026-12-19"
+    },
+    "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-4671cee279d8": {
+      "language": "en",
+      "take": 2,
+      "takeHash": "01fbca56d7dbf4890ac55104f97f5fe5c0fbf1ca0b29baafa9145aeef318287c",
+      "displayHash": "ba1fc4700e0a4111cb505912455b978498af9e4e728432ffd6bda9e634fea400",
+      "approved": "2026-12-19"
+    },
+    "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-5f36b5fa4d70": {
+      "language": "en",
+      "take": 2,
+      "takeHash": "f8b762f6386eb90192ded17f9cab8b48a02369a8e816095eb18b61a3b36dd189",
+      "displayHash": "19440a839565cbd53fe14685ae961769f727b89d294ebcacfd3eae586af3343f",
+      "approved": "2026-12-19"
+    },
+    "pirate-veteran-a.pilots.pilot_lines.ace.taunt.0": {
+      "language": "en",
+      "take": 1,
+      "takeHash": "f5f7fb296d79656784432d3de4c54a33876dbd534a7839c23819906614a74201",
+      "displayHash": "319051ede80801ccaa3e9c524b7a9660a0e98f42bd9389d9beb9ff52f67131a6",
+      "approved": "2026-12-19"
+    },
+    "pirate-veteran-a.pilots.pilot_lines.aggressive.surrender.pay.0": {
+      "language": "en",
+      "take": 1,
+      "takeHash": "e3d3f22791b7bd41dd93ce6f37d1c3b73101e0102f8855075e11d31ae3a9e1a3",
+      "displayHash": "b92ec774b91086d199fec02efff623eb870c3b6fad9873b59cff0f9f0a6ee691",
+      "approved": "2026-12-19"
+    },
+    "pirate-veteran-b.pilots.pilot_lines.ace.taunt.0": {
+      "language": "en",
+      "take": 1,
+      "takeHash": "4b933b9c698e3a9532a71c58d69e3b1578ecb693fb3f82e93852e4e0d80306db",
+      "displayHash": "319051ede80801ccaa3e9c524b7a9660a0e98f42bd9389d9beb9ff52f67131a6",
+      "approved": "2026-12-19"
+    },
+    "rae-gonto.ui.dialogueresponse.6": {
+      "language": "en",
+      "take": 1,
+      "takeHash": "2d057dce5f8984deb587868bdbabe8a0b9ec73c7efa98e4f7188f81d3cb7bd89",
+      "displayHash": "52c6a4f68307d05bfd6460d1dd807e2fa05d65b94fefedb74c63296b3c78642a",
+      "approved": "2026-12-19"
+    },
+    "ren-cair.ui.dialogueresponse.6": {
+      "language": "en",
+      "take": 1,
+      "takeHash": "4eb0890582e2871b83cae7b2816a869eff0e3181da4fdb5530136d9ea09d6273",
+      "displayHash": "52c6a4f68307d05bfd6460d1dd807e2fa05d65b94fefedb74c63296b3c78642a",
+      "approved": "2026-12-19"
     },
     "rin.adventuredialogues.cairn.nodes.gate-status.text": {
       "language": "en",
@@ -1920,6 +2109,13 @@
       "displayHash": "14f480930328fdfb1583e191363d99b597b630b546c3fcb403e02976635b793b",
       "approved": "2026-12-18"
     },
+    "rin.storycampaign.short": {
+      "language": "en",
+      "take": 2,
+      "takeHash": "47e98c52afb599cee449ba5a01ccd0e32e1356fdce7dd061c89a89e89f80e155",
+      "displayHash": "c4697ef5ff684e017872ccbd5695cda8d55e36ae434017bc384a075ee257f5b3",
+      "approved": "2026-12-19"
+    },
     "rin.worlddeeds.deed_lines.family.assist.0": {
       "language": "en",
       "take": 1,
@@ -1940,6 +2136,13 @@
       "takeHash": "89eaee952e9fe278f200ffc61f8a41977741c4e133f3effa7a1f8d9150c65f34",
       "displayHash": "6f7272194f219870391cfcb2aa24eb25c0acec42c36a5e8b4fb8041f544d3754",
       "approved": "2026-12-18"
+    },
+    "tamsin-orl.storycampaign.missing": {
+      "language": "en",
+      "take": 1,
+      "takeHash": "fde6d9aa46121860a0fd6254a0b1600e0589220bf61ed6ac918c2ca07cd50c14",
+      "displayHash": "cc2dcf543a3cada954c8da419a230416f3b2b709f980d1c39a124e85ac7fc5e6",
+      "approved": "2026-12-19"
     }
   }
 }

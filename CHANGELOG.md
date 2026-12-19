@@ -1,3 +1,8 @@
+## 0.8.2te — English voices
+
+- Everyone in the bars now speaks English, including Sana Veyr, Sela Orr and Vitti Dall.
+- Novice pirates and most veteran pirate lines are now in English. Patrols, traders and the other pirates follow in later updates.
+
 ## 0.8.2td — Story voices
 
 - The Last Call is fully voiced in German: Tamsin at Gatehouse Twelve, Vey Corne, the relay clerk, Ada and Aron Vek, the Concord flagship, the courier captain and Mother Ione.
