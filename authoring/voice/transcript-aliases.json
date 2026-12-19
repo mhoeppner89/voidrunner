@@ -308,7 +308,8 @@
       "eleven hundred forty"
     ],
     "Ada Vek's": [
-      "out of Vex's"
+      "out of Vex's",
+      "out of Vex'"
     ],
     "Cargo's": [
       "Car goes"
@@ -352,13 +353,6 @@
     "towed": [
       "toed"
     ],
-    "Ada Vek's": [
-      "out of Vex's",
-      "out of Vex'"
-    ],
-    "Cargo's": [
-      "Car goes"
-    ],
     "miner": [
       "minor"
     ],
@@ -393,6 +387,10 @@
     ],
     "Vela": [
       "Vella"
+    ],
+    "Tyr": [
+      "tier",
+      "tear"
     ]
   }
 }

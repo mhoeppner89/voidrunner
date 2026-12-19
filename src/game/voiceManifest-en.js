@@ -160,6 +160,22 @@ export const voiceManifest = {
     "speaker": "ash-moth",
     "context": "radio"
   },
+  "concord-a.routeradio.skirmish.thanks.concord": {
+    "file": "assets/audio/voice/en/concord-a/routeradio.skirmish.thanks.concord.mp3",
+    "hash": "c9bd4bdf8d7dc736e4e0fabbfa183470ecfadcbe195d39ef10e147b1c61914aa",
+    "text": "You got him off my tail. I owe you one.",
+    "duration": 2.324917,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "concord-b.routeradio.skirmish.thanks.concord": {
+    "file": "assets/audio/voice/en/concord-b/routeradio.skirmish.thanks.concord.mp3",
+    "hash": "c9bd4bdf8d7dc736e4e0fabbfa183470ecfadcbe195d39ef10e147b1c61914aa",
+    "text": "You got him off my tail. I owe you one.",
+    "duration": 2.50775,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
   "concord-flagship.storycampaign.hold": {
     "file": "assets/audio/voice/en/concord-flagship/storycampaign.hold.mp3",
     "hash": "5875f17ede22727ea995d061d4572d584daa046cf9b3feae327a47162379b0bb",
@@ -6560,6 +6576,14 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-b",
     "context": "radio"
   },
+  "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-231e16361ddb": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-231e16361ddb.mp3",
+    "hash": "de7e4f50390fd27fd302bf3c8b95fa03293f6033f4bd4e9abe7c2374e4c0d352",
+    "text": "Left you drifting at Watchfire.",
+    "duration": 2.168167,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-297fa03ced0b": {
     "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-297fa03ced0b.mp3",
     "hash": "287152123e777d4d626c3a4bd28ccf21f1f07d10c6738f7135b123caccc86453",
@@ -6573,6 +6597,14 @@ export const voiceManifest = {
     "hash": "93b09d40c204076c205283bb7817fddb34a7afc25da3dbce17e0c08073a92fcf",
     "text": "Left you drifting at Thalassa.",
     "duration": 2.115917,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-2f34f236c256": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-2f34f236c256.mp3",
+    "hash": "a3fbcb9c3821553be6ac9005fbf3a141af35cab68fa06be0ede6a73bb5eb287a",
+    "text": "Left you drifting at Unmoored.",
+    "duration": 2.037542,
     "speaker": "pirate-veteran-b",
     "context": "radio"
   },
@@ -6592,6 +6624,38 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-b",
     "context": "radio"
   },
+  "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-3c521bf4e6fe": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-3c521bf4e6fe.mp3",
+    "hash": "62031cd0e2a9c6246527b50855c04ea63ffcd02084d74eff9ad51f92df65ac16",
+    "text": "Left you drifting at Sidereal.",
+    "duration": 2.115917,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-4126f2038bd3": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-4126f2038bd3.mp3",
+    "hash": "903fc5147a8e9b24d31905844d48ab0c32ccd2ac92e68654ce4ecdc39e8f7b0b",
+    "text": "Left you drifting at Longwatch.",
+    "duration": 2.272667,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-42626f0af57a": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-42626f0af57a.mp3",
+    "hash": "fe3c4ce49eac82f193f41a30416120268bb3771a7b4a8ec30a5862a76c6c7774",
+    "text": "Left you drifting at Triskel.",
+    "duration": 2.089958,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-4391cb22afd3": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-4391cb22afd3.mp3",
+    "hash": "9cb1454f41d60a234f70179a2a90cbc3adb43cc8489c65ea9a27e1f9c3a19672",
+    "text": "Left you drifting at Wardstone.",
+    "duration": 2.168167,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-450155e55f90": {
     "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-450155e55f90.mp3",
     "hash": "5b0307f18877ea026f742a3a70468457106e9696912ab2a6dbccb193d24a33dd",
@@ -6605,6 +6669,14 @@ export const voiceManifest = {
     "hash": "4e0b59a3e55ea79e86ba80cf4fae246bd0252bb12fa56b699ee8d247739e2be9",
     "text": "Left you drifting at Verdant.",
     "duration": 1.985333,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-4b1c1a87a549": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-4b1c1a87a549.mp3",
+    "hash": "cb5cc5a97d5b7b2c560b933b82acc654bdd8e071dc44c2a89fe10211197d483a",
+    "text": "Left you drifting at Keelward.",
+    "duration": 2.115917,
     "speaker": "pirate-veteran-b",
     "context": "radio"
   },
@@ -6648,6 +6720,14 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-b",
     "context": "radio"
   },
+  "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-5a6a759337a8": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-5a6a759337a8.mp3",
+    "hash": "3980bdf456fc26c81d93f59d7acf984dec9db3141e47b417f3790f84bf173210",
+    "text": "Left you drifting at Tripoint.",
+    "duration": 2.115917,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-5b5328749be7": {
     "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-5b5328749be7.mp3",
     "hash": "e8666e103a0f8aa502dbbfd109ca65848bfef73b1d580ea5aebedf2f3f108c18",
@@ -6656,11 +6736,99 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-b",
     "context": "radio"
   },
+  "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-5f36b5fa4d70": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-5f36b5fa4d70.mp3",
+    "hash": "692b99645b59bb517c9cc5da18eac1c80c73261866cd8e76f825df376eb0473b",
+    "text": "Left you drifting at Morrow.",
+    "duration": 1.985333,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-6764c4097ca2": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-6764c4097ca2.mp3",
+    "hash": "11b0b9c2ba911b35b25ed55a2f7d54dee684879523bb85581e81cc66494231e8",
+    "text": "Left you drifting at Ironlock.",
+    "duration": 2.115917,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-6cea608a5911": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-6cea608a5911.mp3",
+    "hash": "197e7a68c2042c20064a6dc42be996970fbe4ebe8c46b0f9addfca647ac8461e",
+    "text": "Left you drifting at Boreal.",
+    "duration": 1.985333,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-6d25732a8c00": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-6d25732a8c00.mp3",
+    "hash": "0ae1d5fa69e6c4662198f8515ee4a748bbbcfbfcead69359a5c7341c111a10c5",
+    "text": "Left you drifting at Braidwater.",
+    "duration": 2.115917,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-7d2c14755389": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-7d2c14755389.mp3",
+    "hash": "fc995e89876903bfde0af7edb532abd19dae1a4520eae2a0bf04c2e6675fc0e1",
+    "text": "Left you drifting at Hushstep.",
+    "duration": 2.089958,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-814f8f5f8164": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-814f8f5f8164.mp3",
+    "hash": "caf9deb09d0be63ffdb2c39aceb985cb223d66cdb8ec47b21442feb6f4eb3d4c",
+    "text": "Left you drifting at Parallax.",
+    "duration": 2.168167,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-84123ed06c23": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-84123ed06c23.mp3",
+    "hash": "c74a81c0d6adcd22cb26de533c2dd78b5140c7cc3eb3f393a75a28e985a5a0e2",
+    "text": "Left you drifting at Ember Drift.",
+    "duration": 2.168167,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-841e7bce9a08": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-841e7bce9a08.mp3",
+    "hash": "275497e1d77c955cf17b0fc388db05db3809bc643ac59d84bd87d13ecab06e91",
+    "text": "Left you drifting at Harrowbank.",
+    "duration": 2.115917,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-8b4cb1d7a90f": {
     "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-8b4cb1d7a90f.mp3",
     "hash": "42b1faeb6940775e1cdabac1df3ad64d6510437d36660c905ed63fbd8a489189",
     "text": "Left you drifting at Helios Verge.",
     "duration": 2.4555,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-8d35f8e03bca": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-8d35f8e03bca.mp3",
+    "hash": "bfad09fbf90aff1ce9023e2d6f1d5bf315dcd8e0256911638bce9d74c48e1be7",
+    "text": "Left you drifting at Lazaret.",
+    "duration": 2.089958,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-8f518d3bedbf": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-8f518d3bedbf.mp3",
+    "hash": "15751207e4f92c004cee2413c1d52752fc842ab6e2beb9f809a1b8586a0aa545",
+    "text": "Left you drifting at Coppercut.",
+    "duration": 2.220417,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-96ed5cbf02a4": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-96ed5cbf02a4.mp3",
+    "hash": "556139e041da9e645346e7e0adf1c3548d712d6cf1d945ce46152be3a4f7296c",
+    "text": "Left you drifting at Torchline.",
+    "duration": 2.168167,
     "speaker": "pirate-veteran-b",
     "context": "radio"
   },
@@ -6680,6 +6848,22 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-b",
     "context": "radio"
   },
+  "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-b1a4d08216c5": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-b1a4d08216c5.mp3",
+    "hash": "8308b3420f481c277f678663f2850d73319f41d5430d2b26da5a39da8bc8cfab",
+    "text": "Left you drifting at Slatefall.",
+    "duration": 2.220417,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-b857f05ca2f9": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-b857f05ca2f9.mp3",
+    "hash": "7a92ab41d8059e8c5062faecfa2fc7434e5736dd3b74450fff8dee946faf7fe5",
+    "text": "Left you drifting at Sable Cut.",
+    "duration": 2.272667,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-c4d1315ef932": {
     "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-c4d1315ef932.mp3",
     "hash": "22acef7dacbecbc89331c385eaf5344c66f92701d99e1ce289799a7651a7bcf4",
@@ -6688,11 +6872,27 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-b",
     "context": "radio"
   },
+  "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-d35ca763f1cf": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-d35ca763f1cf.mp3",
+    "hash": "742ea6f78138eb792acb5dff72e3eeb97368f9f87c26434f7045cfad1d779271",
+    "text": "Left you drifting at Saltvault.",
+    "duration": 2.115917,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-d58f29443238": {
     "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-d58f29443238.mp3",
     "hash": "f53a8b0f75d7a3dfa0daf7ea3b0dfbf77b37138288d8aae2643948a56d60c78c",
     "text": "Left you drifting at Spindle.",
     "duration": 2.037542,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-e1150860a97a": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-e1150860a97a.mp3",
+    "hash": "6362022a22a1bb07b5b236830dfa1ac6b272278594b694502a126b3cf10bd97c",
+    "text": "Left you drifting at Vireo.",
+    "duration": 1.985333,
     "speaker": "pirate-veteran-b",
     "context": "radio"
   },
@@ -6720,6 +6920,14 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-b",
     "context": "radio"
   },
+  "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-eebc8586996c": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-eebc8586996c.mp3",
+    "hash": "27419fc8cbe05158e46dac026d7d8632b798d92a500ce91dc0f534091cc3f1aa",
+    "text": "Left you drifting at Farwatch.",
+    "duration": 2.115917,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-ef1d1f0ced68": {
     "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-ef1d1f0ced68.mp3",
     "hash": "70ce8db9a7c8829363cbccae00a74bfc97f8cbd76a574e3596f1ef7379dc5d8d",
@@ -6728,11 +6936,411 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-b",
     "context": "radio"
   },
+  "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-ef4152b8ba34": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-ef4152b8ba34.mp3",
+    "hash": "cf89382b02e5c55ff81bb4df71796801d082eb8ea60f6919abaf83bcb3b791d3",
+    "text": "Left you drifting at Ringflame.",
+    "duration": 2.115917,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-f04755b0cc52": {
     "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-f04755b0cc52.mp3",
     "hash": "a46cbf760f83e50271493b181a070786abdeff16c08af66bc6811acb7f9ea3b9",
     "text": "Left you drifting at Keelworks.",
     "duration": 2.220417,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-faae7186de42": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-faae7186de42.mp3",
+    "hash": "1c5979f0b6a879756353f1ee9b511cf8e33afb415d6c711865637a7722aaf56e",
+    "text": "Left you drifting at Lumen.",
+    "duration": 1.933083,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.player-ran.0.system-050abeeaddb5": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.player-ran.0.system-050abeeaddb5.mp3",
+    "hash": "d11c563eed8a239cc1b39f4b12e05e1b51359e461840bdd1d2749269f4713e1b",
+    "text": "You ran at Ash Register.",
+    "duration": 2.089958,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.player-ran.0.system-1fcd1d74f19c": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.player-ran.0.system-1fcd1d74f19c.mp3",
+    "hash": "9f4c235a6d839226321c9fb71969883071750c385fa72d4048f68d0828d94ae0",
+    "text": "You ran at Kestrel Gap.",
+    "duration": 1.933083,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.player-ran.0.system-231e16361ddb": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.player-ran.0.system-231e16361ddb.mp3",
+    "hash": "20204c8e99f4108353c9d70ac1151621e0aeaa79457c73b8f3f7b7e5746b5862",
+    "text": "You ran at Watchfire.",
+    "duration": 1.854708,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.player-ran.0.system-297fa03ced0b": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.player-ran.0.system-297fa03ced0b.mp3",
+    "hash": "236c304e55f08763b82db3e09aa696cbfb8d4c71411833ce102b77eed5f8a892",
+    "text": "You ran at Anvil.",
+    "duration": 1.697958,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.player-ran.0.system-2f34f236c256": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.player-ran.0.system-2f34f236c256.mp3",
+    "hash": "56a5198d2e1610a890384f1ca1832454571481b9a3b18a310d56e5cb9dd4847a",
+    "text": "You ran at Unmoored.",
+    "duration": 1.750208,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.player-ran.0.system-33bc51e8e728": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.player-ran.0.system-33bc51e8e728.mp3",
+    "hash": "ce194f21452266f4b791e8c79300472e175e469a24a89adb5681fb9935aad5eb",
+    "text": "You ran at Dovetail.",
+    "duration": 1.671833,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.player-ran.0.system-3b1e5b533abb": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.player-ran.0.system-3b1e5b533abb.mp3",
+    "hash": "7bfd7ac010a73237de8e81725e3206734f49595a9e137f101ffd2d1174cd03fa",
+    "text": "You ran at Meridian.",
+    "duration": 1.671833,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.player-ran.0.system-3c521bf4e6fe": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.player-ran.0.system-3c521bf4e6fe.mp3",
+    "hash": "28042d44b8cf3e4976ab0a25735613c20d19abe937c2d0a05fe991f0509ef1a4",
+    "text": "You ran at Sidereal.",
+    "duration": 1.854708,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.player-ran.0.system-4126f2038bd3": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.player-ran.0.system-4126f2038bd3.mp3",
+    "hash": "d4f20c3d6f499e8a2885eb5f5d0da5e781aae0c912785acedd254a9aabfb1322",
+    "text": "You ran at Longwatch.",
+    "duration": 1.750208,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.player-ran.0.system-42626f0af57a": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.player-ran.0.system-42626f0af57a.mp3",
+    "hash": "bc8fb5dbd792a377d25faee2732420a3ffe7faa13887f67e203e5709e220365e",
+    "text": "You ran at Triskel.",
+    "duration": 1.750208,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.player-ran.0.system-4391cb22afd3": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.player-ran.0.system-4391cb22afd3.mp3",
+    "hash": "9eb80e06802f8b4e72d7fd5f4826d3482da56831f8c8025125283d0e8b93a4d8",
+    "text": "You ran at Wardstone.",
+    "duration": 1.906958,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.player-ran.0.system-450155e55f90": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.player-ran.0.system-450155e55f90.mp3",
+    "hash": "e4417a322be22f588bbdddc6c6a0e368c65a5df16e381164e2bc8945eead698f",
+    "text": "You ran at Crownlight.",
+    "duration": 1.802458,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.player-ran.0.system-4671cee279d8": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.player-ran.0.system-4671cee279d8.mp3",
+    "hash": "ba1fc4700e0a4111cb505912455b978498af9e4e728432ffd6bda9e634fea400",
+    "text": "You ran at Verdant.",
+    "duration": 1.567375,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.player-ran.0.system-4ba0ca7bd8ad": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.player-ran.0.system-4ba0ca7bd8ad.mp3",
+    "hash": "a59caf04a07f54af6f9ed748d50666c8832d0f76e0d6d3e3c9142924e78d4208",
+    "text": "You ran at Bulwark.",
+    "duration": 1.619583,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.player-ran.0.system-4fbdc62b041c": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.player-ran.0.system-4fbdc62b041c.mp3",
+    "hash": "d46ffac1d65f6a1367778f22837a7067d0e5597fbd62e8d29a1d0c234d2cbf46",
+    "text": "You ran at Siltbank.",
+    "duration": 1.802458,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.player-ran.0.system-4fe1a52ce7fa": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.player-ran.0.system-4fe1a52ce7fa.mp3",
+    "hash": "a0653df49ae57774f191245b9f6c9885c98c2f27dd6784aa36b657f3c1f55a02",
+    "text": "You ran at Serein.",
+    "duration": 1.671833,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.player-ran.0.system-545d3d8573e4": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.player-ran.0.system-545d3d8573e4.mp3",
+    "hash": "937df0592a3804f306dba456634f5aabfb6a20927c36a0303794743a40b16c3d",
+    "text": "You ran at Crosswind.",
+    "duration": 1.750208,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.player-ran.0.system-551911648188": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.player-ran.0.system-551911648188.mp3",
+    "hash": "80ff139e51040b0dd72d754af697fab73c0b4966543bae1095fd4da4efec5155",
+    "text": "You ran at Breakwater.",
+    "duration": 1.697958,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.player-ran.0.system-5a6a759337a8": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.player-ran.0.system-5a6a759337a8.mp3",
+    "hash": "0be15968d952dcec2a45731af85012ee9451b0e6aedb1c3328a6f214ba186e91",
+    "text": "You ran at Tripoint.",
+    "duration": 1.697958,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.player-ran.0.system-5b5328749be7": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.player-ran.0.system-5b5328749be7.mp3",
+    "hash": "8982954a826a191e7ae20c5dca4b885793addcb51bc1fe71e37896664af2ac17",
+    "text": "You ran at Needlepoint.",
+    "duration": 1.802458,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.player-ran.0.system-5f36b5fa4d70": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.player-ran.0.system-5f36b5fa4d70.mp3",
+    "hash": "19440a839565cbd53fe14685ae961769f727b89d294ebcacfd3eae586af3343f",
+    "text": "You ran at Morrow.",
+    "duration": 1.671833,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.player-ran.0.system-6764c4097ca2": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.player-ran.0.system-6764c4097ca2.mp3",
+    "hash": "b2346e885aace889f2d9371f66de3fa21d943649d74cd076c9063c641ba135e2",
+    "text": "You ran at Ironlock.",
+    "duration": 1.697958,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.player-ran.0.system-6cea608a5911": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.player-ran.0.system-6cea608a5911.mp3",
+    "hash": "4145236f8a7eb3fdcd069ee09d2430f8418cee8f88f1bfd9503f9a7617d69655",
+    "text": "You ran at Boreal.",
+    "duration": 1.619583,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.player-ran.0.system-6d25732a8c00": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.player-ran.0.system-6d25732a8c00.mp3",
+    "hash": "94e8e3f2596ccf7d71320256a8fded04ff4471fd75c11abd5b330c581b9dee06",
+    "text": "You ran at Braidwater.",
+    "duration": 1.750208,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.player-ran.0.system-7d2c14755389": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.player-ran.0.system-7d2c14755389.mp3",
+    "hash": "fbf84b388b5dfba869340a2ccca2bc06c29172eb57fd3a332540c65cc0c58d0c",
+    "text": "You ran at Hushstep.",
+    "duration": 1.697958,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.player-ran.0.system-814f8f5f8164": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.player-ran.0.system-814f8f5f8164.mp3",
+    "hash": "deba84e0f93743cab0989f90eb063c4f06d4d6f1c0853d89a79643f047d51e10",
+    "text": "You ran at Parallax.",
+    "duration": 1.854708,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.player-ran.0.system-84123ed06c23": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.player-ran.0.system-84123ed06c23.mp3",
+    "hash": "8b0f93497356a9c1cfd6d61656f473fe3cf7fedd54bf4d0c6d5145fccea6f1a0",
+    "text": "You ran at Ember Drift.",
+    "duration": 1.906958,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.player-ran.0.system-841e7bce9a08": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.player-ran.0.system-841e7bce9a08.mp3",
+    "hash": "f45b411990da49d95d063a957fa41b2aabf42f1117c2713fd96a104534a34ee9",
+    "text": "You ran at Harrowbank.",
+    "duration": 1.750208,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.player-ran.0.system-8b4cb1d7a90f": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.player-ran.0.system-8b4cb1d7a90f.mp3",
+    "hash": "5139c0656f1f6e940194cf50e9d497b820e229d77bc277a536b94ab2bb3d404a",
+    "text": "You ran at Helios Verge.",
+    "duration": 2.089958,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.player-ran.0.system-8d35f8e03bca": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.player-ran.0.system-8d35f8e03bca.mp3",
+    "hash": "a7297097b1a71b6496b495fbc681ce487983a9f2550ce8c088126b23f973b419",
+    "text": "You ran at Lazaret.",
+    "duration": 1.854708,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.player-ran.0.system-8f518d3bedbf": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.player-ran.0.system-8f518d3bedbf.mp3",
+    "hash": "6584342b1c5bc45d915f45d3a4bf7a6e77dc90b6f67e3b2ec1a9ea486d4f040d",
+    "text": "You ran at Coppercut.",
+    "duration": 1.802458,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.player-ran.0.system-96ed5cbf02a4": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.player-ran.0.system-96ed5cbf02a4.mp3",
+    "hash": "786bed1c0cb5868be53def610428196d73bd3b04f59d0939633abb5b4c9ebed2",
+    "text": "You ran at Torchline.",
+    "duration": 1.697958,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.player-ran.0.system-9c1180e3cc17": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.player-ran.0.system-9c1180e3cc17.mp3",
+    "hash": "8d9ffa781bc0af28ec506fe9eddf8334fdfe23349849db43edba4549b40f48a8",
+    "text": "You ran at Pale Ring.",
+    "duration": 1.802458,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.player-ran.0.system-adaf87ca1028": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.player-ran.0.system-adaf87ca1028.mp3",
+    "hash": "49bd3087a2f8b5e89cc73664664d0299ade0a5af91080bcadd3cbba1be347eb0",
+    "text": "You ran at Acheron.",
+    "duration": 1.697958,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.player-ran.0.system-b1a4d08216c5": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.player-ran.0.system-b1a4d08216c5.mp3",
+    "hash": "24b7502a46c2956cb3ae1d13d8b6cd97f74ae35c7fabe772c7d7987a5449bf49",
+    "text": "You ran at Slatefall.",
+    "duration": 1.750208,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.player-ran.0.system-b857f05ca2f9": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.player-ran.0.system-b857f05ca2f9.mp3",
+    "hash": "0210f25998575e5109e73c139383f643e6d49a586ce99e5d0f9c9ca694754007",
+    "text": "You ran at Sable Cut.",
+    "duration": 1.854708,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.player-ran.0.system-c4d1315ef932": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.player-ran.0.system-c4d1315ef932.mp3",
+    "hash": "a70cf5f3a6faf4b40bc64b690251c0bb53c0591de5cc266ddf7a7bdd321a391c",
+    "text": "You ran at Horizon Drift.",
+    "duration": 2.115917,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.player-ran.0.system-d35ca763f1cf": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.player-ran.0.system-d35ca763f1cf.mp3",
+    "hash": "68685d7166014d09448bcbb4971ba51d426d756278f1d0d74e06bbf8ff1ae0aa",
+    "text": "You ran at Saltvault.",
+    "duration": 1.802458,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.player-ran.0.system-d58f29443238": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.player-ran.0.system-d58f29443238.mp3",
+    "hash": "08b614b4a92159eabd4d754a95ba86a15e4992d90597d14143fb9fe901dc70aa",
+    "text": "You ran at Spindle.",
+    "duration": 1.619583,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.player-ran.0.system-e1150860a97a": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.player-ran.0.system-e1150860a97a.mp3",
+    "hash": "10887a89f056cfacd8adc16e2bd6bb5f8468a913c26eb49fbaa72cf7422dfb82",
+    "text": "You ran at Vireo.",
+    "duration": 1.697958,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.player-ran.0.system-e25d1e557114": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.player-ran.0.system-e25d1e557114.mp3",
+    "hash": "892ce717b9e95537e009da53270c5f3f31121bc967867fa7ec21a2921380a2dd",
+    "text": "You ran at Wardline.",
+    "duration": 1.750208,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.player-ran.0.system-e575f491c5f8": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.player-ran.0.system-e575f491c5f8.mp3",
+    "hash": "dd159f3521e8ca621ff76785dcfba031d6a68a67af637ac1f71459d6b606502c",
+    "text": "You ran at Redwake.",
+    "duration": 1.671833,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.player-ran.0.system-eb38f871c592": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.player-ran.0.system-eb38f871c592.mp3",
+    "hash": "1c15fdeaa3c3cc8cc39b3bb03e18648c467712f1f364d36942bca0fd6a23d2da",
+    "text": "You ran at Argent.",
+    "duration": 1.671833,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.player-ran.0.system-eebc8586996c": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.player-ran.0.system-eebc8586996c.mp3",
+    "hash": "b8658abaef36f84cd987fedede41a806614dd5c1c2401da0cdf1cded35fe2dd3",
+    "text": "You ran at Farwatch.",
+    "duration": 1.802458,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.player-ran.0.system-ef1d1f0ced68": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.player-ran.0.system-ef1d1f0ced68.mp3",
+    "hash": "b9d6827f463b67aa207ca2d128cd3b4725e749c880ee3556229dceb208728dae",
+    "text": "You ran at Latchkey.",
+    "duration": 1.697958,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.player-ran.0.system-ef4152b8ba34": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.player-ran.0.system-ef4152b8ba34.mp3",
+    "hash": "dc05448ce6da69852450384a5772bda398e664a54e137f83ba72dae949b43b65",
+    "text": "You ran at Ringflame.",
+    "duration": 1.802458,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.player-ran.0.system-f04755b0cc52": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.player-ran.0.system-f04755b0cc52.mp3",
+    "hash": "ec7dd74f14f2f8086ea5a3e9573635a9f9006f0d4fab9db84fa9bd4e48c26444",
+    "text": "You ran at Keelworks.",
+    "duration": 1.854708,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.player-ran.0.system-faae7186de42": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-careermemory.memory_lines.player-ran.0.system-faae7186de42.mp3",
+    "hash": "626de3e62edc125b873b6aeab0aae03c491feac8e365de41994a08fe33b5b704",
+    "text": "You ran at Lumen.",
+    "duration": 1.515125,
     "speaker": "pirate-veteran-b",
     "context": "radio"
   },
@@ -8566,6 +9174,1782 @@ export const voiceManifest = {
     "text": "You should have kept flying.",
     "duration": 1.933083,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-patrol-alliance.careermemory.memory_lines.backup.0": {
+    "file": "assets/audio/voice/en/alliance-a/careermemory.memory_lines.backup.0.mp3",
+    "hash": "adfc9c6d3fcff17443662371b58cd2f8175a364efa7c1dd9f0b3836b89438c5a",
+    "text": "We've got your wing.",
+    "duration": 1.253875,
+    "speaker": "alliance-a",
+    "context": "radio"
+  },
+  "stock-patrol-alliance.careermemory.memory_lines.backup.2": {
+    "file": "assets/audio/voice/en/alliance-a/careermemory.memory_lines.backup.2.mp3",
+    "hash": "a631a26490a24b8a730b5701f5e16b5092b6f30cd3175df8f8446f338b9c4a91",
+    "text": "Stay on them. We're with you.",
+    "duration": 1.985333,
+    "speaker": "alliance-a",
+    "context": "radio"
+  },
+  "stock-patrol-alliance.careermemory.memory_lines.cold.0.ship-009dc5026600": {
+    "file": "assets/audio/voice/en/alliance-a/careermemory.memory_lines.cold.0.ship-009dc5026600.mp3",
+    "hash": "c537f84d2e7747d0805196264c0a8459e041211227a7cc7215366041f13736f0",
+    "text": "Last warning, Tyr.",
+    "duration": 1.489958,
+    "speaker": "alliance-a",
+    "context": "radio"
+  },
+  "stock-patrol-alliance.careermemory.memory_lines.cold.0.ship-15fbfafeb67d": {
+    "file": "assets/audio/voice/en/alliance-a/careermemory.memory_lines.cold.0.ship-15fbfafeb67d.mp3",
+    "hash": "41ac016dd2ef30df5f7d493e5367dd3eed3070a86f27a35e99ea0d44b47681a8",
+    "text": "Last warning, Freya.",
+    "duration": 1.567375,
+    "speaker": "alliance-a",
+    "context": "radio"
+  },
+  "stock-patrol-alliance.careermemory.memory_lines.cold.0.ship-180bbcf5b7d5": {
+    "file": "assets/audio/voice/en/alliance-a/careermemory.memory_lines.cold.0.ship-180bbcf5b7d5.mp3",
+    "hash": "84090ba576d4ba4cd1f6872cb647b68d318a2fc2cf0b3ac66a03780238ceecdf",
+    "text": "Last warning, Bellona.",
+    "duration": 1.619583,
+    "speaker": "alliance-a",
+    "context": "radio"
+  },
+  "stock-patrol-alliance.careermemory.memory_lines.cold.0.ship-6a7367ef7970": {
+    "file": "assets/audio/voice/en/alliance-a/careermemory.memory_lines.cold.0.ship-6a7367ef7970.mp3",
+    "hash": "b59e35b5f1c57fb6d84811d40c1a4fc7451de50f7ee581f9b86d59f753b1339a",
+    "text": "Last warning, Mercury.",
+    "duration": 1.619583,
+    "speaker": "alliance-a",
+    "context": "radio"
+  },
+  "stock-patrol-alliance.careermemory.memory_lines.cold.0.ship-ac033ceb2660": {
+    "file": "assets/audio/voice/en/alliance-a/careermemory.memory_lines.cold.0.ship-ac033ceb2660.mp3",
+    "hash": "b76fb323b525a76ed4cf3d44b81f6efa1b4ae5cca39e4ff194501b1980456629",
+    "text": "Last warning, Morrigan.",
+    "duration": 1.697958,
+    "speaker": "alliance-a",
+    "context": "radio"
+  },
+  "stock-patrol-alliance.careermemory.memory_lines.cold.0.ship-c7a11e9a55de": {
+    "file": "assets/audio/voice/en/alliance-a/careermemory.memory_lines.cold.0.ship-c7a11e9a55de.mp3",
+    "hash": "decb44801a80a5811265feb3264936511f4a3a95bf11449a86805fb57d91cc2a",
+    "text": "Last warning, Victoria.",
+    "duration": 1.750208,
+    "speaker": "alliance-a",
+    "context": "radio"
+  },
+  "stock-patrol-alliance.careermemory.memory_lines.cold.0.ship-e3025e43344b": {
+    "file": "assets/audio/voice/en/alliance-a/careermemory.memory_lines.cold.0.ship-e3025e43344b.mp3",
+    "hash": "9b417439b992303ea207e27755401ab14f42bed9121d0dbf2909cbc864a7ec63",
+    "text": "Last warning, Artemis.",
+    "duration": 1.671833,
+    "speaker": "alliance-a",
+    "context": "radio"
+  },
+  "stock-patrol-alliance.careermemory.memory_lines.cold.1.ship-0b625886f735": {
+    "file": "assets/audio/voice/en/alliance-a/careermemory.memory_lines.cold.1.ship-0b625886f735.mp3",
+    "hash": "5aaf2f6b7d70f71f8f113d2b707e68df44a7cafb75bd12599baaed869b6d2fa7",
+    "text": "Odin, cut power.",
+    "duration": 1.515125,
+    "speaker": "alliance-a",
+    "context": "radio"
+  },
+  "stock-patrol-alliance.careermemory.memory_lines.cold.1.ship-225b70d5bc93": {
+    "file": "assets/audio/voice/en/alliance-a/careermemory.memory_lines.cold.1.ship-225b70d5bc93.mp3",
+    "hash": "7126ac7500c39ba18a8a35150aad9f03e7bf8b7aa2e0c65e62f1734096eb42d5",
+    "text": "Atlas Hauler, cut power.",
+    "duration": 1.906958,
+    "speaker": "alliance-a",
+    "context": "radio"
+  },
+  "stock-patrol-alliance.careermemory.memory_lines.cold.1.ship-2c56d64d4f7e": {
+    "file": "assets/audio/voice/en/alliance-a/careermemory.memory_lines.cold.1.ship-2c56d64d4f7e.mp3",
+    "hash": "13350f74624d4a5a910f272bfd4cb581d03c6a21c6a671289cf1af20cc5be17b",
+    "text": "Balor, cut power.",
+    "duration": 1.515125,
+    "speaker": "alliance-a",
+    "context": "radio"
+  },
+  "stock-patrol-alliance.careermemory.memory_lines.cold.1.ship-2d7e4757dca1": {
+    "file": "assets/audio/voice/en/alliance-a/careermemory.memory_lines.cold.1.ship-2d7e4757dca1.mp3",
+    "hash": "ea1abd99f19d009df0981fd185a5cfecebf14158e3e8b3bc21af638d9d27d237",
+    "text": "Thor, cut power.",
+    "duration": 1.619583,
+    "speaker": "alliance-a",
+    "context": "radio"
+  },
+  "stock-patrol-alliance.careermemory.memory_lines.cold.1.ship-62ac23a8bf90": {
+    "file": "assets/audio/voice/en/alliance-a/careermemory.memory_lines.cold.1.ship-62ac23a8bf90.mp3",
+    "hash": "08d36bb580c3ea85c838f1c89667057faf552bdc9aa114e73f7dfcb81a833364",
+    "text": "Argo, cut power.",
+    "duration": 1.567375,
+    "speaker": "alliance-a",
+    "context": "radio"
+  },
+  "stock-patrol-alliance.careermemory.memory_lines.cold.1.ship-6cdfaf5f08c2": {
+    "file": "assets/audio/voice/en/alliance-a/careermemory.memory_lines.cold.1.ship-6cdfaf5f08c2.mp3",
+    "hash": "ff852fb757632f8a1e09458199080b1066772732b3679067c9a6076924083165",
+    "text": "Hestia, cut power.",
+    "duration": 1.567375,
+    "speaker": "alliance-a",
+    "context": "radio"
+  },
+  "stock-patrol-alliance.careermemory.memory_lines.cold.1.ship-8e80f9aef21f": {
+    "file": "assets/audio/voice/en/alliance-a/careermemory.memory_lines.cold.1.ship-8e80f9aef21f.mp3",
+    "hash": "ee8c93586ef95ba622c39ecf1c4d2850c70efb390810bff60c7a6657c5d2f35f",
+    "text": "Loki, cut power.",
+    "duration": 1.567375,
+    "speaker": "alliance-a",
+    "context": "radio"
+  },
+  "stock-patrol-alliance.careermemory.memory_lines.cold.1.ship-e62ace0bf458": {
+    "file": "assets/audio/voice/en/alliance-a/careermemory.memory_lines.cold.1.ship-e62ace0bf458.mp3",
+    "hash": "e321d15561994579a7fad18a1697cc17767f4088b97b55678d94625ecbbad3df",
+    "text": "Gaia, cut power.",
+    "duration": 1.43675,
+    "speaker": "alliance-a",
+    "context": "radio"
+  },
+  "stock-patrol-alliance.careermemory.memory_lines.cold.2.ship-009dc5026600": {
+    "file": "assets/audio/voice/en/alliance-a/careermemory.memory_lines.cold.2.ship-009dc5026600.mp3",
+    "hash": "f4115570eef5e0263973e93d81e3723b35b04130c3f5b1b0d006da1d90d74537",
+    "text": "Weapons free on Tyr.",
+    "duration": 1.750208,
+    "speaker": "alliance-a",
+    "context": "radio"
+  },
+  "stock-patrol-alliance.careermemory.memory_lines.cold.2.ship-15fbfafeb67d": {
+    "file": "assets/audio/voice/en/alliance-a/careermemory.memory_lines.cold.2.ship-15fbfafeb67d.mp3",
+    "hash": "6be17dddb6c9448f97202d9b51a3771dbcdf0d1e69835025e25a2de0a8331ac6",
+    "text": "Weapons free on Freya.",
+    "duration": 1.671833,
+    "speaker": "alliance-a",
+    "context": "radio"
+  },
+  "stock-patrol-alliance.careermemory.memory_lines.cold.2.ship-180bbcf5b7d5": {
+    "file": "assets/audio/voice/en/alliance-a/careermemory.memory_lines.cold.2.ship-180bbcf5b7d5.mp3",
+    "hash": "171943d8fbfe4a4d34353fb505a5eb3dfdcf24ced0977ba1d7eb5cf254db862e",
+    "text": "Weapons free on Bellona.",
+    "duration": 1.802458,
+    "speaker": "alliance-a",
+    "context": "radio"
+  },
+  "stock-patrol-alliance.careermemory.memory_lines.cold.2.ship-6a7367ef7970": {
+    "file": "assets/audio/voice/en/alliance-a/careermemory.memory_lines.cold.2.ship-6a7367ef7970.mp3",
+    "hash": "e471cf56aa33e843c63909a1f52619e99e89559d4aba77b583ec71f441c3cb29",
+    "text": "Weapons free on Mercury.",
+    "duration": 1.906958,
+    "speaker": "alliance-a",
+    "context": "radio"
+  },
+  "stock-patrol-alliance.careermemory.memory_lines.cold.2.ship-ac033ceb2660": {
+    "file": "assets/audio/voice/en/alliance-a/careermemory.memory_lines.cold.2.ship-ac033ceb2660.mp3",
+    "hash": "f6093a28970bd07aa6a507f320371899ca95b653f4bf0e4986eadc5e3c0ee627",
+    "text": "Weapons free on Morrigan.",
+    "duration": 1.854708,
+    "speaker": "alliance-a",
+    "context": "radio"
+  },
+  "stock-patrol-alliance.careermemory.memory_lines.cold.2.ship-c7a11e9a55de": {
+    "file": "assets/audio/voice/en/alliance-a/careermemory.memory_lines.cold.2.ship-c7a11e9a55de.mp3",
+    "hash": "c7c4605baebe1755a43e4f4ae1176197ffb88d208d4656cf6dd4ada801646413",
+    "text": "Weapons free on Victoria.",
+    "duration": 1.933083,
+    "speaker": "alliance-a",
+    "context": "radio"
+  },
+  "stock-patrol-alliance.careermemory.memory_lines.cold.2.ship-e3025e43344b": {
+    "file": "assets/audio/voice/en/alliance-a/careermemory.memory_lines.cold.2.ship-e3025e43344b.mp3",
+    "hash": "24c69f154e73b389049891953f02ae6c980afc7941e55eab267f4c121b036562",
+    "text": "Weapons free on Artemis.",
+    "duration": 1.854708,
+    "speaker": "alliance-a",
+    "context": "radio"
+  },
+  "stock-patrol-alliance.careermemory.memory_lines.friendly.0.ship-0b625886f735": {
+    "file": "assets/audio/voice/en/alliance-a/careermemory.memory_lines.friendly.0.ship-0b625886f735.mp3",
+    "hash": "51cd970f0396c675794b23bb35a16d087215581787a74ece3724e6fff37aaf23",
+    "text": "Clear skies, Odin.",
+    "duration": 1.33225,
+    "speaker": "alliance-a",
+    "context": "radio"
+  },
+  "stock-patrol-alliance.careermemory.memory_lines.friendly.0.ship-225b70d5bc93": {
+    "file": "assets/audio/voice/en/alliance-a/careermemory.memory_lines.friendly.0.ship-225b70d5bc93.mp3",
+    "hash": "e7b24893977e56571746e1e10ebc0d1ecfdfaa83a4242d52553703307f175fc8",
+    "text": "Clear skies, Atlas Hauler.",
+    "duration": 1.802458,
+    "speaker": "alliance-a",
+    "context": "radio"
+  },
+  "stock-patrol-alliance.careermemory.memory_lines.friendly.0.ship-2c56d64d4f7e": {
+    "file": "assets/audio/voice/en/alliance-a/careermemory.memory_lines.friendly.0.ship-2c56d64d4f7e.mp3",
+    "hash": "7c6642c27a89dad27afde5d962d3db6354c535edfffd2dd2a8be63a962a71a15",
+    "text": "Clear skies, Balor.",
+    "duration": 1.3845,
+    "speaker": "alliance-a",
+    "context": "radio"
+  },
+  "stock-patrol-alliance.careermemory.memory_lines.friendly.0.ship-2d7e4757dca1": {
+    "file": "assets/audio/voice/en/alliance-a/careermemory.memory_lines.friendly.0.ship-2d7e4757dca1.mp3",
+    "hash": "c350331fdaa17ca40c2221d4125d04ed49d530f2f8470b992fd2db2b3427aadb",
+    "text": "Clear skies, Thor.",
+    "duration": 1.3845,
+    "speaker": "alliance-a",
+    "context": "radio"
+  },
+  "stock-patrol-alliance.careermemory.memory_lines.friendly.0.ship-62ac23a8bf90": {
+    "file": "assets/audio/voice/en/alliance-a/careermemory.memory_lines.friendly.0.ship-62ac23a8bf90.mp3",
+    "hash": "c71eada9c8bc13d079824984eff5d27f95ab85dca0ccdcadd8eee4270cf12575",
+    "text": "Clear skies, Argo.",
+    "duration": 1.43675,
+    "speaker": "alliance-a",
+    "context": "radio"
+  },
+  "stock-patrol-alliance.careermemory.memory_lines.friendly.0.ship-6cdfaf5f08c2": {
+    "file": "assets/audio/voice/en/alliance-a/careermemory.memory_lines.friendly.0.ship-6cdfaf5f08c2.mp3",
+    "hash": "4cfb55c84427026a8bc6babd2b05ea8fc149a580cdec5c511815e012a44ed1e4",
+    "text": "Clear skies, Hestia.",
+    "duration": 1.43675,
+    "speaker": "alliance-a",
+    "context": "radio"
+  },
+  "stock-patrol-alliance.careermemory.memory_lines.friendly.0.ship-8e80f9aef21f": {
+    "file": "assets/audio/voice/en/alliance-a/careermemory.memory_lines.friendly.0.ship-8e80f9aef21f.mp3",
+    "hash": "55c76967841b37b4927f9b3d9372cb1957dd35853e549aef2e452c377227aa54",
+    "text": "Clear skies, Loki.",
+    "duration": 1.3845,
+    "speaker": "alliance-a",
+    "context": "radio"
+  },
+  "stock-patrol-alliance.careermemory.memory_lines.friendly.0.ship-e62ace0bf458": {
+    "file": "assets/audio/voice/en/alliance-a/careermemory.memory_lines.friendly.0.ship-e62ace0bf458.mp3",
+    "hash": "9faf7b614b9d1d5cf3cdf78d55541f36eff8047cf52b155baddb4d730f65d824",
+    "text": "Clear skies, Gaia.",
+    "duration": 1.3845,
+    "speaker": "alliance-a",
+    "context": "radio"
+  },
+  "stock-patrol-alliance.careermemory.memory_lines.friendly.1.ship-180bbcf5b7d5": {
+    "file": "assets/audio/voice/en/alliance-a/careermemory.memory_lines.friendly.1.ship-180bbcf5b7d5.mp3",
+    "hash": "06ecc665338edb84218bede3b69df825a671f54c758e3afe11fc04671c051ff2",
+    "text": "Good to see you, Bellona.",
+    "duration": 1.28,
+    "speaker": "alliance-a",
+    "context": "radio"
+  },
+  "stock-patrol-alliance.careermemory.memory_lines.friendly.1.ship-6a7367ef7970": {
+    "file": "assets/audio/voice/en/alliance-a/careermemory.memory_lines.friendly.1.ship-6a7367ef7970.mp3",
+    "hash": "4a8806969eadc8cb4b6cb4075b3e3077e380a42713f8d823f1928c499d87839e",
+    "text": "Good to see you, Mercury.",
+    "duration": 1.33225,
+    "speaker": "alliance-a",
+    "context": "radio"
+  },
+  "stock-patrol-alliance.careermemory.memory_lines.friendly.1.ship-ac033ceb2660": {
+    "file": "assets/audio/voice/en/alliance-a/careermemory.memory_lines.friendly.1.ship-ac033ceb2660.mp3",
+    "hash": "50fffb5f441d865842995cbf24ad7b4975753876114b09c1d78867c8b9154826",
+    "text": "Good to see you, Morrigan.",
+    "duration": 1.33225,
+    "speaker": "alliance-a",
+    "context": "radio"
+  },
+  "stock-patrol-alliance.careermemory.memory_lines.friendly.1.ship-c7a11e9a55de": {
+    "file": "assets/audio/voice/en/alliance-a/careermemory.memory_lines.friendly.1.ship-c7a11e9a55de.mp3",
+    "hash": "9055afe935efad7fbe361b1399a9781d6e787981cd716a1ccb1fbf116388e827",
+    "text": "Good to see you, Victoria.",
+    "duration": 1.43675,
+    "speaker": "alliance-a",
+    "context": "radio"
+  },
+  "stock-patrol-alliance.careermemory.memory_lines.friendly.1.ship-e3025e43344b": {
+    "file": "assets/audio/voice/en/alliance-a/careermemory.memory_lines.friendly.1.ship-e3025e43344b.mp3",
+    "hash": "450a1243cc8b67070e000ef70960b09df1e6ba2239d8004c4c71314517f3f3e6",
+    "text": "Good to see you, Artemis.",
+    "duration": 1.43675,
+    "speaker": "alliance-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.backup.0": {
+    "file": "assets/audio/voice/en/concord-a/careermemory.memory_lines.backup.0.mp3",
+    "hash": "adfc9c6d3fcff17443662371b58cd2f8175a364efa7c1dd9f0b3836b89438c5a",
+    "text": "We've got your wing.",
+    "duration": 1.33225,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.backup.1": {
+    "file": "assets/audio/voice/en/concord-b/careermemory.memory_lines.backup.1.mp3",
+    "hash": "b88a65c8d378004c0348dde7db1a41791ba8a7aa85abefd92ab8832c41ae23ae",
+    "text": "Two patrol ships on your six.",
+    "duration": 1.802458,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.backup.2": {
+    "file": "assets/audio/voice/en/concord-a/careermemory.memory_lines.backup.2.mp3",
+    "hash": "a631a26490a24b8a730b5701f5e16b5092b6f30cd3175df8f8446f338b9c4a91",
+    "text": "Stay on them. We're with you.",
+    "duration": 1.933083,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.0.ship-009dc5026600": {
+    "file": "assets/audio/voice/en/concord-a/careermemory.memory_lines.cold.0.ship-009dc5026600.mp3",
+    "hash": "c537f84d2e7747d0805196264c0a8459e041211227a7cc7215366041f13736f0",
+    "text": "Last warning, Tyr.",
+    "duration": 1.697958,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.0.ship-0b625886f735": {
+    "file": "assets/audio/voice/en/concord-b/careermemory.memory_lines.cold.0.ship-0b625886f735.mp3",
+    "hash": "0ee7e44bde3e3f9ee39668733661401a85d5b9823c814026e0d6eece39e5ec4b",
+    "text": "Last warning, Odin.",
+    "duration": 1.619583,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.0.ship-15fbfafeb67d": {
+    "file": "assets/audio/voice/en/concord-a/careermemory.memory_lines.cold.0.ship-15fbfafeb67d.mp3",
+    "hash": "41ac016dd2ef30df5f7d493e5367dd3eed3070a86f27a35e99ea0d44b47681a8",
+    "text": "Last warning, Freya.",
+    "duration": 1.489958,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.0.ship-180bbcf5b7d5": {
+    "file": "assets/audio/voice/en/concord-a/careermemory.memory_lines.cold.0.ship-180bbcf5b7d5.mp3",
+    "hash": "84090ba576d4ba4cd1f6872cb647b68d318a2fc2cf0b3ac66a03780238ceecdf",
+    "text": "Last warning, Bellona.",
+    "duration": 1.671833,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.0.ship-225b70d5bc93": {
+    "file": "assets/audio/voice/en/concord-b/careermemory.memory_lines.cold.0.ship-225b70d5bc93.mp3",
+    "hash": "96611e1cf64e3e466f86b6a5c5e5560fee5fa528c589767c499793088b628ed6",
+    "text": "Last warning, Atlas Hauler.",
+    "duration": 1.985333,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.0.ship-2c56d64d4f7e": {
+    "file": "assets/audio/voice/en/concord-b/careermemory.memory_lines.cold.0.ship-2c56d64d4f7e.mp3",
+    "hash": "94ff0dc9ef8698628ca732adadc692d23f0f47a8bcbbe3369de0b561a85a8b92",
+    "text": "Last warning, Balor.",
+    "duration": 1.567375,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.0.ship-2d7e4757dca1": {
+    "file": "assets/audio/voice/en/concord-b/careermemory.memory_lines.cold.0.ship-2d7e4757dca1.mp3",
+    "hash": "f30cedfa1474339f26a2a5a9312d30b6d7794bfc7d64291ce6a9b44ca2bff4c5",
+    "text": "Last warning, Thor.",
+    "duration": 1.567375,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.0.ship-62ac23a8bf90": {
+    "file": "assets/audio/voice/en/concord-b/careermemory.memory_lines.cold.0.ship-62ac23a8bf90.mp3",
+    "hash": "70ced7d3f1b0fcb10243b06d0eb190d557da7f2159d2f665b87715f0a5acbb90",
+    "text": "Last warning, Argo.",
+    "duration": 1.619583,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.0.ship-6a7367ef7970": {
+    "file": "assets/audio/voice/en/concord-a/careermemory.memory_lines.cold.0.ship-6a7367ef7970.mp3",
+    "hash": "b59e35b5f1c57fb6d84811d40c1a4fc7451de50f7ee581f9b86d59f753b1339a",
+    "text": "Last warning, Mercury.",
+    "duration": 1.619583,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.0.ship-6cdfaf5f08c2": {
+    "file": "assets/audio/voice/en/concord-b/careermemory.memory_lines.cold.0.ship-6cdfaf5f08c2.mp3",
+    "hash": "c5bc7850cd7cdafb3a2fd54af4b591976e4a969f8db1c00394f84d35382aed94",
+    "text": "Last warning, Hestia.",
+    "duration": 1.671833,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.0.ship-8e80f9aef21f": {
+    "file": "assets/audio/voice/en/concord-b/careermemory.memory_lines.cold.0.ship-8e80f9aef21f.mp3",
+    "hash": "9c68b79687ab81630868ce5fff8ca1ee1d3d96934cd9674245414ec40261bbd1",
+    "text": "Last warning, Loki.",
+    "duration": 1.619583,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.0.ship-ac033ceb2660": {
+    "file": "assets/audio/voice/en/concord-a/careermemory.memory_lines.cold.0.ship-ac033ceb2660.mp3",
+    "hash": "b76fb323b525a76ed4cf3d44b81f6efa1b4ae5cca39e4ff194501b1980456629",
+    "text": "Last warning, Morrigan.",
+    "duration": 1.619583,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.0.ship-c7a11e9a55de": {
+    "file": "assets/audio/voice/en/concord-a/careermemory.memory_lines.cold.0.ship-c7a11e9a55de.mp3",
+    "hash": "decb44801a80a5811265feb3264936511f4a3a95bf11449a86805fb57d91cc2a",
+    "text": "Last warning, Victoria.",
+    "duration": 1.697958,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.0.ship-e3025e43344b": {
+    "file": "assets/audio/voice/en/concord-a/careermemory.memory_lines.cold.0.ship-e3025e43344b.mp3",
+    "hash": "9b417439b992303ea207e27755401ab14f42bed9121d0dbf2909cbc864a7ec63",
+    "text": "Last warning, Artemis.",
+    "duration": 1.619583,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.0.ship-e62ace0bf458": {
+    "file": "assets/audio/voice/en/concord-b/careermemory.memory_lines.cold.0.ship-e62ace0bf458.mp3",
+    "hash": "c03bde6964f050ad90905e2e1ef5b8ffb7b2b59c461ff5daacdc23f26b067f8a",
+    "text": "Last warning, Gaia.",
+    "duration": 1.515125,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.1.ship-009dc5026600": {
+    "file": "assets/audio/voice/en/concord-b/careermemory.memory_lines.cold.1.ship-009dc5026600.mp3",
+    "hash": "fa8a79fd02396ece62b9856d2886900dd5a510fc6a820b21538bccc39cc4cc5b",
+    "text": "Tyr, cut power.",
+    "duration": 1.489958,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.1.ship-0b625886f735": {
+    "file": "assets/audio/voice/en/concord-a/careermemory.memory_lines.cold.1.ship-0b625886f735.mp3",
+    "hash": "5aaf2f6b7d70f71f8f113d2b707e68df44a7cafb75bd12599baaed869b6d2fa7",
+    "text": "Odin, cut power.",
+    "duration": 1.515125,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.1.ship-15fbfafeb67d": {
+    "file": "assets/audio/voice/en/concord-b/careermemory.memory_lines.cold.1.ship-15fbfafeb67d.mp3",
+    "hash": "ea80fe9c6698a7d426bcb63aa0665b7c5f47274cadaedc4c9790b1b884226892",
+    "text": "Freya, cut power.",
+    "duration": 1.515125,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.1.ship-225b70d5bc93": {
+    "file": "assets/audio/voice/en/concord-a/careermemory.memory_lines.cold.1.ship-225b70d5bc93.mp3",
+    "hash": "7126ac7500c39ba18a8a35150aad9f03e7bf8b7aa2e0c65e62f1734096eb42d5",
+    "text": "Atlas Hauler, cut power.",
+    "duration": 1.854708,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.1.ship-2c56d64d4f7e": {
+    "file": "assets/audio/voice/en/concord-a/careermemory.memory_lines.cold.1.ship-2c56d64d4f7e.mp3",
+    "hash": "13350f74624d4a5a910f272bfd4cb581d03c6a21c6a671289cf1af20cc5be17b",
+    "text": "Balor, cut power.",
+    "duration": 1.671833,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.1.ship-2d7e4757dca1": {
+    "file": "assets/audio/voice/en/concord-a/careermemory.memory_lines.cold.1.ship-2d7e4757dca1.mp3",
+    "hash": "ea1abd99f19d009df0981fd185a5cfecebf14158e3e8b3bc21af638d9d27d237",
+    "text": "Thor, cut power.",
+    "duration": 1.619583,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.1.ship-62ac23a8bf90": {
+    "file": "assets/audio/voice/en/concord-a/careermemory.memory_lines.cold.1.ship-62ac23a8bf90.mp3",
+    "hash": "08d36bb580c3ea85c838f1c89667057faf552bdc9aa114e73f7dfcb81a833364",
+    "text": "Argo, cut power.",
+    "duration": 1.489958,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.1.ship-6a7367ef7970": {
+    "file": "assets/audio/voice/en/concord-b/careermemory.memory_lines.cold.1.ship-6a7367ef7970.mp3",
+    "hash": "94111253e1e382e77c09addc144fe3d2f233f5a9f3f33d4206b6597bd4fce739",
+    "text": "Mercury, cut power.",
+    "duration": 1.671833,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.1.ship-6cdfaf5f08c2": {
+    "file": "assets/audio/voice/en/concord-a/careermemory.memory_lines.cold.1.ship-6cdfaf5f08c2.mp3",
+    "hash": "ff852fb757632f8a1e09458199080b1066772732b3679067c9a6076924083165",
+    "text": "Hestia, cut power.",
+    "duration": 1.750208,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.1.ship-8e80f9aef21f": {
+    "file": "assets/audio/voice/en/concord-a/careermemory.memory_lines.cold.1.ship-8e80f9aef21f.mp3",
+    "hash": "ee8c93586ef95ba622c39ecf1c4d2850c70efb390810bff60c7a6657c5d2f35f",
+    "text": "Loki, cut power.",
+    "duration": 1.619583,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.1.ship-ac033ceb2660": {
+    "file": "assets/audio/voice/en/concord-b/careermemory.memory_lines.cold.1.ship-ac033ceb2660.mp3",
+    "hash": "581037981f637a92db38a60f1541554c50bc734e4117bd6085e83e5bb4fd7154",
+    "text": "Morrigan, cut power.",
+    "duration": 1.750208,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.1.ship-c7a11e9a55de": {
+    "file": "assets/audio/voice/en/concord-b/careermemory.memory_lines.cold.1.ship-c7a11e9a55de.mp3",
+    "hash": "781b6cd610e77785072d16a5ed584ee6dd970b9afdbe071377af3db6ec4826b1",
+    "text": "Victoria, cut power.",
+    "duration": 1.619583,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.1.ship-e3025e43344b": {
+    "file": "assets/audio/voice/en/concord-b/careermemory.memory_lines.cold.1.ship-e3025e43344b.mp3",
+    "hash": "95345f445cd60bbee45191b09cbe5c560058aa6cc23bd59c0313c0d9f55342f8",
+    "text": "Artemis, cut power.",
+    "duration": 1.671833,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.1.ship-e62ace0bf458": {
+    "file": "assets/audio/voice/en/concord-a/careermemory.memory_lines.cold.1.ship-e62ace0bf458.mp3",
+    "hash": "e321d15561994579a7fad18a1697cc17767f4088b97b55678d94625ecbbad3df",
+    "text": "Gaia, cut power.",
+    "duration": 1.619583,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.2.ship-009dc5026600": {
+    "file": "assets/audio/voice/en/concord-a/careermemory.memory_lines.cold.2.ship-009dc5026600.mp3",
+    "hash": "f4115570eef5e0263973e93d81e3723b35b04130c3f5b1b0d006da1d90d74537",
+    "text": "Weapons free on Tyr.",
+    "duration": 1.906958,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.2.ship-0b625886f735": {
+    "file": "assets/audio/voice/en/concord-b/careermemory.memory_lines.cold.2.ship-0b625886f735.mp3",
+    "hash": "275055fde06d0499f65abc54cfe5df5dd45f1ba774829fc66845e15f7c48448e",
+    "text": "Weapons free on Odin.",
+    "duration": 1.671833,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.2.ship-15fbfafeb67d": {
+    "file": "assets/audio/voice/en/concord-a/careermemory.memory_lines.cold.2.ship-15fbfafeb67d.mp3",
+    "hash": "6be17dddb6c9448f97202d9b51a3771dbcdf0d1e69835025e25a2de0a8331ac6",
+    "text": "Weapons free on Freya.",
+    "duration": 1.750208,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.2.ship-180bbcf5b7d5": {
+    "file": "assets/audio/voice/en/concord-a/careermemory.memory_lines.cold.2.ship-180bbcf5b7d5.mp3",
+    "hash": "171943d8fbfe4a4d34353fb505a5eb3dfdcf24ced0977ba1d7eb5cf254db862e",
+    "text": "Weapons free on Bellona.",
+    "duration": 1.802458,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.2.ship-225b70d5bc93": {
+    "file": "assets/audio/voice/en/concord-b/careermemory.memory_lines.cold.2.ship-225b70d5bc93.mp3",
+    "hash": "376268d93e5eb737eafc3af4830c36cd65613180f5ca299519e14d97df3e3765",
+    "text": "Weapons free on Atlas Hauler.",
+    "duration": 2.089958,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.2.ship-2c56d64d4f7e": {
+    "file": "assets/audio/voice/en/concord-b/careermemory.memory_lines.cold.2.ship-2c56d64d4f7e.mp3",
+    "hash": "c31ae773b7bc308402507b43b8bdd0823c969545c14bad4aede05a680df0472c",
+    "text": "Weapons free on Balor.",
+    "duration": 1.697958,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.2.ship-2d7e4757dca1": {
+    "file": "assets/audio/voice/en/concord-b/careermemory.memory_lines.cold.2.ship-2d7e4757dca1.mp3",
+    "hash": "63ddd049ae44e68f9ddc5298332ddb281b8bcdba96eab7eee6a9e53348ac4d55",
+    "text": "Weapons free on Thor.",
+    "duration": 1.671833,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.2.ship-62ac23a8bf90": {
+    "file": "assets/audio/voice/en/concord-b/careermemory.memory_lines.cold.2.ship-62ac23a8bf90.mp3",
+    "hash": "c5c6918c86927a43c6693a0f87940aeffdc5a09aacb9dd4dcee87c9ac3a4888c",
+    "text": "Weapons free on Argo.",
+    "duration": 1.697958,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.2.ship-6a7367ef7970": {
+    "file": "assets/audio/voice/en/concord-a/careermemory.memory_lines.cold.2.ship-6a7367ef7970.mp3",
+    "hash": "e471cf56aa33e843c63909a1f52619e99e89559d4aba77b583ec71f441c3cb29",
+    "text": "Weapons free on Mercury.",
+    "duration": 1.854708,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.2.ship-6cdfaf5f08c2": {
+    "file": "assets/audio/voice/en/concord-b/careermemory.memory_lines.cold.2.ship-6cdfaf5f08c2.mp3",
+    "hash": "4adc709e5a5faf8c560f4c74300023560a544cdc3c8cf0d0b8df0a41f5b11dea",
+    "text": "Weapons free on Hestia.",
+    "duration": 1.750208,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.2.ship-8e80f9aef21f": {
+    "file": "assets/audio/voice/en/concord-b/careermemory.memory_lines.cold.2.ship-8e80f9aef21f.mp3",
+    "hash": "7dce7fbdeacc60378f473f842b331b79cdf4ac7f6dd7961c7c44894b88607130",
+    "text": "Weapons free on Loki.",
+    "duration": 1.697958,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.2.ship-ac033ceb2660": {
+    "file": "assets/audio/voice/en/concord-a/careermemory.memory_lines.cold.2.ship-ac033ceb2660.mp3",
+    "hash": "f6093a28970bd07aa6a507f320371899ca95b653f4bf0e4986eadc5e3c0ee627",
+    "text": "Weapons free on Morrigan.",
+    "duration": 1.750208,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.2.ship-c7a11e9a55de": {
+    "file": "assets/audio/voice/en/concord-a/careermemory.memory_lines.cold.2.ship-c7a11e9a55de.mp3",
+    "hash": "c7c4605baebe1755a43e4f4ae1176197ffb88d208d4656cf6dd4ada801646413",
+    "text": "Weapons free on Victoria.",
+    "duration": 1.985333,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.2.ship-e3025e43344b": {
+    "file": "assets/audio/voice/en/concord-a/careermemory.memory_lines.cold.2.ship-e3025e43344b.mp3",
+    "hash": "24c69f154e73b389049891953f02ae6c980afc7941e55eab267f4c121b036562",
+    "text": "Weapons free on Artemis.",
+    "duration": 1.854708,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.2.ship-e62ace0bf458": {
+    "file": "assets/audio/voice/en/concord-b/careermemory.memory_lines.cold.2.ship-e62ace0bf458.mp3",
+    "hash": "35b150dd7d67042186b480d3bcaf53c9809a8c2ccd3ad92c5fdd58ea5dde7c94",
+    "text": "Weapons free on Gaia.",
+    "duration": 1.802458,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.0.ship-009dc5026600": {
+    "file": "assets/audio/voice/en/concord-b/careermemory.memory_lines.friendly.0.ship-009dc5026600.mp3",
+    "hash": "a3dc2015bfb54c10b6038a43fd727c0837173c294cba756b72563df44e59cef9",
+    "text": "Clear skies, Tyr.",
+    "duration": 1.33225,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.0.ship-0b625886f735": {
+    "file": "assets/audio/voice/en/concord-a/careermemory.memory_lines.friendly.0.ship-0b625886f735.mp3",
+    "hash": "51cd970f0396c675794b23bb35a16d087215581787a74ece3724e6fff37aaf23",
+    "text": "Clear skies, Odin.",
+    "duration": 1.43675,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.0.ship-15fbfafeb67d": {
+    "file": "assets/audio/voice/en/concord-b/careermemory.memory_lines.friendly.0.ship-15fbfafeb67d.mp3",
+    "hash": "5e73eb70adf34fbb658167f9c6d92808c6f43c305ec379472bc15c27efa7790e",
+    "text": "Clear skies, Freya.",
+    "duration": 1.33225,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.0.ship-180bbcf5b7d5": {
+    "file": "assets/audio/voice/en/concord-b/careermemory.memory_lines.friendly.0.ship-180bbcf5b7d5.mp3",
+    "hash": "587f6c0576209f4348c063f2870117db567983ad1f28d5c0cd05443f47423308",
+    "text": "Clear skies, Bellona.",
+    "duration": 1.515125,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.0.ship-225b70d5bc93": {
+    "file": "assets/audio/voice/en/concord-a/careermemory.memory_lines.friendly.0.ship-225b70d5bc93.mp3",
+    "hash": "e7b24893977e56571746e1e10ebc0d1ecfdfaa83a4242d52553703307f175fc8",
+    "text": "Clear skies, Atlas Hauler.",
+    "duration": 1.906958,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.0.ship-2c56d64d4f7e": {
+    "file": "assets/audio/voice/en/concord-a/careermemory.memory_lines.friendly.0.ship-2c56d64d4f7e.mp3",
+    "hash": "7c6642c27a89dad27afde5d962d3db6354c535edfffd2dd2a8be63a962a71a15",
+    "text": "Clear skies, Balor.",
+    "duration": 1.3845,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.0.ship-2d7e4757dca1": {
+    "file": "assets/audio/voice/en/concord-a/careermemory.memory_lines.friendly.0.ship-2d7e4757dca1.mp3",
+    "hash": "c350331fdaa17ca40c2221d4125d04ed49d530f2f8470b992fd2db2b3427aadb",
+    "text": "Clear skies, Thor.",
+    "duration": 1.28,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.0.ship-62ac23a8bf90": {
+    "file": "assets/audio/voice/en/concord-a/careermemory.memory_lines.friendly.0.ship-62ac23a8bf90.mp3",
+    "hash": "c71eada9c8bc13d079824984eff5d27f95ab85dca0ccdcadd8eee4270cf12575",
+    "text": "Clear skies, Argo.",
+    "duration": 1.489958,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.0.ship-6a7367ef7970": {
+    "file": "assets/audio/voice/en/concord-b/careermemory.memory_lines.friendly.0.ship-6a7367ef7970.mp3",
+    "hash": "ec5816627506fdeec33b84c87089351fa0de292f1bdab0f6175e2f70663b4a71",
+    "text": "Clear skies, Mercury.",
+    "duration": 1.567375,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.0.ship-6cdfaf5f08c2": {
+    "file": "assets/audio/voice/en/concord-a/careermemory.memory_lines.friendly.0.ship-6cdfaf5f08c2.mp3",
+    "hash": "4cfb55c84427026a8bc6babd2b05ea8fc149a580cdec5c511815e012a44ed1e4",
+    "text": "Clear skies, Hestia.",
+    "duration": 1.489958,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.0.ship-8e80f9aef21f": {
+    "file": "assets/audio/voice/en/concord-a/careermemory.memory_lines.friendly.0.ship-8e80f9aef21f.mp3",
+    "hash": "55c76967841b37b4927f9b3d9372cb1957dd35853e549aef2e452c377227aa54",
+    "text": "Clear skies, Loki.",
+    "duration": 1.3845,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.0.ship-ac033ceb2660": {
+    "file": "assets/audio/voice/en/concord-b/careermemory.memory_lines.friendly.0.ship-ac033ceb2660.mp3",
+    "hash": "9e15285154d7793f17d8fc5603b746a0f3fca287954c543d81f0b48331c2b6d0",
+    "text": "Clear skies, Morrigan.",
+    "duration": 1.489958,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.0.ship-c7a11e9a55de": {
+    "file": "assets/audio/voice/en/concord-b/careermemory.memory_lines.friendly.0.ship-c7a11e9a55de.mp3",
+    "hash": "eb91d2b02f5efb037745a98579fc23e3220da4433a180e5ae785eff7e41da76e",
+    "text": "Clear skies, Victoria.",
+    "duration": 1.697958,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.0.ship-e3025e43344b": {
+    "file": "assets/audio/voice/en/concord-b/careermemory.memory_lines.friendly.0.ship-e3025e43344b.mp3",
+    "hash": "ee0dd3f8cde01e6978c9c5574ed0d46ddb6d7bc4761f0bd59998b9b838d0802e",
+    "text": "Clear skies, Artemis.",
+    "duration": 1.489958,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.0.ship-e62ace0bf458": {
+    "file": "assets/audio/voice/en/concord-a/careermemory.memory_lines.friendly.0.ship-e62ace0bf458.mp3",
+    "hash": "9faf7b614b9d1d5cf3cdf78d55541f36eff8047cf52b155baddb4d730f65d824",
+    "text": "Clear skies, Gaia.",
+    "duration": 1.3845,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.1.ship-009dc5026600": {
+    "file": "assets/audio/voice/en/concord-a/careermemory.memory_lines.friendly.1.ship-009dc5026600.mp3",
+    "hash": "b86791e04b4651324141d10dbb823df6e12037c2157b22060b428b5d7a057e0b",
+    "text": "Good to see you, Tyr.",
+    "duration": 1.149417,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.1.ship-0b625886f735": {
+    "file": "assets/audio/voice/en/concord-b/careermemory.memory_lines.friendly.1.ship-0b625886f735.mp3",
+    "hash": "cbab7b6552f8ba1a7fb8d55955551661f849a25157e526696da984c7f53c35b4",
+    "text": "Good to see you, Odin.",
+    "duration": 1.28,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.1.ship-15fbfafeb67d": {
+    "file": "assets/audio/voice/en/concord-a/careermemory.memory_lines.friendly.1.ship-15fbfafeb67d.mp3",
+    "hash": "28afc599a4b25da38f6d62fd2d05b15e5462d9a61a3ae3ab5eda447bfd5e239f",
+    "text": "Good to see you, Freya.",
+    "duration": 1.149417,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.1.ship-180bbcf5b7d5": {
+    "file": "assets/audio/voice/en/concord-a/careermemory.memory_lines.friendly.1.ship-180bbcf5b7d5.mp3",
+    "hash": "06ecc665338edb84218bede3b69df825a671f54c758e3afe11fc04671c051ff2",
+    "text": "Good to see you, Bellona.",
+    "duration": 1.253875,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.1.ship-225b70d5bc93": {
+    "file": "assets/audio/voice/en/concord-b/careermemory.memory_lines.friendly.1.ship-225b70d5bc93.mp3",
+    "hash": "f23aafb1d71b5519c269cb3633f4dfe9cdaf0bf870342e82203d6836eafb1874",
+    "text": "Good to see you, Atlas Hauler.",
+    "duration": 1.697958,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.1.ship-2c56d64d4f7e": {
+    "file": "assets/audio/voice/en/concord-b/careermemory.memory_lines.friendly.1.ship-2c56d64d4f7e.mp3",
+    "hash": "e9331307e14853d75052012de2ddb1ad09095e1e7c3ba69c74e2225de2daf4b6",
+    "text": "Good to see you, Balor.",
+    "duration": 1.253875,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.1.ship-2d7e4757dca1": {
+    "file": "assets/audio/voice/en/concord-b/careermemory.memory_lines.friendly.1.ship-2d7e4757dca1.mp3",
+    "hash": "e4da3ea871990e338f9cad24c355d0d92832dacea5a337c292d9ca8480ec0456",
+    "text": "Good to see you, Thor.",
+    "duration": 1.253875,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.1.ship-62ac23a8bf90": {
+    "file": "assets/audio/voice/en/concord-b/careermemory.memory_lines.friendly.1.ship-62ac23a8bf90.mp3",
+    "hash": "6385c0868fe9c4d1589cabbb61c3af475911e7c5884474091aa3e18675d5fc41",
+    "text": "Good to see you, Argo.",
+    "duration": 1.28,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.1.ship-6a7367ef7970": {
+    "file": "assets/audio/voice/en/concord-a/careermemory.memory_lines.friendly.1.ship-6a7367ef7970.mp3",
+    "hash": "4a8806969eadc8cb4b6cb4075b3e3077e380a42713f8d823f1928c499d87839e",
+    "text": "Good to see you, Mercury.",
+    "duration": 1.33225,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.1.ship-6cdfaf5f08c2": {
+    "file": "assets/audio/voice/en/concord-b/careermemory.memory_lines.friendly.1.ship-6cdfaf5f08c2.mp3",
+    "hash": "aad8283a39a2df0ee76498ba12bdb2ae88b9a5591b3721edfa8e07d16692e62a",
+    "text": "Good to see you, Hestia.",
+    "duration": 1.33225,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.1.ship-8e80f9aef21f": {
+    "file": "assets/audio/voice/en/concord-b/careermemory.memory_lines.friendly.1.ship-8e80f9aef21f.mp3",
+    "hash": "7c391d785a4760152b404a528959bc82329c51d310792ad8c153071960e26059",
+    "text": "Good to see you, Loki.",
+    "duration": 1.253875,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.1.ship-ac033ceb2660": {
+    "file": "assets/audio/voice/en/concord-a/careermemory.memory_lines.friendly.1.ship-ac033ceb2660.mp3",
+    "hash": "50fffb5f441d865842995cbf24ad7b4975753876114b09c1d78867c8b9154826",
+    "text": "Good to see you, Morrigan.",
+    "duration": 1.33225,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.1.ship-c7a11e9a55de": {
+    "file": "assets/audio/voice/en/concord-a/careermemory.memory_lines.friendly.1.ship-c7a11e9a55de.mp3",
+    "hash": "9055afe935efad7fbe361b1399a9781d6e787981cd716a1ccb1fbf116388e827",
+    "text": "Good to see you, Victoria.",
+    "duration": 1.3845,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.1.ship-e3025e43344b": {
+    "file": "assets/audio/voice/en/concord-a/careermemory.memory_lines.friendly.1.ship-e3025e43344b.mp3",
+    "hash": "450a1243cc8b67070e000ef70960b09df1e6ba2239d8004c4c71314517f3f3e6",
+    "text": "Good to see you, Artemis.",
+    "duration": 1.33225,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.1.ship-e62ace0bf458": {
+    "file": "assets/audio/voice/en/concord-b/careermemory.memory_lines.friendly.1.ship-e62ace0bf458.mp3",
+    "hash": "638af4f775eeda8def86c5330a91fd717dd3e86afd668075400d4aca3692b198",
+    "text": "Good to see you, Gaia.",
+    "duration": 1.253875,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.2.ship-009dc5026600": {
+    "file": "assets/audio/voice/en/concord-b/careermemory.memory_lines.friendly.2.ship-009dc5026600.mp3",
+    "hash": "13b7d50bfd0d80f7e74884c9eb137967145f957668940250eeecf6d0066547ed",
+    "text": "Quiet watch today, Tyr.",
+    "duration": 1.567375,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.2.ship-0b625886f735": {
+    "file": "assets/audio/voice/en/concord-a/careermemory.memory_lines.friendly.2.ship-0b625886f735.mp3",
+    "hash": "4a2dac93d131ce39c33b70f50d6f31bd5eae6ba45ea2964f8024f9d7bf294806",
+    "text": "Quiet watch today, Odin.",
+    "duration": 1.619583,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.2.ship-15fbfafeb67d": {
+    "file": "assets/audio/voice/en/concord-b/careermemory.memory_lines.friendly.2.ship-15fbfafeb67d.mp3",
+    "hash": "a47163c780a73dbcd0ec3784059c3426cb76a8423cb563bfb8ec7494909c0a7c",
+    "text": "Quiet watch today, Freya.",
+    "duration": 1.671833,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.2.ship-180bbcf5b7d5": {
+    "file": "assets/audio/voice/en/concord-b/careermemory.memory_lines.friendly.2.ship-180bbcf5b7d5.mp3",
+    "hash": "1bb0d67fb7785503e64c4038e1e712ee811aacdc3574bf0fb7aaf0f6dfe3fb4e",
+    "text": "Quiet watch today, Bellona.",
+    "duration": 1.750208,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.2.ship-225b70d5bc93": {
+    "file": "assets/audio/voice/en/concord-a/careermemory.memory_lines.friendly.2.ship-225b70d5bc93.mp3",
+    "hash": "baaa43aa5faa599656880ed7fb78bce0a662f85c1878729910e81de80cb83ec6",
+    "text": "Quiet watch today, Atlas Hauler.",
+    "duration": 2.220417,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.2.ship-2c56d64d4f7e": {
+    "file": "assets/audio/voice/en/concord-a/careermemory.memory_lines.friendly.2.ship-2c56d64d4f7e.mp3",
+    "hash": "e6657516605fe22e69200ee9ef51416e1a9c27a5ce0e41275f575667c07214ca",
+    "text": "Quiet watch today, Balor.",
+    "duration": 1.619583,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.2.ship-2d7e4757dca1": {
+    "file": "assets/audio/voice/en/concord-a/careermemory.memory_lines.friendly.2.ship-2d7e4757dca1.mp3",
+    "hash": "7921a7a2423dc6998679d968ec8c46c8274a076a0b617e82fa8f88fe95990315",
+    "text": "Quiet watch today, Thor.",
+    "duration": 1.671833,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.2.ship-62ac23a8bf90": {
+    "file": "assets/audio/voice/en/concord-a/careermemory.memory_lines.friendly.2.ship-62ac23a8bf90.mp3",
+    "hash": "49a86207a9b05f70d259f21886cbac6f4d318d7dfe4ae4fe3599c8716947f387",
+    "text": "Quiet watch today, Argo.",
+    "duration": 1.750208,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.2.ship-6a7367ef7970": {
+    "file": "assets/audio/voice/en/concord-b/careermemory.memory_lines.friendly.2.ship-6a7367ef7970.mp3",
+    "hash": "5a9158947f21650efedda4456da67653aee7d46b879609e3b0275cea27f8329a",
+    "text": "Quiet watch today, Mercury.",
+    "duration": 1.697958,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.2.ship-6cdfaf5f08c2": {
+    "file": "assets/audio/voice/en/concord-a/careermemory.memory_lines.friendly.2.ship-6cdfaf5f08c2.mp3",
+    "hash": "42e33ea9b2d4f2fb30ddc78f81557f69b74c7cdd08b006c2a24575b06915aca4",
+    "text": "Quiet watch today, Hestia.",
+    "duration": 1.802458,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.2.ship-8e80f9aef21f": {
+    "file": "assets/audio/voice/en/concord-a/careermemory.memory_lines.friendly.2.ship-8e80f9aef21f.mp3",
+    "hash": "8de3b62d225f28b75c2a6f389dfecc6e3f4a0798bd96bc889e999db48538bf5d",
+    "text": "Quiet watch today, Loki.",
+    "duration": 1.671833,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.2.ship-ac033ceb2660": {
+    "file": "assets/audio/voice/en/concord-b/careermemory.memory_lines.friendly.2.ship-ac033ceb2660.mp3",
+    "hash": "8e881766208d19a48a61ecbd86cf65b5bba1d67c040a6c36d518b5c1165ae811",
+    "text": "Quiet watch today, Morrigan.",
+    "duration": 1.697958,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.2.ship-c7a11e9a55de": {
+    "file": "assets/audio/voice/en/concord-b/careermemory.memory_lines.friendly.2.ship-c7a11e9a55de.mp3",
+    "hash": "97a0f117dd833e660b9dda0a06a2189634b6d71513474587bb411b1c4330d28b",
+    "text": "Quiet watch today, Victoria.",
+    "duration": 1.750208,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.2.ship-e3025e43344b": {
+    "file": "assets/audio/voice/en/concord-b/careermemory.memory_lines.friendly.2.ship-e3025e43344b.mp3",
+    "hash": "3c3dc21dd35bc880280ccf62ba9303a172040257b9dec2b9fd46dc5146e20f01",
+    "text": "Quiet watch today, Artemis.",
+    "duration": 1.750208,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.2.ship-e62ace0bf458": {
+    "file": "assets/audio/voice/en/concord-a/careermemory.memory_lines.friendly.2.ship-e62ace0bf458.mp3",
+    "hash": "11b64cb39d5ed98bc989e6b9cc754d8cc6ace91b042aaa9fa926efd72f67682a",
+    "text": "Quiet watch today, Gaia.",
+    "duration": 1.671833,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.hunter.0.ship-009dc5026600": {
+    "file": "assets/audio/voice/en/concord-a/careermemory.memory_lines.hunter.0.ship-009dc5026600.mp3",
+    "hash": "04b6720ca12bcf11eb9e3c0978a1e0a1000adde6fee920ade234dd76d92feb47",
+    "text": "Tyr, cut your drive. You're wanted here.",
+    "duration": 2.586125,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.hunter.0.ship-0b625886f735": {
+    "file": "assets/audio/voice/en/concord-b/careermemory.memory_lines.hunter.0.ship-0b625886f735.mp3",
+    "hash": "e39f76af5fa43214a7413750bbee885770b27913dbc885de29b66aa898ee799c",
+    "text": "Odin, cut your drive. You're wanted here.",
+    "duration": 2.690625,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.hunter.0.ship-15fbfafeb67d": {
+    "file": "assets/audio/voice/en/concord-a/careermemory.memory_lines.hunter.0.ship-15fbfafeb67d.mp3",
+    "hash": "018ab9d5ed9684076f099fdc191337e9ac5c7a88e9c20891c321361a9224c402",
+    "text": "Freya, cut your drive. You're wanted here.",
+    "duration": 2.638375,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.hunter.0.ship-180bbcf5b7d5": {
+    "file": "assets/audio/voice/en/concord-a/careermemory.memory_lines.hunter.0.ship-180bbcf5b7d5.mp3",
+    "hash": "636a16abcf9f92c24cb573b81d29c8b2095b2afbeb4c90e53a3872c2184d7d83",
+    "text": "Bellona, cut your drive. You're wanted here.",
+    "duration": 2.82125,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.hunter.0.ship-225b70d5bc93": {
+    "file": "assets/audio/voice/en/concord-b/careermemory.memory_lines.hunter.0.ship-225b70d5bc93.mp3",
+    "hash": "4adbb36ae8daa293548391d60fcee39e620536b64865e7d2a1f8c4ecb9c541b3",
+    "text": "Atlas Hauler, cut your drive. You're wanted here.",
+    "duration": 3.108583,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.hunter.0.ship-2c56d64d4f7e": {
+    "file": "assets/audio/voice/en/concord-b/careermemory.memory_lines.hunter.0.ship-2c56d64d4f7e.mp3",
+    "hash": "61672e53f9affc05185dae63d6346229687c46081611f56f3725e617ca65e331",
+    "text": "Balor, cut your drive. You're wanted here.",
+    "duration": 2.769,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.hunter.0.ship-2d7e4757dca1": {
+    "file": "assets/audio/voice/en/concord-b/careermemory.memory_lines.hunter.0.ship-2d7e4757dca1.mp3",
+    "hash": "c29c60fbae10b6070a394deb8d8eae649e7070cfdef093bcbe8ccbb22f6aba3b",
+    "text": "Thor, cut your drive. You're wanted here.",
+    "duration": 2.50775,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.hunter.0.ship-62ac23a8bf90": {
+    "file": "assets/audio/voice/en/concord-b/careermemory.memory_lines.hunter.0.ship-62ac23a8bf90.mp3",
+    "hash": "196e20f23b5ace7787248f5b6550f9211109889a5b1cbb50be1b4116dd046c4a",
+    "text": "Argo, cut your drive. You're wanted here.",
+    "duration": 2.690625,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.hunter.0.ship-6a7367ef7970": {
+    "file": "assets/audio/voice/en/concord-a/careermemory.memory_lines.hunter.0.ship-6a7367ef7970.mp3",
+    "hash": "8e45b02b09f67b97a417e65db720e97ceb9f50443ee7c36494d784fd9ecdb23f",
+    "text": "Mercury, cut your drive. You're wanted here.",
+    "duration": 2.769,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.hunter.0.ship-6cdfaf5f08c2": {
+    "file": "assets/audio/voice/en/concord-b/careermemory.memory_lines.hunter.0.ship-6cdfaf5f08c2.mp3",
+    "hash": "0d7258b168d136d10e6eca2f758195d05e59ce718281b84b0f25855939baf236",
+    "text": "Hestia, cut your drive. You're wanted here.",
+    "duration": 2.82125,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.hunter.0.ship-8e80f9aef21f": {
+    "file": "assets/audio/voice/en/concord-b/careermemory.memory_lines.hunter.0.ship-8e80f9aef21f.mp3",
+    "hash": "eed9ee829808a23b27d36eb5a74ee89f250b32c9fc7e4b2b5369e6740efecdbe",
+    "text": "Loki, cut your drive. You're wanted here.",
+    "duration": 2.586125,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.hunter.0.ship-ac033ceb2660": {
+    "file": "assets/audio/voice/en/concord-a/careermemory.memory_lines.hunter.0.ship-ac033ceb2660.mp3",
+    "hash": "51c05ee180e893425ad01817ff414ea9851b7213b7851f3603d67099646ad293",
+    "text": "Morrigan, cut your drive. You're wanted here.",
+    "duration": 2.82125,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.hunter.0.ship-c7a11e9a55de": {
+    "file": "assets/audio/voice/en/concord-a/careermemory.memory_lines.hunter.0.ship-c7a11e9a55de.mp3",
+    "hash": "a3610fede0be38a7af0b2bb5315bfab825231e9683d287f72b757dd2f38486bf",
+    "text": "Victoria, cut your drive. You're wanted here.",
+    "duration": 2.742875,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.hunter.0.ship-e3025e43344b": {
+    "file": "assets/audio/voice/en/concord-a/careermemory.memory_lines.hunter.0.ship-e3025e43344b.mp3",
+    "hash": "49d41e9d78f81962f299846bc82048f5bf15c474151a5eeca3b3e7eef7f68389",
+    "text": "Artemis, cut your drive. You're wanted here.",
+    "duration": 2.742875,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.hunter.0.ship-e62ace0bf458": {
+    "file": "assets/audio/voice/en/concord-b/careermemory.memory_lines.hunter.0.ship-e62ace0bf458.mp3",
+    "hash": "511fdf3106d3fdca40e7f92b75993526a9bf91cdb484f8cf49e6e97330041c01",
+    "text": "Gaia, cut your drive. You're wanted here.",
+    "duration": 2.533875,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.hunter.1.ship-009dc5026600": {
+    "file": "assets/audio/voice/en/concord-b/careermemory.memory_lines.hunter.1.ship-009dc5026600.mp3",
+    "hash": "55cddc1485dba9306ee4e606b8535a247f6e95b3492c021cb75d57ad62d98b0b",
+    "text": "Tyr, there's a warrant on your hull.",
+    "duration": 2.220417,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.hunter.1.ship-0b625886f735": {
+    "file": "assets/audio/voice/en/concord-a/careermemory.memory_lines.hunter.1.ship-0b625886f735.mp3",
+    "hash": "91966256ad1c8377b93b5a95da5ff802a2dae9c00649a063d92b5a5c1fb3b22f",
+    "text": "Odin, there's a warrant on your hull.",
+    "duration": 2.351042,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.hunter.1.ship-15fbfafeb67d": {
+    "file": "assets/audio/voice/en/concord-b/careermemory.memory_lines.hunter.1.ship-15fbfafeb67d.mp3",
+    "hash": "eb5511ef8f9824b3907706de17ebc77f533a871fd44bdf3ca3480823424cc49a",
+    "text": "Freya, there's a warrant on your hull.",
+    "duration": 2.272667,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.hunter.1.ship-180bbcf5b7d5": {
+    "file": "assets/audio/voice/en/concord-b/careermemory.memory_lines.hunter.1.ship-180bbcf5b7d5.mp3",
+    "hash": "af08b25521ee5e54bedc7f6aa6719b722af61a9d69661f87bf41e7362b64929b",
+    "text": "Bellona, there's a warrant on your hull.",
+    "duration": 2.351042,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.hunter.1.ship-225b70d5bc93": {
+    "file": "assets/audio/voice/en/concord-a/careermemory.memory_lines.hunter.1.ship-225b70d5bc93.mp3",
+    "hash": "e56a52a8ed54f7fed3b18eb4cd7a576965db30e74cdd90bec3eb14f4569df1f1",
+    "text": "Atlas Hauler, there's a warrant on your hull.",
+    "duration": 2.638375,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.hunter.1.ship-2c56d64d4f7e": {
+    "file": "assets/audio/voice/en/concord-a/careermemory.memory_lines.hunter.1.ship-2c56d64d4f7e.mp3",
+    "hash": "10a414dfd599072cc07a570eb5fb74e5582349fe05e639a512c117974e5fa7e2",
+    "text": "Balor, there's a warrant on your hull.",
+    "duration": 2.403292,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.hunter.1.ship-2d7e4757dca1": {
+    "file": "assets/audio/voice/en/concord-a/careermemory.memory_lines.hunter.1.ship-2d7e4757dca1.mp3",
+    "hash": "515e3e047dfc8bf803c3c24f470e66306c72b1f3f0e3035a46f39d94dd875e38",
+    "text": "Thor, there's a warrant on your hull.",
+    "duration": 2.324917,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.hunter.1.ship-62ac23a8bf90": {
+    "file": "assets/audio/voice/en/concord-a/careermemory.memory_lines.hunter.1.ship-62ac23a8bf90.mp3",
+    "hash": "2718e174f8617bc6611435887a52951e987789edd92eeeda8a0fdabceb720b45",
+    "text": "Argo, there's a warrant on your hull.",
+    "duration": 2.351042,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.hunter.1.ship-6a7367ef7970": {
+    "file": "assets/audio/voice/en/concord-b/careermemory.memory_lines.hunter.1.ship-6a7367ef7970.mp3",
+    "hash": "405f2e70fc8b5709dbfc31f8f2fd8016654bab7e79b1ec6926164835c216d542",
+    "text": "Mercury, there's a warrant on your hull.",
+    "duration": 2.351042,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.hunter.1.ship-6cdfaf5f08c2": {
+    "file": "assets/audio/voice/en/concord-a/careermemory.memory_lines.hunter.1.ship-6cdfaf5f08c2.mp3",
+    "hash": "b0e1ee242d62f8ebb4abea42fadf2b2212954a1afc00284108f86d0a51dd79ff",
+    "text": "Hestia, there's a warrant on your hull.",
+    "duration": 2.4555,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.hunter.1.ship-8e80f9aef21f": {
+    "file": "assets/audio/voice/en/concord-a/careermemory.memory_lines.hunter.1.ship-8e80f9aef21f.mp3",
+    "hash": "b3825fa17f0480b6d76836139273749d391f008177e0a0c070e8ed912ea137b5",
+    "text": "Loki, there's a warrant on your hull.",
+    "duration": 2.324917,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.hunter.1.ship-ac033ceb2660": {
+    "file": "assets/audio/voice/en/concord-b/careermemory.memory_lines.hunter.1.ship-ac033ceb2660.mp3",
+    "hash": "1068e7fb7e945fd0622646452c6c590fb81d04449be70119723ca666f5aedd55",
+    "text": "Morrigan, there's a warrant on your hull.",
+    "duration": 2.403292,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.hunter.1.ship-c7a11e9a55de": {
+    "file": "assets/audio/voice/en/concord-b/careermemory.memory_lines.hunter.1.ship-c7a11e9a55de.mp3",
+    "hash": "f1791d8c5a82b65b9440a18394299606d4e433c635a7267b8c035127fadcecba",
+    "text": "Victoria, there's a warrant on your hull.",
+    "duration": 2.50775,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.hunter.1.ship-e3025e43344b": {
+    "file": "assets/audio/voice/en/concord-b/careermemory.memory_lines.hunter.1.ship-e3025e43344b.mp3",
+    "hash": "088478211b0fcf486e1bba3d739bd3c1331a368378e8925fa9f37abed1704c84",
+    "text": "Artemis, there's a warrant on your hull.",
+    "duration": 2.403292,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.hunter.1.ship-e62ace0bf458": {
+    "file": "assets/audio/voice/en/concord-a/careermemory.memory_lines.hunter.1.ship-e62ace0bf458.mp3",
+    "hash": "20fe660d00a21f00602905a12e746a13a63a4fdbcf97ff10b4b672d94906de8a",
+    "text": "Gaia, there's a warrant on your hull.",
+    "duration": 2.403292,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.hunter.2.ship-009dc5026600": {
+    "file": "assets/audio/voice/en/concord-a/careermemory.memory_lines.hunter.2.ship-009dc5026600.mp3",
+    "hash": "5413cfbb8e9b9a46ede652a55464f40fd41dc9c69a2ec986ea3922a6cce83cf1",
+    "text": "Tyr, we have orders to bring you in.",
+    "duration": 2.403292,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.hunter.2.ship-0b625886f735": {
+    "file": "assets/audio/voice/en/concord-b/careermemory.memory_lines.hunter.2.ship-0b625886f735.mp3",
+    "hash": "8967c00998fe7656aeee66161706e7f16662abc9270177b06e5b3468c83ac9b6",
+    "text": "Odin, we have orders to bring you in.",
+    "duration": 2.4555,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.hunter.2.ship-15fbfafeb67d": {
+    "file": "assets/audio/voice/en/concord-a/careermemory.memory_lines.hunter.2.ship-15fbfafeb67d.mp3",
+    "hash": "573409c11a9154741eadb809aa42beb8094eebf8698e7e0f19fa4af7b94a7d59",
+    "text": "Freya, we have orders to bring you in.",
+    "duration": 2.533875,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.hunter.2.ship-180bbcf5b7d5": {
+    "file": "assets/audio/voice/en/concord-a/careermemory.memory_lines.hunter.2.ship-180bbcf5b7d5.mp3",
+    "hash": "fd243c7828892d7136c14550af2ab4db1399a58a72ee8925167778f073ce054e",
+    "text": "Bellona, we have orders to bring you in.",
+    "duration": 2.586125,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.hunter.2.ship-225b70d5bc93": {
+    "file": "assets/audio/voice/en/concord-b/careermemory.memory_lines.hunter.2.ship-225b70d5bc93.mp3",
+    "hash": "bfcbb5b1857024dc1d16674d6d64a861de0c4ccac66b9ffc2cc745520ec1983f",
+    "text": "Atlas Hauler, we have orders to bring you in.",
+    "duration": 2.690625,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.hunter.2.ship-2c56d64d4f7e": {
+    "file": "assets/audio/voice/en/concord-b/careermemory.memory_lines.hunter.2.ship-2c56d64d4f7e.mp3",
+    "hash": "3336dea20e932cfaa5e4d5b9287abd5e339ebecbc601485a4b5e4ef45f0e8e2a",
+    "text": "Balor, we have orders to bring you in.",
+    "duration": 2.351042,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.hunter.2.ship-2d7e4757dca1": {
+    "file": "assets/audio/voice/en/concord-b/careermemory.memory_lines.hunter.2.ship-2d7e4757dca1.mp3",
+    "hash": "a2a71dcab0c5bf7e76881589716c6278570e8b3e5fb0ffb11461cde49cb59b88",
+    "text": "Thor, we have orders to bring you in.",
+    "duration": 2.351042,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.hunter.2.ship-62ac23a8bf90": {
+    "file": "assets/audio/voice/en/concord-b/careermemory.memory_lines.hunter.2.ship-62ac23a8bf90.mp3",
+    "hash": "81c6c88f858bf6274a5798cff7a68acd2183af1de7774cd974d96f8f68dd90a1",
+    "text": "Argo, we have orders to bring you in.",
+    "duration": 2.351042,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.hunter.2.ship-6a7367ef7970": {
+    "file": "assets/audio/voice/en/concord-a/careermemory.memory_lines.hunter.2.ship-6a7367ef7970.mp3",
+    "hash": "92cd4cfdfbe18af6bcef635ebb3d714d9ef3f917cc452e722d34b5b33b4953f4",
+    "text": "Mercury, we have orders to bring you in.",
+    "duration": 2.586125,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.hunter.2.ship-6cdfaf5f08c2": {
+    "file": "assets/audio/voice/en/concord-b/careermemory.memory_lines.hunter.2.ship-6cdfaf5f08c2.mp3",
+    "hash": "47c2441914a4d51a7761cdca8ff999e15b797018a8650c73c3c73202eec0c505",
+    "text": "Hestia, we have orders to bring you in.",
+    "duration": 2.50775,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.hunter.2.ship-8e80f9aef21f": {
+    "file": "assets/audio/voice/en/concord-b/careermemory.memory_lines.hunter.2.ship-8e80f9aef21f.mp3",
+    "hash": "f1161269d800528120defa737903037c66a53aaa8ae776dc46ebfd3d3eb3f593",
+    "text": "Loki, we have orders to bring you in.",
+    "duration": 2.4555,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.hunter.2.ship-ac033ceb2660": {
+    "file": "assets/audio/voice/en/concord-a/careermemory.memory_lines.hunter.2.ship-ac033ceb2660.mp3",
+    "hash": "2492421380b4c1f30aee89e00d654652e4d1a821675e6e308c356a78107d1ce4",
+    "text": "Morrigan, we have orders to bring you in.",
+    "duration": 2.769,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.hunter.2.ship-c7a11e9a55de": {
+    "file": "assets/audio/voice/en/concord-a/careermemory.memory_lines.hunter.2.ship-c7a11e9a55de.mp3",
+    "hash": "3c4a148da348f9edc9f1de3d490a532747bc1aa67b91682966a12175f7099c18",
+    "text": "Victoria, we have orders to bring you in.",
+    "duration": 2.690625,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.hunter.2.ship-e3025e43344b": {
+    "file": "assets/audio/voice/en/concord-a/careermemory.memory_lines.hunter.2.ship-e3025e43344b.mp3",
+    "hash": "423281e0cb50e4bc33597f669c52b8e8583e339ee443bae484b8cf0157e9bd21",
+    "text": "Artemis, we have orders to bring you in.",
+    "duration": 2.533875,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.hunter.2.ship-e62ace0bf458": {
+    "file": "assets/audio/voice/en/concord-b/careermemory.memory_lines.hunter.2.ship-e62ace0bf458.mp3",
+    "hash": "016e47c474fac0337b24efe98727614afbbe0c06e47917b3721d8096723b75bd",
+    "text": "Gaia, we have orders to bring you in.",
+    "duration": 2.533875,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.game.patrol_arrest_lines.giveup.0": {
+    "file": "assets/audio/voice/en/concord-a/game.patrol_arrest_lines.giveup.0.mp3",
+    "hash": "221e74d46a9c6fbe5b81b325e612ed3061b1986441190b7aed8281a43bb0f4fb",
+    "text": "Lost the signal. Back on the lane.",
+    "duration": 2.168167,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.game.patrol_arrest_lines.giveup.1": {
+    "file": "assets/audio/voice/en/concord-b/game.patrol_arrest_lines.giveup.1.mp3",
+    "hash": "0240b82ed84c3b3208ef06809ed23860b90bdb71c2a009877cd34b71b2510760",
+    "text": "No sign of them. Resuming patrol.",
+    "duration": 2.272667,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.game.patrol_arrest_lines.giveup.2": {
+    "file": "assets/audio/voice/en/concord-a/game.patrol_arrest_lines.giveup.2.mp3",
+    "hash": "f8f5aa464f7c32c607b771f573af214d20fd7884159059352c9bd9524f9d8869",
+    "text": "Slipped away in the dark. Resuming patrol.",
+    "duration": 2.951833,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.game.patrol_bust_lines.0": {
+    "file": "assets/audio/voice/en/concord-b/game.patrol_bust_lines.0.mp3",
+    "hash": "9eaeb200734b854558aac267885d72848d472b16671a962aeaa092c1c60b518c",
+    "text": "Sealed cargo logged. You are flagged, pilot — the cordon will not forget this.",
+    "duration": 5.093875,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.game.patrol_bust_lines.1": {
+    "file": "assets/audio/voice/en/concord-a/game.patrol_bust_lines.1.mp3",
+    "hash": "0eabcd56286ccc45ccb44fc98d0d6526ff85223ba6fba9a663742880877908d6",
+    "text": "Cut engines. The syndicate cargo is seized, and the fine is yours.",
+    "duration": 4.545333,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.game.patrol_bust_lines.2": {
+    "file": "assets/audio/voice/en/concord-b/game.patrol_bust_lines.2.mp3",
+    "hash": "18647eca4209b87e435554bd86938482ce17530354d5f344d78fb63f1e63ecc5",
+    "text": "Running dark with a sealed manifest. Consider this your one warning — logged and fined.",
+    "duration": 6.164917,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.game.patrol_greet_lines.0": {
+    "file": "assets/audio/voice/en/concord-a/game.patrol_greet_lines.0.mp3",
+    "hash": "e8129c42f35166a666269798fe0355d1b7791d605fc053d83964ff5b5d3f28b4",
+    "text": "Concord patrol. Mind the cordon, pilot.",
+    "duration": 2.742875,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.game.patrol_greet_lines.1": {
+    "file": "assets/audio/voice/en/concord-b/game.patrol_greet_lines.1.mp3",
+    "hash": "5326127f61430ad5bbc7e58d4a88c3415032e69d6b8c3c6085a0d26a09a95c90",
+    "text": "Traffic control has you on approach. Keep it clean.",
+    "duration": 2.769,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.game.patrol_greet_lines.2": {
+    "file": "assets/audio/voice/en/concord-a/game.patrol_greet_lines.2.mp3",
+    "hash": "2380d04f684cfdaa95d0cee55ef24b73c0d21deff424580ffa4670b315052cc5",
+    "text": "Quiet night. Keep it that way, spacer.",
+    "duration": 2.50775,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.game.patrol_greet_lines.3": {
+    "file": "assets/audio/voice/en/concord-b/game.patrol_greet_lines.3.mp3",
+    "hash": "dea338fb661537e5cdf5955473a4d8c0db7017dbe472849a6f553429bb629c92",
+    "text": "Civilian traffic is logged. Safe docking.",
+    "duration": 2.769,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.game.patrol_inspection_lines.clear.0": {
+    "file": "assets/audio/voice/en/concord-a/game.patrol_inspection_lines.clear.0.mp3",
+    "hash": "898b46edd95de3c6057b5bfaaf2ce779fe7ef4ee28b0f0a49bb57bb2c3762a38",
+    "text": "Inspection complete. Manifest is clean — carry on.",
+    "duration": 3.343667,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.game.patrol_inspection_lines.clear.1": {
+    "file": "assets/audio/voice/en/concord-b/game.patrol_inspection_lines.clear.1.mp3",
+    "hash": "3ea656245d81910db983909bd91f4b928eb55982336a1915f085a3831e0c966e",
+    "text": "Cargo scan clear. Thank you for cooperating, pilot.",
+    "duration": 3.186958,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.game.patrol_inspection_lines.hail.1": {
+    "file": "assets/audio/voice/en/concord-a/game.patrol_inspection_lines.hail.1.mp3",
+    "hash": "e3fefa68b5a1864036d48fb6789efb052cad46365adcfd1eed1a6d111c9e19ae",
+    "text": "Concord patrol: bring your transponder online and reduce speed for a cargo scan.",
+    "duration": 4.911042,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.game.patrol_inspection_lines.hail.2": {
+    "file": "assets/audio/voice/en/concord-b/game.patrol_inspection_lines.hail.2.mp3",
+    "hash": "381643a272a66c5afef8a44fa32d90c7d69e21cfbafe54f5febb90849e4e620f",
+    "text": "Unidentified contact, hold course. Transmit identity and prepare for inspection.",
+    "duration": 5.041958,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.game.patrol_inspection_lines.refusal.0": {
+    "file": "assets/audio/voice/en/concord-a/game.patrol_inspection_lines.refusal.0.mp3",
+    "hash": "52018a1c5372867c0c1f2f5a169effed805be7a5edbbfa38cbd9b2be3d687874",
+    "text": "Inspection refused. Logging the contact and pursuing.",
+    "duration": 3.709417,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.game.patrol_inspection_lines.refusal.1": {
+    "file": "assets/audio/voice/en/concord-b/game.patrol_inspection_lines.refusal.1.mp3",
+    "hash": "fc9d5d0c0ca42f0b4aabeb6a0007c1cb8e31328e4cab22a54d8161459cd2a1e4",
+    "text": "You were ordered to hold. Concord is marking this as a refusal.",
+    "duration": 4.022875,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.game.patrol_reply_lines.0": {
+    "file": "assets/audio/voice/en/concord-a/game.patrol_reply_lines.0.mp3",
+    "hash": "d975fc295da690b0edf522a166da598325456b977b4b145efffe424cf55f2ba8",
+    "text": "Acknowledged, pilot. Concord appreciates the courtesy.",
+    "duration": 3.186958,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.game.patrol_reply_lines.1": {
+    "file": "assets/audio/voice/en/concord-b/game.patrol_reply_lines.1.mp3",
+    "hash": "b090973e0791b28e24e551287f2bbd0cbee14aed84e597e5d7169aa56481c155",
+    "text": "Good flying, spacer. Report any trouble on the lanes.",
+    "duration": 3.160833,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.game.patrol_reply_lines.2": {
+    "file": "assets/audio/voice/en/concord-a/game.patrol_reply_lines.2.mp3",
+    "hash": "ae681e3ff045a179b14f7e4896ef983abbdc08a9b03b89e43f143a82d60e1c10",
+    "text": "Noted. Keep the peace and we stay friendly.",
+    "duration": 2.8735,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.game.patrol_search_lines.firm.0": {
+    "file": "assets/audio/voice/en/concord-b/game.patrol_search_lines.firm.0.mp3",
+    "hash": "f2606345bb354d1d22d2748db6d12e2920b110bb1dde6fc1f25e9b15bf4152e0",
+    "text": "Contact reacquired. Staying with you.",
+    "duration": 2.533875,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.game.patrol_search_lines.firm.1": {
+    "file": "assets/audio/voice/en/concord-a/game.patrol_search_lines.firm.1.mp3",
+    "hash": "ef193e90e3c4017aa5c3766dabf59214015b7d3d580e15fe85067ebec6d4a7b7",
+    "text": "Contact reacquired. Continuing the check.",
+    "duration": 2.82125,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.game.patrol_search_lines.lost.0": {
+    "file": "assets/audio/voice/en/concord-b/game.patrol_search_lines.lost.0.mp3",
+    "hash": "eb34f59f877215dcf696ae84d1719831faa842285d9a4d79862981199a3a56c0",
+    "text": "Signal dropped. Sweeping the last-known position.",
+    "duration": 2.8735,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.game.patrol_search_lines.lost.1": {
+    "file": "assets/audio/voice/en/concord-a/game.patrol_search_lines.lost.1.mp3",
+    "hash": "476ed1ca8eebd6f4098750804c24d054dc5f8fbbf80672d7462a58fc985e2016",
+    "text": "Contact lost. Fan out and keep searching.",
+    "duration": 2.82125,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.game.patrol_search_lines.lost.2": {
+    "file": "assets/audio/voice/en/concord-b/game.patrol_search_lines.lost.2.mp3",
+    "hash": "ec181ddb2fa1cabd7da9af0fb2a31a5ff48d6d9ff33ee45c2d623b8cf713ceda",
+    "text": "Lost the signature. Sweeping the sector.",
+    "duration": 2.403292,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.game.tactical_lines.cover.0": {
+    "file": "assets/audio/voice/en/concord-a/game.tactical_lines.cover.0.mp3",
+    "hash": "8a2abbf970265e03cf438e1b03969f37efb0204bd3ef2c917dc9ceca31b714aa",
+    "text": "Shields failing. Taking cover!",
+    "duration": 2.324917,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.game.tactical_lines.cover.1": {
+    "file": "assets/audio/voice/en/concord-b/game.tactical_lines.cover.1.mp3",
+    "hash": "cff203bcb2edc720cca323b5d71ba799af32d092446481b86ac14b7fec37a0a2",
+    "text": "Too hot! Ducking behind cover.",
+    "duration": 2.403292,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.game.tactical_lines.cover.2": {
+    "file": "assets/audio/voice/en/concord-a/game.tactical_lines.cover.2.mp3",
+    "hash": "704e86e3f60b9cfbd3ae146c0032fe950af9c45264566ccc6937d5e201e6b905",
+    "text": "Cover me. Shields won't hold.",
+    "duration": 1.985333,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.game.tactical_lines.drive.0": {
+    "file": "assets/audio/voice/en/concord-b/game.tactical_lines.drive.0.mp3",
+    "hash": "2c9dafa6c666fd6050983ee9db139924fdb94ed97bf196ede26b797e00cf409e",
+    "text": "Drive's hit. No boost!",
+    "duration": 1.933083,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.game.tactical_lines.drive.2": {
+    "file": "assets/audio/voice/en/concord-b/game.tactical_lines.drive.2.mp3",
+    "hash": "9bbd275d0162923442ed51a28efab039acae663609b707a0015443a4a941d2d6",
+    "text": "Drive's limping. Still here.",
+    "duration": 2.037542,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.game.tactical_lines.flank.0": {
+    "file": "assets/audio/voice/en/concord-a/game.tactical_lines.flank.0.mp3",
+    "hash": "715714c2b2dfccf637de601b14c97d2cf9b274a96160d3cbe88b968bd50ecc97",
+    "text": "Going around. Keep them busy!",
+    "duration": 2.089958,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.game.tactical_lines.flank.1": {
+    "file": "assets/audio/voice/en/concord-b/game.tactical_lines.flank.1.mp3",
+    "hash": "601d522427323b24538cab387239826d4ed606c786de85135ef1671551365c79",
+    "text": "Draw their fire. I'll take the flank.",
+    "duration": 2.220417,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.game.tactical_lines.flank.2": {
+    "file": "assets/audio/voice/en/concord-a/game.tactical_lines.flank.2.mp3",
+    "hash": "2bb8550b6d1d427bf5e28efcb2ace9aab199bd0506c0c28ef7011451ab79d85d",
+    "text": "Stay on them. Coming in wide.",
+    "duration": 1.985333,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.game.tactical_lines.guns.0": {
+    "file": "assets/audio/voice/en/concord-b/game.tactical_lines.guns.0.mp3",
+    "hash": "1d696b2e5689db75a064cf3b086dd2accbe8487de55abf1f1abd91914e8cf8c6",
+    "text": "Port gun keeps cutting out.",
+    "duration": 1.697958,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.game.tactical_lines.guns.1": {
+    "file": "assets/audio/voice/en/concord-a/game.tactical_lines.guns.1.mp3",
+    "hash": "3651d134310dd8252078497e115ec0148a4a389002a4fb8e56f081b0a536b296",
+    "text": "Guns are skipping.",
+    "duration": 1.3845,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.game.tactical_lines.guns.2": {
+    "file": "assets/audio/voice/en/concord-b/game.tactical_lines.guns.2.mp3",
+    "hash": "bf26bc2fa8857df4b968cb322bb1432e5ce711a95cc76aafc337eac98f356ca4",
+    "text": "Half my bursts are blanks.",
+    "duration": 1.906958,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.game.tactical_lines.kill.0": {
+    "file": "assets/audio/voice/en/concord-a/game.tactical_lines.kill.0.mp3",
+    "hash": "3e3ad79ed27bfc3974b7864bb6c2ca56c03b018c056294897d2952a6d1ad8358",
+    "text": "Splash one!",
+    "duration": 1.253875,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.game.tactical_lines.kill.1": {
+    "file": "assets/audio/voice/en/concord-b/game.tactical_lines.kill.1.mp3",
+    "hash": "d5bfd669a9a1a5f5cb48d52a860a4ef11997a98bda1c74512eac104b02701a5d",
+    "text": "Scratch that one.",
+    "duration": 1.071042,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.game.tactical_lines.kill.2": {
+    "file": "assets/audio/voice/en/concord-a/game.tactical_lines.kill.2.mp3",
+    "hash": "8650668e34bae1aeb6d86a9fa4978f974bf9e297716876e8a1524865ae3978ae",
+    "text": "Got one. Moving on.",
+    "duration": 1.619583,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.game.tactical_lines.spring.0": {
+    "file": "assets/audio/voice/en/concord-b/game.tactical_lines.spring.0.mp3",
+    "hash": "5707225d4b5150e4f523d34cfefd5ad9e25f994a6cad4f67ed196ff6879a0d43",
+    "text": "Now! Hit them!",
+    "duration": 1.43675,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.game.tactical_lines.spring.1": {
+    "file": "assets/audio/voice/en/concord-a/game.tactical_lines.spring.1.mp3",
+    "hash": "6e8df49152dd2307422e1bbab4705ebfd63d368dff979173f140c84a1b8155b1",
+    "text": "There's our mark. Jump them!",
+    "duration": 1.933083,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.game.tactical_lines.spring.2": {
+    "file": "assets/audio/voice/en/concord-b/game.tactical_lines.spring.2.mp3",
+    "hash": "ac52367909fa872ef70fb08419c3e09a17543380b2bc81604e91ede40493e796",
+    "text": "Right on cue. Guns hot!",
+    "duration": 2.115917,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.storycampaign.guard": {
+    "file": "assets/audio/voice/en/concord-a/storycampaign.guard.mp3",
+    "hash": "e735efda5884b12685f91feb58dd2c6370bec517c7783292b2d1a228b9f4973f",
+    "text": "Turn back. Last warning.",
+    "duration": 2.089958,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.worlddeeds.deed_lines.patrol.assist.0": {
+    "file": "assets/audio/voice/en/concord-a/worlddeeds.deed_lines.patrol.assist.0.mp3",
+    "hash": "b91e9daf2a3557d080d61b8217d7cd05efdf7344f04a581580ebb2daad4cccf7",
+    "text": "You saved one of ours. Go on through.",
+    "duration": 2.220417,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.worlddeeds.deed_lines.patrol.assist.1": {
+    "file": "assets/audio/voice/en/concord-b/worlddeeds.deed_lines.patrol.assist.1.mp3",
+    "hash": "3ef9374881060e4d827563f3a7bf8e6772a515ffd45240406c10c9eccc604f6e",
+    "text": "Thanks for covering our patrol. You’re clear.",
+    "duration": 2.220417,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.worlddeeds.deed_lines.patrol.busted.0": {
+    "file": "assets/audio/voice/en/concord-a/worlddeeds.deed_lines.patrol.busted.0.mp3",
+    "hash": "8debd284cc208f8682fa9b8b1c42b51e4a66b1969f3ca587a32513cfe319d2c4",
+    "text": "Caught smuggling once already, eh? Slow down for inspection.",
+    "duration": 3.474292,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.worlddeeds.deed_lines.patrol.busted.1": {
+    "file": "assets/audio/voice/en/concord-b/worlddeeds.deed_lines.patrol.busted.1.mp3",
+    "hash": "6548d722a3e1f00139dcfaa590bd90d0726cad88011fed5dae1a075f0275fa93",
+    "text": "Let’s see what you’re hauling this time. Slow down for inspection.",
+    "duration": 3.369792,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.worlddeeds.deed_lines.patrol.refused.0": {
+    "file": "assets/audio/voice/en/concord-a/worlddeeds.deed_lines.patrol.refused.0.mp3",
+    "hash": "86a72378ad3c850af9a294a951d5127b72c0dc33e6515d34f3d3e72b0ca89535",
+    "text": "No running this time. Slow down for inspection.",
+    "duration": 2.925708,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.worlddeeds.deed_lines.patrol.refused.1": {
+    "file": "assets/audio/voice/en/concord-b/worlddeeds.deed_lines.patrol.refused.1.mp3",
+    "hash": "7266d40c4aab20bc7a5b7e12ba29d824438e4180c29e491745b1ed86e5139a69",
+    "text": "You ran last time. Slow down and hold for inspection.",
+    "duration": 3.422042,
+    "speaker": "concord-b",
     "context": "radio"
   },
   "tamsin-orl.storycampaign.envelope": {
