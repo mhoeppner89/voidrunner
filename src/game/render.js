@@ -2685,6 +2685,10 @@ export class SpaceRenderer {
         // before optional transfers can occupy the driver queue.
         this.departureQuietUntil = performance.now() + 12000;
     }
+    // The flight's own downloads are done: optional traffic (music) may start.
+    networkQuiet(now = performance.now()) {
+        return this.disposed || !(now < this.departureQuietUntil) && !modelLoaderBusy() && !modelNetworkBusy() && !this.graveyardStreaming;
+    }
     updateWreckCache(now, calm) {
         if (this.stationLodRetryAt && now >= this.stationLodRetryAt && globalThis.navigator?.onLine)
             this.ensureStationLods(this.systemId);

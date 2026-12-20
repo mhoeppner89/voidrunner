@@ -1272,6 +1272,10 @@ export class GameSession extends FieldCollision {
         this.onQuit = onQuit;
         this.save = save;
         this.audio = audioManager ?? new AudioManager();
+        // Music waits for the flight's own downloads unless already cached.
+        // Startup (the loading veil) and a launch hold it without a time limit.
+        this.audio.networkHold = () => !this.flightPrepared || this.launchPreparing;
+        this.audio.networkQuiet = () => Boolean(this.renderer?.networkQuiet());
         this.voice = this.ui.voice = new VoiceChannel(this.audio);
         this.voice.shipSpeaker=(id,name,encounter)=>{
             if(id)return this.ships.find(ship=>ship.id===id)?.voiceId;

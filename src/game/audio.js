@@ -90,6 +90,10 @@ class PinkNoise {
 // a long shared tail (everything outside, plus the score).
 // Seconds the combat score holds after the last hostile leaves range.
 const COMBAT_HOLD_SECONDS = 15;
+// An uncached recording starts after the link has been quiet this long (as
+// for wreck caching), and waits at most MUSIC_NETWORK_WAIT for it.
+const MUSIC_QUIET_SECONDS = 5;
+const MUSIC_NETWORK_WAIT = 20;
 
 // Calibrated against the voiced dogfight and Helix scenes in audio:mix.
 const SPEECH_TRIM = .85;
@@ -530,29 +534,59 @@ export class AudioManager {
         frequency.setTargetAtTime(20000, now + 0.08 + amount * 0.25, 0.2 + amount * 0.45);
     }
 
-    // Music-side accent for story beats ('threat', 'kill', 'death').
     // Recorded score tracks (assets/audio/score): the compressed bytes of the
     // last two stay cached, so a prefetched fight starts at once; the decoded
     // buffer belongs to the music director while the piece plays.
-    trackBytes(file) {
-        const cache = (this.trackCache ??= new Map());
+    // Music is optional traffic. A recording already in the release cache
+    // starts at once; any other waits until the flight's own downloads are
+    // done and the link has been quiet for MUSIC_QUIET_SECONDS (`networkQuiet`,
+    // set by the session), for at most MUSIC_NETWORK_WAIT.
+    trackBytes(file, urgent = false) {
+        const cache = (this.trackCache ??= new Map()), needed = (this.trackUrgent ??= new Set());
+        if (urgent) needed.add(file);
         if (!cache.has(file)) {
-            const bytes = fetch(new URL(`../../assets/audio/${file}`, import.meta.url))
+            const url = new URL(`../../assets/audio/${file}`, import.meta.url).href;
+            const cached = Promise.resolve(globalThis.caches?.match(url)).catch(() => undefined);
+            const bytes = cached.then((hit) => hit ?? this.quietLink(file).then(() => fetch(url)))
                 .then((response) => { if (!response.ok) throw new Error(`${response.status}`); return response.arrayBuffer(); });
-            bytes.catch(() => cache.delete(file));
+            bytes.catch(() => cache.delete(file)).finally(() => needed.delete(file));
             cache.set(file, bytes);
             while (cache.size > 2) cache.delete(cache.keys().next().value);
         }
         return cache.get(file);
     }
+    // Resolves once the link has been quiet long enough (after
+    // MUSIC_NETWORK_WAIT of flight at most), or as soon as a fight needs the file.
+    quietLink(file) {
+        let began = performance.now(), quietSince = Infinity;
+        return new Promise((done, fail) => {
+            const check = () => {
+                const now = performance.now(), quiet = this.networkQuiet;
+                // Startup and launch hold the music without a time limit.
+                if (this.networkHold?.() && !this.trackUrgent.has(file)) { began = now; quietSince = Infinity; setTimeout(check, 250); return; }
+                quietSince = quiet && !quiet() ? Infinity : Math.min(quietSince, now);
+                // Without a session (review pages, the offline mix) nothing waits.
+                if (!quiet) done();
+                // A piece that ended while it waited is never fetched.
+                else if (this.music?.wants && !this.music.wants(file)) fail(new Error('Music no longer needed'));
+                else if (this.trackUrgent.has(file) || now - quietSince >= MUSIC_QUIET_SECONDS * 1000 || now - began >= MUSIC_NETWORK_WAIT * 1000) done();
+                else setTimeout(check, 250);
+            };
+            check();
+        });
+    }
+    // The next fight's recording is a guess: never on Save-Data or 2G.
     prefetchTrack(file) {
-        if (!this.context || globalThis.navigator?.connection?.saveData) return;
+        const connection = globalThis.navigator?.connection;
+        if (!this.context || connection?.saveData || /(^|-)2g$/.test(connection?.effectiveType ?? '')) return;
         this.trackBytes(file).catch(() => {});
     }
-    loadTrack(file) {
+    // A fight's recording is needed now; calm and docked music can wait.
+    loadTrack(file, urgent = false) {
         if (!this.context) return undefined;
-        return this.trackBytes(file).then((bytes) => this.bank.decode(bytes.slice(0)));
+        return this.trackBytes(file, urgent).then((bytes) => this.bank.decode(bytes.slice(0)));
     }
+    // Music-side accent for story beats ('threat', 'kill', 'death').
     stinger(name) {
         if (this.context && this.enabled) this.music?.stinger(name);
     }

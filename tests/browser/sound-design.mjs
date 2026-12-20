@@ -32,10 +32,14 @@ for(const [name,type,device] of profiles){
   await page.locator('[data-ui-command="skip-new-career"]').click();
   await page.waitForFunction(()=>window.__VOID_PRIVATEER__?.getRuntime()?.flightPrepared && document.querySelector('#loading-screen').classList.contains('is-hidden'));
   await page.evaluate(()=>__VOID_PRIVATEER__.getRuntime().launch());
-  // Bank: every group requested in flight decodes without a failure.
+  // Bank: every group decodes without a failure. The recorded instrument notes
+  // load only for written pieces (the review pages), so load them here too.
   const bank=await page.evaluate(async()=>{const a=__VOID_PRIVATEER__.getRuntime().audio;await a.samplesReady;await a.bank.load('music');await a.bank.load('dock');await a.bank.load('voice');
-   const {SOUNDS}=await import('/src/game/soundBank.js');const missing=Object.keys(SOUNDS).filter(id=>(a.bank.buffers.get(id)?.filter(Boolean).length??0)!==SOUNDS[id].files.length);
+   const {SOUNDS}=await import('/src/game/soundBank.js');
+   // Flight memory first, then the instruments, which flight never holds.
    let seconds=0,bytes=0;for(const list of a.bank.buffers.values())for(const b of list){seconds+=b.duration;bytes+=b.length*b.numberOfChannels*4;}
+   for(const group of new Set(Object.values(SOUNDS).map(sound=>sound.group)))if(group?.startsWith('inst-'))await a.bank.load(group);
+   const missing=Object.keys(SOUNDS).filter(id=>(a.bank.buffers.get(id)?.filter(Boolean).length??0)!==SOUNDS[id].files.length);
    return {sounds:a.bank.buffers.size,missing,failed:[...a.bank.failed],seconds,megabytes:bytes/1048576,state:a.context.state,rate:a.context.sampleRate};});
   assert.deepEqual(bank.missing,[]);assert.deepEqual(bank.failed,[]);assert.ok(bank.megabytes<80,`decoded audio ${bank.megabytes.toFixed(1)} MB`);
   const cue=await page.evaluate(()=>{
@@ -62,7 +66,7 @@ for(const [name,type,device] of profiles){
    window.soundTap=r.audio.context.createAnalyser();soundTap.fftSize=2048;r.audio.master.connect(soundTap);window.soundPeak=0;window.soundBad=0;
    const data=new Float32Array(2048);window.soundTimer=setInterval(()=>{soundTap.getFloatTimeDomainData(data);for(const v of data){if(!Number.isFinite(v))soundBad++;soundPeak=Math.max(soundPeak,Math.abs(v));}},50);
    for(let i=0;i<3;i++){const ship=r.spawnShip('pirate',[p.position[0]+(i-1)*60,p.position[1]+20,p.position[2]-180]);ship.hostile=true;ship.targetId='player';}});
-  await page.waitForFunction(()=>{const a=__VOID_PRIVATEER__.getRuntime().audio;return a.currentContext==='combat'&&a.engine.voices?.length===8&&a.music.bar>=2;},undefined,{timeout:60000});
+  await page.waitForFunction(()=>{const a=__VOID_PRIVATEER__.getRuntime().audio;const t=a.music.group?.track?.current;return a.currentContext==='combat'&&a.engine.voices?.length===8&&(a.music.piece?.track?t&&a.context.currentTime>t.at+1:a.music.bar>=2);},undefined,{timeout:60000});
   const fight=await page.evaluate(async()=>{
    const r=__VOID_PRIVATEER__.getRuntime(),a=r.audio,{SOUND_EVENTS}=await import('/src/game/soundEvents.js');let created=0;
    // Every designed event plays from the cockpit and from the world without throwing.

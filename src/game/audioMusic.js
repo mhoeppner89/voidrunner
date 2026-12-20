@@ -460,7 +460,8 @@ export class MusicDirector {
             this.nextBar = Infinity;
             this.startTrack(piece, group, now + (combat ? 0.03 : Math.max(0.1, delay)));
             if (!combat && previous === 'combat' && outgoing) this.resolveCombat(now, outgoing);
-            if (!combat) this.prefetchCombat();
+            // Fights only happen in flight: a dock fetches no combat recording.
+            if (!combat && context !== 'station') this.prefetchCombat();
             return;
         }
         if (combat) {
@@ -477,7 +478,7 @@ export class MusicDirector {
         else {
             // A fight without a combat piece was silent; it needs no resolve.
             if (previous === 'combat' && outgoing) this.resolveCombat(now, outgoing);
-            this.prefetchCombat();
+            if (context !== 'station') this.prefetchCombat();
             this.nextBar = now + Math.max(0.1, delay);
         }
     }
@@ -614,6 +615,10 @@ export class MusicDirector {
         group.loadUntil = now + LOAD_WAIT;
         Promise.all(loads).then(() => { group.loadUntil = 0; }, () => { group.loadUntil = 0; });
     }
+    // A recording is still wanted by the playing piece or the next fight.
+    wants(file) {
+        return this.group?.track?.piece.track === file || this.nextCombat?.track === file;
+    }
     // Choose the next fight's recording now and fetch its bytes in calm
     // flight, so the fight does not wait on the network.
     prefetchCombat() {
@@ -633,7 +638,7 @@ export class MusicDirector {
     startTrack(piece, group, at) {
         const track = group.track = { piece, sources: [], buffer: null }, turning = this.turning;
         const resume = this.lastCombat?.piece === piece && this.trackResume?.file === piece.track ? this.trackResume.offset : undefined;
-        const load = this.manager.loadTrack?.(piece.track);
+        const load = this.manager.loadTrack?.(piece.track, piece.context === 'combat');
         if (!load) { if (piece.once) this.finish(this.context.currentTime); return; }
         const play = (buffer) => {
             if (!buffer || group.deadAt || this.group !== group) return;

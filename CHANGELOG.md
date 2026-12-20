@@ -1,3 +1,9 @@
+## 0.8.2tj — Music waits its turn
+
+- On the first start, the music recordings wait until the game has loaded, so they no longer slow down the way to your first flight. Music you have heard before plays from the stored copy at once, and a fight's music never waits.
+- The next fight's music is fetched in flight only, not while docked, and not at all on Save-Data or very slow connections.
+- Starlight on the Range and Adobe Archways have new arrangements that carry one melody through the whole song.
+
 ## 0.8.2ti — Cowboy score
 
 - All music is now western and played on recorded instruments. Calm flight plays nine new songs of about two minutes each, on guitar, steel, fiddle, harmonica, banjo and upright bass, along with Dry Gulch. Each plays once through, then the music rests before the next. The same songs play in open space, near planets, in fields and in graveyards, and moving between places never cuts one off.
