@@ -16,7 +16,46 @@ const combat = (id, title, tempo, loop, extra = {}) => ({
     note: `Recorded blues rock (ElevenLabs Music${extra.reworked ? ', re-arranged with added guitar melody and solos' : ''}), ${tempo} BPM; loops ${loop[0]}–${loop[1]} s.`,
 });
 
+// Calm-flight songs: about two minutes of western ambient each, the whole
+// calm score in open space, near planets, in fields and graveyards (owner,
+// 2026-12-20). Four were composed and rendered from the recorded CC0
+// instrument notes (output/music-ambient/songs.py); the EXTENDED ones began
+// as one-minute ElevenLabs Music pieces and were extended from their stems
+// with parts on the same notes (output/music-ambient/extended/). Each plays
+// once, then the calm score rests and picks again.
+const EXTENDED = 'One-minute ElevenLabs Music piece extended from its stems with parts on the recorded instrument notes';
+const song = (id, title, tempo, extra = {}) => ({
+    id: `open-${id}`, context: 'open', title, tempo, track: `score/${id}.mp3`, once: true, trim: 0.6, ...extra,
+    note: `${extra.source ?? 'Western ambient song on recorded guitars, steel and friends'}, ${tempo} BPM; plays once through, about two minutes.`,
+});
+const SONGS = [
+    song('miles-of-amber', 'Miles of Amber', 52),
+    song('coffee-on-the-coals', 'Coffee on the Coals', 60, { beats: 3 }),
+    song('sunday-at-the-depot', 'Sunday at the Depot', 46),
+    song('cottonwood-crossing', 'Cottonwood Crossing', 60),
+    song('starlight-on-the-range', 'Starlight on the Range', 72, { source: EXTENDED }),
+    song('rain-on-the-tin-roof', 'Rain on the Tin Roof', 92, { source: EXTENDED }),
+    song('adobe-archways', 'Adobe Archways', 70, { source: EXTENDED }),
+    song('haze-over-the-meridian', 'Haze Over the Meridian', 68, { source: EXTENDED }),
+    song('red-rock-first-light', 'Red Rock First Light', 66, { source: 'One-minute ElevenLabs Music piece (guitar and trumpet) extended from its own stems with recorded guitar parts' }),
+];
+
+// Running dark: western pieces that hold while the pilot hides from a
+// patrol, looping on their bar lines (owner-approved 2026-12-20; masters in
+// output/music-ambient/places/). They replace the synthesized stealth themes.
+const stealth = (id, title, tempo, beats, loop, note) => ({
+    id, context: 'stealth', title, tempo, beats, track: `score/${id}.mp3`, loop, xfade: 0.08, trim: 0.5,
+    note: `${note} Recorded instruments, ${tempo} BPM; loops ${loop[0]}–${loop[1]} s.`,
+});
+const STEALTH = [
+    stealth('stealth-heart', 'Riders on the Rim', 72, 4, [0.2, 106.867], 'A muffled double beat falters and stops. A bent guitar fifth hangs in the gap before the riders move on.'),
+    stealth('stealth-held-breath', 'Behind the Water Tower', 66, 4, [0.2, 116.564], 'Muted guitar keeps uneven time. A brush draws breath under a half-step that moves from the electric guitar to steel.'),
+    stealth('stealth-shadow-line', 'Five Steps to Cover', 80, 5, [0.2, 120.2], 'Three steps, then two. A low E figure slips between upright bass and palm-muted strings and goes still mid-stride.'),
+];
+
 export default [
+    ...SONGS,
+    ...STEALTH,
     combat('thrusters-at-redline', 'Thrusters at Redline', 150, [17.67, 51.27]),
     combat('dust-and-danger', 'Dust and Danger', 120, [19.556, 59.576]),
     combat('dust-devil-pursuit', 'Dust Devil Pursuit', 140, [13.743, 164.6], REWORKED),

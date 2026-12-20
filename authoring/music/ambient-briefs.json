@@ -1,0 +1,117 @@
+[
+  {
+    "slug": "starlight-on-the-range",
+    "title": "Starlight on the Range",
+    "flavour": "Night watch",
+    "prompt": "A slow western lullaby for a rider watching over a sleeping herd, alone and content under a sky full of stars. A low acoustic guitar plays a little tune you could hum, with long quiet echoes between phrases. A soft country fiddle takes it somewhere sweeter, then the guitar brings it home. Instrumental, no vocals or drums, with a gentle final chord that rings out without a fade.",
+    "creditsUsed": 900,
+    "balanceAfter": 13000,
+    "verdict": "Keep",
+    "notes": "A low guitar figure rocks between changing bass notes. The fiddle climbs above it, answers in a lower register and leaves a last rolled chord to the guitar. Warm and unhurried, with a lovely clean ending.",
+    "cues": [
+      0,
+      18,
+      42,
+      52
+    ],
+    "cueLabels": [
+      "Guitar",
+      "Fiddle",
+      "Low reply",
+      "Ending"
+    ],
+    "lengthSeconds": 60.029375
+  },
+  {
+    "slug": "red-rock-first-light",
+    "title": "Red Rock First Light",
+    "flavour": "Canyon sunrise",
+    "prompt": "A slow, wide-open western instrumental that feels like the first sunlight spilling over a red rock canyon. A mellow guitar calls across the empty air and a distant, warm trumpet answers in the long gaps. The two melodies meet as the chords brighten, then the guitar plays that first call again and comes to rest. Quiet and hopeful, no drums, no vocals, a clear ending without a fade.",
+    "verdict": "Keep",
+    "notes": "After a long, airy opening the low guitar picks up a pulse. A clear trumpet call returns over changing chords, then the guitar climbs to a ringing finish. The horn is more prominent than the prompt suggests, but the space around it works.",
+    "cues": [
+      10,
+      20,
+      33,
+      46
+    ],
+    "creditsUsed": 900,
+    "balanceAfter": 12100,
+    "cueLabels": [
+      "Guitar",
+      "Trumpet",
+      "Second call",
+      "Ending"
+    ],
+    "lengthSeconds": 60.029375
+  },
+  {
+    "slug": "rain-on-the-tin-roof",
+    "title": "Rain on the Tin Roof",
+    "flavour": "Way station",
+    "prompt": "A sleepy western instrumental for a rainy afternoon at a lonely way station. The soft, uneven patter of an old upright piano sounds like rain on the tin roof, with a warm low guitar answering from the porch. Their tune takes a sunny turn, then the room goes quiet around the last few notes. Slow and cozy, lots of space and echo, no drums or vocals, with a real ending that doesn't fade out.",
+    "verdict": "Close",
+    "notes": "Rain patters over a gently repeating pair of piano chords. The little descending melody only comes forward around 0:40, then resolves into a long rain tail. Calm, but I miss the guitar and the western feel.",
+    "cues": [
+      2,
+      23,
+      39,
+      48
+    ],
+    "creditsUsed": 900,
+    "balanceAfter": 11200,
+    "cueLabels": [
+      "Piano",
+      "Rain",
+      "Melody",
+      "Ending"
+    ],
+    "lengthSeconds": 60.029375
+  },
+  {
+    "slug": "adobe-archways",
+    "title": "Adobe Archways",
+    "flavour": "Mission courtyard",
+    "prompt": "A quiet borderland western instrumental, like dust drifting through the sunlit arches of an old adobe mission. A nylon-string guitar plays a lilting Mexican folk tune, slow enough to hear the echo in the courtyard. A little reed organ breathes warm, changing chords underneath, then the guitar rounds off the tune alone. Peaceful and lighthearted, no vocals or percussion, with a definite ending and no fade.",
+    "verdict": "Keep",
+    "notes": "The nylon guitar leaves a lovely pause after each lilting phrase. An accordion-like reed sound takes the tune higher over shifting guitar chords, and the two settle together on a low, sustained ending.",
+    "cues": [
+      0,
+      17,
+      35,
+      47
+    ],
+    "creditsUsed": 900,
+    "balanceAfter": 10300,
+    "cueLabels": [
+      "Guitar",
+      "Reeds",
+      "High reply",
+      "Ending"
+    ],
+    "lengthSeconds": 60.029375
+  },
+  {
+    "slug": "haze-over-the-meridian",
+    "title": "Haze Over the Meridian",
+    "flavour": "Desert mirage",
+    "prompt": "Dreamy western ambient instrumental, slow and warm as the haze over a desert highway at noon. A deep, clean electric guitar bends a few notes into a lazy cowboy tune, leaving great stretches of air for the echoes. A soft twelve-string guitar shimmers underneath and the tune wanders up into the sunlight before curling back down to a low, satisfying finish. No drums, no vocals, no fade-out.",
+    "verdict": "Keep",
+    "notes": "A soft wash of sound gives way to rippling low notes, then a twangy electric guitar bends through a clear, repeated melody over changing harmony. The guitar resolves and leaves a long, soft tail. This one feels most at home in space.",
+    "cues": [
+      10,
+      25,
+      38,
+      49
+    ],
+    "creditsUsed": 900,
+    "balanceAfter": 9400,
+    "cueLabels": [
+      "Low strings",
+      "Electric guitar",
+      "Return",
+      "Ending"
+    ],
+    "lengthSeconds": 60.029375
+  }
+]

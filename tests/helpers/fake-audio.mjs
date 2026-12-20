@@ -119,6 +119,8 @@ export function fakeMusicManager({ drums } = {}) {
         musicReverbGain: context.createGain(),
         pinkBuffer: { duration: 4 },
         drumsUsed: used,
+        // Recorded songs and tracks: decoded at once (no promise), two minutes long.
+        loadTrack(file) { return { duration: 120, file }; },
         bank: {
             buffer(id) { used.add(id); return drums && !drums.has(id) ? undefined : { duration: 1 }; },
             // Recorded instruments: every note loaded at once when its group

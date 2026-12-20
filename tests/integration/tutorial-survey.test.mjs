@@ -8,7 +8,6 @@ import {tutorialFixture} from '../helpers/tutorial.mjs';
 import {GameSession} from '../../src/game/game.js';
 import {SpaceRenderer} from '../../src/game/render.js';
 import {AudioManager} from '../../src/game/audio.js';
-import {MusicDirector} from '../../src/game/audioMusic.js';
 import {PIECE_BY_ID} from '../../src/game/musicScore.js';
 import {LOCATIONS,hyperdriveArrivalRadius} from '../../src/game/data.js';
 import {generateGraveyardPieces} from '../../src/game/worldData.js';
@@ -107,10 +106,8 @@ test('stealth score yields to actual aggression and uses the audio context trans
  // The manager resolves stealth/combat/ambient and hands the result to the score.
  const a=Object.create(AudioManager.prototype),changes=[];Object.assign(a,{context:{currentTime:0},enabled:true,stationMode:false,musicContext:'graveyard',currentContext:'graveyard',dangerLevel:.8,musicVolume:0,effectsVolume:0,engine:{update(){}},ambience:{update(){}},music:{update(dt,context){if(changes.at(-1)!==context)changes.push(context);}}});
  a.update(1/60,0,false,0,0,'stealth');assert.equal(a.currentContext,'stealth');a.update(1/60,0,false,0,1,'stealth');assert.equal(a.currentContext,'combat');a.dangerLevel=0;a.update(1/60,0,false,0,0,'graveyard');assert.equal(a.currentContext,'combat','the fight holds briefly after the last attacker');a.context.currentTime=20;a.update(1/60,0,false,0,0,'graveyard');assert.deepEqual(changes,['stealth','combat','graveyard']);
- // The stealth theme stays sparse and every scheduled value is finite.
- const d=Object.create(MusicDirector.prototype),notes=[];Object.assign(d,{seed:7,beat:60/72,barSeconds:240/72,drum:(...args)=>notes.push(args),pad:(...args)=>notes.push(args)});
- for(let bar=0;bar<4;bar++){d.bar=bar;PIECE_BY_ID['stealth-heart'].bar(d,bar*d.barSeconds,{state:{}});}
- assert.ok(notes.length>=10);for(const args of notes)for(const value of args.flatMap(v=>typeof v==='object'?Object.values(v):[v]))if(typeof value==='number')assert.ok(Number.isFinite(value));
+ // Hiding plays a recorded western piece held on its loop.
+ const stealth=PIECE_BY_ID['stealth-heart'];assert.equal(stealth.context,'stealth');assert.match(stealth.track,/^score\/stealth-heart\.mp3$/);assert.ok(!stealth.once);assert.ok(stealth.loop[1]>stealth.loop[0]);
 });
 test('both languages explain genuine transponder controls and station access matches the lesson',()=>{
  for(const language of ['de','en']){

@@ -47,13 +47,12 @@ export const ROTATION = Object.freeze({
 // Pieces approved for the game. Everything else plays only on the music
 // review page (tools/playtest/sound-review/music.html) until approved.
 export const APPROVED_PIECES = new Set([
-    'open-drift', 'open-long-wave', 'open-tidal-lock', 'open-helios-horizon', 'open-helios-haulers',
-    'open-meridian-lattice', 'open-meridian-concourse', 'open-redwake-ember', 'open-redwake-smuggler',
-    'open-pale-rime', 'open-pale-survey', 'open-acheron-horizon', 'open-acheron-vigil',
+    // Calm flight: western ambient songs (musicRecorded.js) and Dry Gulch.
+    // Planets, fields and graveyards have no pieces of their own now and
+    // play from the open-space pool (owner, 2026-12-20).
     'open-dry-gulch',
-    'planet-wind', 'planet-high-altitude', 'planet-frostline',
-    'field-steel', 'field-foundry', 'field-red-shoals', 'field-icefall',
-    'graveyard-lament', 'graveyard-requiem', 'graveyard-debris-hymn',
+    'open-miles-of-amber', 'open-coffee-on-the-coals', 'open-sunday-at-the-depot', 'open-cottonwood-crossing',
+    'open-starlight-on-the-range', 'open-rain-on-the-tin-roof', 'open-adobe-archways', 'open-haze-over-the-meridian', 'open-red-rock-first-light',
     'stealth-heart', 'stealth-held-breath', 'stealth-shadow-line',
     // Combat: recorded blues rock only (owner, 2026-12-20; musicRecorded.js).
     'combat-thrusters-at-redline', 'combat-dust-and-danger', 'combat-dust-devil-pursuit', 'combat-gator-tooth',
@@ -66,6 +65,13 @@ export const APPROVED_PIECES = new Set([
 // reference on the review page but never play in the game.
 export const RETIRED_PIECES = new Set([
     'open-long-haul', 'open-porch-light', 'planet-trade-winds',
+    // The synthesized calm-flight score, replaced by the western songs.
+    'open-drift', 'open-long-wave', 'open-tidal-lock', 'open-helios-horizon', 'open-helios-haulers',
+    'open-meridian-lattice', 'open-meridian-concourse', 'open-redwake-ember', 'open-redwake-smuggler',
+    'open-pale-rime', 'open-pale-survey', 'open-acheron-horizon', 'open-acheron-vigil',
+    'planet-wind', 'planet-high-altitude', 'planet-frostline',
+    'field-steel', 'field-foundry', 'field-red-shoals', 'field-icefall',
+    'graveyard-lament', 'graveyard-requiem', 'graveyard-debris-hymn',
     'combat-drums', 'combat-breakneck', 'combat-broadside', 'combat-cutthroat', 'combat-drum-line',
     'combat-low-orbit', 'combat-iron-gamelan', 'combat-burn-pattern', 'combat-ride-out',
 ]);

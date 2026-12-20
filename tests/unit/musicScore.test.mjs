@@ -28,8 +28,11 @@ test('the catalogue is complete: every context has at least two new pieces besid
   assert.ok(Number.isInteger(piece.beats??4)&&(piece.beats??4)>=3&&(piece.beats??4)<=9,`${piece.id} meter`);
   if(piece.track){
    assert.ok(existsSync(new URL(`../../assets/audio/${piece.track}`,import.meta.url)),`${piece.id} file ${piece.track}`);
-   assert.ok(piece.loop?.[0]>=0&&piece.loop[1]-piece.loop[0]>=20,`${piece.id} loops at least 20 s`);
-   assert.ok((piece.start??0)<=piece.loop[0],`${piece.id} starts before its loop`);
+   if(piece.once)assert.ok(piece.context!=='combat'&&!piece.loop,`${piece.id}: a song plays through in calm flight`);
+   else{
+    assert.ok(piece.loop?.[0]>=0&&piece.loop[1]-piece.loop[0]>=20,`${piece.id} loops at least 20 s`);
+    assert.ok((piece.start??0)<=piece.loop[0],`${piece.id} starts before its loop`);
+   }
   }
   else assert.equal(typeof piece.bar,'function');
   for(const id of Object.keys(piece.systems??{}))assert.ok(SYSTEM_IDS.includes(id),`${piece.id} names unknown system ${id}`);
@@ -97,7 +100,7 @@ test('every piece schedules valid audio for many bars at every combat tier, insi
 });
 
 test('rotating contexts close a piece with a rest and then choose a different one',()=>{
- withApproved(MUSIC_PIECES.map(piece=>piece.id),()=>{
+ withApproved(MUSIC_PIECES.filter(piece=>!piece.once).map(piece=>piece.id),()=>{
   const manager=fakeMusicManager(),director=new MusicDirector(manager),place={systemId:'redwake'};
   run(director,1,'open',place);
   const first=director.piece;assert.ok(first);
@@ -120,8 +123,15 @@ test('open-space choices favour the current system and never borrow another syst
    director.systemId=system;director.current='open';
    for(let i=0;i<600;i+=1){const piece=director.choose('open');counts[piece.id]=(counts[piece.id]??0)+1;}
    for(const id of Object.keys(counts)){const piece=PIECE_BY_ID[id];assert.ok(!piece.systems||piece.systems[system],`${id} played in ${system}`);}
-   const home=Object.entries(counts).filter(([id])=>PIECE_BY_ID[id].systems?.[system]).reduce((sum,[,n])=>sum+n,0);
-   assert.ok(home/600>0.5,`${system} signature share ${(home/600).toFixed(2)}`);
+   // The western songs (owner's direction, 2026-12-20) take about half the
+   // picks; among written pieces the system's own signatures still lead.
+   // Expected shares from the weights (the 600 draws above check eligibility).
+   const pool=PIECES_BY_CONTEXT.open.filter(piece=>APPROVED_PIECES.has(piece.id)),total=pool.reduce((sum,piece)=>sum+pieceWeight(piece,system),0);
+   const share=test=>pool.filter(test).reduce((sum,piece)=>sum+pieceWeight(piece,system),0)/total;
+   const home=share(piece=>piece.systems?.[system]),songs=share(piece=>piece.once),shared=share(piece=>!piece.systems&&!piece.once);
+   assert.ok(home>shared&&home>0.25,`${system} signature share ${home.toFixed(2)}`);
+   assert.ok(songs>0.35&&songs<0.6,`${system} song share ${songs.toFixed(2)}`);
+   assert.ok(Object.keys(counts).some(id=>PIECE_BY_ID[id].once),`${system} plays the songs`);
   }
   // Regions steer the field pieces.
   assert.equal(pieceWeight(PIECE_BY_ID['field-red-shoals'],'redwake','redwake-belt'),3);
@@ -276,15 +286,48 @@ test('the combat score holds through a strafing run out of range',async()=>{
  assert.equal(contexts.filter((c,i)=>i&&c!==contexts[i-1]).length,2,'exactly one switch into combat and one out');
 });
 
-test('the live catalogue assigns approved local music across the expanded galaxy', () => {
- for (const systemId of SYSTEM_IDS) {
-  assert.ok(PIECES_BY_CONTEXT.open.some(piece => APPROVED_PIECES.has(piece.id) && piece.systems?.[systemId] > 0), systemId);
- }
+test('the live catalogue gives every calm place the western songs and every dock its theme', () => {
+ // Calm flight is one shared pool of recorded songs (owner, 2026-12-20): no
+ // synthesized piece plays there, and planets, fields and graveyards borrow it.
+ const calm=PIECES_BY_CONTEXT.open.filter(piece=>APPROVED_PIECES.has(piece.id));
+ assert.ok(calm.filter(piece=>piece.once).length>=8,'the songs');
+ for(const context of ['planet','field','graveyard'])assert.ok(!PIECES_BY_CONTEXT[context].some(piece=>APPROVED_PIECES.has(piece.id)),`${context} uses the shared pool`);
+ for (const systemId of SYSTEM_IDS) assert.ok(calm.some(piece=>pieceWeight(piece,systemId)>0),systemId);
  for (const location of Object.values(LOCATIONS)) {
   if (location.dockRadius) assert.ok(APPROVED_PIECES.has(DOCK_THEMES[location.id]),location.id);
-  const context = location.kind === 'rings' ? 'field' : location.kind;
-  if (context === 'field' || context === 'planet') {
-   assert.ok(PIECES_BY_CONTEXT[context].some(piece => APPROVED_PIECES.has(piece.id) && piece.regions?.[location.id] > 0),location.id);
-  }
  }
+ const manager=fakeMusicManager(),director=new MusicDirector(manager);
+ for(const context of ['planet','field','graveyard']){director.current=context;assert.ok(director.choose(context)?.once,`${context} plays a song`);}
+});
+
+test('a calm song plays its recording once, from its first note, then rests',async()=>{
+ const song={id:'test-song',context:'open',title:'Song',tempo:60,track:'score/song.mp3',once:true,trim:0.6};
+ PIECES_BY_CONTEXT.open.push(song);
+ try{await withApprovedAsync([song.id],async()=>{
+  const manager=fakeMusicManager();
+  manager.loadTrack=file=>Promise.resolve({duration:30,file});
+  const director=new MusicDirector(manager),ctx=manager.context,place={systemId:'helios-verge'};
+  const settle=()=>new Promise(resolve=>setTimeout(resolve,0));
+  run(director,0.5,'open',place);await settle();
+  assert.equal(director.piece,song);
+  const track=director.group.track;assert.equal(track.current.offset,0,'from the top');
+  assert.equal(track.current.seam-track.current.at,30,'through to the end of the file');
+  assert.equal(director.group.bus.gain.value,0.6,'no swell over its opening');
+  run(director,15,'planet',place);assert.equal(director.piece,song,'a place change never cuts it');
+  run(director,20,'open',place);
+  assert.equal(director.piece,null,'it ends with its recording');
+  assert.equal(track.sources.length,1,'and never loops');
+  assert.ok(director.restUntil>ctx.currentTime+30,'then the calm score rests');
+ });}finally{PIECES_BY_CONTEXT.open.pop();}
+});
+
+test('a calm song that cannot load gives way to the rest',async()=>{
+ const song={id:'test-song-missing',context:'open',title:'Missing',tempo:60,track:'score/missing.mp3',once:true};
+ PIECES_BY_CONTEXT.open.push(song);
+ try{await withApprovedAsync([song.id],async()=>{
+  const manager=fakeMusicManager();manager.loadTrack=()=>Promise.reject(new Error('offline'));
+  const director=new MusicDirector(manager),place={systemId:'helios-verge'};
+  run(director,0.5,'open',place);await new Promise(resolve=>setTimeout(resolve,0));
+  assert.equal(director.piece,null);assert.ok(director.restUntil>manager.context.currentTime);
+ });}finally{PIECES_BY_CONTEXT.open.pop();}
 });

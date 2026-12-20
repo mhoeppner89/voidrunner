@@ -1,3 +1,10 @@
+## 0.8.2ti — Cowboy score
+
+- All music is now western and played on recorded instruments. Calm flight plays nine new songs of about two minutes each, on guitar, steel, fiddle, harmonica, banjo and upright bass, along with Dry Gulch. Each plays once through, then the music rests before the next. The same songs play in open space, near planets, in fields and in graveyards, and moving between places never cuts one off.
+- Every kind of port has a new western theme, from a homestead tune on farm colonies to a cavalry fort at Concord bastions, an outlaw hideout in pirate dens and a winter cabin on cold worlds.
+- Hiding from a patrol plays one of three new quiet western pieces.
+- The synthesized ambient, docked and hiding music was retired.
+
 ## 0.8.2th — Blues rock combat score
 
 - Combat music is now recorded blues rock with acoustic and slide guitars. Eleven tracks replace the earlier combat pieces. Five of them were re-arranged to two or three minutes with new melodies, solos and breaks, so they repeat less.

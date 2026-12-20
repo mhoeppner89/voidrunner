@@ -319,55 +319,6 @@ const debrisHymn = {
     },
 };
 
-// ------------------------------------------------------------------ stealth
-
-const stealthHeart = {
-    id: 'stealth-heart', context: 'stealth', title: 'Running Dark', tempo: 72,
-    note: 'The original stealth theme: a muffled heartbeat and almost nothing else.',
-    bar(m, at) {
-        const beat = m.beat, root = [33, 33, 31, 32][(m.bar >> 1) % 4];
-        m.drum(at, 'm-heart', 0.3); m.drum(at + beat * 0.34, 'm-heart', 0.2, { rate: 0.94 });
-        m.drum(at + beat * 2, 'm-heart', 0.24); m.drum(at + beat * 2.34, 'm-heart', 0.15, { rate: 0.94 });
-        if (m.bar % 2 === 0) m.pad(at, root, m.barSeconds * 2, 0.05, { cutoff: 240, attack: 1.2, release: 1.6, wave: 'bass', wet: 0.3 });
-        if (m.bar % 2 === 0) m.pad(at + beat, root + 36, m.barSeconds * 1.5, 0.011, { cutoff: 900, attack: 1.4, release: 1.8, wave: 'glass', pan: m.bar % 4 ? 0.35 : -0.35, wet: 0.9 });
-        if (m.bar % 4 === 3) m.pad(at + beat * 1.5, root + 37, m.barSeconds, 0.008, { cutoff: 900, attack: 1.2, release: 1.6, wave: 'glass', pan: -0.2, wet: 0.9 });
-        if (m.chance(0.3)) m.drum(at + beat * m.pick([1.5, 3, 3.5]), 'm-rim', 0.035, { pan: m.range(-0.5, 0.5), echo: 0.4, wet: 0.5 });
-    },
-};
-
-// Holding your breath: a clock ticking in the dark, a sub pulse, a low hum
-// and two glass notes a semitone apart.
-const heldBreath = {
-    id: 'stealth-held-breath', context: 'stealth', trim: 0.75, title: 'Held Breath', tempo: 66,
-    note: 'Waiting it out: a soft clock ticking in the dark, a sub pulse on one and three, a low hum, breaths of air and two glass notes a semitone apart.',
-    bar(m, at) {
-        const beat = m.beat, root = [33, 33, 34, 32][(m.bar >> 2) % 4];
-        for (let tick = 0; tick < 4; tick += 1) m.drum(at + tick * beat, 'm-wood', tick % 2 ? 0.02 : 0.026, { rate: tick % 2 ? 1.35 : 1.5, pan: tick % 2 ? 0.25 : -0.25, wet: 0.3 });
-        [0, 2].forEach((hit) => m.pad(at + hit * beat, root, beat * 0.7, 0.07, { cutoff: 200, attack: 0.06, release: 0.5, wave: 'bass', wet: 0.2, detune: 2 }));
-        if (m.bar % 4 === 0) m.choir(at, root + 12, m.barSeconds * 4, 0.022, { vowel: 'mm', attack: 2.5, release: 2.5, wet: 0.6, vibrato: 6 });
-        if (m.bar % 2 === 1) m.air(at + beat, m.barSeconds, 0.03, { frequency: 900, q: 1.2, pan: m.range(-0.5, 0.5) });
-        if (m.bar % 4 === 2) [69, 70].forEach((midi, voice) => m.pad(at + beat * (1 + voice), midi, m.barSeconds, 0.007, { cutoff: 1100, attack: 1.4, release: 1.8, wave: 'glass', pan: voice ? 0.45 : -0.45, wet: 0.9 }));
-    },
-};
-
-// Slipping past in 5/4: a muffled bass ostinato grouped 3+2, a frame drum
-// felt more than heard, a low hum.
-const SHADOW_LINE = [[0, 40], [2, 40], [3, 43], [5, 40], [7, 38], [8, 40]];
-const shadowLine = {
-    id: 'stealth-shadow-line', context: 'stealth', trim: 0.73, title: 'Shadow Line', tempo: 80, beats: 5,
-    note: 'Slipping past in 5/4: a muffled bass ostinato grouped 3+2, a frame drum felt more than heard and a low hum.',
-    setup(m, g) { g.bass = m.synth(g, g.bus, { wave: m.waves.bass, detune: 4, q: 4, attack: 0.01, release: 0.06 }); },
-    bar(m, at, g) {
-        const beat = m.beat, shift = (m.bar >> 2) % 2 ? -2 : 0;
-        for (const [step, midi] of SHADOW_LINE) g.bass.note(at + step * beat * 0.5, midi + shift, beat * 0.4, step === 0 ? 0.13 : 0.09, step === 0 ? 260 : 190);
-        m.drum(at, 'm-frame', 0.12, { rate: 0.7, wet: 0.3 });
-        m.drum(at + beat * 3, 'm-frame', 0.08, { rate: 0.66, wet: 0.3 });
-        if (m.bar % 2 === 0) [40 + shift, 47 + shift].forEach((midi, voice) => m.choir(at, midi, m.barSeconds * 2, 0.018, { vowel: 'mm', attack: 1.6, release: 2, pan: voice ? 0.3 : -0.3, wet: 0.6, vibrato: 5 }));
-        if (m.chance(0.25)) m.drum(at + beat * m.pick([1.5, 2.5, 4.5]), 'm-rim', 0.03, { pan: m.range(-0.6, 0.6), echo: 0.4, wet: 0.5 });
-        if (m.bar % 8 === 7) m.pad(at + beat * 2, 71 + shift, m.barSeconds, 0.008, { cutoff: 1200, attack: 1, release: 1.6, wave: 'glass', bend: -1, pan: 0.3, wet: 1 });
-    },
-};
-
 // ------------------------------------------------------------------- combat
 
 // Combat: drums carry the fight. Tier 0 is taiko, kick and a driving
@@ -798,6 +749,5 @@ export default [
     planetWind, tradeWinds, highAltitude, frostline,
     fieldSteel, foundry, redShoals, icefall,
     lament, requiem, debrisHymn,
-    stealthHeart, heldBreath, shadowLine,
     combatDrums, breakneck, broadside, cutthroat, drumLine, lowOrbit, ironGamelan, burnPattern, rideOut,
 ];

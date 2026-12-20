@@ -21,11 +21,12 @@ for(const [name,device]of [['desktop',{viewport:{width:1440,height:1000}}],['and
   await page.locator('#enable').click();await page.waitForFunction(()=>musicReview.enabled);
   await page.evaluate(()=>{const a=musicReview.audio;window.tap=a.context.createAnalyser();tap.fftSize=2048;a.master.connect(tap);});
   const playing=id=>page.waitForFunction(id=>musicReview.audio.music.piece?.id===id,id);
-  // An open-space piece, a docked theme and a 7/8 combat piece.
+  // A retired open-space piece, a recorded docked theme and a 7/8 combat piece.
   await page.locator('[data-piece="open-pale-rime"]').first().getByRole('button',{name:'Play',exact:true}).click();await playing('open-pale-rime');
   await page.locator('[data-piece="dock-blackglass"] .actions button',{hasText:'Play'}).click();await playing('dock-blackglass');
   assert.equal(await page.evaluate(()=>musicReview.audio.currentContext),'station');
-  await page.waitForFunction(()=>musicReview.audio.music.bar>=2);
+  // Docked themes are recordings now: wait until the file plays.
+  await page.waitForFunction(()=>musicReview.audio.music.group?.track?.current&&musicReview.audio.context.currentTime>musicReview.audio.music.group.track.current.at+1);
   const signal=await page.evaluate(()=>{const data=new Float32Array(2048);tap.getFloatTimeDomainData(data);return {finite:data.every(Number.isFinite),peak:Math.max(...data.map(Math.abs))};});
   assert.equal(signal.finite,true);assert.ok(signal.peak>0,'the director produces samples');
   await page.locator('[data-piece="combat-cutthroat"] .actions button',{hasText:'Play'}).click();await playing('combat-cutthroat');

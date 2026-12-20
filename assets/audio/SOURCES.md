@@ -30,6 +30,14 @@ Shield hits and regular explosions: three variants each generated in the project
 
 Gator Tooth Clench, Dust and Bone, Dust and Sinew, Dust Devil Pursuit and Friction in the Dust were re-arranged after generation. Their own instruments were separated with Demucs (htdemucs_6s), remixed into two to three minutes, and given added guitar melodies, solos and bass lines played on the CC0 steel, acoustic guitar, electric guitar and upright bass notes listed below. The edited masters and their render scripts are kept with the project's generated audio (`output/music-eleven/astra/`).
 
+## Open-space songs — composed for the project
+`score/miles-of-amber.mp3`, `coffee-on-the-coals.mp3`, `sunday-at-the-depot.mp3` and `cottonwood-crossing.mp3` were composed for Voidrunner (December 2026) and rendered entirely from the CC0 instrument notes below; the render scripts are kept with the project's generated audio (`output/music-ambient/`). Packed by `tools/audio/score-pack.mjs` like the combat score.
+
+`score/starlight-on-the-range.mp3`, `red-rock-first-light.mp3`, `rain-on-the-tin-roof.mp3`, `adobe-archways.mp3` and `haze-over-the-meridian.mp3` began as one-minute pieces generated with ElevenLabs Music in the project owner's account (Starter plan, commercial licence) in December 2026; the prompts are in `authoring/music/ambient-briefs.json`. They were extended to about two minutes from their own Demucs stems with added parts played on the CC0 instrument notes below. These are not CC0 recordings. ElevenLabs' terms apply.
+
+## Docked and hiding themes — composed for the project
+`score/dock-*.mp3` (thirteen port themes) and `score/stealth-*.mp3` (three pieces for running dark) were composed for Voidrunner (December 2026) and rendered entirely from the CC0 instrument notes and brush kit below; the render scripts are kept in `output/music-ambient/places/`. Each loops on bar lines inside the file.
+
 ## Score instruments — CC0 and unrestricted recordings
 `music/` holds single notes cut by `tools/audio/instruments.mjs` (onset trim, tuning measured and stored as a detune, attack levelling, fade, 24 kHz mono MP3 at 48 kbps). Played and repitched at run time by the score in `src/game/audioMusic.js`.
 - Acoustic guitar: Martin HD28, recorded by Jeff Learman for the Discord SFZ GM Bank. CC0. https://github.com/sfzinstruments/Discord-SFZ-GM-Bank

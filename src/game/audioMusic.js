@@ -383,7 +383,9 @@ export class MusicDirector {
         // One fight, one piece: a quick re-engagement picks up where it left off.
         const last = this.lastCombat;
         if (context === 'combat' && last && this.context.currentTime - last.at < COMBAT_MEMORY && isApproved(last.piece)) return last.piece;
-        const pool = (PIECES_BY_CONTEXT[context] ?? PIECES_BY_CONTEXT.open).filter(isApproved);
+        let pool = (PIECES_BY_CONTEXT[context] ?? PIECES_BY_CONTEXT.open).filter(isApproved);
+        // A calm place without approved pieces of its own plays the open-space songs.
+        if (!pool.length && CALM.has(context)) pool = PIECES_BY_CONTEXT.open.filter(isApproved);
         if (pool.length <= 1) return pool[0];
         const recent = this.history.get(context) ?? [];
         // The recording fetched ahead of the fight, unless it played recently.
@@ -440,7 +442,8 @@ export class MusicDirector {
         // in (out of a rest they simply rise); combat lands at once.
         const delay = previous === 'rest' ? 0.1 : handover.delay;
         const swell = previous === 'rest' ? 3 : handover.swell;
-        if (!combat && swell > 0) {
+        // A finished song (`once`) opens on its own first note: no swell.
+        if (!combat && swell > 0 && !piece.once) {
             for (const node of group.nodes) {
                 node.gain.setValueAtTime(0.0001, now);
                 node.gain.setValueAtTime(0.0001, now + delay);
@@ -457,6 +460,7 @@ export class MusicDirector {
             this.nextBar = Infinity;
             this.startTrack(piece, group, now + (combat ? 0.03 : Math.max(0.1, delay)));
             if (!combat && previous === 'combat' && outgoing) this.resolveCombat(now, outgoing);
+            if (!combat) this.prefetchCombat();
             return;
         }
         if (combat) {
@@ -620,8 +624,9 @@ export class MusicDirector {
         this.manager.prefetchTrack(next.track);
     }
     // Recorded pieces (`track`: a file under assets/audio/, `loop`: [start,
-    // end] seconds on bar lines, `xfade`: seam crossfade). Only for contexts
-    // that hold their piece (combat, stealth, docked): they never finish.
+    // end] seconds on bar lines, `xfade`: seam crossfade) hold their context
+    // and never finish. A song (`once`, calm flight) plays its file through
+    // to the end and then rests like a written piece.
     // The decoded buffer lives only while its piece plays or fades; the
     // compressed bytes of recent tracks stay cached so a fight starts fast.
     // A fight that flares up again resumes where its recording stopped.
@@ -629,11 +634,11 @@ export class MusicDirector {
         const track = group.track = { piece, sources: [], buffer: null }, turning = this.turning;
         const resume = this.lastCombat?.piece === piece && this.trackResume?.file === piece.track ? this.trackResume.offset : undefined;
         const load = this.manager.loadTrack?.(piece.track);
-        if (!load) return;
+        if (!load) { if (piece.once) this.finish(this.context.currentTime); return; }
         const play = (buffer) => {
             if (!buffer || group.deadAt || this.group !== group) return;
             track.buffer = buffer;
-            const [loopStart, loopEnd] = piece.loop ?? [piece.start ?? 0, buffer.duration];
+            const [loopStart, loopEnd] = !piece.once && piece.loop || [piece.start ?? 0, buffer.duration];
             track.loop = [loopStart, Math.min(loopEnd, buffer.duration)];
             const offset = resume !== undefined && resume >= (piece.start ?? 0) && resume < track.loop[1] ? resume : piece.start ?? 0;
             const fadeIn = turning ? 2.5 : resume !== undefined ? 0.6 : 0.02;
@@ -641,7 +646,9 @@ export class MusicDirector {
             track.startedAt = track.current.at;
         };
         // An already decoded buffer (the offline mix) starts at once.
-        if (typeof load.then === 'function') load.then(play, () => {});
+        // A song that cannot load (offline, never cached) yields to the rest.
+        const failed = () => { if (piece.once && this.group === group) this.finish(this.context.currentTime); };
+        if (typeof load.then === 'function') load.then((buffer) => (buffer ? play(buffer) : failed()), failed);
         else play(load);
     }
     // One pass from `offset` to the loop end; the next pass is scheduled
@@ -660,6 +667,8 @@ export class MusicDirector {
     updateTrack(now) {
         const group = this.group, track = group?.track, current = track?.current;
         if (!current || current.seam - now > LOOKAHEAD + 0.5) return;
+        // A song ends where its recording ends.
+        if (this.piece.once) { if (now >= current.seam) this.finish(current.seam); return; }
         const xfade = this.piece.xfade ?? 0.04, seam = current.seam;
         if (this.current === 'combat' && seam - track.startedAt >= TRACK_TURN && this.turnTrack(now)) return;
         current.gain.gain.setValueAtTime(1, seam - xfade / 2);
