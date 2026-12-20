@@ -367,7 +367,11 @@
     ],
     "Thalassa": [
       "Tulasa",
-      "Palassa"
+      "Palassa",
+      "Lhasa",
+      "Lasa",
+      "the Lhasa",
+      "the Lasa"
     ],
     "Serein": [
       "serene",
@@ -390,7 +394,26 @@
     ],
     "Tyr": [
       "tier",
-      "tear"
+      "tear",
+      "here"
+    ],
+    "Bellona": [
+      "Bologna"
+    ],
+    "Brigid": [
+      "Bridget"
+    ],
+    "Wren": [
+      "Ren"
+    ],
+    "licence": [
+      "license"
+    ],
+    "braking": [
+      "breaking"
+    ],
+    "Hollow Tide": [
+      "Holotide"
     ]
   }
 }

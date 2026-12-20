@@ -1,3 +1,8 @@
+## 0.8.2tg — English radio
+
+- Alliance patrols, distress callers and other civilian pilots, hired wingmen, traffic control and ace pirates now speak English.
+- Aggressive, flamboyant and steady pirates now speak English too. Timid pirates follow in a later update.
+
 ## 0.8.2tf — English patrols
 
 - Concord patrols now speak English, and so do some Alliance patrol calls.
