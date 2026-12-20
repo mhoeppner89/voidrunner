@@ -1,5 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
+import {existsSync} from 'node:fs';
 import {MusicDirector} from '../../src/game/audioMusic.js';
 import {MUSIC_CONTEXTS,MUSIC_PIECES,PIECE_BY_ID,PIECES_BY_CONTEXT,ROTATION,APPROVED_PIECES,DOCK_THEMES,DOCK_FALLBACK,dockThemeFor,pieceWeight} from '../../src/game/musicScore.js';
 import {LOCATIONS} from '../../src/game/data.js';
@@ -8,6 +9,7 @@ import {SOUNDS} from '../../src/game/soundBank.js';
 import {fakeMusicManager} from '../helpers/fake-audio.mjs';
 
 const ORIGINAL=['open-drift','planet-wind','field-steel','graveyard-lament','stealth-heart','combat-drums','dock-lounge'];
+const withApprovedAsync=async(ids,run)=>{const saved=[...APPROVED_PIECES];APPROVED_PIECES.clear();for(const id of ids)APPROVED_PIECES.add(id);try{return await run();}finally{APPROVED_PIECES.clear();for(const id of saved)APPROVED_PIECES.add(id);}};
 const withApproved=(ids,run)=>{const saved=[...APPROVED_PIECES];APPROVED_PIECES.clear();for(const id of ids)APPROVED_PIECES.add(id);try{return run();}finally{APPROVED_PIECES.clear();for(const id of saved)APPROVED_PIECES.add(id);}};
 
 // Drive a director on a fake clock: `seconds` of 60 Hz frames.
@@ -24,10 +26,15 @@ test('the catalogue is complete: every context has at least two new pieces besid
   assert.ok(piece.title&&piece.note?.length>40,`${piece.id} needs a title and a review note`);
   assert.ok(piece.tempo>=30&&piece.tempo<=340,`${piece.id} tempo`);
   assert.ok(Number.isInteger(piece.beats??4)&&(piece.beats??4)>=3&&(piece.beats??4)<=9,`${piece.id} meter`);
-  assert.equal(typeof piece.bar,'function');
+  if(piece.track){
+   assert.ok(existsSync(new URL(`../../assets/audio/${piece.track}`,import.meta.url)),`${piece.id} file ${piece.track}`);
+   assert.ok(piece.loop?.[0]>=0&&piece.loop[1]-piece.loop[0]>=20,`${piece.id} loops at least 20 s`);
+   assert.ok((piece.start??0)<=piece.loop[0],`${piece.id} starts before its loop`);
+  }
+  else assert.equal(typeof piece.bar,'function');
   for(const id of Object.keys(piece.systems??{}))assert.ok(SYSTEM_IDS.includes(id),`${piece.id} names unknown system ${id}`);
   for(const id of Object.keys(piece.regions??{}))assert.ok(LOCATIONS[id],`${piece.id} names unknown region ${id}`);
-  if(piece.context==='combat')assert.ok(piece.resolve?.length>=3,`${piece.id} needs a resolve chord`);
+  if(piece.context==='combat'&&!piece.track)assert.ok(piece.resolve?.length>=3,`${piece.id} needs a resolve chord`);
  }
  for(const id of ORIGINAL)assert.ok(PIECE_BY_ID[id],`original ${id} kept`);
  for(const context of MUSIC_CONTEXTS)assert.ok(PIECES_BY_CONTEXT[context].length>=3,`${context} has ${PIECES_BY_CONTEXT[context].length} pieces`);
@@ -54,7 +61,9 @@ test('every station and planet has a docked theme; outposts share sensibly',()=>
 test('every piece schedules valid audio for many bars at every combat tier, inside the house rules',()=>{
  const drums=new Set(Object.keys(SOUNDS).filter(id=>SOUNDS[id].group==='music'));
  const report=[];
- for(const piece of MUSIC_PIECES){
+ // Recorded pieces have their own playback test below.
+ const written=MUSIC_PIECES.filter(piece=>!piece.track);
+ for(const piece of written){
   for(const tier of piece.context==='combat'?[0,1,2]:[0]){
    const manager=fakeMusicManager({drums}),director=new MusicDirector(manager),ctx=manager.context;
    const high=[];
@@ -84,7 +93,7 @@ test('every piece schedules valid audio for many bars at every combat tier, insi
   }
  }
  report.sort((a,b)=>b[1]-a[1]);
- assert.ok(report.length>=MUSIC_PIECES.length);
+ assert.ok(report.length>=written.length);
 });
 
 test('rotating contexts close a piece with a rest and then choose a different one',()=>{
@@ -149,10 +158,10 @@ test('docking changes the theme with the dock, and music off releases everything
 test('the service worker precaches every score module',async()=>{
  const {readFileSync}=await import('node:fs');
  const worker=readFileSync(new URL('../../sw.js',import.meta.url),'utf8');
- for(const name of ['audioMusic.js','musicKit.js','musicScore.js','musicSpace.js','musicFlight.js','musicDocked.js'])assert.ok(worker.includes(`'./src/game/${name}'`),name);
+ for(const name of ['audioMusic.js','musicKit.js','musicScore.js','musicSpace.js','musicFlight.js','musicDocked.js','musicRecorded.js'])assert.ok(worker.includes(`'./src/game/${name}'`),name);
 });
 
-test('one fight keeps one piece; calm places settle before the score follows; handovers breathe',()=>{
+test('one fight keeps one piece; calm places never cut a piece; handovers breathe',()=>{withApproved(MUSIC_PIECES.map(piece=>piece.id),()=>{
  const manager=fakeMusicManager(),director=new MusicDirector(manager),ctx=manager.context,place={systemId:'helios-verge'};
  run(director,2,'open',place);
  run(director,5,'combat',place,0.6);
@@ -162,12 +171,17 @@ test('one fight keeps one piece; calm places settle before the score follows; ha
  run(director,20,'combat',place,0.6);assert.equal(director.piece,fight,'a re-engagement resumes the same combat piece');
  run(director,1,'open',place);
  const open=director.piece;
- run(director,3,'planet',place);assert.equal(director.current,'open','a brief excursion does not switch pieces');assert.equal(director.piece,open);
- run(director,4,'planet',place);assert.equal(director.current,'planet','a held place takes over after it settles');
- assert.ok(director.nextBar-ctx.currentTime>1.5,'the new piece waits for the outgoing one to thin out');
+ run(director,3,'planet',place);assert.equal(director.piece,open,'a brief excursion does not switch pieces');
+ run(director,60,'field',place);assert.equal(director.piece,open,'a held calm place lets the playing piece run on');
+ director.finish(ctx.currentTime);run(director,1,'field',place);
+ assert.equal(director.current,'field','the next piece follows the place');
+ run(director,director.restUntil-ctx.currentTime+1,'field',place);assert.equal(director.piece?.context,'field','after the silence the place chooses the piece');
+ run(director,1,'combat',place,0.6);run(director,0.2,'planet',place,0);
+ assert.equal(director.current,'planet');assert.ok(director.nextBar-ctx.currentTime>1.5,'after a fight the calm piece waits for the resolve to thin out');
+ });
 });
 
-test('Arena waves are fresh fights: each wave lands on a new combat piece, never one of the last three',()=>{
+test('Arena waves are fresh fights: each wave lands on a new combat piece, never one of the last three',()=>{withApproved(MUSIC_PIECES.map(piece=>piece.id),()=>{
  const manager=fakeMusicManager(),director=new MusicDirector(manager),place={systemId:'helios-verge'};
  run(director,2,'open',place);
  const played=[];
@@ -181,9 +195,10 @@ test('Arena waves are fresh fights: each wave lands on a new combat piece, never
  }
  for(let i=1;i<played.length;i+=1)assert.ok(!played.slice(Math.max(0,i-3),i).includes(played[i]),`wave ${i+1} repeats a recent piece: ${played.join(', ')}`);
  assert.ok(new Set(played).size>=5,`a ten-wave run hears at least five pieces: ${played.join(', ')}`);
+ });
 });
 
-test('a new fight after the memory has passed avoids the previous combat piece',()=>{
+test('a new fight after the memory has passed avoids the previous combat piece',()=>{withApproved(MUSIC_PIECES.map(piece=>piece.id),()=>{
  const manager=fakeMusicManager(),director=new MusicDirector(manager),place={systemId:'helios-verge'};
  for(let round=0;round<6;round+=1){
   run(director,2,'open',place);
@@ -194,6 +209,60 @@ test('a new fight after the memory has passed avoids the previous combat piece',
   assert.notEqual(director.piece.id,fight,'a fight after COMBAT_MEMORY is not the previous one again');
   run(director,100,'open',place);
  }
+ });
+});
+
+test('with no approved combat piece a fight is silent and the calm score returns without a resolve',()=>{
+ withApproved(MUSIC_PIECES.filter(piece=>piece.context!=='combat').map(piece=>piece.id),()=>{
+ const manager=fakeMusicManager(),director=new MusicDirector(manager),place={systemId:'helios-verge'};
+ run(director,2,'open',place);assert.ok(director.piece);
+ run(director,5,'combat',place,0.6);
+ assert.equal(director.current,'combat');assert.equal(director.piece,null,'no combat piece is approved');
+ director.stinger('kill');
+ run(director,8,'open',place);assert.equal(director.piece?.context,'open');
+ });
+});
+
+test('a recorded combat track loops on its bar lines, resumes a flare-up and is released after the fight',async()=>{
+ const pieces=[{id:'test-track-a',context:'combat',title:'A',tempo:120,track:'score/a.mp3',loop:[2,62],xfade:0.04},
+  {id:'test-track-b',context:'combat',title:'B',tempo:140,track:'score/b.mp3',loop:[0,40]}];
+ PIECES_BY_CONTEXT.combat.push(...pieces);
+ try{await withApprovedAsync(['open-drift',...pieces.map(piece=>piece.id)],async()=>{
+  const manager=fakeMusicManager(),loads=[],prefetched=[];
+  manager.loadTrack=file=>{loads.push(file);return Promise.resolve({duration:70,file});};
+  manager.prefetchTrack=file=>prefetched.push(file);
+  const director=new MusicDirector(manager),ctx=manager.context,place={systemId:'helios-verge'};
+  const settle=()=>new Promise(resolve=>setTimeout(resolve,0));
+  run(director,2,'open',place);
+  assert.equal(prefetched.length,1,'calm flight fetches the next fight ahead');
+  const planned=director.nextCombat;
+  run(director,0.1,'combat',place,0.6);await settle();
+  assert.equal(director.piece,planned,'the fight plays the prefetched recording');
+  const track=director.group.track;assert.ok(track.current,'playback starts once decoded');
+  assert.equal(director.nextBar,Infinity,'a recording writes no bars');
+  // Run past the seam: the next pass starts at the loop start, crossfaded.
+  const seam=track.current.seam;run(director,seam-ctx.currentTime+1,'combat',place,0.6);
+  assert.equal(track.sources.length,2);assert.ok(track.sources[0].stopped);
+  assert.ok(Math.abs(track.current.at-(seam-(planned.xfade??0.04)/2))<1e-9,'the second pass overlaps the seam');
+  assert.ok(Math.abs(track.current.offset-Math.max(0,planned.loop[0]-(planned.xfade??0.04)/2))<1e-9);
+  // Leave and flare up again: the same recording resumes where it stopped.
+  run(director,1,'open',place);const left=director.trackResume.offset;
+  run(director,10,'combat',place,0.6);await settle();
+  assert.equal(director.piece,planned,'a flare-up keeps its recording');
+  assert.ok(Math.abs(director.group.track.current.offset-left)<1e-9,'and resumes where it stopped');
+  // A fresh fight (an Arena wave) takes the other recording from its start.
+  director.freshFight();await settle();
+  const fresh=director.piece;assert.notEqual(fresh,planned);
+  assert.equal(director.group.track.current.offset,fresh.start??0,'from its start');
+  // A long fight turns to the other recording at a seam after three minutes.
+  const first=director.piece;run(director,200,'combat',place,0.6);await settle();
+  assert.notEqual(director.piece,first,'a long fight turns to another recording');
+  assert.ok(director.group.track.current,'and plays it');
+  // Calm again: the decoded buffer is dropped once the fade is over.
+  run(director,1,'open',place);const faded=director.retired.at(-1);
+  run(director,6,'open',place);assert.equal(faded.track,null,'the buffer is released after the fade');
+  director.stinger('kill');
+ });}finally{PIECES_BY_CONTEXT.combat.splice(-pieces.length);}
 });
 
 test('the combat score holds through a strafing run out of range',async()=>{

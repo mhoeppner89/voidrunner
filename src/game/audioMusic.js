@@ -33,12 +33,20 @@ const LOOKAHEAD = 0.22;
 // A calm place must hold this long before the score follows it, so skirting
 // a field edge or a planet's range does not swap pieces back and forth.
 const SETTLE_SECONDS = 6;
+// Calm flight shares one score: passing a planet, a belt or the graveyard
+// never cuts the piece that plays. The place only chooses the next piece,
+// after the current one has closed and the silence has passed (owner: the
+// ambient music switched too often).
+const CALM = new Set(['open', 'planet', 'field', 'graveyard']);
 // A fight that flares up again this soon resumes its piece instead of
 // starting a new one.
 const COMBAT_MEMORY = 90;
 // How many recent pieces a context avoids. Combat has the largest pool and
 // fights come back to back (Arena waves), so it remembers one more.
 const HISTORY = { combat: 3 };
+// A long fight hands a recorded track over to another one at the first seam
+// after this many seconds, so a short loop never wears on the player.
+const TRACK_TURN = 180;
 // How one place hands over to the next: the outgoing piece fades for
 // `fadeOut`, the new one starts after `delay` and swells in over `swell`.
 // Combat lands at once on its opening hit; everything else breathes.
@@ -311,7 +319,7 @@ export class MusicDirector {
             this.slotDockId = this.dockId;
             this.stationSlot = `station:${this.dockId ?? ''}`;
         }
-        const slot = context === 'station' ? this.stationSlot : context;
+        const slot = context === 'station' ? this.stationSlot : CALM.has(context) ? 'calm' : context;
         if (slot !== this.slot) {
             // Combat, docking and undocking change at once; calm places settle first.
             // An emptied slot is a forced restart (death, the review page).
@@ -321,12 +329,15 @@ export class MusicDirector {
         }
         else {
             this.pendingSlot = '';
+            // Within calm flight a new place waits for the silence between pieces.
+            if (!this.piece && CALM.has(context)) this.current = context;
             if (!this.piece) {
                 if (now < this.restUntil) return;
                 this.begin(this.choose(context), now, 'rest');
             }
         }
         if (!this.piece) return;
+        if (this.piece.track) { this.updateTrack(now); return; }
         if (this.current === 'combat') this.updateTier(danger, now);
         // After a stall (hidden tab, long frame) rejoin the clock instead of bursting.
         if (this.nextBar < now - 0.05) this.nextBar = now + 0.06;
@@ -375,6 +386,10 @@ export class MusicDirector {
         const pool = (PIECES_BY_CONTEXT[context] ?? PIECES_BY_CONTEXT.open).filter(isApproved);
         if (pool.length <= 1) return pool[0];
         const recent = this.history.get(context) ?? [];
+        // The recording fetched ahead of the fight, unless it played recently.
+        const next = context === 'combat' ? this.nextCombat : undefined;
+        this.nextCombat = undefined;
+        if (next && isApproved(next) && !recent.includes(next.id)) return next;
         const weights = pool.map((piece) => pieceWeight(piece, this.systemId, this.regionId));
         if (!weights.some((weight) => weight > 0)) weights.fill(1);
         const fresh = weights.map((weight, index) => (recent.includes(pool[index].id) ? 0 : weight));
@@ -437,6 +452,13 @@ export class MusicDirector {
         this.echoRight.delayTime.setTargetAtTime(echo, now, 0.05);
         this.loadInstruments(piece, group, now);
         piece.setup?.(this, group);
+        if (piece.track) {
+            // A finished recording: no bars to write, no synthesized opening.
+            this.nextBar = Infinity;
+            this.startTrack(piece, group, now + (combat ? 0.03 : Math.max(0.1, delay)));
+            if (!combat && previous === 'combat' && outgoing) this.resolveCombat(now, outgoing);
+            return;
+        }
         if (combat) {
             // The fight opens with a hit, not a fade; a resumed fight gets a
             // lighter one. A band piece opens on its own first bar instead.
@@ -449,7 +471,9 @@ export class MusicDirector {
             this.nextBar = now + 0.06;
         }
         else {
-            if (previous === 'combat') this.resolveCombat(now, outgoing);
+            // A fight without a combat piece was silent; it needs no resolve.
+            if (previous === 'combat' && outgoing) this.resolveCombat(now, outgoing);
+            this.prefetchCombat();
             this.nextBar = now + Math.max(0.1, delay);
         }
     }
@@ -460,7 +484,7 @@ export class MusicDirector {
         piece.end?.(this, at, this.sting);
         this.retire(this.group, Math.min(4, this.barSeconds * 1.2));
         this.group = null; this.piece = null;
-        this.remember(this.current, piece.id);
+        this.remember(piece.context, piece.id);
         const rest = this.audition?.id === piece.id ? this.audition.rest ?? 4 : this.pace?.rest ?? this.range(...rotation.rest);
         this.restUntil = at + rest;
     }
@@ -586,6 +610,87 @@ export class MusicDirector {
         group.loadUntil = now + LOAD_WAIT;
         Promise.all(loads).then(() => { group.loadUntil = 0; }, () => { group.loadUntil = 0; });
     }
+    // Choose the next fight's recording now and fetch its bytes in calm
+    // flight, so the fight does not wait on the network.
+    prefetchCombat() {
+        if (this.nextCombat || !this.manager.prefetchTrack) return;
+        const next = this.choose('combat');
+        if (!next?.track) return;
+        this.nextCombat = next;
+        this.manager.prefetchTrack(next.track);
+    }
+    // Recorded pieces (`track`: a file under assets/audio/, `loop`: [start,
+    // end] seconds on bar lines, `xfade`: seam crossfade). Only for contexts
+    // that hold their piece (combat, stealth, docked): they never finish.
+    // The decoded buffer lives only while its piece plays or fades; the
+    // compressed bytes of recent tracks stay cached so a fight starts fast.
+    // A fight that flares up again resumes where its recording stopped.
+    startTrack(piece, group, at) {
+        const track = group.track = { piece, sources: [], buffer: null }, turning = this.turning;
+        const resume = this.lastCombat?.piece === piece && this.trackResume?.file === piece.track ? this.trackResume.offset : undefined;
+        const load = this.manager.loadTrack?.(piece.track);
+        if (!load) return;
+        const play = (buffer) => {
+            if (!buffer || group.deadAt || this.group !== group) return;
+            track.buffer = buffer;
+            const [loopStart, loopEnd] = piece.loop ?? [piece.start ?? 0, buffer.duration];
+            track.loop = [loopStart, Math.min(loopEnd, buffer.duration)];
+            const offset = resume !== undefined && resume >= (piece.start ?? 0) && resume < track.loop[1] ? resume : piece.start ?? 0;
+            const fadeIn = turning ? 2.5 : resume !== undefined ? 0.6 : 0.02;
+            this.trackSegment(track, group, Math.max(at, this.context.currentTime + 0.03), offset, fadeIn);
+            track.startedAt = track.current.at;
+        };
+        // An already decoded buffer (the offline mix) starts at once.
+        if (typeof load.then === 'function') load.then(play, () => {});
+        else play(load);
+    }
+    // One pass from `offset` to the loop end; the next pass is scheduled
+    // shortly before this one reaches the seam (updateTrack).
+    trackSegment(track, group, at, offset, fadeIn) {
+        const context = this.context, source = context.createBufferSource(), gain = context.createGain();
+        source.buffer = track.buffer;
+        gain.gain.setValueAtTime(0.0001, at);
+        gain.gain.linearRampToValueAtTime(1, at + fadeIn);
+        source.connect(gain); gain.connect(group.bus);
+        source.start(at, offset);
+        group.nodes.push(gain);
+        track.sources.push(source);
+        track.current = { source, gain, at, offset, seam: at + track.loop[1] - offset };
+    }
+    updateTrack(now) {
+        const group = this.group, track = group?.track, current = track?.current;
+        if (!current || current.seam - now > LOOKAHEAD + 0.5) return;
+        const xfade = this.piece.xfade ?? 0.04, seam = current.seam;
+        if (this.current === 'combat' && seam - track.startedAt >= TRACK_TURN && this.turnTrack(now)) return;
+        current.gain.gain.setValueAtTime(1, seam - xfade / 2);
+        current.gain.gain.linearRampToValueAtTime(0.0001, seam + xfade / 2);
+        current.source.stop(seam + xfade / 2 + 0.02); current.source.stopped = true;
+        this.trackSegment(track, group, seam - xfade / 2, Math.max(0, track.loop[0] - xfade / 2), xfade);
+    }
+    // Crossfade into another recording; false when there is none to turn to.
+    turnTrack(now) {
+        const piece = this.piece;
+        this.remember('combat', piece.id);
+        let next = this.choose('combat');
+        if (next === piece) {
+            const others = PIECES_BY_CONTEXT.combat.filter((other) => other !== piece && other.track && isApproved(other));
+            next = others.length ? this.pick(others) : undefined;
+        }
+        if (!next?.track) return false;
+        this.retire(this.group, 3);
+        this.group = null; this.piece = null;
+        this.turning = true;
+        this.begin(next, now, 'turn', null, { fadeOut: 3, delay: 0, swell: 0 });
+        this.turning = false;
+        return true;
+    }
+    // Where the recording stood when its group faded (for a resumed fight).
+    trackPosition(group, now) {
+        const current = group.track?.current, loop = group.track?.loop;
+        if (!current || now < current.at) return undefined;
+        const position = current.offset + (now - current.at);
+        return position < loop[1] ? position : loop[0];
+    }
     releaseInstruments(group) {
         const live = new Set([...(this.group?.instruments ?? []), ...(this.retired ?? []).flatMap((other) => other.instruments ?? [])]);
         for (const name of group.instruments ?? []) if (!live.has(name)) this.manager.bank.release?.(`inst-${name}`);
@@ -600,6 +705,11 @@ export class MusicDirector {
             node.gain.linearRampToValueAtTime(0.0001, now + seconds);
         }
         for (const synth of group.synths) synth.stop(now + seconds + 0.1);
+        if (group.track) {
+            const offset = this.trackPosition(group, now);
+            if (offset !== undefined) this.trackResume = { file: group.track.piece.track, offset, at: now };
+            for (const source of group.track.sources) if (!source.stopped) { source.stop(now + seconds + 0.1); source.stopped = true; }
+        }
         group.deadAt = now + seconds + 0.25;
         (this.retired ??= []).push(group);
     }
@@ -608,6 +718,7 @@ export class MusicDirector {
         if (!this.retired?.length || now < this.retired[0].deadAt) return;
         const group = this.retired.shift();
         for (const node of group.nodes) node.disconnect();
+        if (group.track) group.track = null;
         this.releaseInstruments(group);
     }
 
@@ -892,7 +1003,7 @@ export class MusicDirector {
             this.drum(now + 1.55, 'm-taiko', 0.3, { rate: 0.9, wet: 0.6 }, sting);
         }
         else if (name === 'kill') {
-            if (this.current !== 'combat') return;
+            if (this.current !== 'combat' || !this.piece || this.piece.track) return;
             this.drum(now, 'm-taiko', 0.4, { wet: 0.5, pan: -0.2 }, sting);
             this.drum(now + 0.075, 'm-taiko', 0.46, { rate: 1.08, wet: 0.5, pan: 0.2 }, sting);
             [52, 59, 64, 66].forEach((midi, voice) => this.pad(now, midi, 0.5, 0.03, { cutoff: 2600, attack: 0.02, release: 0.8, pan: [-0.4, 0.4, -0.15, 0.15][voice], wet: 0.6, detune: 10 }, sting));

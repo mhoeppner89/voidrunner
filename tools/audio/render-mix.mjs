@@ -86,7 +86,7 @@ if (pieceMode) {
     for (const piece of MUSIC_PIECES) {
         const combat = piece.context === 'combat';
         SCENARIOS[piece.id] = {
-            seconds, musicOnly: true, piece: piece.id, docked: piece.context === 'station', dockId: piece.locations?.[0],
+            seconds, musicOnly: true, piece: piece.id, track: piece.track, docked: piece.context === 'station', dockId: piece.locations?.[0],
             context: combat ? 'open' : piece.context === 'station' ? 'open' : piece.context,
             state: combat ? `(t) => ({ enemies: t < ${seconds / 3} ? 1 : t < ${seconds * 2 / 3} ? 2 : 4 })` : `() => ({})`, actions: `[]`,
         };
@@ -139,6 +139,8 @@ try {
             if (scenario.voiceStem==='bed') audio.setVolumes(.34,.68,0);
             if (scenario.musicOnly) audio.effectsVolume = 0;
             if (scenario.piece) audio.music.audition = { id: scenario.piece, bars: 1e6 };
+            // A recorded piece decodes before the clock starts, as the game's prefetch would.
+            if (scenario.track) { const decoded = await audio.loadTrack(scenario.track); audio.loadTrack = () => decoded; }
             const state = eval(scenario.state), actions = eval(scenario.actions).sort((a, b) => a[0] - b[0]);
             if (scenario.voice) {
                 if(scenario.radio)await audio.bank.load('flight');

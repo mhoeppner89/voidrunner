@@ -1,3 +1,10 @@
+## 0.8.2th — Blues rock combat score
+
+- Combat music is now recorded blues rock with acoustic and slide guitars. Eleven tracks replace the earlier combat pieces. Five of them were re-arranged to two or three minutes with new melodies, solos and breaks, so they repeat less.
+- A long fight changes track after three minutes. A fight that flares up again picks its track up where it stopped.
+- Ambient music changes less often. Open space, planets, fields and graveyards share one calm score that finishes its piece when you move between them, and the next piece follows after a longer rest.
+- Long Haul, Porch Light, Trade Winds, Ride Out and the earlier combat pieces were retired.
+
 ## 0.8.2tg — English radio
 
 - Alliance patrols, distress callers and other civilian pilots, hired wingmen, traffic control and ace pirates now speak English.

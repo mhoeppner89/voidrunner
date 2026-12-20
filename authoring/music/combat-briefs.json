@@ -1,0 +1,258 @@
+{
+  "note": "Briefs for the recorded combat score, generated with ElevenLabs Music in the web app (Starter plan). Owner direction 2026-12-20: dark country, blues rock, southern and garage rock. Styles never name artists or songs. The owner wants acoustic guitar to drive the rock and blues combat music, with continuous energy, varied riffs, steady tempo and a full final bar for looping. Avoid arena rock. Keep the three original selections for review. The new tracks were made in the ElevenLabs Music web app.",
+  "briefs": [
+    {
+      "id": "thrusters-at-redline",
+      "title": "Thrusters at Redline",
+      "historyTitle": "Thrusters at Redline",
+      "prompt": "Instrumental garage rock for a space dogfight. Raw fuzz guitar riff in E minor, pounding live drums with crashing cymbals, distorted bass, 150 BPM. Gritty, lo-fi room sound, urgent and menacing, relentless forward drive, short punchy breaks, no vocals.",
+      "lengthSeconds": 60.029,
+      "bpm": 150,
+      "model": "music_v2",
+      "downtime": [
+        "54.7–59.7 s below the loudness threshold"
+      ]
+    },
+    {
+      "id": "dust-and-danger",
+      "title": "Dust and Danger",
+      "historyTitle": "Dust and Danger",
+      "prompt": "Instrumental heavy blues rock fight music. Snarling bottleneck slide guitar over an overdriven rhythm guitar, stomping drums, swaggering bass groove, A minor pentatonic, 120 BPM. Dangerous, sweaty, tense, builds to a wailing slide solo, no vocals.",
+      "lengthSeconds": 75.05,
+      "bpm": 120,
+      "model": "music_v2_5",
+      "downtime": [
+        "silence from 72.69 s"
+      ]
+    },
+    {
+      "id": "dust-devil-pursuit",
+      "title": "Dust Devil Pursuit",
+      "historyTitle": "Dust Devil Pursuit",
+      "prompt": "Instrumental dark outlaw country chase. Baritone twang guitar with tremolo and spring reverb, galloping train beat on toms and snare, driving upright bass, minor key, 140 BPM. Ominous, desolate, dusty, a pursuit across empty desert at night, no vocals.",
+      "lengthSeconds": 75.05,
+      "bpm": 140,
+      "model": "music_v2_5",
+      "downtime": [
+        "1.5–13.4 s below the loudness threshold",
+        "15–20.3 s below the loudness threshold",
+        "64.2–74.7 s below the loudness threshold",
+        "silence from 70.71 s"
+      ]
+    },
+    {
+      "id": "duster-chase",
+      "title": "Duster Chase",
+      "historyTitle": "Duster Chase Loop",
+      "prompt": "144 BPM in D minor. Dark outlaw country chase. Hard flatpicked baritone acoustic guitar drives a galloping train beat on live snare and toms, with running upright bass. Switch riffs every eight bars between low string triplets, high twangy crosspicking and snarling resonator answers. Keep all rhythm parts charging through every change. Instrumental combat loop. Dark, dusty and dangerous. One steady tempo. Full band at full power from beat one through the last beat. No intro, breakdown, rests, fade or outro. End on a strong full bar that loops straight to bar one. No vocals, organ, twin electric leads or stadium solos.",
+      "lengthSeconds": 120.033,
+      "bpm": 144,
+      "model": "music_v2_5",
+      "downtime": []
+    },
+    {
+      "id": "dust-devil-duel",
+      "title": "Dust Devil Duel",
+      "historyTitle": "Dust Devil Duel",
+      "prompt": "112 BPM in A minor. Dirty backroad blues shuffle. A hard-strummed steel-string acoustic pushes against stomping live drums and a swaggering electric bass. Bottleneck slide snarls in the gaps. Trade a crooked low-string hook for clipped high chords over the same heavy backbeat. Instrumental combat loop. Dark, dusty and dangerous. One steady tempo. Full band at full power from beat one through the last beat. No intro, breakdown, rests, fade or outro. End on a strong full bar that loops straight to bar one. No vocals, organ, twin electric leads or stadium solos.",
+      "lengthSeconds": 120.007,
+      "bpm": 112,
+      "model": "music_v2_5",
+      "downtime": []
+    },
+    {
+      "id": "downstroke",
+      "title": "Downstroke Devastation",
+      "historyTitle": "Downstroke Devastation",
+      "prompt": "160 BPM in E minor. Frantic acoustic garage punk. A close-miked acoustic guitar hammers downstrokes over a driving fuzz bass, stomping live kick and cracking snare. Short overdriven slide stabs answer the riff. Alternate open strings and choked syncopated chords. Raw, cramped room sound. Instrumental combat loop. Dark, dusty and dangerous. One steady tempo. Full band at full power from beat one through the last beat. No intro, breakdown, rests, fade or outro. End on a strong full bar that loops straight to bar one. No vocals, organ, twin electric leads or stadium solos.",
+      "lengthSeconds": 120.033,
+      "bpm": 160,
+      "model": "music_v2_5",
+      "downtime": []
+    },
+    {
+      "id": "gator-tooth",
+      "title": "Gator Tooth Clench",
+      "historyTitle": "Gator Tooth Clench",
+      "prompt": "128 BPM in G minor. Swamp blues with a lurching straight beat. Percussive thumb-picked acoustic guitar leads a low, dirty ostinato. Stomping live drums, rattling snare wires and growling bass. A steel resonator cuts across the groove in clipped, offbeat phrases. Shift accents every four bars. Instrumental combat loop. Dark, dusty and dangerous. One steady tempo. Full band at full power from beat one through the last beat. No intro, breakdown, rests, fade or outro. End on a strong full bar that loops straight to bar one. No vocals, organ, twin electric leads or stadium solos.",
+      "lengthSeconds": 120.033,
+      "bpm": 128,
+      "model": "music_v2_5",
+      "downtime": []
+    },
+    {
+      "id": "dust-and-grit",
+      "title": "Dust and Grit",
+      "historyTitle": "Dust and Grit Loop",
+      "prompt": "104 BPM in C minor. Heavy desert blues. A detuned twelve-string acoustic slams a syncopated two-bar riff over stomping live drums and thick, gritty bass. Glass slide bends hang over hard muted strums. Move the riff up an octave against a rolling tom pattern without thinning the groove. Instrumental combat loop. Dark, dusty and dangerous. One steady tempo. Full band at full power from beat one through the last beat. No intro, breakdown, rests, fade or outro. End on a strong full bar that loops straight to bar one. No vocals, organ, twin electric leads or stadium solos.",
+      "lengthSeconds": 120.033,
+      "bpm": 104,
+      "model": "music_v2_5",
+      "downtime": []
+    },
+    {
+      "id": "iron-track-run",
+      "title": "Iron Track Run",
+      "historyTitle": "Iron Track Run",
+      "prompt": "152 BPM in B minor. Breakneck freight train blues. Relentless alternate picking on a dry acoustic guitar, sharp live snare doubles, stomping kick and slapping upright bass. A brass slide answers in short bursts. Change from a descending bass run to a jagged high-string riff over the same racing pulse. Instrumental combat loop. Dark, dusty and dangerous. One steady tempo. Full band at full power from beat one through the last beat. No intro, breakdown, rests, fade or outro. End on a strong full bar that loops straight to bar one. No vocals, organ, twin electric leads or stadium solos.",
+      "lengthSeconds": 120.033,
+      "bpm": 152,
+      "model": "music_v2_5",
+      "downtime": [
+        "silence from 117.91 s"
+      ]
+    },
+    {
+      "id": "ironclad-junction",
+      "title": "Ironclad Junction",
+      "historyTitle": "Ironclad Junction",
+      "prompt": "152 BPM in B minor. Breakneck freight train blues. Relentless alternate picking on a dry acoustic guitar, sharp live snare doubles, stomping kick and slapping upright bass. A brass slide answers in short bursts. Change from a descending bass run to a jagged high-string riff over the same racing pulse. The music is already in progress at the cut-in and still racing at the cut-out. Continue strumming and drumming across the loop seam, with no final hit or silence. Instrumental combat loop. Dark, dusty and dangerous. One steady tempo. Full band at full power from beat one through the last beat. No intro, breakdown, rests, fade or outro. End on a strong full bar that loops straight to bar one. No vocals, organ, twin electric leads or stadium solos.",
+      "lengthSeconds": 120.033,
+      "bpm": 152,
+      "model": "music_v2_5",
+      "downtime": [],
+      "regeneratedFrom": "iron-track-run"
+    },
+    {
+      "id": "friction",
+      "title": "Friction in the Dust",
+      "historyTitle": "Friction in the Dust",
+      "prompt": "120 BPM in F sharp minor. Dusty blues rock with a tight syncopated beat. Hard-strummed acoustic guitar scratches a three-two rhythm against stomping live drums and a pulsing bass guitar. Snapping resonator licks weave between the accents. Trade chord jabs for single-note runs every eight bars. Instrumental combat loop. Dark, dusty and dangerous. One steady tempo. Full band at full power from beat one through the last beat. No intro, breakdown, rests, fade or outro. End on a strong full bar that loops straight to bar one. No vocals, organ, twin electric leads or stadium solos.",
+      "lengthSeconds": 120.033,
+      "bpm": 120,
+      "model": "music_v2_5",
+      "downtime": []
+    },
+    {
+      "id": "red-dust-run",
+      "title": "Red Dust Run",
+      "historyTitle": "Red Dust Run",
+      "prompt": "136 BPM in E minor. Spaghetti western chase with a garage edge. Rapid tremolo picking on acoustic guitar over stomping live drums and a hard pumping bass. Spring reverb slide guitar fires short replies. A descending chromatic hook turns into a galloping open-string riff, then returns. Instrumental combat loop. Dark, dusty and dangerous. One steady tempo. Full band at full power from beat one through the last beat. No intro, breakdown, rests, fade or outro. End on a strong full bar that loops straight to bar one. No vocals, organ, twin electric leads or stadium solos.",
+      "lengthSeconds": 120.033,
+      "bpm": 136,
+      "model": "music_v2_5",
+      "downtime": []
+    },
+    {
+      "id": "dust-and-bone",
+      "title": "Dust and Bone",
+      "historyTitle": "Dust and Bone Loop",
+      "prompt": "108 BPM in D minor. Menacing hill country blues. A hard-picked open-tuned acoustic guitar pounds a droning low D under a jagged treble figure. Stomping live drums, rattling tambourine and a dirty octave bass line. Slide answers grow sharper each cycle as the snare accents shift. Instrumental combat loop. Dark, dusty and dangerous. One steady tempo. Full band at full power from beat one through the last beat. No intro, breakdown, rests, fade or outro. End on a strong full bar that loops straight to bar one. No vocals, organ, twin electric leads or stadium solos.",
+      "lengthSeconds": 120.033,
+      "bpm": 108,
+      "model": "music_v2_5",
+      "downtime": []
+    },
+    {
+      "id": "dust-and-sinew",
+      "title": "Dust and Sinew",
+      "historyTitle": "Dust and Sinew",
+      "prompt": "148 BPM in A minor. Rough acoustic rockabilly brawl. A steel-string acoustic drives fierce alternating bass notes and slashing offbeat chords. Stomping live kick, rimshots, slap bass and short metallic resonator runs. Switch between a rolling boogie riff and hammering unison hits without breaking stride. Instrumental combat loop. Dark, dusty and dangerous. One steady tempo. Full band at full power from beat one through the last beat. No intro, breakdown, rests, fade or outro. End on a strong full bar that loops straight to bar one. No vocals, organ, twin electric leads or stadium solos.",
+      "lengthSeconds": 120.033,
+      "bpm": 148,
+      "model": "music_v2_5",
+      "downtime": []
+    },
+    {
+      "id": "easy-trigger",
+      "title": "Easy Trigger",
+      "historyTitle": "E-String Shuffle",
+      "prompt": "92 BPM laid-back blues rock shuffle in E. Warm strummed acoustic guitar, brushes, round upright bass. Song form: a twelve-bar head with a singable bottleneck slide melody; a second chorus where a warm lightly overdriven electric guitar takes the melody over a walking bass; an eight-bar bridge with stop-time hits and acoustic arpeggios; a twelve-bar expressive acoustic guitar solo; the head returns with a variation and ends on a B7 turnaround. Unhurried, confident, cool-headed. Instrumental. No aggression, harsh cymbals, organ, synths or vocals.",
+      "lengthSeconds": 149.969,
+      "bpm": 92,
+      "model": "music_v2_5",
+      "downtime": [],
+      "inputMode": "single-prompt",
+      "plannedSections": [
+        {
+          "name": "Head",
+          "durationSeconds": 31,
+          "styles": "twelve-bar blues in E. Strummed acoustic rhythm. Bottleneck slide plays a singable main melody. Relaxed swing."
+        },
+        {
+          "name": "Second chorus",
+          "durationSeconds": 31,
+          "styles": "same progression. The melody moves to a warm, lightly overdriven electric guitar with a clean tube-amp tone. The bass walks. Slide answers."
+        },
+        {
+          "name": "Bridge",
+          "durationSeconds": 21,
+          "styles": "eight bars on A to E to B7 with a C-sharp minor colour. Stop-time hits on the downbeats. The acoustic plays arpeggios. Tension rises softly, never stops."
+        },
+        {
+          "name": "Solo",
+          "durationSeconds": 31,
+          "styles": "twelve bars. Expressive acoustic lead solo with bends and space. The rhythm section stays relaxed. Slide fills between phrases."
+        },
+        {
+          "name": "Head return",
+          "durationSeconds": 31,
+          "styles": "the main slide melody returns with a variation and full band. The final bar is a B7 turnaround that leads back to the top."
+        }
+      ]
+    },
+    {
+      "id": "friction-slow-burn",
+      "title": "Friction, Slow Burn",
+      "historyTitle": "F-Sharp Reverie",
+      "prompt": "104 BPM dusty blues rock in F-sharp minor, cool and steady. A hard-strummed acoustic guitar plays a three-two syncopated riff with resonator licks, relaxed live drums, warm bass. Song form with clear changes every eight bars: riff; verse on B minor, D and C-sharp with a slow resonator melody; the riff doubled by a clean electric guitar an octave up; a chorus that lifts to A major with a long singing slide melody; a gentle half-time build on toms; a melodic resonator solo; a fuller chorus with a harmony slide; the riff once more ending on C-sharp seven. Instrumental. No aggression, harsh cymbals, drum solo, organ, synths or vocals.",
+      "lengthSeconds": 150.152,
+      "bpm": 104,
+      "model": "music_v2_5",
+      "downtime": [],
+      "inputMode": "single-prompt",
+      "plannedSections": [
+        {
+          "name": "Riff",
+          "durationSeconds": 18.5,
+          "styles": "eight bars of the syncopated acoustic riff. Resonator licks between the accents."
+        },
+        {
+          "name": "Verse",
+          "durationSeconds": 18.5,
+          "styles": "new chords, B minor to D to C-sharp. The acoustic opens up into ringing chords. The resonator plays a slow melody."
+        },
+        {
+          "name": "Riff, doubled",
+          "durationSeconds": 18.5,
+          "styles": "the riff returns, doubled an octave up by a clean electric guitar."
+        },
+        {
+          "name": "Chorus",
+          "durationSeconds": 18.5,
+          "styles": "lift to A major. Open strummed chords. The slide sings a long, warm melody."
+        },
+        {
+          "name": "Half-time",
+          "durationSeconds": 18.5,
+          "styles": "half-time feel on toms. The bass and acoustic arpeggios build tension gently and keep moving."
+        },
+        {
+          "name": "Solo",
+          "durationSeconds": 18.5,
+          "styles": "resonator solo over the riff. Melodic, not shredding."
+        },
+        {
+          "name": "Chorus again",
+          "durationSeconds": 18.5,
+          "styles": "the A major chorus with a fuller arrangement and a harmony slide line."
+        },
+        {
+          "name": "Turnaround",
+          "durationSeconds": 18.5,
+          "styles": "the riff once more, ending on C-sharp seven to lead back to the top."
+        }
+      ]
+    },
+    {
+      "id": "space-western-test",
+      "title": "Dust and Starbeams",
+      "historyTitle": "Dust and Starbeams",
+      "prompt": "Laid-back instrumental blues rock for a space western. Acoustic guitar and slide guitar trade a catchy melody over warm bass and relaxed drums. Verses, a chorus that lifts, an expressive guitar solo, then the melody comes home. Cool, confident, unhurried. Ends without fading out.",
+      "lengthSeconds": 120.033,
+      "model": "music_v2_5",
+      "downtime": [],
+      "inputMode": "single-prompt"
+    }
+  ]
+}

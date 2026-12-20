@@ -10,3 +10,5 @@
 .rotation{margin-top:18px;padding:16px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}.rotation h2{margin-top:0}.rotation p{color:var(--muted);margin:0 0 12px}
 .rotation-controls{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
 @media(max-width:760px){.rotation-controls label{width:100%}.rotation-controls select{flex:1}}
+.rotation[hidden]{display:none}
+.chip.retired{border-color:#8a8f99;color:#a7adb8}

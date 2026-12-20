@@ -531,6 +531,28 @@ export class AudioManager {
     }
 
     // Music-side accent for story beats ('threat', 'kill', 'death').
+    // Recorded score tracks (assets/audio/score): the compressed bytes of the
+    // last two stay cached, so a prefetched fight starts at once; the decoded
+    // buffer belongs to the music director while the piece plays.
+    trackBytes(file) {
+        const cache = (this.trackCache ??= new Map());
+        if (!cache.has(file)) {
+            const bytes = fetch(new URL(`../../assets/audio/${file}`, import.meta.url))
+                .then((response) => { if (!response.ok) throw new Error(`${response.status}`); return response.arrayBuffer(); });
+            bytes.catch(() => cache.delete(file));
+            cache.set(file, bytes);
+            while (cache.size > 2) cache.delete(cache.keys().next().value);
+        }
+        return cache.get(file);
+    }
+    prefetchTrack(file) {
+        if (!this.context || globalThis.navigator?.connection?.saveData) return;
+        this.trackBytes(file).catch(() => {});
+    }
+    loadTrack(file) {
+        if (!this.context) return undefined;
+        return this.trackBytes(file).then((bytes) => this.bank.decode(bytes.slice(0)));
+    }
     stinger(name) {
         if (this.context && this.enabled) this.music?.stinger(name);
     }

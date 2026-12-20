@@ -25,6 +25,11 @@ Public HQ MP3 previews used, with excerpts, filtering, boundary fades and gain a
 ## ElevenLabs generated effects
 Shield hits and regular explosions: three variants each generated in the project owner's ElevenLabs account on 2026-09-22. Sunlance: supplied by the owner as a_spaceship_fires_a__#3-1790080855029.mp3. Generated with ElevenLabs (https://elevenlabs.io/); these are not CC0 recordings. Applicable ElevenLabs/account license governs these outputs. Designs retained with level adjustment and short boundary fades.
 
+## Recorded combat score — ElevenLabs Music
+`score/` holds the combat tracks, generated with ElevenLabs Music (https://elevenlabs.io/music) in the project owner's account on the Starter plan, which includes a commercial licence, in December 2026. The briefs, including every prompt, are in `authoring/music/combat-briefs.json`. The masters were trimmed after their loop end, loudness-normalised to −16 LUFS and re-encoded at 160 kbps by `tools/audio/score-pack.mjs`. Loop points on bar lines come from `tools/audio/score-loops.py`. These are not CC0 recordings. ElevenLabs' terms apply.
+
+Gator Tooth Clench, Dust and Bone, Dust and Sinew, Dust Devil Pursuit and Friction in the Dust were re-arranged after generation. Their own instruments were separated with Demucs (htdemucs_6s), remixed into two to three minutes, and given added guitar melodies, solos and bass lines played on the CC0 steel, acoustic guitar, electric guitar and upright bass notes listed below. The edited masters and their render scripts are kept with the project's generated audio (`output/music-eleven/astra/`).
+
 ## Score instruments — CC0 and unrestricted recordings
 `music/` holds single notes cut by `tools/audio/instruments.mjs` (onset trim, tuning measured and stored as a detune, attack levelling, fade, 24 kHz mono MP3 at 48 kbps). Played and repitched at run time by the score in `src/game/audioMusic.js`.
 - Acoustic guitar: Martin HD28, recorded by Jeff Learman for the Discord SFZ GM Bank. CC0. https://github.com/sfzinstruments/Discord-SFZ-GM-Bank

@@ -14,10 +14,10 @@ for(const [name,device]of [['desktop',{viewport:{width:1440,height:1000}}],['and
   page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error'&&!/404/.test(m.text()))errors.push(m.text());});
   page.on('response',r=>{if(r.status()>=400&&!r.url().includes('/output/audio-mix/'))errors.push(`${r.status()} ${r.url()}`);});
   await page.addInitScript(()=>localStorage.setItem('void-privateer-save-v1','{"musicReviewSentinel":true}'));
-  await page.goto(`${base}/tools/playtest/sound-review/music.html`);await page.waitForFunction(()=>window.musicReview);
+  await page.goto(`${base}/tools/playtest/sound-review/music.html?rotation`);await page.waitForFunction(()=>window.musicReview);
   assert.equal(await page.evaluate(()=>musicReview.audio.context),undefined,'no audio before a gesture');
-  const listed=await page.evaluate(async()=>{const {MUSIC_PIECES,APPROVED_PIECES}=await import('/src/game/musicScore.js');return {cards:new Set([...document.querySelectorAll('[data-piece]')].map(card=>card.dataset.piece)).size,pieces:MUSIC_PIECES.length,pending:new Set([...document.querySelectorAll('.chip.pending')].map(chip=>chip.closest('[data-piece]').dataset.piece)).size,approved:[...APPROVED_PIECES].sort()};});
-  assert.equal(listed.cards,listed.pieces,'every piece has a card');assert.equal(listed.pending,listed.pieces-listed.approved.length);
+  const listed=await page.evaluate(async()=>{const {MUSIC_PIECES,APPROVED_PIECES,RETIRED_PIECES}=await import('/src/game/musicScore.js');return {retired:RETIRED_PIECES.size,cards:new Set([...document.querySelectorAll('[data-piece]')].map(card=>card.dataset.piece)).size,pieces:MUSIC_PIECES.length,pending:new Set([...document.querySelectorAll('.chip.pending')].map(chip=>chip.closest('[data-piece]').dataset.piece)).size,approved:[...APPROVED_PIECES].sort()};});
+  assert.equal(listed.cards,listed.pieces,'every piece has a card');assert.equal(listed.pending,listed.pieces-listed.approved.length-listed.retired);
   await page.locator('#enable').click();await page.waitForFunction(()=>musicReview.enabled);
   await page.evaluate(()=>{const a=musicReview.audio;window.tap=a.context.createAnalyser();tap.fftSize=2048;a.master.connect(tap);});
   const playing=id=>page.waitForFunction(id=>musicReview.audio.music.piece?.id===id,id);

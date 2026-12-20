@@ -16,7 +16,7 @@ const PLANET = [
 ];
 const PLANET_SCALE = [50, 53, 55, 57, 60, 62, 65, 67];
 const planetWind = {
-    id: 'planet-wind', context: 'planet', title: 'Planetfall', tempo: 66,
+    id: 'planet-wind', context: 'planet', title: 'Planetfall', tempo: 66, regions: { vesper: 2 },
     note: 'The original planet theme: a low drone, warm plucked phrases that repeat and mutate, a frame drum far away and wind between the notes.',
     bar(m, at, g) {
         const index = m.bar % PLANET.length, [bass, chord] = PLANET[index], beat = m.beat, level = m.intensity, state = g.state;

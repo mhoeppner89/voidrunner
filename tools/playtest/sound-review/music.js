@@ -1,7 +1,7 @@
 // Music review: auditions every score piece through the real AudioManager
 // and MusicDirector, and runs the game's own rotation for any place.
 import {AudioManager} from '/src/game/audio.js';
-import {MUSIC_PIECES,PIECES_BY_CONTEXT,APPROVED_PIECES,ROTATION,PIECE_BY_ID} from '/src/game/musicScore.js';
+import {MUSIC_PIECES,PIECES_BY_CONTEXT,APPROVED_PIECES,RETIRED_PIECES,ROTATION,PIECE_BY_ID} from '/src/game/musicScore.js';
 import {LOCATIONS} from '/src/game/data.js';
 import {SYSTEMS} from '/src/game/galaxy.js';
 
@@ -19,30 +19,38 @@ function save(){try{localStorage.setItem(NOTES_KEY,JSON.stringify(review));}catc
 
 // ------------------------------------------------------------------ cards
 
+// The rotation player stays available at ?rotation; by default the page is
+// just the pieces.
+if(!new URLSearchParams(location.search).has('rotation'))document.querySelector('.rotation').hidden=true;
+
+// One card per piece: system signatures sit in the open-space group with
+// their home named on the card.
+const live=pieces=>pieces.filter(piece=>!RETIRED_PIECES.has(piece.id));
 const GROUPS=[
- ['Open space · shared pool','Plays in every system.',PIECES_BY_CONTEXT.open.filter(piece=>!piece.systems)],
- ...Object.keys(SYSTEMS).map(id=>[`Open space · ${systemName(id)}`,`Signature pieces: only heard in ${systemName(id)}, where they are favoured three to one over the shared pool.`,PIECES_BY_CONTEXT.open.filter(piece=>piece.systems?.[id])]),
- ['Near planets','Rotates while flying close to a planet.',PIECES_BY_CONTEXT.planet],
- ['Belts and rings','Rotates inside asteroid fields and the Pale Rings.',PIECES_BY_CONTEXT.field],
- ['Ship graveyard','Rotates at the Mourning Line.',PIECES_BY_CONTEXT.graveyard],
- ['Running dark','Holds while hiding from a patrol.',PIECES_BY_CONTEXT.stealth],
- ['Combat','One piece per fight, escalating with the number of hostiles.',PIECES_BY_CONTEXT.combat],
- ['Docked','Each theme belongs to its station or planet; small outposts share with a sibling.',PIECES_BY_CONTEXT.station],
+ ['Open space','Rotates in open space. Signature pieces are favoured in their home systems.',live(PIECES_BY_CONTEXT.open)],
+ ['Near planets','Rotates while flying close to a planet.',live(PIECES_BY_CONTEXT.planet)],
+ ['Belts and rings','Rotates inside asteroid fields and the Pale Rings.',live(PIECES_BY_CONTEXT.field)],
+ ['Ship graveyard','Rotates at the Mourning Line.',live(PIECES_BY_CONTEXT.graveyard)],
+ ['Running dark','Holds while hiding from a patrol.',live(PIECES_BY_CONTEXT.stealth)],
+ ['Combat','One piece per fight, escalating with the number of hostiles.',live(PIECES_BY_CONTEXT.combat)],
+ ['Docked','Each theme belongs to its station or planet; small outposts share with a sibling.',live(PIECES_BY_CONTEXT.station)],
+ ['Retired','Rejected; kept here for reference and never played in the game.',MUSIC_PIECES.filter(piece=>RETIRED_PIECES.has(piece.id))],
 ];
 
+const few=(names)=>names.length>3?`${names.slice(0,3).join(', ')} and ${names.length-3} more`:names.join(', ');
 function where(piece){
  const parts=[];
- if(piece.locations)parts.push(piece.locations.map(placeName).join(' · '));
- if(piece.systems)parts.push(...Object.entries(piece.systems).map(([id,weight])=>`${systemName(id)} ×${weight}`));
- if(piece.regions)parts.push(...Object.entries(piece.regions).map(([id,weight])=>`${placeName(id)} ×${weight}`));
+ if(piece.locations)parts.push(few(piece.locations.map(placeName)));
+ if(piece.systems)parts.push(`Home: ${few(Object.keys(piece.systems).map(systemName))}`);
+ if(piece.regions)parts.push(`Near: ${few(Object.keys(piece.regions).map(placeName))}`);
  if(!piece.locations&&(piece.regions||piece.systems)&&piece.weight!==0)parts.push(`elsewhere ×${piece.weight??1}`);
  return parts;
 }
 
 function card(piece){
  const el=document.createElement('article');el.className='sound-card';el.dataset.piece=piece.id;
- const approved=GAME_APPROVED.has(piece.id);
- el.innerHTML=`<h3></h3><div class="chips"><span class="chip ${approved?'approved':'pending'}">${approved?'In the game':'Awaiting review'}</span><span class="chip">${meter(piece)}</span></div><p class="note"></p><p class="hint"></p><div class="actions"></div><div class="verdict" role="group"></div><label>Your notes<textarea placeholder="What works? What should change?"></textarea></label><p class="render" hidden></p>`;
+ const approved=GAME_APPROVED.has(piece.id),retired=RETIRED_PIECES.has(piece.id);
+ el.innerHTML=`<h3></h3><div class="chips"><span class="chip ${approved?'approved':retired?'retired':'pending'}">${approved?'In the game':retired?'Retired':'Awaiting review'}</span><span class="chip">${meter(piece)}</span></div><p class="note"></p><p class="hint"></p><div class="actions"></div><div class="verdict" role="group"></div><label>Your notes<textarea placeholder="What works? What should change?"></textarea></label><p class="render" hidden></p>`;
  el.querySelector('h3').textContent=piece.title;
  el.querySelector('.note').textContent=piece.note;
  el.querySelector('.hint').textContent=[...where(piece),piece.id].join(' · ');
@@ -67,7 +75,7 @@ function card(piece){
 }
 
 // Pieces awaiting review come first and alone; ?all lists the whole catalogue.
-const PENDING=MUSIC_PIECES.filter(piece=>!GAME_APPROVED.has(piece.id));
+const PENDING=MUSIC_PIECES.filter(piece=>!GAME_APPROVED.has(piece.id)&&!RETIRED_PIECES.has(piece.id));
 const SHOW_ALL=new URLSearchParams(location.search).has('all')||!PENDING.length;
 const VIEW=SHOW_ALL?GROUPS:[['Awaiting review',`New pieces, not in the game yet. Context: ${[...new Set(PENDING.map(piece=>piece.context))].join(', ')}.`,PENDING]];
 {
@@ -84,7 +92,7 @@ for(const [title,detail,pieces] of VIEW){
  section.append(heading,cards);$('catalog').append(section);
 }
 function updateCount(){
- const pending=MUSIC_PIECES.filter(piece=>!GAME_APPROVED.has(piece.id)),judged=pending.filter(piece=>review[piece.id]?.verdict).length;
+ const pending=PENDING,judged=pending.filter(piece=>review[piece.id]?.verdict).length;
  if(!enabled)$('status').textContent=`${MUSIC_PIECES.length} pieces · ${pending.length} awaiting review · ${judged} judged in this browser. Nothing plays until you enable audio.`;
 }
 updateCount();
@@ -183,9 +191,12 @@ $('export').onclick=()=>{
  const blob=new Blob([JSON.stringify({review:'Voidrunner music',exported:new Date().toISOString(),verdicts},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
  a.href=url;a.download='voidrunner-music-review.json';a.click();URL.revokeObjectURL(url);
 };
+// Plain text for the chat: one line per judged or annotated piece.
 $('copy-approved').onclick=async()=>{
- const ids=MUSIC_PIECES.filter(piece=>review[piece.id]?.verdict==='approve').map(piece=>piece.id).join(' ');
- try{await navigator.clipboard.writeText(ids);$('status').textContent=ids?`Copied ${ids.split(' ').length} approved ids.`:'No pieces approved yet.';}catch{$('status').textContent=ids||'No pieces approved yet.';}
+ const label={approve:'Approve',change:'Needs changes',reject:'Reject'};
+ const text=MUSIC_PIECES.filter(piece=>review[piece.id]?.verdict||review[piece.id]?.notes?.trim())
+  .map(piece=>`${piece.title} (${piece.id}): ${label[review[piece.id].verdict]??'Note'}${review[piece.id].notes?.trim()?` — ${review[piece.id].notes.trim()}`:''}`).join('\n');
+ try{await navigator.clipboard.writeText(text);$('status').textContent=text?`Copied ${text.split('\n').length} verdicts. Paste them into the chat.`:'No verdicts yet.';}catch{$('status').textContent=text||'No verdicts yet.';}
 };
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)stop();});
 window.addEventListener('pagehide',()=>{cancelAnimationFrame(frameId);audio.dispose();},{once:true});

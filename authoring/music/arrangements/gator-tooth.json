@@ -1,0 +1,89 @@
+{
+  "note": "Gator Tooth Clench, re-arranged from its own stems (owner: 'on the verge of too repetitive'). The original keeps every instrument at one level for all 63 bars; this adds a drums-out break, a filtered rebuild, a guitar feature over distant drums and a guitar stop before the last groove. Same timeline, no edits.",
+  "source": "gator-tooth",
+  "bpm": 128,
+  "downbeat": 0.515,
+  "loopBars": [
+    4,
+    63
+  ],
+  "ramp": 0.04,
+  "sections": [
+    {
+      "bars": [
+        20,
+        28
+      ],
+      "name": "break: guitar and bass",
+      "drums": -60,
+      "guitar": 2,
+      "bass": -1
+    },
+    {
+      "bars": [
+        28,
+        30
+      ],
+      "name": "rebuild: hats first",
+      "drums": -8,
+      "filters": {
+        "drums": {
+          "highpass": [
+            3000,
+            800
+          ]
+        }
+      }
+    },
+    {
+      "bars": [
+        30,
+        32
+      ],
+      "name": "rebuild: kick returns",
+      "drums": -4,
+      "filters": {
+        "drums": {
+          "highpass": [
+            800,
+            40
+          ]
+        }
+      }
+    },
+    {
+      "bars": [
+        48,
+        56
+      ],
+      "name": "guitar feature, drums distant",
+      "drums": -7,
+      "guitar": 3,
+      "bass": -2,
+      "filters": {
+        "drums": {
+          "lowpass": 700
+        }
+      }
+    },
+    {
+      "bars": [
+        56,
+        58
+      ],
+      "name": "stop: guitar alone",
+      "drums": -60,
+      "bass": -60,
+      "guitar": 2
+    },
+    {
+      "bars": [
+        58,
+        60
+      ],
+      "name": "bass joins",
+      "drums": -60,
+      "guitar": 1
+    }
+  ]
+}

@@ -3,6 +3,7 @@ import { SYSTEMS } from './galaxy.js';
 import SPACE from './musicSpace.js';
 import FLIGHT from './musicFlight.js';
 import DOCKED from './musicDocked.js';
+import RECORDED from './musicRecorded.js';
 
 // The score catalogue: every piece, which ones are cleared for live play,
 // how the rotating contexts pace themselves and which theme each dock gets.
@@ -29,7 +30,7 @@ function regionalPiece(piece) {
     }
     return {...piece, regions};
 }
-export const MUSIC_PIECES = Object.freeze([...SPACE.map(regionalPiece), ...FLIGHT.map(regionalPiece), ...DOCKED]);
+export const MUSIC_PIECES = Object.freeze([...SPACE.map(regionalPiece), ...FLIGHT.map(regionalPiece), ...DOCKED, ...RECORDED]);
 export const PIECE_BY_ID = Object.freeze(Object.fromEntries(MUSIC_PIECES.map((piece) => [piece.id, piece])));
 export const PIECES_BY_CONTEXT = Object.freeze(Object.fromEntries(MUSIC_CONTEXTS.map((context) => [context, MUSIC_PIECES.filter((piece) => piece.context === context)])));
 
@@ -37,10 +38,10 @@ export const PIECES_BY_CONTEXT = Object.freeze(Object.fromEntries(MUSIC_CONTEXTS
 // then the music rests (`rest`, seconds) before another piece begins.
 // Contexts not listed (docked, stealth, combat) hold their piece.
 export const ROTATION = Object.freeze({
-    open: { minutes: [3, 5.5], rest: [30, 90] },
-    planet: { minutes: [2.5, 4.5], rest: [20, 45] },
-    field: { minutes: [2.5, 4.5], rest: [20, 45] },
-    graveyard: { minutes: [2.5, 4.5], rest: [20, 45] },
+    open: { minutes: [4, 7], rest: [60, 150] },
+    planet: { minutes: [4, 6], rest: [45, 120] },
+    field: { minutes: [4, 6], rest: [45, 120] },
+    graveyard: { minutes: [4, 6], rest: [45, 120] },
 });
 
 // Pieces approved for the game. Everything else plays only on the music
@@ -49,15 +50,24 @@ export const APPROVED_PIECES = new Set([
     'open-drift', 'open-long-wave', 'open-tidal-lock', 'open-helios-horizon', 'open-helios-haulers',
     'open-meridian-lattice', 'open-meridian-concourse', 'open-redwake-ember', 'open-redwake-smuggler',
     'open-pale-rime', 'open-pale-survey', 'open-acheron-horizon', 'open-acheron-vigil',
-    'open-long-haul', 'open-porch-light', 'open-dry-gulch',
-    'planet-wind', 'planet-trade-winds', 'planet-high-altitude', 'planet-frostline',
+    'open-dry-gulch',
+    'planet-wind', 'planet-high-altitude', 'planet-frostline',
     'field-steel', 'field-foundry', 'field-red-shoals', 'field-icefall',
     'graveyard-lament', 'graveyard-requiem', 'graveyard-debris-hymn',
     'stealth-heart', 'stealth-held-breath', 'stealth-shadow-line',
-    'combat-drums', 'combat-breakneck', 'combat-broadside', 'combat-cutthroat',
-    'combat-drum-line', 'combat-low-orbit', 'combat-iron-gamelan', 'combat-burn-pattern', 'combat-ride-out',
+    // Combat: recorded blues rock only (owner, 2026-12-20; musicRecorded.js).
+    'combat-thrusters-at-redline', 'combat-dust-and-danger', 'combat-dust-devil-pursuit', 'combat-gator-tooth',
+    'combat-dust-and-grit', 'combat-red-dust-run', 'combat-dust-and-bone', 'combat-dust-and-sinew',
+    'combat-space-western-test', 'combat-friction-slow-burn', 'combat-friction-in-the-dust',
     'dock-lounge', 'dock-bastion', 'dock-harbour', 'dock-shipworks', 'dock-cinderfall', 'dock-pitlane', 'dock-blackglass',
     'dock-cinder', 'dock-nacre', 'dock-vesper', 'dock-azure', 'dock-meridian', 'dock-boreal',
+]);
+// Pieces the owner rejected (2026-12-20). They stay in the catalogue for
+// reference on the review page but never play in the game.
+export const RETIRED_PIECES = new Set([
+    'open-long-haul', 'open-porch-light', 'planet-trade-winds',
+    'combat-drums', 'combat-breakneck', 'combat-broadside', 'combat-cutthroat', 'combat-drum-line',
+    'combat-low-orbit', 'combat-iron-gamelan', 'combat-burn-pattern', 'combat-ride-out',
 ]);
 export const isApproved = (piece) => APPROVED_PIECES.has(piece.id);
 
