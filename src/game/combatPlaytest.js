@@ -37,7 +37,7 @@ const labels = {
     barge:'Red Njord Barrage', rookery:'Red Brigid raid', siege:'Heimdall patrol',
     picket:'Tacita patrol', skidbladnir:'Skidbladnir carrier group',
     ash:'Face Ash Moth with Rin', rescue:'Rescue Paul', recorderRin:'Recover the black box with Rin',
-    recorderPaul:'Recover the black box with Paul and Rin', redwake:'Redwake patrol',
+    recorderPaul:'Recover the black box with Paul and Rin', redwake:'Hide from the Redwake fleet with Paul',
     kestrel:'Escape Corne’s fleet', paul:'Ambush with Paul', courier:'Recover the courier’s key',
 };
 

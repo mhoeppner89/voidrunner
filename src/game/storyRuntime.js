@@ -1,3 +1,4 @@
+import {FLAGSHIP_GROUP} from './flagshipFleet.js';
 import {retirePaulContracts} from './localContracts.js';
 import {nearestWingThreat} from './wingOrders.js';
 import {capitalHull,capitalMountPosition,COURIER_BAY,selectableMount} from './capitalHulls.js';
@@ -279,7 +280,7 @@ function cutter(s,side){
         point.set(side*38,y,0).applyQuaternion(rotation).add(center);
         if(s.entryPositionClear(point,obstacles,20))break;
     }
-    const ship=storyFighter(s,'cutter-'+side,point.toArray(),'wayfarer','novice',t('Cutter tug'));
+    const ship=storyFighter(s,'cutter-'+side,point.toArray(),FLAGSHIP_GROUP.tug,'novice',t('Cutter tug'));
     Object.assign(ship,{storyRole:'tug',jumpArrivalAt:undefined,careerJump:false,mugCapable:false});
     ship.velocity.fill(0);
     return ship;
@@ -325,7 +326,7 @@ function beginScene(s,c){
     let target;
     if(flagship){
         // The player doesn't learn Corne's name in this chapter.
-        target=storyFighter(s,'kestrel',points[1],'lancer','ace',t('[no_ID] Artemis'),'vey-corne');
+        target=storyFighter(s,'kestrel',points[1],FLAGSHIP_GROUP.leader,'ace',t('[no_ID] Artemis'),'vey-corne');
         group.push(target);
     }else{
         // Leave an empty formation slot between the capital hulls.
@@ -349,7 +350,7 @@ function beginScene(s,c){
         group.push(target,guard);
     }
     for(const i of [0,1]){
-        const fighter=storyFighter(s,'guard-'+i,points[flagship?i*2:i+3],flagship?'demon':'scrapper',
+        const fighter=storyFighter(s,'guard-'+i,points[flagship?i*2:i+3],flagship?FLAGSHIP_GROUP.escort:'scrapper',
             flagship||i===0?'veteran':'novice',t('Unmarked escort')+' '+(i+1));
         if(!flagship){
             fighter.faction='alliance';
@@ -364,7 +365,7 @@ function beginScene(s,c){
             h.velocity.fill(0);
             new Quaternion().setFromUnitVectors(nose,flagshipDrop.clone().sub(a.fromArray(h.position)).normalize()).toArray(h.rotation);
         }
-        group.push(stationCapital(s,'rookery',points[3]),stationCapital(s,'ironjaw',points[4]),stationCapital(s,'barge',points[5]));
+        for(const [i,variant] of FLAGSHIP_GROUP.capitals.entries())group.push(stationCapital(s,variant,points[3+i]));
     }
     s.stageHunterGroup(group[0],group.slice(1));
     if(flagship)group.push(cutter(s,-1),cutter(s,1));

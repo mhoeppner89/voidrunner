@@ -1,3 +1,8 @@
+## 0.8.2to — Through the hangar
+
+- The fleet guarding the flagship later in Chapter One now passes the carrier during Paul’s charting mission. Switch off the transponder, drift to a stop inside the hangar and look out the far side. Only the two escorts break formation if they spot you. The hangar marker stays on the HUD and radar so it leaves the view clear.
+- Paul points out the warships and wonders what the tugs have come to collect. His new lines are voiced in English and German.
+
 ## 0.8.2tn — Flight lighting and wreck charting
 
 - The five tutorial survey points use a ring inside the HUD bracket. Charting still requires flying within 100 km. Each wave in Paul’s rescue now has two Balors and one lighter Badb.

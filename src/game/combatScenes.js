@@ -16,6 +16,9 @@ import {warrantPlan,bountyWeights,bountyGrade,bountyTemplate,closeEscorts,groupS
 import {pinWarrant,warrantReward} from './missions.js';
 import {spawnRival,spawnPatrol} from './careerMemory.js';
 import {careerRaidTier,raidSpawnDistance,liveRegion,careerCombatHull} from './careerDanger.js';
+import {Quaternion,Vector3} from 'three';
+import {tutorialWreckPoint} from './tutorialRuntime.js';
+import {SURVEY_LOOKOUT} from './flagshipFleet.js';
 import {getTutorialQuest} from './tutorialCampaign.js';
 import {PAUL_POSITION} from './storyRuntime.js';
 import {MEETING,WRECKS,COPY,RELAY,MEETING_CALLS} from './storyCampaign.js';
@@ -211,6 +214,12 @@ export function createCombatStart(d,seed){
     if(kind==='tutorial'){
         const q=getTutorialQuest(save);
         q.stepId=d.step;q.flags.paulInvited=id==='recorderPaul';q.flags.encounterStartedAt=world.time;
+        if(d.step==='hide-patrol'){
+            p.navTargetId=WRECKS;
+            p.position=tutorialWreckPoint('concord-carrier-wreck');
+            const inward=new Vector3(...SURVEY_LOOKOUT).sub(new Vector3(...p.position)).normalize();
+            new Quaternion().setFromUnitVectors(new Vector3(0,0,-1),inward).toArray(p.rotation);
+        }
     }
     if(kind==='story'){
         save.story.ch1.step=d.chapter;
@@ -260,8 +269,13 @@ export function stageCombat(s,{d,seed,site}){
         world.portRaids={due:0,last:{}};
         checkPortRaid(s);
         if(!s.waveOwner)throw Error('Missing port raid');
-    }else if(kind==='tutorial')s.ensureTutorialEnemy();
-    else if(kind==='story')s.updateStory(dt);
+    }else if(kind==='tutorial'){
+        s.ensureTutorialEnemy();
+        if(d.step==='hide-patrol'){
+            s.ensureTutorialHidePosition();
+            s.ensureTutorialFieldTarget();
+        }
+    }else if(kind==='story')s.updateStory(dt);
     else if(kind==='call')run.call=call(s,d,seed);
     else if(kind==='hyper')s.spawnHyperdriveIntercept();
     else if(kind==='gate'){

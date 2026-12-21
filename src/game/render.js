@@ -3748,13 +3748,13 @@ export class SpaceRenderer {
         }
         this.ensureGlbShipModel(variant);
     }
-    syncShips(entities, alpha = 0, arrivalTime, dt = 0, weather, allowDistantPrefetch = false) {
+    syncShips(entities, alpha = 0, arrivalTime, dt = 0, weather, allowDistantPrefetch = false, flyby) {
         const revision = ++this.shipSyncRevision,exhaustTime=performance.now()*.001;
         let liveCount = 0;
         // Damage smoke advances only on presented frames, so a pause freezes it.
         const damageFx = dt > 0 && this.scene ? (this.shipDamageFx ??= new ShipDamageFx(this.scene, {phone:this.touchDevice || this.isIOS})) : undefined;
         damageFx?.begin(dt, this.camera, this.sunDirection);
-        entities.forEach((entity) => {
+        const syncShip = (entity) => {
             if (entity.hull <= 0 || entity.jumpPursuit) return;
             let mesh = this.shipMeshes.get(entity.id);
             if (mesh?.userData.syncRevision !== revision) liveCount++;
@@ -3848,7 +3848,7 @@ export class SpaceRenderer {
                     data.awaitingGate = false;
                 }
             } else data.awaitingGate = false;
-            const physical = entity.lighter || entity.carrierLaunch || entity.launchOwner || entity.stationDock || entity.race;
+            const physical = entity.surveyFlyby || entity.tutorialPatrol || entity.lighter || entity.carrierLaunch || entity.launchOwner || entity.stationDock || entity.race;
             if (!flight && (cue || (first && arrivalTime !== undefined && !physical)))
                 data.jumpReveal = this.spawnShipArrival(mesh, entity, false, cue && entity.careerJump);
             if (first) data.entryCoverage = 0;
@@ -3948,7 +3948,9 @@ export class SpaceRenderer {
                     flare.scale.set(size*(1+data.jetLength),size,1);
                 }
             }
-        });
+        };
+        entities.forEach(syncShip);
+        flyby?.forEach(syncShip);
         if(damageFx && this.pickupFx)this.pickupFx.update(dt,damageFx);
         syncSurveyMarkers(this,damageFx);
         damageFx?.end();
@@ -5684,7 +5686,8 @@ export class SpaceRenderer {
         this.pointer.set(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1);
         this.raycaster.setFromCamera(this.pointer, this.camera);
         this.raycaster.params.Points.threshold = 5;
-        const targets = [...this.shipMeshes.values(),...[...(this.turretMeshes?.values()??[])].filter(m=>m.visible)];
+        const targets = [...this.shipMeshes.values()].filter(mesh=>!mesh.presentationActor?.surveyFlyby);
+        targets.push(...[...(this.turretMeshes?.values()??[])].filter(m=>m.visible));
         // Ignore scenery before raycasting so a surface port can still be picked.
         for (const [id, locationMesh] of this.locationMeshes) {
             if (locationMesh.visible && this.canPickLocation?.(id) !== false)

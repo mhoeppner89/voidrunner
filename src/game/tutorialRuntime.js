@@ -1,3 +1,4 @@
+import {ensureSurveyFleet,clearSurveyFleet,insideSurveyHangar,surveyHidden,SURVEY_LOOKOUT} from './flagshipFleet.js';
 import {restoreEjections} from './careerEjection.js';
 import {groupRadio} from './combatRadio.js';
 import {wingOrderGate} from './wingOrders.js';
@@ -9,7 +10,7 @@ import {playerShipVariant} from './voxelModels.js';
 import * as THREE from 'three';
 import {LOCATIONS,COMMODITIES,hyperdriveArrivalRadius} from './data.js';
 import {getTutorialQuest,isTutorialActive,isTutorialGuided,tutorialContentUnlocked,migrateTutorialCampaign,TUTORIAL_REQUIRED_SUPPLIES,TUTORIAL_MINING_CONTRACT_ID,TUTORIAL_MINING_QUANTITY,TUTORIAL_MINING_REWARD,tutorialMiningQuantity,TUTORIAL_MARA_CALL_MIN_COMBAT_VALUE} from './tutorialCampaign.js';
-import {GRAVEYARD_MODEL_WRECKS,graveyardWreckInteriorAt} from './worldData.js';
+import {GRAVEYARD_MODEL_WRECKS} from './worldData.js';
 import {loadoutFor,normalizeOutfitting} from './outfitting.js';
 import {equipmentBaseId} from './equipmentCatalog.js';
 import {createDroneUnit,DRONE_BAY_CAPACITY} from './droneData.js';
@@ -21,7 +22,6 @@ const flights = {
     mining:['scrapper','scrapper'],
     rescue:Array(3).fill(['scrapper','scrapper','jackal']).flat(),
     'black-box':['scrapper','scrapper','scrapper','demon','scrapper'],
-    patrol:['scrapper','scrapper','scrapper','demon','scrapper','scrapper'],
 };
 // Without Paul's invitation the recorder encounter keeps Rin's original escort flight.
 const fullWing = ['scrapper','scrapper','scrapper','scrapper',
@@ -53,7 +53,7 @@ export const SURVEY_JUMP_MIN_DISTANCE=2000;
 const surveySteps=new Set(['survey-graveyard','survey-carrier']);
 const hidingConversation=[
     ['hideRemark',0,'Good. Their sensors cannot see us through this hull.'],
-    ['hideMemory',7,'This hangar must have been busy once.'],
+    ['hideMemory',7,'They brought two tugs. What are they here to haul away?'],
     ['hideDebt',14,'Thanks for coming back for me. Most pilots would have kept flying.'],
 ];
 export const TutorialRuntimeMethods={
@@ -234,7 +234,7 @@ export const TutorialRuntimeMethods={
                     if (!points) break;
                     reserve.arrivedAt=this.save.world.time;
                     q.flags[key] = true;
-                } else if (!index && encounter !== 'patrol' && !q.flags['entered-'+encounter]) {
+                } else if (!index && !q.flags['entered-'+encounter]) {
                     if (this.save.world.time < (this.waveRetry ?? 0)) break;
                     points = formation(this,size)?.points;
                     if (!points) break;
@@ -245,18 +245,16 @@ export const TutorialRuntimeMethods={
             if(q.flags[`defeated-${encounter}-${index}`])continue;
             let ship=this.ships.find(s=>s.tutorialEncounter===encounter&&s.tutorialIndex===index&&s.hull>0);
             if(!ship){
-                const patrol=encounter==='patrol', ash=encounter==='mining' && !index;
-                const offset=patrol ? new THREE.Vector3(1,.45,index*.1) : new THREE.Vector3(Math.cos(index*1.4),.2,Math.sin(index*1.4));
+                const ash=encounter==='mining' && !index;
+                const offset=new THREE.Vector3(Math.cos(index*1.4),.2,Math.sin(index*1.4));
                 const aim=offset.setLength(HOSTILE_ENTRY).add(point(origin));
                 const position=points?.[index%size] ?? hostileEntry(this,aim.toArray()).toArray();
                 const latePass=(encounter==='rescue'||hulls===fullWing) && index===hulls.length-2;
-                const tier=latePass || (patrol && index%size===0) ? 'veteran' : 'novice';
+                const tier=latePass ? 'veteran' : 'novice';
                 const temperament=latePass || index%size===1 ? 'aggressive' : 'steady';
-                ship=this.spawnShip('pirate',position,undefined,ash?'Ash Moth':`${patrol?'Redwake patrol':'Graveyard raider'} ${index+1}`,{tier,temperament},{hullId:hulls[index],faction:'pirates',placed:true,tutorialEncounter:ash?'mining':undefined,voiceId:ash?'ash-moth':undefined});
+                ship=this.spawnShip('pirate',position,undefined,ash?'Ash Moth':`Graveyard raider ${index+1}`,{tier,temperament},{hullId:hulls[index],faction:'pirates',placed:true,tutorialEncounter:ash?'mining':undefined,voiceId:ash?'ash-moth':undefined});
                 Object.assign(ship,{tutorialEnemy:true,campaignCombat:true,tutorialEncounter:encounter,tutorialIndex:index,noSurrender:true,dark:false,mugCapable:false,targetId:undefined,playerAwareness:1,playerSensorAwareness:1,playerIdentified:true,identifiedByPlayer:true});
-                // The first Redwake patrol is looking for the pilot. Its
-                // reinforcements jump to a fight already in progress.
-                if(!patrol || index>=size)this.stageHunterGroup(ship,[],{opening:!index && !!points});
+                this.stageHunterGroup(ship,[],{opening:!index && !!points});
                 if (!flight) groupRadio([ship]);
                 else { ship.radioGroup=flight; flight.size++; }
                 if(index%size===1)ship.attackRole='flank';
@@ -279,7 +277,6 @@ export const TutorialRuntimeMethods={
                     return [];
                 }
                 if(encounter==='mining'&&q.stepId==='raider-standoff'){ship.holdFire=true;ship.pursuitHoldFire=true;ship.demandUntil=Number.MAX_SAFE_INTEGER;ship.destination=[...ship.position];}
-                if(patrol){ship.tutorialPatrol=true;ship.hostile=true;ship.destination=ship.position.map((v,a)=>v+(a===0?-3200:a===2?1800:0));ship.task={kind:'travel'};}
             }
             flight=ship.radioGroup;
             actors.push(ship);
@@ -295,27 +292,26 @@ export const TutorialRuntimeMethods={
             if (this.pickups.some(p=>p.tutorialLoot && p.life>0)) return;
         }
         this.ensureTutorialCompanion();
+        if(encounter==='patrol')return ensureSurveyFleet(this,q.flags);
         return this.spawnTutorialEncounter(encounter,roster(q,encounter))[0];
     },
     updateTutorialPatrol(ship,dt){
-        if(ship.tutorialPatrolPassed){ship.targetId=undefined;ship.holdFire=true;ship.pursuitHoldFire=true;this.updateTravelAI(ship,dt);return;}
-        if(ship.entryIntelUntil!=null)this.updateSensorAwareness(ship,dt);
-        const p=this.save.player,from=this.tmpTutorialForward.fromArray(ship.position),to=this.tmpTutorialGoal.fromArray(p.position);
-        const briefed=ship.entryIntelUntil>this.save.world.time && p.transponder!==false;
-        const sees=(briefed||distance(ship.position,p.position)<Math.max(130,this.playerExposureRange()))&&!this.lineBlocked(from,to,ship.id);
-        if(sees||ship.combatThreatUntil>this.save.world.time){ship.targetId='player';ship.holdFire=false;ship.pursuitHoldFire=false;ship.tutorialDetectedUntil=this.save.world.time+10;}
-        if(ship.tutorialDetectedUntil>this.save.world.time){
-            const paul=ship.tutorialIndex%3===2 && this.ships.find(h=>h.storyPersonId==='paul' && h.hull>0 && !h.poweredDown);
-            if(paul && !this.lineBlocked(from,this.tmpTutorialRight.fromArray(paul.position),ship.id)){
-                ship.targetId=paul.id;
-                this.updateAttackAI(ship,to.fromArray(paul.position),this.tmpTutorialRight.fromArray(paul.velocity),dt);
-            }else{
-                ship.targetId='player';
-                this.updateAttackAI(ship,to,this.tmpTutorialRight.fromArray(p.velocity),dt);
-            }
+        const p=this.save.player,now=this.save.world.time;
+        const from=this.tmpTutorialForward.fromArray(ship.position),to=this.tmpTutorialGoal.fromArray(p.position);
+        if(this.tutorialFleet?.flags.hiddenSince!=null)ship.tutorialDetectedUntil=0;
+        else if(ship.combatThreatUntil>now || distance(ship.position,p.position)<Math.max(130,this.playerExposureRange())&&!this.lineBlocked(from,to,ship.id))
+            ship.tutorialDetectedUntil=now+10;
+        const pursue=ship.tutorialDetectedUntil>now;
+        ship.holdFire=ship.pursuitHoldFire=!pursue;
+        if(!pursue){
+            ship.targetId=undefined;
+            this.updateTravelAI(ship,dt);
             return;
         }
-        ship.targetId=undefined;ship.holdFire=true;ship.pursuitHoldFire=true;this.updateTravelAI(ship,dt);
+        const paul=ship.tutorialIndex===1 && this.ships.find(h=>h.storyPersonId==='paul' && h.hull>0 && !h.poweredDown);
+        const target=paul && !this.lineBlocked(from,this.tmpTutorialRight.fromArray(paul.position),ship.id)?paul:p;
+        ship.targetId=target===p?'player':target.id;
+        this.updateAttackAI(ship,to.fromArray(target.position),this.tmpTutorialRight.fromArray(target.velocity),dt);
     },
     ensureTutorialDelivery(){
         const q=getTutorialQuest(this.save);if(!isTutorialActive(this.save)||q.stepId!=='sell-supplies'||this.save.player.dockedAt!=='vesper')return;
@@ -419,23 +415,13 @@ export const TutorialRuntimeMethods={
         if(!q||!wreck?.interior||this.activeInstanceId!=='mourning-line')return;
         const obstacles=this.activeFieldObstacles();
         const bay=wreck.interior,rotation=new THREE.Euler(...wreck.rotation),origin=point(wreck.local).add(point(LOCATIONS['mourning-line'].position));
-        const pirates=this.ships.filter(s=>s.tutorialPatrol&&s.hull>0);
-        const visible=p=>pirates.some(ship=>!this.lineBlocked(point(ship.position),p,ship.id));
-        const previous=q.flags.hidingPosition;
-        if(previous&&this.tutorialHidingPositionClear(point(previous),obstacles)&&!visible(point(previous)))return previous;
-        let fallback;
-        // Search the real open hangar rather than assuming its model origin is empty.
-        // This is a one-time mission placement, outside the per-ship flight path.
-        for(const y of [-.7,-.45,0,.45,.7])for(const z of [-.7,-.45,0,.45,.7])for(const x of [0,-.2,.2,-.4,.4,-.6,.6,-.8,.8]){
+        if(this.tutorialHidingPositionClear(point(SURVEY_LOOKOUT),obstacles))
+            return q.flags.hidingPosition=[...SURVEY_LOOKOUT];
+        // Keep a clear fallback if loose debris obstructs the lookout.
+        for(const y of [.7,.45,0,-.45,-.7])for(const z of [-.7,-.45,0,.45,.7])for(const x of [0,-.2,.2,-.4,.4,-.6,.6,-.8,.8]){
             const candidate=new THREE.Vector3(bay.center[0]+bay.halfLength*x,bay.center[1]+bay.halfHeight*y,bay.center[2]+bay.halfWidth*z).multiplyScalar(wreck.scale).applyEuler(rotation).add(origin);
-            if(!this.tutorialHidingPositionClear(candidate,obstacles))continue;
-            fallback??=candidate.toArray();
-            if(visible(candidate))continue;
-            q.flags.hidingPosition=candidate.toArray();return q.flags.hidingPosition;
+            if(this.tutorialHidingPositionClear(candidate,obstacles))return q.flags.hidingPosition=candidate.toArray();
         }
-        // The player can also move deeper into cover than the marker, or fight/escape.
-        if(fallback)q.flags.hidingPosition=fallback;
-        return fallback;
     },
     tutorialFieldTarget(){
         const q=getTutorialQuest(this.save);if(!isTutorialActive(this.save)||this.save.player.systemId!=='helios-verge')return;
@@ -444,7 +430,7 @@ export const TutorialRuntimeMethods={
             const index=s==='carrier-wait'?surveyIds.length-1:Math.min(q.flags.surveyIndex??0,surveyIds.length-1),id=surveyIds[index];
             return {kind:'waypoint',chartFix:true,id:`tutorial-survey-${index}`,position:q.flags['survey-position-'+index]??=(tutorialWreckPoint(id)),name:t('Wreck survey')+' '+(index+1)+'/5',destinationId:'mourning-line'};
         }
-        if(s==='hide-patrol')return {kind:'waypoint',id:'tutorial-hide',position:q.flags.hidingPosition??tutorialWreckPoint('concord-carrier-wreck',true),name:t('CARRIER HANGAR · HIDE'),destinationId:'mourning-line'};
+        if(s==='hide-patrol')return {kind:'waypoint',chartFix:true,id:'tutorial-hide',position:q.flags.hidingPosition??SURVEY_LOOKOUT,name:t('CARRIER HANGAR · HIDE'),destinationId:'mourning-line'};
         const mining=s==='mine-shardbelt';if(!mining&&s!=='salvage-black-box')return;
         const targetId=mining?q.flags.oreTargetId:q.flags.blackBoxDropId??q.flags.blackBoxTargetId;
         const node=(mining?this.asteroids:this.wreckNodes)?.find(n=>n.id===targetId&&n.remaining>0);
@@ -530,7 +516,7 @@ export const TutorialRuntimeMethods={
             if(summary.lessonId==='ship-monitor')return say('ship-monitor','Tap the left monitor to open your ship status.');
             return say(summary.lessonId,summary.detail);
         }
-        if(s==='return-helix'&&p.transponder===false)return say('transponder','The patrol has passed. Turn the transponder ON in the left monitor, hold and release the dark XPDR switch, or press B.');
+        if(s==='return-helix'&&p.transponder===false)return say('transponder','The fleet has passed. Turn the transponder ON in the left monitor, hold and release the dark XPDR switch, or press B.');
         if(['fly-vesper','return-mining','land-mining','return-helix','meet-cairn','deliver-black-box'].includes(s)){
             const id=summary.destinationId,travel=transit(id);if(travel)return travel;
             const location=LOCATIONS[id],surface=distance(p.position,location.position)-location.radius;
@@ -571,10 +557,9 @@ export const TutorialRuntimeMethods={
         }
         if(s==='hide-patrol'){
             if(p.transponder!==false)return say('dark','Turn the transponder OFF in the left monitor, hold and release the green XPDR switch, or press B.');
-            const local=p.position.map((v,i)=>v-LOCATIONS['mourning-line'].position[i]);
-            if(graveyardWreckInteriorAt(local,5)!=='concord-carrier-wreck')return say('cover','Fly into the marked carrier hangar. Its hull will block their sensors.');
+            if(!insideSurveyHangar(p.position))return say('cover','Fly into the marked carrier hangar. Its hull will block their sensors.');
             if(p.throttle>.01||Math.hypot(...p.velocity)>=12)return say('stop','Set thrust to zero inside the hangar.');
-            return say('hidden','Stay hidden while the patrol passes.');
+            return say('hidden','Stay hidden while the fleet passes.');
         }
         if(s==='defeat-raider'&&q.flags.firstRaiderEjected&&!q.flags['defeated-mining-0'])return say('pod','Fly into the escape pod or use your tractor beam.');
         if(['raider-standoff','defeat-raider','rescue-paul','black-box-fight'].includes(s)
@@ -644,16 +629,21 @@ export const TutorialRuntimeMethods={
         }
         if(s==='hide-patrol'){
             if(!q.flags['briefingShown-paul-hide'])this.playTutorialBriefing('paul-hide');
-            const pirates=this.ships.filter(ship=>ship.tutorialEncounter==='patrol'&&ship.hull>0);
-            const local=p.position.map((v,i)=>v-LOCATIONS['mourning-line'].position[i]);
-            const hidden=p.transponder===false&&Math.hypot(...p.velocity)<12&&graveyardWreckInteriorAt(local,5)==='concord-carrier-wreck'&&pirates.every(ship=>this.lineBlocked(point(ship.position),point(p.position),ship.id))&&(this.playerEmissionHeat??0)<40&&!this.utilityActive;
-            if(hidden){q.flags.hiddenSince??=now;
+            const hidden=surveyHidden(this);
+            if(hidden){
+                q.flags.hiddenSince??=now;
+                q.flags.fleetPassAt??=now;
                 for(const [flag,after,line]of hidingConversation)if(!q.flags[flag]&&now-q.flags.hiddenSince>=after){q.flags[flag]=true;this.ui.showPilotLine?.('Paul',t(line),'ally',7000,true);break;}
             }
             else q.flags.hiddenSince=undefined;
-            const killed=Array.from({length:flights.patrol.length},(_,i)=>q.flags[`defeated-patrol-${i}`]).every(Boolean);
-            const escaped=pirates.length>0&&now-(q.flags.encounterStartedAt??now)>25&&pirates.every(ship=>distance(ship.position,p.position)>this.playerStats().radarRange*1.3);
-            if(killed||escaped||hidden&&now-q.flags.hiddenSince>=20){this.ui.setRunInbound?.(null);for(const ship of pirates){ship.hostile=false;ship.targetId=undefined;ship.tutorialPatrolPassed=true;ship.tutorialEnemy=false;ship.holdFire=true;ship.task={kind:'travel'};}this.handleTutorialEvent('patrol-passed');}
+            const killed=q.flags['defeated-screen-0']&&q.flags['defeated-screen-1'];
+            const escaped=now-(q.flags.fleetArrivedAt??now)>25 && distance(p.position,SURVEY_LOOKOUT)>this.playerStats().radarRange*1.3
+                && !this.tutorialFleet?.guards.some(ship=>ship.hull>0 && distance(ship.position,p.position)<=this.playerStats().radarRange*1.3);
+            if(killed||escaped||hidden&&now-q.flags.hiddenSince>=20){
+                this.ui.setRunInbound?.(null);
+                clearSurveyFleet(this,hidden);
+                this.handleTutorialEvent('patrol-passed');
+            }
         }
         if(now<(this.tutorialGuidanceAt??0))return;
         this.tutorialGuidanceAt=now+.2;

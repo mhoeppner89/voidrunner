@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
+import {advanceSurveyFleet,checkpointSurveyFleet,SURVEY_LOOKOUT} from '../../src/game/flagshipFleet.js';
+import {hydrateSave} from '../../src/game/save.js';
 import {tutorialFixture} from '../helpers/tutorial.mjs';
 import {tutorialWreckPoint} from '../../src/game/tutorialRuntime.js';
 import {LOCATIONS,hyperdriveArrivalRadius} from '../../src/game/data.js';
@@ -23,22 +25,95 @@ test('survey coordinates reach the cruiser rescue, and no generic wreck visit co
  for(let i=0;i<3;i++){const marker=session.tutorialFieldTarget();save.player.position=[...marker.position];session.updateTutorialCampaignRuntime();}
  assert.equal(quest.stepId,'rescue-paul');assert.equal(session.ships.filter(s=>s.tutorialEncounter==='rescue').length,3);assert.ok(session.ships.some(s=>s.storyPersonId==='paul'&&s.hullId==='torsas'));assert.ok(!session.ships.some(s=>s.storyPersonId==='rin'));
 });
-test('hiding requires the real carrier interior, transponder off, low speed and blocked sight lines',()=>{
- const {save,quest,session}=tutorialFixture('hide-patrol');save.player.dockedAt=undefined;quest.flags.encounterStartedAt=0;session.ensureTutorialEnemy();assert.equal(session.ships.filter(s=>s.tutorialPatrol).length,3);
- const inside=tutorialWreckPoint('concord-carrier-wreck',true);assert.equal(graveyardWreckInteriorAt(inside.map((v,i)=>v-LOCATIONS['mourning-line'].position[i]),5),'concord-carrier-wreck');save.player.position=inside;save.world.time=1;
- session.updateTutorialCampaignRuntime();assert.equal(quest.flags.hiddenSince,undefined,'transponder alone matters');save.player.transponder=false;session.updateTutorialCampaignRuntime();assert.equal(quest.flags.hiddenSince,undefined,'open sight line still reveals the ship');
- session.lineBlocked=()=>true;session.updateTutorialCampaignRuntime();assert.equal(quest.flags.hiddenSince,1);save.world.time=15;session.updateTutorialCampaignRuntime();assert.equal(quest.stepId,'hide-patrol');save.world.time=22;session.updateTutorialCampaignRuntime();assert.equal(quest.stepId,'return-helix');
-});
-test('defeating the six-ship patrol is a valid alternative to hiding',()=>{const {save,quest,session}=tutorialFixture('hide-patrol');save.player.dockedAt=undefined;for(let i=0;i<6;i++)quest.flags[`defeated-patrol-${i}`]=true;session.updateTutorialCampaignRuntime();assert.equal(quest.stepId,'return-helix');});
+function hideFixture(){
+ const result=tutorialFixture('hide-patrol'),{save,session}=result;
+ Object.assign(save.player,{dockedAt:undefined,position:[...SURVEY_LOOKOUT],transponder:false});
+ session.playerEmissionHeat=session.playerDriveHeat=0;
+ session.ensureTutorialEnemy();
+ return result;
+}
 
-test('carrier hiding uses actual narrow collision surfaces and actual occlusion across different debris seeds',async()=>{
+test('the eight flagship ships pass a cold pilot, resume in formation and leave without combat',()=>{
+ const {session:s,save,quest}=hideFixture(),p=save.player;
+ assert.deepEqual(s.tutorialFleet.ships.map(h=>h.variant).sort(),['barge','demon','demon','ironjaw','kestrel','kestrel','lancer','rookery']);
+ assert.ok(!s.ships.some(h=>h.tutorialEnemy || h.capitalClass),'no capital AI, bay launches or fighter combat on a quiet run');
+ for(const [object,key,value] of [[p,'transponder',true],[p,'velocity',[0,0,12]],[s,'utilityActive',true],[s,'playerEmissionHeat',40],[p,'position',tutorialWreckPoint('concord-carrier-wreck')]]){
+  const before=object[key];object[key]=value;s.updateTutorialCampaignRuntime();assert.equal(quest.flags.hiddenSince,undefined,key);object[key]=before;
+ }
+ s.updateTutorialCampaignRuntime();
+ const start=save.world.time,positions=r=>r.tutorialFleet.ships.map(h=>[...h.position]),initial=positions(s);
+ save.world.time=start+9;advanceSurveyFleet(s);
+ assert.notDeepEqual(positions(s),initial);
+ const resumed=tutorialFixture('hide-patrol',hydrateSave(JSON.parse(JSON.stringify(save))));
+ const r=resumed.session;
+ r.restoreTutorialRuntime();r.restoreTutorialRuntime();
+ assert.deepEqual(positions(r),positions(s));
+ assert.equal(r.ships.filter(h=>h.storyPersonId==='paul').length,1);
+ resumed.save.world.time=start+19;advanceSurveyFleet(r);r.updateTutorialCampaignRuntime();
+ assert.equal(resumed.quest.stepId,'hide-patrol');
+ resumed.save.world.time=start+20;advanceSurveyFleet(r);r.updateTutorialCampaignRuntime();
+ assert.equal(resumed.quest.stepId,'return-helix');
+ assert.equal(r.tutorialFleet.ships.length,8,'the tugs keep moving after Paul gives the all clear');
+ resumed.save.world.time=start+48;advanceSurveyFleet(r);
+ assert.equal(r.tutorialFleet,undefined);
+});
+
+test('firing releases only the two escorts and a checkpoint retains one damaged survivor',()=>{
+ const {session:s,save,quest}=hideFixture();
+ s.updateTutorialCampaignRuntime();
+ const ids=s.tutorialFleet.ships.map(h=>h.id);
+ save.world.time+=3;s.lastPlayerGunAt=save.world.time;s.playerEmissionHeat=95;advanceSurveyFleet(s);
+ assert.equal(quest.flags.hiddenSince,undefined);
+ const [first,other]=s.tutorialFleet.guards;
+ assert.deepEqual([...s.tutorialFleet.guards,...s.tutorialFleet.ships].map(h=>h.id),ids);
+ s.updateTutorialPatrol(first,1/60);
+ assert.equal(first.targetId,'player');assert.equal(s.tutorialMusicContext(),'combat');
+ first.hull=0;other.hull-=17;other.shield=0;other.position[0]+=200;
+ checkpointSurveyFleet(s);
+ const resumed=tutorialFixture('hide-patrol',hydrateSave(JSON.parse(JSON.stringify(save))));
+ const r=resumed.session;r.restoreTutorialRuntime();r.restoreTutorialRuntime();
+ assert.equal(r.tutorialFleet.ships.length,6);
+ assert.equal(r.ships.filter(h=>h.tutorialPatrol).length,1);
+ const [guard]=r.tutorialFleet.guards;
+ assert.equal(guard.id,other.id);assert.equal(guard.hull,other.hull);assert.equal(guard.shield,0);
+ assert.deepEqual(guard.position,other.position);assert.equal(guard.tutorialDetectedUntil,other.tutorialDetectedUntil);
+ guard.hull=0;r.handleTutorialEvent('ship-defeated',guard);r.updateTutorialCampaignRuntime();
+ assert.equal(resumed.quest.stepId,'return-helix');assert.equal(resumed.save.world.surveyScreen,undefined);
+});
+
+test('rushing the fleet sends the main group away, with no second pass after reloading or escaping',()=>{
+ const {session:s,save}=hideFixture();save.player.position=[...s.tutorialFleet.ships[3].position];
+ advanceSurveyFleet(s);checkpointSurveyFleet(s);
+ assert.equal(s.tutorialFleet.guards.length,2);assert.equal(s.tutorialFleet.ships.length,0);
+ const {session:r,save:restored,quest}=tutorialFixture('hide-patrol',hydrateSave(JSON.parse(JSON.stringify(save))));
+ r.restoreTutorialRuntime();assert.equal(r.tutorialFleet.ships.length,0);
+ restored.world.time+=26;restored.player.position[0]+=5000;r.updateTutorialCampaignRuntime();
+ assert.equal(quest.stepId,'return-helix');assert.equal(r.tutorialFleet,undefined);
+ assert.ok(!r.ships.some(h=>h.tutorialEnemy && h.hull>0));
+});
+
+test('the approach and crossing clear the physical wreck and seeded debris',async()=>{
  const {GameSession}=await import('../../src/game/game.js'),{generateGraveyardPieces,generateWreckNodes}=await import('../../src/game/worldData.js'),T=await import('../../vendor/three.module.min.js');
  for(const seed of [1,91,73201]){
-  const {save,quest,session}=tutorialFixture('hide-patrol');save.world.seed=seed;save.player.dockedAt=undefined;save.player.position=tutorialWreckPoint('concord-carrier-wreck');session.activeInstanceId='mourning-line';session.graveyard=generateGraveyardPieces(seed);session.wreckNodes=generateWreckNodes(seed,{},[]);session.obstacleCellSize=256;
+  const {save,quest,session}=hideFixture();save.world.seed=seed;session.graveyard=generateGraveyardPieces(seed);session.wreckNodes=generateWreckNodes(seed,{},[]);session.obstacleCellSize=256;
   for(const method of ['activeFieldObstacles','lineBlocked','forEachObstacleAlongSegment','forEachObstacleInBox'])session[method]=GameSession.prototype[method];
-  session.ensureTutorialEnemy();const hiding=session.ensureTutorialHidePosition();assert.ok(hiding,`seed ${seed} has a hiding spot`);assert.ok(session.tutorialHidingPositionClear(new T.Vector3(...hiding)),`seed ${seed} fits the current player hull`);
-  const pirates=session.ships.filter(s=>s.tutorialPatrol);assert.ok(pirates.every(s=>session.lineBlocked(new T.Vector3(...s.position),new T.Vector3(...hiding),s.id)),`seed ${seed} is hidden behind actual wreck geometry`);
-  save.player.position=hiding;save.player.transponder=false;session.updateTutorialCampaignRuntime();assert.notEqual(quest.flags.hiddenSince,undefined);
+  const hiding=session.ensureTutorialHidePosition(),eye=new T.Vector3(...hiding),start=new T.Vector3(...tutorialWreckPoint('concord-carrier-wreck'));
+  assert.equal(graveyardWreckInteriorAt(hiding.map((v,i)=>v-LOCATIONS['mourning-line'].position[i]),5),'concord-carrier-wreck');
+  assert.ok(session.tutorialHidingPositionClear(eye));assert.ok(!session.lineBlocked(start,eye));
+  save.player.position=hiding;session.updateTutorialCampaignRuntime();
+  const obstacles=session.activeFieldObstacles(),forward=eye.clone().sub(start).normalize();
+  for(const elapsed of [0,5,10,15,20]){
+   save.world.time=quest.flags.hiddenSince+elapsed;advanceSurveyFleet(session);
+   for(const ship of session.tutorialFleet.ships){
+    const pos=new T.Vector3(...ship.position);
+    assert.ok(session.entryPositionClear(pos,obstacles,ship.capitalClass?52:12),ship.variant);
+    assert.ok(!session.lineBlocked(eye,pos),ship.variant);
+    if(elapsed===10 && ship.capitalClass){
+     assert.ok(eye.distanceTo(pos)>500 && eye.distanceTo(pos)<900);
+     assert.ok(forward.angleTo(pos.sub(eye))<Math.PI/8,'visible on the approach heading');
+    }
+   }
+  }
  }
 });
 

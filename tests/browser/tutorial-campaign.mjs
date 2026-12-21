@@ -84,8 +84,8 @@ for(const [name,engine,device,invitePaul] of profiles){
     for(const wing of reserve)r.damageShip(wing,100000,'player',wing.position);
    }
    r.updateTutorialCampaignRuntime();c.step('talk-paul');r.ui.openStoryAdventure('Paul','Thank you','ally','tutorial-paul-rescue');c.finish();c.step('survey-carrier');
-   for(let i=0;i<2;i++){const marker=r.tutorialFieldTarget();r.save.player.position.splice(0,3,...marker.position);r.updateActiveInstance(true);r.updateTutorialCampaignRuntime();}c.step('carrier-wait');r.save.world.time+=11;r.updateTutorialCampaignRuntime();c.step('hide-patrol');c.paint();return {paulHull:paul.hull,patrol:r.ships.filter(s=>s.tutorialPatrol&&s.hull>0).length,minersInCargo:miners.length};
-  });await page.screenshot({path:`${output}/${name}-carrier-patrol.png`});
+   for(let i=0;i<2;i++){const marker=r.tutorialFieldTarget();r.save.player.position.splice(0,3,...marker.position);r.updateActiveInstance(true);r.updateTutorialCampaignRuntime();}c.step('carrier-wait');r.save.world.time+=11;r.updateTutorialCampaignRuntime();c.step('hide-patrol');c.paint();return {paulHull:paul.hull,fleet:r.tutorialFleet.ships.length,minersInCargo:miners.length};
+  });assert.equal(survey.fleet,8);await page.screenshot({path:`${output}/${name}-carrier-fleet.png`});
   if(process.env.VR_TUTORIAL_FLIGHT_ONLY){assert.deepEqual(errors,[]);console.log(name,'mining fight and PDC survey launch passed');continue;}
   const hiding=await page.evaluate(async()=>{
    const r=__VOID_PRIVATEER__.getRuntime(),c=tutorialCheck,T=await import('/vendor/three.module.min.js'),{tutorialWreckPoint}=await import('/src/game/tutorialRuntime.js');const goal=r.ensureTutorialHidePosition()??tutorialWreckPoint('concord-carrier-wreck',true),p=r.save.player;

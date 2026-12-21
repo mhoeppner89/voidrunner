@@ -2354,17 +2354,17 @@ export const voiceManifest = {
   },
   "paul.adventuredialogues.paul-hide.nodes.cover.text": {
     "file": "assets/audio/voice/de/paul/adventuredialogues.paul-hide.nodes.cover.text.mp3",
-    "hash": "c4632ca99c96ed3e907e9bbae60548b78093de23bbddc3bdf3d8ea2c6b64db7d",
-    "text": "Flieg dann in den markierten Trägerhangar. Nimm den Schub ganz zurück und feuere nicht. Die Wrackhülle blockiert ihre Sensoren. Ohne Antrieb und Waffen bleiben wir unauffällig.",
-    "duration": 10.449,
+    "hash": "34b57de9dcaba19da002b1e953fb79097e42204000f5515c1d784985eeaf08df",
+    "text": "Flieg in den markierten Hangar und nimm den Schub ganz raus. Nicht feuern. Der Rumpf schirmt uns ab. Schau durch die Öffnung auf der anderen Seite. Da müssen sie vorbei.",
+    "duration": 9.090625,
     "speaker": "paul",
     "context": "radio"
   },
   "paul.adventuredialogues.paul-hide.nodes.transponder.text": {
     "file": "assets/audio/voice/de/paul/adventuredialogues.paul-hide.nodes.transponder.text.mp3",
-    "hash": "2e45355bfd57e32135ef2775f21a607ec26024b1cd0733e48b5dab018a089c33",
-    "text": "Mist! Fünf Piraten, da haben wir keine Chance. Zeit abzutauchen. Leuchtet XPDR am Armaturenbrett grün? Dann sendest du noch. Schalte ihn aus, damit er erlischt. Im Schiffsmonitor steht vor dem Umschalten TRANSPONDER AN. Ohne Transponder senden wir keine Identität und tauchen aus weiter Entfernung nicht auf ihrem Radar auf.",
-    "duration": 22.728,
+    "hash": "11307962534f8b33723134daee965b88e1531b7938a63f4ad84481ca3b28863c",
+    "text": "Mist. Eine Fregatte und zwei Korvetten. Schalt den Transponder aus, bevor sie uns orten. Siehst du den grünen XPDR-Schalter? Solange der leuchtet und im Schiffsmonitor TRANSPONDER AN steht, sendest du deine Kennung.",
+    "duration": 12.669417,
     "speaker": "paul",
     "context": "radio"
   },
@@ -2730,9 +2730,9 @@ export const voiceManifest = {
   },
   "paul.tutorialruntime.hidingconversation.hidememory": {
     "file": "assets/audio/voice/de/paul/tutorialruntime.hidingconversation.hidememory.mp3",
-    "hash": "b58ddac497778e4307ff4f44eba1c379f40e7385b8b553f1cac99c4a70315b05",
-    "text": "Hier drin war früher sicher viel los.",
-    "duration": 2.351042,
+    "hash": "466f987ac7d4070ba77da01c049a215c676f8ca4a2e6147a010f04c2b176de8c",
+    "text": "Die haben zwei Schlepper dabei. Was wollen die hier wegschaffen?",
+    "duration": 3.369792,
     "speaker": "paul",
     "context": "radio"
   },

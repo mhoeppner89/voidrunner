@@ -2354,17 +2354,17 @@ export const voiceManifest = {
   },
   "paul.adventuredialogues.paul-hide.nodes.cover.text": {
     "file": "assets/audio/voice/en/paul/adventuredialogues.paul-hide.nodes.cover.text.mp3",
-    "hash": "b0a9bea73db54e31c2f437f4fa57c5c1a8dbf53de5e003b13020a9b858c4f024",
-    "text": "Then fly into the marked carrier hangar. Set thrust to zero and do not fire. The wreck blocks their sensors; without engines or weapons, we stay inconspicuous.",
-    "duration": 11.650625,
+    "hash": "2ff029d5666abad70cc89f1e1de8824757e6ff699f84dc12e3b0c5422c6852b3",
+    "text": "Get inside the marked hangar and cut your thrust. Hold your fire. The hull will shield us. Look out the far side. They’ll pass right in front of us.",
+    "duration": 8.8555,
     "speaker": "paul",
     "context": "radio"
   },
   "paul.adventuredialogues.paul-hide.nodes.transponder.text": {
     "file": "assets/audio/voice/en/paul/adventuredialogues.paul-hide.nodes.transponder.text.mp3",
-    "hash": "f6909dc75bdabdbb829621d907cf8c58aaa5a708680157427f5ba35f0ff325e5",
-    "text": "Damn! Five pirates; we do not stand a chance. Time to disappear. See that green XPDR switch on the dash? If it’s lit, you’re still broadcasting. Switch it off to go dark. The ship monitor reads TRANSPONDER ON while you’re broadcasting. Without a transponder we send no identity signal and will not show up on their radar from far away.",
-    "duration": 23.771458,
+    "hash": "cda1ca6a8d3a321cb401583f5a0a05ee17e20c351106203429212ddb0bba7836",
+    "text": "Damn. A frigate and two corvettes. Kill your transponder before they pick us up. See the green XPDR switch? While it’s lit and the ship monitor reads TRANSPONDER ON, you’re broadcasting your ID.",
+    "duration": 13.139583,
     "speaker": "paul",
     "context": "radio"
   },
@@ -2730,9 +2730,9 @@ export const voiceManifest = {
   },
   "paul.tutorialruntime.hidingconversation.hidememory": {
     "file": "assets/audio/voice/en/paul/tutorialruntime.hidingconversation.hidememory.mp3",
-    "hash": "a3963303de97e6962ddd1a742bf601cca0ccb2c403f9651d89266260871ecdcf",
-    "text": "This hangar must have been busy once.",
-    "duration": 2.272667,
+    "hash": "d4f2a32586a6f47973cea7bd1eb8e6e2fb4bed1b65fcdf89b4f33c47210f2d54",
+    "text": "They brought two tugs. What are they here to haul away?",
+    "duration": 3.369792,
     "speaker": "paul",
     "context": "radio"
   },

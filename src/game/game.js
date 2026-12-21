@@ -1,3 +1,4 @@
+import {advanceSurveyFleet,checkpointSurveyFleet,clearSurveyFleet,insideSurveyHangar} from './flagshipFleet.js';
 import {locationCharted, locationTargetable, resolveLocationId, targetIdsForSystem} from './locationTargets.js';
 import {beginLootStep, placePickup, placeWreck} from './lootSeparation.js';
 import {launchCargo, pickupReady, stepLaunch} from './pickupLaunch.js';
@@ -1639,6 +1640,7 @@ export class GameSession extends FieldCollision {
             checkpointBattle(this);
             checkpointEjections(this);
             this.checkpointStory();
+            if(this.tutorialFleet)checkpointSurveyFleet(this);
             checkpointFrigateEncounter(this);
             checkpointFlak(this);
             this.snapshotDistressActors(this.save.world.distress?.active);
@@ -1734,6 +1736,7 @@ export class GameSession extends FieldCollision {
         this.updateTravelAI(ship, dt);
     }
     removeTutorialActors() {
+        if(this.tutorialFleet)clearSurveyFleet(this);
         const removedIds = new Set(this.ships.filter((ship) => ship.tutorialCompanion || ship.tutorialEnemy).map((ship) => ship.id));
         if (!removedIds.size)
             return;
@@ -3513,6 +3516,7 @@ export class GameSession extends FieldCollision {
         // position for the frame against the environment.
         this.resolveShipContacts();
         this.updatePlayerWeapons(dt, actions);
+        if(this.tutorialFleet)advanceSurveyFleet(this);
         this.updatePdcDrones(dt);
         updateNpcDrones(this,dt);
         this.updateProjectiles(dt);
@@ -5616,6 +5620,7 @@ export class GameSession extends FieldCollision {
             this.renderer.spawnMuzzleFlash(anchorX, anchorY, anchorZ, launcher.id === 'torpedo' ? 0xffa65e : 0xff7a42);
         }
         if(actualFired && this.storyGroup)this.storyUnderFire();
+        if(actualFired && this.tutorialFleet)this.tutorialFleet.fired=true;
         if(!actualFired){this.setOwnMonitorStatus(t('CAPACITOR LOW'), undefined, t('LOW ENERGY'));return;}
         if (mode === 'alternating') {
             const firedIndex = magazines.findIndex(entry=>entry.mount.id===firing[0].mount.id);
@@ -7728,6 +7733,7 @@ export class GameSession extends FieldCollision {
         delete this.save.world.ejections;
         for (const ship of this.ships) this.checkpointCorvette(ship);
         checkpointCrew(this);
+        if(this.tutorialFleet)clearSurveyFleet(this);
         this.ships.length = 0;
         this.capitalSpawnedHomes.clear();
         this.warnedGuardHome=undefined;
@@ -16850,7 +16856,7 @@ export class GameSession extends FieldCollision {
         // Let the first two flight draws finish before distant traffic shares the link.
         const allowDistantPrefetch = dt > 0 && !this.launchPreparing && this.renderFrameCount - this.flightStartFrame >= 2;
         this.renderer.surveyMissions = this.save.activeMissions;
-        this.renderer.syncShips(this.ships, alpha, arrivalTime, dt, this.deckWeather, allowDistantPrefetch);
+        this.renderer.syncShips(this.ships, alpha, arrivalTime, dt, this.deckWeather, allowDistantPrefetch, this.tutorialFleet?.ships);
         this.renderer.syncDistressBeacons?.(this.distressBeaconView());
         this.renderer.syncDistressPocket?.(this.distressPocketView(),dt);
         this.renderer.syncProjectiles(this.projectiles, this.projStore, alpha);
@@ -17099,7 +17105,12 @@ export class GameSession extends FieldCollision {
                             : distressText(['ANFLIEGEN FÜR KONTAKT','APPROACH TO MAKE CONTACT']);
                     hudTarget={kind:'waypoint',name:target.name,subtitle:distressText(escorting?['GELEITSCHUTZ','ESCORT']:['NOTRUF','DISTRESS SIGNAL']),distance,objectKind:'waypoint',distress:true,readout,...screen};
                 }
-                else hudTarget={kind:'waypoint',chartFix:target.chartFix,name:target.name,subtitle:t('SURVEY WAYPOINT'),distance,objectKind:'waypoint',readout:t(this.tutorialSummary()?.stepId==='hide-patrol'?(distance<100?'HOLD POSITION':'ENTER HANGAR'):distance>SURVEY_JUMP_MIN_DISTANCE?'ACTIVATE HYPERDRIVE':'WITHIN 100 KM'),...screen};
+                else {
+                    const readout=target.id==='tutorial-hide'
+                        ? (insideSurveyHangar(this.save.player.position)?'HOLD POSITION':'ENTER HANGAR')
+                        : (distance>SURVEY_JUMP_MIN_DISTANCE?'ACTIVATE HYPERDRIVE':'WITHIN 100 KM');
+                    hudTarget={kind:'waypoint',chartFix:target.chartFix,name:target.name,subtitle:t('SURVEY WAYPOINT'),distance,objectKind:'waypoint',readout:t(readout),...screen};
+                }
             }
             else if (target.kind === 'gate') {
                 const found = this.raceGateById(target.id);

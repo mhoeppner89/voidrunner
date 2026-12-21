@@ -16,6 +16,7 @@ import {formation, startBattle, tickBattle, tickRaidReserve} from '../../src/gam
 import {warrantPlan} from '../../src/game/warrantPlan.js';
 import {takeShipJumpArrival} from '../../src/game/jumpArrival.js';
 import {driveRecoveryRemaining,updateLocalPursuit} from '../../src/game/combatTravel.js';
+import {advanceSurveyFleet,SURVEY_LOOKOUT} from '../../src/game/flagshipFleet.js';
 import {getTutorialQuest} from '../../src/game/tutorialCampaign.js';
 
 function flight(tutorial = false) {
@@ -117,7 +118,7 @@ test('fresh hostile contacts enter in radar with a drive cue and stronger fitted
         check(s,kind);
         assert.equal(driveRecoveryRemaining(s),30,kind);
     }
-    for (const step of ['defeat-raider','rescue-paul','black-box-fight','hide-patrol']) {
+    for (const step of ['defeat-raider','rescue-paul','black-box-fight']) {
         const s=flight(true);
         s.activeInstanceId='mourning-line';
         getTutorialQuest(s.save).stepId=step;
@@ -308,32 +309,27 @@ test('a jump fix expires after eighteen flight seconds without a sighting',()=>{
     assert.deepEqual(h.lastResolvedPlayer,last);
 });
 
-test('Redwake reinforcements pursue a broadcasting pilot while the opening patrol can be evaded',()=>{
+test('survey escorts need a visible signature after the grace period and break pursuit in the hangar',()=>{
     const s=flight(true),{player,world}=s.save,q=getTutorialQuest(s.save);
     s.activeInstanceId='mourning-line';
     q.stepId='hide-patrol';
+    player.position=[...SURVEY_LOOKOUT];player.transponder=true;
     s.ensureTutorialEnemy();
-    const patrol=s.ships.filter(h=>h.tutorialPatrol);
-    assert.ok(patrol.every(h=>!h.targetId));
-    for(const h of patrol.slice(0,2)){
-        h.hull=0;
-        q.flags['defeated-patrol-'+h.tutorialIndex]=true;
-    }
-    s.ensureTutorialEnemy();
-    world.time+=5;
-    s.ensureTutorialEnemy();
-    const reserve=s.ships.filter(h=>h.tutorialPatrol&&h.tutorialIndex>=3);
-    assert.equal(reserve.length,3);
     s.lineBlocked=()=>false;
-    player.transponder=true;
-    s.updateTutorialPatrol(reserve[0],1/60);
-    assert.equal(reserve[0].targetId,'player');
-    assert.ok(reserve[0].burning);
-    player.transponder=false;
+    world.time+=19;advanceSurveyFleet(s);assert.equal(s.tutorialFleet.guards.length,0);
     s.lineBlocked=()=>true;
-    s.updateTutorialPatrol(reserve[1],1/60);
-    assert.equal(reserve[1].targetId,undefined);
-    assert.equal(reserve[1].holdFire,true);
+    world.time+=2;advanceSurveyFleet(s);assert.equal(s.tutorialFleet.guards.length,0);
+    s.lineBlocked=()=>false;
+    world.time++;advanceSurveyFleet(s);
+    assert.equal(s.tutorialFleet.guards.length,2);
+    const [guard]=s.tutorialFleet.guards;
+    assert.ok(!takeShipJumpArrival(guard,world.time),'the escort is already in flight');
+    s.updateTutorialPatrol(guard,1/60);
+    assert.equal(guard.targetId,'player');
+    player.transponder=false;
+    s.updateTutorialCampaignRuntime();
+    s.updateTutorialPatrol(guard,1/60);
+    assert.equal(guard.targetId,undefined);assert.equal(guard.holdFire,true);
 });
 
 function arrivalRenderer(s) {
@@ -347,6 +343,37 @@ function arrivalRenderer(s) {
         createShipMesh:h=>Object.assign(new Group(),{userData:{variant:h.variant}}),
     });
 }
+
+test('the Redwake playtest stages the carrier approach and a real shot interrupts hiding',async()=>{
+    const {createCombatStart,scenes,isolateCombat,stageCombat}=await import('../../src/game/combatScenes.js');
+    const start=createCombatStart(scenes.find(d=>d.id==='redwake'),718);
+    const s=career(start.save),{player}=s.save,q=getTutorialQuest(s.save);
+    isolateCombat(s,start);stageCombat(s,start);
+    assert.equal(player.currentTargetId,'tutorial-hide');
+    assert.equal(player.navTargetId,'mourning-line');
+    assert.equal(s.tutorialFleet.ships.length,8);
+    const r=arrivalRenderer(s);
+    const sync=()=>r.syncShips(s.tutorialFleet.guards,-1,s.save.world.time,0,undefined,false,s.tutorialFleet.ships);
+    sync();
+    const before=new Map(r.shipMeshes);
+    assert.equal(before.size,8);
+    player.position=[...q.flags.hidingPosition];player.transponder=false;
+    s.updateTutorialCampaignRuntime();assert.notEqual(q.flags.hiddenSince,undefined);
+    for(let i=0;i<120;i++)s.updateSimulation(1/60,{throttleSet:0,fire:i===0});
+    s.updateTutorialCampaignRuntime();
+    assert.equal(q.flags.hiddenSince,undefined,'the burst is remembered after its heat fades');
+    assert.equal(s.tutorialMusicContext(),'combat');
+    assert.equal(s.tutorialFleet.guards.length,2);
+    assert.equal(s.tutorialFleet.ships.length,6);
+    sync();
+    assert.equal(r.shipMeshes.size,8);
+    for(const [id,mesh] of before)assert.equal(r.shipMeshes.get(id),mesh,'same mesh when splitting off');
+    assert.equal(r.effects.length,0,'no second jump');
+    for(let i=0;i<180;i++)s.updateSimulation(1/60,{throttleSet:0});
+    s.updateTutorialCampaignRuntime();s.updateSimulation(1/60,{throttleSet:0});
+    assert.equal(s.tutorialMusicContext(),'stealth');
+    assert.ok(s.tutorialFleet.guards.every(h=>h.holdFire && !h.targetId));
+});
 
 test('each career jump creates a shared arrival flash even outside the first camera view', () => {
     const s=flight();

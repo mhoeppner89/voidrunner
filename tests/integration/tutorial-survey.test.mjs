@@ -89,7 +89,7 @@ test('hidden Paul chatter is spaced, one-off, and the post-patrol briefing opens
  const shown=[];s.ui.showStoryLine=(...args)=>shown.push(args);s.hostilesVisibleNear=()=>true;s.playTutorialBriefing=GameSession.prototype.playTutorialBriefing;const start=save.world.time;
  assert.equal(s.tutorialMusicContext(),'stealth');
  for(const elapsed of [0,1,6,7,8,13,14,15,19]){save.world.time=start+elapsed;s.updateTutorialCampaignRuntime();}
- const chatter=lines.filter(l=>l[0]==='Paul');assert.equal(chatter.length,3);assert.match(chatter[1][1],/hangar/);assert.match(chatter[2][1],/Thanks/);
+ const chatter=lines.filter(l=>l[0]==='Paul');assert.equal(chatter.length,3);assert.match(chatter[1][1],/two tugs/);assert.match(chatter[2][1],/Thanks/);
  save.world.time=start+21;s.updateTutorialCampaignRuntime();assert.equal(quest.stepId,'return-helix');assert.equal(s.tutorialMusicContext(),undefined);assert.equal(shown.at(-1)[3],'tutorial-paul-clear');assert.ok(quest.flags['briefingShown-paul-clear']);
  const count=shown.length;s.updateTutorialCampaignRuntime();assert.equal(shown.length,count);
 });
@@ -116,6 +116,7 @@ test('both languages explain genuine transponder controls and station access mat
   const controls=Object.entries(DE_CATALOG).filter(([en])=>en.includes('XPDR switch, or press B.'));
   assert.equal(controls.length,2);
   for(const [en,de] of controls){const line=language==='en'?en:de;assert.match(line,/gedrückt|hold/i);assert.match(line,/\bB\b/);}
+  assert.match(hide,language==='de'?/Fregatte und zwei Korvetten/:/frigate and two corvettes/);
   assert.match(hide,/TRANSPONDER (AN|ON)/);assert.match(clear,/TRANSPONDER (AUS|OFF)/);assert.match(clear,/Patrouillen|patrols/);assert.match(clear,/mit oder ohne|with or without/);
  }
  const {session:s}=tutorialFixture();for(const location of Object.values(LOCATIONS).filter(l=>l.kind==='station'))assert.notEqual(s.darkDockPolicy(location.id),'deny',location.id);assert.equal(s.darkDockPolicy('helix'),'syndicate');
@@ -142,7 +143,13 @@ test('SV-12 keeps its authored dimensions, spin axis, HUD range and pooled jets'
     assert.ok(marker.chartFix);
     assert.equal(requests.mock.callCount(),0,'chart fixes use only HUD and radar');
     assert.equal(view.missionMarker,undefined);
-    view.setMissionMarker({kind:'waypoint',id:'tutorial-hide',position:marker.position});
+    const hide=tutorialFixture('hide-patrol').session.tutorialFieldTarget();
+    assert.equal(hide.id,'tutorial-hide');
+    view.setMissionMarker(hide);
+    syncSurveyMarkers(view);
+    assert.ok(hide.chartFix);
+    assert.equal(requests.mock.callCount(),0,'no satellite in the hangar sightline');
+    view.setMissionMarker({kind:'waypoint',id:'survey-probe',position:marker.position});
     view.camera.position.fromArray(LOCATIONS.vesper.position);
     syncSurveyMarkers(view);
     const batch = view.surveyMarkers;

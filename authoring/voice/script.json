@@ -7743,17 +7743,17 @@
         "key": "paul-hide.nodes.cover.text"
       },
       "text": {
-        "de": "Flieg dann in den markierten Trägerhangar. Nimm den Schub ganz zurück und feuere nicht. Die Wrackhülle blockiert ihre Sensoren. Ohne Antrieb und Waffen bleiben wir unauffällig.",
-        "en": "Then fly into the marked carrier hangar. Set thrust to zero and do not fire. The wreck blocks their sensors; without engines or weapons, we stay inconspicuous."
+        "de": "Flieg in den markierten Hangar und nimm den Schub ganz raus. Nicht feuern. Der Rumpf schirmt uns ab. Schau durch die Öffnung auf der anderen Seite. Da müssen sie vorbei.",
+        "en": "Get inside the marked hangar and cut your thrust. Hold your fire. The hull will shield us. Look out the far side. They’ll pass right in front of us."
       },
       "hash": {
-        "de": "c4632ca99c96ed3e907e9bbae60548b78093de23bbddc3bdf3d8ea2c6b64db7d",
-        "en": "b0a9bea73db54e31c2f437f4fa57c5c1a8dbf53de5e003b13020a9b858c4f024"
+        "de": "34b57de9dcaba19da002b1e953fb79097e42204000f5515c1d784985eeaf08df",
+        "en": "2ff029d5666abad70cc89f1e1de8824757e6ff699f84dc12e3b0c5422c6852b3"
       },
       "flags": [],
       "spoken": {
-        "de": "Flieg dann in den markierten Trägerhangar. Nimm den Schub ganz zurück und feuere nicht. Die Wrackhülle blockiert ihre Sensoren. Ohne Antrieb und Waffen bleiben wir unauffällig.",
-        "en": "Then fly into the marked carrier hangar. Set thrust to zero and do not fire. The wreck blocks their sensors; without engines or weapons, we stay inconspicuous."
+        "de": "Flieg in den markierten Hangar und nimm den Schub ganz raus. Nicht feuern. Der Rumpf schirmt uns ab. Schau durch die Öffnung auf der anderen Seite. Da müssen sie vorbei.",
+        "en": "Get inside the marked hangar and cut your thrust. Hold your fire. The hull will shield us. Look out the far side. They’ll pass right in front of us."
       }
     },
     {
@@ -7766,19 +7766,17 @@
         "key": "paul-hide.nodes.transponder.text"
       },
       "text": {
-        "de": "Mist! Fünf Piraten, da haben wir keine Chance. Zeit abzutauchen. Leuchtet XPDR am Armaturenbrett grün? Dann sendest du noch. Schalte ihn aus, damit er erlischt. Im Schiffsmonitor steht vor dem Umschalten TRANSPONDER AN. Ohne Transponder senden wir keine Identität und tauchen aus weiter Entfernung nicht auf ihrem Radar auf.",
-        "en": "Damn! Five pirates; we do not stand a chance. Time to disappear. See that green XPDR switch on the dash? If it’s lit, you’re still broadcasting. Switch it off to go dark. The ship monitor reads TRANSPONDER ON while you’re broadcasting. Without a transponder we send no identity signal and will not show up on their radar from far away."
+        "de": "Mist. Eine Fregatte und zwei Korvetten. Schalt den Transponder aus, bevor sie uns orten. Siehst du den grünen XPDR-Schalter? Solange der leuchtet und im Schiffsmonitor TRANSPONDER AN steht, sendest du deine Kennung.",
+        "en": "Damn. A frigate and two corvettes. Kill your transponder before they pick us up. See the green XPDR switch? While it’s lit and the ship monitor reads TRANSPONDER ON, you’re broadcasting your ID."
       },
       "hash": {
-        "de": "2e45355bfd57e32135ef2775f21a607ec26024b1cd0733e48b5dab018a089c33",
-        "en": "f6909dc75bdabdbb829621d907cf8c58aaa5a708680157427f5ba35f0ff325e5"
+        "de": "11307962534f8b33723134daee965b88e1531b7938a63f4ad84481ca3b28863c",
+        "en": "cda1ca6a8d3a321cb401583f5a0a05ee17e20c351106203429212ddb0bba7836"
       },
-      "flags": [
-        "long-tutorial"
-      ],
+      "flags": [],
       "spoken": {
-        "de": "Mist! Fünf Piraten, da haben wir keine Chance. Zeit abzutauchen. Leuchtet Transponder am Armaturenbrett grün? Dann sendest du noch. Schalte ihn aus, damit er erlischt. Im Schiffsmonitor steht vor dem Umschalten Transponder an. Ohne Transponder senden wir keine Identität und tauchen aus weiter Entfernung nicht auf ihrem Radar auf.",
-        "en": "Damn! Five pirates; we do not stand a chance. Time to disappear. See that green Transponder switch on the dash? If it’s lit, you’re still broadcasting. Switch it off to go dark. The ship monitor reads Transponder on while you’re broadcasting. Without a transponder we send no identity signal and will not show up on their radar from far away."
+        "de": "Mist. Eine Fregatte und zwei Korvetten. Schalt den Transponder aus, bevor sie uns orten. Siehst du den grünen Transponder-Schalter? Solange der leuchtet und im Schiffsmonitor Transponder an steht, sendest du deine Kennung.",
+        "en": "Damn. A frigate and two corvettes. Kill your transponder before they pick us up. See the green Transponder switch? While it’s lit and the ship monitor reads Transponder on, you’re broadcasting your ID."
       }
     },
     {
@@ -8826,17 +8824,17 @@
         "key": "hidingConversation.hideMemory"
       },
       "text": {
-        "en": "This hangar must have been busy once.",
-        "de": "Hier drin war früher sicher viel los."
+        "en": "They brought two tugs. What are they here to haul away?",
+        "de": "Die haben zwei Schlepper dabei. Was wollen die hier wegschaffen?"
       },
       "hash": {
-        "en": "a3963303de97e6962ddd1a742bf601cca0ccb2c403f9651d89266260871ecdcf",
-        "de": "b58ddac497778e4307ff4f44eba1c379f40e7385b8b553f1cac99c4a70315b05"
+        "en": "d4f2a32586a6f47973cea7bd1eb8e6e2fb4bed1b65fcdf89b4f33c47210f2d54",
+        "de": "466f987ac7d4070ba77da01c049a215c676f8ca4a2e6147a010f04c2b176de8c"
       },
       "flags": [],
       "spoken": {
-        "de": "Hier drin war früher sicher viel los.",
-        "en": "This hangar must have been busy once."
+        "de": "Die haben zwei Schlepper dabei. Was wollen die hier wegschaffen?",
+        "en": "They brought two tugs. What are they here to haul away?"
       }
     },
     {
@@ -9004,12 +9002,12 @@
         "key": "tutorialFlightGuidance.hidden"
       },
       "text": {
-        "en": "Stay hidden while the patrol passes.",
-        "de": "Bleib im Versteck, bis die Patrouille vorbei ist."
+        "en": "Stay hidden while the fleet passes.",
+        "de": "Bleib im Versteck, bis die Flotte vorbei ist."
       },
       "hash": {
-        "en": "ca947ae10de9917891132538d9ed3a0779c39ee8034696a886ccd75616854892",
-        "de": "4211cdf2fe36b38881d5475ba1a4146d753bfddb543fa77aefa7b1539bcd4acc"
+        "en": "a18db4548052331402c2154aeca122de262afb2a6879e2408bd4a74aa8b63e39",
+        "de": "3b51e86c1cec62972904f56d5f5c8801b0b133f99214c589035aee7abd0841de"
       },
       "flags": [],
       "silent": true,
@@ -9176,12 +9174,12 @@
         "key": "tutorialFlightGuidance.transponder"
       },
       "text": {
-        "en": "The patrol has passed. Turn the transponder ON in the left monitor, hold and release the dark XPDR switch, or press B.",
-        "de": "Die Patrouille ist vorbei. Schalte im linken Monitor den Transponder EIN, halte den dunklen XPDR-Schalter kurz gedrückt und lass los oder drücke B."
+        "en": "The fleet has passed. Turn the transponder ON in the left monitor, hold and release the dark XPDR switch, or press B.",
+        "de": "Die Flotte ist vorbei. Schalte im linken Monitor den Transponder EIN, halte den dunklen XPDR-Schalter kurz gedrückt und lass los oder drücke B."
       },
       "hash": {
-        "en": "2fcfdf4d9cb3f65768de1bf82e54ba6c16668532b68306942a78be80f2795bc7",
-        "de": "9118d2e7bffce1af2823411476c280c076ea864e1a28715cbf5b381ebb1e3533"
+        "en": "949faa0044719868c26c4e6181688404b66148dc0b233ea370f5e39fffba6e64",
+        "de": "45851c0f2a0525fa7c4d1633c431cfd82c061259a68723426c4ed180af747e10"
       },
       "flags": [],
       "silent": true,

@@ -95,11 +95,40 @@ for(const [name,engine,device]of [['desktop',chromium,{viewport:{width:1440,heig
    else{await page.locator('.cockpit-screen-own .screen-bars').tap();await press(page.locator('[data-ship-section="flight"]'));await press(page.locator('[data-ui-command="transponder-toggle"]'));await press(page.locator('[data-ui-command="close-ship"]'));await page.evaluate(()=>survey.frame());}
   };
   await toggle();assert.equal(await page.evaluate(()=>__VOID_PRIVATEER__.getRuntime().save.player.transponder),false);
-  const hiding=await page.evaluate(()=>{const r=__VOID_PRIVATEER__.getRuntime(),p=r.save.player,goal=r.ensureTutorialHidePosition();if(!goal)throw Error('No cover position');survey.aim(goal,r.tutorialFieldTarget().position.map((v,i)=>v+(i===2?-100:0)));p.velocity.fill(0);p.throttle=0;r.playerEmissionHeat=0;r.utilityActive=false;survey.tick(1.1);const q=r.save.quests.find(q=>q.id==='the-spare-key');return{hidden:q.flags.hiddenSince!==undefined,clear:r.tutorialHidingPositionClear(new surveyT.Vector3(...goal)),context:r.tutorialMusicContext(),audio:r.audio.currentContext};});
+  const hiding=await page.evaluate(()=>{
+   const r=__VOID_PRIVATEER__.getRuntime(),p=r.save.player,goal=r.ensureTutorialHidePosition(),q=r.save.quests.find(q=>q.id==='the-spare-key');
+   if(!goal)throw Error('No cover position');
+   // Keep the approach heading through the hangar. Do not aim at the fleet.
+   const fix=q.flags['survey-position-4'];
+   // Stop just short of the fix, where a physical survey probe would fill the view.
+   const stop=new surveyT.Vector3(...fix).sub(new surveyT.Vector3(...goal)).setLength(9).add(new surveyT.Vector3(...goal));
+   survey.aim(stop.toArray(),goal);r.playerEmissionHeat=0;r.utilityActive=false;survey.tick(1.1);
+   if(r.renderer.missionMarker||!r.buildHudModel().target?.chartFix)throw Error('The hangar needs a HUD-only marker');
+   return{hidden:q.flags.hiddenSince!==undefined,clear:r.tutorialHidingPositionClear(new surveyT.Vector3(...goal)),context:r.tutorialMusicContext(),audio:r.audio.currentContext};
+  });
   assert.ok(hiding.hidden&&hiding.clear);assert.equal(hiding.context,'stealth');assert.equal(hiding.audio,'stealth');report.push(hiding);await page.screenshot({path:`${out}/${name}-hidden.png`});
-  await page.evaluate(()=>survey.tick(20.5));assert.equal(await page.evaluate(()=>__VOID_PRIVATEER__.getRuntime().tutorialSummary().stepId),'return-helix');await lesson('paul-clear');
+  const crossing=await page.evaluate(async()=>{
+   const r=__VOID_PRIVATEER__.getRuntime(),v=r.renderer;
+   survey.tick(8);
+   await Promise.all([...v.glbShipLoading.values()]);
+   // The fixed-step clock skipped eight seconds of presentation. Let the
+   // model swaps and arrival fades finish before checking the actual view.
+   for(let i=0;i<13;i++)r.syncRender(.1,performance.now());
+   survey.frame();
+   const fleet=r.tutorialFleet.ships,eye=new surveyT.Vector3(...r.save.player.position);
+   const capitals=fleet.filter(s=>s.capitalClass).map(s=>{
+    const mesh=v.shipMeshes.get(s.id),point=new surveyT.Vector3(...s.position);
+    return{variant:s.variant,distance:eye.distanceTo(point),rendered:!!mesh?.visible&&!!mesh.userData.glb&&mesh.userData.entryCoverage===1&&v.projectToScreen(mesh.position).visible,clear:!r.lineBlocked(eye,point)};
+   });
+   return{count:fleet.length,guards:r.tutorialFleet.guards.length,capitals};
+  });
+  report.push(crossing);await page.screenshot({path:`${out}/${name}-fleet.png`});
+  assert.equal(crossing.count,8);assert.equal(crossing.guards,0);
+  assert.deepEqual(crossing.capitals.map(c=>c.variant).sort(),['barge','ironjaw','rookery']);
+  assert.ok(crossing.capitals.filter(c=>c.distance>500&&c.rendered&&c.clear).length>=2,JSON.stringify(crossing));
+  await page.evaluate(()=>survey.tick(12.5));assert.equal(await page.evaluate(()=>__VOID_PRIVATEER__.getRuntime().tutorialSummary().stepId),'return-helix');await lesson('paul-clear');
   await toggle();assert.equal(await page.evaluate(()=>__VOID_PRIVATEER__.getRuntime().save.player.transponder),true);
-  const ending=await page.evaluate(()=>{const r=__VOID_PRIVATEER__.getRuntime(),q=r.save.quests.find(q=>q.id==='the-spare-key');return{step:q.stepId,chatter:[q.flags.hideRemark,q.flags.hideMemory,q.flags.hideDebt],context:r.tutorialMusicContext()??null,error:r.frameErrorAt??null};});assert.ok(ending.chatter.filter(Boolean).length>=2,'Paul should talk while the patrol passes; remaining lines stop once it clears');assert.equal(ending.error,null);assert.equal(ending.context,null);report.push(ending);assert.deepEqual(errors,[]);
+  const ending=await page.evaluate(()=>{const r=__VOID_PRIVATEER__.getRuntime(),q=r.save.quests.find(q=>q.id==='the-spare-key');return{step:q.stepId,chatter:[q.flags.hideRemark,q.flags.hideMemory,q.flags.hideDebt],context:r.tutorialMusicContext()??null,error:r.frameErrorAt??null};});assert.ok(ending.chatter.filter(Boolean).length>=2,'Paul should talk while the fleet passes, remaining lines stop once it clears');assert.equal(ending.error,null);assert.equal(ending.context,null);report.push(ending);assert.deepEqual(errors,[]);
   await writeFile(`${out}/${name}-report.json`,JSON.stringify(report,null,2));console.log(name,'survey jumps, fast visits, rescue, carrier stealth and transponder controls passed');
  }catch(e){if(page)await page.screenshot({path:`${out}/${name}-failure.png`});await writeFile(`${out}/${name}-failure.json`,JSON.stringify({error:String(e),errors,report},null,2));throw e;}finally{await browser.close();}
 }
