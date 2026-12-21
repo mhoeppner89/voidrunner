@@ -31,7 +31,7 @@ export async function packModelDelivery(root, {quantize = false} = {}) {
         const end = 20 + data.readUInt32LE(12);
         const scene = JSON.parse(data.toString('utf8',20,end));
         const views = scene.bufferViews.map(v => data.subarray(end+8+(v.byteOffset??0),end+8+(v.byteOffset??0)+v.byteLength));
-        return {scene, views};
+        return {scene, views, data};
     }
     const digest = bytes=>createHash('sha256').update(bytes).digest('hex');
     for (const name of files) {
@@ -42,7 +42,19 @@ export async function packModelDelivery(root, {quantize = false} = {}) {
         }
     }
     for (const name of files) {
-        const {scene, views} = await read(name);
+        const {scene, views, data} = await read(name);
+        if (/^(ships|stations|capital)\/[^/]+\.glb$/.test(name)) {
+            const file = join(models, name.replace(/\.glb$/, '.ao'));
+            const bake = await readFile(file);
+            const hash = name.startsWith('stations/') ? digest(data) : scene.asset.extras.sourceSha256;
+            if (hash !== bake.subarray(0,32).toString('hex'))
+                throw Error('Stale contact shadows for '+name+' · rerun tools/assets/bake-contact-shadows.py');
+            const bytes = bake.subarray(32);
+            (scene.asset.extras ??= {}).contactShadows = views.length;
+            scene.bufferViews.push({buffer:0, byteLength:bytes.length});
+            views.push(bytes);
+            await unlink(file);
+        }
         const trial = quantizer && /^(stations|capital)\//.test(name) ? quantizer.quantizeGeometry(name,scene,views) : undefined;
         if (trial) reports.push(trial.stats);
         const images = new Map((scene.images??[]).map(image=>[image.bufferView,image]));

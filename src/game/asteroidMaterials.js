@@ -2,9 +2,9 @@ import * as THREE from '../../vendor/three.module.min.js';
 import {stoneNoise} from './asteroidFieldLayout.js';
 
 export const ASTEROID_FINISH_PALETTES = Object.freeze({
-    iron: {base:0xe4d6c3,accent:0xd0a060},
-    ice: {base:0xb8cee0,accent:0xe6f4ff},
-    dark: {base:0xc1b3a5,accent:0xb0483a},
+    iron: {base:0xd3cbbf,accent:0xd0a060},
+    ice: {base:0x98d6ff,accent:0xe6f4ff},
+    dark: {base:0x9e9fa8,accent:0xb0483a},
 });
 
 // One field-sized sunlight map. Cache it between updates: the major chunks

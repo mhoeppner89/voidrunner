@@ -547,7 +547,7 @@ export class SpaceRenderer {
         }
         this.scene.add(this.camera);
         this.createLighting();
-        this.createEnvironmentMap();
+        this.createEnvironmentMap(systemId);
         this.createGalacticBand();
         this.createFlightSky(seed);
         yield;
@@ -725,14 +725,22 @@ export class SpaceRenderer {
             sprite.scale.setScalar(scale);
         });
         applySpaceLighting({hemi:this.hemisphereLight,fill:this.fillLight,key:this.sunLight,rim:this.rimLight},systemId);
+        this.sunDirection?.copy(this.sunLight.position);
+        // A DirectionalLight points from position to target. Only Helios
+        // needs the offset target used by the field shadow camera.
+        const target = this.sunLight.target;
         if (systemId === 'helios-verge') {
+            target.position.fromArray(LOCATIONS.shardbelt.position);
             // The profile supplies a direction. Keep the orthographic field shadow
             // camera 6,500 units from its target, inside its 100–12,000 clip range.
             this.sunLight.position.multiplyScalar(6500).add(this.sunLight.target.position);
+        } else {
+            target.position.set(0, 0, 0);
         }
+        target.updateMatrixWorld();
     }
-    createEnvironmentMap() {
-        this.scene.environment = createSpaceEnvironment();
+    createEnvironmentMap(systemId = this.systemId) {
+        this.scene.environment = createSpaceEnvironment(systemId, this.scene.environment);
     }
     radialTexture(inner, outer) {
         const cache = this.radialTextureCache ??= new Map();
@@ -5435,6 +5443,7 @@ export class SpaceRenderer {
             material.opacity = material.userData.baseOpacity * style.nebulaOpacity;
         }
         this.applySystemStarProfile(this.systemId);
+        this.createEnvironmentMap(this.systemId);
         const blackHoleSystem=this.systemId==='acheron';
         if(!this.blackHole){this.blackHole=createBlackHole(sunPositionForSystem('acheron'),this.touchDevice);this.scene.add(this.blackHole);}
         this.blackHole.visible=blackHoleSystem;
@@ -7907,6 +7916,7 @@ export class SpaceRenderer {
         let lensVisible = false;
         if (this.blackHole?.visible) {
             this.sunLight.position.copy(this.blackHole.position).sub(cam).normalize();
+            this.sunDirection.copy(this.sunLight.position);
             lensVisible = updateBlackHole(this);
         }
         const ringInView = this.ringVolumeEnabled && this.locationMeshes.get('azure')?.visible

@@ -13,10 +13,10 @@ export const SYSTEM_STAR_PROFILE = Object.freeze({
             ['#ffd57a', '#ff6b2a', 110000, 0.32],
             ['#ffe9a8', '#e07a3a', 220000, 0.14],
         ],
-        hemisphere: [0xffd2a8, 0x32284c, 2.4],
-        fill: [0x7a6caa, 1.0],
-        key: [0xffa566, 5.0],
-        rim: [0x66b9ff, 1.4],
+        hemisphere: [0xb7d5ff, 0x32284c, 1.65],
+        fill: [0x7a6caa, .68],
+        key: [0xffc284, 3.45],
+        rim: [0x66b9ff, 1.85],
     }),
     meridian: Object.freeze({
         radius: 19000,
@@ -102,13 +102,14 @@ export function applySpaceLighting(rig,systemId){
  const profile=systemStarProfile(systemId);
  const [sky,ground,hemi]=profile.hemisphere;rig.hemi.color.setHex(sky);rig.hemi.groundColor.setHex(ground);rig.hemi.intensity=hemi;
  rig.fill.color.setHex(profile.fill[0]);rig.fill.intensity=profile.fill[1];
- rig.key.color.setHex(systemId==='acheron'?0xffd5a0:profile.key[0]);rig.key.intensity=systemId==='acheron'?3.5:profile.key[1];rig.key.position.set(-.45,.18,1).normalize();
+ rig.key.color.setHex(systemId==='acheron'?0xffd5a0:profile.key[0]);rig.key.intensity=systemId==='acheron'?3.5:profile.key[1];
+ rig.key.position.fromArray(sunPositionForSystem(systemId)).normalize();
  rig.rim.color.setHex(profile.rim[0]);rig.rim.intensity=profile.rim[1];rig.rim.position.set(.58,-.24,-.78).normalize();
- if(systemId==='acheron')rig.key.position.fromArray(sunPositionForSystem(systemId)).normalize();
+ // Keep the fill on the shadow side even when the primary changes bearing.
+ if(systemId!=='helios-verge')rig.rim.position.copy(rig.key.position).negate();
  if(SYSTEMS[systemId]?.stellar?.topology==='starless'){
   rig.key.intensity=.7;rig.hemi.intensity=1.35;rig.fill.intensity=.65;rig.rim.intensity=.75;
  }else if(SYSTEMS[systemId]?.stellar && !SYSTEM_STAR_PROFILE[systemId] && systemId!=='acheron'){
-  rig.key.position.fromArray(sunPositionForSystem(systemId)).normalize();
   const companion=companionSunPosition(systemId);
   if(companion){
    rig.rim.position.fromArray(companion).normalize();
@@ -117,42 +118,56 @@ export function applySpaceLighting(rig,systemId){
   }
  }
 }
-// Exact flight IBL: exterior films must not inherit a hangar's painted walls.
-export function createSpaceEnvironment(){
-        const canvas = document.createElement('canvas');
-        canvas.width = 512;
-        canvas.height = 256;
-        const context = canvas.getContext('2d');
-        const gradient = context.createLinearGradient(0, 0, 0, 256);
-        gradient.addColorStop(0, '#0a122c');
-        gradient.addColorStop(0.18, '#54264c');
-        gradient.addColorStop(0.34, '#a35a3c');
-        gradient.addColorStop(0.46, '#ee9e50');
-        gradient.addColorStop(0.52, '#ffd070');
-        gradient.addColorStop(0.58, '#e07250');
-        gradient.addColorStop(0.72, '#56284e');
-        gradient.addColorStop(1, '#0a1132');
-        context.fillStyle = gradient;
-        context.fillRect(0, 0, 512, 256);
-        for (const [cx, cy, radius, fill] of [
-            [120, 132, 170, 'rgba(255,170,80,0.85)'],
-            [396, 132, 160, 'rgba(255,140,90,0.7)'],
-            [250, 50, 110, 'rgba(196,108,238,0.42)'],
-            [70, 210, 100, 'rgba(140,158,196,0.36)'],
-            [430, 220, 80, 'rgba(120,236,196,0.28)'],
-        ]) {
-            const blob = context.createRadialGradient(cx, cy, 0, cx, cy, radius);
-            blob.addColorStop(0, fill);
-            blob.addColorStop(1, 'rgba(0,0,0,0)');
-            context.fillStyle = blob;
-            context.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
+// A broad sky reflection, filtered once by Three. No point stars in the
+// reflection map: they alias on glossy hulls and water at orbital distance.
+export function createSpaceEnvironment(systemId = 'helios-verge', previous) {
+    if (previous?.userData.systemId === systemId) return previous;
+    const profile = systemStarProfile(systemId);
+    const starless = SYSTEMS[systemId]?.stellar?.topology === 'starless';
+    const dark = systemId === 'acheron' || starless;
+    const canvas = document.createElement('canvas');
+    canvas.width = 256;
+    canvas.height = 128;
+    const ctx = canvas.getContext('2d');
+    const horizon = new THREE.Color(profile.key[0]);
+    const sky = new THREE.Color(profile.fill[0]);
+    const band = ctx.createLinearGradient(0, 0, 0, 128);
+    const stop = (height, color, strength) => band.addColorStop(height,
+        color.clone().multiplyScalar(strength * (dark ? .22 : 1)).getStyle());
+    stop(0, sky, .06);
+    stop(.32, sky, .35);
+    stop(.49, horizon, .34);
+    stop(.54, horizon, .48);
+    stop(.70, sky, .22);
+    stop(1, sky, .035);
+    ctx.fillStyle = band;
+    ctx.fillRect(0, 0, 256, 128);
+
+    // Wrap each glint across the equirectangular seam. The source direction
+    // also distinguishes systems with the same stellar class.
+    function glint(direction, color, radius, opacity) {
+        const [x,y,z] = direction;
+        const u = 128 + 128 * Math.atan2(z,x) / Math.PI;
+        const v = 64 - 128 * Math.atan2(y, Math.hypot(x,z)) / Math.PI;
+        for (const cx of [u-256,u,u+256]) {
+            if (cx+radius < 0 || cx-radius > 256) continue;
+            const glow = ctx.createRadialGradient(cx,v,0,cx,v,radius);
+            glow.addColorStop(0, new THREE.Color(color).getStyle());
+            glow.addColorStop(1, 'transparent');
+            ctx.fillStyle = glow;
+            ctx.globalAlpha = opacity;
+            ctx.fillRect(cx-radius,v-radius,radius*2,radius*2);
         }
-        // No star dots in the IBL canvas: scene.environment feeds every
-        // standard material's specular, and 1px stars at 512x256 alias into
-        // speckled dots on any glossy surface seen from orbit (Azure's seas).
-        // The visible starfield is the Points shell from createStarfield.
-        const texture = new THREE.CanvasTexture(canvas);
-        texture.mapping = THREE.EquirectangularReflectionMapping;
-        texture.colorSpace = THREE.SRGBColorSpace;
-        return texture;
+    }
+    const primary = sunPositionForSystem(systemId);
+    if (!starless) glint(primary, dark ? 0xffaa62 : profile.core, dark ? 26 : 58, dark ? .36 : .82);
+    const companion = companionSunPosition(systemId);
+    if (companion) glint(companion, systemStarProfile(systemId,1).core, 36, .55);
+    else glint(primary.map(n => -n), profile.rim[0], 52, dark ? .13 : .34);
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.mapping = THREE.EquirectangularReflectionMapping;
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.userData.systemId = systemId;
+    previous?.dispose();
+    return texture;
 }

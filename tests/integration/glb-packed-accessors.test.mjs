@@ -7,7 +7,7 @@ registerHooks({ resolve(specifier, context, next) {
 const { buildGlbScene } = await import('../../src/game/glbLoader.js');
 const THREE = await import('../../vendor/three.module.min.js');
 
-function fixture({ stride = 12, offset = 4, indexType = 5123, texture, clearcoat, occlusion, colors, overlay } = {}) {
+function fixture({ stride = 12, offset = 4, indexType = 5123, texture, clearcoat, occlusion, colors, contact, overlay } = {}) {
     const bin = new Uint8Array(128), view = new DataView(bin.buffer);
     const positions = [1.5, -2, 3, 4, 5.25, -6, 7, 8, 9];
     for (let i = 0; i < 3; i++) for (let k = 0; k < 3; k++)
@@ -46,6 +46,11 @@ function fixture({ stride = 12, offset = 4, indexType = 5123, texture, clearcoat
         }
         json.materials[0].pbrMetallicRoughness.baseColorTexture = { index: 0 };
         if (occlusion) json.materials[0].occlusionTexture = { index: 0, ...occlusion };
+    }
+    if (contact) {
+        bin.set([3, 0, 0, 0, 0xf0, 8], 122);
+        json.asset.extras = {contactShadows: json.bufferViews.length};
+        json.bufferViews.push({buffer: 0, byteOffset: 122, byteLength: 6});
     }
     const text = Buffer.from(JSON.stringify(json)), jsonLength = Math.ceil(text.length / 4) * 4;
     const file = Buffer.alloc(12 + 8 + jsonLength + 8 + bin.length);
@@ -227,4 +232,15 @@ test('concurrent models reuse live immutable pixels while owning independent tex
     first.anisotropy=1;
     assert.equal(second.anisotropy,8);
     first.dispose();assert.equal((await load()).source,second.source);
+});
+
+for (const colors of [false, true]) test('packed shadows respect vertex order and paint, existing colour = '+colors, async () => {
+    const root = await buildGlbScene(fixture({colors, contact: true}).buffer);
+    const mesh = root.children[0].children[0], attr = mesh.geometry.attributes.color;
+    assert.equal(mesh.material.vertexColors, true);
+    assert.deepEqual(Array.from(attr.array), colors
+        ? [255, 128, 0, 33, 99, 132, 189, 189, 189]
+        : [255, 255, 255, 132, 132, 132, 189, 189, 189]);
+    mesh.geometry.dispose();
+    mesh.material.dispose();
 });

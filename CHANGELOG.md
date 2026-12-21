@@ -1,3 +1,9 @@
+## 0.8.2tm — System lighting
+
+- Sunlight follows the local star across jumps. Hulls reflect the colours of each system, with darker skies around Acheron and in starless space.
+- The Shardbelt has cooler rock faces and warmer sunlit ships. Docked ships cast a stronger contact shadow and catch more light along their edges.
+- Ships and stations have baked shading in recesses. It travels inside the compressed model and uses the existing material draw.
+
 ## 0.8.2tl — Stellar songs
 
 - Four new calm-flight songs: Stellar Highway Bandit, Stellar Horizon Free, Stellar Horizon Rebel and Dust and Deep Space. Stellar Highway Bandit and Stellar Horizon Free grew from one minute to nearly three, built out of their own band with a new guitar solo each.

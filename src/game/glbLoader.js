@@ -192,19 +192,62 @@ const parseContainer = (arrayBuffer) => {
 let activeLoads = 0;
 export const modelLoaderBusy = () => activeLoads > 0;
 
+// Source checkouts keep the offline bake beside the untouched master.
+// Releases embed it as a buffer view in the model's existing transfer.
+function sourceOcclusion(url, priority) {
+    if (!globalThis.document?.baseURI || document.documentElement?.hasAttribute?.('data-packed-models')) return;
+    const path = new URL(url, document.baseURI);
+    if (!/\/assets\/models\/(ships|stations|capital)\/[^/]+\.glb$/.test(path.pathname)) return;
+    path.pathname = path.pathname.replace(/\.glb$/, '.ao');
+    return fetchModelBytes(path, priority).then(data => new Uint8Array(data, 32))
+        .catch(() => undefined); // An uncached bake must not prevent offline flight.
+}
+
+// Vertex colours modulate diffuse paint only. Preserve existing colour,
+// alpha and emissive maps, including on repeated instances of the same mesh.
+function applyContactShadows(root, bytes) {
+    if (bytes.length < 4) return;
+    const count = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(0, true);
+    let total = 0;
+    root.traverse(mesh => { if (mesh.isMesh) total += mesh.geometry.attributes.position.count; });
+    if (total !== count || bytes.length !== 4 + Math.ceil(count / 2)) return;
+    let offset = 0;
+    root.traverse(mesh => {
+        if (!mesh.isMesh) return;
+        const g = mesh.geometry, size = g.attributes.position.count;
+        let color = g.attributes.color;
+        if (!color) {
+            color = new THREE.BufferAttribute(new Uint8Array(size * 3).fill(255), 3, true);
+            g.setAttribute('color', color);
+        }
+        const {array, itemSize} = color;
+        for (let i = 0; i < size; i++, offset++) {
+            const level = (bytes[4 + (offset >> 1)] >> ((offset & 1) * 4)) & 15;
+            if (!level) continue;
+            const factor = 1 - level * .032;
+            const j = i * itemSize;
+            array[j] *= factor;
+            array[j+1] *= factor;
+            array[j+2] *= factor;
+        }
+        mesh.material.vertexColors = true;
+    });
+}
+
 export async function loadGlb(url, imageBatch, options) {
     activeLoads++;
     try {
+        const contact = sourceOcclusion(url, options?.transferPriority);
         // Previously cached full models can still serve an offline visit.
         const arrayBuffer = options?.packed
             ? await fetchModelBytes(url + '.gz').catch(() => fetchModelBytes(url))
             : await fetchModelBytes(url, options?.transferPriority);
         await options?.beforeBuild?.();
-        return await buildGlbScene(arrayBuffer, imageBatch, {...options, modelURL:url, reuseImages:true});
+        return await buildGlbScene(arrayBuffer, imageBatch, {...options, modelURL:url, reuseImages:true, contact:await contact});
     } finally { activeLoads--; }
 }
 
-export async function buildGlbScene(arrayBuffer, imageBatch, { omitDetailMaps = false, reuseImages = false, modelURL, renderer, beforeBuild, exactPositions = false } = {}) {
+export async function buildGlbScene(arrayBuffer, imageBatch, { omitDetailMaps = false, reuseImages = false, modelURL, renderer, beforeBuild, exactPositions = false, contact } = {}) {
     const { json, bin } = parseContainer(arrayBuffer);
     const views = (json.bufferViews ?? []).map(view => bin.subarray(view.byteOffset ?? 0, (view.byteOffset ?? 0) + view.byteLength));
     if (json.extensionsRequired?.includes('EXT_meshopt_compression')) {
@@ -471,6 +514,8 @@ export async function buildGlbScene(arrayBuffer, imageBatch, { omitDetailMaps = 
     const scene = json.scenes?.[json.scene ?? 0] ?? json.scenes?.[0];
     for (const node of scene?.nodes ?? [0])
         buildNode(node, root);
+    const shadows = contact ?? views[json.asset?.extras?.contactShadows];
+    if (shadows) applyContactShadows(root, shadows);
     // Imported hull parts never animate. Bake their local transforms once;
     // world matrices still follow moving/rotating ship and preview roots.
     // Preserve authored matrices (including shear) without recomposing them.

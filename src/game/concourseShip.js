@@ -19,7 +19,16 @@ import {LOCATIONS,dockArtId} from './data.js';
 // One bounded renderer, reused between dock screens, draws the owned hull,
 // exhaust, shadow and floor reflection over the painted plate.
 export const CONCOURSE_HULL_SCALE={atlas:1.48,mule:1.3,torsas:1.28,andromeda:1.17,astra:1.08,prospector:1.08,speedster:.9};
-const staging=(id,options)=>Object.freeze({key:0xcbdcef,sky:0x809bb8,ground:0x263448,rim:0x82b4df,keyIntensity:2.4,fill:.75,rimIntensity:.45,environment:.7,exposure:1,shadow:.34,reflection:.06,elevation:5,position:[-2,8,-5],rimPosition:[4,3,5],...options,...CONCOURSE_LAYOUTS[id]});
+// Bring the rim and contact shadow up together on polished decks. Keep
+// dry floors matte and respect each painting's authored light direction.
+const staging=(id,options)=> {
+ const finish={key:0xcbdcef,sky:0x809bb8,ground:0x263448,rim:0x82b4df,keyIntensity:2.4,fill:.75,rimIntensity:.45,environment:.7,exposure:1,shadow:.34,reflection:.06,elevation:5,position:[-2,8,-5],rimPosition:[4,3,5],...options,...CONCOURSE_LAYOUTS[id]};
+ finish.shadow=finish.reflection>=.05?.55:.46;
+ finish.rimIntensity*=1.45;
+ finish.reflection*=1.3;
+ if(id==='helix')Object.assign(finish,{shadow:.65,reflection:.17,rimPosition:[-5,3,5],rimIntensity:2.1,keyIntensity:3.1});
+ return Object.freeze(finish);
+};
 // Match the light sources and floor finish painted into each individual plate.
 export const CONCOURSE_STAGING=Object.freeze({
  'wardstone-wardstone-keep':staging('wardstone-wardstone-keep',{key:0xffc48a,sky:0x778295,ground:0x444546,rim:0x8e9ba8,reflection:0.018,keyIntensity:2.2,fill:0.73,position:[-4,8,-5]}),
@@ -87,7 +96,7 @@ export const CONCOURSE_STAGING=Object.freeze({
  'march-lantern-promenade':staging('march-lantern-promenade',{key:0xffcb95,sky:0x7d8298,ground:0x59423d,rim:0xe8936c,keyIntensity:2.1,fill:.73,reflection:.036,position:[-4,8,-4]}),
  'turntable-mooring':staging('turntable-mooring',{key:0xffcb82,sky:0x536e91,ground:0x413b32,rim:0xa7b7cc,keyIntensity:2.06,fill:.65,reflection:.029,position:[-4,8,-5]}),
  'march-breakwater-bastion':staging('march-breakwater-bastion',{key:0xd6e5f5,sky:0x627b9a,ground:0x374458,rim:0xffc28a,keyIntensity:2.3,fill:.75,reflection:.026,position:[-5,9,-5]}),
- helix:staging('helix',{key:0xc9ddf5,sky:0x536f91,ground:0x1e3654,rim:0xffc079,keyIntensity:2.5,rimIntensity:.6,rimPosition:[5,3,-5],position:[-1,9,-5],reflection:.11}),
+ helix:staging('helix',{key:0xc9ddf5,sky:0x536f91,ground:0x1e3654,rim:0xffc079,position:[-1,9,-5]}),
  rook:staging('rook',{key:0xd7e6f2,sky:0x6d88a7,ground:0x25354c,rim:0x6ca9ec,fill:.7,environment:.6,position:[2,9,-3],rimIntensity:.6}),
  vesper:staging('vesper',{key:0xffebc7,sky:0xa2c9e6,ground:0x94643e,rim:0xa5d4ed,keyIntensity:3.5,fill:1.1,rimIntensity:.25,exposure:1.04,environment:.8,reflection:0,position:[-3,10,-7],elevation:5.3}),
  azure:staging('azure',{key:0xf4f6e8,sky:0x8cc9df,ground:0x658b96,rim:0xb4e3eb,keyIntensity:3.6,fill:1.3,rimIntensity:.25,exposure:1.06,environment:.85,reflection:.025,position:[-3,11,-7],elevation:5.4}),
@@ -453,7 +462,7 @@ export class ConcourseShip {
   this.stop();this.finishAnimation(false);this.endAtmosphere();
   const origin={host:this.host,button:this.button},generation=this.transitGeneration=(this.transitGeneration??0)+1;
   let shot;
-  this.exteriorEnvironment??=createSpaceEnvironment();
+  this.exteriorEnvironment=createSpaceEnvironment(LOCATIONS[location].systemId,this.exteriorEnvironment);
   if(station){
    if(!await this.prepareStation(location,data?.worldSeed)||this.disposed||this.contextLost||this.transitGeneration!==generation)return false;
    shot=this.stationView;

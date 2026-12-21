@@ -295,7 +295,8 @@ async function prepareSurface(sliceMs) {
 export function createAsteroidTerrain(defer = false) {
     const group=new THREE.Group();group.name='shardbelt-shattered-parent';
     group.position.fromArray(LOCATIONS.shardbelt.position);
-    const material=new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,metalness:.025});
+    // Keep warm iron and dust legible against cooler parent rock under Helios.
+    const material=new THREE.MeshStandardMaterial({color:new THREE.Color(.53,.69,.89),vertexColors:true,roughness:1,metalness:.025});
     // Position-based stone pixels stay sharp on walls and bores without UV
     // stretching. Quantize only the color, keeping broad surface normals smooth.
     // No texture uploads, relief derivatives or per-frame uniforms.

@@ -10,6 +10,12 @@ The current illustrated finish preserves the source artwork's colors. It uses re
 - `retroDisplay.js` owns pixel sizing and quality budgets. Phone quality and adaptive resolution keep their bounded rendering costs.
 - Cockpit instruments use their actual CSS display dimensions. The starter frame, hand and fixed base are decoded original sprites; live monitor glass underlaps the frame openings. The small animated hand layer is isolated from the stationary monitors and frame.
 
+## Ship and station shading
+
+The flight and orbital transit rigs share the star direction and a 256×128 reflection map generated on system change. Helios offsets the light and its target together to keep the Shardbelt shadow camera centred.
+
+After changing a ship, capital or station GLB, run `blender -b --python-exit-code 1 -P tools/assets/bake-contact-shadows.py` from the repository root. Keep the matching `.ao` files beside the masters. Each stores the master SHA-256, vertex count and four bits of shading per vertex in scene order. The release build verifies the source hash and embeds the shading in each compressed GLB. The loader multiplies it into vertex RGB once, preserving alpha and emission.
+
 ## Maintained tools
 
 - `npm run review:finish` builds the illustrated comparison gallery under `output/comic-style-review/`, using a muted, save-isolated real game.

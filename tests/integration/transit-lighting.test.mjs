@@ -24,3 +24,22 @@ test('Shardbelt casters and receivers stay inside the field light after applying
  }
  assert.match(T.ShaderChunk.shadowmap_pars_fragment,/inFrustum && shadowCoord.z >= 0.0 && shadowCoord.z <= 1.0/);
 });
+
+test('jumping out of Helios clears the field shadow offset and keeps sunlight aligned with the visible star', async () => {
+    const {SYSTEM_IDS} = await import('../../src/game/galaxy.js');
+    const {sunPositionForSystem} = await import('../../src/game/data.js');
+    const view = Object.assign(Object.create(SpaceRenderer.prototype), {
+        sunLight: new T.DirectionalLight(), hemisphereLight: new T.HemisphereLight(),
+        fillLight: new T.AmbientLight(), rimLight: new T.DirectionalLight(),
+        sunDirection: new T.Vector3(), starCoronas: [],
+    });
+    const light = view.sunLight;
+    for (const id of ['helios-verge', ...SYSTEM_IDS, 'helios-verge']) {
+        view.applySystemStarProfile(id);
+        const direction = light.position.clone().sub(new T.Vector3().setFromMatrixPosition(light.target.matrixWorld));
+        const sun = new T.Vector3(...sunPositionForSystem(id)).normalize();
+        if (id === 'helios-verge') assert.ok(Math.abs(direction.length() - 6500) < 1e-6);
+        assert.ok(direction.normalize().distanceTo(sun) < 1e-8, id);
+        assert.ok(view.sunDirection.distanceTo(sun) < 1e-8, id);
+    }
+});
