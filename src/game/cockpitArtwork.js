@@ -28,7 +28,14 @@ export class PaintedCockpit {
         const instruments=this.root.querySelector('.cockpit-instruments');
         this.frame=new Image();this.frame.className='painted-cockpit-frame';this.frame.alt='';this.frame.draggable=false;this.frame.setAttribute('aria-hidden','true');
         this.forwardHull=new Image();this.forwardHull.className='painted-cockpit-forward-hull';this.forwardHull.alt='';this.forwardHull.draggable=false;this.forwardHull.setAttribute('aria-hidden','true');this.forwardHull.hidden=true;
-        instruments.prepend(this.forwardHull,this.frame);
+        this.sunWash=document.createElement('canvas');
+        this.flashWash=document.createElement('canvas');
+        for(const layer of [this.sunWash,this.flashWash]){
+            layer.className='cockpit-wash';
+            layer.width=742;layer.height=340;
+            layer.setAttribute('aria-hidden','true');
+        }
+        instruments.prepend(this.forwardHull,this.frame,this.sunWash,this.flashWash);
         this.damage=new CockpitDamageView(instruments,this.frame,this.forwardHull);
         this.lamp = document.createElement('span');
         this.lamp.className = 'painted-lock dash-face';
@@ -160,7 +167,64 @@ export class PaintedCockpit {
             this.handAlpha=handAlpha;this.baseAlpha=baseAlpha;this.dirty=true;
             // Cracks stop at the frame and at any exterior armour layer.
             this.damage.setAlpha(this.alpha);
+            this.prepareLightMask();
         }).catch(error=>{if(generation!==this.assetGeneration)return;this.loadError=String(error);console.error('Cockpit artwork could not load',error);});
+    }
+    // Cache the metal highlights once per painting. The original, full-size
+    // alpha cuts out the canopy and glass even on thin diagonal supports.
+    prepareLightMask(){
+        const mask=this.lightMask??=document.createElement('canvas');
+        mask.width=this.sunWash.width;mask.height=this.sunWash.height;
+        const ctx=mask.getContext('2d',{willReadFrequently:true});
+        ctx.drawImage(this.frame,0,0,mask.width,mask.height);
+        const image=ctx.getImageData(0,0,mask.width,mask.height),p=image.data;
+        for(let i=0;i<p.length;i+=4){
+            const luma=(p[i]+2*p[i+1]+p[i+2])/1020;
+            p[i+3]*=Math.min(1,.17+1.65*luma);
+        }
+        ctx.putImageData(image,0,0);
+        for(const layer of [this.sunWash,this.flashWash]){
+            layer.style.maskImage=`url("${this.frame.src}")`;
+            layer.style.clipPath=this.frame.style.clipPath;
+        }
+        this.lightReady=true;
+    }
+    paintWash(layer,x,y,radius,color){
+        const ctx=layer.getContext('2d'),w=layer.width,h=layer.height;
+        const gradient=ctx.createRadialGradient(x*w,y*h,0,x*w,y*h,radius*w);
+        gradient.addColorStop(0,color);
+        gradient.addColorStop(1,'transparent');
+        ctx.globalCompositeOperation='copy';
+        ctx.fillStyle=gradient;ctx.fillRect(0,0,w,h);
+        ctx.globalCompositeOperation='destination-in';
+        ctx.drawImage(this.lightMask,0,0);
+    }
+    flashLight(kind,x=0,y=0,strength=1){
+        if(!this.active||!this.lightReady||this.root.dataset.reducedDamage==='true')return;
+        const blast=kind==='blast',jump=kind==='jump';
+        const cx=jump?.5:.5+.37*x,cy=jump?.12:blast?.72-.2*y:.47-.32*y;
+        this.paintWash(this.flashWash,cx,cy,jump?.72:blast?.60:.42,blast?'#ffad50':jump?'#71dfff':'#54baff');
+        this.lightPulse?.cancel();
+        const peak=clamp(strength,0,1)*(jump?.58:.93);
+        this.lightPulse=this.flashWash.animate([{opacity:peak},{opacity:peak*.56,offset:.29},{opacity:0}],
+            {duration:jump?680:blast?520:300,easing:'ease-out'});
+    }
+    // Called at HUD cadence. Only a change of sun bearing needs a new gradient.
+    sunlight(view,enabled){
+        if(!this.active||!this.lightReady)return;
+        const dir=view.sunDirection,m=view.camera?.matrixWorldInverse?.elements;
+        const facing=enabled&&m&&dir ? -(m[2]*dir.x+m[6]*dir.y+m[10]*dir.z) : 0;
+        const level=Math.round(clamp((facing-.54)*2.2,0,1)*12);
+        if(this.sunLevel!==level){
+            this.sunWash.style.opacity=String(level*.028);
+            this.sunLevel=level;
+        }
+        if(!level)return;
+        const x=Math.round((m[0]*dir.x+m[4]*dir.y+m[8]*dir.z)*9);
+        const y=Math.round((m[1]*dir.x+m[5]*dir.y+m[9]*dir.z)*9);
+        if(this.sunX===x&&this.sunY===y&&this.sunSystem===view.systemId)return;
+        this.sunX=x;this.sunY=y;this.sunSystem=view.systemId;
+        this.paintWash(this.sunWash,.5+x*.067,.21-y*.065,.56,view.sunLight.color.getStyle());
     }
     alphaResource(path,width,height){
         const key=`${path}:${width}:${height}`;
@@ -200,6 +264,9 @@ export class PaintedCockpit {
         for(const el of this.root.querySelectorAll('.touch-right,[data-touch-throttle]'))el.inert=false;
         for(const key of Object.keys(this.engaged))this.root.querySelector(key)?.classList.remove('is-engaged');this.engaged={};
         this.forwardHull.hidden=true;this.damageHullMask.style.display='none';this.damage.deactivate();
+        this.lightPulse?.cancel();this.lightReady=false;
+        this.sunSystem=this.sunLevel=undefined;
+        this.sunWash.style.opacity='0';
         this.layout=undefined;this.dirty=true;
     }
     invalidate(){this.dirty=true;}

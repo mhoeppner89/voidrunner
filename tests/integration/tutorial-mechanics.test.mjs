@@ -137,6 +137,8 @@ test('Paul rescue and the full recorder wing call three complete flights with fi
   const defeat=h=>{h.hull=0;s.handleTutorialEvent('ship-defeated',{tutorialEncounter:encounter,tutorialIndex:h.tutorialIndex});};
   s.ensureTutorialEnemy();
   assert.equal(live().length,size);
+  const rescueFlight=()=>assert.deepEqual(live().slice(-3).map(h=>h.hullId),['scrapper','scrapper','jackal']);
+  if(encounter==='rescue')rescueFlight();
   for(let wave=1;wave<3;wave++){
    live().slice(2).forEach(defeat);
    s.ensureTutorialEnemy();
@@ -156,7 +158,8 @@ test('Paul rescue and the full recorder wing call three complete flights with fi
    s.ensureTutorialEnemy();
    assert.equal(live().length,size+(size===3?1:0));
    assert.equal(new Set(live().slice(-size).map(h=>h.jumpArrivalAt)).size,1);
-   assert.equal(live().slice(-size).filter(h=>h.hullId==='demon').length,wave===2?1:0);
+   if(encounter==='rescue')rescueFlight();
+   else assert.equal(live().slice(-size).filter(h=>h.hullId==='demon').length,wave===2?1:0);
   }
   const resumed=tutorialFixture(step,hydrateSave(JSON.parse(JSON.stringify(save))));
   resumed.session.ensureTutorialEnemy();

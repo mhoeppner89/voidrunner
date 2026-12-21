@@ -19,7 +19,7 @@ import {storyReadiness} from './playerStrength.js';
 import {t} from './i18n.js';
 const flights = {
     mining:['scrapper','scrapper'],
-    rescue:[...Array(8).fill('scrapper'),'demon'],
+    rescue:Array(3).fill(['scrapper','scrapper','jackal']).flat(),
     'black-box':['scrapper','scrapper','scrapper','demon','scrapper'],
     patrol:['scrapper','scrapper','scrapper','demon','scrapper','scrapper'],
 };
@@ -442,7 +442,7 @@ export const TutorialRuntimeMethods={
         const s=q.stepId;
         if(['survey-graveyard','survey-carrier','carrier-wait'].includes(s)){
             const index=s==='carrier-wait'?surveyIds.length-1:Math.min(q.flags.surveyIndex??0,surveyIds.length-1),id=surveyIds[index];
-            return {kind:'waypoint',id:`tutorial-survey-${index}`,position:q.flags['survey-position-'+index]??=(tutorialWreckPoint(id)),name:t('Wreck survey')+' '+(index+1)+'/5',destinationId:'mourning-line'};
+            return {kind:'waypoint',chartFix:true,id:`tutorial-survey-${index}`,position:q.flags['survey-position-'+index]??=(tutorialWreckPoint(id)),name:t('Wreck survey')+' '+(index+1)+'/5',destinationId:'mourning-line'};
         }
         if(s==='hide-patrol')return {kind:'waypoint',id:'tutorial-hide',position:q.flags.hidingPosition??tutorialWreckPoint('concord-carrier-wreck',true),name:t('CARRIER HANGAR · HIDE'),destinationId:'mourning-line'};
         const mining=s==='mine-shardbelt';if(!mining&&s!=='salvage-black-box')return;

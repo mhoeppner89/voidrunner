@@ -15,17 +15,25 @@ for(const [name,engine,device]of [['desktop',chromium,{viewport:{width:1440,heig
   await page.goto(`${process.env.VR_BASE_URL??'http://127.0.0.1:4192'}/game.html`);await page.waitForFunction(()=>window.__VOID_PRIVATEER__?.newGame);await page.evaluate(()=>__VOID_PRIVATEER__.newGame());
   await page.waitForFunction(()=>__VOID_PRIVATEER__.getRuntime()?.flightPrepared&&document.querySelector('#loading-screen').classList.contains('is-hidden'));
   await page.evaluate(async()=>{
-   const r=__VOID_PRIVATEER__.getRuntime(),p=r.save.player,q=r.save.quests.find(q=>q.id==='the-spare-key');r.audio.setVolumes(0,0);cancelAnimationFrame(r.frameId);r.ui.hideStory();q.stepId='survey-graveyard';q.flags.surveyIndex=0;p.dockedAt='vesper';r.ui.showDock(r.save,'vesper');await r.launch();cancelAnimationFrame(r.frameId);
+   const r=__VOID_PRIVATEER__.getRuntime(),p=r.save.player,q=r.save.quests.find(q=>q.id==='the-spare-key');r.audio.setVolumes(0,0);cancelAnimationFrame(r.frameId);r.ui.hideStory();q.stepId='survey-graveyard';q.flags.surveyIndex=0;p.dockedAt='vesper';r.ui.showDock(r.save,'vesper');await r.launch();
+   // Finish the launch handoff before taking over the frame clock for scripted jumps.
+   r.frameId=requestAnimationFrame(r.frame);
+   const deadline=performance.now()+90000;
+   while(!r.departurePresented||!r.renderBudget){
+    if(performance.now()>deadline)throw Error('Survey launch did not finish');
+    await new Promise(requestAnimationFrame);
+   }
+   cancelAnimationFrame(r.frameId);
    window.surveyT=await import('/vendor/three.module.min.js');window.surveyData=await import('/src/game/data.js');window.survey={
     tick(seconds){const axes={pitch:0,yaw:0,roll:0,throttleDelta:0};for(let i=0;i<Math.ceil(seconds*60)&&!r.ui.isModalOpen;i++){r.updateSimulation(1/60,axes);}this.frame();},
     frame(){r.lastFrame=performance.now()-20;r.frame(performance.now());cancelAnimationFrame(r.frameId);r.syncRender(0,performance.now());r.ui.updateHud(r.buildHudModel());r.renderer.render();},
     aim(position,target){p.position.splice(0,3,...position);p.velocity.fill(0);p.angularVelocity.fill(0);p.throttle=0;const dir=new surveyT.Vector3(...target).sub(new surveyT.Vector3(...position)).normalize();p.rotation.splice(0,4,...new surveyT.Quaternion().setFromUnitVectors(new surveyT.Vector3(0,0,-1),dir).toArray());r.resetPlayerInterpolation(true);r.updateActiveInstance(true);},
    };
-   r.ships=[];const m=r.ensureTutorialFieldTarget();survey.aim(m.position.map((v,i)=>v+(i===2?500:0)),m.position);await r.renderer.ensureGraveyardModels();survey.frame();await r.renderer.surveyMarkers.ready;survey.frame();
+   r.ships=[];const m=r.ensureTutorialFieldTarget();survey.aim(m.position.map((v,i)=>v+(i===2?500:0)),m.position);await r.renderer.ensureGraveyardModels();survey.frame();
   });
   await page.screenshot({path:`${out}/${name}-survey-marker.png`});
-  const probe=await page.evaluate(()=>{const r=__VOID_PRIVATEER__.getRuntime(),m=r.renderer.surveyMarkers.mesh,b=r.buildHudModel();return{instanced:m.isInstancedMesh,count:m.count,atlas:m.material.map.image.width,visible:m.visible,readout:b.target.readout,step:r.tutorialSummary().stepId};});
-  assert.ok(probe.instanced&&probe.visible);assert.equal(probe.count,1);assert.equal(probe.atlas,512);assert.doesNotMatch(probe.readout,/SLOW|LANGSAM/);report.push(probe);
+  const probe=await page.evaluate(()=>{const r=__VOID_PRIVATEER__.getRuntime(),b=r.buildHudModel();return{hardware:!!r.renderer.surveyMarkers?.mesh?.visible,bracket:!!document.querySelector('#target-bracket.chart-fix:not(.is-hidden)'),readout:b.target.readout,step:r.tutorialSummary().stepId};});
+  assert.ok(probe.bracket&&!probe.hardware);assert.doesNotMatch(probe.readout,/SLOW|LANGSAM/);report.push(probe);
   const visit=async expected=>{
    const result=await page.evaluate(()=>{const r=__VOID_PRIVATEER__.getRuntime(),p=r.save.player,m=r.tutorialFieldTarget();r.tutorialSurveyTrack=undefined;const direction=new surveyT.Vector3(...p.position).sub(new surveyT.Vector3(...m.position)).normalize(),near=new surveyT.Vector3(...m.position).addScaledVector(direction,79);survey.aim(near.toArray(),m.position);p.velocity.splice(0,3,...direction.multiplyScalar(-180).toArray());survey.tick(.1);return{step:r.tutorialSummary().stepId,index:r.save.quests.find(q=>q.id==='the-spare-key').flags.surveyIndex,error:r.frameErrorAt??null};});assert.equal(result.step,expected);assert.equal(result.error,null);return result;
   };

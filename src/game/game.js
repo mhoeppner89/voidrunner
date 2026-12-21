@@ -8147,6 +8147,8 @@ export class GameSession extends FieldCollision {
             else if (now - this.hyperdriveSpoolStartedAt >= HYPERDRIVE_SPOOL_SECONDS) {
                 this.updateHyperdriveDroneRecovery(0,true);
                 this.hyperdriveFx = 'active';
+                if(!this.save.settings.reducedDamageEffects&&!this.renderer?.reducedHyperdriveMotion)
+                    this.ui.cockpitArtwork?.flashLight('jump');
                 this.audio.play('hyperActive');
             }
         } else if ((this.hyperdriveFx === 'drop' || this.hyperdriveFx === 'interrupt') && now >= this.hyperdriveFxUntil) {
@@ -12797,6 +12799,7 @@ export class GameSession extends FieldCollision {
         // holds the field until the blast has played out (capitalBlastUntil).
         const blastPace = ship.capitalClass ? (ship.capitalClass === 'corvette' ? .5 : ship.capitalClass === 'frigate' ? .75 : 1) : 0;
         if (ship.capitalClass) this.capitalBlastUntil = Math.max(this.capitalBlastUntil ?? 0, this.save.world.time + (ship.capitalClass === 'corvette' ? CAPITAL_BLAST_HOLD.corvette : CAPITAL_BLAST_HOLD.large));
+        this.cockpitFlash('blast',ship.position,explosionScale);
         const explosion = this.renderer.spawnExplosion(ship.position, ship.hostile, explosionScale, ship.velocity, {capital: blastPace});
         const variant=npcFlightVariant(ship);
         const sections=spawnCover(this,ship,variant,npcShipScaleForVariant(variant));
@@ -12938,6 +12941,7 @@ export class GameSession extends FieldCollision {
         this.kickCamera((applied.shield+applied.hull-6)/34);
         if (combatWeapon) registerCombatShieldHit(this.save.player);
         this.save.player.shield -= applied.shield;
+        if(applied.shield>0 && feedback)this.cockpitFlash('shield',origin??position,applied.shield);
         if (applied.shield > 0 && this.save.player.shield > 0)
             this.renderer.flashShield?.(this.save.player, this.playerHullExtents(), .25, true, position, origin);
 
@@ -13000,12 +13004,25 @@ export class GameSession extends FieldCollision {
     // The struck side of the canopy cracks and its frame sparks. The source
     // (attacker or impact point) is turned into ship-local axes.
     cockpitHullHit(amount, position, origin) {
-        const player = this.save.player, from = origin ?? position;
+        const local=this.cockpitDirection(origin??position);
+        this.ui.cockpitHullHit?.(local.x, local.y, local.z, amount / Math.max(1, this.playerStats().hull));
+    }
+    cockpitFlash(kind,from,power){
+        const art=this.ui?.cockpitArtwork;
+        if(!art?.active||this.arena?.observer||this.save.player.dockedAt||this.save.settings.reducedDamageEffects||this.renderer?.reducedHyperdriveMotion)return;
+        const local=this.cockpitDirection(from),distance=local.length();
+        const strength=kind==='blast'?1-distance/(260*Math.sqrt(power)):.46+power*.035;
+        if(strength<.08)return;
+        local.normalize();
+        art.flashLight(kind,local.x,local.y,strength);
+    }
+    cockpitDirection(from) {
+        const player = this.save.player;
         const local = this.tmpCockpitHit ??= new THREE.Vector3(), turn = this.tmpCockpitTurn ??= new THREE.Quaternion();
         if (from) local.set((from.x ?? from[0]) - player.position[0], (from.y ?? from[1]) - player.position[1], (from.z ?? from[2]) - player.position[2])
             .applyQuaternion(turn.fromArray(player.rotation).invert());
         else local.set(0, 0, 0);
-        this.ui.cockpitHullHit?.(local.x, local.y, local.z, amount / Math.max(1, this.playerStats().hull));
+        return local;
     }
     updateRegeneration(dt) {
         const stats = this.playerStats();
@@ -16846,6 +16863,8 @@ export class GameSession extends FieldCollision {
         this.ui.updateSight?.(this.leadSolution(),this.save.world.time < this.hitTickUntil ? this.hitTick : undefined);
         if (!this.save.player.dockedAt && now - this.lastHudUpdate > 42) {
             this.lastHudUpdate = now;
+            this.ui.cockpitArtwork?.sunlight(this.renderer,!this.renderer.reducedHyperdriveMotion &&
+                this.renderer.systemId!=='acheron' && SYSTEMS[this.renderer.systemId]?.stellar?.topology!=='starless');
             const model = this.buildHudModel();
             this.arena?.multiplayer?.decorateHud(model);
             this.ui.updateHud(model);
@@ -17080,7 +17099,7 @@ export class GameSession extends FieldCollision {
                             : distressText(['ANFLIEGEN FÜR KONTAKT','APPROACH TO MAKE CONTACT']);
                     hudTarget={kind:'waypoint',name:target.name,subtitle:distressText(escorting?['GELEITSCHUTZ','ESCORT']:['NOTRUF','DISTRESS SIGNAL']),distance,objectKind:'waypoint',distress:true,readout,...screen};
                 }
-                else hudTarget={kind:'waypoint',name:target.name,subtitle:t('SURVEY WAYPOINT'),distance,objectKind:'waypoint',readout:t(this.tutorialSummary()?.stepId==='hide-patrol'?(distance<100?'HOLD POSITION':'ENTER HANGAR'):distance>SURVEY_JUMP_MIN_DISTANCE?'ACTIVATE HYPERDRIVE':'WITHIN 100 KM'),...screen};
+                else hudTarget={kind:'waypoint',chartFix:target.chartFix,name:target.name,subtitle:t('SURVEY WAYPOINT'),distance,objectKind:'waypoint',readout:t(this.tutorialSummary()?.stepId==='hide-patrol'?(distance<100?'HOLD POSITION':'ENTER HANGAR'):distance>SURVEY_JUMP_MIN_DISTANCE?'ACTIVATE HYPERDRIVE':'WITHIN 100 KM'),...screen};
             }
             else if (target.kind === 'gate') {
                 const found = this.raceGateById(target.id);

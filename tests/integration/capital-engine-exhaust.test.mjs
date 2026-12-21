@@ -1,6 +1,6 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
 import * as THREE from '../../vendor/three.module.min.js';
-import {createCapitalEngineExhaust,updateCapitalEngineExhaust,capitalExhaustLayout} from '../../src/game/capitalEngineExhaust.js';
+import {engineOutput,createCapitalEngineExhaust,updateCapitalEngineExhaust,capitalExhaustLayout} from '../../src/game/capitalEngineExhaust.js';
 import {CRUISER_MOUNTS} from '../../src/game/cruiserModelData.js';
 import {FRIGATE_MOUNTS,FRIGATE_ENGINE_MOUNTS} from '../../src/game/frigateMounts.js';
 import {SpaceRenderer,GLB_SHIP_CONFIG} from '../../src/game/render.js';
@@ -35,4 +35,31 @@ test('supported cruiser bases and complete ship including exhaust stay below ten
  const report=JSON.parse(readFileSync(new URL('../fixtures/current-fleet/concord-cruiser/model-report.json',import.meta.url)));assert.equal(report.engineBasesFullySupported,true);
  let fx=0;createCapitalEngineExhaust('concord-cruiser').traverse(o=>{if(o.isMesh)fx+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3;if(o.isSprite)fx+=2;});
  assert.equal(fx,32);assert.ok(report.allEnginesDestroyedTriangles+fx<10000);
+});
+
+test('thrust follows speed changes at different frame rates, with slower heavy drives and immediate cutoff',()=>{
+ for(const fps of [30,60,120]){
+  const state={},heavy={},ship={velocity:[0,0,20],speed:50};
+  const frame=()=>engineOutput(state,ship,1/fps);
+  const cruise=frame();
+  engineOutput(heavy,{...ship,capitalClass:'frigate'},1/fps);
+  for(let f=0;f<fps/2;f++){
+   ship.velocity[2]=20+Math.floor(f*60/fps)*.5;
+   frame();
+   engineOutput(heavy,{...ship,capitalClass:'frigate'},1/fps);
+  }
+  const accel=state.enginePower;
+  assert.ok(accel>heavy.enginePower && heavy.enginePower>cruise);
+  ship.burning=true;
+  for(let f=0;f<fps/2;f++)frame();
+  assert.ok(state.enginePower>accel);
+  ship.burning=false;
+  for(let f=0;f<fps/2;f++){ship.velocity[2]-=20/fps;frame();}
+  assert.ok(state.enginePower<cruise);
+  ship.stationDock={phase:'docked'};
+  assert.equal(frame(),0);
+  delete ship.stationDock;
+  ship.engineThrust=0;
+  assert.equal(frame(),0);
+ }
 });

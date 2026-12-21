@@ -22,11 +22,14 @@ void main(){
   float density=exp(-crossSection*crossSection*4.5);
   alpha=density*(1.-smoothstep(.0,1.,q))*(1.-smoothstep(.7,1.,crossSection))*smoothstep(.02,.24,q)*(.11+.15*uDrive);
   color=mix(vec3(.05,.30,.8),vec3(.24,.69,1.),exp(-q*3.));
+  color+=vec3(.42,.34,.15)*uDrive*uDrive*(1.-q);
+  alpha*=.45+1.4*uDrive;
  }else{
   float edge=1.-smoothstep(.83,1.,r),core=exp(-r*r*7.);
   float rings=.055*pow(.5+.5*cos(r*38.-uTime*.9),4.)*smoothstep(.2,.6,r);
   color=mix(vec3(.015,.22,.58),vec3(.18,.72,1.),exp(-r*r*2.));
   color=mix(color,vec3(.82,.97,1.),core)+rings;
+  color+=vec3(.32,.23,.09)*uDrive*uDrive;
   alpha=edge*(.82+.12*sin(uTime*2.)*sin(uTime*1.3));
   if(uInnerRadius>0.)alpha*=smoothstep(uInnerRadius,uInnerRadius+.03,r);
  }
@@ -59,14 +62,42 @@ export function createCapitalEngineExhaust(variant){
  }
  return root;
 }
-export function updateCapitalEngineExhaust(root,ship,time=0,coverage=1){
- const v=ship.velocity??[0,0,0],drive=ship.stationDock?.phase==='docked'?0:ship.burning?1:Math.min(1,Math.hypot(v[0],v[1],v[2])/Math.max(1,ship.capitalBaseSpeed??ship.speed??1))*.7+.15;
+// Render state only. Use speed change because NPCs can brake, turn or coast
+// with their nose pointed at a target. Never mutate the simulation throttle.
+export function engineOutput(state,ship,dt){
+ const v=ship.velocity, speed=v?Math.sqrt(v[0]*v[0]+v[1]*v[1]+v[2]*v[2]):0;
+ const cruise=Math.max(1,ship.capitalBaseSpeed??ship.speed??60);
+ // Sample across several fixed steps, including on 120 Hz displays that
+ // present the same simulation velocity on two consecutive frames.
+ state.engineSpeed??=speed;
+ state.engineInterval=(state.engineInterval??0)+dt;
+ if(state.engineInterval>=.05){
+  state.engineChange=(speed-state.engineSpeed)/(state.engineInterval*cruise);
+  state.engineSpeed=speed;
+  state.engineInterval=0;
+ }
+ const change=state.engineChange??0;
+ const off=ship.stationDock?.phase==='docked'||ship.poweredDown||ship.derelict||ship.engineThrust===0;
+ const heavy=ship.capitalClass||ship.role==='trader'||ship.hullId==='atlas'||ship.hullId==='mule';
+ const target=off?0:ship.burning||ship.carrierLaunch?1:change<-.08?.055:
+     change>.08?.74:.18+.26*Math.min(1,speed/cruise);
+ const prior=state.enginePower;
+ const gain=1-Math.exp(-Math.max(0,dt)*(heavy?3.5:12));
+ return state.enginePower=off||prior===undefined?target:prior+(target-prior)*gain;
+}
+
+export function updateCapitalEngineExhaust(root,ship,time=0,coverage=1,drive){
+ if(drive===undefined){
+  const elapsed=Math.max(0,time-(root.userData.lastTime??time));
+  root.userData.lastTime=time;
+  drive=engineOutput(root.userData,ship,elapsed);
+ }
  for(let i=0;i<root.children.length;i++){
   const engine=root.children[i],{layout:m,face,halo,jets}=engine.userData;
-  const health=Math.max(0,Math.min(1,(ship.capitalMountHull?.[m.index]??m.maxHull)/m.maxHull));engine.visible=health>0&&ship.stationDock?.phase!=='docked';
-  face.material.uniforms.uTime.value=time+i*.8;face.material.uniforms.uOutput.value=health*coverage;face.material.uniforms.uDrive.value=drive;
-  halo.material.opacity=coverage*health*(.13+.1*drive);
-  const length=m.radius*(.65+drive*1.4);
+  const health=Math.max(0,Math.min(1,(ship.capitalMountHull?.[m.index]??m.maxHull)/m.maxHull));engine.visible=health>0&&drive>0;
+  face.material.uniforms.uTime.value=time+i*.8;face.material.uniforms.uOutput.value=health*coverage*(.48+.65*drive);face.material.uniforms.uDrive.value=drive;
+  halo.material.opacity=coverage*health*(.07+.26*drive);
+  const length=m.radius*(.36+drive*2.85);
   for(const jet of jets){jet.scale.set(m.radius*1.65,length,1);jet.position.z=length/2+.1;jet.material.uniforms.uTime.value=time+i*.8;jet.material.uniforms.uOutput.value=health*coverage;jet.material.uniforms.uDrive.value=drive;}
  }
 }

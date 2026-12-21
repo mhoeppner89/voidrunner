@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {seededRandom} from './random.js';
 import {loadStationDetailTexture} from './glbLoader.js';
 
 // Regional and salvage materials already sample the same image as colour.
@@ -20,6 +21,62 @@ export function resolvedRockBump(material) {
         `);
     };
     material.customProgramCacheKey = () => 'resolved-rock-bump';
+}
+
+// A shared, mipmapped single-channel map keeps distant settlement clusters
+// stable. Offsets and the local land colour distinguish inhabited worlds.
+function settlementMap() {
+    const w=1024, h=512, pixels=new Uint8Array(w*h), random=seededRandom('settlement-belts');
+    for(let i=0;i<235;i++){
+        const cx=random()*w, cy=h*(.5+(random()+random()-1)*.39);
+        const angle=random()*Math.PI, dx=Math.sin(angle), dy=Math.cos(angle);
+        const radius=3+random()**3*12;
+        for(let j=0;j<radius*4;j++){
+            const along=(random()-random())*radius, across=(random()-random())*radius*.42;
+            const x=Math.round(cx+along*dx-across*dy), y=Math.round(cy+along*dy+across*dx);
+            const k=y*w+((x+w)%w);
+            pixels[k]=Math.max(pixels[k],70+random()*185);
+        }
+    }
+    const texture=new THREE.DataTexture(pixels,w,h,THREE.RedFormat);
+    texture.wrapS=THREE.RepeatWrapping;
+    texture.generateMipmaps=true;
+    texture.minFilter=THREE.LinearMipmapLinearFilter;
+    texture.magFilter=THREE.LinearFilter;
+    texture.needsUpdate=true;
+    return texture;
+}
+
+const settlements = {azure:[0,.78],vesper:[.31,.32],'meridian-prime':[.67,1.25]};
+export function lightWorld(material,id,direction,owner){
+    const cities=settlements[id];
+    const sun=new THREE.Vector3(...direction).normalize();
+    material.customProgramCacheKey=()=>cities?'settled-world':'world-terminator';
+    material.onBeforeCompile=shader=>{
+        shader.uniforms.worldSun={value:sun};
+        // Use the smooth sphere, never the relief normals, for the horizon.
+        shader.vertexShader='uniform vec3 worldSun; varying float vAltitude;\n'+shader.vertexShader
+            .replace('#include <begin_vertex>',`#include <begin_vertex>
+                vAltitude=dot(normalize(mat3(modelMatrix)*normal),worldSun);`);
+        if(cities){
+            shader.uniforms.towns={value:owner.settlements??=settlementMap()};
+            shader.uniforms.townProfile={value:new THREE.Vector2(...cities)};
+        }
+        shader.fragmentShader='varying float vAltitude;\n'+(cities?'uniform sampler2D towns; uniform vec2 townProfile;\n':'')+shader.fragmentShader
+            .replace('#include <opaque_fragment>',`
+                float daylight=smoothstep(-.19,.25,vAltitude);
+                float dawn=1.-smoothstep(.0,.21,abs(vAltitude-.025));
+                outgoingLight*=mix(vec3(.16,.22,.35),vec3(1.),daylight);
+                outgoingLight+=dawn*vec3(.085,.027,.009)*sqrt(max(diffuseColor.rgb,vec3(0.)));
+                ${cities?`#ifdef USE_MAP
+                    float clump=texture2D(towns,vMapUv+vec2(townProfile.x,0.)).r;
+                    float land=smoothstep(-.016,.045,diffuseColor.r-diffuseColor.b*.83);
+                    land*=1.-smoothstep(.24,.56,diffuseColor.b);
+                    float night=1.-smoothstep(-.24,.015,vAltitude);
+                    outgoingLight+=vec3(2.4,1.20,.36)*clump*land*night*townProfile.y;
+                #endif`:''}
+                #include <opaque_fragment>`);
+    };
 }
 
 export function planetaryRoughness(id, bounded) {

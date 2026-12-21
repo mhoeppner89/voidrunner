@@ -376,6 +376,10 @@ button.compact {
 .screen-break b { font:700 clamp(16px,2.2vw,30px)/1 var(--pixel-font); letter-spacing:.16em; color:#ffe3d8; text-shadow:0 0 6px rgba(255,60,40,.9),0 1px 0 #2a0402; }
 .screen-break.is-on { animation:screen-break .6s steps(1,end); }
 @keyframes screen-break { 0% { opacity:1; } 18% { opacity:0; } 30% { opacity:1; } 100% { opacity:0; } }
+#target-bracket.chart-fix::after {
+    content:""; position:absolute; inset:0; margin:auto; width:10px; height:10px;
+    border:2px solid #ffda72; border-radius:50%; box-shadow:0 0 2px #151320, inset 0 0 2px #151320;
+}
 #target-bracket.subsystem { width:22px; height:22px; margin:-11px; }
 .target-bracket {
   position: absolute;
@@ -9974,6 +9978,12 @@ dealer's tabs, or its two-column showroom) used to stretch the whole dock to
 #game-shell[data-cockpit-paint] :is(.painted-cockpit-frame,.painted-stick-mount){display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;image-rendering:pixelated}
 #game-shell[data-cockpit-paint] .painted-cockpit-forward-hull:not([hidden]){display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:fill;z-index:1;pointer-events:none;image-rendering:pixelated}
 #game-shell[data-cockpit-paint] .painted-cockpit-frame{z-index:3;transform:translateZ(0)}
+.cockpit-wash {display:none}
+#game-shell[data-cockpit-paint] .cockpit-wash {
+    display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
+    opacity:0;z-index:3;mask-size:100% 100%;mask-repeat:no-repeat;
+}
+#game-shell[data-reduced-damage="true"] .cockpit-wash {display:none}
 /* Painted hull damage (cockpitDamageView.js): cracks beneath the frame, scorch
    and emergency light clipped to its metal, lamps, sparks and smoke above it. */
 #game-shell[data-cockpit-paint] .cockpit-damage{display:none}

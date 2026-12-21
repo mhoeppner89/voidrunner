@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import {WorldSurface, StationSurfaceDetail} from '../../src/game/environmentDetail.js';
+import {lightWorld,WorldSurface, StationSurfaceDetail} from '../../src/game/environmentDetail.js';
 
 test('Apple world surfaces retain authored relief and stream variable roughness with hysteresis', async () => {
     for (const [id, scale, variable] of [['azure',1,true], ['meridian-prime',1,true], ['blackglass',2.5,false], ['boreal',2,false], ['vesper',1,false]]) {
@@ -82,4 +82,30 @@ test('leaving a world cancels queued uploads even if the pilot returns before th
     await surface.closeLoad;
     assert.equal(surface.material.roughnessMap, null);
     assert.equal(surface.maps.size, 0);
+});
+
+test('settled worlds share one filtered light map and barren surfaces need no extra sampler',()=>{
+    const owner={};
+    function prepare(id){
+        const material=new THREE.MeshStandardMaterial();
+        lightWorld(material,id,[0,3,-4],owner);
+        const shader={...THREE.ShaderLib.standard,uniforms:{}};
+        material.onBeforeCompile(shader);
+        assert.ok(shader.uniforms.worldSun.value.distanceTo(new THREE.Vector3(0,.6,-.8))<1e-8);
+        assert.match(shader.vertexShader,/vAltitude=dot/);
+        assert.match(shader.fragmentShader,/float daylight=/);
+        material.dispose();
+        return shader.uniforms;
+    }
+    assert.equal(prepare('boreal').towns,undefined);
+    assert.equal(owner.settlements,undefined);
+    const azure=prepare('azure');
+    for(const id of ['vesper','meridian-prime']){
+        const other=prepare(id);
+        assert.equal(other.towns.value,azure.towns.value);
+        assert.notEqual(other.townProfile.value.x,azure.townProfile.value.x);
+    }
+    assert.equal(owner.settlements.format,THREE.RedFormat);
+    assert.equal(owner.settlements.generateMipmaps,true);
+    owner.settlements.dispose();
 });

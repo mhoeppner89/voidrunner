@@ -1245,7 +1245,7 @@ const radarWarpFraction = (fraction, combat, scan, scanDisplay = 0.7, combatDisp
     return scanDisplay + (fraction - scan) * ((1 - scanDisplay) / (1 - scan));
 };
 
-const GAME_VERSION = '0.8.2tm';
+const GAME_VERSION = '0.8.2tn';
 const shipRoleLabel = role => ({allrounder:'All-rounder',industrial:'Industrial freighter',interceptor:'Interceptor',fighter:'Fighter',bomber:'Bomber',transport:'Transport'}[role] ?? role);
 // Local art review flags. `dev-dock` opens any concourse directly and
 // `dev-ship` selects the initial hull, so visual checks do not require a
@@ -6161,6 +6161,7 @@ export class GameUI {
         // Missile lock, old-school: the bracket stays put in its own colour
         // while four chevrons slide in from each side and seat on the box.
         if(bracket){
+            bracket.classList.toggle('chart-fix',Boolean(target?.chartFix));
             bracket.classList.toggle('subsystem',Number.isInteger(target?.capitalMount));
             const gap=Math.round((1-progress)*28);
             if(this.rackLockGap!==gap){bracket.style.setProperty('--lock-gap',gap+'px');this.rackLockGap=gap;}

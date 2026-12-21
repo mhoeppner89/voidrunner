@@ -138,6 +138,11 @@ test('SV-12 keeps its authored dimensions, spin axis, HUD range and pooled jets'
         assert.equal(requests.mock.callCount(),0,kind);
     }
     view.setMissionMarker(marker);
+    syncSurveyMarkers(view);
+    assert.ok(marker.chartFix);
+    assert.equal(requests.mock.callCount(),0,'chart fixes use only HUD and radar');
+    assert.equal(view.missionMarker,undefined);
+    view.setMissionMarker({kind:'waypoint',id:'tutorial-hide',position:marker.position});
     view.camera.position.fromArray(LOCATIONS.vesper.position);
     syncSurveyMarkers(view);
     const batch = view.surveyMarkers;
@@ -215,4 +220,23 @@ test('SV-12 keeps its authored dimensions, spin axis, HUD range and pooled jets'
     assert.equal(batch.count,0,'the sample buoy has its own hardware');
     assert.equal(mesh.visible,false);
     assert.equal(requests.mock.callCount(),1);
+});
+
+test('cockpit flashes follow the local hit direction and respect range, reduced effects and observer mode',()=>{
+    const {session:s,save}=surveyFlight();
+    const seen=[];
+    s.ui.cockpitArtwork={active:true,flashLight:(...args)=>seen.push(args)};
+    save.player.position=[0,0,10];
+    save.player.rotation=[0,1,0,0];
+    s.cockpitFlash('shield',[20,0,10],10);
+    assert.deepEqual(seen[0].slice(0,3),['shield',-1,0]);
+    s.cockpitFlash('blast',[130,0,10],1);
+    assert.equal(seen[1][3],.5);
+    s.cockpitFlash('blast',[400,0,10],1);
+    save.settings.reducedDamageEffects=true;
+    s.cockpitFlash('shield',[20,0,10],10);
+    save.settings.reducedDamageEffects=false;
+    s.arena={observer:true};
+    s.cockpitFlash('blast',[5,0,10],1);
+    assert.equal(seen.length,2);
 });

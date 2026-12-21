@@ -25,7 +25,7 @@ import {applyIndependentPaint} from './independentPaints.js';
 import {applyWayfarerLivery,WAYFARER_INDEPENDENT_LIVERIES} from './wayfarerLiveries.js';
 import {FIGHTER_PAINTS,resolveFleetPaint,fleetPaintPath} from './fleetPaintCatalog.js';
 import {TURRET_LAYOUTS} from './turretLayouts.js';
-import {createCapitalEngineExhaust,updateCapitalEngineExhaust} from './capitalEngineExhaust.js';
+import {createCapitalEngineExhaust,updateCapitalEngineExhaust,engineOutput} from './capitalEngineExhaust.js';
 import {createBattleshipArmament} from './battleshipModels.js';
 import {bindCarrierArmament} from './carrierModels.js';
 import {CRUISER_MOUNTS} from './cruiserModelData.js';
@@ -80,7 +80,7 @@ import { decodeModelImage,loadGlb,loadModelAtlas,modelLoaderBusy } from './glbLo
 import { paintShipMaterial, shipPaintFrames } from './shipLivery.js';
 import { addStationAssemblyShip, addStationOccupants, STATION_OCCUPANTS } from './stationOccupants.js';
 import { paintStation, stationFinish, addStationDressing, stationFinishIndex } from './stationDressing.js';
-import {WorldSurface, StationSurfaceDetail, resolvedRockBump} from './environmentDetail.js';
+import {lightWorld, WorldSurface, StationSurfaceDetail, resolvedRockBump} from './environmentDetail.js';
 import { stationModelId, stationModelPath } from './stationTemplates.js';
 import {loadStationSystem} from './stationArchives.js';
 import {createStationLod,attachStationLod,prepareStationGeometry,placeStation,installStationDrawRanges,prepareStationSides,stationCoverage,updateStationLod} from './stationLod.js';
@@ -324,7 +324,32 @@ const ENGINE_FLARE_OPACITY_ATLAS = 0.17;
 const ENGINE_FLARE_SIZE = 0.9;
 const ENGINE_FLARE_SIZE_ATLAS = 1.6;
 const ENGINE_FLARE_HOSTILE_BOOST = 1.12;
-const ENGINE_FLARE_BURNING_BOOST = 1.45;
+// Reuse the radial port texture. Keep its hot centre at the nozzle, then
+// narrow and fade the jet toward the tail. End-on, the UVs stay circular.
+function exhaustSprite(shader){
+    shader.vertexShader='varying float vNozzle;\n'+shader.vertexShader
+        .replace('#include <uv_vertex>','#include <uv_vertex>\n vNozzle=center.x;');
+    shader.fragmentShader='varying float vNozzle;\n'+shader.fragmentShader
+        .replace('#include <map_fragment>',`
+            float extension=1.-2.*vNozzle;
+            float axial=vMapUv.x-vNozzle;
+            float tail=max(0.,axial)/(1.-vNozzle);
+            float across=(vMapUv.y-.5)*(1.+extension*tail*2.);
+            vec2 jetUv=vec2(.5+axial*.5/(axial<0.?vNozzle:1.-vNozzle),.5+across);
+            diffuseColor*=texture2D(map,jetUv);
+            diffuseColor.a*=1.-smoothstep(.0,1.,tail)*extension;
+            diffuseColor.rgb+=extension*vec3(.85,.54,.25)*(1.-smoothstep(.0,.48,abs(across)*2.+abs(axial)*2.));
+        `);
+}
+// Project the hull's local aft axis into the camera plane once per ship.
+// Stretch the existing port sprites aft. A stern view keeps round nozzles.
+function stretchExhaust(mesh,camera,drive){
+    const q=mesh.quaternion, m=camera.matrixWorldInverse.elements;
+    const x=2*(q.x*q.z+q.w*q.y), y=2*(q.y*q.z-q.w*q.x), z=1-2*(q.x*q.x+q.y*q.y);
+    const dx=m[0]*x+m[4]*y+m[8]*z, dy=m[1]*x+m[5]*y+m[9]*z;
+    mesh.userData.jetAngle=Math.atan2(dy,dx);
+    mesh.userData.jetLength=Math.sqrt(dx*dx+dy*dy)*drive*drive*3.2;
+}
 // Distance from the camera at which an NPC's hull model starts downloading.
 const STATION_ASSET_IDS = Object.values(LOCATIONS).filter(location => location.kind === 'station').map(location => location.id);
 const STATION_SYSTEMS = new Set(STATION_ASSET_IDS.map(id => LOCATIONS[id].systemId));
@@ -1604,6 +1629,8 @@ export class SpaceRenderer {
         else if (location.bodyKind && location.kind === 'planet' && !location.surfaceHostId) {
             const body = createChartedBody(location);
             group.add(body);
+            if(SYSTEMS[location.systemId]?.stellar?.topology!=='starless' && location.systemId!=='acheron')
+                lightWorld(body.material,id,sunPositionForSystem(location.systemId),this);
             this.worldSurfaceMaterials ??= new Map();
             this.worldSurfaceMaterials.set(id, body.material);
             // Build active planet maps in short slices after a jump. A single
@@ -1646,6 +1673,7 @@ export class SpaceRenderer {
                 new THREE.SphereGeometry(location.radius * 1.025, 48, 28),
                 this.createAtmosphereMaterial(accent, location.radius * 1.025, id === 'boreal' ? 0.035 : 0.25, 0, 1, location.position),
             );
+            halo.material.uniforms.uSunDirection.value.fromArray(sunPositionForSystem(location.systemId)).normalize();
             halo.raycast = () => {};
             group.add(halo);
         }
@@ -2066,10 +2094,14 @@ export class SpaceRenderer {
                     float facing = clamp(dot(vLocalNormal, view), -1.0, 1.0);
                     float limb = pow(clamp(1.0 - abs(facing), 0.0, 1.0), 2.7);
                     float scatter = exp(-max(0.0, abs(facing) * 2.6) * 2.8);
-                    float sunFacing = smoothstep(-0.55, 1.0, dot(normalize(vLocalNormal), normalize(uSunDirection)));
+                    float altitude = dot(normalize(vLocalNormal), uSunDirection);
+                    float sunFacing = smoothstep(-.32, .76, altitude);
+                    float dawn = (1. - smoothstep(.0, .32, abs(altitude))) * uSunMod;
                     float sunFactor = mix(1.0, mix(0.12, 1.0, sunFacing), uSunMod);
                     float alpha = (limb * 0.82 + scatter * uScatterBoost) * sunFactor * uIntensity;
                     vec3 color = mix(uColor, uColor * (0.34 + sunFacing * 0.9) + vec3(0.035, 0.055, 0.085) * scatter, uSunMod);
+                    color += vec3(.90,.32,.085) * dawn;
+                    alpha *= 1. + dawn * .9;
                     float shell = uCamDist / uShellRadius;
                     float fade = 1.0 - smoothstep(0.84, 0.995, shell);
                     float camFrag = length(cameraPosition - vWorldPosition) / uShellRadius;
@@ -2092,6 +2124,7 @@ export class SpaceRenderer {
         this.authoredSurfaces ??= new Map();
         let surface = this.authoredSurfaces.get(id);
         if (!surface) {
+            lightWorld(material,id,sunPositionForSystem(LOCATIONS[id].systemId),this);
             surface = new WorldSurface(material, id, this);
             this.authoredSurfaces.set(id, surface);
         }
@@ -3145,6 +3178,7 @@ export class SpaceRenderer {
                 blending: THREE.AdditiveBlending,
                 depthWrite: false,
             }));
+            flare.material.onBeforeCompile=exhaustSprite;
             flare.position.copy(port).add(new THREE.Vector3(0, 0, 0.18));
             const flareSize = (config?.flareSize ?? (variant === 'atlas-freighter' ? ENGINE_FLARE_SIZE_ATLAS : ENGINE_FLARE_SIZE)) / placeholderScale;
             flare.scale.setScalar(flareSize);
@@ -3486,6 +3520,7 @@ export class SpaceRenderer {
                 blending: THREE.AdditiveBlending,
                 depthWrite: false,
             }));
+            flare.material.onBeforeCompile=exhaustSprite;
             flare.position.set(port[0], port[1], port[2]);
             flare.scale.setScalar(flareWorldSize / config.scale);
             flare.userData.baseSize = flareWorldSize / config.scale;
@@ -3845,7 +3880,8 @@ export class SpaceRenderer {
             const coverage = hullCoverage * (data.cloudCoverage ?? 1);
             mesh.visible = hullCoverage > .01;
             setCoverage(mesh, hullCoverage);
-            if(data.capitalExhaust)updateCapitalEngineExhaust(data.capitalExhaust,entity,exhaustTime,coverage);
+            const drive=engineOutput(data,entity,dt);
+            if(data.capitalExhaust)updateCapitalEngineExhaust(data.capitalExhaust,entity,exhaustTime,coverage,drive);
             if(damageFx&&damageFx.syncShip(mesh,entity,coverage)&&mesh.visible)this.driveBlowout(mesh,entity);
             const emissiveIntensity = entity.race ? 0.24 + damage * 0.12 : entity.hostile ? 0.18 + damage * 0.28 : damage * 0.12;
             const emissiveMaterials = mesh.userData.emissiveMaterials;
@@ -3870,7 +3906,7 @@ export class SpaceRenderer {
                 mesh.userData.systemGlow.emissiveIntensity=variant==='siege'?(entity.lanceGlow??0)*5:
                     entity.capitalMountHull?.[0]>0?.65:0;
             }
-            if(mesh.userData.driveGlow)mesh.userData.driveGlow.emissiveIntensity=entity.engineThrust??1;
+            if(mesh.userData.driveGlow)mesh.userData.driveGlow.emissiveIntensity=(entity.engineThrust??1)*(.35+drive*1.3);
             const shell=mesh.userData.shell;
             if(shell){
                 if(entity.capitalMountHull?.[0]>0)shell.userData.collapse=undefined;
@@ -3889,20 +3925,27 @@ export class SpaceRenderer {
                 leak.object.material.uniforms.time.value=exhaustTime%300;
             }
             const flares = mesh.userData.engineFlares;
-            if (flares) {
+            if (flares?.length) {
+                stretchExhaust(mesh,this.camera,drive);
                 const variant = mesh.userData.variant;
                 const glow = ENGINE_GLOW_TUNING[variant];
-                const boost = entity.burning || entity.carrierLaunch ? ENGINE_FLARE_BURNING_BOOST : entity.race ? 1.65 : entity.hostile && entity.targetId ? ENGINE_FLARE_HOSTILE_BOOST : 1;
+                const boost=entity.race?1.65:entity.hostile&&entity.targetId?ENGINE_FLARE_HOSTILE_BOOST:1;
+                const intensity=drive===0?0:.32+drive*2.95;
+                const hot=drive*drive;
                 const baseOpacity = (flares[0]?.userData.baseOpacity ?? (variant === 'atlas-freighter' ? ENGINE_FLARE_OPACITY_ATLAS : ENGINE_FLARE_OPACITY)) * (glow?.flareOpacity ?? 1);
                 const baseSize = (flares[0]?.userData.baseSize ?? (variant === 'atlas-freighter' ? ENGINE_FLARE_SIZE_ATLAS : ENGINE_FLARE_SIZE)) * (glow?.flareScale ?? 1);
                 for (let flareIndex=0;flareIndex<flares.length;flareIndex++) {
                     const flare=flares[flareIndex];
                     const engine=entity.capitalClass==='cruiser'?capitalHull(entity).engines[flareIndex]:undefined;
                     const output=entity.capitalClass==='frigate'?frigateEngineFraction(entity,flareIndex):engine?(entity.capitalMountHull?.[engine.index]??engine.hull)/engine.hull:1;
-                    flare.material.opacity = entity.stationDock?.phase === "docked" ? 0 : baseOpacity * boost * output * (entity.crippled ? .24+.22*Math.sin(exhaustTime*31+flareIndex) : data.driveWearLevel > 0 ? driveStutter(data.driveWearLevel, exhaustTime, flareIndex) : 1);
+                    flare.material.opacity = entity.stationDock?.phase === "docked" ? 0 : baseOpacity * boost * intensity * output * (entity.crippled ? .24+.22*Math.sin(exhaustTime*31+flareIndex) : data.driveWearLevel > 0 ? driveStutter(data.driveWearLevel, exhaustTime, flareIndex) : 1);
                     flare.material.opacity *= coverage;
                     flare.material.visible = flare.material.opacity !== 0;
-                    flare.scale.setScalar(baseSize * (boost > 1 ? 1.08 : 1));
+                    const size=baseSize*(.76+.54*drive);
+                    flare.material.color.setRGB(.62+1.65*hot,.77+.69*drive,1+.35*hot);
+                    flare.material.rotation=data.jetAngle;
+                    flare.center.x=.5/(1+data.jetLength);
+                    flare.scale.set(size*(1+data.jetLength),size,1);
                 }
             }
         });
@@ -4957,8 +5000,8 @@ export class SpaceRenderer {
         return true;
     }
     setMissionMarker(marker) {
-        // Mining claims and black boxes already have their own physical targets.
-        this.missionMarker = marker?.kind === 'waypoint' ? marker : undefined;
+        // The charting course marks empty coordinates beside existing wrecks.
+        this.missionMarker = marker?.kind === 'waypoint' && !marker.chartFix ? marker : undefined;
     }
     setTarget(targetId, asteroidId, wreckId, locationId, pickupId) {
         this.targetId = targetId;
@@ -8271,6 +8314,7 @@ export class SpaceRenderer {
         for (const surface of this.authoredSurfaces?.values() ?? []) surface.release();
         for (const root of this.locationMeshes?.values() ?? []) root.stationLod?.surfaceDetail?.dispose();
         this.disposeObject(this.scene);
+        this.settlements?.dispose();
         this.scene.environment?.dispose();
         this.sunLight?.shadow?.dispose();
         for (const model of this.glbShipModels.values()) {

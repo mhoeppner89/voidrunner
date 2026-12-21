@@ -1,3 +1,10 @@
+## 0.8.2tn — Flight lighting and wreck charting
+
+- The five tutorial survey points use a ring inside the HUD bracket. Charting still requires flying within 100 km. Each wave in Paul’s rescue now has two Balors and one lighter Badb.
+- Shield hits, nearby ship explosions, hyperdrive entry and direct starlight illuminate the painted cockpit frame. Reduced effects keep the cockpit lighting still.
+- Planets have a softer transition into night and a warmer sunrise. Azure, Vesper and Meridian Prime have settlement lights.
+- Engine plumes shorten when braking and brighten under acceleration and boost. Heavy ships respond more slowly.
+
 ## 0.8.2tm — System lighting
 
 - Sunlight follows the local star across jumps. Hulls reflect the colours of each system, with darker skies around Acheron and in starless space.
