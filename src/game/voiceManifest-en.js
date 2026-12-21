@@ -8480,11 +8480,1211 @@ export const voiceManifest = {
     "speaker": "pirate-timid-a",
     "context": "radio"
   },
+  "pirate-timid-a.careermemory.memory_lines.fled.0.system-4391cb22afd3": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.fled.0.system-4391cb22afd3.mp3",
+    "hash": "ffedb00b88deb6fe87ff1d0f4df42d7ded5ed3b21e7ba5d57bac49b2f948a4e2",
+    "text": "Had to limp home from Wardstone.",
+    "duration": 2.533875,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.fled.0.system-551911648188": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.fled.0.system-551911648188.mp3",
+    "hash": "adad0cfcaada3ab0ba48d8238581dae66da31853c4df857c452aa02749dd1d5b",
+    "text": "Had to limp home from Breakwater.",
+    "duration": 2.351042,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.fled.0.system-5b5328749be7": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.fled.0.system-5b5328749be7.mp3",
+    "hash": "628fb85d409c771c202e5e1455fee4501a283fe6a3f2047df575d985e68abe9d",
+    "text": "Had to limp home from Needlepoint.",
+    "duration": 2.586125,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.fled.0.system-6cea608a5911": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.fled.0.system-6cea608a5911.mp3",
+    "hash": "3abcd0ad08d3dc397dcb0ed8d7734da30235a00a120e507d0e834e32967dff3c",
+    "text": "Had to limp home from Boreal.",
+    "duration": 2.351042,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.fled.0.system-6d25732a8c00": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.fled.0.system-6d25732a8c00.mp3",
+    "hash": "3f5e6997941ca819fc17d27a9751996eaf8bb3805d806cf2cf579fa3502a18f3",
+    "text": "Had to limp home from Braidwater.",
+    "duration": 2.533875,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.fled.0.system-7d2c14755389": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.fled.0.system-7d2c14755389.mp3",
+    "hash": "e698e9ab5a7512dc2b5bbc9ecc994b142b6adefc4d9a1638a01cb151e3262aa5",
+    "text": "Had to limp home from Hushstep.",
+    "duration": 2.403292,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.fled.0.system-8b4cb1d7a90f": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.fled.0.system-8b4cb1d7a90f.mp3",
+    "hash": "d2005bab037dfdf8ac48ab5031fdb729dd6e8e50482533a50b52d51b4f7c9d70",
+    "text": "Had to limp home from Helios Verge.",
+    "duration": 2.8735,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.fled.0.system-8d35f8e03bca": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.fled.0.system-8d35f8e03bca.mp3",
+    "hash": "a3b3446478764eb58552a066e0f749e3fc333709d8b9d211e6837b28b65849fa",
+    "text": "Had to limp home from Lazaret.",
+    "duration": 2.403292,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.fled.0.system-96ed5cbf02a4": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.fled.0.system-96ed5cbf02a4.mp3",
+    "hash": "a411fb6ac88ba5412d0781e081c5907008fe6791ddaf69816ec479289b02bae9",
+    "text": "Had to limp home from Torchline.",
+    "duration": 2.586125,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.fled.0.system-b857f05ca2f9": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.fled.0.system-b857f05ca2f9.mp3",
+    "hash": "205541554920104368223a46ca16577b8cc2d90dd62da6a0ac3c387c9920cfc6",
+    "text": "Had to limp home from Sable Cut.",
+    "duration": 2.50775,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.fled.0.system-d35ca763f1cf": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.fled.0.system-d35ca763f1cf.mp3",
+    "hash": "7f68844227c180b1ca499dd9e07a36596c592ad773761c03f2553dd806231ed4",
+    "text": "Had to limp home from Saltvault.",
+    "duration": 2.50775,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.fled.0.system-e25d1e557114": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.fled.0.system-e25d1e557114.mp3",
+    "hash": "71d0512885a0a512bad6657a9c6c2fe18d02504557d9a19471e5a2f20e8be2c5",
+    "text": "Had to limp home from Wardline.",
+    "duration": 2.4555,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.fled.0.system-eb38f871c592": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.fled.0.system-eb38f871c592.mp3",
+    "hash": "7b8900a3a50b6f2ef49c71e19eec264889a2a7cb9d355df763729611ff97ccbe",
+    "text": "Had to limp home from Argent.",
+    "duration": 2.324917,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.fled.0.system-eebc8586996c": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.fled.0.system-eebc8586996c.mp3",
+    "hash": "af8a1cbd1846529f7f77e979ee668696904188a8b8ce1e2a3d0dec35980a3d6c",
+    "text": "Had to limp home from Farwatch.",
+    "duration": 2.50775,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.fled.0.system-f04755b0cc52": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.fled.0.system-f04755b0cc52.mp3",
+    "hash": "36fde01f212e7730607be2b9ab62705cf42ff86217f0dba1f433b7df1052c07b",
+    "text": "Had to limp home from Keelworks.",
+    "duration": 2.50775,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.fled.0.system-faae7186de42": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.fled.0.system-faae7186de42.mp3",
+    "hash": "051072894a59535d99f426badb85ff209a7fcebdcf9dbbb2748c564996151b63",
+    "text": "Had to limp home from Lumen.",
+    "duration": 2.168167,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.fled.1.system-050abeeaddb5": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.fled.1.system-050abeeaddb5.mp3",
+    "hash": "f7a8327e384b5be4b602a420fcf3db1ae663fa06873a0b403e7ac6110e2374ab",
+    "text": "I owe you for Ash Register.",
+    "duration": 2.168167,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.fled.1.system-1fcd1d74f19c": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.fled.1.system-1fcd1d74f19c.mp3",
+    "hash": "56af9d04728a1e64cc8c879227bc94d7ef84dd31e1323cd0f559b1c0c52b9197",
+    "text": "I owe you for Kestrel Gap.",
+    "duration": 2.037542,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.fled.1.system-231e16361ddb": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.fled.1.system-231e16361ddb.mp3",
+    "hash": "38e4bd5be80ffc69407b9abae914ee475699709d8ced0b39b6ddaeb8f0520f0f",
+    "text": "I owe you for Watchfire.",
+    "duration": 1.933083,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.fled.1.system-2da5e2bef107": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.fled.1.system-2da5e2bef107.mp3",
+    "hash": "e04c6f068b64f8d01b0acbebe701a9abd7ff87cb132946ebf46f0c14d48e757d",
+    "text": "I owe you for Thalassa.",
+    "duration": 1.854708,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.fled.1.system-2f34f236c256": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.fled.1.system-2f34f236c256.mp3",
+    "hash": "54b4bc0c18c1e1c427d6188f9dc485e238e0fa3473fffd95e10fec0015e77a70",
+    "text": "I owe you for Unmoored.",
+    "duration": 1.854708,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.fled.1.system-450155e55f90": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.fled.1.system-450155e55f90.mp3",
+    "hash": "ea9c129f702c905764ff379539d70efd6e3dd1501e1cead889887014e82be7d5",
+    "text": "I owe you for Crownlight.",
+    "duration": 1.906958,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.fled.1.system-4671cee279d8": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.fled.1.system-4671cee279d8.mp3",
+    "hash": "afe5ea98b8327b22c4fe18d8bf33d0942f1b0d4a93aaa91c65e890b755f2676f",
+    "text": "I owe you for Verdant.",
+    "duration": 1.802458,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.fled.1.system-5f36b5fa4d70": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.fled.1.system-5f36b5fa4d70.mp3",
+    "hash": "392d6acaff75df347fcffd40e0219fc04a026edb4302ddb3520cb94607576eac",
+    "text": "I owe you for Morrow.",
+    "duration": 1.697958,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.fled.1.system-841e7bce9a08": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.fled.1.system-841e7bce9a08.mp3",
+    "hash": "fffba7294490feb2c2373eca9128c5382f2a4614fc82bd1b2e98671636c3d723",
+    "text": "I owe you for Harrowbank.",
+    "duration": 1.906958,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.fled.1.system-8f518d3bedbf": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.fled.1.system-8f518d3bedbf.mp3",
+    "hash": "f0247065cadb39f1e6d06038f9f61cb0fc3774e3c016b8bb61d601f113a11073",
+    "text": "I owe you for Coppercut.",
+    "duration": 1.854708,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.fled.1.system-c4d1315ef932": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.fled.1.system-c4d1315ef932.mp3",
+    "hash": "66b69d7ff55e14066537cdc0deb3dc857d25b90338573ff3811cf854796c9ff4",
+    "text": "I owe you for Horizon Drift.",
+    "duration": 2.220417,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.fled.1.system-e1150860a97a": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.fled.1.system-e1150860a97a.mp3",
+    "hash": "5560cfd1c152480fc7b5af254f4467ccbe1bec76fdab9317bf57153d53f2fba7",
+    "text": "I owe you for Vireo.",
+    "duration": 1.750208,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.fled.2.system-297fa03ced0b": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.fled.2.system-297fa03ced0b.mp3",
+    "hash": "d5ae5339599b43221862db000edd1561a545be64df30bd271c3c59e3179128ad",
+    "text": "I got clear at Anvil.",
+    "duration": 1.933083,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.fled.2.system-33bc51e8e728": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.fled.2.system-33bc51e8e728.mp3",
+    "hash": "5373f5cec65fa22d935336a1e0af30cea33b8d117ec6c4a8c4f6d4ebcacbd5af",
+    "text": "I got clear at Dovetail.",
+    "duration": 1.985333,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.fled.2.system-3b1e5b533abb": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.fled.2.system-3b1e5b533abb.mp3",
+    "hash": "c955464a5808d48eb9b722e68e3909fc9e4e752d1bdc82f08dc185ec4fe996ed",
+    "text": "I got clear at Meridian.",
+    "duration": 1.933083,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.fled.2.system-3c521bf4e6fe": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.fled.2.system-3c521bf4e6fe.mp3",
+    "hash": "a564d5d06da7963818746ad44a5e61fe5095900f04de7805c8662a15dab673ce",
+    "text": "I got clear at Sidereal.",
+    "duration": 2.037542,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.fled.2.system-4126f2038bd3": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.fled.2.system-4126f2038bd3.mp3",
+    "hash": "a6d0b367942d0382aa05219540fd2508c893fa6b72ffaa43b07451283143808a",
+    "text": "I got clear at Longwatch.",
+    "duration": 2.037542,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.fled.2.system-42626f0af57a": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.fled.2.system-42626f0af57a.mp3",
+    "hash": "bfcc2d871af9e7b0546c9e494930615c71393013ad1d977e30a59a2108f26f9a",
+    "text": "I got clear at Triskel.",
+    "duration": 2.115917,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.fled.2.system-4b1c1a87a549": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.fled.2.system-4b1c1a87a549.mp3",
+    "hash": "2ac62c093fe08d83c9381340c941084768dec8d72460e383872da18977c633b7",
+    "text": "I got clear at Keelward.",
+    "duration": 2.037542,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.fled.2.system-4ba0ca7bd8ad": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.fled.2.system-4ba0ca7bd8ad.mp3",
+    "hash": "6fc385ba66cd2769f9914004a1d845e58e4e87a219775fe8beb65f80dba54eb6",
+    "text": "I got clear at Bulwark.",
+    "duration": 1.985333,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.fled.2.system-4fbdc62b041c": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.fled.2.system-4fbdc62b041c.mp3",
+    "hash": "5c9c33f3888f6ed749b887270ea99ba87b9bbe2170b0d4f4a7f50d4f008b756c",
+    "text": "I got clear at Siltbank.",
+    "duration": 1.985333,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.fled.2.system-4fe1a52ce7fa": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.fled.2.system-4fe1a52ce7fa.mp3",
+    "hash": "32c1ca94c6b9b4e322c7ee2c421a8b2ee2ccf95cc0b88875cddbfc7be63431c4",
+    "text": "I got clear at Serein.",
+    "duration": 2.037542,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.fled.2.system-545d3d8573e4": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.fled.2.system-545d3d8573e4.mp3",
+    "hash": "d4c427389e2838a893d57c5a49d0f9c957155a3231230fdc5709033c36cbc1c0",
+    "text": "I got clear at Crosswind.",
+    "duration": 2.115917,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.fled.2.system-5a6a759337a8": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.fled.2.system-5a6a759337a8.mp3",
+    "hash": "407d3bb5dd63c805d51274801f76104e18e595c5bbf83673e8168704eb183fc9",
+    "text": "I got clear at Tripoint.",
+    "duration": 2.037542,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.fled.2.system-6764c4097ca2": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.fled.2.system-6764c4097ca2.mp3",
+    "hash": "75af728d12d5f98e350365b840985a473b0baf164fa9d9fb10e1894232e3a42f",
+    "text": "I got clear at Ironlock.",
+    "duration": 2.115917,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.fled.2.system-814f8f5f8164": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.fled.2.system-814f8f5f8164.mp3",
+    "hash": "9f5f5a7d0f19f71bd37c00bcbadd3288fbd5f97cec9b8da0e00fef6a5fe47306",
+    "text": "I got clear at Parallax.",
+    "duration": 2.168167,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.fled.2.system-84123ed06c23": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.fled.2.system-84123ed06c23.mp3",
+    "hash": "c3612ba698fbdde13d7a8533f9e4a52c1359ab95129cc5f96daf68e5451e5318",
+    "text": "I got clear at Ember Drift.",
+    "duration": 2.115917,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.fled.2.system-9c1180e3cc17": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.fled.2.system-9c1180e3cc17.mp3",
+    "hash": "569f70dc11f0da26e6105d943ad9cf24494e386697493d14a6173e06602bb8bb",
+    "text": "I got clear at Pale Ring.",
+    "duration": 2.089958,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.fled.2.system-adaf87ca1028": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.fled.2.system-adaf87ca1028.mp3",
+    "hash": "7d27d812647f9e1d0eda94e0a5d3c1cc438339bfe28e92a8a407adcdc76e1455",
+    "text": "I got clear at Acheron.",
+    "duration": 2.089958,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.fled.2.system-b1a4d08216c5": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.fled.2.system-b1a4d08216c5.mp3",
+    "hash": "01e177a970245adb7f4b02ecb77432f05630d949db1f32b8ea3c360f4e1f7c44",
+    "text": "I got clear at Slatefall.",
+    "duration": 2.089958,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.fled.2.system-d58f29443238": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.fled.2.system-d58f29443238.mp3",
+    "hash": "c84bb7783412c8e62c2256bb6f23427791c0f476a1b010b5e4a78990d1dc3fd3",
+    "text": "I got clear at Spindle.",
+    "duration": 1.906958,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.fled.2.system-e575f491c5f8": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.fled.2.system-e575f491c5f8.mp3",
+    "hash": "23f98e077959e5640cc1439d04cf6ee9ef76ba6e30984ec593f00cd2f8b25d15",
+    "text": "I got clear at Redwake.",
+    "duration": 1.933083,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.fled.2.system-ef1d1f0ced68": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.fled.2.system-ef1d1f0ced68.mp3",
+    "hash": "30642e04f19769a8209d8f9c115aed35eee47d9c875314f5378cba3d94bbb6b7",
+    "text": "I got clear at Latchkey.",
+    "duration": 1.933083,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.fled.2.system-ef4152b8ba34": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.fled.2.system-ef4152b8ba34.mp3",
+    "hash": "f851f624e5b03a7071391783f0415cd97fdf1cc9a036fa29948938cfdb527ef6",
+    "text": "I got clear at Ringflame.",
+    "duration": 2.220417,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
   "pirate-timid-a.careermemory.memory_lines.guns.0": {
     "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.guns.0.mp3",
     "hash": "6090ab455572ac5b85a05ced05f46123ecf8e09dd547f16ea749f1ac1b3de483",
     "text": "Bigger guns this time.",
     "duration": 1.933083,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.killed-player.0.system-4391cb22afd3": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.killed-player.0.system-4391cb22afd3.mp3",
+    "hash": "9cb1454f41d60a234f70179a2a90cbc3adb43cc8489c65ea9a27e1f9c3a19672",
+    "text": "Left you drifting at Wardstone.",
+    "duration": 2.533875,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.killed-player.0.system-551911648188": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.killed-player.0.system-551911648188.mp3",
+    "hash": "a81ead0a84ad00e6847b26bdddf7ad8acb8b1e1b735941c91b1be664187ae6af",
+    "text": "Left you drifting at Breakwater.",
+    "duration": 2.4555,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.killed-player.0.system-5b5328749be7": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.killed-player.0.system-5b5328749be7.mp3",
+    "hash": "e8666e103a0f8aa502dbbfd109ca65848bfef73b1d580ea5aebedf2f3f108c18",
+    "text": "Left you drifting at Needlepoint.",
+    "duration": 2.586125,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.killed-player.0.system-6cea608a5911": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.killed-player.0.system-6cea608a5911.mp3",
+    "hash": "197e7a68c2042c20064a6dc42be996970fbe4ebe8c46b0f9addfca647ac8461e",
+    "text": "Left you drifting at Boreal.",
+    "duration": 2.324917,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.killed-player.0.system-6d25732a8c00": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.killed-player.0.system-6d25732a8c00.mp3",
+    "hash": "0ae1d5fa69e6c4662198f8515ee4a748bbbcfbfcead69359a5c7341c111a10c5",
+    "text": "Left you drifting at Braidwater.",
+    "duration": 2.50775,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.killed-player.0.system-7d2c14755389": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.killed-player.0.system-7d2c14755389.mp3",
+    "hash": "fc995e89876903bfde0af7edb532abd19dae1a4520eae2a0bf04c2e6675fc0e1",
+    "text": "Left you drifting at Hushstep.",
+    "duration": 2.50775,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.killed-player.0.system-8b4cb1d7a90f": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.killed-player.0.system-8b4cb1d7a90f.mp3",
+    "hash": "42b1faeb6940775e1cdabac1df3ad64d6510437d36660c905ed63fbd8a489189",
+    "text": "Left you drifting at Helios Verge.",
+    "duration": 3.004083,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.killed-player.0.system-8d35f8e03bca": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.killed-player.0.system-8d35f8e03bca.mp3",
+    "hash": "bfad09fbf90aff1ce9023e2d6f1d5bf315dcd8e0256911638bce9d74c48e1be7",
+    "text": "Left you drifting at Lazaret.",
+    "duration": 2.4555,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.killed-player.0.system-96ed5cbf02a4": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.killed-player.0.system-96ed5cbf02a4.mp3",
+    "hash": "556139e041da9e645346e7e0adf1c3548d712d6cf1d945ce46152be3a4f7296c",
+    "text": "Left you drifting at Torchline.",
+    "duration": 2.50775,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.killed-player.0.system-b857f05ca2f9": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.killed-player.0.system-b857f05ca2f9.mp3",
+    "hash": "7a92ab41d8059e8c5062faecfa2fc7434e5736dd3b74450fff8dee946faf7fe5",
+    "text": "Left you drifting at Sable Cut.",
+    "duration": 2.742875,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.killed-player.0.system-d35ca763f1cf": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.killed-player.0.system-d35ca763f1cf.mp3",
+    "hash": "742ea6f78138eb792acb5dff72e3eeb97368f9f87c26434f7045cfad1d779271",
+    "text": "Left you drifting at Saltvault.",
+    "duration": 2.50775,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.killed-player.0.system-e25d1e557114": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.killed-player.0.system-e25d1e557114.mp3",
+    "hash": "2c11848901252baf580d481b40d209a5520c2b9809503732ba7201ce2eb7e31e",
+    "text": "Left you drifting at Wardline.",
+    "duration": 2.533875,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.killed-player.0.system-eb38f871c592": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.killed-player.0.system-eb38f871c592.mp3",
+    "hash": "b385fff34e9ff62e5f22494ee7dbc21c6852dfb2feb3a1fd4a480f9387be3956",
+    "text": "Left you drifting at Argent.",
+    "duration": 2.324917,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.killed-player.0.system-eebc8586996c": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.killed-player.0.system-eebc8586996c.mp3",
+    "hash": "27419fc8cbe05158e46dac026d7d8632b798d92a500ce91dc0f534091cc3f1aa",
+    "text": "Left you drifting at Farwatch.",
+    "duration": 2.586125,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.killed-player.0.system-f04755b0cc52": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.killed-player.0.system-f04755b0cc52.mp3",
+    "hash": "a46cbf760f83e50271493b181a070786abdeff16c08af66bc6811acb7f9ea3b9",
+    "text": "Left you drifting at Keelworks.",
+    "duration": 2.638375,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.killed-player.0.system-faae7186de42": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.killed-player.0.system-faae7186de42.mp3",
+    "hash": "1c5979f0b6a879756353f1ee9b511cf8e33afb415d6c711865637a7722aaf56e",
+    "text": "Left you drifting at Lumen.",
+    "duration": 2.168167,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.killed-player.1.system-050abeeaddb5": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.killed-player.1.system-050abeeaddb5.mp3",
+    "hash": "d3166db3395edc3222c982e9e42cc3f288f0dd86c90ab5c808266432564acef0",
+    "text": "Another hull after Ash Register?",
+    "duration": 2.638375,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.killed-player.1.system-1fcd1d74f19c": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.killed-player.1.system-1fcd1d74f19c.mp3",
+    "hash": "3e07f0bb3ab0eaa7abfe7752925f8a4349fe6573c17b89128481208afd551b30",
+    "text": "Another hull after Kestrel Gap?",
+    "duration": 2.586125,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.killed-player.1.system-231e16361ddb": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.killed-player.1.system-231e16361ddb.mp3",
+    "hash": "46b793c1967a4400d8ac3a598d17c05daed4fbd138fda6459a405a35c9d49115",
+    "text": "Another hull after Watchfire?",
+    "duration": 2.4555,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.killed-player.1.system-2da5e2bef107": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.killed-player.1.system-2da5e2bef107.mp3",
+    "hash": "d823945e4a1df7879ed1253f7aaf71fac74a20d13cecef0fc360e47affafe411",
+    "text": "Another hull after Thalassa?",
+    "duration": 2.272667,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.killed-player.1.system-2f34f236c256": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.killed-player.1.system-2f34f236c256.mp3",
+    "hash": "d9edfbd617faf141f3c2b5d262e442900277708adc7a250b7f56ab26f28aebcb",
+    "text": "Another hull after Unmoored?",
+    "duration": 2.272667,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.killed-player.1.system-450155e55f90": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.killed-player.1.system-450155e55f90.mp3",
+    "hash": "42a4aecb8bb29879d84267ce0ad12ff4b60f4e3339c8b60704d873dd05a31d00",
+    "text": "Another hull after Crownlight?",
+    "duration": 2.324917,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.killed-player.1.system-4671cee279d8": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.killed-player.1.system-4671cee279d8.mp3",
+    "hash": "2846456231b6570d17b958495fe7bab923241a01771cb5bc645ff3418cf96650",
+    "text": "Another hull after Verdant?",
+    "duration": 2.168167,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.killed-player.1.system-5f36b5fa4d70": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.killed-player.1.system-5f36b5fa4d70.mp3",
+    "hash": "5bed19f178f09b79b9851dd67c60f3ee47bc5e33f782ca91f1182cf927a5f2f1",
+    "text": "Another hull after Morrow?",
+    "duration": 2.037542,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.killed-player.1.system-841e7bce9a08": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.killed-player.1.system-841e7bce9a08.mp3",
+    "hash": "09a1dadef577d9bfd26abdcda552b9c2c78253c1251dce3373e383d9bd863cf2",
+    "text": "Another hull after Harrowbank?",
+    "duration": 2.168167,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.killed-player.1.system-8f518d3bedbf": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.killed-player.1.system-8f518d3bedbf.mp3",
+    "hash": "dc7e69ed23ba44ee04731370e89275a60c95e475ce05f49c096f238ee1df86ed",
+    "text": "Another hull after Coppercut?",
+    "duration": 2.324917,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.killed-player.1.system-c4d1315ef932": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.killed-player.1.system-c4d1315ef932.mp3",
+    "hash": "1ae62865695525af4db73b59ebbe60a36461a257b03f906341d8efd295ed8f25",
+    "text": "Another hull after Horizon Drift?",
+    "duration": 2.638375,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.killed-player.1.system-e1150860a97a": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.killed-player.1.system-e1150860a97a.mp3",
+    "hash": "422014ff6fc8ec576122f83c512a09f3b2fa86071062a6566106d2dae93ee9bd",
+    "text": "Another hull after Vireo?",
+    "duration": 2.220417,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.killed-player.2.system-297fa03ced0b": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.killed-player.2.system-297fa03ced0b.mp3",
+    "hash": "aa78a3f216d7a3bd362c3dfcafdf245cdec9fc58b235455ff5159329d4d4ac3e",
+    "text": "Your beacon worked at Anvil.",
+    "duration": 2.168167,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.killed-player.2.system-33bc51e8e728": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.killed-player.2.system-33bc51e8e728.mp3",
+    "hash": "a85122f38f0efbc3ea08d79137a5d5271c4e836cf0d1a724a55dc55fd501d066",
+    "text": "Your beacon worked at Dovetail.",
+    "duration": 2.403292,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.killed-player.2.system-3b1e5b533abb": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.killed-player.2.system-3b1e5b533abb.mp3",
+    "hash": "31d74f12b007a5fa50c7c1b4e720c368374228f8fa171c99dc157a2850a8be1d",
+    "text": "Your beacon worked at Meridian.",
+    "duration": 2.089958,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.killed-player.2.system-3c521bf4e6fe": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.killed-player.2.system-3c521bf4e6fe.mp3",
+    "hash": "294e140d6318ee1d4eed5890607644ff546d01522aefa19853af507417a31711",
+    "text": "Your beacon worked at Sidereal.",
+    "duration": 2.533875,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.killed-player.2.system-4126f2038bd3": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.killed-player.2.system-4126f2038bd3.mp3",
+    "hash": "d3efa25c6dbd779c3a9253662132a13a30144fa22f6b5feb1cb80689c0e5733b",
+    "text": "Your beacon worked at Longwatch.",
+    "duration": 2.4555,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.killed-player.2.system-42626f0af57a": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.killed-player.2.system-42626f0af57a.mp3",
+    "hash": "1621f842c3586b391497927429103846a81744bb8efdad34d8e71a5641d10fc8",
+    "text": "Your beacon worked at Triskel.",
+    "duration": 2.272667,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.killed-player.2.system-4b1c1a87a549": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.killed-player.2.system-4b1c1a87a549.mp3",
+    "hash": "e66aa676df702321e4d18088653017e12adc1dc975d6075657d5fcce970e3309",
+    "text": "Your beacon worked at Keelward.",
+    "duration": 2.324917,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.killed-player.2.system-4ba0ca7bd8ad": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.killed-player.2.system-4ba0ca7bd8ad.mp3",
+    "hash": "d95338de2edfbcffc1a748cce9363093804a5f25b2f8ca474dba7146a25d9674",
+    "text": "Your beacon worked at Bulwark.",
+    "duration": 2.351042,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.killed-player.2.system-4fbdc62b041c": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.killed-player.2.system-4fbdc62b041c.mp3",
+    "hash": "7e5fcbfa08e680f06c32520335e8151b7c29c9c6cc265f8aa9f025e189f5b66e",
+    "text": "Your beacon worked at Siltbank.",
+    "duration": 2.351042,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.killed-player.2.system-4fe1a52ce7fa": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.killed-player.2.system-4fe1a52ce7fa.mp3",
+    "hash": "ba7897ae32c7aae390ed865cdc48c266a4aaa22d7723696fce4a05ac2402c505",
+    "text": "Your beacon worked at Serein.",
+    "duration": 2.220417,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.killed-player.2.system-545d3d8573e4": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.killed-player.2.system-545d3d8573e4.mp3",
+    "hash": "fd4fbe11f94b8a55799dd33ba0a3d045289c7b7f9f24e40fc8b69ed1ac926057",
+    "text": "Your beacon worked at Crosswind.",
+    "duration": 2.272667,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.killed-player.2.system-5a6a759337a8": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.killed-player.2.system-5a6a759337a8.mp3",
+    "hash": "a957bc02c6d7b02c724af33d9c63cccc9c29277bbb269b36f2580caa2c456daf",
+    "text": "Your beacon worked at Tripoint.",
+    "duration": 2.324917,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.killed-player.2.system-6764c4097ca2": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.killed-player.2.system-6764c4097ca2.mp3",
+    "hash": "f62b64601f52a1dc33ddc6d080d37f6e97704ec8454c5599adc30b98e2a3dd10",
+    "text": "Your beacon worked at Ironlock.",
+    "duration": 2.220417,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.killed-player.2.system-814f8f5f8164": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.killed-player.2.system-814f8f5f8164.mp3",
+    "hash": "af662bb091ccd0f2b71b0f75a88ea871459371e2d4378d19e032c7373a9b3ada",
+    "text": "Your beacon worked at Parallax.",
+    "duration": 2.403292,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.killed-player.2.system-84123ed06c23": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.killed-player.2.system-84123ed06c23.mp3",
+    "hash": "eef867f94605a13a745a9df067a839cab850dab0f665b22af30da5e44a811f36",
+    "text": "Your beacon worked at Ember Drift.",
+    "duration": 2.50775,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.killed-player.2.system-9c1180e3cc17": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.killed-player.2.system-9c1180e3cc17.mp3",
+    "hash": "8c78f3b23b9054b80e2871d399e97eddd9501609ad7c114b585bb978810d0f59",
+    "text": "Your beacon worked at Pale Ring.",
+    "duration": 2.220417,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.killed-player.2.system-adaf87ca1028": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.killed-player.2.system-adaf87ca1028.mp3",
+    "hash": "9f2c82547b7557bc5b6f2e5702a1431ea81e7e4d9c00314fa4d08be84d814de9",
+    "text": "Your beacon worked at Acheron.",
+    "duration": 2.272667,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.killed-player.2.system-b1a4d08216c5": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.killed-player.2.system-b1a4d08216c5.mp3",
+    "hash": "5d30868b5392856c042e0de8cb6d155f30376ad459360d4f2b126438b7b7123c",
+    "text": "Your beacon worked at Slatefall.",
+    "duration": 2.272667,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.killed-player.2.system-d58f29443238": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.killed-player.2.system-d58f29443238.mp3",
+    "hash": "98c55e3f515f9637e37aa802f7a6a51196b820ba30dbca3f2134bcccfff55654",
+    "text": "Your beacon worked at Spindle.",
+    "duration": 2.324917,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.killed-player.2.system-e575f491c5f8": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.killed-player.2.system-e575f491c5f8.mp3",
+    "hash": "04c4d43a791c2ecd5296715921f22bcc4959cee9d632e6cc3fdec9017a6a5411",
+    "text": "Your beacon worked at Redwake.",
+    "duration": 2.324917,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.killed-player.2.system-ef1d1f0ced68": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.killed-player.2.system-ef1d1f0ced68.mp3",
+    "hash": "fe2bda326c611b002c8a8facc36dd9acfc41f5f4bbc47fab4433cc5867a92e5f",
+    "text": "Your beacon worked at Latchkey.",
+    "duration": 2.351042,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.killed-player.2.system-ef4152b8ba34": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.killed-player.2.system-ef4152b8ba34.mp3",
+    "hash": "32369c553ef27403975868876debcd22edc9035b437d6d5964f43a4123c38c0f",
+    "text": "Your beacon worked at Ringflame.",
+    "duration": 2.351042,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.player-ran.0.system-4391cb22afd3": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.player-ran.0.system-4391cb22afd3.mp3",
+    "hash": "9eb80e06802f8b4e72d7fd5f4826d3482da56831f8c8025125283d0e8b93a4d8",
+    "text": "You ran at Wardstone.",
+    "duration": 2.089958,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.player-ran.0.system-551911648188": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.player-ran.0.system-551911648188.mp3",
+    "hash": "80ff139e51040b0dd72d754af697fab73c0b4966543bae1095fd4da4efec5155",
+    "text": "You ran at Breakwater.",
+    "duration": 2.037542,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.player-ran.0.system-5b5328749be7": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.player-ran.0.system-5b5328749be7.mp3",
+    "hash": "8982954a826a191e7ae20c5dca4b885793addcb51bc1fe71e37896664af2ac17",
+    "text": "You ran at Needlepoint.",
+    "duration": 2.089958,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.player-ran.0.system-6cea608a5911": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.player-ran.0.system-6cea608a5911.mp3",
+    "hash": "4145236f8a7eb3fdcd069ee09d2430f8418cee8f88f1bfd9503f9a7617d69655",
+    "text": "You ran at Boreal.",
+    "duration": 1.933083,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.player-ran.0.system-6d25732a8c00": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.player-ran.0.system-6d25732a8c00.mp3",
+    "hash": "94e8e3f2596ccf7d71320256a8fded04ff4471fd75c11abd5b330c581b9dee06",
+    "text": "You ran at Braidwater.",
+    "duration": 1.933083,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.player-ran.0.system-7d2c14755389": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.player-ran.0.system-7d2c14755389.mp3",
+    "hash": "fbf84b388b5dfba869340a2ccca2bc06c29172eb57fd3a332540c65cc0c58d0c",
+    "text": "You ran at Hushstep.",
+    "duration": 2.037542,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.player-ran.0.system-8b4cb1d7a90f": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.player-ran.0.system-8b4cb1d7a90f.mp3",
+    "hash": "5139c0656f1f6e940194cf50e9d497b820e229d77bc277a536b94ab2bb3d404a",
+    "text": "You ran at Helios Verge.",
+    "duration": 2.324917,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.player-ran.0.system-8d35f8e03bca": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.player-ran.0.system-8d35f8e03bca.mp3",
+    "hash": "a7297097b1a71b6496b495fbc681ce487983a9f2550ce8c088126b23f973b419",
+    "text": "You ran at Lazaret.",
+    "duration": 2.037542,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.player-ran.0.system-96ed5cbf02a4": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.player-ran.0.system-96ed5cbf02a4.mp3",
+    "hash": "786bed1c0cb5868be53def610428196d73bd3b04f59d0939633abb5b4c9ebed2",
+    "text": "You ran at Torchline.",
+    "duration": 2.037542,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.player-ran.0.system-b857f05ca2f9": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.player-ran.0.system-b857f05ca2f9.mp3",
+    "hash": "0210f25998575e5109e73c139383f643e6d49a586ce99e5d0f9c9ca694754007",
+    "text": "You ran at Sable Cut.",
+    "duration": 2.220417,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.player-ran.0.system-d35ca763f1cf": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.player-ran.0.system-d35ca763f1cf.mp3",
+    "hash": "68685d7166014d09448bcbb4971ba51d426d756278f1d0d74e06bbf8ff1ae0aa",
+    "text": "You ran at Saltvault.",
+    "duration": 1.985333,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.player-ran.0.system-e25d1e557114": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.player-ran.0.system-e25d1e557114.mp3",
+    "hash": "892ce717b9e95537e009da53270c5f3f31121bc967867fa7ec21a2921380a2dd",
+    "text": "You ran at Wardline.",
+    "duration": 2.037542,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.player-ran.0.system-eb38f871c592": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.player-ran.0.system-eb38f871c592.mp3",
+    "hash": "1c15fdeaa3c3cc8cc39b3bb03e18648c467712f1f364d36942bca0fd6a23d2da",
+    "text": "You ran at Argent.",
+    "duration": 1.854708,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.player-ran.0.system-eebc8586996c": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.player-ran.0.system-eebc8586996c.mp3",
+    "hash": "b8658abaef36f84cd987fedede41a806614dd5c1c2401da0cdf1cded35fe2dd3",
+    "text": "You ran at Farwatch.",
+    "duration": 2.037542,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.player-ran.0.system-f04755b0cc52": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.player-ran.0.system-f04755b0cc52.mp3",
+    "hash": "ec7dd74f14f2f8086ea5a3e9573635a9f9006f0d4fab9db84fa9bd4e48c26444",
+    "text": "You ran at Keelworks.",
+    "duration": 2.115917,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.player-ran.0.system-faae7186de42": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.player-ran.0.system-faae7186de42.mp3",
+    "hash": "626de3e62edc125b873b6aeab0aae03c491feac8e365de41994a08fe33b5b704",
+    "text": "You ran at Lumen.",
+    "duration": 1.750208,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.player-ran.1.system-050abeeaddb5": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.player-ran.1.system-050abeeaddb5.mp3",
+    "hash": "3fa8e4c2b9821617f95fb70fb25e093bb4c141680ad6ef67abf95adcda55823b",
+    "text": "Lost you at Ash Register.",
+    "duration": 2.403292,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.player-ran.1.system-1fcd1d74f19c": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.player-ran.1.system-1fcd1d74f19c.mp3",
+    "hash": "9fece0de61318a554461c7737248d269995eeb0443a39171ec7ed77bcbda4824",
+    "text": "Lost you at Kestrel Gap.",
+    "duration": 2.324917,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.player-ran.1.system-231e16361ddb": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.player-ran.1.system-231e16361ddb.mp3",
+    "hash": "37c0fd6d5ac4a3cb470f5f1ec5c1fe897f5333b27bd373d377a4f19508f8c78c",
+    "text": "Lost you at Watchfire.",
+    "duration": 2.115917,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.player-ran.1.system-2da5e2bef107": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.player-ran.1.system-2da5e2bef107.mp3",
+    "hash": "54487c3b406eae8b0aa2350b932055ba3fa9eb38bd63f130fda9504acf9e8c8e",
+    "text": "Lost you at Thalassa.",
+    "duration": 1.933083,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.player-ran.1.system-2f34f236c256": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.player-ran.1.system-2f34f236c256.mp3",
+    "hash": "f02931d62c33ab9104e285eb82dc2ac94b5a0baf6b767b4144fb49ab150abe3a",
+    "text": "Lost you at Unmoored.",
+    "duration": 2.037542,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.player-ran.1.system-450155e55f90": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.player-ran.1.system-450155e55f90.mp3",
+    "hash": "75bfffc417d2ebb334bcb27159720f44d964c4b89dd2d416ba7cdd967d94c6b0",
+    "text": "Lost you at Crownlight.",
+    "duration": 2.037542,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.player-ran.1.system-4671cee279d8": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.player-ran.1.system-4671cee279d8.mp3",
+    "hash": "4e1b29b3aee8579e61327045052d4bfe9b54865d05c35fb13cefdc53baf908c2",
+    "text": "Lost you at Verdant.",
+    "duration": 1.933083,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.player-ran.1.system-5f36b5fa4d70": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.player-ran.1.system-5f36b5fa4d70.mp3",
+    "hash": "d8cecd7814ee14d75420d62c3a0519347512304fadc6fee32a00c9b4cb1c290f",
+    "text": "Lost you at Morrow.",
+    "duration": 1.854708,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.player-ran.1.system-841e7bce9a08": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.player-ran.1.system-841e7bce9a08.mp3",
+    "hash": "f7f7762d6d932b69ac14c2be46fbee9e2e33eaa716f7f71a7d7e2a5dd08c0e5d",
+    "text": "Lost you at Harrowbank.",
+    "duration": 1.985333,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.player-ran.1.system-8f518d3bedbf": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.player-ran.1.system-8f518d3bedbf.mp3",
+    "hash": "3939e75ff01f3002485f410975db7624bb25a168a49c33fde09b99b5c471a69a",
+    "text": "Lost you at Coppercut.",
+    "duration": 2.037542,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.player-ran.1.system-c4d1315ef932": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.player-ran.1.system-c4d1315ef932.mp3",
+    "hash": "3d78e68c3e227a4977cfda60a147b6286e7509d6b1e11966ff9b83281f0b6a6b",
+    "text": "Lost you at Horizon Drift.",
+    "duration": 2.50775,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.player-ran.1.system-e1150860a97a": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.player-ran.1.system-e1150860a97a.mp3",
+    "hash": "bf6b470585042dec92f78d931c46530a01f6db1c7185f9da6105b9c545ec1472",
+    "text": "Lost you at Vireo.",
+    "duration": 2.089958,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.player-ran.2.system-297fa03ced0b": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.player-ran.2.system-297fa03ced0b.mp3",
+    "hash": "3647a892571c847a82186c3b3e79f08ce28a8c727b04bf0bc647229f252a7ef8",
+    "text": "Quick exit at Anvil.",
+    "duration": 1.985333,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.player-ran.2.system-33bc51e8e728": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.player-ran.2.system-33bc51e8e728.mp3",
+    "hash": "d2654d1a4e05fa6cb629812dd44caaac05e25f9cbadbd2f792fe62c7a4a9174d",
+    "text": "Quick exit at Dovetail.",
+    "duration": 2.089958,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.player-ran.2.system-3b1e5b533abb": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.player-ran.2.system-3b1e5b533abb.mp3",
+    "hash": "810c0ce67373d579ae63f3c003053f9a971ff6577132d724ef7f3dd6b18b132b",
+    "text": "Quick exit at Meridian.",
+    "duration": 1.854708,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.player-ran.2.system-3c521bf4e6fe": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.player-ran.2.system-3c521bf4e6fe.mp3",
+    "hash": "83f763de52a575315098e3aca111c71254e9b408a06286b53dee8d87d094879d",
+    "text": "Quick exit at Sidereal.",
+    "duration": 2.089958,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.player-ran.2.system-4126f2038bd3": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.player-ran.2.system-4126f2038bd3.mp3",
+    "hash": "b94aa3c4389735c267368fa2f5ff33d487ef1a9dda0b9fd09b298fec5a5d1fe9",
+    "text": "Quick exit at Longwatch.",
+    "duration": 2.115917,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.player-ran.2.system-42626f0af57a": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.player-ran.2.system-42626f0af57a.mp3",
+    "hash": "fabda02a65c226fc096c3ef037f53d3c7edd7e2185df7410134149351ce002ac",
+    "text": "Quick exit at Triskel.",
+    "duration": 2.168167,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.player-ran.2.system-4b1c1a87a549": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.player-ran.2.system-4b1c1a87a549.mp3",
+    "hash": "9a17ee17c47e7a17965c678ef2f0d577d4c6c0f3e4da42e30b061c9a5578eaeb",
+    "text": "Quick exit at Keelward.",
+    "duration": 2.037542,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.player-ran.2.system-4ba0ca7bd8ad": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.player-ran.2.system-4ba0ca7bd8ad.mp3",
+    "hash": "8e37f09aaaa1d6e67d8af2b1b9ddd338378c7e71c3e3745e7cf33ff88a56ee6c",
+    "text": "Quick exit at Bulwark.",
+    "duration": 1.933083,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.player-ran.2.system-4fbdc62b041c": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.player-ran.2.system-4fbdc62b041c.mp3",
+    "hash": "b215b5d7fe17e32005c59b518312004c5eef5abaee0303a1768507c148d49678",
+    "text": "Quick exit at Siltbank.",
+    "duration": 2.115917,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.player-ran.2.system-4fe1a52ce7fa": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.player-ran.2.system-4fe1a52ce7fa.mp3",
+    "hash": "1b80af9327e52eeb2b6ab4a43bcbf107f27430ceb3d74b93c406a6527cedcfda",
+    "text": "Quick exit at Serein.",
+    "duration": 2.089958,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.player-ran.2.system-545d3d8573e4": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.player-ran.2.system-545d3d8573e4.mp3",
+    "hash": "3d7fe3ddcd13b43c260a8581b0b6b5de038e654cc6aa54216a24b16e90e0a12a",
+    "text": "Quick exit at Crosswind.",
+    "duration": 2.089958,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.player-ran.2.system-5a6a759337a8": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.player-ran.2.system-5a6a759337a8.mp3",
+    "hash": "ac86b23216771dd501e781ec4a4a57c9586e53a1d011240d17f23426925323ad",
+    "text": "Quick exit at Tripoint.",
+    "duration": 2.089958,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.player-ran.2.system-6764c4097ca2": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.player-ran.2.system-6764c4097ca2.mp3",
+    "hash": "bd560dd6a9ba16da440dbef4380f9c0b0591917b96985fab67e5c17e7f0af572",
+    "text": "Quick exit at Ironlock.",
+    "duration": 2.089958,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.player-ran.2.system-814f8f5f8164": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.player-ran.2.system-814f8f5f8164.mp3",
+    "hash": "6c5203c6059eb622a9d19d15746a0a85c2cea82552dc0a96316f6bd55b93c650",
+    "text": "Quick exit at Parallax.",
+    "duration": 2.220417,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.player-ran.2.system-84123ed06c23": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.player-ran.2.system-84123ed06c23.mp3",
+    "hash": "429b960f8626abe2e6e77e8485dc65c6bb1c601a0de88a5c105b62ce00a612fe",
+    "text": "Quick exit at Ember Drift.",
+    "duration": 2.220417,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.player-ran.2.system-9c1180e3cc17": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.player-ran.2.system-9c1180e3cc17.mp3",
+    "hash": "c4549c10dd0a2a51dc15fa56f42434f325133bc7701a933d1b49425eeb5a3c46",
+    "text": "Quick exit at Pale Ring.",
+    "duration": 2.324917,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.player-ran.2.system-adaf87ca1028": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.player-ran.2.system-adaf87ca1028.mp3",
+    "hash": "4202e4e6cda499e46a9fa2bf9923420b2da9291f897540a8ccacae1b5c1ef4c0",
+    "text": "Quick exit at Acheron.",
+    "duration": 2.168167,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.player-ran.2.system-b1a4d08216c5": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.player-ran.2.system-b1a4d08216c5.mp3",
+    "hash": "d2523bd99b12c833f54a35b7b44ae3c785ce001378e406030c532a4c84e1c854",
+    "text": "Quick exit at Slatefall.",
+    "duration": 2.168167,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.player-ran.2.system-d58f29443238": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.player-ran.2.system-d58f29443238.mp3",
+    "hash": "8723b1644266aaefb045cfec5c8379a59fc85c3b402ed05d58d0484483046c1f",
+    "text": "Quick exit at Spindle.",
+    "duration": 1.933083,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.player-ran.2.system-e575f491c5f8": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.player-ran.2.system-e575f491c5f8.mp3",
+    "hash": "3680b0895d7810a0517330fe2e5e8a8539752fafca4b80b6982cb5e945311044",
+    "text": "Quick exit at Redwake.",
+    "duration": 2.037542,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.player-ran.2.system-ef1d1f0ced68": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.player-ran.2.system-ef1d1f0ced68.mp3",
+    "hash": "bb6821021eecf76c643f4a1984dfda8fd338d98628180df4a1a357ad6df929a3",
+    "text": "Quick exit at Latchkey.",
+    "duration": 1.933083,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.player-ran.2.system-ef4152b8ba34": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-careermemory.memory_lines.player-ran.2.system-ef4152b8ba34.mp3",
+    "hash": "2f2988e543a40c2d050b3b9c87b156eabbcbeab17ec93b86c9b1edf16c8f3666",
+    "text": "Quick exit at Ringflame.",
+    "duration": 2.115917,
     "speaker": "pirate-timid-a",
     "context": "radio"
   },
@@ -8592,6 +9792,206 @@ export const voiceManifest = {
     "speaker": "pirate-timid-a",
     "context": "radio"
   },
+  "pirate-timid-a.game.pirate_chase_lines.timid.0": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-game.pirate_chase_lines.timid.0.mp3",
+    "hash": "2253156e9728ea246cea11f3d90044911b9e7bed359b2b1cd28f897e1d38a5a4",
+    "text": "Hold course and I will only take the cargo.",
+    "duration": 2.742875,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.game.pirate_chase_lines.timid.1": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-game.pirate_chase_lines.timid.1.mp3",
+    "hash": "0fe23b97ac7910e3d7e3751e5167eae08b46cb1c8a3d2a98aba5aed741c8f7b7",
+    "text": "Slow down. I want the hold, not the fight.",
+    "duration": 3.186958,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.game.search_lost_hostile_lines.0": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-game.search_lost_hostile_lines.0.mp3",
+    "hash": "9d2c4d5a42b5c07691a6e34f3ea7ffb5b483b9a70a346e167a449abfa25b1163",
+    "text": "Where'd you go? Rocks will not save you.",
+    "duration": 3.004083,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.game.search_lost_hostile_lines.1": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-game.search_lost_hostile_lines.1.mp3",
+    "hash": "543d40e4215dc66081fd1865041f266047683ecf49d769ff8a270604b1427abb",
+    "text": "Lost you for a second. I will find you again.",
+    "duration": 3.291458,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.game.search_lost_hostile_lines.2": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-game.search_lost_hostile_lines.2.mp3",
+    "hash": "dee403844a4939cbac85375c15e1cf7aedd0e8542d9928e2438497df2c121ec1",
+    "text": "Slipped away, did you? Not far enough.",
+    "duration": 2.925708,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.game.tactical_lines.cover.0": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-game.tactical_lines.cover.0.mp3",
+    "hash": "8a2abbf970265e03cf438e1b03969f37efb0204bd3ef2c917dc9ceca31b714aa",
+    "text": "Shields failing. Taking cover!",
+    "duration": 2.220417,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.game.tactical_lines.cover.1": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-game.tactical_lines.cover.1.mp3",
+    "hash": "cff203bcb2edc720cca323b5d71ba799af32d092446481b86ac14b7fec37a0a2",
+    "text": "Too hot! Ducking behind cover.",
+    "duration": 2.324917,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.game.tactical_lines.cover.2": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-game.tactical_lines.cover.2.mp3",
+    "hash": "704e86e3f60b9cfbd3ae146c0032fe950af9c45264566ccc6937d5e201e6b905",
+    "text": "Cover me. Shields won't hold.",
+    "duration": 1.985333,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.game.tactical_lines.drive.0": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-game.tactical_lines.drive.0.mp3",
+    "hash": "2c9dafa6c666fd6050983ee9db139924fdb94ed97bf196ede26b797e00cf409e",
+    "text": "Drive's hit. No boost!",
+    "duration": 1.854708,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.game.tactical_lines.drive.1": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-game.tactical_lines.drive.1.mp3",
+    "hash": "5655259842a2ec1ff7a4a5794e1121d39967230dfb6e7c87d673468d1c098ba9",
+    "text": "Lost my burner!",
+    "duration": 1.3845,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.game.tactical_lines.drive.2": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-game.tactical_lines.drive.2.mp3",
+    "hash": "9bbd275d0162923442ed51a28efab039acae663609b707a0015443a4a941d2d6",
+    "text": "Drive's limping. Still here.",
+    "duration": 1.933083,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.game.tactical_lines.flank.0": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-game.tactical_lines.flank.0.mp3",
+    "hash": "715714c2b2dfccf637de601b14c97d2cf9b274a96160d3cbe88b968bd50ecc97",
+    "text": "Going around. Keep them busy!",
+    "duration": 1.933083,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.game.tactical_lines.flank.1": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-game.tactical_lines.flank.1.mp3",
+    "hash": "601d522427323b24538cab387239826d4ed606c786de85135ef1671551365c79",
+    "text": "Draw their fire. I'll take the flank.",
+    "duration": 2.220417,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.game.tactical_lines.flank.2": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-game.tactical_lines.flank.2.mp3",
+    "hash": "2bb8550b6d1d427bf5e28efcb2ace9aab199bd0506c0c28ef7011451ab79d85d",
+    "text": "Stay on them. Coming in wide.",
+    "duration": 1.985333,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.game.tactical_lines.guns.0": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-game.tactical_lines.guns.0.mp3",
+    "hash": "1d696b2e5689db75a064cf3b086dd2accbe8487de55abf1f1abd91914e8cf8c6",
+    "text": "Port gun keeps cutting out.",
+    "duration": 1.697958,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.game.tactical_lines.guns.1": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-game.tactical_lines.guns.1.mp3",
+    "hash": "3651d134310dd8252078497e115ec0148a4a389002a4fb8e56f081b0a536b296",
+    "text": "Guns are skipping.",
+    "duration": 1.253875,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.game.tactical_lines.guns.2": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-game.tactical_lines.guns.2.mp3",
+    "hash": "bf26bc2fa8857df4b968cb322bb1432e5ce711a95cc76aafc337eac98f356ca4",
+    "text": "Half my bursts are blanks.",
+    "duration": 1.906958,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.game.tactical_lines.kill.0": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-game.tactical_lines.kill.0.mp3",
+    "hash": "3e3ad79ed27bfc3974b7864bb6c2ca56c03b018c056294897d2952a6d1ad8358",
+    "text": "Splash one!",
+    "duration": 1.149417,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.game.tactical_lines.kill.1": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-game.tactical_lines.kill.1.mp3",
+    "hash": "d5bfd669a9a1a5f5cb48d52a860a4ef11997a98bda1c74512eac104b02701a5d",
+    "text": "Scratch that one.",
+    "duration": 1.071042,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.game.tactical_lines.kill.2": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-game.tactical_lines.kill.2.mp3",
+    "hash": "8650668e34bae1aeb6d86a9fa4978f974bf9e297716876e8a1524865ae3978ae",
+    "text": "Got one. Moving on.",
+    "duration": 1.515125,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.game.tactical_lines.spring.0": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-game.tactical_lines.spring.0.mp3",
+    "hash": "5707225d4b5150e4f523d34cfefd5ad9e25f994a6cad4f67ed196ff6879a0d43",
+    "text": "Now! Hit them!",
+    "duration": 1.43675,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.game.tactical_lines.spring.1": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-game.tactical_lines.spring.1.mp3",
+    "hash": "6e8df49152dd2307422e1bbab4705ebfd63d368dff979173f140c84a1b8155b1",
+    "text": "There's our mark. Jump them!",
+    "duration": 1.906958,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.game.tactical_lines.spring.2": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-game.tactical_lines.spring.2.mp3",
+    "hash": "ac52367909fa872ef70fb08419c3e09a17543380b2bc81604e91ede40493e796",
+    "text": "Right on cue. Guns hot!",
+    "duration": 2.168167,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.game.updatedynamicencounters.saypilotline.0": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-game.updatedynamicencounters.saypilotline.0.mp3",
+    "hash": "a97d4a09329d8dcca873ad43955d839f79cf93fde0e3f1ead6e957981f2dd431",
+    "text": "Nothing worth the wait. Fly on, spacer.",
+    "duration": 3.604917,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.game.updatedynamicencounters.saypilotline.1": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-game.updatedynamicencounters.saypilotline.0.mp3",
+    "hash": "a97d4a09329d8dcca873ad43955d839f79cf93fde0e3f1ead6e957981f2dd431",
+    "text": "Nothing worth the wait. Fly on, spacer.",
+    "duration": 3.604917,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
   "pirate-timid-a.pilots.pilot_lines.ace.gloat.1": {
     "file": "assets/audio/voice/en/pirate-timid-a/pilot-pilots.pilot_lines.ace.gloat.1.mp3",
     "hash": "ca2a3c21726e65f0c002f71995d7140646fe7eeef50fab29337e2bd75d4cf581",
@@ -8624,6 +10024,54 @@ export const voiceManifest = {
     "speaker": "pirate-timid-a",
     "context": "radio"
   },
+  "pirate-timid-a.pilots.pilot_lines.timid.cargo.0": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-pilots.pilot_lines.timid.cargo.0.mp3",
+    "hash": "a899a610eab13afea1ab8ceae29d36865f0b518e65709447fb0e5932dd9584b7",
+    "text": "Keep your cargo — just let me go!",
+    "duration": 2.4555,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.pilots.pilot_lines.timid.cargo.1": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-pilots.pilot_lines.timid.cargo.1.mp3",
+    "hash": "217b0afc300d5157ba1174288acc43f5a7b5ff6adbd112b88966bcd036e9b3af",
+    "text": "I don't want your cargo, I swear!",
+    "duration": 2.220417,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.pilots.pilot_lines.timid.cargo.2": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-pilots.pilot_lines.timid.cargo.2.mp3",
+    "hash": "e10a319ecc6adb0d9ca8d2db61285b7ff24cd9d5950d6f689252f131a689b697",
+    "text": "I won't touch your cargo — don't shoot!",
+    "duration": 2.324917,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.pilots.pilot_lines.timid.case.0": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-pilots.pilot_lines.timid.case.0.mp3",
+    "hash": "d6cd9d115783d4b4d8879298eda486f408cbece0ed2e5768c54228596dbf068a",
+    "text": "I don't want your case! Let me go!",
+    "duration": 2.638375,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.pilots.pilot_lines.timid.case.1": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-pilots.pilot_lines.timid.case.1.mp3",
+    "hash": "4876ded578e0d662dea63f9c2b097bad521b18dd490ddcfa1c90aaaabf8ad956",
+    "text": "That case isn't worth my life!",
+    "duration": 2.168167,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.pilots.pilot_lines.timid.case.2": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-pilots.pilot_lines.timid.case.2.mp3",
+    "hash": "8a1403fda4b371a843536edf8f65da2b886aed85eaf4ae80c318b717a4b53b08",
+    "text": "Keep your case! Just leave me alone!",
+    "duration": 2.4555,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
   "pirate-timid-a.pilots.pilot_lines.timid.contact.1": {
     "file": "assets/audio/voice/en/pirate-timid-a/pilot-pilots.pilot_lines.timid.contact.1.mp3",
     "hash": "224a24d88f28e29efa7fd38838d01214c9a5831134b694a5ce367632487d1931",
@@ -8640,6 +10088,94 @@ export const voiceManifest = {
     "speaker": "pirate-timid-a",
     "context": "radio"
   },
+  "pirate-timid-a.pilots.pilot_lines.timid.deference.0": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-pilots.pilot_lines.timid.deference.0.mp3",
+    "hash": "ccd0b6d6e4f1b66d5dd2044764d17cf74c29565d61f47735b13ee5200266af7f",
+    "text": "You let me go once. I won't test that luck again.",
+    "duration": 4.205708,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.pilots.pilot_lines.timid.deference.1": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-pilots.pilot_lines.timid.deference.1.mp3",
+    "hash": "6ff96d0677b81981c1cb9300aa35044df63c1c642bd85d4160d34233484ba6cf",
+    "text": "I remember you. Please — I'm not here to fight.",
+    "duration": 3.761625,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.pilots.pilot_lines.timid.deference.2": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-pilots.pilot_lines.timid.deference.2.mp3",
+    "hash": "a0bfbc92d0905a14776bf0f3d1b29d16ccd73c6887ce8e330cb5b44c6d09d19b",
+    "text": "You spared me. I'll just be on my way, quietly.",
+    "duration": 4.310208,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.pilots.pilot_lines.timid.distress.0": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-pilots.pilot_lines.timid.distress.0.mp3",
+    "hash": "78675d29e00ed7a12fb784746c432f6e9dd9907a5eb963713fda870324dd780a",
+    "text": "Mayday — I'm hit, I'm hit!",
+    "duration": 2.089958,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.pilots.pilot_lines.timid.distress.2": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-pilots.pilot_lines.timid.distress.2.mp3",
+    "hash": "31cf52247af3c0efa0c75e1be3e357245d035c3cb3591c9ce22e624ec06e650a",
+    "text": "This is too hot — I'm pulling out!",
+    "duration": 2.272667,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.pilots.pilot_lines.timid.distress.5": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-pilots.pilot_lines.timid.distress.5.mp3",
+    "hash": "1e823bbb34700332aa0eb8b5dff2369ca60bac29b1d30673f42c8d8997d10475",
+    "text": "I can't shake them — anyone, please!",
+    "duration": 2.8735,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.pilots.pilot_lines.timid.ejection.0": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-pilots.pilot_lines.timid.ejection.0.mp3",
+    "hash": "cf9469f5aedcca68833900b5cda5ab89ea48ba719a40b4b4c93fa124941b0215",
+    "text": "I'm out! I'm out!",
+    "duration": 1.489958,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.pilots.pilot_lines.timid.ejection.1": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-pilots.pilot_lines.timid.ejection.1.mp3",
+    "hash": "6b69fc4b04a490c209ab64ad4d91a422c4e53f740e6df0aefd373698ce5ae860",
+    "text": "Please! I'm ejecting!",
+    "duration": 1.933083,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.pilots.pilot_lines.timid.greet.0": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-pilots.pilot_lines.timid.greet.0.mp3",
+    "hash": "34b19656dc4a8b3d8c0e39845c8e24970b6ce8c37756c45af23b07ad2badf91a",
+    "text": "Oh — hello. Nice day for flying.",
+    "duration": 2.690625,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.pilots.pilot_lines.timid.greet.1": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-pilots.pilot_lines.timid.greet.1.mp3",
+    "hash": "da38b13218a436a6ae9b821bbbfd797458b5f7bd86e71d52d3ff5ef04983bd48",
+    "text": "Just passing through. Good to see another ship out here.",
+    "duration": 3.526542,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.pilots.pilot_lines.timid.greet.2": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-pilots.pilot_lines.timid.greet.2.mp3",
+    "hash": "6ae9de31c72ef97231ce48b4aea65a726211f552bb566a0547b142e301c5d32d",
+    "text": "Stay safe out there, spacer.",
+    "duration": 1.985333,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
   "pirate-timid-a.pilots.pilot_lines.timid.plead.1": {
     "file": "assets/audio/voice/en/pirate-timid-a/pilot-pilots.pilot_lines.timid.plead.1.mp3",
     "hash": "ab7396e01f2cf127a21e64fcfb51d28f3b28ac29c16932ffa3f3125b4b1d1451",
@@ -8653,6 +10189,38 @@ export const voiceManifest = {
     "hash": "c04ef669343461eb1ea02a59db046e8323d384a0d7cb0df242e82cafd4575144",
     "text": "The fight's over — please spare me!",
     "duration": 2.690625,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.pilots.pilot_lines.timid.proximity.1": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-pilots.pilot_lines.timid.proximity.1.mp3",
+    "hash": "cd2e6161dcae071f93442d755300aa235ad904e1dc029355bd0f1d0f37e95290",
+    "text": "Too close! Back off!",
+    "duration": 1.802458,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.pilots.pilot_lines.timid.rank.0": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-pilots.pilot_lines.timid.rank.0.mp3",
+    "hash": "9de8514acdc0f41b886b3ccb4bf42b52551ecb98b4cfe97b7cadd7dc7925447c",
+    "text": "Oh no. It's you.",
+    "duration": 2.220417,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.pilots.pilot_lines.timid.rank.1": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-pilots.pilot_lines.timid.rank.1.mp3",
+    "hash": "d4c4dbdc64bf6b75071a0c4ad02e67e98f33ef44eb9fa5a45dc82a27c16851a1",
+    "text": "I know that ship. Oh, hell.",
+    "duration": 2.769,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.pilots.pilot_lines.timid.rank.2": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-pilots.pilot_lines.timid.rank.2.mp3",
+    "hash": "fcb27054ace82a32953c533dc4e8ca82df93b1890b9a31e8358bf791f28f7986",
+    "text": "Why does it have to be you?",
+    "duration": 1.697958,
     "speaker": "pirate-timid-a",
     "context": "radio"
   },
@@ -8702,6 +10270,1390 @@ export const voiceManifest = {
     "text": "Take the money! All of it!",
     "duration": 1.854708,
     "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.pilots.pilot_lines.timid.wary.0": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-pilots.pilot_lines.timid.wary.0.mp3",
+    "hash": "5a9ce4824c76039b215313f533c7d37d7f2e943673c08d76ed49c74a2def730c",
+    "text": "I got away from you once. I know your tricks now.",
+    "duration": 3.78775,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.pilots.pilot_lines.timid.wary.1": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-pilots.pilot_lines.timid.wary.1.mp3",
+    "hash": "c6fa4e1181e0d2c24dbaa3b8b4efe82a3aac4ac4c427a58ec472a6a9c6f0c5f7",
+    "text": "You caught me off guard before. Not twice.",
+    "duration": 3.578792,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.pilots.pilot_lines.timid.wary.2": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-pilots.pilot_lines.timid.wary.2.mp3",
+    "hash": "54f4aaae0864279fb7d19ad1d2188f842ec09fcf20ee29766f6e0d9493e9602d",
+    "text": "Stay back — I remember what you did!",
+    "duration": 2.8735,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.worlddeeds.deed_lines.pirate.assist.0": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-worlddeeds.deed_lines.pirate.assist.0.mp3",
+    "hash": "99a711405ccb79eebd70f79a4c837b090c40b31eebaa13b88dc5eaf997f47cdf",
+    "text": "Where are your patrol friends now?",
+    "duration": 1.933083,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.worlddeeds.deed_lines.pirate.rescue.0": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-worlddeeds.deed_lines.pirate.rescue.0.mp3",
+    "hash": "3d91096ae169446d4379555a9c8a53e78555ab9b84504019ab0ab542a163735b",
+    "text": "You spoiled our last catch!",
+    "duration": 2.220417,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.worlddeeds.deed_lines.pirate.rival.0": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-worlddeeds.deed_lines.pirate.rival.0.mp3",
+    "hash": "7a3adc5de22eadefdd1526c052cabf544e680a8b79d216f766cbee80d21a3bcc",
+    "text": "You killed my wingmate. I owe you one.",
+    "duration": 2.82125,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.worlddeeds.deed_lines.pirate.rival.1": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-worlddeeds.deed_lines.pirate.rival.1.mp3",
+    "hash": "da6bfc4d5cda56aa27d6eb8f6c7f90440ee81ba31c46138eb3371d650c69e190",
+    "text": "Oh hell. You’re the one who killed my friend.",
+    "duration": 3.160833,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.worlddeeds.deed_lines.pirate.warrant.0": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-worlddeeds.deed_lines.pirate.warrant.0.mp3",
+    "hash": "afa01eec9960e64c3a860fba6b6621fee78ed9ecee35d1d7773de0edf06b5c6b",
+    "text": "You got lucky on that last hunt.",
+    "duration": 2.037542,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.worlddeeds.deed_lines.pirate.warrant.1": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-worlddeeds.deed_lines.pirate.warrant.1.mp3",
+    "hash": "113c3264f2b30a1e8b133755452126f3e71b86badd184fd4191b909cd0c37415",
+    "text": "You took one of ours. Try me.",
+    "duration": 2.324917,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-b.game.gold_demand_lines.0": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-game.gold_demand_lines.0.mp3",
+    "hash": "f58054ab9e15b6a3a377af0744fea65914635e53fa361f1f270a428391d22e50",
+    "text": "Jettison the gold and we all fly home. 9 seconds.",
+    "duration": 3.89225,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.game.gold_demand_lines.1": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-game.gold_demand_lines.1.mp3",
+    "hash": "efa475ce4b5474762593ea2a4fc58c5b28aba34aa08edcf7497b734f7f19458b",
+    "text": "We know what you sold. Drop the gold, keep the ship. 9 seconds.",
+    "duration": 4.963292,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.game.gold_demand_lines.2": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-game.gold_demand_lines.2.mp3",
+    "hash": "15ac8ced673d04026399229ed502f229ce175c1de08de1213db06463f881eb3a",
+    "text": "The syndicate wants its cut. Eject the gold or we take it off the wreck. 9 seconds.",
+    "duration": 6.112667,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.game.gold_demand_lines.3": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-game.gold_demand_lines.3.mp3",
+    "hash": "e85f35aedcec5996a4ec13d2ecdae8235f9d6ad73256e089214e74cc42d028fb",
+    "text": "Nice haul, miner. Leave the gold drifting and nothing gets scuffed. 9 seconds.",
+    "duration": 5.799208,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.game.mug_empty_lines.0": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-game.mug_empty_lines.0.mp3",
+    "hash": "ef3220460ac405d5e1bc891a4bfaea3d622d6d910b2676045ab861fae8b983cd",
+    "text": "Nothing worth taking. Clear off, spacer.",
+    "duration": 3.004083,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.game.mug_empty_lines.1": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-game.mug_empty_lines.1.mp3",
+    "hash": "d6b9c8205ca8ed40cc3c6480bced4834e4ae6ac28fd10ec7ed88a12df91b6f36",
+    "text": "An empty hold. Not worth the ammo — fly on.",
+    "duration": 3.604917,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.game.mug_empty_lines.2": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-game.mug_empty_lines.2.mp3",
+    "hash": "83bd7abb34158a0683d7583b34bc75db1204b0a42c0f0a5a1b855968c23ff5a2",
+    "text": "You are not worth our time. Go.",
+    "duration": 2.769,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.game.mug_scare_lines.0": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-game.mug_scare_lines.0.mp3",
+    "hash": "6911a76e5f04e29eb7844a04131ab883985bb63526373c41954b4df7cb6832eb",
+    "text": "Forget it — this one fights. We will find easier prey.",
+    "duration": 3.89225,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.game.mug_scare_lines.1": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-game.mug_scare_lines.1.mp3",
+    "hash": "5d4857fc6d1fef73a3bbf1a57791ff7b520165b978cc4acca567a94060c69f1e",
+    "text": "Not worth the hull damage. Break off!",
+    "duration": 2.586125,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.game.mug_scare_lines.2": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-game.mug_scare_lines.2.mp3",
+    "hash": "4dcd39c74c1c2b4363a0efa0c28b62be9646016c481ecb2e7f39fdc6558bd738",
+    "text": "They shoot back! Disengage, disengage!",
+    "duration": 3.186958,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.game.opportunity_empty_lines.0": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-game.opportunity_empty_lines.0.mp3",
+    "hash": "955ad565d7688c642183bd3dbb9001699d5149642981dedd12701620b5ea4b5c",
+    "text": "All that work for nothing? Get lost.",
+    "duration": 3.056333,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.game.opportunity_empty_lines.1": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-game.opportunity_empty_lines.1.mp3",
+    "hash": "31e00162fab34461210087dfddae44a205511672998805d4f0a803bd879eea9e",
+    "text": "An empty hold after all that effort. Clear off.",
+    "duration": 3.657167,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.game.opportunity_empty_lines.2": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-game.opportunity_empty_lines.2.mp3",
+    "hash": "c6e82745f2e53786363d93f6f735a6526252c99212546e2760553964c4a924cb",
+    "text": "All that work and nothing to show. Fly on.",
+    "duration": 3.89225,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.game.pirate_chase_lines.timid.0": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-game.pirate_chase_lines.timid.0.mp3",
+    "hash": "2253156e9728ea246cea11f3d90044911b9e7bed359b2b1cd28f897e1d38a5a4",
+    "text": "Hold course and I will only take the cargo.",
+    "duration": 3.004083,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.game.pirate_chase_lines.timid.1": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-game.pirate_chase_lines.timid.1.mp3",
+    "hash": "0fe23b97ac7910e3d7e3751e5167eae08b46cb1c8a3d2a98aba5aed741c8f7b7",
+    "text": "Slow down. I want the hold, not the fight.",
+    "duration": 3.657167,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.game.search_lost_hostile_lines.0": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-game.search_lost_hostile_lines.0.mp3",
+    "hash": "9d2c4d5a42b5c07691a6e34f3ea7ffb5b483b9a70a346e167a449abfa25b1163",
+    "text": "Where'd you go? Rocks will not save you.",
+    "duration": 3.343667,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.game.search_lost_hostile_lines.1": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-game.search_lost_hostile_lines.1.mp3",
+    "hash": "543d40e4215dc66081fd1865041f266047683ecf49d769ff8a270604b1427abb",
+    "text": "Lost you for a second. I will find you again.",
+    "duration": 3.526542,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.game.search_lost_hostile_lines.2": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-game.search_lost_hostile_lines.2.mp3",
+    "hash": "dee403844a4939cbac85375c15e1cf7aedd0e8542d9928e2438497df2c121ec1",
+    "text": "Slipped away, did you? Not far enough.",
+    "duration": 2.951833,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.game.tactical_lines.cover.0": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-game.tactical_lines.cover.0.mp3",
+    "hash": "8a2abbf970265e03cf438e1b03969f37efb0204bd3ef2c917dc9ceca31b714aa",
+    "text": "Shields failing. Taking cover!",
+    "duration": 2.272667,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.game.tactical_lines.cover.1": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-game.tactical_lines.cover.1.mp3",
+    "hash": "cff203bcb2edc720cca323b5d71ba799af32d092446481b86ac14b7fec37a0a2",
+    "text": "Too hot! Ducking behind cover.",
+    "duration": 2.586125,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.game.tactical_lines.cover.2": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-game.tactical_lines.cover.2.mp3",
+    "hash": "704e86e3f60b9cfbd3ae146c0032fe950af9c45264566ccc6937d5e201e6b905",
+    "text": "Cover me. Shields won't hold.",
+    "duration": 2.037542,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.game.tactical_lines.drive.0": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-game.tactical_lines.drive.0.mp3",
+    "hash": "2c9dafa6c666fd6050983ee9db139924fdb94ed97bf196ede26b797e00cf409e",
+    "text": "Drive's hit. No boost!",
+    "duration": 2.037542,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.game.tactical_lines.drive.1": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-game.tactical_lines.drive.1.mp3",
+    "hash": "5655259842a2ec1ff7a4a5794e1121d39967230dfb6e7c87d673468d1c098ba9",
+    "text": "Lost my burner!",
+    "duration": 1.515125,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.game.tactical_lines.drive.2": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-game.tactical_lines.drive.2.mp3",
+    "hash": "9bbd275d0162923442ed51a28efab039acae663609b707a0015443a4a941d2d6",
+    "text": "Drive's limping. Still here.",
+    "duration": 2.037542,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.game.tactical_lines.flank.0": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-game.tactical_lines.flank.0.mp3",
+    "hash": "715714c2b2dfccf637de601b14c97d2cf9b274a96160d3cbe88b968bd50ecc97",
+    "text": "Going around. Keep them busy!",
+    "duration": 2.089958,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.game.tactical_lines.flank.1": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-game.tactical_lines.flank.1.mp3",
+    "hash": "601d522427323b24538cab387239826d4ed606c786de85135ef1671551365c79",
+    "text": "Draw their fire. I'll take the flank.",
+    "duration": 2.272667,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.game.tactical_lines.flank.2": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-game.tactical_lines.flank.2.mp3",
+    "hash": "2bb8550b6d1d427bf5e28efcb2ace9aab199bd0506c0c28ef7011451ab79d85d",
+    "text": "Stay on them. Coming in wide.",
+    "duration": 2.089958,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.game.tactical_lines.guns.0": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-game.tactical_lines.guns.0.mp3",
+    "hash": "1d696b2e5689db75a064cf3b086dd2accbe8487de55abf1f1abd91914e8cf8c6",
+    "text": "Port gun keeps cutting out.",
+    "duration": 1.933083,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.game.tactical_lines.guns.1": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-game.tactical_lines.guns.1.mp3",
+    "hash": "3651d134310dd8252078497e115ec0148a4a389002a4fb8e56f081b0a536b296",
+    "text": "Guns are skipping.",
+    "duration": 1.515125,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.game.tactical_lines.guns.2": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-game.tactical_lines.guns.2.mp3",
+    "hash": "bf26bc2fa8857df4b968cb322bb1432e5ce711a95cc76aafc337eac98f356ca4",
+    "text": "Half my bursts are blanks.",
+    "duration": 2.089958,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.game.tactical_lines.kill.0": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-game.tactical_lines.kill.0.mp3",
+    "hash": "3e3ad79ed27bfc3974b7864bb6c2ca56c03b018c056294897d2952a6d1ad8358",
+    "text": "Splash one!",
+    "duration": 1.253875,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.game.tactical_lines.kill.1": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-game.tactical_lines.kill.1.mp3",
+    "hash": "d5bfd669a9a1a5f5cb48d52a860a4ef11997a98bda1c74512eac104b02701a5d",
+    "text": "Scratch that one.",
+    "duration": 1.201958,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.game.tactical_lines.kill.2": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-game.tactical_lines.kill.2.mp3",
+    "hash": "8650668e34bae1aeb6d86a9fa4978f974bf9e297716876e8a1524865ae3978ae",
+    "text": "Got one. Moving on.",
+    "duration": 1.567375,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.game.tactical_lines.spring.0": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-game.tactical_lines.spring.0.mp3",
+    "hash": "5707225d4b5150e4f523d34cfefd5ad9e25f994a6cad4f67ed196ff6879a0d43",
+    "text": "Now! Hit them!",
+    "duration": 1.567375,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.game.tactical_lines.spring.1": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-game.tactical_lines.spring.1.mp3",
+    "hash": "6e8df49152dd2307422e1bbab4705ebfd63d368dff979173f140c84a1b8155b1",
+    "text": "There's our mark. Jump them!",
+    "duration": 2.089958,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.game.tactical_lines.spring.2": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-game.tactical_lines.spring.2.mp3",
+    "hash": "ac52367909fa872ef70fb08419c3e09a17543380b2bc81604e91ede40493e796",
+    "text": "Right on cue. Guns hot!",
+    "duration": 2.272667,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.game.updatedynamicencounters.saypilotline.0": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-game.updatedynamicencounters.saypilotline.0.mp3",
+    "hash": "a97d4a09329d8dcca873ad43955d839f79cf93fde0e3f1ead6e957981f2dd431",
+    "text": "Nothing worth the wait. Fly on, spacer.",
+    "duration": 3.239208,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.game.updatedynamicencounters.saypilotline.1": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-game.updatedynamicencounters.saypilotline.0.mp3",
+    "hash": "a97d4a09329d8dcca873ad43955d839f79cf93fde0e3f1ead6e957981f2dd431",
+    "text": "Nothing worth the wait. Fly on, spacer.",
+    "duration": 3.239208,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.ace.gloat.1": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-pilots.pilot_lines.ace.gloat.1.mp3",
+    "hash": "ca2a3c21726e65f0c002f71995d7140646fe7eeef50fab29337e2bd75d4cf581",
+    "text": "You're coming apart.",
+    "duration": 1.567375,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.ace.gloat.2": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-pilots.pilot_lines.ace.gloat.2.mp3",
+    "hash": "4a0ea4e5d66f5b1c0a46c23ae9b391d01adbed9eb6f368850bfb94232a78fa35",
+    "text": "I know every move you've got.",
+    "duration": 2.324917,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.ace.taunt.0": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-pilots.pilot_lines.ace.taunt.0.mp3",
+    "hash": "319051ede80801ccaa3e9c524b7a9660a0e98f42bd9389d9beb9ff52f67131a6",
+    "text": "Too slow.",
+    "duration": 1.097167,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.ace.taunt.1": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-pilots.pilot_lines.ace.taunt.1.mp3",
+    "hash": "52fb4fb44513ec50e5730b955b569cc68ea60f079af71a0ffe16f993ce32b67d",
+    "text": "Didn't see that one, did you?",
+    "duration": 1.671833,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.cargo.0": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-pilots.pilot_lines.timid.cargo.0.mp3",
+    "hash": "a899a610eab13afea1ab8ceae29d36865f0b518e65709447fb0e5932dd9584b7",
+    "text": "Keep your cargo — just let me go!",
+    "duration": 2.82125,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.cargo.1": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-pilots.pilot_lines.timid.cargo.1.mp3",
+    "hash": "217b0afc300d5157ba1174288acc43f5a7b5ff6adbd112b88966bcd036e9b3af",
+    "text": "I don't want your cargo, I swear!",
+    "duration": 2.4555,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.cargo.2": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-pilots.pilot_lines.timid.cargo.2.mp3",
+    "hash": "e10a319ecc6adb0d9ca8d2db61285b7ff24cd9d5950d6f689252f131a689b697",
+    "text": "I won't touch your cargo — don't shoot!",
+    "duration": 2.403292,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.case.0": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-pilots.pilot_lines.timid.case.0.mp3",
+    "hash": "d6cd9d115783d4b4d8879298eda486f408cbece0ed2e5768c54228596dbf068a",
+    "text": "I don't want your case! Let me go!",
+    "duration": 2.8735,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.case.1": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-pilots.pilot_lines.timid.case.1.mp3",
+    "hash": "4876ded578e0d662dea63f9c2b097bad521b18dd490ddcfa1c90aaaabf8ad956",
+    "text": "That case isn't worth my life!",
+    "duration": 2.351042,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.case.2": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-pilots.pilot_lines.timid.case.2.mp3",
+    "hash": "8a1403fda4b371a843536edf8f65da2b886aed85eaf4ae80c318b717a4b53b08",
+    "text": "Keep your case! Just leave me alone!",
+    "duration": 2.769,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.contact.1": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-pilots.pilot_lines.timid.contact.1.mp3",
+    "hash": "224a24d88f28e29efa7fd38838d01214c9a5831134b694a5ce367632487d1931",
+    "text": "Stay back. I'm warning you.",
+    "duration": 2.089958,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.contact.3": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-pilots.pilot_lines.timid.contact.3.mp3",
+    "hash": "bd70075ca6ac83cafbd75595a630fb7ec40722c7512787ae9323af084978dc19",
+    "text": "Can't we talk about this?",
+    "duration": 1.671833,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.deference.0": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-pilots.pilot_lines.timid.deference.0.mp3",
+    "hash": "ccd0b6d6e4f1b66d5dd2044764d17cf74c29565d61f47735b13ee5200266af7f",
+    "text": "You let me go once. I won't test that luck again.",
+    "duration": 3.761625,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.deference.1": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-pilots.pilot_lines.timid.deference.1.mp3",
+    "hash": "6ff96d0677b81981c1cb9300aa35044df63c1c642bd85d4160d34233484ba6cf",
+    "text": "I remember you. Please — I'm not here to fight.",
+    "duration": 3.657167,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.deference.2": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-pilots.pilot_lines.timid.deference.2.mp3",
+    "hash": "a0bfbc92d0905a14776bf0f3d1b29d16ccd73c6887ce8e330cb5b44c6d09d19b",
+    "text": "You spared me. I'll just be on my way, quietly.",
+    "duration": 3.99675,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.distress.0": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-pilots.pilot_lines.timid.distress.0.mp3",
+    "hash": "78675d29e00ed7a12fb784746c432f6e9dd9907a5eb963713fda870324dd780a",
+    "text": "Mayday — I'm hit, I'm hit!",
+    "duration": 2.4555,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.distress.2": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-pilots.pilot_lines.timid.distress.2.mp3",
+    "hash": "31cf52247af3c0efa0c75e1be3e357245d035c3cb3591c9ce22e624ec06e650a",
+    "text": "This is too hot — I'm pulling out!",
+    "duration": 2.586125,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.distress.5": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-pilots.pilot_lines.timid.distress.5.mp3",
+    "hash": "1e823bbb34700332aa0eb8b5dff2369ca60bac29b1d30673f42c8d8997d10475",
+    "text": "I can't shake them — anyone, please!",
+    "duration": 3.422042,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.ejection.0": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-pilots.pilot_lines.timid.ejection.0.mp3",
+    "hash": "cf9469f5aedcca68833900b5cda5ab89ea48ba719a40b4b4c93fa124941b0215",
+    "text": "I'm out! I'm out!",
+    "duration": 1.854708,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.ejection.1": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-pilots.pilot_lines.timid.ejection.1.mp3",
+    "hash": "6b69fc4b04a490c209ab64ad4d91a422c4e53f740e6df0aefd373698ce5ae860",
+    "text": "Please! I'm ejecting!",
+    "duration": 2.089958,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.greet.0": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-pilots.pilot_lines.timid.greet.0.mp3",
+    "hash": "34b19656dc4a8b3d8c0e39845c8e24970b6ce8c37756c45af23b07ad2badf91a",
+    "text": "Oh — hello. Nice day for flying.",
+    "duration": 2.769,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.greet.1": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-pilots.pilot_lines.timid.greet.1.mp3",
+    "hash": "da38b13218a436a6ae9b821bbbfd797458b5f7bd86e71d52d3ff5ef04983bd48",
+    "text": "Just passing through. Good to see another ship out here.",
+    "duration": 3.186958,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.greet.2": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-pilots.pilot_lines.timid.greet.2.mp3",
+    "hash": "6ae9de31c72ef97231ce48b4aea65a726211f552bb566a0547b142e301c5d32d",
+    "text": "Stay safe out there, spacer.",
+    "duration": 1.854708,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.plead.1": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-pilots.pilot_lines.timid.plead.1.mp3",
+    "hash": "ab7396e01f2cf127a21e64fcfb51d28f3b28ac29c16932ffa3f3125b4b1d1451",
+    "text": "I gave up, I swear! Let me go!",
+    "duration": 3.160833,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.plead.2": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-pilots.pilot_lines.timid.plead.2.mp3",
+    "hash": "c04ef669343461eb1ea02a59db046e8323d384a0d7cb0df242e82cafd4575144",
+    "text": "The fight's over — please spare me!",
+    "duration": 2.951833,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.proximity.1": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-pilots.pilot_lines.timid.proximity.1.mp3",
+    "hash": "cd2e6161dcae071f93442d755300aa235ad904e1dc029355bd0f1d0f37e95290",
+    "text": "Too close! Back off!",
+    "duration": 1.854708,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.rank.0": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-pilots.pilot_lines.timid.rank.0.mp3",
+    "hash": "9de8514acdc0f41b886b3ccb4bf42b52551ecb98b4cfe97b7cadd7dc7925447c",
+    "text": "Oh no. It's you.",
+    "duration": 2.4555,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.rank.1": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-pilots.pilot_lines.timid.rank.1.mp3",
+    "hash": "d4c4dbdc64bf6b75071a0c4ad02e67e98f33ef44eb9fa5a45dc82a27c16851a1",
+    "text": "I know that ship. Oh, hell.",
+    "duration": 2.690625,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.rank.2": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-pilots.pilot_lines.timid.rank.2.mp3",
+    "hash": "fcb27054ace82a32953c533dc4e8ca82df93b1890b9a31e8358bf791f28f7986",
+    "text": "Why does it have to be you?",
+    "duration": 2.089958,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.surrender.eject.0": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-pilots.pilot_lines.timid.surrender.eject.0.mp3",
+    "hash": "ba710fa954b9b1d2576ae59500a90e2e178883b156c5be94465cbf8cf497544c",
+    "text": "Cargo's out! Take it, take it!",
+    "duration": 2.272667,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.surrender.eject.1": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-pilots.pilot_lines.timid.surrender.eject.1.mp3",
+    "hash": "3f8b3fea58bf96485ce1f06639890378db887aeff430316138d0851a37bfc263",
+    "text": "Dumping everything! Don't shoot!",
+    "duration": 2.533875,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.surrender.flee.0": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-pilots.pilot_lines.timid.surrender.flee.0.mp3",
+    "hash": "7d6b00a283abd8faf4093fef82a23d19e660eaac889acb3a72a61c65fc109873",
+    "text": "I'm out! I'm out! Don't follow me!",
+    "duration": 2.638375,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.surrender.flee.1": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-pilots.pilot_lines.timid.surrender.flee.1.mp3",
+    "hash": "b62f005663642a2f224c156d1e3b9c6b2d325c394644035b6834ff70e44f41f0",
+    "text": "Okay, you win! I'm leaving!",
+    "duration": 2.951833,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.surrender.pay.0": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-pilots.pilot_lines.timid.surrender.pay.0.mp3",
+    "hash": "c299d21532fc5b64d6d57311f27b588ac28f0c6ecbbed10fc75093f670c3454e",
+    "text": "Sending credits! Just stop!",
+    "duration": 2.351042,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.surrender.pay.1": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-pilots.pilot_lines.timid.surrender.pay.1.mp3",
+    "hash": "a5d0ed0b167f085f11eee7eacf5d07a8eaf0633aa497f4c1be7c04da97626c69",
+    "text": "Take the money! All of it!",
+    "duration": 2.089958,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.wary.0": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-pilots.pilot_lines.timid.wary.0.mp3",
+    "hash": "5a9ce4824c76039b215313f533c7d37d7f2e943673c08d76ed49c74a2def730c",
+    "text": "I got away from you once. I know your tricks now.",
+    "duration": 3.709417,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.wary.1": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-pilots.pilot_lines.timid.wary.1.mp3",
+    "hash": "c6fa4e1181e0d2c24dbaa3b8b4efe82a3aac4ac4c427a58ec472a6a9c6f0c5f7",
+    "text": "You caught me off guard before. Not twice.",
+    "duration": 3.291458,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.wary.2": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-pilots.pilot_lines.timid.wary.2.mp3",
+    "hash": "54f4aaae0864279fb7d19ad1d2188f842ec09fcf20ee29766f6e0d9493e9602d",
+    "text": "Stay back — I remember what you did!",
+    "duration": 2.742875,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.worlddeeds.deed_lines.pirate.assist.0": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-worlddeeds.deed_lines.pirate.assist.0.mp3",
+    "hash": "99a711405ccb79eebd70f79a4c837b090c40b31eebaa13b88dc5eaf997f47cdf",
+    "text": "Where are your patrol friends now?",
+    "duration": 2.089958,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.worlddeeds.deed_lines.pirate.rescue.0": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-worlddeeds.deed_lines.pirate.rescue.0.mp3",
+    "hash": "3d91096ae169446d4379555a9c8a53e78555ab9b84504019ab0ab542a163735b",
+    "text": "You spoiled our last catch!",
+    "duration": 2.351042,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.worlddeeds.deed_lines.pirate.rival.0": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-worlddeeds.deed_lines.pirate.rival.0.mp3",
+    "hash": "7a3adc5de22eadefdd1526c052cabf544e680a8b79d216f766cbee80d21a3bcc",
+    "text": "You killed my wingmate. I owe you one.",
+    "duration": 3.004083,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.worlddeeds.deed_lines.pirate.rival.1": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-worlddeeds.deed_lines.pirate.rival.1.mp3",
+    "hash": "da6bfc4d5cda56aa27d6eb8f6c7f90440ee81ba31c46138eb3371d650c69e190",
+    "text": "Oh hell. You’re the one who killed my friend.",
+    "duration": 3.526542,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.worlddeeds.deed_lines.pirate.warrant.0": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-worlddeeds.deed_lines.pirate.warrant.0.mp3",
+    "hash": "afa01eec9960e64c3a860fba6b6621fee78ed9ecee35d1d7773de0edf06b5c6b",
+    "text": "You got lucky on that last hunt.",
+    "duration": 2.403292,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.worlddeeds.deed_lines.pirate.warrant.1": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-worlddeeds.deed_lines.pirate.warrant.1.mp3",
+    "hash": "113c3264f2b30a1e8b133755452126f3e71b86badd184fd4191b909cd0c37415",
+    "text": "You took one of ours. Try me.",
+    "duration": 2.586125,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-c.game.gold_demand_lines.0": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-game.gold_demand_lines.0.mp3",
+    "hash": "f58054ab9e15b6a3a377af0744fea65914635e53fa361f1f270a428391d22e50",
+    "text": "Jettison the gold and we all fly home. 9 seconds.",
+    "duration": 3.99675,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.game.gold_demand_lines.1": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-game.gold_demand_lines.1.mp3",
+    "hash": "efa475ce4b5474762593ea2a4fc58c5b28aba34aa08edcf7497b734f7f19458b",
+    "text": "We know what you sold. Drop the gold, keep the ship. 9 seconds.",
+    "duration": 5.146125,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.game.gold_demand_lines.2": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-game.gold_demand_lines.2.mp3",
+    "hash": "15ac8ced673d04026399229ed502f229ce175c1de08de1213db06463f881eb3a",
+    "text": "The syndicate wants its cut. Eject the gold or we take it off the wreck. 9 seconds.",
+    "duration": 5.982042,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.game.gold_demand_lines.3": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-game.gold_demand_lines.3.mp3",
+    "hash": "e85f35aedcec5996a4ec13d2ecdae8235f9d6ad73256e089214e74cc42d028fb",
+    "text": "Nice haul, miner. Leave the gold drifting and nothing gets scuffed. 9 seconds.",
+    "duration": 6.034292,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.game.mug_empty_lines.0": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-game.mug_empty_lines.0.mp3",
+    "hash": "ef3220460ac405d5e1bc891a4bfaea3d622d6d910b2676045ab861fae8b983cd",
+    "text": "Nothing worth taking. Clear off, spacer.",
+    "duration": 2.925708,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.game.mug_empty_lines.1": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-game.mug_empty_lines.1.mp3",
+    "hash": "d6b9c8205ca8ed40cc3c6480bced4834e4ae6ac28fd10ec7ed88a12df91b6f36",
+    "text": "An empty hold. Not worth the ammo — fly on.",
+    "duration": 3.578792,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.game.mug_empty_lines.2": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-game.mug_empty_lines.2.mp3",
+    "hash": "83bd7abb34158a0683d7583b34bc75db1204b0a42c0f0a5a1b855968c23ff5a2",
+    "text": "You are not worth our time. Go.",
+    "duration": 2.82125,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.game.mug_scare_lines.0": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-game.mug_scare_lines.0.mp3",
+    "hash": "6911a76e5f04e29eb7844a04131ab883985bb63526373c41954b4df7cb6832eb",
+    "text": "Forget it — this one fights. We will find easier prey.",
+    "duration": 4.257958,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.game.mug_scare_lines.1": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-game.mug_scare_lines.1.mp3",
+    "hash": "5d4857fc6d1fef73a3bbf1a57791ff7b520165b978cc4acca567a94060c69f1e",
+    "text": "Not worth the hull damage. Break off!",
+    "duration": 2.533875,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.game.mug_scare_lines.2": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-game.mug_scare_lines.2.mp3",
+    "hash": "4dcd39c74c1c2b4363a0efa0c28b62be9646016c481ecb2e7f39fdc6558bd738",
+    "text": "They shoot back! Disengage, disengage!",
+    "duration": 3.343667,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.game.opportunity_empty_lines.0": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-game.opportunity_empty_lines.0.mp3",
+    "hash": "955ad565d7688c642183bd3dbb9001699d5149642981dedd12701620b5ea4b5c",
+    "text": "All that work for nothing? Get lost.",
+    "duration": 3.056333,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.game.opportunity_empty_lines.1": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-game.opportunity_empty_lines.1.mp3",
+    "hash": "31e00162fab34461210087dfddae44a205511672998805d4f0a803bd879eea9e",
+    "text": "An empty hold after all that effort. Clear off.",
+    "duration": 3.604917,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.game.opportunity_empty_lines.2": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-game.opportunity_empty_lines.2.mp3",
+    "hash": "c6e82745f2e53786363d93f6f735a6526252c99212546e2760553964c4a924cb",
+    "text": "All that work and nothing to show. Fly on.",
+    "duration": 3.657167,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.game.pirate_chase_lines.timid.0": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-game.pirate_chase_lines.timid.0.mp3",
+    "hash": "2253156e9728ea246cea11f3d90044911b9e7bed359b2b1cd28f897e1d38a5a4",
+    "text": "Hold course and I will only take the cargo.",
+    "duration": 3.004083,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.game.pirate_chase_lines.timid.1": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-game.pirate_chase_lines.timid.1.mp3",
+    "hash": "0fe23b97ac7910e3d7e3751e5167eae08b46cb1c8a3d2a98aba5aed741c8f7b7",
+    "text": "Slow down. I want the hold, not the fight.",
+    "duration": 3.578792,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.game.search_lost_hostile_lines.0": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-game.search_lost_hostile_lines.0.mp3",
+    "hash": "9d2c4d5a42b5c07691a6e34f3ea7ffb5b483b9a70a346e167a449abfa25b1163",
+    "text": "Where'd you go? Rocks will not save you.",
+    "duration": 3.160833,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.game.search_lost_hostile_lines.1": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-game.search_lost_hostile_lines.1.mp3",
+    "hash": "543d40e4215dc66081fd1865041f266047683ecf49d769ff8a270604b1427abb",
+    "text": "Lost you for a second. I will find you again.",
+    "duration": 3.422042,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.game.search_lost_hostile_lines.2": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-game.search_lost_hostile_lines.2.mp3",
+    "hash": "dee403844a4939cbac85375c15e1cf7aedd0e8542d9928e2438497df2c121ec1",
+    "text": "Slipped away, did you? Not far enough.",
+    "duration": 3.004083,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.game.tactical_lines.cover.0": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-game.tactical_lines.cover.0.mp3",
+    "hash": "8a2abbf970265e03cf438e1b03969f37efb0204bd3ef2c917dc9ceca31b714aa",
+    "text": "Shields failing. Taking cover!",
+    "duration": 2.220417,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.game.tactical_lines.cover.1": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-game.tactical_lines.cover.1.mp3",
+    "hash": "cff203bcb2edc720cca323b5d71ba799af32d092446481b86ac14b7fec37a0a2",
+    "text": "Too hot! Ducking behind cover.",
+    "duration": 2.50775,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.game.tactical_lines.cover.2": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-game.tactical_lines.cover.2.mp3",
+    "hash": "704e86e3f60b9cfbd3ae146c0032fe950af9c45264566ccc6937d5e201e6b905",
+    "text": "Cover me. Shields won't hold.",
+    "duration": 2.115917,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.game.tactical_lines.drive.0": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-game.tactical_lines.drive.0.mp3",
+    "hash": "2c9dafa6c666fd6050983ee9db139924fdb94ed97bf196ede26b797e00cf409e",
+    "text": "Drive's hit. No boost!",
+    "duration": 2.089958,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.game.tactical_lines.drive.1": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-game.tactical_lines.drive.1.mp3",
+    "hash": "5655259842a2ec1ff7a4a5794e1121d39967230dfb6e7c87d673468d1c098ba9",
+    "text": "Lost my burner!",
+    "duration": 1.43675,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.game.tactical_lines.drive.2": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-game.tactical_lines.drive.2.mp3",
+    "hash": "9bbd275d0162923442ed51a28efab039acae663609b707a0015443a4a941d2d6",
+    "text": "Drive's limping. Still here.",
+    "duration": 2.089958,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.game.tactical_lines.flank.0": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-game.tactical_lines.flank.0.mp3",
+    "hash": "715714c2b2dfccf637de601b14c97d2cf9b274a96160d3cbe88b968bd50ecc97",
+    "text": "Going around. Keep them busy!",
+    "duration": 2.089958,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.game.tactical_lines.flank.1": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-game.tactical_lines.flank.1.mp3",
+    "hash": "601d522427323b24538cab387239826d4ed606c786de85135ef1671551365c79",
+    "text": "Draw their fire. I'll take the flank.",
+    "duration": 2.324917,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.game.tactical_lines.flank.2": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-game.tactical_lines.flank.2.mp3",
+    "hash": "2bb8550b6d1d427bf5e28efcb2ace9aab199bd0506c0c28ef7011451ab79d85d",
+    "text": "Stay on them. Coming in wide.",
+    "duration": 2.089958,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.game.tactical_lines.guns.0": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-game.tactical_lines.guns.0.mp3",
+    "hash": "1d696b2e5689db75a064cf3b086dd2accbe8487de55abf1f1abd91914e8cf8c6",
+    "text": "Port gun keeps cutting out.",
+    "duration": 1.854708,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.game.tactical_lines.guns.1": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-game.tactical_lines.guns.1.mp3",
+    "hash": "3651d134310dd8252078497e115ec0148a4a389002a4fb8e56f081b0a536b296",
+    "text": "Guns are skipping.",
+    "duration": 1.489958,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.game.tactical_lines.guns.2": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-game.tactical_lines.guns.2.mp3",
+    "hash": "bf26bc2fa8857df4b968cb322bb1432e5ce711a95cc76aafc337eac98f356ca4",
+    "text": "Half my bursts are blanks.",
+    "duration": 2.115917,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.game.tactical_lines.kill.0": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-game.tactical_lines.kill.0.mp3",
+    "hash": "3e3ad79ed27bfc3974b7864bb6c2ca56c03b018c056294897d2952a6d1ad8358",
+    "text": "Splash one!",
+    "duration": 1.28,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.game.tactical_lines.kill.1": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-game.tactical_lines.kill.1.mp3",
+    "hash": "d5bfd669a9a1a5f5cb48d52a860a4ef11997a98bda1c74512eac104b02701a5d",
+    "text": "Scratch that one.",
+    "duration": 1.201958,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.game.tactical_lines.kill.2": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-game.tactical_lines.kill.2.mp3",
+    "hash": "8650668e34bae1aeb6d86a9fa4978f974bf9e297716876e8a1524865ae3978ae",
+    "text": "Got one. Moving on.",
+    "duration": 1.671833,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.game.tactical_lines.spring.0": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-game.tactical_lines.spring.0.mp3",
+    "hash": "5707225d4b5150e4f523d34cfefd5ad9e25f994a6cad4f67ed196ff6879a0d43",
+    "text": "Now! Hit them!",
+    "duration": 1.489958,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.game.tactical_lines.spring.1": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-game.tactical_lines.spring.1.mp3",
+    "hash": "6e8df49152dd2307422e1bbab4705ebfd63d368dff979173f140c84a1b8155b1",
+    "text": "There's our mark. Jump them!",
+    "duration": 2.037542,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.game.tactical_lines.spring.2": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-game.tactical_lines.spring.2.mp3",
+    "hash": "ac52367909fa872ef70fb08419c3e09a17543380b2bc81604e91ede40493e796",
+    "text": "Right on cue. Guns hot!",
+    "duration": 2.324917,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.game.updatedynamicencounters.saypilotline.0": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-game.updatedynamicencounters.saypilotline.0.mp3",
+    "hash": "a97d4a09329d8dcca873ad43955d839f79cf93fde0e3f1ead6e957981f2dd431",
+    "text": "Nothing worth the wait. Fly on, spacer.",
+    "duration": 3.422042,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.game.updatedynamicencounters.saypilotline.1": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-game.updatedynamicencounters.saypilotline.0.mp3",
+    "hash": "a97d4a09329d8dcca873ad43955d839f79cf93fde0e3f1ead6e957981f2dd431",
+    "text": "Nothing worth the wait. Fly on, spacer.",
+    "duration": 3.422042,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.ace.gloat.1": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-pilots.pilot_lines.ace.gloat.1.mp3",
+    "hash": "ca2a3c21726e65f0c002f71995d7140646fe7eeef50fab29337e2bd75d4cf581",
+    "text": "You're coming apart.",
+    "duration": 1.515125,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.ace.gloat.2": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-pilots.pilot_lines.ace.gloat.2.mp3",
+    "hash": "4a0ea4e5d66f5b1c0a46c23ae9b391d01adbed9eb6f368850bfb94232a78fa35",
+    "text": "I know every move you've got.",
+    "duration": 2.220417,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.ace.taunt.0": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-pilots.pilot_lines.ace.taunt.0.mp3",
+    "hash": "319051ede80801ccaa3e9c524b7a9660a0e98f42bd9389d9beb9ff52f67131a6",
+    "text": "Too slow.",
+    "duration": 1.097167,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.ace.taunt.1": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-pilots.pilot_lines.ace.taunt.1.mp3",
+    "hash": "52fb4fb44513ec50e5730b955b569cc68ea60f079af71a0ffe16f993ce32b67d",
+    "text": "Didn't see that one, did you?",
+    "duration": 1.697958,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.cargo.0": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-pilots.pilot_lines.timid.cargo.0.mp3",
+    "hash": "a899a610eab13afea1ab8ceae29d36865f0b518e65709447fb0e5932dd9584b7",
+    "text": "Keep your cargo — just let me go!",
+    "duration": 2.586125,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.cargo.1": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-pilots.pilot_lines.timid.cargo.1.mp3",
+    "hash": "217b0afc300d5157ba1174288acc43f5a7b5ff6adbd112b88966bcd036e9b3af",
+    "text": "I don't want your cargo, I swear!",
+    "duration": 2.638375,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.cargo.2": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-pilots.pilot_lines.timid.cargo.2.mp3",
+    "hash": "e10a319ecc6adb0d9ca8d2db61285b7ff24cd9d5950d6f689252f131a689b697",
+    "text": "I won't touch your cargo — don't shoot!",
+    "duration": 2.50775,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.case.0": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-pilots.pilot_lines.timid.case.0.mp3",
+    "hash": "d6cd9d115783d4b4d8879298eda486f408cbece0ed2e5768c54228596dbf068a",
+    "text": "I don't want your case! Let me go!",
+    "duration": 2.769,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.case.1": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-pilots.pilot_lines.timid.case.1.mp3",
+    "hash": "4876ded578e0d662dea63f9c2b097bad521b18dd490ddcfa1c90aaaabf8ad956",
+    "text": "That case isn't worth my life!",
+    "duration": 2.272667,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.case.2": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-pilots.pilot_lines.timid.case.2.mp3",
+    "hash": "8a1403fda4b371a843536edf8f65da2b886aed85eaf4ae80c318b717a4b53b08",
+    "text": "Keep your case! Just leave me alone!",
+    "duration": 2.586125,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.contact.1": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-pilots.pilot_lines.timid.contact.1.mp3",
+    "hash": "224a24d88f28e29efa7fd38838d01214c9a5831134b694a5ce367632487d1931",
+    "text": "Stay back. I'm warning you.",
+    "duration": 2.115917,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.contact.3": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-pilots.pilot_lines.timid.contact.3.mp3",
+    "hash": "bd70075ca6ac83cafbd75595a630fb7ec40722c7512787ae9323af084978dc19",
+    "text": "Can't we talk about this?",
+    "duration": 1.515125,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.deference.0": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-pilots.pilot_lines.timid.deference.0.mp3",
+    "hash": "ccd0b6d6e4f1b66d5dd2044764d17cf74c29565d61f47735b13ee5200266af7f",
+    "text": "You let me go once. I won't test that luck again.",
+    "duration": 3.578792,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.deference.1": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-pilots.pilot_lines.timid.deference.1.mp3",
+    "hash": "6ff96d0677b81981c1cb9300aa35044df63c1c642bd85d4160d34233484ba6cf",
+    "text": "I remember you. Please — I'm not here to fight.",
+    "duration": 3.709417,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.deference.2": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-pilots.pilot_lines.timid.deference.2.mp3",
+    "hash": "a0bfbc92d0905a14776bf0f3d1b29d16ccd73c6887ce8e330cb5b44c6d09d19b",
+    "text": "You spared me. I'll just be on my way, quietly.",
+    "duration": 4.075125,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.distress.0": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-pilots.pilot_lines.timid.distress.0.mp3",
+    "hash": "78675d29e00ed7a12fb784746c432f6e9dd9907a5eb963713fda870324dd780a",
+    "text": "Mayday — I'm hit, I'm hit!",
+    "duration": 2.403292,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.distress.2": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-pilots.pilot_lines.timid.distress.2.mp3",
+    "hash": "31cf52247af3c0efa0c75e1be3e357245d035c3cb3591c9ce22e624ec06e650a",
+    "text": "This is too hot — I'm pulling out!",
+    "duration": 2.4555,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.distress.5": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-pilots.pilot_lines.timid.distress.5.mp3",
+    "hash": "1e823bbb34700332aa0eb8b5dff2369ca60bac29b1d30673f42c8d8997d10475",
+    "text": "I can't shake them — anyone, please!",
+    "duration": 3.108583,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.ejection.0": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-pilots.pilot_lines.timid.ejection.0.mp3",
+    "hash": "cf9469f5aedcca68833900b5cda5ab89ea48ba719a40b4b4c93fa124941b0215",
+    "text": "I'm out! I'm out!",
+    "duration": 1.619583,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.ejection.1": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-pilots.pilot_lines.timid.ejection.1.mp3",
+    "hash": "6b69fc4b04a490c209ab64ad4d91a422c4e53f740e6df0aefd373698ce5ae860",
+    "text": "Please! I'm ejecting!",
+    "duration": 2.115917,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.greet.0": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-pilots.pilot_lines.timid.greet.0.mp3",
+    "hash": "34b19656dc4a8b3d8c0e39845c8e24970b6ce8c37756c45af23b07ad2badf91a",
+    "text": "Oh — hello. Nice day for flying.",
+    "duration": 2.82125,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.greet.1": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-pilots.pilot_lines.timid.greet.1.mp3",
+    "hash": "da38b13218a436a6ae9b821bbbfd797458b5f7bd86e71d52d3ff5ef04983bd48",
+    "text": "Just passing through. Good to see another ship out here.",
+    "duration": 3.186958,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.greet.2": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-pilots.pilot_lines.timid.greet.2.mp3",
+    "hash": "6ae9de31c72ef97231ce48b4aea65a726211f552bb566a0547b142e301c5d32d",
+    "text": "Stay safe out there, spacer.",
+    "duration": 1.906958,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.plead.1": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-pilots.pilot_lines.timid.plead.1.mp3",
+    "hash": "ab7396e01f2cf127a21e64fcfb51d28f3b28ac29c16932ffa3f3125b4b1d1451",
+    "text": "I gave up, I swear! Let me go!",
+    "duration": 2.8735,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.plead.2": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-pilots.pilot_lines.timid.plead.2.mp3",
+    "hash": "c04ef669343461eb1ea02a59db046e8323d384a0d7cb0df242e82cafd4575144",
+    "text": "The fight's over — please spare me!",
+    "duration": 2.82125,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.proximity.1": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-pilots.pilot_lines.timid.proximity.1.mp3",
+    "hash": "cd2e6161dcae071f93442d755300aa235ad904e1dc029355bd0f1d0f37e95290",
+    "text": "Too close! Back off!",
+    "duration": 1.854708,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.rank.0": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-pilots.pilot_lines.timid.rank.0.mp3",
+    "hash": "9de8514acdc0f41b886b3ccb4bf42b52551ecb98b4cfe97b7cadd7dc7925447c",
+    "text": "Oh no. It's you.",
+    "duration": 2.272667,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.rank.1": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-pilots.pilot_lines.timid.rank.1.mp3",
+    "hash": "d4c4dbdc64bf6b75071a0c4ad02e67e98f33ef44eb9fa5a45dc82a27c16851a1",
+    "text": "I know that ship. Oh, hell.",
+    "duration": 2.638375,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.rank.2": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-pilots.pilot_lines.timid.rank.2.mp3",
+    "hash": "fcb27054ace82a32953c533dc4e8ca82df93b1890b9a31e8358bf791f28f7986",
+    "text": "Why does it have to be you?",
+    "duration": 1.906958,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.surrender.eject.0": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-pilots.pilot_lines.timid.surrender.eject.0.mp3",
+    "hash": "ba710fa954b9b1d2576ae59500a90e2e178883b156c5be94465cbf8cf497544c",
+    "text": "Cargo's out! Take it, take it!",
+    "duration": 2.324917,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.surrender.eject.1": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-pilots.pilot_lines.timid.surrender.eject.1.mp3",
+    "hash": "3f8b3fea58bf96485ce1f06639890378db887aeff430316138d0851a37bfc263",
+    "text": "Dumping everything! Don't shoot!",
+    "duration": 2.403292,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.surrender.flee.0": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-pilots.pilot_lines.timid.surrender.flee.0.mp3",
+    "hash": "7d6b00a283abd8faf4093fef82a23d19e660eaac889acb3a72a61c65fc109873",
+    "text": "I'm out! I'm out! Don't follow me!",
+    "duration": 2.638375,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.surrender.flee.1": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-pilots.pilot_lines.timid.surrender.flee.1.mp3",
+    "hash": "b62f005663642a2f224c156d1e3b9c6b2d325c394644035b6834ff70e44f41f0",
+    "text": "Okay, you win! I'm leaving!",
+    "duration": 2.690625,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.surrender.pay.0": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-pilots.pilot_lines.timid.surrender.pay.0.mp3",
+    "hash": "c299d21532fc5b64d6d57311f27b588ac28f0c6ecbbed10fc75093f670c3454e",
+    "text": "Sending credits! Just stop!",
+    "duration": 2.50775,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.surrender.pay.1": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-pilots.pilot_lines.timid.surrender.pay.1.mp3",
+    "hash": "a5d0ed0b167f085f11eee7eacf5d07a8eaf0633aa497f4c1be7c04da97626c69",
+    "text": "Take the money! All of it!",
+    "duration": 1.906958,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.wary.0": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-pilots.pilot_lines.timid.wary.0.mp3",
+    "hash": "5a9ce4824c76039b215313f533c7d37d7f2e943673c08d76ed49c74a2def730c",
+    "text": "I got away from you once. I know your tricks now.",
+    "duration": 3.657167,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.wary.1": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-pilots.pilot_lines.timid.wary.1.mp3",
+    "hash": "c6fa4e1181e0d2c24dbaa3b8b4efe82a3aac4ac4c427a58ec472a6a9c6f0c5f7",
+    "text": "You caught me off guard before. Not twice.",
+    "duration": 3.291458,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.wary.2": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-pilots.pilot_lines.timid.wary.2.mp3",
+    "hash": "54f4aaae0864279fb7d19ad1d2188f842ec09fcf20ee29766f6e0d9493e9602d",
+    "text": "Stay back — I remember what you did!",
+    "duration": 3.004083,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.worlddeeds.deed_lines.pirate.assist.0": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-worlddeeds.deed_lines.pirate.assist.0.mp3",
+    "hash": "99a711405ccb79eebd70f79a4c837b090c40b31eebaa13b88dc5eaf997f47cdf",
+    "text": "Where are your patrol friends now?",
+    "duration": 1.906958,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.worlddeeds.deed_lines.pirate.rescue.0": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-worlddeeds.deed_lines.pirate.rescue.0.mp3",
+    "hash": "3d91096ae169446d4379555a9c8a53e78555ab9b84504019ab0ab542a163735b",
+    "text": "You spoiled our last catch!",
+    "duration": 2.220417,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.worlddeeds.deed_lines.pirate.rival.0": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-worlddeeds.deed_lines.pirate.rival.0.mp3",
+    "hash": "7a3adc5de22eadefdd1526c052cabf544e680a8b79d216f766cbee80d21a3bcc",
+    "text": "You killed my wingmate. I owe you one.",
+    "duration": 3.056333,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.worlddeeds.deed_lines.pirate.rival.1": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-worlddeeds.deed_lines.pirate.rival.1.mp3",
+    "hash": "da6bfc4d5cda56aa27d6eb8f6c7f90440ee81ba31c46138eb3371d650c69e190",
+    "text": "Oh hell. You’re the one who killed my friend.",
+    "duration": 3.369792,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.worlddeeds.deed_lines.pirate.warrant.0": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-worlddeeds.deed_lines.pirate.warrant.0.mp3",
+    "hash": "afa01eec9960e64c3a860fba6b6621fee78ed9ecee35d1d7773de0edf06b5c6b",
+    "text": "You got lucky on that last hunt.",
+    "duration": 2.115917,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.worlddeeds.deed_lines.pirate.warrant.1": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-worlddeeds.deed_lines.pirate.warrant.1.mp3",
+    "hash": "113c3264f2b30a1e8b133755452126f3e71b86badd184fd4191b909cd0c37415",
+    "text": "You took one of ours. Try me.",
+    "duration": 2.50775,
+    "speaker": "pirate-timid-c",
     "context": "radio"
   },
   "pirate-veteran-a.careermemory.memory_lines.death.2": {

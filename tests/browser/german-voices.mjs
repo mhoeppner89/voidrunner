@@ -57,7 +57,7 @@ for(const [name,type,device] of [['desktop',chromium,{viewport:{width:1440,heigh
             const r=__VOID_PRIVATEER__.getRuntime();cancelAnimationFrame(r.frameId);r.playTutorialBriefing('combat');
             r.ui.advanceAdventure(0);
         });
-        await page.waitForFunction(()=>{const r=__VOID_PRIVATEER__.getRuntime();return r.voice.current?.file?.includes('combat.nodes.weapons')&&r.audio.speechMusicDuck.gain.value<.42;});
+        await page.waitForFunction(()=>{const r=__VOID_PRIVATEER__.getRuntime();return r.voice.current?.file?.includes('combat.nodes.weapons')&&r.audio.speechMusicDuck.gain.value<.42&&Math.abs(r.audio.speechBedDuck.gain.value-10**(-4/20))<.06;});
         const radio=await read();assert.equal(radio.radio,true);assert.equal(radio.low,300);assert.ok(Math.abs(radio.bed-10**(-4/20))<.06);
         await page.screenshot({path:out+'/'+name+'-rin.png'});
         await page.locator('[data-ui-command="adventure-exit"]').click();
@@ -91,9 +91,12 @@ for(const [name,type,device] of [['desktop',chromium,{viewport:{width:1440,heigh
                 let voiceSeed=0;
                 while(voiceSeed<100 && voiceFor({role,faction,tier:'novice',temperament,voiceSeed})!==row[1].speaker)voiceSeed++;
                 const position=[...r.save.player.position];position[2]-=150;
-                const ship=r.spawnShip(role,position,undefined,undefined,{tier:'novice',temperament},{voiceSeed,faction});
+                // Fresh hostiles jump in 1,500–2,000 units out; hold the
+                // speaker and its wingmate within radio range of the pilot.
+                const near=(ship,offset)=>{ship.position.splice(0,3,position[0]+offset,position[1],position[2]);ship.velocity?.fill(0);return ship;};
+                const ship=near(r.spawnShip(role,position,undefined,undefined,{tier:'novice',temperament},{voiceSeed,faction}),0);
                 if(ship.voiceId!==row[1].speaker)throw Error('Incorrect spawned voice for '+role);
-                if(role==='pirate')r.spawnShip('escort',position,undefined,undefined,undefined,{faction});
+                if(role==='pirate')near(r.spawnShip('escort',position,undefined,undefined,undefined,{faction}),40);
                 return {shipId:ship.id,speaker:ship.voiceId,kind:row[0].split('.').at(-2)};
             }
             return {pirate:spawn(pirate,'pirate','pirates'),patrol:spawn(patrol,'patrol','concord')};
@@ -103,7 +106,11 @@ for(const [name,type,device] of [['desktop',chromium,{viewport:{width:1440,heigh
                 const r=__VOID_PRIVATEER__.getRuntime(),ship=r.ships.find(s=>s.id===pilot.shipId);
                 r.ui.clearPilotLine();r.nextChatterAt=0;
                 if(role==='pirate')r.tacticalBark(ship,pilot.kind);
-                else r.beginPatrolInspection(ship);
+                else{
+                    // Patrols inspect only in quiet space: the pirate scene is over.
+                    r.ships=r.ships.filter(other=>!other.hostile);r.save.world.inspectionHoldUntil=0;
+                    r.beginPatrolInspection(ship);
+                }
                 const ticket=r.voice.current;
                 if(!ticket)return {error:'Transmission did not start',text:r.ui.commsMessage?.line};
                 // Observe a real source on the audio graph before the clip ends.

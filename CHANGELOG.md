@@ -1,3 +1,8 @@
+## 0.8.2tk — English pirates
+
+- Timid pirates now speak English, so the whole radio is voiced in both languages.
+- Pirates who remember you speak their English lines, including the ship and system names, and more lines for ace pirates, Alliance patrols, civilians, traffic control and wingmen are voiced.
+
 ## 0.8.2tj — Music waits its turn
 
 - On the first start, the music recordings wait until the game has loaded, so they no longer slow down the way to your first flight. Music you have heard before plays from the stored copy at once, and a fight's music never waits.

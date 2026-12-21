@@ -2172,6 +2172,97 @@
       "displayHash": "319051ede80801ccaa3e9c524b7a9660a0e98f42bd9389d9beb9ff52f67131a6",
       "approved": "2026-12-20"
     },
+    "pirate-timid-a.careermemory.memory_lines.fled.1.system-231e16361ddb": {
+      "language": "en",
+      "take": 1,
+      "takeHash": "fd14461051fe804945e199241516d9e1074e6e2a6e9c3df2fb7cc6c646fbaaa9",
+      "displayHash": "38e4bd5be80ffc69407b9abae914ee475699709d8ced0b39b6ddaeb8f0520f0f",
+      "approved": "2026-12-21"
+    },
+    "pirate-timid-a.careermemory.memory_lines.killed-player.1.system-231e16361ddb": {
+      "language": "en",
+      "take": 1,
+      "takeHash": "2143ff3c7c9a311087cf6cc1aa82465ff2c3292da614790db00f376aaff6ccd0",
+      "displayHash": "46b793c1967a4400d8ac3a598d17c05daed4fbd138fda6459a405a35c9d49115",
+      "approved": "2026-12-21"
+    },
+    "pirate-timid-a.careermemory.memory_lines.killed-player.2.system-4126f2038bd3": {
+      "language": "en",
+      "take": 1,
+      "takeHash": "f4af94377839d4defeb08e216eaf6014a07d653da7f006cd32ea8d83529fce04",
+      "displayHash": "d3efa25c6dbd779c3a9253662132a13a30144fa22f6b5feb1cb80689c0e5733b",
+      "approved": "2026-12-21"
+    },
+    "pirate-timid-a.careermemory.memory_lines.killed-player.2.system-5a6a759337a8": {
+      "language": "en",
+      "take": 1,
+      "takeHash": "be4a133e937bc0beb1efbdf05a0fb946aac1057a93a0c353941a6f0caf22ca42",
+      "displayHash": "a957bc02c6d7b02c724af33d9c63cccc9c29277bbb269b36f2580caa2c456daf",
+      "approved": "2026-12-21"
+    },
+    "pirate-timid-a.careermemory.memory_lines.killed-player.2.system-adaf87ca1028": {
+      "language": "en",
+      "take": 1,
+      "takeHash": "94277346eb4ffca7d0a79faa00ea572dfeef371ef4727d0162331b90627d1a1c",
+      "displayHash": "9f2c82547b7557bc5b6f2e5702a1431ea81e7e4d9c00314fa4d08be84d814de9",
+      "approved": "2026-12-21"
+    },
+    "pirate-timid-a.careermemory.memory_lines.killed-player.2.system-e575f491c5f8": {
+      "language": "en",
+      "take": 2,
+      "takeHash": "8085f9e011690f9663b02983fa263e18bbff184aa914fe8aea58520a7cab58be",
+      "displayHash": "04c4d43a791c2ecd5296715921f22bcc4959cee9d632e6cc3fdec9017a6a5411",
+      "approved": "2026-12-21"
+    },
+    "pirate-timid-a.game.tactical_lines.guns.0": {
+      "language": "en",
+      "take": 1,
+      "takeHash": "e7b491ef0f214a37bdd7bb4e05e398091de944019e7ab13300b4671b3a01ed2c",
+      "displayHash": "1d696b2e5689db75a064cf3b086dd2accbe8487de55abf1f1abd91914e8cf8c6",
+      "approved": "2026-12-21"
+    },
+    "pirate-timid-a.pilots.pilot_lines.timid.case.0": {
+      "language": "en",
+      "take": 1,
+      "takeHash": "85f77b8050af3b6d713134e411b6b7888cba1d5cd3d9fca25562eb373e11b7c9",
+      "displayHash": "d6cd9d115783d4b4d8879298eda486f408cbece0ed2e5768c54228596dbf068a",
+      "approved": "2026-12-21"
+    },
+    "pirate-timid-a.pilots.pilot_lines.timid.wary.2": {
+      "language": "en",
+      "take": 2,
+      "takeHash": "7be5616f73809484f1e8a2e13a937800cbc79b289e5ccdd5e4af404ea719aad4",
+      "displayHash": "54f4aaae0864279fb7d19ad1d2188f842ec09fcf20ee29766f6e0d9493e9602d",
+      "approved": "2026-12-21"
+    },
+    "pirate-timid-b.pilots.pilot_lines.timid.ejection.1": {
+      "language": "en",
+      "take": 1,
+      "takeHash": "41119dc61f47c357ac96ae18275c4228a1c467be421fb61071dad74346290ff5",
+      "displayHash": "6b69fc4b04a490c209ab64ad4d91a422c4e53f740e6df0aefd373698ce5ae860",
+      "approved": "2026-12-21"
+    },
+    "pirate-timid-b.pilots.pilot_lines.timid.greet.0": {
+      "language": "en",
+      "take": 1,
+      "takeHash": "23d7c8d2a437997813a48856f856dd82bb1e8769fca4018a65d4fb69ce5d4c80",
+      "displayHash": "34b19656dc4a8b3d8c0e39845c8e24970b6ce8c37756c45af23b07ad2badf91a",
+      "approved": "2026-12-21"
+    },
+    "pirate-timid-b.pilots.pilot_lines.timid.greet.2": {
+      "language": "en",
+      "take": 1,
+      "takeHash": "1a6d5d4a196fa8f3570857ff04ea04b0529ea81657db9a11480e45b4c485e825",
+      "displayHash": "6ae9de31c72ef97231ce48b4aea65a726211f552bb566a0547b142e301c5d32d",
+      "approved": "2026-12-21"
+    },
+    "pirate-timid-c.pilots.pilot_lines.timid.greet.2": {
+      "language": "en",
+      "take": 1,
+      "takeHash": "8e9d2a262554d6009d5fda66277d903729d97ddbdc60bcd69d1037b6078b99bf",
+      "displayHash": "6ae9de31c72ef97231ce48b4aea65a726211f552bb566a0547b142e301c5d32d",
+      "approved": "2026-12-21"
+    },
     "pirate-veteran-a.careermemory.memory_lines.death.2": {
       "language": "en",
       "take": 1,

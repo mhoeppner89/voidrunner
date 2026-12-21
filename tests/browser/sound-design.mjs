@@ -65,7 +65,8 @@ for(const [name,type,device] of profiles){
   await page.evaluate(()=>{const r=__VOID_PRIVATEER__.getRuntime(),p=r.save.player;p.throttle=.8;
    window.soundTap=r.audio.context.createAnalyser();soundTap.fftSize=2048;r.audio.master.connect(soundTap);window.soundPeak=0;window.soundBad=0;
    const data=new Float32Array(2048);window.soundTimer=setInterval(()=>{soundTap.getFloatTimeDomainData(data);for(const v of data){if(!Number.isFinite(v))soundBad++;soundPeak=Math.max(soundPeak,Math.abs(v));}},50);
-   for(let i=0;i<3;i++){const ship=r.spawnShip('pirate',[p.position[0]+(i-1)*60,p.position[1]+20,p.position[2]-180]);ship.hostile=true;ship.targetId='player';}});
+   // Fresh hostiles jump in 1,500–2,000 units out; hold this fight on the pilot.
+   for(let i=0;i<3;i++){const at=[p.position[0]+(i-1)*60,p.position[1]+20,p.position[2]-180],ship=r.spawnShip('pirate',at);ship.position.splice(0,3,...at);ship.velocity?.fill(0);ship.hostile=true;ship.targetId='player';}});
   await page.waitForFunction(()=>{const a=__VOID_PRIVATEER__.getRuntime().audio;const t=a.music.group?.track?.current;return a.currentContext==='combat'&&a.engine.voices?.length===8&&(a.music.piece?.track?t&&a.context.currentTime>t.at+1:a.music.bar>=2);},undefined,{timeout:60000});
   const fight=await page.evaluate(async()=>{
    const r=__VOID_PRIVATEER__.getRuntime(),a=r.audio,{SOUND_EVENTS}=await import('/src/game/soundEvents.js');let created=0;
