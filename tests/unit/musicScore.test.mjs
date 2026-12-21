@@ -297,7 +297,8 @@ test('the live catalogue gives every calm place the western songs and every dock
   if (location.dockRadius) assert.ok(APPROVED_PIECES.has(DOCK_THEMES[location.id]),location.id);
  }
  const manager=fakeMusicManager(),director=new MusicDirector(manager);
- for(const context of ['planet','field','graveyard']){director.current=context;assert.ok(director.choose(context)?.once,`${context} plays a song`);}
+ // The pool also holds the written Dry Gulch, so check membership, not `once`.
+ for(const context of ['planet','field','graveyard'])for(let draw=0;draw<40;draw+=1){director.current=context;assert.ok(calm.includes(director.choose(context)),`${context} plays from the calm pool`);}
 });
 
 test('a calm song plays its recording once, from its first note, then rests',async()=>{
@@ -330,4 +331,26 @@ test('a calm song that cannot load gives way to the rest',async()=>{
   run(director,0.5,'open',place);await new Promise(resolve=>setTimeout(resolve,0));
   assert.equal(director.piece,null);assert.ok(director.restUntil>manager.context.currentTime);
  });}finally{PIECES_BY_CONTEXT.open.pop();}
+});
+
+test('a session that starts docked at Helix opens with Stellar Highway Bandit, then the dock theme',async()=>{
+ await withApprovedAsync([...APPROVED_PIECES],async()=>{
+  const manager=fakeMusicManager();
+  manager.loadTrack=file=>Promise.resolve({duration:30,file});
+  const settle=()=>new Promise(resolve=>setTimeout(resolve,0));
+  const director=new MusicDirector(manager),helix={systemId:'helios-verge',dockId:'helix'};
+  run(director,0.5,'station',helix);await settle();
+  assert.equal(director.piece.id,'open-stellar-highway-bandit');
+  assert.equal(director.length,Infinity,'it plays through, then the dock rests');
+  run(director,31,'station',helix);assert.equal(director.piece,null,'the song plays once');
+  run(director,45,'station',helix);assert.equal(director.piece.id,'dock-lounge','then the Helix theme');
+  run(director,2,'open',helix);run(director,2,'station',helix);
+  assert.equal(director.piece.id,'dock-lounge','docking again later plays the theme');
+  const elsewhere=new MusicDirector(fakeMusicManager());
+  run(elsewhere,0.5,'open',{systemId:'helios-verge'});run(elsewhere,2,'station',helix);
+  assert.equal(elsewhere.piece.id,'dock-lounge','a session that starts in flight docks to the theme');
+  const vesper=new MusicDirector(fakeMusicManager());
+  run(vesper,0.5,'station',{systemId:'helios-verge',dockId:'vesper'});
+  assert.notEqual(vesper.piece.id,'open-stellar-highway-bandit','only Helix has an opener');
+ });
 });

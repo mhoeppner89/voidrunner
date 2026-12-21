@@ -1,6 +1,6 @@
 import { clamp } from './random.js';
 import { hz, weightedIndex } from './musicKit.js';
-import { PIECE_BY_ID, PIECES_BY_CONTEXT, ROTATION, isApproved, dockThemeFor, pieceWeight } from './musicScore.js';
+import { PIECE_BY_ID, PIECES_BY_CONTEXT, ROTATION, isApproved, dockThemeFor, sessionOpenerFor, pieceWeight } from './musicScore.js';
 import { INSTRUMENTS } from './musicInstruments.js';
 
 // Adaptive score director.
@@ -228,6 +228,8 @@ export class MusicDirector {
     nextBar = 0;
     length = Infinity; // bars until the piece closes
     restUntil = 0;
+    // The first piece of the session has been chosen (SESSION_OPENERS).
+    opened = false;
     tier = 0;
     intensity = 0.8;
     systemId = undefined;
@@ -379,7 +381,11 @@ export class MusicDirector {
     choose(context) {
         const audition = this.audition && PIECE_BY_ID[this.audition.id];
         if (audition?.context === context) return audition;
-        if (context === 'station') return dockThemeFor(this.dockId);
+        // The session's very first piece: a dock with an opener (Helix) plays
+        // that song once, then its own theme after the usual rest.
+        const opening = !this.opened;
+        this.opened = true;
+        if (context === 'station') return (opening && sessionOpenerFor(this.dockId)) || dockThemeFor(this.dockId);
         // One fight, one piece: a quick re-engagement picks up where it left off.
         const last = this.lastCombat;
         if (context === 'combat' && last && this.context.currentTime - last.at < COMBAT_MEMORY && isApproved(last.piece)) return last.piece;

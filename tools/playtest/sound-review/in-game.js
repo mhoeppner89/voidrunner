@@ -2,7 +2,7 @@
 // from the live catalogue. Recordings play from their files; written pieces
 // are auditioned through the real AudioManager and MusicDirector.
 import {AudioManager} from '/src/game/audio.js';
-import {MUSIC_PIECES,PIECES_BY_CONTEXT,ROTATION,DOCK_THEMES,isApproved} from '/src/game/musicScore.js';
+import {MUSIC_PIECES,PIECES_BY_CONTEXT,ROTATION,DOCK_THEMES,SESSION_OPENERS,isApproved} from '/src/game/musicScore.js';
 import {LOCATIONS} from '/src/game/data.js';
 
 const $=id=>document.getElementById(id);
@@ -28,6 +28,8 @@ function card(piece){
  el.querySelector('.note').textContent=piece.note;
  const hint=[piece.id];
  if(piece.context==='station')hint.unshift(few(docksFor(piece.id))||'Fallback for docks without a theme');
+ const opens=Object.entries(SESSION_OPENERS).filter(([,id])=>id===piece.id).map(([dock])=>LOCATIONS[dock]?.name??dock);
+ if(opens.length)hint.unshift('Opens every session docked at '+few(opens));
  el.querySelector('.hint').textContent=hint.join(' · ');
  if(piece.track){
   const player=document.createElement('audio');player.controls=true;player.preload='metadata';player.src=`/assets/audio/${piece.track}`;

@@ -24,9 +24,11 @@ const combat = (id, title, tempo, loop, extra = {}) => ({
 // with parts on the same notes (output/music-ambient/extended/). Each plays
 // once, then the calm score rests and picks again.
 const EXTENDED = 'One-minute ElevenLabs Music piece extended from its stems with parts on the recorded instrument notes';
-const song = (id, title, tempo, extra = {}) => ({
+const BUILT_OUT = 'One-minute ElevenLabs Music piece built out from its own stems, with linking parts and a guitar solo on the recorded instrument notes';
+const OWNER = 'Two-minute ElevenLabs Music song, as recorded';
+const song = (id, title, tempo, { minutes = 'about two minutes', ...extra } = {}) => ({
     id: `open-${id}`, context: 'open', title, tempo, track: `score/${id}.mp3`, once: true, trim: 0.6, ...extra,
-    note: `${extra.source ?? 'Western ambient song on recorded guitars, steel and friends'}, ${tempo} BPM; plays once through, about two minutes.`,
+    note: `${extra.source ?? 'Western ambient song on recorded guitars, steel and friends'}, ${tempo} BPM; plays once through, ${minutes}.`,
 });
 const SONGS = [
     song('miles-of-amber', 'Miles of Amber', 52),
@@ -38,6 +40,14 @@ const SONGS = [
     song('adobe-archways', 'Adobe Archways', 70, { source: EXTENDED }),
     song('haze-over-the-meridian', 'Haze Over the Meridian', 68, { source: EXTENDED }),
     song('red-rock-first-light', 'Red Rock First Light', 66, { source: 'One-minute ElevenLabs Music piece (guitar and trumpet) extended from its own stems with recorded guitar parts' }),
+    // Owner songs (2026-12-21). The two Stellar minutes were built out from
+    // their own stems with linking parts and one guitar solo each (Take 4);
+    // Highway Bandit also opens every session that starts docked at Helix
+    // (SESSION_OPENERS in musicScore.js). Rebel and Deep Space play as recorded.
+    song('stellar-highway-bandit', 'Stellar Highway Bandit', 85, { source: BUILT_OUT, minutes: 'about three minutes' }),
+    song('stellar-horizon-free', 'Stellar Horizon Free', 92, { source: BUILT_OUT, minutes: 'about three minutes' }),
+    song('stellar-horizon-rebel', 'Stellar Horizon Rebel', 92, { source: OWNER }),
+    song('dust-and-deep-space', 'Dust and Deep Space', 81, { source: OWNER, trim: 0.7 }),
 ];
 
 // Running dark: western pieces that hold while the pilot hides from a

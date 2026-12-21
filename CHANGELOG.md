@@ -1,3 +1,8 @@
+## 0.8.2tl — Stellar songs
+
+- Four new calm-flight songs: Stellar Highway Bandit, Stellar Horizon Free, Stellar Horizon Rebel and Dust and Deep Space. Stellar Highway Bandit and Stellar Horizon Free grew from one minute to nearly three, built out of their own band with a new guitar solo each.
+- A game that starts docked at Helix always opens with Stellar Highway Bandit, then the Helix theme follows. The song also comes up now and then in open space.
+
 ## 0.8.2tk — English pirates
 
 - Timid pirates now speak English, so the whole radio is voiced in both languages.

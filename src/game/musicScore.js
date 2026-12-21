@@ -53,6 +53,7 @@ export const APPROVED_PIECES = new Set([
     'open-dry-gulch',
     'open-miles-of-amber', 'open-coffee-on-the-coals', 'open-sunday-at-the-depot', 'open-cottonwood-crossing',
     'open-starlight-on-the-range', 'open-rain-on-the-tin-roof', 'open-adobe-archways', 'open-haze-over-the-meridian', 'open-red-rock-first-light',
+    'open-stellar-highway-bandit', 'open-stellar-horizon-free', 'open-stellar-horizon-rebel', 'open-dust-and-deep-space',
     'stealth-heart', 'stealth-held-breath', 'stealth-shadow-line',
     // Combat: recorded blues rock only (owner, 2026-12-20; musicRecorded.js).
     'combat-thrusters-at-redline', 'combat-dust-and-danger', 'combat-dust-devil-pursuit', 'combat-gator-tooth',
@@ -89,6 +90,14 @@ export const DOCK_THEMES = Object.freeze(Object.fromEntries(Object.values(LOCATI
 export function dockThemeFor(dockId) {
     const piece = PIECE_BY_ID[DOCK_THEMES[dockId]];
     return piece && isApproved(piece) ? piece : PIECE_BY_ID[DOCK_FALLBACK];
+}
+// The first music of a session that starts docked here: a calm-flight song
+// that plays once before the dock's own theme (owner, 2026-12-21: Stellar
+// Highway Bandit always opens at Helix).
+export const SESSION_OPENERS = Object.freeze({ helix: 'open-stellar-highway-bandit' });
+export function sessionOpenerFor(dockId) {
+    const piece = PIECE_BY_ID[SESSION_OPENERS[dockId]];
+    return piece && isApproved(piece) ? piece : undefined;
 }
 
 // Selection weight: the nearest region wins, then the star system, then the
