@@ -1245,7 +1245,7 @@ const radarWarpFraction = (fraction, combat, scan, scanDisplay = 0.7, combatDisp
     return scanDisplay + (fraction - scan) * ((1 - scanDisplay) / (1 - scan));
 };
 
-const GAME_VERSION = '0.8.2tw';
+const GAME_VERSION = '0.8.2tx';
 const shipRoleLabel = role => ({allrounder:'All-rounder',industrial:'Industrial freighter',interceptor:'Interceptor',fighter:'Fighter',bomber:'Bomber',transport:'Transport'}[role] ?? role);
 // Local art review flags. `dev-dock` opens any concourse directly and
 // `dev-ship` selects the initial hull, so visual checks do not require a
@@ -3122,9 +3122,17 @@ export class GameUI {
         this.concourseModelReady=new Promise(resolve=>{this.concourseModelResolved=resolve;});
         this.save = save;
         this.dockLocation = locationId;
-        if(this.voice?.available())this.voice.station(this.barPeople(locationId).map(p=>({
-            person:p.id,scene:tutorialConversation(save,p.id,locationId),
-        })));
+        // The concourse only needs the opening line of each available conversation.
+        // Keep the guided tutorial scenes ready for rapid dialogue choices.
+        if(this.voice?.available())this.voice.station(this.barPeople(locationId).map(p=>{
+            const chapter=storyConversation(save,p.id,locationId);
+            if(chapter){
+                const first=chapter.nodes[chapter.start];
+                return {person:first.speaker??p.id,text:dialogueText(first.text,getLanguage())};
+            }
+            const scene=tutorialConversation(save,p.id,locationId);
+            return {person:p.id,scene,text:scene?undefined:this.dialogueResponse(p,'greeting').text};
+        }));
         // Promote a decoded approach bundle before inserting the first dock
         // image. Direct/debug arrivals start the same warmup as a fallback.
         void this.activateLocationAssets(locationId, save?.player?.shipId);
@@ -3966,6 +3974,9 @@ export class GameUI {
         const chapter=storyConversation(this.save,person.id,this.dockLocation);
         if(chapter){
             this.startAdventure(person,chapter);
+            if(this.voice?.available())this.voice.station(Object.values(chapter.nodes).map(node=>({
+                person:node.speaker??person.id,text:dialogueText(node.text,getLanguage()),
+            })));
             this.adventure.greetingPending=false;
             return;
         }

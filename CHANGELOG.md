@@ -1,3 +1,7 @@
+## 0.8.2tx — Smaller first flight
+
+- Docking now prepares greetings and active tutorial dialogue. Other story lines load when you start the conversation, saving bandwidth for the first flight.
+
 ## 0.8.2tw — Wild Wild Space
 
 - Start under the rings with a new title screen and app icon. Existing Voidrunner saves carry over.

@@ -356,6 +356,27 @@ test('a voice requires the displayed wording and the selected speaker and cue',a
     assert.equal(findCue(english,'civil-a',null,undefined,'Echo: “Send help.”'),undefined);
 });
 
+test('docking warms the greeting and active tutorial without downloading later stories', async t=>{
+    const {VoiceChannel}=await import('../../src/game/voiceChannel.js');
+    const channel=new VoiceChannel({context:{},voiceVolume:1});
+    t.after(()=>channel.dispose());
+    const station=(speaker,text)=>({speaker,text,context:'station'});
+    channel.index=Promise.resolve({
+        'rin.storycampaign.mum':station('rin','Later'),
+        'rin.data.rin-vek.lines.0':station('rin','Hello'),
+        'rin.radio':{speaker:'rin',context:'radio',text:'Hello'},
+        'mara.data.mara-vek.lines.0':station('mara','Hello'),
+        'mara.adventuredialogues.mara.nodes.welcome.text':station('mara','Welcome'),
+        'mara.adventuredialogues.debrief.nodes.return.text':station('mara','Debrief'),
+    });
+    const loaded=[];
+    channel.buffer=async cue=>loaded.push(cue.text);
+    await channel.station([{person:'rin-vek',text:'Hello'},{person:'mara-vek',scene:'mara'}]);
+    assert.deepEqual(loaded,['Hello','Welcome']);
+    await channel.station([{person:'rin',text:'Later'}]);
+    assert.deepEqual(loaded,['Hello','Welcome','Later']);
+});
+
 test('a rival plays its greeting and upgrades as one exact, same-actor transmission',async t=>{
     const {VoiceChannel}=await import('../../src/game/voiceChannel.js');
     const actor='pirate-veteran-b';

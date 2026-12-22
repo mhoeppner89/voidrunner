@@ -123,8 +123,9 @@ export class VoiceChannel {
         }finally{this.warming=false;}
     }
     station(people){
-        void this.warm((id,c)=>people.some(({person,scene})=>c.context==='station'&&c.speaker===speakerId(person)&&
-            (id.includes('.adventuredialogues.')?scene&&id.includes('.adventuredialogues.'+scene+'.'):!scene)));
+        const cues=people.map(({person,scene,text})=>({speaker:speakerId(person),scene,text}));
+        return this.warm((id,c)=>c.context==='station'&&cues.some(({speaker,scene,text})=>
+            c.speaker===speaker&&(scene?id.includes('.adventuredialogues.'+scene+'.'):text===c.text)));
     }
     step(step){const terms=stepCues[step];if(terms)void this.warm(id=>terms.some(t=>id.includes('.'+t)));}
     pilot(speaker){

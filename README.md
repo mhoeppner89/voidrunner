@@ -1,6 +1,6 @@
 # Wild Wild Space
 
-A browser spaceflight game with career missions, equipment loot, Arena Run and spectator battles. The current release is **0.8.2tw**.
+A browser spaceflight game with career missions, equipment loot, Arena Run and spectator battles. The current release is **0.8.2tx**. Station voices load as you enter conversations so a quick launch skips unrelated dialogue downloads.
 
 The twin-engine ship on the title screen is the **Iris TX-4S Ring Scout**. Buy it at Meridian Prime or Nacre Station for 210,000 cr. It shares Mercury’s cockpit and trades a gun and some armour for speed and cargo space.
 
