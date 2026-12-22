@@ -12,6 +12,7 @@ test('arena hub offers only Arena Run and Spectator',()=>{
 });
 test('a saved run keeps resume, replace and unlocked hard choices in the two-mode hub',()=>{
  const markup=arenaMenu(newArenaRun(false,714),{best:4200,unlockedHard:true});
+ assert.match(markup,/art\/dock\/arenas\/verge-lanes\.webp/);
  assert.match(markup,/data-ui-command="resume-arena-run"/);assert.match(markup,/data-ui-command="new-arena-run"/);
  assert.match(markup,/data-ui-command="hard-arena-run"/);assert.match(markup,/arena-mode-record/);assert.match(markup,/4200/);
 });
@@ -43,8 +44,11 @@ test('utility rewards use a vacant utility socket and leave installed equipment 
  const plan=runRewardPlan(s,'radar-mk2');assert.deepEqual(plan.changes.map(({key,index,old})=>({key,index,old})),[{key:'utility',index:1,old:null}]);
  assert.deepEqual(plan.replaced,[]);assert.equal(fit.utility[0],'engine-mk2');
 });
-test('hull options render authored silhouettes rather than missing image URLs',()=>{
+test('hull cards pair each showroom portrait with an offline silhouette',()=>{
  const s=newArenaRun(false,714),markup=panel(s);assert.equal((markup.match(/class="run-hull-image"/g)||[]).length,3);assert.doesNotMatch(markup,/src="undefined"/);
+ const picks=[...markup.matchAll(/data-run-action="hull" data-run-value="([a-z-]+)"/g)];
+ assert.equal(picks.length,3);
+ for(const [,id] of picks)assert.ok(markup.includes('./art/dock/hulls/'+id+'.webp'));
 });
 
 test('upgraded and skip-boosted Arena rewards roll real affixes and traits that persist on reload',async()=>{

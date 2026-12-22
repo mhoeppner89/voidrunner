@@ -14,8 +14,10 @@ for(const [name,engine,device] of [['desktop',chromium,{viewport:{width:1440,hei
   const press=async locator=>device.isMobile?locator.tap():locator.click();
   await press(page.locator('[data-ui-command="new"]'));await press(page.locator('[data-ui-command="skip-new-career"]'));await page.waitForFunction(()=>__VOID_PRIVATEER__.getRuntime()?.flightPrepared&&document.querySelector('#loading-screen').classList.contains('is-hidden'));
   await page.evaluate(()=>{const r=__VOID_PRIVATEER__.getRuntime();r.audio.setVolumes(0,0);cancelAnimationFrame(r.frameId);r.save.player.credits=20000;r.ui.openMarketPoint('equipment');});
-  await press(page.locator('[data-inventory-mount="wayfarer-utility-0"]'));
-  const tabs=page.locator('[data-inventory-tab]');if(await tabs.isVisible())await tabs.selectOption('shop');else await press(page.locator('[data-inventory-action="tab"][data-tab="shop"]'));
+  if(!await page.locator('.fitting-bay').isVisible())await page.locator('[data-inventory-action="bay"]').click();
+  await page.locator('.fitting-bay [data-tab="shop"]').click();
+  assert.equal(await page.locator('.equipment-inventory').getAttribute('data-inventory-view'),'shop');
+  assert.equal(await page.locator('.equipment-inventory select').count(),0);
   await press(page.locator('[data-inventory-id="shop-loot-collector-1"]'));
   assert.match(await page.locator('[data-stat="lootRange"]').innerText(),/150.*km/s);assert.match(await page.locator('.inventory-identity h3').innerText(),/Traktorstrahl.*I/);
   const art=page.locator('.inventory-detail-art');assert.equal(await art.getAttribute('data-icon'),'loot-collector');

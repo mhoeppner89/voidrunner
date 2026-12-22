@@ -44,10 +44,10 @@ try{
     location:index<2?{kind:'cargo'}:{kind:'station',stationId:p.dockedAt}});
    p.inventory.items[item.id]=item;
   }
-  p.cargo.food=2;
+  p.cargo.food=2;p.cargo.water=1;
   refreshInventoryProjection(p);
   r.ui.openMarketPoint('equipment');
-  r.ui.inventoryTab='cargo';
+  r.ui.fittingBay=false;r.ui.inventoryTab='cargo';
   r.ui.refreshDock(r.save);
   return p.credits;
  });
@@ -112,6 +112,7 @@ try{
  if(desktop){
   // With the only remaining part unmarked, sell directly from the outfitter.
   await page.evaluate(()=>__VOID_PRIVATEER__.getRuntime().ui.openMarketPoint('equipment'));
+  if(await page.locator('.fitting-bay [data-inventory-action="locker"]').isVisible())await page.locator('.fitting-bay [data-inventory-action="locker"]').click();
   await activate(page.locator('[data-inventory-id="loot-test-0"]'));
   await activate(keep);
   await activate(key);

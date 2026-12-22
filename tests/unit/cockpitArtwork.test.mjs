@@ -83,9 +83,10 @@ test('all tier-2 cockpits activate and preload their approved original frames an
  const {getCockpitDefinition,APPROVED_COCKPIT_LAYOUT}=await import('../../src/game/cockpitDefinitions.js');
  const {SHIPS}=await import('../../src/game/data.js');
  const hulls=Object.values(SHIPS).filter(s=>!s.npcOnly&&s.tier===2&&s.id!=='talon');
- assert.equal(hulls.length,6);
+ assert.equal(hulls.length,7);
+ assert.equal(getCockpitDefinition('iris'),getCockpitDefinition('talon'),'the Iris mounts the complete Mercury flight deck');
  for(const {id,name}of hulls){
-  const c=getCockpitDefinition(id,{review:true});assert.equal(c.name,name);assert.equal(c.status,'approved');assert.match(c.shell,/\.png$/);assert.ok(!c.apertureClip,'preserve the original painted bezels');
+  const c=getCockpitDefinition(id,{review:true});assert.equal(c.name,id==='iris'?'Mercury':name);assert.equal(c.status,'approved');assert.match(c.shell,/\.png$/);assert.ok(!c.apertureClip,'preserve the original painted bezels');
   const png=await readFile(new URL(c.shell));assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],c.artworkSize);assert.equal(png[25],6,'original painting keeps RGBA transparency');
   assert.equal(getCockpitDefinition(id),c);assert.deepEqual(paintedCockpitAssets(id),[c.shell,c.hand,c.stickBase.path,...(c.forwardHull?[c.forwardHull]:[])]);
   for(const key of ['hand','strip','stickBase'])assert.equal(c[key],APPROVED_COCKPIT_LAYOUT[key]);

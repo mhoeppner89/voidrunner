@@ -188,18 +188,24 @@ try {
     await host.getByText(guestName, {exact:true}).waitFor();
     assert.ok(await setting(guest, 'siteId').isDisabled());
 
-    await setting(host, 'mode').selectOption('teams');
+    assert.equal(await host.locator('#multiplayer-panel select').count(), 0);
+    await setting(host, 'siteId').click();
+    assert.equal(await host.locator('[data-setting-value]').count(), 25);
+    await screen(host,'lobby').locator('[data-ui-command="multiplayer-back"]').click();
+    await setting(host, 'mode').click();
     await waitSetting(guest, 'mode', 'teams');
-    await setting(host, 'friendlyFire').selectOption('true');
+    await setting(host, 'friendlyFire').click();
     await waitSetting(guest, 'friendlyFire', 'true');
     assert.ok(await action(host, 'start').isDisabled(), 'Two pilots cannot start a 2v2');
-    await setting(host, 'siteId').selectOption('acheron-horizon');
+    await setting(host, 'siteId').click();
+    await host.locator('[data-setting-value="acheron-horizon"]').click();
     await waitSetting(guest, 'siteId', 'acheron-horizon');
-    await setting(host, 'durationMinutes').selectOption('10');
+    await setting(host, 'durationMinutes').click();
     await waitSetting(guest, 'durationMinutes', '10');
-    await setting(host, 'mode').selectOption('ffa');
+    await setting(host, 'mode').click();
     await waitSetting(guest, 'mode', 'ffa');
-    await setting(host, 'siteId').selectOption('verge-lanes');
+    await setting(host, 'siteId').click();
+    await host.locator('[data-setting-value="verge-lanes"]').click();
     await waitSetting(guest, 'siteId', 'verge-lanes');
     await action(host, 'open-loadout').click();
     await screen(host, 'loadout').waitFor();
@@ -350,6 +356,10 @@ try {
     const bank = host.locator('.match-bank > b');
     assert.equal(Number((await bank.innerText()).replace(/\D/g, '')), 1000);
     await host.screenshot({path:out + '/' + hostProfile + '-refit.png'});
+    const weapons = host.locator('details[data-match-details="gear-gun"]');
+    await weapons.locator('summary').click();
+    assert.ok(await weapons.locator('.match-shop-row .match-gear-image').first().isVisible());
+    await weapons.locator('summary').click();
     await host.locator('details[data-match-details="hulls"] > summary').click();
     await host.locator('[data-match-action="buy-hull"][data-match-id="speedster"]').click();
     await host.waitForFunction(() => document.querySelector('.match-bank > b')?.textContent.replace(/\D/g,'') === '0');
@@ -382,7 +392,7 @@ try {
     assert.equal(await module.getAttribute('aria-pressed'), 'true', 'The chosen fit carries over as a preference');
     await action(guest, 'confirm-loadout').click();
     if (mixedBots) {
-        await setting(host, 'mode').selectOption('teams');
+        await setting(host, 'mode').click();
         await action(host, 'fill-bots').click();
         await screen(guest, 'lobby').getByText('Latch', {exact:true}).waitFor();
         assert.equal(await screen(guest, 'lobby').locator('.match-table tbody tr').count(), 4);

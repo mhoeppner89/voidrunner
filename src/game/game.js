@@ -34,7 +34,7 @@ import {createRaceDrive,stepRaceDrive,collectRaceStabilizer,sweptBoostHit,raceDi
 import {createRepairDroneState,prepareRepairDrone,applyDroneRepair} from './repairDrones.js';
 import {checkpointFrigateEncounter,restoreFrigateEncounter} from './frigateEncounters.js';
 import {orphanNpcDrone,equipCareerItems,equipCapitalLoot,makeCareerWreck,combatWreckNode,announceWreckDrop,recoverWreckEntry,lootInReach,lootCollectionEnabled,advanceCombatLoot,updateCombatLoot} from './careerLoot.js';
-import {equipmentAction,sellJunk,normalizeEquipmentInventory,refreshInventoryProjection,rollEquipmentRecord,inventoryMounts,registerInventoryDefinitions} from './equipmentInventory.js';
+import {equipmentAction,mountItemId,sellJunk,normalizeEquipmentInventory,refreshInventoryProjection,rollEquipmentRecord,inventoryMounts,registerInventoryDefinitions} from './equipmentInventory.js';
 import {highestLootRarity} from './lootVisuals.js';
 import {equipmentBaseId,forgetEquipmentDefinition} from './equipmentCatalog.js';
 import {FLEET_PAINTS} from './fleetPaintCatalog.js';
@@ -782,6 +782,7 @@ const HULL_FLIGHT_STATS = {
     demon: {speed:SHIPS.demon.maxSpeed,afterburnSpeed:SHIPS.demon.afterburnSpeed,turnRate:SHIPS.demon.angularAcceleration,collisionRadius:1.8,hullHalfExtents:[5.927050044780437, 1.273088291120429, 5.5]},
     mule: {speed:SHIPS.mule.maxSpeed,afterburnSpeed:SHIPS.mule.afterburnSpeed,turnRate:SHIPS.mule.angularAcceleration,collisionRadius:2.6,hullHalfExtents:[3.5684466405436117, 2.1483087032193384, 10.4]},
     scrapper: {speed:SHIPS.scrapper.maxSpeed,afterburnSpeed:SHIPS.scrapper.afterburnSpeed,turnRate:SHIPS.scrapper.angularAcceleration,collisionRadius:1.5,hullHalfExtents:[6.5715,1.74525,5.629]},
+    iris: {speed:SHIPS.iris.maxSpeed,afterburnSpeed:SHIPS.iris.afterburnSpeed,turnRate:SHIPS.iris.angularAcceleration,collisionRadius:1.6,hullHalfExtents:[6.175,2.16,5.4]},
     talon: { speed: 38, afterburnSpeed: 57, turnRate: 1.35, collisionRadius: 1.5, hullHalfExtents:[5.5822,1.38077,5.18105] }, // pirate — baseline fighter
     lancer: { speed: 43, afterburnSpeed: 64, turnRate: 1.25, collisionRadius: 2.0, hullHalfExtents:[6.789783316969873,2.0484659062027935,6.559161051750184] }, // bounty — gunship: fast, slower to turn
     warden: { speed: 36, afterburnSpeed: 0, turnRate: 1.1, collisionRadius: 1.9, hullHalfExtents:[4.779000014066696, 3.17419992685318, 5.941299819946289] }, // patrol — medium
@@ -15564,6 +15565,46 @@ export class GameSession extends FieldCollision {
                 this.flightPreparationPromise = undefined;
         }
     }
+    positionForLaunch(locationId) {
+        const location = LOCATIONS[locationId];
+        const launchBerth = preparePlayerLaunch(this, locationId);
+        if (launchBerth) {
+            launchBerth.id = locationId;
+            this.departureClearance = undefined;
+        }
+        else {
+            this.departureClearance = undefined;
+            const center = vec(location.position);
+            const launchDistance = (location.dockRadius ?? location.radius * 1.7) + 8;
+            // Depart straight up from a pad, clear of the host and orbital lifts.
+            const obstacleRadius = location.kind === 'planet' ? location.radius + 60 : location.radius * 0.73;
+            const others = location.surfaceNormal ? [] : this.chartedLocationIds().filter((id) => id !== locationId);
+            let direction = location.surfaceNormal ? vec(location.surfaceNormal) : center.clone().normalize();
+            if (direction.lengthSq() < 0.1)
+                direction.set(0, 0, 1);
+            let bestCount = -1;
+            for (const id of others) {
+                const candidate = vec(LOCATIONS[id].position).sub(center).normalize();
+                const point = center.clone().addScaledVector(candidate, launchDistance);
+                let reachable = 0;
+                for (const targetId of others) {
+                    if (segmentSphereHit(point, vec(LOCATIONS[targetId].position), center, obstacleRadius) === undefined)
+                        reachable += 1;
+                }
+                if (reachable > bestCount) {
+                    bestCount = reachable;
+                    direction = candidate;
+                }
+            }
+            const orientation = new THREE.Quaternion().setFromUnitVectors(FORWARD, direction);
+            const position = center.clone().addScaledVector(direction, launchDistance);
+            this.save.player.position = tuple(position);
+            this.save.player.rotation = quatTuple(orientation);
+            this.save.player.velocity = tuple(direction.clone().multiplyScalar(6));
+            this.save.player.angularVelocity = [0, 0, 0];
+            this.save.player.throttle = 0.18;
+        }
+    }
     async launch() {
         const locationId = this.save.player.dockedAt;
         if (!locationId || this.launchPreparing)
@@ -15589,43 +15630,7 @@ export class GameSession extends FieldCollision {
             beginSortie(this.save, locationId);
             if(!this.activeRace)startCrewSortie(this.save,locationId);
             checkWarrantCargo(this.save);
-            const launchBerth = preparePlayerLaunch(this, locationId);
-            if (launchBerth) {
-                launchBerth.id = locationId;
-                this.departureClearance = undefined;
-            }
-            else {
-                this.departureClearance = undefined;
-                const center = vec(location.position);
-                const launchDistance = (location.dockRadius ?? location.radius * 1.7) + 8;
-                // Depart straight up from a pad, clear of the host and orbital lifts.
-                const obstacleRadius = location.kind === 'planet' ? location.radius + 60 : location.radius * 0.73;
-                const others = location.surfaceNormal ? [] : this.chartedLocationIds().filter((id) => id !== locationId);
-                let direction = location.surfaceNormal ? vec(location.surfaceNormal) : center.clone().normalize();
-                if (direction.lengthSq() < 0.1)
-                    direction.set(0, 0, 1);
-                let bestCount = -1;
-                for (const id of others) {
-                    const candidate = vec(LOCATIONS[id].position).sub(center).normalize();
-                    const point = center.clone().addScaledVector(candidate, launchDistance);
-                    let reachable = 0;
-                    for (const targetId of others) {
-                        if (segmentSphereHit(point, vec(LOCATIONS[targetId].position), center, obstacleRadius) === undefined)
-                            reachable += 1;
-                    }
-                    if (reachable > bestCount) {
-                        bestCount = reachable;
-                        direction = candidate;
-                    }
-                }
-                const orientation = new THREE.Quaternion().setFromUnitVectors(FORWARD, direction);
-                const position = center.clone().addScaledVector(direction, launchDistance);
-                this.save.player.position = tuple(position);
-                this.save.player.rotation = quatTuple(orientation);
-                this.save.player.velocity = tuple(direction.clone().multiplyScalar(6));
-                this.save.player.angularVelocity = [0, 0, 0];
-                this.save.player.throttle = 0.18;
-            }
+            this.positionForLaunch(locationId);
             this.save.player.dockedAt = undefined;
             this.clearStationLandingGuidance();
             this.lostTargetId = undefined;
@@ -16252,6 +16257,28 @@ export class GameSession extends FieldCollision {
         if(!ship.unmarked)this.persistSave();
         return wreck;
     }
+    // A replacement may invalidate hold capacity or a drone bay. Keep the
+    // charge and the new part private until both operations have succeeded.
+    buyAndFit(args) {
+        const player=this.save.player;
+        if(!player.dockedAt)return {ok:false,code:'Equipment unavailable.'};
+        const ship=args.fitShip??player.shipId;
+        const slot=inventoryMounts(ship).find(s=>s.mount.id===args.mountId);
+        const loadout=player.outfitting.loadouts[ship];
+        if(!slot||!loadout)return {ok:false,code:'Select a mount.'};
+        const displacedId=mountItemId(loadout,slot);
+        const draft=structuredClone(player);
+        const bought=equipmentAction(draft,'buy',{...args,world:this.save.world});
+        if(!bought.ok)return bought;
+        const install={...args,id:bought.id};
+        const fitted=ship===player.shipId?equipmentAction(draft,'install',install):refitStored(draft,'install',install);
+        if(!fitted.ok){
+            forgetEquipmentDefinition(bought.id);
+            return fitted;
+        }
+        Object.assign(player,draft);
+        return {...fitted,credit:bought.credit,displacedId};
+    }
     inventoryCommand(action,args={}) {
         if(this.arena)return {ok:false,code:'Career inventory only.'};
         if(action==='keep'){
@@ -16306,7 +16333,7 @@ export class GameSession extends FieldCollision {
         }
         if(action==='group')return this.setWeaponGroup(args.mountId,args.group)?{ok:true,code:'Fire group updated.'}:{ok:false,code:'Invalid fire group.'};
         if(action==='select-loot'){this.selectedLootEntry=args.id;return {ok:true,code:'Salvage selection updated.'};}
-        const beforeStats=this.playerStats(),result=action==='recover'?recoverWreckEntry(this,args.wreckId,args.id):equipmentAction(this.save.player,action,{...args,world:{seed:this.save.world.seed,time:this.save.world.time}});
+        const beforeStats=this.playerStats(),result=action==='buy-install'?this.buyAndFit(args):action==='recover'?recoverWreckEntry(this,args.wreckId,args.id):equipmentAction(this.save.player,action,{...args,world:{seed:this.save.world.seed,time:this.save.world.time}});
         if(result.ok){if(this.save.player.inventory?.items?.[args.id]?.droneUnitId){const fit=this.save.player.outfitting.loadouts[this.save.player.shipId];for(const bay of fit.droneBays)this.handleTutorialEvent('drone-configured',{mode:bay.mode,locationId:this.save.player.dockedAt,loaded:bay.unitIds.some(Boolean)});}this._statsDirty=true;this.save.player.turretRuntime=[];refitPools(this.save.player,beforeStats,this.playerStats());this.handleTutorialEvent('outfitted',{locationId:this.save.player.dockedAt,reactorInstalled:this.save.player.outfitting.loadouts[this.save.player.shipId].utility.some(id=>equipmentBaseId(id)==='sustained-reactor')});if(result.credit)recordSortieCredit(this.save,result.credit,'outfitting');this.syncWeaponProjection();this.persistSave();}
         return result;
     }

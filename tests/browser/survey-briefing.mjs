@@ -20,7 +20,7 @@ for(const[name,engine,device]of[['desktop',chromium,{viewport:{width:1440,height
  await click('.dock-header .dock-back-button');await click('[data-dock-hotspot="market"]');await click('[data-market-point="equipment"]');
  const tabs=p.locator('[data-inventory-tab]');if(await tabs.isVisible())await tabs.selectOption('cargo');else await click('[data-inventory-action="tab"][data-tab="cargo"]');
  const droneId=await p.evaluate(()=>Object.values(__VOID_PRIVATEER__.getRuntime().save.player.inventory.items).find(i=>i.baseId==='pdc-drone'&&i.location.kind==='cargo').id);
- await click(`[data-inventory-id="${droneId}"]`);await click('[data-inventory-action="fit-mount"][data-mount-id="wayfarer-drone-1"]');await click('[data-inventory-action="install"]');
+ await click(`[data-inventory-id="${droneId}"]`);await click('.inventory-mount-picker summary');await click('[data-inventory-action="fit-mount"][data-mount-id="wayfarer-drone-1"]');await click('[data-inventory-action="install"]');
  await p.evaluate(()=>__VOID_PRIVATEER__.getRuntime().refreshStoryLine());await p.locator('#adventure-panel').waitFor({state:'visible'});
  assert.equal(await p.evaluate(()=>__VOID_PRIVATEER__.getRuntime().tutorialSummary().stepId),'survey-graveyard');
  const survey=await finish('survey');assert.deepEqual(survey.map(n=>n.id),['survey','farewell','salvage']);assert.match(survey[0].text,/100 km.*2000 km/);assert.match(survey[1].text,/Concord-Flotte.*Eltern verschwanden/);

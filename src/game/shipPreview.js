@@ -3,6 +3,7 @@ import {applyFleetPaint,paintFighterAtlas} from './fleetPaint.js';
 import {FIGHTER_PAINTS,fleetPaintPath,resolveFleetPaint} from './fleetPaintCatalog.js';
 import {warmCustomPaint} from './customShipPaint.js';
 import {normalizePaintDesign} from './paintDesign.js';
+import {SHIP_MOUNT_ANCHORS} from './shipMounts.js';
 import * as THREE from 'three';
 import {t} from './i18n.js';
 import { loadGlb,loadModelAtlas } from './glbLoader.js';
@@ -73,6 +74,10 @@ export class ShipPreview {
         this.status.textContent=t('Loading ship preview…');container.appendChild(this.status);
         this.pivot = new THREE.Group();
         this.scene.add(this.pivot);
+        if(options.hangar) {
+            this.rotateAfter = Infinity;
+            this.pivot.rotation.set(-.12, equipmentHullId(variant)==='scrapper' ? -.68 : -.28, 0);
+        }
 
         // Swap in the real hull once it loads; it carries the same baked yaw +
         // scale the flight scene uses, so the showroom matches the ship you fly.
@@ -113,14 +118,27 @@ export class ShipPreview {
         this.resize();
         const canvas=this.renderer.domElement;canvas.style.touchAction='none';
         canvas.onpointerdown=e=>{if(!this.turntable||e.button!==0)return;canvas.setPointerCapture(e.pointerId);this.drag=[e.clientX,e.clientY];};
-        const endDrag=()=>{if(this.drag)this.rotateAfter=performance.now()+2000;this.drag=null;};
+        const endDrag=()=>{
+            if(this.drag && !options.hangar)this.rotateAfter=performance.now()+2000;
+            this.drag=null;
+            if(options.hangar)this.frameInspection();
+        };
         canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=endDrag;
-        canvas.onpointermove=e=>{if(!this.drag)return;this.pivot.rotation.y+=(e.clientX-this.drag[0])*.009;this.pivot.rotation.x=THREE.MathUtils.clamp(this.pivot.rotation.x+(e.clientY-this.drag[1])*.008,-1.5,1.5);this.drag=[e.clientX,e.clientY];this.dirty=true;};
+        canvas.onpointermove=e=>{if(!this.drag)return;if(options.hangar&&this.camera.zoom!==1){this.camera.zoom=1;this.camera.updateProjectionMatrix();}this.pivot.rotation.y+=(e.clientX-this.drag[0])*.009;this.pivot.rotation.x=THREE.MathUtils.clamp(this.pivot.rotation.x+(e.clientY-this.drag[1])*.008,-1.5,1.5);this.drag=[e.clientX,e.clientY];this.dirty=true;};
         this.rafId = requestAnimationFrame(this.tick);
     }
     createLighting() {
-        // Shared inspection light: factory and custom finishes have the same
-        // colour response in the broker and repaint service.
+        if (this.options.hangar) {
+            // Warm work lamps at screen left, blue light from the open bay.
+            this.scene.add(new THREE.HemisphereLight(0xcde3ff,0x35435c,1.35));
+            const work = new THREE.DirectionalLight(0xffdeb4,3.8);
+            work.position.set(1.5,2.4,1.35);
+            const port = new THREE.DirectionalLight(0x86caff,4.4);
+            port.position.set(-2,.82,-.7);
+            this.scene.add(work,port);
+            return;
+        }
+        // Neutral inspection lights for the standalone repaint service.
         this.scene.add(new THREE.HemisphereLight(0xe8f2ff,0x465566,2.4));
         this.scene.add(new THREE.AmbientLight(0xffffff,1.0));
         const sun = new THREE.DirectionalLight(0xffffff,3.0);
@@ -182,6 +200,36 @@ export class ShipPreview {
         this.camera.lookAt(0, 0, 0);
         this.camera.updateMatrixWorld();
         this.camera.matrixWorldAutoUpdate = false;
+        this.frameInspection();
+    }
+    // Fit the actual projected silhouette once when settling on an inspection
+    // angle. While dragging, the enclosing sphere keeps every wingtip in frame.
+    frameInspection() {
+        const points=this.paintFitPositions;
+        if(!this.options.hangar || !points?.length || this.drag)return;
+        this.pivot.updateMatrixWorld(true);
+        this.camera.zoom=1;
+        this.camera.updateProjectionMatrix();
+        const point=new THREE.Vector3();
+        let extent=0;
+        for(let i=0;i<points.length;i+=3){
+            point.fromArray(points,i).applyMatrix4(this.pivot.matrixWorld).project(this.camera);
+            extent=Math.max(extent,Math.abs(point.x),Math.abs(point.y));
+        }
+        this.camera.zoom=.89/Math.max(.1,extent);
+        this.camera.updateProjectionMatrix();
+        this.dirty=true;
+    }
+    projectMount() {
+        const pin=this.container.querySelector('.fit-pin');
+        if(!pin || !this.model)return;
+        const {group,index}=pin.dataset;
+        const anchor=SHIP_MOUNT_ANCHORS[equipmentHullId(this.variant)]?.[group]?.[index];
+        pin.hidden=!anchor;
+        if(!anchor)return;
+        const point=new THREE.Vector3(...anchor).add(this.model.position).applyMatrix4(this.pivot.matrixWorld).project(this.camera);
+        pin.style.left=(point.x+1)*50+'%';
+        pin.style.top=(1-point.y)*50+'%';
     }
     resize() {
         if (this.disposed)
@@ -216,6 +264,7 @@ export class ShipPreview {
             this.resizeObserver.unobserve(this.container);this.visibilityObserver?.unobserve(this.container);
             this.container=container;container.append(this.renderer.domElement);if(!this.model&&this.status)container.append(this.status);
             this.turntable=!this.paintPreview||container.hasAttribute('data-repaint-preview');
+            this.dirty=true;
             this.drag=null;
             this.resizeObserver.observe(container);this.visibilityObserver?.observe(container);this.visible=true;
         }
@@ -245,6 +294,7 @@ export class ShipPreview {
     render(){
         this.renderer.setRenderTarget(this.pixelTarget);
         this.renderer.render(this.scene,this.camera);
+        if(this.options.hangar)this.projectMount();
         this.sceneDrawCalls=this.renderer.info.render.calls;
         bindPixelResolve(this.pixelFinish,this.pixelTarget.texture,this.pixelTarget,this.camera,this.renderer.toneMappingExposure);
         this.renderer.setRenderTarget(null);this.renderer.render(this.pixelQuad,this.pixelCamera);

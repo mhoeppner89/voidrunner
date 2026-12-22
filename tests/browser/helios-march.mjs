@@ -367,6 +367,7 @@ async function playMarch() {
 async function trade(kind, commodity = 'machinery') {
     await page.evaluate(() => __VOID_PRIVATEER__.getRuntime().ui.openMarketPoint('commodities'));
     await press(page.locator(`.commodity-card[data-commodity-id="${commodity}"]`));
+    if(await page.locator('.freight-mode').isVisible())await press(page.locator(`[data-market-qty="${kind}"]`));
     await press(page.locator(`[data-trade^="${kind}:${commodity}:"]`).first());
     return page.evaluate(id => marchPlaytest.trade(id), commodity);
 }

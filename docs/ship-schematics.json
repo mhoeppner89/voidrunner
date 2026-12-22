@@ -88,6 +88,14 @@
     "aspect": 1.1770857142857143
   },
   {
+    "variant": "iris",
+    "path": "assets/models/ships/iris.glb",
+    "sha256": "5299e71d45b834180bc6d76795b47f260588f9a1e26bd0029aebddbbddfd3daa",
+    "contourVertices": 60,
+    "glassContours": 8,
+    "aspect": 1.1770857142857143
+  },
+  {
     "variant": "talon",
     "path": "assets/models/ships/talon.glb",
     "sha256": "69ca47f34c934569f6f411b86a37296f16cbab5f0adb83185227840736395b41",

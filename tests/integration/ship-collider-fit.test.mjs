@@ -61,7 +61,7 @@ function session(mode,hull){const s=Object.create(GameSession.prototype);s.save=
  s.tmpAudioLocal=new T.Vector3();s.tmpAudioOrientation=new T.Quaternion();s.audio={playAtDirection(){}};s.maybeHitTaunt=()=>{};
  return s;
 }
-test('career, arena, arena run and spectator use fitted player/NPC beam and projectile hits on all 15 hulls',()=>{
+test('career, arena, arena run and spectator use fitted player/NPC beam and projectile hits on all equipped hulls',()=>{
  for(const [hull,config] of Object.entries(FLEET_EQUIPMENT))for(const mode of ['career','arena','arena-run','spectator']){
   const variant=config.variant,w=witnesses.get(variant),s=session(mode,hull),direction=w.end.clone().sub(w.start).normalize(),weapon={kind:'beam',range:w.start.distanceTo(w.end)+1,damageFlat:10};
   let hits=0;s.damagePlayer=()=>hits++;s.damageShip=()=>hits++;

@@ -63,7 +63,8 @@ extension Smoke {
             return
         }
         let resources = """
-        const image = new Image(); image.src = './art/title-cockpit.webp'; await image.decode();
+        const images = [...document.querySelectorAll('#title-screen img')];
+        await Promise.all(images.map(image => image.decode()));
         const full = await fetch('./assets/audio/laser-0.mp3');
         const audioBytes = await full.arrayBuffer();
         const length = audioBytes.byteLength;
@@ -74,7 +75,7 @@ extension Smoke {
         const audio = await fetch('./assets/audio/laser-0.mp3?range-probe', {headers:{Range:'bytes=0-15'}});
         const {MeshoptDecoder} = await import('./vendor/meshoptimizer-0.24.0/meshopt_decoder.module.js');
         await MeshoptDecoder.ready;
-        return image.naturalWidth > 0 && audioBuffer.duration > 0 && audio.status === 206 && (await audio.arrayBuffer()).byteLength === 16 && MeshoptDecoder.supported;
+        return images.length >= 2 && images.every(image => image.naturalWidth > 0) && audioBuffer.duration > 0 && audio.status === 206 && (await audio.arrayBuffer()).byteLength === 16 && MeshoptDecoder.supported;
         """
         var decoded = false
         game.webView.callAsyncJavaScript(resources, arguments: [:], in: nil, in: .page) { result in

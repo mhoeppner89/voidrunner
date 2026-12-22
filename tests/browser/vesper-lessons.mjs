@@ -41,7 +41,7 @@ for(const [name,engine,device] of [['desktop',chromium,{viewport:{width:1440,hei
   assert.ok(await page.locator('#adventure-panel').isHidden());
   const before=await page.evaluate(()=>{const r=__VOID_PRIVATEER__.getRuntime();return{credits:r.save.player.credits,regen:r.playerStats().reactorOutput};});
   await page.locator('[data-ui-command="story"]').click();assert.equal(await page.locator('#story-panel [data-ui-command="tutorial-reactor"]').count(),0);await page.locator('[data-ui-command="close-story"]').click();
-  await page.locator('[data-market-point="equipment"]').click();if(await page.locator('[data-inventory-tab]').isVisible())await page.locator('[data-inventory-tab]').selectOption('storage');else await page.locator('[data-inventory-action="tab"][data-tab="storage"]').click();
+  await page.locator('.dock-directory-key').click();await page.locator('[data-dock-jump="market:equipment"]').click();if(await page.locator('[data-inventory-tab]').isVisible())await page.locator('[data-inventory-tab]').selectOption('storage');else await page.locator('[data-inventory-action="tab"][data-tab="storage"]').click();
   const gift=await page.evaluate(()=>Object.values(__VOID_PRIVATEER__.getRuntime().save.player.inventory.items).find(i=>i.baseId==='sustained-reactor'&&i.location.kind==='station').id);
   await page.locator(`[data-inventory-id="${gift}"]`).click();await page.screenshot({path:`${out}/${name}-normal-install.png`});await page.locator('[data-inventory-action="install"]').click();
   await page.evaluate(()=>__VOID_PRIVATEER__.getRuntime().refreshStoryLine());await read('reactor-ready',/Reaktor läuft/);

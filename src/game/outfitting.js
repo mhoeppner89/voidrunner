@@ -286,6 +286,7 @@ export const HULL_HARDPOINTS = freeze({
     scrapper: makeMounts('scrapper', 4, 1, 2),
     speedster: makeMounts('speedster', 2, 1, 2),
     demon: makeMounts('demon', 4, 1, 2),
+    iris: makeMounts('iris', 2, 1, 3),
     talon: makeMounts('talon', 3, 1, 2),
     legionary: makeMounts('legionary', 4, 1, 3),
     andromeda: makeMounts('andromeda', 2, 3, 3),

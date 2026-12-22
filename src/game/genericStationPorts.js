@@ -187,7 +187,7 @@ const thirdPorts = [
     },
     {
         base: 'crosswind-exchange', id: 'aperture-exchange', name: 'Aperture Exchange', shortName: 'APERTURE',
-        systemId: 'meridian', position: [70000, 21000, -100000],
+        systemId: 'meridian', position: [67131, 23574, -107263],
         description: 'Local merchants gather machinery and technical goods here before independent crews carry them into the outer systems.',
         services: { missions: true },
     },

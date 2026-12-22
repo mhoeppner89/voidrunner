@@ -1,11 +1,29 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';
-import {equipmentIcon,commodityIcon} from '../../src/game/itemIcons.js';
+import {equipmentIcon,commodityIcon,dockEquipmentIcon} from '../../src/game/itemIcons.js';
 import {equipmentStatChanges,equipmentEffectStats} from '../../src/game/equipmentStatPresentation.js';
 import {BASE_OUTFIT_ITEMS} from '../../src/game/outfitting.js';import {COMMODITIES,displaySpeed} from '../../src/game/data.js';
 import {createNewSave} from '../../src/game/save.js';import {getEffectiveShipStats} from '../../src/game/shipStats.js';import {resolveEquipmentDefinition} from '../../src/game/equipmentCatalog.js';import {SHIELD_RECHARGE_RATE} from '../../src/game/combatResources.js';
 test('all equipment and commodities have distinct transparent vector symbols',()=>{
  const equipment=new Set(),cargo=new Set();for(const item of Object.values(BASE_OUTFIT_ITEMS)){const icon=equipmentIcon(item);assert.match(icon,/<svg /);assert.match(icon,new RegExp(`data-icon="${item.id}"`));assert.doesNotMatch(icon,/<img|<image|<rect|background|undefined/);const shape=[...icon.matchAll(/<path d="([^"]+)"/g)].map(m=>m[1]).join('|');assert(!equipment.has(shape),item.id);equipment.add(shape);}
  for(const item of Object.values(COMMODITIES)){const icon=commodityIcon(item);assert.match(icon,new RegExp(`data-commodity-icon="${item.id}"`));assert.doesNotMatch(icon,/<img|<image|background|undefined/);assert(!cargo.has(icon));cargo.add(icon);}
+});
+test('station catalogs reference real tier strips and matching full-size equipment art', async()=>{
+ const checkWebP=async path=>{
+  const data=await readFile(new URL('../../'+path,import.meta.url));
+  assert.equal(data.toString('ascii',8,12),'WEBP',path);
+ };
+ for(const base of Object.values(BASE_OUTFIT_ITEMS)){
+  const path='art/dock/equipment/'+base.id;
+  await checkWebP(path+'.webp');
+  for(const tier of base.category==='drone'?[1]:[1,2,3]){
+   const item={...base,baseId:base.id,tier};
+   const icon=dockEquipmentIcon(item);
+   assert.ok(icon.includes(`href="./${path}.webp" x="${-32*(tier-1)}"`),base.id);
+   const full=path+'-'+tier+'.webp';
+   assert.ok(dockEquipmentIcon(item,'fit-part').includes(`src="./${full}"`),full);
+   await checkWebP(full);
+  }
+ }
 });
 test('inventory tiers and different affixes remain visible without using rarity as a tier',()=>{
  const base=BASE_OUTFIT_ITEMS['pulse-cannon'];const icons=[1,2,3].map(tier=>equipmentIcon(resolveEquipmentDefinition(base,{id:`test-${tier}`,baseId:base.id,tier,rarity:'rare',affixes:['efficient','precise']})));

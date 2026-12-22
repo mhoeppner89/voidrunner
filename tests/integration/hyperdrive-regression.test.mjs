@@ -52,7 +52,8 @@ test('a planet outside the active instance blocks a hyperdrive leg before it cha
  const session = flight();
  const player = session.save.player;
  const gate = LOCATIONS['crosswind--breakwater-point'];
- const position = new THREE.Vector3(...gate.position);
+ // The old Breakwater bearing still runs through Bale from open space.
+ const position = new THREE.Vector3(200000, -22000, 163000);
  player.systemId = gate.systemId;
  player.position = position.toArray();
  session.activeInstanceId = gate.id;
@@ -69,6 +70,10 @@ test('a planet outside the active instance blocks a hyperdrive leg before it cha
  session.toggleHyperdrive();
  assert.equal(session.hyperdriveFx, 'none');
  assert.deepEqual(player.position, position.toArray());
+ position.fromArray(gate.position);
+ player.position = position.toArray();
+ plot('march-crosswind-exchange');
+ assert.equal(session.hyperdriveBlockReason(), null);
  plot('turntable-mooring');
  assert.equal(session.hyperdriveBlockReason(), null);
 });

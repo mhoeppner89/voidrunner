@@ -1,6 +1,6 @@
 // Local chart positions and port offsets are in thousands of flight units.
 const bodyPoses = {
-    'redwake:fleck':[39,2,-69,6800], 'redwake:carmine':[-139,-18,120,17500],
+    'redwake:fleck':[39,2,-69,6800], 'redwake:carmine':[-139.633,-4.018,120.547,17500],
     'redwake:blackglass':[-178,-26,142,4500], 'redwake:redwake-belt':[118,18,-62,3420],
     'ember-drift:ferrum':[117,-8,70,7400], 'ember-drift:ember-belt':[-81,5,-92,4600],
     'ember-drift:kiln':[-76,7,-94,2400],
@@ -23,7 +23,7 @@ const portOffsets = {
     blackglass:[0,0,0], cinder:[70,-4,-98], 'ember-quarry':[3.4,1.9,-1.8],
     'slatefall-quarry':[-3.8,2.3,1.1], 'claim-step':[3.2,2.1,-2.5],
     'coppercut-quarry':[3.9,2.2,-1.5], 'torchline-gasworks':[12,22,-7],
-    'ringflame-works':[43,8,6], 'coldtrap-gasworks':[-6,6,-4],
+    'ringflame-works':[33.867, 28.307, 0.855], 'coldtrap-gasworks':[-6,6,-4],
     'saltvault-stockade':[-7,4,3], 'ironlock-stockade':[-4.4,5.2,4.7], 'truce-mooring':[5.3,-3.4,3.9],
     'sable-stockade':[4.1,2.6,1.4], torchwell:[4.8,3.3,2.3],
 };
@@ -63,10 +63,10 @@ const fixes = [
     fix('ringflame:coldtrap-seam','Coldtrap Shadow Seam','ringflame:crucible-rings',[-1,2,-1.2],'Follow the service markers above the dark break in the rings. Tankers pass from warm sun into shadow on the way to storage.'),
     fix('saltvault:transfer-hollow','Transfer Hollow','saltvault:shackle',[-4,4.7,2.5],'Two guarded cargo cages sit across the transfer hollow from the passenger platform. The lien owner waits on the open side.'),
     fix('ironlock:truce-gap','Truce Gap','ironlock:pardon',[4.3,-3.2,2.8],'The lower neutral marker overlooks the handoff. A released shuttle has cleared the upper approach and cast off its distress pod.'),
-    fix('ironlock:distress-pod','Released Shuttle Distress Pod','ironlock:pardon',[4.57,-3.29,2.94],'The abandoned pod holds a relief pilot’s return bearing to Watchfire.','ironlock--watchfire'),
+    fix('ironlock:distress-pod','Released Shuttle Distress Pod','ironlock:pardon',[4.958,-3.024,3.524],'The abandoned pod holds a relief pilot’s return bearing to Watchfire.','ironlock--watchfire'),
     fix('sable-cut:the-fork','The Fork','sable-cut:fang',[1,.70,1.55],'Fang and Cleft overlap from the gate. A narrow sightline between the lookout rocks reveals the ships guarding each end.'),
-    fix('hushstep:work-deadwater-service-drift','Deadwater Service Drift','hushstep:anchor',[-3.5,1.3,-1.4],'The unlit service drift passes behind Anchor, opposite Torchwell. A passive marker survives beyond the repair cradle.'),
-    fix('hushstep:passive-marker','Deadwater Passive Marker','hushstep:anchor',[-3.71,1.36,-1.65],'The marker in Anchor’s shadow logged a crossing to Ember Drift.','ember-drift--hushstep'),
+    fix('hushstep:work-deadwater-service-drift','Deadwater Service Drift','hushstep:anchor',[-3.281,4.031,-1.639],'The unlit service drift passes behind Anchor, opposite Torchwell. A passive marker survives beyond the repair cradle.'),
+    fix('hushstep:passive-marker','Deadwater Passive Marker','hushstep:anchor',[-3.491,4.091,-1.889],'The marker in Anchor’s shadow logged a crossing to Ember Drift.','ember-drift--hushstep'),
 ];
 const contacts = {
     'coppercut-quarry':{id:'vitti-dall',name:'Vitti Dall',role:'Weigh operator',portraitFaction:'pirates',marketTipster:true,lines:['I weigh every load that leaves the upper deck. Most of it’s ore for Ember Quarry.']},

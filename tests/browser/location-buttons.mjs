@@ -52,6 +52,7 @@ for(const[name,engine,device]of profiles){
     const entry=page.locator(`[data-dock-hotspot="${terminal}"]`);if(!await entry.count())continue;await entry.click();await check(`${id}-${terminal}`,capture);
     if(terminal==='market'){
      for(const point of ['commodities','equipment','shipyard']){
+      if(await page.locator('[data-ui-command="market-overview"]').isVisible())await page.locator('[data-ui-command="market-overview"]').click();
       const link=page.locator(`[data-market-point="${point}"]`).first();if(!await link.count())continue;await link.click();await check(`${id}-${point}`,capture&&point==='equipment');
       if(point==='commodities'){const commodity=page.locator('[data-commodity-id="food"]');if(await commodity.count()){await commodity.click();await check(`${id}-trade-ticket`,capture);}}
      }

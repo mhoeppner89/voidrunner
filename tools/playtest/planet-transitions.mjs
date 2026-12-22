@@ -1,7 +1,7 @@
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
 const out=new URL('../../output/planet-transitions/',import.meta.url);await mkdir(out,{recursive:true});
 let html=await readFile(new URL('../../game.html',import.meta.url),'utf8');
-html=html.replace('<head>','<head>\n<base href="/">').replace('<title>Voidrunner — Frontier Adventure</title>','<title>Voidrunner — Landing scenes</title>');
+html=html.replace('<head>','<head>\n<base href="/">').replace(/<title>[^<]*<\/title>/,'<title>Wild Wild Space — Landing scenes</title>');
 html=html.replace('<script type="module" src="./src/main.js"></script>',`<script>
 // Isolated demo: never writes to, replaces, or removes the real career save.
 const memory=new Map(),getStored=Storage.prototype.getItem;

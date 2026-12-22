@@ -43,15 +43,36 @@ const svg=(group,key,attributes,extra='',accent)=>`<svg ${attributes} viewBox="0
 // paint (titanium, then black alloy with gold edges), and the accent light
 // takes the item's signature colour, the same colour as its shots.
 const pip=x=>({ink:`M${x} 27h1v1h-1zM${x-1} 28h3v1h-3zM${x-2} 29h5v1h-5zM${x-1} 30h3v1h-3zM${x} 31h1v1h-1z`,fill:`M${x} 28h1v1h-1zM${x-1} 29h3v1h-3zM${x} 30h1v1h-1z`});
-export function equipmentIcon(item,className=''){
- const raw=item?.baseId??item?.id,legacyTier=raw==='pulse-mk2'||raw==='pulse-cannon-t2'?2:raw==='pulse-cannon-t3'?3:1,base=legacyTier>1?'pulse-cannon':raw,key=ITEM_SPRITES.equipment[base]&&base!=='fallback'?base:undefined;
+function equipmentArtwork(item){
+ const raw=item?.baseId??item?.id,legacyTier=raw==='pulse-mk2'||raw==='pulse-cannon-t2'?2:raw==='pulse-cannon-t3'?3:1,base=legacyTier>1?'pulse-cannon':raw,key=Object.hasOwn(ITEM_SPRITES.equipment,base)&&base!=='fallback'&&!base.includes('@')?base:undefined;
  const tier=Math.max(1,Math.min(3,item?.tier??legacyTier));
+ return {key,base,tier};
+}
+
+// The station and ship lockers request rendered art. Families share a small
+// three-cell strip across the rack, with the original tier and affix overlays.
+export function dockEquipmentIcon(item,className=''){
+ if(!className)return equipmentIcon(item,'',true);
+ const {key,tier}=equipmentArtwork(item);
+ if(!key)return equipmentIcon(item,className);
+ const level=item.category==='drone'?1:tier;
+ return `<img class="item-icon ${html(className)}" data-icon="${html(key)}" data-tier="${tier}" alt="" draggable="false" width="376" height="276" src="./art/dock/equipment/${key}-${level}.webp">`;
+}
+
+export function equipmentIcon(item,className='',dock=false){
+ const {key,base,tier}=equipmentArtwork(item);
  const pips=Array.from({length:tier},(_,i)=>pip(16-(tier-1)*3+i*6));
  const affixes=(item?.affixIds??[]).filter(id=>AFFIX_MARKS[id]).slice(0,2);
  const marks=affixes.map((id,i)=>`<path class="item-affix-mark" data-affix="${id}" transform="translate(${i?1:26} 1) scale(.36)" d="${AFFIX_MARKS[id]}" fill="none" stroke="currentColor" stroke-width="3" shape-rendering="auto"/>`).join('');
  const extra=`<path class="item-tier-ink" fill="#05080f" d="${pips.map(p=>p.ink).join('')}"/><path class="item-tier-mark" fill="currentColor" d="${pips.map(p=>p.fill).join('')}"/>${marks}`;
  const tiered=key&&ITEM_SPRITES.equipment[`${key}@${tier}`]?`${key}@${tier}`:key,accent=item?.signature?.color;
- return svg('equipment',tiered??'fallback',`class="item-icon ${html(className)}" data-icon="${html(key??base??'equipment')}" data-tier="${tier}"${accent!=null?` data-signature="${html(item.signature.id)}"`:''}`,extra,accent);
+ const attrs=`class="item-icon ${html(className)}" data-icon="${html(key??base??'equipment')}" data-tier="${tier}"${accent!=null?` data-signature="${html(item.signature.id)}"`:''}`;
+ if(dock&&key){
+  const cell=item.category==='drone'?0:tier-1;
+  const light=accent==null?'':`<path fill="#${hex6(rgb(accent))}" d="M9 25h14v1H9z"/>`;
+  return `<svg ${attrs} viewBox="0 0 32 32" overflow="hidden" aria-hidden="true" focusable="false"><image href="./art/dock/equipment/${key}.webp" x="${-32*cell}" y="2" width="96" height="24" preserveAspectRatio="none"/>${light}${extra}</svg>`;
+ }
+ return svg('equipment',tiered??'fallback',attrs,extra,accent);
 }
 export function commodityIcon(commodity,className=''){
  const id=typeof commodity==='string'?commodity:commodity?.id;

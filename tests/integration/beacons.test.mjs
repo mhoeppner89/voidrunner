@@ -26,7 +26,7 @@ test('one beacon atlas and one draw per fixed body or dish stay within the mobil
 test('the relay yoke points at the closest physical gate, skipping the nearer unmarked passage', () => {
     const site = LOCATIONS['sidereal:timing-buoy-one'];
     const direction = new Vector3(0,1,0).applyAxisAngle(new Vector3(1,0,0),.32).applyQuaternion(relayAttitude(site));
-    const nearest = new Vector3(-165030,-280,-85640).normalize();
+    const nearest = new Vector3(...LOCATIONS['sidereal--wardstone-point'].position).sub(new Vector3(...site.position)).normalize();
     assert.ok(direction.dot(nearest) > .99999);
     assert.equal(relayAttitude({...site,systemId:'empty'}),undefined);
 });

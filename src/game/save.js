@@ -1,3 +1,4 @@
+import { RECHARTED_GATES } from './sectorLocations.js';
 import {locationTargetable, resolveLocationId} from './locationTargets.js';
 import {validFleet} from './fleet.js';
 import {restoreWarrant,validBattle} from './warrantPlan.js';
@@ -78,7 +79,7 @@ export const SAVE_KEY = TURRET_TEST_MODE ? TURRET_TEST_KEY
             : CAREER_KEY;
 export const INVENTORY_MIGRATION_BACKUP_KEY = inventoryBackupKey(SAVE_KEY);
 export const DRONE_MIGRATION_BACKUP_KEY = droneBackupKey(SAVE_KEY);
-export const SAVE_VERSION = 22;
+export const SAVE_VERSION = 23;
 export const STARTING_CREDITS = 3500;
 const LEGACY_LOCATION_POSITIONS = {
     helix: [-14400, 1800, 12400],
@@ -375,6 +376,32 @@ const finiteTuple = (value, length) => Array.isArray(value)
     && value.every((entry) => Number.isFinite(entry));
 const finiteRotation = (value) => finiteTuple(value, 4)
     && value.reduce((sum, entry) => sum + entry * entry, 0) > 1e-12;
+// The v23 chart changed orbital berths, gate positions and Carmine. Keep
+// mid-flight coordinates unless the new scenery would enclose the pilot.
+// Leave space for the whole fighter and stop residual motion into the hull.
+function clearRechartedSite(player) {
+    if(player.systemId==='helios-verge')return;
+    if(player.dockedAt){
+        player.position=[...LOCATIONS[player.dockedAt].position];
+        return;
+    }
+    for(const id of navLocationIdsForSystem(player.systemId)){
+        const site=LOCATIONS[id];
+        const turnedStation = site.kind === 'station' && !['haven', 'cinderfall', 'blackglass', 'truce-mooring'].includes(id);
+        if (!turnedStation && id !== 'redwake:carmine' && id !== 'verge-redwake-point' && !RECHARTED_GATES[id]) continue;
+        const offset=player.position.map((x,i)=>x-site.position[i]);
+        const distance=Math.hypot(...offset);
+        const limit=site.radius+60;
+        if(distance>=limit)continue;
+        // A radial push near a low station must not put the ship under its host.
+        const host=LOCATIONS[site.placement?.anchorId];
+        const away=host?.kind==='planet'?site.position.map((x,i)=>x-host.position[i]):offset;
+        const normal=Math.hypot(...away)||1;
+        if(!distance&&away===offset)away[1]=1;
+        player.position=site.position.map((x,i)=>x+away[i]*(limit+40)/normal);
+        player.velocity=[0,0,0];player.throttle=0;
+    }
+}
 const migrateLegacyPosition = (save, sourceVersion) => {
     if (sourceVersion >= 4)
         return;
@@ -933,6 +960,7 @@ export const hydrateSave = (candidate) => {
         save.player.rotation = save.player.rotation.map((entry) => entry / rotationLength);
     }
     migrateLegacyPosition(save, sourceVersion);
+    if(sourceVersion<23)clearRechartedSite(save.player);
     const activeShipId = SHIPS[save.player.shipId] && !SHIPS[save.player.shipId].npcOnly ? save.player.shipId : 'wayfarer';
     const legacyFleet = validFleetIds({
         shipId: activeShipId,

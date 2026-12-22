@@ -26,6 +26,7 @@ export const SCHEMATIC_DETAILS={
  demon:{features:['rear twin drive rails'],paths:[box(.22,.77,.36,.93)]},
  mule:{features:['cargo hold','paired lateral weapon platforms'],paths:[box(0,.70,.46,.87),box(.45,.53,.73,.58)]},
  scrapper:{features:['chisel cockpit','paired intake mouths','broad wing spars'],paths:[[[0,.13],[.055,.13],[.09,.28],[0,.28]],box(.24,.38,.43,.48),[[.46,.48],[.78,.47]]]},
+ iris:{features:['swept delta wings','canted tail fins','twin survey drives'],paths:[box(.19,.46,.38,.95),[[.38,.47],[.96,.89],[.42,.84]],[[.26,.62],[.38,.86],[.34,.9]]]},
  talon:{features:['thin swept-wing spar','paired aft engines'],paths:[[[.19,.53],[.72,.59],[.28,.65]],box(.13,.82,.34,.95)]},
  prospector:{features:['armored cylindrical hold','central service hatch','three visible rear drive columns'],paths:[[[.57,.29],[.57,.84]],box(0,.43,.32,.69),[[0,.91],[0,.96]],[[.42,.91],[.42,.96]]]},
  lancer:{features:['canted wing carriers','main stern engine pair'],paths:[[[.26,.49],[.59,.61],[.29,.73]],box(.13,.83,.34,.93)]},

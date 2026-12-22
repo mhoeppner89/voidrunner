@@ -29,8 +29,9 @@ for hull in chosen:
   rgb=np.asarray(source.resize((512,512),Image.Resampling.BOX),dtype=float)/255
   h,w=rgb.shape[:2];yy,xx=np.mgrid[:h,:w];row=yy//64;col=xx//64
   covered=np.ones((h,w),dtype=bool)
-  tiled=hull in ['wayfarer','talon','demon','mule','blade','speedster','legionary','prospector']and not 'detailed'in name
+  tiled=hull in ['iris','wayfarer','talon','demon','mule','blade','speedster','legionary','prospector']and not 'detailed'in name
   if hull=='wayfarer':covered=row<4
+  elif hull=='iris':covered=row<3
   elif hull=='talon':covered=(row<4)|(row==6)
   elif hull=='demon':covered=(row==0)|(row==3)|((row==1)&np.isin(col,[0,1,2,5,7]))
   elif hull=='mule'and 'PDC'not in name:covered=row!=2

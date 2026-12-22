@@ -201,6 +201,7 @@ export const GLB_SHIP_CONFIG = {
     demon: {file:'demon.glb',preload:false,yaw:Math.PI,scale:5.5,preserveColor:true,baseScale:1,enginePorts:[[-0.29970022419864606, -0.042723221321174176, -1.0006376673489266], [0.29970022419864606, -0.042723221321174176, -1.0006376673489266]],flareSize:1.2},
     mule: {file:'mule.glb',preload:false,yaw:Math.PI,scale:10.4,preserveColor:true,baseScale:1,enginePorts:[[-0.25681445152655075, -0.040394084538264555, -1.0009852216810482], [0, 0.06403941365283917, -1.0009852216810482], [0.25681445152655075, -0.040394084538264555, -1.0009852216810482]],flareSize:2.6},
     scrapper: {file:'scrapper.glb',yaw:Math.PI,scale:6.5,preserveColor:true,enginePorts:[[-.181,-.016,-.813],[.181,-.016,-.813]]},
+    iris: FLEET_EQUIPMENT.iris.config,
     talon: {"file":"talon.glb","yaw":1.5707963267948966,"scale":5.65,"enginePorts":[[-0.917,-0.148,0.221],[-0.919,-0.026,0.183],[-0.917,-0.148,-0.221],[-0.919,-0.026,-0.183]],"preserveColor":true,"baseScale":1},
     prospector: {"file":"prospector.glb","yaw":1.5707963267948966,"scale":6.7,"enginePorts":[[-0.9579181385095029,-0.27000001072883606,0.27900001406669617],[-0.9579181385095029,-0.27000001072883606,0],[-0.9579181385095029,-0.27000001072883606,-0.27900001406669617],[-0.9579181385095029,0.09399999678134918,0.27900001406669617],[-0.9579181385095029,0.09399999678134918,0],[-0.9579181385095029,0.09399999678134918,-0.27900001406669617]],"preserveColor":true,"baseScale":1.04},
     lancer: {"file":"lancer.glb","largeAtlas":true,"yaw":1.5707963267948966,"scale":6.65,"enginePorts":[[-0.967,0.016,0.235],[-0.537,-0.075,0.444],[-0.967,0.016,-0.235],[-0.537,-0.075,-0.444]],"preserveColor":true,"baseScale":1.02},
@@ -271,7 +272,7 @@ export const NPC_FIGHTER_SCALE = 1.6;
 export const NPC_CAPITAL_SCALE = 2;
 const NPC_FIGHTER_VARIANTS = new Set(['speedster','legionary','andromeda','astra',
     'kestrel',
-    'talon',
+    'talon', 'iris',
     'scrapper', 'demon',
     'lancer',
     'warden',

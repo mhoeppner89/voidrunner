@@ -3,7 +3,7 @@ const out=new URL('../../output/exploration-review/',import.meta.url);await mkdi
 // The stand serves the live sources, so the kicker must name the live runtime.
 const version=(await readFile(new URL('../../src/game/ui.js',import.meta.url),'utf8')).match(/GAME_VERSION\s*=\s*'([^']+)'/)?.[1]??'dev';
 let html=await readFile(new URL('../../game.html',import.meta.url),'utf8');
-html=html.replace('<html lang="de">','<html lang="de" data-test-build="exploration-review">').replace('<head>','<head>\n    <base href="/">').replace('<title>Voidrunner — Frontier Adventure</title>','<title>Voidrunner — Entdeckungen testen</title>');
+html=html.replace('<html lang="de">','<html lang="de" data-test-build="exploration-review">').replace('<head>','<head>\n    <base href="/">').replace(/<title>[^<]*<\/title>/,'<title>Wild Wild Space — Entdeckungen testen</title>');
 html=html.replace('<script type="module" src="./src/main.js"></script>',`<script>
 // Quarantine every storage write in this window, including autosaves on blur.
 // Career saves are never read. Other tabs keep their native Storage methods.

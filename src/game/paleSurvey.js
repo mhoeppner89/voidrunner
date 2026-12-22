@@ -18,11 +18,11 @@ const bodyPoses = {
     'wardstone:hail':[-61,11,94,4700], 'wardstone:outer-ice-shelf':[-135,22,103,4500],
 };
 const portOffsets = {
-    nacre:[89,17,-245], shepherd:[-138,10,111], boreal:[2.4,6.9,2.3], 'whitewater-loadout':[10.1,3.1,1.8],
-    'farwatch-observatory':[-9,11,-6], 'parallax-observatory':[8.2,7,6], 'sidereal-laboratory':[5.4,5.8,1],
+    nacre:[89,17,-245], shepherd:[-138,10,111], boreal:[2.4,6.9,2.3], 'whitewater-loadout':[5.434, 8.086, 4.467],
+    'farwatch-observatory':[-4.178, 13.171, -6.861], 'parallax-observatory':[6.904, 10.063, 1.821], 'sidereal-laboratory':[5.4,5.8,1],
     'last-light-observatory':[-9,5.5,-11], 'tripoint-relay':[-2.8,13,3], 'handshake-pier':[-5,5.3,7],
     'triskel-annex':[7,6,3], 'clean-berth':[-5.8,4.1,2], 'lazaret-annex':[-5,4,4.5],
-    'wardstone-keep':[5.2,3.6,4], 'baseline-depot':[-23,11,10],
+    'wardstone-keep':[4.974, 4.948, 2.604], 'baseline-depot':[-8.494, 22.388, 13.291],
 };
 const markets = {
     nacre:{electronics:1.34, machinery:1.21, water:1.13}, shepherd:{electronics:1.29, machinery:1.19, food:1.12},
@@ -52,10 +52,10 @@ const fixes = [
     fix('parallax:aster-baseline','Aster Baseline','parallax:aster',[6.2,9.1,4.1],'The staffed baseline sights across the two stellar districts to the gold-lit reflector at Skein.'),
     fix('parallax:skein-reflector','Skein Reflector','parallax:skein',[-8,11,-5],'A single reflecting panel faces Aster across the binary. The outer receiver is unstaffed.'),
     fix('sidereal:the-veil','The Veil','sidereal:dimbit',[-22,7,12],'A silent research beacon marks the clear eye. Dust lanes hide smugglers. Charged filaments drain shields.'),
-    fix('sidereal:vernier-range','Vernier Range','sidereal:vernier',[3.2,4.2,.8],'Two timing buoys bracket a failed reference clock. Scan all three to reconstruct the Longwatch transfer bearing.'),
-    fix('sidereal:timing-buoy-one','Vernier Timing Buoy One','sidereal:vernier',[3.03,4.28,.64],'The first timing buoy is still ticking.','sidereal--longwatch'),
-    fix('sidereal:timing-buoy-two','Vernier Timing Buoy Two','sidereal:vernier',[3.31,4.39,1.08],'The second buoy marks the far end of the Vernier baseline.','sidereal--longwatch'),
-    fix('sidereal:failed-clock','Drifting Reference Clock','sidereal:vernier',[3.46,4.54,.83],'The backup log still holds the missing phase difference.','sidereal--longwatch'),
+    fix('sidereal:vernier-range','Vernier Range','sidereal:vernier',[1.917,5.147,.199],'Two timing buoys bracket a failed reference clock. Scan all three to reconstruct the Longwatch transfer bearing.'),
+    fix('sidereal:timing-buoy-one','Vernier Timing Buoy One','sidereal:vernier',[1.747,5.227,.039],'The first timing buoy is still ticking.','sidereal--longwatch'),
+    fix('sidereal:timing-buoy-two','Vernier Timing Buoy Two','sidereal:vernier',[2.027,5.337,.479],'The second buoy marks the far end of the Vernier baseline.','sidereal--longwatch'),
+    fix('sidereal:failed-clock','Drifting Reference Clock','sidereal:vernier',[2.177,5.487,.229],'The backup log still holds the missing phase difference.','sidereal--longwatch'),
     fix('longwatch:cusp-receiver','Cusp Outer Receiver','longwatch:cusp',[-8,5,-10.7],'A listening array sits in Cusp’s radio shadow. Its paired receiver is visible beyond the far end of the boom.'),
     fix('tripoint:receiving-arms','Three Receiving Arms','tripoint:confluence',[-2,14.3,3.2],'Three independent receiving arms face the waiting traffic. A separate witnessed handover berth keeps the main approach clear.'),
     fix('triskel:petrel-plumes','Petrel Plumes','triskel:petrel',[1.1,5.5,1.1],'A backlit ice curtain rises from the fissure. The sample buoy has drifted outboard of the crest, clear of the densest ice.'),

@@ -8,7 +8,7 @@ import {RUN_EQUIPMENT_RARITY,RUN_WAVES,DECISION_STAGES,isPendingDecision,waveAct
 import {SHIPS,displaySpeed} from './data.js';
 import {getEffectiveShipStats} from './shipStats.js';
 import {PDC_TURRET,TRACKING_LASER,weaponForOutfit,launcherForOutfit} from './weapons.js';
-import {equipmentIcon} from './itemIcons.js';
+import {equipmentIcon,dockEquipmentIcon} from './itemIcons.js';
 import {uiIcon} from './uiIcons.js';
 import {DRONE_TYPES} from './droneData.js';
 export {runShipTotals} from './equipmentStatPresentation.js';
@@ -32,7 +32,7 @@ export function renderArenaRun(ui,save){
  // Hardware and tier; a legendary's own name is shown separately.
  const name=id=>{const d=item(id);return d?`${t(d.baseName??d.name)}\u00a0${ROMAN[d.tier??1]}`:'';};
  const nickname=id=>item(id)?.rarity==='named'?NAMED_EQUIPMENT[item(id).baseId]?.name:undefined;
- const icon=(id,cls='run-item-image')=>equipmentIcon(item(id),cls);
+ const icon=(id,cls='run-item-image')=>(globalThis.navigator?.onLine===false?equipmentIcon:dockEquipmentIcon)(item(id),cls);
  const command=(action,value,label,extra='')=>`<button type="button" data-ui-command="run-action" data-run-action="${action}" data-run-value="${esc(value)}" ${extra}>${label}</button>`;
  const key=(cls,label,extra='')=>`<button type="button" class="sx-btn ${cls}" ${extra}>${label}</button>`;
  const flight=id=>{const d=item(id);if(!d)return;return d.category==='turret'?modifiedWeapon(d.turretKind==='pdc'?PDC_TURRET:TRACKING_LASER,d):weaponForOutfit(id)??launcherForOutfit(id);};
@@ -163,7 +163,7 @@ export function renderArenaRun(ui,save){
    }).join('');
    const crew=wingCrew.length?`<details class="run-crew" open><summary>${esc(t('WING'))} · ${wingCrew.length}</summary>${crewRows}</details>`:'';
    const site=arenaSite(wave.site);
-   const next=`<div class="run-next-wave" data-site="${esc(wave.site)}"><small>${esc(t('Next wave'))}</small><b>${esc(t(wave.name))}</b><span class="run-site"><i>${esc(t(site.name))}</i> · ${esc(t(site.place))}</span><span>${esc(t(waveAct(r.wave).name))} · ${esc(t(wave.hint))}</span><span class="run-site-tip">${esc(t(site.tip))}</span></div>`;
+   const next=`<div class="run-next-wave" data-site="${esc(wave.site)}"><span class="run-landscape" style="background-image:url('./art/dock/arenas/${esc(wave.site)}.webp')"></span><small>${esc(t('Next wave'))}</small><b>${esc(t(wave.name))}</b><span class="run-site"><i>${esc(t(site.name))}</i> · ${esc(t(site.place))}</span><span>${esc(t(waveAct(r.wave).name))} · ${esc(t(wave.hint))}</span><span class="run-site-tip">${esc(t(site.tip))}</span></div>`;
    body=`<div class="run-ready">${loadout}<section class="run-ship-panel"><header class="run-section-head"><span>${esc(SHIPS[p.shipId].name)}</span></header>${next}${readout}${crew}</section></div>`;
   }
   footer=`${leave}<span class="run-spacer"></span><button type="button" class="sx-btn sx-btn-secondary" data-ui-command="run-fit-toggle" aria-pressed="${Boolean(ui.runFitOpen)}">${esc(ui.runFitOpen?t('BACK'):t('Fitting'))}</button><button type="button" class="sx-btn sx-btn-primary primary" data-ui-command="run-launch">${esc(t('LAUNCH'))}</button>`;

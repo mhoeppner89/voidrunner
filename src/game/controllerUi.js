@@ -112,6 +112,7 @@ export class ControllerUI {
         return undefined;
     }
     candidates(scope) {
+        if (scope.id === 'dock-screen') scope = scope.querySelector('#dock-directory:popover-open') ?? scope;
         const elements = [...scope.querySelectorAll(CONTROLS)];
         if (scope.matches(CONTROLS)) elements.unshift(scope);
         return elements.filter(element => {
@@ -156,6 +157,12 @@ export class ControllerUI {
         this.focus(best ?? elements[(elements.indexOf(current) + (dx + dy > 0 ? 1 : -1) + elements.length) % elements.length]);
     }
     back(scope) {
+        const directory = scope.id === 'dock-screen' && scope.querySelector('#dock-directory:popover-open');
+        if (directory) {
+            directory.hidePopover();
+            this.focus(scope.querySelector('.dock-directory-key'));
+            return;
+        }
         const skip = scope.matches('.concourse-landing-skip') ? scope : scope.querySelector('.planet-transit-skip, .concourse-landing-skip');
         if (visible(skip)) { skip.click(); return; }
         const open = this.focused?.closest('details[open]');
@@ -168,14 +175,17 @@ export class ControllerUI {
         if (visible(back)) back.click();
     }
     tab(scope, direction) {
-        const tabs = [...scope.querySelectorAll('[role="tab"], [data-dock-tab]')].filter(visible);
+        // Shoulder buttons can jump directly even with the directory closed.
+        const tabs = scope.id === 'dock-screen'
+            ? [...scope.querySelectorAll('[data-dock-jump]')]
+            : [...scope.querySelectorAll('[role="tab"], [data-dock-tab]')].filter(visible);
         if (!tabs.length) { this.move(scope, direction, 0); return; }
-        const index = Math.max(0, tabs.findIndex(tab => tab.getAttribute('aria-selected') === 'true' || tab.classList.contains('is-active')));
+        const index = Math.max(0, tabs.findIndex(tab => tab.getAttribute('aria-current') === 'location' || tab.getAttribute('aria-selected') === 'true' || tab.classList.contains('is-active')));
         const next = tabs[(index + direction + tabs.length) % tabs.length];
         next.click();
         // Opening a station counter replaces the directory, including its tabs.
         this.focus(next.dataset.dockJump
-            ? scope.querySelector(`[data-dock-jump="${next.dataset.dockJump}"]`) : next);
+            ? scope.querySelector('.dock-directory-key') : next);
     }
     scroll(scope, amount) {
         let node = this.focused?.parentElement;

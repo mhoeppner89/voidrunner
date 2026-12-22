@@ -7,6 +7,7 @@ import * as T from '../../vendor/three.module.min.js';
 import {buildGlbScene} from '../../src/game/glbLoader.js';
 import {REVIEW_FIGHTERS} from './review-fighters.mjs';
 import {SCHEMATIC_DETAILS} from './ship-schematic-details.mjs';
+import {MARCH_HULLS} from '../../src/game/marchTrafficData.js';
 import {GLB_SHIP_CONFIG} from '../../src/game/render.js';
 globalThis.createImageBitmap=async()=>({width:1,height:1}); // Geometry only; no texture decode needed.
 const cross=(a,b,p)=>(b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0]);
@@ -29,6 +30,8 @@ function halfContours(loops,axis){const result=[];for(const loop of loops){const
 const profiles={},evidence=[];
 const review=process.argv.includes('--review-fighters');
 for(const[id,config]of Object.entries(review?REVIEW_FIGHTERS:GLB_SHIP_CONFIG)){
+ // March traffic uses separate civilian profiles.
+ if(id==='lighter'||MARCH_HULLS[id]?.asset)continue;
  const path=config.path??`assets/models/ships/${config.file}`,bytes=await readFile(path),root=await buildGlbScene(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength));root.rotation.y=config.yaw;root.updateMatrixWorld(true);
  const tris=[],glass=[];root.traverse(o=>{if(!o.isMesh)return;const pos=o.geometry.attributes.position,index=o.geometry.index,mat=Array.isArray(o.material)?o.material:[o.material],groups=o.geometry.groups.length?o.geometry.groups:[{start:0,count:index?.count??pos.count,materialIndex:0}];for(const group of groups){for(let i=group.start;i<group.start+group.count;i+=3){const tr=[0,1,2].map(k=>{const v=new T.Vector3().fromBufferAttribute(pos,index?index.getX(i+k):i+k).applyMatrix4(o.matrixWorld);return[v.x,v.z];});tris.push(tr);if(mat[group.materialIndex]?.name.startsWith('VR_Canopy'))glass.push(tr);}}});
  let half=0,z0=Infinity,z1=-Infinity;for(const tr of tris)for(const[x,z]of tr){half=Math.max(half,Math.abs(x));z0=Math.min(z0,z);z1=Math.max(z1,z);}const length=z1-z0,unit=length/192,w=2*Math.ceil(half/unit)+4,h=196,cols=2*Math.ceil(half/(length/42))+2,rows=44;

@@ -8,6 +8,7 @@ voidrunner-*.png
 !/assets/icons/voidrunner-*.png
 
 # Dev tooling — not part of the shipped game.
+.codex-attachments/
 .freebuff/
 screenshots/
 output/
@@ -22,6 +23,10 @@ obj_models/
 *.webp
 !assets/models/ships/liveries/*.webp
 !assets/models/turrets/liveries/*.webp
+!art/dock/*.webp
+!art/dock/equipment/*.webp
+!art/dock/hulls/*.webp
+!art/dock/arenas/*.webp
 !art/commodities/*.webp
 !art/outfitting/*.webp
 !art/locations/v4/*.webp

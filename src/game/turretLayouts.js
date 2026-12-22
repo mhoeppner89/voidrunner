@@ -9,6 +9,7 @@ export const TURRET_LAYOUTS = {
   torsas: [{size:'S',pedestal:0,hullHalfLength:8,position:[0,1.1000499521450506,0.12484796976909741],side:1,axis:1,forwardCone:0,label:'DORSAL DEFENSE'}],
   'concord-frigate': FRIGATE_MOUNTS,
   ...Object.fromEntries(Object.entries(TRAFFIC_HULLS).map(([id,spec])=>[id,spec.mounts])),
+  "iris": [],
   "talon": [],
   "wayfarer": [
     {

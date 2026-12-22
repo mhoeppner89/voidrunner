@@ -18,13 +18,13 @@ const bodyPoses = {
 };
 const portOffsets = {
     haven:[0,0,0], 'league-yard':[0,0,0], cinderfall:[280,50,-35],
-    'verdant-reserve':[1.4,7.2,-1.4], 'millpond-storage':[-14,15,-13],
+    'verdant-reserve':[1.4,8.6,-1.4], 'millpond-storage':[-2.261, 19.131, -14.796],
     'morrow-gardens':[1,8,10], 'saffron-orchard':[-7,9,7],
     'vireo-quarantine-annex':[-7,5,2], 'shorecall-clinic':[2.8,6,3],
     'lumen-promenade':[7,4,3], 'rivet-yard':[4.5,2.5,1.5], 'towline-exchange':[-7,7,3],
     'harrow-range-office':[4.2,5.6,-1], 'injector-bank':[-5.5,7.8,2],
-    'braidwater-locks':[39,9,3], 'common-tank-pier':[-8,8,-4],
-    'beacon-hold':[7,9,-5], 'reserve-collar':[-6,3.5,3], 'unmoored-assembly':[-6,4,3],
+    'braidwater-locks':[39,9,3], 'common-tank-pier':[5.449, 8.139, -6.933],
+    'beacon-hold':[7,9,-5], 'reserve-collar':[-2.992, 6.928, 0.552], 'unmoored-assembly':[-6,4,3],
 };
 const markets = {
     haven:{food:1.31, medicine:1.20, machinery:.85, luxuries:1.27},

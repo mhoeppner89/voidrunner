@@ -93,6 +93,12 @@ def bake(path):
     print(path, len(vertices), sum(bool(x) for x in output), flush=True)
 
 
-for folder in ['ships', 'capital', 'stations']:
-    for model in sorted((ROOT / folder).glob('*.glb')):
-        bake(model)
+import sys
+selection = sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
+if selection:
+    for model in selection:
+        bake(Path(model))
+else:
+    for folder in ['ships', 'capital', 'stations']:
+        for model in sorted((ROOT / folder).glob('*.glb')):
+            bake(model)

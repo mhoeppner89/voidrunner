@@ -5,7 +5,7 @@ import {createHash} from 'node:crypto';
 import {GLB_TOP_DOWN_PROFILES} from '../../src/game/shipProfiles.js';
 import {shipTopDownProfile,shipProfilePath} from '../../src/game/shipTopDownProfile.js';
 import {SHIPS} from '../../src/game/data.js';
-const variants=[...Object.values(SHIPS).filter(s=>s.npcOnly).map(s=>s.variant),'blade','speedster','legionary','andromeda','torsas','astra','kestrel','warden','demon','mule','scrapper','talon','prospector','lancer','atlas-freighter','concord-frigate','concord-battleship','concord-carrier','concord-cruiser','ironjaw','drover','caravan','rookery','skidbladnir','siege','picket','barge'];
+const variants=[...Object.values(SHIPS).filter(s=>s.npcOnly).map(s=>s.variant),'blade','speedster','legionary','andromeda','torsas','astra','kestrel','warden','demon','mule','scrapper','talon','iris','prospector','lancer','atlas-freighter','concord-frigate','concord-battleship','concord-carrier','concord-cruiser','ironjaw','drover','caravan','rookery','skidbladnir','siege','picket','barge'];
 test('all current hulls have their own finite vector schematic, including Blade and capitals',()=>{
  assert.deepEqual(Object.keys(GLB_TOP_DOWN_PROFILES).sort(),[...variants].sort());
  const paths=new Set();

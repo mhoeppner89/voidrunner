@@ -26,9 +26,11 @@ for(const [name,engine,device] of [['desktop',chromium,{viewport:{width:1440,hei
   await page.locator('[data-setting="tiltInvertPitch"]').check();assert.equal(await page.evaluate(()=>__VOID_PRIVATEER__.getRuntime().input.tiltInvertPitch),true);
   await page.screenshot({path:`${out}/${name}-controls.png`});
   await page.evaluate(()=>{const r=__VOID_PRIVATEER__.getRuntime();r.ui.hideOptions();r.ui.switchToTerminal('market');r.ui.openMarketPoint('equipment');});
-  await page.locator('.equipment-inventory').waitFor();
-  if(name!=='desktop')assert.equal(await page.locator('[data-inventory-tab]').isVisible(),false);
-  await page.locator('[data-inventory-action="tab"][data-tab="shop"]').click();assert.equal(await page.locator('.equipment-inventory').getAttribute('data-inventory-view'),'shop');
+  if(!await page.locator('.fitting-bay').isVisible())await page.locator('[data-inventory-action="bay"]').click();
+  await page.locator('.fitting-bay [data-tab="shop"]').click();
+  assert.equal(await page.locator('.equipment-inventory').getAttribute('data-inventory-view'),'shop');
+  assert.equal(await page.locator('.equipment-inventory select').count(),0);
+  await page.locator('[data-inventory-action="locker"]').click();
   await page.locator('[data-inventory-action="tab"][data-tab="storage"]').click();assert.equal(await page.locator('.equipment-inventory').getAttribute('data-inventory-view'),'storage');
   await page.screenshot({path:`${out}/${name}-equipment.png`});
   await page.evaluate(async()=>{const r=__VOID_PRIVATEER__.getRuntime(),T=await import('/vendor/three.module.min.js');r.ui.switchToTerminal('concourse');await r.launch();if(r.save.player.dockedAt)throw Error('Launch was blocked');const p=r.save.player,nav=r.hyperdriveDestination(),away=new T.Vector3().fromArray(p.position).sub(new T.Vector3().fromArray(nav.position)).normalize();p.rotation.splice(0,4,...new T.Quaternion().setFromUnitVectors(new T.Vector3(0,0,-1),away).toArray());r.toggleHyperdrive();if(r.autopilot)throw Error('Misaligned jump was not blocked');r.ui.updateHud(r.buildHudModel());});

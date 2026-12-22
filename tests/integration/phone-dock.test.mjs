@@ -93,7 +93,7 @@ function inventoryFixture(save, session) {
     ui.refreshDock=()=>{markup=renderEquipmentInventory(ui);};
     ui.actions={inventoryCommand:(...args)=>session.inventoryCommand(...args)};
     bindEquipmentInventory(ui);
-    const click=dataset=>handlers.click({target:{closest:()=>({dataset})}});
+    const click=dataset=>handlers.click({target:{closest:()=>({dataset,closest:selector=>selector==='.fitting-bay'&&ui.fittingBay})}});
     ui.refreshDock();
     return {ui,click,markup:()=>markup};
 }
@@ -154,18 +154,116 @@ test('equipment navigation names remote storage, hides empty sections and clears
   assert.doesNotMatch(markup(),/value="remote"|data-tab="remote"/,'no empty remote section');
   const remote=createEquipmentRecord('pulse-cannon',{id:'eq-remote-gun',location:{kind:'station',stationId:'vesper'}});p.inventory.items[remote.id]=remote;
   ui.refreshDock();assert.match(markup(),new RegExp(language==='de'?'Andere Stationen':'Other stations'));
-  click({inventoryMount:'wayfarer-drone-1'});click({inventoryAction:'close-detail'});
+  click({inventoryMount:'wayfarer-drone-1'});click({inventoryAction:'tab',tab:'shop'});
   assert.match(markup(),new RegExp('data-inventory-action="clear-mount"[^>]*>'+ (language==='de'?'Alle Teile':'All items')));
+  click({inventoryAction:'locker'});
+  assert.equal(ui.inventoryMountId,undefined);
   click({inventoryAction:'tab',tab:'remote'});
   assert.match(markup(),/data-inventory-id="eq-remote-gun"/,'drone mount filter cannot hide a remotely stored gun');
   assert.match(markup(),/<small>Vesper<\/small>/i,'each remote card names its station');
   assert.doesNotMatch(markup(),/data-inventory-action="clear-mount"/);
   click({inventoryId:remote.id});
   for(const action of ['install','sell','carry'])assert.doesNotMatch(markup(),new RegExp('data-inventory-action="'+action+'"'),'remote stock is read only');
+  click({inventoryAction:'tab',tab:'cargo'});click({inventoryMount:'wayfarer-drone-1'});
   click({inventoryAction:'tab',tab:'shop'});click({inventoryAction:'clear-mount'});
   assert.equal(ui.inventoryMountId,undefined);assert.match(markup(),/data-inventory-id="shop-pulse-cannon-1"/);
   p.dockedAt='vesper';ui.inventoryItemId=undefined;ui.inventoryTab='remote';ui.refreshDock();
   assert.doesNotMatch(markup(),/value="remote"|data-tab="remote"/);assert.match(markup(),/data-inventory-view="cargo"/);
  }
  setLanguage('en');
+});
+
+test('buy and fit only charges for a successful install and stores the displaced gun', () => {
+    const save = createNewSave(845);
+    const player = save.player;
+    player.credits = 70000;
+    player.dockedAt = 'helix';
+    normalizeEquipmentInventory(player);
+    const session = inventorySession(save);
+    const offer = {baseId:'gauss-cannon', tier:1};
+    const original = structuredClone(player);
+    assert.equal(session.inventoryCommand('buy-install', {...offer, mountId:'wayfarer-utility-0'}).ok, false);
+    assert.deepEqual(player, original);
+    const result = session.inventoryCommand('buy-install', {...offer, mountId:'wayfarer-gun-0'});
+    assert.equal(result.ok, true, result.code);
+    assert.equal(player.credits, 55000);
+    assert.equal(result.displacedId, original.outfitting.loadouts.wayfarer.guns[0]);
+    assert.equal(player.inventory.items[result.displacedId].location.kind, 'station');
+    assert.equal(equipmentBaseId(player.outfitting.loadouts.wayfarer.guns[0]), 'gauss-cannon');
+});
+
+test('fitting keeps the new gun selected and makes the old one accessible in storage', () => {
+    const save = createNewSave(846);
+    save.player.dockedAt = 'helix';
+    save.player.credits = 70000;
+    const {ui,click,markup} = inventoryFixture(save,inventorySession(save));
+    ui.fittingBay = true;
+    ui.refreshDock();
+    const mountId = 'wayfarer-gun-1';
+    const old = save.player.outfitting.loadouts.wayfarer.guns[1];
+    click({inventoryMount:mountId});
+    click({inventoryId:'shop-gauss-cannon-1'});
+    assert.match(markup(), /data-inventory-action="buy-install"/);
+    click({inventoryAction:'inspect'});
+    assert.match(markup(), /inventory-comparison/);
+    click({inventoryAction:'close-detail'});
+    assert.equal(ui.inventoryMountId,mountId);
+    assert.equal(ui.inventoryItemId,'shop-gauss-cannon-1');
+    assert.match(markup(), /class="fitting-bay/);
+    click({inventoryAction:'buy-install',baseId:'gauss-cannon',tier:'1',mountId});
+    const fitted = save.player.outfitting.loadouts.wayfarer.guns[1];
+    assert.notEqual(fitted,old);
+    assert.ok(markup().includes('data-item-id="'+fitted+'" aria-pressed="true"'));
+    assert.doesNotMatch(markup(), /<select|data-inventory-action="(buy-install|install|remove)"/);
+    click({inventoryAction:'locker'});
+    assert.equal(ui.inventoryItemId,old);
+    assert.equal(ui.inventoryTab,'storage');
+    assert.match(markup(), /data-inventory-action="sell"/);
+    assert.equal(save.player.credits,55000);
+});
+
+test('locker follows a spare between the hold and station and asks before replacing a gun',()=>{
+    const save=createNewSave(847),p=save.player;
+    p.dockedAt='helix';
+    const spare=createEquipmentRecord('gauss-cannon',{id:'eq-spare',location:{kind:'station',stationId:'helix'}});
+    p.inventory.items[spare.id]=spare;
+    const {ui,click,markup}=inventoryFixture(save,inventorySession(save));
+    click({inventoryAction:'locker'});
+    assert.match(markup(),/data-tab="cargo"/);
+    assert.match(markup(),/data-tab="storage"/);
+    assert.doesNotMatch(markup(),/<select|data-inventory-id="shop-|data-inventory-action="install"/);
+    assert.match(markup(),/class="inventory-mount-picker/);
+    for(const [action,tab] of [['carry','cargo'],['store','storage']]){
+        click({inventoryAction:action,itemId:spare.id});
+        assert.equal(ui.inventoryTab,tab);
+        assert.equal(ui.inventoryItemId,spare.id);
+        assert.match(markup(),/data-inventory-id="eq-spare"/);
+    }
+    const original=p.outfitting.loadouts.wayfarer.guns[1];
+    click({inventoryAction:'fit-mount',mountId:'wayfarer-gun-1'});
+    assert.match(markup(),/data-inventory-action="install"/);
+    assert.equal(p.outfitting.loadouts.wayfarer.guns[1],original);
+    click({inventoryAction:'install',mountId:'wayfarer-gun-1',itemId:spare.id});
+    assert.equal(ui.inventoryTab,'cargo');
+    assert.match(markup(),/data-inventory-mount="wayfarer-gun-1" aria-pressed="true"/);
+    assert.equal(p.inventory.items[original].location.kind,'station');
+});
+
+test('scanned wreck contents can be inspected without offering actions on uncollected goods',()=>{
+    const save=createNewSave(848),p=save.player;
+    p.dockedAt=undefined;
+    p.currentTargetId='salvage';
+    const item=createEquipmentRecord('gauss-cannon',{id:'eq-wreck'});
+    save.world.combatWrecks={salvage:{scanned:false,contents:[{kind:'item',item},{kind:'cargo',commodity:'scrap',quantity:3}]}};
+    const ui={save,inventoryTab:'loot'};
+    assert.doesNotMatch(renderEquipmentInventory(ui),/eq-wreck|data-freight=/);
+    save.world.combatWrecks.salvage.scanned=true;
+    for(const key of [undefined,'wreck-1']){
+        ui.inventoryFreight=key;
+        const markup=renderEquipmentInventory(ui);
+        assert.match(markup,/data-inventory-id="eq-wreck"/);
+        assert.match(markup,/data-freight="wreck-1"/);
+        assert.match(markup,key?/data-freight="wreck-1" aria-pressed="true"/:/inventory-detail-art/);
+        assert.doesNotMatch(markup,/data-inventory-action="(keep|install|sell|jettison|jettison-cargo)"/);
+    }
 });

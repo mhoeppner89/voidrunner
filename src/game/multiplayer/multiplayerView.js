@@ -3,7 +3,7 @@ import { runShipTotals } from '../equipmentStatPresentation.js';
 import { SHIPS } from '../data.js';
 import { hullCardMaxima, renderHullCard } from '../hullCardView.js';
 import { getLanguage, t } from '../i18n.js';
-import { equipmentIcon } from '../itemIcons.js';
+import { equipmentIcon, dockEquipmentIcon } from '../itemIcons.js';
 import { OUTFIT_ITEMS } from '../outfitting.js';
 import { formatCredits } from '../random.js';
 import { BOT_CHARACTERS, BOT_DIFFICULTIES, BOT_DIFFICULTY_LABELS } from './botProfiles.js';
@@ -13,9 +13,7 @@ import { MULTIPLAYER_STARTER_IDS } from './pilotFitting.js';
 const html = value => String(value ?? '').replace(/[&<>"']/g, char => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 })[char]);
-const selected = (actual, choice) => actual === choice ? ' selected' : '';
 const unavailable = condition => condition ? ' disabled' : '';
-const option = (value, label, current) => `<option value="${html(value)}"${selected(current, value)}>${html(label)}</option>`;
 const button = (action, label, { primary = false, disabled = false } = {}) => `<button type="button" data-match-action="${action}" class="match-button${primary ? ' match-primary' : ''}"${unavailable(disabled)}>${html(label)}</button>`;
 const back = label => `<button type="button" class="match-button" data-ui-command="multiplayer-back">${html(label)}</button>`;
 const literal = label => html(t(label));
@@ -33,40 +31,79 @@ export function matchClock(seconds = 0) {
 
 const teamLabel = team => team === 'red' ? t('Red team') : t('Blue team');
 
-function roster(state, localId, score = false) {
+// Short lists turn in place. The longer arena list opens the full chart.
+function dial(key, label, value, options, { id, disabled = false, compact = false } = {}) {
+    const index = options.findIndex(([v]) => v === value);
+    const current = options[index]?.[1] ?? t('Choose team');
+    const next = options[(index + 1) % options.length][0];
+    return `<button type="button" class="match-dial" data-match-setting="${key}" value="${html(value)}"
+        ${id ? `data-match-id="${html(id)}"` : ''} data-setting-next="${html(next)}"
+        aria-label="${html(label + ' · ' + current)}"${unavailable(disabled)}>
+        ${compact ? '' : `<small>${html(label)}</small>`}<b>${html(current)}</b></button>`;
+}
+
+const hullArt = id => Object.hasOwn(SHIPS, id) && globalThis.navigator?.onLine !== false
+    ? `<img class="match-ship" src="./art/dock/hulls/${html(id)}.webp" alt="">` : '';
+const hardware = (item, cls) => (globalThis.navigator?.onLine === false ? equipmentIcon : dockEquipmentIcon)(item, cls);
+
+function roster(model, score = false) {
+    const { state, localId, host } = model;
     const rows = score ? state.standings.players : state.players;
+    const teams = state.settings.mode === 'teams';
     const header = score ? `<th>${literal('Kills')}</th><th>${literal('Deaths')}</th><th>${literal('Points')}</th>`
-        : `<th>${literal('Loadout')}</th><th>${literal('Points per kill')}</th>`;
+        : `<th>${literal('Loadout')}</th><th>${literal('pts / kill')}</th>`;
     const body = rows.map(pilot => {
-        const suffix = pilot.bot ? `${t('Bot')} · ${t(BOT_DIFFICULTY_LABELS[pilot.bot.difficulty])}`
+        const editBot = !score && host && pilot.bot;
+        const suffix = pilot.bot ? editBot ? t(BOT_CHARACTERS[pilot.bot.characterId].style)
+            : t('Bot') + ' · ' + t(BOT_DIFFICULTY_LABELS[pilot.bot.difficulty])
             : pilot.id === localId ? t('You') : pilot.id === state.hostId ? t('Host') : '';
         const name = `<td><b>${html(pilot.name)}</b>${suffix ? ` <small>${html(suffix)}</small>` : ''}${pilot.connected ? '' : ` <small>${literal('Left')}</small>`}</td>`;
-        const team = state.settings.mode === 'teams'
-            ? `<td class="match-team ${html(pilot.team)}">${pilot.team ? html(teamLabel(pilot.team)) : '—'}</td>` : '';
-        const hull = `<td>${html(SHIPS[pilot.shipId]?.name)}</td>`;
-        const status = `<td class="${pilot.starterReady ? 'match-ready' : ''}">${literal(pilot.starterReady ? 'Ready' : 'Unconfirmed')}</td>`;
-        return `<tr>${name}${team}${hull}${score ? `<td>${html(pilot.kills)}</td><td>${html(pilot.deaths)}</td><td><strong>${html(pilot.score)}</strong></td>` : `${status}<td>${html(pilot.pointsPerKill)}</td>`}</tr>`;
+        let team = '';
+        if (teams) {
+            const canAssign = !score && (editBot || pilot.id === localId);
+            const choices = ['red', 'blue'].filter(color => pilot.team === color || rows.filter(p => p.connected && p.team === color).length < 2);
+            const teamKey = canAssign && choices.length ? dial(editBot ? 'bot-team' : 'team', t('{name} team', { name: pilot.name }),
+                pilot.team ?? '', [...choices.map(color => [color, teamLabel(color)]), ['', t('Choose team')]], { id: pilot.id, compact: true })
+                : pilot.team ? html(teamLabel(pilot.team)) : '—';
+            team = `<td class="match-team ${html(pilot.team)}">${teamKey}</td>`;
+        }
+        const hull = `<td class="match-pilot-hull">${hullArt(pilot.shipId)}<span>${html(SHIPS[pilot.shipId]?.name)}</span></td>`;
+        const controls = editBot ? dial('bot-difficulty', t('{name} difficulty', {name:pilot.name}), pilot.bot.difficulty,
+            BOT_DIFFICULTIES.map(v => [v, t(BOT_DIFFICULTY_LABELS[v])]), {id:pilot.id,compact:true}) :
+            literal(pilot.starterReady ? 'Ready' : 'Unconfirmed');
+        const remove = editBot ? `<button type="button" class="match-remove" data-match-action="remove-bot" data-match-id="${html(pilot.id)}" aria-label="${html(t('Remove {name}', {name:pilot.name}))}">×</button>` : '';
+        const status = `<td class="${pilot.starterReady ? 'match-ready' : ''}">${controls}</td><td>${html(pilot.pointsPerKill)}${remove}</td>`;
+        return `<tr>${name}${team}${hull}${score ? `<td>${html(pilot.kills)}</td><td>${html(pilot.deaths)}</td><td><strong>${html(pilot.score)}</strong></td>` : status}</tr>`;
     }).join('');
-    const teams = score && state.standings.teams.length ? `<div class="match-team-totals">${state.standings.teams.map(team =>
+    const totals = score && state.standings.teams.length ? `<div class="match-team-totals">${state.standings.teams.map(team =>
         `<span class="match-team ${html(team.id)}">${html(teamLabel(team.id))} <b>${html(team.score)}</b></span>`).join('')}</div>` : '';
-    return `${teams}<table class="match-table"><thead><tr><th>${literal('Pilot')}</th>${state.settings.mode === 'teams' ? `<th>${literal('Team')}</th>` : ''}<th>${literal('Hull')}</th>${header}</tr></thead><tbody>${body}</tbody></table>`;
+    return `${totals}<table class="match-table"><thead><tr><th>${literal('Pilot')}</th>${teams ? `<th>${literal('Team')}</th>` : ''}<th>${literal('Hull')}</th>${header}</tr></thead><tbody>${body}</tbody></table>`;
+}
+
+function sitePlate(id, attrs) {
+    const site = ARENA_SITES[id];
+    return `<button type="button" class="match-site" ${attrs} style="background-image:url('./art/dock/arenas/${html(id)}.webp')">
+        <span><small>${literal(site.place)}</small><b>${literal(site.name)}</b></span></button>`;
+}
+
+function siteChart(model) {
+    const active = model.state.settings.siteId;
+    return {
+        title: t('Choose an arena'),
+        body: `<div class="match-site-list">${Object.keys(ARENA_SITES).map(id => sitePlate(id,
+            `data-setting-value="${html(id)}" aria-pressed="${id === active}" title="${literal(ARENA_SITES[id].tip)}"`)).join('')}</div>`,
+        footer: back(t('Back to lobby')),
+    };
 }
 
 function settings(model) {
-    const value = model.state.settings;
+    const { mode, siteId, durationMinutes, friendlyFire } = model.state.settings;
+    const lock = { disabled: !model.host };
     return `<div class="match-settings">
-        <label>${literal('Mode')}<select data-match-setting="mode"${unavailable(!model.host)}>
-            ${option('ffa', t('Free-for-all'), value.mode)}${option('teams', t('Team deathmatch'), value.mode)}
-        </select></label>
-        <label>${literal('Arena')}<select data-match-setting="siteId"${unavailable(!model.host)}>
-            ${Object.entries(ARENA_SITES).map(([id, site]) => option(id, t(site.name), value.siteId)).join('')}
-        </select></label>
-        <label>${literal('Round length')}<select data-match-setting="durationMinutes"${unavailable(!model.host)}>
-            ${[5, 10].map(minutes => option(minutes, t('{minutes} min', { minutes }), value.durationMinutes)).join('')}
-        </select></label>
-        <label>${literal('Friendly fire')}<select data-match-setting="friendlyFire"${unavailable(!model.host || value.mode !== 'teams')}>
-            ${value.mode === 'teams' ? option(false, t('Off'), value.friendlyFire) + option(true, t('On'), value.friendlyFire) : '<option>—</option>'}
-        </select></label>
+        ${sitePlate(siteId, `data-match-setting="siteId" value="${html(siteId)}" aria-label="${literal('Choose an arena')} · ${literal(ARENA_SITES[siteId].name)}"${unavailable(!model.host)}`)}
+        ${dial('mode', t('Mode'), mode, [['ffa',t('Free-for-all')],['teams',t('Team deathmatch')]],lock)}
+        ${dial('durationMinutes', t('Round length'), durationMinutes, [5,10].map(minutes => [minutes,t('{minutes} min',{minutes})]),lock)}
+        ${mode === 'teams' ? dial('friendlyFire', t('Friendly fire'), friendlyFire, [[false,t('Off')],[true,t('On')]],lock) : ''}
     </div>`;
 }
 
@@ -106,29 +143,14 @@ function invitation(model) {
 }
 
 function botControls(model, teamMode) {
-    if (!model.host) return '';
-    const bots = model.state.players.filter(pilot => pilot.bot);
-    const available = Object.entries(BOT_CHARACTERS).filter(([id]) => !bots.some(pilot => pilot.bot.characterId === id));
-    const character = available.some(([id]) => id === model.botCharacter) ? model.botCharacter : available[0]?.[0];
-    const add = available.length ? `<div class="match-bot-add">
-        <select aria-label="${literal('Bot character')}" data-match-setting="bot-character"${unavailable(model.state.players.length >= 4)}>
-            ${available.map(([id, profile]) => option(id, `${profile.name} · ${t(profile.style)}`, character)).join('')}
-        </select>${button('add-bot', t('Add bot'), { disabled: model.state.players.length >= 4 || model.busy })}
-    </div>` : '';
-    const rows = bots.map(pilot => {
-        const id = html(pilot.id);
-        const profile = BOT_CHARACTERS[pilot.bot.characterId];
-        return `<div class="match-bot-row${teamMode ? ' has-team' : ''}"><span><b>${html(pilot.name)}</b><small>${literal(profile.style)}</small></span>
-            <select aria-label="${html(t('{name} difficulty', { name: pilot.name }))}" data-match-setting="bot-difficulty" data-match-id="${id}">
-                ${BOT_DIFFICULTIES.map(value => option(value, t(BOT_DIFFICULTY_LABELS[value]), pilot.bot.difficulty)).join('')}
-            </select>
-            ${teamMode ? `<select aria-label="${html(t('{name} team', { name: pilot.name }))}" data-match-setting="bot-team" data-match-id="${id}">
-                ${option('', t('Choose team'), pilot.team ?? '')}${option('red', teamLabel('red'), pilot.team)}${option('blue', teamLabel('blue'), pilot.team)}
-            </select>` : ''}
-            <button type="button" class="match-button" data-match-action="remove-bot" data-match-id="${id}" aria-label="${html(t('Remove {name}', { name: pilot.name }))}">${literal('Remove bot')}</button></div>`;
-    }).join('');
-    const fill = teamMode && model.state.players.length < 4 ? button('fill-bots', t('Fill teams with bots'), { disabled: model.busy }) : '';
-    return `<section class="match-bots" aria-label="${literal('Bots')}"><div class="match-nearby-heading"><h3>${literal('Bots')}</h3>${fill}</div>${rows}${add}</section>`;
+    const { players } = model.state;
+    if (!model.host || players.length >= 4) return '';
+    const available = Object.entries(BOT_CHARACTERS).filter(([id]) => !players.some(p => p.bot?.characterId === id));
+    const fill = teamMode ? button('fill-bots', t('Fill teams with bots'), { disabled: model.busy }) : '';
+    const add = available.map(([id, profile]) => `<button type="button" data-match-action="add-bot" data-match-id="${id}"
+        aria-label="${literal('Add bot')} · ${html(profile.name)} · ${literal(profile.style)}"${unavailable(model.busy)}>
+        ${hullArt(profile.starterShipId)}<span>+ ${html(profile.name)}<small>${literal(profile.style)}</small></span></button>`).join('');
+    return `<section class="match-bots" aria-label="${literal('Add bot')}">${add}${fill}</section>`;
 }
 
 function lobby(model) {
@@ -138,12 +160,9 @@ function lobby(model) {
     const start = button('start', t('Start round'), { primary: ready, disabled: !ready || model.busy });
     return {
         title: t(model.localOnly ? 'Play vs bots' : 'Multiplayer lobby'),
-        body: `${model.native ? invitation(model) : roomCode(model)}${settings(model)}${roster(model.state, model.localId)}
-            <div class="match-settings match-fit">
-                ${teamMode ? `<label>${literal('Your team')}<select data-match-setting="team">
-                    ${option('', t('Choose team'), model.pilot?.team ?? '')}${option('red', teamLabel('red'), model.pilot?.team)}${option('blue', teamLabel('blue'), model.pilot?.team)}
-                </select></label>` : ''}
-            </div>${botControls(model, teamMode)}${model.native ? '' : invitation(model)}`,
+        body: `${model.native ? invitation(model) : roomCode(model)}
+            <div class="battle-board">${settings(model)}<div class="match-roster">${roster(model)}${botControls(model, teamMode)}</div></div>
+            ${model.native ? '' : invitation(model)}`,
         footer: `${back(t('Leave room'))}${loadout}${model.host ? start : ''}`,
         hint: ready ? '' : model.state.hasEnoughPilots
             ? t(model.pilot.starterReady ? 'Waiting for every pilot to confirm their loadout.' : 'Choose and confirm your loadout to get ready.')
@@ -181,7 +200,7 @@ function startingLoadout(model) {
             const active = fit[slot][0] === id;
             const name = id ? t(item.name) : t('No module');
             const note = index === 0 ? t('Stock fit') : t(gearNote[id]);
-            const image = item ? equipmentIcon(item, 'match-gear-image') : '<span class="match-gear-empty" aria-hidden="true">—</span>';
+            const image = item ? hardware(item, 'match-gear-image') : '<span class="match-gear-empty" aria-hidden="true">—</span>';
             return `<button type="button" class="match-gear-option" aria-pressed="${active}" data-match-action="starter-gear" data-match-slot="${slot}" data-match-id="${index ? html(id) : ''}">
                 <span class="match-gear-icon" aria-hidden="true">${image}</span><span><b>${html(name)}</b><small>${html(note)}</small></span>
             </button>`;
@@ -207,17 +226,17 @@ function joining(model) {
     };
     return {
         title: t('Join multiplayer'),
-        body: `<label class="match-field">${literal('Pilot name')}<input data-match-field="name" maxlength="24" autocomplete="nickname" value="${html(model.name)}"></label>
+        body: `<div class="match-welcome match-join"><div class="sortie-scene" aria-hidden="true">${hullArt('lancer')}</div><div><label class="match-field">${literal('Pilot name')}<input data-match-field="name" maxlength="24" autocomplete="nickname" value="${html(model.name)}"></label>
         ${model.roomToken ? `<p>${literal('Open this room while connected to the host’s Wi-Fi.')}</p>`
         : `<label class="match-field">${literal('Room code or invite code')}<input data-match-field="invite" class="match-code-input" inputmode="numeric" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="0000 / VR1.…" value="${html(model.joinCode)}"></label>
-        <p>${literal('Paste the invite code from the host’s app or browser. You can also use a room link or four-digit code.')}</p>`}`,
+        <p>${literal('Paste the invite code from the host’s app or browser. You can also use a room link or four-digit code.')}</p>`}</div></div>`,
         footer: `${back(t('Back'))}${button('join-code', t(model.roomToken ? 'Join room' : 'Connect'), { primary: true, disabled: model.busy })}`,
     };
 }
 
 function shop(model) {
     const { pilot, shop } = model;
-    const hulls = (shop?.hulls ?? []).map(hull => `<li class="match-shop-row"><span><b>${html(hull.name)}</b><small>${literal('Tier')} ${html(hull.tier)} · ${html(formatCredits(hull.price))}</small></span>
+    const hulls = (shop?.hulls ?? []).map(hull => `<li class="match-shop-row">${hullArt(hull.id)}<span><b>${html(hull.name)}</b><small>${literal('Tier')} ${html(hull.tier)} · ${html(formatCredits(hull.price))}</small></span>
         <button type="button" class="match-button" data-match-action="buy-hull" data-match-id="${html(hull.id)}"${unavailable(!hull.affordable || hull.id === pilot.shipId)}>${hull.id === pilot.shipId ? literal('Current') : `+${html(hull.pointsPerKill)} ${literal('pts / kill')}`}</button></li>`).join('');
     const groups = new Map();
     for (const item of shop?.equipment ?? []) {
@@ -225,16 +244,16 @@ function shop(model) {
         entries.push(item);
         groups.set(item.category, entries);
     }
-    const equipment = [...groups].map(([category, items]) => `<details data-match-details="gear-${html(category)}"><summary>${literal(category[0].toUpperCase() + category.slice(1))}</summary>
-        <ul class="match-shop-list">${items.map(item => `<li class="match-shop-row"><span><b>${html(t(item.name))}</b><small>${item.spares ? literal('Owned spare') : html(formatCredits(item.price))}</small></span>
+    const equipment = [...groups].map(([category, items]) => `<details data-match-details="gear-${html(category)}"><summary>${hardware(OUTFIT_ITEMS[items[0].id], 'match-gear-image')}${literal(category[0].toUpperCase() + category.slice(1))}</summary>
+        <ul class="match-shop-list">${items.map(item => `<li class="match-shop-row">${hardware(OUTFIT_ITEMS[item.id], 'match-gear-image')}<span><b>${html(t(item.name))} ${['','I','II','III'][item.tier]}</b><small>${item.spares ? literal('Owned spare') : html(formatCredits(item.price))}</small></span>
         <div class="match-shop-slots">${item.slots.map(slot =>
             `<button type="button" class="match-button" data-match-action="buy-equipment" data-match-id="${html(item.id)}" data-match-slot="${html(slot.slot)}" data-match-index="${html(slot.index)}"${unavailable(!item.affordable || slot.itemId === item.id)}>${literal('Slot')} ${Number(slot.index) + 1} · +${html(slot.pointsPerKill)} ${literal('pts / kill')}</button>`).join('')}</div></li>`).join('')}</ul>
     </details>`).join('');
     return {
         title: t('Refit before relaunch'),
         body: `<div class="match-bank"><b>${html(formatCredits(pilot.credits))}</b><span>${html(SHIPS[pilot.shipId]?.name)} · ${literal('Tier')} ${html(SHIPS[pilot.shipId]?.tier)}</span><span>+${html(pilot.pointsPerKill)} ${literal('pts / kill')}</span></div>
-        <details data-match-details="hulls"><summary>${literal('Ships')}</summary><ul class="match-shop-list">${hulls}</ul></details>
-        ${equipment}${roster(model.state, model.localId, true)}`,
+        <div class="match-refit"><details data-match-details="hulls"><summary>${hullArt(pilot.shipId)}${literal('Ships')}</summary><ul class="match-shop-list">${hulls}</ul></details>
+        ${equipment}</div>${roster(model, true)}`,
         footer: `${back(t('Leave room'))}${button('respawn', t('Relaunch'), { primary: true, disabled: model.busy })}`,
     };
 }
@@ -248,7 +267,7 @@ function scores(model, ended) {
     const winner = winners.length > 1 ? t('Tie · {names}', { names: winners.join(' / ') }) : t('Winner · {name}', { name: winners[0] ?? '—' });
     return {
         title,
-        body: `<p class="match-result">${html(ended ? winner : t('{time} remaining', { time: matchClock(model.remainingSeconds) }))}</p>${roster(state, model.localId, true)}`,
+        body: `<p class="match-result">${html(ended ? winner : t('{time} remaining', { time: matchClock(model.remainingSeconds) }))}</p>${roster(model, true)}`,
         footer: `${ended ? back(t('Leave room')) : button('leave', t('Leave room'))}${ended ? model.host ? button('rematch', t('Return to lobby'), { primary: true }) : '' : back(t('Resume flight'))}`,
         hint: ended && !model.host ? t('Waiting for the host to return to the lobby.') : '',
     };
@@ -269,12 +288,14 @@ export class MultiplayerView {
         this.ui = ui;
         this.panel = ui.root.querySelector('#multiplayer-panel');
         this.panel.addEventListener('click', event => {
+            const setting = event.target.closest('[data-match-setting], [data-setting-value]');
+            if (setting && !setting.disabled) {
+                if (setting.dataset.matchSetting === 'siteId') return action('open-sites');
+                return action('setting', { key: setting.dataset.matchSetting ?? 'siteId',
+                    value: setting.dataset.settingValue ?? setting.dataset.settingNext, id: setting.dataset.matchId });
+            }
             const control = event.target.closest('[data-match-action]');
             if (control && !control.disabled) action(control.dataset.matchAction, control.dataset);
-        });
-        this.panel.addEventListener('change', event => {
-            const field = event.target;
-            if (field.dataset.matchSetting) action('setting', { key: field.dataset.matchSetting, value: field.value, id: field.dataset.matchId });
         });
         this.panel.addEventListener('input', event => {
             const field = event.target;
@@ -288,13 +309,13 @@ export class MultiplayerView {
         if (screen === 'welcome') {
             view = {
                 title: t('Multiplayer'),
-                body: `<p>${literal('Play against bots or with up to three friends on the same Wi-Fi.')}</p>
+                body: `<div class="match-welcome"><div class="sortie-scene" aria-hidden="true">${hullArt('blade')}${hullArt('talon')}</div><div><p>${literal('Play against bots or with up to three friends on the same Wi-Fi.')}</p>
                     <label class="match-field">${literal('Pilot name')}<input data-match-field="name" maxlength="24" autocomplete="nickname" value="${html(model.name)}"></label>
-                    ${model.native ? nearbyRooms(model) : ''}`,
+                    ${model.native ? nearbyRooms(model) : ''}</div></div>`,
                 footer: `${back(t('Back'))}${model.native ? '' : button('show-join', t('Join'))}${button('host', t('Host room'))}${button('solo-bots', t('Play vs bots'), { primary: true })}`,
             };
         } else if (screen === 'join') view = joining(model);
-        else if (screen === 'lobby') view = lobby(model);
+        else if (screen === 'lobby') view = model.pickingSite ? siteChart(model) : lobby(model);
         else if (screen === 'loadout') view = startingLoadout(model);
         else if (screen === 'shop') view = shop(model);
         else if (screen === 'score' || screen === 'ended') view = scores(model, screen === 'ended');
@@ -311,6 +332,9 @@ export class MultiplayerView {
         const openDetails = [...this.panel.querySelectorAll('details[open]')].map(item => item.dataset.matchDetails);
         const closeDetails = [...this.panel.querySelectorAll('details:not([open])')].map(item => item.dataset.matchDetails);
         const previous = this.panel.dataset.screen;
+        const chart = screen === 'lobby' && Boolean(model.pickingSite);
+        const changingChart = (this.panel.dataset.chart === 'true') !== chart;
+        this.panel.dataset.chart = String(chart);
         const previousStage = this.panel.dataset.loadoutStage;
         const focus = document.activeElement;
         const keepNameFocus = previous === screen && focus?.matches('[data-match-field="name"]') && this.panel.contains(focus);
@@ -328,13 +352,18 @@ export class MultiplayerView {
         </article>`;
         this.panel.classList.remove('is-hidden');
         this.ui.root.querySelector('#title-screen').inert = true;
-        if (previous !== screen || previousStage !== this.panel.dataset.loadoutStage) this.panel.querySelector('h2').focus({ preventScroll: true });
+        if (changingChart && screen === 'lobby') {
+            const target = this.panel.querySelector(model.pickingSite ? '[data-setting-value][aria-pressed=true]' : '[data-match-setting=siteId]');
+            target?.focus({preventScroll:true});
+            target?.scrollIntoView({block:'nearest'});
+        } else if (previous !== screen || previousStage !== this.panel.dataset.loadoutStage) this.panel.querySelector('h2').focus({ preventScroll: true });
         else {
-            this.panel.querySelector('.match-scroll').scrollTop = scroll;
             for (const details of this.panel.querySelectorAll('details')) {
                 if (openDetails.includes(details.dataset.matchDetails)) details.open = true;
                 else if (closeDetails.includes(details.dataset.matchDetails) && details.dataset.matchDetails !== 'manual') details.open = false;
             }
+            // Expanded refit lists can be much taller than the category grid.
+            this.panel.querySelector('.match-scroll').scrollTop = scroll;
             if (selection) {
                 const input = this.panel.querySelector('[data-match-field="name"]');
                 input?.focus({ preventScroll: true });

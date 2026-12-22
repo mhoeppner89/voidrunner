@@ -43,8 +43,8 @@ for(const [name,engine,device] of profiles){
   // A full fit must show a replacement choice and never overwrite equipment implicitly.
   await page.evaluate(async()=>{const r=__VOID_PRIVATEER__.getRuntime(),m=await import('/src/game/equipmentInventory.js');for(const slot of m.inventoryMounts(r.save.player.shipId).filter(s=>s.key==='utility'))if(!m.mountItemId(r.save.player.outfitting.loadouts[r.save.player.shipId],slot)){const item=m.createEquipmentRecord('recovery-shield',{location:{kind:'station',stationId:'vesper'}});r.save.player.inventory.items[item.id]=item;const result=m.equipmentAction(r.save.player,'install',{id:item.id,mountId:slot.mount.id});if(!result.ok)throw Error(result.code);}
    const spare=m.createEquipmentRecord('sustained-reactor',{location:{kind:'station',stationId:'vesper'}});r.save.player.inventory.items[spare.id]=spare;r.ui.inventoryItemId=spare.id;r.ui.inventoryMountId=undefined;r.ui.inventoryFitExplicit=false;r.ui.inventoryTab='storage';r.ui.renderDock();});
-  assert.equal(await page.locator('[data-inventory-action="install"]').count(),0);assert.ok(await page.locator('.inventory-mount-picker').getAttribute('open')!==null);
-  await page.locator('[data-inventory-action="fit-mount"]').first().click();await page.locator('[data-inventory-action="install"]').waitFor();
+  assert.equal(await page.locator('[data-inventory-action="install"]').count(),0);assert.equal(await page.locator('.inventory-mount-picker').getAttribute('open'),null);
+  await page.locator('.inventory-mount-picker summary').click();await page.locator('[data-inventory-action="fit-mount"]').first().click();await page.locator('[data-inventory-action="install"]').waitFor();
   await page.screenshot({path:`${out}/${name}-replacement.png`});
   // Deterministic live-state checks: elapsed time alone cannot advance a flight task.
   const coaching=await page.evaluate(async()=>{const r=__VOID_PRIVATEER__.getRuntime(),q=r.save.quests.find(q=>q.id==='the-spare-key'),{LOCATIONS,hyperdriveArrivalRadius}=await import('/src/game/data.js'),v=LOCATIONS.vesper,p=r.save.player;

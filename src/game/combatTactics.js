@@ -20,7 +20,7 @@ export function combatProfile(ship) {
     if (ship.combatFit) return ship.combatFit.profile;
     const variant = ship.variant;
     if (variant === 'lancer' || (!variant && ship.role === 'bounty')) return PROFILES.gunship;
-    if (variant === 'kestrel' || (!variant && ship.role === 'escort')) return PROFILES.interceptor;
+    if (variant === 'kestrel' || variant === 'iris' || (!variant && ship.role === 'escort')) return PROFILES.interceptor;
     if (variant === 'talon' || variant === 'scrapper' || variant === 'warden' || (!variant && (ship.role === 'pirate' || ship.role === 'patrol'))) return PROFILES.fighter;
     return undefined;
 }

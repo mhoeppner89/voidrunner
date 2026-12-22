@@ -23,9 +23,17 @@ let multiplayer;
 let multiplayerLoading;
 let retiredCareer = false;
 let cachedSave = loadGame(() => { retiredCareer = true; });
-const loadGameSession = () => {
-    gameSessionModulePromise ??= import('./game/game.js');
-    return gameSessionModulePromise;
+const loadGameSession = async () => {
+    // Let a slow first download finish. A stalled request still needs a way out.
+    const retry = host.querySelector('#loading-retry');
+    const timer = setTimeout(() => { retry.hidden = false; }, 20000);
+    try {
+        gameSessionModulePromise ??= import('./game/game.js');
+        return await gameSessionModulePromise;
+    } finally {
+        clearTimeout(timer);
+        retry.hidden = true;
+    }
 };
 const nextPaint = () => new Promise((resolve) => {
     if (document.hidden) { resolve(); return; }

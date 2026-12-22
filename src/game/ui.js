@@ -1245,7 +1245,7 @@ const radarWarpFraction = (fraction, combat, scan, scanDisplay = 0.7, combatDisp
     return scanDisplay + (fraction - scan) * ((1 - scanDisplay) / (1 - scan));
 };
 
-const GAME_VERSION = '0.8.2tv';
+const GAME_VERSION = '0.8.2tw';
 const shipRoleLabel = role => ({allrounder:'All-rounder',industrial:'Industrial freighter',interceptor:'Interceptor',fighter:'Fighter',bomber:'Bomber',transport:'Transport'}[role] ?? role);
 // Local art review flags. `dev-dock` opens any concourse directly and
 // `dev-ship` selects the initial hull, so visual checks do not require a
@@ -1752,7 +1752,6 @@ export class GameUI {
     missionMobileDetail = false;
     // Phones show the commodity catalog or one trade ticket, never both. The
     // wide layout keeps its two columns; the flag only drives the CSS split.
-    marketMobileDetail = false;
     titleVisible = true;
     hasCareerSave = false;
     newCareerConfirm = false;
@@ -2193,30 +2192,28 @@ export class GameUI {
         </section>
 
         <section id="title-screen" class="title-screen">
-          <div class="title-stars"></div>
-          <div class="title-cockpit-frame" aria-hidden="true"></div>
+          <img class="title-vista" src="./art/sky/pale-rings.webp" alt="" fetchpriority="high">
           <div class="title-card">
-            <div class="title-utilities" role="group">
-              <span class="title-version">v${GAME_VERSION}</span>
-              <button class="title-lang-button" data-ui-command="toggle-language" aria-label="${t('Switch language')}" title="${getLanguage() === 'de' ? 'English' : 'Deutsch'}">${getLanguage() === 'de' ? '🇬🇧' : '🇩🇪'}</button>
-              <button data-fullscreen-control class="title-fullscreen-button" data-ui-command="toggle-fullscreen" aria-label="${t('Toggle fullscreen')}">⛶</button>
-            </div>
-            <h1>VOID<br><b>RUNNER</b></h1>
-            <p>${t('Make your name.')}</p>
-            <div id="title-startup-error" class="title-startup-error is-hidden" role="alert"><span>${t('The game could not start. Check your connection and reload the page.')}</span> <button type="button" data-ui-command="reload-page">${t('RELOAD')}</button></div>
+            <h1><img src="./art/sky/wild-wild-space.webp" width="620" height="280" alt="Wild Wild Space"></h1>
             <div class="title-actions">
-              <button class="primary" data-ui-command="resume">${t('RESUME FLIGHT')}</button>
+              <button hidden data-ui-command="resume">${t('RESUME CAREER')}</button>
               <button data-ui-command="new">${t('NEW CAREER')}</button>
               <button hidden data-ui-command="load-career">${t('LOAD CAREER FILE')}</button>
               <button data-ui-command="arena">${t('Arena')}</button>
               <button data-ui-command="multiplayer">${t('Multiplayer')}</button>
               <button data-ui-command="options">${t('OPTIONS')}</button>
             </div>
-
+          </div>
+          <div class="title-utilities" role="group">
+            <button class="title-lang-button" data-ui-command="toggle-language" aria-label="${t('Switch language')}" title="${getLanguage() === 'de' ? 'English' : 'Deutsch'}">${getLanguage() === 'de' ? 'EN' : 'DE'}</button>
+            <button data-fullscreen-control class="title-fullscreen-button" data-ui-command="toggle-fullscreen" aria-label="${t('Toggle fullscreen')}">⛶</button>
+          </div>
+          <div class="title-footer">
+            <span class="title-version">v${GAME_VERSION}</span>
+            <div id="title-startup-error" class="title-startup-error is-hidden" role="alert"><span>${t('The game could not start. Check your connection and reload the page.')}</span> <button type="button" data-ui-command="reload-page">${t('RELOAD')}</button></div>
             ${installStripMarkup()}
             ${updateStripMarkup()}
           </div>
-          <div class="copyright-note">${t('LOCAL AUTOSAVE · TOUCH / PAD / KEYBOARD')}</div>
         </section>
 
         <dialog id="display-dialog" aria-labelledby="display-heading"></dialog>
@@ -2246,14 +2243,18 @@ export class GameUI {
         <div id="rotate-notice" class="rotate-notice is-hidden" role="alertdialog" aria-label="${t('Rotate your screen to landscape')}">
           <div class="rotate-phone" aria-hidden="true"></div>
           <strong>${t('FLIP TO LANDSCAPE')}</strong>
-          <span>${t('Voidrunner is built for horizontal play.')}<br>${t('Rotate your device — or widen the window — to continue.')}</span>
+          <span>${t('Wild Wild Space is built for horizontal play.')}<br>${t('Rotate your device — or widen the window — to continue.')}</span>
           <button type="button" data-fullscreen-control data-ui-command="fullscreen">${t('GO FULLSCREEN')}</button>
         </div>
         <div id="loading-screen" class="loading-screen is-hidden" role="status" aria-live="polite" aria-busy="true">
           <div class="loading-panel">
-            <span>VOIDRUNNER</span>
+            <img src="./art/sky/wild-wild-space.webp" width="620" height="280" alt="Wild Wild Space">
             <strong id="loading-screen-label">${t('LOADING CAREER')}</strong>
             <i aria-hidden="true"></i>
+            <div id="loading-retry" hidden>
+              ${t('Still downloading. You can wait or reload the page.')}
+              <button type="button" data-ui-command="reload-page">${t('RELOAD')}</button>
+            </div>
           </div>
         </div>
       </main>
@@ -2493,6 +2494,8 @@ export class GameUI {
             }
             else if (target.dataset.trade) {
                 const [kind, commodityId, quantity] = target.dataset.trade.split(':');
+                // Disarm the purchase key so a second tap cannot repeat an order.
+                if (target.closest('.freight-order')) this.freightOrder=0;
                 this.actions?.trade(kind, commodityId, Number(quantity));
             }
             else if (target.dataset.jettison) {
@@ -2602,6 +2605,10 @@ export class GameUI {
         });
         this.root.addEventListener('input', (event) => {
             const element = event.target;
+            if (element.matches?.('[data-freight-range]')) {
+                this.updateFreightOrder(element,element.valueAsNumber);
+                return;
+            }
             if (element.matches?.('[data-market-qty-range]')) {
                 const output = element.closest('.trade-ticket')?.querySelector('.trade-quantity output');
                 if (output) output.textContent = element.value;
@@ -2628,9 +2635,10 @@ export class GameUI {
             this.installOutfittingItem(element.value);
         });
         this.root.addEventListener('keydown', (event) => {
+            if (event.key === 'Tab' && event.target.closest('#dock-screen')) event.stopPropagation();
             if (event.key !== 'Enter' && event.key !== ' ')
                 return;
-            const target = event.target.closest('[data-ui-command], [data-tutorial-action], [data-dock-hotspot], [data-market-point], [data-bar-panel], [data-dialogue-topic], [data-dialogue-action], [data-mission-board-tab], [data-mission-kind], [data-mission-select], [data-mission-course], [data-mission-discard], [data-mission-discard-confirm], [data-mission-id], [data-guild-id], [data-person-id], [data-ship-detail], [data-ship-detail-back], [data-outfit-slot], [data-outfit-item], [data-outfit-view], [data-outfit-group], [data-outfit-action]');
+            const target = event.target.closest('.dock-directory-key, [data-ui-command], [data-tutorial-action], [data-dock-hotspot], [data-market-point], [data-bar-panel], [data-dialogue-topic], [data-dialogue-action], [data-mission-board-tab], [data-mission-kind], [data-mission-select], [data-mission-course], [data-mission-discard], [data-mission-discard-confirm], [data-mission-id], [data-guild-id], [data-person-id], [data-ship-detail], [data-ship-detail-back], [data-outfit-slot], [data-outfit-item], [data-outfit-view], [data-outfit-group], [data-outfit-action]');
             if (!target)
                 return;
             event.preventDefault();
@@ -2887,6 +2895,11 @@ export class GameUI {
             case 'dismiss-group-help':
                 this.outfitGroupHelp=false;this.refreshOutfitting();break;
             case 'ship-section':
+                if(element.dataset.shipSection==='equipment'&&this.shipMenuTab!=='equipment'){
+                    const target=this.save.player.currentTargetId;
+                    this.inventoryTab=this.save.world.combatWrecks?.[target]?'loot':'cargo';
+                    this.inventoryItemId=this.inventoryMountId=this.inventoryCategory=this.inventoryFreight=this.inventoryNotice=undefined;
+                }
                 this.inventoryView=false;this.shipMenuTab=element.dataset.shipSection;this.showShipMenu();break;
             case 'close-ship':
                 this.hideShipMenu();
@@ -2991,12 +3004,7 @@ export class GameUI {
                 this.dockTab = 'market';
                 this.dockTerminal = 'market';
                 this.marketPoint = '';
-                this.marketMobileDetail = false;
                 this.renderDock();
-                break;
-            case 'commodity-list':
-                this.marketMobileDetail = false;
-                this.renderMarketPoint(this.marketPoint || 'commodities');
                 break;
             default:
                 console.debug('Unhandled UI command', command, element);
@@ -3073,7 +3081,7 @@ export class GameUI {
         const resume = this.root.querySelector('[data-ui-command="resume"]');
         if (resume) {
             resume.disabled = !hasSave;
-            resume.textContent = hasSave ? t('RESUME CAREER') : t('NO AUTOSAVE FOUND');
+            resume.hidden = !hasSave;
         }
         this.updateOrientationNotice();
     }
@@ -3123,7 +3131,6 @@ export class GameUI {
         this.dockTab = 'concourse';
         this.dockTerminal = 'concourse';
         this.marketPoint = '';
-        this.marketMobileDetail = false;
         this.resetOutfittingDrafts();
         this.barPanel = 'people';
         this.barPersonId = undefined;
@@ -3296,22 +3303,11 @@ export class GameUI {
     afterDockArrival(callback) {
         if(this.concourseArrivalPending)this.pendingDockBriefing=callback;else callback();
     }
-    // Screens that switch within themselves put their tabs in the header bar,
-    // exactly where the static screen name would sit: one band names the screen
-    // and switches inside it, and nothing repeats the name underneath. Returns
-    // '' when the screen has nothing to switch between, which leaves the plain
-    // label in place.
-    // Station directory: every venue of this dock is one tap away from any
-    // screen (Privateer-style hotspot walks stay in the scenes, but nobody has
-    // to walk back through the concourse to get from trade to the bar).
-    // Tabs carry role="tab" so the controller's LB/RB cycles them; the icon
-    // and label stay together, labels fold away where the bar gets narrow.
-    dockScreenTabs() {
+    // Keep the room itself navigable. The place name reveals shortcuts
+    // to the same counters from anywhere in the station.
+    dockDirectory() {
         const loc = this.dockLocation, venue = LOCATIONS[loc];
-        // Inside a market point or a bar board no scene hotspots are on screen, so
-        // the keys there also keep the venue's own attribute (as the old tabs did).
-        const legacy = (jump) => { const [kind, value] = jump.split(':'); return kind === 'market' && this.dockTerminal === 'market' && this.marketPoint ? ` data-market-point="${value}"` : kind === 'bar' && value !== 'people' && this.dockTerminal === 'bar' && ['missions', 'guilds'].includes(this.barPanel) ? ` data-bar-panel="${value}"` : ''; };
-        const tab = (jump, active, label, icon, badge) => `<button type="button" role="tab" class="sx-tab ${active ? 'is-active' : ''}" data-dock-jump="${jump}"${legacy(jump)} aria-selected="${active}" aria-pressed="${active}" title="${escapeHtml(t(label))}">${uiIcon(icon)}<span>${t(label)}</span>${badge === undefined ? '' : `<b class="sx-badge ${badge === '!' ? 'is-alert' : ''}">${badge}</b>`}</button>`;
+        const tab = (jump, active, label, icon, badge) => `<button type="button" class="directory-stop" data-dock-jump="${jump}" aria-current="${active ? 'location' : 'false'}">${uiIcon(icon)}<span>${t(label)}</span>${badge === undefined ? '' : `<b class="sx-badge ${badge === '!' ? 'is-alert' : ''}">${badge}</b>`}</button>`;
         const market = this.dockTerminal === 'market' ? this.marketPoint : '', bar = this.dockTerminal === 'bar' ? this.barPanel : '';
         const { offers } = this.missionBoardCounts();
         const player = this.save.player;
@@ -3328,7 +3324,11 @@ export class GameUI {
             hasAnyLocationService(loc, ['missions', 'race']) ? tab('bar:missions', bar === 'missions', missionBoardKey(venue), 'contracts', offers.length || undefined) : '',
             this.localGuildIds().length ? tab('bar:guilds', bar === 'guilds', 'GUILDS', 'guilds') : '',
         ].filter(Boolean);
-        return tabs.length ? `<nav class="dock-screen-tabs sx-tabs" role="tablist" aria-label="${t('Station directory')}">${tabs.join('')}</nav>` : '';
+        if (!tabs.length) return '';
+        return `<nav id="dock-directory" popover="auto" aria-label="${t('Station directory')}">
+          <strong>${t('Station directory')}<small>${t(venue.kind.toUpperCase())} · ${t(FACTION_NAMES[venue.faction])}</small></strong>
+          ${tabs.join('')}
+        </nav>`;
     }
     // The screen name shown in the dock header. Content panels no longer
     // repeat it as their own title band, so this is the single "where am I".
@@ -3359,7 +3359,7 @@ export class GameUI {
         if (!this.save || !this.dockLocation)
             return;
         this.concourseShip?.pause();
-        this.disposeShipPreviews(this.dockTerminal==='services');
+        this.disposeShipPreviews(this.dockTerminal==='services', this.dockTerminal==='market' && this.marketPoint==='equipment');
         const dock = this.root.querySelector('#dock-screen');
         const location = LOCATIONS[this.dockLocation];
         // Refreshes of the same dock screen (e.g. a market trade) must keep the
@@ -3403,12 +3403,14 @@ export class GameUI {
         const backLabel = marketPointOpen ? t('Return to the market floor')
             : barPanelOpen ? t('Return to {place}',{place:t(socialVenueKey(LOCATIONS[this.dockLocation]))})
                 : t('Return to the concourse');
+        const directory = this.dockDirectory();
+        const place = escapeHtml(location.name);
         dock.innerHTML = `
-      <div class="dock-backdrop">${this.locationIllustration(this.dockLocation, illustrationScreen)}</div>
+      <div class="dock-backdrop">${marketPointOpen ? '' : this.locationIllustration(this.dockLocation, illustrationScreen)}</div>
       <header class="dock-header sx-header">
         ${backCommand ? `<button type="button" class="dock-back-button sx-back dock-pointer" data-ui-command="${backCommand}" aria-label="${escapeHtml(backLabel)}">${uiIcon('back', 22)}</button>` : ''}
-        <div class="dock-heading sx-place"><span>${t(location.kind.toUpperCase())} · <b>${t(FACTION_NAMES[location.faction])}</b></span><h2>${escapeHtml(location.name)}</h2></div>
-        ${this.dockScreenTabs() || `<span class="dock-screen-label sx-screen-label">${escapeHtml(this.dockScreenLabel())}</span>`}
+        <div class="dock-heading sx-place"><h2>${directory ? `<button type="button" class="dock-directory-key" popovertarget="dock-directory" aria-label="${place} · ${t('Station directory')}" title="${t('Station directory')}"><span>${place}</span></button>` : place}</h2></div>
+        <span class="dock-screen-label sx-screen-label">${escapeHtml(this.dockScreenLabel())}</span>
         <div class="dock-wallet-unit sx-status">
           ${story && !story.skipped ? `<button type="button" class="dock-story-button sx-icon-button" data-ui-command="story" aria-haspopup="dialog" aria-label="${t('Story')}">${uiIcon('story')}<span>${t('Story')}</span></button>` : ''}
           <div class="dock-cargo sx-chip" role="img" aria-label="${t('Cargo')} ${cargoMass(this.save.player).toFixed(1)} / ${cargoCapacity(this.save.player)}">${uiIcon('cargo', 18)}<span><small>${t('Cargo')}</small><b>${Number(cargoMass(this.save.player).toFixed(1))}/${formatNumber(cargoCapacity(this.save.player))}</b></span><i class="sx-meter"><i style="width:${Math.min(100, cargoMass(this.save.player) / Math.max(1, cargoCapacity(this.save.player)) * 100).toFixed(1)}%"></i></i></div>
@@ -3418,11 +3420,28 @@ export class GameUI {
           <button class="dock-options-button sx-icon-button dock-pointer" data-ui-command="options" aria-label="${t('Options')}">${uiIcon('gear')}</button>
         </div>
       </header>
+      ${directory}
       ${notices ? `<div class="dock-notice-stack">${notices}</div>` : ''}
       <div class="dock-content">${terminal}</div>
       ${this.renderSyndicateCard()}
       ${this.recoveryReceipt ? this.renderRecoveryReceipt() : this.renderMissionSettlements()}
     `;
+        const menu = dock.querySelector('#dock-directory');
+        if (menu) {
+            // Enter the counter list on keyboard and gamepad. Native dismissal
+            // restores focus to the place name. Don't pause on the same Escape.
+            const current = menu.querySelector('[aria-current="location"]') ?? menu.querySelector('button');
+            current.autofocus = true;
+            menu.onkeydown = event => {
+                // Flight also listens for Space, Tab and the arrow keys.
+                event.stopPropagation();
+                const offset = {ArrowLeft:-1, ArrowRight:1, ArrowUp:-2, ArrowDown:2}[event.key];
+                if (!offset) return;
+                event.preventDefault();
+                const stops = [...menu.querySelectorAll('button')];
+                stops[stops.indexOf(event.target) + offset]?.focus();
+            };
+        }
         // renderDock replaces the header and its siblings on every purchase.
         // A notice raised by another screen (pause, map) must not resurface
         // over the dock when its panel is replaced; a dock notice stays.
@@ -4458,13 +4477,20 @@ export class GameUI {
             const restrictedIds = commodityIds.filter((id) => !COMMODITIES[id].legal);
             this.marketCommodityId = restrictedIds.find((id) => (this.save.player.cargo[id] ?? 0) > 0) ?? restrictedIds[0] ?? commodityIds[0];
         }
+        this.freightSide = this.save.player.cargo[this.marketCommodityId] > 0 ? 'sell' : 'buy';
+        this.freightOrder = undefined;
         this.marketQuantity = 1;
-        this.marketMobileDetail = false;
         // The fitting stage lives on the UI object, so a pilot who left the
         // dealer on an item's detail page used to land straight back on it
         // instead of the fitting overview. Entering always starts at the top;
         // the guns/systems choice is a preference and survives.
         if (point === 'equipment') {
+            this.fitShip=this.save.player.shipId;
+            this.inspectingFit=false;
+            this.fittingReceipt=undefined;
+            this.fittingBay=!tutorialCampaignSummary(this.save)?.active;
+            this.inventoryTab=undefined;
+            this.inventoryCategory=this.inventoryFreight=undefined;
             this.inventoryItemId = undefined;
             this.inventoryMountId = undefined;
             this.inventoryFitExplicit = false;
@@ -4482,11 +4508,23 @@ export class GameUI {
         if (this.marketPoint === 'den' && COMMODITIES[commodityId].legal)
             return;
         this.marketCommodityId = commodityId;
+        this.freightOrder = undefined;
         this.marketQuantity = 1;
-        this.marketMobileDetail = true;
         this.renderMarketPoint(this.marketPoint || 'commodities');
     }
     setMarketQuantity(command) {
+        if (command === 'buy' || command === 'sell') {
+            this.freightSide = command;
+            this.freightOrder = undefined;
+            this.renderMarketPoint(this.marketPoint);
+            return;
+        }
+        const slider=this.root.querySelector('[data-freight-range]');
+        if(slider){
+            const value=command==='max'||command==='all'?+slider.max:(this.freightOrder??slider.valueAsNumber)+(command==='plus'?1:-1);
+            this.updateFreightOrder(slider,value);
+            return;
+        }
         const current = Math.max(1, Math.floor(this.marketQuantity || 1));
         if (command === 'minus')
             this.marketQuantity = Math.max(1, current - 1);
@@ -4575,6 +4613,45 @@ export class GameUI {
         return `<div class="route-intelligence"><span class="sx-label">${t('Market intel')}</span>${bestBanner}
             <ol>${rows || `<li class="market-intel-empty">${t('Visit another port to record a comparison price.')}</li>`}</ol></div>`;
     }
+    // The trade direction is independent of the quantity. During a drag
+    // update only the quote and gauge, keeping pointer capture on the range.
+    updateFreightOrder(slider,value) {
+        slider.value=Math.max(1,value);
+        const n=slider.valueAsNumber, ticket=slider.closest('.freight-order');
+        this.freightOrder=n;
+        ticket.querySelector('.freight-result').innerHTML=this.freightResult(n,slider.dataset.freightRange);
+        ticket.querySelector('output').textContent=n;
+        ticket.querySelector('[data-market-qty="minus"]').disabled=n<=1;
+        ticket.querySelector('[data-market-qty="plus"]').disabled=n>=Number(slider.max);
+        slider.style.setProperty('--quantity',100*n/Number(slider.max)+'%');
+    }
+    freightResult(n,kind) {
+        const id=this.marketCommodityId, sell=kind.endsWith('sell');
+        const q=quoteCommodityTrade(this.save,this.dockLocation,id,kind,n||1);
+        const player=this.save.player, mass=cargoMass(player), capacity=cargoCapacity(player);
+        const after=n&&q.ok?q.postCargoMass:mass;
+        const scale=m=>Math.min(100,m*100/Math.max(1,capacity))+'%';
+        const label=!q.ok?this.tradeFailureLabel(q.reason):n?t(sell?'SELL':'BUY')+' '+n+' · '+formatCredits(q.total):t('Select quantity');
+        return `<div class="freight-after"><div>${t('Cargo')} <b>${Number(after.toFixed(2))} / ${capacity}</b></div>
+          <i class="hold-meter" style="--kept:${scale(Math.min(mass,after))};--changed:${scale(Math.max(mass,after))}"></i>
+          <div>${t('Balance after')} <b>${formatCredits(n&&q.ok?q.postCredits:player.credits)}</b></div></div>
+          <button type="button" class="sx-btn sx-btn-primary" data-trade="${kind}:${id}:${n}" ${n&&q.ok?'':'disabled'}>${escapeHtml(label)}</button>`;
+    }
+    renderFreightOrder(limit,kind) {
+        const sell=kind.endsWith('sell');
+        const n=Math.min(limit,this.freightOrder??(sell?limit:1));
+        return `<div class="freight-order">
+          <div class="freight-quantity">
+            <button type="button" data-market-qty="minus" aria-label="${t('Decrease quantity')}" ${n<=1?'disabled':''}>−</button>
+            <output aria-live="polite">${n}</output>
+            <button type="button" data-market-qty="plus" aria-label="${t('Increase quantity')}" ${n>=limit?'disabled':''}>+</button>
+            <button type="button" data-market-qty="${sell?'all':'max'}" ${limit?'':'disabled'}>${t(sell?'ALL':'MAX')}</button>
+            <input type="range" min="1" max="${Math.max(1,limit)}" step="1" value="${n||1}" data-freight-range="${kind}"
+              style="--quantity:${100*n/Math.max(limit,1)}%" aria-label="${t('QUANTITY')}" ${limit<=1?'disabled':''}>
+          </div>
+          <div class="freight-result">${this.freightResult(n,kind)}</div>
+        </div>`;
+    }
     renderCommodityExchange(den = false) {
         const market = this.save.world.market[this.dockLocation];
         const player = this.save.player;
@@ -4597,16 +4674,23 @@ export class GameUI {
         const maxBuy = quoteCommodityTrade(this.save, this.dockLocation, commodityId, buyKind, 999);
         const sellAll = quoteCommodityTrade(this.save, this.dockLocation, commodityId, sellKind, 999);
         const condition = this.marketCondition(item);
-        const band = this.marketPriceBand(price, commodity);
+        // The voiced lessons refer to four named keys. Free trade uses two explicit modes.
+        const guided=tutorialCampaignSummary(this.save)?.active;
+        const selling=!guided && (this.freightSide??(owned?'sell':'buy'))==='sell';
+        const firstPrice = selling && sellAll.ok ? sellAll.unitPrice : price;
+        const band = this.marketPriceBand(firstPrice, commodity);
         const intel = this.marketIntelEntry(this.dockLocation, commodityId);
         const trend = this.marketTrend(price, intel);
         const bandTag = (entry, value) => value < entry.basePrice * 0.9 ? `<em class="sx-tag is-down">▼ ${t('LOW')}</em>` : value > entry.basePrice * 1.15 ? `<em class="sx-tag is-up">▲ ${t('HIGH')}</em>` : '';
-        // Cargo first, then the market's order: what you can sell sits on top.
-        const catalogIds = [...ids].sort((a,b)=>Number((player.cargo[b]??0)>0)-Number((player.cargo[a]??0)>0));
+        // Outside lessons keep goods in their chart order, including after a trade.
+        const catalogIds = guided ? [...ids].sort((a,b)=>Number((player.cargo[b]??0)>0)-Number((player.cargo[a]??0)>0)) : ids;
+        const sideKey=side=>`<button data-market-qty="${side}" aria-pressed="${(side==='sell')===selling}">${uiIcon(side==='buy'?'trade':'credits',19)}${t(side==='buy'?'Buy':'Sell')}</button>`;
+        const sides=guided?'':`<nav class="freight-mode" aria-label="${t('Trade')}">${sideKey('buy')}${sideKey('sell')}</nav>`;
         const catalog = catalogIds.map((id) => {
-            const entry = COMMODITIES[id], entryPrice = marketPriceFor(id), entryOwned = player.cargo[id] ?? 0;
+            const entry = COMMODITIES[id], entryOwned = player.cargo[id] ?? 0;
+            const entryPrice = selling && entryOwned ? quoteCommodityTrade(this.save,this.dockLocation,id,sellKind,1).unitPrice : marketPriceFor(id);
             return `<button type="button" class="commodity-card sx-row ${id === commodityId ? 'selected' : ''} ${entryOwned > 0 ? 'has-cargo' : ''} ${entry.legal ? '' : 'restricted'}" data-commodity-id="${id}" role="option" aria-selected="${id === commodityId}" style="--accent:${entry.accent}">
-              <span class="commodity-art sx-row-icon" aria-hidden="true">${commodityIcon(entry)}${entryOwned > 0 ? `<em class="commodity-hold-badge" title="${t('HOLD')} ${entryOwned}">${entryOwned}</em>` : ''}</span>
+              <span class="commodity-art sx-row-icon" aria-hidden="true"><img src="./art/dock/${id}-small.webp" width="80" height="59" alt="">${entryOwned > 0 ? `<em class="commodity-hold-badge" title="${t('HOLD')} ${entryOwned}">${entryOwned}</em>` : ''}</span>
               <span class="commodity-card-copy sx-row-main"><b>${escapeHtml(t(entry.name))}</b><small>${escapeHtml(t(listed(id) ? entry.category : 'Sell only'))}</small></span>
               <span class="commodity-card-price sx-row-side"><b class="sx-price">${formatCredits(entryPrice)}</b>${den ? '' : bandTag(entry, entryPrice)}</span>
             </button>`;
@@ -4616,22 +4700,26 @@ export class GameUI {
         const maxOrder = sellOnly ? sellAll.quantity : maxBuy.quantity;
         const sliderMax = Math.max(1, maxOrder, owned, quantity);
         // What "Sell cargo" would pay right now for everything this counter buys.
-        const cargoValue = ids.filter((id) => (player.cargo[id] ?? 0) > 0 && COMMODITIES[id].legal !== den)
-            .reduce((sum, id) => sum + (quoteCommodityTrade(this.save, this.dockLocation, id, sellKind, player.cargo[id]).total || 0), 0);
+        const carried = ids.filter(id => player.cargo[id] > 0 && COMMODITIES[id].legal !== den);
+        const cargoValue = (guided || (selling && carried.length>1)) ? carried.reduce((sum, id) => sum + (quoteCommodityTrade(this.save, this.dockLocation, id, sellKind, player.cargo[id]).total || 0), 0) : 0;
         return `
-        <div class="market-layout commodity-exchange sx-trade ${den ? 'is-den' : ''}">
+        <div class="market-layout commodity-exchange sx-trade ${guided?'guided':selling?'freight selling':'freight buying'} ${den ? 'is-den' : ''}">
           <section class="sx-panel commodity-panel">
-            <header class="sx-panel-head"><h3>${den ? t("SMUGGLER'S DEN") : t('Commodities')}</h3><span class="sx-spacer"></span>${cargoValue > 0 ? `<button type="button" class="trade-sell-cargo sx-btn sx-btn-secondary" data-ui-command="sell-cargo" data-den="${den}" aria-label="${escapeHtml(t('Sell all cargo for {credits}', { credits: formatCredits(cargoValue) }))}"><span>${t('Sell cargo')}</span><small>${formatCredits(cargoValue)}</small></button>` : `<span class="sx-count">${ids.length}</span>`}${renderJunkKey(player)}</header>
+            <header class="sx-panel-head"><h3>${den ? t("SMUGGLER'S DEN") : t('Commodities')}</h3><span class="sx-spacer"></span>${cargoValue > 0 ? `<button type="button" class="trade-sell-cargo sx-btn sx-btn-secondary" data-ui-command="sell-cargo" data-den="${den}" aria-label="${escapeHtml(t('Sell all cargo for {credits}', { credits: formatCredits(cargoValue) }))}"><span>${t(guided?'Sell cargo':'Empty hold')}</span><small>${formatCredits(cargoValue)}</small></button>` : `<span class="sx-count">${ids.length}</span>`}${renderJunkKey(player)}</header>
             <div class="sx-scroll"><div class="commodity-catalog sx-list" role="listbox" aria-label="${t('Commodities')}">${catalog}</div></div>
           </section>
           <div class="sx-detail trade-detail">
+            ${sides}
             <section class="sx-panel trade-overview ${commodity.legal ? '' : 'restricted'}" style="--accent:${commodity.accent}">
               <div class="trade-ticket-hero">
-                <figure class="sx-art trade-hero-art" aria-hidden="true">${commodityIcon(commodity)}</figure>
-                <div class="trade-hero-copy"><span class="sx-label">${escapeHtml(t(commodity.category))} · ${escapeHtml(t(commodity.packaging))}</span><h3 class="${commodity.legal ? '' : 'is-illegal'}">${escapeHtml(t(commodity.name))}</h3><p class="sx-copy">${escapeHtml(t(commodity.description))}</p><blockquote>${escapeHtml(t(commodity.flavor))}</blockquote></div>
+                <figure class="sx-art trade-hero-art" aria-hidden="true"><img src="./art/dock/${commodityId}.webp" width="376" height="276" alt=""></figure>
+                <div class="trade-hero-copy"><span class="sx-label">${escapeHtml(t(commodity.category))} · ${escapeHtml(t(commodity.packaging))}</span><h3 class="${commodity.legal ? '' : 'is-illegal'}">${escapeHtml(t(commodity.name))}</h3>
+                  ${guided?'':`<div class="lot-quote"><b>${formatCredits(firstPrice)}</b> ${t('First unit')} ${bandTag(commodity,firstPrice)}</div>
+                  <span class="lot-hold">${t('In hold')} <b>${owned}</b>${sellOnly?' · '+t('Not stocked here'):''}</span>`}
+                  <p class="sx-copy">${escapeHtml(t(commodity.description))}</p><blockquote>${escapeHtml(t(commodity.flavor))}</blockquote></div>
               </div>
               <dl class="trade-market-readout sx-stats">
-                <div><dt>${t('PRICE')}</dt><dd class="sx-big">${formatCredits(price)}</dd><small class="sx-tag price-${band.className} ${band.className === 'low' ? 'is-down' : band.className === 'high' ? 'is-up' : 'is-flat'}">${band.className === 'low' ? '▼' : band.className === 'high' ? '▲' : '■'} ${band.label}</small></div>
+                <div><dt>${t('PRICE')}</dt><dd class="sx-big">${formatCredits(firstPrice)}</dd><small class="sx-tag price-${band.className} ${band.className === 'low' ? 'is-down' : band.className === 'high' ? 'is-up' : 'is-flat'}">${band.className === 'low' ? '▼' : band.className === 'high' ? '▲' : '■'} ${band.label}</small></div>
                 <div><dt>${t('MARKET')}</dt>${sellOnly ? `<dd>${t('Sell only')}</dd>` : `<dd>${condition.label}</dd><i class="sx-dual" aria-hidden="true"><i style="--v:${Math.min(100, item.supply)}%"></i><i style="--v:${Math.min(100, item.demand)}%"></i></i><small>${item.supply} ${t('SUPPLY')} · ${item.demand} ${t('DEMAND')}</small>`}</div>
                 <div><dt>${t('DIRECTION')}</dt><dd class="price-${trend.className}">${trend.symbol} ${trend.label}</dd><small>${intel?.previousPrice ? t('SINCE LAST VISIT') : t('FIRST RECORDED QUOTE')}</small></div>
                 <div><dt>${t('YOUR HOLD')}</dt><dd>${owned} ${t('UNITS')}</dd><small>${(owned * commodity.mass).toFixed(1)} ${t('MASS')}</small></div>
@@ -4640,7 +4728,7 @@ export class GameUI {
             </section>
             <section class="sx-panel trade-ticket ${commodity.legal ? '' : 'restricted'}">
               <header class="sx-panel-head"><h3>${t('Trade')}</h3></header>
-              <div class="trade-ticket-body">
+              ${!guided?this.renderFreightOrder(selling?sellAll.quantity:maxBuy.quantity,selling?sellKind:buyKind):`<div class="trade-ticket-body">
                 <span class="sx-label trade-quantity-label">${t('QUANTITY')}</span>
                 <div class="trade-quantity"><button type="button" data-market-qty="minus" aria-label="${t('Decrease quantity')}">−</button><output aria-live="polite">${quantity}</output><button type="button" data-market-qty="plus" aria-label="${t('Increase quantity')}">+</button></div>
                 <input class="trade-range" type="range" min="1" max="${sliderMax}" value="${Math.min(quantity, sliderMax)}" data-market-qty-range aria-label="${t('QUANTITY')}">
@@ -4658,7 +4746,7 @@ export class GameUI {
                   <button type="button" class="trade-buy-max sx-btn sx-btn-ghost" data-trade="${buyKind}:${commodityId}:999" ${maxBuy.quantity > 0 ? '' : 'disabled'}><span>${t('BUY MAX')} · ${maxBuy.quantity}</span>${maxBuy.quantity > 0 ? `<small>${formatCredits(maxBuy.total)}</small>` : ''}</button>
                   <button type="button" class="trade-sell-all sx-btn sx-btn-ghost" data-trade="${sellKind}:${commodityId}:999" ${sellAll.quantity > 0 ? '' : 'disabled'}><span>${t('SELL ALL')} · ${sellAll.quantity}</span>${sellAll.quantity > 0 ? `<small>${formatCredits(sellAll.total)}</small>` : ''}</button>
                 </div>
-              </div>
+              </div>`}
             </section>
           </div>
         </div>`;
@@ -4675,11 +4763,16 @@ export class GameUI {
         this.marketPoint = point;
         if (point !== 'shipyard')
             this.shipDetailId = undefined;
-        this.disposeShipPreviews();
-        if (point === 'equipment')
+        this.disposeShipPreviews(false, point==='equipment');
+        if (point === 'equipment') {
             content.innerHTML = this.renderOutfitting();
+            if (content.querySelector('[data-hangar]')) this.mountShipPreviews();
+            else this.disposeShipPreviews();
+        }
         else if (point === 'shipyard') {
             content.innerHTML = this.renderShipyard();
+            const strip=content.querySelector('.ship-stock-list'), selected=strip?.querySelector('.is-selected');
+            if(selected)strip.scrollLeft=selected.offsetLeft-(strip.clientWidth-selected.offsetWidth)/2;
             this.mountShipPreviews();
         }
         else
@@ -5134,15 +5227,26 @@ export class GameUI {
         for (const id of ammoIds) magazines.push([player.ammo?.[id] ?? 0, AMMO_CAPACITY[id] ?? 0]);
         const ammo = magazines.reduce((n, m) => n + m[0], 0), ammoMax = magazines.reduce((n, m) => n + m[1], 0);
         const bar = (label, value, max) => `<label><span>${t(label)}</span><em>${Math.ceil(value)}/${max}</em><i><b style="width:${percent(value,max)}%"></b></i></label>`;
-        const action = (command, label, quote) => `<button type="button" class="primary sx-btn sx-btn-primary" data-ui-command="${command}" ${!quote.ok || quote.total <= 0 || quote.total > player.credits ? 'disabled' : ''}>${t(label)} · ${Number.isFinite(quote.total) ? formatCredits(quote.total) : '—'}</button>`;
-        // Both desks needed: one key settles the whole bill.
         const fullService = repairBay && ordnanceDepot && repairs.ok && refill.ok && repairs.total > 0 && refill.total > 0;
-        const fullTotal = fullService ? repairs.total + refill.total : 0;
-        return `<div class="service-grid service-grid-simple">
-          ${fullService ? `<div class="service-quick sx-panel"><span class="service-quick-copy"><b>${t('Full service')}</b><small>${t('Hull and ordnance in one go')}</small></span><button type="button" class="sx-btn sx-btn-primary" data-ui-command="service-all" ${fullTotal > player.credits ? 'disabled' : ''}><span>${t('Repair & refill')}</span><small>${formatCredits(fullTotal)}</small></button></div>` : ''}
-          ${repairBay ? `<article class="service-card sx-panel"><h3>${uiIcon('repair', 18)}${t('Ship & drone repair')}</h3><div class="service-emblem" aria-hidden="true"><svg viewBox="0 0 100 64"><path d="M50 4 63 31 84 47 64 47 60 59 40 59 36 47 16 47 37 31Z"/><path class="service-emblem-accent" d="M76 8v20M66 18h20"/></svg></div><div class="service-bars">${bar('Hull',player.hull,stats.hull)}${droneMax ? bar('Drones',droneHull,droneMax) : ''}</div>${action('repair','REPAIR',repairs)}</article>` : ''}
-          ${ordnanceDepot ? `<article class="service-card sx-panel"><h3>${uiIcon('missile', 18)}${t('Ordnance')}</h3><div class="service-emblem" aria-hidden="true"><svg viewBox="0 0 100 64"><path d="M12 26h50l16 6-16 6H12l-6 8V18Z"/><path class="service-emblem-accent" d="M30 20v24M44 22v20"/></svg></div><div class="service-bars">${ammoMax ? bar('Missiles and ammunition',ammo,ammoMax) : `<label><span>${t('Missiles and ammunition')}</span><em>—</em><i><b style="width:0%"></b></i></label>`}</div>${action('refill','REFILL',refill)}</article>` : ''}
-          ${repairBay ? `<article class="service-card sx-panel service-paint-card"><h3>${uiIcon('paint', 18)}${t('Hull paint')}</h3><div class="ship-silhouette service-paint-preview" data-variant="${escapeHtml(SHIPS[player.shipId].variant)}" data-current-paint role="img" aria-label="${escapeHtml(t('Hull paint'))}"></div><button type="button" class="primary sx-btn sx-btn-secondary" data-ui-command="paint-open">${t('Customize paint')}</button></article>` : ''}
+        const action = (command, label, quote) => `<button type="button" class="sx-btn ${fullService && command !== 'service-all' ? 'sx-btn-secondary' : 'sx-btn-primary'}" data-ui-command="${command}" ${quote.total <= 0 ? 'hidden disabled' : !quote.ok || quote.total > player.credits ? 'disabled' : ''}>${t(label)} · ${Number.isFinite(quote.total) ? formatCredits(quote.total) : '—'}</button>`;
+        const ship = SHIPS[player.shipId];
+        return `<div class="service-grid">
+          ${repairBay ? `<article class="service-card service-paint-card">
+            <h3>${escapeHtml(ship.name)}</h3>
+            <div class="ship-silhouette service-paint-preview" data-variant="${escapeHtml(ship.variant)}" data-current-paint role="img" aria-label="${escapeHtml(t('Hull paint'))}"></div>
+            <button type="button" class="sx-btn sx-btn-secondary" data-ui-command="paint-open">${uiIcon('paint', 18)}${t('Customize paint')}</button>
+          </article>
+          <article class="service-card service-repair">
+            <h3>${uiIcon('repair', 18)}${t('Ship & drone repair')}</h3>
+            <div class="service-bars">${bar('Hull',player.hull,stats.hull)}${droneMax ? bar('Drones',droneHull,droneMax) : ''}</div>
+            ${action('repair','REPAIR',repairs)}
+          </article>` : ''}
+          ${ordnanceDepot ? `<article class="service-card service-refill">
+            <h3>${uiIcon('missile', 18)}${t('Ordnance')}</h3>
+            <div class="service-bars">${ammoMax ? bar('Missiles and ammunition',ammo,ammoMax) : `<label><span>${t('Missiles and ammunition')}</span><em>—</em></label>`}</div>
+            ${action('refill','REFILL',refill)}
+          </article>` : ''}
+          ${fullService ? `<div class="service-quick">${action('service-all','Repair & refill',{ok:true, total:repairs.total + refill.total})}</div>` : ''}
         </div>`;
     }
     renderPaintWorkshop(){
@@ -5583,10 +5687,7 @@ export class GameUI {
         const selectedId = stockIds.includes(this.shipDetailId) ? this.shipDetailId : stockIds[0];
         this.shipDetailId = selectedId;
         return `<div class="ship-broker sx-yard" data-selected-ship="${selectedId}">
-          <section class="ship-stock-panel sx-panel">
-            <header class="sx-panel-head"><h3>${t('Hulls for sale')}</h3><span class="sx-spacer"></span><span class="sx-count">${stockIds.length}</span></header>
-            <div class="sx-scroll"><nav class="ship-stock-list sx-list" aria-label="${t('Hulls for sale')}">${stockIds.map((shipId) => this.renderShipSelector(shipId, selectedId)).join('')}</nav></div>
-          </section>
+          <nav class="ship-stock-list" aria-label="${t('Hulls for sale')}">${stockIds.map(id=>this.renderShipSelector(id,selectedId)).join('')}</nav>
           ${this.renderShipCard(selectedId)}
         </div>`;
     }
@@ -5595,14 +5696,13 @@ export class GameUI {
         const active = this.save.player.shipId === saleId;
         const selected = selectedId === saleId;
         return `<button type="button" class="ship-stock-option sx-row ${selected ? 'is-selected' : ''} ${active ? 'is-current' : ''}" data-ship-detail="${saleId}" aria-pressed="${selected}">
-          <span class="ship-stock-art sx-row-icon">${this.shipSilhouette(ship.variant)}</span>
-          <span class="sx-row-main"><b>${escapeHtml(ship.name+shipNumber(saleId))}</b><small>${hullTierTag(ship)} · ${escapeHtml(t(shipRoleLabel(ship.role)))}</small></span>
-          <span class="sx-row-side"><strong class="sx-price ${active ? 'is-current' : ''}">${active ? t('CURRENT SHIP') : this.save.player.storedShips?.[saleId] ? t('STORED') : formatCredits(dealerPrice(this.save.player, ship.price))}</strong></span>
+          <b>${escapeHtml(ship.name+shipNumber(saleId))}</b>
+          <span class="sx-price">${active?t('CURRENT SHIP'):this.save.player.storedShips?.[saleId]?t('STORED'):formatCredits(dealerPrice(this.save.player, ship.price))}</span>
         </button>`;
     }
     renderShipCard(saleId) {
         const ship = SHIPS[shipModel(saleId)];
-        const current = SHIPS[this.save.player.shipId] ?? SHIPS.wayfarer;
+        const current = SHIPS[shipModel(this.save.player.shipId)] ?? SHIPS.wayfarer;
         const active = this.save.player.shipId === saleId;
         const tradeIn = current.starter ? 0 : Math.round(current.price * HULL_TRADE_IN_RATE);
         const stored = this.save.player.storedShips?.[saleId];
@@ -5613,19 +5713,16 @@ export class GameUI {
         const carriedMass = cargoMass(this.save.player);
         const quote = active ? { ok: false, code: 'already-owned' } : quoteShipTrade(this.save.player, saleId, { cargoMass: carriedMass });
         const capacity = quote.cargoCapacity ?? ship.cargo;
-        // Bars compare against the best hull in the game for each figure.
-        const sold = [...new Set(Object.values(LOCATIONS).flatMap((location) => location.shipsForSale ?? []))].map((id) => SHIPS[id]).filter(Boolean);
-        const best = (pick) => Math.max(...sold.map(pick).filter(Number.isFinite), 1);
         const stats = [
-            ['CRUISE SPEED', displaySpeed(ship.maxSpeed), displaySpeed(ship.maxSpeed) - displaySpeed(current.maxSpeed), 0, best((entry) => displaySpeed(entry.maxSpeed))],
-            ['ACCELERATION', displaySpeed(ship.acceleration), displaySpeed(ship.acceleration - current.acceleration), 0, best((entry) => displaySpeed(entry.acceleration))],
-            ['Turn accel.', Math.round(ship.angularAcceleration * 180 / Math.PI), (ship.angularAcceleration - current.angularAcceleration) * 180 / Math.PI, 0, best((entry) => entry.angularAcceleration * 180 / Math.PI)],
-            ['SHIELD', ship.shield, ship.shield - current.shield, 0, best((entry) => entry.shield)],
-            ['HULL INTEGRITY', ship.hull, ship.hull - current.hull, 0, best((entry) => entry.hull)],
-            ['CARGO', capacity, capacity - current.cargo, 0, best((entry) => entry.cargo)],
-            ['REACTOR', ship.reactorOutput, ship.reactorOutput - current.reactorOutput, 0, best(entry => entry.reactorOutput)],
-            ['ENERGY', ship.energyCapacity, ship.energyCapacity - current.energyCapacity, 0, best(entry => entry.energyCapacity)],
-            ['AFTERBURNER', displaySpeed(ship.afterburnSpeed), displaySpeed(ship.afterburnSpeed) - displaySpeed(current.afterburnSpeed), 0, best((entry) => displaySpeed(entry.afterburnSpeed))],
+            ['CRUISE SPEED', displaySpeed(ship.maxSpeed), displaySpeed(ship.maxSpeed) - displaySpeed(current.maxSpeed)],
+            ['ACCELERATION', displaySpeed(ship.acceleration), displaySpeed(ship.acceleration - current.acceleration)],
+            ['Turn accel.', Math.round(ship.angularAcceleration * 180 / Math.PI), (ship.angularAcceleration - current.angularAcceleration) * 180 / Math.PI],
+            ['SHIELD', ship.shield, ship.shield - current.shield],
+            ['HULL INTEGRITY', ship.hull, ship.hull - current.hull],
+            ['CARGO', capacity, capacity - current.cargo],
+            ['REACTOR', ship.reactorOutput, ship.reactorOutput - current.reactorOutput],
+            ['ENERGY', ship.energyCapacity, ship.energyCapacity - current.energyCapacity],
+            ['AFTERBURNER', displaySpeed(ship.afterburnSpeed), displaySpeed(ship.afterburnSpeed) - displaySpeed(current.afterburnSpeed)],
         ];
         const specLabel=label=>t({'CRUISE SPEED':'Speed','ACCELERATION':'Accel.','TURN RATE':'Turning','SHIELD':'Shield','HULL INTEGRITY':'Hull','CARGO':'Cargo'}[label]??label);
         const fittings = fittingBudget(shipModel(saleId));
@@ -5640,26 +5737,29 @@ export class GameUI {
                     ? t('TRADE UNAVAILABLE')
                     : '';
         const units = {'CRUISE SPEED':'km/s', 'ACCELERATION':'km/s²', 'Turn accel.':'°/s²', 'AFTERBURNER':'km/s', 'REACTOR':'/s'};
-        const spec = ([label, value, delta, digits = 0, max]) => `<div class="ship-spec"><span title="${t(label)}">${specLabel(label)} ${units[label] ?? ''}</span><b>${value}</b>${active ? '' : this.statDelta(delta, digits)}<i class="ship-spec-bar" aria-hidden="true"><i style="width:${Math.max(4, Math.min(100, Number(value) / max * 100)).toFixed(1)}%"></i></i></div>`;
+        const spec = ([label, value, delta, digits = 0]) => `<div class="ship-spec"><span title="${t(label)}">${specLabel(label)} ${units[label] ?? ''}</span><b>${value}</b>${active ? '' : this.statDelta(delta, digits)}</div>`;
         const mounts = [['Guns','Guns','equipment',hardpoints.guns.length],['Missiles','Missiles','missile',hardpoints.launchers.length],['Utility','Utility','gear',hardpoints.utility.length],['Drone bays','Drones','drones',hardpoints.droneBays?.length??0],['Turret','Turret','bounty',hardpoints.turrets?.length??0]];
         return `<article class="ship-showroom ${active ? 'is-current' : ''}">
           <section class="ship-showroom-stage sx-panel" aria-labelledby="ship-showroom-name">
-            <div class="ship-stage-heading"><span class="sx-label">${hullTierTag(ship)} · ${escapeHtml(t(shipRoleLabel(ship.role)))}</span><b>${escapeHtml(t(ship.className))}</b></div>
-            <div class="ship-silhouette ship-silhouette-large ${saleId}" data-variant="${ship.variant}" role="img" aria-label="${t('{name} ship preview', { name: ship.name })}"></div>
-            <div class="ship-stage-title"><div><h3 id="ship-showroom-name">${escapeHtml(ship.name)}</h3><p>${escapeHtml(t(ship.personality ?? ''))}</p></div></div>
+            <div class="ship-silhouette ship-silhouette-large" data-hangar data-variant="${ship.variant}" role="img" aria-label="${t('{name} ship preview',{name:ship.name})}"></div>
+            <div class="ship-stage-title"><h3 id="ship-showroom-name">${escapeHtml(ship.name+shipNumber(saleId))}</h3>
+              <span>${hullTierTag(ship)} · ${escapeHtml(t(ship.className))}</span></div>
           </section>
           <section class="ship-showroom-sheet sx-panel">
             <header class="sx-panel-head"><h3>${t('Specifications')}</h3><span class="sx-spacer"></span>${active ? `<span class="sx-label">${t('CURRENT SHIP')}</span>` : `<span class="sx-label">${t('Compared with {name}', { name: current.name })}</span>`}</header>
             <div class="ship-sheet-scroll">
-              <div class="ship-spec-grid">${stats.slice(0, 6).map(spec).join('')}</div>
+              <div class="ship-spec-grid">${[stats[0],['Guns',hardpoints.guns.length,hardpoints.guns.length-(HARDPOINT_SPECS[shipModel(this.save.player.shipId)]?.guns.length??0)],stats[3],stats[4],stats[5]].map(spec).join('')}</div>
+              <details class="ship-full-spec"><summary>${t('Specifications')}</summary>
               <div class="ship-hardpoints" aria-label="${t('INSTALLED EQUIPMENT')}">${mounts.map(([label, short, icon, n]) => `<div title="${t(label)}" aria-label="${t(label)}">${uiIcon(icon, 18)}<span>${t(short)}</span><b>${n}</b></div>`).join('')}</div>
-              <div class="ship-spec-grid ship-spec-more">${stats.slice(6).map(spec).join('')}</div>
+              <div class="ship-spec-grid ship-spec-more">${[stats[1],stats[2],...stats.slice(6)].map(spec).join('')}</div>
               <p class="ship-description sx-copy">${escapeHtml(t(ship.description))}</p>
               ${ship.price ? `<p class="ship-career-note">${t('Allow {low}–{high} for fittings.', { low: formatCredits(dealerPrice(this.save.player, fittings.low)), high: formatCredits(dealerPrice(this.save.player, fittings.high)) })}</p>` : ''}
               ${wingQuote?`<button class="sx-btn sx-btn-secondary" data-ui-command="crew" data-action="buy" data-pilot="${wingQuote.cost}" data-ship="${saleId}" ${wingQuote.cost>this.save.player.credits?'disabled':''}>${t('Buy for wing')} · ${formatCredits(wingQuote.cost)}</button>`:''}
               <p class="ship-handling-note">${t('Handling falls up to 24% as the cargo hold fills.')}</p>
+              </details>
             </div>
             ${active ? '' : `<div class="ship-trade-panel">
+              ${quote.ok ? `<div class="yard-balance">${t('Balance after')} <b>${formatCredits(quote.creditsAfter)}</b></div>` : ''}
               ${stored || !tradeIn ? '' : `<div class="ship-trade-numbers"><span><small>${t('TRADE-IN · {name}', { name: current.name })}</small><b>${tradeIn > 0 ? '−' : ''}${formatCredits(tradeIn)}</b></span></div>`}
               ${stored ? `<small class="ship-trade-stored">${escapeHtml(LOCATIONS[stored.locationId]?.name ?? t('Unknown destination'))}</small>` : ''}
               <button type="button" class="primary ship-trade-button sx-btn sx-btn-primary" data-ship-id="${saleId}" ${quote.ok ? '' : 'disabled'}><span>${stored ? t('SWITCH') : parks ? t('Buy') : t('Exchange')} · ${stored ? escapeHtml(ship.name) : formatCredits(Math.abs(amountDue))}${!stored && amountDue < 0 ? ' +' : ''}</span>${blockedMessage ? `<small>${escapeHtml(blockedMessage)}</small>` : parks ? `<small>${t('Keep')} ${escapeHtml(current.name)}</small>` : ''}</button>
@@ -5697,10 +5797,12 @@ export class GameUI {
             if (!container.isConnected || container.querySelector('.ship-preview-canvas'))
                 return;
             const variant = container.dataset.variant;
-            const player=this.save?.player;const own=fleetHullId(variant)===player?.shipId;
+            const player=this.save?.player;const own=fleetHullId(variant)===shipModel(player?.shipId);
             const options=own?{paint:container.hasAttribute('data-repaint-preview')?this.paintDraft:container.dataset.paint??player.shipPaints?.[player.shipId]??'original',paintPreview:container.hasAttribute('data-paint')||container.hasAttribute('data-current-paint')||container.hasAttribute('data-repaint-preview'),fit:player.outfitting?.loadouts?.[player.shipId],fleet:player.droneFleet}:{};
-            const retained=this.shipPreviews.find(p=>p.variant===variant&&p.paintPreview&&options.paintPreview);
-            if(retained){retained.attach(container);void retained.setPaint(options.paint);}
+            options.hangar=container.hasAttribute('data-hangar');
+            const retained=this.shipPreviews.find(p=>p.variant===variant&&
+                ((p.paintPreview&&options.paintPreview)||(p.options.hangar&&options.hangar)));
+            if(retained){retained.attach(container);if(options.paintPreview)void retained.setPaint(options.paint);}
             else{
                 const preview=new ShipPreview(container,variant,options);
                 preview.outfittingKey=JSON.stringify([options.fit,options.fleet]);
@@ -5710,10 +5812,11 @@ export class GameUI {
         });
         this.syncPaintControls();
     }
-    disposeShipPreviews(keepService=false) {
+    disposeShipPreviews(keepService=false, keepFitting=false) {
         this.shipPreviewGeneration += 1;
-        const player=this.save?.player,key=keepService?JSON.stringify([player?.outfitting?.loadouts?.[player?.shipId],player?.droneFleet]):null;
+        const player=this.save?.player,key=keepService||keepFitting?JSON.stringify([player?.outfitting?.loadouts?.[player?.shipId],player?.droneFleet]):null;
         this.shipPreviews=this.shipPreviews.filter(preview=>{
+            if(keepFitting&&preview.options.hangar&&preview.variant===SHIPS[shipModel(player.shipId)]?.variant&&preview.outfittingKey===key)return true;
             if(keepService&&preview.paintPreview&&preview.variant===SHIPS[player?.shipId]?.variant&&preview.outfittingKey===key)return true;
             preview.dispose();return false;
         });
@@ -8095,18 +8198,25 @@ export class GameUI {
     showArena() {
         const savedRun=readArenaRun(),record=arenaRecord();
         const panel = this.root.querySelector('#arena-panel');
+        const wave = savedRun?.arenaRun.wave ?? 0;
+        const backdrop = RUN_WAVES[wave]?.site ?? 'verge-lanes';
+        const hull = savedRun?.player.shipId;
+        const runCaption = savedRun
+            ? t('Wave {wave} of {total}', {wave:wave + 1, total:RUN_WAVES.length}) + ' · ' + t(RUN_WAVES[wave]?.name ?? 'Arena Run')
+            : t('Fight through {total} waves. Upgrade your ship between battles.', {total:RUN_WAVES.length});
         panel.innerHTML = `
       <div class="modal-card arena-card arena-hub">
         <header><h2>${t('Arena')}</h2><button data-ui-command="close-arena">${t('CLOSE')}</button></header>
         <div class="arena-menu-scroll arena-mode-grid">
           <section class="arena-mode-card arena-run-mode" aria-labelledby="arena-run-title">
-            <div class="arena-mode-top"><svg class="arena-mode-mark" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 5 54 14v17c0 13-8 23-22 29C18 54 10 44 10 31V14z"/><path d="m22 32 7 7 14-16"/></svg>${record.best?`<span class="arena-mode-record">${t('Best score')} <b>${record.best}</b></span>`:''}</div>
-            <div class="arena-mode-copy"><h3 id="arena-run-title">${t('Arena Run')}</h3></div>
+            <div class="sortie-scene" aria-hidden="true" style="background-image:url('./art/dock/arenas/${backdrop}.webp')"><span style="background-image:url('./art/dock/hulls/${Object.hasOwn(SHIPS,hull)?hull:'talon'}.webp')"></span></div>
+            ${record.best?`<span class="arena-mode-record">${t('Best score')} <b>${record.best}</b></span>`:''}
+            <div class="arena-mode-copy"><h3 id="arena-run-title">${t('Arena Run')}</h3><p>${runCaption}</p></div>
             <div class="arena-mode-actions">${savedRun?`<button class="primary" data-ui-command="resume-arena-run">${t('Resume saved run')}</button>`:''}<div class="arena-mode-secondary"><button class="${savedRun?'':'primary'}" data-ui-command="new-arena-run">${t(savedRun?'New run — replace saved run':'New run')}</button>${record.unlockedHard?`<button data-ui-command="hard-arena-run">${t('Hard Run')}</button>`:''}</div></div>
           </section>
           <section class="arena-mode-card arena-observer-mode" aria-labelledby="arena-spectator-title">
-            <div class="arena-mode-top"><svg class="arena-mode-mark" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="23"/><circle cx="32" cy="32" r="12"/><circle cx="32" cy="32" r="3"/><path d="M32 4v9M32 51v9M4 32h9M51 32h9"/></svg></div>
-            <div class="arena-mode-copy"><h3 id="arena-spectator-title">${t('Spectator')}</h3></div>
+            <div class="sortie-scene" aria-hidden="true"><span style="background-image:url('./art/dock/hulls/scrapper.webp')"></span><span style="background-image:url('./art/dock/hulls/speedster.webp')"></span></div>
+            <div class="arena-mode-copy"><h3 id="arena-spectator-title">${t('Spectator')}</h3><p>${t('Build two fleets and watch them fight.')}</p></div>
             <div class="arena-mode-actions"><button class="primary" data-ui-command="observer-start">${t('OPEN OBSERVER')}</button></div>
           </section>
         </div>
@@ -8150,7 +8260,7 @@ export class GameUI {
           <section class="observer-editor-section"><h3>${t('PILOTS')}</h3><div class="observer-editor-options observer-difficulty-options">${difficultyOptions.map(([id, label]) => `<button data-ui-command="observer-difficulty" data-observer-difficulty="${id}">${t(label)}</button>`).join('')}</div></section>
           <section class="observer-editor-section observer-aim-section"><h3>${t('NPC AIM ERROR')}</h3><div class="observer-aim-control"><input type="range" min="1" max="2" step="0.05" value="${Number(config.aimError ?? 1.5).toFixed(2)}" data-observer-aim-error aria-label="${t('NPC AIM ERROR')}" title="${t('1.00 = PRECISE · 1.50 = DEFAULT · FRIGATES IGNORE THIS')}"><output id="observer-aim-error-value">1.50×</output></div></section>
           <section class="observer-editor-section"><h3>${t('LOADOUT FOR NEXT SHIP')}</h3><div class="observer-editor-options observer-fit-options">${fitOptions.map(([id, label]) => `<button data-ui-command="observer-fit" data-observer-fit="${id}">${t(label)}</button>`).join('')}</div></section>
-          <section class="observer-editor-section observer-ship-section"><h3>${t('ADD SHIP')}</h3><div class="observer-ship-palette">${ships.map(([id, label, fit]) => `<button data-ui-command="observer-ship" data-observer-ship="${id}"><b>${t(label)}</b>${fit==='STOCK LOADOUT'?'':`<small>${t(fit)}</small>`}</button>`).join('')}</div></section>
+          <section class="observer-editor-section observer-ship-section"><h3>${t('ADD SHIP')}</h3><div class="observer-ship-palette">${ships.map(([id, label, fit]) => `<button data-ui-command="observer-ship" data-observer-ship="${id}">${Object.hasOwn(SHIPS,id)?`<span aria-hidden="true" style="background-image:url('./art/dock/hulls/${id}.webp')"></span>`:''}<b>${t(label)}</b>${fit==='STOCK LOADOUT'?'':`<small>${t(fit)}</small>`}</button>`).join('')}</div></section>
           <p id="observer-editor-hint" class="observer-editor-hint">${t('Select a ship, then tap the map to place it.')}</p>
 
           <div class="observer-editor-footer"><span id="observer-counts"></span><div><button data-ui-command="observer-clear">${t('CLEAR FORMATION')}</button><button id="observer-start" class="primary" data-ui-command="observer-start-battle">${t('START BATTLE')}</button></div></div>

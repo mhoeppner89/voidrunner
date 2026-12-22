@@ -53,6 +53,8 @@ export const COCKPITS=deepFreeze({
 });
 export const STARTER_COCKPIT=COCKPITS.wayfarer;
 export const getCockpitDefinition=(id,{review=false}={})=>{
+    // The TX-4S retains the complete TX-4 cockpit, including glass, controls and damage anchors.
+    if(id==='iris')id='talon';
     const cockpit=Object.hasOwn(COCKPITS,id)?COCKPITS[id]:undefined;
     return cockpit&&(review||cockpit.status==='approved')?cockpit:undefined;
 };

@@ -15,6 +15,7 @@ export const SHIP_LIVERIES = {
 // Hull-local layout: x is port/starboard, y is up, z is forward, all normalized.
 const HULL_LAYOUTS = {
     blade:[.40,.52,-.5], demon:[.42,.48,-.44], mule:[.48,.5,-.56], wayfarer:[.42,.48,-.44], vanguard:[.28,.5,-.4], lancer:[.38,.38,-.52],
+    iris:[.38,.62,-.34],
     talon:[.28,.3,-.48], prospector:[.38,.56,-.38], atlas:[.48,.5,-.56],
     speedster:[.42,.45,-.5], astra:[.28,.48,-.35], torsas:[.48,.48,-.45],
     andromeda:[.42,.52,-.42], legionary:[.42,.36,-.45],
@@ -34,7 +35,8 @@ export function shipPaintFrames(model,hull) {
     const norm=new THREE.Matrix4().makeScale(2/Math.max(size.x,.001),2/Math.max(size.y,.001),2/Math.max(size.z,.001));
     norm.multiply(new THREE.Matrix4().makeTranslation(-center.x,-center.y,-center.z));
     const axes=new THREE.Matrix4();
-    if(['astra','torsas','andromeda','legionary','blade','demon','mule'].includes(hull))axes.identity();
+    if(hull==='iris')axes.makeScale(1,1,-1); // Authored directly in flight space, nose -Z.
+    else if(['astra','torsas','andromeda','legionary','blade','demon','mule'].includes(hull))axes.identity();
     else {
         const forward=hull==='speedster'||hull.startsWith('concord-')?-1:1;
         axes.set(0,0,1,0, 0,1,0,0, forward,0,0,0, 0,0,0,1);

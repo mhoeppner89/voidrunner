@@ -37,66 +37,59 @@
 #dock-screen:has(.market-menu-screen) .dock-backdrop::after { opacity: 1; }
 
 /* -------------------------------------------------------------- header */
-/* The console strip: a gunmetal plate with a riveted lower edge, the place
-   name on a recessed amber display, hardware keys with LEDs for the station
-   directory, LCD readouts and a launch key. */
+/* The station name reveals the directory. Keep the room in view. */
 #dock-screen .sx-header {
   position: relative; z-index: 3; grid-row: 1;
   display: flex; align-items: center; gap: 0; min-height: 0; height: var(--sx-header);
   margin: 0; padding: 0 max(var(--sx-pad), var(--safe-right)) 0 max(var(--sx-pad), var(--safe-left));
-  background:
-    radial-gradient(circle, var(--sx-metal-hi) 0 1px, var(--sx-metal-deep) 1.6px 2.2px, transparent 2.6px) 6px calc(100% - 1px) / 32px 7px repeat-x,
-    linear-gradient(180deg, var(--sx-metal) 0, var(--sx-metal-mid) 10%, var(--sx-metal-lo) 62%, var(--sx-metal-deep) 100%);
-  border: 0;
-  box-shadow: inset 0 1px 0 var(--sx-metal-hi), inset 0 -1px 0 #000, 0 2px 0 rgba(255, 208, 92, 0.5), 0 10px 28px rgba(0, 0, 0, 0.55);
+  background: linear-gradient(#040a14f7, #071220e8); border: 0; box-shadow: inset 0 -1px #e6bf6e55;
 }
-/* Hardware keys: light upper-left bevel, dark lower-right, pressed when lit. */
-#dock-screen :is(.sx-back, .sx-icon-button, .sx-launch, .sx-tab) {
+#dock-screen:has(.station-scene) .sx-header { background: linear-gradient(#010611f7, #010815ad 75%, transparent); box-shadow: none; }
+#dock-screen .sx-header :is(button, .sx-chip) {
+  background: none; border: 0; border-radius: 0; box-shadow: none; clip-path: none; text-shadow: 0 2px 3px #000;
+}
+#dock-screen .sx-header button {
   position: relative; flex: none; display: flex; align-items: center; justify-content: center; gap: 8px;
-  height: 44px; min-height: 0; margin: 0; padding: 0 12px;
-  font: 700 14px/1 var(--ui-text-font); letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap;
-  color: #e7edf7; text-shadow: 0 1px 0 #000;
-  background: linear-gradient(180deg, var(--sx-key-top), var(--sx-key-mid) 55%, var(--sx-key-bot));
-  border: 2px solid; border-color: var(--sx-metal-hi) var(--sx-metal-deep) var(--sx-metal-deep) var(--sx-metal-edge); border-radius: 0;
-  box-shadow: 0 0 0 1px #000, 0 2px 0 rgba(0, 0, 0, 0.5); clip-path: none;
-  transition: filter 0.12s, transform 0.06s;
+  height: 44px; min-height: 0; min-width: 44px; margin: 0; padding: 0 10px;
+  font: 700 14px/1 var(--ui-text-font); letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; color: #d7e3ef;
 }
-#dock-screen :is(.sx-back, .sx-icon-button, .sx-launch, .sx-tab):is(:hover, :focus-visible) { filter: brightness(1.15); }
-#dock-screen :is(.sx-back, .sx-icon-button, .sx-launch, .sx-tab):active { transform: translateY(1px); box-shadow: 0 0 0 1px #000; }
-#dock-screen :is(.sx-back, .sx-icon-button) { width: 44px; padding: 0; }
-#dock-screen .sx-back { margin-right: 12px; color: var(--sx-gold); }
-#dock-screen .dock-story-button { width: auto; padding: 0 12px; color: var(--sx-gold); }
-#dock-screen .sx-launch { color: var(--sx-gold-ink); text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35); background: linear-gradient(180deg, #ffe08e, #ffc94f 45%, #e49c33); border-color: #fff3c8 #8a5810 #6e4509 #ffe4a0; }
-/* Place name on a recessed amber display. */
-#dock-screen .sx-place {
-  display: flex; flex-direction: column; justify-content: center; gap: 5px; min-width: 0; height: 48px; margin-right: 18px; padding: 0 14px;
-  background: #04070c; border: 2px solid; border-color: var(--sx-metal-deep) var(--sx-metal-hi) var(--sx-metal-hi) var(--sx-metal-deep);
-  box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(0, 0, 0, 0.6);
+#dock-screen .sx-header :is(.sx-back, .sx-icon-button) { width: 44px; padding: 0; }
+#dock-screen .sx-header .sx-back { margin-right: 6px; color: var(--sx-gold); }
+#dock-screen .sx-header .dock-story-button { width: auto; padding: 0 10px; color: var(--sx-gold); }
+#dock-screen .sx-header .sx-launch { color: var(--sx-gold); }
+#dock-screen .sx-header button:is(:hover, :focus-visible) { color: white; background: #e7b45b1a; }
+#dock-screen .sx-header button:focus-visible { outline: 1px solid var(--sx-gold); outline-offset: -2px; }
+#dock-screen .sx-place { min-width: 0; margin-right: 16px; }
+#dock-screen .sx-place h2 { margin: 0; font: 400 22px/1 var(--pixel-font); letter-spacing: 0.02em; color: var(--sx-gold); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#dock-screen .sx-header .dock-directory-key { justify-content: flex-start; max-width: 100%; padding: 0 5px; font: inherit; letter-spacing: inherit; color: inherit; text-transform: none; }
+#dock-screen .dock-directory-key span { font-family: var(--pixel-font); overflow: hidden; text-overflow: ellipsis; }
+#dock-screen .dock-directory-key::after { content: ""; flex: none; width: 7px; height: 7px; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); }
+#dock-screen:has(#dock-directory:popover-open) .dock-directory-key::after { transform: translateY(2px) rotate(225deg); }
+#dock-screen .sx-screen-label { margin-right: auto; padding: 2px 0 2px 18px; border: 0; border-left: 1px solid #dfeaf666; background: none; font: 600 15px/1 var(--ui-text-font); letter-spacing: .14em; color: #cddbe7; text-transform: uppercase; white-space: nowrap; text-shadow: 0 2px 4px #000; }
+#dock-screen .sx-status { display: flex; align-items: center; gap: 8px; margin-left: auto; padding: 0; border: 0; background: none; }
+#dock-screen #dock-directory {
+  position: fixed; inset: calc(var(--safe-top) + var(--sx-header)) auto auto max(var(--sx-pad), var(--safe-left));
+  margin: 0; padding: 8px 14px 12px; box-sizing: border-box;
+  width: min(480px, 100vw - max(var(--sx-pad), var(--safe-left)) - max(var(--sx-pad), var(--safe-right)));
+  max-height: calc(100dvh - var(--sx-header) - var(--safe-top) - var(--safe-bottom) - 6px);
+  overflow: auto; overscroll-behavior: contain; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px;
+  background: linear-gradient(125deg,#102338fa,#040916fa); color: var(--sx-text);
+  border: 1px solid #7893a9; border-top: 2px solid var(--sx-gold); box-shadow: 0 8px 28px #000a;
 }
-#dock-screen .sx-place > span { font: 600 11px/1 var(--ui-text-font); letter-spacing: 0.16em; text-transform: uppercase; color: var(--sx-phosphor-dim); white-space: nowrap; }
-#dock-screen .sx-place > span b { color: var(--sx-phosphor); font-weight: 600; }
-#dock-screen .sx-place h2 { margin: 0; font: 400 22px/1 var(--pixel-font); letter-spacing: 0.02em; color: var(--sx-gold); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 0 10px rgba(255, 196, 80, 0.45); }
-/* Station directory: one key per venue; the lit key is pressed in. */
-#dock-screen .sx-tabs { display: flex; align-items: center; gap: 6px; margin: 0 auto 0 0; padding: 0 4px; min-width: 0; height: 100%; overflow-x: auto; scrollbar-width: none; background: none; border: 0; }
-#dock-screen .sx-tabs::-webkit-scrollbar { display: none; }
-#dock-screen .sx-tab { padding: 0 12px 0 14px; }
-#dock-screen .sx-tab::before { content: ""; flex: none; width: 6px; height: 6px; background: var(--sx-led-off); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.7); }
-#dock-screen .sx-tab .ui-icon { opacity: 0.85; }
-#dock-screen .sx-tab.is-active {
-  color: var(--sx-gold); background: linear-gradient(180deg, var(--sx-key-pressed), var(--sx-key-bot)); border-color: var(--sx-metal-deep) var(--sx-metal-edge) var(--sx-metal-hi) var(--sx-metal-deep);
-  transform: translateY(1px); box-shadow: 0 0 0 1px #000, inset 0 2px 6px rgba(0, 0, 0, 0.6);
+#dock-screen #dock-directory:popover-open { display: grid; }
+#dock-directory::backdrop { background: #01051152; }
+#dock-directory > strong { display: flex; align-items: center; justify-content: space-between; gap: 8px; grid-column: 1 / -1; padding: 6px 6px 12px; color: var(--sx-gold); font: 400 18px/1 var(--pixel-font); }
+#dock-directory > strong small { font: 600 12px/1.1 var(--ui-text-font); text-transform: uppercase; color: var(--sx-phosphor); text-align: right; letter-spacing: .06em; }
+#dock-directory .directory-stop {
+  display: grid; grid-template-columns: 24px minmax(0,1fr) auto; align-items: center; gap: 6px;
+  min-height: 48px; padding: 5px 6px; border: 0; border-top: 1px solid #7998aa47; border-radius: 0;
+  background: none; box-shadow: none; clip-path: none; color: inherit; text-align: left;
+  font: 600 15px/1.1 var(--ui-text-font); letter-spacing: .065em; text-transform: uppercase;
 }
-#dock-screen .sx-tab.is-active::before { background: var(--sx-led-on); box-shadow: 0 0 6px var(--sx-led-on), 0 0 2px #fff inset; }
-#dock-screen .sx-tab.is-active .ui-icon { opacity: 1; }
-#dock-screen .sx-tab .sx-badge { min-width: 18px; height: 18px; font-size: 12px; color: #04140c; background: var(--sx-phosphor); }
-#dock-screen .sx-tab .sx-badge.is-alert { color: #fff; background: var(--sx-down); }
-#dock-screen .sx-screen-label { align-self: center; margin-right: auto; font: 400 16px/1 var(--pixel-font); letter-spacing: 0.04em; text-transform: uppercase; color: var(--sx-gold); white-space: nowrap; padding: 0; border: 0; background: none; }
-#dock-screen .sx-status { display: flex; align-items: center; gap: 8px; margin-left: 12px; padding: 0; border: 0; background: none; }
-/* Room is short at common desktop widths: inactive keys keep only icon + LED. */
-@media (max-width: 1679px) {
-  #dock-screen .sx-tab:not(.is-active) > span { display: none; }
-  #dock-screen .sx-tab:not(.is-active) { padding: 0 10px; }
-}
+#dock-directory .directory-stop[aria-current="location"] { color: var(--sx-gold); }
+#dock-directory .directory-stop:is(:hover, :focus-visible) { background: #6ea6c833; color: white; }
+#dock-directory .sx-badge { color: var(--sx-phosphor); background: transparent; }
+#dock-directory .sx-badge.is-alert { color: var(--sx-down); }
 
 /* --------------------------------------------------- shared components */
 /* LCD readouts: recessed glass, phosphor numbers. */
@@ -255,25 +248,15 @@
 /* ------------------------------------------------- landscape phones */
 @media (max-height: 520px) and (orientation: landscape) {
   #dock-screen, #ship-panel, #adventure-panel, #story-panel, #pause-panel, #map-panel { --sx-header: 48px; --sx-gap: 6px; --sx-pad: 8px; --sx-cut: 8px; --sx-row: 46px; }
-  #dock-screen .sx-header { padding-left: max(6px, var(--safe-left)); padding-right: max(6px, var(--safe-right)); background-size: 32px 5px, auto; }
-  #dock-screen :is(.sx-back, .sx-icon-button, .sx-launch, .sx-tab) { height: 36px; padding: 0 8px; gap: 5px; font-size: 12px; letter-spacing: 0.06em; }
-  #dock-screen :is(.sx-back, .sx-icon-button) { width: 38px; padding: 0; }
-  #dock-screen .sx-back { margin-right: 6px; }
-  #dock-screen .dock-story-button { width: 38px; padding: 0; }
-  #dock-screen .dock-story-button span, #dock-screen .sx-launch span { display: none; }
-  #dock-screen .sx-launch { width: 40px; padding: 0; }
-  #dock-screen .sx-place { height: 36px; margin-right: 8px; padding: 0 8px; }
-  #dock-screen .sx-place > span { display: none; }
-  #dock-screen .sx-place h2 { font-size: 16px; max-width: 120px; }
-  #dock-screen .sx-tabs { gap: 4px; padding: 0 2px; }
-  #dock-screen .sx-tab > span { display: none; }
-  #dock-screen .sx-tab { padding: 0 7px; }
-  #dock-screen .sx-tab::before { display: none; }
-  #dock-screen .sx-tab.is-active { box-shadow: 0 0 0 1px #000, inset 0 2px 6px rgba(0, 0, 0, 0.6), inset 0 -2px 0 var(--sx-led-on); }
-  #dock-screen .sx-tab .ui-icon { width: 16px; height: 16px; }
-  #dock-screen .sx-tab .sx-badge { min-width: 14px; height: 14px; padding: 0 2px; font-size: 11px; }
-  #dock-screen .sx-screen-label { font-size: 13px; }
-  #dock-screen .sx-status { gap: 5px; margin-left: 6px; }
+  #dock-screen .sx-header { padding-left: max(6px, var(--safe-left)); padding-right: max(6px, var(--safe-right)); }
+  #dock-screen .sx-header button { gap: 5px; font-size: 12px; letter-spacing: 0.06em; }
+  #dock-screen .sx-header .dock-story-button { padding: 0; }
+  #dock-screen .dock-story-button span { display: none; }
+  #dock-screen .sx-place { margin-right: 8px; }
+  #dock-screen .sx-place h2 { font-size: 16px; }
+  #dock-screen .sx-screen-label { font-size: 13px; padding-left: 10px; }
+  #dock-screen .sx-status { gap: 2px; }
+  #dock-directory .directory-stop { min-height: 44px; font-size: 14px; }
   .sx-chip { height: 36px; padding: 0 8px; gap: 6px; }
   .sx-chip small, .sx-chip > span > span { display: none; }
   .dock-cargo .sx-meter { width: 32px; }
@@ -300,18 +283,14 @@
 }
 @media (max-height: 520px) and (orientation: landscape) and (max-width: 820px) {
   #dock-screen .dock-cargo { display: none; }
-  #dock-screen .sx-place h2 { max-width: 120px; }
+  #dock-screen .sx-header .sx-launch { padding: 0; }
+  #dock-screen .sx-launch span { display: none; }
 }
-/* The smallest phones trade the name plate for the directory; the painted
-   room still says where you are. */
-@media (max-height: 520px) and (orientation: landscape) and (max-width: 700px) {
-  #dock-screen .sx-header:has(.sx-tabs) .sx-place { display: none; }
-  #dock-screen .sx-tabs { gap: 3px; }
-  #dock-screen .sx-tab { padding: 0 5px; }
-  #dock-screen .sx-status { gap: 4px; margin-left: 4px; }
+@media (max-width: 740px), (max-width: 930px) and (min-height: 521px) {
+  #dock-screen .sx-screen-label { display: none; }
+  #dock-screen .sx-status { gap: 0; }
   #dock-screen .dock-wallet { padding: 0 6px; }
   #dock-screen .dock-wallet strong { font-size: 14px; }
-  #dock-screen .sx-place h2 { max-width: 112px; }
 }
 @media (max-width: 1280px) and (min-height: 521px) {
   #dock-screen, #ship-panel { --sx-pad: 14px; --sx-gap: 12px; }
@@ -335,7 +314,7 @@
 /* Ten goods always fit without scrolling: rows shrink with the viewport. */
 #dock-screen .commodity-panel { --sx-row: min(58px, max(42px, calc((100dvh - var(--sx-header) - 212px) / 10))); }
 #dock-screen .commodity-card .commodity-art { color: var(--accent); }
-#dock-screen .commodity-card .commodity-art svg { width: 32px; height: 32px; }
+#dock-screen .commodity-card .commodity-art img { image-rendering:auto; width:100%; height:100%; object-fit:contain; }
 #dock-screen .trade-sell-cargo { min-height: 34px; padding: 3px 12px; flex-direction: row; gap: 10px; font-size: 12px; letter-spacing: 0.1em; }
 #dock-screen .commodity-hold-badge {
   position: absolute; top: -5px; left: -5px; z-index: 2; min-width: 18px; height: 17px; padding: 0 4px; display: grid; place-items: center;
@@ -347,8 +326,6 @@
 #dock-screen .trade-overview { overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; }
 #dock-screen .trade-ticket-hero { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 24px; padding: 22px; }
 #dock-screen .trade-hero-art { height: 200px; }
-#dock-screen .trade-hero-art svg { width: 128px; height: 128px; animation: sx-float 2.4s steps(2, jump-none) infinite; }
-@keyframes sx-float { 50% { transform: translateY(-4px); } }
 #dock-screen .trade-hero-copy { display: flex; flex-direction: column; gap: 12px; min-width: 0; padding-top: 6px; }
 #dock-screen .trade-hero-copy h3 { margin: 0; font: 400 32px/1.05 var(--pixel-font); color: var(--sx-text); overflow-wrap: anywhere; text-transform: none; letter-spacing: 0; }
 #dock-screen .trade-hero-copy h3.is-illegal { color: var(--sx-illegal); }
@@ -405,7 +382,6 @@
   #dock-screen .commodity-catalog { grid-template-columns: 1fr 1fr; gap: 3px; padding: 3px; }
   #dock-screen .commodity-card { grid-template-columns: 34px minmax(0, 1fr); grid-template-areas: "icon name" "icon price"; gap: 0 7px; padding: 3px 6px 3px 9px; align-content: center; }
   #dock-screen .commodity-card .commodity-art { grid-area: icon; width: 34px; height: 34px; }
-  #dock-screen .commodity-card .commodity-art svg { width: 32px; height: 32px; }
   #dock-screen .commodity-panel:has(.trade-sell-cargo, .sell-junk) { --sx-row: min(52px, max(38px, calc((100dvh - var(--sx-header) - 70px) / 5))); }
   #dock-screen .commodity-panel > .sx-panel-head:has(.trade-sell-cargo, .sell-junk) { display: flex; min-height: 34px; padding: 0 3px; border-bottom: 0; background: none; }
   #dock-screen .commodity-panel > .sx-panel-head:has(.trade-sell-cargo) > :not(.sx-btn) { display: none; }
@@ -423,7 +399,6 @@
   #dock-screen .trade-overview { flex: 1; }
   #dock-screen .trade-ticket-hero { grid-template-columns: 64px minmax(0, 1fr); gap: 12px; padding: 8px 10px 6px; align-items: center; }
   #dock-screen .trade-hero-art { height: 64px; }
-  #dock-screen .trade-hero-art svg { width: 64px; height: 64px; animation: none; }
   #dock-screen .trade-hero-copy { gap: 4px; padding: 0; }
   #dock-screen .trade-hero-copy h3 { font-size: 24px; }
   #dock-screen .trade-hero-copy :is(p, blockquote) { display: none; }
@@ -435,7 +410,6 @@
   #dock-screen .trade-market-readout > div:not(:first-child) > :is(small, .sx-dual) { display: none; }
   #dock-screen .trade-ticket-hero { grid-template-columns: 44px minmax(0, 1fr); padding: 6px 10px 4px; }
   #dock-screen .trade-hero-art { height: 44px; }
-  #dock-screen .trade-hero-art svg { width: 44px; height: 44px; }
   #dock-screen .trade-hero-copy h3 { font-size: 20px; }
   #dock-screen .route-intelligence { margin: 0 10px 6px; }
   #dock-screen .route-intelligence:not(:has(.best-known-route)), #dock-screen .route-intelligence > :is(ol, .sx-label), #dock-screen .best-known-route > :is(small, span), #dock-screen .den-footnote { display: none; }
@@ -482,8 +456,86 @@
   #dock-screen .sx-trade { grid-template-columns: minmax(250px, 300px) minmax(0, 1fr) minmax(290px, 340px); }
   #dock-screen .trade-ticket-hero { grid-template-columns: 150px minmax(0, 1fr); }
   #dock-screen .trade-hero-art { height: 150px; }
-  #dock-screen .trade-hero-art svg { width: 96px; height: 96px; }
   #dock-screen .trade-market-readout { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* A freight lift sits behind the selected lot. The stock list and quote
+   stay in place while the pilot scrubs through actual market prices. */
+#dock-screen .market-menu-screen { background:var(--void-navy); }
+#dock-screen .sx-trade .trade-ticket-hero { position:relative; background:linear-gradient(90deg, #04132440, #04101ceb 72%),url('../art/dock/freight.webp') center / cover; }
+#dock-screen .trade-ticket-hero .trade-hero-art { border:0; background:none; box-shadow:none; }
+#dock-screen .trade-hero-art img { image-rendering:auto; position:absolute; inset:0; width:100%; height:100%; object-fit:contain; filter:drop-shadow(0 5px 4px #000b); }
+#dock-screen .freight .trade-ticket-hero { background:#04101c; }
+#dock-screen .freight .trade-ticket-hero .trade-hero-art {
+  background:radial-gradient(ellipse 32% 10% at 50% 83%,#010511f5 20%,transparent),
+             linear-gradient(#04091b4d,#02132530),url('../art/dock/freight.webp') center / 100% 100% no-repeat;
+}
+#dock-screen .freight .trade-hero-art img { inset:8% 10%; width:80%; height:82%; object-position:center bottom; }
+#dock-screen .freight-mode { grid-area:1/3; }
+#dock-screen .freight .trade-ticket > .sx-panel-head { display:none; }
+#dock-screen .freight .trade-ticket-hero .trade-hero-copy { text-shadow:0 2px 3px #010811; }
+#dock-screen .freight .commodity-card { border:1px solid #223958; background:linear-gradient(100deg,#132741,#08152a 75%); box-shadow:inset 0 1px #52658455, inset 0 -2px #030816; }
+#dock-screen .freight.selling .commodity-card:not(.has-cargo,.selected) { opacity:.58; }
+#dock-screen .freight .commodity-card.selected { border-color:#daa84d; background:linear-gradient(90deg,#594327,#2e271e); }
+#dock-screen .freight .commodity-card .commodity-card-copy b { font:400 16px/1.1 var(--pixel-font); }
+#dock-screen .freight .commodity-panel .trade-sell-cargo { font:400 14px/1 var(--pixel-font); letter-spacing:0; text-transform:none; }
+#dock-screen .freight .commodity-panel .sx-panel-head:has(.trade-sell-cargo,.sell-junk) { order:1; }
+#dock-screen .freight-order { display:grid; min-height:0; overflow:auto; gap:20px; padding:24px 18px; }
+#dock-screen .freight-quantity { display:grid; align-items:center; grid-template-columns:46px minmax(0,1fr) 46px auto; gap:2px; min-width:0; }
+#dock-screen .freight-quantity output { display:grid; place-items:center; color:var(--sx-gold); font:400 25px/1 var(--pixel-font); background:#020911; border-block:1px solid #364965; height:44px; }
+#dock-screen .freight-quantity button:disabled { opacity:.45; }
+#dock-screen .freight-quantity input {
+  grid-column:1/-1; appearance:none; -webkit-appearance:none; width:100%; min-width:0; height:36px; margin:0; padding:0; cursor:pointer; touch-action:pan-y;
+  background:linear-gradient(to right,#e5b459 var(--quantity),#304962 var(--quantity)) center / 100% 5px no-repeat;
+}
+#dock-screen .freight-quantity input::-webkit-slider-thumb { appearance:none; width:20px; height:23px; border:2px solid #f9d27f; background:linear-gradient(90deg,#986330,#f8bf5a 40%,#805329 50%,#f8bf5a 60%,#986330); box-shadow:0 2px 3px #000; }
+#dock-screen .freight-quantity input::-moz-range-thumb { width:20px; height:23px; border:2px solid #f9d27f; border-radius:0; background:#bd8840; }
+#dock-screen .freight-quantity input:disabled { opacity:.45; }
+#dock-screen .freight-result { display:grid; gap:18px; }
+#dock-screen .freight-after { display:grid; gap:10px; align-content:center; }
+#dock-screen .freight-after div { display:flex; flex-wrap:wrap; justify-content:space-between; color:var(--sx-text-2); font:600 16px/1 var(--ui-text-font); }
+#dock-screen .freight-after b { color:var(--sx-cyan); font:400 18px/1 var(--pixel-font); }
+#dock-screen .hold-meter { height:13px; background:repeating-linear-gradient(90deg,transparent 0 calc(5% - 2px),#020813 calc(5% - 2px) 5%),linear-gradient(90deg,#55c9d4 var(--kept),var(--load,#ffc955) var(--kept) var(--changed),#243654 var(--changed)); }
+#dock-screen .selling .hold-meter { --load:#8a6939; }
+#dock-screen .freight-result .sx-btn { min-height:54px; width:100%; font:400 19px/1.05 var(--pixel-font); letter-spacing:0; }
+#dock-screen .freight-result .sx-btn:disabled { font:600 15px/1 var(--ui-text-font); text-transform:none; opacity:.87; }
+@media (min-height:521px) {
+  #dock-screen .sx-trade.freight { grid-template-rows:50px minmax(0,1fr); }
+  #dock-screen .freight .commodity-panel { grid-area:1/1/3/2; }
+  #dock-screen .freight .trade-overview { grid-area:1/2/3/3; }
+  #dock-screen .freight .trade-ticket { grid-area:2/3; }
+  #dock-screen .freight .trade-ticket-hero { grid-template-columns:minmax(0,1fr); gap:8px; padding:0 0 16px; }
+  #dock-screen .freight .trade-hero-art { height:clamp(140px,34vh,365px); width:100%; }
+  #dock-screen .freight .trade-hero-copy { padding:6px 16px 0; }
+  #dock-screen .freight .trade-hero-copy :is(blockquote,.lot-quote,.lot-hold) { display:none; }
+}
+@media (max-height:520px) and (orientation:landscape) {
+  #dock-screen .freight .trade-market-readout, #dock-screen .freight .trade-hero-copy .sx-label { display:none; }
+  #dock-screen .freight .trade-overview { display:flex; flex-direction:column; min-height:0; }
+  #dock-screen .freight .trade-ticket-hero { flex:1; grid-template-columns:47% minmax(0,1fr); padding:0 8px 0 0; gap:9px; min-height:72px; }
+  #dock-screen .freight .trade-hero-art { height:100%; min-height:0; width:100%; }
+  #dock-screen .freight .trade-hero-copy h3 { font-size:clamp(19px,3vw,26px); }
+  #dock-screen .lot-quote, #dock-screen .lot-hold { font:500 14px/1 var(--ui-text-font); color:var(--sx-text-2); }
+  #dock-screen .lot-quote b, #dock-screen .lot-hold b { font:400 16px/1 var(--pixel-font); color:var(--sx-gold); }
+  #dock-screen .lot-hold b { color:var(--sx-cyan); }
+  #dock-screen .lot-quote .sx-tag { padding:2px 4px; font-size:11px; }
+  #dock-screen .freight .route-intelligence { margin:0; }
+  #dock-screen .freight .commodity-card .commodity-card-copy b { font-size:clamp(12px,1.72vw,15px); }
+  #dock-screen .freight .commodity-card { grid-template-columns:30px minmax(0,1fr); }
+  #dock-screen .freight .commodity-card .commodity-art { width:30px; height:30px; }
+  #dock-screen .freight .commodity-card { padding:3px 3px 3px 6px; gap:0 3px; }
+  #dock-screen .freight-order { grid-template-columns:minmax(169px,1.15fr) minmax(0,1fr); gap:2px 10px; padding:4px; }
+  #dock-screen .freight-quantity { grid-template-columns:42px minmax(0,1fr) 42px auto; }
+  #dock-screen .freight-quantity input { height:29px; }
+  #dock-screen .freight-quantity output { font-size:21px; }
+  #dock-screen .freight-result { display:contents; }
+  #dock-screen .freight-after { gap:6px; }
+  #dock-screen .freight-after div, #dock-screen .freight-after b { font-size:14px; }
+  #dock-screen .hold-meter { height:9px; }
+  #dock-screen .freight-result .sx-btn { grid-column:1/-1; min-height:44px; font-size:17px; }
+  #dock-screen .freight .trade-sell-cargo { flex-wrap:wrap; gap:4px; }
+  #dock-screen .freight .trade-sell-cargo span { font-family:var(--pixel-font); }
+  #dock-screen .freight .lot-quote .sx-tag { white-space:nowrap; }
 }
 
 /* Menus read in the text face; the pixel face is opt-in (.sx-price, titles,
@@ -499,32 +551,99 @@
 :is(#dock-screen, #ship-panel) .equipment-inventory { display: flex; flex-direction: column; gap: var(--sx-gap); min-height: 0; height: 100%; color: var(--sx-text); }
 :is(#dock-screen, #ship-panel) .equipment-inventory > header { display: flex; align-items: center; gap: 12px; }
 :is(#dock-screen, #ship-panel) .inventory-notice { flex: none; }
-:is(#dock-screen, #ship-panel) .inventory-layout { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(240px, 290px) minmax(0, 1fr) minmax(320px, 400px); gap: var(--sx-gap); }
-:is(#dock-screen, #ship-panel) .inventory-focused .inventory-layout { grid-template-columns: minmax(0, 1fr) minmax(320px, 400px); }
-
-/* loadout */
-:is(#dock-screen, #ship-panel) .inventory-ship { display: grid; gap: 8px; padding: 16px 18px 14px; border-bottom: 1px solid var(--sx-line); }
-:is(#dock-screen, #ship-panel) .inventory-ship h3 { margin: 0; font: 400 24px/1 var(--pixel-font); color: var(--sx-text); text-transform: none; letter-spacing: 0; }
-:is(#dock-screen, #ship-panel) .inventory-mounts { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 6px 10px 12px; }
-:is(#dock-screen, #ship-panel) .inventory-mount-group { display: grid; gap: 4px; padding-top: 10px; }
-:is(#dock-screen, #ship-panel) .inventory-mount-group > .sx-label { display: flex; align-items: center; gap: 4px; padding: 0 6px 4px; }
-:is(#dock-screen, #ship-panel) .inventory-mount {
-  display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 6px 10px 6px 7px; margin: 0;
-  text-align: left; text-transform: none; letter-spacing: 0; color: var(--sx-text);
-  background: rgba(255, 255, 255, 0.03); border: 1px solid var(--sx-line); border-left: 3px solid var(--item-color, var(--sx-line-2)); border-radius: 0; box-shadow: none; text-shadow: none; clip-path: none;
-  transition: background 0.15s, border-color 0.15s;
+/* Locker and salvage. The two painted plates are shared across contexts.
+   Each rack scrolls independently of the inspection bench and its controls. */
+:is(#dock-screen, #ship-panel) .inventory-layout {
+  flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--sx-gap); --rack-pad: 14px; --shelf-height: clamp(95px, 13vh, 156px);
 }
-:is(#dock-screen, #ship-panel) .inventory-mount:hover { background: rgba(255, 255, 255, 0.07); }
-:is(#dock-screen, #ship-panel) .inventory-mount.selected { background: rgba(255, 208, 92, 0.12); border-color: rgba(255, 208, 92, 0.6); border-left-color: var(--sx-gold); }
-:is(#dock-screen, #ship-panel) .inventory-mount.is-empty { border-style: dashed; border-left-style: solid; border-left-color: var(--sx-line); background: transparent; }
-:is(#dock-screen, #ship-panel) .inventory-mount-art { width: 38px; height: 38px; display: grid; place-items: center; background: #01050b; border: 1px solid #000; box-shadow: inset 0 0 0 1px var(--sx-line); color: var(--sx-text-3); }
-:is(#dock-screen, #ship-panel) .inventory-mount-art .item-icon { width: 32px; height: 32px; }
-:is(#dock-screen, #ship-panel) .inventory-mount-copy { display: grid; gap: 3px; min-width: 0; }
-:is(#dock-screen, #ship-panel) .inventory-mount-copy small { font: 600 11px/1 var(--ui-text-font); letter-spacing: 0.14em; text-transform: uppercase; color: var(--sx-text-3); }
-:is(#dock-screen, #ship-panel) .inventory-mount-copy b { font: 600 15px/1.15 var(--ui-text-font); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-:is(#dock-screen, #ship-panel) .inventory-mount.is-empty b { color: var(--sx-text-3); font-weight: 500; }
-:is(#dock-screen, #ship-panel) .inventory-tier { font: 400 13px/1 var(--pixel-font); font-style: normal; color: var(--item-color, var(--sx-text-3)); }
-
+:is(#dock-screen, #ship-panel) .inventory-layout > .sx-panel {
+  background: linear-gradient(170deg, #0d1d32, #050e1d 54%, #040a14);
+  border: 1px solid #53667c; box-shadow: inset 0 1px #95a7bb44, 0 3px 8px #0006;
+  min-height: 0; min-width: 0; position: relative; overflow: hidden;
+}
+:is(#dock-screen, #ship-panel) .inventory-layout > .sx-panel::before { display: none; }
+:is(#dock-screen, #ship-panel) .inventory-layout :is(.inventory-tab-buttons,.rack-footer) {
+  display: flex; align-items: stretch; gap: 4px; min-width: 0;
+}
+:is(#dock-screen, #ship-panel) .inventory-layout .inventory-tabs { flex: none; z-index: 3; gap: 8px; padding: 0 var(--rack-pad); border-bottom: 1px solid #435570; }
+:is(#dock-screen, #ship-panel) .inventory-layout :is(.inventory-tab-buttons,.rack-footer) button {
+  flex: 1; min-width: 0; min-height: 46px; padding: 4px; color: #bacee1; font: 400 17px/1.05 var(--pixel-font);
+  background: none; border: 0; border-radius: 0; box-shadow: none; text-transform: none; letter-spacing: 0;
+}
+:is(#dock-screen, #ship-panel) .inventory-layout :is(.inventory-tab-buttons,.rack-footer) button:is([aria-pressed=true],:hover,:focus-visible) {
+  color: var(--sx-gold); background: linear-gradient(transparent,#f1ad3218); box-shadow: inset 0 -2px var(--sx-gold);
+}
+:is(#dock-screen, #ship-panel) .inventory-layout .rack-footer { padding-inline: var(--rack-pad); flex: none; border-top: 1px solid #435570; justify-content: space-between; }
+:is(#dock-screen, #ship-panel) .inventory-layout .rack-footer button { flex: 0 1 auto; color: var(--sx-gold); }
+:is(#dock-screen, #ship-panel) .inventory-layout .rack-footer .sell-junk { font: 600 14px/1 var(--ui-text-font); }
+:is(#dock-screen, #ship-panel) .inventory-layout .inventory-sort > summary { border: 0; background: none; }
+:is(#dock-screen, #ship-panel) .inventory-layout .inventory-filters { padding: 6px var(--rack-pad) 0; }
+:is(#dock-screen, #ship-panel) .inventory-layout .inventory-stock-body {
+  padding: var(--rack-pad); background: linear-gradient(90deg, #0003,transparent 6% 94%,#0003), repeating-linear-gradient(180deg,#0d1826 0 2px,#091321 2px 6px);
+}
+:is(#dock-screen, #ship-panel) .inventory-items {
+  display: grid; grid-template-columns: repeat(auto-fill,minmax(150px,1fr)); gap: 10px 4px;
+}
+:is(#dock-screen, #ship-panel) .inventory-layout .rack-slot {
+  display: flex; flex-direction: column; position: relative; align-items: stretch; text-align: center;
+  font: 600 16px/1.1 var(--ui-text-font); letter-spacing: 0; text-transform: none; color: var(--sx-text);
+  padding: 0 0 6px; min-width: 0; box-shadow: none; border: 1px solid #263749; border-radius: 0; background: #05101e;
+}
+:is(#dock-screen, #ship-panel) .rack-slot .rack-art {
+  position: relative; display: grid; place-items: center; height: var(--shelf-height); margin-bottom: 5px;
+  background: #080f1c url('../art/dock/locker.webp') center / 100% 100% no-repeat;
+}
+:is(#dock-screen, #ship-panel) .rack-art > .item-icon { position: absolute; width: 82%; height: 100%; object-fit: contain; color: var(--item-color); }
+:is(#dock-screen, #ship-panel) .rack-art > img.item-icon { height: 76%; }
+/* A tier strip has three adjacent cells. Its SVG viewport must be square. */
+:is(#dock-screen, #ship-panel) .rack-art > svg.item-icon { width: min(94%,var(--shelf-height)); height: auto; aspect-ratio: 1; }
+:is(#dock-screen, #ship-panel) .inventory-layout .inventory-sort-menu { min-width: 128px; display: flex; right: 0; gap: 4px; padding: 6px; background: #071729; }
+:is(#dock-screen, #ship-panel) .inventory-layout .inventory-sort-menu > div { display: grid; align-content: start; min-width: 111px; }
+:is(#dock-screen, #ship-panel) .inventory-layout .inventory-sort-menu strong { padding: 6px; color: var(--sx-cyan); font: 600 13px/1 var(--ui-text-font); }
+:is(#dock-screen, #ship-panel) .inventory-layout .inventory-sort-menu button { padding: 0 6px; }
+:is(#dock-screen, #ship-panel) .inventory-tab-buttons > strong { font: 400 17px/1 var(--pixel-font); color: var(--sx-gold); align-self: center; }
+:is(#dock-screen, #ship-panel) .inventory-actions .sx-btn[data-inventory-action="jettison"] { margin-left: auto; flex: none; background: transparent; color: #ff9988; border: 0; box-shadow: none; padding: 4px 12px; }
+:is(#dock-screen, #ship-panel) .inventory-actions .sx-btn[data-inventory-action="jettison"]:hover { background: #86271e55; }
+#dock-screen .bay-nav > button { text-transform: none; min-width: 0; font-size: 16px; }
+@media (max-width:760px) {
+  #dock-screen .bay-nav .ui-icon { display: none; }
+  #dock-screen .fit-rail .bay-nav > * { font-size: 14px; padding-inline: 2px; }
+}
+:is(#dock-screen, #ship-panel) .rack-art :is(.inventory-rating,.rack-count,.rack-kept) {
+  position: absolute; bottom: 4px; left: 5px; background: #010716ed; font: 400 14px/1 var(--pixel-font); padding: 2px 4px; color: var(--item-color,var(--sx-phosphor));
+}
+:is(#dock-screen, #ship-panel) .rack-art .rack-kept { left: auto; right: 4px; color: var(--sx-gold); }
+:is(#dock-screen, #ship-panel) .rack-art .is-up { color: var(--sx-up); }
+:is(#dock-screen, #ship-panel) .rack-slot > b { margin: 0 4px 5px; font: inherit; overflow-wrap: anywhere; color: var(--item-color,inherit); }
+:is(#dock-screen, #ship-panel) .rack-slot .rack-tag { display: flex; gap: 3px; justify-content: space-evenly; align-items: center; margin-top: auto; font: 600 12px/1.05 var(--ui-text-font); color: var(--sx-text-2); }
+:is(#dock-screen, #ship-panel) .rack-tag :is(small,em) { font: inherit; }
+:is(#dock-screen, #ship-panel) .rack-tag .is-free { color: var(--sx-up); }
+:is(#dock-screen, #ship-panel) .rack-tag .is-swap { color: var(--sx-gold); }
+:is(#dock-screen, #ship-panel) .rack-slot.is-illegal b { color: var(--sx-down); }
+:is(#dock-screen, #ship-panel) .inventory-layout .rack-slot:is(:hover,:focus-visible,.selected) {
+  border-color: var(--sx-gold); background: #352a1c; box-shadow: inset 0 -2px var(--sx-gold);
+}
+:is(#dock-screen, #ship-panel) .mounted-parts h4, :is(#dock-screen, #ship-panel) .inventory-loot-list h3 {
+  font: 400 17px/1.1 var(--pixel-font); color: var(--sx-gold); margin: 12px 0 8px;
+}
+:is(#dock-screen, #ship-panel) .inventory-loot-list h3 { margin-top: 0; }
+:is(#dock-screen, #ship-panel) .inventory-loot { display: flex; justify-content: space-between; align-items: center; padding: 6px; }
+:is(#dock-screen, #ship-panel) .inventory-loot small { display: block; color: var(--sx-text-2); }
+:is(#dock-screen, #ship-panel) .inventory-mounts { display: grid; grid-template-columns: repeat(auto-fill,minmax(132px,1fr)); gap: 4px; }
+:is(#dock-screen, #ship-panel) .inventory-mount {
+  display: flex; align-items: center; gap: 5px; padding: 4px; min-width: 0; min-height: 52px;
+  color: var(--sx-text); text-align: left; background: #0c192a; border: 1px solid #31445b; box-shadow: none;
+  font: 600 14px/1 var(--ui-text-font); text-transform: none; letter-spacing: 0;
+}
+:is(#dock-screen, #ship-panel) .inventory-mount:is(:hover,:focus-visible,.selected) { border-color: var(--sx-gold); }
+:is(#dock-screen, #ship-panel) .inventory-mount-copy { min-width: 0; }
+:is(#dock-screen, #ship-panel) .inventory-mount-copy :is(b,small) { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+:is(#dock-screen, #ship-panel) .inventory-mount-copy small { color: var(--sx-cyan); margin-bottom: 3px; }
+:is(#dock-screen, #ship-panel) .inventory-mount-art { flex: none; width: 40px; display: grid; place-items: center; }
+:is(#dock-screen, #ship-panel) .inventory-mount-art .item-icon { width: 40px; height: 40px; color: var(--item-color); }
+:is(#dock-screen, #ship-panel) .inventory-mount.is-empty { opacity: .7; border-style: dashed; }
+:is(#dock-screen, #ship-panel) .inventory-tier { display: none; }
 /* stock */
 :is(#dock-screen, #ship-panel) .inventory-cargo-usage { display: grid; gap: 8px; padding: 14px 18px 0; }
 :is(#dock-screen, #ship-panel) .inventory-cargo-usage > div:first-child { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
@@ -534,7 +653,7 @@
 :is(#dock-screen, #ship-panel) .inventory-cargo-meter i { position: absolute; inset: 0 auto 0 0; background: var(--sx-cyan); box-shadow: 0 0 8px rgba(105, 228, 242, 0.5); }
 :is(#dock-screen, #ship-panel) .inventory-cargo-usage.is-full .inventory-cargo-meter i { background: var(--sx-down); }
 :is(#dock-screen, #ship-panel) .inventory-tabs { display: flex; gap: 10px; align-items: center; padding: 12px 18px 0; }
-:is(#dock-screen, #ship-panel) .inventory-tab-select { display: none; }
+
 :is(#dock-screen, #ship-panel) .inventory-tab-buttons { flex: 1; min-width: 0; }
 :is(#dock-screen, #ship-panel) .inventory-sort { position: relative; flex: none; }
 :is(#dock-screen, #ship-panel) .inventory-sort > summary { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; list-style: none; cursor: pointer; font: 600 13px/1 var(--ui-text-font); letter-spacing: 0.06em; color: var(--sx-text-2); background: var(--sx-sunk); border: 1px solid var(--sx-line); white-space: nowrap; }
@@ -545,81 +664,9 @@
 :is(#dock-screen, #ship-panel) .inventory-sort-menu button:hover { color: var(--sx-text); background: rgba(255, 255, 255, 0.06); }
 :is(#dock-screen, #ship-panel) .inventory-sort-menu button[aria-pressed="true"] { color: var(--sx-gold); }
 :is(#dock-screen, #ship-panel) .inventory-filters:empty { display: none; }
-:is(#dock-screen, #ship-panel) .inventory-stock-body { padding: 14px 18px 18px; }
-:is(#dock-screen, #ship-panel) .inventory-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 10px; align-content: start; }
-:is(#dock-screen, #ship-panel) .inventory-item {
-  position: relative; display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 10px 10px 12px; margin: 0;
-  text-align: left; text-transform: none; letter-spacing: 0; color: var(--sx-text);
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.015)); border: 1px solid var(--sx-line); border-radius: 0; box-shadow: none; text-shadow: none; clip-path: none;
-  transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
-}
-:is(#dock-screen, #ship-panel) .inventory-item::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: var(--item-color, var(--sx-line-2)); opacity: 0.85; }
-:is(#dock-screen, #ship-panel) .inventory-item:hover { transform: translateY(-2px); border-color: var(--sx-line-2); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35); }
-:is(#dock-screen, #ship-panel) .inventory-item.selected { border-color: var(--sx-gold); box-shadow: 0 0 0 1px var(--sx-gold), 0 0 24px rgba(255, 208, 92, 0.25); }
-:is(#dock-screen, #ship-panel) .inventory-item-art {
-  position: relative; display: grid; place-items: center; height: 88px;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--item-color, var(--sx-cyan)) 22%, transparent), transparent), linear-gradient(0deg, rgba(112, 214, 200, 0.12) 1px, transparent 1px) 0 0 / 16px 16px, linear-gradient(90deg, rgba(112, 214, 200, 0.12) 1px, transparent 1px) 0 0 / 16px 16px, #01050b;
-  border: 1px solid #000; box-shadow: inset 0 0 0 1px var(--sx-line);
-}
-:is(#dock-screen, #ship-panel) .inventory-item-art .item-icon { width: 64px; height: 64px; filter: drop-shadow(3px 4px 0 rgba(0, 0, 0, 0.5)); }
-:is(#dock-screen, #ship-panel) .inventory-item-art .inventory-tier { position: absolute; top: 6px; right: 6px; padding: 3px 6px; background: rgba(3, 10, 28, 0.85); border: 1px solid color-mix(in srgb, var(--item-color, var(--sx-text-3)) 50%, transparent); }
-:is(#dock-screen, #ship-panel) .inventory-item-copy { display: grid; gap: 4px; min-width: 0; }
-:is(#dock-screen, #ship-panel) .inventory-item-copy b { font: 600 15px/1.2 var(--ui-text-font); min-height: 2.4em; overflow-wrap: anywhere; }
-:is(#dock-screen, #ship-panel) .inventory-item-copy small { font: 600 11px/1.2 var(--ui-text-font); letter-spacing: 0.12em; text-transform: uppercase; color: var(--sx-text-3); }
-:is(#dock-screen, #ship-panel) .inventory-item-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; }
-:is(#dock-screen, #ship-panel) .inventory-item-foot .sx-price { font-size: 15px; }
-:is(#dock-screen, #ship-panel) .inventory-fit { font: 600 11px/1 var(--ui-text-font); font-style: normal; letter-spacing: 0.12em; text-transform: uppercase; color: var(--sx-text-3); white-space: nowrap; }
-:is(#dock-screen, #ship-panel) .inventory-fit.is-free { color: var(--sx-up); }
-:is(#dock-screen, #ship-panel) .inventory-fit.is-swap { color: var(--sx-warn); }
-:is(#dock-screen, #ship-panel) .inventory-item .rarity-mark { display: none; }
-:is(#dock-screen, #ship-panel) .inventory-item-art .inventory-rating { position: absolute; left: 6px; bottom: 6px; padding: 3px 6px; font: 400 13px/1 var(--pixel-font); font-style: normal; color: var(--sx-text-2); background: rgba(3, 10, 28, 0.85); border: 1px solid var(--sx-line); }
-:is(#dock-screen, #ship-panel) .inventory-item-art .inventory-rating.is-up { color: var(--sx-up); border-color: color-mix(in srgb, var(--sx-up) 55%, transparent); }
-/* The name-row copy of the rating is for phone rows, where the art is 34px. */
-:is(#dock-screen, #ship-panel) .inventory-item-copy .inventory-rating { display: none; }
-/* Epic and legendary parts glow; legendary adds a warm rim on the art plate. */
-:is(#dock-screen, #ship-panel) .inventory-item:is([data-rarity="epic"], [data-rarity="named"]) { box-shadow: inset 0 0 18px -6px var(--item-color); }
-:is(#dock-screen, #ship-panel) .inventory-item[data-rarity="named"] .inventory-item-art { box-shadow: inset 0 0 0 1px var(--item-color), inset 0 0 22px -8px var(--item-color); }
-:is(#dock-screen, #ship-panel) .inventory-commodity { grid-column: 1 / -1; display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 6px 12px 6px 8px; background: rgba(255, 255, 255, 0.03); border-left: 2px solid var(--sx-cyan); }
-:is(#dock-screen, #ship-panel) .inventory-commodity.is-illegal { border-left-color: var(--sx-illegal); }
-:is(#dock-screen, #ship-panel) .inventory-commodity.is-illegal b { color: var(--sx-illegal); }
-:is(#dock-screen, #ship-panel) .inventory-commodity .item-icon { width: 32px; height: 32px; }
-:is(#dock-screen, #ship-panel) .inventory-commodity b { font: 600 15px/1.2 var(--ui-text-font); }
-:is(#dock-screen, #ship-panel) .inventory-commodity small { font: 400 13px/1 var(--pixel-font); color: var(--sx-text-3); }
-:is(#dock-screen, #ship-panel) .inventory-commodity:has(.inventory-jettison-quantity) { grid-template-columns: 32px minmax(0, 1fr) auto auto auto; }
-:is(#dock-screen, #ship-panel) .inventory-jettison-quantity { display: flex; align-items: center; gap: 6px; font: 600 11px/1 var(--ui-text-font); letter-spacing: 0.12em; color: var(--sx-text-3); }
-:is(#dock-screen, #ship-panel) .inventory-jettison-quantity input { width: 64px; min-height: 36px; padding: 0 8px; font: 400 14px/1 var(--pixel-font); color: var(--sx-text); background: var(--sx-sunk); border: 1px solid var(--sx-line-2); }
-:is(#dock-screen, #ship-panel) .inventory-commodity button, :is(#dock-screen, #ship-panel) .inventory-loot button:not(.inventory-item) { min-height: 36px; padding: 0 12px; font: 600 12px/1 var(--ui-text-font); letter-spacing: 0.1em; color: var(--sx-text); background: rgba(255, 125, 96, 0.14); border: 1px solid rgba(255, 125, 96, 0.5); border-radius: 0; box-shadow: none; text-shadow: none; clip-path: none; }
-:is(#dock-screen, #ship-panel) .inventory-loot-list { display: grid; gap: 8px; }
-:is(#dock-screen, #ship-panel) .inventory-loot-list h3 { margin: 0; font: 400 16px/1.2 var(--pixel-font); text-transform: none; }
-:is(#dock-screen, #ship-panel) .inventory-loot-list > p { margin: 0; color: var(--sx-text-2); }
-:is(#dock-screen, #ship-panel) .inventory-loot { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-:is(#dock-screen, #ship-panel) .inventory-loot > .inventory-item { flex: 1; flex-direction: row; align-items: center; }
-:is(#dock-screen, #ship-panel) .inventory-loot > .inventory-item .inventory-item-art { width: 56px; height: 56px; flex: none; }
-:is(#dock-screen, #ship-panel) .inventory-loot > .inventory-item .inventory-item-art .item-icon { width: 32px; height: 32px; }
-:is(#dock-screen, #ship-panel) .inventory-loot > .inventory-item .inventory-item-copy b { min-height: 0; }
-:is(#dock-screen, #ship-panel) .inventory-loot > span { display: flex; gap: 10px; align-items: center; }
-:is(#dock-screen, #ship-panel) .inventory-loot-commodity .item-icon { width: 32px; height: 32px; }
-:is(#dock-screen, #ship-panel) .inventory-loot-commodity.is-illegal b { color: var(--sx-illegal); }
-:is(#dock-screen, #ship-panel) .inventory-stock-body > .inventory-items > p { grid-column: 1 / -1; margin: 0; }
-
 /* detail */
 :is(#dock-screen, #ship-panel) .inventory-comparison { overflow: hidden; }
 :is(#dock-screen, #ship-panel) .inventory-detail-scroll { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; display: grid; align-content: start; }
-:is(#dock-screen, #ship-panel) .inventory-identity { display: grid; gap: 12px; padding: 16px 18px; border-bottom: 1px solid var(--sx-line); }
-:is(#dock-screen, #ship-panel) .inventory-detail-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-:is(#dock-screen, #ship-panel) .inventory-meta { display: flex; flex-wrap: wrap; gap: 6px; }
-:is(#dock-screen, #ship-panel) .inventory-meta b { padding: 4px 8px; font: 600 12px/1 var(--ui-text-font); letter-spacing: 0.08em; text-transform: uppercase; color: var(--sx-text-2); background: rgba(255, 255, 255, 0.06); }
-:is(#dock-screen, #ship-panel) .inventory-meta b.is-rarity { color: var(--item-color, var(--sx-text)); background: color-mix(in srgb, var(--item-color, var(--sx-text)) 14%, transparent); }
-:is(#dock-screen, #ship-panel) .inventory-close { flex: none; width: 36px !important; height: 36px !important; font: 400 20px/1 var(--ui-text-font) !important; color: var(--sx-text-2) !important; }
-:is(#dock-screen, #ship-panel) .inventory-identity-main { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 16px; align-items: start; }
-:is(#dock-screen, #ship-panel) .inventory-art-plate {
-  display: grid; place-items: center; height: 104px;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--item-color, var(--sx-cyan)) 22%, transparent), transparent), linear-gradient(0deg, rgba(112, 214, 200, 0.12) 1px, transparent 1px) 0 0 / 16px 16px, linear-gradient(90deg, rgba(112, 214, 200, 0.12) 1px, transparent 1px) 0 0 / 16px 16px, #01050b;
-  border: 1px solid #000; box-shadow: inset 0 0 0 1px var(--sx-line-2);
-}
-:is(#dock-screen, #ship-panel) .inventory-detail-art { width: 96px; height: 96px; filter: drop-shadow(4px 5px 0 rgba(0, 0, 0, 0.5)); }
-:is(#dock-screen, #ship-panel) .inventory-identity h3 { margin: 0 0 8px; font: 400 24px/1.05 var(--pixel-font); color: var(--sx-text); text-transform: none; letter-spacing: 0; overflow-wrap: anywhere; }
-:is(#dock-screen, #ship-panel) .inventory-description { margin: 0; font: 500 14px/1.45 var(--ui-text-font); color: var(--sx-text-2); }
 :is(#dock-screen, #ship-panel) .inventory-stat-block { display: grid; gap: 10px; padding: 16px 18px; }
 :is(#dock-screen, #ship-panel) .inventory-stats { display: grid; gap: 2px; }
 :is(#dock-screen, #ship-panel) .inventory-stat { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; align-items: baseline; padding: 10px 12px; background: rgba(255, 255, 255, 0.03); }
@@ -655,69 +702,104 @@
 :is(#dock-screen, #ship-panel) .inventory-readouts dt { font: 500 14px/1.2 var(--ui-text-font); color: var(--sx-text-2); }
 :is(#dock-screen, #ship-panel) .inventory-readouts dd { margin: 0; font: 400 14px/1.2 var(--pixel-font); color: var(--sx-text); white-space: nowrap; }
 :is(#dock-screen, #ship-panel) .inventory-readouts .power-demand-high :is(dt, dd) { color: var(--sx-down); }
-:is(#dock-screen, #ship-panel) .inventory-actions { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 12px 18px 16px; border-top: 1px solid var(--sx-line); background: linear-gradient(180deg, transparent, rgba(3, 10, 28, 0.5)); }
+/* Inspect one part at a time. On phones the label sits next to the bench
+   so a single fixed action row leaves the comparison readable. */
+:is(#dock-screen, #ship-panel) .inventory-identity { display: grid; align-items: center; min-width: 0; border-bottom: 1px solid #495765; }
+:is(#dock-screen, #ship-panel) .inventory-detail-scroll { grid-template-columns: minmax(0,1fr); }
+:is(#dock-screen, #ship-panel) .bench-stage {
+  display: grid; place-items: center; position: relative; height: clamp(150px,33vh,390px);
+  background: #070e17 url('../art/dock/workbench.webp') center / 100% 100% no-repeat;
+}
+:is(#dock-screen, #ship-panel) .bench-stage:has(.item-icon)::before {
+  content: ""; position: absolute; width: 58%; height: 12%; bottom: 11%; background: radial-gradient(ellipse,#000d,transparent 70%);
+}
+:is(#dock-screen, #ship-panel) .bench-stage .inventory-detail-art {
+  position: absolute; width: 80%; height: 89%; object-fit: contain; image-rendering: auto; filter: drop-shadow(0 6px 3px #01081799);
+}
+:is(#dock-screen, #ship-panel) .bench-stage .commodity-icon { height: 75%; }
+:is(#dock-screen, #ship-panel) .bench-label { padding: 14px 18px; min-width: 0; overflow-wrap: anywhere; }
+:is(#dock-screen, #ship-panel) .bench-label h3 { margin: 0 0 6px; font: 400 24px/1.05 var(--pixel-font); color: var(--item-color,var(--sx-gold)); }
+:is(#dock-screen, #ship-panel) .bench-label :is(.inventory-meta, small) { color: var(--sx-text-2); font: 600 14px/1.3 var(--ui-text-font); }
+:is(#dock-screen, #ship-panel) .inventory-meta .is-rarity { color: var(--item-color); }
+:is(#dock-screen, #ship-panel) .bench-tools { display: flex; float: right; gap: 6px; }
+:is(#dock-screen, #ship-panel) .inventory-layout .bench-tools button { min-width: 42px; min-height: 42px; border: 0; background: none; box-shadow: none; color: var(--sx-text-2); font: 600 15px/1 var(--ui-text-font); padding: 4px; }
+:is(#dock-screen, #ship-panel) .inventory-layout .bench-tools .inventory-close { font-size: 24px; }
+:is(#dock-screen, #ship-panel) .inventory-layout .bench-tools button:is(:hover,[aria-pressed=true]) { color: var(--sx-gold); background: #ffcd5b19; }
+:is(#dock-screen, #ship-panel) .inventory-description { margin: 0; padding: 12px 18px; font: 500 16px/1.35 var(--ui-text-font); color: var(--sx-text-2); }
+:is(#dock-screen, #ship-panel) .inventory-context summary { cursor: pointer; color: var(--sx-cyan); padding-block: 12px; }
+:is(#dock-screen, #ship-panel) .inventory-fire-group { padding: 8px 14px; }
+:is(#dock-screen, #ship-panel) .inventory-actions {
+  display: flex; align-items: stretch; flex: none; gap: 5px; padding: 10px var(--rack-pad);
+  border-top: 1px solid #48657b; background: #071323;
+}
 :is(#dock-screen, #ship-panel) .inventory-actions:empty { display: none; }
-:is(#dock-screen, #ship-panel) .inventory-actions > :is(.sx-btn-primary, .inventory-hint, .inventory-mount-picker, p) { grid-column: 1 / -1; }
-:is(#dock-screen, #ship-panel) .inventory-actions > .inventory-hint { margin: 0; }
-:is(#dock-screen, #ship-panel) .inventory-mount-picker > summary { min-height: 40px; display: flex; align-items: center; gap: 8px; padding: 0 12px; cursor: pointer; font: 600 13px/1 var(--ui-text-font); letter-spacing: 0.08em; color: var(--sx-text-2); border: 1px solid var(--sx-line); }
-:is(#dock-screen, #ship-panel) .inventory-mount-picker[open] > summary { color: var(--sx-text); border-color: var(--sx-line-2); }
-:is(#dock-screen, #ship-panel) .inventory-mount-picker > button { width: 100%; min-height: 40px; margin-top: 4px; padding: 0 12px; text-align: left; font: 600 14px/1.2 var(--ui-text-font); letter-spacing: 0; text-transform: none; color: var(--sx-text-2); background: rgba(255, 255, 255, 0.03); border: 1px solid var(--sx-line); border-radius: 0; box-shadow: none; text-shadow: none; clip-path: none; }
-:is(#dock-screen, #ship-panel) .inventory-mount-picker > button[aria-pressed="true"] { color: var(--sx-gold); border-color: rgba(255, 208, 92, 0.6); }
-:is(#dock-screen, #ship-panel) .inventory-overview .inventory-detail-scroll { gap: 14px; padding: 18px 0 0; }
-:is(#dock-screen, #ship-panel) .inventory-empty-hint { margin: 0 18px; }
+:is(#dock-screen, #ship-panel) .inventory-actions > * { flex: 1 1 auto; min-width: 0; }
+:is(#dock-screen, #ship-panel) .inventory-actions .sx-btn { padding: 6px; font: 400 16px/1.1 var(--pixel-font); text-transform: none; letter-spacing: 0; white-space: normal; }
+:is(#dock-screen, #ship-panel) .inventory-mount-picker > summary { display: grid; place-items: center; min-height: 46px; height: 100%; color: #281803; font: 400 17px/1 var(--pixel-font); cursor: pointer; background: linear-gradient(#ffe69e,#ffb932); }
+:is(#dock-screen, #ship-panel) .inventory-mount-picker > summary::-webkit-details-marker { display:none; }
+:is(#dock-screen, #ship-panel) .inventory-mount-picker.alternate { flex: 0 0 42px; margin-left: -4px; }
+:is(#dock-screen, #ship-panel) .inventory-layout .inventory-actions:has(.inventory-mount-picker[open]) > button,
+:is(#dock-screen, #ship-panel) .inventory-mount-picker:not([open]) > summary span:last-child,
+:is(#dock-screen, #ship-panel) .inventory-mount-picker[open] > summary span:first-child { display: none; }
+:is(#dock-screen, #ship-panel) .inventory-mount-picker[open] { flex: 1; margin: 0; }
+:is(#dock-screen, #ship-panel) .mount-options {
+  position: absolute; inset: 0 0 74px; overflow: auto; z-index: 4; padding: var(--rack-pad); background: #071425;
+}
+:is(#dock-screen, #ship-panel) .mount-options strong { display: block; font: 400 18px/1.2 var(--pixel-font); color: var(--sx-gold); margin-block: 8px; }
+:is(#dock-screen, #ship-panel) .inventory-layout .mount-options button {
+  display: grid; grid-template-columns: 44px auto minmax(0,1fr); width: 100%; min-height: 46px; gap: 10px; align-items: center;
+  font: 600 16px/1.05 var(--ui-text-font); color: var(--sx-text); text-transform: none; letter-spacing: 0; text-align: left;
+  background: transparent; padding: 3px; border: none; border-top: 1px solid #304762; box-shadow: none;
+}
+:is(#dock-screen, #ship-panel) .mount-options .item-icon { width: 40px; height: 40px; }
+:is(#dock-screen, #ship-panel) .inventory-layout .mount-options button:is(:hover,[aria-pressed=true]) { color: var(--sx-gold); background: #eabe5a17; }
+:is(#dock-screen, #ship-panel) .mount-options b { text-align: right; white-space: normal; overflow-wrap: anywhere; }
+:is(#dock-screen, #ship-panel) :is(.locker-warning,.inventory-hint) { padding: 6px 12px; font: 500 15px/1.2 var(--ui-text-font); color: var(--sx-text-2); margin: 0; }
+:is(#dock-screen, #ship-panel) .locker-warning { color: var(--sx-gold); }
+:is(#dock-screen, #ship-panel) .eject-order, :is(#dock-screen, #ship-panel) .eject-order label { display: flex; gap: 8px; justify-content: space-between; align-items: center; font: 600 14px/1 var(--ui-text-font); }
+:is(#dock-screen, #ship-panel) .eject-order input { width: 74px; height: 44px; font: 400 18px/1 var(--pixel-font); color: var(--sx-gold); background: #030b18; border: 1px solid #496883; text-align: center; }
+@media (max-height:520px), (max-width:900px) {
+  :is(#dock-screen,#ship-panel) .inventory-layout { --rack-pad: 6px; --shelf-height: clamp(56px,18vh,90px); grid-template-columns: minmax(0, .94fr) minmax(0, 1.06fr); }
+  :is(#dock-screen,#ship-panel) .inventory-layout :is(.inventory-tab-buttons,.rack-footer) button { font-size: 15px; min-height: 42px; }
+  :is(#dock-screen,#ship-panel) .inventory-layout .inventory-tabs { gap: 2px; padding-inline: 3px; }
+  :is(#dock-screen,#ship-panel) .inventory-layout .inventory-sort > summary { gap: 3px; padding: 0 3px; min-height: 42px; font-size: 12px; }
+  :is(#dock-screen,#ship-panel) .inventory-layout .inventory-sort-menu { overflow-y: auto; }
+  :is(#dock-screen,#ship-panel) .inventory-items { grid-template-columns: repeat(auto-fill,minmax(102px,1fr)); gap: 4px 2px; }
+  :is(#dock-screen,#ship-panel) .inventory-layout .rack-slot { font-size: 14px; padding-bottom: 4px; }
+  :is(#dock-screen,#ship-panel) .rack-slot .rack-art { margin-bottom: 3px; }
+  :is(#dock-screen,#ship-panel) .rack-slot > b { margin-bottom: 2px; }
+  :is(#dock-screen,#ship-panel) .rack-slot .rack-tag { font-size: 11px; }
+  :is(#dock-screen,#ship-panel) .rack-art :is(.inventory-rating,.rack-count) { font-size: 12px; left: 2px; bottom: 1px; }
+  :is(#dock-screen,#ship-panel) .inventory-mounts { grid-template-columns: repeat(auto-fill,minmax(104px,1fr)); }
+  :is(#dock-screen,#ship-panel) .inventory-mount { font-size: 13px; padding: 2px; min-height: 44px; gap: 2px; }
+  :is(#dock-screen,#ship-panel) .inventory-mount-art, :is(#dock-screen,#ship-panel) .inventory-mount-art .item-icon { width: 32px; height: 32px; }
+  :is(#dock-screen,#ship-panel) .inventory-identity { grid-template-columns: 50% minmax(0,1fr); }
+  #ship-panel .bench-stage { min-height: 100px; }
+  :is(#dock-screen,#ship-panel) .bench-label h3 { word-break: normal; }
+  :is(#dock-screen,#ship-panel) .inventory-layout .inventory-sort-menu { max-height: min(61dvh,230px); }
+  :is(#dock-screen,#ship-panel) .inventory-layout .inventory-sort-menu:has(> div + div) { width: min(246px,40vw); min-width: 0; }
+  :is(#dock-screen,#ship-panel) .inventory-layout .inventory-sort-menu > div { min-width: 0; flex: 1; }
+  :is(#dock-screen,#ship-panel) .inventory-layout .inventory-sort-menu button { min-height: 40px; }
+  :is(#dock-screen,#ship-panel) .inventory-layout .inventory-sort-menu strong { font-size: 12px; padding: 3px; }
+  :is(#dock-screen,#ship-panel) .bench-label h3 { font-size: clamp(15px,2.4vw,17px); }
+  :is(#dock-screen,#ship-panel) .bench-stage { height: 100%; min-height: clamp(106px,36vh,158px); }
+  :is(#dock-screen,#ship-panel) .bench-label { padding: 3px 8px 6px; }
+  :is(#dock-screen,#ship-panel) .bench-label h3 { overflow-wrap: break-word; hyphens: auto; }
+  :is(#dock-screen,#ship-panel) .bench-tools { float: none; justify-content: space-between; }
+  :is(#dock-screen,#ship-panel) .bench-tools:has(:only-child) { justify-content: flex-end; }
+  :is(#dock-screen,#ship-panel) .bench-label :is(.inventory-meta,small) { font-size: 13px; }
+  :is(#dock-screen,#ship-panel) .inventory-actions { padding: 5px; gap: 4px; }
+  :is(#dock-screen,#ship-panel) .inventory-actions .sx-btn, :is(#dock-screen,#ship-panel) .inventory-mount-picker > summary { font-size: 14px; min-height: 44px; padding: 4px; }
+  :is(#dock-screen,#ship-panel) .mount-options { bottom: 54px; }
+  :is(#dock-screen,#ship-panel) .inventory-description { font-size: 14px; padding: 8px; }
+  :is(#dock-screen,#ship-panel) .locker-warning { font-size: 13px; padding-block: 3px; }
+}
 
 /* ---------------------------------------------- equipment · phones */
 @media (max-height: 520px) and (orientation: landscape) {
-  :is(#dock-screen, #ship-panel) .inventory-layout { grid-template-columns: 104px minmax(0, 1fr) minmax(0, 1.1fr); }
-  :is(#dock-screen, #ship-panel) .inventory-focused .inventory-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
-  :is(#dock-screen, #ship-panel) .inventory-loadout { --sx-cut: 6px; }
-  :is(#dock-screen, #ship-panel) .inventory-loadout::before { display: none; }
-  :is(#dock-screen, #ship-panel) .inventory-ship { display: none; }
-  :is(#dock-screen, #ship-panel) .inventory-mounts { padding: 3px; overflow-x: hidden; scrollbar-width: none; }
-  :is(#dock-screen, #ship-panel) .inventory-mounts::-webkit-scrollbar { display: none; }
-  :is(#dock-screen, #ship-panel) .inventory-mount-group { gap: 3px; padding-top: 3px; }
-  :is(#dock-screen, #ship-panel) .inventory-mount-group > .sx-label { font-size: 10px; letter-spacing: .03em; padding: 0; justify-content: center; }
-  :is(#dock-screen, #ship-panel) .inventory-mount { grid-template-columns: minmax(0, 1fr); justify-items: center; min-width: 0; min-height: 44px; padding: 3px 0; border-left-width: 1px; border-bottom: 2px solid var(--item-color, var(--sx-line)); }
-  :is(#dock-screen, #ship-panel) .inventory-mount-art { width: 32px; height: 32px; border: 0; background: none; box-shadow: none; }
-  :is(#dock-screen, #ship-panel) .inventory-mount-copy, :is(#dock-screen, #ship-panel) .inventory-mount > .inventory-tier { display: none; }
   :is(#dock-screen, #ship-panel) .inventory-cargo-usage { padding: 6px 8px 0; gap: 4px; }
   :is(#dock-screen, #ship-panel) .inventory-cargo-usage span { display: none; }
   :is(#dock-screen, #ship-panel) .inventory-cargo-usage b { font-size: 12px; }
-  :is(#dock-screen, #ship-panel) .inventory-tabs { gap: 4px; padding: 6px 6px 0; }
-  :is(#dock-screen, #ship-panel) .inventory-sort-menu { max-height: 46dvh; overflow-y: auto; }
-  :is(#dock-screen, #ship-panel) .inventory-sort > summary { min-height: 36px; padding: 0 8px; font-size: 12px; }
-  :is(#dock-screen, #ship-panel) .inventory-stock-body { padding: 6px 4px; }
-  :is(#dock-screen, #ship-panel) .inventory-items { grid-template-columns: 1fr; gap: 3px; }
-  :is(#dock-screen, #ship-panel) .inventory-item { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 46px; padding: 4px 8px 4px 6px; }
-  :is(#dock-screen, #ship-panel) .inventory-item:hover { transform: none; }
-  :is(#dock-screen, #ship-panel) .inventory-item::before { top: 0; bottom: 0; left: 0; right: auto; width: 2px; height: auto; }
-  :is(#dock-screen, #ship-panel) .inventory-item-art { width: 34px; height: 34px; border: 0; background: none; }
-  :is(#dock-screen, #ship-panel) .inventory-item-art .item-icon { width: 32px; height: 32px; filter: none; }
-  :is(#dock-screen, #ship-panel) .inventory-item-art .inventory-tier { display: none; }
-  :is(#dock-screen, #ship-panel) .inventory-item-art .inventory-rating { display: none; }
-  :is(#dock-screen, #ship-panel) .inventory-item-copy .inventory-rating { display: inline; margin-left: 8px; font: 400 12px/1 var(--pixel-font); font-style: normal; color: var(--sx-text-3); }
-  :is(#dock-screen, #ship-panel) .inventory-item-copy .inventory-rating.is-up { color: var(--sx-up); }
-  :is(#dock-screen, #ship-panel) .inventory-item-copy b { min-height: 0; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; }
-  :is(#dock-screen, #ship-panel) .inventory-item-copy small { display: none; }
-  :is(#dock-screen, #ship-panel) .inventory-item-foot { margin: 0; flex-direction: column; align-items: flex-end; gap: 3px; }
-  :is(#dock-screen, #ship-panel) .inventory-item-foot .sx-price { font-size: 13px; }
-  :is(#dock-screen, #ship-panel) .inventory-fit { font-size: 10px; letter-spacing: 0.08em; }
-  :is(#dock-screen, #ship-panel) .inventory-commodity { grid-template-columns: 32px minmax(0, 1fr) auto; padding: 4px 8px 4px 6px; }
-  :is(#dock-screen, #ship-panel) .inventory-commodity .item-icon { width: 32px; height: 32px; }
-  :is(#dock-screen, #ship-panel) .inventory-commodity b { font-size: 14px; }
-  :is(#dock-screen, #ship-panel) .inventory-commodity:has(.inventory-jettison-quantity) { grid-template-columns: 32px minmax(0, 1fr) auto auto; }
-  :is(#dock-screen, #ship-panel) .inventory-commodity:has(.inventory-jettison-quantity) > small { display: none; }
-  :is(#dock-screen, #ship-panel) .inventory-jettison-quantity { font-size: 0; gap: 0; }
-  :is(#dock-screen, #ship-panel) .inventory-jettison-quantity input { width: 52px; font-size: 13px; }
-  :is(#dock-screen, #ship-panel) .inventory-commodity button { padding: 0 8px; font-size: 11px; }
-  :is(#dock-screen, #ship-panel) .inventory-identity { gap: 6px; padding: 8px 10px; }
-  :is(#dock-screen, #ship-panel) .inventory-meta b { padding: 3px 6px; font-size: 11px; }
-  :is(#dock-screen, #ship-panel) .inventory-close { width: 32px !important; height: 32px !important; }
-  :is(#dock-screen, #ship-panel) .inventory-identity-main { grid-template-columns: 52px minmax(0, 1fr); gap: 10px; align-items: center; }
-  :is(#dock-screen, #ship-panel) .inventory-art-plate { height: 52px; }
-  :is(#dock-screen, #ship-panel) .inventory-detail-art { width: 32px; height: 32px; }
-  :is(#dock-screen, #ship-panel) .inventory-identity h3 { margin: 0; font-size: 16px; }
-  :is(#dock-screen, #ship-panel) .inventory-description { display: none; }
   :is(#dock-screen, #ship-panel) .inventory-stat-block { gap: 6px; padding: 8px 10px; }
   :is(#dock-screen, #ship-panel) .inventory-stat { padding: 6px 10px; }
   :is(#dock-screen, #ship-panel) .inventory-affixes { gap: 6px; padding: 0 10px 8px; }
@@ -729,19 +811,11 @@
   :is(#dock-screen, #ship-panel) .inventory-context { padding: 0 10px 8px; }
   :is(#dock-screen, #ship-panel) .inventory-readouts > div { padding: 6px 10px; }
   :is(#dock-screen, #ship-panel) .inventory-readouts dt { font-size: 13px; }
-  :is(#dock-screen, #ship-panel) .inventory-actions { gap: 5px; padding: 6px 8px 8px; }
-  :is(#dock-screen, #ship-panel) .inventory-actions > .inventory-hint { display: none; }
-  :is(#dock-screen, #ship-panel) .inventory-overview .inventory-detail-scroll { gap: 8px; padding-top: 8px; }
-  :is(#dock-screen, #ship-panel) .inventory-empty-hint { margin: 0 10px; font-size: 13px; }
-}
-@media (max-width: 1280px) and (min-height: 521px) {
-  :is(#dock-screen, #ship-panel) .inventory-layout { grid-template-columns: 230px minmax(0, 1fr) 330px; }
 }
 
 /* The same locker sale is available beside Sell cargo and above the mounts. */
 #dock-screen .sell-junk { gap: 3px; min-height: 40px; padding: 4px 8px; font-size: 13px; letter-spacing: .06em; }
 #dock-screen .sell-junk:disabled { opacity: 1; filter: grayscale(1) brightness(.8); }
-#dock-screen .inventory-loadout > .sell-junk { margin: 8px 10px 0; flex: none; flex-direction: row; gap: 10px; }
 #dock-screen .commodity-panel > .sx-panel-head:has(.sell-junk) { gap: 6px; padding: 4px 6px; }
 #dock-screen .commodity-panel > .sx-panel-head:has(.sell-junk) > :not(.sx-btn) { display: none; }
 #dock-screen .commodity-panel > .sx-panel-head:has(.sell-junk) .sx-btn {
@@ -765,7 +839,6 @@
 #dock-screen #junk-sale .sx-btn-primary { flex-direction: row; gap: 12px; }
 #dock-screen #junk-sale .sx-btn-primary small { font-size: 16px; }
 @media (max-height: 520px) and (orientation: landscape) {
-  #dock-screen .inventory-loadout > .sell-junk { margin: 4px 3px 0; flex-direction: column; gap: 3px; padding: 4px 1px; font-size: 11px; }
   #dock-screen .commodity-panel > .sx-panel-head:has(.sell-junk) { padding: 2px 3px; }
   #dock-screen .commodity-panel > .sx-panel-head:has(.sell-junk) .sx-btn { font-size: 11px; letter-spacing: 0; }
   #dock-screen #junk-sale { max-height: 94dvh; width: min(580px, 88vw); }
@@ -884,101 +957,152 @@
 }
 @media (max-height: 520px) and (orientation: landscape) and (min-width: 760px) {
   /* Keep a view into the room between the two readable console panes. */
-  #dock-screen :is(.sx-trade, .sx-missions) { column-gap: clamp(44px, 12vw, 126px); }
-  #dock-screen:has(.sx-trade, .sx-missions) .dock-backdrop::after { opacity: .46; }
-  #dock-screen:has(.sx-trade, .sx-missions) .dock-backdrop > img { translate: var(--dock-panel-art-shift, 0%) 0; }
+  #dock-screen .sx-missions { column-gap: clamp(44px, 12vw, 126px); }
+  #dock-screen:has(.sx-missions) .dock-backdrop::after { opacity: .46; }
+  #dock-screen:has(.sx-missions) .dock-backdrop > img { translate: var(--dock-panel-art-shift, 0%) 0; }
 }
 @media (max-width: 1280px) and (min-height: 521px) {
   #dock-screen .sx-missions { grid-template-columns: minmax(320px, 400px) minmax(0, 1fr); }
 }
 
 /* ========================================================= shipyard */
-#dock-screen .sx-yard { display: grid; grid-template-columns: minmax(260px, 320px) minmax(0, 1fr) minmax(330px, 400px); gap: var(--sx-gap); min-height: 0; height: 100%; }
-#dock-screen .ship-showroom { display: contents; }
-#dock-screen .ship-stock-option { grid-template-columns: 56px minmax(0, 1fr) auto; }
-#dock-screen .ship-stock-art { width: 56px; height: 44px; color: var(--sx-text-2); --accent: var(--sx-cyan); }
-#dock-screen .ship-stock-option:is(.is-selected, :hover) .ship-stock-art { color: var(--sx-cyan); }
-#dock-screen .ship-outline { width: 100%; height: 100%; padding: 4px; transform: rotate(-90deg) scale(1.25); }
-#dock-screen .ship-stock-option .sx-price.is-current { font: 700 11px/1 var(--ui-text-font); letter-spacing: 0.14em; color: var(--sx-up); }
-#dock-screen .ship-stock-option.is-current .ship-stock-art { color: var(--sx-up); }
-
-#dock-screen .ship-showroom-stage { position: relative; overflow: hidden; background: radial-gradient(80% 60% at 50% 62%, rgba(105, 228, 242, 0.12), transparent 70%), linear-gradient(180deg, var(--sx-panel-top), var(--sx-panel)); }
-#dock-screen .ship-showroom-stage::marker { content: none; }
-#dock-screen .ship-stage-heading { position: absolute; top: 18px; left: 20px; right: 20px; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-#dock-screen .ship-stage-heading b { padding: 4px 10px; font: 600 12px/1.2 var(--ui-text-font); letter-spacing: 0.1em; text-transform: uppercase; color: var(--sx-gold-ink); background: var(--sx-gold); }
-#dock-screen .ship-showroom-stage .ship-silhouette-large { position: absolute; inset: 52px 0 96px; width: auto; height: auto; min-height: 0; margin: 0; border: 0; background: none; box-shadow: none; }
-#dock-screen .ship-showroom-stage::after { content: ""; position: absolute; left: 14%; right: 14%; bottom: 92px; height: 2px; background: linear-gradient(90deg, transparent, rgba(255, 208, 92, 0.6), transparent); box-shadow: 0 0 18px rgba(255, 208, 92, 0.5); pointer-events: none; }
-#dock-screen .ship-stage-title { position: absolute; left: 22px; right: 22px; bottom: 20px; z-index: 2; }
-#dock-screen .ship-stage-title h3 { margin: 0; font: 400 40px/1 var(--pixel-font); color: var(--sx-text); text-transform: none; letter-spacing: 0.02em; text-shadow: 0 3px 0 rgba(0, 0, 0, 0.5); }
-#dock-screen .ship-stage-title p { margin: 8px 0 0; font: 500 15px/1.35 var(--ui-text-font); color: var(--sx-text-2); max-width: 60ch; }
-
-#dock-screen .ship-showroom-sheet { overflow: hidden; }
-#dock-screen .ship-showroom-sheet > .sx-panel-head .sx-label { font-size: 11px; letter-spacing: 0.1em; text-align: right; }
-#dock-screen .ship-sheet-scroll { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 16px 18px; display: grid; gap: 14px; align-content: start; }
-#dock-screen .ship-spec-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--sx-line); border: 1px solid var(--sx-line); }
-#dock-screen .ship-spec { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 6px 8px; padding: 12px 14px; background: rgba(5, 14, 36, 0.92); }
-#dock-screen .ship-spec > span { grid-column: 1 / -1; font: 600 11px/1 var(--ui-text-font); letter-spacing: 0.16em; text-transform: uppercase; color: var(--sx-text-3); }
-#dock-screen .ship-spec > b:not(.stat-delta) { font: 400 24px/1 var(--pixel-font); color: var(--sx-text); }
-#dock-screen .stat-delta { font: 400 13px/1 var(--pixel-font); }
-#dock-screen .stat-delta.up { color: var(--sx-up); }
-#dock-screen .stat-delta.down { color: var(--sx-down); }
-#dock-screen .ship-spec-bar { grid-column: 1 / -1; position: relative; height: 4px; background: rgba(255, 255, 255, 0.08); }
-#dock-screen .ship-spec-bar > i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, rgba(105, 228, 242, 0.6), var(--sx-cyan)); }
-#dock-screen .ship-hardpoints { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
-#dock-screen .ship-hardpoints > div { display: grid; justify-items: center; gap: 6px; padding: 10px 4px; color: var(--sx-text-3); background: rgba(255, 255, 255, 0.03); border: 1px solid var(--sx-line); }
-#dock-screen .ship-hardpoints span { font: 600 10px/1 var(--ui-text-font); letter-spacing: 0.1em; text-transform: uppercase; text-align: center; }
-#dock-screen .ship-hardpoints b { font: 400 24px/1 var(--pixel-font); color: var(--sx-text); }
-#dock-screen .ship-spec-more .ship-spec > b:not(.stat-delta) { font-size: 16px; }
-#dock-screen .ship-description { margin: 0; font-size: 15px; }
-#dock-screen .ship-career-note, #dock-screen .ship-handling-note { margin: 0; font: 500 13px/1.4 var(--ui-text-font); color: var(--sx-text-3); }
-#dock-screen .ship-trade-panel { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 12px 18px 16px; border-top: 1px solid var(--sx-line); background: linear-gradient(180deg, transparent, rgba(3, 10, 28, 0.5)); }
-#dock-screen .ship-trade-numbers, #dock-screen .ship-trade-stored { grid-column: 1 / -1; }
-#dock-screen .ship-trade-numbers span { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
-#dock-screen .ship-trade-numbers small { font: 600 11px/1 var(--ui-text-font); letter-spacing: 0.12em; text-transform: uppercase; color: var(--sx-text-3); }
-#dock-screen .ship-trade-numbers b { font: 400 16px/1 var(--pixel-font); color: var(--sx-up); }
-#dock-screen .ship-trade-stored { font: 500 13px/1 var(--ui-text-font); color: var(--sx-text-3); }
-#dock-screen .ship-trade-button > span { display: block; }
-
-@media (max-height: 520px) and (orientation: landscape) {
-  #dock-screen .sx-yard { grid-template-columns: minmax(0, 36%) minmax(0, 1fr); }
-  #dock-screen .ship-stock-panel > .sx-panel-head { display: none; }
-  #dock-screen .ship-stock-option { grid-template-columns: 40px minmax(0, 1fr) auto; }
-  #dock-screen .ship-stock-art { width: 40px; height: 34px; }
-  #dock-screen .ship-stock-option .sx-price { font-size: 13px; }
-  #dock-screen .ship-showroom { display: flex; flex-direction: column; min-height: 0; min-width: 0; background: radial-gradient(130% 70% at 50% 0%, var(--sx-screen-glow), transparent 70%), var(--sx-screen); border: 3px solid var(--sx-metal-mid); border-image: linear-gradient(155deg, var(--sx-metal-hi), var(--sx-metal-mid) 48%, var(--sx-metal-deep)) 1; box-shadow: 0 0 0 1px #000, inset 0 0 26px rgba(0, 0, 0, 0.65); }
-  #dock-screen .ship-showroom > .sx-panel { background: none; border: 0; border-image: none; box-shadow: none; animation: none; }
-  #dock-screen .ship-showroom > .sx-panel::before, #dock-screen .ship-showroom > .sx-panel::after { display: none; }
-  #dock-screen .ship-showroom-stage { flex: none; height: clamp(62px, calc(100dvh - 258px), 112px); background: radial-gradient(80% 70% at 60% 60%, rgba(105, 228, 242, 0.12), transparent 70%); border-bottom: 1px solid var(--sx-line) !important; }
-  #dock-screen .ship-stage-heading { top: 8px; left: 10px; right: 10px; }
-  #dock-screen .ship-stage-heading .sx-label { display: none; }
-  #dock-screen .ship-stage-heading b { margin-left: auto; font-size: 10px; padding: 3px 6px; }
-  #dock-screen .ship-showroom-stage .ship-silhouette-large { inset: 4px 0 4px 38%; }
-  #dock-screen .ship-showroom-stage::after { display: none; }
-  #dock-screen .ship-stage-title { left: 10px; right: 62%; bottom: 10px; }
-  #dock-screen .ship-stage-title h3 { font-size: 24px; }
-  #dock-screen .ship-stage-title p { display: none; }
-  #dock-screen .ship-showroom-sheet { flex: 1; min-height: 0; }
-  #dock-screen .ship-showroom-sheet > .sx-panel-head { display: none; }
-  #dock-screen .ship-sheet-scroll { padding: 6px 8px; gap: 6px; }
-  #dock-screen .ship-spec-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  #dock-screen .ship-spec { padding: 6px 8px; gap: 4px 6px; }
-  #dock-screen .ship-spec > span { font-size: 10px; letter-spacing: 0.1em; }
-  #dock-screen .ship-spec > b:not(.stat-delta) { font-size: 16px; }
-  #dock-screen .stat-delta { font-size: 12px; }
-  #dock-screen .ship-hardpoints > div { padding: 5px 2px; gap: 3px; }
-  #dock-screen .ship-hardpoints span { font-size: 9px; letter-spacing: 0; }
-  #dock-screen .ship-hardpoints b { font-size: 16px; }
-  #dock-screen .ship-description, #dock-screen .ship-career-note, #dock-screen .ship-handling-note { font-size: 13px; }
-  #dock-screen .ship-trade-panel { gap: 6px; padding: 6px 8px 8px; }
-  #dock-screen .ship-trade-numbers { display: none; }
+#dock-screen .sx-yard { display:grid; grid-template-columns:minmax(0,1.65fr) minmax(330px,1fr); grid-template-rows:minmax(0,1fr) auto; gap:var(--sx-gap); min-height:0; min-width:0; }
+#dock-screen .ship-showroom { display:contents; }
+#dock-screen .ship-stock-list { display:flex; position:relative; gap:4px; justify-content:safe center; overflow:auto; scrollbar-width:thin; }
+#dock-screen .ship-stock-list { grid-area:2/1; }
+#dock-screen .ship-stock-option { flex:1 0 96px; max-width:210px; padding:6px; min-height:48px; display:flex; flex-direction:column; gap:4px; justify-content:center; text-align:center; }
+#dock-screen .ship-stock-option b { font:600 17px/1 var(--ui-text-font); }
+#dock-screen .ship-stock-option .sx-price { font-size:15px; }
+#dock-screen .ship-showroom-stage { grid-area:1/1; position:relative; overflow:hidden; background:
+  radial-gradient(ellipse 30% 9% at 50% 81%,#020918ca 12%,transparent),
+  linear-gradient(180deg,#020718cc,transparent 31%,#0615281c),url('../art/dock/shipyard.webp') center / 100% 100%; }
+#dock-screen .ship-showroom-stage .ship-silhouette-large { position:absolute; inset:6% 1% 1%; display:grid; place-items:center; width:auto; height:auto; border:0; background:none; box-shadow:none; cursor:grab; }
+#dock-screen .ship-showroom-stage canvas { position:absolute; inset:0; margin:auto; max-width:100%; max-height:100%; filter:drop-shadow(0 10px 6px #0007); }
+#dock-screen .ship-showroom-stage .ship-silhouette-large:is(:before,:after) { display:none; }
+#dock-screen .ship-stage-title { position:absolute; top:4%; left:4%; pointer-events:none; text-shadow:0 2px 3px #010811,0 0 6px #000; color:var(--sx-text); }
+#dock-screen .ship-stage-title h3 { margin:0; font:400 clamp(24px,3vw,44px)/1 var(--pixel-font); color:var(--sx-gold); }
+#dock-screen .ship-stage-title span { font:600 16px/1.2 var(--ui-text-font); }
+#dock-screen :is(.ship-showroom-sheet,.fit-rail) { grid-area:1/2/3/3; min-height:0; overflow:hidden; display:flex; flex-direction:column; }
+#dock-screen .ship-sheet-scroll { flex:1; min-height:0; overflow:auto; scrollbar-width:thin; padding:clamp(8px,1.5vw,24px); }
+#dock-screen .ship-spec { display:grid; grid-template-columns:1fr auto minmax(3.2em,auto); align-items:center; padding:.55em 0; gap:8px; border-bottom:1px solid var(--sx-line); }
+#dock-screen .ship-spec > span { color:var(--sx-text-2); font:600 17px/1.1 var(--ui-text-font); }
+#dock-screen .ship-spec b { font:400 21px/1 var(--pixel-font); text-align:right; }
+#dock-screen .stat-delta.up { color:var(--sx-up) }
+#dock-screen .stat-delta.down { color:var(--sx-down) }
+#dock-screen .ship-hardpoints { display:flex; justify-content:space-between; gap:2px; }
+#dock-screen .ship-hardpoints > div { display:grid; justify-items:center; gap:4px; font-size:13px; overflow-wrap:anywhere; }
+#dock-screen .ship-full-spec p { margin:10px 0; font:500 16px/1.3 var(--ui-text-font); }
+#dock-screen .ship-trade-panel { flex:none; display:grid; grid-template-columns:minmax(0,1fr); gap:6px; padding:10px; }
+#dock-screen .ship-trade-panel:has([data-keep-ship]) { grid-template-columns:1fr 1fr; }
+#dock-screen :is(.ship-trade-numbers,.ship-trade-stored,.yard-balance) { grid-column:1/-1; }
+#dock-screen :is(.ship-trade-numbers span,.yard-balance) { display:flex; align-items:center; justify-content:space-between; gap:6px; font:600 15px/1 var(--ui-text-font); }
+#dock-screen .ship-trade-panel b { font:400 17px/1 var(--pixel-font); color:var(--sx-cyan); }
+#dock-screen .ship-trade-button { min-width:0; min-height:48px; flex-direction:column; padding:5px; gap:3px; white-space:normal; }
+#dock-screen .fit-pin:not([hidden]) { position:absolute; z-index:2; pointer-events:none; width:20px; height:20px; border-radius:50%; transform:translate(-50%,-50%); border:2px solid #ffdc79; background:radial-gradient(circle,#fff6b8 0 2px,transparent 3px); box-shadow:0 0 0 2px #321f0e88,0 0 12px #f4a538; }
+/* Recessed keys share the panel's dark metal surround. Keep gold fill for
+   the final transaction, and the amber lamp for the selected socket. */
+#dock-screen :is(.bay-nav,.freight-mode,.crew-fit,.freight-quantity,.fit-slots) button {
+  min-width:0; min-height:44px; margin:0; padding:0 6px; border:1px solid #536788; border-color:#52698d #1a2c46 #14233b #405775;
+  background:linear-gradient(#1b3150,#0b1c34 55%,#0d213a); border-radius:0; color:#d5e0ec; clip-path:none;
+  font:400 17px/1 var(--pixel-font); letter-spacing:0; text-transform:none; text-shadow:0 2px #030c1b; box-shadow:inset 0 0 0 2px #0e1c32,0 1px #010613;
 }
-@media (max-width: 1280px) and (min-height: 521px) {
-  #dock-screen .sx-yard { grid-template-columns: minmax(230px, 270px) minmax(0, 1fr) minmax(300px, 340px); }
-  #dock-screen .ship-stage-title h3 { font-size: 32px; }
+#dock-screen :is(.bay-nav,.freight-mode) { display:flex; gap:3px; flex:none; }
+#dock-screen :is(.bay-nav,.freight-mode) > * { display:flex; align-items:center; justify-content:center; gap:8px; flex:1; font:400 17px/1 var(--pixel-font); }
+#dock-screen :is(.bay-nav [aria-current],.freight-mode [aria-pressed=true],.fit-slots [aria-pressed=true]) {
+  color:var(--sx-gold); background:linear-gradient(#231f1c,#3a3023); border:1px solid #c89740; box-shadow:inset 0 -3px #f6bd50,inset 0 0 12px #100900;
 }
-#dock-screen .ship-showroom-stage .ship-silhouette-large, #dock-screen .ship-showroom-stage .ship-silhouette-large .ship-preview-canvas { border: 0 !important; outline: 0; background: none !important; box-shadow: none !important; }
-#dock-screen .ship-showroom-stage .ship-silhouette-large::after, #dock-screen .ship-showroom-stage .ship-silhouette-large::before { display: none !important; }
-#dock-screen .ship-hardpoints span { max-width: 100%; overflow-wrap: anywhere; align-self: center; }
+#dock-screen :is(.bay-nav,.freight-mode,.crew-fit,.freight-quantity,.fit-slots) button:hover:not(:disabled) { color:var(--sx-gold); border-color:var(--sx-gold); }
+#dock-screen .fitting-bay { grid-template-columns:minmax(0,1.42fr) minmax(338px,1fr); }
+#dock-screen .fitting-bay .ship-showroom-stage .ship-silhouette-large { inset:6% 1% 10%; }
+#dock-screen .socket-readout { position:absolute; inset:auto 0 0; min-height:38px; display:flex; padding:6px 12px; align-items:center; gap:12px; background:#020b1ce8; border-top:1px solid #486279; font:400 18px/1 var(--pixel-font); pointer-events:none; }
+#dock-screen .socket-readout b { color:var(--sx-gold); flex:none; }
+#dock-screen .socket-readout span { color:var(--sx-cyan); }
+#dock-screen .fit-slots { display:flex; flex-wrap:wrap; gap:4px; place-content:center; padding:2px; grid-area:2/1; background:#040b17; }
+#dock-screen .fit-slots button { display:grid; place-items:center; position:relative; flex:0 0 clamp(44px,5vw,70px); height:clamp(44px,5vw,64px); padding:0; }
+#dock-screen .fit-slots button::before { content:''; position:absolute; top:4px; left:4px; width:4px; height:4px; background:#60748c; box-shadow:0 1px #050b18; }
+#dock-screen .fit-slots [aria-pressed=true]::before { background:#fed774; box-shadow:0 0 6px #ffc437; }
+#dock-screen .fit-slots small { position:absolute; right:3px; bottom:4px; color:inherit; font:400 13px/1 var(--pixel-font); }
+#dock-screen .fit-slots .ui-icon { opacity:.58; }
+#dock-screen .fit-slots .item-icon { width:80%; height:80%; }
+#dock-screen .fit-rail { gap:8px; padding:10px; font:500 17px/1.1 var(--ui-text-font); }
+#dock-screen .fit-stock { flex:1; min-height:0; overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; }
+#dock-screen .fit-stock .sx-row { width:100%; min-height:60px; padding:3px 8px; grid-template-columns:53px minmax(0,1fr) auto; gap:9px; color:var(--item-color); text-align:left; font:400 18px/1.06 var(--pixel-font); text-transform:none; letter-spacing:0; }
+#dock-screen .fit-stock .sx-row span, #dock-screen .socket-readout span, #dock-screen .socket-readout b, #dock-screen .fit-deltas s { font:inherit; }
+#dock-screen .fit-stock .item-icon { width:53px; height:53px; }
+#dock-screen .fit-stock .sx-row[aria-pressed=true] { border-color:#c99541; background:linear-gradient(90deg,#65472288,#33281890); }
+#dock-screen .fit-stock b { color:var(--sx-gold); font:400 17px/1 var(--pixel-font); }
+#dock-screen .fit-stock .fitted-row b { color:var(--sx-cyan); }
+#dock-screen .fit-order { display:grid; gap:6px; flex:none; padding-top:6px; border-top:1px solid var(--sx-line-2); }
+#dock-screen .fit-actions:empty { display:none; }
+#dock-screen .item-icon image { image-rendering:auto; }
+#dock-screen .fit-inspection {
+  display:grid; grid-template-columns:40% minmax(0,1fr); align-items:center; gap:12px;
+  background:radial-gradient(ellipse at 18% 55%,#263d55,transparent 52%),#060e1e;
+  border:1px solid var(--sx-line); padding:6px 8px;
+}
+#dock-screen .fit-inspection .fit-part {
+  display:block; width:100%; height:clamp(90px,16vh,184px); object-fit:contain;
+  filter:drop-shadow(0 5px 4px #000b); image-rendering:auto;
+}
+#dock-screen .fit-summary { display:grid; min-width:0; gap:7px; }
+#dock-screen .fit-summary strong { color:var(--item-color); font:400 18px/1.1 var(--pixel-font); overflow-wrap:anywhere; }
+#dock-screen .fit-order.at-rest .fit-actions button { flex:1; }
+#dock-screen .fit-order:has(.fit-actions:empty):not(:has(.fit-inspection,[role=status])) { display:none; }
+#dock-screen .fit-order small { font:500 16px/1.1 var(--ui-text-font); color:var(--sx-text-2); }
+#dock-screen .fit-deltas { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+#dock-screen .fit-deltas span { display:grid; gap:3px; color:var(--sx-text-2); }
+#dock-screen .fit-deltas b { color:var(--sx-cyan); font:400 19px/1 var(--pixel-font); }
+#dock-screen .fit-deltas .is-better { color:var(--sx-up); }
+#dock-screen .fit-deltas .is-worse { color:var(--sx-down); }
+#dock-screen .fit-deltas s { text-decoration:none; color:var(--sx-text); }
+#dock-screen .fit-actions { display:flex; gap:6px; }
+#dock-screen .fit-actions .sx-btn { min-width:0; min-height:48px; padding:4px 8px; font:400 17px/1 var(--pixel-font); white-space:normal; letter-spacing:0; text-transform:none; }
+#dock-screen .fit-actions .sx-btn-primary { flex:1; flex-direction:column; gap:2px; }
+#dock-screen .fit-actions b { font:inherit; }
+#dock-screen .ship-full-spec summary { cursor:pointer; color:var(--sx-cyan); display:flex; align-items:center; gap:8px; min-height:44px; list-style:none; font:400 17px/1 var(--pixel-font); }
+#dock-screen .ship-full-spec summary::-webkit-details-marker { display:none; }
+#dock-screen .ship-full-spec summary::before { content:'+'; text-align:center; width:22px; background:#102340; border:1px solid #395474; }
+#dock-screen .ship-full-spec[open] summary::before { content:'−'; }
+@media (max-height:520px), (max-width:900px) {
+  #dock-screen .sx-yard { grid-template-columns:minmax(0,1.55fr) minmax(262px,1fr); gap:4px; }
+  #dock-screen .ship-showroom-sheet > .sx-panel-head { min-height:26px; padding:3px 8px; }
+  #dock-screen .ship-showroom-sheet > .sx-panel-head h3, #dock-screen .ship-stage-title span { display:none; }
+  #dock-screen .ship-sheet-scroll { padding:0 8px; }
+  #dock-screen .ship-spec { padding:4px 0; }
+  #dock-screen .ship-spec b { font-size:17px; }
+  #dock-screen .ship-spec > span { font-size:15px; }
+  #dock-screen .ship-trade-panel { padding:5px; gap:4px; }
+  #dock-screen .ship-trade-button { font-size:14px; min-height:44px; }
+  #dock-screen .ship-stock-option { padding:3px; min-height:44px; }
+  #dock-screen .fitting-bay { grid-template-columns:minmax(0,1.23fr) minmax(286px,1fr); }
+  #dock-screen .fit-slots { gap:2px; padding:0; }
+  #dock-screen .fit-slots:has(:nth-child(8)):not(:has(:nth-child(9))) button { flex-basis:calc((100% - 14px)/8); max-width:52px; }
+  #dock-screen .fit-slots:has(:nth-child(15)) button { flex-basis:calc((100% - 16px)/9); }
+  #dock-screen .fit-slots:has(:nth-child(9)):not(:has(:nth-child(15))) button { flex-basis:calc((100% - 12px)/7); max-width:60px; }
+  #dock-screen .fit-slots button { flex-basis:44px; height:44px; }
+  #dock-screen .fit-slots .item-icon { width:32px; height:32px; }
+  #dock-screen .socket-readout { font-size:15px; padding:4px 8px; min-height:30px; gap:8px; }
+  #dock-screen .fitting-bay .ship-showroom-stage .ship-silhouette-large { bottom:14%; }
+  #dock-screen .fit-rail { padding:4px; gap:4px; font-size:14px; }
+  #dock-screen .fit-stock .sx-row { grid-template-columns:34px minmax(0,1fr) auto; gap:6px; padding:3px 6px; font-size:15px; min-height:44px; }
+  #dock-screen .fit-stock .item-icon { width:34px; height:34px; }
+  #dock-screen .fit-stock b { font-size:14px; }
+  #dock-screen .fit-order { gap:4px; padding-top:4px; }
+  #dock-screen .fit-inspection { grid-template-columns:25% minmax(0,1fr); gap:5px; padding:2px 4px; }
+  #dock-screen .fit-inspection .fit-part { height:clamp(44px,15vh,70px); }
+  #dock-screen .fit-summary { gap:2px; }
+  #dock-screen .fit-summary:has(.fit-deltas) strong { display:none; }
+  #dock-screen .fit-summary strong { font-size:14px; }
+  #dock-screen .fit-order.at-rest { grid-template-columns:1fr auto; align-items:center; }
+  #dock-screen .fit-order.at-rest .fit-inspection { grid-template-columns:32% minmax(0,1fr); }
+  #dock-screen .fit-order.at-rest small:not([role=status]) { display:none; }
+  #dock-screen .fit-deltas { gap:3px; }
+  #dock-screen .fit-deltas b { overflow-wrap:anywhere; }
+  #dock-screen .fit-order small { font-size:14px; }
+  #dock-screen .fit-deltas b { font-size:16px; }
+  #dock-screen .fit-actions .sx-btn { font-size:15px; padding:2px 6px; min-height:44px; }
+  #dock-screen .bay-nav > * { font-size:15px; }
+}
 
 /* Shared by the Journal and the guild desks. */
 :is(#dock-screen, #ship-panel) .standings { grid-column: 1 / -1; padding: 14px 18px; }
@@ -1041,27 +1165,54 @@
 
 /* ========================================================== services */
 #dock-screen .dock-content:has(> .service-grid), #dock-screen .dock-content:has(> .paint-workshop) { padding: 0; overflow: hidden; }
-#dock-screen .service-grid { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 360px)); justify-content: center; align-content: end; gap: var(--sx-gap); padding: var(--sx-gap) max(var(--sx-pad), var(--safe-right)) calc(var(--sx-pad) + 24px) max(var(--sx-pad), var(--safe-left)); }
-#dock-screen .service-card { gap: 16px; padding: 20px; min-height: 0; }
-#dock-screen .service-card h3 { display: flex; align-items: center; gap: 10px; margin: 0; font: 600 14px/1.2 var(--ui-text-font); letter-spacing: 0.14em; text-transform: uppercase; color: var(--sx-text); }
+/* One bay, with a work order beside the live paint preview. */
+#dock-screen .service-grid {
+  --desk-pad: clamp(18px, 3vw, 52px);
+  position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr);
+  grid-template-rows: 1fr auto auto auto 1fr; gap: 0;
+  padding: 0 var(--safe-right) 0 0;
+  background: linear-gradient(90deg, transparent 25%, #050e1c 61%, #040a14);
+  overflow: auto;
+}
+#dock-screen .service-grid .service-card {
+  display: grid; align-content: center; gap: 18px; padding: 24px var(--desk-pad); min-width: 0; min-height: 0;
+  border: 0; box-shadow: none; background: none; color: var(--sx-text);
+}
+#dock-screen .service-card h3 { display: flex; align-items: center; gap: 10px; margin: 0; font: 600 16px/1.2 var(--ui-text-font); letter-spacing: .12em; text-transform: uppercase; color: var(--sx-text); }
 #dock-screen .service-card h3 .ui-icon { color: var(--sx-gold); }
-#dock-screen .service-emblem { display: grid; place-items: center; height: 112px; color: var(--sx-cyan); background: radial-gradient(closest-side, rgba(105, 228, 242, 0.16), transparent), repeating-linear-gradient(90deg, rgba(150, 196, 255, 0.05) 0 1px, transparent 1px 22px), var(--sx-sunk); border: 1px solid var(--sx-line); }
-#dock-screen .service-emblem svg { width: 120px; height: 76px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; filter: drop-shadow(0 0 10px rgba(105, 228, 242, 0.4)); }
-#dock-screen .service-emblem .service-emblem-accent { stroke: var(--sx-gold); }
-#dock-screen .service-paint-preview { position: relative; height: 112px; margin: 0; background: radial-gradient(closest-side, rgba(255, 208, 92, 0.12), transparent), var(--sx-sunk); border: 1px solid var(--sx-line); }
+#dock-screen .service-grid .service-paint-card {
+  grid-area: 1 / 1 / -1 / 2; grid-template-rows: auto minmax(0, 1fr) auto; align-self: stretch; gap: 0;
+  padding-left: max(var(--safe-left), var(--desk-pad)); padding-bottom: max(var(--safe-bottom), var(--desk-pad));
+  background: linear-gradient(90deg,transparent 83%,#050e1c), linear-gradient(#0207189c,transparent 26%,transparent 69%,#020718cf),url('../art/dock/shipyard.webp') center / 100% 100%;
+}
+#dock-screen .service-paint-card h3 { color: var(--sx-gold); font: 400 26px/1 var(--pixel-font); text-transform: none; letter-spacing: .02em; text-shadow: 0 2px 4px #000; }
+#dock-screen .service-paint-preview { position: relative; height: auto; width: 100%; max-width: none; cursor: grab; min-height: 0; margin: 0; border: 0; background: none; box-shadow: none; }
 #dock-screen .service-paint-preview::after { display: none; }
+#dock-screen .service-paint-card > .sx-btn {
+  justify-self: center; flex-direction: row; gap: 10px; background: #041120db;
+  border: 1px solid #bba06a; box-shadow: 0 2px 6px #0008; color: var(--sx-gold);
+}
+#dock-screen .service-paint-card > .sx-btn:is(:hover, :focus-visible) { background: #19304d; color: white; }
+#dock-screen .service-grid .service-paint-card .ship-preview-canvas { inset: 0; margin: auto; }
+#dock-screen .service-repair { grid-area: 2 / 2; }
+#dock-screen .service-refill { grid-area: 3 / 2; }
+#dock-screen .service-grid .service-repair + .service-refill { border-top: 1px solid #b2cfe936; }
+#dock-screen .service-quick { grid-area: 4 / 2; display: grid; padding: 0 var(--desk-pad); }
+/* With both items due, only the total gets a raised key. Keep each
+   item individually payable even when the wallet cannot cover both. */
+#dock-screen .service-grid .service-card:not(.service-paint-card) .sx-btn-secondary {
+  display: flex; flex-direction: row; justify-content: space-between; gap: 6px;
+  padding-inline: 0; border: 0; box-shadow: none; background: none; color: var(--sx-gold);
+}
+#dock-screen .service-card:not(.service-paint-card) .sx-btn-secondary::after { content: "›"; font: 20px/1 var(--pixel-font); }
+#dock-screen .service-grid .service-card:not(.service-paint-card) .sx-btn-secondary:is(:hover, :focus-visible) { color: white; background: #e7b45b12; }
+#dock-screen .service-grid .sx-btn[hidden] { display: none; }
 #dock-screen .service-bars { display: grid; gap: 12px; }
 #dock-screen .service-bars label { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 10px; align-items: baseline; }
 #dock-screen .service-bars label span { font: 600 12px/1 var(--ui-text-font); letter-spacing: 0.14em; text-transform: uppercase; color: var(--sx-text-3); }
 #dock-screen .service-bars label em { font: 400 14px/1 var(--pixel-font); font-style: normal; color: var(--sx-text); }
 #dock-screen .service-bars label i { grid-column: 1 / -1; position: relative; height: 8px; background: rgba(255, 255, 255, 0.08); }
 #dock-screen .service-bars label i b { position: absolute; inset: 0 auto 0 0; background: var(--sx-cyan); box-shadow: 0 0 8px rgba(105, 228, 242, 0.5); }
-#dock-screen .service-card > .sx-btn { margin-top: auto; }
-#dock-screen .service-quick { grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: space-between; gap: 18px; padding: 14px 18px; }
-#dock-screen .service-quick-copy { display: grid; gap: 6px; min-width: 0; }
-#dock-screen .service-quick-copy b { font: 400 24px/1 var(--pixel-font); color: var(--sx-gold); text-shadow: 0 0 10px rgba(255, 196, 80, 0.35); }
-#dock-screen .service-quick-copy small { font: 500 14px/1.3 var(--ui-text-font); color: var(--sx-text-2); }
-#dock-screen .service-quick > .sx-btn { flex: none; min-width: 280px; }
 
 /* ====================================================== paint workshop */
 #dock-screen .paint-workshop { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(320px, 420px); gap: var(--sx-gap); padding: var(--sx-gap) max(var(--sx-pad), var(--safe-right)) var(--sx-pad) max(var(--sx-pad), var(--safe-left)); color: var(--sx-text); }
@@ -1101,18 +1252,18 @@
   #dock-screen .guild-card-head h3 { margin: 4px 0 2px; font-size: 16px; }
   #dock-screen :is(.guild-benefits, .guild-next) { padding: 8px 10px; }
   #dock-screen .guild-benefits b { font-size: 14px; }
-  #dock-screen .service-grid { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); align-content: stretch; padding-bottom: var(--sx-pad); }
-  #dock-screen .service-card { gap: 8px; padding: 10px 12px; }
-  #dock-screen .service-card h3 { font-size: 12px; letter-spacing: 0.1em; }
-  #dock-screen .service-emblem, #dock-screen .service-paint-preview { height: auto; flex: 1; min-height: 40px; }
-  #dock-screen .service-emblem svg { width: 72px; height: 46px; }
-  #dock-screen .service-bars { gap: 8px; }
-  #dock-screen .service-grid:has(.service-quick) { grid-template-columns: none; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; grid-template-rows: auto minmax(0, 1fr); }
-  #dock-screen .service-grid:has(.service-quick) > .service-card { grid-row: 2; }
-  #dock-screen .service-quick { grid-row: 1; grid-column: span 3; padding: 6px 8px 6px 12px; gap: 10px; }
-  #dock-screen .service-quick-copy b { font-size: 16px; }
-  #dock-screen .service-quick-copy small { display: none; }
-  #dock-screen .service-quick > .sx-btn { min-width: 0; min-height: 40px; flex-direction: row; gap: 10px; }
+  #dock-screen .service-grid { --desk-pad: 12px; grid-template-columns: minmax(0, 1.3fr) minmax(240px, 1fr); }
+  #dock-screen .service-grid .service-card:not(.service-paint-card) { gap: 8px; padding: 10px var(--desk-pad); }
+  #dock-screen .service-grid .service-paint-card { padding-top: 12px; }
+  #dock-screen .service-quick { padding-bottom: var(--safe-bottom); }
+  #dock-screen .service-card h3 { font-size: 13px; letter-spacing: .09em; }
+  #dock-screen .service-paint-card h3 { font-size: 18px; }
+  #dock-screen .service-bars { gap: 6px; }
+  #dock-screen .service-bars label { gap: 3px 6px; }
+  #dock-screen .service-bars label span { letter-spacing: .06em; }
+  #dock-screen .service-bars label i { height: 5px; }
+  #dock-screen .service-grid .sx-btn { min-height: 42px; padding: 4px 8px; font-size: 13px; }
+  #dock-screen .service-grid:has(.service-quick) .service-card:not(.service-paint-card) { gap: 5px; padding-block: 6px; }
   #dock-screen .paint-workshop { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
   #dock-screen .paint-stage h3 { margin: 8px 10px 0; font-size: 16px; }
   #dock-screen .paint-orbit-hint { display: none; }
@@ -1129,24 +1280,39 @@
 @media (max-height: 520px) and (orientation: landscape) { #dock-screen .guild-grid { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); } }
 
 /* ===================================================== scene hotspots */
-/* Same box metrics as before (placement and overlap checks depend on
-   them); only the skin changes: glass plate, gold edge, text face. */
-#dock-screen .scene-pointer {
-  color: var(--sx-text);
-  background: repeating-linear-gradient(180deg, transparent 0 2px, rgba(0, 0, 0, 0.1) 2px 3px), linear-gradient(180deg, rgba(8, 18, 34, 0.95), rgba(2, 7, 16, 0.96));
-  border: 1px solid; border-color: var(--sx-metal-hi) var(--sx-metal-deep) var(--sx-metal-deep) var(--sx-metal); border-left: 3px solid var(--sx-gold); border-radius: 0;
-  clip-path: none;
-  box-shadow: 0 0 0 1px #000, 0 12px 26px rgba(0, 0, 0, 0.5);
-  transition: transform 0.15s, border-color 0.15s, background 0.15s;
+/* A point and a hairline mark each entrance. Keep the whole name
+   and its padding tappable without covering the room with a plate. */
+#dock-screen .station-scene .scene-pointer {
+  --sign: #ffce68; backdrop-filter: none;
+  display: grid; place-items: center; align-content: center; text-align: center;
+  min-width: 104px; min-height: 52px; padding: 9px 18px; gap: 3px;
+  color: #fff3d8; background: radial-gradient(ellipse closest-side, #020611d6 24%, #02061188 68%, transparent);
+  border: 0; border-radius: 0; box-shadow: none; clip-path: none;
+  text-shadow: -1px -1px 1px #000, 1px -1px 1px #000, -1px 1px 1px #000, 1px 1px 1px #000, 0 1px 5px #000;
 }
-#dock-screen .scene-pointer:is(:hover, :focus-visible) { transform: translateY(-2px); border-color: rgba(255, 208, 92, 0.75); background: linear-gradient(180deg, rgba(40, 58, 96, 0.95), rgba(10, 22, 52, 0.95)); outline: none; }
-#dock-screen .scene-pointer i { display: grid; place-items: center; color: var(--sx-gold); font-family: var(--pixel-font); font-style: normal; background: rgba(255, 208, 92, 0.12); border: 1px solid rgba(255, 208, 92, 0.5); border-radius: 0; box-shadow: 0 0 12px rgba(255, 208, 92, 0.25); }
-#dock-screen .scene-pointer b { font: 700 15px/1.25 var(--ui-text-font); letter-spacing: 0.1em; text-transform: uppercase; color: var(--sx-text); }
-#dock-screen .scene-pointer small { font: 500 13px/1.25 var(--ui-text-font); letter-spacing: 0; text-transform: none; color: var(--sx-text-2); }
-#dock-screen .scene-pointer em { font: 700 11px/1.2 var(--ui-text-font); letter-spacing: 0.14em; text-transform: uppercase; color: var(--sx-up); }
+#dock-screen .scene-pointer:is(.bar-person-pointer, [data-tutorial-action]) { --sign: #7fffd6; color: #e1fff6; }
+#dock-screen .station-scene .scene-pointer::before {
+  content: ""; position: absolute; left: 50%; bottom: 3px; width: 6px; height: 6px;
+  transform: translateX(-50%) rotate(45deg); background: #161622; border: 1px solid var(--sign);
+  box-shadow: 0 0 3px #000, 0 0 6px var(--sign);
+}
+#dock-screen .station-scene .scene-pointer::after {
+  content: ""; position: absolute; inset: auto 5% 6px; height: 1px;
+  background: linear-gradient(90deg,transparent, var(--sign) 42%, transparent 42%,transparent 58%,var(--sign) 58%,transparent);
+}
+#dock-screen .station-scene .scene-pointer.is-new::before { background: var(--sign); }
+#dock-screen .station-scene .scene-pointer:is(:hover, :focus-visible) { color: var(--sign); transform: none; }
+#dock-screen .station-scene .scene-pointer:is(:hover, :focus-visible)::before { background: var(--sign); }
+#dock-screen .station-scene .scene-pointer:focus-visible { outline: 1px dashed var(--sign); }
+#dock-screen .scene-pointer > :is(i, em, small) { display: none; }
+#dock-screen .scene-pointer b { color: inherit; font: 400 18px/1.1 var(--pixel-font); letter-spacing: .035em; text-transform: uppercase; }
+#dock-screen .scene-pointer.bar-person-pointer small { display: block; font: 600 14px/1.1 var(--ui-text-font); color: #ceeceb; letter-spacing: .02em; }
+#dock-screen .scene-pointer.bar-person-pointer { padding-block: 8px 16px; }
 @media (max-width: 900px), (pointer: coarse) {
-  #dock-screen .scene-pointer b { font-size: 14px; letter-spacing: 0.08em; }
-  #dock-screen .scene-pointer > :is(i, small, em) { display: none; }
+  #dock-screen .station-scene .scene-pointer { min-width: 96px; min-height: 44px; padding: 10px 12px; }
+  #dock-screen .scene-pointer b { font-size: 15px; letter-spacing: 0; }
+  #dock-screen .scene-pointer[data-person-id] small { display: none; }
+  #dock-screen .station-scene .scene-pointer[data-ui-command="bar-message"] { padding-bottom: 15px; }
 }
 
 /* ===================================================== conversations */
@@ -1269,10 +1435,10 @@
 #ship-panel .ship-console-body h3:not(.equipment-inventory *) small { font: 400 13px/1 var(--pixel-font); color: var(--sx-text-3); }
 #ship-panel .ship-console-body summary:not(.equipment-inventory *) { font: 600 14px/1.3 var(--ui-text-font); color: var(--sx-text); cursor: pointer; }
 #ship-panel .ship-console-body p:not(.equipment-inventory *) { font: 500 15px/1.45 var(--ui-text-font); color: var(--sx-text-2); }
-:is(#ship-panel, #map-panel, #pause-panel) button:not(.sx-btn):not(.sx-tab):not(.inventory-item):not(.inventory-mount):not(.sx-filter):not([class*="map-target"]) {
+:is(#ship-panel, #map-panel, #pause-panel) button:not(.sx-btn):not(.sx-tab):not(.equipment-inventory *):not(.inventory-item):not(.inventory-mount):not(.sx-filter):not([class*="map-target"]) {
   font-family: var(--ui-text-font); font-weight: 600; letter-spacing: 0.08em; border-radius: 0; text-shadow: none;
 }
-:is(#ship-panel, #map-panel, #pause-panel) button[aria-pressed="true"]:not(.sx-btn):not(.inventory-item):not(.inventory-mount):not(.sx-filter), #pause-panel .settings-tabs button[aria-selected="true"] { color: var(--sx-gold-ink); background: linear-gradient(180deg, #ffe08a, var(--sx-gold)); border-color: var(--sx-gold); box-shadow: 0 0 12px rgba(255, 208, 92, 0.35); }
+:is(#ship-panel, #map-panel, #pause-panel) button[aria-pressed="true"]:not(.sx-btn):not(.equipment-inventory *):not(.inventory-item):not(.inventory-mount):not(.sx-filter), #pause-panel .settings-tabs button[aria-selected="true"] { color: var(--sx-gold-ink); background: linear-gradient(180deg, #ffe08a, var(--sx-gold)); border-color: var(--sx-gold); box-shadow: 0 0 12px rgba(255, 208, 92, 0.35); }
 #ship-panel .ship-gun-row b, #ship-panel .weapon-row span { font: 600 15px/1.2 var(--ui-text-font); color: var(--sx-text); }
 #ship-panel .ship-gun-number { font: 400 16px/1 var(--pixel-font); color: var(--sx-gold); }
 #ship-panel .mission-card { background: rgba(255, 255, 255, 0.03); border: 1px solid var(--sx-line); border-left: 3px solid var(--sx-cyan); border-radius: 0; }
@@ -1726,8 +1892,12 @@
 @media (max-height: 520px) and (orientation: landscape) and (max-width: 700px) {
   #arena-panel .run-ship-status > span:first-child, #arena-panel .run-head h2 { display: none; }
   #arena-panel .run-offer-head { grid-template-columns: auto minmax(0, 1fr); }
-  #arena-panel .run-offer-head > .run-rating { grid-column: 1 / -1; grid-template-columns: auto auto; justify-content: space-between; align-items: center; }
+  #arena-panel .run-offer-head { position: relative; }
+  #arena-panel .run-offer-head > .run-rating { position:absolute; bottom:0; left:0; margin:0; background:#020b1aeb; }
   #arena-panel .run-stats { grid-template-columns: 1fr 1fr; }
+  #arena-panel .run-stats:has(> :nth-child(3):last-child) { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  #arena-panel .run-stat { padding-inline: 3px; }
+  #arena-panel .run-stat small { letter-spacing: 0; }
   #arena-panel .run-actions .sx-btn small { display: none; }
 }
 
@@ -1801,14 +1971,12 @@
 }
 .match-card .match-primary:hover:not(:disabled) { background: #ffda94; }
 .match-card .match-button:disabled { color: #93a4b0; background: #20303c; border-color: #364e5b; }
-.match-card :is(input, select, textarea, summary, button):focus-visible {
+.match-card :is(input, textarea, summary, button):focus-visible {
   outline: 2px solid #ffd585;
   outline-offset: 2px;
 }
-.match-settings { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-.match-settings.match-fit { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.match-settings label, .match-field { display: grid; gap: 4px; min-width: 0; color: #c0d2dc; }
-.match-card :is(input, select, textarea) {
+.match-field { display: grid; gap: 4px; min-width: 0; color: #c0d2dc; }
+.match-card :is(input, textarea) {
   width: 100%;
   min-width: 0;
   min-height: 38px;
@@ -1820,7 +1988,6 @@
   font: inherit;
 }
 .match-card textarea { resize: vertical; word-break: break-all; }
-.match-card select:disabled { opacity: 1; color: #b9cdd8; }
 .match-table { width: 100%; margin: 10px 0; border-collapse: collapse; text-align: left; }
 .match-table :is(th, td) { padding: 6px 8px; border-block-end: 1px solid #2d4554; }
 .match-table th { color: #a9bfcb; font-weight: 600; }
@@ -1862,14 +2029,6 @@
 }
 .match-shop-row small { display: block; }
 .match-shop-slots { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; }
-.match-bots { display: grid; gap: 6px; margin-top: 12px; }
-.match-bots h3 { margin: 0; color: var(--sx-cyan); font: 700 12px/1.2 var(--ui-text-font); letter-spacing: .08em; text-transform: uppercase; }
-.match-bot-add, .match-bot-row { display: grid; align-items: center; gap: 6px; }
-.match-bot-add { grid-template-columns: minmax(0, 1fr) auto; }
-.match-bot-row { grid-template-columns: minmax(0, 1fr) minmax(80px, 23%) auto; padding: 5px 0; border-top: 1px solid #273e4e; }
-.match-bot-row.has-team { grid-template-columns: minmax(0, 1fr) minmax(80px, 21%) minmax(80px, 25%) auto; }
-.match-bot-row small { display: block; color: #abc2ce; font-size: 12px; overflow-wrap: anywhere; }
-
 /* Multiplayer opening loadout uses the Arena hull plates and equipment art. */
 .match-ready { color: var(--sx-phosphor); }
 #multiplayer-panel[data-screen="loadout"] .match-card { width: min(100%, 900px); }
@@ -1935,7 +2094,6 @@
   .match-card { font-size: 14px; }
 }
 @media (max-width: 570px) {
-  .match-settings { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .match-table :is(th, td) { padding-inline: 4px; }
 }
 
@@ -2044,11 +2202,7 @@
 .career-file-keys { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
 #pause-panel .career-file-keys button { flex: 1; min-height: 44px; padding: 5px 8px; font: 600 14px/1.15 var(--ui-text-font); }
 @media (orientation: landscape) and (max-height: 520px) {
-  .title-card:has(.install-strip:not([hidden])) {
-    grid-template-areas: "utilities actions" "title actions" "tagline actions" "install actions";
-    grid-template-rows: repeat(4, auto); height: auto; max-width: 100%; gap: 4px 16px;
-  }
-  .install-strip { grid-area: install; gap: 3px; margin-top: 4px; padding: 2px 4px; font-size: 13px; }
+  .install-strip { gap: 3px; margin-top: 4px; padding: 2px 4px; font-size: 13px; }
   .install-strip strong { display: block; }
   .install-separator { display: none; }
   #title-screen .install-strip button { min-height: 44px; min-width: 40px; }
@@ -2056,7 +2210,6 @@
   #display-dialog h2 { font-size: 22px; }
   .install-steps li { padding: 8px 0; }
   .install-directions, .install-career { padding: 12px; }
-  .title-card:has(.title-actions [data-ui-command="load-career"]:not([hidden])) .title-actions { gap: 3px; }
 }
 
 .crew-desk { height:100%; overflow:auto; padding:clamp(8px,2vw,28px); color:var(--sx-text); }
@@ -2073,4 +2226,217 @@
 .crew-actions .sx-btn { flex:1 1 auto; }
 #dock-screen .inventory-ship:has(.crew-fit) { display:block; padding:4px; }
 #dock-screen .inventory-ship:has(.crew-fit) .sx-label { display:none; }
-#dock-screen .crew-fit { width:100%; min-width:0; font:600 15px var(--ui-text-font); text-overflow:ellipsis; }
+#dock-screen .crew-fit { display:grid; align-items:center; grid-template-columns:44px minmax(0,1fr) 44px; gap:3px; text-align:center; font:400 16px/1 var(--pixel-font); }
+#dock-screen .crew-fit small { display:block; font-size:12px; color:var(--sx-cyan); }
+#dock-screen .crew-fit button { font-size:22px; }
+@media (max-height:520px) {
+  #dock-screen .crew-fit { grid-template-columns:44px minmax(0,1fr) 44px; }
+  #dock-screen .crew-fit span { overflow-wrap:anywhere; }
+}
+/* The flight deck uses pre-rendered showroom portraits, never a row of WebGL contexts. */
+:is(#arena-panel,#multiplayer-panel) .run-hull-plate:has(.sortie-hull) {
+  background:linear-gradient(#19263533,#0d16284d),url('../art/dock/shipyard.webp') center 53% / cover;
+  border-color:#4c657e;
+}
+:is(#arena-panel,#multiplayer-panel) .run-hull-plate:has(.sortie-hull) svg { opacity:0; }
+.sortie-hull {
+  position:absolute; inset:4% 2% 5%; background:center / contain no-repeat;
+  image-rendering:pixelated; filter:drop-shadow(0 6px 4px #020711b3);
+}
+#arena-panel .run-art-plate:not(.is-empty,.is-service), #multiplayer-panel .match-gear-icon {
+  background:#0c1a28 url('../art/dock/locker.webp') center/100% 100% no-repeat;
+  image-rendering:pixelated;
+}
+#arena-panel .run-art-plate img.item-icon, #multiplayer-panel .match-gear-image {
+  width:96%; height:100%; min-height:0; object-fit:contain; image-rendering:pixelated;
+}
+#arena-panel .run-art-plate:not(.is-empty,.is-service,.is-small) { width:104px; height:78px; }
+#arena-panel .run-next-wave { background:#040d1a; }
+#arena-panel .run-next-wave .run-landscape { height:clamp(92px,17vh,164px); background:center/cover; image-rendering:pixelated; }
+#arena-panel .run-next-wave .run-site-tip { color:#b6cadd; }
+#arena-panel .run-offer-mods:empty { display:none; }
+#arena-panel .run-offer:not(.is-service) > .run-offer-head { align-items:center; }
+@media (min-height:541px) {
+  #arena-panel .run-offer > .run-offer-head:has(.run-art-plate:not(.is-service)) { grid-template-columns:minmax(0,1fr) auto; gap:12px; }
+  #arena-panel .run-offer .run-offer-head .run-art-plate:not(.is-service,.is-empty) {
+    grid-column:1/-1; width:100%; height:clamp(100px,20vh,188px); background-image:url('../art/dock/workbench.webp');
+  }
+  #arena-panel .run-offer .run-art-plate img.item-icon { height:88%; }
+}
+@media (max-height:540px) and (orientation:landscape) {
+  #arena-panel .run-scroll { padding:6px 9px; }
+  #arena-panel .run-actions { min-height:0; padding:4px 10px; }
+  #arena-panel .run-offer { padding:5px; gap:3px; }
+  #arena-panel .run-replacement { padding-top:2px; }
+  #arena-panel .run-hull-card { gap:4px; }
+  :is(#arena-panel,#multiplayer-panel) .run-hull-card .run-bars { grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px 12px; }
+  :is(#arena-panel,#multiplayer-panel) .run-hull-card .run-bar { grid-template-columns:auto 1fr; gap:3px; }
+  :is(#arena-panel,#multiplayer-panel) .run-hull-card .run-bar i { grid-column:1/-1; grid-row:2; height:3px; }
+  :is(#arena-panel,#multiplayer-panel) .run-hull-card .run-bar small { font-size:10px; letter-spacing:0; }
+  #multiplayer-panel .match-hulls .run-hull-plate { flex-basis:94px; }
+  #arena-panel .run-hull-card .run-hull-plate { flex-basis:90px; }
+  #multiplayer-panel .match-hulls .run-hull-card { gap:5px; padding:6px; }
+  :is(#arena-panel,#multiplayer-panel) .run-hull-card .run-hull-head { display:flex; gap:6px; flex-wrap:wrap; align-items:baseline; }
+  :is(#arena-panel,#multiplayer-panel) .run-hull-card .run-hull-role { min-height:0; font-size:10px; letter-spacing:.04em; }
+  #arena-panel .run-mount-counts small { font-size:9px; letter-spacing:0; }
+  #arena-panel .run-hull-card .run-bar small { font-size:10px; letter-spacing:.04em; }
+  #arena-panel .run-hull-card .run-bar b { font-size:12px; }
+  #arena-panel .run-art-plate:not(.is-empty,.is-service,.is-small) { width:72px; height:52px; }
+  #arena-panel .run-offer-head { gap:5px; }
+  #arena-panel .run-offer .run-grade { letter-spacing:.02em; }
+  #arena-panel .run-offer .run-rating small { display:none; }
+  #arena-panel .run-offer .run-rating { font-size:11px; padding:3px; }
+  #arena-panel .run-next-wave .run-landscape { height:76px; }
+  #arena-panel .run-offer.is-selected .run-selected-mark { top:2px; right:2px; width:16px; height:16px; }
+  #arena-panel .run-offer.is-selected .run-offer-head .run-rating { margin-right:14px; }
+}
+
+/* Multiplayer ready room. Keep lobby controls with the pilots they affect. */
+#multiplayer-panel .match-card { background:#061227; border:1px solid #53688a; box-shadow:inset 0 2px #718bb1,0 12px 30px #0009; }
+#multiplayer-panel .match-card :is(header,footer) { background:linear-gradient(180deg,#152a46,#0a172b); border-color:#344d70; }
+#multiplayer-panel .match-card h2 { font-size:22px; color:var(--sx-gold); }
+#multiplayer-panel .match-card button { text-shadow:none; text-transform:none; letter-spacing:0; }
+#multiplayer-panel .match-card .match-button { font:400 16px/1.1 var(--pixel-font); white-space:normal; }
+#multiplayer-panel .match-actions .match-primary:enabled { color:#231804; background:linear-gradient(#ffe49b,#ffb930); }
+#multiplayer-panel .match-actions .match-primary:enabled:hover { background:#ffdf80; }
+#multiplayer-panel .match-actions [data-ui-command="multiplayer-back"]:first-child { margin-right:auto; border:0; background:transparent; color:var(--sx-text-2); box-shadow:none; }
+#multiplayer-panel[data-screen="welcome"] .match-card { width:min(820px,100%); }
+#multiplayer-panel[data-screen="welcome"] .match-scroll { padding:0; }
+.match-welcome { display:grid; grid-template-columns:1.04fr 1fr; align-items:stretch; }
+.match-welcome .sortie-scene { --sky:url('../art/dock/arenas/azure-dawn.webp'); min-height:238px; }
+.match-welcome .sortie-scene::after { background:linear-gradient(90deg,transparent 71%,#061227 100%); }
+.match-welcome .sortie-scene img:first-child { top:15%; width:64%; height:67%; left:30%; }
+.match-welcome .sortie-scene img + img { top:42%; }
+.match-welcome > div + div { align-self:center; padding:20px; }
+.match-welcome p { margin:0 0 16px; max-width:32ch; color:#c0d0e3; font:500 19px/1.3 var(--ui-text-font); text-wrap:balance; }
+#multiplayer-panel .match-field input { border:1px solid #426680; background:#020b17; font:400 18px/1.3 var(--pixel-font); color:#a9f3ff; border-radius:0; }
+#multiplayer-panel[data-screen="lobby"] .match-card { width:min(100%,1080px); }
+.battle-board { display:grid; grid-template-columns:minmax(0,36fr) minmax(0,64fr); gap:18px; }
+.match-roster { min-width:0; }
+#multiplayer-panel .match-settings { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; align-content:start; }
+#multiplayer-panel .match-settings:has([data-match-setting="friendlyFire"]) .match-dial[data-match-setting="mode"] { grid-column:1/-1; }
+#multiplayer-panel .match-settings .match-site { grid-column:1/-1; height:174px; }
+#multiplayer-panel .match-site {
+  display:flex; position:relative; align-items:end; text-align:left; padding:0; overflow:hidden; min-width:0;
+  background:#10243e center/cover; border:1px solid #5b718d; box-shadow:none; image-rendering:pixelated;
+  white-space:normal; color:#f4f4f6; border-radius:0; opacity:1;
+}
+.match-site span { display:grid; width:100%; gap:4px; background:linear-gradient(transparent,#030a17d9 48%,#030a17); padding:25px 10px 10px; }
+.match-site small { font:600 14px/1 var(--ui-text-font); color:#8ee9ff; }
+.match-site b { font:400 19px/1.1 var(--pixel-font); }
+#multiplayer-panel .match-site:is(:enabled:hover,[aria-pressed=true]) { border-color:#ffce68; box-shadow:inset 0 0 0 2px #ffce68; }
+.match-site-list { display:grid; gap:9px; grid-template-columns:repeat(auto-fit,minmax(min(204px,100%),1fr)); padding:3px; }
+.match-site-list .match-site { min-height:127px; }
+.match-site-list .match-site[aria-pressed=true]::after {
+  content:"✓"; position:absolute; right:6px; top:6px; background:#ffce68; color:#281609; padding:2px 6px;
+}
+#multiplayer-panel .match-dial, #multiplayer-panel .match-bots button:not(.match-button) {
+  display:grid; align-items:center; align-content:center; text-align:left; min-width:0; min-height:46px; gap:2px;
+  position:relative; background:#0d223a; color:#eaeeff; border:1px solid #2e4b66; border-radius:0; box-shadow:none;
+  padding:6px 21px 6px 10px; white-space:normal; font:600 16px/1.1 var(--ui-text-font);
+}
+#multiplayer-panel .match-dial:disabled { opacity:1; background:transparent; padding-right:5px; border-color:transparent; }
+.match-dial small, .match-bots small { color:#adbed1; font:500 14px/1 var(--ui-text-font); }
+.match-dial:enabled::after, .match-settings .match-site:enabled::after {
+  content:"›"; position:absolute; right:6px; top:50%; transform:translateY(-50%); color:#f8cc6d; font:400 20px/1 var(--pixel-font);
+}
+.match-settings .match-site:enabled::after { top:auto; bottom:11px; right:10px; transform:none; }
+#multiplayer-panel .match-roster .match-dial { min-height:40px; width:100%; padding:4px 16px 4px 6px; font-size:14px; color:inherit; }
+#multiplayer-panel .match-dial:enabled:hover,#multiplayer-panel .match-bots button:enabled:hover { background:#143554; border-color:#f1be60; }
+#multiplayer-panel .match-roster table { margin:0; }
+#multiplayer-panel .match-table th { font-size:14px; color:#88cbd9; }
+#multiplayer-panel .match-table td small { display:block; font-size:13px; }
+.match-pilot-hull img, .match-shop-row .match-ship { width:52px; height:39px; object-fit:contain; vertical-align:middle; margin-right:6px; image-rendering:pixelated; }
+#multiplayer-panel .match-bots { margin-top:12px; display:flex; flex-wrap:wrap; gap:5px; }
+#multiplayer-panel .match-bots button:not(.match-button) { grid-template-columns:auto minmax(0,1fr); flex:1 1 124px; padding:6px; color:#85f3dd; gap:6px; }
+.match-bots .match-ship { width:48px; height:38px; object-fit:contain; image-rendering:pixelated; }
+.match-bots small { display:block; margin-top:3px; }
+#multiplayer-panel .match-bots .match-button { font:600 15px/1.1 var(--ui-text-font); color:#ffe4a3; }
+#multiplayer-panel .match-remove { padding:0; min-width:34px; min-height:40px; font:400 20px/1 var(--pixel-font); background:none; box-shadow:none; border:none; color:#baaab1; }
+#multiplayer-panel .match-remove:hover { color:#ff967a; }
+#multiplayer-panel .match-roster td:last-child { white-space:nowrap; color:#ffcf77; }
+#multiplayer-panel .match-shop-row > span { flex:1; }
+#multiplayer-panel .match-shop-row .match-gear-image { width:76px; height:56px; background:url('../art/dock/locker.webp') center/cover; }
+#multiplayer-panel .match-gear-option { grid-template-columns:104px minmax(0,1fr) 14px; padding:0 8px 0 0; font-size:17px; }
+#multiplayer-panel .match-gear-icon { height:73px; }
+#multiplayer-panel .match-gear-option small { font-size:15px; }
+@media (max-width:920px), (max-height:540px) {
+  .battle-board { gap:9px; grid-template-columns:minmax(0,35fr) minmax(0,65fr); }
+  #multiplayer-panel .match-roster .match-table :is(td,th) { padding:2px 3px; font-size:13px; }
+  #multiplayer-panel .match-roster .match-table td small { font-size:11px; }
+  .match-pilot-hull img { width:33px; height:27px; margin-right:3px; }
+  .match-bots .match-ship { width:32px; height:32px; }
+  #multiplayer-panel .match-bots { margin-top:6px; }
+  #multiplayer-panel .match-bots button:not(.match-button) { min-height:40px; font-size:14px; padding:3px 4px; }
+  #multiplayer-panel .match-bots small { font-size:12px; }
+  #multiplayer-panel .match-dial { min-height:40px; font-size:14px; padding:4px 16px 4px 5px; }
+  #multiplayer-panel .match-dial small { font-size:12px; }
+  #multiplayer-panel .match-roster .match-dial { min-height:38px; font-size:13px; }
+  #multiplayer-panel .match-settings { gap:3px; }
+  #multiplayer-panel .match-settings .match-site { height:clamp(92px,32dvh,155px); }
+  #multiplayer-panel .match-site b { font-size:16px; }
+  #multiplayer-panel .match-site small { font-size:13px; }
+  .match-site span { padding:22px 6px 6px; }
+  .match-site-list { gap:6px; grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .match-site-list .match-site { min-height:98px; }
+  #multiplayer-panel .match-gear-option { grid-template-columns:65px minmax(0,1fr) 14px; min-height:40px; font-size:14px; }
+  #multiplayer-panel .match-gear-icon { height:40px; }
+  #multiplayer-panel .match-gear-option small { font-size:12px; }
+  #multiplayer-panel .match-hulls .run-hull-role { min-height:0; font-size:10px; }
+}
+@media (max-height:540px) {
+  #multiplayer-panel .match-card :is(header,footer) { padding:4px 10px; }
+  #multiplayer-panel .match-card header { padding-block:8px; }
+  #multiplayer-panel .match-card h2 { font-size:18px; }
+  #multiplayer-panel .match-scroll { padding:6px 9px; }
+  #multiplayer-panel .match-message:not(:empty) { font-size:13px; padding:3px 9px; }
+  #multiplayer-panel .match-card .match-button { padding:4px 8px; font-size:14px; min-height:40px; }
+  #multiplayer-panel .match-room-code { margin-bottom:5px; }
+  .match-room-code b { font-size:20px; }
+  .match-welcome .sortie-scene { min-height:174px; }
+  .match-welcome > div + div { padding:10px; }
+  .match-welcome p { font-size:16px; margin-bottom:9px; }
+}
+@media (max-width:680px) {
+  .match-pilot-hull img { display:none; }
+  #multiplayer-panel .match-bots .match-ship { display:none; }
+  #multiplayer-panel .match-bots button:not(.match-button) { grid-template-columns:1fr; flex-basis:90px; }
+  #multiplayer-panel .match-card .match-button { font-size:12px; }
+  #multiplayer-panel .match-roster .match-dial { padding-right:17px; }
+  #multiplayer-panel .match-roster .match-dial::after { right:3px; }
+}
+@media (max-width:520px) {
+  .battle-board,.match-welcome { grid-template-columns:1fr; }
+  .match-site-list { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+#multiplayer-panel[data-screen="join"] .match-scroll:has(.match-join) { padding:0; }
+.match-join .sortie-scene { --sky:url('../art/dock/arenas/acheron-horizon.webp'); }
+.match-join .sortie-scene img:only-child { left:7%; top:21%; width:78%; height:76%; }
+.match-join .match-field + .match-field { margin-top:10px; }
+.match-join p { font-size:15px; margin:8px 0 0; }
+.match-refit { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:7px; }
+#multiplayer-panel .match-refit details { margin:0; min-width:0; padding:0; }
+#multiplayer-panel .match-refit summary {
+  display:flex; align-items:center; flex-direction:column; gap:5px; background:#0b1c2f;
+  color:#e7f2ff; font:400 16px/1.1 var(--pixel-font); padding-bottom:8px; list-style:none;
+}
+.match-refit summary::-webkit-details-marker { display:none; }
+#multiplayer-panel .match-refit summary :is(.match-gear-image,.match-ship) {
+  height:90px; width:100%; padding:5px; image-rendering:pixelated; object-fit:contain; background:#030815 url('../art/dock/locker.webp') center / 100% 100%;
+}
+#multiplayer-panel .match-refit summary .match-ship { background-image:url('../art/dock/shipyard.webp'); }
+#multiplayer-panel .match-refit summary:hover { background:#153752; color:var(--sx-gold); }
+.match-refit:has(details[open]) > details:not([open]) { display:none; }
+.match-refit details[open] { grid-column:1/-1; }
+#multiplayer-panel .match-refit details[open] summary { flex-direction:row; min-height:42px; padding:6px 12px; color:var(--sx-gold); }
+#multiplayer-panel .match-refit details[open] summary::before { content:"‹"; margin-right:6px; }
+#multiplayer-panel .match-refit details[open] summary :is(.match-gear-image,.match-ship) { display:none; }
+.match-refit .match-shop-list { padding:0 10px; }
+.match-refit .match-shop-slots { max-width:58%; }
+@media (max-height:540px) {
+  .match-bank { margin-bottom:6px; }
+  #multiplayer-panel .match-refit summary { font-size:13px; padding-bottom:5px; gap:3px; }
+  #multiplayer-panel .match-refit summary :is(.match-gear-image,.match-ship) { height:54px; }
+  #multiplayer-panel .match-refit .match-shop-row .match-gear-image { height:42px; width:55px; }
+  .match-join p { font-size:14px; }
+}

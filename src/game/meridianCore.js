@@ -36,16 +36,16 @@ const bodyPoses = {
     'crownlight:filigree': [-147, 10, -110, 19300],
 };
 const portOffsets = {
-    'meridian-prime':[0, 0, 0], 'gatehouse-twelve':[-374, 39, 321], 'aperture-exchange':[-128, 53, 74],
-    argent:[-9, 5, 7], 'foundry-exchange':[-14, 8, -8],
+    'meridian-prime':[0, 0, 0], 'gatehouse-twelve':[-374, 39, 321], 'aperture-exchange':[-130.869, 55.574, 66.737],
+    argent:[-10.622, 6.18, 1.998], 'foundry-exchange':[-14, 8, -8],
     'anvil-assembly-yard':[1, 8, 2], 'stringer-freight-pier':[13, 6, -4],
     'sentinel-anchorage':[0, 27, -7], 'bulwark-garrison':[-8, 5, 2],
-    'keelworks-yard':[7, 6, -4], 'twinlift-drydock':[-6, 4, 6],
+    'keelworks-yard':[4.796, 8.396, -2.741], 'twinlift-drydock':[-6, 4, 6],
     'spindle-exchange':[4.1, 1.6, -1.9], 'bonded-pier':[-3.8, .8, 2.1],
     'wardline-garrison':[-6, 6, 8], 'oath-quay':[-4, 13, 5],
     'serein-colony':[2.6, 12.3, .8], 'glass-wash-clinic':[-9, 12, 8],
     'ash-register-vault':[4.2, 4.8, -4.1],
-    'crownlight-city':[-7.3, 6.8, 9.3], 'highglass-gallery':[6, 7, 3],
+    'crownlight-city':[-7.3, 6.8, 9.3], 'highglass-gallery':[1.523, 8.218, 4.913],
 };
 const markets = {
     'meridian-prime':{food:1.28, medicine:1.27, luxuries:1.33, machinery:1.15},
@@ -89,8 +89,8 @@ const fixes = [
     fix('bulwark:aurora-line', 'Aurora Line', 'bulwark:pharos', [2, 5.4, 4.5], 'Blue and amber station-keeping lights divide the transport formation from the escort lane.'),
     {...fix('keelworks:battleship-berth', 'Twinlift Construction Berth', 'keelworks-twinlift-drydock', [-3.6,.6,1.1],
         'An unfinished Concord battleship stands between the twin crane rails. The open stern leads into the rib galleries.'), kind:'field', radius:1900},
-    fix('keelworks:tenon-reserve', 'Tenon Reserve', 'keelworks:tenon', [6, 4.5, -2], 'Retired hulls sit in open cradles along the terminator. The last transfer craft still carries its test recorder.'),
-    fix('keelworks:transfer-recorder', 'Reserve Transfer Craft Recorder', 'keelworks:tenon', [6.34, 4.51, -2.35], 'The recorder under the open cowling still holds a bearing to Acheron.', 'keelworks--acheron'),
+    fix('keelworks:tenon-reserve', 'Tenon Reserve', 'keelworks:tenon', [5.547, 7.465, -1.96], 'Retired hulls sit in open cradles along the terminator. The last transfer craft still carries its test recorder.'),
+    fix('keelworks:transfer-recorder', 'Reserve Transfer Craft Recorder', 'keelworks:tenon', [5.887, 7.475, -2.31], 'The recorder under the open cowling still holds a bearing to Acheron.', 'keelworks--acheron'),
     fix('spindle:bonded-neck', 'Bonded Neck', 'spindle:the-spindle', [0, 1.5, .7], 'The public apron and bonded cages sit on opposite sides of this narrow neck. Sealed freight crosses between white tally posts.'),
     fix('wardline:civil-handoff', 'Civilian Handoff', 'wardline:brindle', [-5, 15, 6], 'Separate Concord and civilian waiting lights face a neutral rendezvous over the cap.'),
     fix('serein:white-eye', 'White Eye Ascent', 'serein:serein', [3, 13.2, 1], 'The clinic marks its ascent across the salt basin with white pallet posts. One cold container has come loose.'),

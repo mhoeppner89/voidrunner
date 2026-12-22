@@ -125,5 +125,13 @@ export const SHIP_PAINT_MASKS = {
     "surfaces": {
       "Scrapper \u00b7 Chipped brick red / charcoal armor.011": "scrapper-surface-0.png"
     }
+  },
+  "iris": {
+    "patterns": "iris-patterns-v3.png",
+    "tileSize": 192,
+    "aspect": 1.1435185185185184,
+    "surfaces": {
+      "Iris survey plates": "iris-surface-0.png"
+    }
   }
 };

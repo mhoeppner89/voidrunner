@@ -1,3 +1,17 @@
+## 0.8.2tw — Wild Wild Space
+
+- Start under the rings with a new title screen and app icon. Existing Voidrunner saves carry over.
+- Fly the ship from the title artwork. Meridian Prime and Nacre Station sell the Iris TX-4S Ring Scout for 210,000 cr. Look for it among Concord escorts and in Arena level 16.
+
+- Fly straighter courses past planets and moons beyond Helios Verge. Stations now face their departure lanes.
+- Follow the signs through each station or tap its name to jump to a counter. The service bay shows your ship and only offers work it needs.
+- Inspect ships in a pixel-art hangar, compare them with your current hull and rotate the preview by dragging.
+- Switch slots without interrupting the ship preview. Inspect the new illustrations for weapons, drones and ship systems.
+- Pick a mount directly below your ship to see compatible parts. Buy and fit a replacement in one step, then find the old part in Inventory.
+- Compare ships and rewards in the Arena hangar. Pick a Multiplayer battleground from 25 illustrated locations and manage bots from the pilot list.
+- Browse cargo and equipment on illustrated racks. Compare parts, move them between ship and station, and inspect wreck loot in flight.
+- Switch between Buy and Sell without leaving the cargo rack. Preview the total, hold space and balance as you change the quantity.
+
 ## 0.8.2tv — Arena approaches
 
 - Start the first duel over Vesper, with a distant transfer station and two lines of navigation lights beyond the fight.

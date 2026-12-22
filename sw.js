@@ -2,7 +2,7 @@
 // and any future code-split modules enter this cache when the app requests
 // them, instead of blocking the first service-worker install on every asset
 // in the game.
-const CACHE = 'voidrunner-v802-arena-rim';
+const CACHE = 'voidrunner-v810-iris';
 
 // Static title imports and the first room for an offline return. Flight code
 // and optional models enter the release cache when a session requests them.
@@ -180,7 +180,8 @@ const CORE_ASSETS = [
   './src/game/uiIcons.js',
   './src/game/canvasSizeCache.js',
   './src/game/weapons.js',
-  './art/title-cockpit.webp',
+  './art/sky/pale-rings.webp',
+  './art/sky/wild-wild-space.webp',
   './art/locations/simplified/helix-hd-v1.webp',
   './art/locations/simplified/bar-helix-hd-v1.webp',
   './art/locations/simplified/market-helix-hd-v1.webp',

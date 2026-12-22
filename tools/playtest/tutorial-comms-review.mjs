@@ -2,7 +2,7 @@ import {readFile,writeFile,mkdir,copyFile} from 'node:fs/promises';
 const out=new URL('../../output/tutorial-comms-review/',import.meta.url);await mkdir(out,{recursive:true});
 let html=await readFile(new URL('../../game.html',import.meta.url),'utf8');
 const quarantine=(await readFile(new URL('./exploration-review.mjs',import.meta.url),'utf8')).match(/\/\/ Quarantine[\s\S]*?<\/script>/)[0];
-html=html.replace('<html lang="de">','<html lang="de" data-test-build="tutorial-comms-review">').replace('<head>','<head><base href="/">').replace('<title>Voidrunner — Frontier Adventure</title>','<title>Voidrunner — Tutorialfunk testen</title>');
+html=html.replace('<html lang="de">','<html lang="de" data-test-build="tutorial-comms-review">').replace('<head>','<head><base href="/">').replace(/<title>[^<]*<\/title>/,'<title>Wild Wild Space — Tutorialfunk testen</title>');
 html=html.replace('<script type="module" src="./src/main.js"></script>',`<script>${quarantine}
 <style>#tutorial-review{position:fixed;top:4px;left:35%;transform:translateX(-50%);z-index:80;width:42vw;display:flex;flex-wrap:wrap;justify-content:center;gap:3px}#tutorial-review button{padding:6px 9px;min-height:32px;font:12px monospace;background:#081929e8;color:#e9e6dc;border:1px solid #708da1}#tutorial-review button[aria-pressed=true]{color:#ffe57c;border-color:#ffe57c}#review-note{position:fixed;bottom:2px;left:50%;transform:translateX(-50%);z-index:80;font:11px monospace;color:#e9e6dc;background:#081929d9;padding:3px;max-width:90vw;text-align:center;pointer-events:none}#tutorial-review [hidden]{display:none}
 #tutorial-review.fleet{left:10px;top:66px;transform:none;width:auto}

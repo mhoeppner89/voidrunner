@@ -2,7 +2,7 @@ import {readFile,writeFile,mkdir,copyFile} from 'node:fs/promises';
 const out=new URL('../../output/race-session/',import.meta.url);
 await mkdir(out,{recursive:true});
 let html=await readFile(new URL('../../game.html',import.meta.url),'utf8');
-html=html.replace('<head>','<head>\n    <base href="/">').replace('<title>Voidrunner — Frontier Adventure</title>','<title>Breach Crossing — Rennklasse R</title>');
+html=html.replace('<head>','<head>\n    <base href="/">').replace(/<title>[^<]*<\/title>/,'<title>Breach Crossing — Rennklasse R</title>');
 html=html.replace('<script type="module" src="./src/main.js"></script>',`<script>
 // This page keeps every write in memory. It never replaces the career save.
 const raceMemory=new Map(),storageGet=Storage.prototype.getItem;

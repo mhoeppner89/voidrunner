@@ -254,7 +254,7 @@ export class PaintedCockpit {
         this.root.querySelector('.canopy-aperture')?.setAttribute('points','0,0 1000,0 1000,1000 0,1000');
         this.root.querySelector('.canopy-art-mask')?.setAttribute('href',shell??definition.shell);
         const stick=this.root.querySelector('[data-touch-stick]');this.oldOrigin=stick.dataset.origin;stick.dataset.origin='touch';
-        this.damage.activate(shipId,definition);
+        this.damage.activate(definition.id,definition);
         this.frameIndex=-1;this.angle=NaN;this.pose.x=this.pose.y=0;this.invalidate();
     }
     deactivate(){

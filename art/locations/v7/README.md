@@ -2,6 +2,378 @@
 
 Dedicated 1672×941 PNG station backdrops. The game uses dedicated clean plates at Twinlift, Coppercut, Torchline, Sidereal, Wardline, Crownlight, Ash Register, Serein, Glass Wash and Anvil. The local [review page](../../../output/station-art-review/index.html) compares borrowed art, intermediate rounds and active clean plates. Its overlay shows hotspot placement.
 
+## Round 15
+
+Fifteen ports from Wardstone Keep to Ringflame Works have newly composed rooms. The last fifteen, from Sable Stockade to Slatefall Quarry, have their own concourses, social rooms and markets. The 90 rooms include 30 concourses, 30 markets, nine staffed bars and 21 unmanned contract terminals. Injector Bank carries one painted Lancer on its certified cradle.
+
+The 90 first passes and 90 clean PNG masters are 1672×941. The game loads 1280×720 WebPs on demand. The build derives the 960×540 variants. The local review compares borrowed art, round 14, and the final plates with controls and landing pads overlaid.
+
+- [Review page](</Users/mhoeppner/.t3/worktrees/Voidrunner/t3-745a7895-de1e87dcd7879425/output/station-art-review/index.html>) and [composition plan](</Users/mhoeppner/.t3/worktrees/Voidrunner/t3-745a7895-de1e87dcd7879425/output/station-art-review/composition-plan.md>)
+- [Composition sheets](</Users/mhoeppner/.t3/worktrees/Voidrunner/t3-745a7895-de1e87dcd7879425/output/station-art-review/sheets/comparison-all.jpg>) and [repaint decisions](</Users/mhoeppner/.t3/worktrees/Voidrunner/t3-745a7895-de1e87dcd7879425/output/station-art-review/composition-review.md>)
+- [Room audit](</Users/mhoeppner/.t3/worktrees/Voidrunner/t3-745a7895-de1e87dcd7879425/output/station-art-review/audit-table.md>) and [per-plate measurements](</Users/mhoeppner/.t3/worktrees/Voidrunner/t3-745a7895-de1e87dcd7879425/output/station-art-review/audit.tsv>)
+- [Desktop captures](</Users/mhoeppner/.t3/worktrees/Voidrunner/t3-745a7895-de1e87dcd7879425/output/station-art-review/captures/desktop.json>) and [Pixel 7 landscape captures](</Users/mhoeppner/.t3/worktrees/Voidrunner/t3-745a7895-de1e87dcd7879425/output/station-art-review/captures/pixel7-landscape.json>)
+
+### Paint finish
+
+| Set | Rooms | Median texture | Texture p90 | Median luminance range |
+| --- | ---: | ---: | ---: | ---: |
+| Redone ports | 45 | 1.15 | 1.31 | 39.1–52.7 |
+| New ports | 45 | 1.18 | 1.28 | 40.6–52.8 |
+| concourse | 30 | 1.07 | 1.19 | 40.9–52.7 |
+| market | 30 | 1.19 | 1.39 | 39.5–52.8 |
+| bar | 9 | 1.23 | 1.50 | 44.0–50.8 |
+| mission | 21 | 1.18 | 1.21 | 39.1–50.7 |
+| All rooms | 90 | 1.18 | 1.30 | 39.1–52.8 |
+
+Luminance uses a 0–255 scale. Texture is trimmed RMS colour variation within flat material surfaces.
+
+### Checks
+
+- All 2,160 automated tests passed. [Test log](</Users/mhoeppner/.t3/worktrees/Voidrunner/t3-745a7895-de1e87dcd7879425/output/station-art-review/npm-test.log>)
+- The build passed. Its offline install used 2,313,382 of 3,000,000 bytes. [Build log](</Users/mhoeppner/.t3/worktrees/Voidrunner/t3-745a7895-de1e87dcd7879425/output/station-art-review/build.log>)
+- The cold Pixel 7 landscape first flight downloaded 13,006,454 of 18,000,000 bytes. [Download report](</Users/mhoeppner/.t3/worktrees/Voidrunner/t3-745a7895-de1e87dcd7879425/output/station-art-review/downloads/report.json>)
+- The desktop and Pixel 7 landscape checks decoded 90 rooms each and exercised the scene controls.
+- All 89 dockable ports have their own art for every offered service. Cairn Yard, Gatehouse Twelve, and Shepherd Relay have no market service. [Routing audit](</Users/mhoeppner/.t3/worktrees/Voidrunner/t3-745a7895-de1e87dcd7879425/output/station-art-review/borrowing.json>)
+
+## Round 14
+
+Fifteen ports from Wardstone Keep through Ringflame Works gained dedicated paintings for their concourses, social rooms and markets. Whitewater, Lumen, Harrow Range and Triskel have staffed bars with separate casts. The other eleven ports have unmanned contract terminals. Injector Bank displays a painted Lancer from its stock. The other fourteen market berths are empty.
+
+The 38 round 13 plates retain their compositions and hotspot anchors. A bilateral guide and local color regression smooth the wall and floor variation. Towline’s terminal and the Kestrel and Keelworks bars received clean repaints to keep dark structure and furniture legible. The Sawline Prospector, Rivet Atlas and Keelworks Mule were painted into their berths with supports, contact shadows and warm practical light. The production renders supplied hull shape references.
+
+The 129 PNGs include 45 first passes and 84 clean plates. The masters are 1672×941. Runtime artwork uses 1280×720 WebPs. The build derives the 960×540 variants. The artwork loads on demand.
+
+- [Review page](</Users/mhoeppner/.t3/worktrees/Voidrunner/t3-7e003141-7954da8298f99449/output/station-art-review/index.html>) with native-resolution crops, borrowed and new rooms, hotspot and landing overlays, and dock captures
+- [Updated port ranking](</Users/mhoeppner/.t3/worktrees/Voidrunner/t3-7e003141-7954da8298f99449/output/station-art-review/ranking.md>) with fifteen ports remaining
+- [Texture audit](</Users/mhoeppner/.t3/worktrees/Voidrunner/t3-7e003141-7954da8298f99449/output/station-art-review/audit-table.md>) and [per-plate measurements](</Users/mhoeppner/.t3/worktrees/Voidrunner/t3-7e003141-7954da8298f99449/output/station-art-review/audit.tsv>)
+- [Image prompts](</Users/mhoeppner/.t3/worktrees/Voidrunner/t3-7e003141-7954da8298f99449/output/station-art-review/prompts.md>)
+
+### Flat-surface texture
+
+Texture measures RMS color variation between two blur scales away from strong edges. The round 13 repaint comparison uses the same source-defined pixels in both versions. All 84 active masters meet the 38–54 median-luminance target.
+
+| Set | Plates | Texture median | Texture p90 | Median luminance range |
+| --- | ---: | ---: | ---: | ---: |
+| Round 11 | 28 | 1.10 | 1.43 | 38.9–53.6 |
+| Round 12 | 34 | 0.97 | 1.09 | 38.7–53.5 |
+| Round 13 | 38 | 1.25 | 1.56 | 38.7–53.2 |
+| Round 11 finish references | 4 | 1.15 | 1.87 | 29.5–47.7 |
+| Round 14 · round 13 rooms | 38 | 0.75 | 1.00 | 39.4–53.1 |
+| Round 14 · new rooms | 45 | 0.66 | 1.01 | 38.3–53.1 |
+| Round 14 · all active edits | 84 | 0.70 | 1.01 | 38.3–53.1 |
+
+### Runtime checks
+
+- 2,160 tests passed. [Test log](</Users/mhoeppner/.t3/worktrees/Voidrunner/t3-7e003141-7954da8298f99449/output/station-art-review/npm-test.log>)
+- The production build passed. Its offline install used 2,312,134 of 3,000,000 bytes. [Build log](</Users/mhoeppner/.t3/worktrees/Voidrunner/t3-7e003141-7954da8298f99449/output/station-art-review/build.log>)
+- The cold Pixel 7 landscape first-flight download used 13,363,839 of 18,000,000 bytes. [Download report](</Users/mhoeppner/.t3/worktrees/Voidrunner/t3-7e003141-7954da8298f99449/output/station-art-review/downloads/report.json>)
+- Both desktop and Pixel 7 landscape decoded all 87 captured rooms and verified their controls. [Desktop captures](</Users/mhoeppner/.t3/worktrees/Voidrunner/t3-7e003141-7954da8298f99449/output/station-art-review/captures/desktop.json>) · [Pixel 7 landscape captures](</Users/mhoeppner/.t3/worktrees/Voidrunner/t3-7e003141-7954da8298f99449/output/station-art-review/captures/pixel7-landscape.json>)
+
+## Round 13
+
+Twelve ports gained 36 dedicated rooms. Boreal and Rivet Yard have staffed bars with separate casts. The ten other ports have unmanned contract terminals with their own consoles and abstract display glyphs. Rivet Yard shows an Atlas and Sawline Depot shows a Prospector, each rendered from the production GLB and seated in its painted bay. The other market berths are empty.
+
+Oath Quay has glacial-gray inspection buttresses with brass inlay. Stringer is a long navy freight shed. Handshake's deep-jade ferry arches and paired tanker collars differ from Tripoint's chalk triangular receiving spars. Baseline stages cargo beneath thermal curtains in a stack of loading locks. Boreal sits below teal glacial strata and an old hoist. Dovetail has charcoal sorting sheds with lime braces, while Sawline uses diagonal vermilion cutting bays. Rivet's orange radial yard machinery differs from Towline's pine-green arcade and cable spools. Shorecall uses low bone-enamel and rescue-blue portals, and Vireo uses tall violet-gray partitions with smoked turquoise glass.
+
+Keelworks keeps its three patrons and gains grounded booths, steel plating, pools of amber light and a cropped table edge. Kestrel's foreground now continues as steel floor. The built-in image generator used Coppercut's concourse, Serein's bar and the round 11 Lantern bar as paint references. The 36 new rooms have first passes and clean repaints. All 74 round 13 PNGs are 1672×941. The active runtime plates are 1280×720 WebPs. The build derives the 960×540 variants. The new artwork loads on demand.
+
+- [Review page](</Users/mhoeppner/.t3/worktrees/Voidrunner/t3-420311a9-ef9deccf37e64ca5/output/station-art-review/index.html>) with borrowed rooms, round 12 and 13 bar comparisons, hotspot overlays and dock captures
+- [Updated port ranking](</Users/mhoeppner/.t3/worktrees/Voidrunner/t3-420311a9-ef9deccf37e64ca5/output/station-art-review/ranking.md>) with the twelve completed ports and thirty remaining
+- [Full audit](</Users/mhoeppner/.t3/worktrees/Voidrunner/t3-420311a9-ef9deccf37e64ca5/output/station-art-review/audit.tsv>) with clipping and adjacent-pixel contrast
+- [Image prompts](</Users/mhoeppner/.t3/worktrees/Voidrunner/t3-420311a9-ef9deccf37e64ca5/output/station-art-review/prompts.md>)
+
+### Clean audit
+
+The 38 active masters have median luminance from 38.70 to 53.18 on a 0–255 scale. Values below compare the two bars across rounds and the 36 new rooms against their first pass.
+
+| Room | p05 | Median | p95 | Mean delta | Mean relative contrast |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [Kestrel Shelter bar](bar-kestrel-hd-clean-v3.png) | 23.36 → 24.43 | 51.10 → 43.49 | 95.27 → 87.57 | 2.70 → 2.45 | 2.10 → 2.03% |
+| [Keelworks Yard bar](bar-keelworks-hd-clean-v3.png) | 28.45 → 23.59 | 41.09 → 41.51 | 117.20 → 104.92 | 2.18 → 2.49 | 1.71 → 2.06% |
+| [Oath Quay concourse](concourse-oath-hd-clean-v2.png) | 14.02 → 13.16 | 56.68 → 48.44 | 108.91 → 94.33 | 3.86 → 2.83 | 2.80 → 2.26% |
+| [Oath Quay contract terminal](mission-oath-hd-clean-v2.png) | 24.79 → 27.45 | 49.07 → 47.79 | 100.13 → 85.88 | 2.80 → 1.56 | 2.13 → 1.25% |
+| [Oath Quay market](market-oath-hd-clean-v2.png) | 20.59 → 19.73 | 55.38 → 49.65 | 114.07 → 94.71 | 4.12 → 2.61 | 2.85 → 2.04% |
+| [Stringer Freight Pier concourse](concourse-stringer-hd-clean-v2.png) | 17.16 → 18.37 | 54.43 → 53.15 | 117.89 → 108.40 | 3.65 → 2.75 | 2.92 → 2.23% |
+| [Stringer Freight Pier contract terminal](mission-stringer-hd-clean-v2.png) | 20.23 → 19.87 | 50.84 → 49.93 | 105.87 → 97.94 | 2.93 → 2.54 | 2.28 → 2.06% |
+| [Stringer Freight Pier market](market-stringer-hd-clean-v2.png) | 15.66 → 16.80 | 38.14 → 38.70 | 98.54 → 89.60 | 2.39 → 1.75 | 2.27 → 1.75% |
+| [Handshake Pier concourse](concourse-handshake-hd-clean-v2.png) | 12.09 → 12.94 | 44.64 → 48.22 | 110.00 → 122.84 | 3.45 → 2.56 | 2.72 → 2.01% |
+| [Handshake Pier contract terminal](mission-handshake-hd-clean-v2.png) | 23.80 → 25.16 | 51.94 → 52.94 | 120.29 → 133.05 | 3.11 → 2.96 | 2.17 → 2.01% |
+| [Handshake Pier market](market-handshake-hd-clean-v2.png) | 10.37 → 12.73 | 46.19 → 50.14 | 129.84 → 139.19 | 3.31 → 3.17 | 2.73 → 2.48% |
+| [Tripoint Relay concourse](concourse-tripoint-hd-clean-v2.png) | 17.16 → 18.23 | 50.13 → 46.35 | 138.67 → 123.54 | 3.55 → 2.79 | 2.47 → 2.12% |
+| [Tripoint Relay contract terminal](mission-tripoint-hd-clean-v2.png) | 25.29 → 26.80 | 51.21 → 50.92 | 109.76 → 94.13 | 2.38 → 1.68 | 1.73 → 1.28% |
+| [Tripoint Relay market](market-tripoint-hd-clean-v2.png) | 18.44 → 18.23 | 60.63 → 50.28 | 136.19 → 123.46 | 3.71 → 2.40 | 2.49 → 1.85% |
+| [Baseline Depot concourse](concourse-baseline-hd-clean-v2.png) | 17.72 → 23.22 | 44.93 → 49.92 | 88.92 → 89.10 | 2.78 → 2.44 | 2.48 → 1.98% |
+| [Baseline Depot contract terminal](mission-baseline-hd-clean-v2.png) | 25.08 → 26.81 | 52.37 → 50.02 | 105.50 → 95.92 | 3.05 → 2.24 | 2.27 → 1.77% |
+| [Baseline Depot market](market-baseline-hd-clean-v2.png) | 18.00 → 16.44 | 62.46 → 49.78 | 118.10 → 96.80 | 4.66 → 2.61 | 3.45 → 2.26% |
+| [Boreal concourse](concourse-boreal-fracture-hd-clean-v2.png) | 21.46 → 23.78 | 47.74 → 46.35 | 95.78 → 83.00 | 3.15 → 2.42 | 2.63 → 2.12% |
+| [Boreal bar](bar-boreal-fracture-hd-clean-v2.png) | 27.29 → 29.29 | 46.08 → 45.39 | 93.86 → 92.92 | 3.63 → 2.43 | 2.83 → 1.89% |
+| [Boreal market](market-boreal-fracture-hd-clean-v2.png) | 20.24 → 22.39 | 52.52 → 50.56 | 105.14 → 92.22 | 3.14 → 2.46 | 2.43 → 1.99% |
+| [Dovetail Cooperative Plant concourse](concourse-dovetail-hd-clean-v2.png) | 24.00 → 27.57 | 44.63 → 48.28 | 90.51 → 96.78 | 2.60 → 2.20 | 2.17 → 1.71% |
+| [Dovetail Cooperative Plant contract terminal](mission-dovetail-hd-clean-v2.png) | 23.00 → 26.43 | 45.14 → 45.27 | 93.80 → 88.72 | 2.61 → 1.73 | 2.10 → 1.43% |
+| [Dovetail Cooperative Plant market](market-dovetail-hd-clean-v2.png) | 13.79 → 17.08 | 47.05 → 47.77 | 96.08 → 94.36 | 2.89 → 2.27 | 2.56 → 1.96% |
+| [Rivet Yard concourse](concourse-rivet-hd-clean-v2.png) | 14.65 → 19.37 | 35.22 → 41.14 | 68.83 → 77.04 | 1.91 → 1.99 | 1.95 → 1.78% |
+| [Rivet Yard bar](bar-rivet-hd-clean-v2.png) | 30.02 → 34.27 | 48.57 → 51.99 | 86.10 → 86.24 | 3.27 → 2.95 | 2.50 → 2.18% |
+| [Rivet Yard market](market-rivet-hd-clean-v2.png) | 15.09 → 18.80 | 36.07 → 40.53 | 87.76 → 89.59 | 2.59 → 2.28 | 2.46 → 2.03% |
+| [Sawline Depot concourse](concourse-sawline-hd-clean-v2.png) | 20.85 → 22.29 | 44.33 → 46.61 | 80.75 → 83.89 | 2.29 → 1.88 | 1.96 → 1.53% |
+| [Sawline Depot contract terminal](mission-sawline-hd-clean-v2.png) | 26.05 → 25.22 | 54.32 → 49.76 | 83.46 → 75.44 | 2.42 → 2.05 | 1.89 → 1.71% |
+| [Sawline Depot market](market-sawline-hd-clean-v2.png) | 21.43 → 23.08 | 48.97 → 53.18 | 89.32 → 94.15 | 2.80 → 2.80 | 2.36 → 2.22% |
+| [Shorecall Clinic concourse](concourse-shorecall-hd-clean-v2.png) | 23.58 → 28.22 | 49.51 → 50.08 | 143.30 → 136.99 | 2.79 → 2.50 | 1.96 → 1.71% |
+| [Shorecall Clinic contract terminal](mission-shorecall-hd-clean-v2.png) | 27.67 → 26.16 | 50.52 → 45.59 | 131.03 → 130.38 | 2.98 → 2.41 | 1.96 → 1.71% |
+| [Shorecall Clinic market](market-shorecall-hd-clean-v2.png) | 21.21 → 9.79 | 80.38 → 50.11 | 140.17 → 112.98 | 2.99 → 2.31 | 1.91 → 1.97% |
+| [Towline Exchange concourse](concourse-towline-hd-clean-v2.png) | 10.44 → 13.16 | 34.04 → 39.43 | 85.20 → 94.22 | 3.04 → 2.89 | 2.97 → 2.51% |
+| [Towline Exchange contract terminal](mission-towline-hd-clean-v2.png) | 21.65 → 25.51 | 45.28 → 46.62 | 99.74 → 110.41 | 3.29 → 2.30 | 2.63 → 1.79% |
+| [Towline Exchange market](market-towline-hd-clean-v2.png) | 17.20 → 20.01 | 37.32 → 42.43 | 93.06 → 100.30 | 2.85 → 3.01 | 2.70 → 2.48% |
+| [Vireo Quarantine Annex concourse](concourse-vireo-hd-clean-v2.png) | 39.93 → 25.43 | 78.00 → 50.28 | 116.94 → 79.47 | 2.80 → 1.63 | 1.66 → 1.38% |
+| [Vireo Quarantine Annex contract terminal](mission-vireo-hd-clean-v2.png) | 37.57 → 26.21 | 67.77 → 49.87 | 115.63 → 91.71 | 2.52 → 1.88 | 1.60 → 1.57% |
+| [Vireo Quarantine Annex market](market-vireo-hd-clean-v2.png) | 35.42 → 26.07 | 69.21 → 49.91 | 134.15 → 93.62 | 3.24 → 2.19 | 2.05 → 1.81% |
+
+### Runtime checks
+
+- 2,160 tests passed. [Test log](</Users/mhoeppner/.t3/worktrees/Voidrunner/t3-420311a9-ef9deccf37e64ca5/output/station-art-review/npm-test.log>)
+- The production build passed. Its offline install was 2,310,734 bytes against a 3,000,000-byte budget. [Build log](</Users/mhoeppner/.t3/worktrees/Voidrunner/t3-420311a9-ef9deccf37e64ca5/output/station-art-review/build.log>)
+- The Pixel 7 landscape cold first-flight probe used 13,001,392 bytes against an 18,000,000-byte budget. [Download report](</Users/mhoeppner/.t3/worktrees/Voidrunner/t3-420311a9-ef9deccf37e64ca5/output/station-art-review/downloads/report.json>)
+- Both devices decoded all 38 changed rooms and verified their controls. [Desktop captures](</Users/mhoeppner/.t3/worktrees/Voidrunner/t3-420311a9-ef9deccf37e64ca5/output/station-art-review/captures/desktop.json>) · [Pixel 7 landscape captures](</Users/mhoeppner/.t3/worktrees/Voidrunner/t3-420311a9-ef9deccf37e64ca5/output/station-art-review/captures/pixel7-landscape.json>)
+
+## Round 12
+
+Ten ports have 30 dedicated dock rooms. Kestrel Shelter and Keelworks Yard have staffed bars. The other eight use unmanned contract terminals. Keelworks displays a Mule from its shipyard stock, rendered directly from the production GLB and seated in the painted berth. The other nine markets have empty bays.
+
+Netloft uses ivory trusses over a crater rim. Siltbank occupies brick-red pressure vaults on the basin floor. Tideglass is built into a glacial basin under moss-green buttresses. Weir uses tall blue transfer locks in polar orbit. Bonded Pier uses graphite customs cages in the shaded lobe of the Spindle. Spindle Exchange has an open amber freight gantry on the sunward side. Kestrel is a rescue shelter built around an orange tow saddle. Cipher uses a flint-blue signal collar, while Needlepoint has copper acoustic louvers and slender masts. Keelworks frames its construction racks with navy steel and ochre blast baffles.
+
+Highglass has three gallery patrons with separate gestures and props. Resolute's garrison uses a raised patrol plotting desk with grid and sector motifs. Foundry uses a cast-steel anvil console with slag-flow ribbons. Sentinel uses an upright hexagonal pedestal with a radar fan and sweep arcs. New contract terminals each use their own console and two abstract displays.
+
+The built-in image generator produced the first passes and clean repaints. All 64 round 12 PNGs are 1672×941. The active runtime backdrops are 1280×720 WebPs. The build derives the 960×540 variants. These plates load on demand.
+
+- [Review page](</Users/mhoeppner/.t3/worktrees/Voidrunner/t3-88a6af69-6825cb620553d438/output/station-art-review/index.html>) with borrowed rooms, before-and-after repaints, hotspot overlays and both capture sets
+- [Updated port ranking](</Users/mhoeppner/.t3/worktrees/Voidrunner/t3-88a6af69-6825cb620553d438/output/station-art-review/ranking.md>) with the ten completed rows and 42 remaining ports
+- [Full audit](</Users/mhoeppner/.t3/worktrees/Voidrunner/t3-88a6af69-6825cb620553d438/output/station-art-review/audit.tsv>) with clipping and adjacent-pixel contrast
+- [Image prompts](</Users/mhoeppner/.t3/worktrees/Voidrunner/t3-88a6af69-6825cb620553d438/output/station-art-review/prompts.md>)
+
+### Clean audit
+
+The 34 active masters range from 38.71 to 53.50 in median luminance on a 0–255 scale. Values below compare round 11 with round 12 for the four repaints, and the first pass with the active clean plate for the new rooms.
+
+| Room | p05 | Median | p95 | Mean delta | Mean relative contrast |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [Highglass Gallery bar](bar-highglass-hd-clean-v3.png) | 24.77 → 25.99 | 40.97 → 39.51 | 83.11 → 81.90 | 2.14 → 1.91 | 1.81 → 1.63% |
+| [Resolute Garrison (Palisade) contract terminal](mission-resolute-hd-clean-v3.png) | 14.32 → 14.11 | 41.03 → 38.96 | 87.51 → 83.81 | 1.55 → 1.60 | 1.40 → 1.48% |
+| [Foundry Exchange contract terminal](mission-foundry-hd-clean-v3.png) | 25.39 → 20.86 | 50.25 → 43.14 | 94.88 → 95.26 | 1.51 → 1.61 | 1.21 → 1.36% |
+| [Sentinel Anchorage contract terminal](mission-sentinel-hd-clean-v3.png) | 29.62 → 25.25 | 52.99 → 46.13 | 95.26 → 93.36 | 1.74 → 1.94 | 1.31 → 1.54% |
+| [Netloft Workshop concourse](concourse-netloft-hd-clean-v2.png) | 27.61 → 11.38 | 61.35 → 43.34 | 145.77 → 113.14 | 3.61 → 2.17 | 2.38 → 2.01% |
+| [Netloft Workshop contract terminal](mission-netloft-hd-clean-v2.png) | 30.52 → 16.31 | 69.13 → 53.48 | 145.75 → 115.89 | 2.72 → 1.90 | 1.75 → 1.52% |
+| [Netloft Workshop market](market-netloft-hd-clean-v2.png) | 34.53 → 13.30 | 97.54 → 49.76 | 171.09 → 122.41 | 5.09 → 2.55 | 2.82 → 2.22% |
+| [Siltbank Colony concourse](concourse-siltbank-hd-clean-v2.png) | 25.41 → 20.44 | 36.79 → 40.92 | 58.97 → 66.99 | 1.49 → 1.07 | 1.43 → 0.95% |
+| [Siltbank Colony contract terminal](mission-siltbank-hd-clean-v2.png) | 20.72 → 23.86 | 42.47 → 49.25 | 71.68 → 81.63 | 1.86 → 1.40 | 1.77 → 1.19% |
+| [Siltbank Colony market](market-siltbank-hd-clean-v2.png) | 17.59 → 14.52 | 65.11 → 50.97 | 115.87 → 101.26 | 3.34 → 1.66 | 2.39 → 1.44% |
+| [Tideglass Cooperative concourse](concourse-tideglass-hd-clean-v2.png) | 30.57 → 16.78 | 52.29 → 47.05 | 97.73 → 87.84 | 2.52 → 1.80 | 1.97 → 1.57% |
+| [Tideglass Cooperative contract terminal](mission-tideglass-hd-clean-v2.png) | 39.09 → 23.44 | 81.93 → 51.00 | 129.65 → 96.14 | 3.52 → 1.65 | 2.06 → 1.41% |
+| [Tideglass Cooperative market](market-tideglass-hd-clean-v2.png) | 40.36 → 17.79 | 98.14 → 51.15 | 146.50 → 105.20 | 3.38 → 1.47 | 1.82 → 1.29% |
+| [Weir Exchange concourse](concourse-weir-hd-clean-v2.png) | 23.89 → 15.58 | 53.09 → 44.54 | 122.11 → 82.69 | 3.53 → 2.05 | 2.46 → 1.68% |
+| [Weir Exchange contract terminal](mission-weir-hd-clean-v2.png) | 27.18 → 14.81 | 62.46 → 46.79 | 132.65 → 95.51 | 2.49 → 1.56 | 1.60 → 1.32% |
+| [Weir Exchange market](market-weir-hd-clean-v2.png) | 25.43 → 14.95 | 73.62 → 45.65 | 144.82 → 83.20 | 4.06 → 1.43 | 2.37 → 1.29% |
+| [Bonded Pier concourse](concourse-bonded-hd-clean-v2.png) | 17.72 → 18.58 | 41.36 → 43.55 | 80.93 → 76.04 | 2.48 → 1.84 | 2.21 → 1.58% |
+| [Bonded Pier contract terminal](mission-bonded-hd-clean-v2.png) | 23.21 → 18.86 | 57.71 → 43.63 | 102.35 → 89.85 | 2.90 → 1.39 | 2.11 → 1.30% |
+| [Bonded Pier market](market-bonded-hd-clean-v2.png) | 21.22 → 15.65 | 65.21 → 45.71 | 135.25 → 99.87 | 3.66 → 1.70 | 2.48 → 1.57% |
+| [Kestrel Shelter concourse](concourse-kestrel-hd-clean-v2.png) | 11.72 → 8.94 | 37.06 → 41.07 | 85.92 → 85.96 | 2.93 → 1.85 | 3.04 → 1.83% |
+| [Kestrel Shelter bar](bar-kestrel-hd-clean-v2.png) | 24.57 → 23.36 | 61.58 → 51.10 | 142.83 → 95.27 | 4.62 → 2.70 | 3.10 → 2.10% |
+| [Kestrel Shelter market](market-kestrel-hd-clean-v2.png) | 29.49 → 15.09 | 76.16 → 48.99 | 141.24 → 98.03 | 3.41 → 1.45 | 2.16 → 1.29% |
+| [Cipher Relay (Thread) concourse](concourse-cipher-hd-clean-v2.png) | 16.66 → 14.02 | 37.89 → 40.17 | 85.68 → 99.28 | 2.07 → 1.69 | 1.89 → 1.45% |
+| [Cipher Relay (Thread) contract terminal](mission-cipher-hd-clean-v2.png) | 21.08 → 16.02 | 53.47 → 45.92 | 106.21 → 98.77 | 3.32 → 2.74 | 2.23 → 1.98% |
+| [Cipher Relay (Thread) market](market-cipher-hd-clean-v2.png) | 23.30 → 11.30 | 65.14 → 41.35 | 130.32 → 88.67 | 3.98 → 1.74 | 2.57 → 1.69% |
+| [Spindle Exchange concourse](concourse-spindle-hd-clean-v2.png) | 20.14 → 10.80 | 41.68 → 44.77 | 85.17 → 84.33 | 2.87 → 1.97 | 2.41 → 1.82% |
+| [Spindle Exchange contract terminal](mission-spindle-hd-clean-v2.png) | 26.42 → 20.07 | 54.55 → 38.71 | 132.11 → 79.30 | 3.41 → 1.31 | 2.48 → 1.28% |
+| [Spindle Exchange market](market-spindle-hd-clean-v2.png) | 23.70 → 21.57 | 75.12 → 45.76 | 166.15 → 91.22 | 3.08 → 1.63 | 1.88 → 1.39% |
+| [Needlepoint Relay (Orris) concourse](concourse-needlepoint-hd-clean-v2.png) | 18.72 → 13.16 | 38.71 → 44.14 | 68.06 → 76.73 | 2.21 → 1.28 | 2.09 → 1.15% |
+| [Needlepoint Relay (Orris) contract terminal](mission-needlepoint-hd-clean-v2.png) | 19.21 → 21.94 | 40.50 → 40.65 | 80.40 → 74.38 | 2.23 → 1.53 | 2.04 → 1.42% |
+| [Needlepoint Relay (Orris) market](market-needlepoint-hd-clean-v2.png) | 22.77 → 11.58 | 68.53 → 53.50 | 150.34 → 107.49 | 3.81 → 1.73 | 2.54 → 1.53% |
+| [Keelworks Yard concourse](concourse-keelworks-hd-clean-v2.png) | 12.14 → 8.37 | 41.68 → 45.57 | 88.48 → 88.23 | 3.56 → 2.13 | 3.33 → 1.97% |
+| [Keelworks Yard bar](bar-keelworks-hd-clean-v2.png) | 18.14 → 28.45 | 41.13 → 41.09 | 110.15 → 117.20 | 3.51 → 2.18 | 2.86 → 1.71% |
+| [Keelworks Yard market](market-keelworks-hd-clean-v2.png) | 23.86 → 11.94 | 46.43 → 39.67 | 105.83 → 115.70 | 2.84 → 1.76 | 2.18 → 1.76% |
+
+### Runtime checks
+
+- 2,160 tests passed. [Test log](</Users/mhoeppner/.t3/worktrees/Voidrunner/t3-88a6af69-6825cb620553d438/output/station-art-review/npm-test.log>)
+- The production build passed. Its offline install was 2,309,756 bytes against a 3,000,000-byte budget. [Build log](</Users/mhoeppner/.t3/worktrees/Voidrunner/t3-88a6af69-6825cb620553d438/output/station-art-review/build.log>)
+- The Pixel 7 landscape cold first-flight probe used 12,999,511 bytes against an 18,000,000-byte budget. [Download report](</Users/mhoeppner/.t3/worktrees/Voidrunner/t3-88a6af69-6825cb620553d438/output/station-art-review/downloads/report.json>)
+- Both devices decoded 42 dock rooms and verified their controls, including all 34 changed rooms. [Desktop captures](</Users/mhoeppner/.t3/worktrees/Voidrunner/t3-88a6af69-6825cb620553d438/output/station-art-review/captures/desktop.json>) · [Pixel 7 landscape captures](</Users/mhoeppner/.t3/worktrees/Voidrunner/t3-88a6af69-6825cb620553d438/output/station-art-review/captures/pixel7-landscape.json>)
+
+## Round 11
+
+Resolute Garrison, Argent Shipworks, Foundry Exchange, Bulwark Garrison, Sentinel Anchorage, Drifthead Terminal, Highglass Gallery and Horizon Terraces have 24 dedicated rooms. Argent displays a Lancer from its shipyard stock. The other seven markets have vacant ship bays. Argent, Highglass and Horizon use staffed bars. The other five ports use contract terminals.
+
+Resolute has a whitestripe crane pier over the rings of Palisade. Bulwark has red-striped blast shutters and a narrow view of icy Pharos. Sentinel overlooks Ward's aurora from tall mooring piers. Argent's silver ribs frame the construction torus. Foundry uses square tungsten pillars and amber slag chutes. Drifthead's steel-blue passenger bridges overlook Vela. Highglass frames Porcelain's crater with angular wine-red galleries. Horizon uses low sea-glass terraces over Halcyon's twilight limb.
+
+Aperture's three rooms now look over the night side of Meridian Prime. The old concourse, terminal and market window samples had median luminances of 119, 131 and 115. The repaints measure 24, 29 and 31 in those same regions. Lantern's bar uses evening light. Its three patrons look out the window, eat and read. The new bars also use seated patrons occupied at their own tables, with torso positions close to 18%, 47% and 75% of the plate width.
+
+The built-in image generator produced the first passes and clean repaints. Clean edits used each initial composition and the matte finish of Coppercut. The repaint and alignment passes retained the scene architecture, lowered exterior exposure at Aperture and used restrained practical lights. Three outputs that differed by one pixel were normalized to 1672×941. The active runtime plates are 1280×720 WebPs. The build derives the 960×540 variants. The new art loads on demand.
+
+- [Review page](</Users/mhoeppner/.t3/worktrees/Voidrunner/t3-5820c1b5-d6005d0f7ba34493/output/station-art-review/index.html>) with borrowed rooms, round 10 repaint comparisons, hotspot overlays and both capture sets
+- [Port ranking](</Users/mhoeppner/.t3/worktrees/Voidrunner/t3-5820c1b5-d6005d0f7ba34493/output/station-art-review/ranking.md>) with the eight completed rows and 52 remaining ports
+- [Full audit](</Users/mhoeppner/.t3/worktrees/Voidrunner/t3-5820c1b5-d6005d0f7ba34493/output/station-art-review/audit.tsv>) with clipping and adjacent-pixel contrast
+- [First-pass prompts](</Users/mhoeppner/.t3/worktrees/Voidrunner/t3-5820c1b5-d6005d0f7ba34493/output/station-art-review/prompts-v1.md>)
+
+### Clean audit
+
+All active PNG masters are 1672×941. Values compare round 10 with round 11 for the four repaints, and the first pass with the active clean plate for the new rooms. Luminance uses a 0–255 scale. Final medians range from 38.95 to 53.62. Mean relative contrast is a percentage.
+
+| Room | p05 | Median | p95 | Mean delta | Mean relative contrast |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [Aperture Exchange concourse](concourse-aperture-hd-clean-v3.png) | 26.52 → 10.88 | 64.68 → 39.78 | 149.09 → 80.45 | 2.39 → 1.97 | 1.47 → 1.90% |
+| [Aperture Exchange contract terminal](mission-aperture-hd-clean-v3.png) | 26.87 → 24.26 | 52.60 → 47.75 | 140.98 → 92.34 | 2.40 → 1.95 | 1.61 → 1.59% |
+| [Aperture Exchange market](market-aperture-hd-clean-v3.png) | 23.93 → 22.23 | 55.71 → 38.95 | 143.82 → 91.24 | 2.76 → 2.29 | 1.77 → 1.85% |
+| [Lantern Promenade (Tern) bar](bar-lantern-hd-clean-v4.png) | 25.64 → 30.00 | 55.18 → 47.67 | 130.00 → 102.96 | 2.87 → 2.48 | 1.97 → 1.85% |
+| [Resolute Garrison (Palisade) concourse](concourse-resolute-hd-clean-v2.png) | 8.30 → 15.60 | 34.80 → 52.11 | 107.98 → 98.34 | 4.37 → 2.53 | 3.96 → 2.05% |
+| [Resolute Garrison (Palisade) contract terminal](mission-resolute-hd-clean-v2.png) | 14.10 → 14.32 | 33.96 → 41.03 | 88.43 → 87.51 | 2.42 → 1.55 | 2.20 → 1.40% |
+| [Resolute Garrison (Palisade) market](market-resolute-hd-clean-v2.png) | 4.37 → 4.66 | 23.37 → 53.62 | 81.64 → 132.60 | 3.35 → 2.86 | 3.82 → 2.29% |
+| [Argent Shipworks concourse](concourse-argent-shipworks-hd-clean-v2.png) | 15.51 → 17.88 | 38.78 → 44.34 | 102.10 → 94.61 | 3.68 → 2.08 | 3.16 → 1.74% |
+| [Argent Shipworks bar](bar-argent-shipworks-hd-clean-v2.png) | 9.65 → 21.88 | 31.15 → 41.67 | 86.64 → 82.69 | 3.61 → 1.74 | 3.54 → 1.49% |
+| [Argent Shipworks market](market-argent-shipworks-hd-clean-v2.png) | 15.02 → 17.46 | 36.95 → 49.16 | 105.81 → 96.95 | 4.12 → 1.36 | 3.57 → 1.09% |
+| [Foundry Exchange concourse](concourse-foundry-hd-clean-v2.png) | 10.65 → 25.30 | 31.96 → 52.73 | 85.11 → 92.39 | 2.93 → 1.55 | 3.09 → 1.24% |
+| [Foundry Exchange contract terminal](mission-foundry-hd-clean-v2.png) | 12.31 → 25.39 | 36.22 → 50.25 | 81.60 → 94.88 | 2.30 → 1.51 | 2.24 → 1.21% |
+| [Foundry Exchange market](market-foundry-hd-clean-v2.png) | 7.93 → 21.65 | 25.81 → 52.85 | 79.61 → 107.24 | 3.14 → 1.83 | 3.59 → 1.38% |
+| [Bulwark Garrison concourse](concourse-bulwark-garrison-hd-clean-v2.png) | 11.65 → 17.72 | 29.72 → 42.73 | 79.99 → 82.88 | 2.29 → 1.46 | 2.44 → 1.36% |
+| [Bulwark Garrison contract terminal](mission-bulwark-garrison-hd-clean-v2.png) | 12.44 → 24.17 | 33.31 → 39.89 | 78.04 → 83.33 | 2.09 → 1.30 | 2.12 → 1.13% |
+| [Bulwark Garrison market](market-bulwark-garrison-hd-clean-v2.png) | 4.44 → 12.31 | 28.28 → 43.66 | 76.03 → 88.35 | 2.82 → 1.57 | 3.20 → 1.40% |
+| [Sentinel Anchorage concourse](concourse-sentinel-hd-clean-v2.png) | 14.95 → 19.31 | 33.66 → 43.11 | 88.16 → 90.33 | 2.72 → 1.63 | 2.71 → 1.39% |
+| [Sentinel Anchorage contract terminal](mission-sentinel-hd-clean-v2.png) | 14.31 → 29.62 | 35.98 → 52.99 | 83.90 → 95.26 | 2.14 → 1.74 | 2.01 → 1.31% |
+| [Sentinel Anchorage market](market-sentinel-hd-clean-v2.png) | 14.24 → 20.96 | 28.56 → 46.42 | 76.06 → 96.61 | 2.70 → 1.66 | 2.86 → 1.33% |
+| [Drifthead Terminal concourse](concourse-drifthead-hd-clean-v2.png) | 7.09 → 11.09 | 34.43 → 42.74 | 97.03 → 95.43 | 3.63 → 1.98 | 3.39 → 1.74% |
+| [Drifthead Terminal contract terminal](mission-drifthead-hd-clean-v2.png) | 14.88 → 24.02 | 39.73 → 40.74 | 99.37 → 89.17 | 2.68 → 1.99 | 2.29 → 1.66% |
+| [Drifthead Terminal market](market-drifthead-hd-clean-v2.png) | 6.95 → 16.52 | 33.02 → 44.48 | 101.58 → 94.22 | 3.82 → 2.05 | 3.79 → 1.74% |
+| [Highglass Gallery concourse](concourse-highglass-hd-clean-v2.png) | 10.85 → 22.84 | 31.42 → 51.89 | 84.78 → 105.48 | 3.01 → 2.15 | 3.08 → 1.62% |
+| [Highglass Gallery bar](bar-highglass-hd-clean-v2.png) | 9.06 → 24.77 | 22.66 → 40.97 | 83.17 → 83.11 | 3.44 → 2.14 | 3.86 → 1.81% |
+| [Highglass Gallery market](market-highglass-hd-clean-v2.png) | 10.71 → 24.34 | 35.64 → 48.74 | 102.38 → 96.34 | 3.92 → 2.44 | 3.51 → 1.82% |
+| [Horizon Terraces (Halcyon) concourse](concourse-horizon-hd-clean-v2.png) | 19.24 → 23.52 | 43.54 → 42.97 | 98.21 → 95.40 | 2.87 → 1.78 | 2.38 → 1.39% |
+| [Horizon Terraces (Halcyon) bar](bar-horizon-hd-clean-v2.png) | 12.14 → 30.71 | 36.06 → 49.96 | 86.94 → 97.65 | 2.93 → 2.02 | 3.01 → 1.48% |
+| [Horizon Terraces (Halcyon) market](market-horizon-hd-clean-v2.png) | 22.78 → 17.96 | 48.12 → 48.56 | 92.30 → 98.89 | 3.11 → 2.02 | 2.48 → 1.52% |
+
+### Runtime checks
+
+- 2,160 tests passed. [Test log](</Users/mhoeppner/.t3/worktrees/Voidrunner/t3-5820c1b5-d6005d0f7ba34493/output/station-art-review/npm-test.log>)
+- The production build passed. Its offline install was 2,308,885 bytes against a 3,000,000-byte budget. [Build log](</Users/mhoeppner/.t3/worktrees/Voidrunner/t3-5820c1b5-d6005d0f7ba34493/output/station-art-review/build.log>)
+- The Pixel 7 landscape cold first-flight probe used 12,997,825 bytes against an 18,000,000-byte budget. [Download report](</Users/mhoeppner/.t3/worktrees/Voidrunner/t3-5820c1b5-d6005d0f7ba34493/output/station-art-review/downloads/report.json>)
+- Both devices decoded 30 dock rooms and verified their controls. [Desktop captures](</Users/mhoeppner/.t3/worktrees/Voidrunner/t3-5820c1b5-d6005d0f7ba34493/output/station-art-review/captures/desktop.json>) · [Pixel 7 landscape captures](</Users/mhoeppner/.t3/worktrees/Voidrunner/t3-5820c1b5-d6005d0f7ba34493/output/station-art-review/captures/pixel7-landscape.json>)
+
+## Round 10
+
+Aperture Exchange, Crosswind Exchange, Lantern Promenade, Turntable Mooring and Breakwater Bastion have 15 dedicated dock rooms. Aperture has a local contract terminal. None of the five has ships for sale, so the right-hand market bays are empty. The active runtime plates are 1280×720 WebPs. The build derives the 960×540 variants. The new plates load on demand.
+The built-in image generator produced the first passes and clean repaints. The 1672×940 first pass for the Breakwater market was normalized to 1672×941.
+
+- [Review page](</Users/mhoeppner/.t3/worktrees/Voidrunner/t3-60841656-9ded173ec6a0a293/output/station-art-review/index.html>) with borrowed rooms, new rooms, hotspot overlays and the desktop and Pixel 7 landscape captures
+- [Port ranking](</Users/mhoeppner/.t3/worktrees/Voidrunner/t3-60841656-9ded173ec6a0a293/output/station-art-review/ranking.md>) covering all 65 eligible borrowing ports. Sort by shortest public-gate path from Helios Verge, system danger tier, traffic density and location ID.
+- [Full audit](</Users/mhoeppner/.t3/worktrees/Voidrunner/t3-60841656-9ded173ec6a0a293/output/station-art-review/audit.tsv>) with clipping and the fractions of adjacent pixels above the high-contrast thresholds
+
+### Clean audit
+
+All active PNG masters are 1672×941. Values compare the first pass with the active clean plate. Luminance uses a 0–255 scale. Mean relative contrast is a percentage.
+
+| Room | p05 | Median | p95 | Mean delta | Mean relative contrast |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [Aperture Exchange concourse](concourse-aperture-hd-clean-v2.png) | 30.05 → 26.52 | 65.39 → 64.68 | 167.12 → 149.09 | 3.82 → 2.39 | 2.19 → 1.47% |
+| [Aperture Exchange mission](mission-aperture-hd-clean-v2.png) | 23.02 → 26.87 | 53.98 → 52.60 | 157.86 → 140.98 | 3.07 → 2.40 | 2.07 → 1.61% |
+| [Aperture Exchange market](market-aperture-hd-clean-v2.png) | 28.73 → 23.93 | 68.18 → 55.71 | 160.19 → 143.82 | 3.69 → 2.76 | 2.13 → 1.77% |
+| [Crosswind Exchange concourse](concourse-crosswind-hd-clean-v2.png) | 28.51 → 17.23 | 62.80 → 49.28 | 132.76 → 128.07 | 3.94 → 2.98 | 2.51 → 2.32% |
+| [Crosswind Exchange bar](bar-crosswind-hd-clean-v3.png) | 22.22 → 21.72 | 45.21 → 49.21 | 129.29 → 141.46 | 3.95 → 3.28 | 2.89 → 2.33% |
+| [Crosswind Exchange market](market-crosswind-hd-clean-v2.png) | 18.72 → 18.65 | 47.79 → 42.58 | 131.80 → 114.87 | 3.87 → 2.52 | 2.85 → 2.04% |
+| [Lantern Promenade concourse](concourse-lantern-hd-clean-v2.png) | 30.17 → 16.09 | 68.61 → 45.42 | 127.97 → 102.90 | 4.25 → 3.06 | 2.68 → 2.34% |
+| [Lantern Promenade bar](bar-lantern-hd-clean-v3.png) | 26.93 → 25.64 | 54.26 → 55.18 | 131.01 → 130.00 | 3.93 → 2.87 | 2.68 → 1.97% |
+| [Lantern Promenade market](market-lantern-hd-clean-v2.png) | 29.80 → 22.86 | 76.94 → 56.89 | 156.04 → 141.26 | 6.65 → 3.57 | 3.88 → 2.50% |
+| [Turntable Mooring concourse](concourse-turntable-hd-clean-v2.png) | 15.81 → 13.95 | 41.43 → 43.43 | 93.12 → 90.13 | 2.67 → 1.80 | 2.44 → 1.73% |
+| [Turntable Mooring mission](mission-turntable-hd-clean-v2.png) | 9.80 → 18.14 | 30.41 → 40.36 | 92.16 → 101.64 | 3.16 → 2.49 | 3.21 → 2.05% |
+| [Turntable Mooring market](market-turntable-hd-clean-v2.png) | 15.94 → 17.16 | 39.35 → 44.91 | 97.23 → 103.31 | 4.11 → 2.56 | 3.68 → 2.19% |
+| [Breakwater Bastion concourse](concourse-breakwater-hd-clean-v2.png) | 20.03 → 13.88 | 55.60 → 49.50 | 127.50 → 101.44 | 3.89 → 2.57 | 2.67 → 2.07% |
+| [Breakwater Bastion mission](mission-breakwater-hd-clean-v2.png) | 15.03 → 20.24 | 36.01 → 38.02 | 92.16 → 100.09 | 2.35 → 1.88 | 2.10 → 1.60% |
+| [Breakwater Bastion market](market-breakwater-hd-clean-v2.png) | 22.51 → 17.37 | 57.81 → 49.42 | 120.08 → 104.46 | 4.39 → 2.62 | 2.96 → 2.09% |
+
+### Runtime checks
+
+- 2,160 tests passed. [Test log](</Users/mhoeppner/.t3/worktrees/Voidrunner/t3-60841656-9ded173ec6a0a293/output/station-art-review/npm-test.log>)
+- The production build passed. Its offline install was 2,308,144 bytes. [Build log](</Users/mhoeppner/.t3/worktrees/Voidrunner/t3-60841656-9ded173ec6a0a293/output/station-art-review/build-final.log>)
+- Pixel 7 landscape used 12,996,308 bytes in the cold first-flight probe against an 18,000,000-byte budget. [Download report](</Users/mhoeppner/.t3/worktrees/Voidrunner/t3-60841656-9ded173ec6a0a293/output/station-art-review/downloads-verified/report.json>)
+- The dock check confirmed decoded backdrops and reachable controls in all 15 rooms on each device. [Desktop report](</Users/mhoeppner/.t3/worktrees/Voidrunner/t3-60841656-9ded173ec6a0a293/output/station-art-review/captures/desktop.json>) · [Pixel 7 report](</Users/mhoeppner/.t3/worktrees/Voidrunner/t3-60841656-9ded173ec6a0a293/output/station-art-review/captures/pixel7-landscape.json>)
+
+### First-pass prompts
+
+**concourse-aperture**
+
+> Create original Voidrunner 1672 by 941 wide game environment concept art, a docked station CONCOURSE for independent Aperture Exchange in the Meridian system. First-pass painterly 1990s space-sim environmental matte gouache with crisp steel edges, low-key navy, muted steel blue and verdigris, sparse warm practical lamps, broad shadow detail. Aperture is high daylight orbit over coastal temperate Meridian Prime, with a large pale-blue oceanic limb, a hint of amber cities near the terminator, and a distinctive outboard clean-water coupling beside compact machinery export cranes. Depict a single wide clear floor PAD with a complete plainly defined low trapezoid from y=67% to 92%, roughly x=13% to 87%, straight-on view from a balcony gently looking down, subdued pad-edge lights and no glyphs. Empty pad and clear foreground for live ship overlay. Midground scene behind pad: separate fittings-alcove left, understated doors near center, subdued pallet exchange on right, huge two green-blue inverted water-coupling loops at the sides of the daylight opening. Distinct simple silhouettes, quiet highlight placement, large readable surfaces. No ships, vehicles, people, letters, digits, logos, mockup, UI, border, grunge, bloom, grain or watermark.
+
+**mission-aperture**
+
+> Create an original 1672 by 941 landscape 16:9 Voidrunner in-game station room painted environment. Low-key navy space privateer mood. Painterly matte gouache with large coherent color planes and crisp architectural edges, shadow detail, sparse individual practical lights. Worn but clean. No noise, grain, busy clutter, bloom, readable text, numbers, logos, UI, border, watermarks or annotations. Independent Aperture Exchange in the Meridian system, steel blue and verdigris. Temperate oceanic Meridian Prime's daylight limb and distant amber coastline, with two distinctive verdigris inverted water-coupling loops. The port consolidates electronics and machinery exports and buys clean water. Convey it with uncluttered machinery cases, sealed electronics and a single water coupler. Circular green insets in navy industrial walls. A sparse unmanned working contract-terminal room. Clearly framed abstract jobs display centred at x=20% y=28%, clearly framed abstract guild/network display at x=81% y=28%. Displays have few unlettered schematic shapes. One low central console in front of modest window with the location's exterior landmark, broad floor. No people or ships.
+
+**market-aperture**
+
+> Create an original 1672 by 941 landscape 16:9 Voidrunner in-game station room painted environment. Low-key navy space privateer mood. Painterly matte gouache with large coherent color planes and crisp architectural edges, shadow detail, sparse individual practical lights. Worn but clean. No noise, grain, busy clutter, bloom, readable text, numbers, logos, UI, border, watermarks or annotations. Independent Aperture Exchange in the Meridian system, steel blue and verdigris. Temperate oceanic Meridian Prime's daylight limb and distant amber coastline, with two distinctive verdigris inverted water-coupling loops. The port consolidates electronics and machinery exports and buys clean water. Convey it with uncluttered machinery cases, sealed electronics and a single water coupler. Circular green insets in navy industrial walls. Unmanned service market. Precisely three clearly spaced destinations: a small number of legible commodity cases on the left around x=17%, a service equipment display/workbench around x=45%, and one vacant ship-sized service bay on the right around x=80%. Right berth stays empty, no ship dealership at this port. Keep a quiet floor and sidewall, distinct window revealing the location's exterior landmark if possible. No ships or people.
+
+**concourse-crosswind**
+
+> Create an original 1672 by 941 landscape 16:9 Voidrunner in-game station room painted environment. Low-key navy space privateer mood. Painterly matte gouache with large coherent color planes and crisp architectural edges, shadow detail, sparse individual practical lights. Worn but clean. No noise, grain, busy clutter, bloom, readable text, numbers, logos, UI, border, watermarks or annotations. Independent Crosswind Exchange, busy main freight node in Crosswind's Leading Swarm near dusty temperate Bale. Earthy ochre and cream on navy structure, wide heavy rectangular overhead container gantry and parallel external racks, distant spread of softly lit ochre asteroids with a low muted limb of Bale. Exports ore, food and machinery, consumes Electronics. Ore bins, food cases and straightforward freight apparatus. Bar has a working freight dispatcher, a tug pilot and a cargo tally hand seated apart. A concourse with one entirely vacant, fully visible wide trapezoidal landing pad occupying the lower third, back corners around x=24%/76%, y=67%, forward corners near x=7%/93%, y=90%. Camera slightly elevated, quiet matte floor with minimal simple pad edge lines. Three separate architecture cues behind pad for live interaction: a small maintenance recess left, a personnel access door around center, a freight counter or passage right. No people, crew, ships or vehicles anywhere. Strictly no objects on the pad.
+
+**bar-crosswind**
+
+> Create an original 1672 by 941 landscape 16:9 Voidrunner in-game station room painted environment. Low-key navy space privateer mood. Painterly matte gouache with large coherent color planes and crisp architectural edges, shadow detail, sparse individual practical lights. Worn but clean. No noise, grain, busy clutter, bloom, readable text, numbers, logos, UI, border, watermarks or annotations. Independent Crosswind Exchange, busy main freight node in Crosswind's Leading Swarm near dusty temperate Bale. Earthy ochre and cream on navy structure, wide heavy rectangular overhead container gantry and parallel external racks, distant spread of softly lit ochre asteroids with a low muted limb of Bale. Exports ore, food and machinery, consumes Electronics. Ore bins, food cases and straightforward freight apparatus. Bar has a working freight dispatcher, a tug pilot and a cargo tally hand seated apart. A restrained working pilots' bar. Exactly three seated adults, each facing slightly toward viewer, with torso centre lines at x=18%, 47%, and 75% of the full image and faces at about y=52%. Place each under their own task light at their own small table or counter seat. No fourth person or background silhouette. Mission display in upper-left, guild/network display in upper-right, containing sparse abstract marks. A single modest counter, no more than three tables, central open aisle, no rows of bottles. Outside landmark glimpsed through a small window.
+
+**market-crosswind**
+
+> Create an original 1672 by 941 landscape 16:9 Voidrunner in-game station room painted environment. Low-key navy space privateer mood. Painterly matte gouache with large coherent color planes and crisp architectural edges, shadow detail, sparse individual practical lights. Worn but clean. No noise, grain, busy clutter, bloom, readable text, numbers, logos, UI, border, watermarks or annotations. Independent Crosswind Exchange, busy main freight node in Crosswind's Leading Swarm near dusty temperate Bale. Earthy ochre and cream on navy structure, wide heavy rectangular overhead container gantry and parallel external racks, distant spread of softly lit ochre asteroids with a low muted limb of Bale. Exports ore, food and machinery, consumes Electronics. Ore bins, food cases and straightforward freight apparatus. Bar has a working freight dispatcher, a tug pilot and a cargo tally hand seated apart. Unmanned service market. Precisely three clearly spaced destinations: a small number of legible commodity cases on the left around x=17%, a service equipment display/workbench around x=45%, and one vacant ship-sized service bay on the right around x=80%. Right berth stays empty, no ship dealership at this port. Keep a quiet floor and sidewall, distinct window revealing the location's exterior landmark if possible. No ships or people.
+
+**concourse-lantern**
+
+> Create an original 1672 by 941 landscape 16:9 Voidrunner in-game station room painted environment. Low-key navy space privateer mood. Painterly matte gouache with large coherent color planes and crisp architectural edges, shadow detail, sparse individual practical lights. Worn but clean. No noise, grain, busy clutter, bloom, readable text, numbers, logos, UI, border, watermarks or annotations. Independent Lantern Promenade crew apartments in Crosswind above the rocky moon Tern at dawn. Warm cream enamel and tightly controlled vermilion trim around elegant, repeated rounded residential arches. Softly lit gray craters and peach sunrise raking the rim, sparse starfield. Passenger crews purchase provisions, luxuries and medicine. Broad lantern-shaped amber shades, quiet crew commons, upholstered seating and small cases of hospitality supplies. Bar has a promenade host off duty, a liner crew member and a shuttle pilot seated apart. A concourse with one entirely vacant, fully visible wide trapezoidal landing pad occupying the lower third, back corners around x=24%/76%, y=67%, forward corners near x=7%/93%, y=90%. Camera slightly elevated, quiet matte floor with minimal simple pad edge lines. Three separate architecture cues behind pad for live interaction: a small maintenance recess left, a personnel access door around center, a freight counter or passage right. No people, crew, ships or vehicles anywhere. Strictly no objects on the pad.
+
+**bar-lantern**
+
+> Create an original 1672 by 941 landscape 16:9 Voidrunner in-game station room painted environment. Low-key navy space privateer mood. Painterly matte gouache with large coherent color planes and crisp architectural edges, shadow detail, sparse individual practical lights. Worn but clean. No noise, grain, busy clutter, bloom, readable text, numbers, logos, UI, border, watermarks or annotations. Independent Lantern Promenade crew apartments in Crosswind above the rocky moon Tern at dawn. Warm cream enamel and tightly controlled vermilion trim around elegant, repeated rounded residential arches. Softly lit gray craters and peach sunrise raking the rim, sparse starfield. Passenger crews purchase provisions, luxuries and medicine. Broad lantern-shaped amber shades, quiet crew commons, upholstered seating and small cases of hospitality supplies. Bar has a promenade host off duty, a liner crew member and a shuttle pilot seated apart. A restrained working pilots' bar. Exactly three seated adults, each facing slightly toward viewer, with torso centre lines at x=18%, 47%, and 75% of the full image and faces at about y=52%. Place each under their own task light at their own small table or counter seat. No fourth person or background silhouette. Mission display in upper-left, guild/network display in upper-right, containing sparse abstract marks. A single modest counter, no more than three tables, central open aisle, no rows of bottles. Outside landmark glimpsed through a small window.
+
+**market-lantern**
+
+> Original 1672 by 941 16:9 player-facing Voidrunner station environment concept painting in moody deep navy, painterly matte gouache with crisp architecture, restrained practical lights. No noise, grain, clutter, bloom, readable text, numbers, logos, UI or watermark. Independent Lantern Promenade crew apartments in Crosswind above the rocky moon Tern at dawn. Warm cream enamel and tightly controlled vermilion trim around elegant rounded residential arches. Softly lit gray craters and peach sunrise raking the rim, sparse starfield. Passenger crews purchase provisions, luxuries and medicine. Broad lantern-shaped amber shades, quiet crew commons, upholstered seating and small cases of hospitality supplies. Unmanned service market, precisely three destinations: commodity cases left around x=17%, a service equipment display/workbench in center around x=45%, and one open vacant ship-sized service bay on right around x=80%. Keep right berth empty because there is no ship dealership at this port. Keep a quiet floor and sidewall, distinct window revealing the location's exterior landmark if possible. No ships or people.
+
+**concourse-turntable**
+
+> Original 1672 by 941 16:9 player-facing Voidrunner station environment concept painting in moody deep navy, painterly matte gouache with crisp architecture, restrained practical lights. No noise, grain, clutter, bloom, readable text, numbers, logos, UI or watermark. Independent Turntable Mooring, a secondary tug transfer rack in Crosswind's Leading Swarm amid muted tan rock and distant Bale. Charcoal ship steel and signal yellow, strongly asymmetric central rotary coupling and one massive circular turntable ring mounted vertically beside the bay; blocky side racks. Compact workhouse and repurposed equipment. Exports scrap and machinery, buys water. Big salvage parts and a hydraulic coupling. Distinct from a sunny freight hub: darker backdrop, sharper industrial silhouette, restrained amber hazard lights. Concourse, with one broad entirely empty trapezoidal landing pad fully visible across the lower third roughly x=8 to 92%, back edge y=66%, near edge y=89%, clear for the live ship model. Slightly above deck view. Back wall has separate left service area, central personnel door and right cargo door. Use simple unlettered landing edge markings. No ships, crew, vehicles, clutter or equipment on or behind the pad.
+
+**mission-turntable**
+
+> Original 1672 by 941 16:9 player-facing Voidrunner station environment concept painting in moody deep navy, painterly matte gouache with crisp architecture, restrained practical lights. No noise, grain, clutter, bloom, readable text, numbers, logos, UI or watermark. Independent Turntable Mooring, a secondary tug transfer rack in Crosswind's Leading Swarm amid muted tan rock and distant Bale. Charcoal ship steel and signal yellow, strongly asymmetric central rotary coupling and one massive circular turntable ring mounted vertically beside the bay; blocky side racks. Compact workhouse and repurposed equipment. Exports scrap and machinery, buys water. Big salvage parts and a hydraulic coupling. Distinct from a sunny freight hub: darker backdrop, sharper industrial silhouette, restrained amber hazard lights. Sparse unmanned mission terminal. Place an abstract dim rectangular mission display upper left (x=20% y=28%), guild/network display upper right (x=81% y=28%), and a single central console low in front of modest exterior window. Only a few unlettered graphic shapes. Quiet foreground. No people or spacecraft.
+
+**market-turntable**
+
+> Original 1672 by 941 16:9 player-facing Voidrunner station environment concept painting in moody deep navy, painterly matte gouache with crisp architecture, restrained practical lights. No noise, grain, clutter, bloom, readable text, numbers, logos, UI or watermark. Independent Turntable Mooring, a secondary tug transfer rack in Crosswind's Leading Swarm amid muted tan rock and distant Bale. Charcoal ship steel and signal yellow, strongly asymmetric central rotary coupling and one massive circular turntable ring mounted vertically beside the bay; blocky side racks. Compact workhouse and repurposed equipment. Exports scrap and machinery, buys water. Big salvage parts and a hydraulic coupling. Distinct from a sunny freight hub: darker backdrop, sharper industrial silhouette, restrained amber hazard lights. Unmanned service market, precisely three destinations: commodity cases left around x=17%, a service equipment display/workbench in center around x=45%, and one open vacant ship-sized service bay on right around x=80%. Keep right berth empty because there is no ship dealership at this port. Keep a quiet floor and sidewall, distinct window revealing the location's exterior landmark if possible. No ships or people.
+
+**concourse-breakwater**
+
+> Original 1672 by 941 16:9 player-facing Voidrunner station environment concept painting in moody deep navy, painterly matte gouache with crisp architecture, restrained practical lights. No noise, grain, clutter, bloom, readable text, numbers, logos, UI or watermark. Concord Breakwater Bastion on high watch above Casque, a gray rocky moon of ringed Palisade in the Breakwater system. Frost-gray armour and deep navy with subtle brass accents, fortress-like angled embrasures, spare armored shutters and one distinctive massive starship refit collar visible beyond. Casque's cold rocky arc and fine broad receding rings of Palisade at the edge. Imports medicine, machinery and food for watch crews. Disciplined sparse geometry, tiny warm practicals and cold exterior. Concourse, with one broad entirely empty trapezoidal landing pad fully visible across the lower third roughly x=8 to 92%, back edge y=66%, near edge y=89%, clear for the live ship model. Slightly above deck view. Back wall has separate left service area, central personnel door and right cargo door. Use simple unlettered landing edge markings. No ships, crew, vehicles, clutter or equipment on or behind the pad.
+
+**mission-breakwater**
+
+> Original 1672 by 941 16:9 player-facing Voidrunner station environment concept painting in moody deep navy, painterly matte gouache with crisp architecture, restrained practical lights. No noise, grain, clutter, bloom, readable text, numbers, logos, UI or watermark. Concord Breakwater Bastion on high watch above Casque, a gray rocky moon of ringed Palisade in the Breakwater system. Frost-gray armour and deep navy with subtle brass accents, fortress-like angled embrasures, spare armored shutters and one distinctive massive starship refit collar visible beyond. Casque's cold rocky arc and fine broad receding rings of Palisade at the edge. Imports medicine, machinery and food for watch crews. Disciplined sparse geometry, tiny warm practicals and cold exterior. Sparse unmanned mission terminal. Place an abstract dim rectangular mission display upper left (x=20% y=28%), guild/network display upper right (x=81% y=28%), and a single central console low in front of modest exterior window. Only a few unlettered graphic shapes. Quiet foreground. No people or spacecraft.
+
+**market-breakwater**
+
+> Original 1672 by 941 16:9 player-facing Voidrunner station environment concept painting in moody deep navy, painterly matte gouache with crisp architecture, restrained practical lights. No noise, grain, clutter, bloom, readable text, numbers, logos, UI or watermark. Concord Breakwater Bastion on high watch above Casque, a gray rocky moon of ringed Palisade in the Breakwater system. Frost-gray armour and deep navy with subtle brass accents, fortress-like angled embrasures, spare armored shutters and one distinctive massive starship refit collar visible beyond. Casque's cold rocky arc and fine broad receding rings of Palisade at the edge. Imports medicine, machinery and food for watch crews. Disciplined sparse geometry, tiny warm practicals and cold exterior. Unmanned service market, precisely three destinations: commodity cases left around x=17%, a service equipment display/workbench in center around x=45%, and one open vacant ship-sized service bay on right around x=80%. Keep right berth empty because there is no ship dealership at this port. Keep a quiet floor and sidewall, distinct window revealing the location's exterior landmark if possible. No ships or people.
+
+### Clean repaint and patron alignment
+
+Each clean repaint used its first pass as image 1 and `concourse-coppercut-hd-clean-v2.png` as image 2 for the finish.
+
+> Use image 1 as the composition and content. Use image 2 only as the paint finish. Repaint image 1 as low-noise v7 Voidrunner location art in broad matte gouache color planes, restrained color families, crisp structural edges and gentle shading within large areas. Group and remove scratches, fine seams, grain, mottling and small specular flecks. Match the source's darkest shadows, overall middle tones and highlights. Preserve its camera, perspective, feature placement, practical lights and exactly 1672 by 941 widescreen framing. No filter haze, crude outline, extra people or objects, readable text, numbers, UI or watermark.
+
+- **concourse**. Preserve the complete empty landing pad outline, its exact corners and shape and side exits. Quiet matte deck. No ships or people.
+- **market**. Preserve the three distinct zones and right empty hangar bay. Concentrate left cargo and center equipment into broad shapes, preserve existing placement. No ships or people.
+- **mission**. Preserve the paired corner displays and central console. Keep symbols geometric and subdued. Preserve distinctive exterior and materials. No ships or people.
+- **bar**. Preserve all three seated adults, move their torso centerlines if needed to exactly x=301, 786, 1254 pixels from left edge (18%, 47%, and 75%), same poses and garments, moving the nearby seat with them. No fourth figure or shadows shaped as people. Preserve the upper corner displays, room structure and window, group small details.
+
+Aperture's concourse repaint also specified keeping the empty pad polygon, inverted verdigris couplings, steel-blue walls and Meridian Prime's blue limb. Simplify the planet clouds and coastline into light gouache shapes.
+
+The two bar alignment edits used the clean repaint and its matching red-guide copy. The guide positions were 301, 786 and 1254 px on the 1,672 px plate.
+
+> Precise placement correction for image 1, same camera, structure, lighting, sizes, clothing, furniture, clean gouache finish, colors and crop. Image 2 is a copy annotated with red guide lines showing where the seated patrons' torso centerlines must be. Copy only the positions from image 2, no annotations, guide lines, symbols or markings in the finished plate. Final centers are at x=301, 786 and 1254 of the 1672px wide image. Keep exactly three seated adults, same gestures and presence, same window and display surrounds. 1672 by 941.
+
+- **bar-crosswind**. Keep the left woman and middle man centered very close to the guides as currently. Move the right woman and her seat a little to the LEFT so the centerline of her torso is precisely on the right red guide at x=1254, approximately 48 pixels left.
+- **bar-lantern**. Keep the left woman centered very close to the left guide as currently. Move the middle man and chair a little RIGHT, approximately 37 pixels, so his torso centerline meets the center guide. Move the right woman and her chair a little LEFT, approximately 34 pixels, so her torso centerline meets the right guide.
+
 ## Round 9
 
 - [Serein canteen v3](bar-serein-hd-v3.png) keeps the communal tables, serving hatch, workwear and three patron positions. Warm practicals light the tables under warm-grey walls and the existing orange stripe. The window matches the colony's blue hour. The live canteen's median luminance fell from 73.81 to 32.84 on the 0–255 scale.

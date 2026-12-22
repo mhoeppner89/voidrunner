@@ -14,6 +14,7 @@ export const HULL_NPC_FITS = Object.freeze({
  demon:{guns:['pulse-cannon','pulse-cannon','ripper','ripper'],launcher:'seeker-launcher'},
  mule:{guns:['pulse-cannon','pulse-cannon'],turret:'pdc',launcher:'seeker-launcher'},
  wayfarer:{guns:['beam-emitter','beam-emitter'],turret:'pdc',launcher:'seeker-launcher'},
+ iris:{guns:['pulse-cannon','ion-blaster'],launcher:'seeker-launcher'},
  talon:{guns:['pulse-cannon','pulse-cannon','ion-blaster'],launcher:'shield-seeker-launcher'},
  lancer:{guns:['pulse-cannon-t2','pulse-cannon-t2','ion-blaster'],launchers:['seeker-launcher','shield-seeker-launcher'],turret:'pdc',drive:'thrusters-mk2'},
  prospector:{guns:['pulse-cannon','pulse-cannon'],turret:'pdc',launcher:'seeker-launcher'},

@@ -34,6 +34,17 @@ for(const [name,engine,device] of profiles){
   page.on('requestfailed',request=>{const entry={phase,url:request.url(),error:request.failure()?.errorText};failedRequests.push(entry);console.error(name,'request failed',JSON.stringify(entry));});
   await page.addInitScript(()=>{localStorage.setItem('void-privateer-settings-v1',JSON.stringify({music:0,effects:0}));const C=window.AudioContext??window.webkitAudioContext;if(C)C.prototype.resume=async function(){await this.suspend();};});
   await page.goto(`${origin.url}/game.html`);await page.waitForFunction(()=>window.__VOID_PRIVATEER__?.newGame);
+  async function checkTitle(resumable) {
+    const title = page.locator('#title-screen');
+    const images = await title.locator('img').evaluateAll(async nodes => {
+      await Promise.all(nodes.map(img => img.decode()));
+      return nodes.filter(img => img.naturalWidth > 0).map(img => img.alt);
+    });
+    assert.deepEqual(images, ['', 'Wild Wild Space']);
+    assert.equal(await title.locator('[data-ui-command="resume"]').isVisible(), resumable);
+    assert.ok(await title.locator('[data-ui-command="new"]').isVisible());
+  }
+  await checkTitle(false);
   const packed=await page.evaluate(()=>document.documentElement.hasAttribute('data-packed-models'));
   const modelAssets=packed?sourceModelAssets.map(file=>file+'.gz'):sourceModelAssets;
   const cockpitAssets=packed?sourceCockpitAssets.map(file=>file.replace(/\.png$/,'.webp')):sourceCockpitAssets;
@@ -90,7 +101,7 @@ for(const [name,engine,device] of profiles){
   await page.waitForFunction(async name=>Boolean(await(await caches.open(name)).match(location.href)),currentCache);
   phase='offline reports';await origin.disconnect();await page.reload();assert.equal(await page.title(),'Cached QA report');
   const unavailable=await page.goto(`${origin.url}/${out}/never-visited/index.html`);assert.equal(unavailable.status(),503);assert.equal(await page.title(),'Page unavailable offline');assert.equal(await page.locator('#app').count(),0);await page.screenshot({path:`${out}/${name}-uncached-report.png`});
-  phase='offline resume';await page.goto(`${origin.url}/game.html?offline-reload=1`);await page.waitForFunction(()=>window.__VOID_PRIVATEER__?.resume);await page.locator('[data-ui-command="resume"]').click();
+  phase='offline resume';await page.goto(`${origin.url}/game.html?offline-reload=1`);await page.waitForFunction(()=>window.__VOID_PRIVATEER__?.resume);await checkTitle(true);await page.locator('[data-ui-command="resume"]').click();
   await page.waitForFunction(()=>window.__VOID_PRIVATEER__?.getRuntime()?.save.player.dockedAt==='helix');const offline=await imagesReady();await page.screenshot({path:`${out}/${name}-offline-helix.png`});
   const artPaths=online.map(i=>i.src);assert.deepEqual(offline.map(i=>i.src),artPaths);
   // Existing saved careers survive reconnecting and returning to the title.

@@ -50,7 +50,8 @@ export function customPaintFrames(root,hull){
  // Choose the projection using physical surface normals. Using the normalized
  // position frame here would turn a thin wing's shallow camber into a side.
  const axes=new THREE.Matrix4(),id=paintHullId(hull);
- if(!['astra','torsas','andromeda','legionary','blade','demon','mule','scrapper'].includes(id))axes.set(0,0,1,0,0,1,0,0,id==='speedster'?-1:1,0,0,0,0,0,0,1);
+ if(id==='iris')axes.makeScale(1,1,-1);
+ else if(!['astra','torsas','andromeda','legionary','blade','demon','mule','scrapper'].includes(id))axes.set(0,0,1,0,0,1,0,0,id==='speedster'?-1:1,0,0,0,0,0,0,1);
  const inverse=new THREE.Matrix4().copy(hullRoot.matrixWorld).invert();
  frames.normals=new Map();
  for(const node of frames.keys()){

@@ -11,7 +11,9 @@ for(const [name,engine,device] of profiles){
   await page.addInitScript(()=>{localStorage.setItem('void-privateer-settings-v1',JSON.stringify({music:0,effects:0}));const C=window.AudioContext??window.webkitAudioContext;if(C)C.prototype.resume=async function(){await this.suspend();};});
   await page.goto(`${base}/game.html`);await page.waitForFunction(()=>__VOID_PRIVATEER__?.newGame);await page.waitForFunction(()=>navigator.serviceWorker.controller);await page.reload();await page.waitForFunction(()=>__VOID_PRIVATEER__?.newGame);
   await page.locator('[data-ui-command="new"]').click();await page.locator('[data-ui-command="skip-new-career"]').click();await page.waitForFunction(()=>__VOID_PRIVATEER__.getRuntime()?.flightPrepared&&document.querySelector('#loading-screen').classList.contains('is-hidden'));
-  await page.evaluate(async()=>{const r=__VOID_PRIVATEER__.getRuntime();r.audio.setVolumes(0,0);await Promise.allSettled([...r.renderer.glbShipLoading.values(),...(r.renderer.stationModelLoads?.values()??[])]);cancelAnimationFrame(r.frameId);r.skipTutorial();await r.launch();cancelAnimationFrame(r.frameId);r.save.player.position=[0,90000,0];r.save.player.velocity.fill(0);r.save.player.throttle=0;r.ships=[];r.resetPlayerInterpolation(true);r.syncRender(0,performance.now());r.ui.updateHud(r.buildHudModel());
+  await page.evaluate(async()=>{const r=__VOID_PRIVATEER__.getRuntime();r.audio.setVolumes(0,0);await Promise.allSettled([...r.renderer.glbShipLoading.values(),...(r.renderer.stationModelLoads?.values()??[])]);await r.launch();});
+  await page.waitForFunction(()=>!__VOID_PRIVATEER__.getRuntime().departureHandoff&&document.querySelector('#loading-screen').classList.contains('is-hidden'));
+  await page.evaluate(async()=>{const r=__VOID_PRIVATEER__.getRuntime();cancelAnimationFrame(r.frameId);r.save.player.position=[0,90000,0];r.save.player.velocity.fill(0);r.save.player.throttle=0;r.ships=[];r.resetPlayerInterpolation(true);r.syncRender(0,performance.now());r.ui.updateHud(r.buildHudModel());
    const {createDroneUnit}=await import('/src/game/droneData.js'),f=r.save.player.droneFleet;for(const type of ['pdc','repair']){const id=`drone-unit-${f.nextUnitId++}`;f.unitsById[id]=createDroneUnit(id,type);f.lockerIds.push(id);}
   });
   assert.equal(await page.locator('#toast-stack,.toast').count(),0);await page.evaluate(()=>{const u=__VOID_PRIVATEER__.getRuntime().ui;for(const t of ['info','success','warning','danger'])u.showToast('Notification test '+t,t);if(u.recentEvents.at(-1).message!=='Notification test danger')throw Error('Status notice missing from event log');});assert.equal(await page.locator('#toast-stack,.toast').count(),0);
@@ -27,6 +29,7 @@ for(const [name,engine,device] of profiles){
    await page.locator('[data-inventory-action="close-detail"]').click();
    const selector=page.locator('[data-inventory-tab]');if(await selector.isVisible())await selector.selectOption('cargo');else await page.locator('[data-inventory-action="tab"][data-tab="cargo"]').click();
    await page.locator('.inventory-item').filter({has:page.locator(`[data-icon="${type}-drone"]`)}).click();
+   await page.locator('.inventory-mount-picker summary').click();
    await page.locator(`[data-inventory-action="fit-mount"][data-mount-id="${hull}-drone-1"]`).click();
    await page.locator('[data-inventory-action="install"]').click();
   };
@@ -62,9 +65,11 @@ for(const [name,engine,device] of profiles){
   await page.evaluate(()=>{const r=__VOID_PRIVATEER__.getRuntime();r.ui.hideShipMenu();r.save.player.transponder=true;r.dockAt('helix',true);});
   await page.waitForFunction(()=>!__VOID_PRIVATEER__.getRuntime().ui.concourseArrivalPending);
   await page.evaluate(()=>{const ui=__VOID_PRIVATEER__.getRuntime().ui;ui.openMarketPoint('equipment');ui.inventoryTab='cargo';ui.renderDock();});
-  await page.locator('[data-inventory-mount="atlas-drone-1"]:visible').click();if(await page.locator('[data-inventory-action="close-detail"]:visible').count())await page.locator('[data-inventory-action="close-detail"]:visible').click();
-  const dockTab=page.locator('[data-inventory-tab]:visible');if(await dockTab.count())await dockTab.selectOption('cargo');else await page.locator('[data-inventory-action="tab"][data-tab="cargo"]:visible').click();
+  if(await page.locator('.fitting-bay').isVisible())await page.locator('.fitting-bay [data-inventory-action="locker"]').click();
+  await page.locator('#dock-screen [data-tab="cargo"]').click();
   await page.locator('.inventory-item:visible').filter({has:page.locator('[data-icon="repair-drone"]')}).click();
+  await page.locator('.inventory-mount-picker:visible summary').click();
+  await page.locator('[data-inventory-action="fit-mount"][data-mount-id="atlas-drone-1"]:visible').click();
   await page.locator('[data-inventory-action="install"]:visible').click();assert.equal(await page.evaluate(()=>__VOID_PRIVATEER__.getRuntime().save.player.outfitting.loadouts.atlas.droneBays[0].mode),'repair');
   await page.screenshot({path:`${out}/${name}-docked-drones.png`});
   await page.evaluate(async () => {

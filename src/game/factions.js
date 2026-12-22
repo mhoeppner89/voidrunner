@@ -25,7 +25,7 @@ export const GUILD_SHIP_PREFERENCES = Object.freeze({
  mining:['prospector','atlas'],salvage:['wayfarer','torsas','mule'],syndicate:['scrapper','demon'],
 });
 export const FACTION_FLEETS = Object.freeze({
- concord:{patrol:['talon','blade','vanguard'],escort:['talon','blade'],trader:['mule','atlas']},
+ concord:{patrol:['talon','blade','vanguard'],escort:['talon','blade','iris'],trader:['mule','atlas']},
  alliance:{patrol:['legionary','speedster','andromeda','lancer'],escort:['speedster','legionary'],trader:['torsas','astra']},
  independents:{trader:GUILD_SHIP_PREFERENCES.merchant,miner:GUILD_SHIP_PREFERENCES.mining,bounty:GUILD_SHIP_PREFERENCES.bounty,escort:['wayfarer','torsas','astra'],patrol:['legionary','lancer']},
  pirates:{pirate:['scrapper','scrapper','scrapper','scrapper','demon'],escort:['scrapper','demon'],bounty:['demon','scrapper'],trader:['scrapper','demon']},

@@ -50,8 +50,9 @@ test('the market, intel and trade tips distinguish selling here from buying here
     player.cargo[good] = 3;
     ui.marketCommodityId = good;
     const markup = ui.renderCommodityExchange();
-    assert.match(markup,/data-trade="buy:luxuries:1" disabled/);
-    assert.match(markup,/data-trade="sell:luxuries:1" >/);
+    assert.doesNotMatch(markup,/data-trade="buy:luxuries:/);
+    assert.match(markup,/data-market-qty="sell" aria-pressed="true"/);
+    assert.match(markup,/data-trade="sell:luxuries:3" >/);
     assert.doesNotMatch(markup,/class="best-known-route"/);
     assert.ok(markup.includes(t('Not stocked here')));
     assert.equal(sellCommodity(save,id,good,3).quantity,3);

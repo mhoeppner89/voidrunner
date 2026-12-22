@@ -45,9 +45,11 @@ export function renderHullCard(id, { num, pilot, caption, maxima, showMounts = t
     const counts = [['Guns', mounts.guns.length, 'equipment'], ['Missiles', mounts.launchers.length, 'missile'],
         ['Turrets', mounts.turrets.length], ['Systems', mounts.utility.length], ['Drones', mounts.droneBays.length]];
     const role = `T${hull.tier} · ${esc(t(roles[hull.role] ?? hull.role))}`;
+    // The vector plan remains available offline before a portrait has been cached.
+    const portrait = globalThis.navigator?.onLine === false ? '' : `<span class="sortie-hull" style="background-image:url('./art/dock/hulls/${esc(id)}.webp')" aria-hidden="true"></span>`;
     const silhouette = `<svg class="run-hull-image" viewBox="${profileBox(profile).map(value => +value.toFixed(2)).join(' ')}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${esc(hull.name)}"><path d="${shipProfilePath(profile)}" fill="rgba(105,228,242,.07)" stroke="currentColor" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linejoin="round"/><path d="${shipProfilePath(profile, true)}" fill="none" stroke="currentColor" stroke-width="1" vector-effect="non-scaling-stroke" opacity=".6" stroke-linejoin="round"/></svg>`;
     return `<span class="run-hull-head"><b class="run-hull-name">${esc(hull.name)}</b><span class="run-hull-role">${role}</span>${pilot ? `<span class="run-pilot">${esc(pilot)}</span>` : ''}</span>
-        <span class="run-hull-plate">${silhouette}<i class="run-tier">${tiers[hull.tier]}</i></span>
+        <span class="run-hull-plate">${silhouette}${portrait}<i class="run-tier">${tiers[hull.tier]}</i></span>
         <span class="run-bars">${bar('SHIELD', hull.shield, max.shield, num(hull.shield))}${bar('HULL', hull.hull, max.hull, num(hull.hull))}${bar('Speed', hull.maxSpeed, max.speed, num(displaySpeed(hull.maxSpeed)))}${bar('ENERGY', hull.reactorOutput ?? 0, max.power, `${num(hull.reactorOutput ?? 0)}/s`)}</span>
         ${showMounts ? `<span class="run-mount-counts">${counts.map(([label, count, icon]) => `<i title="${esc(t(label))}"><b>${icon ? uiIcon(icon, 12) : ''}${count}</b><small>${esc(t(label))}</small></i>`).join('')}</span>` : ''}
         ${caption ? `<span class="match-hull-points">${esc(caption)}</span>` : ''}`;

@@ -15,7 +15,7 @@ import {packModelDelivery} from '../assets/pack-model-delivery.mjs';
 const cockpitFiles = new Set(Object.keys(COCKPITS).flatMap(id => paintedCockpitAssets(id)).map(url => fileURLToPath(url)));
 function includeRuntimeAsset(path) {
     const key = relative(process.cwd(), resolve(path)).split(sep).join('/');
-    if (basename(path) === '.DS_Store') return false;
+    if (basename(path) === '.DS_Store' || key === 'art/title-cockpit.webp') return false;
     if (/^art\/(locations|portraits)\/v\d+(\/|$)/.test(key)) return false;
     if (/^art\/portraits\/[^/]+\.webp$/.test(key) || /^art\/outfitting\/v2(\/|$)/.test(key)) return false;
     if (/^assets\/remaster\/(ship-isometric|landed-)/.test(key)) return false;

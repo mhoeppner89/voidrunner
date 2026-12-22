@@ -61,8 +61,7 @@ try {
     await action(publicRoom ? 'host' : 'solo-bots').click();
     await screen('lobby').waitFor();
     const add = async id => {
-        await setting('bot-character').selectOption(id);
-        await action('add-bot').click();
+        await action('add-bot').and(page.locator(`[data-match-id="${id}"]`)).click();
         await setting('bot-difficulty').and(page.locator(`[data-match-id="bot:${id}"]`)).waitFor();
     };
     if (publicRoom) {
@@ -73,10 +72,11 @@ try {
     await action('remove-bot').and(page.locator('[data-match-id="bot:wisp"]')).click();
     await setting('bot-difficulty').and(page.locator('[data-match-id="bot:wisp"]')).waitFor({ state: 'detached' });
     const brick = setting('bot-difficulty').and(page.locator('[data-match-id="bot:brick"]'));
-    await brick.selectOption('ace');
-    assert.equal(await brick.inputValue(), 'ace');
+    await brick.click();
+    await brick.and(page.locator('[value="ace"]')).waitFor();
+    assert.equal(await brick.getAttribute('value'), 'ace');
     if (teams) {
-        await setting('mode').selectOption('teams');
+        await setting('mode').click();
         assert.ok(await action('start').isDisabled(), '2v2 requires filled teams');
         await action('fill-bots').click();
         assert.equal(await setting('bot-team').count(), 3);
@@ -152,7 +152,7 @@ try {
     await page.screenshot({ path: `${output}/${profile}-bot-result.png` });
     await action('rematch').click();
     await screen('lobby').waitFor();
-    assert.equal(await brick.inputValue(), 'ace');
+    assert.equal(await brick.getAttribute('value'), 'ace');
     assert.ok(await action('start').isEnabled(), 'the solo rematch opens its loadout from Start');
     await action('start').click();
     await screen('loadout').waitFor();

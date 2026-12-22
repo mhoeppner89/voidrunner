@@ -67,6 +67,10 @@ export class Multiplayer {
     }
 
     back() {
+        if (this.pickingSite) {
+            this.pickingSite = false;
+            return this.render();
+        }
         if (this.screen === 'loadout') {
             this.screen = 'lobby';
             this.launchAfterLoadout = false;
@@ -140,21 +144,21 @@ export class Multiplayer {
             this.status = copied ? t('Copied.') : t('Select and copy the code.');
             return this.render();
         }
+        if (action === 'open-sites' && this.host && this.screen === 'lobby') {
+            this.pickingSite = true;
+            return this.render();
+        }
         if (action === 'setting') {
             const { key, value, id } = args;
             if (key === 'team') return this.command('team', { team: value || null });
             if (key === 'bot-difficulty') return this.command('bot-difficulty', { id, difficulty: value });
             if (key === 'bot-team') return this.command('bot-team', { id, team: value || null });
-            if (key === 'bot-character') {
-                this.botCharacter = value;
-                return;
-            }
+            if (key === 'siteId') this.pickingSite = false;
             const typed = key === 'durationMinutes' ? Number(value) : key === 'friendlyFire' ? value === 'true' : value;
             return this.command('configure', { patch: { [key]: typed } });
         }
         if (action === 'add-bot' && this.screen === 'lobby') {
-            const characterId = this.view.panel.querySelector('[data-match-setting="bot-character"]')?.value;
-            return this.command(action, { characterId });
+            return this.command(action, { characterId: args.matchId });
         }
         if (action === 'remove-bot') return this.command(action, { id: args.matchId });
         if (action === 'fill-bots') return this.command(action);
@@ -216,7 +220,7 @@ export class Multiplayer {
                         this.joiningNearby = undefined;
                         this.nativeHosting = false;
                         this.status = error.code === 'permission'
-                            ? t('Allow Voidrunner to access the local network, then try again.')
+                            ? t('Allow Wild Wild Space to access the local network, then try again.')
                             : t('Could not connect on Wi-Fi. Check the network and try again.');
                         this.render();
                         return;
@@ -533,6 +537,7 @@ export class Multiplayer {
     }
 
     leave() {
+        this.pickingSite = false;
         if (this.link && !this.host) this.send(HOST, { type: 'leave' });
         this.closeLink();
         this.authority?.close();

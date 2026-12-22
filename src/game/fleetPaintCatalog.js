@@ -27,6 +27,7 @@ export function fighterPaintMaps(model, paint) {
     }
     return maps;
 }
+FLEET_PAINTS.iris = {native:'concord',factions:['concord'],paints:[{id:'original',name:'Pale Rings'}]};
 Object.assign(FLEET_PAINTS,FIGHTER_PAINTS);
 export const fleetHullId = id => ({kestrel:'wayfarer',warden:'vanguard','atlas-freighter':'atlas'}[id] ?? id);
 export function resolveFleetPaint(hull, entity={}) {

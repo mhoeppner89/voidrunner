@@ -10,7 +10,7 @@ const PATHS = Object.freeze({
     back: '<path d="M15 5l-7 7 7 7"/>',
     trade: '<path d="M3 8l9-4 9 4v9l-9 4-9-4z"/><path d="M3 8l9 4 9-4M12 12v9"/>',
     equipment: '<path d="M3 10h12l6 2-6 2H3z"/><path d="M7 14v5h4v-5M7 10V7h3v3"/>',
-    shipyard: '<path d="M12 3l3 7 6 3-6 2-3 6-3-6-6-2 6-3z"/>',
+    shipyard: '<path d="M3 20V8l9-5 9 5v12h-4V10H7v10zM10 19l2-6 2 6-2-1z"/>',
     bar: '<path d="M5 4h14l-7 8z"/><path d="M12 12v8M8 20h8M15 7h3"/>',
     den: '<path d="M4 10h16v10H4zM8 10V7a4 4 0 018 0v3"/><path d="M12 14v2"/>',
     contracts: '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h5"/>',

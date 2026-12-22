@@ -14,7 +14,7 @@ const installKey = () => key('install-app', getLanguage() === 'en' ? 'INSTALL' :
 
 export function installStripMarkup() {
     return `<aside class="install-strip" hidden>
-        <span><strong>${t('PLAY FULL SCREEN')}</strong><span class="install-separator"> · </span>${t('Add Voidrunner to your Home Screen')}</span>
+        <span><strong>${t('PLAY FULL SCREEN')}</strong><span class="install-separator"> · </span>${t('Add Wild Wild Space to your Home Screen')}</span>
         ${key('install-help', 'HOW')}${installKey()}
         <button type="button" data-ui-command="dismiss-install" aria-label="${t('Dismiss reminder')}">×</button>
     </aside>`;
@@ -116,13 +116,13 @@ export class FullscreenUI {
         const steps = [
             ['share', 'Tap Share', 'On newer iOS versions, open the ••• menu first.'],
             ['addHome', 'Choose Add to Home Screen', 'Leave “Open as Web App” on.'],
-            ['home', 'Start Voidrunner from your Home Screen', ''],
+            ['home', 'Start Wild Wild Space from your Home Screen', ''],
         ];
         const directions = this.mode.iosBrowser
             ? `<ol class="install-steps">${steps.map(([icon, title, detail], i) => `<li>
                 ${uiIcon(icon, 22)}<div><strong>${i + 1}. ${t(title)}</strong>${detail ? `<span>${t(detail)}</span>` : ''}</div>
             </li>`).join('')}</ol>`
-            : `<div class="install-directions"><p>${t('Install Voidrunner and launch it from its app icon.')}</p>
+            : `<div class="install-directions"><p>${t('Install Wild Wild Space and launch it from its app icon.')}</p>
                 ${installKey()}</div>`;
         const note = this.mode.iosBrowser ? 'Bring your career along — the Home Screen app keeps its own saves.' : 'Keep a backup of your career and settings.';
         this.panel('PLAY FULL SCREEN', `<div class="install-columns">${directions}
@@ -176,10 +176,10 @@ export class FullscreenUI {
                 ? `<p><strong>${t(label)}</strong> · ${items.map(item => t(item)).join(', ')}</p>` : '';
             this.panel('LOAD CAREER FILE', `<div class="career-import">
                 ${row('Replace on this device', replaced)}${row('Add to this device', added)}
-                <p>${t('Load these records and restart Voidrunner?')}</p>${key('confirm-import', 'Load and restart', 'primary')}</div>`);
+                <p>${t('Load these records and restart Wild Wild Space?')}</p>${key('confirm-import', 'Load and restart', 'primary')}</div>`);
             this.pendingImport = entries;
         } catch {
-            this.panel('LOAD CAREER FILE', `<p role="alert">${t('This file is damaged or is not a supported Voidrunner career file.')}</p>`);
+            this.panel('LOAD CAREER FILE', `<p role="alert">${t('This file is damaged or is not a supported Wild Wild Space career file.')}</p>`);
         }
     }
 

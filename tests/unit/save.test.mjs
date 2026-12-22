@@ -462,3 +462,21 @@ assert.equal(migratedRaces.world.raceRecords['shard-gauntlet'].active,false);
 assert.equal(migratedRaces.world.raceRecords['mourning-run'].bestTime,48);
 migratedRaces.world.raceRecords['shard-gauntlet'].bestTime=42;
 assert.equal(hydrateSave(migratedRaces).world.raceRecords['shard-gauntlet'].bestTime,42);
+
+{
+    const {LOCATIONS} = await import('../../src/game/data.js');
+    for (const id of ['redwake:carmine', 'crosswind--breakwater-point', 'verge-meridian-point', 'meridian-verge-point']) {
+        const site = LOCATIONS[id];
+        const old = createNewSave(718);
+        old.version = 22;
+        Object.assign(old.player, {systemId:site.systemId, dockedAt:undefined, position:[...site.position], velocity:[20,0,0]});
+        const pilot = hydrateSave(old).player;
+        if (id.endsWith('meridian-point') || id === 'meridian-verge-point') {
+            assert.deepEqual(pilot.position, site.position);
+            assert.deepEqual(pilot.velocity, [20,0,0]);
+        } else {
+            assert.ok(Math.hypot(...pilot.position.map((x,i) => x-site.position[i])) > site.radius, id);
+            assert.deepEqual(pilot.velocity, [0,0,0]);
+        }
+    }
+}
