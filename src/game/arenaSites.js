@@ -8,7 +8,7 @@
 // `stage` picks the staging recipe:
 //   open      open space, opponents ahead; reinforcements swing in on a flank
 //   horizon   open space facing the Acheron black hole: they come out of the disk
-//   rim       the Shardbelt edge entry, looking into the rock
+//   rim       a clear view of the incoming fleet along the fractured lip of Shardbelt
 //   tunnel    inside a Shardbelt passage: head-on down the bore, late arrivals behind
 //   mouth     off a tunnel mouth facing the rock: they come around its shoulders
 //   pocket    a clear pocket inside a field, opponents hidden among the pieces

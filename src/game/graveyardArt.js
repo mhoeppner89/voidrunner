@@ -2,6 +2,7 @@ import {stabilizeMaterialNormals} from './materialNormals.js';
 import * as THREE from 'three';
 import {seededRandom} from './random.js';
 import {wreckSectionDelta} from './missionWorldData.js';
+import {WRECK_LAMPS,WRECK_LAMP_GLSL,wreckLampPhase,wreckLampUniform,wreckTime} from './wreckDressing.js';
 
 // One repeating 512² plating sheet for the entire field. No per-wreck texture
 // uploads, lights or animated shaders; the old atlas supplies only fine wear.
@@ -38,10 +39,50 @@ export function createGraveyardPlating() {
     return texture;
 }
 
+// Loose machinery and frames carry the same plating at a fixed size in metres,
+// however far an instance is stretched. The sheet arrives with the first wreck.
+export function finishGraveyardMachinery(material,plating,box) {
+    const boxed={value:box?1:0};
+    material.onBeforeCompile=shader=>{
+        shader.uniforms.gyPlating=plating;shader.uniforms.gmBox=boxed;
+        shader.vertexShader='varying vec3 gmMetres;varying vec3 gmNormal;varying vec3 gmHalf;varying float gmSeed;\n'+shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+            gmHalf=vec3(1.);gmSeed=0.;
+            #ifdef USE_INSTANCING
+                gmHalf=.5*vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
+                gmSeed=fract(dot(instanceMatrix[3].xyz,vec3(.0137,.0219,.0173)));
+            #endif
+            gmMetres=position*2.*gmHalf;gmNormal=normal;`);
+        shader.fragmentShader='uniform sampler2D gyPlating;uniform float gmBox;varying vec3 gmMetres;varying vec3 gmNormal;varying vec3 gmHalf;varying float gmSeed;\n'+shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+            vec3 gn=abs(gmNormal);
+            bool top=gn.y>gn.x&&gn.y>gn.z,end=!top&&gn.x>gn.z;
+            vec2 guv=top?gmMetres.xz:(end?gmMetres.zy:gmMetres.xy),span=top?gmHalf.xz:(end?gmHalf.zy:gmHalf.xy);
+            float sheet=texture2D(gyPlating,guv/58.+gmSeed).r;
+            float fine=texture2D(gyPlating,guv/31.+gmSeed*3.).r;
+            // Broad stains. The sheet's own soot channel would read as gravel.
+            float stain=texture2D(gyPlating,guv/310.+gmSeed*5.).a;
+            // Pressed ribs between a heavier frame, filtered before they alias.
+            vec2 inset=span-abs(guv);
+            float edge=min(inset.x,inset.y),width=min(span.x,span.y),frame=gmBox*(1.-smoothstep(.10,.13,edge/width));
+            float wave=abs(fract(guv.x/9.)-.5)*2.,blur=clamp(fwidth(guv.x)/4.5,0.,1.);
+            float rib=mix(mix(.62,1.12,smoothstep(.28,.42,wave)),.95,max(blur,1.-gmBox));
+            vec3 steel=mix(vec3(.052,.078,.105),vec3(.095,.095,.088),step(.62,gmSeed));
+            vec3 paint=mix(steel*rib,vec3(.115,.15,.18),frame);
+            float band=gmBox*step(abs(guv.y/span.y-.56),.035)*(1.-frame);
+            paint=mix(paint,vec3(.31,.20,.055),band*.7*step(.3,stain));
+            float worn=gmBox*(1.-smoothstep(.0,.035,edge/width))*smoothstep(.3,.6,stain);
+            paint=mix(paint,vec3(.34,.37,.38),worn*.6);
+            paint=mix(paint,vec3(.05,.045,.04),smoothstep(.5,.85,stain)*.75);
+            diffuseColor.rgb=diffuse*paint*(.4+sheet*.95)*mix(1.,clamp(fine/.47,.3,1.35),.45);
+        `);
+    };
+    material.customProgramCacheKey=()=>'graveyard-machinery-1';
+    return material;
+}
+
 // Prepare the six shared source scenes, then clone their geometry/materials
 // for the fourteen casualties. Each shader frame stays in authored model space
 // so plate scale and paint continue across the disconnected hull sections.
-export function prepareGraveyardModel(root,plating) {
+export function prepareGraveyardModel(root,plating,file) {
     root.updateMatrixWorld(true);
     const inverse=root.matrixWorld.clone().invert(), bounds=new THREE.Box3().setFromObject(root);
     const size=bounds.getSize(new THREE.Vector3()), centre=bounds.getCenter(new THREE.Vector3());
@@ -50,6 +91,7 @@ export function prepareGraveyardModel(root,plating) {
     const cuts=root.children.some(m=>/Frigate/.test(m.name))?[-.06,-.06]:[-.44,.56];
     const fractureX=new THREE.Vector2(...cuts.map(x=>(x-centre.x)/length));
     normalization.premultiply(new THREE.Matrix4().makeScale(1/length,1/length,1/length));
+    const lamps={value:wreckLampUniform(file,centre,length)};
     root.traverse(mesh=>{
         if(!mesh.isMesh)return;
         if(/hot conduit/i.test(mesh.name)||/^COLLISION /i.test(mesh.name)){mesh.visible=false;return;}
@@ -71,15 +113,19 @@ export function prepareGraveyardModel(root,plating) {
             material.userData.graveyardBatch={source:original.uuid,frame,cutX};
             material.onBeforeCompile=shader=>{
                 shader.uniforms.gyFractureX={value:fractureX};shader.uniforms.gyInterior={value:interior?1:0};shader.uniforms.gyPlating={value:plating};shader.uniforms.gyFrame={value:frame};shader.uniforms.gyCutX={value:cutX};
+                shader.uniforms.gyLamps=lamps;shader.uniforms.wreckTime=wreckTime;
                 shader.vertexShader='uniform mat4 gyFrame; varying vec3 gyPosition; varying vec3 gyNormal;\n'+shader.vertexShader;
                 shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
                     gyPosition=(gyFrame*vec4(position,1.)).xyz;
                     gyNormal=normalize(mat3(gyFrame)*normal);`);
-                shader.fragmentShader='uniform float gyInterior; uniform sampler2D gyPlating; uniform vec2 gyCutX; uniform vec2 gyFractureX; varying vec3 gyPosition; varying vec3 gyNormal;\n'+shader.fragmentShader;
+                shader.fragmentShader=`uniform vec4 gyLamps[${WRECK_LAMPS}];uniform float wreckTime;${WRECK_LAMP_GLSL}\n`+'uniform float gyInterior; uniform sampler2D gyPlating; uniform vec2 gyCutX; uniform vec2 gyFractureX; varying vec3 gyPosition; varying vec3 gyNormal;\n'+shader.fragmentShader;
                 shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
                     vec3 gn=abs(normalize(gyNormal));
                     vec2 guv=gn.y>gn.x&&gn.y>gn.z?gyPosition.xz:(gn.z>gn.x?gyPosition.xy:gyPosition.zy);
                     float plating=texture2D(gyPlating,guv*8.).r;
+                    // Service hatches and seams a few metres wide, inside the main panels.
+                    float fine=texture2D(gyPlating,guv*31.+vec2(.37,.11)).r;
+                    plating*=mix(1.,clamp(fine/.47,.3,1.3),.5);
                     vec3 pale=vec3(.57,.64,.68), navy=vec3(.055,.105,.15), brass=vec3(.42,.31,.135);
                     float shoulder=smoothstep(.10,.12,abs(gyPosition.z))*(1.-smoothstep(.20,.22,abs(gyPosition.z)));
                     float belly=1.-smoothstep(-.08,-.04,gyPosition.y);
@@ -102,11 +148,26 @@ export function prepareGraveyardModel(root,plating) {
                     vec3 heatStain=mix(vec3(.095,.075,.055),vec3(.025,.033,.038),smoothstep(.25,.7,soot));
                     paint=mix(paint,heatStain,soot*.96);
                     paint=mix(paint,vec3(.105,.14,.16),gyInterior);
+                    // Burnt-through bulkheads at the breaks, with the frames still
+                    // standing across them and a bare metal lip.
+                    float burn=noise*breakBand,hole=smoothstep(.50,.53,burn)*(1.-gyInterior),lip=smoothstep(.45,.49,burn)*(1.-hole)*(1.-gyInterior);
+                    float rib=step(.80,fract(gyPosition.x*95.))+step(.86,fract((guv.y+guv.x*.02)*60.));
+                    paint=mix(paint,vec3(.33,.31,.28),lip*.7);
+                    paint=mix(paint,mix(vec3(.012,.015,.018),vec3(.15,.155,.155),min(rib,1.)),hole);
                     float backFace=gl_FrontFacing?1.:mix(.42,.8,gyInterior);
                     diffuseColor.rgb=diffuse*paint*(.35+plating*.90)*fineWear*backFace;
+                `).replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+                    // The last emergency lamps wash the plating around them.
+                    vec3 lampNormal=normalize(gyNormal)*(gl_FrontFacing?1.:-1.);
+                    float wash=0.;
+                    ${Array.from({length:WRECK_LAMPS},(_,i)=>`{
+                        vec3 ray=gyLamps[${i}].xyz-gyPosition;float d2=dot(ray,ray)/max(gyLamps[${i}].w*gyLamps[${i}].w,1e-9);
+                        if(d2<9.)wash+=wreckLamp(wreckTime,${wreckLampPhase(i).toFixed(3)})*(1.-d2/9.)/(1.+d2*2.4)*(.3+.7*max(dot(lampNormal,normalize(ray)),0.));
+                    }`).join('')}
+                    totalEmissiveRadiance+=WRECK_AMBER*wash*(.07+diffuseColor.rgb*2.6);
                 `);
             };
-            material.customProgramCacheKey=()=> 'graveyard-plating-3';
+            material.customProgramCacheKey=()=> 'graveyard-plating-4';
             return material;
         };
         mesh.material=Array.isArray(mesh.material)?mesh.material.map(prepare):prepare(mesh.material);
@@ -252,7 +313,7 @@ function* graveyardBatchBuild(wreck) {
                     .replace('gyNormal=normalize(mat3(gyFrame)*normal);','gyNormal=gyLocalNormal;gyCutX=gyCutBounds;');
                 shader.fragmentShader=shader.fragmentShader.replace('uniform vec2 gyCutX;','varying vec2 gyCutX;');
             };
-            finish.customProgramCacheKey=()=> 'graveyard-plating-batched-v1';
+            finish.customProgramCacheKey=()=> 'graveyard-plating-batched-v2';
         }
         const mesh=new THREE.Mesh(geometry,finish);mesh.name='Batched wreck sections';mesh.userData.graveyardSections=sections;
         mesh.castShadow=originals[0].castShadow;mesh.receiveShadow=originals[0].receiveShadow;

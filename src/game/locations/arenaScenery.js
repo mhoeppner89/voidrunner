@@ -322,11 +322,90 @@ function prisonWheel(group,layout) {
     batch.finish(hullPlateMap());
 }
 
+// The transfer wheel and the two strings of approach lights are outside the
+// duel. Their spacing narrows towards the freight pier beyond the pilot's right.
+function vergeTraffic(group) {
+    const batch=fittings(group);
+    const wheel=batch.part({position:[3210,491,-6670],rotation:[.1,-1.23,.32]});
+    for(let i=0;i<24;i++) {
+        const a=i*Math.PI/12, x=Math.cos(a), y=Math.sin(a);
+        wheel([x*745,y*745,0],[96,202,165],i%3?0x889da7:0xcc712c,false,a);
+        wheel([x*755,y*755,88],[24,155,8],i%3?0x71d2ed:0xff9a3c,true,a);
+        if(i%4===0) {
+            wheel([x*395,y*395,0],[685,38,53],0x75889b,false,a);
+            wheel([x*815,y*815,-48],[133,116,290],0x48576c,false,a);
+        }
+    }
+    wheel([0,0,180],[240,232,1400],0x65768b);
+    for(let i=0;i<5;i++) {
+        wheel([0,0,i*240-420],[325,320,93],0xb0aaa2);
+        wheel([0,0,i*240-366],[298,298,23],0xffb054,true);
+    }
+    wheel([0,0,894],[177,167,34],0x253847);
+    for(const side of [-1,1]) {
+        wheel([side*515,0,-445],[850,45,63],0xe9a456);
+        for(let i=0;i<4;i++)wheel([side*(388+i*149),0,-445],[134,411,20],0x34537a);
+        for(let i=0;i<8;i++) {
+            const t=i/8, x=side*1520*(1-t)+t*3020;
+            const light=batch.part({position:[x,-335+680*t,-2320-4320*t],rotation:[0,0,.24]});
+            light([0,0,0],[25,84,29],0x718496);
+            light([0,38,0],[34,20,37],side<0?0xffad43:0x42cdda,true);
+            light([0,-31,0],[16,12,34],0xff7329,true);
+        }
+    }
+    batch.finish();
+}
+
+// Keep the navigation towers and abandoned lifting gear inside the same
+// oriented boxes used for steering, sight and hull impacts.
+function freightWorks(group,layout) {
+    const batch=fittings(group);
+    for(const box of layout.boxes) {
+        const part=batch.part(box), [w,h,d]=box.size;
+        if(layout.stage==='lane'){
+            const side=box.side;
+            part([0,0,0],[17,h-2,23],0x1b2537);
+            for(const sign of [-1,1]){
+                part([sign*10,0,0],[4,172,26],0x52667c);
+                part([0,sign*76,0],[w,32,d-.6],0x794019);
+                part([0,sign*94,0],[23,7,30],0x273446);
+                part([0,sign*88,0],[w,3,d],0xff8421,true);
+                part([0,sign*50,0],[26,13,31],0x374766);
+                part([-side*13,sign*25,0],[2.5,26,8],0x2fbacc,true);
+                for(const y of [65,70,75])part([0,sign*y,0],[w,y===65?4:2,d],0x252a32);
+                part([-side*12,sign*25,0],[4,41,20],0x183243);
+            }
+            for(let j=-1;j<=1;j++){
+                part([0,j*26,13],[13,3,3],0xda8429,true,side*.54);
+                part([0,j*26-7,13],[13,3,3],0xda8429,true,-side*.54);
+            }
+        } else {
+            for(const sign of [-1,1]) {
+                part([0,0,sign*d*.32],[w*.54,h*.84,d*.12],0x925332);
+                part([sign*w*.21,0,0],[w*.09,h*.79,d*.62],0x4a3941);
+            }
+            for(let i=-3;i<=3;i++){
+                part([0,i*h*.112,0],[w*.62,h*.029,d*.8],0xd09b64);
+                part([w*.32,i*h*.112,0],[2,h*.009,d*.4],0xe57529,true);
+            }
+            part([0,h*.27,0],[w-.4,h*.18,d-.4],0xab6137);
+            part([0,h*.3,0],[w,h*.046,d],0x2d2330);
+            for(let i=-2;i<=2;i++)part([w*.5-.4,h*.3,i*d*.175],[1.5,4,5],0xffae38,true);
+            part([0,-h*.35,0],[w*.92,h*.17,d*.95],0x554650);
+            part([0,0,0],[5,h,5],0xc48e70);
+            for(const sign of [-1,1])part([0,sign*(h*.5-4),0],[10,8,10],0xff6713,true);
+        }
+    }
+    batch.finish(hullPlateMap());
+}
+
 export function createArenaScenery(layout) {
     if (layout.stage==='array') return createShatteredArray(layout);
     const group=new T.Group();
-    group.name=layout.id+'-arena';
-    if (layout.stage==='basin') lunarStation(group,layout);
+    group.name=(layout.id ?? layout.anchorId)+'-arena';
+    if (layout.stage==='open') vergeTraffic(group);
+    else if (layout.stage==='lane'||layout.stage==='shell') freightWorks(group,layout);
+    else if (layout.stage==='basin') lunarStation(group,layout);
     else if (layout.stage==='comet'||layout.stage==='strait') iceField(group,layout);
     else if (layout.stage==='wheel') prisonWheel(group,layout);
     else if (layout.stage==='yard') breakerScenery(group,layout);

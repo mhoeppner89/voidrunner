@@ -1,5 +1,6 @@
 import * as THREE from '../../vendor/three.module.min.js';
 import {createRockMaterial} from './asteroidMaterials.js';
+import {enhanceShardbeltMaterial, SHARDBELT_MARKERS, bakeMarkerWallGlow, createShardbeltMarkerMeshes} from './shardbeltDetails.js';
 import {LOCATIONS} from './data.js';
 import { SHARDBELT_FRAGMENTS, fragmentDistance, fragmentToWorld, worldToFragment, parentSkinDistance, parentRockDistance, rockNoise, stoneNoise } from './asteroidFieldLayout.js';
 import { prepareMeshQueryIndex, segmentMeshHit } from './meshQueries.js';
@@ -118,21 +119,28 @@ function* buildAsteroidTerrain() {
             if(id!==undefined){edgeVertices.set(p.edge,id);return id;}
             id = positions.length/3; welded.set(key,id); positions.push(...w);
             edgeVertices.set(p.edge,id);
-            // Weathered charcoal crust, exposed warm grey stone, mineral seams
-            // and sediment bands. Shared source strata align across fractures.
+            // Weathered charcoal crust, layered iron-basalt and warm ochre strata,
+            // copper-iron ore veins and pale quartz seams. Shared source strata
+            // align across broken fractures.
             const crust = THREE.MathUtils.smoothstep(parentSkinDistance(...p),-100,-12);
+            const interior = 1 - crust;
             const broad=rockNoise(p[0]*.27+540,p[1]*.31,p[2]*.27-720)/44;
             const mottling=rockNoise(p[0]*1.8,p[1]*1.8+310,p[2]*1.8)/44;
+            const bedCoord = p[1]*.0082 + p[0]*.0024 - p[2]*.0029 + mottling*.52;
+            const bedWave = .5 + .5*Math.sin(bedCoord);
             const band=.5+.5*stoneNoise(p[0]*.006+19,p[1]*.009-54,p[2]*.006+83);
             const seam=stoneNoise(p[0]*.004+mottling*.35+71,p[1]*.007-23,p[2]*.004+46);
-            const vein=(1-THREE.MathUtils.smoothstep(Math.abs(seam),.01,.035))*THREE.MathUtils.smoothstep(broad,-.2,.3);
+            const vein=(1-THREE.MathUtils.smoothstep(Math.abs(seam),.012,.052))*THREE.MathUtils.smoothstep(broad,-.25,.32)*(.42+interior*.58);
+            const quartzNoise=stoneNoise(p[0]*.0055-39+mottling*.28,p[1]*.0042+61,p[2]*.0055-18);
+            const quartz=(1-THREE.MathUtils.smoothstep(Math.abs(quartzNoise),.008,.032))*THREE.MathUtils.smoothstep(broad,-.1,.45)*(.3+interior*.7);
             const basalt=THREE.MathUtils.smoothstep(broad,-.35,.4);
+            const ochreBed=THREE.MathUtils.smoothstep(bedWave,.58,.92)*interior*(1-basalt*.55);
             const dust=THREE.MathUtils.smoothstep(rockNoise(p[0]*.6-820,p[1]*.6+140,p[2]*.6)/44,.12,.65)*crust;
-            const light=.30+band*.085+mottling*.035;
+            const light=.26+band*.095+mottling*.038+bedWave*.035;
             colors.push(
-                light*(1-crust*.44)*(1-basalt*.37)+dust*.12+vein*.23,
-                light*.95*(1-crust*.39)*(1-basalt*.24)+dust*.077+vein*.17,
-                light*.91*(1-crust*.31)*(1-basalt*.13)+dust*.031+vein*.085);
+                light*(1-crust*.47)*(1-basalt*.42)+ochreBed*.13+dust*.11+vein*.34+quartz*.18,
+                light*.96*(1-crust*.41)*(1-basalt*.31)+ochreBed*.072+dust*.072+vein*.19+quartz*.19,
+                light*.94*(1-crust*.31)*(1-basalt*.18)+ochreBed*.024+dust*.032+vein*.055+quartz*.21);
             uv.push((p[0]+p[2]*.37)/105,(p[1]+p[2]*.61)/105);
             return id;
         };
@@ -179,11 +187,13 @@ function* buildAsteroidTerrain() {
         yield* smoothRockNormals(geometry,f);geometry.computeBoundingSphere();
         fragments.push({id:f.id,geometry,triangles:indices.length/3});
     }
+    const markers = SHARDBELT_MARKERS;
+    bakeMarkerWallGlow(fragments, markers);
     // The surface is visible well outside the collision field. Retain the
     // original doubles until the tile builder runs, so local offsets round
     // exactly as they did when triangles were emitted inline.
     tileWork = buildCollisionTiles(collisionSources);
-    return {fragments, get obstacles() { return finishCollisionTiles(); },
+    return {fragments, markers, get obstacles() { return finishCollisionTiles(); },
         triangles:fragments.reduce((sum,f)=>sum+f.triangles,0)};
 }
 
@@ -295,13 +305,14 @@ async function prepareSurface(sliceMs) {
 export function createAsteroidTerrain(defer = false) {
     const group=new THREE.Group();group.name='shardbelt-shattered-parent';
     group.position.fromArray(LOCATIONS.shardbelt.position);
-    // Keep warm iron and dust legible against cooler parent rock under Helios.
-    const material=createRockMaterial({color:new THREE.Color(.53,.69,.89),vertexColors:true});
+    // Neutral-cool base preserves warm mineral seams while letting shader
+    // shading drive cool tunnel shadows against warm Helios sunlight.
+    const material=enhanceShardbeltMaterial(createRockMaterial({color:new THREE.Color(.74,.79,.86),vertexColors:true}));
     if (defer && !cached) {
         // Keep the actual terrain material in both shadow warmup passes
         // without allocating a distant field's surfaces and collision trees.
         const empty = new THREE.BufferGeometry();
-        for (const [name, size] of [['position',3], ['normal',3], ['color',3], ['uv',2]])
+        for (const [name, size] of [['position',3], ['normal',3], ['color',3], ['uv',2], ['aLampGlow',1]])
             empty.setAttribute(name, new THREE.Float32BufferAttribute([], size));
         empty.setIndex([]);
         const warmup = new THREE.Mesh(empty, material);
@@ -313,11 +324,16 @@ export function createAsteroidTerrain(defer = false) {
 }
 
 function addTerrainMeshes(group, material) {
-    for (const fragment of getAsteroidTerrain().fragments) {
+    const terrain = getAsteroidTerrain();
+    for (const fragment of terrain.fragments) {
         const mesh = new THREE.Mesh(fragment.geometry, material);
         mesh.name = fragment.id;
         mesh.castShadow = mesh.receiveShadow = true;
         group.add(mesh);
+    }
+    const anchorHost = group.children[0];
+    if (anchorHost && terrain.markers?.length) {
+        for (const detailMesh of createShardbeltMarkerMeshes(terrain.markers)) anchorHost.add(detailMesh);
     }
 }
 

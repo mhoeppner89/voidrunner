@@ -25,6 +25,23 @@ export function arenaLandscape(site) {
     const location=LOCATIONS[site.instanceId];
     let layout;
     switch(site.stage) {
+    case 'open':
+        // Far traffic is attached to Vesper. Keep open space free of solids
+        // and let the normal ahead/flank planner set the encounter distances.
+        layout={anchorId:'vesper',origin:new Vector3(...LOCATIONS.vesper.position).add(new Vector3(16000,10800,15200)),
+            pilot:[0,0,0],aim:[0,0,-1],front:[],flank:[]};
+        break;
+    case 'lane':
+        layout={boxes:[]};
+        for(const z of [35,-490,-1070,-1720,-2450])for(const side of [-1,1])
+            layout.boxes.push({position:[side*310,-16,z],rotation:[0,0,-side*.12],size:[29,196,34],side});
+        break;
+    case 'shell':
+        layout={boxes:[
+            {position:[2230,87,312],rotation:[0,-.3,-.25],size:[56,186,48]},
+            {position:[1825,-87,-492],rotation:[0,.4,.32],size:[68,228,58]},
+        ]};
+        break;
     case 'dawn': layout=azureDawn(location); break;
     case 'comet': layout=keytail(location); break;
     case 'strait': layout=cinderStrait(); break;

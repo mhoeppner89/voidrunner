@@ -1,3 +1,10 @@
+## 0.8.2tv — Arena approaches
+
+- Start the first duel over Vesper, with a distant transfer station and two lines of navigation lights beyond the fight.
+- Fly between abandoned mining rigs at Redwake Belt and follow the lit freight corridor through the iron asteroids of Foundry Lanes.
+- Look for flickering emergency lights, torn plating and coolant vents on the Mourning Line. Two broken ships now frame the entrance to Grave Pocket.
+- Follow amber survey lamps through the mineral bands of Shardbelt. The final battle opens looking over the broken rim toward the frigate and its escorts.
+
 ## 0.8.2tu — Planetary weather
 
 - Watch hurricanes form over Azure, a polar front curl over Vireo and squalls cross Crownlight’s islands. On seven ocean worlds, clouds cast moving shadows and catch the last sunlight above the night side.

@@ -59,10 +59,13 @@ export const ArenaStagingMethods = {
     // Preparation and launch stage the same site. Keep its GPU buffers and
     // triangle queries warm in between, and release them on a change of site.
     setArenaLandscape(site) {
-        if (this.arenaLandscape && this.arenaLandscape.id === site?.instanceId) return;
+        const current = this.arenaLandscape ?? this.arenaBackdrop;
+        if (site && current && current.stage === site.stage && current.id === site.instanceId) return;
         const next = site && arenaLandscape(site);
-        if (next || this.arenaLandscape) {
-            this.arenaLandscape = next;
+        if (next || current) {
+            // Distant traffic must not pin an active field or enter the LAN collision data.
+            this.arenaBackdrop = next?.anchorId ? next : undefined;
+            this.arenaLandscape = next?.anchorId ? undefined : next;
             this.obstacleGridBuiltAt = -Infinity;
             this.fieldRoadmap = undefined;
             this.renderer?.setArenaLandscape?.(next);
@@ -222,8 +225,8 @@ export const ArenaStagingMethods = {
         const startAt = (candidates, clearance) => firstClear(candidates, clearance) ?? candidates[0];
         const add = (point, ...rest) => { if (point) entries.push(entry(point, ...rest)); };
         const center = site.instanceId ? new THREE.Vector3(...LOCATIONS[site.instanceId].position) : new THREE.Vector3();
-        if (this.arenaLandscape) {
-            const layout = this.arenaLandscape;
+        const layout = this.arenaLandscape ?? this.arenaBackdrop;
+        if (layout?.pilot) {
             const at = point => landscapePoint(layout, point);
             position.copy(at(layout.pilot));
             forward.copy(at(layout.aim)).sub(position).normalize();
@@ -290,8 +293,17 @@ export const ArenaStagingMethods = {
         }
         case 'rim': {
             this.setFieldEntryPosition(position, site.instanceId, FORWARD);
-            forward.copy(FORWARD).negate();
-            break;
+            // Look along the broken lip. Check the whole frigate's clearance
+            // before reserving its entry, with the old cover search as fallback.
+            for (const [x,y,z] of [[-225,385,490],[250,420,460],[-360,460,370],[90,560,355],[-150,610,260]]) {
+                const arrival = position.clone().add(new THREE.Vector3(x,y,z));
+                if (!clear(arrival,150) || this.lineBlocked(position,arrival)) continue;
+                add(arrival,'ahead','Contact ahead.');
+                forward.set(x*.78,y*.83,z).normalize();
+                return {position,forward,entries,up:UP};
+            }
+            forward.set(0,.55,1).normalize();
+            return {position,forward,entries,up:UP};
         }
         case 'tunnel': {
             // Inside the bore, a third of the way in. Opponents come head-on from
@@ -316,8 +328,13 @@ export const ArenaStagingMethods = {
             break;
         }
         case 'pocket': {
-            this.setFieldArenaPosition(position, site.instanceId);
-            break;
+            // Back in the gap, nose up and to the right. The dead carrier and
+            // cruiser frame the open water the first contacts arrive in.
+            const spot = firstClear([[0, -60, 620], [0, 0, 420], [0, 0, 220]].map((offset) => center.clone().add(new THREE.Vector3(...offset))), this.playerSpawnClearance() + 40);
+            if (spot) position.copy(spot);
+            else this.setFieldArenaPosition(position, site.instanceId);
+            forward.set(0.33, 0.27, -0.9).normalize();
+            return { position, forward, entries, up: UP };
         }
         case 'bay': {
             // The open end of the carrier's hangar deck, looking down its
@@ -364,7 +381,10 @@ export const ArenaStagingMethods = {
                 }
                 if (best) entries.push(entry(best, sign > 0 ? 'above' : 'below', sign > 0 ? 'Contact coming over the hull.' : 'Contact coming under the hull.'));
             }
-            break;
+            // Dip the nose a little, so the length of the broadside clears
+            // the instruments while the arrivals above it stay in the canopy.
+            forward.set(0.045, -0.045, 1).normalize();
+            return { position, forward, entries, up: UP };
         }
         case 'lane': {
             // One end of the field's cleared lane (local Z), opponents at the
@@ -376,15 +396,11 @@ export const ArenaStagingMethods = {
             break;
         }
         case 'shell': {
-            // Inside the belt's rock shell, flying along it.
-            const radius = LOCATIONS[site.instanceId].radius * 0.91, candidates = [];
-            for (const angle of [0, 0.7, 1.4, 2.1, 2.8, 3.5, 4.2, 4.9]) for (const offset of [0, -220, 220]) {
-                const out = new THREE.Vector3(Math.cos(angle), 0, Math.sin(angle));
-                candidates.push(center.clone().addScaledVector(out, radius + offset));
-            }
-            position.copy(startAt(candidates, this.playerSpawnClearance() + 60));
-            forward.crossVectors(UP, position.clone().sub(center).normalize()).normalize();
-            break;
+            // Look back through the cut between the two salvage rigs.
+            position.copy(center);
+            position.x += 2750;
+            forward.set(-1,-.12,0).normalize();
+            return {position,forward,entries,up:UP};
         }
         case 'sheet': {
             // Above the thin ice ring: they rise through it ahead of and below
@@ -397,7 +413,7 @@ export const ArenaStagingMethods = {
             add(firstClear([ice(2300, -480, 650), ice(2400, -440, 720), ice(2180, -520, 600)]), 'below', 'Contact climbing from under the ring.', false);
             break;
         }
-        default: break; // open: the system origin, facing -Z
+        default: break;
         }
         return { position, forward, entries };
     },
@@ -418,7 +434,7 @@ export const ArenaStagingMethods = {
         const clear = (point) => this.siteSpotClear(site, point, obstacles);
         // Inside a bore the authored entries are the fight; cover elsewhere in
         // the rock would put an opponent in another tunnel or outside.
-        if (site.instanceId && !this.arenaLandscape && site.stage !== 'tunnel' && site.stage !== 'drydock') result.push(...this.siteCoverEntries(site, origin, forward));
+        if (site.instanceId && !this.arenaLandscape?.pilot && site.stage !== 'tunnel' && site.stage !== 'drydock') result.push(...this.siteCoverEntries(site, origin, forward));
         const authored = pose.entries ?? [], all = () => [...authored, ...result];
         // Every site keeps two opening entries and one flank: a plain line
         // ahead and open flanks fill in wherever the terrain offers less.

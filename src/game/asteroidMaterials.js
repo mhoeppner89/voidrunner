@@ -66,7 +66,7 @@ reflectedLight.directSpecular *= rockRim;`);
 // Shardbelt uses vertex paint. The other belts supply their own instance
 // tints, so their mineral colours are applied exactly once. Both use the
 // same two resident maps, even after visiting several different systems.
-export function createRockMaterial({color=0xffffff, metalness=.025, vertexColors=false, fog=true}={}) {
+export function createRockMaterial({color=0xffffff, metalness=.025, vertexColors=false, fog=true, ore}={}) {
     const material=new THREE.MeshStandardMaterial({color, vertexColors, roughness:1, metalness, fog});
     const surface=rockSurfaceMaps();
     material.rockDetailMap=surface.detail;
@@ -74,8 +74,22 @@ export function createRockMaterial({color=0xffffff, metalness=.025, vertexColors
     material.onBeforeCompile=shader=>{
         applyAsteroidLightResponse(shader);
         applyRockSurface(shader,surface);
+        // Reuse the two sampled mineral masks. Broken veins glow through
+        // oxidised iron, with copper catching the backlight on Redwake.
+        if(ore) {
+            shader.uniforms.oreLight={value:new THREE.Color(ore)};
+            shader.fragmentShader=shader.fragmentShader
+                .replace('#include <common>', '#include <common>\nuniform vec3 oreLight;')
+                .replace('#include <opaque_fragment>',`
+float seam=smoothstep(.22,.85,rockStrata.w)*(1.0-rockDetail.w)*smoothstep(.36,.63,rockDetail.x)*mix(.15,1.0,rockWear);
+float grazing=1.0-abs(dot(normal,geometryViewDir));
+float edge=grazing*grazing*smoothstep(.28,.65,rockDetail.x);
+outgoingLight+=oreLight*(seam*1.28+edge*.21);
+outgoingLight=mix(outgoingLight,vec3(.039,.032,.066),.55*smoothstep(530.,3000.,vViewPosition.z));
+#include <opaque_fragment>`);
+        }
     };
-    material.customProgramCacheKey=()=> 'rock-surface-v12';
+    material.customProgramCacheKey=()=> ore ? 'rock-ore' : 'rock-surface-v12';
     return material;
 }
 

@@ -841,6 +841,23 @@ export const generateRegionalAsteroidField = (seed, locationId, arena=false) => 
             landmark,
         });
     }
+    if (arena && locationId === 'redwake-belt') {
+        // Shape a cut through the outer belt. Reuse four landmark slots so
+        // the silhouette, line-of-sight mesh and hull contacts stay identical.
+        const shoulders = [
+            [[2220,-134,410],201,[.94,1.63,.93],[.27,-.32,-.22]],
+            [[1780,154,-577],245,[1.22,1.69,.82],[.19,-.3,.32]],
+            [[1220,-452,-263],197,[1.4,.85,1.03],[.1,.28,.7]],
+            [[755,341,635],179,[.84,1.89,1.28],[.28,.6,-.5]],
+        ];
+        shoulders.forEach(([local,radius,scale,rotation],i)=>Object.assign(nodes[i],{
+            position:add(location.position,local),radius,scale,rotation,shape:i,
+        }));
+        for (const rock of nodes.slice(shoulders.length)) {
+            const [x,y,z] = rock.position.map((v,i)=>v-location.position[i]);
+            if (x>1150 && Math.abs(y)<350 && Math.abs(z)<330) rock.position[2]+=z<0?-530:530;
+        }
+    }
     if (locationId === 'spindle:the-spindle') {
         // The transfer aprons face opposite lobes. Kept as real rock nodes
         // so the dark neck and the pilot's collision surface agree.

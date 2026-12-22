@@ -39,7 +39,8 @@ import {ShipWreckFactory,prepareFighterWreckSurfaces,wreckHullMaterial,wreckInte
 import { FrameTextureUploads, SHADER_WARMUP_TIMEOUT_MS, isAppleTouchDevice, skipHiddenWorldMatrices, markAttributeSpan, configureShaderDiagnostics, prepareSceneTextures, drawWarmupBuffers, finishSubmittedPrograms, compileScenePrograms, prepareLinkedPrograms, prepareRenderScene, freezeStaticTransforms, waitForRenderWork } from './renderWork.js';
 import { DRONE_PORTS } from './droneFlight.js';
 import {cockpitDamageStage} from './cockpitDamage.js';
-import {createGraveyardPlating,prepareGraveyardModel,arrangeGraveyardModel,batchGraveyardModelAsync,clipWreckSections,createCollisionWreck,installWreckDrawRanges} from './graveyardArt.js';
+import {createGraveyardPlating,prepareGraveyardModel,arrangeGraveyardModel,batchGraveyardModelAsync,clipWreckSections,createCollisionWreck,installWreckDrawRanges,finishGraveyardMachinery} from './graveyardArt.js';
+import {createWreckDressing,wreckTime} from './wreckDressing.js';
 import {picketDishTilt} from './picketField.js';
 import {createTurretModel,paintFrigateTurret,TurretBatches} from './turretModels.js';
 import {createFrigateSystems,updateFrigateSystems,setFrigateComponentDamage,frigateEngineFraction} from './frigateComponents.js';
@@ -1793,8 +1794,8 @@ export class SpaceRenderer {
         if (!nodes.length)
             return;
         const style = {
-            'foundry-lanes': { color: 0x96826b, metalness: 0.2, dust: 0xb88a57 },
-            'redwake-belt': { color: 0x854c44, metalness: 0.05, dust: 0x8a3c36 },
+            'foundry-lanes': { color: 0x33394d, ore: 0xff9023, metalness: 0.2, dust: 0xb88a57 },
+            'redwake-belt': { color: 0x502f3c, ore: 0xe65a20, metalness: 0.05, dust: 0x8a3c36 },
             'thunderhead-deck': {},
             'pale-rings': {},
         }[id] ?? (location.bodyKind && {
@@ -1815,7 +1816,7 @@ export class SpaceRenderer {
         } else if (quarry) {
             material = quarry.material;
         } else {
-            material = createRockMaterial({metalness: style.metalness, fog: false});
+            material = createRockMaterial({metalness: style.metalness, fog: false, ore: style.ore});
         }
         const bases = id==='pale-rings' ? getPaleBergMeshes() : getAsteroidBaseMeshes();
         const geometries = bases.map(entry=>entry.geometry);
@@ -2360,6 +2361,7 @@ export class SpaceRenderer {
             grouped.set(key, list);
         }
         const root = this.instanceRoots.get('mourning-line');
+        this.graveyardSheet = {value:null};
         grouped.forEach((pieces, key) => {
             // Sort the batch copy, never the simulation world array.
             pieces.sort((a, b) => Number(Boolean(a.moving)) - Number(Boolean(b.moving)));
@@ -2368,9 +2370,9 @@ export class SpaceRenderer {
             const finishStyle = (() => {
                 switch (finish) {
                     case 'machinery':
-                        return {color:0x69727a,map:metalMap,roughness:.88,metalness:.38};
+                        return {roughness:.86,metalness:.34};
                     case 'structure':
-                        return {color:0x6b8190,map:metalMap,roughness:.9,metalness:.32};
+                        return {roughness:.88,metalness:.32};
                     case 'rust':
                         return { color: 0xb7b9b4, map: rustMap, roughness: 0.92, metalness: 0.48 };
                     case 'route-gold':
@@ -2398,6 +2400,8 @@ export class SpaceRenderer {
                 // reverse face must keep its texture instead of disappearing.
                 side: THREE.DoubleSide,
             });
+            if (finish === 'machinery' || finish === 'structure')
+                finishGraveyardMachinery(material, this.graveyardSheet, kind === 'machinery');
             const mesh = new THREE.InstancedMesh(getGraveyardGeometry(kind), material, pieces.length);
             mesh.matrixAutoUpdate = false; // Instance transforms carry the motion.
             mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -2482,6 +2486,9 @@ export class SpaceRenderer {
         if (!this.graveyardPlating) {
             this.graveyardPlating = createGraveyardPlating();
             this.pixelTextures.add(this.graveyardPlating);
+            this.graveyardSheet.value = this.graveyardPlating;
+            this.graveyardDressing = freezeStaticTransforms(createWreckDressing(center));
+            root.add(this.graveyardDressing);
             for (const config of GRAVEYARD_MODEL_WRECKS) {
                 const wreck = createCollisionWreck(config, center, GRAVEYARD_MODEL_COLLIDERS, this.graveyardPlating);
                 // The first stand-in replaces nothing. It must already stand
@@ -2519,7 +2526,7 @@ export class SpaceRenderer {
     async publishWreckSource(root, center, file, configs, images) {
         const source = await loadGlb(file, images, {packed:fieldModelURL(file) !== file});
         if (this.disposed) { this.disposeObject(source); return; }
-        prepareGraveyardModel(source,this.graveyardPlating);
+        prepareGraveyardModel(source,this.graveyardPlating,file);
         const stage = new THREE.Group(), batches = new Map();
         for (const config of configs) {
             const variant = config.variant ?? 0;
@@ -2670,6 +2677,7 @@ export class SpaceRenderer {
         const root = this.instanceRoots.get('mourning-line');
         const rootVisible = Boolean(root?.visible && this.systemId === 'helios-verge');
         const cam = this.camera.position;
+        wreckTime.value = this.skyTime % 7200;
         for (const wreck of this.graveyardModelMeshes) {
             const dx = wreck.position.x - cam.x;
             const dy = wreck.position.y - cam.y;
@@ -5516,7 +5524,7 @@ export class SpaceRenderer {
             this.arenaScenery=undefined;
         }
         if (!layout) return;
-        const field=this.locationMeshes.get(layout.id);
+        const field=this.locationMeshes.get(layout.anchorId ?? layout.id);
         if (!field) return;
         const root=createArenaScenery(layout);
         if (!root) return;

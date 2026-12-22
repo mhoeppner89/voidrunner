@@ -151,7 +151,7 @@ test('the travel route grid follows the local crater and finds a way past the ce
 });
 
 test('custom Arena scenery stays in four static draws with under 12,000 triangles per site', () => {
-    for (const [,id] of levels) {
+    for (const [,id] of [...levels,[1,'verge-lanes'],[5,'redwake-belt'],[6,'foundry-lanes']]) {
         const layout=arenaLandscape(arenaSite(id));
         const root=createArenaScenery(layout);
         if (!root) {assert.ok(['fork','kiln','dawn'].includes(layout.stage));continue;}
@@ -164,5 +164,34 @@ test('custom Arena scenery stays in four static draws with under 12,000 triangle
         });
         assert.ok(draws<=4 && draws>0,id+' draws '+draws);
         assert.ok(triangles<12000,id+' triangles '+triangles);
+    }
+});
+
+test('Verge stays open, the belt fixtures have matching LAN cover and the finale opens in sight',()=>{
+    for (const seed of [175,718,941]) {
+        const s=world(seed);
+        const verge=s.stageArenaSite('verge-lanes');
+        assert.equal(matchFieldData(s).landscapeSite,undefined);
+        assert.equal(s.activeFieldObstacles().length,0);
+        const first=new Vector3(...s.arenaSiteEntry(0).position).sub(verge.position);
+        assert.deepEqual(first.toArray(),[0,30,-1000]);
+        for (const id of ['redwake-belt','foundry-lanes']) {
+            const pose=s.stageArenaSite(id);
+            const layout=s.arenaLandscape;
+            assert.equal(s.arenaBackdrop,undefined);
+            const host=new MatchField(structuredClone(matchFieldData(s)));
+            for(const box of layout.boxes) {
+                const center=landscapePoint(layout,box.position);
+                for(const scene of [s,host])assert.ok(scene.lineBlocked(pose.position,center),id+' solid rig');
+            }
+            const point=new Vector3(...s.arenaSiteEntry(0).position);
+            assert.equal(s.lineBlocked(pose.position,point),id==='redwake-belt');
+            assert.ok(point.sub(pose.position).normalize().dot(pose.forward)>.8);
+        }
+        const rim=s.stageArenaSite('shardbelt-rim');
+        const arrival=new Vector3(...s.arenaSiteEntry(0).position);
+        assert.ok(s.entryPositionClear(arrival,s.activeFieldObstacles(),140));
+        assert.ok(!s.lineBlocked(rim.position,arrival));
+        assert.ok(arrival.sub(rim.position).normalize().dot(rim.forward)>.97);
     }
 });
