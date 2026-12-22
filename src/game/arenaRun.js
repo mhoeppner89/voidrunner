@@ -120,7 +120,7 @@ export const RUN_ACTS=[
     {...group(novice('mule'),veteran('torsas'),veteran('speedster'),veteran('reaver')),limit:4},
     {...group(veteran('atlas'),veteran('torsas',1),novice('speedster')),limit:4},
     {...group(capital('caravan','veteran'),veteran('speedster'),veteran('speedster'),veteran('speedster')),guard:true,limit:4}]),
-  level("Red Brigid","verge-lanes","Red Brigid launches four Balors. Disable its hangars to stop replacements.",[
+  level("Red Brigid","azure-dawn","Red Brigid launches four Balors. Disable its hangars to stop replacements.",[
     group(veteran('demon'),veteran('maul'),novice('speedster')),
     group(capital('rookery','veteran')),
     {...group(veteran('scrapper'),novice('scrapper')),at:35,hullBelow:.6}],{faction:'pirates',objective:{kind:'destroy',label:'Destroy carrier',done:'Carrier destroyed',failed:'Carrier escaped',clearLaunches:true},launch:{...ROOKERY_LAUNCH,fighter:veteran(ROOKERY_LAUNCH.fighter)}}),
@@ -134,7 +134,7 @@ export const RUN_ACTS=[
     group(veteran('legionary',1),veteran('speedster')),
     group(veteran('andromeda',1),veteran('speedster'),veteran('legionary')),
     group(veteran('andromeda'),veteran('legionary'),veteran('speedster'))]),
-  level("Strike","pale-rings","Protect the Njord until it jumps. Intercept the Thor torpedo bombers.",[
+  level("Strike","keytail-wake","Protect the Njord until it jumps. Intercept the Thor torpedo bombers.",[
     group(bomber('veteran'),veteran('legionary'),veteran('speedster',1)),
     {...group(bomber('ace'),veteran('speedster')),at:40},
     {...group(bomber('veteran'),veteran('legionary'),veteran('legionary',1)),at:80}],{objective:{kind:'defend',label:'Defend Njord',done:'Njord safe',failed:'Njord lost',seconds:150,transport:capital('drover','novice')}}),
@@ -166,7 +166,7 @@ export const RUN_ACTS=[
     group(ace('lancer',1),veteran('talon',0,{screenWing:true}),enemy('picket',{capital:true,role:'capital',tier:'veteran'})),
     group(veteran('lancer',1),ionGuard('vanguard'),veteran('legionary',0,{screenWing:true})),
     group(ace('blade',2),ionGuard('vanguard'),veteran('talon',1))]),
-  level("Heavy metal","pale-rings","Break the fleet screen before the heavy ace pair arrives.",[
+  level("Heavy metal","cinder-strait","Break the fleet screen before the heavy ace pair arrives.",[
     group(batteryAce('blade',2),fleetGuard('vanguard'),fleetGuard('vanguard','capital-shield-generator'),interceptor('talon'),veteran('blade',2),interceptor('vanguard'),
         fleetGuard('blade'),interceptor('talon')),
     group(batteryAce('vanguard',2),fleetGuard('vanguard','capital-shield-generator'),fleetGuard('blade'),interceptor('talon'),veteran('blade',2),interceptor('vanguard')),
@@ -174,7 +174,7 @@ export const RUN_ACTS=[
     {allies:allies('alliance',league,league)}),
  ]},
  {id:'capital',name:'Concord Capital',faction:'concord',waves:[
-  level("Picket","mourning-battleship","The capital picket sends its aces in succession.",[
+  level("Picket","lockwheel","The capital picket sends its aces in succession.",[
     group(batteryAce('vanguard',2),fleetGuard('talon'),veteran('speedster',0,{screenWing:true}),fleetGuard('blade')),
     {...group(capital('picket','veteran'),fleetGuard('lancer','capital-shield-generator'),fleetGuard('vanguard','capital-shield-generator')),at:30},
     group(batteryAce('blade',2),fleetGuard('vanguard','capital-shield-generator'),fleetGuard('talon'),veteran('legionary',0,{screenWing:true}))]),

@@ -128,7 +128,8 @@ test('sites use their terrain on purpose',()=>{
  assert.ok(sheet.arenaStage.entries.filter(e=>e.where==='below').every(e=>e.position[1]<sheet.save.player.position[1]-300),'ring contacts rise from below');
 });
 
-test('Arena Run visits every site and changes site between consecutive waves',()=>{
+test('each of the 25 levels uses a different Arena site',()=>{
+ assert.equal(ARENA_SITE_IDS.length,25);
  assert.equal(RUN_WAVES.length,25);
  for(const wave of RUN_WAVES){assert.ok(ARENA_SITES[wave.site],wave.name);assert.equal(wave.environment,ARENA_SITES[wave.site].environment);}
  assert.deepEqual(new Set(RUN_WAVES.map(w=>w.site)),new Set(ARENA_SITE_IDS));

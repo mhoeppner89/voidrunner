@@ -64,6 +64,9 @@ export function iceSurfaceTexture() {
 export const iceSurfaceFragment=`
     uniform sampler2D minerals;
     uniform vec3 sun;
+    #ifdef RING_FLECK
+        uniform vec3 mistTint,lightTint;
+    #endif
     varying vec3 local,normalWorld,view,rock,slopeU,slopeV;
     varying vec2 grainUv;
     void main() {
@@ -75,6 +78,11 @@ export const iceSurfaceFragment=`
             // Fine frost is a separately filtered layer. Its wavelength on a
             // landmark berg is a few metres, down to centimetres per texel.
             vec4 fine=texture2D(minerals,grainUv*15.3+vec2(.31,.67));
+        #endif
+        #ifdef RING_FLECK
+            // The shared rock tile stores slopes in GB and tone in R.
+            grain=grain.gbra;
+            fine=fine.gbra;
         #endif
         vec2 slopes=(grain.rg-.5)*.81+(fine.rg-.5)*.21;
         vec3 wrinkle=slopeU*slopes.x+slopeV*slopes.y;
@@ -104,6 +112,9 @@ export const iceSurfaceFragment=`
         colour+=vec3(.89,.97,1.)*glint*max(ndl,0.)*(.25+.78*fine.b)*(1.-dust);
         float haze=smoothstep(230.,3200.,length(view))*.73;
         colour=mix(colour,vec3(.145,.245,.31),haze);
+        #ifdef RING_FLECK
+            colour=mix(mistTint,lightTint,frost)*dot(colour,vec3(.29,.55,.16));
+        #endif
         gl_FragColor=vec4(colour,1.);
     }`;
 

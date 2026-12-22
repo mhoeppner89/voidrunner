@@ -1,5 +1,6 @@
 import { Euler,Quaternion,Vector3 } from '../../../vendor/three.module.min.js';
 import { LOCATIONS,sunPositionForSystem } from '../data.js';
+import { azureDawn, keytail, cinderStrait, lockwheel } from './orbitalSites.js';
 import { ternBasin } from './ternBasin.js';
 import { breakerYard } from './breakerYard.js';
 import { shatteredArray } from './shatteredArray.js';
@@ -24,6 +25,10 @@ export function arenaLandscape(site) {
     const location=LOCATIONS[site.instanceId];
     let layout;
     switch(site.stage) {
+    case 'dawn': layout=azureDawn(location); break;
+    case 'comet': layout=keytail(location); break;
+    case 'strait': layout=cinderStrait(); break;
+    case 'wheel': layout=lockwheel(); break;
     case 'array':
         layout=shatteredArray();
         break;
@@ -51,6 +56,6 @@ export function arenaLandscape(site) {
     layout.rotation ??= new Quaternion().setFromEuler(new Euler(0,layout.yaw??0,0));
     layout.origin ??= new Vector3(...location.position);
     layout.obstacles=layout.boxes?.map((box,i)=>solid(layout,box,i))??[];
-    if(layout.globe)layout.obstacles.push(...layout.tiles,layout.globe);
+    if(layout.globe)layout.obstacles.push(...(layout.tiles??[]),layout.globe);
     return layout;
 }

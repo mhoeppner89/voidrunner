@@ -255,11 +255,80 @@ function breakerScenery(group,layout) {
     batch.finish(hullPlateMap());
 }
 
+// Merge the actual prism faces into a single draw. The pale seams follow the
+// fracture planes, with different mineral colours in the two systems.
+function iceField(group,layout) {
+    const positions=[],colors=[],tint=new T.Color(),point=new T.Vector3(),q=new T.Quaternion();
+    const rng=seededRandom(layout.id),dust=layout.stage==='strait';
+    const palette=dust?[0x713731,0x563444,0xffaf66,0xbb6050]:[0x387187,0x538da3,0xe5fbff,0xb6ccd7];
+    for(const box of layout.boxes) {
+        q.setFromEuler(new T.Euler(...box.rotation));
+        const base=rng()<.5?0:1, offset=new T.Vector3(...box.position);
+        for(let i=0;i<box.indices.length;i+=3) {
+            const face=Math.floor(i/6);
+            const band=face>=14?3:face%7===2?2:face<7?base:1-base;
+            tint.setHex(palette[band]).multiplyScalar(.7+rng()*.55);
+            for(let k=0;k<3;k++) {
+                point.fromArray(box.vertices,box.indices[i+k]*3).applyQuaternion(q).add(offset);
+                positions.push(point.x,point.y,point.z);
+                colors.push(tint.r,tint.g,tint.b);
+            }
+        }
+    }
+    const geometry=new T.BufferGeometry();
+    geometry.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+    geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+    geometry.computeVertexNormals();
+    const material=new T.MeshStandardMaterial({vertexColors:true,roughness:.39,metalness:.18,fog:false});
+    material.onBeforeCompile=shader=>{
+        shader.uniforms.fractures={value:rockSurfaceMaps().detail};
+        shader.vertexShader='varying vec3 shardPoint;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+            '#include <begin_vertex>\n shardPoint=position;');
+        shader.fragmentShader='varying vec3 shardPoint; uniform sampler2D fractures;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
+            vec4 fleck=texture2D(fractures,(shardPoint.xy+shardPoint.z*vec2(.51,-.74))/156.);
+            float crack=smoothstep(.35,.7,fleck.a);
+            diffuseColor.rgb*=.55+.87*fleck.r+.58*(fleck.g-fleck.b);
+            diffuseColor.rgb+=vec3(.26,.17,.12)*crack;`);
+    };
+    group.add(new T.Mesh(geometry,material));
+}
+
+function prisonWheel(group,layout) {
+    const batch=fittings(group);
+    for(const [index,box] of layout.boxes.entries()) {
+        const part=batch.part(box),[w,h,d]=box.size;
+        if(box.kind==='cell'){
+            part([0,0,0],[w,h,d*.84],0x38435b);
+            for(const sign of [-1,1]){
+                const z=sign*d*.46;
+                part([0,0,z],[w*.93,h*.93,14],index%4?0x97a4ad:0xbf501d);
+                part([0,0,z+sign*7],[82,103,3],0x242439);
+                for(let j=0;j<6;j++){
+                    const y=-40+16*j;
+                    part([0,y,z+sign*9],[64,5,2],(index+j)%5?0xff932d:0x9fe0fa,true);
+                }
+                part([sign*60,0,0],[4,133,18],0xe05a2a);
+                part([sign*62,0,0],[3,86,5],0xff200b,true);
+            }
+        } else {
+            part([0,0,0],box.size,0x4b5565);
+            for(const sign of [-1,1]){
+                part([0,sign*h*.44,0],[w,6,d],0xd79857);
+                part([sign*w*.5,0,0],[3,8,d*.87],0xff5020,true);
+                part([0,0,sign*d*.46],[w*.97,h*.97,d*.08],0xad3f17);
+            }
+        }
+    }
+    batch.finish(hullPlateMap());
+}
+
 export function createArenaScenery(layout) {
     if (layout.stage==='array') return createShatteredArray(layout);
     const group=new T.Group();
     group.name=layout.id+'-arena';
     if (layout.stage==='basin') lunarStation(group,layout);
+    else if (layout.stage==='comet'||layout.stage==='strait') iceField(group,layout);
+    else if (layout.stage==='wheel') prisonWheel(group,layout);
     else if (layout.stage==='yard') breakerScenery(group,layout);
     else return;
     return group;

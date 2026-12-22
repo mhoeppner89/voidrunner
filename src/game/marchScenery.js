@@ -33,6 +33,7 @@ const localColors = {
     'bulwark:ward':[0x455d6b,0xd1cbad], 'keelworks:tenon':[0x25252b,0xb0a79b],
     'spindle:fallow':[0x775c4e,0xd9bd8b], 'wardline:brindle':[0x1b4354,0x707c68],
     'wardline:vigil':[0x2b272b,0x795046], 'serein:serein':[0x806456,0xd2b294],
+    'latchkey:keytail':[0x172137,0x829398],
     'ash-register:cauter':[0x342f36,0xbc603c], 'crownlight:crownlight':[0x20516c,0xa8ac7a],
     'crownlight:porcelain':[0x7b7771,0xe7ddd0],
     'thalassa:gale': [0x362f32, 0x8c7766], 'thalassa:eider': [0x8a634d, 0xe2cb9f],
@@ -63,7 +64,7 @@ function* portraitMap(location) {
 
 // Smaller worlds. Sample the surface as a sphere in three dimensions. Craters remain round
 // at the poles and neither the bands nor the land break at the UV seam.
-function* reliefMap(location, width = 320) {
+function* reliefMap(location, width = location.bodyKind==='comet'?640:448) {
     const height=width/2, grid=new Uint8Array(32768);
     let state=hashString(location.id);
     for(let i=0;i<grid.length;i++){
@@ -78,11 +79,16 @@ function* reliefMap(location, width = 320) {
         return (row(iy,iz)*(1-fy)+row(iy+1,iz)*fy)*(1-fz)
              + (row(iy,iz+1)*(1-fy)+row(iy+1,iz+1)*fy)*fz;
     };
-    const canvas=document.createElement('canvas');
-    canvas.width=width;canvas.height=height;
-    const context=canvas.getContext('2d'), pixels=context.createImageData(width,height);
+    const pixels=new Uint8ClampedArray(width*height*4), heights=new Float32Array(width*height);
     const kind=location.bodyKind;
     const [low,high]=(localColors[location.id]??surfaceColors[kind]??surfaceColors.rocky).map(rgb);
+    const comet=kind==='comet';
+    const ice=kind==='ice-planet'||kind==='ice-moon';
+    // Unnamed highlands take their mineral colour from the survey seed.
+    if(!localColors[location.id]){
+        const warm=(grid[500]/255-.5)*43;
+        high[0]+=warm; high[2]-=warm; low[0]+=warm*.52; low[2]-=warm*.52;
+    }
     const archipelago=location.id==='crownlight:crownlight';
     const ocean=kind==='ocean'||kind==='temperate'&&location.id!=='serein:serein';
     const scar=location.id==='anvil:callus'||location.id==='crownlight:porcelain';
@@ -97,9 +103,10 @@ function* reliefMap(location, width = 320) {
     const saltFlat=location.id==='saltvault:saltern';
     const stripe=location.id==='hushstep:hush';
     const scars=[];
-    if(!ocean)for(let i=0;i<20;i++){
+    const craterCount=comet?20:ice?34:55+grid[400]%49;
+    if(!ocean)for(let i=0;i<craterCount;i++){
         const latitude=(grid[i*3]/255-.5)*Math.PI,longitude=grid[i*3+1]*Math.PI/128;
-        const angularRadius=.04+grid[i*3+2]/1200;
+        const angularRadius=i<20?.04+grid[i*3+2]/1200:.022+.058*(grid[i*3+2]/255)**2;
         scars.push([Math.cos(latitude)*Math.cos(longitude),Math.sin(latitude),Math.cos(latitude)*Math.sin(longitude),1-Math.cos(angularRadius)]);
     }
     if(range) for(let n=-3;n<=3;n++){
@@ -117,12 +124,17 @@ function* reliefMap(location, width = 320) {
     const cloudColor=plankton?[101,182,212]:[218,232,229];
     for(let y=0;y<height;y++){
         const v=y/(height-1), horizontal=Math.sin(v*Math.PI), py=Math.cos(v*Math.PI);
+        // Discard entire latitude rows outside each bowl before sampling.
+        const rowScars=scars.filter(([cx,cy,cz,rad])=>py*cy+horizontal*Math.hypot(cx,cz)>1-1.5*rad);
         for(let x=0;x<width;x++){
             const px=-horizontal*cosLon[x],pz=horizontal*sinLon[x];
             const broad=noise(px*3+8,py*3+1,pz*3+6);
             const mid=noise(px*9+broad,py*9+2,pz*9+3);
             const grain=noise(px*29+mid,py*29+broad,pz*29+1);
-            let relief=broad*.49+mid*.35+grain*.16,cloud=0;
+            const grit=noise(px*62+grain,py*62+mid,pz*62+grain);
+            const ridge=1-Math.abs(grain*2-1);
+            let relief=broad*.49+mid*.35+grain*.16,cloud=0,mask=0;
+            let elevation=0;
             if(ocean){
                 if(archipelago){
                     const belt=Math.abs(py-.38*Math.sin(x/width*4*Math.PI));
@@ -133,18 +145,36 @@ function* reliefMap(location, width = 320) {
                     const eye=Math.hypot(px-.37,pz-.26)+.06*(grain-.5);
                     if(py>0)cloud=Math.max(cloud*smooth(clamp01((eye-.10)/.05)),.88*clamp01(1-Math.abs(eye-.19)/.09));
                 }
+                mask=cloud;
+                cloud=0;
                 if(plankton){
                     const flat=.48*Math.sin(x/width*4*Math.PI)+.10*(mid-.5);
-                    cloud=Math.max(cloud*.50,.60*clamp01(1-Math.abs(py-flat)/.05)*(.5+.5*grain));
+                    mask*=.55;
+                    cloud=.77*clamp01(1-Math.abs(py-flat)/.05)*(.5+.5*grain);
                 }
                 if(iceCap)cloud=Math.max(cloud,smooth(clamp01((Math.abs(py)-.74+.06*(mid-.5))*17)));
+                elevation=relief*(.15+.38*ridge+.22*grit)+cloud*.1;
             }else{
-                for(const [cx,cy,cz,rad] of scars){
+                for(const [cx,cy,cz,rad] of rowScars){
                     const d=(1-px*cx-py*cy-pz*cz)/rad;
                     if(d<1.5){
                         const floor=1-smooth(clamp01(d/.85)),rim=Math.max(0,1-Math.abs(d-.92)*3);
-                        relief+=.24*rim-.28*floor;
+                        const peak=rad>.006?.14*clamp01(1-d*18):0;
+                        relief+=.24*rim-.28*floor+peak;
                     }
+                }
+                if(ice){
+                    const line=Math.abs(mid-.5+.13*(grain-.5)+.035*(grit-.5));
+                    const fault=clamp01(1-line*31), lip=clamp01(1-Math.abs(line-.048)*44);
+                    relief+=.13*lip-.45*fault;
+                }
+                if(comet){
+                    const pits=noise(px*74+mid,py*74+grain,pz*74);
+                    const frost=grain*.35+pits*.23+mid*.28+broad*.14;
+                    const rift=Math.abs(py-.27*px+.23*pz+.35*mid+.15*grain);
+                    relief=clamp01((relief-.5)*2.1+.19+(pits-.5)*.51);
+                    relief*=smooth(clamp01(rift*11));
+                    cloud=.87*smooth(clamp01((frost-.55)*7.5))+.1*grain;
                 }
                 if(location.id==='dovetail:clinker'){
                     const seam=.22*sinLon[x]+.10*cosLon[x]*sinLon[x]+.085*(mid-.5)+.035*(grain-.5);
@@ -159,7 +189,7 @@ function* reliefMap(location, width = 320) {
                 if(fractures){
                     const seam=Math.abs(pz-.31*px-.3*Math.sin(px*6)-.22*(mid-.5));
                     const fork=Math.abs(pz+.42*px+.2*Math.sin(px*8)+.11*(mid-.5));
-                    relief+=.37-.52*clamp01(1-Math.min(seam,fork*1.7)/.06);
+                    relief+=.11-.52*clamp01(1-Math.min(seam,fork*1.7)/.06);
                 }
                 if(dustFront)relief+=.25*Math.sin(pz*27+px*3+.5*mid)*smooth(clamp01(py+.2));
                 if(polar)cloud=smooth(clamp01((Math.abs(py)-.68+.09*(mid-.5))*12));
@@ -179,22 +209,57 @@ function* reliefMap(location, width = 320) {
                 if(basalt){
                     const molten=smooth(clamp01((mid*.7+broad*.3-.44)*7));
                     const sunFace=(location.id==='argent:brand'||location.id==='ember-drift:ferrum')?clamp01(.48+px*.46+pz*.34):1;
-                    relief=.16+.8*molten*sunFace+.12*(grain-.5);
+                    const vein=clamp01(1-Math.abs(mid*.66+broad*.34+.09*(grain-.5)+.04*(grit-.5)-.55)*39);
+                    mask=vein*sunFace*(.5+.5*grit);
+                    relief=.10+.72*molten*sunFace+.21*(grain-.5)+.38*mask;
                 }
                 if(basin){
                     const d=(1-px*basin[0]-py*basin[1]-pz*basin[2])/basin[3];
                     if(scar)relief+=.21*(1-smooth(clamp01(d/.75)))+.18*Math.max(0,Math.cos(d*19))*(1-smooth(clamp01(d)));
                     relief+=.43*Math.max(0,1-Math.abs(d-.89)*4)-.48*(1-smooth(clamp01((d-.48)/.36)));
                 }
+                const uplift=clamp01((mid-.28)*2.8);
+                if(!comet)relief+=(grit-.5)*.11+uplift*(ridge-.6)*.14;
+                elevation=relief+uplift*(ridge*.18+grit*.12)+cloud*.08;
+                if(!basalt)mask=comet?cloud:clamp01(relief+.22*cloud);
             }
             const n=(y*width+x)*4,tone=clamp01(relief);
-            for(let c=0;c<3;c++)pixels.data[n+c]=(low[c]+(high[c]-low[c])*tone)*(1-cloud)+cloudColor[c]*cloud;
-            pixels.data[n+3]=255;
+            const shelf=ocean?4*tone*(1-tone):0;
+            for(let c=0;c<3;c++){
+                const base=low[c]+(high[c]-low[c])*tone+shelf*(c===0?-8:35);
+                pixels[n+c]=base*(1-cloud)+cloudColor[c]*cloud;
+            }
+            pixels[n+3]=255*mask;
+            heights[n/4]=elevation;
         }
-        if((y&7)===7)yield;
+        if((y&3)===3)yield;
     }
-    context.putImageData(pixels,0,0);
-    const map=new THREE.CanvasTexture(canvas);
+    // Project the system's light onto the local east/north axes. East-west
+    // texel spacing shrinks toward the poles. The first and last rows are
+    // single points and must never carry a longitude-dependent gradient.
+    const sun=new THREE.Vector3(...sunPositionForSystem(location.systemId)).normalize();
+    // On starless Hearth use a weak, oblique fill for the relief alone.
+    if(!sun.lengthSq())sun.set(.34,.22,-.28);
+    for(let y=1;y<height-1;y++){
+        const angle=y*Math.PI/(height-1), h=Math.sin(angle), py=Math.cos(angle);
+        const strength=Math.min(1,h*6)*(ocean?.78:1.04);
+        for(let x=0;x<width;x++){
+            const i=y*width+x;
+            const east=sun.x*sinLon[x]+sun.z*cosLon[x];
+            const north=(sun.x*cosLon[x]-sun.z*sinLon[x])*py+sun.y*h;
+            const dx=heights[x===width-1?i+1-width:i+1]-heights[x?i-1:i+width-1];
+            const dy=heights[i+width]-heights[i-width];
+            const slope=dy*north-dx*east/Math.max(.24,h);
+            const light=1+strength*Math.max(-.49,Math.min(.4,slope));
+            for(let c=0;c<3;c++)pixels[i*4+c]*=light;
+        }
+        if((y&15)===15)yield;
+    }
+    const map=new THREE.DataTexture(new Uint8Array(pixels.buffer),width,height);
+    map.userData.terrain=ocean?'water':basalt?'lava':ice||comet?'ice':'rock';
+    map.flipY=true;
+    map.minFilter=THREE.LinearMipmapLinearFilter;map.magFilter=THREE.LinearFilter;
+    map.generateMipmaps=true;map.anisotropy=2;map.needsUpdate=true;
     map.wrapS=THREE.RepeatWrapping;map.colorSpace=THREE.SRGBColorSpace;
     return map;
 }
@@ -260,41 +325,6 @@ export class ChartedSurface {
         body.material.needsUpdate=true;
         return true;
     }
-}
-
-export function createRingPlane(host, field, sunPosition) {
-    const outer = field.ringOuterRadius ?? host.radius*2.2;
-    const inner = host.radius*1.24, radialSteps=84;
-    const geometry=new THREE.RingGeometry(inner,outer,128,radialSteps), colors=[];
-    const p=geometry.attributes.position;
-    const spoke=new THREE.Vector3().fromArray(field.position).sub(new THREE.Vector3().fromArray(host.position)).normalize();
-    const normal=new THREE.Vector3(0,1,0).addScaledVector(spoke,-spoke.y).normalize();
-    const orientation=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,1),normal);
-    const sunward=sunPosition&&new THREE.Vector3(...sunPosition).sub(new THREE.Vector3(...host.position)).normalize();
-    const shadow=sunward&&(host.id==='ringflame:crucible'||host.id==='pale-ring:cantle');
-    const point=new THREE.Vector3(), red=host.id==='ringflame:crucible';
-    for(let i=0;i<p.count;i++){
-        const u=(Math.hypot(p.getX(i),p.getY(i))-inner)/(outer-inner);
-        const bright=.77+.11*Math.sin(u*46)+.09*Math.sin(u*123);
-        const gap=field.id==='braidwater:the-braids'
-            ? (.49+.39*Math.cos(u*2*Math.PI)) : u>.61&&u<.655?.20:1;
-        let illuminated=bright*gap;
-        if(shadow){
-            point.fromBufferAttribute(p,i).applyQuaternion(orientation);
-            const along=point.dot(sunward);
-            if(along<0){
-                const across=Math.sqrt(Math.max(0,point.lengthSq()-along*along))/host.radius;
-                illuminated*=.23+.77*smooth(clamp01((across-.88)/.22));
-            }
-        }
-        colors.push(illuminated,illuminated*(red?.66:.87),illuminated*(red?.49:.7));
-    }
-    geometry.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
-    const ring=new THREE.Mesh(geometry,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.68,side:THREE.DoubleSide,depthWrite:false,fog:false}));
-    // Keep the navigable arc in the ring plane.
-    ring.quaternion.copy(orientation);
-    ring.name=field.name;ring.raycast=()=>{};
-    return ring;
 }
 
 export function createCometTail(location,sunPosition) {

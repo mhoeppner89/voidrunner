@@ -22,6 +22,10 @@
 //   kiln      through the missing side of a volcanic caldera
 //   yard      inside the partly dismantled hull at Breaker's Arc
 //   array     through a ruptured solar collector in orbit over Cowl
+//   dawn      open carrier battle above Azure's morning coastline
+//   comet     escort lane beside Keytail's nucleus and ice fan
+//   strait    through the shoals in Crucible's rings
+//   wheel     through the missing hub of a prison centrifuge
 export const ARENA_SITES = Object.freeze({
     'the-veil': Object.freeze({name:'The Veil', place:'Sidereal', systemId:'sidereal', environment:'open', stage:'veil', navId:'sidereal:the-veil',
         tip:'Gas limits radar to 600 and doubles lock time. The beacon marks clear space. Energy fire charges the sheets. Cross the gaps or leave on the hiss.'}),
@@ -55,6 +59,18 @@ export const ARENA_SITES = Object.freeze({
         tip:'The floodlights expose ships. Use the plated galleries for cover or lose a pursuer in the dark ribs.'}),
     'pale-rings': Object.freeze({ name: 'Pale Rings', place: 'Pale Ring', systemId: 'pale-ring', environment: 'asteroid-field', instanceId: 'pale-rings', stage: 'sheet',
         tip: 'Above a thin ice ring. They rise through the ice below you.' }),
+    'azure-dawn': Object.freeze({ name: 'Azure Dawn', place: 'Helios Verge', systemId: 'helios-verge', environment: 'open', instanceId: 'azure', stage: 'dawn',
+        contact: 'Contact over the coast.', reinforcement: 'Contacts off the morning limb.',
+        tip: 'Keep the horizon in sight. The carrier has a clear launch lane above the clouds.' }),
+    'keytail-wake': Object.freeze({ name: 'Keytail Wake', place: 'Latchkey', systemId: 'latchkey', environment: 'asteroid-field', instanceId: 'latchkey:keytail', stage: 'comet',
+        contact: 'Bombers off the comet.', reinforcement: 'Contacts in the dust tail.',
+        tip: 'Stay on the open side of the comet. The nucleus can hide an incoming bomber.' }),
+    'cinder-strait': Object.freeze({ name: 'Cinder Strait', place: 'Ringflame', systemId: 'ringflame', environment: 'asteroid-field', instanceId: 'ringflame:crucible-rings', stage: 'strait',
+        contact: 'Fleet crossing the rings.', reinforcement: 'Contacts below the ring plane.',
+        tip: 'The middle lane is clear. Cut through the shards on either side to break pursuit.' }),
+    'lockwheel': Object.freeze({ name: 'Lockwheel', place: 'Ironlock', systemId: 'ironlock', environment: 'debris-field', instanceId: 'ironlock:outer-debris-belt', stage: 'wheel',
+        contact: 'Picket beyond the hub.', reinforcement: 'Contacts off the cell blocks.',
+        tip: 'Fly through the empty hub of the prison wheel. The broken rim opens to starboard.' }),
     'shattered-array': Object.freeze({ name: 'Shattered Array', place: 'Farwatch', systemId: 'farwatch', environment: 'debris-field', instanceId: 'farwatch:dead-transit', stage: 'array',
         contact: 'Contacts beyond the mirrors.', reinforcement: 'Contact off the array.',
         tip: 'The broken collector is open through the middle. Bank behind a mirror to break line of sight.' }),

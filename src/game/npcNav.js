@@ -601,6 +601,7 @@ const ensureRouteGrid = (session) => {
             for (let z=0,k=0;z<nz;z++) for (let y=0;y<ny;y++) for (let x=0;x<nx;x++,k++) {
                 point.set(minX+(x+.5)*cell,minY+(y+.5)*cell,minZ+(z+.5)*cell);
                 if (point.distanceToSquared(o)<r*r) { blocked[k]=1; continue; }
+                if (!basin.tiles) continue;
                 point.sub(basin.origin).applyQuaternion(basin.inverse);
                 if (point.y<basinHeight(basin,point.x,point.z)+ROUTE_MARK_MARGIN) blocked[k]=1;
             }

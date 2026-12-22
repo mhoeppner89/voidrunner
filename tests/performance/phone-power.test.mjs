@@ -277,7 +277,7 @@ test('Apple fades the distant sheet into its depth-clipped volume and culls out-
     r.qualityMode='high';let calls=0;r.renderer={toneMappingExposure:1,setRenderTarget(){},render(){calls++;}};
     r.ringParticles={update(){return false;}};r.isIOS=true;r.ringAttachment={target:{}};
     let paleQuality;
-    r.paleRing={parent:{visible:true},userData:{update:(cam,time,quality)=>{paleQuality=quality;}}};
+    r.orbitalRing={parent:{visible:true},userData:{update:(cam,time,quality)=>{paleQuality=quality;}}};
     surface.material.uniforms.uPlaneWeight={value:1};r.azureRingSurface=surface;
     r.camera.lookAt(0,0,2000);r.render();assert.equal(paleQuality,'high','Cantle receives the selected phone quality');assert.equal(calls,5,'scene, three bloom passes and composite only');
     calls=0;r.camera.lookAt(0,0,0);r.render();assert.equal(calls,5,'distant ring uses only the sheet');assert.equal(surface.visible,true);

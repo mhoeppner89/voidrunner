@@ -398,7 +398,7 @@ export class FieldCollision {
     }
     entryPositionClear(position, obstacles, clearance = this.playerSpawnClearance(), includesTerrain = obstacles.at(-1)?.terrain) {
         const basin = this.arenaLandscape;
-        if (basin?.globe) {
+        if (basin?.tiles) {
             // The crust is a thin triangle sheet. Points below it, even those
             // deeper than the closest tile's bounds, cannot be spawn points.
             const p=(this.basinPoint ??= new THREE.Vector3()).copy(position).sub(basin.origin).applyQuaternion(basin.inverse);

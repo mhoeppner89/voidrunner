@@ -26,11 +26,11 @@ function settlementMap() {
     return texture;
 }
 
-// Fine cloud edges for low passes. The tile repeats without a seam and its
-// mips settle on the mean, so it costs nothing visible from orbit.
+// One shared tile adds small ridges and cloud edges on low passes.
+// Mip filtering fades both to neutral from orbit.
 function cloudGrainMap() {
     const size=128, sum=new Float32Array(size*size), random=seededRandom('cloud-grain');
-    for(let cells=4,weight=1;cells<=32;cells*=2,weight*=.62){
+    for(let cells=4,weight=1;cells<=64;cells*=2,weight*=.62){
         const lattice=Float32Array.from({length:cells*cells},()=>(random()-.5)*weight);
         for(let y=0;y<size;y++)for(let x=0;x<size;x++){
             const px=x*cells/size, py=y*cells/size, ix=Math.floor(px), iy=Math.floor(py);
@@ -39,7 +39,18 @@ function cloudGrainMap() {
             sum[y*size+x]+=(lattice[y0+ix]*(1-fx)+lattice[y0+x1]*fx)*(1-fy)+(lattice[y1+ix]*(1-fx)+lattice[y1+x1]*fx)*fy;
         }
     }
-    const texture=new THREE.DataTexture(Uint8Array.from(sum,v=>Math.max(0,Math.min(255,128+v*150))),size,size,THREE.RedFormat);
+    // Two signed gradients of ridged noise in the same repeating tile.
+    // The solar direction projects them onto mountains and cloud tops.
+    const texels=new Uint8ClampedArray(sum.length*4);
+    const crest=(x,y)=>Math.abs(sum[(x+size)%size+size*((y+size)%size)]);
+    for(let i=0;i<sum.length;i++){
+        const x=i%size,y=Math.floor(i/size);
+        texels[4*i]=128+sum[i]*150;
+        texels[4*i+1]=128+770*(crest(x+1,y)-crest(x-1,y));
+        texels[4*i+2]=128+770*(crest(x,y+1)-crest(x,y-1));
+        texels[4*i+3]=255;
+    }
+    const texture=new THREE.DataTexture(new Uint8Array(texels.buffer),size,size);
     texture.wrapS=texture.wrapT=THREE.RepeatWrapping;
     texture.generateMipmaps=true;
     texture.minFilter=THREE.LinearMipmapLinearFilter;
@@ -68,30 +79,50 @@ export function lightWorld(material,id,direction,owner){
     const sun=new THREE.Vector3(...direction).normalize();
     // An empty sampler reads as clear sky until the mask has streamed.
     if(sky)material.cloudMap={value:null};
+    // These maps hold signed, prelit relief. Until streaming completes,
+    // the canvas fallback still uses Three's ordinary bump mapping.
+    const landforms=()=>Boolean(cities && material.bumpMap?.name===id+'-height');
     const fineRelief=()=>material.map?.userData?.portraitDetail;
+    const terrainType=()=>id==='blackglass'&&material.map?'rock':material.map?.userData?.terrain;
     material.customProgramCacheKey=()=>(cities?'settled-world':'world-terminator')+(sky?'-weather':'')
-        +(material.ringShadow?'-ring':'')+(fineRelief()?'-portrait':'');
+        +(material.ringShadow?'-ring':'')+(fineRelief()?'-portrait':'')+(landforms()?'-slopes':'')
+        +(terrainType()?terrainType()==='water'?'-coast':'-terrain':'');
     material.onBeforeCompile=shader=>{
-        const ring=material.ringShadow;
+        const ring=material.ringShadow, slopes=landforms(), terrain=terrainType();
+        const water=terrain==='water', air=sky||water;
+        if(terrain)shader.uniforms.surfaceProfile={value:new THREE.Vector3(
+            terrain==='ice'?1:0,terrain==='lava'?1:0,id==='lumen:lumen'?1:0)};
         shader.uniforms.worldSun={value:sun};
         // Use the smooth sphere, never the relief normals, for the horizon.
         shader.vertexShader='uniform vec3 worldSun; varying float vAltitude;\n'+shader.vertexShader
             .replace('#include <begin_vertex>',`#include <begin_vertex>
                 vAltitude=dot(normalize(mat3(modelMatrix)*normal),worldSun);
-                ${sky?`// Texture offset from the ground to the cloud between it and the sun.
+                ${cities||terrain?`// Components of sunlight in the tangent frame.
                 float parallel=max(.25,length(normal.xz));
                 vec3 east=vec3(normal.z,0.,-normal.x)/parallel;
                 vec3 north=vec3(-normal.x*normal.y,parallel*parallel,-normal.z*normal.y)/parallel;
-                vCloudSlip=.024/(max(vAltitude,0.)+.32)*
-                    vec2(dot(worldSun,east)/(6.2831853*parallel),dot(worldSun,north)/3.1415927);`:''}
+                vTerrainSun=vec2(dot(worldSun,east),dot(worldSun,north));
+                ${air?`vec3 viewRay=normalize(cameraPosition-(modelMatrix*vec4(position,1.)).xyz);
+                float mu=max(0.,dot(normal,viewRay));
+                // Intersect a cloud layer at 1.012 radii. Rationalizing the
+                // quadratic avoids subtracting two nearly equal distances.
+                float h=.024144;
+                float sv=max(0.,vAltitude);
+                vec2 scale=vec2(1./(6.2831853*parallel),1./3.1415927)*h;
+                vViewSlip=scale*vec2(dot(viewRay,east),dot(viewRay,north))/(sqrt(mu*mu+h)+mu);
+                vCloudSlip=scale*vTerrainSun/(sqrt(sv*sv+h)+sv);`:''}`:''}
                 ${ring?`// Sun ray from this point to the ring plane, in planet radii. The hit is
                 // linear in position, so interpolation stays on the plane.
                 float toRing=-dot(normal,ringNormal)/dot(worldSun,ringNormal);
                 vRingHit=vec4(normal+worldSun*toRing,toRing);`:''}`);
+        if(cities||terrain){
+            shader.vertexShader='varying vec2 vTerrainSun;\n'+shader.vertexShader;
+            shader.uniforms.cloudGrain={value:owner.cloudGrain??=cloudGrainMap()};
+        }
+        if(air)shader.vertexShader='varying vec2 vCloudSlip,vViewSlip;\n'+shader.vertexShader;
         if(sky){
-            shader.vertexShader='varying vec2 vCloudSlip;\n'+shader.vertexShader;
             Object.assign(shader.uniforms,{
-                clouds:material.cloudMap,cloudGrain:{value:owner.cloudGrain??=cloudGrainMap()},
+                clouds:material.cloudMap,
                 cloudDrift:owner.cloudDrift??={value:0},weather:{value:new THREE.Vector4(...sky)},
             });
         }
@@ -104,27 +135,70 @@ export function lightWorld(material,id,direction,owner){
             shader.uniforms.townProfile={value:new THREE.Vector2(...cities)};
         }
         shader.fragmentShader='varying float vAltitude;\n'+(cities?'uniform sampler2D towns; uniform vec2 townProfile;\n':'')
-            +(sky?'uniform sampler2D clouds,cloudGrain; uniform float cloudDrift; uniform vec4 weather; varying vec2 vCloudSlip;\n':'')
+            +(cities||terrain?'uniform sampler2D cloudGrain; varying vec2 vTerrainSun;\n':'')
+            +(terrain?'uniform vec3 surfaceProfile;\n':'')
+            +(water?'varying vec2 vCloudSlip,vViewSlip;\n':'')
+            +(sky?'uniform sampler2D clouds; uniform float cloudDrift; uniform vec4 weather; varying vec2 vCloudSlip,vViewSlip;\n':'')
             +(ring?'uniform sampler2D ringMap; uniform vec2 ringSpan; varying vec4 vRingHit;\n':'')+shader.fragmentShader
             .replace('#include <map_fragment>',`#include <map_fragment>
+                ${terrain?`// The same alpha channel stores frost, topography, heat
+                // or an elevated cloud deck, depending on the surface.
+                float feature=diffuseColor.a;
+                diffuseColor.a=1.;
+                // Low frequency displacement keeps the fine ridges from
+                // repeating in rows without stretching them at crater rims.
+                vec3 strata=texture2D(cloudGrain,vMapUv*vec2(13.,7.)).rgb-.5;
+                vec2 detailUv=vMapUv*vec2(83.,42.)+vec2(strata.r,-strata.r)*.21;
+                vec3 grit=texture2D(cloudGrain,detailUv).rgb-.5;
+                float polarFade=smoothstep(0.,.04,vMapUv.y*(1.-vMapUv.y));
+                float grainLight=(dot(grit.gb*1.52+strata.gb*.75,vTerrainSun)+grit.r*.67+strata.r*.38)*polarFade;
+                ${water?`float land=smoothstep(-.013,.018,diffuseColor.g-diffuseColor.b);
+                diffuseColor.rgb*=max(.31,1.+grainLight*(.08+.92*land));`:`
+                diffuseColor.rgb*=max(.23,1.+grainLight*(.6+.62*feature));
+                diffuseColor.rgb*=mix(vec3(1.),vec3(.54,.67,.81),surfaceProfile.x);`}`:''}
                 ${fineRelief()?`// Use unwrapped gradients across latitude repeats. Bend the
                 // small relief with the main cloud belts and impact basins.
                 vec2 fineUv=vMapUv*5.+diffuseColor.gr*.038;
                 float detail=textureGrad(map,vec2(fineUv.x,fract(fineUv.y)),dFdx(fineUv),dFdy(fineUv)).a;
                 diffuseColor.rgb*=1.+(detail-.5)*4.*vMapUv.y*(1.-vMapUv.y);
                 diffuseColor.a=1.;`:''}
+                ${slopes?`// The slope map replaces three dependent height reads.
+                float ridge=texture2D(bumpMap,vMapUv).r-.5;
+                vec2 landUv=vMapUv*vec2(41.,21.)+diffuseColor.rg*.65+ridge*.055;
+                vec3 rock=texture2D(cloudGrain,landUv).rgb-.5;
+                float highland=${sky?'smoothstep(.35,.8,texture2D(roughnessMap,vMapUv).g)':'1.'};
+                ridge+=highland*(dot(rock.gb,vTerrainSun)*.96+.46*rock.r);
+                diffuseColor.rgb*=max(.24,1.+ridge*1.78);
+                ${sky?`float shore=4.*highland*(1.-highland);
+                diffuseColor.rgb+=vec3(.013,.054,.057)*shore;
+                diffuseColor.rgb+=vec3(.10,.105,.11)*smoothstep(.19,.62,ridge);`:''}`:''}
                 vec3 ground=diffuseColor.rgb;
                 float cloudCover=0., sunBlocked=0., ringShade=0.;
+                ${water?`// Project the view and light onto the same weather layer.
+                float deck=texture2D(map,vMapUv+vViewSlip).a;
+                float sunward=texture2D(map,vMapUv+vCloudSlip).a;
+                vec3 tuft=texture2D(cloudGrain,(vMapUv+vViewSlip)*vec2(33.,17.)).rgb-.5;
+                cloudCover=smoothstep(.04,.77,deck*(1.+tuft.r*1.35));
+                float cloudLight=clamp(.13+.63*deck+1.28*(deck-sunward)+dot(tuft.gb,vTerrainSun)+tuft.r*.58,0.,1.);
+                diffuseColor.rgb=mix(ground,mix(vec3(.13,.21,.31),vec3(.86,.92,.97),cloudLight),cloudCover);
+                sunBlocked=.78*sunward*(1.-cloudCover);`:''}
                 ${sky?`#ifdef USE_MAP
+                    // The view and sun hit the elevated deck at different
+                    // points. Keep the shadow anchored to the ground as the
+                    // pilot moves. The opposite hemisphere mirrors north.
+                    vec2 offset=vec2(1.,weather.y);
                     vec2 skyUv=vec2(vMapUv.x+weather.x+cloudDrift,(vMapUv.y-.5)*weather.y+.5);
-                    float depth=texture2D(clouds,skyUv).r;
-                    // One sample toward the sun shades the cloud and the ground.
-                    float sunward=texture2D(clouds,skyUv+vCloudSlip*vec2(1.,weather.y)).r;
-                    float grain=texture2D(cloudGrain,(vMapUv+vec2(cloudDrift,0.))*vec2(34.,17.)).r-.5;
-                    cloudCover=smoothstep(weather.z,weather.w,depth+grain*.8*smoothstep(.02,.35,depth));
-                    float relief=clamp(.26+.62*depth+2.*(depth-sunward)+grain*.5,0.,1.);
-                    diffuseColor.rgb=mix(ground,mix(vec3(.34,.39,.46),vec3(.72,.74,.75),relief),cloudCover*.95);
-                    sunBlocked=.72*smoothstep(weather.z,weather.w*.8,sunward)*(1.-cloudCover);
+                    vec2 deck=skyUv+vViewSlip*offset;
+                    float depth=texture2D(clouds,deck).r;
+                    float sunward=texture2D(clouds,skyUv+vCloudSlip*offset).r;
+                    vec3 billows=texture2D(cloudGrain,deck*vec2(34.,17.)).rgb-.5;
+                    float tufts=texture2D(cloudGrain,deck*vec2(93.,47.)+depth*.04).r-.5;
+                    float density=depth+(billows.r*.73+tufts*.43)*smoothstep(.01,.30,depth);
+                    cloudCover=smoothstep(weather.z,weather.w*.89,density);
+                    float relief=clamp(.24+.62*density+1.8*(depth-sunward)+dot(billows.gb,vTerrainSun)*1.12,0.,1.);
+                    vec3 shade=mix(vec3(.13,.18,.27),vec3(.88,.90,.93),relief);
+                    diffuseColor.rgb=mix(ground,shade,cloudCover*.97);
+                    sunBlocked=.87*smoothstep(weather.z,weather.w*.85,sunward)*(1.-cloudCover);
                 #endif`:''}
                 ${ring?`{
                     float band=(length(vRingHit.xyz)-ringSpan.x)*ringSpan.y;
@@ -135,7 +209,10 @@ export function lightWorld(material,id,direction,owner){
                     float passed=1.-.66*ice;
                     ringShade=(1.-passed*passed*passed)*smoothstep(-.04,.10,vAltitude);
                 }`:''}`)
+            .replace('#include <normal_fragment_maps>',slopes?'':'#include <normal_fragment_maps>')
             .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
+                ${terrain?(water?'roughnessFactor=mix(.32,.93,max(land,cloudCover));':
+                    'roughnessFactor=mix(.89+.09*feature,.40+.49*feature,surfaceProfile.x);'):''}
                 ${sky?'roughnessFactor=mix(roughnessFactor,.96,cloudCover);':''}`)
             .replace('#include <opaque_fragment>',`
                 outgoingLight-=(reflectedLight.directDiffuse+reflectedLight.directSpecular)*(1.-(1.-sunBlocked)*(1.-ringShade));
@@ -151,6 +228,16 @@ export function lightWorld(material,id,direction,owner){
                     float night=1.-smoothstep(-.24,.015,vAltitude);
                     outgoingLight+=vec3(2.4,1.20,.36)*clump*land*night*townProfile.y;
                 #endif`:''}
+                ${terrain?(water?`float bloom=smoothstep(.19,.42,ground.b)*surfaceProfile.z;
+                outgoingLight+=vec3(.018,.28,.41)*bloom*(1.-daylight)*(1.-cloudCover);
+                float limb=1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.);
+                outgoingLight=mix(outgoingLight,vec3(.15,.36,.63),limb*limb*daylight*.64);`:`
+                outgoingLight+=vec3(1.47,.30,.043)*feature*feature*surfaceProfile.y*smoothstep(-.43,.27,grit.r+strata.r*.4);`):''}
+                ${slopes?`// Long sight lines through air soften the receding
+                // terrain before it meets the exterior scattering shell.
+                float grazing=1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.);
+                float haze=grazing*grazing*daylight;
+                outgoingLight=mix(outgoingLight,${sky?'vec3(.14,.33,.60)':'vec3(.58,.24,.14)'},haze*(.22+.47*grazing));`:''}
                 #include <opaque_fragment>`);
     };
 }
@@ -184,6 +271,9 @@ export class WorldSurface {
         return new THREE.TextureLoader().loadAsync(url.href).then(async texture => {
             try {
                 texture.name = this.id + '-' + kind;
+                // All relief and weather data use red alone. Uploading the
+                // single channel keeps a 1024x512 mip chain under 700 KiB.
+                if (kind === 'height' || kind === 'clouds') texture.format = THREE.RedFormat;
                 configureWorldMap(texture, kind === 'color', this.owner.renderer);
                 if (this.owner.textureUploads && !cancel())
                     await this.owner.textureUploads.enqueue(() => this.owner.renderer.initTexture(texture), cancel);

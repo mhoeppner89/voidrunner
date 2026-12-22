@@ -14,7 +14,7 @@ import { MatchField } from '../../src/game/multiplayer/matchField.js';
 import { steerToward } from '../../src/game/npcNav.js';
 import { shipVsObstacle } from '../../src/game/shipCollision.js';
 
-const levels = [[2,'shattered-array'],[11,'tern-basin'],[17,'outer-fork'],[22,'the-kiln'],[24,'breaker-yard']];
+const levels = [[2,'shattered-array'],[10,'azure-dawn'],[13,'keytail-wake'],[20,'cinder-strait'],[21,'lockwheel'],[11,'tern-basin'],[17,'outer-fork'],[22,'the-kiln'],[24,'breaker-yard']];
 function world(seed) {
     const s = fieldWorld(seed,{arena:true});
     s.activeDockObstacle = GameSession.prototype.activeDockObstacle;
@@ -54,6 +54,24 @@ test('every intended landscape entry survives clearance and the LAN host rebuild
         s.stageArenaSite('verge-lanes',false);
         assert.equal(s.arenaLandscape,undefined);
         assert.equal(s.activeInstanceId,undefined);
+    }
+});
+
+test('the planet and comet block shots and spawns without indexing a whole globe',()=>{
+    const s=world(718);
+    for(const id of ['azure-dawn','keytail-wake']){
+        s.stageArenaSite(id,false);
+        const l=s.arenaLandscape, center=new Vector3().copy(l.globe), p=landscapePoint(l,l.pilot);
+        const axis=p.clone().sub(center).normalize();
+        const above=center.clone().addScaledVector(axis,l.globe.radius+70);
+        const below=center.clone().addScaledVector(axis,l.globe.radius-70);
+        const host=new MatchField(structuredClone(matchFieldData(s)));
+        for(const field of [s,host]){
+            assert.ok(field.lineBlocked(above,below));
+            assert.ok(!field.siteSpotClear(arenaSite(id),below,field.activeFieldObstacles(),10));
+            assert.ok(field.siteSpotClear(arenaSite(id),above,field.activeFieldObstacles(),10));
+            assert.ok(field.obstacleSegmentGrid.size<1000);
+        }
     }
 });
 
@@ -136,7 +154,7 @@ test('custom Arena scenery stays in four static draws with under 12,000 triangle
     for (const [,id] of levels) {
         const layout=arenaLandscape(arenaSite(id));
         const root=createArenaScenery(layout);
-        if (!root) {assert.ok(['fork','kiln'].includes(layout.stage));continue;}
+        if (!root) {assert.ok(['fork','kiln','dawn'].includes(layout.stage));continue;}
         let draws=0, triangles=0;
         root.traverse(o=>{
             if(!o.isMesh)return;

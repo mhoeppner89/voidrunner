@@ -35,6 +35,34 @@ def save(id,name,a):
 def ramp(a,lo,hi):
  t=np.clip((a-lo)/(hi-lo),0,1);return t*t*(3-2*t)
 
+def landform(id,terrain,fine,seed,land):
+ """Prelight small slopes in the world's fixed sunlight. SphereGeometry
+ maps colatitude down the image and starts longitude at negative X."""
+ sun=np.array([620,110,690] if id=='meridian-prime' else [-360,144,800])
+ sun=sun/np.linalg.norm(sun)
+ east=sun[0]*np.sin(u)+sun[2]*np.cos(u)
+ north=sun[0]*y*np.cos(u)+sun[1]*np.sin(v)-sun[2]*y*np.sin(u)
+ # Ridgelines run down through high country into weathered foothills.
+ ridges=1-np.abs(fbm(18,seed+125,5)-.5)*3
+ mountains=ramp(terrain,.52,.65)
+ if land is None:
+  height=terrain+.065*ridges**2+.035*fine
+ else:
+  height=(terrain+.10*ridges**2+.05*fine)*(.3+.70*mountains)
+  height+=.015*fbm(88,seed+307,2)
+ south,dx=np.gradient(height)
+ dx/=np.maximum(.17,np.sin(v))
+ slope=np.sqrt(dx**2+south**2)
+ # Signed illumination and a little occlusion between high ridges. Mips
+ # average the light rather than differentiating a coarse, distant height.
+ shade=.5+.38*np.tanh(45*(south*north-dx*east))-.10*ramp(slope,.01,.056)
+ shade+=.16*(ridges-.62)
+ if land is not None:
+  shade=.5+(shade-.5)*land*(.5+.5*mountains)+.13*land*mountains
+ shade=.5+(shade-.5)*ramp(np.sin(v),.04,.26)
+ im=Image.fromarray(np.uint8(np.clip(shade,0,1)*255)).convert('RGB')
+ im.save(out/f'{id}-height.webp',quality=84,method=6)
+
 def clouds():
  """One channel of cloud depth for every settled ocean world.
 
@@ -106,7 +134,11 @@ for id,seed in [('azure',12),('meridian-prime',37),('vesper',53),('boreal',81),(
    height+=(-bowl*.055+rim*.03)*min(1,r*18)
    shade=1-bowl*.22+rim*.14;color*=shade[...,None]
   color*=.86+fine[...,None]*.28
+ if id in ['azure','meridian-prime','vesper']:
+  landform(id,height if id=='vesper' else terrain,fine,seed,None if id=='vesper' else land)
+  if '--relief-only' in only:continue
  save(id,'color',color);save(id,'roughness',rough)
+ if id in ['azure','meridian-prime','vesper']:continue
  # Restrained low-frequency relief avoids distance-dependent derivative sparkle.
  im=Image.fromarray(np.uint8(np.clip(height,0,1)*255)).resize((256,128),Image.Resampling.LANCZOS)
  im.save(out/f'{id}-height.webp',lossless=True)

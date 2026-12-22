@@ -1,3 +1,15 @@
+## 0.8.2tr — Ring crossings
+
+- Fly through Palisade’s golden belts, the two tilted strands around Cistern and Crucible’s copper dust. Ring shadows cross the planets below.
+- Sunlight picks out crater walls and ice fractures on approach. Clouds cast shadows on ocean worlds, and molten seams glow on Brim’s night side.
+- The existing rocks, landing sites and Arena routes stay in place.
+
+## 0.8.2tq — Azure Dawn
+
+- Arena Run now visits a different battleground on every level. Level 10 moves to Azure Dawn, 13 to Keytail Wake, 20 to Cinder Strait and 21 to Lockwheel. All four are also available in multiplayer.
+- Mountain light and shadow give Azure, Meridian Prime and Vesper more detail on approach. The clouds on the two ocean worlds move against the ground as you fly past. The atmosphere fades to space above the horizon.
+- Keytail has dark pits and exposed ice. In Ringflame, nearby dust thins as you fly through the ring plane.
+
 ## 0.8.2tp — Tern Basin
 
 - Five Arena Run levels move to new battlegrounds. Fly through Shattered Array at level 2, skim Tern Basin at 11, weave through Outer Fork at 17, enter The Kiln at 22 and fight inside a dismantled ship at Breaker’s Yard at 24. All five are also available in multiplayer.

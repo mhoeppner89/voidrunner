@@ -83,7 +83,10 @@ test('aggressive escort reassesses armed bombers by distance to the transport an
  tick(s,1.01);assert.equal(w.wingmanTargetId,second.id);
  first.combatFit.racks[0].missiles=2;tick(s,.1);assert.equal(w.wingmanTargetId,second.id);
  tick(s,1);assert.equal(w.wingmanTargetId,first.id);
- move(first,3100);move(second,3100);s.syncWingmanOrders();assert.equal(w.wingmanTargetId,undefined);
+ // The second bomber brings a fighter. Put it outside the acquisition
+ // band too, or the wing can legitimately switch to that closer threat.
+ for(const enemy of opp(s))move(enemy,3100);
+ s.syncWingmanOrders();assert.equal(w.wingmanTargetId,undefined);
 });
 for(const obstructed of [false,true])test('warned entry only moves locally for a physical obstruction: '+obstructed,()=>{
  const s=stage(4);opp(s)[0].hull=0;until(s,()=>s.runBattle.warning?.announced);

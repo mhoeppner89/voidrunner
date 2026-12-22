@@ -4832,7 +4832,9 @@ export class GameSession extends FieldCollision {
         }
         else {
             const margin = MAX_FIELD_OBSTACLE_RADIUS + Math.max(...hullExtents);
-            const label = this.arenaLandscape?.globe ? 'Tern Basin' :
+            const label = this.arenaLandscape?.tiles ? 'Tern Basin' :
+                this.arenaLandscape?.globe ? LOCATIONS[this.activeInstanceId].name :
+                this.arenaLandscape?.stage === 'strait' ? 'asteroid' :
                 (this.activeInstanceId === 'shardbelt' || this.arenaLandscape?.stage === 'fork' || this.arenaLandscape?.stage === 'kiln') ? 'asteroid' : 'wreckage';
             this.forEachHullObstacle(position, margin, SHIP_COLLIDERS[collisionVariant].contactRadius * this.playerHullScale(), obstacle => {
                 if(obstacle.cover)return;

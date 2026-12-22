@@ -51,3 +51,31 @@ export function paleIceBergs(location, host, rng) {
     }
     return rocks;
 }
+
+// Distances run from the inner edge to the original charted outer radius.
+// Leave room for Lock and Cinderice beyond the last strands.
+export const orbitalBands = {
+    'pale-rings': {depth:paleRingDepth, shade:[.35,.61,.77], light:[.83,.94,1], mist:[.19,.34,.45]},
+    'breakwater:palisade-rings': {
+        shade:[.39,.27,.18], light:[1,.87,.61], mist:[.38,.29,.19],
+        depth:u=>ringlets(u,1.3)*(.36*belt(u,.04,.32,.045)+.98*belt(u,.34,.55,.013)
+            +1.75*belt(u,.61,.82,.012)+.67*belt(u,.834,.965,.018))*(1-.94*belt(u,.708,.723,.003)),
+    },
+    'braidwater:the-braids': {
+        shade:[.14,.36,.63], light:[.63,.93,1], mist:[.12,.31,.47], tilt:.007,
+        depth:u=>ringlets(u,.76)*(.26*belt(u,.08,.19,.04)+1.55*belt(u,.26,.42,.025)
+            +1.36*belt(u,.675,.837,.025)+.45*belt(u,.85,.904,.014)),
+    },
+    'ringflame:crucible-rings': {
+        shade:[.36,.08,.046], light:[1,.48,.21], mist:[.41,.138,.05],
+        depth:u=>ringlets(u,1)*(.78*belt(u,.026,.29,.07)+1.26*belt(u,.305,.71,.04)
+            +1.12*belt(u,.77,.953,.017))*(1-.85*belt(u,.49,.508,.003)),
+    },
+};
+function belt(u,start,end,width){
+    return Math.max(0,Math.min(1,(u-start)/width,(end-u)/width));
+}
+function ringlets(u,frequency){
+    const t=u*frequency;
+    return .69+.16*Math.cos(154*t)+.1*Math.cos(527*t)+.05*Math.sin(1319*t);
+}

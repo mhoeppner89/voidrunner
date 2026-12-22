@@ -55,7 +55,7 @@ import {createMinefieldArt} from './locations/minefieldArt.js';
 import {createThunderhead} from './locations/thunderheadScenery.js';
 import { createQuarryScenery, isQuarry, warmQuarryScenery } from './locations/quarryScenery.js';
 import {VolumetricPass} from './volumetricPass.js';
-import {createPaleRing,paleBergMaterial} from './paleRingScenery.js';
+import {createOrbitalRing,paleBergMaterial} from './paleRingScenery.js';
 import { createRingVolume, ringColorAttachment } from './ringVolume.js';
 import { createRingParticles } from './ringParticles.js';
 import {createBlackHole,updateBlackHole,bindBlackHoleShadow,createLensLayer} from './blackHole.js';
@@ -72,7 +72,7 @@ import { createDockMesh } from './locations/drydock.js';
 import {BeaconModels} from './beacons.js';
 import {beaconKind} from './beaconLayout.js';
 import { siteFixtureMesh } from './marchSiteFixtures.js';
-import { createChartedBody,ChartedSurface,createRingPlane,createCometTail } from './marchScenery.js';
+import { createChartedBody,ChartedSurface,createCometTail } from './marchScenery.js';
 import { hasPortrait } from './planetPortraits.js';
 import { createArenaScenery } from './locations/arenaScenery.js';
 import { TransferModels, createTransferFixtures, addMooringShoes } from './transferModels.js';
@@ -1478,17 +1478,18 @@ export class SpaceRenderer {
             }
             if (['ocean','gas-giant','ice-giant','temperate','rogue-giant'].includes(location.bodyKind)) {
                 const radius=location.radius*1.018;
-                const haze=this.createAtmosphereMaterial(accent,radius,.31,.03,1,location.position);
+                const haze=this.createAtmosphereMaterial(accent,radius,.31,.03,1,location.position,location.radius);
                 haze.uniforms.uSunDirection.value.fromArray(sunPositionForSystem(location.systemId)).normalize();
                 const shell=new THREE.Mesh(new THREE.SphereGeometry(radius,48,28),haze);
                 shell.raycast=()=>{};group.add(shell);
             }
             if (location.bodyKind === 'comet') group.add(createCometTail(location, sunPositionForSystem(location.systemId)));
             const rings = Object.values(LOCATIONS).find(l => l.ringOuterRadius && l.parentId === id);
-            if (rings?.id === 'pale-rings') {
-                this.paleRing = createPaleRing(location,rings,sunPositionForSystem(location.systemId),this.touchDevice);
-                group.add(this.paleRing);
-            } else if (rings) group.add(createRingPlane(location, rings, sunPositionForSystem(location.systemId)));
+            if(rings){
+                group.orbitalRing=createOrbitalRing(location,rings,sunPositionForSystem(location.systemId),this.touchDevice);
+                group.add(group.orbitalRing);
+                body.material.ringShadow=group.orbitalRing.shadowProfile;
+            }
         }
         else if (location.kind === 'planet' && !location.surfaceHostId) {
             const planet = new THREE.Mesh(
@@ -1506,7 +1507,7 @@ export class SpaceRenderer {
             this.applyWorldSurface(planet.material, id);
             const halo = new THREE.Mesh(
                 new THREE.SphereGeometry(location.radius * 1.025, 48, 28),
-                this.createAtmosphereMaterial(accent, location.radius * 1.025, id === 'boreal' ? 0.035 : 0.25, 0, 1, location.position),
+                this.createAtmosphereMaterial(accent, location.radius * 1.025, id === 'boreal' ? 0.035 : 0.25, 0, 1, location.position, location.radius),
             );
             halo.material.uniforms.uSunDirection.value.fromArray(sunPositionForSystem(location.systemId)).normalize();
             halo.raycast = () => {};
@@ -1858,7 +1859,7 @@ export class SpaceRenderer {
         }
         // Fine dust makes each field read as one environment at long range;
         // the solid deformed rocks remain the only collidable geometry.
-        if (id === 'pale-rings'||id==='thunderhead-deck') return; // Cantle supplies the local frost.
+        if (location.ringOuterRadius || id==='thunderhead-deck') return; // Local dust is drawn by the environment.
         const dustCount = 130;
         const dustPositions = new Float32Array(dustCount * 3);
         const rng = seededRandom(`regional-dust:${id}`);
@@ -1889,12 +1890,13 @@ export class SpaceRenderer {
     // approaches the boundary, so entering and leaving the atmosphere read as
     // a gradient; the far-side limb glow (the atmosphere seen around the
     // planet from a distance) is untouched.
-    createAtmosphereMaterial(atmosphere, shellRadius, intensity, scatterBoost, sunMod, center) {
+    createAtmosphereMaterial(atmosphere, shellRadius, intensity, scatterBoost, sunMod, center, bodyRadius) {
         const material = createFlightEffectMaterial({
             uniforms: {
                 uColor: { value: new THREE.Color(atmosphere) },
                 uSunDirection: { value: this.sunDirection.clone().normalize() },
                 uShellRadius: { value: shellRadius },
+                uInvLimbDepth: { value: 1 / (1 - (bodyRadius/shellRadius)**2) },
                 uCamDist: { value: 0 },
                 uIntensity: { value: intensity },
                 uScatterBoost: { value: scatterBoost },
@@ -1913,6 +1915,7 @@ export class SpaceRenderer {
                 uniform vec3 uColor;
                 uniform vec3 uSunDirection;
                 uniform float uShellRadius;
+                uniform float uInvLimbDepth;
                 uniform float uCamDist;
                 uniform float uIntensity;
                 uniform float uScatterBoost;
@@ -1928,7 +1931,11 @@ export class SpaceRenderer {
                     float sunFacing = smoothstep(-.32, .76, altitude);
                     float dawn = (1. - smoothstep(.0, .32, abs(altitude))) * uSunMod;
                     float sunFactor = mix(1.0, mix(0.12, 1.0, sunFacing), uSunMod);
+                    // On a back-facing shell, the tangent ray grazes the
+                    // outside of the atmosphere. Brightness peaks inward.
+                    float thickness = min(1., facing * facing * uInvLimbDepth);
                     float alpha = (limb * 0.82 + scatter * uScatterBoost) * sunFactor * uIntensity;
+                    alpha *= thickness * thickness * 2.45;
                     vec3 color = mix(uColor, uColor * (0.34 + sunFacing * 0.9) + vec3(0.035, 0.055, 0.085) * scatter, uSunMod);
                     color += vec3(.90,.32,.085) * dawn;
                     alpha *= 1. + dawn * .9;
@@ -2047,8 +2054,8 @@ export class SpaceRenderer {
         // Atmosphere shells hug the surface: the limb glow and haze band read
         // as a thin atmosphere (a few percent of the radius), not a separate
         // bubble floating kilometres off the disc.
-        const haloMaterial = this.createAtmosphereMaterial(atmosphere, location.radius * 1.06, 0.45, 0.05, 1.0, location.position);
-        const hazeMaterial = this.createAtmosphereMaterial(atmosphere, location.radius * 1.02, id === 'azure' ? 0.047 : 0.076, 0.0, 0.0, location.position);
+        const haloMaterial = this.createAtmosphereMaterial(atmosphere, location.radius * 1.06, 0.45, 0.05, 1.0, location.position, location.radius);
+        const hazeMaterial = this.createAtmosphereMaterial(atmosphere, location.radius * 1.02, id === 'azure' ? 0.047 : 0.076, 0.0, 0.0, location.position, location.radius);
         const haze = sphereLod('haze', [
             [lodDistances[0], location.radius * 1.02, 112, 68],
             [lodDistances[1], location.radius * 1.02, 64, 40],
@@ -5363,8 +5370,10 @@ export class SpaceRenderer {
         this.updateSiderealNebula();
         this.activeStationLods??=[];
         this.activeStationLods.length=0;
+        this.orbitalRing=undefined;
         for (const [id, mesh] of this.locationMeshes){
             mesh.visible=LOCATIONS[id]?.systemId===this.systemId;
+            if(mesh.visible && mesh.orbitalRing)this.orbitalRing=mesh.orbitalRing;
             if(mesh.visible && mesh.stationLod)this.activeStationLods.push(mesh.stationLod);
         }
         this.queuedStationGate = undefined;
@@ -5379,7 +5388,7 @@ export class SpaceRenderer {
         if(systemId==='sidereal')this.veil=undefined;
         if(systemId==='wardline')this.minefieldArt=undefined;
         if(systemId==='torchline')this.thunderhead=undefined;
-        if(systemId==='pale-ring'){this.paleRing=undefined;this.paleDrifters=undefined;}
+        if(systemId==='pale-ring')this.paleDrifters=undefined;
         const retired = new Set();
         for (const [id, root] of this.locationMeshes) {
             if (LOCATIONS[id].systemId !== systemId) continue;
@@ -7848,8 +7857,8 @@ export class SpaceRenderer {
         }
         this.viewProjection.multiplyMatrices(this.camera.projectionMatrix, this.camera.matrixWorldInverse);
         this.viewFrustum.setFromProjectionMatrix(this.viewProjection,this.camera.coordinateSystem,this.camera.reversedDepth);
-        if(this.paleRing?.parent.visible) {
-            this.paleRing.userData.update(cam,this.skyTime,this.qualityMode,this.lastQualityScale,this.viewFrustum);
+        if(this.orbitalRing?.parent.visible) {
+            this.orbitalRing.userData.update(cam,this.skyTime,this.qualityMode,this.lastQualityScale,this.viewFrustum);
         }
         if (this.instanceRoots.get('mourning-line')?.visible || this.instanceRoots.get('shardbelt')?.visible) {
             if (this.instanceRoots.get('mourning-line')?.visible)

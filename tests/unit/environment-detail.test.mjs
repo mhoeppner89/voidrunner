@@ -107,7 +107,25 @@ test('settled worlds share one filtered light map and barren surfaces need no ex
     }
     assert.equal(owner.settlements.format,THREE.RedFormat);
     assert.equal(owner.settlements.generateMipmaps,true);
-    owner.settlements.dispose();
+    owner.settlements.dispose();owner.cloudGrain.dispose();
+});
+
+test('prelit relief replaces height derivatives only after the authored map arrives',()=>{
+    const owner={};
+    for(const id of ['azure','meridian-prime','vesper']) {
+        const material=new THREE.MeshStandardMaterial({bumpMap:new THREE.Texture()});
+        lightWorld(material,id,[0,3,-4],owner);
+        const fallback=material.customProgramCacheKey();
+        assert.match(compile(material).fragmentShader,/#include <normal_fragment_maps>/);
+        material.bumpMap.name=id+'-height';
+        assert.notEqual(material.customProgramCacheKey(),fallback);
+        const lit=compile(material);
+        assert.match(lit.fragmentShader,/texture2D\(bumpMap,vMapUv\)/);
+        assert.doesNotMatch(lit.fragmentShader,/#include <normal_fragment_maps>/);
+        assert.match(lit.fragmentShader,/grazing\*grazing/);
+        material.bumpMap.dispose();material.dispose();
+    }
+    owner.settlements.dispose();owner.cloudGrain.dispose();
 });
 
 function compile(material) {
@@ -136,9 +154,13 @@ test('ocean worlds drift one weather mask and Azure reads the shadow from its ow
     assert.equal(azure.uniforms.cloudDrift,meridian.uniforms.cloudDrift);
     assert.equal(azure.uniforms.cloudGrain.value,meridian.uniforms.cloudGrain.value);
     assert.notDeepEqual(azure.uniforms.weather.value,meridian.uniforms.weather.value);
-    // Dry worlds keep their old sampler count.
+    // Vesper uses the slope channels of the same tile, with no weather mask.
+    assert.equal(vesper.uniforms.cloudGrain.value,azure.uniforms.cloudGrain.value);
+    assert.match(azure.vertexShader,/vViewSlip=scale/);
+    assert.match(azure.fragmentShader,/skyUv\+vViewSlip/);
+    assert.match(azure.fragmentShader,/skyUv\+vCloudSlip/);
     assert.equal(vesper.uniforms.clouds,undefined);
-    assert.doesNotMatch(vesper.fragmentShader,/cloudGrain|ringMap/);
+    assert.doesNotMatch(vesper.fragmentShader,/cloudDrift|ringMap/);
     assert.equal(new Set(worlds.map(m=>m.customProgramCacheKey())).size,3);
     // Every chunk the weather hooks into must still exist in this Three build.
     assert.match(azure.fragmentShader,/roughnessFactor=mix/);
