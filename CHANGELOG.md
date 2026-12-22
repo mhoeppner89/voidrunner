@@ -1,3 +1,18 @@
+## 0.8.2tu — Planetary weather
+
+- Watch hurricanes form over Azure, a polar front curl over Vireo and squalls cross Crownlight’s islands. On seven ocean worlds, clouds cast moving shadows and catch the last sunlight above the night side.
+- Lightning lights up the clouds over Crownlight’s harbours. Reduced motion turns these flashes off.
+- Bands flow in opposite directions on gas and ice giants, carrying slowly rotating storms.
+
+## 0.8.2tt — Colony lights
+
+- Follow ring roads through Meridian Prime’s cities, farm roads to Azure’s coast and illuminated quays around Crownlight’s islands.
+- Look for freight lines across Siltbank’s Black Mare, research stations at Serein’s salt flats, ice mines on Boreal and scattered towns around Rimewall’s polar basin.
+
+## 0.8.2ts — Night shift on Vesper
+
+- Vesper’s familiar lights resolve into haul roads, floodlit yards and the rims of open pits as you approach the colony.
+
 ## 0.8.2tr — Ring crossings
 
 - Fly through Palisade’s golden belts, the two tilted strands around Cistern and Crucible’s copper dust. Ring shadows cross the planets below.

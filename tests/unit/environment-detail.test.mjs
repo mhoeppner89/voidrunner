@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import {lightWorld,WorldSurface, StationSurfaceDetail, castRingShadow, cloudDriftAt} from '../../src/game/environmentDetail.js';
+import {lightWorld,prepareCloudDeck,WorldSurface, StationSurfaceDetail, castRingShadow, cloudDriftAt} from '../../src/game/environmentDetail.js';
 
 test('Apple world surfaces retain authored relief and stream variable roughness with hysteresis', async () => {
     for (const [id, scale, variable] of [['azure',1,true], ['meridian-prime',1,true], ['blackglass',2.5,false], ['boreal',2,false], ['vesper',1,false]]) {
@@ -107,7 +107,41 @@ test('settled worlds share one filtered light map and barren surfaces need no ex
     }
     assert.equal(owner.settlements.format,THREE.RedFormat);
     assert.equal(owner.settlements.generateMipmaps,true);
-    owner.settlements.dispose();owner.cloudGrain.dispose();
+    owner.settlements.dispose();owner.cloudGrain.dispose();owner.miningLights.dispose();
+});
+
+test('global settlement masks resolve to distinct filtered layouts on each world',()=>{
+    const owner={};
+    function surface(id){
+        const material=new THREE.MeshStandardMaterial();
+        lightWorld(material,id,[0,3,-4],owner);
+        const shader=compile(material);
+        assert.equal(compile(material).uniforms.yards.value,shader.uniforms.yards.value);
+        material.dispose();
+        return shader.uniforms;
+    }
+    const azure=surface('azure'),meridian=surface('meridian-prime');
+    assert.equal(owner.miningLights,undefined);
+    const vesper=surface('vesper'), lights=vesper.yards.value;
+    assert.equal(vesper.towns.value,azure.towns.value);
+    assert.equal(surface('vesper').yards.value,lights);
+    const layouts=[azure,meridian,vesper].map(s=>s.yards.value);
+    for(const map of layouts){
+        assert.equal(map.format,THREE.RedFormat);
+        assert.equal(map.wrapS,THREE.RepeatWrapping);
+        assert.equal(map.wrapT,THREE.RepeatWrapping);
+        assert.ok(map.generateMipmaps);
+        assert.equal(map.minFilter,THREE.LinearMipmapLinearFilter);
+        const {data}=map.image;
+        assert.ok(data.byteLength<=256*1024);
+        assert.ok(data.some(value=>value>200));
+        assert.ok(data.includes(0));
+    }
+    const coverage=layouts.map(map=>map.image.data.reduce((n,value)=>n+(value>32),0));
+    assert.ok(coverage[1]>coverage[0]*1.5,'metro districts are denser than farms');
+    assert.equal(new Set(coverage).size,3);
+    azure.yards.value.dispose();meridian.yards.value.dispose();
+    lights.dispose();owner.settlements.dispose();owner.cloudGrain.dispose();
 });
 
 test('prelit relief replaces height derivatives only after the authored map arrives',()=>{
@@ -125,7 +159,7 @@ test('prelit relief replaces height derivatives only after the authored map arri
         assert.match(lit.fragmentShader,/grazing\*grazing/);
         material.bumpMap.dispose();material.dispose();
     }
-    owner.settlements.dispose();owner.cloudGrain.dispose();
+    owner.settlements.dispose();owner.cloudGrain.dispose();owner.miningLights.dispose();
 });
 
 function compile(material) {
@@ -134,7 +168,7 @@ function compile(material) {
     return shader;
 }
 
-test('ocean worlds drift one weather mask and Azure reads the shadow from its own ring',()=>{
+test('ocean worlds layer cirrus over their shared weather mask and Azure reads its own ring shadow',()=>{
     const owner={}, sun=[-360000,144000,800000];
     const worlds=['azure','meridian-prime','vesper'].map(id=>{
         const material=new THREE.MeshStandardMaterial();
@@ -164,12 +198,17 @@ test('ocean worlds drift one weather mask and Azure reads the shadow from its ow
     assert.equal(new Set(worlds.map(m=>m.customProgramCacheKey())).size,3);
     // Every chunk the weather hooks into must still exist in this Three build.
     assert.match(azure.fragmentShader,/roughnessFactor=mix/);
-    assert.match(azure.fragmentShader,/diffuseColor\.rgb=mix\(ground/);
+    assert.match(azure.fragmentShader,/outgoingLight=mix\(outgoingLight,cloudLit,cloudCover\)/);
+    assert.match(azure.vertexShader,/vStormPoint=stormFrame\*normal/);
+    assert.match(azure.fragmentShader,/highUv\+vCloudSlip/);
+    assert.notEqual(azure.uniforms.wind.value.x,meridian.uniforms.wind.value.x);
+    assert.equal(azure.uniforms.stormFlash,owner.stormFlash);
+    assert.equal(meridian.uniforms.stormFlash,undefined);
     assert.match(azure.fragmentShader,/directDiffuse\+reflectedLight/);
     assert.match(azure.vertexShader,/vRingHit=/);
     assert.equal(cloudDriftAt(0),0);
     assert.ok(cloudDriftAt(1e6)>=0 && cloudDriftAt(1e6)<1);
-    owner.cloudGrain.dispose();owner.settlements.dispose();
+    owner.cloudGrain.dispose();owner.settlements.dispose();owner.miningLights.dispose();
 });
 
 test('the cloud mask arrives with the ground, clears on release and may fail alone',async t=>{
@@ -193,4 +232,23 @@ test('the cloud mask arrives with the ground, clears on release and may fail alo
         surface.release();
         assert.equal(material.cloudMap.value,null);
     }
+});
+
+test('the renderer uploads one cloud deck for both streamed and charted worlds',async t=>{
+    const deck=new THREE.Texture(),owner={renderer:{capabilities:{getMaxAnisotropy:()=>2}}};
+    const load=t.mock.method(THREE.TextureLoader.prototype,'loadAsync',async()=>deck);
+    const dispose=t.mock.method(deck,'dispose');
+    const material=new THREE.MeshStandardMaterial();
+    const surface=new WorldSurface(material,'azure',owner);
+    const chart=prepareCloudDeck(owner,'vireo:vireo');
+    await surface.loadMap('clouds',()=>false);
+    assert.equal(load.mock.callCount(),1);
+    assert.equal(await chart,deck);
+    assert.equal(surface.maps.get('clouds'),deck);
+    assert.equal(deck.format,THREE.RedFormat);
+    surface.release();
+    assert.equal(dispose.mock.callCount(),0);
+    assert.equal(owner.cloudDeck.value,deck);
+    assert.equal(prepareCloudDeck(owner,'vesper'),undefined);
+    deck.dispose();material.dispose();
 });

@@ -11,7 +11,7 @@ import {createOrbitalRing} from '../../src/game/paleRingScenery.js';
 test('charted surfaces resume painting, share one grain tile and retain biome masks',()=>{
     const owner={},keys=new Set();
     for(const [id,kind] of [['triskel:brim','lava'],['vireo:vireo','water'],['lumen:lumen','water'],
-        ['thalassa:rimewall','ice'],['serein:serein','rock'],['siltbank:siltbank','rock']]){
+        ['crownlight:crownlight','water'],['boreal:boreal','ice'],['thalassa:rimewall','ice'],['serein:serein','rock'],['siltbank:siltbank','rock']]){
         const world=LOCATIONS[id],surface=new ChartedSurface(world),material=new THREE.MeshStandardMaterial();
         lightWorld(material,id,sunPositionForSystem(world.systemId),owner);
         const initial=material.customProgramCacheKey();
@@ -36,13 +36,51 @@ test('charted surfaces resume painting, share one grain tile and retain biome ma
         const shader={...THREE.ShaderLib.standard,uniforms:{}};
         material.onBeforeCompile(shader);
         assert.equal(shader.uniforms.cloudGrain.value,owner.cloudGrain);
+        if(kind==='water'){
+            assert.equal(shader.uniforms.cloudDrift,owner.cloudDrift);
+            assert.notEqual(shader.uniforms.wind.value.x,shader.uniforms.wind.value.y);
+            assert.equal(shader.uniforms.clouds,owner.cloudDeck);
+            const frame=shader.uniforms.stormFrame?.value;
+            assert.equal(Boolean(frame),id!=='lumen:lumen');
+            if(frame)assert.ok(Math.abs(frame.determinant()-1)<1e-6);
+            assert.match(shader.fragmentShader,/highShadow/);
+        }else assert.equal(shader.uniforms.wind,undefined);
         assert.equal(shader.uniforms.surfaceProfile.value.y,Number(kind==='lava'));
         assert.equal(shader.uniforms.surfaceProfile.value.z,Number(id==='lumen:lumen'));
         assert.notEqual(material.customProgramCacheKey(),initial);
+        const inhabited=world.surfaceLandingPortIds?.length>0;
+        assert.equal(Boolean(shader.uniforms.colonyMap),inhabited,id);
+        if(inhabited){
+            const lamps=shader.uniforms.colonyMap.value;
+            assert.equal(lamps,material.districtLights);
+            assert.equal(lamps.format,THREE.RedFormat);
+            assert.ok(lamps.generateMipmaps);
+            assert.equal(lamps.wrapS,THREE.ClampToEdgeWrapping);
+            const {data,width}=lamps.image;
+            assert.ok(data.byteLength<=1024*1024);
+            assert.ok(data.some(v=>v>200),id);
+            assert.ok(data.slice(0,width).every(v=>v===0));
+            assert.ok(data.slice(-width).every(v=>v===0));
+            assert.match(shader.fragmentShader,/site.z>0/);
+            if(kind==='water')assert.match(shader.fragmentShader,/dusk\*land/);
+            if(id==='crownlight:crownlight'){
+                // Port placement and the shader read the same green/blue
+                // shoreline. Keep the pad inland even with linear filtering.
+                const [x,y,z]=LOCATIONS['crownlight-city'].surfaceNormal;
+                const image=map.image;
+                const u=Math.atan2(z,-x)*image.width/(2*Math.PI);
+                const v=Math.acos(y)*(image.height-1)/Math.PI;
+                for(const row of [Math.floor(v),Math.ceil(v)])for(const col of [Math.floor(u),Math.ceil(u)]){
+                    const i=4*(row*image.width+col);
+                    assert.ok(image.data[i+1]>image.data[i+2],'Crownlight City must be on land');
+                }
+            }
+            lamps.dispose();
+        }
         keys.add(material.customProgramCacheKey());
         map.dispose();material.dispose();
     }
-    assert.equal(keys.size,2);
+    assert.equal(keys.size,5);
     owner.cloudGrain.dispose();
 });
 

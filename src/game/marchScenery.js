@@ -1,7 +1,7 @@
 import {createFlightEffectMaterial} from './flightDepth.js';
 import * as THREE from 'three';
 import { hashString } from './random.js';
-import { sunPositionForSystem } from './data.js';
+import { LOCATIONS, sunPositionForSystem } from './data.js';
 import { PORTRAIT_REPEAT, PORTRAIT_SIZE, hasPortrait, paintPortrait, packPortraitDetail } from './planetPortraits.js';
 
 const surfaceColors = {
@@ -47,12 +47,14 @@ const smooth = n => n * n * (3 - 2 * n);
 
 function* portraitMap(location) {
     const own=localColors[location.id],[low,high]=own??surfaceColors[location.bodyKind]??surfaceColors['gas-giant'];
-    const pixels=yield* paintPortrait(location,low,high,sunPositionForSystem(location.systemId),!own);
+    const metadata={};
+    const pixels=yield* paintPortrait(location,low,high,sunPositionForSystem(location.systemId),!own,metadata);
     yield* packPortraitDetail(pixels,location);
     // Keep the baked pixels directly instead of duplicating them in an
     // ImageData and a 2D canvas before the texture upload.
     const map=new THREE.DataTexture(new Uint8Array(pixels.buffer),PORTRAIT_SIZE,PORTRAIT_SIZE);
     map.userData.portraitDetail=true;
+    if(metadata.jet)map.userData.jet=metadata.jet;
     map.flipY=true;
     map.minFilter=THREE.LinearMipmapLinearFilter;map.magFilter=THREE.LinearFilter;
     map.generateMipmaps=true;
@@ -90,13 +92,14 @@ function* reliefMap(location, width = location.bodyKind==='comet'?640:448) {
         high[0]+=warm; high[2]-=warm; low[0]+=warm*.52; low[2]-=warm*.52;
     }
     const archipelago=location.id==='crownlight:crownlight';
+    const port=archipelago&&LOCATIONS[location.surfaceLandingPortIds[0]].surfaceNormal;
     const ocean=kind==='ocean'||kind==='temperate'&&location.id!=='serein:serein';
     const scar=location.id==='anvil:callus'||location.id==='crownlight:porcelain';
     const salt=location.id==='serein:serein';
     const basalt=['ash-register:cauter','argent:brand','ember-drift:ferrum','coppercut:vitria','triskel:brim'].includes(location.id);
     const iceCap=location.id==='wardline:brindle';
     const dusk=location.id==='morrow:morrow', glacier=location.id==='verdant:trellis';
-    const range=location.id==='harrowbank:range', pinnedStorm=location.id==='vireo:vireo';
+    const range=location.id==='harrowbank:range';
     const plankton=location.id==='lumen:lumen';
     const fractures=location.id==='boreal:boreal'||location.id==='triskel:petrel';
     const dustFront=location.id==='lazaret:hemlock', polar=location.id==='tripoint:confluence';
@@ -137,19 +140,26 @@ function* reliefMap(location, width = location.bodyKind==='comet'?640:448) {
             let elevation=0;
             if(ocean){
                 if(archipelago){
-                    const belt=Math.abs(py-.38*Math.sin(x/width*4*Math.PI));
-                    relief=smooth(clamp01((mid*.55+grain*.45-.40-belt*.65)*8));
-                }else relief=smooth(clamp01((relief-.53)*10));
-                cloud=.82*smooth(clamp01((mid*.49+broad*.20+grain*.31-.59)*5.8));
-                if(pinnedStorm){
-                    const eye=Math.hypot(px-.37,pz-.26)+.06*(grain-.5);
-                    if(py>0)cloud=Math.max(cloud*smooth(clamp01((eye-.10)/.05)),.88*clamp01(1-Math.abs(eye-.19)/.09));
+                    // Twist the volcanic chain in three dimensions. Rotating
+                    // each octave keeps bays from following the noise grid.
+                    const u=.8*px+.6*pz, v=.6*px-.8*pz;
+                    const a=.8*py+.6*v, b=.6*py-.8*v;
+                    const shelf=noise(8*u+mid,8*a+broad,8*b+grain*.4);
+                    const coves=noise(21*a+1.6*shelf,21*b+mid,21*u+1.2*broad);
+                    const belt=Math.abs(py-.38*Math.sin(x/width*4*Math.PI)+.20*(broad-.5));
+                    const islands=.45*shelf+.26*coves+.17*mid+.12*grit-.451-.68*belt;
+                    // Keep the landing site on a headland.
+                    const cape=.13-48*(1-px*port[0]-py*port[1]-pz*port[2]);
+                    relief=clamp01(.39+3.45*Math.max(cape,islands));
+                    mask=relief;
+                }else{
+                    const shelf=noise(12*(.8*px+.6*pz)+mid,12*(.8*py+.6*px)+grain,12*(.6*py-.8*pz)+broad);
+                    relief+=.19*(shelf-.5)+.055*(grit-.5);
+                    mask=clamp01(.5+2.9*(relief-.578));
+                    relief=smooth(clamp01((relief-.53)*10));
                 }
-                mask=cloud;
-                cloud=0;
                 if(plankton){
                     const flat=.48*Math.sin(x/width*4*Math.PI)+.10*(mid-.5);
-                    mask*=.55;
                     cloud=.77*clamp01(1-Math.abs(py-flat)/.05)*(.5+.5*grain);
                 }
                 if(iceCap)cloud=Math.max(cloud,smooth(clamp01((Math.abs(py)-.74+.06*(mid-.5))*17)));

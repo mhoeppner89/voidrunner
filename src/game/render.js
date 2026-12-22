@@ -85,7 +85,8 @@ import { decodeModelImage,loadGlb,loadModelAtlas,modelLoaderBusy } from './glbLo
 import { paintShipMaterial, shipPaintFrames } from './shipLivery.js';
 import { addStationAssemblyShip, addStationOccupants, STATION_OCCUPANTS } from './stationOccupants.js';
 import { paintStation, stationFinish, addStationDressing, stationFinishIndex, finishStation, addStationPanes, balanceShipPaint, shipPaintBalance } from './stationDressing.js';
-import {lightWorld, WorldSurface, StationSurfaceDetail, castRingShadow, cloudDriftAt} from './environmentDetail.js';
+import {giantWind,updateAzureStorm,updateStormFlash} from './planetWeather.js';
+import {lightWorld, prepareCloudDeck, WorldSurface, StationSurfaceDetail, castRingShadow, cloudDriftAt} from './environmentDetail.js';
 import { stationModelId, stationModelPath } from './stationTemplates.js';
 import {loadStationSystem} from './stationArchives.js';
 import {createStationLod,attachStationLod,prepareStationGeometry,placeStation,installStationDrawRanges,prepareStationSides,stationCoverage,updateStationLod} from './stationLod.js';
@@ -1464,8 +1465,11 @@ export class SpaceRenderer {
             group.add(body);
             if(SYSTEMS[location.systemId]?.stellar?.topology!=='starless' && location.systemId!=='acheron')
                 lightWorld(body.material,id,sunPositionForSystem(location.systemId),this);
+            else if(location.bodyKind==='rogue-giant')
+                body.material.onBeforeCompile=shader=>giantWind(shader,this,body.material.map?.userData.jet);
             this.worldSurfaceMaterials ??= new Map();
             this.worldSurfaceMaterials.set(id, body.material);
+            const weatherLoad=prepareCloudDeck(this,id);
             const surface=this.gatePortraits?.surfaces.get(id) ?? new ChartedSurface(location);
             // A finished portrait is present on the very first frame. Otherwise
             // resume it in the same queue as the other planets and moons.
@@ -1473,6 +1477,7 @@ export class SpaceRenderer {
                 this.chartedSurfacesReady=(this.chartedSurfacesReady??Promise.resolve()).then(async ()=>{
                     const stale = () => this.disposed || this.locationMeshes.get(id) !== group;
                     await runStartupWork(surface.prepare(stale), 3);
+                    if(weatherLoad)await weatherLoad;
                     if(!stale() && surface.attach(body))this.renderRevision=(this.renderRevision??0)+1;
                 });
             }
@@ -7838,6 +7843,9 @@ export class SpaceRenderer {
             shell.material.uniforms.uCamDist.value = Math.hypot(cam.x - shell.center.x, cam.y - shell.center.y, cam.z - shell.center.z);
         }
         if (this.cloudDrift) this.cloudDrift.value = cloudDriftAt(this.skyTime);
+        if (this.azureStormFrame && this.locationMeshes.has('azure'))
+            updateAzureStorm(this.azureStormFrame.value,this.cloudDrift.value);
+        if (this.stormFlash) updateStormFlash(this.stormFlash.value,this.skyTime,this.motionPreference?.matches);
         this.camera.updateWorldMatrix(true, false);
         const view=this.camera.matrixWorldInverse.elements,focalHeight=this.viewportHeight*this.camera.projectionMatrix.elements[5];
         const elapsed=performance.now()/1000;
@@ -8242,7 +8250,9 @@ export class SpaceRenderer {
             for (const map of Object.values(rockSurfaceMaps())) map.dispose();
         }
         this.settlements?.dispose();
+        this.miningLights?.dispose();
         this.cloudGrain?.dispose();
+        this.cloudDeck?.value?.dispose();
         this.scene.environment?.dispose();
         this.sunLight?.shadow?.dispose();
         for (const model of this.glbShipModels.values()) {

@@ -429,7 +429,7 @@ function* paintCowl(data, {noise, random}, height) {
 
 // `sun` points from the planet to its star. Yields every few rows and returns
 // the finished RGBA pixels, north at the top.
-export function* paintPortrait(location, low, high, sun, shared = false) {
+export function* paintPortrait(location, low, high, sun, shared = false, metadata) {
     const size = PORTRAIT_SIZE, data = new Uint8ClampedArray(size*size*4).fill(255), height = new Float32Array(size*size);
     const length = Math.hypot(...sun) || 1, light = sun.map(n => n/length), field = seededNoise(location.id);
     const rock = ROCKS[location.id];
@@ -437,7 +437,9 @@ export function* paintPortrait(location, low, high, sun, shared = false) {
         yield* rock.paint === 'hinge' ? paintHinge(data, field, height) : paintCowl(data, field, height);
         yield* shadeRelief(data, height, light, rock.window, rock.relief, 16);
     } else {
-        yield* paintGiant(data, giantRecipe(location, low, high, field.random, shared), field, location, height);
+        const recipe=giantRecipe(location, low, high, field.random, shared);
+        if(metadata)metadata.jet={...recipe.storms[0],ice:location.bodyKind==='ice-giant'};
+        yield* paintGiant(data, recipe, field, location, height);
         yield* shadeRelief(data, height, light, 0, .55, 16);
         yield* settleEdges(data);
     }

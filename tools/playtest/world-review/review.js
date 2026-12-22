@@ -1,4 +1,5 @@
 import {Vector3} from 'three';
+import {cyclones,winds} from '../../../src/game/planetWeather.js';
 import {LOCATIONS,sunPositionForSystem} from '../../../src/game/data.js';
 import {SYSTEMS} from '../../../src/game/galaxy.js';
 
@@ -21,12 +22,49 @@ world.value=query.get('site')??'braidwater:the-braids';
 if(world.selectedIndex<0)world.selectedIndex=0;
 let r,host,field,ring,playing,previous,progress,ready=false;
 const up=new Vector3(0,1,0),point=new Vector3(),aim=new Vector3();
+// A fixed bearing keeps the same settlement in sight through the descent.
+const nightViews={
+    azure:1.8655,'meridian-prime':1.717,
+    'crownlight:crownlight':[.96,-.175,.219],
+    'siltbank:siltbank':[.32,-.14],'serein:serein':[-.064,.296],
+    'boreal:boreal':[-.25,.287],'thalassa:rimewall':[.43,.25],
+};
+const rate=$('rate'),flash=$('flash'),weatherSeconds=180;
+const weatherView=()=>view.value==='weather'||view.value==='sunset';
+function weatherCamera(center,sun,radius){
+    if(view.value==='sunset'){
+        const axis=new Vector3().crossVectors(sun,up).normalize();
+        // Look along the dusk line, with the sunlit hemisphere on the right.
+        const bearing=host.id==='azure'?150:-30;
+        axis.applyAxisAngle(sun,bearing*Math.PI/180);
+        const angle=1.54;
+        const radial=sun.clone().multiplyScalar(Math.cos(angle)).addScaledVector(axis,Math.sin(angle));
+        const tangent=new Vector3().crossVectors(axis,sun).normalize();
+        point.copy(center).addScaledVector(radial,1.31*radius);
+        aim.copy(center).addScaledVector(tangent,radius*1.03);
+        r.camera.up.copy(radial);
+        return;
+    }
+    const jet=r.worldSurfaceMaterials.get(host.id).map?.userData.jet;
+    let [u,v]=cyclones[host.id]??[.25,.5];
+    if(jet){u=jet.lon/360;v=.5+jet.lat/180;}
+    const lat=(v-.5)*Math.PI,lon=u*2*Math.PI;
+    const radial=new Vector3(-Math.cos(lon)*Math.cos(lat),Math.sin(lat),Math.sin(lon)*Math.cos(lat));
+    if(jet&&radial.dot(sun)<0){radial.x*=-1;radial.z*=-1;}
+    if(!jet&&!cyclones[host.id])radial.copy(sun).applyAxisAngle(up,.85);
+    point.copy(center).addScaledVector(radial,radius*(jet?1.98:host.id==='crownlight:crownlight'?1.48:1.75));
+    aim.copy(center);r.camera.up.copy(up);
+}
 function draw(){
     const t=Number(time.value)/1000, radius=host.radius*(host.id==='blackglass'?.82:1);
     const center=new Vector3(...host.position),sun=new Vector3(...sunPositionForSystem(host.systemId)).normalize();
     if(!sun.lengthSq())sun.set(.34,.22,-.28).normalize();
     const camera=r.camera;
-    if(ring&&view.value!=='orbit'){
+    const weather=weatherView();
+    if(weather){
+        weatherCamera(center,sun,radius);
+        $('readout').value=(t*weatherSeconds).toFixed(2)+' s';
+    }else if(ring&&view.value!=='orbit'){
         const normal=field?up:new Vector3(0,0,1).applyQuaternion(r.azureRingSurface.quaternion);
         const radial=new Vector3(1,0,0),along=radial.clone().cross(normal);
         const height=view.value==='cross'?320*(1-2*t)+4100*(1-2*t)**3:125+1150*(1-t)**2;
@@ -36,16 +74,24 @@ function draw(){
         camera.up.copy(normal);
         $('readout').value=Math.round(height)+' km from plane';
     }else{
-        const orbit=view.value==='orbit', twilight=view.value==='dusk';
+        const orbit=view.value==='orbit', twilight=view.value==='dusk', night=view.value==='mines'||view.value==='night';
+        const bearing=night&&nightViews[host.id];
         const axis=new Vector3().crossVectors(sun,up).normalize();
-        const angle=orbit?(t-.5)*4.8+.65:twilight?.88+t*1.35:-.27+1.54*t;
+        const angle=night?(typeof bearing==='number'?bearing:1.99375):orbit?(t-.5)*4.8+.65:twilight?.88+t*1.35:-.27+1.54*t;
         const radial=sun.clone().multiplyScalar(Math.cos(angle)).addScaledVector(axis,Math.sin(angle));
         if(orbit&&ring)radial.y+=.31;
+        const polar=bearing?.length===2;
+        if(polar){
+            const [x,z]=bearing;
+            radial.set(x,Math.sqrt(1-x*x-z*z),z);
+        }else if(bearing?.length===3)radial.fromArray(bearing);
         radial.normalize();
-        const distance=orbit?(ring?5.4:2.88):1.23;
+        const clearance=Array.isArray(bearing)?.305*radius:host.dockRadius-radius+50;
+        const distance=night?1+clearance*14**(1-t)/radius:orbit?(ring?5.4:2.88):1.23;
         point.copy(center).addScaledVector(radial,radius*distance);
         aim.copy(center);camera.up.copy(up);
-        if(!orbit){
+        if(polar)camera.up.set(0,0,-1);
+        if(!orbit&&!night){
             const tangent=axis.clone().multiplyScalar(Math.cos(angle)).addScaledVector(sun,-Math.sin(angle));
             aim.addScaledVector(tangent,radius*.98);
             camera.up.copy(radial);
@@ -54,14 +100,14 @@ function draw(){
     }
     camera.position.copy(point);camera.lookAt(aim);camera.updateMatrixWorld(true);
     r.skyRoot.position.copy(point);r.updateDistantInstanceVisibility();
-    r.skyTime=t*16;r.render();
+    r.skyTime=t*(weather?weatherSeconds:16);r.render();
 }
 function pause(){
     cancelAnimationFrame(playing);playing=undefined;previous=0;play.textContent='Play';
 }
 function tick(now){
     if(previous){
-        progress+=Math.min(now-previous,100)/16;
+        progress+=Math.min(now-previous,100)*(weatherView()?Number(rate.value)/weatherSeconds:1/16);
         time.value=progress;
     }
     previous=now;draw();
@@ -73,7 +119,9 @@ function lock(loading){
     if(ready)$('status').textContent='';
 }
 function reset(){
-    pause();time.value=view.value==='cross'?310:500;
+    const weather=weatherView();
+    rate.hidden=!weather;flash.hidden=view.value!=='weather'||host.id!=='crownlight:crownlight'||r.motionPreference?.matches;
+    pause();time.value=weather?0:['mines','night'].includes(view.value)?1000:view.value==='cross'?310:500;
     history.replaceState(null,'','?site='+world.value+'&view='+view.value);
     draw();
 }
@@ -85,6 +133,10 @@ async function select(preset){
     const paths=ring?[['cross','Ring crossing'],['skim','Skim the bands'],['orbit','Orbit']]:
         [['close','Low pass'],['orbit','Orbit'],['dusk','Day to night']];
     if(host.systemId==='unmoored')paths.pop();
+    if(!ring&&nightViews[host.id])paths.push(['night','Night approach']);
+    if(!ring&&(winds[host.id]||/giant$/.test(host.bodyKind)))paths.push(['weather','Weather']);
+    if(!ring&&winds[host.id])paths.push(['sunset','Sunset']);
+    if(host.id==='vesper')paths.push(['mines','Night approach']);
     view.replaceChildren(...paths.map(([value,name])=>new Option(name,value)));
     if(paths.some(([value])=>value===preset))view.value=preset;
     if(r.systemId!==host.systemId)r.setSystem(host.systemId);
@@ -114,6 +166,7 @@ try{
         world.selectedIndex=(world.selectedIndex+delta+world.length)%world.length;world.onchange();
     };
     view.onchange=reset;time.oninput=()=>{pause();draw();};
+    flash.onclick=()=>{pause();time.value=4.09*1000/weatherSeconds;draw();};
     play.onclick=()=>{
         if(playing)return pause();
         if(Number(time.value)>=1000)time.value=0;

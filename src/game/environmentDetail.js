@@ -1,3 +1,5 @@
+import {cyclones,paintCyclone,giantWind,prepareWeather,weatherFragment,cloudLight,winds} from './planetWeather.js';
+import {colonies,lampMap} from './settlementLights.js';
 import * as THREE from 'three';
 import {seededRandom} from './random.js';
 import {loadStationDetailTexture} from './glbLoader.js';
@@ -48,8 +50,8 @@ function cloudGrainMap() {
         texels[4*i]=128+sum[i]*150;
         texels[4*i+1]=128+770*(crest(x+1,y)-crest(x-1,y));
         texels[4*i+2]=128+770*(crest(x,y+1)-crest(x,y-1));
-        texels[4*i+3]=255;
     }
+    paintCyclone(texels,sum,size);
     const texture=new THREE.DataTexture(new Uint8Array(texels.buffer),size,size);
     texture.wrapS=texture.wrapT=THREE.RepeatWrapping;
     texture.generateMipmaps=true;
@@ -59,9 +61,14 @@ function cloudGrainMap() {
     return texture;
 }
 
-// Both ocean worlds share one mask. Longitude, a mirrored hemisphere and the
+// All ocean worlds share one mask. Longitude, a mirrored hemisphere and the
 // two density thresholds give each its own weather.
-const weather = {azure:[.08,1,.05,.82], 'meridian-prime':[.57,-1,.04,.76]};
+const weather = {
+    azure:[.08,1,.038,1.08], 'meridian-prime':[.57,-1,.055,.92],
+    'vireo:vireo':[.78,1,.035,1.08], 'crownlight:crownlight':[.62,-1,.078,.86],
+    'lumen:lumen':[.60,1,.034,1.08], 'horizon-drift:halcyon':[.19,-1,.05,1.03],
+    'wardline:brindle':[.91,1,.042,1.14],
+};
 const CLOUD_ROTATION_SECONDS = 2700;
 export const cloudDriftAt = seconds => seconds/CLOUD_ROTATION_SECONDS%1;
 
@@ -75,7 +82,8 @@ export function castRingShadow(material, ring) {
 
 const settlements = {azure:[0,.78],vesper:[.31,.32],'meridian-prime':[.67,1.25]};
 export function lightWorld(material,id,direction,owner){
-    const cities=settlements[id], sky=weather[id];
+    const archipelago=id==='crownlight:crownlight';
+    const cities=settlements[id], sky=cities&&weather[id], mining=id==='vesper', region=colonies[id];
     const sun=new THREE.Vector3(...direction).normalize();
     // An empty sampler reads as clear sky until the mask has streamed.
     if(sky)material.cloudMap={value:null};
@@ -85,17 +93,19 @@ export function lightWorld(material,id,direction,owner){
     const fineRelief=()=>material.map?.userData?.portraitDetail;
     const terrainType=()=>id==='blackglass'&&material.map?'rock':material.map?.userData?.terrain;
     material.customProgramCacheKey=()=>(cities?'settled-world':'world-terminator')+(sky?'-weather':'')
-        +(material.ringShadow?'-ring':'')+(fineRelief()?'-portrait':'')+(landforms()?'-slopes':'')
-        +(terrainType()?terrainType()==='water'?'-coast':'-terrain':'');
+        +(cyclones[id]?'-cyclone':'')+(material.map?.userData?.jet?'-jets':'')
+        +(mining?'-mining':'')+(material.ringShadow?'-ring':'')+(fineRelief()?'-portrait':'')+(landforms()?'-slopes':'')
+        +(terrainType()?terrainType()==='water'?'-coast':'-terrain':'')+(region&&terrainType()?archipelago?'-islands':'-colony':'');
     material.onBeforeCompile=shader=>{
-        const ring=material.ringShadow, slopes=landforms(), terrain=terrainType();
-        const water=terrain==='water', air=sky||water;
+        const ring=material.ringShadow, slopes=landforms(), terrain=terrainType(),jet=material.map?.userData?.jet;
+        const water=terrain==='water', air=sky||water, local=region&&terrain;
         if(terrain)shader.uniforms.surfaceProfile={value:new THREE.Vector3(
             terrain==='ice'?1:0,terrain==='lava'?1:0,id==='lumen:lumen'?1:0)};
         shader.uniforms.worldSun={value:sun};
         // Use the smooth sphere, never the relief normals, for the horizon.
         shader.vertexShader='uniform vec3 worldSun; varying float vAltitude;\n'+shader.vertexShader
             .replace('#include <begin_vertex>',`#include <begin_vertex>
+                ${local?'vChartNormal=normal;':''}
                 vAltitude=dot(normalize(mat3(modelMatrix)*normal),worldSun);
                 ${cities||terrain?`// Components of sunlight in the tangent frame.
                 float parallel=max(.25,length(normal.xz));
@@ -104,13 +114,14 @@ export function lightWorld(material,id,direction,owner){
                 vTerrainSun=vec2(dot(worldSun,east),dot(worldSun,north));
                 ${air?`vec3 viewRay=normalize(cameraPosition-(modelMatrix*vec4(position,1.)).xyz);
                 float mu=max(0.,dot(normal,viewRay));
-                // Intersect a cloud layer at 1.012 radii. Rationalizing the
+                // Intersect a cloud layer at 1.005 radii. Rationalizing the
                 // quadratic avoids subtracting two nearly equal distances.
-                float h=.024144;
+                float h=.010025;
                 float sv=max(0.,vAltitude);
                 vec2 scale=vec2(1./(6.2831853*parallel),1./3.1415927)*h;
                 vViewSlip=scale*vec2(dot(viewRay,east),dot(viewRay,north))/(sqrt(mu*mu+h)+mu);
-                vCloudSlip=scale*vTerrainSun/(sqrt(sv*sv+h)+sv);`:''}`:''}
+                vCloudSlip=scale*vTerrainSun/(sqrt(sv*sv+h)+sv);
+                // WEATHER_VERTEX`:''}`:''}
                 ${ring?`// Sun ray from this point to the ring plane, in planet radii. The hit is
                 // linear in position, so interpolation stays on the plane.
                 float toRing=-dot(normal,ringNormal)/dot(worldSun,ringNormal);
@@ -119,12 +130,10 @@ export function lightWorld(material,id,direction,owner){
             shader.vertexShader='varying vec2 vTerrainSun;\n'+shader.vertexShader;
             shader.uniforms.cloudGrain={value:owner.cloudGrain??=cloudGrainMap()};
         }
-        if(air)shader.vertexShader='varying vec2 vCloudSlip,vViewSlip;\n'+shader.vertexShader;
-        if(sky){
-            Object.assign(shader.uniforms,{
-                clouds:material.cloudMap,
-                cloudDrift:owner.cloudDrift??={value:0},weather:{value:new THREE.Vector4(...sky)},
-            });
+        if(air){
+            shader.vertexShader='varying vec2 vCloudSlip,vViewSlip;\n'+shader.vertexShader;
+            shader.uniforms.clouds=sky?material.cloudMap:(owner.cloudDeck??={value:null});
+            shader.uniforms.weather={value:new THREE.Vector4(...weather[id])};
         }
         if(ring){
             shader.vertexShader='uniform vec3 ringNormal; varying vec4 vRingHit;\n'+shader.vertexShader;
@@ -133,16 +142,25 @@ export function lightWorld(material,id,direction,owner){
         if(cities){
             shader.uniforms.towns={value:owner.settlements??=settlementMap()};
             shader.uniforms.townProfile={value:new THREE.Vector2(...cities)};
+            shader.uniforms.yards={value:mining?(owner.miningLights??=lampMap(id)):(material.districtLights??=lampMap(id))};
+            shader.uniforms.lampPower={value:mining?11:id==='azure'?8:4.7};
+        }
+        if(local){
+            shader.vertexShader='varying vec3 vChartNormal;\n'+shader.vertexShader;
+            shader.uniforms.colonyMap={value:material.districtLights??=lampMap(id,material.map)};
+            shader.uniforms.chart={value:new THREE.Vector3(...region.center,1/region.span)};
+            shader.uniforms.lampColour={value:new THREE.Vector3(...region.colour)};
         }
         shader.fragmentShader='varying float vAltitude;\n'+(cities?'uniform sampler2D towns; uniform vec2 townProfile;\n':'')
+            +(cities?'uniform sampler2D yards; uniform float lampPower;\n':'')
+            +(local?'uniform sampler2D colonyMap; uniform vec3 chart,lampColour; varying vec3 vChartNormal;\n':'')
             +(cities||terrain?'uniform sampler2D cloudGrain; varying vec2 vTerrainSun;\n':'')
             +(terrain?'uniform vec3 surfaceProfile;\n':'')
-            +(water?'varying vec2 vCloudSlip,vViewSlip;\n':'')
-            +(sky?'uniform sampler2D clouds; uniform float cloudDrift; uniform vec4 weather; varying vec2 vCloudSlip,vViewSlip;\n':'')
+            +(air?'uniform sampler2D clouds; uniform vec4 weather; varying vec2 vCloudSlip,vViewSlip;\n':'')
             +(ring?'uniform sampler2D ringMap; uniform vec2 ringSpan; varying vec4 vRingHit;\n':'')+shader.fragmentShader
             .replace('#include <map_fragment>',`#include <map_fragment>
                 ${terrain?`// The same alpha channel stores frost, topography, heat
-                // or an elevated cloud deck, depending on the surface.
+                // or coastal elevation, depending on the surface.
                 float feature=diffuseColor.a;
                 diffuseColor.a=1.;
                 // Low frequency displacement keeps the fine ridges from
@@ -152,15 +170,31 @@ export function lightWorld(material,id,direction,owner){
                 vec3 grit=texture2D(cloudGrain,detailUv).rgb-.5;
                 float polarFade=smoothstep(0.,.04,vMapUv.y*(1.-vMapUv.y));
                 float grainLight=(dot(grit.gb*1.52+strata.gb*.75,vTerrainSun)+grit.r*.67+strata.r*.38)*polarFade;
-                ${water?`float land=smoothstep(-.013,.018,diffuseColor.g-diffuseColor.b);
+                ${water?`${archipelago?`// Resolve the island contour after filtering the colour map.
+                // Reuse the two terrain samples to break up shoals and inlets.
+                float depth=diffuseColor.g-diffuseColor.b;
+                float coast=depth+(.115*strata.r+.054*grit.r)*smoothstep(-.072,-.025,depth);
+                float land=smoothstep(-.007,.014,coast);
+                float shelf=smoothstep(-.064,-.008,coast);
+                vec3 sea=mix(vec3(.012,.065,.132),vec3(.024,.26,.30),shelf);
+                vec3 island=mix(vec3(.52,.46,.285),vec3(.17,.30,.156),smoothstep(.002,.047,coast));
+                diffuseColor.rgb=mix(sea,island,land);`:`// Continuous elevation survives filtering at the coast.
+                float coast=feature-.5+(.21*strata.r+.09*grit.r)*polarFade;
+                float land=smoothstep(-.018,.021,coast);
+                float shoal=smoothstep(-.114,.01,coast);
+                vec3 sea=mix(vec3(.009,.051,.108),vec3(.023,.225,.261),shoal);
+                vec3 island=mix(vec3(.29,.295,.171),diffuseColor.rgb,smoothstep(.0,.092,coast));
+                // Keep the ice caps and Lumen's plankton ribbon.
+                float accent=smoothstep(.20,.42,diffuseColor.b);
+                diffuseColor.rgb=mix(mix(sea,island,land),diffuseColor.rgb,accent);`}
                 diffuseColor.rgb*=max(.31,1.+grainLight*(.08+.92*land));`:`
                 diffuseColor.rgb*=max(.23,1.+grainLight*(.6+.62*feature));
                 diffuseColor.rgb*=mix(vec3(1.),vec3(.54,.67,.81),surfaceProfile.x);`}`:''}
                 ${fineRelief()?`// Use unwrapped gradients across latitude repeats. Bend the
                 // small relief with the main cloud belts and impact basins.
-                vec2 fineUv=vMapUv*5.+diffuseColor.gr*.038;
+                vec2 fineUv=${jet?'jetUv':'vMapUv'}*5.+diffuseColor.gr*.038;
                 float detail=textureGrad(map,vec2(fineUv.x,fract(fineUv.y)),dFdx(fineUv),dFdy(fineUv)).a;
-                diffuseColor.rgb*=1.+(detail-.5)*4.*vMapUv.y*(1.-vMapUv.y);
+                diffuseColor.rgb*=1.+(detail-.5)*4.*vMapUv.y*(1.-vMapUv.y)${jet?'*smoothstep(.0,.32,abs(lane-.5))':''};
                 diffuseColor.a=1.;`:''}
                 ${slopes?`// The slope map replaces three dependent height reads.
                 float ridge=texture2D(bumpMap,vMapUv).r-.5;
@@ -174,32 +208,7 @@ export function lightWorld(material,id,direction,owner){
                 diffuseColor.rgb+=vec3(.10,.105,.11)*smoothstep(.19,.62,ridge);`:''}`:''}
                 vec3 ground=diffuseColor.rgb;
                 float cloudCover=0., sunBlocked=0., ringShade=0.;
-                ${water?`// Project the view and light onto the same weather layer.
-                float deck=texture2D(map,vMapUv+vViewSlip).a;
-                float sunward=texture2D(map,vMapUv+vCloudSlip).a;
-                vec3 tuft=texture2D(cloudGrain,(vMapUv+vViewSlip)*vec2(33.,17.)).rgb-.5;
-                cloudCover=smoothstep(.04,.77,deck*(1.+tuft.r*1.35));
-                float cloudLight=clamp(.13+.63*deck+1.28*(deck-sunward)+dot(tuft.gb,vTerrainSun)+tuft.r*.58,0.,1.);
-                diffuseColor.rgb=mix(ground,mix(vec3(.13,.21,.31),vec3(.86,.92,.97),cloudLight),cloudCover);
-                sunBlocked=.78*sunward*(1.-cloudCover);`:''}
-                ${sky?`#ifdef USE_MAP
-                    // The view and sun hit the elevated deck at different
-                    // points. Keep the shadow anchored to the ground as the
-                    // pilot moves. The opposite hemisphere mirrors north.
-                    vec2 offset=vec2(1.,weather.y);
-                    vec2 skyUv=vec2(vMapUv.x+weather.x+cloudDrift,(vMapUv.y-.5)*weather.y+.5);
-                    vec2 deck=skyUv+vViewSlip*offset;
-                    float depth=texture2D(clouds,deck).r;
-                    float sunward=texture2D(clouds,skyUv+vCloudSlip*offset).r;
-                    vec3 billows=texture2D(cloudGrain,deck*vec2(34.,17.)).rgb-.5;
-                    float tufts=texture2D(cloudGrain,deck*vec2(93.,47.)+depth*.04).r-.5;
-                    float density=depth+(billows.r*.73+tufts*.43)*smoothstep(.01,.30,depth);
-                    cloudCover=smoothstep(weather.z,weather.w*.89,density);
-                    float relief=clamp(.24+.62*density+1.8*(depth-sunward)+dot(billows.gb,vTerrainSun)*1.12,0.,1.);
-                    vec3 shade=mix(vec3(.13,.18,.27),vec3(.88,.90,.93),relief);
-                    diffuseColor.rgb=mix(ground,shade,cloudCover*.97);
-                    sunBlocked=.87*smoothstep(weather.z,weather.w*.85,sunward)*(1.-cloudCover);
-                #endif`:''}
+                ${air?weatherFragment(id):''}
                 ${ring?`{
                     float band=(length(vRingHit.xyz)-ringSpan.x)*ringSpan.y;
                     // The sun is a disc: soften the finest ringlets with a lower mip.
@@ -211,9 +220,9 @@ export function lightWorld(material,id,direction,owner){
                 }`:''}`)
             .replace('#include <normal_fragment_maps>',slopes?'':'#include <normal_fragment_maps>')
             .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
-                ${terrain?(water?'roughnessFactor=mix(.32,.93,max(land,cloudCover));':
+                ${terrain?(water?'roughnessFactor=mix(.32,.93,land);':
                     'roughnessFactor=mix(.89+.09*feature,.40+.49*feature,surfaceProfile.x);'):''}
-                ${sky?'roughnessFactor=mix(roughnessFactor,.96,cloudCover);':''}`)
+                ${sky?'roughnessFactor=mix(roughnessFactor,.69,cloudCover*cloudCover);':''}`)
             .replace('#include <opaque_fragment>',`
                 outgoingLight-=(reflectedLight.directDiffuse+reflectedLight.directSpecular)*(1.-(1.-sunBlocked)*(1.-ringShade));
                 outgoingLight*=1.-.35*ringShade;
@@ -222,14 +231,36 @@ export function lightWorld(material,id,direction,owner){
                 outgoingLight*=mix(vec3(.16,.22,.35),vec3(1.),daylight);
                 outgoingLight+=dawn*vec3(.085,.027,.009)*sqrt(max(diffuseColor.rgb,vec3(0.)));
                 ${cities?`#ifdef USE_MAP
-                    float clump=texture2D(towns,vMapUv+vec2(townProfile.x,0.)).r;
-                    float land=smoothstep(-.016,.045,ground.r-ground.b*.83);
-                    land*=(1.-smoothstep(.24,.56,ground.b))*(1.-.8*cloudCover);
+                    vec2 townUv=vMapUv+vec2(townProfile.x,0.);
+                    float clump=texture2D(towns,townUv).r;
+                    float land=${slopes&&sky?'highland':'smoothstep(-.016,.045,ground.r-ground.b*.83)*(1.-smoothstep(.24,.56,ground.b))'};
+                    ${sky?'cityGlow=clump*land*townProfile.y;':''}
                     float night=1.-smoothstep(-.24,.015,vAltitude);
-                    outgoingLight+=vec3(2.4,1.20,.36)*clump*land*night*townProfile.y;
+                    vec3 lights=vec3(2.4,1.20,.36)*clump;
+                    // Only split the glow when the camera resolves individual
+                    // districts. Mip filtering keeps lines steady at grazing angles.
+                    vec2 yardUv=townUv*vec2(32.,16.);
+                    vec2 du=dFdx(yardUv), dv=dFdy(yardUv);
+                    float footprint=max(length(du),length(dv))*32.;
+                    float closeView=1.-smoothstep(.085,.56,footprint);
+                    if(closeView*night>0.){
+                        float district=textureLod(towns,townUv,${mining?'.88':'1.57'}).r;
+                        if(district+clump>0.){
+                            float lamp=textureGrad(yards,yardUv,du,dv).r;
+                            float density=min(1.,district*1.58+clump*.48);
+                            ${sky&&slopes?`// Quays pick out the sheltered edge of a settled coast.
+                            density+=shore*min(.65,district*5.);`:''}
+                            vec3 colour=mix(vec3(1.,.43,.11),vec3(.87,.97,1.),smoothstep(.27,.64,lamp));
+                            // Spill follows the lit roads, leaving the space between yards dark.
+                            float spill=textureLod(yards,yardUv,3.).r;
+                            vec3 local=(vec3(2.,.75,.17)*spill+colour*lamp*lampPower)*density;
+                            lights=mix(lights,local,closeView);
+                        }
+                    }
+                    outgoingLight+=lights*land*night*townProfile.y;
                 #endif`:''}
                 ${terrain?(water?`float bloom=smoothstep(.19,.42,ground.b)*surfaceProfile.z;
-                outgoingLight+=vec3(.018,.28,.41)*bloom*(1.-daylight)*(1.-cloudCover);
+                outgoingLight+=vec3(.018,.28,.41)*bloom*(1.-daylight);
                 float limb=1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.);
                 outgoingLight=mix(outgoingLight,vec3(.15,.36,.63),limb*limb*daylight*.64);`:`
                 outgoingLight+=vec3(1.47,.30,.043)*feature*feature*surfaceProfile.y*smoothstep(-.43,.27,grit.r+strata.r*.4);`):''}
@@ -238,7 +269,27 @@ export function lightWorld(material,id,direction,owner){
                 float grazing=1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.);
                 float haze=grazing*grazing*daylight;
                 outgoingLight=mix(outgoingLight,${sky?'vec3(.14,.33,.60)':'vec3(.58,.24,.14)'},haze*(.22+.47*grazing));`:''}
+                ${local?`// Project only onto the charted hemisphere. Evaluate derivatives
+                // before branching so the rim and the terminator stay stable.
+                vec3 site=normalize(vChartNormal).${water?'zyx':'xzy'};
+                vec2 localUv=(site.xy-chart.xy)*chart.z+.5;
+                vec2 dx=dFdx(localUv),dy=dFdy(localUv);
+                float dusk=1.-smoothstep(-.16,.19,vAltitude);
+                if(dusk>0. && site.z>0. && all(lessThan(abs(localUv-.5),vec2(.5)))){
+                    float lamp=textureGrad(colonyMap,localUv,dx,dy).r;
+                    float glow=textureGrad(colonyMap,localUv,dx*5.,dy*5.).r;
+                    // Tighten the light cores only when a texel spans several
+                    // pixels. Leave mip averages intact on the way out to orbit.
+                    float closeView=1.-smoothstep(.23,.94,max(length(dx),length(dy))*float(textureSize(colonyMap,0).x));
+                    float core=mix(lamp,lamp*lamp*(.28+1.6*lamp),closeView);
+                    vec3 tint=mix(lampColour,vec3(1.,.98,.89),smoothstep(.24,.63,lamp));
+                    ${water?'cityGlow=textureLod(colonyMap,localUv,4.2).r;':''}
+                    outgoingLight+=(tint*core*3.2+lampColour*glow*.42)*dusk${water?'*land':''};
+                }`:''}
+                ${air?cloudLight:''}
                 #include <opaque_fragment>`);
+        if(air)prepareWeather(shader,owner,id);
+        if(jet)giantWind(shader,owner,jet);
     };
 }
 
@@ -254,6 +305,32 @@ function configureWorldMap(texture, color, renderer) {
     if (color) texture.colorSpace = THREE.SRGBColorSpace;
 }
 
+// A single R8 deck for the renderer. The individual planets borrow it
+// across gate crossings. A failed transfer can be retried on the next visit.
+export function prepareCloudDeck(owner,id){
+    if(!winds[id])return;
+    if(owner.cloudDeckLoad)return owner.cloudDeckLoad;
+    const slot=owner.cloudDeck??={value:null};
+    const url=new URL('../../assets/textures/worlds/clouds.webp',import.meta.url);
+    return owner.cloudDeckLoad=new THREE.TextureLoader().loadAsync(url.href).then(async map=>{
+        try{
+            map.name='weather-deck';
+            map.format=THREE.RedFormat;
+            configureWorldMap(map,false,owner.renderer);
+            if(owner.textureUploads&&!owner.disposed)
+                await owner.textureUploads.enqueue(()=>owner.renderer.initTexture(map),()=>owner.disposed);
+            if(!owner.disposed)slot.value=map;
+            return slot.value;
+        }finally{
+            if(slot.value!==map)map.dispose();
+        }
+    }).catch(error=>{
+        owner.cloudDeckLoad=null;
+        if(!owner.disposed)console.warn('Weather deck unavailable',error);
+        return null;
+    });
+}
+
 export class WorldSurface {
     constructor(material, id, owner) {
         this.material = material;
@@ -267,13 +344,16 @@ export class WorldSurface {
         this.maps = new Map();
     }
     loadMap(kind, cancel) {
-        const url = new URL('../../assets/textures/worlds/' + (kind === 'clouds' ? '' : this.id + '-') + kind + '.webp', import.meta.url);
+        if(kind==='clouds')return prepareCloudDeck(this.owner,this.id).then(texture=>{
+            if(texture&&!cancel())this.maps.set(kind,texture);
+        });
+        const url = new URL('../../assets/textures/worlds/' + this.id + '-' + kind + '.webp', import.meta.url);
         return new THREE.TextureLoader().loadAsync(url.href).then(async texture => {
             try {
                 texture.name = this.id + '-' + kind;
                 // All relief and weather data use red alone. Uploading the
                 // single channel keeps a 1024x512 mip chain under 700 KiB.
-                if (kind === 'height' || kind === 'clouds') texture.format = THREE.RedFormat;
+                if (kind === 'height') texture.format = THREE.RedFormat;
                 configureWorldMap(texture, kind === 'color', this.owner.renderer);
                 if (this.owner.textureUploads && !cancel())
                     await this.owner.textureUploads.enqueue(() => this.owner.renderer.initTexture(texture), cancel);
@@ -343,7 +423,7 @@ export class WorldSurface {
         this.material.setValues(this.fallback);
         if (this.material.cloudMap) this.material.cloudMap.value = null;
         this.material.needsUpdate = true;
-        for (const texture of this.maps.values()) texture.dispose();
+        for (const texture of this.maps.values()) if(texture!==this.owner.cloudDeck?.value)texture.dispose();
         this.maps.clear();
     }
 }

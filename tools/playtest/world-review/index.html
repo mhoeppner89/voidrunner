@@ -28,7 +28,9 @@ input{flex:1;min-width:100px;accent-color:#e6bb76}output{color:#abd3e0;font:13px
 <select id="view" aria-label="Flight path"></select>
 </header>
 <div id="stage"><iframe title="Flight camera" tabindex="-1" src="../../../game.html?startup-probe=1"></iframe><span id="status" role="status">Preparing flight…</span></div>
-<footer><button id="play">Play</button><input id="time" type="range" min="0" max="1000" value="500" aria-label="Flight progress"><output id="readout"></output></footer>
+<footer><button id="play">Play</button>
+<select id="rate" aria-label="Weather playback speed" hidden><option value="1">1×</option><option value="4">4×</option><option value="12" selected>12×</option></select>
+<button id="flash" hidden>Lightning</button><input id="time" type="range" min="0" max="1000" step="any" value="500" aria-label="Flight progress"><output id="readout"></output></footer>
 </main>
 <script type="module" src="review.js"></script>
 </body></html>
