@@ -1,9 +1,8 @@
 // Arena sites: real places from the career map, each staged for a fight.
 //
-// A site names where the pilot starts and where opponents come from. The
-// geometry is the career's own (Shardbelt tunnels, the Mourning Line wrecks,
-// the regional belts and rings), so the Arena teaches the same terrain the
-// career flies through. The staging itself lives in arenaStaging.js; this
+// A site names where the pilot starts and where opponents come from.
+// Most sites use the career's terrain. A few have additional cover or a
+// wider flight path in Arena. The staging itself lives in arenaStaging.js. This
 // module stays data-only so the run rules and the menus can read it headless.
 //
 // `stage` picks the staging recipe:
@@ -18,6 +17,11 @@
 //   lane      at one end of a cleared freight lane: a joust between the rock walls
 //   shell     inside a belt's rock shell, opponents behind the large rocks
 //   sheet     above a thin ice ring: they rise through the ice
+//   basin     low flight over a crater with a breached rim
+//   fork      a reverse bend between paired cliffs
+//   kiln      through the missing side of a volcanic caldera
+//   yard      inside the partly dismantled hull at Breaker's Arc
+//   array     through a ruptured solar collector in orbit over Cowl
 export const ARENA_SITES = Object.freeze({
     'the-veil': Object.freeze({name:'The Veil', place:'Sidereal', systemId:'sidereal', environment:'open', stage:'veil', navId:'sidereal:the-veil',
         tip:'Gas limits radar to 600 and doubles lock time. The beacon marks clear space. Energy fire charges the sheets. Cross the gaps or leave on the hiss.'}),
@@ -51,6 +55,21 @@ export const ARENA_SITES = Object.freeze({
         tip:'The floodlights expose ships. Use the plated galleries for cover or lose a pursuer in the dark ribs.'}),
     'pale-rings': Object.freeze({ name: 'Pale Rings', place: 'Pale Ring', systemId: 'pale-ring', environment: 'asteroid-field', instanceId: 'pale-rings', stage: 'sheet',
         tip: 'Above a thin ice ring. They rise through the ice below you.' }),
+    'shattered-array': Object.freeze({ name: 'Shattered Array', place: 'Farwatch', systemId: 'farwatch', environment: 'debris-field', instanceId: 'farwatch:dead-transit', stage: 'array',
+        contact: 'Contacts beyond the mirrors.', reinforcement: 'Contact off the array.',
+        tip: 'The broken collector is open through the middle. Bank behind a mirror to break line of sight.' }),
+    'tern-basin': Object.freeze({ name: 'Tern Basin', place: 'Crosswind', systemId: 'crosswind', environment: 'asteroid-field', instanceId: 'crosswind:tern', stage: 'basin',
+        contact: 'Patrol over the far rim.', reinforcement: 'Contacts crossing the ridge.',
+        tip: 'Keep the towers on your right to cross the crater. The central peak shields the low approach.' }),
+    'outer-fork': Object.freeze({ name: 'Outer Fork', place: 'Kestrel Gap', systemId: 'kestrel-gap', environment: 'asteroid-field', instanceId: 'kestrel-gap:outer-fork', stage: 'fork',
+        contact: 'Contact in the bend.', reinforcement: 'More contacts at the fork.',
+        tip: 'The canyon bends twice under the overhang. Drop below the cliffs to cut across.' }),
+    'the-kiln': Object.freeze({ name: 'The Kiln', place: 'Ember Drift', systemId: 'ember-drift', environment: 'asteroid-field', instanceId: 'ember-drift:kiln', stage: 'kiln',
+        contact: 'Contacts inside the caldera.', reinforcement: 'More ships coming around the rim.',
+        tip: 'The breach leads into the caldera. Slip under the rim to shake a pursuer.' }),
+    'breaker-yard': Object.freeze({ name: 'Breaker’s Yard', place: 'Keelward', systemId: 'keelward', environment: 'debris-field', instanceId: 'keelward:breakers-arc', stage: 'yard',
+        contact: 'Contacts between the hull sections.', reinforcement: 'Contacts off the broken bow.',
+        tip: 'The bow has twisted away from the keel. Cut through the gap or turn between the exposed ribs.' }),
 });
 export const ARENA_SITE_IDS = Object.freeze(Object.keys(ARENA_SITES));
 // Old saves and non-run sorties name an environment, not a site.

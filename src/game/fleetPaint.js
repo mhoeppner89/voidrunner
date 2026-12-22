@@ -26,6 +26,16 @@ export async function paintFighterAtlas(root,id,paint,loadAtlas) {
     });
 }
 
+// Light output an undamaged hull keeps in flight. The emission maps cover only
+// lamps, panes and drive throats, so the exported value never lights a panel.
+// Weapons, emitters and drives set their own glow from the ship's state.
+const DRIVEN_GLOW = /^(?:lance_|emitter_glow|engine_glow|exhaust_glow)/;
+export function lampFloor(material) {
+ const {emissive,name}=material;
+ if(!emissive || emissive.r+emissive.g+emissive.b===0 || DRIVEN_GLOW.test(name))return undefined;
+ return material.emissiveIntensity;
+}
+
 export function applyFleetPaint(root,hull,entity) {
  const id=fleetHullId(hull),paint=resolveFleetPaint(id,entity);
  if(FIGHTER_PAINTS[id]){root.userData.livery=paint;return paint;}

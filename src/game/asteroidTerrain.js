@@ -1,5 +1,5 @@
 import * as THREE from '../../vendor/three.module.min.js';
-import {applyAsteroidLightResponse} from './asteroidMaterials.js';
+import {createRockMaterial} from './asteroidMaterials.js';
 import {LOCATIONS} from './data.js';
 import { SHARDBELT_FRAGMENTS, fragmentDistance, fragmentToWorld, worldToFragment, parentSkinDistance, parentRockDistance, rockNoise, stoneNoise } from './asteroidFieldLayout.js';
 import { prepareMeshQueryIndex, segmentMeshHit } from './meshQueries.js';
@@ -296,33 +296,7 @@ export function createAsteroidTerrain(defer = false) {
     const group=new THREE.Group();group.name='shardbelt-shattered-parent';
     group.position.fromArray(LOCATIONS.shardbelt.position);
     // Keep warm iron and dust legible against cooler parent rock under Helios.
-    const material=new THREE.MeshStandardMaterial({color:new THREE.Color(.53,.69,.89),vertexColors:true,roughness:1,metalness:.025});
-    // Position-based stone pixels stay sharp on walls and bores without UV
-    // stretching. Quantize only the color, keeping broad surface normals smooth.
-    // No texture uploads, relief derivatives or per-frame uniforms.
-    material.onBeforeCompile=shader=>{
-        applyAsteroidLightResponse(shader);
-        shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vRockPosition;')
-            .replace('#include <begin_vertex>','#include <begin_vertex>\nvRockPosition=position;');
-        shader.fragmentShader=shader.fragmentShader.replace('#include <common>',`#include <common>
-varying vec3 vRockPosition;
-float rockHash(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
-float rockGrain(vec3 p){p=mat3(.8,-.48,.36,.36,.8,-.48,-.48,.36,.8)*p;vec3 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.0-15.0)+10.0);
-return mix(mix(mix(rockHash(i),rockHash(i+vec3(1,0,0)),f.x),mix(rockHash(i+vec3(0,1,0)),rockHash(i+vec3(1,1,0)),f.x),f.y),mix(mix(rockHash(i+vec3(0,0,1)),rockHash(i+vec3(1,0,1)),f.x),mix(rockHash(i+vec3(0,1,1)),rockHash(i+vec3(1,1,1)),f.x),f.y),f.z);}`)
-            .replace('#include <color_fragment>',`#include <color_fragment>
-float rockFootprint=max(length(dFdx(vRockPosition)),length(dFdy(vRockPosition)));
-float rockDistant=smoothstep(20000.0,80000.0,length(vViewPosition));
-float rockFine=1.0-smoothstep(3.0,14.0,rockFootprint)*rockDistant;
-vec3 rockPixel=mix(floor(vRockPosition/4.0)*4.0,vRockPosition,smoothstep(2.0,8.0,rockFootprint)*rockDistant);
-float deposit=rockGrain(rockPixel*.006+vec3(31.0,17.0,53.0));
-float grain=rockGrain(rockPixel*.045+deposit*2.7);
-float stoneTone=mix(.5,floor(grain*7.0)/6.0,rockFine);
-float mineral=(1.0-smoothstep(.012,.028,abs(deposit-.52)))*rockFine;
-float fleck=step(.90,rockHash(floor(vRockPosition/4.0)))*(1.0-smoothstep(1.0,4.0,rockFootprint));
-diffuseColor.rgb*=.68+stoneTone*.62+fleck*.055;
-diffuseColor.rgb+=mineral*vec3(.026,.019,.009);`);
-    };
-    material.customProgramCacheKey=()=> 'shardbelt-rock-v10-rough-light';
+    const material=createRockMaterial({color:new THREE.Color(.53,.69,.89),vertexColors:true});
     if (defer && !cached) {
         // Keep the actual terrain material in both shadow warmup passes
         // without allocating a distant field's surfaces and collision trees.

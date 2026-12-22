@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import {normalizePaintDesign,PAINT_PATTERNS,paintHullId} from './paintDesign.js';
 import {SHIP_PAINT_MASKS} from './shipPaintMaskCatalog.js';
-import {shipPaintFrames} from './shipLivery.js';
+import {addPaintTint,shipPaintFrames} from './shipLivery.js';
 
 // Only selected custom hulls load masks. Color/pattern changes reuse textures,
 // geometry and compiled materials; NPC faction paints keep their existing path.
@@ -78,8 +78,9 @@ export function applyCustomShipPaint(root,hull,value,{loadMasks=true}={}){
    const file=masks.surfaces[source?.name];if(!file||!frames.has(node)||!source.isMeshStandardMaterial||!source.map)return source;
    const material=source.clone();material.color.set(0xffffff);
    material.userData.customPaint=true;
+   const tint=addPaintTint(material);
    material.onBeforeCompile=shader=>{
-    const uniforms={cpMain:{value:new THREE.Color()},cpSecond:{value:new THREE.Color()},cpAccent:{value:new THREE.Color()},
+    const uniforms={paintTint:{value:tint},cpMain:{value:new THREE.Color()},cpSecond:{value:new THREE.Color()},cpAccent:{value:new THREE.Color()},
      cpPattern:{value:0},cpFrame:{value:frames.get(node)},cpNormalFrame:{value:frames.normals.get(node)},cpSurface:{value:textures.get(file)??protectedSurface},cpAtlas:{value:textures.get(masks.patterns)??mainPattern}};
     updateUniforms(uniforms,state.design);Object.assign(shader.uniforms,uniforms);state.uniforms.push(uniforms);
     if(loadMasks&&(!textures.has(file)||!textures.has(masks.patterns)))void warmCustomPaint(hull).then(()=>{
@@ -88,7 +89,7 @@ export function applyCustomShipPaint(root,hull,value,{loadMasks=true}={}){
     }).catch(error=>console.warn('Hull paint masks failed to load',error));
     shader.vertexShader='uniform mat4 cpFrame;uniform mat3 cpNormalFrame;varying vec3 cpPosition,cpNormal;\n'+shader.vertexShader;
     shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ncpPosition=(cpFrame*vec4(position,1.)).xyz;cpNormal=normalize(cpNormalFrame*normal);');
-    shader.fragmentShader='uniform vec3 cpMain,cpSecond,cpAccent;uniform float cpPattern;uniform sampler2D cpSurface,cpAtlas;varying vec3 cpPosition,cpNormal;\n'+shader.fragmentShader;
+    shader.fragmentShader='uniform vec3 cpMain,cpSecond,cpAccent,paintTint;uniform float cpPattern;uniform sampler2D cpSurface,cpAtlas;varying vec3 cpPosition,cpNormal;\n'+shader.fragmentShader;
     shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
      vec4 coat=texture2D(cpSurface,vMapUv);
      vec3 facing=abs(cpNormal);
@@ -103,10 +104,10 @@ export function applyCustomShipPaint(root,hull,value,{loadMasks=true}={}){
      vec3 pigment=weights.r*cpMain+weights.g*cpSecond+weights.b*cpAccent;
      float sourceLum=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));
      float detail=clamp(sourceLum/max(coat.r*coat.r,.0004),.03,1.35);
-     diffuseColor.rgb=mix(diffuseColor.rgb,pigment*detail,coat.g);
+     diffuseColor.rgb=mix(diffuseColor.rgb,pigment*detail,coat.g)*paintTint;
     `);
    };
-   material.customProgramCacheKey=()=> 'voidrunner-custom-hull-paint-v2';material.needsUpdate=true;return material;
+   material.customProgramCacheKey=()=> 'voidrunner-custom-hull-paint-v3';material.needsUpdate=true;return material;
   };
   node.material=Array.isArray(node.material)?node.material.map(coat):coat(node.material);
  });

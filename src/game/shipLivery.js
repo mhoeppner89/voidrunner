@@ -43,6 +43,11 @@ export function shipPaintFrames(model,hull) {
     for(const[n,m]of relative)frames.set(n,new THREE.Matrix4().multiplyMatrices(axes,norm).multiply(m));
     return frames;
 }
+// A repainted hull takes the local star balance after its scheme is mixed.
+// The closure keeps the live colour when a wreck clones the material.
+export function addPaintTint(material) {
+    return material.userData.paintTint=new THREE.Color(1,1,1);
+}
 const factionMask = `
     float mainZone, accentZone;
     if(vrPaintPattern == 1) {
@@ -73,7 +78,9 @@ export function paintShipMaterial(material, faction, frame=new THREE.Matrix4(), 
     if(faction === "original" || !scheme || !material.isMeshStandardMaterial || !material.map || /canopy|glass|window|emissive/i.test(material.name)||(/engine/i.test(material.name)&&!/plating/i.test(material.name)))return false;
     const layout=HULL_LAYOUTS[hullId]??HULL_LAYOUTS.wayfarer;
     material.userData.livery=faction;
+    const tint=addPaintTint(material);
     material.onBeforeCompile=shader=>{
+        shader.uniforms.paintTint={value:tint};
         shader.uniforms.vrPaintPattern={value:faction==='alliance'?1:faction==='pirates'?2:0};
         shader.uniforms.vrFrigateDetail={value:detailedFrigateRed};
         shader.uniforms.vrPaintMain={value:new THREE.Color(scheme.main)};
@@ -83,7 +90,7 @@ export function paintShipMaterial(material, faction, frame=new THREE.Matrix4(), 
         shader.uniforms.vrPaintLayout={value:new THREE.Vector3(...layout)};
         shader.vertexShader='uniform mat4 vrPaintFrame; varying vec3 vrPaintPosition; varying vec3 vrPaintNormal;\n'+shader.vertexShader;
         shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvrPaintPosition=(vrPaintFrame*vec4(position,1.0)).xyz; vrPaintNormal=normalize(mat3(vrPaintFrame)*normal);');
-        shader.fragmentShader=`uniform int vrPaintPattern;uniform bool vrFrigateDetail;uniform vec3 vrPaintMain;
+        shader.fragmentShader=`uniform int vrPaintPattern;uniform bool vrFrigateDetail;uniform vec3 vrPaintMain,paintTint;
             uniform vec3 vrPaintAccent;uniform vec3 vrPaintNeutral;uniform vec3 vrPaintLayout;
             varying vec3 vrPaintPosition;varying vec3 vrPaintNormal;
             float band(float value,float center,float width){float aa=max(fwidth(value),0.001);return 1.0-smoothstep(width-aa,width+aa,abs(value-center));}
@@ -109,10 +116,10 @@ export function paintShipMaterial(material, faction, frame=new THREE.Matrix4(), 
             vec3 finish=schemePaint*detail;
             diffuseColor.rgb=mix(vec3(paintLum),finish,coating*0.97);
             float exhaustFace=(1.0-smoothstep(-0.7,-0.58,z))*smoothstep(0.55,0.8,-normalize(vrPaintNormal).z);
-            diffuseColor.rgb=mix(diffuseColor.rgb,originalPaint,exhaustFace);
+            diffuseColor.rgb=mix(diffuseColor.rgb,originalPaint,exhaustFace)*paintTint;
         `);
     };
-    material.customProgramCacheKey=()=> 'voidrunner-faction-layout-v3';
+    material.customProgramCacheKey=()=> 'voidrunner-faction-layout-v4';
     material.needsUpdate=true;
     return true;
 }
@@ -137,11 +144,12 @@ export function stationShipFaction(station,hull){
 export function applyAuthoredAlliancePalette(root){
  root.traverse(o=>{if(!o.isMesh)return;const recolor=source=>{
   if(!source.isMeshStandardMaterial||!source.map||/glass|window|canopy|emissive/i.test(source.name))return source;
-  const m=source.clone();m.userData.livery='alliance';m.onBeforeCompile=shader=>{
+  const m=source.clone();m.userData.livery='alliance';const tint=addPaintTint(m);m.onBeforeCompile=shader=>{
+   shader.uniforms.paintTint={value:tint};
    shader.uniforms.apGreen={value:new THREE.Color(SHIP_LIVERIES.alliance.main)};
    shader.uniforms.apGrey={value:new THREE.Color(SHIP_LIVERIES.alliance.neutral)};
    shader.uniforms.apOrange={value:new THREE.Color(SHIP_LIVERIES.alliance.accent)};
-   shader.fragmentShader='uniform vec3 apGreen,apGrey,apOrange;\n'+shader.fragmentShader;
+   shader.fragmentShader='uniform vec3 apGreen,apGrey,apOrange,paintTint;\n'+shader.fragmentShader;
    shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
     vec3 old=diffuseColor.rgb;float lum=dot(old,vec3(.2126,.7152,.0722));
     float chroma=(max(old.r,max(old.g,old.b))-min(old.r,min(old.g,old.b)))/max(max(old.r,max(old.g,old.b)),.001);
@@ -149,8 +157,8 @@ export function applyAuthoredAlliancePalette(root){
     float grey=smoothstep(.065,.18,lum)*(1.-gold);
     vec3 coat=mix(apGreen,apGrey,grey);coat=mix(coat,apOrange,gold);
     float detail=mix(clamp(.65+lum*3.,.45,1.15),clamp(lum*3.,.4,1.15),gold);
-    diffuseColor.rgb=mix(old,coat*detail,smoothstep(.001,.008,lum));`);
-  };m.customProgramCacheKey=()=> 'authored-alliance-green-orange-v1';m.needsUpdate=true;return m;
+    diffuseColor.rgb=mix(old,coat*detail,smoothstep(.001,.008,lum))*paintTint;`);
+  };m.customProgramCacheKey=()=> 'authored-alliance-green-orange-v2';m.needsUpdate=true;return m;
  };o.material=Array.isArray(o.material)?o.material.map(recolor):recolor(o.material);});
  root.userData.livery='alliance';
 }

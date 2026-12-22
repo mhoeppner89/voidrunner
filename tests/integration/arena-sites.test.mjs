@@ -11,7 +11,7 @@ const {RUN_WAVES}=await import('../../src/game/arenaRun.js');
 const {SHARDBELT_PASSAGES}=await import('../../src/game/asteroidRoutes.js');
 const {LOCATIONS}=await import('../../src/game/data.js');
 
-const world=seed=>fieldWorld(seed);
+const world=seed=>fieldWorld(seed,{arena:true});
 const v=a=>new THREE.Vector3(...a);
 
 function assertApproaches(session,site,label,count) {

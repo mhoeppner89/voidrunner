@@ -1,4 +1,5 @@
 import * as THREE from '../../vendor/three.module.min.js';
+import {applyRockSurface,rockSurfaceMaps} from './asteroidSurface.js';
 import {stoneNoise} from './asteroidFieldLayout.js';
 
 export const ASTEROID_FINISH_PALETTES = Object.freeze({
@@ -60,6 +61,22 @@ reflectedLight.indirectDiffuse *= rockFill;
 reflectedLight.indirectSpecular *= rockFill;
 reflectedLight.directDiffuse *= rockRim;
 reflectedLight.directSpecular *= rockRim;`);
+}
+
+// Shardbelt uses vertex paint. The other belts supply their own instance
+// tints, so their mineral colours are applied exactly once. Both use the
+// same two resident maps, even after visiting several different systems.
+export function createRockMaterial({color=0xffffff, metalness=.025, vertexColors=false, fog=true}={}) {
+    const material=new THREE.MeshStandardMaterial({color, vertexColors, roughness:1, metalness, fog});
+    const surface=rockSurfaceMaps();
+    material.rockDetailMap=surface.detail;
+    material.rockStrataMap=surface.strata;
+    material.onBeforeCompile=shader=>{
+        applyAsteroidLightResponse(shader);
+        applyRockSurface(shader,surface);
+    };
+    material.customProgramCacheKey=()=> 'rock-surface-v12';
+    return material;
 }
 
 // A single 64px skin wraps each fragment, with matching longitude edges.

@@ -87,7 +87,7 @@ export const RUN_ACTS=[
   level("First contact","verge-lanes","Novice raiders patrol the lane entrance.",[
     group(balor()),
     group(balor(),balor(),novice('jackal'))]),
-  level("Scavengers","acheron-horizon","Watch the horizon for scavengers and a flanking Loki.",[
+  level("Scavengers","shattered-array","Scavengers are stripping the array. Watch for a flanking Loki.",[
     group(balor()),
     group(balor(),novice('jackal')),
     group(veteran('speedster'),novice('jackal'))]),
@@ -126,7 +126,7 @@ export const RUN_ACTS=[
     {...group(veteran('scrapper'),novice('scrapper')),at:35,hullBelow:.6}],{faction:'pirates',objective:{kind:'destroy',label:'Destroy carrier',done:'Carrier destroyed',failed:'Carrier escaped',clearLaunches:true},launch:{...ROOKERY_LAUNCH,fighter:veteran(ROOKERY_LAUNCH.fighter)}}),
  ]},
  {id:'league',name:'Frontier League',faction:'alliance',waves:[
-  level("Patrol shift","acheron-horizon","Intercept the League patrols above Acheron.",[
+  level("Patrol shift","tern-basin","Intercept the League patrols over Tern’s crater.",[
     group(veteran('legionary',1),novice('speedster')),
     group(veteran('legionary'),veteran('speedster',0,{screenWing:true})),
     group(fleetGuard('legionary'),fleetGuard('andromeda'),novice('speedster'))]),
@@ -154,7 +154,7 @@ export const RUN_ACTS=[
     group(ace('talon',1),veteran('blade',1,{guns:gunBank('blade','pulse-cannon'),screenWing:true}),fleetGuard('vanguard')),
     group(veteran('talon'),fleetGuard('vanguard')),
     group(batteryAce('vanguard'),fleetGuard('talon'),veteran('blade',0,{guns:gunBank('blade','pulse-cannon'),screenWing:true}))]),
-  level("Victoria dance","mourning-carrier","Victoria fighters take turns covering the carrier deck.",[
+  level("Victoria dance","outer-fork","Victoria fighters cover both ends of the canyon.",[
     group(ace('blade',2),interceptor('vanguard')),
     group(veteran('blade',1),veteran('legionary',0,{screenWing:true})),
     group(veteran('blade'),veteran('blade'),interceptor('vanguard'))]),
@@ -178,7 +178,7 @@ export const RUN_ACTS=[
     group(batteryAce('vanguard',2),fleetGuard('talon'),veteran('speedster',0,{screenWing:true}),fleetGuard('blade')),
     {...group(capital('picket','veteran'),fleetGuard('lancer','capital-shield-generator'),fleetGuard('vanguard','capital-shield-generator')),at:30},
     group(batteryAce('blade',2),fleetGuard('vanguard','capital-shield-generator'),fleetGuard('talon'),veteran('legionary',0,{screenWing:true}))]),
-  level("Reserves","redwake-belt","Fleet reserves are on station in the belt.",[
+  level("Reserves","the-kiln","Fleet reserves are gathering inside the Kiln.",[
     group(strikeAce('blade',2),patrolGuard('lancer'),patrolGuard('vanguard','capital-shield-generator'),patrolGuard('vanguard')),
     {...group(strikeAce('talon',1),patrolGuard('vanguard','capital-shield-generator'),patrolGuard('blade','capital-shield-generator')),at:35},
     group(strikeAce('lancer',2),patrolGuard('blade'),patrolGuard('vanguard','capital-shield-generator'),patrolGuard('talon'))]),
@@ -186,7 +186,7 @@ export const RUN_ACTS=[
     group(railAce('vanguard',2),fleetGuard('blade'),fleetGuard('vanguard','capital-shield-generator'),fleetGuard('lancer')),
     {...group(batteryAce('talon',1),fleetGuard('vanguard','capital-shield-generator'),fleetGuard('lancer','capital-shield-generator'),batteryAce('vanguard')),at:30},
     group(batteryAce('blade',2),batteryAce('vanguard',2),fleetGuard('vanguard','capital-shield-generator'),fleetGuard('talon'))]),
-  level("Elite guard","mourning-center","A reserve Mercury escorts the last Artemis ace.",[
+  level("Elite guard","breaker-yard","A reserve Mercury escorts the last Artemis ace.",[
     group(batteryAce('lancer',2),batteryAce('vanguard',2),fleetGuard('vanguard','capital-shield-generator'),fleetGuard('blade','capital-shield-generator')),
     {...group(batteryAce('blade',2),batteryAce('talon',1),fleetGuard('vanguard','capital-shield-generator'),fleetGuard('vanguard','capital-shield-generator')),at:30},
     group(batteryAce('lancer',2),fleetGuard('blade'),fleetGuard('vanguard','capital-shield-generator'),fleetGuard('talon'))]),
@@ -276,6 +276,7 @@ export function readArenaRun(){try{
  }catch{return null;}}
 
 export function writeArenaRun(save){
+ if(save.arena?.preview)return true;
  try{
   const clean={...save,player:{...save.player}},run=save.arenaRun;
   if(run?.phase==='combat'&&run.countdown>0&&run.checkpoint)clean.player.position=run.checkpoint.position;
@@ -287,7 +288,11 @@ export function writeArenaRun(save){
  }catch{return false;}
 }
 export function arenaRecord(){try{return JSON.parse(window.localStorage.getItem(ARENA_RECORD_KEY))??{};}catch{return {};}}
-export function recordArenaRun(save){const r=save.arenaRun,old=arenaRecord();try{window.localStorage.setItem(ARENA_RECORD_KEY,JSON.stringify({unlockedHard:old.unlockedHard||r.phase==='won',best:Math.max(old.best??0,runScore(r)),last:{cleared:r.cleared,score:runScore(r)}}));}catch{}}
+export function recordArenaRun(save){
+ if(save.arena?.preview)return;
+ const r=save.arenaRun,old=arenaRecord();
+ try{window.localStorage.setItem(ARENA_RECORD_KEY,JSON.stringify({unlockedHard:old.unlockedHard||r.phase==='won',best:Math.max(old.best??0,runScore(r)),last:{cleared:r.cleared,score:runScore(r)}}));}catch{}
+}
 // Damage dealt to opponents scores against the pilot's own ship strength
 // (shield + hull at the time of the hit; user: reward active play, and a
 // light hull earns more for the same damage). Dealing a whole ship's worth

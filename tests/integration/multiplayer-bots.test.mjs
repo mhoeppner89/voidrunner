@@ -102,7 +102,7 @@ test('every bot spends death credits on its own equipment and hull path and wait
 });
 
 test('bots in all Arena sites fly, shoot and land hits with ordinary weapons', () => {
-    const session = fieldWorld(718);
+    const session = fieldWorld(718,{arena:true});
     session.renderer.updateWorld = noop;
     const maneuvers = new Set();
     for (const siteId of ARENA_SITE_IDS) {

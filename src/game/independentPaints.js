@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {shipPaintFrames} from './shipLivery.js';
+import {addPaintTint,shipPaintFrames} from './shipLivery.js';
 export const INDEPENDENT_PAINTS={
  'independent-surveyor':{name:'Independent · Surveyor / teal stripes',base:0xe3ded1,main:0x18777f,accent:0xf5bb55},
  'independent-hauler':{name:'Independent · Industrial / safety blocks',base:0x748a96,main:0x273a49,accent:0xe78938},
@@ -20,17 +20,17 @@ export function applyIndependentPaint(root,id,hull){
  const frames=shipPaintFrames(root,hull==='scrapper'?'blade':hull),offset=((hull.split('').reduce((n,c)=>n+c.charCodeAt(0),0)%7)-3)*.018;
  root.traverse(o=>{if(!o.isMesh)return;const paint=source=>{
   if(!source.isMeshStandardMaterial||!source.map||/glass|canopy|window|emissive|exhaust/i.test(source.name)||(/engine/i.test(source.name)&&!/plating/i.test(source.name)))return source;
-  const m=source.clone();m.userData.livery=id;m.onBeforeCompile=shader=>{
-   Object.assign(shader.uniforms,{ipPattern:{value:patternIds.indexOf(id)},ipFrame:{value:frames.get(o)},ipOffset:{value:Number(offset.toFixed(4))},ipBase:{value:new THREE.Color(scheme.base)},ipMain:{value:new THREE.Color(scheme.main)},ipAccent:{value:new THREE.Color(scheme.accent)}});
+  const m=source.clone();m.userData.livery=id;const tint=addPaintTint(m);m.onBeforeCompile=shader=>{
+   Object.assign(shader.uniforms,{paintTint:{value:tint},ipPattern:{value:patternIds.indexOf(id)},ipFrame:{value:frames.get(o)},ipOffset:{value:Number(offset.toFixed(4))},ipBase:{value:new THREE.Color(scheme.base)},ipMain:{value:new THREE.Color(scheme.main)},ipAccent:{value:new THREE.Color(scheme.accent)}});
    shader.vertexShader='uniform mat4 ipFrame;varying vec3 ipPosition;varying vec3 ipNormal;\n'+shader.vertexShader;
    shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nipPosition=(ipFrame*vec4(position,1.)).xyz;ipNormal=normalize(mat3(ipFrame)*normal);');
-   shader.fragmentShader='uniform int ipPattern;uniform vec3 ipBase,ipMain,ipAccent;uniform float ipOffset;varying vec3 ipPosition,ipNormal;float band(float v,float c,float w){float aa=max(fwidth(v),.001);return 1.-smoothstep(w-aa,w+aa,abs(v-c));}\n'+shader.fragmentShader;
+   shader.fragmentShader='uniform int ipPattern;uniform vec3 ipBase,ipMain,ipAccent,paintTint;uniform float ipOffset;varying vec3 ipPosition,ipNormal;float band(float v,float c,float w){float aa=max(fwidth(v),.001);return 1.-smoothstep(w-aa,w+aa,abs(v-c));}\n'+shader.fragmentShader;
    shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
     vec3 source=diffuseColor.rgb;float lum=dot(source,vec3(.2126,.7152,.0722));float x=ipPosition.x,y=ipPosition.y,z=ipPosition.z,offset=ipOffset;
     ${patternMask}
     vec3 finish=mix(ipBase,ipMain,mainZone);finish=mix(finish,ipAccent,accentZone);float coat=smoothstep(.005,.065,lum);float detail=.42+.58*pow(clamp(lum*1.8,0.,1.),.4);
-    float exhaust=(1.-smoothstep(-.8,-.57,z))*smoothstep(.5,.85,-normalize(ipNormal).z);diffuseColor.rgb=mix(source,finish*detail,coat*(1.-exhaust));`);
-  };m.customProgramCacheKey=()=>'independent-layout-v3';m.needsUpdate=true;return m;
+    float exhaust=(1.-smoothstep(-.8,-.57,z))*smoothstep(.5,.85,-normalize(ipNormal).z);diffuseColor.rgb=mix(source,finish*detail,coat*(1.-exhaust))*paintTint;`);
+  };m.customProgramCacheKey=()=>'independent-layout-v4';m.needsUpdate=true;return m;
  };o.material=Array.isArray(o.material)?o.material.map(paint):paint(o.material);});
  root.userData.livery=id;
 }

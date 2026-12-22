@@ -13,7 +13,7 @@ import {tickBattle} from '../../src/game/arenaBattle.js';
 const mem=new Map();
 globalThis.window={localStorage:{getItem:k=>mem.get(k),setItem:(k,v)=>mem.set(k,v)}};
 function stage(level,hard=false,seed=718) {
- const s=fieldWorld(seed),save=s.save=newArenaRun(hard,seed),r=save.arenaRun;
+ const s=fieldWorld(seed,{arena:true}),save=s.save=newArenaRun(hard,seed),r=save.arenaRun;
  Object.assign(r,{wave:level-1,rewardChosen:true,hullChosen:true,openingPicks:2,decisions:{[level-1]:true},
    wingmen:level>=9?[{id:'w',hullId:'talon',fit:wingmanFitFor('talon'),name:'Wing',alive:true,order:'aggressive'}]:[]});
  save.player.outfitting.loadouts[save.player.shipId].guns[0]='pulse-cannon';

@@ -197,3 +197,34 @@ test('the same depth-tested caps face home on arrival and carry the contact ripp
     frame(3);
     assert.equal(w.wave.value.w,0);
 });
+
+test('a subpixel gate rail uses one filtered draw and restores the physical frame before the membrane appears',()=>{
+    const gate=LOCATIONS['verge-meridian-point'];
+    const camera=new THREE.PerspectiveCamera(74,1.6,.08,2e6);
+    const targets=new Map([gate.systemId,gate.destinationSystemId].map(id=>[id,{texture:new THREE.CubeTexture()}]));
+    const flight=Object.assign(Object.create(SpaceRenderer.prototype),{
+        gateSkies:{current:()=>true,targets},camera,viewportHeight:840,systemId:gate.systemId,skyTime:8,
+        jumpPointVisuals:[],radialTexture:()=>new THREE.Texture(),
+    });
+    flight.createJumpPointVisual(gate.id,gate,new THREE.Color(gate.accent),new THREE.Color(gate.secondary),()=>.5);
+    const {frame,distant,portal}=flight.jumpPointVisuals[0];
+    const axis=new THREE.Vector3(...gate.position).normalize();
+    const check=(distance,far,glass)=>{
+        camera.position.fromArray(gate.position).addScaledVector(axis,-distance);
+        updateWormholes(flight);
+        assert.equal(distant.visible,far);
+        assert.equal(frame.visible,!far);
+        assert.equal(portal.visible,glass);
+    };
+    const screen=gate.radius*flight.viewportHeight*camera.projectionMatrix.elements[5];
+    check(screen/10,true,false);
+    assert.equal(distant.geometry.index.count,6);
+    assert.equal(distant.raycast(),undefined);
+    assert.ok(flight.gateProfile.generateMipmaps);
+    check(screen/13,true,false);
+    check(screen/15,false,false);
+    check(screen/13,false,false);
+    check(screen/10,true,false);
+    flight.viewportHeight=240;
+    check(17999,false,true);
+});

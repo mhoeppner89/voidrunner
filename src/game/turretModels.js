@@ -27,10 +27,14 @@ function armorUV(part,kind,index,geometry){
     }
     geometry.setAttribute('uv',new THREE.BufferAttribute(uv,2));geometry.computeTangents();
 }
-export function paintFrigateTurret(root,hullMaterial){
-    if(!hullMaterial?.map||root.userData.armorAtlas===hullMaterial.map)return;
-    let material=frigateMaterials.get(hullMaterial.map);
-    if(!material){material=hullMaterial.clone();material.name='Concord turret armor · shared hull atlas';material.userData.shared=true;material.userData.borrowedTextures=true;stabilizeMaterialNormals(material);frigateMaterials.set(hullMaterial.map,material);}
+export function paintFrigateTurret(root,hullMaterial,tint=hullMaterial?.color){
+    if(!hullMaterial?.map||root.userData.armorAtlas===hullMaterial.map&&root.userData.armorTint.equals(tint))return;
+    // Hulls under different stars carry a different paint balance. Turrets on
+    // the same atlas and balance share one finish.
+    let finishes=frigateMaterials.get(hullMaterial.map);
+    if(!finishes)frigateMaterials.set(hullMaterial.map,finishes=[]);
+    let material=finishes.find(finish=>finish.color.equals(tint));
+    if(!material){material=hullMaterial.clone();material.color.copy(tint);material.name='Concord turret armor · shared hull atlas';material.userData.shared=true;material.userData.borrowedTextures=true;stabilizeMaterialNormals(material);finishes.push(material);}
     root.traverse(o=>{if(!o.isMesh)return;if(o.userData.damageMaterial){o.userData.damageMaterial.dispose();delete o.userData.damageMaterial;}o.material=material;o.userData.healthyMaterial=material;});
     // With one hull atlas, pigment boundaries need no separate draws. The
     // connector remains independent because it has a different seat transform.
@@ -46,7 +50,7 @@ export function paintFrigateTurret(root,hullMaterial){
         delete root.userData.visualParts;
         unpaintedTurrets.delete(root);
     }
-    root.userData.armorAtlas=hullMaterial.map;delete root.userData.healthFraction;
+    root.userData.armorAtlas=hullMaterial.map;root.userData.armorTint=material.color;delete root.userData.healthFraction;
 }
 function joinGeometries(parts) {
     if (parts.length === 1) return parts[0];

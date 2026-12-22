@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import {GATE_SECTORS,GATE_INNER,GATE_OUTER,GATE_DEPTH} from './gateGeometry.js';
+import {createFlightEffectMaterial} from './flightDepth.js';
+import {GATE_SECTORS,GATE_INNER,GATE_OUTER,GATE_DEPTH,GATE_APERTURE} from './gateGeometry.js';
 
 // Authored in gate-radius units: all solid structures remain outside the
 // 0.515-radius crossing aperture. Static details are instanced by material so
@@ -120,4 +121,64 @@ export function createJumpGateStructure(radius, accent) {
         const rail=new THREE.Mesh(new THREE.TorusGeometry(r,t,8,96),material);rail.position.z=z;root.add(rail);
     }
     return root;
+}
+
+// At a few pixels across, the thin rails and beacons of the full model
+// flicker in and out of the samples. A single filtered profile integrates
+// their light and coverage. All gates share one small mip chain.
+export function createGateProfile() {
+    const n=96, data=new Uint8Array(n*n*4);
+    for(let j=0,k=0;j<n;j++) for(let i=0;i<n;i++,k+=4) {
+        const x=((i+.5)/n-.5)*2.6, y=((j+.5)/n-.5)*2.6;
+        const r=Math.hypot(x,y), u=(Math.abs(x)+Math.abs(y))*Math.SQRT1_2, v=Math.abs(Math.abs(x)-Math.abs(y))*Math.SQRT1_2;
+        const plant=u>.75&&u<1.17&&v<(u<.83||u>1.07?.068:.12);
+        if (!plant && (r<GATE_APERTURE || r>GATE_OUTER+.042)) continue;
+        data[k]=plant?25:r>GATE_OUTER?20:r<GATE_INNER?10:14;
+        data[k+1]=plant&&Math.abs(u-.93)<.057 ? 106 : r<GATE_INNER ? 172 : 0;
+        data[k+3]=255;
+    }
+    const map=new THREE.DataTexture(data,n,n);
+    map.name='distant-gate-profile';
+    map.minFilter=THREE.LinearMipmapLinearFilter;
+    map.magFilter=THREE.LinearFilter;
+    map.generateMipmaps=true;
+    map.needsUpdate=true;
+    return map;
+}
+
+export function distantGate(radius, accent, profile) {
+    const material=createFlightEffectMaterial({
+        uniforms:{profile:{value:profile},accent:{value:accent}},
+        transparent:true,depthWrite:false,
+        // Keep the correct foreshortening. Even edge-on, a gate has the
+        // depth of its two faces and a visible line of charge lamps.
+        vertexShader:`
+            varying vec2 gateUV;
+            void main(){
+                gateUV=uv;
+                vec3 center=modelViewMatrix[3].xyz;
+                vec3 eye=normalize(-center), axis=normalize(modelViewMatrix[2].xyz);
+                vec3 side=cross(eye,axis);
+                float slope=length(side);
+                side=slope>.0001?side/slope:normalize(modelViewMatrix[0].xyz);
+                vec3 offset=mat3(modelViewMatrix)*position;
+                float height=dot(offset,cross(axis,side));
+                vec3 p=center+side*dot(offset,side)+cross(eye,side)*height*(abs(dot(eye,axis))+.138*slope);
+                gl_Position=projectionMatrix*vec4(p,1.);
+            }`,
+        fragmentShader:`
+            varying vec2 gateUV;
+            uniform sampler2D profile;
+            uniform vec3 accent;
+            void main(){
+                vec4 band=texture2D(profile,gateUV);
+                gl_FragColor=vec4((band.r*vec3(.82,.92,1.)+band.g*accent)/max(.001,band.a),band.a);
+                #include <colorspace_fragment>
+            }`,
+    });
+    const mesh=new THREE.Mesh(new THREE.PlaneGeometry(2.6*radius,2.6*radius),material);
+    mesh.name='distant-gate';
+    mesh.visible=false;
+    mesh.raycast=()=>{}; // Picking keeps the real aperture and pylons.
+    return mesh;
 }

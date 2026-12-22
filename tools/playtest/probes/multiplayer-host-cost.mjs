@@ -1,10 +1,12 @@
 // node --import ./tests/helpers/offline-imports.mjs tools/playtest/probes/multiplayer-host-cost.mjs
+// PART=node SITES=tern-basin,outer-fork selects terrain for the simulation cases.
 import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { chromium } from 'playwright';
 import { fieldWorld } from '../../../tests/helpers/field-world.mjs';
+import { ARENA_SITE_IDS } from '../../../src/game/arenaSites.js';
 import { startWithConfirmedLoadouts, finishMatchDeployment } from '../../../tests/helpers/multiplayer.mjs';
 import { createMultiplayerMatch } from '../../../src/game/multiplayer/matchRules.js';
 import { MatchWorld, MATCH_STEP } from '../../../src/game/multiplayer/matchWorld.js';
@@ -22,7 +24,7 @@ const summary = values => {
 };
 
 function nodeCase(siteId, humans, bots) {
-    const session = fieldWorld(seed);
+    const session = fieldWorld(seed,{arena:true});
     session.stageArenaSite(siteId);
     Object.assign(session.renderer, { updateWorld: SpaceRenderer.prototype.updateWorld, skyTime: 0,
         instanceRoots: new Map([[session.activeInstanceId, {visible:true}]]), asteroids:session.asteroids, graveyard:session.graveyard });
@@ -196,7 +198,9 @@ async function browserCase(stress = false) {
 await mkdir(output,{recursive:true});
 if (!process.env.PART || process.env.PART === 'node') {
     const rows = [];
-    for (const site of ['verge-lanes','shardbelt-heart']) for (const [humans,bots] of [[2,0],[4,0],[1,3],[2,3],[4,3]])
+    const sites = (process.env.SITES ?? 'verge-lanes,shardbelt-heart').split(',').map(id => id.trim());
+    for (const id of sites) assert.ok(ARENA_SITE_IDS.includes(id), 'Unknown Arena site ' + id);
+    for (const site of sites) for (const [humans,bots] of [[2,0],[4,0],[1,3],[2,3],[4,3]])
         rows.push(nodeCase(site,humans,bots));
     await writeFile(output+'/'+label+'-node.json',JSON.stringify(rows,null,2));
     console.table(rows.map(({siteId,humans,bots,stepMs,cpuMsPerSimSecond:s})=>({siteId,humans,bots,...stepMs,secondMean:s.mean,secondP95:s.p95,secondMax:s.max})));

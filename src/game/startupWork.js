@@ -20,14 +20,14 @@ export const yieldStartup = () => new Promise(resolve => {
     } else setTimeout(resolve, 0);
 });
 
-export async function runStartupWork(work) {
-    let deadline = performance.now() + 10;
+export async function runStartupWork(work, budgetMs = 10) {
+    let deadline = performance.now() + budgetMs;
     while (true) {
         const step = work.next();
         if (step.done) return step.value;
         if (performance.now() >= deadline) {
             await yieldStartup();
-            deadline = performance.now() + 10;
+            deadline = performance.now() + budgetMs;
         }
     }
 }

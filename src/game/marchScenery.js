@@ -1,6 +1,8 @@
 import {createFlightEffectMaterial} from './flightDepth.js';
 import * as THREE from 'three';
 import { hashString } from './random.js';
+import { sunPositionForSystem } from './data.js';
+import { PORTRAIT_REPEAT, PORTRAIT_SIZE, hasPortrait, paintPortrait, packPortraitDetail } from './planetPortraits.js';
 
 const surfaceColors = {
     rocky: [0x343740, 0xb18e70], 'rocky-moon': [0x423e42, 0xa49c93],
@@ -17,14 +19,14 @@ const localColors = {
     'ironlock:gaol':[0x6c4540,0xb27159], 'sable-cut:pike':[0x36383c,0x797470],
     'hushstep:hush':[0x423e43,0x948780], 'hushstep:anchor':[0x25262c,0x585358],
     'pale-ring:cantle':[0x4f697e,0xbac4b7], 'boreal:boreal':[0x44778f,0xd5e9ec],
-    'farwatch:cowl':[0x383b42,0x787976], 'parallax:aster':[0x667485,0xbac3bc],
+    'parallax:aster':[0x667485,0xbac3bc],
     'parallax:skein':[0x8a8078,0xddd0ad], 'sidereal:merit':[0x5e7a86,0xc3c5aa],
     'longwatch:cusp':[0x4c4750,0xa79b92], 'tripoint:confluence':[0x64646c,0xc0ae92],
     'triskel:petrel':[0x66848f,0xd6e2df], 'triskel:brim':[0x402d2d,0xcf714b],
     'lazaret:hemlock':[0x756257,0xcaad83], 'wardstone:hail':[0x64727c,0xc2d0cb],
     'verdant:trellis':[0x4c6469,0xbbd4d6], 'morrow:morrow':[0x626475,0xc4a17d],
     'vireo:vireo':[0x225472,0x92a97c], 'lumen:lumen':[0x163b63,0x648b76],
-    'keelward:hinge':[0x6a6769,0xc9b89f], 'harrowbank:range':[0x8f8c88,0xe3dfcd],
+    'harrowbank:range':[0x8f8c88,0xe3dfcd],
     'braidwater:cistern':[0x334f87,0x88b8ca], 'watchfire:beacon':[0x37353d,0x94827d],
     'unmoored:pilgrim':[0x131824,0x303744], 'unmoored:hearth':[0x393d43,0x756d69],
     'argent:brand':[0x30252a,0xd2582d], 'anvil:callus':[0x544845,0xc7b29b],
@@ -34,7 +36,7 @@ const localColors = {
     'ash-register:cauter':[0x342f36,0xbc603c], 'crownlight:crownlight':[0x20516c,0xa8ac7a],
     'crownlight:porcelain':[0x7b7771,0xe7ddd0],
     'thalassa:gale': [0x362f32, 0x8c7766], 'thalassa:eider': [0x8a634d, 0xe2cb9f],
-    'crosswind:bale': [0x816454, 0xcbb99a], 'breakwater:palisade': [0x606664, 0xe3cda8],
+    'breakwater:palisade': [0x606664, 0xe3cda8],
     'dovetail:clinker': [0x373b44, 0x6c7277], 'siltbank:siltbank': [0x383637, 0x938579],
     'latchkey:warder': [0x69574d, 0xb59b78], 'horizon-drift:halcyon': [0x184e66, 0x809b71],
 };
@@ -42,7 +44,24 @@ const rgb = n => [n >> 16, (n >> 8) & 255, n & 255];
 const clamp01 = n => Math.min(1, Math.max(0,n));
 const smooth = n => n * n * (3 - 2 * n);
 
-// Sample the surface as a sphere in three dimensions. Craters remain round
+function* portraitMap(location) {
+    const own=localColors[location.id],[low,high]=own??surfaceColors[location.bodyKind]??surfaceColors['gas-giant'];
+    const pixels=yield* paintPortrait(location,low,high,sunPositionForSystem(location.systemId),!own);
+    yield* packPortraitDetail(pixels,location);
+    // Keep the baked pixels directly instead of duplicating them in an
+    // ImageData and a 2D canvas before the texture upload.
+    const map=new THREE.DataTexture(new Uint8Array(pixels.buffer),PORTRAIT_SIZE,PORTRAIT_SIZE);
+    map.userData.portraitDetail=true;
+    map.flipY=true;
+    map.minFilter=THREE.LinearMipmapLinearFilter;map.magFilter=THREE.LinearFilter;
+    map.generateMipmaps=true;
+    map.needsUpdate=true;
+    map.wrapS=THREE.RepeatWrapping;map.repeat.x=PORTRAIT_REPEAT;
+    map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=4;
+    return map;
+}
+
+// Smaller worlds. Sample the surface as a sphere in three dimensions. Craters remain round
 // at the poles and neither the bands nor the land break at the UV seam.
 function* reliefMap(location, width = 320) {
     const height=width/2, grid=new Uint8Array(32768);
@@ -62,23 +81,23 @@ function* reliefMap(location, width = 320) {
     const canvas=document.createElement('canvas');
     canvas.width=width;canvas.height=height;
     const context=canvas.getContext('2d'), pixels=context.createImageData(width,height);
-    const kind=location.bodyKind, giant=kind==='gas-giant'||kind==='ice-giant'||kind==='rogue-giant';
+    const kind=location.bodyKind;
     const [low,high]=(localColors[location.id]??surfaceColors[kind]??surfaceColors.rocky).map(rgb);
     const archipelago=location.id==='crownlight:crownlight';
     const ocean=kind==='ocean'||kind==='temperate'&&location.id!=='serein:serein';
     const scar=location.id==='anvil:callus'||location.id==='crownlight:porcelain';
     const salt=location.id==='serein:serein';
     const basalt=['ash-register:cauter','argent:brand','ember-drift:ferrum','coppercut:vitria','triskel:brim'].includes(location.id);
-    const aurora=location.id==='bulwark:ward', iceCap=location.id==='wardline:brindle';
+    const iceCap=location.id==='wardline:brindle';
     const dusk=location.id==='morrow:morrow', glacier=location.id==='verdant:trellis';
     const range=location.id==='harrowbank:range', pinnedStorm=location.id==='vireo:vireo';
-    const plankton=location.id==='lumen:lumen', whitePoles=location.id==='keelward:hinge';
+    const plankton=location.id==='lumen:lumen';
     const fractures=location.id==='boreal:boreal'||location.id==='triskel:petrel';
     const dustFront=location.id==='lazaret:hemlock', polar=location.id==='tripoint:confluence';
-    const bellows=location.id==='torchline:bellows', saltFlat=location.id==='saltvault:saltern';
+    const saltFlat=location.id==='saltvault:saltern';
     const stripe=location.id==='hushstep:hush';
     const scars=[];
-    if(!giant&&!ocean)for(let i=0;i<20;i++){
+    if(!ocean)for(let i=0;i<20;i++){
         const latitude=(grid[i*3]/255-.5)*Math.PI,longitude=grid[i*3+1]*Math.PI/128;
         const angularRadius=.04+grid[i*3+2]/1200;
         scars.push([Math.cos(latitude)*Math.cos(longitude),Math.sin(latitude),Math.cos(latitude)*Math.sin(longitude),1-Math.cos(angularRadius)]);
@@ -95,7 +114,7 @@ function* reliefMap(location, width = 320) {
         location.id==='crownlight:porcelain'?[.59,.72,.36,.085]:null;
     const sinLon=[],cosLon=[];
     for(let x=0;x<width;x++){sinLon[x]=Math.sin(x/width*2*Math.PI);cosLon[x]=Math.cos(x/width*2*Math.PI);}
-    const cloudColor=aurora?[107,225,173]:plankton?[101,182,212]:[218,232,229];
+    const cloudColor=plankton?[101,182,212]:[218,232,229];
     for(let y=0;y<height;y++){
         const v=y/(height-1), horizontal=Math.sin(v*Math.PI), py=Math.cos(v*Math.PI);
         for(let x=0;x<width;x++){
@@ -104,21 +123,7 @@ function* reliefMap(location, width = 320) {
             const mid=noise(px*9+broad,py*9+2,pz*9+3);
             const grain=noise(px*29+mid,py*29+broad,pz*29+1);
             let relief=broad*.49+mid*.35+grain*.16,cloud=0;
-            if(giant){
-                const warp=.42*(mid-.5)+.18*(broad-.5);
-                const bands=Math.sin(v*64+warp*4+1.7*Math.sin(v*14));
-                const fine=Math.sin(v*203+warp*8);
-                relief=.49+.18*bands+.055*fine+.21*(mid-.5)+.13*(grain-.5);
-                if(kind==='ice-giant')relief=.37+.55*relief+.12*horizontal;
-                if(bellows){
-                    const crest=Math.abs(py-.16*Math.sin(px*6+.46*Math.sin(pz*8))-.16*(mid-.5));
-                    cloud=.79*clamp01(1-crest/.085);
-                }
-                if(aurora){
-                    const curtain=Math.abs(py)-.89-.045*Math.sin(x/width*6*Math.PI+mid);
-                    cloud=.8*clamp01(1-Math.abs(curtain)/.038);
-                }
-            }else if(ocean){
+            if(ocean){
                 if(archipelago){
                     const belt=Math.abs(py-.38*Math.sin(x/width*4*Math.PI));
                     relief=smooth(clamp01((mid*.55+grain*.45-.40-belt*.65)*8));
@@ -162,7 +167,6 @@ function* reliefMap(location, width = 320) {
                     const fault=.15+.45*px+.12*(broad-.5);
                     cloud=.86*clamp01((.32-Math.abs(pz-fault))*9)*clamp01((py-.09)*4);
                 }
-                if(whitePoles)cloud=.9*smooth(clamp01((Math.abs(py)-.78+.08*(mid-.5))*13));
                 if(dusk){
                     const day=px*.70-pz*.71;
                     relief+=.14*clamp01((day+.12)*4);
@@ -232,18 +236,30 @@ export function createChartedBody(location) {
     return body;
 }
 
-export function* prepareChartedSurface(body,location,shouldCancel) {
-    if(shouldCancel())return;
-    const work=reliefMap(location);
-    let step=work.next();
-    while(!step.done){
-        yield;
-        if(shouldCancel())return;
-        step=work.next();
+// Keep a partially painted surface when a pilot crosses the gate early.
+// The approach never allocates a mesh or uploads a texture to the GPU.
+export class ChartedSurface {
+    constructor(location) {
+        this.work=hasPortrait(location)?portraitMap(location):reliefMap(location);
     }
-    body.material.map=step.value;
-    body.material.color.setHex(0xffffff);
-    body.material.needsUpdate=true;
+    *prepare(cancelled) {
+        while(this.work && !cancelled()) {
+            const step=this.work.next();
+            if(step.done) {
+                this.map=step.value;
+                this.work=undefined;
+                return;
+            }
+            yield;
+        }
+    }
+    attach(body) {
+        if(!this.map)return false;
+        body.material.map=this.map;
+        body.material.color.setHex(0xffffff);
+        body.material.needsUpdate=true;
+        return true;
+    }
 }
 
 export function createRingPlane(host, field, sunPosition) {

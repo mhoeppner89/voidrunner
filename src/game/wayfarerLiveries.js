@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {addPaintTint} from './shipLivery.js';
 
 // Spatial paint masks on the approved hull. Coordinates are unscaled glTF:
 // +X bow, +Y up, +Z port. Original UVs, PBR maps and geometry stay shared.
@@ -80,7 +81,7 @@ const patternMask=paintIds.map((id,index)=>{
 }).join(' else ');
 
 const declarations=`
-  uniform vec3 wfMain,wfNeutral,wfAccent;
+  uniform vec3 wfMain,wfNeutral,wfAccent,paintTint;
   uniform float wfPatternContrast;uniform int wfPattern;
   varying vec3 wfPaintPosition;
   float band(float value,float center,float width){
@@ -100,7 +101,9 @@ function paintMaterial(source,frame,id,contrast){
   if(scheme.original&&!contrast)return source;
   const material=source.clone();
   material.userData.wayfarerPaintOwned=true;material.userData.wayfarerLivery=id;
+  const tint=addPaintTint(material);
   material.onBeforeCompile=shader=>{
+    shader.uniforms.paintTint={value:tint};
     shader.uniforms.wfMain={value:new THREE.Color(scheme.main??0x23394e)};
     shader.uniforms.wfNeutral={value:new THREE.Color(scheme.neutral??0xbdbaa5)};
     shader.uniforms.wfAccent={value:new THREE.Color(scheme.accent??0xc6a048)};
@@ -129,10 +132,10 @@ function paintMaterial(source,frame,id,contrast){
         float grey=mix(.48,.08,mainZone);grey=mix(grey,.90,accentZone);grey=mix(grey,.48,neutralPatch);
         finish=vec3(grey);coating=step(3.5,sourceRow);
       }
-      diffuseColor.rgb=mix(diffuseColor.rgb,finish,coating);
+      diffuseColor.rgb=mix(diffuseColor.rgb,finish,coating)*paintTint;
     `);
   };
-  material.customProgramCacheKey=()=>'wayfarer-paint-layout-v2';
+  material.customProgramCacheKey=()=>'wayfarer-paint-layout-v3';
   material.needsUpdate=true;return material;
 }
 

@@ -203,6 +203,8 @@ export function createBlackHole(bearing = sunPositionForSystem('acheron'), touch
 export function createLensLayer(source,pointLimit=Infinity) {
     const layer=source.clone(false), material=source.material.clone();
     layer.material=material;
+    // Uniform cloning copies textures. Keep the one already on the GPU.
+    if(material.uniforms?.paint)material.uniforms.paint.value=source.material.uniforms.paint.value;
     material.blending=THREE.CustomBlending;
     material.blendSrc=source.isPoints?THREE.ZeroFactor:THREE.SrcAlphaFactor;
     material.blendDst=source.isPoints||source.material.blending===THREE.AdditiveBlending

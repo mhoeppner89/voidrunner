@@ -2,27 +2,6 @@ import * as THREE from 'three';
 import {seededRandom} from './random.js';
 import {loadStationDetailTexture} from './glbLoader.js';
 
-// Regional and salvage materials already sample the same image as colour.
-// Keep the original forward height differences where a texel resolves. Use
-// explicit gradients in the conditional so neighbouring fragments may opt out.
-export function resolvedRockBump(material) {
-    material.onBeforeCompile = shader => {
-        shader.fragmentShader = shader.fragmentShader.replace('#include <normal_fragment_maps>', `
-            vec2 uvDx = dFdx(vBumpMapUv), uvDy = dFdy(vBumpMapUv);
-            vec2 size = vec2(textureSize(bumpMap, 0));
-            float footprint = max(length(uvDx * size), length(uvDy * size));
-            vec2 slope = vec2(0.);
-            if (footprint < 2.) {
-                slope = vec2(textureGrad(bumpMap, vBumpMapUv + uvDx, uvDx, uvDy).r,
-                             textureGrad(bumpMap, vBumpMapUv + uvDy, uvDx, uvDy).r) - sampledDiffuseColor.rr;
-                slope *= bumpScale * (1. - smoothstep(1., 2., footprint));
-            }
-            normal = perturbNormalArb(-vViewPosition, normal, slope, faceDirection);
-        `);
-    };
-    material.customProgramCacheKey = () => 'resolved-rock-bump';
-}
-
 // A shared, mipmapped single-channel map keeps distant settlement clusters
 // stable. Offsets and the local land colour distinguish inhabited worlds.
 function settlementMap() {
@@ -47,31 +26,128 @@ function settlementMap() {
     return texture;
 }
 
+// Fine cloud edges for low passes. The tile repeats without a seam and its
+// mips settle on the mean, so it costs nothing visible from orbit.
+function cloudGrainMap() {
+    const size=128, sum=new Float32Array(size*size), random=seededRandom('cloud-grain');
+    for(let cells=4,weight=1;cells<=32;cells*=2,weight*=.62){
+        const lattice=Float32Array.from({length:cells*cells},()=>(random()-.5)*weight);
+        for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+            const px=x*cells/size, py=y*cells/size, ix=Math.floor(px), iy=Math.floor(py);
+            const fx=(px-ix)**2*(3-2*(px-ix)), fy=(py-iy)**2*(3-2*(py-iy));
+            const x1=(ix+1)%cells, y0=iy*cells, y1=(iy+1)%cells*cells;
+            sum[y*size+x]+=(lattice[y0+ix]*(1-fx)+lattice[y0+x1]*fx)*(1-fy)+(lattice[y1+ix]*(1-fx)+lattice[y1+x1]*fx)*fy;
+        }
+    }
+    const texture=new THREE.DataTexture(Uint8Array.from(sum,v=>Math.max(0,Math.min(255,128+v*150))),size,size,THREE.RedFormat);
+    texture.wrapS=texture.wrapT=THREE.RepeatWrapping;
+    texture.generateMipmaps=true;
+    texture.minFilter=THREE.LinearMipmapLinearFilter;
+    texture.magFilter=THREE.LinearFilter;
+    texture.needsUpdate=true;
+    return texture;
+}
+
+// Both ocean worlds share one mask. Longitude, a mirrored hemisphere and the
+// two density thresholds give each its own weather.
+const weather = {azure:[.08,1,.05,.82], 'meridian-prime':[.57,-1,.04,.76]};
+const CLOUD_ROTATION_SECONDS = 2700;
+export const cloudDriftAt = seconds => seconds/CLOUD_ROTATION_SECONDS%1;
+
+// The planet and its ring sheet read the same map, plane and radii.
+export function castRingShadow(material, ring) {
+    const {uRingMap,uRingNormal,uInnerRadius,uOuterRadius,uPlanetRadius}=ring.material.uniforms;
+    const radius=uPlanetRadius.value, inner=uInnerRadius.value/radius;
+    material.ringShadow={map:uRingMap, normal:uRingNormal,
+        span:{value:new THREE.Vector2(inner,1/(uOuterRadius.value/radius-inner))}};
+}
+
 const settlements = {azure:[0,.78],vesper:[.31,.32],'meridian-prime':[.67,1.25]};
 export function lightWorld(material,id,direction,owner){
-    const cities=settlements[id];
+    const cities=settlements[id], sky=weather[id];
     const sun=new THREE.Vector3(...direction).normalize();
-    material.customProgramCacheKey=()=>cities?'settled-world':'world-terminator';
+    // An empty sampler reads as clear sky until the mask has streamed.
+    if(sky)material.cloudMap={value:null};
+    const fineRelief=()=>material.map?.userData?.portraitDetail;
+    material.customProgramCacheKey=()=>(cities?'settled-world':'world-terminator')+(sky?'-weather':'')
+        +(material.ringShadow?'-ring':'')+(fineRelief()?'-portrait':'');
     material.onBeforeCompile=shader=>{
+        const ring=material.ringShadow;
         shader.uniforms.worldSun={value:sun};
         // Use the smooth sphere, never the relief normals, for the horizon.
         shader.vertexShader='uniform vec3 worldSun; varying float vAltitude;\n'+shader.vertexShader
             .replace('#include <begin_vertex>',`#include <begin_vertex>
-                vAltitude=dot(normalize(mat3(modelMatrix)*normal),worldSun);`);
+                vAltitude=dot(normalize(mat3(modelMatrix)*normal),worldSun);
+                ${sky?`// Texture offset from the ground to the cloud between it and the sun.
+                float parallel=max(.25,length(normal.xz));
+                vec3 east=vec3(normal.z,0.,-normal.x)/parallel;
+                vec3 north=vec3(-normal.x*normal.y,parallel*parallel,-normal.z*normal.y)/parallel;
+                vCloudSlip=.024/(max(vAltitude,0.)+.32)*
+                    vec2(dot(worldSun,east)/(6.2831853*parallel),dot(worldSun,north)/3.1415927);`:''}
+                ${ring?`// Sun ray from this point to the ring plane, in planet radii. The hit is
+                // linear in position, so interpolation stays on the plane.
+                float toRing=-dot(normal,ringNormal)/dot(worldSun,ringNormal);
+                vRingHit=vec4(normal+worldSun*toRing,toRing);`:''}`);
+        if(sky){
+            shader.vertexShader='varying vec2 vCloudSlip;\n'+shader.vertexShader;
+            Object.assign(shader.uniforms,{
+                clouds:material.cloudMap,cloudGrain:{value:owner.cloudGrain??=cloudGrainMap()},
+                cloudDrift:owner.cloudDrift??={value:0},weather:{value:new THREE.Vector4(...sky)},
+            });
+        }
+        if(ring){
+            shader.vertexShader='uniform vec3 ringNormal; varying vec4 vRingHit;\n'+shader.vertexShader;
+            Object.assign(shader.uniforms,{ringMap:ring.map,ringNormal:ring.normal,ringSpan:ring.span});
+        }
         if(cities){
             shader.uniforms.towns={value:owner.settlements??=settlementMap()};
             shader.uniforms.townProfile={value:new THREE.Vector2(...cities)};
         }
-        shader.fragmentShader='varying float vAltitude;\n'+(cities?'uniform sampler2D towns; uniform vec2 townProfile;\n':'')+shader.fragmentShader
+        shader.fragmentShader='varying float vAltitude;\n'+(cities?'uniform sampler2D towns; uniform vec2 townProfile;\n':'')
+            +(sky?'uniform sampler2D clouds,cloudGrain; uniform float cloudDrift; uniform vec4 weather; varying vec2 vCloudSlip;\n':'')
+            +(ring?'uniform sampler2D ringMap; uniform vec2 ringSpan; varying vec4 vRingHit;\n':'')+shader.fragmentShader
+            .replace('#include <map_fragment>',`#include <map_fragment>
+                ${fineRelief()?`// Use unwrapped gradients across latitude repeats. Bend the
+                // small relief with the main cloud belts and impact basins.
+                vec2 fineUv=vMapUv*5.+diffuseColor.gr*.038;
+                float detail=textureGrad(map,vec2(fineUv.x,fract(fineUv.y)),dFdx(fineUv),dFdy(fineUv)).a;
+                diffuseColor.rgb*=1.+(detail-.5)*4.*vMapUv.y*(1.-vMapUv.y);
+                diffuseColor.a=1.;`:''}
+                vec3 ground=diffuseColor.rgb;
+                float cloudCover=0., sunBlocked=0., ringShade=0.;
+                ${sky?`#ifdef USE_MAP
+                    vec2 skyUv=vec2(vMapUv.x+weather.x+cloudDrift,(vMapUv.y-.5)*weather.y+.5);
+                    float depth=texture2D(clouds,skyUv).r;
+                    // One sample toward the sun shades the cloud and the ground.
+                    float sunward=texture2D(clouds,skyUv+vCloudSlip*vec2(1.,weather.y)).r;
+                    float grain=texture2D(cloudGrain,(vMapUv+vec2(cloudDrift,0.))*vec2(34.,17.)).r-.5;
+                    cloudCover=smoothstep(weather.z,weather.w,depth+grain*.8*smoothstep(.02,.35,depth));
+                    float relief=clamp(.26+.62*depth+2.*(depth-sunward)+grain*.5,0.,1.);
+                    diffuseColor.rgb=mix(ground,mix(vec3(.34,.39,.46),vec3(.72,.74,.75),relief),cloudCover*.95);
+                    sunBlocked=.72*smoothstep(weather.z,weather.w*.8,sunward)*(1.-cloudCover);
+                #endif`:''}
+                ${ring?`{
+                    float band=(length(vRingHit.xyz)-ringSpan.x)*ringSpan.y;
+                    // The sun is a disc: soften the finest ringlets with a lower mip.
+                    float ice=texture2D(ringMap,vec2(clamp(band,0.,1.),.5),.8).a;
+                    ice*=smoothstep(0.,.035,band)*(1.-smoothstep(.955,1.,band))*step(0.,vRingHit.w);
+                    // The sun stands ten degrees off the plane, a long way through the ice.
+                    float passed=1.-.66*ice;
+                    ringShade=(1.-passed*passed*passed)*smoothstep(-.04,.10,vAltitude);
+                }`:''}`)
+            .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
+                ${sky?'roughnessFactor=mix(roughnessFactor,.96,cloudCover);':''}`)
             .replace('#include <opaque_fragment>',`
+                outgoingLight-=(reflectedLight.directDiffuse+reflectedLight.directSpecular)*(1.-(1.-sunBlocked)*(1.-ringShade));
+                outgoingLight*=1.-.35*ringShade;
                 float daylight=smoothstep(-.19,.25,vAltitude);
                 float dawn=1.-smoothstep(.0,.21,abs(vAltitude-.025));
                 outgoingLight*=mix(vec3(.16,.22,.35),vec3(1.),daylight);
                 outgoingLight+=dawn*vec3(.085,.027,.009)*sqrt(max(diffuseColor.rgb,vec3(0.)));
                 ${cities?`#ifdef USE_MAP
                     float clump=texture2D(towns,vMapUv+vec2(townProfile.x,0.)).r;
-                    float land=smoothstep(-.016,.045,diffuseColor.r-diffuseColor.b*.83);
-                    land*=1.-smoothstep(.24,.56,diffuseColor.b);
+                    float land=smoothstep(-.016,.045,ground.r-ground.b*.83);
+                    land*=(1.-smoothstep(.24,.56,ground.b))*(1.-.8*cloudCover);
                     float night=1.-smoothstep(-.24,.015,vAltitude);
                     outgoingLight+=vec3(2.4,1.20,.36)*clump*land*night*townProfile.y;
                 #endif`:''}
@@ -104,7 +180,7 @@ export class WorldSurface {
         this.maps = new Map();
     }
     loadMap(kind, cancel) {
-        const url = new URL('../../assets/textures/worlds/' + this.id + '-' + kind + '.webp', import.meta.url);
+        const url = new URL('../../assets/textures/worlds/' + (kind === 'clouds' ? '' : this.id + '-') + kind + '.webp', import.meta.url);
         return new THREE.TextureLoader().loadAsync(url.href).then(async texture => {
             try {
                 texture.name = this.id + '-' + kind;
@@ -123,8 +199,14 @@ export class WorldSurface {
         const cancel = () => this.token !== token || this.owner.disposed;
         const kind = planetaryRoughness(this.id, this.owner.isIOS);
         const kinds = ['color', 'height', ...(kind ? [kind] : [])];
-        this.pending = Promise.all(kinds.map(k => this.loadMap(k, cancel))).then(() => {
+        const loads = kinds.map(k => this.loadMap(k, cancel));
+        // Ground and weather appear together. Without the mask the sky stays clear.
+        if (this.material.cloudMap) loads.push(this.loadMap('clouds', cancel).catch(error => {
+            if (!cancel()) console.warn('Cloud mask unavailable: ' + this.id, error);
+        }));
+        this.pending = Promise.all(loads).then(() => {
             if (cancel()) return;
+            if (this.material.cloudMap) this.material.cloudMap.value = this.maps.get('clouds') ?? null;
             this.material.setValues({
                 map: this.maps.get('color'), color: 0xffffff, emissive: 0, emissiveIntensity: 0,
                 metalness: 0, roughness: kind ? 1 : 239 / 255, roughnessMap: this.maps.get(kind) ?? null,
@@ -169,6 +251,7 @@ export class WorldSurface {
         this.ready = false;
         this.token = this.closeToken = this.pending = null;
         this.material.setValues(this.fallback);
+        if (this.material.cloudMap) this.material.cloudMap.value = null;
         this.material.needsUpdate = true;
         for (const texture of this.maps.values()) texture.dispose();
         this.maps.clear();

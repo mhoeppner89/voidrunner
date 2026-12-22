@@ -1326,7 +1326,7 @@ export class GameSession extends FieldCollision {
         this.syncWeaponProjection();
         this.ui.attachSave(save);
         this.asteroids = generateAsteroidField(save.world.seed, save.world.depletedAsteroids, save.world.scannedNodes);
-        this.regionalFields = new Map(REGIONAL_ASTEROID_FIELD_IDS.map((id) => [id, generateRegionalAsteroidField(save.world.seed, id)]));
+        this.regionalFields = new Map(REGIONAL_ASTEROID_FIELD_IDS.map((id) => [id, generateRegionalAsteroidField(save.world.seed, id, Boolean(arena && !arena.observer))]));
         yield;
         this.graveyard = yield* buildGraveyardPieces(save.world.seed);
         yield;
@@ -2448,6 +2448,7 @@ export class GameSession extends FieldCollision {
         // An Arena site stages itself (system, start, entry points); the plain
         // environments keep the original three simulator layouts.
         const site = config.site ? arenaSite(config.site) : undefined;
+        if (!site) this.setArenaLandscape();
         const environment = site?.environment ?? config.environment ?? 'open';
         const scenario = config.scenario ?? '1v1';
         const debrisCollisionTest = config.testMode === 'debris-collision';
@@ -2771,6 +2772,9 @@ export class GameSession extends FieldCollision {
         }
     }
     nearestInstance(player) {
+        // A climb above the lunar surface must keep the ground beneath both
+        // pilots. The same applies to the far ends of the long canyon.
+        if (this.arenaLandscape) return this.arenaLandscape.id;
         let next;
         let nearestDistance = Number.POSITIVE_INFINITY;
         for (const id of this.chartedLocationIds()) {
@@ -4828,7 +4832,8 @@ export class GameSession extends FieldCollision {
         }
         else {
             const margin = MAX_FIELD_OBSTACLE_RADIUS + Math.max(...hullExtents);
-            const label = this.activeInstanceId === 'shardbelt' ? 'asteroid' : 'wreckage';
+            const label = this.arenaLandscape?.globe ? 'Tern Basin' :
+                (this.activeInstanceId === 'shardbelt' || this.arenaLandscape?.stage === 'fork' || this.arenaLandscape?.stage === 'kiln') ? 'asteroid' : 'wreckage';
             this.forEachHullObstacle(position, margin, SHIP_COLLIDERS[collisionVariant].contactRadius * this.playerHullScale(), obstacle => {
                 if(obstacle.cover)return;
                 const hit=shipVsObstacle(position,shipQuat,collisionVariant,this.playerHullScale(),obstacle,contact);
@@ -14948,6 +14953,7 @@ export class GameSession extends FieldCollision {
         }
     }
     activeDockObstacle() {
+        if (this.arenaLandscape?.globe) return;
         // Every visibility ray checks the active dock. Fields and open space
         // have no dock radius, so they need no copy or search of the port list.
         const active = LOCATIONS[this.activeInstanceId];

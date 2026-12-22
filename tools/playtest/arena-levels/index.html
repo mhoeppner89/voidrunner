@@ -2,39 +2,64 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Arena Level Playtest</title>
 <style>
 :root{color-scheme:dark;--bar:#0c1424ee;--key:#1b2a44;--key-on:#c9a24a;--text:#e8e2d0;--dim:#9aa3b5}
 html,body{margin:0;height:100%;background:#05070d;color:var(--text);font:14px/1.3 system-ui,sans-serif;overflow:hidden}
 iframe{position:fixed;inset:0;width:100%;height:100%;border:0}
-#bar{position:fixed;top:8px;left:50%;transform:translateX(-50%);display:flex;gap:6px;align-items:center;padding:6px 8px;background:var(--bar);border:1px solid #2d3d5c;border-radius:8px;z-index:2;max-width:calc(100vw - 140px);flex-wrap:wrap;justify-content:center}
+#bar{position:fixed;top:8px;left:50%;transform:translateX(-50%);display:flex;gap:6px;align-items:center;padding:6px 8px;background:var(--bar);border:1px solid #2d3d5c;border-radius:8px;z-index:2;width:max-content;max-width:calc(100vw - 200px);flex-wrap:wrap;justify-content:center}
+#bar.min{width:auto;padding:0;top:8px;left:calc(116px + env(safe-area-inset-left));transform:none}
+#bar.min #toggle{background:#101a28d9;font-size:12px;padding:8px 11px}
+#bar[aria-busy=true] [data-wave]{opacity:.6;pointer-events:none}
 #bar.min>:not(#toggle){display:none}
-button{font:inherit;color:var(--text);background:var(--key);border:1px solid #34486d;border-radius:5px;padding:6px 10px;cursor:pointer;white-space:nowrap}
+button,select{font:inherit;color:var(--text);background:var(--key);border:1px solid #34486d;border-radius:5px;padding:6px 10px;cursor:pointer;white-space:nowrap}
 button:hover{border-color:var(--key-on)}
 button.on{border-color:var(--key-on);color:var(--key-on)}
-#status{color:var(--dim);font-size:12px;padding:0 4px;white-space:nowrap}
+#status{font-size:12px;white-space:nowrap}
+#status:disabled{color:var(--dim);border-color:transparent;background:transparent;cursor:default}
+@media(max-width:1150px){
+ #bar{max-width:calc(100vw - 218px);gap:4px}
+ button,select{font-size:12px;padding:6px}
+}
+@media(max-width:600px){#bar{max-width:calc(100vw - 32px);top:56px}#bar.min{top:8px}}
 </style>
 </head>
 <body>
 <iframe id="game" title="Voidrunner" allow="fullscreen; autoplay; gamepad"></iframe>
 <div id="bar">
- <button data-wave="2">3 · Cut loose (carrier hangar)</button>
- <button data-wave="16">17 · Victoria dance (carrier deck)</button>
- <button data-wave="17">18 · Battery test (Thunderhead)</button>
- <button data-wave="18">19 · Screened (Veil)</button>
- <span id="status">Pick a level</span>
- <button id="toggle" title="Hide this bar">–</button>
+ <button data-wave="1">2 · Shattered Array</button>
+ <button data-wave="10">11 · Tern Basin</button>
+ <button data-wave="16">17 · Outer Fork</button>
+ <button data-wave="21">22 · The Kiln</button>
+ <button data-wave="23">24 · Breaker’s Yard</button>
+ <select id="legacy" aria-label="Other levels">
+  <option value="">More levels</option>
+  <option value="2">3 · Carrier hangar</option>
+  <option value="3">4 · Acheron</option>
+  <option value="4">5 · Redwake Belt</option>
+  <option value="5">6 · Foundry Lanes</option>
+  <option value="6">7 · Shardbelt</option>
+  <option value="7">8 · Pale Rings</option>
+  <option value="17">18 · Thunderhead</option>
+  <option value="18">19 · The Veil</option>
+ </select>
+ <button id="status" disabled aria-live="polite">Choose a fight</button>
+ <button id="toggle" title="Hide this bar" aria-label="Toggle level controls">−</button>
 </div>
 <script type="module">
-// Playtest harness: starts an Arena Run level directly, with the pilot
-// invulnerable (damage ignored, shields and hull held full). It uses its own
-// seeded run, so it does not touch a career save. It does replace the Arena
-// Run checkpoint stored for this address.
+// The pilot starts invulnerable. Toggle damage for the current fight or use
+// ?level=11&damage=normal. The seeded run lives entirely in memory.
 const frame = document.getElementById('game'), status = document.getElementById('status');
 const bar = document.getElementById('bar');
-let guard;
+let guard, protectedPilot = new URLSearchParams(location.search).get('damage') !== 'normal';
 const say = text => { status.textContent = text; };
+// WebKit moves focus on the mouse event it sends after a tap. Leave focus in
+// the cockpit when using these buttons. Changing tabs still pauses flight.
+bar.addEventListener('mousedown', event => {
+    if (event.target.closest('#status, #toggle')) event.preventDefault();
+});
 
 async function waitFor(test, ms = 180000) {
     const end = performance.now() + ms;
@@ -45,60 +70,101 @@ async function waitFor(test, ms = 180000) {
     throw Error('Timed out');
 }
 
-function invulnerable(win) {
-    clearInterval(guard);
-    guard = setInterval(() => {
-        const s = win.__VOID_PRIVATEER__?.getRuntime?.();
-        if (!s?.save?.player) return;
-        if (!s.__playtestGuard) {
-            s.__playtestGuard = true;
-            s.damagePlayer = () => {};
-        }
-        const p = s.save.player, stats = s.playerStats?.();
-        if (stats) { p.hull = stats.hull; p.shield = stats.shield; }
+function damageControl(s, level) {
+    const damage = s.damagePlayer;
+    function refill() {
+        if (s.save.arenaRun.phase !== 'combat') return;
+        const p = s.save.player, stats = s.playerStats();
+        p.hull = stats.hull;
+        p.shield = stats.shield;
         s.deathTimer = 0;
-    }, 100);
+    }
+    function update() {
+        clearInterval(guard);
+        s.__playtestGuard = protectedPilot;
+        s.damagePlayer = protectedPilot ? () => {} : damage;
+        if (protectedPilot) {
+            refill();
+            guard = setInterval(refill, 100);
+        }
+        status.disabled = false;
+        status.title = protectedPilot ? 'Enable normal damage' : 'Make the pilot invulnerable';
+        say((protectedPilot ? 'Invulnerable' : 'Normal damage') + ' · level ' + level);
+        history.replaceState(null, '', '?level=' + level + (protectedPilot ? '' : '&damage=normal'));
+        frame.focus();
+    }
+    status.onclick = () => { protectedPilot = !protectedPilot; update(); };
+    update();
 }
 
 async function start(wave) {
     for (const b of bar.querySelectorAll('[data-wave]')) b.classList.toggle('on', Number(b.dataset.wave) === wave);
     say('Loading…');
+    status.disabled = true;
+    status.onclick = null;
+    status.title = '';
     clearInterval(guard);
     frame.src = '/game.html?startup-probe=1&playtest=' + wave + '&t=' + Date.now();
     await new Promise(r => frame.addEventListener('load', r, {once: true}));
     const win = frame.contentWindow;
-    await waitFor(() => win.__VOID_PRIVATEER__?.startArenaRun);
-    await win.__VOID_PRIVATEER__.startArenaRun(false);
+    await waitFor(() => win.__VOID_PRIVATEER__?.startArenaPreview);
+    await win.__VOID_PRIVATEER__.startArenaPreview();
     const s = await waitFor(() => {
         const s = win.__VOID_PRIVATEER__.getRuntime();
         return s?.save?.arenaRun?.phase === 'prepare' && s;
     });
     say('Preparing…');
-    // Jump the fresh run to the chosen level with a Hestia and four pulse
-    // cannons, then show its preparation so its models start loading.
-    const {createOutfittingState} = await win.eval("import('/src/game/outfitting.js')");
+    // Match the progression probe's hull, guns and wingman for this level.
+    const [{createOutfittingState},{wingmanFitFor},{fillLauncherMagazines}] = await win.eval(
+        "Promise.all([import('/src/game/outfitting.js'),import('/src/game/shipPool.js'),import('/src/game/weapons.js')])");
     const r = s.save.arenaRun, p = s.save.player;
     Object.assign(r, {wave, hullChosen: true, rewardChosen: true, openingPicks: 2, decisions: {[wave]: true}});
-    p.shipId = 'wayfarer'; p.ownedShips = [p.shipId]; p.outfitting = createOutfittingState(p.ownedShips);
+    if (wave >= 8) {
+        const hullId = wave < 12 ? 'scrapper' : wave < 20 ? 'talon' : 'blade';
+        r.wingmen = [{id:'wing-0',name:'Wing 1',hullId,fit:wingmanFitFor(hullId),order:'aggressive',alive:true}];
+    }
+    const tier = wave < 4 ? 0 : wave < 16 ? 1 : 2;
+    p.shipId = ['wayfarer','talon','blade'][tier]; p.ownedShips = [p.shipId]; p.outfitting = createOutfittingState(p.ownedShips);
     const fit = p.outfitting.loadouts[p.shipId];
-    fit.guns.fill('pulse-cannon'); fit.fireGroups.activeGroup = 'ALL';
+    fit.guns.fill(['pulse-cannon','pulse-cannon-t2','pulse-cannon-t3'][tier]); fit.fireGroups.activeGroup = 'ALL';
     s._statsDirty = true; s.syncWeaponProjection();
+    const stats = s.playerStats();
+    Object.assign(p, {hull:stats.hull, shield:stats.shield, energy:stats.energyCapacity});
+    fillLauncherMagazines(p);
     s.setupRun();
     await new Promise(r => setTimeout(r, 1500));
     await s.startRunWave();
     if (r.phase !== 'combat') throw Error('the level did not start');
-    invulnerable(win);
-    say('Invulnerable · level ' + (wave + 1));
+    damageControl(s, wave + 1);
+    if(matchMedia('(max-height: 600px), (max-width: 1150px)').matches)minimize(true);
     frame.focus();
 }
 
+async function choose(wave) {
+    if(bar.getAttribute('aria-busy')==='true')return;
+    bar.setAttribute('aria-busy','true');
+    const legacy=document.getElementById('legacy');
+    legacy.disabled=true;
+    legacy.value=String(wave);
+    if(legacy.selectedIndex<0)legacy.selectedIndex=0;
+    try { await start(wave); }
+    catch(e){say('Could not start level. '+e.message);}
+    finally{bar.removeAttribute('aria-busy');legacy.disabled=false;}
+}
 for (const b of bar.querySelectorAll('[data-wave]'))
-    b.addEventListener('click', () => start(Number(b.dataset.wave)).catch(e => say('Failed: ' + e.message)));
-document.getElementById('toggle').addEventListener('click', () => {
-    bar.classList.toggle('min');
-    document.getElementById('toggle').textContent = bar.classList.contains('min') ? '+' : '–';
-    frame.focus();
-});
+    b.addEventListener('click', () => choose(Number(b.dataset.wave)));
+document.getElementById('legacy').addEventListener('change',e=>{if(e.target.value)choose(Number(e.target.value));});
+const toggle=document.getElementById('toggle');
+function minimize(hidden) {
+    bar.classList.toggle('min',hidden);
+    toggle.textContent=hidden?'Levels':'−';
+    toggle.title=hidden?'Choose a fight':'Hide this bar';
+    toggle.setAttribute('aria-expanded',String(!hidden));
+    if(hidden)frame.focus();
+}
+toggle.addEventListener('click',()=>minimize(!bar.classList.contains('min')));
+const level=Number(new URLSearchParams(location.search).get('level'));
+if(level>0 && bar.querySelector(`[data-wave="${level-1}"], option[value="${level-1}"]`))choose(level-1);
 </script>
 </body>
 </html>

@@ -11,12 +11,13 @@ export function matchFieldData(session) {
     const regional = session.regionalFields?.get(id);
     return {
         systemId, position, instanceId:id, entries:session.arenaStage?.entries ?? [],
+        landscapeSite:session.arenaLandscape && session.arenaStage.siteId,
         cellSize:session.obstacleCellSize, roadmapCenter:session.fieldRoadmap?.center,
         asteroids:id === 'shardbelt' ? shapes(session.asteroids) : [],
         terrain:id === 'shardbelt' ? session.asteroidTerrainObstacles : undefined,
         graveyard:id === 'mourning-line' ? shapes(session.graveyard) : [],
         wreckNodes:shapes(session.wreckNodes?.filter(node => (node.instanceId ?? 'mourning-line') === id)),
-        regional:shapes(regional),
+        regional:session.arenaLandscape?.replacesField ? [] : shapes(regional),
         minefield:session.minefield && {obstacles:session.minefield.obstacles},
         drydock:session.drydock && {origin:session.drydock.origin, obstacles:session.drydock.obstacles},
         crucible:session.crucible && {origin:session.crucible.origin, obstacles:session.crucible.obstacles},

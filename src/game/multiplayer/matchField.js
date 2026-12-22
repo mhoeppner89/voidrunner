@@ -3,12 +3,16 @@ import { ArenaStagingMethods } from '../arenaStaging.js';
 import { FieldCollision } from '../fieldCollision.js';
 import { advanceAsteroids, advanceDebris, advancePaleRocks } from '../fieldMotion.js';
 import { requestFieldRoadmap } from '../fieldRoadmap.js';
+import { arenaSite } from '../arenaSites.js';
+import { arenaLandscape } from '../locations/arenaLandscape.js';
 
 export class MatchField extends FieldCollision {
     constructor(data) {
         super();
         this.save = {player:{position:data.position, systemId:data.systemId}, world:{time:0}};
         this.activeInstanceId = data.instanceId;
+        // Rebuild deterministic triangles locally instead of cloning a moon.
+        if (data.landscapeSite) this.arenaLandscape = arenaLandscape(arenaSite(data.landscapeSite));
         this.arenaStage = {entries:data.entries};
         this.obstacleCellSize = data.cellSize ?? 256;
         this.obstacleQueryStamp = 0;

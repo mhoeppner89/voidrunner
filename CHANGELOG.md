@@ -1,3 +1,10 @@
+## 0.8.2tp — Tern Basin
+
+- Five Arena Run levels move to new battlegrounds. Fly through Shattered Array at level 2, skim Tern Basin at 11, weave through Outer Fork at 17, enter The Kiln at 22 and fight inside a dismantled ship at Breaker’s Yard at 24. All five are also available in multiplayer.
+- Each of the 50 systems has a distinct sky. Gas giants have storm belts, Cowl has a fresh impact basin, and cloud shadows drift across Azure and Meridian Prime. Azure’s rings shade the planet.
+- Ship paint holds its colour under different stars. Cabin lights, station windows and approach lights are easier to see. Rock layers and fractures are easier to see in Shardbelt, Foundry Lanes and Redwake Belt.
+- Distant gates use a filtered silhouette. The full structure returns on approach. During the flight to a gate, the game prepares the next system’s giant planets and the asteroid lighting at Outer Fork and The Kiln in short steps.
+
 ## 0.8.2to — Through the hangar
 
 - The fleet guarding the flagship later in Chapter One now passes the carrier during Paul’s charting mission. Switch off the transponder, drift to a stop inside the hangar and look out the far side. Only the two escorts break formation if they spot you. The hangar marker stays on the HUD and radar so it leaves the view clear.

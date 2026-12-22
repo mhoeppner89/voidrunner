@@ -154,7 +154,7 @@ const beginSession = (mode, arena, tutorial = true, playtest) => {
         // before generating the same seeded career/arena as synchronous boot.
         await Promise.allSettled([paint, audioManager.mixReady]);
         await yieldStartup();
-        const save = playtest ? playtest.save : arena?.run ? (arena.resume?readArenaRun():newArenaRun(Boolean(arena.hard&&arenaRecord().unlockedHard)))
+        const save = playtest ? playtest.save : arena?.run ? (arena.resume?readArenaRun():newArenaRun(Boolean(arena.hard&&arenaRecord().unlockedHard),arena.seed))
             : LANDING_PREVIEW_ID && mode !== 'arena' && mode !== 'observer' ? createNewSave(undefined, { tutorial: false })
                 : mode === 'new' || mode === 'arena' || mode === 'observer' ? createNewSave(arena?.multiplayer ? arena.seed : DRONE_TEST_MODE ? 4242 : undefined, { tutorial: mode === 'new' && tutorial && !DRONE_TEST_MODE })
                     : loadGame();
@@ -644,6 +644,9 @@ if ('serviceWorker' in navigator && !window.VoidrunnerNative && isProductionBuil
 }
 window.__VOID_PRIVATEER__ = {
     showUpdateReady: () => ui.fullscreen?.updateReady(),
+    ...(startupProbe ? {
+        startArenaPreview: () => beginSession('arena',{run:true,preview:true,seed:718}),
+    } : {}),
     ...(devPreviewParams.get('multiplayer-test') === '1' ? {
         stageMultiplayerDuel: () => multiplayer?.stageTestDuel() ?? false,
     } : {}),

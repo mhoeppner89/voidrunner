@@ -51,6 +51,22 @@ test('thin hulls reject a nearby plane before any exact cell or triangle work',(
  p.y+=100;const far={};assert.equal(shipVsMesh(p,new T.Quaternion(),'talon',1,mesh,{},far),false);
  assert.equal(far.meshRejects,1);assert.equal(far.meshBoundsTests??0,0);
 });
+test('a low pass over a moon skips the hull tree until a wing can touch',()=>{
+ const p=new T.Vector3(210000,-17000,380000),q=new T.Quaternion().setFromEuler(new T.Euler(.32,1.74,-.45));
+ const variant='talon',scale=1.6,radius=24000,n=new T.Vector3(1,-.5,.4).normalize();
+ // Aim the sphere along an oblique axis so its box encloses every hull cell.
+ const point=height=>n.clone().applyQuaternion(q).multiplyScalar(radius+height).add(p);
+ const stats={},far=point(120);
+ assert.equal(shipVsSphere(p,q,variant,scale,far.x,far.y,far.z,radius,{},stats),false);
+ assert.equal(stats.boundsTests??0,0);
+ assert.equal(stats.partTests??0,0);
+ const b=SHIP_COLLIDERS[variant].boxes;
+ let reach=0;
+ for(let i=0;i<b.length;i+=6)reach=Math.max(reach,scale*(n.x*b[i+3]+n.y*b[i+1]+n.z*b[i+5]));
+ const contact={},near=point(reach-.05);
+ assert.ok(shipVsSphere(p,q,variant,scale,near.x,near.y,near.z,radius,contact,stats));
+ assert.ok(stats.partTests>0 && contact.push>0);
+});
 test('a mixed leaf only transforms triangles that can touch the fitted hull',()=>{
  const mesh=surfaces(),v=Array.from(mesh.meshVerts.slice(0,9));
  for(const x of [-100,100])v.push(x,0,-5,x+10,0,-5,x,0,5);

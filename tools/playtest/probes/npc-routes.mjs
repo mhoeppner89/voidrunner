@@ -50,7 +50,7 @@ function attackCause(ship,gun,beforeTerrain,firing,drifting,routed,ace,judgment,
 }
 
 function measure(site, tier, seed, mode) {
-    const s = fieldWorld(seed);
+    const s = fieldWorld(seed,{arena:true});
     s.stageArenaSite(site);
     advanceFieldRoadmap(s, Infinity);
     const start = [...s.save.player.position], entry = s.arenaStage.entries.find(e=>e.front).position;

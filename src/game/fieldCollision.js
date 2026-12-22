@@ -16,6 +16,7 @@ import { createDockState } from './locations/drydock.js';
 import { FIELD as WARDLINE_FIELD } from './locations/minefieldLayout.js';
 import { marchSiteObstacles } from './marchSiteFixtures.js';
 import { dustBlocks } from './locations/veil.js';
+import { basinClear } from './locations/ternBasin.js';
 
 // Allocation-free segment/sphere intersection: scalar math only, no Vector3
 // temporaries, because this runs over hundreds of field obstacles per frame.
@@ -357,6 +358,11 @@ export class FieldCollision {
             return [...this.drydock.obstacles,...derelicts];
         }
         if(instanceId===WARDLINE_FIELD && this.minefield)return [...this.minefield.obstacles.filter(o=>!o.spent),...derelicts];
+        const layout = this.arenaLandscape;
+        if (layout && layout.id === instanceId) {
+            derelicts.push(...layout.obstacles);
+            if (layout.replacesField) return derelicts;
+        }
         const regionalField = this.regionalFields?.get(instanceId) ?? this.regionalFields?.get(LOCATIONS[instanceId]?.anchorId);
         if (regionalField)
             return [...this.asteroidFieldObstacles(regionalField),...derelicts];
@@ -391,6 +397,13 @@ export class FieldCollision {
         return derelicts;
     }
     entryPositionClear(position, obstacles, clearance = this.playerSpawnClearance(), includesTerrain = obstacles.at(-1)?.terrain) {
+        const basin = this.arenaLandscape;
+        if (basin?.globe) {
+            // The crust is a thin triangle sheet. Points below it, even those
+            // deeper than the closest tile's bounds, cannot be spawn points.
+            const p=(this.basinPoint ??= new THREE.Vector3()).copy(position).sub(basin.origin).applyQuaternion(basin.inverse);
+            if (!basinClear(basin,p,clearance)) return false;
+        }
         if(this.activeInstanceId===CRUCIBLE && this.crucible){
             const o=this.crucible.origin;
             if(rockDistance(position.x-o[0],position.y-o[1],position.z-o[2])<clearance+12)return false;
@@ -409,6 +422,7 @@ export class FieldCollision {
         const clearanceSq = clearance * clearance;
         const padding = Math.abs(clearance) + 1e-6;
         for (const obstacle of obstacles) {
+            if (obstacle.crust && basin?.globe) continue;
             if(obstacle.mineSurface && this.activeInstanceId===CRUCIBLE)continue;
             const ox = position.x - obstacle.x;
             const oy = position.y - obstacle.y;
@@ -460,7 +474,7 @@ export class FieldCollision {
         const paleRings = this.activeInstanceId === 'pale-rings';
         const drydock = this.activeInstanceId === DRYDOCK;
         if (drydock) this.drydock ??= createDockState(LOCATIONS[DRYDOCK].position);
-        const nodes = this.activeInstanceId===CRUCIBLE ? (this.crucibleStaticNodes ??= []) : drydock ? this.drydock.obstacles : shardbelt ? this.asteroids : mourning ? this.graveyard : paleRings ? this.regionalFields?.get('pale-rings') : undefined;
+        const nodes = this.activeInstanceId===CRUCIBLE || this.arenaLandscape ? (this.staticFieldNodes ??= []) : drydock ? this.drydock.obstacles : shardbelt ? this.asteroids : mourning ? this.graveyard : paleRings ? this.regionalFields?.get('pale-rings') : undefined;
         const wreckNodes = mourning ? this.wreckNodes : undefined;
         const drift = this.fieldGridDrift;
         if (sameField && drift && drift.nodes === nodes && drift.count === nodes.length
@@ -539,6 +553,9 @@ export class FieldCollision {
         for (let order = 0; order < obstacles.length; order++) {
             if (order && order % 32 === 0) yield;
             const obstacle = obstacles[order];
+            // A whole moon spans hundreds of thousands of cells. Test the one
+            // analytic sphere directly and index only its local relief.
+            if (obstacle.globe) continue;
             if (canRefresh) {
                 obstacle._gridOrder = order;
                 // The collision mesh of a loose deposit can extend past its
@@ -664,6 +681,11 @@ export class FieldCollision {
     }
     forEachObstacleInBox(minX, minY, minZ, maxX, maxY, maxZ, callback) {
         this.ensureObstacleGrid();
+        const globe = this.arenaLandscape?.globe;
+        if (globe) {
+            const x=globe.x-clamp(globe.x,minX,maxX), y=globe.y-clamp(globe.y,minY,maxY), z=globe.z-clamp(globe.z,minZ,maxZ);
+            if (x*x+y*y+z*z <= globe.radius*globe.radius && callback(globe) === true) return true;
+        }
         if (this.obstacleGrid.size === 0)
             return;
         const stamp = ++this.obstacleQueryStamp;
@@ -705,6 +727,8 @@ export class FieldCollision {
         this.ensureObstacleGrid();
         // Test live wreck transforms even between grid refreshes.
         if (visitCover(this, callback, steering)) return true;
+        const globe = this.arenaLandscape?.globe;
+        if (globe && callback(globe) === true) return true;
         if (this.obstacleSegmentGrid.size === 0)
             return;
         const stamp = ++this.obstacleQueryStamp;
@@ -909,6 +933,8 @@ export class FieldCollision {
     // clears all nine with one grid query. Near a possible hit the original
     // individual rays still decide, including at the edge of a drifting rock.
     emptyFlightCorridor(start, end, margin) {
+        const globe = this.arenaLandscape?.globe;
+        if (globe && segmentSphereHit(start,end,globe,globe.radius+margin) !== undefined) return false;
         if (this.lineBlocked !== FieldCollision.prototype.lineBlocked || this.activeDockObstacle() ||
             (!this.ignoreCover && this.coverSections?.length)) return false;
         this.ensureObstacleGrid();
@@ -1006,7 +1032,7 @@ export class FieldCollision {
             const sy = start.y - obstacle.y;
             const sz = start.z - obstacle.z;
             const clearance = obstacle.losRadius + 1.5;
-            if (sx * sx + sy * sy + sz * sz < clearance * clearance)
+            if (!obstacle.globe && sx * sx + sy * sy + sz * sz < clearance * clearance)
                 return;
             const hit = segmentSphereHit(start, end, obstacle, obstacle.losRadius);
             if (hit !== undefined && (best === undefined || hit < best)) {

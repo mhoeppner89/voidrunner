@@ -86,6 +86,9 @@ const buildAsteroidBaseMeshes = () => {
     const meshes = [];
     for (let variant = 0; variant < 8; variant += 1) {
         const geometry = new THREE.IcosahedronGeometry(1, variant < 4 ? 2 : 1);
+        // The same eight meshes also back every regional field. Retiring one
+        // system must leave the buffers used by the other systems live.
+        geometry.userData.shared = true;
         const positions = geometry.getAttribute('position');
         const vertex = new THREE.Vector3();
         for (let index = 0; index < positions.count; index += 1) {
@@ -729,15 +732,18 @@ const chartedFieldProfiles = {
 };
 // The fork's two walls enclose a crooked passage. Both distress fixes lie in
 // the open corridor, with the reverse bend masked by a slab north of the exit.
-function forkFragments(location) {
+function forkFragments(location,arena) {
     const outer = location.id==='kestrel-gap:outer-fork';
     const course = outer ? [[-430,1450],[-370,770],[-110,260],[270,-150],[430,-590],[250,-1220]]
         : [[-200,1020],[20,410],[-160,-160],[130,-950]];
     const nodes=[];
     for(const [index,[x,z]] of course.entries())for(const side of [-1,1]){
+        // Two opposing flights need room to pass at the bend. Leave the
+        // approaches and the career rescue route at their surveyed positions.
+        const halfWidth=outer ? (arena && index>0 && index<course.length-1 ? 715 : 635) : 610;
         nodes.push({
             id:location.id+'-cliff-'+index+'-'+side,fieldId:location.id,
-            position:add(location.position,[x+side*(outer?635:610),35+(index%3)*45,z]),
+            position:add(location.position,[x+side*halfWidth,35+(index%3)*45,z]),
             radius:360,scale:[1.15,1.32,1.58],rotation:[.1*(index%2),side*.11,.09*side],
             shape:(index+(side>0?1:0))%4,landmark:true,velocity:[0,0,0],rotationSpeed:[0,0,0],moving:false,
         });
@@ -773,7 +779,7 @@ function quarryRocks(location) {
     }
     return nodes;
 }
-export const generateRegionalAsteroidField = (seed, locationId) => {
+export const generateRegionalAsteroidField = (seed, locationId, arena=false) => {
     const location = LOCATIONS[locationId];
     if(locationId==='thunderhead-deck')return coreNodes(location);
     if(locationId==='pale-rings')return paleIceBergs(location,LOCATIONS[location.parentId],seededRandom(seed+':pale-ring-ice'));
@@ -847,7 +853,7 @@ export const generateRegionalAsteroidField = (seed, locationId) => {
             });
         }
     }
-    if (fork) nodes.push(...forkFragments(location));
+    if (fork) nodes.push(...forkFragments(location,arena));
     if(location.bodyKind==='asteroid'){
         const faces=quarryRocks(location);
         if(faces.length){

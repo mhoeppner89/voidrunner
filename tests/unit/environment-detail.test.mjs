@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import {lightWorld,WorldSurface, StationSurfaceDetail} from '../../src/game/environmentDetail.js';
+import {lightWorld,WorldSurface, StationSurfaceDetail, castRingShadow, cloudDriftAt} from '../../src/game/environmentDetail.js';
 
 test('Apple world surfaces retain authored relief and stream variable roughness with hysteresis', async () => {
     for (const [id, scale, variable] of [['azure',1,true], ['meridian-prime',1,true], ['blackglass',2.5,false], ['boreal',2,false], ['vesper',1,false]]) {
@@ -108,4 +108,67 @@ test('settled worlds share one filtered light map and barren surfaces need no ex
     assert.equal(owner.settlements.format,THREE.RedFormat);
     assert.equal(owner.settlements.generateMipmaps,true);
     owner.settlements.dispose();
+});
+
+function compile(material) {
+    const shader={...THREE.ShaderLib.standard,uniforms:{}};
+    material.onBeforeCompile(shader);
+    return shader;
+}
+
+test('ocean worlds drift one weather mask and Azure reads the shadow from its own ring',()=>{
+    const owner={}, sun=[-360000,144000,800000];
+    const worlds=['azure','meridian-prime','vesper'].map(id=>{
+        const material=new THREE.MeshStandardMaterial();
+        lightWorld(material,id,sun,owner);
+        return material;
+    });
+    const uniform=value=>({value});
+    const ring={material:{uniforms:{uRingMap:uniform(new THREE.Texture()),uRingNormal:uniform(new THREE.Vector3(0,-.935,.355)),
+        uInnerRadius:uniform(130),uOuterRadius:uniform(274),uPlanetRadius:uniform(100)}}};
+    castRingShadow(worlds[0],ring);
+    const [azure,meridian,vesper]=worlds.map(compile);
+    assert.equal(azure.uniforms.ringMap,ring.material.uniforms.uRingMap);
+    assert.equal(azure.uniforms.ringNormal,ring.material.uniforms.uRingNormal);
+    assert.ok(Math.abs(azure.uniforms.ringSpan.value.x-1.3)<1e-12);
+    assert.ok(Math.abs(1/azure.uniforms.ringSpan.value.y-1.44)<1e-12);
+    assert.equal(meridian.uniforms.ringMap,undefined);
+    assert.equal(azure.uniforms.cloudDrift,meridian.uniforms.cloudDrift);
+    assert.equal(azure.uniforms.cloudGrain.value,meridian.uniforms.cloudGrain.value);
+    assert.notDeepEqual(azure.uniforms.weather.value,meridian.uniforms.weather.value);
+    // Dry worlds keep their old sampler count.
+    assert.equal(vesper.uniforms.clouds,undefined);
+    assert.doesNotMatch(vesper.fragmentShader,/cloudGrain|ringMap/);
+    assert.equal(new Set(worlds.map(m=>m.customProgramCacheKey())).size,3);
+    // Every chunk the weather hooks into must still exist in this Three build.
+    assert.match(azure.fragmentShader,/roughnessFactor=mix/);
+    assert.match(azure.fragmentShader,/diffuseColor\.rgb=mix\(ground/);
+    assert.match(azure.fragmentShader,/directDiffuse\+reflectedLight/);
+    assert.match(azure.vertexShader,/vRingHit=/);
+    assert.equal(cloudDriftAt(0),0);
+    assert.ok(cloudDriftAt(1e6)>=0 && cloudDriftAt(1e6)<1);
+    owner.cloudGrain.dispose();owner.settlements.dispose();
+});
+
+test('the cloud mask arrives with the ground, clears on release and may fail alone',async t=>{
+    const warn=console.warn;console.warn=()=>{};
+    t.after(()=>{console.warn=warn;});
+    for(const broken of [false,true]){
+        const material=new THREE.MeshStandardMaterial();
+        lightWorld(material,'azure',[0,0,1],{});
+        const surface=new WorldSurface(material,'azure',{});
+        surface.loadMap=async kind=>{
+            if(kind==='clouds'&&broken)throw Error('offline');
+            const texture=new THREE.Texture();
+            surface.maps.set(kind,texture);
+            return texture;
+        };
+        assert.equal(material.cloudMap.value,null);
+        await surface.activate();
+        assert.equal(surface.ready,true);
+        assert.equal(material.map,surface.maps.get('color'));
+        assert.equal(material.cloudMap.value,broken?null:surface.maps.get('clouds'));
+        surface.release();
+        assert.equal(material.cloudMap.value,null);
+    }
 });

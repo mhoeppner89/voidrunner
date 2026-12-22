@@ -5,7 +5,7 @@ import {LOCATIONS} from './data.js';
 import {playerBerth} from './playerDocking.js';
 import {stationDockSpec,stationModelOffsetZ,stationVisualSurfaceRadius} from './stationTraffic.js';
 import {addStationOccupants} from './stationOccupants.js';
-import {paintStation, stationFinish, addStationDressing,stationFinishIndex} from './stationDressing.js';
+import {paintStation, stationFinish, addStationDressing,stationFinishIndex,finishStation} from './stationDressing.js';
 import {createTransferFixtures, transferModelUrl} from './transferModels.js';
 import {stationModelId,stationModelPath} from './stationTemplates.js';
 import {loadStationSystem} from './stationArchives.js';
@@ -89,6 +89,7 @@ export class StationTransit {
      if(location?.stationLayout)paintStation(model,stationFinish(location.faction,finish,location.stationLayout),location.systemId);
      await addStationOccupants(model,stationModelId(location),this.loadModel,hull=>this.occupantScale?.(id,hull));
     }
+    finishStation(model,location?.systemId);
    }
    catch(error){disposeObject(model);throw error;}
    if(this.disposed||generation!==this.generation){disposeObject(model);return false;}

@@ -21,6 +21,7 @@ import * as THREE from '../../vendor/three.module.min.js';
 import { clamp } from './random.js';
 import { GRAVEYARD_GEOMETRY_PROFILES } from './worldData.js';
 import { pilotMod } from './pilots.js';
+import { basinHeight } from './locations/ternBasin.js';
 import { terrainFlightDistance } from './asteroidTerrain.js';
 
 // Only flight queries skip small breakup sections. Keep the shared collision
@@ -559,6 +560,7 @@ const ensureRouteGrid = (session) => {
     let maxZ = -Infinity;
     for (let i = 0; i < obstacles.length; i += 1) {
         const o = obstacles[i];
+        if (o.globe) continue; // Bound the grid to the basin, not the whole moon.
         const reach = o.radius + ROUTE_MARK_MARGIN;
         if (o.x - reach < minX)
             minX = o.x - reach;
@@ -592,6 +594,18 @@ const ensureRouteGrid = (session) => {
     const blocked = new Uint8Array(nx * ny * nz);
     for (let i = 0; i < obstacles.length; i += 1) {
         const o = obstacles[i];
+        if (o.crust) continue; // The globe pass below samples the actual heights.
+        if (o.globe) {
+            const basin=session.arenaLandscape, point=new THREE.Vector3();
+            const r=o.radius+ROUTE_MARK_MARGIN;
+            for (let z=0,k=0;z<nz;z++) for (let y=0;y<ny;y++) for (let x=0;x<nx;x++,k++) {
+                point.set(minX+(x+.5)*cell,minY+(y+.5)*cell,minZ+(z+.5)*cell);
+                if (point.distanceToSquared(o)<r*r) { blocked[k]=1; continue; }
+                point.sub(basin.origin).applyQuaternion(basin.inverse);
+                if (point.y<basinHeight(basin,point.x,point.z)+ROUTE_MARK_MARGIN) blocked[k]=1;
+            }
+            continue;
+        }
         // Mark the obstacle's AABB (rotated collision box, or a sphere for
         // box-less nodes) plus the margin. A sphere of the widest axis would
         // be wrong for stretched rocks: a tall monolith's sphere mark covers
@@ -655,7 +669,7 @@ const ensureRouteGrid = (session) => {
     // for the rest) instead of a fat cell box — a cell-based corridor check
     // can never merge a straight line through a 1-cell-wide gap, because the
     // wall cells beside the gap are always inside the check box.
-    const grid = { fingerprint, builtAt: now, empty: false, blocked, nx, ny, nz, cell, minX, minY, minZ, obstacles };
+    const grid = { fingerprint, builtAt: now, empty: false, blocked, nx, ny, nz, cell, minX, minY, minZ, obstacles, basin: Boolean(session.arenaLandscape?.globe) };
     // Drift rebuilds the marks every 1.5 s. A search epoch owns its entries,
     // so the work arrays can survive a rebuild with the same cell count.
     if (cached?.search?.cost.length === blocked.length) grid.search = cached.search;
@@ -712,8 +726,9 @@ const routeAStar = (grid, sx, sy, sz, gx, gy, gz, shipClearance) => {
     // it at altitude — a wall must be a wall. The band follows the GOAL, not
     // the ship: a ship that climbed off-plane gets snapped into the band and
     // pulled back down by its own route instead of legitimizing the altitude.
-    const bandLo = goal[1] - ROUTE_BAND_CELLS;
-    const bandHi = goal[1] + ROUTE_BAND_CELLS;
+    // On a tilted moon the local horizon cuts across all three grid axes.
+    const bandLo = grid.basin ? 0 : goal[1] - ROUTE_BAND_CELLS;
+    const bandHi = grid.basin ? grid.ny-1 : goal[1] + ROUTE_BAND_CELLS;
     // Snap the start into the band: a ship that climbed off-plane gets
     // pulled back down by its own route.
     if (start[1] < bandLo)

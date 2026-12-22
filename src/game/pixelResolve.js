@@ -9,7 +9,10 @@ export const NEUTRAL_TONE_GLSL=`
    float startCompression=.76,desaturation=.15;
    color*=uExposure;
    float x=min(color.r,min(color.g,color.b));
-   float offset=x<.08?x-6.25*x*x:.01125;
+   // Preserve the lift in the deepest shadows, then ease into the midtones.
+   // A hard switch at .08 dropped .02875 and traced contours across planets.
+   float toe=min(x,.08);
+   float offset=mix(toe*(1.-6.25*toe),.01125,smoothstep(.03,.13,x));
    color+=offset;
    float peak=max(color.r,max(color.g,color.b));
    if(peak<startCompression)return color;

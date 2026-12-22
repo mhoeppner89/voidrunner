@@ -13,7 +13,7 @@ const noop = () => {};
 
 test('all multiplayer Arena sites admit four pilots and respawns and enforce their flight boundary', () => {
     const seed = 718;
-    const session = fieldWorld(seed);
+    const session = fieldWorld(seed,{arena:true});
     session.renderer.updateWorld = noop;
     for (const [siteId, site] of Object.entries(ARENA_SITES)) {
         session.stageArenaSite(siteId);
@@ -31,6 +31,12 @@ test('all multiplayer Arena sites admit four pilots and respawns and enforce the
             for (const actor of fleet) {
                 const point = new Vector3().fromArray(actor.position);
                 const rotation = new Quaternion().fromArray(actor.rotation);
+                if (session.arenaLandscape?.up) {
+                    const localUp=session.arenaLandscape.up;
+                    const right=new Vector3(1,0,0).applyQuaternion(rotation);
+                    assert.ok(Math.abs(right.dot(localUp))<1e-6,'wings level with the lunar horizon');
+                    assert.ok(new Vector3(0,1,0).applyQuaternion(rotation).dot(localUp) > 0);
+                }
                 const radius = SHIP_COLLIDERS[actor.variant].contactRadius;
                 assert.ok(point.distanceTo(world.center) <= ARENA_LIMIT - radius, siteId + ' flight volume');
                 assert.ok(session.siteSpotClear(site, point, obstacles), siteId + ' spawn clearance');

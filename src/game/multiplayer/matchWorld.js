@@ -1,4 +1,4 @@
-import { Quaternion, Vector3 } from '../../../vendor/three.module.min.js';
+import { Matrix4, Quaternion, Vector3 } from '../../../vendor/three.module.min.js';
 import { arenaSite } from '../arenaSites.js';
 import { advanceCoverSearches, interruptFieldTactic } from '../combatTactics.js';
 import { SHIPS } from '../data.js';
@@ -71,7 +71,12 @@ export class MatchWorld {
             for (let i = 0; i < 12; i++) {
                 const angle = offset + i * Math.PI / 6;
                 const elevation = (i % 3 - 1) * .24 + (this.spawnRandom() - .5) * .16;
-                options.push(center.clone().add(new Vector3(Math.cos(angle) * radius, elevation * radius, Math.sin(angle) * radius)));
+                const radial = new Vector3(Math.cos(angle) * radius, elevation * radius, Math.sin(angle) * radius);
+                if (session.arenaLandscape?.up) {
+                    radial.y += .10 * radius;
+                    radial.applyQuaternion(session.arenaLandscape.rotation);
+                }
+                options.push(radial.add(center));
             }
         }
         return options;
@@ -133,8 +138,15 @@ export class MatchWorld {
         this.lastSpawn.set(actor.id, point);
         point.toArray(actor.position);
         this.normal.copy(this.center).sub(point);
-        if (this.normal.lengthSq() < 1) this.normal.copy(FORWARD);
-        this.rotation.setFromUnitVectors(FORWARD, this.normal.normalize()).toArray(actor.rotation);
+        const surface = this.session.arenaLandscape;
+        if (surface?.up) {
+            if (this.normal.lengthSq() < 1) this.normal.copy(FORWARD).applyQuaternion(surface.rotation);
+            this.rotation.setFromRotationMatrix(new Matrix4().lookAt(point, this.otherPosition.copy(point).add(this.normal), surface.up));
+        } else {
+            if (this.normal.lengthSq() < 1) this.normal.copy(FORWARD);
+            this.rotation.setFromUnitVectors(FORWARD, this.normal.normalize());
+        }
+        this.rotation.toArray(actor.rotation);
         actor.scale = 1;
         actor.faction = actor.team || actor.id;
         actor.speed = actor.stats.maxSpeed;

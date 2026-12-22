@@ -87,6 +87,151 @@ function paintBalance(systemId) {
     return balance;
 }
 
+// Ships cross systems and carry smaller colour fields than a port. Apply about
+// half of the station correction, limited so a red star still colours the hull.
+const shipBalances = new Map();
+export function shipPaintBalance(systemId) {
+    const full = paintBalance(systemId);
+    let balance = shipBalances.get(full);
+    if (!balance) {
+        const soften = value => THREE.MathUtils.clamp(value ** .56, .75, 1.5);
+        balance = new THREE.Color(soften(full.r), soften(full.g), soften(full.b));
+        shipBalances.set(full, balance);
+    }
+    return balance;
+}
+
+// Glass and self-lit parts keep their authored colour.
+const UNPAINTED = /glass|glaz|canopy|window|lens|lamp|light|glow|coil|core/i;
+const white = new THREE.Color(1, 1, 1);
+const paintSources = new WeakMap();
+function collectShipPaint(materials) {
+    const finish = [];
+    for (const material of materials) {
+        if (!material?.isMeshStandardMaterial) continue;
+        // Liveries mix their own pigment. Their tint follows that mix.
+        const tint = material.userData.paintTint;
+        if (tint?.isColor) finish.push({color: tint, base: white});
+        else if (!material.userData.shared && (material.map || !UNPAINTED.test(material.name))
+            && !/^VR_Canopy_/.test(material.name))
+            finish.push({color: material.color, base: material.color.clone()});
+    }
+    return finish;
+}
+
+// Called for every live hull. The shared balance object makes the usual case
+// one comparison, and a system change only rewrites existing colours.
+export function balanceShipPaint(owner, materials, systemId) {
+    const balance = shipPaintBalance(systemId);
+    const previous = paintSources.get(owner);
+    if (previous?.balance === balance) return;
+    const finish = previous?.finish ?? collectShipPaint(materials);
+    for (const {color, base} of finish) color.copy(base).multiply(balance);
+    paintSources.set(owner, {balance, finish});
+}
+
+// The named ports share two lamp finishes, exported at about half the output
+// of the lamps on the template stations. These are peak linear light levels, so
+// the brighter originals on Cinder, Blackglass and Shepherd are not overdriven.
+const LAMP_OUTPUT = {warm: 1.7, cool: 1.1};
+const namedLamp = material => / · (warm|cool)$/.exec(material?.name)?.[1];
+export function finishStation(station, systemId) {
+    const lamps = new Set(), parked = new Set();
+    station.traverse(node => {
+        if (node.userData.stationOccupant || node.name === 'assembly-ship')
+            node.traverse(part => { for (const material of [part.material ?? []].flat()) parked.add(material); });
+        for (const material of [node.material ?? []].flat()) lamps.add(material);
+    });
+    for (const material of lamps) {
+        const output = LAMP_OUTPUT[namedLamp(material)];
+        if (!output || !material.emissive?.getHex()) continue;
+        const {r, g, b} = material.emissive;
+        material.emissiveIntensity = Math.max(material.emissiveIntensity, output / Math.max(r, g, b));
+    }
+    if (parked.size) balanceShipPaint(station, parked, systemId);
+}
+
+// The occupied windows are boxes about three metres wide. On approach they
+// shrink below a pixel and the port goes dark. One static point draw holds each
+// lit pane at a readable width until its own faces cover more of the screen.
+// It is opaque, so hulls hide it and gas and the station handover treat it like
+// the plating around it.
+const PANE_SPAN = 7;
+const PANE_PIXELS = 2.1;
+function lampPanes(mesh, visit) {
+    const position = mesh.geometry.attributes.position, index = mesh.geometry.index;
+    if (!index) return;
+    // Faces have their own vertices. Weld equal corners to find each box.
+    const corners = new Map(), parent = [], corner = new Uint32Array(position.count);
+    const find = i => { while (parent[i] !== i) i = parent[i] = parent[parent[i]]; return i; };
+    for (let i = 0; i < position.count; i++) {
+        const key = `${Math.round(position.getX(i) * 100)},${Math.round(position.getY(i) * 100)},${Math.round(position.getZ(i) * 100)}`;
+        let id = corners.get(key);
+        if (id === undefined) { id = parent.length; parent.push(id); corners.set(key, id); }
+        corner[i] = id;
+    }
+    for (let i = 0; i < index.count; i += 3) {
+        const a = find(corner[index.getX(i)]);
+        parent[find(corner[index.getX(i + 1)])] = a;
+        parent[find(corner[index.getX(i + 2)])] = a;
+    }
+    const boxes = new Map(), point = new THREE.Vector3();
+    for (let i = 0; i < position.count; i++) {
+        const root = find(corner[i]);
+        if (!boxes.has(root)) boxes.set(root, new THREE.Box3());
+        boxes.get(root).expandByPoint(point.fromBufferAttribute(position, i));
+    }
+    for (const box of boxes.values()) visit(box);
+}
+
+export function addStationPanes(station) {
+    station.updateMatrixWorld(true);
+    const toStation = station.matrixWorld.clone().invert(), scale = station.scale.x;
+    const positions = [], colors = [], widths = [];
+    const size = new THREE.Vector3(), centre = new THREE.Vector3(), local = new THREE.Matrix4(), light = new THREE.Color();
+    station.traverse(mesh => {
+        if (!mesh.isMesh || !namedLamp(mesh.material)) return;
+        local.multiplyMatrices(toStation, mesh.matrixWorld);
+        const stretch = local.getMaxScaleOnAxis();
+        light.copy(mesh.material.emissive).multiplyScalar(mesh.material.emissiveIntensity);
+        lampPanes(mesh, box => {
+            box.getSize(size).multiplyScalar(stretch);
+            if (Math.max(size.x, size.y, size.z) * scale > PANE_SPAN) return;
+            box.getCenter(centre).applyMatrix4(local).toArray(positions, positions.length);
+            light.toArray(colors, colors.length);
+            // The middle extent is the pane height, its narrow visible side.
+            widths.push(size.x + size.y + size.z - Math.max(size.x, size.y, size.z) - Math.min(size.x, size.y, size.z));
+        });
+    });
+    if (!widths.length) return;
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+    geometry.setAttribute('paneWidth', new THREE.Float32BufferAttribute(widths, 1));
+    const material = new THREE.PointsMaterial({vertexColors: true, size: 1, fog: false, depthWrite: false});
+    material.name = 'station lit panes';
+    material.onBeforeCompile = shader => {
+        shader.vertexShader = 'attribute float paneWidth;\n' + shader.vertexShader
+            .replace('#include <project_vertex>', `#include <project_vertex>
+                float paneScale = length(modelMatrix[1].xyz);
+                // Sit on the lit face, clear of the box and its frame.
+                mvPosition.xyz -= normalize(mvPosition.xyz) * paneWidth * paneScale * 1.6;
+                gl_Position = projectionMatrix * mvPosition;`)
+            .replace('#include <logdepthbuf_vertex>', `
+                // Three supplies scale in CSS pixels and size in device pixels.
+                float panePixels = paneWidth * paneScale * projectionMatrix[1][1] * scale * size / -mvPosition.z;
+                gl_PointSize = size * ${PANE_PIXELS.toFixed(1)};
+                if (panePixels > gl_PointSize) gl_Position = vec4(2., 2., 2., 1.);
+                #include <logdepthbuf_vertex>`);
+    };
+    material.customProgramCacheKey = () => 'station-lit-panes';
+    const panes = new THREE.Points(geometry, material);
+    panes.name = 'station lit panes';
+    panes.raycast = () => {};
+    station.add(panes);
+    return panes;
+}
+
 // Linear albedo corresponding to 80% sRGB value. Limit the pigment before
 // the texture and lighting stages so grime and specular highlights still read.
 const offWhite = new THREE.Color(0xcccccc).r;

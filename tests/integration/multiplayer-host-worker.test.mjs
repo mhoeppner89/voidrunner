@@ -57,7 +57,7 @@ test('worker and construction fallback deliver identical seeded snapshots, event
 });
 
 test('headless field receives each staged site with the same ordered colliders and launch entries', () => {
-    const session = fieldWorld(718);
+    const session = fieldWorld(718,{arena:true});
     for (const id of ARENA_SITE_IDS) {
         session.stageArenaSite(id);
         const site = arenaSite(id);

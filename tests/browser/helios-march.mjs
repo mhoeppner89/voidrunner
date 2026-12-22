@@ -91,6 +91,9 @@ try {
     await ready();
     assert.equal(await current(), 'helios-verge');
     assert.equal(await page.evaluate(() => __VOID_PRIVATEER__.launch()), true);
+    // Let the first traffic ticks and cockpit draw release the departure cover
+    // before the route driver takes control of the simulation clock.
+    await page.waitForFunction(() => !__VOID_PRIVATEER__.getRuntime().departureHandoff);
     await page.evaluate(async () => {
         const runtime = __VOID_PRIVATEER__.getRuntime();
         const { GATE_APERTURE } = await import('./src/game/gateGeometry.js');

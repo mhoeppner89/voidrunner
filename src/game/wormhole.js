@@ -4,14 +4,15 @@ import {SYSTEMS} from './galaxy.js';
 import {GATE_APERTURE,gateTravelFrame,gateNormal} from './gateGeometry.js';
 import {GATE_SETTLE_SECONDS} from './jumpArrival.js';
 import {systemStarProfile,companionSunPosition} from './spaceLighting.js';
+import {companionGlint,dressSkyLayer,starGlint} from './systemSky.js';
 import {createFlightEffectMaterial} from './flightDepth.js';
 import {FINITE_COLOUR_GLSL} from './pixelResolve.js';
 
 const axis=new THREE.Vector3(), relative=new THREE.Vector3();
 const rotation=new THREE.Quaternion(), matrix=new THREE.Matrix4();
 
-// Borrow the flight sky's geometry and artwork. Tint private material copies
-// with the same profiles as setSystem, without touching live lights or bodies.
+// Borrow the flight sky's artwork. Dress private copies of its layers exactly as
+// setSystem would for this system, without touching live lights or bodies.
 function skyLayers(flight,id,style) {
     const scene=new THREE.Scene();
     scene.background=new THREE.Color(style.clear);
@@ -21,19 +22,7 @@ function skyLayers(flight,id,style) {
         scene.add(layer);
         return layer;
     }
-    for(const child of flight.skyRoot.children){
-        const material=child.material;
-        if(material===flight.galacticBandMaterial){
-            const band=copy(child).material;
-            band.color.setHex(style.band);band.opacity=style.bandOpacity;
-        }else if(child.isPoints){
-            const stars=copy(child).material;
-            stars.color.setHex(style.stars);stars.opacity=material.userData.baseOpacity*.74;
-        }else if(flight.nebulaMaterials.includes(material)){
-            const nebula=copy(child).material;
-            nebula.color.setHex(style.nebula);nebula.opacity=material.userData.baseOpacity*style.nebulaOpacity;
-        }
-    }
+    for(const child of flight.skyLayers)dressSkyLayer(copy(child),id,flight.skyGeometries,true);
     if(id==='sidereal'){
         flight.updateSiderealNebula(true);
         const source=flight.siderealNebula,paint=source.material.uniforms.paint.value;
@@ -59,10 +48,11 @@ function skyLayers(flight,id,style) {
         const scale=!i?1:i===2?.25:topology==='wide'?.35:.9;
         disc.position.fromArray(pos);disc.visible=true;
         disc.scale.setScalar(profile.radius*scale);disc.material.color.setHex(profile.core);
-        for(let j=0;j<(i?1:profile.corona.length);j++){
-            const [inner,outer,size,opacity]=profile.corona[j],halo=copy(flight.starCoronas[j]);
+        const glint=i?[companionGlint(profile)]:starGlint(profile);
+        for(let j=0;j<glint.length;j++){
+            const {inner,outer,size,opacity,limb,fall}=glint[j],halo=copy(flight.starCoronas[j]);
             halo.position.copy(disc.position);halo.visible=true;
-            halo.material.map=flight.starTexture(inner,outer);halo.material.opacity=opacity;
+            halo.material.map=flight.starTexture(inner,outer,limb,fall);halo.material.opacity=opacity;
             halo.scale.setScalar(size*scale);
         }
     }
@@ -313,6 +303,17 @@ export function updateWormholes(flight,jump,arrivalGateId) {
         visual.portal.visible=false;
         if(gate.systemId!==flight.systemId)continue;
         const distance=flight.camera.position.distanceToSquared(axis.fromArray(gate.position));
+        // Keep the detailed ring throughout lensing. Outside it, switch
+        // only at a small apparent size, with a two-pixel dead band.
+        if(visual.distant) {
+            const pixels=visual.distant.visible?14:12;
+            const limit=gate.radius*flight.viewportHeight*flight.camera.projectionMatrix.elements[5]/pixels;
+            const far=distance>18000**2 && distance>limit*limit;
+            if(far!==visual.distant.visible){
+                visual.distant.visible=far;
+                visual.frame.visible=!far;
+            }
+        }
         if(distance>18000**2)continue;
         if(!active||distance<active.distance){
             visual.distance=distance;active=visual;

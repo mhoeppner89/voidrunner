@@ -162,6 +162,8 @@ export const ArenaRunMethods={
   const p=this.save.player;
   renderer.updateCamera(p.position,p.prevPosition,p.rotation,p.prevRotation,p.angularVelocity,0,false,0,0);
   void renderer.prepareArenaWave(actors,site);
+  const next=RUN_WAVES[run.wave+1];
+  if(next)void renderer.warmQuarrySystem?.(arenaSite(next.site).systemId);
  },
  arenaRunAction(action,value,key,index){
   const r=this.save.arenaRun;if(!r)return;

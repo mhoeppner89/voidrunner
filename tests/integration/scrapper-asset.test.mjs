@@ -1,3 +1,4 @@
+import {shipPaintBalance} from '../../src/game/stationDressing.js';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -41,7 +42,7 @@ test('authored pirate paint survives faction styling and renderer instancing',as
  const model=await hull(t);model.traverse(o=>{if(o.isMesh)assert.equal(paintShipMaterial(o.material,'pirates',new THREE.Matrix4(),'scrapper'),false);});
  const r=Object.create(SpaceRenderer.prototype);r.radialTexture=()=>new THREE.Texture();r.createDronePorts=()=>new THREE.Group();r.prepareGlbShip(model,GLB_SHIP_CONFIG.scrapper,'scrapper');
  const ship=r.createGlbShipMesh({id:'test-scrapper',role:'pirate',variant:'scrapper',faction:'pirates'},model,GLB_SHIP_CONFIG.scrapper);
- ship.traverse(o=>{if(o.isMesh){assert.equal(o.material.color.getHex(),0xffffff);assert.equal(o.material.userData.livery,undefined);}});
+ ship.traverse(o=>{if(o.isMesh){assert.ok(o.material.color.equals(shipPaintBalance(r.systemId)),'only the local star balance tints the authored atlas');assert.equal(o.material.userData.livery,undefined);}});
  assert.equal(ship.userData.engineFlares.length,2);
 });
 test('pirate encounters use Scrapper while explicitly requested Talons remain Talons',()=>{

@@ -525,6 +525,8 @@ export function wreckHullMaterial(original){
     restoreAuthoredCoverage(m,original);
     m.userData.shared=false;
     m.roughness=Math.max(.82,m.roughness);
+    // The lamps lose power with the hull. Only the ember of battle damage stays.
+    m.emissiveIntensity=Math.min(m.emissiveIntensity,.46);
     m.side=THREE.DoubleSide;
     m.vertexColors=true;
     const paint=original.onBeforeCompile,paintKey=original.customProgramCacheKey();

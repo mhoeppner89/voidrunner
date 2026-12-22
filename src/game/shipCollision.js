@@ -254,6 +254,10 @@ function sphereContact(j){const b=currentProfile.boxes,x=Math.max(b[j],Math.min(
 export function shipVsSphere(position,q,variant,scale,x,y,z,radius,out,stats){
     begin(position,q,variant,scale,out,stats);rotate(x-position.x,y-position.y,z-position.z,-pose.x,-pose.y,-pose.z,pose.w,rotated);
     sphere.x=rotated.x/scale;sphere.y=rotated.y/scale;sphere.z=rotated.z/scale;sphere.radius=radius/scale;
+    // At low altitude the moon's bounding box can cover the entire fighter.
+    // Reject clear air before visiting every fitted hull cell, in hull units.
+    const reach=sphere.radius+currentProfile.contactRadius+1e-5;
+    if(sphere.x*sphere.x+sphere.y*sphere.y+sphere.z*sphere.z>reach*reach)return false;
     bounds[0]=sphere.x-sphere.radius;bounds[1]=sphere.y-sphere.radius;bounds[2]=sphere.z-sphere.radius;bounds[3]=sphere.x+sphere.radius;bounds[4]=sphere.y+sphere.radius;bounds[5]=sphere.z+sphere.radius;
     visits(sphereContact);return pose.depth>0;
 }

@@ -9,8 +9,9 @@ import {createFlightRenderer, createFlightEffectMaterial} from './flightDepth.js
 import {createPixelResolveMaterial,createPixelSceneTarget,pixelTargetSamples,bindPixelResolve,FINITE_COLOUR_GLSL} from './pixelResolve.js';
 import {blurCanvas} from './canvasBlur.js';
 import {pixelRenderSize} from './retroDisplay.js';
+import {prepareRockSurface,rockSurfaceMaps} from './asteroidSurface.js';
 import {createAsteroidTerrain, activateAsteroidTerrain, SHARDBELT_VISIBILITY_RANGE} from './asteroidTerrain.js';
-import {createAsteroidFragmentMaterials, ASTEROID_FINISH_PALETTES,configureAsteroidShadows} from './asteroidMaterials.js';
+import {createRockMaterial,createAsteroidFragmentMaterials, ASTEROID_FINISH_PALETTES,configureAsteroidShadows} from './asteroidMaterials.js';
 import {PickupFx,createEscapePod,posePod} from './pickupFx.js';
 import {PASSIVE_MARKER, syncSurveyMarkers} from './surveyMarkers.js';
 import {POD_BURN} from './pickupLaunch.js';
@@ -20,7 +21,7 @@ import {FLEET_EQUIPMENT,equipmentHullId,droneDock} from './fleetEquipmentData.js
 import {applyCustomShipPaint,hasCustomPaintSurface} from './customShipPaint.js';
 import {editablePaint} from './paintDesign.js';
 import {applyAuthoredAlliancePalette} from './shipLivery.js';
-import {applyFleetPaint,paintFighterAtlas} from './fleetPaint.js';
+import {applyFleetPaint,lampFloor,paintFighterAtlas} from './fleetPaint.js';
 import {applyIndependentPaint} from './independentPaints.js';
 import {applyWayfarerLivery,WAYFARER_INDEPENDENT_LIVERIES} from './wayfarerLiveries.js';
 import {FIGHTER_PAINTS,resolveFleetPaint,fleetPaintPath} from './fleetPaintCatalog.js';
@@ -52,6 +53,7 @@ import {approachCoverage, cloudTransmission, setCoverage} from './hullPresentati
 import {createVeil} from './locations/veilScenery.js';
 import {createMinefieldArt} from './locations/minefieldArt.js';
 import {createThunderhead} from './locations/thunderheadScenery.js';
+import { createQuarryScenery, isQuarry, warmQuarryScenery } from './locations/quarryScenery.js';
 import {VolumetricPass} from './volumetricPass.js';
 import {createPaleRing,paleBergMaterial} from './paleRingScenery.js';
 import { createRingVolume, ringColorAttachment } from './ringVolume.js';
@@ -60,7 +62,8 @@ import {createBlackHole,updateBlackHole,bindBlackHoleShadow,createLensLayer} fro
 import {gateOrientation} from './gateGeometry.js';
 import {createWarpLens,updateWarp,createWarpStreaks,updateWarpStreaks,jumpRipple} from './warpFx.js';
 import {createWormhole,GateSkies,updateWormholes,alignGateFrames} from './wormhole.js';
-import {createJumpGateStructure} from './jumpGate.js';
+import {SkyGeometries,StarSurfaceMaterial,companionGlint,createNebulaGeometry,createNebulaMaterial,dressSkyLayer,glintTexture,prepareNebulaPaints,starGlint,systemSky} from './systemSky.js';
+import {createJumpGateStructure,createGateProfile,distantGate} from './jumpGate.js';
 import { SYSTEMS } from './galaxy.js';
 import {CRUCIBLE} from './locations/crucibleLayout.js';
 import {createCrucible} from './locations/crucibleView.js';
@@ -69,7 +72,9 @@ import { createDockMesh } from './locations/drydock.js';
 import {BeaconModels} from './beacons.js';
 import {beaconKind} from './beaconLayout.js';
 import { siteFixtureMesh } from './marchSiteFixtures.js';
-import { createChartedBody,prepareChartedSurface,createRingPlane,createCometTail } from './marchScenery.js';
+import { createChartedBody,ChartedSurface,createRingPlane,createCometTail } from './marchScenery.js';
+import { hasPortrait } from './planetPortraits.js';
+import { createArenaScenery } from './locations/arenaScenery.js';
 import { TransferModels, createTransferFixtures, addMooringShoes } from './transferModels.js';
 import { LOCATIONS, SUN_POSITION, JUMP_POINT_ACTIVATION_RADIUS, sunPositionForSystem } from './data.js';
 import { createVoxelShipModel, paletteForFaction, shipVariantForRole } from './voxelModels.js';
@@ -79,8 +84,8 @@ import {fieldModelURL,fetchModelBytes,modelNetworkBusy} from './modelDelivery.js
 import { decodeModelImage,loadGlb,loadModelAtlas,modelLoaderBusy } from './glbLoader.js';
 import { paintShipMaterial, shipPaintFrames } from './shipLivery.js';
 import { addStationAssemblyShip, addStationOccupants, STATION_OCCUPANTS } from './stationOccupants.js';
-import { paintStation, stationFinish, addStationDressing, stationFinishIndex } from './stationDressing.js';
-import {lightWorld, WorldSurface, StationSurfaceDetail, resolvedRockBump} from './environmentDetail.js';
+import { paintStation, stationFinish, addStationDressing, stationFinishIndex, finishStation, addStationPanes, balanceShipPaint, shipPaintBalance } from './stationDressing.js';
+import {lightWorld, WorldSurface, StationSurfaceDetail, castRingShadow, cloudDriftAt} from './environmentDetail.js';
 import { stationModelId, stationModelPath } from './stationTemplates.js';
 import {loadStationSystem} from './stationArchives.js';
 import {createStationLod,attachStationLod,prepareStationGeometry,placeStation,installStationDrawRanges,prepareStationSides,stationCoverage,updateStationLod} from './stationLod.js';
@@ -95,7 +100,6 @@ const tupleToVector = (tuple, out = new THREE.Vector3()) => out.set(tuple[0], tu
 const NEG_Z = new THREE.Vector3(0, 0, -1);
 const UP_AXIS = new THREE.Vector3(0, 1, 0);
 const FORWARD_AXIS = new THREE.Vector3(0, 0, 1);
-const GALACTIC_PLANE_NORMAL = new THREE.Vector3(0.38, 0.79, -0.48).normalize();
 const GALACTIC_BELT_LATITUDE_FRACTION = 0.28;
 const GALACTIC_BELT_TEXTURE_ASPECT = 2 / GALACTIC_BELT_LATITUDE_FRACTION;
 const tmpGateAxis = new THREE.Vector3();
@@ -142,15 +146,14 @@ const SYSTEM_RENDER_STYLE = Object.freeze({
     ...Object.fromEntries(Object.values(SYSTEMS).filter(system=>system.stellar).map(system=>{
         const primary=systemStarProfile(system.id);
         return [system.id, {
-            clear: 0x0d1528, fog: primary.fill[0], density: .000065, stars: 0xf1e9da,
-            band: 0xbecbd9, bandOpacity: .57, nebula: primary.core, nebulaOpacity: .38,
+            clear: systemSky(system.id).clear, fog: primary.fill[0], density: .000065,
         }];
     })),
-    acheron:{clear:0x070d17,fog:0x202538,density:.00006,stars:0xe2edff,band:0xbac3d8,bandOpacity:.35,nebula:0x655978,nebulaOpacity:.23},
-    'helios-verge': { clear: 0x0a1735, fog: 0x2a1e44, density: 0.000115, stars: 0xfff1df, band: 0xffffff, bandOpacity: 0.72, nebula: 0xd8a38c, nebulaOpacity: 0.72 },
-    meridian: { clear: 0x0d2032, fog: 0x284358, density: 0.000105, stars: 0xe4f4ff, band: 0xffffff, bandOpacity: 0.68, nebula: 0x91b5c3, nebulaOpacity: 0.68 },
-    redwake: { clear: 0x1f0d18, fog: 0x4b2029, density: 0.00013, stars: 0xffd2ca, band: 0xffffff, bandOpacity: 0.66, nebula: 0xa86268, nebulaOpacity: 0.6 },
-    'pale-ring': { clear: 0x0d1825, fog: 0x273b49, density: 0.000095, stars: 0xd9f2ff, band: 0xffffff, bandOpacity: 0.7, nebula: 0x759fbd, nebulaOpacity: 0.64 },
+    acheron:{clear:0x070d17,fog:0x202538,density:.00006},
+    'helios-verge': { clear: 0x0a1735, fog: 0x2a1e44, density: 0.000115 },
+    meridian: { clear: 0x0d2032, fog: 0x284358, density: 0.000105 },
+    redwake: { clear: 0x1f0d18, fog: 0x4b2029, density: 0.00013 },
+    'pale-ring': { clear: 0x0d1825, fog: 0x273b49, density: 0.000095 },
 });
 // Half the previous pull-back (was 0.97): the frame relaxes to 0.994 under
 // burn, and the grime follows at half that rate via the 0.5 factor below.
@@ -367,6 +370,8 @@ export class SpaceRenderer {
     starMaterials = [];
     nebulaMaterials = [];
     galacticBandMaterial;
+    skyLayers = [];
+    skyGeometries;
     locationRoot = new THREE.Group();
     instanceRoots = new Map();
     locationMeshes = new Map();
@@ -576,6 +581,8 @@ export class SpaceRenderer {
         this.createGalacticBand();
         this.createFlightSky(seed);
         yield;
+        if (this.nebulaMaterials.length) yield* prepareNebulaPaints(this.renderer);
+        yield* prepareRockSurface();
         yield* this.createLocations();
         this.createLandingGuide();
         skipHiddenWorldMatrices(this.landingGuideRoot);
@@ -662,7 +669,7 @@ export class SpaceRenderer {
         // around it (tight inner halo + broad out-of-system bloom) plus a thin
         // anamorphic streak so it reads as a *star* and not just a sphere.
         const sunPos = new THREE.Vector3(...SUN_POSITION);
-        const sun = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 20), new THREE.MeshBasicMaterial({ color: 0xffe1a0, fog: false }));
+        const sun = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 20), new StarSurfaceMaterial({ color: 0xffe1a0, fog: false }));
         sun.position.copy(sunPos);
         this.skyRoot.add(sun);
         this.sunVisuals.push(sun);
@@ -728,10 +735,10 @@ export class SpaceRenderer {
         this.sunDirection = sunDir.clone();
         this.applySystemStarProfile('helios-verge');
     }
-    starTexture(inner, outer) {
-        const key = `${inner}:${outer}`;
+    starTexture(inner, outer, limb = 0, fall = .2) {
+        const key = `${inner}:${outer}:${limb}:${fall}`;
         if (!this.starTextureCache.has(key))
-            this.starTextureCache.set(key, this.radialTexture(inner, outer));
+            this.starTextureCache.set(key, glintTexture(inner, outer, limb, fall));
         return this.starTextureCache.get(key);
     }
     applySystemStarProfile(systemId) {
@@ -740,14 +747,13 @@ export class SpaceRenderer {
             this.starBody.scale.setScalar(profile.radius);
             this.starBody.material.color.setHex(profile.core);
         }
-        profile.corona.forEach(([inner, outer, scale, opacity], index) => {
+        starGlint(profile).forEach(({inner, outer, size, opacity, limb, fall}, index) => {
             const sprite = this.starCoronas[index];
             if (!sprite)
                 return;
-            sprite.material.map = this.starTexture(inner, outer);
+            sprite.material.map = this.starTexture(inner, outer, limb, fall);
             sprite.material.opacity = opacity;
-            sprite.material.needsUpdate = true;
-            sprite.scale.setScalar(scale);
+            sprite.scale.setScalar(size);
         });
         applySpaceLighting({hemi:this.hemisphereLight,fill:this.fillLight,key:this.sunLight,rim:this.rimLight},systemId);
         this.sunDirection?.copy(this.sunLight.position);
@@ -844,7 +850,7 @@ export class SpaceRenderer {
         texture.anisotropy = Math.min(4, this.renderer.capabilities.getMaxAnisotropy());
         this.galacticBandMaterial = new THREE.MeshBasicMaterial({
             map: texture,
-            color: 0xffffff,
+            vertexColors: true,
             opacity: 0.72,
             transparent: true,
             depthWrite: false,
@@ -865,7 +871,7 @@ export class SpaceRenderer {
         const beltLatitude = Math.PI * GALACTIC_BELT_LATITUDE_FRACTION;
         const beltStart = (Math.PI - beltLatitude) * 0.5;
         const band = new THREE.Mesh(new THREE.SphereGeometry(940000, 96, 16, 0, Math.PI * 2, beltStart, beltLatitude), this.galacticBandMaterial);
-        band.quaternion.setFromUnitVectors(UP_AXIS, GALACTIC_PLANE_NORMAL);
+        band.userData.sky = {kind:'band', index:0};
         band.name = 'galactic-orientation-band';
         band.renderOrder = -100;
         band.userData.fullLongitude = true;
@@ -875,231 +881,60 @@ export class SpaceRenderer {
         band.userData.backgroundDepthTest = true;
         band.frustumCulled = false;
         this.skyRoot.add(band);
+        this.skyLayers.push(band);
     }
     createFlightSky(seed) {
         // Sky density follows the pilot's setting on every device. Local
         // geometry keeps its separate, device-specific detail budget.
-        this.createStarfield(seed, this.qualityMode);
-        this.createNebulae(seed, this.qualityMode);
+        // systemSky.js arranges and colours these layers for each system.
+        this.skyGeometries = new SkyGeometries(seed);
+        this.skyGeometries.belt = this.skyLayers[0]?.geometry;
+        this.createStarfield(this.qualityMode);
+        this.createNebulae(this.qualityMode);
         this.createFieldDust(seed, this.qualityMode);
     }
-    createStarfield(seed, quality) {
-        const rng = seededRandom(`${seed}:stars`);
-        const layer = (count, size, blending, radius, opacity, tint) => {
-            const positions = new Float32Array(count * 3);
-            const colors = new Float32Array(count * 3);
-            const color = new THREE.Color();
-            for (let index = 0; index < count; index += 1) {
-                const theta = rng() * Math.PI * 2;
-                const phi = Math.acos(2 * rng() - 1);
-                const depth = radius * (0.94 + rng() * 0.06);
-                positions[index * 3] = Math.sin(phi) * Math.cos(theta) * depth;
-                positions[index * 3 + 1] = Math.cos(phi) * depth;
-                positions[index * 3 + 2] = Math.sin(phi) * Math.sin(theta) * depth;
-                tint(color, rng);
-                colors[index * 3] = color.r;
-                colors[index * 3 + 1] = color.g;
-                colors[index * 3 + 2] = color.b;
-            }
-            const geometry = new THREE.BufferGeometry();
-            geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-            geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    createStarfield(quality) {
+        // Most stars are tiny, muted points on the far shell. The old 3,400
+        // bright pixels competed with every ship and POI in the scene. A much
+        // sparser, slightly nearer layer supplies depth landmarks.
+        this.skyGeometries.counts = quality === 'high' ? [1450, 70] : quality === 'low' ? [700, 34] : [1050, 50];
+        const {stars} = this.skyGeometries.get(this.systemId);
+        for (const index of [0, 1]) {
             const material = new THREE.PointsMaterial({
-                size,
                 sizeAttenuation: false,
                 vertexColors: true,
                 fog: false,
                 transparent: true,
-                opacity,
-                blending: blending === 'additive' ? THREE.AdditiveBlending : THREE.NormalBlending,
+                blending: index ? THREE.AdditiveBlending : THREE.NormalBlending,
                 depthWrite: false,
                 // Sky points remain behind every nearer ship, wreck, and POI.
                 depthTest: true,
             });
-            material.userData.baseOpacity = opacity;
-            const points = new THREE.Points(geometry, material);
+            const points = new THREE.Points(stars[index], material);
             points.renderOrder = -10;
+            points.frustumCulled = false;
+            points.userData.sky = {kind:'stars', index};
             this.skyRoot.add(points);
+            this.skyLayers.push(points);
             this.starMaterials.push(material);
-            return material;
-        };
-        // Most stars are tiny, muted points on the far shell. The old 3,400
-        // bright pixels competed with every ship and POI in the scene.
-        const quietCount = quality === 'high' ? 1450 : quality === 'low' ? 700 : 1050;
-        layer(quietCount, 0.78, 'normal', 900000, 0.78, (color, rng) => {
-            const r = rng();
-            if (r < 0.32) {
-                color.setHSL(0.06 + rng() * 0.08, 0.18 + rng() * 0.24, 0.56 + rng() * 0.2);
-            }
-            else if (r < 0.94) {
-                color.setHSL(0.57 + (rng() - 0.5) * 0.12, 0.1 + rng() * 0.2, 0.52 + rng() * 0.22);
-            }
-            else {
-                color.setHSL(0.98 + rng() * 0.035, 0.2 + rng() * 0.18, 0.5 + rng() * 0.18);
-            }
-        });
-        // A much sparser, slightly nearer layer supplies depth landmarks
-        // without returning the square, confetti-like glare.
-        const guideCount = quality === 'high' ? 70 : quality === 'low' ? 34 : 50;
-        this.starShimmer = layer(guideCount, 1.35, 'additive', 790000, 0.3, (color, rng) => {
-            color.setHSL(0.07 + rng() * 0.06, 0.14 + rng() * 0.18, 0.62 + rng() * 0.13);
-        });
+        }
+        this.starShimmer = this.starMaterials[1];
     }
-    createNebulae(seed, quality) {
+    createNebulae(quality) {
         if (quality === 'low')
             return;
-        const rng = seededRandom(`${seed}:nebula`);
         // Nebulae hang on the same far shell as the stars, so they read as a fixed
-        // sky that barely moves as you fly — never a near-field billboard.
-        const FAR = 880000;
-        // Plane meshes facing the camera (at the sky root's origin) rather than
-        // screen-aligned sprites, so the clouds roll with the view like the stars
-        // instead of counter-rotating when the ship banks.
-        const makeCloud = (texture, dir, width, height, opacity) => {
-            const material = new THREE.MeshBasicMaterial({
-                map: texture,
-                transparent: true,
-                opacity,
-                depthWrite: false,
-                blending: THREE.AdditiveBlending,
-                fog: false,
-                side: THREE.DoubleSide,
-                forceSinglePass: true,
-            });
-            const plane = new THREE.Mesh(new THREE.PlaneGeometry(width, height), material);
-            plane.position.set(dir[0] * FAR, dir[1] * FAR, dir[2] * FAR);
-            plane.lookAt(0, 0, 0);
-            plane.renderOrder = -20;
-            this.skyRoot.add(plane);
-            material.userData.baseOpacity = opacity;
-            this.nebulaMaterials.push(material);
-        };
-        const count = quality === 'high' ? 5 : 4;
-        // Distinct color themes — mostly one hue per nebula, with a minority of
-        // two-tone clouds, so the sky reads as varied regions rather than one
-        // repeating multicolor smear.
-        const themes = [
-            [[255, 122, 66]],
-            [[90, 190, 255]],
-            [[170, 120, 255]],
-            [[255, 210, 130]],
-            [[120, 240, 220]],
-            [[255, 160, 200]],
-            [[255, 122, 66], [170, 120, 255]],
-            [[90, 190, 255], [255, 160, 200]],
-            [[120, 240, 220], [255, 210, 130]],
-        ];
-        // A golden-angle spiral scatters the nebulae evenly across the sphere so no
-        // two overlap; the random phase just rotates the whole sky per seed.
-        const goldenAngle = Math.PI * (3 - Math.sqrt(5));
-        const phase = rng() * Math.PI * 2;
-        for (let index = 0; index < count; index += 1) {
-            const y = 1 - (index + 0.5) * (2 / count);
-            const horizontal = Math.sqrt(Math.max(0, 1 - y * y));
-            const theta = phase + index * goldenAngle;
-            const dir = [Math.cos(theta) * horizontal, y, Math.sin(theta) * horizontal];
-            makeCloud(
-                this.nebulaTexture(`${seed}:nebula:${index}`, themes[index % themes.length]),
-                dir,
-                220000 + rng() * 90000,
-                135000 + rng() * 65000,
-                0.07 + rng() * 0.035,
-            );
+        // sky that barely moves as you fly. Fixed planes roll with the view, where
+        // screen-aligned sprites would counter-rotate when the ship banks.
+        const plane = createNebulaGeometry();
+        for (let index = 0; index < (quality === 'high' ? 5 : 4); index += 1) {
+            const cloud = new THREE.Mesh(plane, createNebulaMaterial());
+            cloud.renderOrder = -20;
+            cloud.userData.sky = {kind:'nebula', index};
+            this.skyRoot.add(cloud);
+            this.skyLayers.push(cloud);
+            this.nebulaMaterials.push(cloud.material);
         }
-    }
-    nebulaTexture(seed, theme) {
-        // A nebula is an irregular polygon with rounded corners and a soft fade: the
-        // colored interior (bright core, knots, a second hue, darker gaps) is drawn
-        // full-canvas, then a Gaussian-blurred polygon mask is applied as its alpha.
-        // The mask's blur rounds the corners and fades every edge to transparency,
-        // so the silhouette reads as a polygon — not an ellipse or a hard-edged sprite.
-        const SIZE = 256;
-        const source = document.createElement('canvas');
-        source.width = SIZE;
-        source.height = SIZE;
-        const sctx = source.getContext('2d');
-        const rng = seededRandom(`${seed}:cloud`);
-        sctx.clearRect(0, 0, SIZE, SIZE);
-        const cx = SIZE / 2;
-        const cy = SIZE / 2;
-        const rgba = (color, alpha) => `rgba(${color[0]}, ${color[1]}, ${color[2]}, ${alpha})`;
-        // Mild tilt + stretch so silhouettes vary across the sky.
-        const stretch = 0.85 + rng() * 0.3;
-        const tilt = rng() * Math.PI;
-        sctx.translate(cx, cy);
-        sctx.rotate(tilt);
-        sctx.scale(1, stretch);
-        sctx.translate(-cx, -cy);
-        // 5–7 vertices with a wide radius spread: clearly an irregular polygon.
-        const vertices = [];
-        const pointCount = 5 + Math.floor(rng() * 2);
-        const baseRadius = (118 + rng() * 40) * (SIZE / 512);
-        for (let i = 0; i < pointCount; i += 1) {
-            const angle = (i / pointCount) * Math.PI * 2 + (rng() - 0.5) * 0.35;
-            const radius = baseRadius * (0.62 + rng() * 0.55);
-            vertices.push([cx + Math.cos(angle) * radius, cy + Math.sin(angle) * radius]);
-        }
-        const maxR = Math.max(...vertices.map(([x, y]) => Math.hypot(x - cx, y - cy)));
-        const trace = (ctx) => {
-            ctx.beginPath();
-            ctx.moveTo(vertices[0][0], vertices[0][1]);
-            for (let i = 1; i < vertices.length; i += 1)
-                ctx.lineTo(vertices[i][0], vertices[i][1]);
-            ctx.closePath();
-        };
-        // Interior color, drawn full-canvas (the mask below shapes and softens it).
-        const body = sctx.createRadialGradient(cx, cy, 0, cx, cy, maxR * 1.05);
-        body.addColorStop(0, rgba(theme[0], 0.9));
-        body.addColorStop(0.5, rgba(theme[0], 0.55));
-        body.addColorStop(1, rgba(theme[0], 0.32));
-        sctx.fillStyle = body;
-        sctx.fillRect(0, 0, SIZE, SIZE);
-        const core = sctx.createRadialGradient(cx, cy, 0, cx, cy, maxR * 0.5);
-        core.addColorStop(0, rgba(theme[0], 0.35));
-        core.addColorStop(1, rgba(theme[0], 0));
-        sctx.fillStyle = core;
-        sctx.fillRect(0, 0, SIZE, SIZE);
-        const knotCount = 2;
-        for (let i = 0; i < knotCount; i += 1) {
-            const a = rng() * Math.PI * 2;
-            const d = maxR * (0.3 + rng() * 0.4);
-            const kx = cx + Math.cos(a) * d;
-            const ky = cy + Math.sin(a) * d;
-            const knot = sctx.createRadialGradient(kx, ky, 0, kx, ky, maxR * (0.28 + rng() * 0.14));
-            knot.addColorStop(0, rgba(theme[0], 0.24));
-            knot.addColorStop(1, rgba(theme[0], 0));
-            sctx.fillStyle = knot;
-            sctx.fillRect(0, 0, SIZE, SIZE);
-        }
-        if (theme.length > 1) {
-            const bx = cx + (rng() - 0.5) * maxR * 0.7;
-            const by = cy + (rng() - 0.5) * maxR * 0.7;
-            const pocket = sctx.createRadialGradient(bx, by, 0, bx, by, maxR * 0.4);
-            pocket.addColorStop(0, rgba(theme[1], 0.45));
-            pocket.addColorStop(1, rgba(theme[1], 0));
-            sctx.fillStyle = pocket;
-            sctx.fillRect(0, 0, SIZE, SIZE);
-        }
-        // Mask: the same polygon drawn solid, Gaussian-blurred so its alpha fades at
-        // every edge and its corners round off, then applied as destination-in.
-        const mask = document.createElement('canvas');
-        mask.width = SIZE;
-        mask.height = SIZE;
-        const mctx = mask.getContext('2d');
-        mctx.translate(cx, cy);
-        mctx.rotate(tilt);
-        mctx.scale(1, stretch);
-        mctx.translate(-cx, -cy);
-        trace(mctx);
-        mctx.fillStyle = '#fff';
-        mctx.fill();
-        blurCanvas(mctx, 30 * (SIZE / 512), true);
-        sctx.globalCompositeOperation = 'destination-in';
-        sctx.drawImage(mask, 0, 0);
-        sctx.globalCompositeOperation = 'source-over';
-        const texture = new THREE.CanvasTexture(source);
-        texture.colorSpace = THREE.SRGBColorSpace;
-        return texture;
     }
     configurePixelTexture(texture, repeatX = 1, repeatY = 1) {
         texture.colorSpace = THREE.SRGBColorSpace;
@@ -1135,7 +970,7 @@ export class SpaceRenderer {
         const accentColor = new THREE.Color(accent);
         context.fillStyle = cssHex(base);
         context.fillRect(0, 0, size, size);
-        const block = kind === 'planet' ? 2 : kind === 'rock' ? 4 : 8;
+        const block = kind === 'planet' ? 2 : 8;
         if(kind==='planet'){
             // The planet paths below overwrite every pixel. Advance the same
             // seeded sequence without drawing a quarter-million hidden tiles.
@@ -1144,12 +979,10 @@ export class SpaceRenderer {
         } else {
             for (let y = 0; y < size; y += block) {
                 for (let x = 0; x < size; x += block) {
-                    const noise = (rng() - 0.5) * (kind === 'rock' ? 0.46 : 0.18);
+                    const noise = (rng() - 0.5) * 0.18;
                     const shade = baseColor.clone().offsetHSL((rng() - 0.5) * 0.018, (rng() - 0.5) * 0.08, noise);
                     if (kind === 'rust' && rng() > 0.72)
                         shade.lerp(new THREE.Color(0x6f3522), 0.55 + rng() * 0.3);
-                    if (kind === 'rock' && rng() > 0.83)
-                        shade.lerp(accentColor, 0.18 + rng() * 0.22);
                     context.fillStyle = `#${shade.getHexString()}`;
                     context.fillRect(x, y, block, block);
                 }
@@ -1633,14 +1466,16 @@ export class SpaceRenderer {
                 lightWorld(body.material,id,sunPositionForSystem(location.systemId),this);
             this.worldSurfaceMaterials ??= new Map();
             this.worldSurfaceMaterials.set(id, body.material);
-            // Build active planet maps in short slices after a jump. A single
-            // queue shares that budget between all moons, even on a fast revisit.
-            this.chartedSurfacesReady=(this.chartedSurfacesReady??Promise.resolve()).then(async ()=>{
-                const stale = () => this.disposed || this.locationMeshes.get(id) !== group;
-                if(stale())return;
-                await runStartupWork(prepareChartedSurface(body,location,stale));
-                this.renderRevision=(this.renderRevision??0)+1;
-            });
+            const surface=this.gatePortraits?.surfaces.get(id) ?? new ChartedSurface(location);
+            // A finished portrait is present on the very first frame. Otherwise
+            // resume it in the same queue as the other planets and moons.
+            if(!surface.attach(body)) {
+                this.chartedSurfacesReady=(this.chartedSurfacesReady??Promise.resolve()).then(async ()=>{
+                    const stale = () => this.disposed || this.locationMeshes.get(id) !== group;
+                    await runStartupWork(surface.prepare(stale), 3);
+                    if(!stale() && surface.attach(body))this.renderRevision=(this.renderRevision??0)+1;
+                });
+            }
             if (['ocean','gas-giant','ice-giant','temperate','rogue-giant'].includes(location.bodyKind)) {
                 const radius=location.radius*1.018;
                 const haze=this.createAtmosphereMaterial(accent,radius,.31,.03,1,location.position);
@@ -1804,6 +1639,8 @@ export class SpaceRenderer {
                 try { if (!location.stationTemplate) await addStationOccupants(model, stationModelId(location), loadStationAsset, hull => stationOccupantScale(id,hull)); }
                 catch (error) { console.warn(`Station ${id} dock occupants unavailable.`, error); }
                 if (stale()) { this.disposeObject(model); return; }
+                finishStation(model, systemId);
+                addStationPanes(model);
                 // Traffic shares bays with authored parked ships. Save their
                 // actual bounds so incoming hulls stop in front of them.
                 const dockObstacles=[];
@@ -1902,7 +1739,8 @@ export class SpaceRenderer {
             fog: false,
         });
         const frame = new THREE.Group();
-        landmark.add(frame);
+        const distant = distantGate(radius, accent, this.gateProfile ??= createGateProfile());
+        landmark.add(frame,distant);
         frame.add(freezeStaticTransforms(createJumpGateStructure(radius, accent)));
         const innerRing = new THREE.Mesh(new THREE.TorusGeometry(radius * 0.535, radius * 0.018, 8, 72), energizedMaterial);
         frame.add(innerRing);
@@ -1941,7 +1779,7 @@ export class SpaceRenderer {
             frame.add(beacon);
             beacons.push(beacon);
         }
-        this.jumpPointVisuals.push({ id, landmark, frame, spinner, innerRing, portal, beacons, phase: rng() * Math.PI * 2 });
+        this.jumpPointVisuals.push({ id, landmark, frame, distant, spinner, innerRing, portal, beacons, phase: rng() * Math.PI * 2 });
         return landmark;
     }
     createRegionalAsteroidField(group, id, location, accent, secondary) {
@@ -1949,16 +1787,17 @@ export class SpaceRenderer {
         if (!nodes.length)
             return;
         const style = {
-            'foundry-lanes': { texture: 'foundry-slag', dark: 0x3f4447, light: 0xb99770, color: 0x9d8c78, roughness: 0.94, metalness: 0.2, dust: 0xb88a57 },
-            'redwake-belt': { texture: 'redwake-rock', dark: 0x211d24, light: 0x8f4a3b, color: 0x66505a, roughness: 1, metalness: 0.03, dust: 0x8a3c36 },
-            'thunderhead-deck': {color:0xb8a5ba},
-            'pale-rings': { color: 0xc8e0e8 },
+            'foundry-lanes': { color: 0x96826b, metalness: 0.2, dust: 0xb88a57 },
+            'redwake-belt': { color: 0x854c44, metalness: 0.05, dust: 0x8a3c36 },
+            'thunderhead-deck': {},
+            'pale-rings': {},
         }[id] ?? (location.bodyKind && {
-            texture:'field-'+id, dark:secondary.getHex(), light:accent.getHex(), color:0xd9d6d2,
-            roughness:.94, metalness:location.bodyKind==='debris-disk'?.28:.06, dust:accent.getHex(),
+            color: id.includes('outer-ice-') ? 0x93a7b2 : secondary.clone().lerp(accent, .24).getHex(),
+            metalness: location.bodyKind==='debris-disk' ? .28 : .06, dust: accent.getHex(),
         });
         if (!style)
             return;
+        const quarry = createQuarryScenery(location, nodes, sunPositionForSystem(location.systemId));
         let material;
         if(id==='thunderhead-deck'){
             this.thunderhead=createThunderhead(group,this.touchDevice,sunPositionForSystem(location.systemId));
@@ -1967,23 +1806,10 @@ export class SpaceRenderer {
             material=new THREE.MeshBasicMaterial({visible:false});
         } else if(id==='pale-rings') {
             material=paleBergMaterial(sunPositionForSystem(location.systemId),LOCATIONS[location.parentId].position);
+        } else if (quarry) {
+            material = quarry.material;
         } else {
-            const map = this.createPixelPanelTexture(style.texture, style.dark, style.light, 'rock', 128);
-            map.repeat.set(3.6, 3.6);
-            material = new THREE.MeshStandardMaterial({
-                color: style.color,
-                map,
-                bumpMap: map,
-                bumpScale: 1.05,
-                roughness: style.roughness,
-                metalness: style.metalness,
-                flatShading: true,
-                vertexColors: true,
-                emissive: style.emissive ?? 0x000000,
-                emissiveIntensity: style.emissive ? 0.22 : 0,
-                fog: false,
-            });
-            if (this.isIOS) resolvedRockBump(material);
+            material = createRockMaterial({metalness: style.metalness, fog: false});
         }
         const bases = id==='pale-rings' ? getPaleBergMeshes() : getAsteroidBaseMeshes();
         const geometries = bases.map(entry=>entry.geometry);
@@ -2008,7 +1834,7 @@ export class SpaceRenderer {
                 this.tmpQuaternion.setFromEuler(this.tmpEuler);
                 this.tmpScale.set(node.radius * node.scale[0], node.radius * node.scale[1], node.radius * node.scale[2]);
                 mesh.setMatrixAt(index, this.tmpMatrix.compose(this.tmpPosition, this.tmpQuaternion, this.tmpScale));
-                if(id!=='pale-rings') {
+                if(style.color !== undefined && !quarry) {
                     tint.setHex(style.color).offsetHSL((index % 5 - 2) * 0.006, 0, (index % 7 - 3) * 0.018 + (node.landmark ? 0.045 : 0));
                     mesh.setColorAt(index, tint);
                 }
@@ -2026,6 +1852,10 @@ export class SpaceRenderer {
             this.regionalAsteroidMeshes.push({ id, mesh, entries });
         });
 
+        if (quarry) {
+            group.add(...quarry.details);
+            return;
+        }
         // Fine dust makes each field read as one environment at long range;
         // the solid deformed rocks remain the only collidable geometry.
         if (id === 'pale-rings'||id==='thunderhead-deck') return; // Cantle supplies the local frost.
@@ -2247,6 +2077,7 @@ export class SpaceRenderer {
             // radial fade eat whole arcs of the ring.
             ring.material = this.createRingMaterial(location, new THREE.Vector3(0, 0, 1).applyQuaternion(ring.quaternion));
             group.add(ring);
+            castRingShadow(surfaceMaterial, ring);
             this.azureRingSurface = ring;
             this.ringVolume = createRingVolume(ring, location.radius);
             this.ringVolumeEnabled = true;
@@ -2570,10 +2401,39 @@ export class SpaceRenderer {
         });
         this.updateGraveyardInstances();
     }
+    warmQuarrySystem(systemId) {
+        const id = SYSTEMS[systemId]?.locations.find(isQuarry);
+        if (!id || this.locationMeshes.has(id)) return;
+        const nodes = this.regionalFields.get(id);
+        if (nodes?.length) return warmQuarryScenery(LOCATIONS[id], nodes, sunPositionForSystem(systemId));
+    }
+    warmGatePortraits(systemId) {
+        if(this.gatePortraits?.systemId===systemId)return;
+        this.gatePortraits=undefined;
+        if(!this.locationMeshes || !SYSTEMS[systemId])return;
+        // Only the selected destination, at most two 512² maps. Retargeting
+        // cancels on the next batch of rows. Resident planets need no work.
+        const surfaces=new Map();
+        for(const id of SYSTEMS[systemId].locations){
+            if(!this.locationMeshes.has(id) && hasPortrait(LOCATIONS[id]))
+                surfaces.set(id,new ChartedSurface(LOCATIONS[id]));
+        }
+        if(!surfaces.size)return;
+        const batch=this.gatePortraits={systemId,surfaces};
+        const stale=()=>this.disposed || this.gatePortraits!==batch;
+        this.chartedSurfacesReady=(this.chartedSurfacesReady??Promise.resolve()).then(async ()=>{
+            for(const surface of surfaces.values()) {
+                if(stale())return;
+                await runStartupWork(surface.prepare(stale),1.5);
+            }
+        });
+    }
     // The field streams on approach, or during preparation for a visible
     // field. Multiple casualties share each decoded source.
     prepareDestination(position, gate) {
         this.queuedStationGate = gate;
+        this.warmGatePortraits(gate?.destinationSystemId);
+        if (gate) void this.warmQuarrySystem(gate.destinationSystemId);
         if (gate && this.gateSkies) this.gateSkies.queue(gate);
         if(this.systemId!=='helios-verge'||!position)return;
         const center=LOCATIONS['mourning-line'].position;
@@ -3474,9 +3334,8 @@ export class SpaceRenderer {
                 const cached = tintedMaterials.get(paintKey);
                 if (cached) { child.material = cached; return; }
                 const material = source.clone();
-                const litGlazing=variant==='siege'&&source.name==='bridge_glass';
-                if((litGlazing||variant==='concord-battleship'||variant==='concord-carrier'||variant==='picket')&&source.emissive&&(source.emissive.r+source.emissive.g+source.emissive.b)>0)
-                    material.userData.minimumEmissiveIntensity=source.emissiveIntensity;
+                // Race paint replaces the emission colour with its own wash.
+                if (!entity.race) material.userData.minimumEmissiveIntensity = lampFloor(source);
                 tintedMaterials.set(paintKey, material);
                 const isCanopy = material.name.startsWith('VR_Canopy_');
                 if((variant==='concord-battleship'&&isCanopy)||(variant==='concord-carrier'&&source.name.startsWith('Carrier habitation glazing'))){
@@ -3496,7 +3355,7 @@ export class SpaceRenderer {
                 }
                 child.material = material;
                 if(variant==='concord-battleship'&&source.name==='Battleship armament atlas')wrapper.userData.battleshipArmorMaterial=material;
-                if ((config.engineColor || FIGHTER_PAINTS[variant]) && material.emissiveMap)
+                if (entity.race && (config.engineColor || FIGHTER_PAINTS[variant]) && material.emissiveMap)
                     material.userData.minimumEmissiveIntensity = source.emissiveIntensity;
                 if(variant==='concord-cruiser'&&!wrapper.userData.cruiserArmorMaterial)wrapper.userData.cruiserArmorMaterial=material;
                 if(variant==='concord-frigate'&&!wrapper.userData.frigateArmorMaterial)wrapper.userData.frigateArmorMaterial=material;
@@ -3506,6 +3365,7 @@ export class SpaceRenderer {
         if(!entity.race&&!config.authoredPaint)applyFleetPaint(group,variant,entity);
         wrapper.userData.livery=config.authoredPaint?paint:group.userData.livery;
         emissiveMaterials.length=0;group.traverse(o=>{if(o.isMesh)for(const m of Array.isArray(o.material)?o.material:[o.material])if(m&&!emissiveMaterials.includes(m)){stabilizeMaterialNormals(m);emissiveMaterials.push(m);}});
+        balanceShipPaint(wrapper,emissiveMaterials,this.systemId);
         const baseScale = config.baseScale ?? (variant === 'atlas-freighter' ? 0.92 : entity.role === 'miner' ? 1.04 : entity.role === 'bounty' ? 1.02 : 1);
         const engineColor = config.engineColor ?? palette.engine;
         const engineFlareTexture = this.radialTexture(cssHex(engineColor), cssHex(engineColor));
@@ -3886,8 +3746,11 @@ export class SpaceRenderer {
             const emissiveIntensity = entity.race ? 0.24 + damage * 0.12 : entity.hostile ? 0.18 + damage * 0.28 : damage * 0.12;
             const emissiveMaterials = mesh.userData.emissiveMaterials;
             if (emissiveMaterials) {
+                if (data.glb) balanceShipPaint(mesh, emissiveMaterials, this.systemId);
+                // An abandoned or shut-down hull has no power for its lamps.
+                const lit = !entity.poweredDown && !entity.derelict;
                 for (const material of emissiveMaterials)
-                    material.emissiveIntensity = Math.max(material.userData.minimumEmissiveIntensity ?? 0, entity.capitalClass==='cruiser'&&material.emissiveMap?Math.max(.7,emissiveIntensity):emissiveIntensity);
+                    material.emissiveIntensity = Math.max(lit ? material.userData.minimumEmissiveIntensity ?? 0 : 0, entity.capitalClass==='cruiser'&&material.emissiveMap?Math.max(.7,emissiveIntensity):emissiveIntensity);
             }
             const rotor=mesh.userData.rotor;
             if(rotor&&entity.rotorAngle!==undefined){
@@ -5021,6 +4884,10 @@ export class SpaceRenderer {
         this.armedJumpPointId = id;
         this.gateEnteredAt = undefined;
         this.queuedStationGate = LOCATIONS[id];
+        if (id) {
+            this.warmGatePortraits(LOCATIONS[id]?.destinationSystemId);
+            void this.warmQuarrySystem(LOCATIONS[id]?.destinationSystemId);
+        }
         if (id && this.gateSkies) this.gateSkies.prepare(LOCATIONS[id]);
     }
     createLandingGuide() {
@@ -5471,22 +5338,16 @@ export class SpaceRenderer {
                 if (root) {root.updateMatrix();root.matrixAutoUpdate=false;skipHiddenWorldMatrices(root);}
             }
         }
+        // The new bodies now own the selected maps, including unfinished ones.
+        this.gatePortraits=undefined;
         for (const [id, material] of this.worldSurfaceMaterials ?? []) if (!LOCATIONS[id].bodyKind) this.applyWorldSurface(material, id);
         this.renderer.setClearColor(style.clear, 1);
         if (this.scene.fog) {
             this.scene.fog.color.setHex(style.fog);
             this.scene.fog.density = style.density;
         }
-        for (const material of this.starMaterials)
-            material.color.setHex(style.stars);
-        if (this.galacticBandMaterial) {
-            this.galacticBandMaterial.color.setHex(style.band);
-            this.galacticBandMaterial.opacity = style.bandOpacity;
-        }
-        for (const material of this.nebulaMaterials) {
-            material.color.setHex(style.nebula);
-            material.opacity = material.userData.baseOpacity * style.nebulaOpacity;
-        }
+        if (this.skyGeometries) this.skyGeometries.active = this.systemId;
+        for (const layer of this.skyLayers) dressSkyLayer(layer, this.systemId, this.skyGeometries);
         this.applySystemStarProfile(this.systemId);
         this.createEnvironmentMap(this.systemId);
         const blackHoleSystem=this.systemId==='acheron';
@@ -5513,6 +5374,7 @@ export class SpaceRenderer {
         this.setActiveInstance(undefined);
     }
     retireSystemLocations(systemId) {
+        if (this.arenaScenery?.systemId === systemId) this.setArenaLandscape();
         if(systemId==='coppercut')this.crucibleView=undefined;
         if(systemId==='sidereal')this.veil=undefined;
         if(systemId==='wardline')this.minefieldArt=undefined;
@@ -5558,11 +5420,11 @@ export class SpaceRenderer {
             }
             const profile = systemStarProfile(this.systemId, index), [disc, halo] = group.children;
             const scale = index === 2 ? .25 : SYSTEMS[this.systemId].stellar.topology === 'wide' ? .35 : .9;
-            const [inner, outer, size, opacity] = profile.corona[0];
+            const {inner, outer, size, opacity, limb, fall} = companionGlint(profile);
             disc.scale.setScalar(profile.radius * scale);
             disc.material.color.setHex(profile.core);
             halo.scale.setScalar(size * scale);
-            halo.material.map = this.starTexture(inner, outer);
+            halo.material.map = this.starTexture(inner, outer, limb, fall);
             halo.material.opacity = opacity;
             group.position.fromArray(position);
             group.visible = true;
@@ -5625,11 +5487,36 @@ export class SpaceRenderer {
         sprite.visible = true;
         sprite.userData.pulsar = pulsar;
         sprite.position.fromArray(landmark.position).normalize().multiplyScalar(740000);
-        sprite.material.map = pulsar ? this.starTexture('#f4fdff', '#809ac7') : this.starTexture('#f4a072', '#79425c');
+        sprite.material.map = pulsar ? this.starTexture('#f4fdff', '#809ac7') : this.starTexture('#f4a072', '#79425c', 0, .5);
         sprite.material.opacity = pulsar ? .85 : .32;
         sprite.material.rotation = pulsar ? 0 : -.45;
         if (pulsar) sprite.scale.set(18000, 5100, 1);
         else sprite.scale.set(365000, 98000, 1);
+    }
+    setArenaLandscape(layout) {
+        const previous=this.arenaScenery;
+        if (previous) {
+            previous.root.removeFromParent();
+            this.disposeObject(previous.root);
+            for (const mesh of previous.hidden) mesh.visible=true;
+            this.arenaScenery=undefined;
+        }
+        if (!layout) return;
+        const field=this.locationMeshes.get(layout.id);
+        if (!field) return;
+        const root=createArenaScenery(layout);
+        if (!root) return;
+        const hidden=[];
+        // The breaker's plates occupy the career field's loose-rock slots.
+        // Keep the dust and the rest of the system, including the parent world.
+        if (layout.replacesField) for (const {id,mesh} of this.regionalAsteroidMeshes) {
+            if (id===layout.id && mesh.visible) { hidden.push(mesh); mesh.visible=false; }
+        }
+        root.position.copy(layout.origin).sub(field.position);
+        root.quaternion.copy(layout.rotation);
+        root.traverse(object=>{if(object.isMesh)object.raycast=()=>{};});
+        field.add(freezeStaticTransforms(root));
+        this.arenaScenery={root,hidden,systemId:this.systemId};
     }
     setActiveInstance(id) {
         if (LOCATIONS[id]?.kind === 'station') void this.ensureStationModels(this.systemId, id);
@@ -6176,7 +6063,8 @@ export class SpaceRenderer {
         mesh.userData.local=new THREE.Vector3();mesh.userData.inverse=new THREE.Quaternion();
         mesh.userData.yaw=mesh.getObjectByName('yaw');mesh.userData.pitch=mesh.getObjectByName('pitch');
         mesh.userData.yaw.matrixAutoUpdate=mesh.userData.pitch.matrixAutoUpdate=true;
-        mesh.traverse(o=>{if(o.isMesh){o.geometry.userData.shared=true;o.material=o.material.clone();o.material.userData.borrowedTextures=true;}});
+        mesh.traverse(o=>{if(o.isMesh){o.geometry.userData.shared=true;o.material=o.material.clone();o.material.userData.borrowedTextures=true;
+            o.material.color.multiply(shipPaintBalance(this.systemId));}});
         return mesh;
     }
     paintTurretFromTemplate(mesh,variant) {
@@ -6185,7 +6073,7 @@ export class SpaceRenderer {
         if (paintModel) {
             if (!paintModel.userData.turretArmorMaterial)
                 paintModel.traverse(o => { if (!paintModel.userData.turretArmorMaterial && o.material?.map) paintModel.userData.turretArmorMaterial = o.material; });
-            paintFrigateTurret(mesh, paintModel.userData.turretArmorMaterial);
+            paintFrigateTurret(mesh, paintModel.userData.turretArmorMaterial, shipPaintBalance(this.systemId));
         }
     }
     paintHullTurret(mesh,hull,hullId,actor) {
@@ -6194,6 +6082,9 @@ export class SpaceRenderer {
         hull?.traverse(o=>{if(!armor&&o.isMesh&&o.material?.map&&!/glass|canopy|window/i.test(o.material.name))armor=o.material;});
         paintFrigateTurret(mesh,armor);
         applyFleetPaint(mesh,hullId,actor);
+        const coats=new Set();
+        mesh.traverse(o=>{if(o.material?.userData.paintTint?.isColor)coats.add(o.material);});
+        balanceShipPaint(mesh,coats,this.systemId);
         mesh.userData.fleetPainted=true;
     }
     showTurret(id,position,direction,size,kind='laser',rotation,side=1,pedestal=0,hullScale=1,axis=1,actor,mountIndex) {
@@ -6626,6 +6517,7 @@ export class SpaceRenderer {
             const armed = visual.id === this.armedJumpPointId;
             const radius = LOCATIONS[visual.id]?.radius ?? 460;
             visual.spinner.rotation.z += dt * (armed ? 1.75 : 0.24);
+            if (visual.distant.visible) continue;
             visual.beacons.forEach((beacon, index) => {
                 const beaconPulse = 0.5 + Math.sin(this.skyTime * 3.2 + visual.phase + index * Math.PI / 2) * 0.5;
                 beacon.material.opacity = 0.42 + beaconPulse * 0.42;
@@ -6912,6 +6804,9 @@ export class SpaceRenderer {
         const mouth=createWormhole(LOCATIONS['verge-meridian-point']);
         mouth.visible=true;
         root.add(mouth);
+        const farGate=distantGate(460,new THREE.Color(0x87dfea),this.gateProfile ??= createGateProfile());
+        farGate.visible=true;
+        root.add(farGate);
         const streaks=createWarpStreaks(this.touchDevice);
         streaks.visible=true;
         root.add(jumpRipple(0x9adaff),streaks);
@@ -7639,6 +7534,17 @@ export class SpaceRenderer {
                 const meshes=[];collect(droneRoots,meshes);
                 return prepareShared(meshes,droneRoots);
             })];
+            // The portrait arrives after the first scene traversal. Warm its
+            // textured variant under the existing bounded preparation cover.
+            if (this.chartedSurfacesReady) {
+                const planets=sceneMeshes.filter(o=>o.isMesh && o.material?.isMeshStandardMaterial &&
+                    !o.material.map && o.parent && LOCATIONS[o.parent.userData.targetId]?.kind==='planet');
+                if (planets.length) work.push(this.chartedSurfacesReady.then(()=>{
+                    if(stopped())return false;
+                    const painted=planets.filter(o=>o.material.map);
+                    return painted.length ? prepare(painted) : true;
+                }));
+            }
             for(const actor of actors)work.push((async()=>{
                 await Promise.all([this.glbShipLoading.get(actor.variant),layouts]);
                 if(stopped())return false;
@@ -7922,6 +7828,7 @@ export class SpaceRenderer {
         for (const shell of this.atmosphereShells) {
             shell.material.uniforms.uCamDist.value = Math.hypot(cam.x - shell.center.x, cam.y - shell.center.y, cam.z - shell.center.z);
         }
+        if (this.cloudDrift) this.cloudDrift.value = cloudDriftAt(this.skyTime);
         this.camera.updateWorldMatrix(true, false);
         const view=this.camera.matrixWorldInverse.elements,focalHeight=this.viewportHeight*this.camera.projectionMatrix.elements[5];
         const elapsed=performance.now()/1000;
@@ -8276,6 +8183,7 @@ export class SpaceRenderer {
         }
     }
     disposeResources() {
+        this.gatePortraits=undefined;
         this.clearEffects();
         this.beacons?.dispose();
         this.transferModels?.dispose();
@@ -8317,7 +8225,15 @@ export class SpaceRenderer {
         for (const surface of this.authoredSurfaces?.values() ?? []) surface.release();
         for (const root of this.locationMeshes?.values() ?? []) root.stationLod?.surfaceDetail?.dispose();
         this.disposeObject(this.scene);
+        this.gateProfile?.dispose();
+        // Regional rock batches borrow these buffers. The full flight owns
+        // their GPU lifetime, including before a new session takes over.
+        if (this.asteroidTerrain) {
+            for (const {geometry} of getAsteroidBaseMeshes()) geometry.dispose();
+            for (const map of Object.values(rockSurfaceMaps())) map.dispose();
+        }
         this.settlements?.dispose();
+        this.cloudGrain?.dispose();
         this.scene.environment?.dispose();
         this.sunLight?.shadow?.dispose();
         for (const model of this.glbShipModels.values()) {
@@ -8333,6 +8249,7 @@ export class SpaceRenderer {
         this.stationColliders?.clear();
         this.stationDockObstacles?.clear();
         this.gateSkies?.dispose();
+        this.skyGeometries?.dispose();
         this.warpLens?.grid.dispose();
         this.stationWarmupTarget?.dispose();
         if(this.blackHoleSky){
@@ -8370,6 +8287,7 @@ export class SpaceRenderer {
         this.pixelTextures.clear();
         for (const texture of this.radialTextureCache?.values() ?? []) texture.dispose();
         this.radialTextureCache?.clear();
+        for (const texture of this.starTextureCache?.values() ?? []) texture.dispose();
         this.starTextureCache?.clear();
         this.screenTextures.length = 0;
         for (const pending of this.droneModels?.values() ?? []) pending.then(model => { if(model)this.disposeObject(model); });

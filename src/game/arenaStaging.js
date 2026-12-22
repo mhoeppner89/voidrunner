@@ -7,6 +7,7 @@ import { staging as drydockStaging } from './locations/drydockLayout.js';
 import {entry as stormEntry,contacts as stormContacts,reinforcements as stormFlanks} from './locations/thunderheadLayout.js';
 import { arenaSite } from './arenaSites.js';
 import { requestFieldRoadmap } from './fieldRoadmap.js';
+import { arenaLandscape, landscapePoint } from './locations/arenaLandscape.js';
 
 // Staging for the Arena sites (arenaSites.js): where the pilot starts and
 // where opponents enter. Everything here runs once per wave, while the
@@ -55,16 +56,30 @@ const RAY_DIRECTIONS = Object.freeze([[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 
 const entry = (position, where, label, front = where !== 'astern' && where !== 'flank') => ({ position, where, label, front });
 
 export const ArenaStagingMethods = {
+    // Preparation and launch stage the same site. Keep its GPU buffers and
+    // triangle queries warm in between, and release them on a change of site.
+    setArenaLandscape(site) {
+        if (this.arenaLandscape && this.arenaLandscape.id === site?.instanceId) return;
+        const next = site && arenaLandscape(site);
+        if (next || this.arenaLandscape) {
+            this.arenaLandscape = next;
+            this.obstacleGridBuiltAt = -Infinity;
+            this.fieldRoadmap = undefined;
+            this.renderer?.setArenaLandscape?.(next);
+        }
+    },
     // Put the pilot at the site's start, in its system and field, and plan the
     // entry points. Returns the pose; the plan is kept on `this.arenaStage`.
     stageArenaSite(siteId, flyIn = true) {
         this.clearCombatDebris?.();
         const site = arenaSite(siteId), player = this.save.player;
         if(site.stage==='veil')this.veilArcHits=0;
+        if (this.arenaLandscape && this.arenaLandscape.id !== site.instanceId) this.setArenaLandscape();
         if (player.systemId !== site.systemId || this.renderer?.systemId !== site.systemId) {
             player.systemId = site.systemId;
             this.renderer?.setSystem?.(site.systemId);
         }
+        this.setArenaLandscape(site);
         // Activate the field first: planning needs its obstacle grid for
         // line-of-sight checks.
         if (this.arena && site.stage === 'mines') this.minefield=null;
@@ -81,7 +96,10 @@ export const ArenaStagingMethods = {
         const pose = this.siteStartPose(site);
         if (flyIn) this.stagePilotApproach(pose, this.deploymentSweep(site));
         player.position = pose.position.toArray();
-        player.rotation = new THREE.Quaternion().setFromUnitVectors(FORWARD, pose.forward).toArray();
+        const orientation = new THREE.Quaternion();
+        if (pose.up) orientation.setFromRotationMatrix(new THREE.Matrix4().lookAt(new THREE.Vector3(),pose.forward,pose.up));
+        else orientation.setFromUnitVectors(FORWARD, pose.forward);
+        player.rotation = orientation.toArray();
         player.navTargetId = site.navId ?? site.instanceId ?? DEFAULT_NAV_LOCATION_BY_SYSTEM[site.systemId] ?? 'shardbelt';
         this.updateActiveInstance?.(true);
         // Start the combat roadmap now: it completes during the countdown.
@@ -204,6 +222,17 @@ export const ArenaStagingMethods = {
         const startAt = (candidates, clearance) => firstClear(candidates, clearance) ?? candidates[0];
         const add = (point, ...rest) => { if (point) entries.push(entry(point, ...rest)); };
         const center = site.instanceId ? new THREE.Vector3(...LOCATIONS[site.instanceId].position) : new THREE.Vector3();
+        if (this.arenaLandscape) {
+            const layout = this.arenaLandscape;
+            const at = point => landscapePoint(layout, point);
+            position.copy(at(layout.pilot));
+            forward.copy(at(layout.aim)).sub(position).normalize();
+            const front = layout.front.map(at).filter(point => clear(point));
+            const flank = layout.flank.map(at).filter(point => clear(point));
+            for (const point of front) add(point,'ahead',site.contact);
+            for (const point of flank) add(point,'flank',site.reinforcement);
+            return {position,forward,entries,up:layout.up};
+        }
         switch (site.stage) {
         case 'mine':
             position.copy(local(site.instanceId,[0,0,1570]));
@@ -389,7 +418,7 @@ export const ArenaStagingMethods = {
         const clear = (point) => this.siteSpotClear(site, point, obstacles);
         // Inside a bore the authored entries are the fight; cover elsewhere in
         // the rock would put an opponent in another tunnel or outside.
-        if (site.instanceId && site.stage !== 'tunnel' && site.stage !== 'drydock') result.push(...this.siteCoverEntries(site, origin, forward));
+        if (site.instanceId && !this.arenaLandscape && site.stage !== 'tunnel' && site.stage !== 'drydock') result.push(...this.siteCoverEntries(site, origin, forward));
         const authored = pose.entries ?? [], all = () => [...authored, ...result];
         // Every site keeps two opening entries and one flank: a plain line
         // ahead and open flanks fill in wherever the terrain offers less.
