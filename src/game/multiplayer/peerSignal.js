@@ -71,3 +71,22 @@ export async function roomRequest(endpoint, body, signal) {
         signal?.removeEventListener('abort', cancel);
     }
 }
+
+// A fragment is never sent with the HTTP request. Opening a link only
+// pre-fills the join form. The pilot still has to choose Connect.
+export function internetOffer(value) {
+    if (typeof value !== 'string' || value.length > 26000) return;
+    try {
+        const url = new URL(value);
+        if (!['https:','http:'].includes(url.protocol) || !url.hash.startsWith('#invite=')) return;
+        const code = url.hash.slice(8);
+        if (SIGNAL_PATTERN.test(code)) return code;
+    } catch { /* Plain room codes and LAN offers are handled separately. */ }
+}
+
+export function inviteLink(code, pageUrl = location.href) {
+    const url = new URL(pageUrl);
+    url.search = '';
+    url.hash = 'invite=' + code;
+    return url.href;
+}

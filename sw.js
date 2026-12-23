@@ -2,7 +2,7 @@
 // and any future code-split modules enter this cache when the app requests
 // them, instead of blocking the first service-worker install on every asset
 // in the game.
-const CACHE = 'voidrunner-v824-flight-recovery';
+const CACHE = 'voidrunner-v832-helix';
 
 // Static title imports and the first room for an offline return. Flight code
 // and optional models enter the release cache when a session requests them.
@@ -20,6 +20,7 @@ const CORE_ASSETS = [
   './src/game/careerFile.js',
   './src/game/storageKeys.js',
   './src/game/saveStatus.js',
+  './src/game/combatFeedback.js',
   './src/game/renderWork.js',
   './src/game/multiplayer/nativeLink.js',
   './src/style.css',
@@ -167,6 +168,8 @@ const CORE_ASSETS = [
   './src/game/save.js',
   './src/game/sensors.js',
   './src/game/worldDeeds.js',
+  './src/game/pilotLog.js',
+  './src/game/pilotLogView.js',
   './src/game/frontierReports.js',
   './src/game/careerMetrics.js',
   './src/game/careerCrew.js',

@@ -460,6 +460,7 @@ const actions = {
     observerZoomOut: () => session?.observerZoomOut(),
     observerCenterCamera: () => session?.observerCenterCamera(),
     observerStartBattle: () => session?.observerStartBattle(),
+    observerFollow: id => session?.observerFollow(id),
     observerReturnToEditor: () => session?.observerReturnToEditor(),
     observerClearFormation: () => session?.observerClearFormation(),
     observerEditShip: (unitId) => session?.observerEditShip(unitId),
@@ -596,7 +597,7 @@ ui.mugStandoff = () => session?.standoffBriefing();
 ui.setActions(actions);
 ui.controller = new ControllerUI(ui, () => session, () => session?.save.settings ?? titleSave().settings);
 showTitleScreen();
-if (new URLSearchParams(location.hash.slice(1)).has('room')) void openMultiplayer(true);
+if (/^#(?:room|invite)=/.test(location.hash)) void openMultiplayer(true);
 scheduleLikelyFlightWarmup();
 window.addEventListener('pagehide', () => {
     multiplayer?.closeLink();

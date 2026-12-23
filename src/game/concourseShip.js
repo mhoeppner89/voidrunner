@@ -243,6 +243,9 @@ export class ConcourseShip {
   })();return this.ready;
  }
  async prepareDockScene(){
+  // Helix owns its own camera and lighting. Keep the model and exterior
+  // transit, but skip compiling the hidden painting, reflector and floor.
+  if(this.host?.closest('.helix-preparing'))return true;
   const token=this.dockPreparing={},generation=this.transitGeneration;
   try{
    // Use the final painted plate's reflected light before compiling the hull,
@@ -406,6 +409,7 @@ export class ConcourseShip {
   this.pivot.scale.setScalar(p.scale);
   for(const glow of this.glows){glow.material.opacity=p.thrust*.75;glow.scale.setScalar(.1+p.thrust*.18);}}
  render(){
+  if(this.helixScene&&!this.transit)return;
   if(this.disposed||this.contextLost||!this.model||this.dockPreparing||this.transitPreparing)return;
   const view=this.transit??this;
   const waiting=!this.transit&&this.waitingArrival;
@@ -541,7 +545,7 @@ export class ConcourseShip {
  pause(){this.paused=true;this.transitGeneration=(this.transitGeneration??0)+1;this.stop();this.finishAnimation(false);this.endAtmosphere();}
  tick=now=>{
   this.raf=0;if(this.paused||this.disposed||!this.host?.isConnected||document.hidden||this.contextLost||!this.model||!this.host.classList.contains('has-model')||(this.transit&&window.innerHeight>window.innerWidth)){this.stopAnimationSound();return;}
-  if(this.phase==='idle'&&this.mapOpen)return;
+  if(this.phase==='idle'&&(this.mapOpen||this.helixScene))return;
   const fps=this.phase==='idle'?(this.touchDevice?20:24):30;
   const dt=this.budget.take(now,fps);if(dt!==null){
    if(this.phaseStart===undefined&&(!this.canStart||this.canStart()))this.phaseStart=now;

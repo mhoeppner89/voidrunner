@@ -1,3 +1,5 @@
+import {logFlight, noteSupply, localThanks} from './pilotLog.js';
+import {confirmImpact, recordImpact, shieldCollapse} from './combatFeedback.js';
 import { saveFailed } from './saveStatus.js';
 import {advanceSurveyFleet,checkpointSurveyFleet,clearSurveyFleet,insideSurveyHangar} from './flagshipFleet.js';
 import {locationCharted, locationTargetable, resolveLocationId, targetIdsForSystem} from './locationTargets.js';
@@ -114,7 +116,7 @@ import { SYSTEMS, routeAvailable, getRoute, hasSystem, jumpPiracyRisk, planRoute
 import {strengthenHostileFighter,careerLootTier,STATION_TRAFFIC_RANGE,STATION_TRAFFIC_TARGET,POLICE_RADIUS,encounterDistances,raidSpawnDistance,traderRaidChance,ambientEncounterCutoffs,DARK_ENCOUNTER_MULT,liveRegion,careerRegion,encounterDelay,careerRaidTier,careerGroupSize,careerPilotTier,pirateFighter, independentFighter, careerCombatHull,portPoliceStrength} from './careerDanger.js';
 import { tradeCommodity, marketLists, cargoCapacity, cargoFree, cargoMass, recordMarketVisit, refreshAllPrices, SYNDICATE_DEN_FAVOR, tickEconomy } from './economy.js';
 import { InputManager } from './input.js';
-import { fliesLane, acceptMission, changeClaimTerms, checkWarrantCargo, awardCareerProgress, completeBountyMission, completeChartContracts, completeSiteWork, completeMissionsAtDock, discardMission as discardActiveMission, failExpiredMissions, failMission, joinGuild, missionTargetId, missionTitle, refreshMissionOffers, } from './missions.js';
+import { fliesLane, warrantPilot, warrantHull, acceptMission, changeClaimTerms, checkWarrantCargo, awardCareerProgress, completeBountyMission, completeChartContracts, completeSiteWork, completeMissionsAtDock, discardMission as discardActiveMission, failExpiredMissions, failMission, joinGuild, missionTargetId, missionTitle, refreshMissionOffers, } from './missions.js';
 import { RACE_QUEST_ID, createRaceRacers, crossedRaceGate, generateRaceCourse, normalizeRaceRecord, raceCourseUnlocked, racePayout, raceRankLabel, raceRacerTarget, recordRaceResult, stageRaceRacers, updateRaceRacer, advanceRaceRacerGates } from './racing.js';
 import { hashString, hashUnsignedDecimal, mulberrySample, clamp, damp, formatCredits, formatNumber, pick, proceduralCallsign, proceduralVesselName, randomBetween, randomInt, seededRandom } from './random.js';
 import { EntityStore } from './entityStore.js';
@@ -261,6 +263,7 @@ const OBSERVER_AIM_ERROR_MIN = 1;
 const OBSERVER_AIM_ERROR_MAX = 2;
 const OBSERVER_DEFAULT_AIM_ERROR = DEFAULT_NPC_AIM_ERROR;
 const OBSERVER_MIN_ZOOM = 420;
+const OBSERVER_FOLLOW_MIN_ZOOM = 125;
 const OBSERVER_MAX_ZOOM = 5200;
 const OBSERVER_MAX_PAN = 4200;
 // Mourning arrivals should reveal the battlefield immediately. Stage the ship
@@ -1886,6 +1889,8 @@ export class GameSession extends FieldCollision {
         if (!preserveDraft)
             this.observerUnitCounter = 0;
         this.observerResult = undefined;
+        this.observerFollowId = undefined;
+        this.observerKills = {blue:0, red:0};
         const player = this.save.player;
         const stats = getEffectiveShipStats(player);
         player.dockedAt = undefined;
@@ -2037,7 +2042,7 @@ export class GameSession extends FieldCollision {
     observerZoomBy(factor) {
         if (!this.arena?.observer || !Number.isFinite(factor) || factor <= 0)
             return;
-        this.observerZoom = clamp(this.observerZoom * factor, OBSERVER_MIN_ZOOM, OBSERVER_MAX_ZOOM);
+        this.observerZoom = clamp(this.observerZoom * factor, this.observerFollowId ? OBSERVER_FOLLOW_MIN_ZOOM : OBSERVER_MIN_ZOOM, OBSERVER_MAX_ZOOM);
         this.observerCameraAutoFrame = false;
         this.ui.updateObserverView(this.observerViewModel());
     }
@@ -2047,12 +2052,23 @@ export class GameSession extends FieldCollision {
     observerZoomOut() {
         this.observerZoomBy(1.25);
     }
+    observerFollow(id) {
+        if (!this.arena?.observer || !this.observerStarted || this.observerResult) return;
+        const ship = this.ships.find(s => s.id === id && s.hull > 0 && s.observerTeam);
+        if (!ship) return;
+        if (this.observerFollowId === id) return this.observerCenterCamera();
+        this.observerFollowId = id;
+        this.observerZoom = clamp((ship.collisionRadius ?? 0) * 6, 175, OBSERVER_MAX_ZOOM);
+        this.observerCameraAutoFrame = false;
+        this.ui.updateObserverView(this.observerViewModel());
+    }
     observerCenterCamera() {
         if (!this.arena?.observer)
             return;
         this.observerCameraPan.set(0, 0, 0);
         this.observerZoom = 1250;
-        this.observerCameraAutoFrame = false;
+        this.observerFollowId = undefined;
+        this.observerCameraAutoFrame = !this.observerEditor;
         this.ui.updateObserverView(this.observerViewModel());
     }
     observerSetTeam(team) {
@@ -2287,6 +2303,16 @@ export class GameSession extends FieldCollision {
         return true;
     }
     updateObserverFocus() {
+        if (this.observerFollowId) {
+            const ship = this.ships.find(s => s.id === this.observerFollowId && s.hull > 0);
+            if (ship && !this.observerResult) {
+                const alpha = clamp(this.simAccumulator / SIM_STEP, 0, 1);
+                return this.observerFocus.fromArray(ship.prevPosition ?? ship.position)
+                    .lerp(this.observerPlacementWorld.fromArray(ship.position),alpha);
+            }
+            this.observerFollowId = undefined;
+            this.observerCameraAutoFrame = true;
+        }
         if (this.observerEditor) {
             this.observerFocus.set(
                 this.observerMapOrigin.x + this.observerCameraPan.x,
@@ -2356,6 +2382,11 @@ export class GameSession extends FieldCollision {
             zoom: this.observerZoom,
             pan: { x: this.observerCameraPan.x, z: this.observerCameraPan.z },
             result: this.observerResult,
+            followId: this.observerFollowId,
+            kills: this.observerKills,
+            reserves: this.observerWaves && {
+                blue:this.observerWaves.blue.reserve.length, red:this.observerWaves.red.reserve.length
+            },
             ships: this.ships.map((ship) => ({
                 id: ship.id,
                 draftId: ship.observerUnitId,
@@ -4132,9 +4163,9 @@ export class GameSession extends FieldCollision {
             race.contacts=createRaceContacts(bodies);
             race.contacts.onImpact=(a,b,damage,closing,point)=>{
                 if(damage>0){
-                    if(a.player)this.damagePlayer(damage,b.ship.name,false,{},undefined,undefined,b.ship.id);
+                    if(a.player)this.damagePlayer(damage,b.ship.name,false,{},undefined,b.ship.position,b.ship.id);
                     else this.damageShip(a.ship,damage,'environment');
-                    if(b.player)this.damagePlayer(damage,a.ship.name,false,{},undefined,undefined,a.ship.id);
+                    if(b.player)this.damagePlayer(damage,a.ship.name,false,{},undefined,a.ship.position,a.ship.id);
                     else this.damageShip(b.ship,damage,'environment');
                 }
                 this.renderer.spawnImpact?.(point,0xffc36a,closing>30);
@@ -7014,6 +7045,7 @@ export class GameSession extends FieldCollision {
             return;
         }
         if (target.kind === 'location') {
+            let charted = false;
             const site = LOCATIONS[target.id];
             if (site && this.save.activeMissions?.some(m => m.kind === 'survey' && m.destination === target.id)
                 && vec(this.save.player.position).distanceTo(vec(site.position)) <= site.radius + this.playerStats().scanRange) {
@@ -7030,6 +7062,10 @@ export class GameSession extends FieldCollision {
                 const known = this.save.world.discoveredRouteIds ??= [];
                 if (!known.includes(routeId) && relays.length && relays.every(id => this.save.world.scannedNodes.includes(id))) {
                     known.push(routeId);
+                    if (logFlight(this.save,'passage',{id:routeId})) {
+                        this.ui.newPassageId = routeId;
+                        charted = true;
+                    }
                     for (const message of completeChartContracts(this.save, routeId)) this.ui.showToast(message, 'success', undefined, t('PASSAGE CHARTED'));
                     const other = route.fromSystemId === this.save.player.systemId ? route.toSystemId : route.fromSystemId;
                     this.ui.pushSensor(t('PASSAGE CHARTED · {system}', {system:SYSTEMS[other].name.toUpperCase()}), 'success', 6500, t('PASSAGE CHARTED'));
@@ -7041,7 +7077,8 @@ export class GameSession extends FieldCollision {
             // Distance for a locked POI now lives on the target monitor heading;
             // the old NAV-database pop-up card is gone.
             this.scanCooldown = 0.35;
-            this.audio.play('scan');
+            if (charted) this.audio.play('passageFound', .85);
+            else this.audio.play('scan');
             return;
         }
         if (target.kind === 'pickup' || target.kind === 'drone')
@@ -7817,6 +7854,8 @@ export class GameSession extends FieldCollision {
         this.shakeStrength=0;
         this.hitTickUntil=0;
         this.nextHitTick=0;
+        this.impactLog = this.lastLoss = undefined;
+        this.shieldBreakFeedbackAt = this.targetShieldFeedbackAt = undefined;
         this.playerDocking = undefined;
         this.localPursuitPrepared=false;
         this.renderer?.clearDrones?.();
@@ -11322,7 +11361,7 @@ export class GameSession extends FieldCollision {
                 const playerImpact = apply(player.position, player.velocity, shipVel0, playerVolume, shipVolume, 1);
                 const shipImpact = apply(ship.position, ship.velocity, playerVel0, shipVolume, playerVolume, -1, false, true);
                 if (playerImpact > 4) {
-                    this.damagePlayer((playerImpact - 3) * 1.65, ship.name);
+                    this.damagePlayer((playerImpact - 3) * 1.65, ship.name, true, {}, undefined, ship.position);
                     if (this.collisionMessageCooldown <= 0) {
                         this.collisionMessageCooldown = 1.4;
                         this.ui.pushEvent(t('Collision: {label}', { label: ship.name }), 'danger', 5600, t('Collision'));
@@ -11677,7 +11716,7 @@ export class GameSession extends FieldCollision {
         const distance=closestHullPoint(point,actor,extents,nearest).distanceTo(point);
         if(distance>FLAK.radius+1e-6)return;
         const amount=FLAK.damage-(FLAK.damage-FLAK.minimum)*distance/FLAK.radius;
-        if(isPlayer)this.damagePlayer(amount,'blast damage',true,FLAK,undefined,undefined,shot.ownerId);
+        if(isPlayer)this.damagePlayer(amount,'blast damage',true,FLAK,undefined,point,shot.ownerId);
         else this.damageShip(actor,amount,shot.ownerId,undefined,FLAK,undefined,true);
     }
     burstFlak(shot,point) {
@@ -11962,7 +12001,7 @@ export class GameSession extends FieldCollision {
                             const nearest=closestHullPoint(hitPosition,actor,extents,this.tmpBlastEnd),distance=nearest.distanceTo(hitPosition);
                             if(distance>=radius||this.lineBlocked(blastOrigin,nearest))return;
                             const damage=minimum+(amount-minimum)*(1-distance/radius);
-                            if(isPlayer)this.damagePlayer(damage,'blast damage',true,impactWeapon,undefined,undefined,projectile.ownerId);else this.damageShip(actor,damage,projectile.ownerId,undefined,impactWeapon,undefined,true);
+                            if(isPlayer)this.damagePlayer(damage,'blast damage',true,impactWeapon,undefined,blastOrigin,projectile.ownerId);else this.damageShip(actor,damage,projectile.ownerId,undefined,impactWeapon,undefined,true);
                         };
                         if(hitKind!=='player')splash(this.save.player,this.turretHullExtents(this.save.player,'player'),true);
                         for(const other of this.ships)if(other.hull>0&&!other.race&&other!==hitShip)splash(other,this.npcHullExtents(other),false);
@@ -12098,11 +12137,8 @@ export class GameSession extends FieldCollision {
         ship.shield -= applied.shield;
         // Confirm only the player's locked target; background battles should
         // not fill the instruments with unseen damage reports.
-        if (attackerId==='player' && ship.id===this.save.player.currentTargetId && ship.hull>applied.hull && shieldBeforeHit>0 && ship.shield<=0 && this.save.world.time >= (this.targetShieldFeedbackAt ?? -Infinity)+1.5) {
-            this.targetShieldFeedbackAt=this.save.world.time;
-            this.setMonitorStatus(t('TARGET SHIELDS DOWN'),1800);
-            (this.audio?.playCockpit ?? this.audio?.play)?.call(this.audio,'targetShieldBreak',.7);
-        }
+        if (attackerId==='player' && ship.id===this.save.player.currentTargetId && ship.hull>applied.hull && shieldBeforeHit>0 && ship.shield<=0)
+            shieldCollapse(this, false);
         if (applied.shield > 0 && ship.shield > 0)
             this.renderer.flashShield?.(ship, this.npcHullExtents(ship), .25, false, position, origin);
 
@@ -12112,12 +12148,7 @@ export class GameSession extends FieldCollision {
                 const failure = wearFighterDrive(ship, remaining, position, origin);
                 if (failure) this.tacticalBark(ship, failure);
             }
-            if(attackerId==='player' && applied.shield+remaining>0 && this.save.world.time >= (this.nextHitTick??-Infinity)){
-                this.hitTick=remaining>0?'hull':'shield';
-                this.hitTickUntil=this.save.world.time+.12;
-                this.nextHitTick=this.save.world.time+.24;
-                this.audio?.playCockpit?.(remaining>0?'confirmHull':'confirmShield');
-            }
+            if(attackerId==='player' && applied.shield+remaining>0) confirmImpact(this, remaining, weapon);
         }
         ship.hull -= remaining;
         if(ship.fleetId && remaining>0)ship.fleetLastHit=attackerId;
@@ -12145,7 +12176,17 @@ export class GameSession extends FieldCollision {
         if(disabledMount>=0&&ship.capitalMountHull[disabledMount]===0){
             this.renderer.spawnExplosion?.(position,true,(ship.capitalClass==='cruiser'?cruiserSubsystemExplosionScale(disabledMount):capitalSubsystemExplosionScale(disabledMount,capitalHull(ship))));
             if(TRAFFIC_HULLS[ship.variant])this.corvetteSubsystemDestroyed(ship,disabledMount);
-            if(attackerId==='player')this.ui.pushEvent(`${t(capitalHull(ship).mounts[disabledMount].labelKey)} · ${t('OFFLINE')}`,'info',3500, t('SUBSYSTEM OFF'));
+            if(attackerId==='player') {
+                const part = capitalHull(ship).mounts[disabledMount];
+                const line = `${t(part.labelKey)} · ${t('OFFLINE')}`;
+                this.ui.pushEvent(line,'info',3500,t('SUBSYSTEM OFF'));
+                if (ship.id === this.save.player.currentTargetId) {
+                    const effect = part.kind === 'dish' ? t('LOCK WEAKENED') : part.kind === 'emitter' ? t('JAMMING ENDED')
+                        : part.kind === 'capacitor' ? t('LANCE OFFLINE') : line;
+                    this.setMonitorStatus(effect, 2300);
+                    this.audio?.playCockpit?.('confirmHull');
+                }
+            }
         }
         if (remaining > 0) snareDrive(ship, weapon, this.save.world.time);
         if (amount > 0) disruptWeapons(ship, weapon, this.save.world.time, shieldBeforeHit);
@@ -12887,7 +12928,7 @@ export class GameSession extends FieldCollision {
         if (!victim)
             return;
         // Scripted convoys count once, on successful settlement.
-        if (!victim.distressEventId) recordDeed(this, 'rescue');
+        if (!victim.distressEventId) recordDeed(this, 'rescue', victim.name);
         victim.attackerId = undefined;
         victim.lastAttackerHitAt = undefined;
         if (RESCUE_GRATITUDE_LINES.length && this.chatterOpen())
@@ -12943,6 +12984,11 @@ export class GameSession extends FieldCollision {
         if(!this.arena && (ship.fleetId || ship.encounterId || this.save.wing?.deployed.length)){
             if(ship.careerSettled)return;
             ship.careerSettled=true;
+        }
+        if (this.arena?.observer && this.observerKills && ship.observerTeam && !ship.observerLossCounted) {
+            ship.observerLossCounted = true;
+            const side = this.ships.find(s => s.id === attackerId)?.observerTeam;
+            if (side && side !== ship.observerTeam) this.observerKills[side]++;
         }
         this.cancelPendingMug(ship);
         convoyLost(this, ship);
@@ -13057,13 +13103,14 @@ export class GameSession extends FieldCollision {
         if (this.deathTimer > 0 || amount <= 0)
             return;
         const shieldBeforeHit = this.save.player.shield;
+        const hullBeforeHit = this.save.player.hull;
         const combatWeapon = source==='weapons fire'||source==='beam fire'||source==='missile strike'||source==='blast damage';
         const incomingAmount = amount * (this.save.settings.easyMode ? .5 : 1);
         const applied = weaponDamage(this.save.player.shield, incomingAmount, weapon);
         this.kickCamera((applied.shield+applied.hull-6)/34);
         if (combatWeapon) registerCombatShieldHit(this.save.player);
         this.save.player.shield -= applied.shield;
-        if(applied.shield>0 && feedback)this.cockpitFlash('shield',origin??position,applied.shield);
+        if(applied.shield>0 && (feedback || origin))this.cockpitFlash('shield',origin??position,applied.shield);
         if (applied.shield > 0 && this.save.player.shield > 0)
             this.renderer.flashShield?.(this.save.player, this.playerHullExtents(), .25, true, position, origin);
 
@@ -13091,11 +13138,7 @@ export class GameSession extends FieldCollision {
         // Continuous beams still get throttled controller feedback; their phone pulses stay suppressed.
         if (applied.shield + applied.hull > 0) {
             const collapsed=shieldBeforeHit>0 && this.save.player.shield<=0;
-            const announceCollapse=collapsed && this.save.world.time >= (this.shieldBreakFeedbackAt ?? -Infinity)+2;
-            if(announceCollapse) {
-                this.shieldBreakFeedbackAt=this.save.world.time;
-                this.setOwnMonitorStatus(t('SHIELDS DOWN'),2000);
-            }
+            const announceCollapse=collapsed && shieldCollapse(this, true);
             (this.audio?.playCockpit ?? this.audio?.play)?.call(this.audio, announceCollapse ? 'shieldBreak' : remaining > 0 ? 'hit' : 'shield', clamp(amount / 18, .85, 1.4));
             // Overflow damage still has its structural impact beneath the
             // collapse cue; breaking a shield never disguises a hull strike.
@@ -13106,6 +13149,8 @@ export class GameSession extends FieldCollision {
             this.haptics?.pulse(feedback ? Math.min(160, 45 + amount * 2) : 40, remaining > 0 ? .65 : .3, .5, feedback ? 2 : 1, feedback ? Math.min(90, 18 + amount * 2) : 0);
         }
         if(this.arena?.run)this.save.arenaRun.damage+=applied.shield+applied.hull;
+        this.lastLoss = recordImpact(this, applied.shield, Math.min(hullBeforeHit, remaining),
+            source, weapon, attackerId, this.save.player.hull <= 0);
         if (this.save.player.hull <= 0) {
             // Arm recovery before any kill chatter, drone events or effects can fail.
             this.save.player.hull = 0;
@@ -13211,6 +13256,7 @@ export class GameSession extends FieldCollision {
             attempt(() => this.leaveStorySite());
             attempt(() => cancelReserve(this));
             recovery = attempt(() => this.settleTowLosses());
+            if (recovery && this.lastLoss) recovery.loss = this.lastLoss;
             attempt(() => this.clearCombatDebris());
         }
 
@@ -13258,8 +13304,8 @@ export class GameSession extends FieldCollision {
         // (and across reloads): the player learns the name, not the roll.
         // Legacy saves without a pinned profile fall back to a name-seeded
         // roll so the callsign is still stable.
-        const pinnedPilot = mission.pilot ?? (mission.targetName ? rollPilot(seededRandom(`${mission.targetName}:pilot`), this.spawnThreat(spawnPosition, mission.id), 'pirates') : undefined);
-        const hullId = mission.hullId ?? careerCombatHull('pirates','bounty',liveRegion(this.save.world,zone.systemId,zone.id),seededRandom(`${mission.targetName ?? mission.id}:hull`),undefined,4);
+        const pinnedPilot = mission.pilot ?? (mission.targetName ? warrantPilot(mission.targetName, this.spawnThreat(spawnPosition, mission.id)) : undefined);
+        const hullId = mission.hullId ?? warrantHull(mission.targetName ?? mission.id, liveRegion(this.save.world,zone.systemId,zone.id));
         return this.spawnShip('bounty', tuple(spawnPosition), mission.id, mission.targetName, pinnedPilot,
             {...(mission.authored ? {faction:'pirates',hullId} : pirateFleetOptions(hullId)), arrival:true, ...options});
     }
@@ -15734,11 +15780,17 @@ export class GameSession extends FieldCollision {
             const location = LOCATIONS[locationId];
             // The authored berth is available offline. A station that is
             // still streaming can publish its fitted collider independently.
+            this.impactLog = this.lastLoss = undefined;
+            this.shieldBreakFeedbackAt = this.targetShieldFeedbackAt = undefined;
             this.renderer.beginDeparture?.(locationId);
             if (stationApproach(locationId)) void this.renderer.ensureStationModels(location.systemId, locationId);
             // The prior sortie remains open while the pilot reviews the debrief and
             // pays for service. Close it only after those dock-side transactions,
             // then start a fresh ledger for the departure now being prepared.
+            // Close all local notes together so an older thank-you cannot
+            // resurface on the next visit.
+            let note;
+            while ((note=localThanks(this.save,locationId))) note.read=true;
             finishSortie(this.save, locationId, 'launch');
             beginSortie(this.save, locationId);
             if(!this.activeRace)startCrewSortie(this.save,locationId);
@@ -15854,6 +15906,9 @@ export class GameSession extends FieldCollision {
         }
         const result = tradeCommodity(this.save, dock, commodityId, kind, quantity);
         if (result.ok) {
+            const trip = this.save.world.sortie;
+            if (result.kind==='sell' && trip?.dockedAt===dock && trip.originId!==dock && trip.netImports>0)
+                noteSupply(this.save,dock,commodityId);
             if(dock==='unmoored-assembly' && commodityId==='food' && result.kind==='sell'){
                 const state=this.save.world.sideStories??={};
                 if(!state.fruit){state.fruit=true;visitCommunity(this.save.world,dock);}
@@ -16605,6 +16660,8 @@ export class GameSession extends FieldCollision {
             this.ui.showToast(message, 'warning');
             return quote;
         }
+        const firstPurchase = !this.save.player.stats?.shipsBought && this.save.player.shipId==='wayfarer'
+            && this.save.player.ownedShips?.length===1;
         const result = commitShipTrade(this.save.player, quote, { cargoMass: carriedMass });
         if (!result.ok) {
             this.ui.showToast(t('Ship trade changed; review it again.'), 'warning');
@@ -16628,9 +16685,12 @@ export class GameSession extends FieldCollision {
         else normalizeLauncherMagazines(this.save.player);
         this.syncWeaponProjection();
         // The new hull, wallet and stored-ship list show the completed trade.
-        this.audio.play('reward', 1);
+        const bought = !quote.switching && logFlight(this.save,'ship',{id:shipId,port:dock});
+        if (bought) this.save.player.stats.shipsBought = (Number(this.save.player.stats.shipsBought)||0)+1;
+        this.audio.play(bought ? 'commission' : 'reward', 1);
         this.ui.refreshDock(this.save);
         this.persistSave();
+        if (bought) this.ui.commissionShip?.(shipId,firstPurchase);
         return { ok: true, code: 'traded', shipId, quote: result.quote };
     }
     switchShip(shipId) {
@@ -17048,7 +17108,7 @@ export class GameSession extends FieldCollision {
         this.renderer.render();
         this.renderFrameCount = (this.renderFrameCount ?? 0) + 1;
         if(this.combatSightBlocked())this.hitTickUntil=0;
-        this.ui.updateSight?.(this.leadSolution(),this.save.world.time < this.hitTickUntil ? this.hitTick : undefined);
+        this.ui.updateSight?.(this.leadSolution(),this.save.world.time < this.hitTickUntil ? this.hitTick : undefined, this.hitStyle);
         if (!this.save.player.dockedAt && now - this.lastHudUpdate > 42) {
             this.lastHudUpdate = now;
             this.ui.cockpitArtwork?.sunlight(this.renderer,!this.renderer.reducedHyperdriveMotion &&

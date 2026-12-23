@@ -159,7 +159,7 @@ function disposeEncounter(session, active, {outcome, reward = 0, message, farewe
     // Older disputes may already have paid an advance.
     const paid = Math.max(amount, active.settlement.state === 'paid' ? Number(active.settlement.reward) || 0 : 0);
     if (outcome === 'rescued' && active.variant === 'convoy') {
-        recordDeed(session, 'rescue');
+        recordDeed(session, 'rescue', active.caller);
         protectConvoy(session.save);
     }
     archive(session, active, outcome, paid);

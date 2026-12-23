@@ -303,6 +303,15 @@ export function communityStory(save,port){
     return {path:save.world.sideStories[id],name:writer,icon,text:t(visits>=2?result.later:result.end),visits,label:t(item),letter:t(result.letter)};
 }
 
+export function communityMemories(save) {
+    const letters = [];
+    for (const port of ports.keys()) {
+        const memory = communityStory(save, port);
+        if (memory) letters.push({port, ...memory});
+    }
+    return letters;
+}
+
 // Tiny backlit still lifes for the bar and the attached documents. Pixel
 // coordinates keep them sharp at both sizes without another image request.
 export function keepsake(icon,changed=false){

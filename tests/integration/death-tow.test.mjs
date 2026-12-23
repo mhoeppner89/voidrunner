@@ -41,7 +41,13 @@ function warrantFlight(type, withWing = false) {
     }
     assert.equal(drone.state, 'escorting');
     s.destroyShip(s.ships.find(h=>h.encounterId===job.id),'player');
-    tickBattle(s);
+    // Placement searches up to eight bearings in 1 ms slices. A busy runner
+    // can exhaust a slice on the first, now obstructed by the wreck.
+    for (let i=0; i<8 && !job.battle.warning; i++) {
+        tickBattle(s);
+        if (!job.battle.warning) save.world.time += step;
+    }
+    assert.ok(job.battle.warning);
     assert.equal(job.battle.warning.at, save.world.time + 5);
     if (withWing) s.ships.find(h => h.crewPilot).velocity[0] = 50;
     const attacker = s.ships.find(h => h.hostile);
@@ -56,12 +62,16 @@ function advance(s, ticks) {
 test('a repair drone docks during death drift and a tow suspends the incoming warrant group', () => {
     const {s, p, job, drone} = warrantFlight('repair');
     const credits = p.credits;
+    let receipt;
+    s.ui.showDock = (_, dock, options) => { receipt = options.recovery; };
     advance(s, 120);
     assert.ok(s.deathTimer > 0);
     assert.equal(drone.state, 'stowed');
     advance(s, 10);
     assert.equal(p.dockedAt, 'helix');
     assert.equal(p.credits, credits - Math.max(500, Math.floor(credits * .15)));
+    assert.equal(receipt.loss.kind, 'guns');
+    assert.ok(receipt.loss.hull > 0 && receipt.loss.hull < 10000, 'exclude overkill');
     assert.equal(s.waveOwner, undefined);
     assert.equal(job.battle.warning, undefined);
     assert.ok(job.battle.suspendedAt);

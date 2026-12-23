@@ -1,3 +1,4 @@
+import {independentFlight, logFlight, noteSupply} from './pilotLog.js';
 import {warrantPlan, bountyGrade, bountyTemplate, closeEscorts} from './warrantPlan.js';
 import {shareAward} from './careerCrew.js';
 import { passages, passageOpen, sitesByRoute } from './passageDiscovery.js';
@@ -358,9 +359,11 @@ const contractReward = (from, to, quantity, rank, world, kind, region = contract
     const approach = LOCATIONS[to].kind === 'planet' ? 1000 : 0;
     return (3000 + approach + quantity * unitRate + rank * 300 + gatePay(routeHops(from, to))) * routePay(from, to, world, region);
 };
+// Use the same cargo rates for public listings and their story equivalents.
+const cargoRate = kind => kind === 'transport' ? 1.15 : kind === 'smuggle' ? 1.3 : 1;
 export function smuggleOffer(save, {id, locationId, destination, commodity, quantity, rng, issuer, rank = save.player.guildRank.syndicate ?? 0}) {
     const distance = routeDistanceBetween(locationId, destination);
-    const reward = Math.round(contractReward(locationId, destination, quantity, rank, save.world, 'smuggle') * 1.3);
+    const reward = Math.round(contractReward(locationId, destination, quantity, rank, save.world, 'smuggle') * cargoRate('smuggle'));
     return {
         id,
         kind: 'smuggle',
@@ -398,12 +401,14 @@ function fieldCharterReward(world, port, field, localReward) {
     const fieldFee = localReward / dangerPay(regionAt(world, field).danger);
     return Math.round((gates + (fieldFee + gates) * tier) * routePay(port, field, world));
 }
+const fragileBonus = fee => Math.max(300, Math.round(fee * .18));
+const earlyBonus = seconds => seconds * 35;
 const optionalComplication = (missionId, kind, reward, from, to) => {
     const roll = seededRandom(`${missionId}:complication`)();
     if (kind === 'delivery' && roll < 0.34) {
         return {
             kind: 'fragile',
-            bonus: Math.max(300, Math.round(reward * 0.18)),
+            bonus: fragileBonus(reward),
             intact: true,
         };
     }
@@ -411,7 +416,7 @@ const optionalComplication = (missionId, kind, reward, from, to) => {
         const seconds = journeySeconds(from, to);
         return {
             kind: 'early',
-            bonus: seconds * 35,
+            bonus: earlyBonus(seconds),
             bonusSeconds: seconds + 30,
         };
     }
@@ -468,7 +473,7 @@ export function guildWork(guild) {
 }
 
 // Older boards and active warrants used the live rank on every approach.
-// Freeze the old decision once. Authored stories retain their original purse.
+// Freeze the old decision before applying any story premium.
 export function pinWarrant(mission, player) {
     if (mission?.kind !== 'bounty' || mission.nest || mission.plan || mission.escortCount === 0 || mission.escortCount === 1) return;
     mission.escortCount = Number(mission.rival || player.guildRank.bounty >= 1 || mission.reward > 6500);
@@ -601,11 +606,55 @@ export function hearBarMessage(save, port, id) {
 // Quote the charted outbound trip once. Local lanes break at their midpoint.
 // Remote jobs still pay the full regional bonus in addition to the gate fee.
 const FULL_INTERCEPT_KM = 12000;
+const interceptRelief = region => careerLootTier(region) === 3 ? Math.max(0, -2 * (region.raidShift ?? 0)) : 0;
 function interceptBonus({origin, targetZone, laneFrom, hideout}, region) {
     const {intercept} = regionalTerms(region);
     if ((!hideout && !laneFrom) || LOCATIONS[origin].systemId !== LOCATIONS[targetZone].systemId) return intercept;
     const distance = routeDistanceBetween(origin, targetZone) * ROUTE_DISTANCE_SCALE * (laneFrom ? .5 : 1);
     return Math.round(intercept * (.5 + .5 * Math.min(1, distance / FULL_INTERCEPT_KM)));
+}
+
+// A story occupies a contract slot even when its cargo is just one keepsake.
+// Compare it with a normal local lot, including the optional fee a careful
+// pilot could earn. No extra cargo, restrictions or bond are imposed.
+function storyCargoRate(save, job, to) {
+    const {origin, kind, quantity} = job;
+    const region = contractRegion(origin, to, save.world);
+    const minimum = Math.max(kind === 'transport' ? 2 : 3, 2 + regionalTerms(region).extraUnits);
+    const rank = save.player.guildRank[kind === 'smuggle' ? 'syndicate' : 'merchant'];
+    const fee = contractReward(origin, to, Math.max(quantity, minimum), rank, save.world, kind, region) * cargoRate(kind);
+    const bonus = kind === 'transport' ? earlyBonus(journeySeconds(origin, to)) :
+        kind === 'delivery' ? fragileBonus(fee) : 0;
+    return Math.round(fee) + bonus;
+}
+
+// The offer and encounter share these name-seeded rolls. Looking up the
+// price must never consume the flight RNG or change the escort count.
+export const warrantPilot = (name, threat) => rollPilot(seededRandom(`${name}:pilot`), threat, 'pirates');
+export const warrantHull = (name, region) =>
+    careerCombatHull('pirates', 'bounty', region, seededRandom(`${name}:hull`), undefined, 4);
+
+function storyWarrantRate(save, job) {
+    const region = regionAt(save.world, job.targetZone);
+    const pilot = warrantPilot(job.targetName, clamp(.35 + (job.danger ?? 1.5) * .3, .2, 1));
+    const hull = warrantHull(job.targetName ?? job.id, region);
+    const fee = warrantReward(job.origin, job.targetZone, pilot.tier, hull, job.escortCount, save.player.guildRank.bounty, save.world);
+    // The full combat fee already includes the part reserved for intercepts.
+    const intercept = interceptBonus(job, region);
+    return fee + intercept + Math.round(intercept * interceptRelief(region));
+}
+
+function priceStoryOffer(save, stage, job) {
+    const finale = !findNextLocalContractStage(stage.chainId, {[stage.chainId]:stage.stageIndex});
+    const percent = finale ? 75 : stage.stageIndex === 1 ? 30 : 50;
+    let standard = job.kind === 'bounty' ? storyWarrantRate(save,job) : storyCargoRate(save,job,job.destination);
+    // Either port can honour the recovered beacon. Keep the two choices
+    // equally paid and quote the better route before the player signs.
+    if (job.id === 'mourning-ledger-3' && job.kind === 'transport')
+        standard = Math.max(standard, storyCargoRate(save,job,'vesper'));
+    const original = BAR_MESSAGES.has(stage.id) ? Math.round(stage.reward * routePay(stage.origin,stage.destination,save.world)) : stage.reward;
+    const reward = Math.max(original, standard + Math.ceil(standard * percent / 100));
+    return {...job, reward, storyPremium:reward-standard};
 }
 
 function finishWarrant(posted, save) {
@@ -623,7 +672,7 @@ function finishWarrant(posted, save) {
     // routes more of the fee moves to dedicated hunters and the intercept
     // bonus rises as the raids thin. Gate fees stay fixed.
     if (tier > 1) {
-        const relief = tier === 3 ? Math.max(0, -2 * (region.raidShift ?? 0)) : 0;
+        const relief = interceptRelief(region);
         const travel = gatePay(routeHops(locationId, warrantDestination)) * routePay(locationId, warrantDestination, save.world);
         const reservedFee = Math.round((posted.reward - travel * (posted.membersOnly ? 1.25 : 1)) * (.6 + relief));
         posted.complication.bonus += Math.round(posted.complication.bonus * relief);
@@ -721,10 +770,11 @@ const withAuthoredLocalOffer = (offers, locationId, save, cycle = boardCycle(sav
             return [];
         const existing = offers.find((offer) => offer.authored && offer.id === stage.id);
         const offer = existing?.chainLabel===stage.chainLabel ? existing : localContractToMissionOffer(stage, save.world.time);
-        if (BAR_MESSAGES.has(stage.id))
-            offer.reward = Math.round(stage.reward * routePay(stage.origin, stage.destination, save.world));
         pinWarrant(offer, save.player);
-        return [evidenceTerms(save,offer)];
+        const job = evidenceTerms(save,offer);
+        // Freeze prices between board rotations. Requote old unsigned offers
+        // and any job whose cargo changed when the evidence was recovered.
+        return [offer.storyPremium > 0 && offer.kind === job.kind ? job : priceStoryOffer(save,stage,job)];
     });
     return distinctBoard([...localOffers, ...ordinaryOffers],save);
 };
@@ -1013,7 +1063,7 @@ export const generateMissionOffers = (locationId, save, count = 7, cycle = board
         const lot = kind === 'transport' ? randomInt(rng, 2, 5) : randomInt(rng, 3, Math.min(10, 6 + rank * 2));
         const quantity = postedLot(id, routeRegion, ceiling, lot + regionalTerms(routeRegion).extraUnits);
         const commodity = kind === 'transport' ? undefined : chooseCommodity(rng);
-        const reward = contractReward(locationId, destination, quantity, rank, save.world, kind, routeRegion) * (kind === 'transport' ? 1.15 : 1);
+        const reward = contractReward(locationId, destination, quantity, rank, save.world, kind, routeRegion) * cargoRate(kind);
         const deposit = kind === 'delivery' ? Math.round(reward * 0.08) : Math.round(reward * 0.12);
         const title = kind === 'delivery'
             ? t('Deliver {quantity} {commodity}', { quantity, commodity: t(COMMODITIES[commodity].name) })
@@ -1285,7 +1335,9 @@ const awardMission = (save, mission) => {
     }
     save.player.credits += total;
     recordSortieCredit(save, total, 'missions');
+    const beforeShares = save.player.credits;
     shareAward(save,mission.reward+bonus,mission);
+    const crewPay = beforeShares - save.player.credits;
     recordSortieMission(save, 'completed', mission.kind);
     save.player.guildRep[mission.guild] = (save.player.guildRep[mission.guild] ?? 0) + mission.guildRep;
     earnStanding(save.player, mission.faction, factionDelta);
@@ -1297,6 +1349,11 @@ const awardMission = (save, mission) => {
     save.world.completedMissionIds.push(mission.id);
     save.activeMissions = save.activeMissions.filter((entry) => entry.id !== mission.id);
     const rank = updateGuildRank(save.player, mission.guild);
+    const independent = !mission.tutorial && independentFlight(save);
+    if (independent && mission.commodity && ['delivery','procurement','mining'].includes(mission.kind))
+        noteSupply(save,mission.destination,mission.commodity);
+    if (independent && rank.rankedUp)
+        logFlight(save,'promotion',{id:mission.guild,rank:save.player.guildRank[mission.guild]});
     queueMissionSettlement(save, {
         id: mission.id,
         title: mission.title,
@@ -1325,12 +1382,16 @@ const awardMission = (save, mission) => {
         repDelta: mission.guildRep,
         factionDelta,
         at: save.world.time,
+        ...(mission.storyPremium > 0 ? {storyPremium:mission.storyPremium} : {}),
+        ...(independent && crewPay>0 ? {crewPay} : {}),
+        ...(independent && !bonus && mission.complication?.bonus>0 && ['early','fragile','intercept'].includes(mission.complication.kind)
+            ? {bonusMissed:mission.complication.bonus,bonusKind:mission.complication.kind} : {}),
         rankedUp: rank.rankedUp,
         rankName: rank.rankedUp ? rank.name : undefined,
     });
     return t('{title} complete. {credits} credits transferred.{bonus}{note}', {
         title: missionTitle(mission),
-        credits: total,
+        credits: independent ? total-crewPay : total,
         bonus: bonus > 0 ? t(' Optional bonus: {credits}.', { credits: bonus }) : '',
         note: rank.rankedUp ? t(' Rank advanced: {rank}.', { rank: t(rank.name) }) : '',
     });
@@ -1567,7 +1628,8 @@ export const joinGuild = (save, guild, locationId) => {
     recordSortieCredit(save, -cost, 'fees');
     save.player.guildMembers[guild] = true;
     save.player.guildRep[guild] += 1;
-    updateGuildRank(save.player, guild);
+    if (updateGuildRank(save.player, guild).rankedUp)
+        logFlight(save,'promotion',{id:guild,rank:save.player.guildRank[guild]});
     addMemberOffers(save, guild);
     return { ok: true, message: t('Joined {guild}. Entry fee paid.', { guild: t(GUILD_NAMES_FALLBACK(guild)) }) };
 };
@@ -1575,5 +1637,6 @@ export const awardCareerProgress = (save, guild, amount, faction) => {
     save.player.guildRep[guild] += amount;
     save.player.reputation[faction] = clamp(save.player.reputation[faction] + Math.max(1, Math.floor(amount / 4)), -100, 100);
     const rank = updateGuildRank(save.player, guild);
+    if (rank.rankedUp) logFlight(save,'promotion',{id:guild,rank:save.player.guildRank[guild]});
     return rank.rankedUp ? t('{guild} rank advanced: {rank}.', { guild: t(GUILD_NAMES_FALLBACK(guild)), rank: t(rank.name) }) : undefined;
 };

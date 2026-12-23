@@ -1,3 +1,4 @@
+import {logFlight} from './pilotLog.js';
 import {Quaternion,Vector3} from 'three';
 import {t} from './i18n.js';
 import {KEY,SCRIP,SURVEY} from './storyCampaign.js';
@@ -310,7 +311,12 @@ function transferWreckEntry(session,wreck,entryId,bulk){
  session.ui.queueSpacePickup?.({...entry,quantity:result.amount??1});
  // A rare or better part is an event: a sting and its grade on the monitor.
  const rank=entry.kind==='equipment'?rarityRank(entry.item?.rarity):0;
- if(rank>=2){session.audio?.play?.('reward',[.55,.8,1][rank-2]);session.setOwnMonitorStatus?.(`+${t(EQUIPMENT_RARITIES[entry.item.rarity].name).toUpperCase()}`,rank>=3?4200:3000);session.lootStatusUntil=session.save.world.time+3;}
+ if(rank>=2){
+  const found=logFlight(session.save,'find',{id:entry.item.baseId,level:entry.item.rarity,tier:entry.item.tier});
+  session.audio?.play?.(found?['rareFind','epicFind','legendaryFind'][rank-2]:'reward',[.55,.8,1][rank-2]);
+  session.setOwnMonitorStatus?.(`+${t(EQUIPMENT_RARITIES[entry.item.rarity].name).toUpperCase()}`,rank>=3?4200:3000);
+  session.lootStatusUntil=session.save.world.time+3;
+ }
  session.recordExtractionProgress?.('salvage',result.amount??1);
  if(entry.kind==='cargo' && entry.sourceNodeId && entry.sourceClaimId && entry.commodity===(session.wreckNodes.find(n=>n.id===entry.sourceNodeId)?.salvage ?? session.activeSalvageClaim?.(entry.sourceNodeId)?.commodity))
   session.recordClaimSalvage?.(entry.sourceNodeId,result.amount??1,entry.sourceClaimId);

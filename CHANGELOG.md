@@ -1,3 +1,19 @@
+## 0.8.2um — Pilot log and station life
+
+- Helix Freeport now has a 3D concourse and bar. Watch the lift tower and cargo crews, see Atlas and Hestia traffic through the windows and tap people at the bar to talk. The rooms use the flight view’s pixel scale and outlines.
+- All seven sidequest chains pay a premium over comparable board work. Opening stages pay at least 30% more, middle stages 50% and finales 75%. Signed fees and bonds stay unchanged.
+- Open Journal in free flight to see milestones, course records and letters from completed side jobs. Return visits can change the keepsakes.
+- Rescued crews and short-handed receiving docks send notes to the concourse. The shipyard marks a new purchase with a brief handover.
+- Contract receipts show wing pay, missed bonuses, promotion benefits and where to buy newly available equipment.
+- New passages stand out on the galaxy chart. Discoveries and rare, epic and legendary recoveries have distinct sound cues.
+
+## 0.8.2ul — Combat feedback and multiplayer
+
+- Shield breaks, directional impacts and weapon hit markers now work across solo and multiplayer combat. The target monitor counts down flak and lance attacks and reports disabled components.
+- Combat loss reports show recent shield and hull damage, the final hit and an evasive tactic. Arena explains forfeited draws and shows equipment changes and first-wave controls.
+- Spectator can follow individual ships and compare survivors, reserves and kills after a battle.
+- Multiplayer adds named team calls, a reconnect countdown and opt-in private internet invites between browsers. The Drift lists the fate of the hull, fitted equipment and cargo.
+
 ## 0.8.2uk — First flight and recovery
 
 - Failed Career and Arena writes show a persistent warning. Retry from the game or confirm before leaving. Arena retries preserve the original checkpoint.

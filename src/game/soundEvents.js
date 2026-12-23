@@ -142,6 +142,13 @@ export const SOUND_EVENTS = {
     threat: { bus: 'ui', spacing: 1.5, priority: 3, layers: [['alert', 0.9]] },
     success: { bus: 'ui', spacing: 0.2, priority: 2, layers: [['ui-confirm', 1]] },
     reward: { bus: 'ui', spacing: 0.6, priority: 2, layers: [['success-sting', 1]] },
+    // Pitch and spacing distinguish finds over engine noise. All layers are
+    // short samples already in the cockpit bank.
+    rareFind: { bus:'ui', spacing:.6, priority:2, layers:[['scan-ping',.55],['ui-confirm',.75,{delay:.09,rate:1.25}]] },
+    epicFind: { bus:'ui', spacing:.6, priority:2, layers:[['ui-confirm',.55,{rate:.84}],['scan-ping',.5,{delay:.12,rate:1.26}],['ui-confirm',.6,{delay:.21,rate:1.5}]] },
+    legendaryFind: { bus:'ui', spacing:.8, priority:2, layers:[['scan-ping',.6,{rate:.75}],['success-sting',.8,{delay:.16,rate:1.12}]] },
+    passageFound: { bus:'ui', spacing:1, priority:2, layers:[['scan-ping',.55,{rate:.7}],['scan-ping',.45,{delay:.14,rate:1.05}],['success-sting',.75,{delay:.32}]] },
+    commission: { bus:'ui', spacing:1, priority:2, layers:[['rack-search',.48,{rate:.75}],['success-sting',.82,{delay:.2,rate:.9}]] },
     discovery: { bus: 'ui', spacing: 0.6, priority: 2, layers: [['scan-ping', 0.6, { rate: 1.12 }], ['ui-confirm', 0.8, { delay: 0.12 }]] },
     kill: { bus: 'ui', spacing: 0.3, priority: 2, layers: [['kill-confirm', 1]] },
     countdown: { bus: 'ui', spacing: 0.2, priority: 2, layers: [['countdown', 1]] },

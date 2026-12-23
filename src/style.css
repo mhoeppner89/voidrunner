@@ -9778,3 +9778,72 @@ dealer's tabs, or its two-column showroom) used to stretch the whole dock to
 .flight-guide .guide-thrust { transform:translateY(-50%); border:none; border-left:1px solid #ffce65 }
 .flight-guide .guide-thrust::after {top:50%; left:-8px; width:8px; height:0; border-top:1px solid #ffce65}
 @keyframes guide-clear { 0%,82% {opacity:1} 100% {opacity:0} }
+
+/* Weapon impacts retain the shield/hull colour code and use a different print per weapon. */
+.reticle[data-hit]:not([data-hit=""])[data-impact="beam"]::after {
+  width:2px; height:8px; transform:translate(-50%,-50%); box-shadow:-9px 0 var(--hit-tint), 9px 0 var(--hit-tint);
+}
+.reticle[data-hit]:not([data-hit=""])[data-impact="scatter"]::after {
+  width:3px; height:3px; box-shadow:0 -10px var(--hit-tint), 0 10px var(--hit-tint), -10px 0 var(--hit-tint), 10px 0 var(--hit-tint), -10px -6px var(--hit-tint), 10px 6px var(--hit-tint);
+}
+.reticle[data-hit]:not([data-hit=""])[data-impact="heavy"]::after {
+  width:14px; height:14px; border:2px solid var(--hit-tint); box-shadow:0 0 6px var(--hit-tint);
+}
+.impact-report {
+  display:grid; gap:4px; padding:10px 12px; text-align:left; background:#060f20e8;
+  border-left:3px solid #ff9369; color:#d5e5fb; font:500 clamp(15px,2.1dvh,19px)/1.2 var(--ui-text-font);
+  overflow-wrap:anywhere; max-width:42ch; margin:6px auto;
+}
+.impact-report strong { color:#ffcd94; font-weight:700; letter-spacing:.04em; }
+.impact-report span { color:#95dbff; font-variant-numeric:tabular-nums; }
+.impact-report p { font:inherit; margin:0; color:inherit; }
+#run-countdown em { display:block; white-space:nowrap; font:600 clamp(14px,2vw,20px)/1.15 var(--ui-text-font); padding:3px 8px; background:#030c1dd9; color:#fff1b7; }
+#observer-panel #observer-track {
+  position:absolute; bottom:max(10px,var(--safe-bottom)); left:50%; transform:translateX(-50%);
+  color:#bcdaee; background:#061022db; font:500 16px/1.2 var(--ui-text-font); padding:5px 12px; pointer-events:none;
+}
+#observer-panel .observer-follow {
+  pointer-events:auto; background:none; box-shadow:none; border:none; margin:0; padding:0 3px; min-height:22px; min-width:56px;
+  color:inherit; display:block; position:relative;
+}
+#observer-panel .observer-follow::before { content:''; position:absolute; inset:-6px -4px; }
+#observer-panel .observer-unit.is-following .observer-unit-label,
+#observer-panel .observer-unit-label:has(.observer-follow:is(:hover,:focus-visible)) {
+  background:#1e2836; border-color:#ffdc86; box-shadow:0 0 9px #ffbf5570;
+}
+#observer-report:not([hidden]) {
+  position:absolute; left:50%; top:55%; transform:translate(-50%,-50%); z-index:4; pointer-events:auto;
+  width:min(440px,90vw); padding:16px; background:linear-gradient(145deg,#132641f5,#030c1dfc);
+  border:1px solid #5277a3; border-top:3px solid var(--void-gold); box-shadow:0 8px 26px #000b;
+  font:500 18px/1.2 var(--ui-text-font); color:#ecf4ff;
+}
+#observer-report header,#observer-report footer {display:flex; align-items:center; justify-content:space-between; gap:8px}
+#observer-report header b {color:#ffd478; font:500 20px/1.2 var(--pixel-font)}
+#observer-report table {width:100%;margin:12px 0; border-collapse:collapse; text-align:right; font-variant-numeric:tabular-nums}
+#observer-report th:first-child {text-align:left}
+#observer-report th,#observer-report td {border-bottom:1px solid #37516b; padding:5px}
+#observer-report thead {font-size:15px; color:#9cb7d6}
+#observer-report [data-team=red] th {color:#ff987d}
+#observer-report [data-team=blue] th {color:var(--void-cyan)}
+#observer-report footer button {flex:1; min-height:42px}
+@media (max-height:430px) {
+  #observer-report:not([hidden]) {padding:10px; top:58%}
+  #observer-report table {margin:6px 0}
+  #observer-report th,#observer-report td {padding:3px}
+  .impact-report {padding:5px 8px; gap:2px; margin:3px auto}
+  #run-countdown:has(em) {top:23%}
+  #run-countdown:has(em) b {font-size:42px}
+}
+#observer-panel .observer-toolbar {z-index:3}
+#observer-panel:has(#observer-report:not([hidden])) :is(.observer-units,.observer-legend) {display:none}
+#multiplayer-panel .impact-report, .recovery-receipt .impact-report {max-width:none; margin:6px 0}
+#dock-screen .recovery-receipt .impact-report p {font:inherit; color:inherit; margin:0}
+#dock-screen .recovery-receipt header p {font:500 14px/1.1 var(--ui-text-font)}
+#dock-screen .recovery-actions button {display:inline-flex; align-items:center; justify-content:center; gap:8px}
+#multiplayer-panel .impact-report p {margin:0}
+#multiplayer-panel .drift-manifest .is-lost {color:#ffa082}
+.match-rejoin, .internet-note:not([hidden]) {
+  color:#c8e8fd; padding:6px 10px; background:#0b1c33; border-left:2px solid #6ecef8;
+}
+.match-rejoin b {color:#ffd478; margin-right:12px; font-variant-numeric:tabular-nums}
+.match-join:has(.internet-note:not([hidden])) .room-note {display:none}

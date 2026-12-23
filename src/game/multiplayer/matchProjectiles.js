@@ -206,7 +206,7 @@ export function resolveMatchFire(combat, dt) {
         if (!(damage.shield > 0 || damage.hull > 0)) continue;
         combat.events.push({ type: 'hit', ownerId: owner.id, ownerShipId: owner.shipId, ownerLife: owner.life,
             targetId: target.id, targetLife: target.life,
-            weaponId: weapon.id, position, splash, ...damage });
+            weaponId: weapon.id, position, splash, ...(damage.shield && target.shield <= 0 ? {collapsed:true} : {}), ...damage });
         if (!splash && weapon.siphon > 0 && owner.hull > 0) owner.energy = Math.min(owner.stats.energyCapacity,
             owner.energy + weapon.energyCost * weapon.siphon / (weapon.pellets ?? 1));
     }

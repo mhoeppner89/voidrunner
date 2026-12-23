@@ -70,6 +70,7 @@ export function restoreMarketEvents(world, raw) {
             if (Number.isFinite(when) && when >= at && when <= now) heard[channel] = when;
         }
         const event = {kind, port, goods, at, until, heard};
+        if (entry.supplier === true) event.supplier = true;
         state.active.push(event);
         reprice(world, event);
     }

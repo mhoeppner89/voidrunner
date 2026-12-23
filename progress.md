@@ -2977,3 +2977,44 @@ Follow-up on berth supports and surface landing ports
 - Added first-launch language detection, portrait language selection, a story-book cue, one-time instrument labels and larger short-screen controls. Existing manual choices take precedence.
 - Verified quota failure, retry, discard, Arena resume, WebGL loss and restoration, unsupported WebGL, stalled startup, Android offline resume and reconnect, German tutorial progression, iPhone rotation and installation, and a two-pilot Drift raid. Mobile checks used Playwright emulation.
 - Run the new recovery scenarios against a local server with VR_BASE_URL set and node tests/browser/flight-recovery.mjs. The captures go under output/pass-a/.
+
+## 0.8.2ul — Combat feedback and multiplayer
+- Reused cockpit sounds and effects across modes. Combat records use eight one-second buckets per local life. Only the final summary is retained in a lost Arena run.
+- Added first-wave input hints, fitting comparisons, forfeited draw reasons, ship tracking, fleet results, team intent markers and Drift manifests.
+- Browser hosts can opt into a private WebRTC invite with Google STUN. Room codes, manual LAN offers and native discovery keep their existing transport. A seat countdown accompanies reconnect attempts.
+- With VR_BASE_URL set, run node tests/browser/battle-report.mjs for Arena and Spectator. Use VR_JOIN_METHOD=internet with tests/browser/multiplayer-gameplay.mjs to verify consent and local RTC without contacting Google. VR_JOIN_METHOD=room VR_MIXED_BOTS=1 covers seat recovery. The Drift check is tests/browser/multiplayer-drift.mjs.
+- Verified Chrome desktop and Android emulation, iPhone WebKit emulation, emergency tow, timed attacks, English and German UI, packaging and first-flight budget. Direct connections between different internet providers and physical phone feedback remain untested.
+
+## 0.8.2um — Pilot log and station life
+
+- Free flight records the latest twelve milestones as saved facts. Existing race times, career totals and side job letters remain separate. Only a second visit reveals later community news.
+- The shipyard uses the live preview for purchase handovers. Local notes last at most one visit. Journal, concourse and sound changes skip the tutorial and active chapter, including the final transmission.
+- Contract receipts keep the original gross total for old saves and subtract recorded crew shares in the display. They explain missed bonuses and rank benefits. Prices, pay, faction and campaign rules stay unchanged.
+- See tests/integration/pilot-log.test.mjs for reload, payouts and story isolation. With VR_BASE_URL set, run node tests/browser/pilot-log.mjs for the yard, dock and Journal. The passage-discovery browser test follows both relays to the galaxy map.
+- The eighteen local contract stages now quote a premium over public work with equivalent cargo or a dedicated intercept. Calculate it after pinning escorts, before any choice bonus. Keep existing higher fees, bonds and accepted contracts. See tests/integration/story-pay.test.mjs.
+
+Helix Freeport 3D comparison (local review)
+- The concourse and the bar floor use perspective cameras, real geometry, the pilot’s hull and the contacts currently in port. Conversation portraits, other terminals and other locations keep their existing art. The illustrated rooms remain available if WebGL fails.
+- Open tools/playtest/helix-review/index.html on the game server for the two-room art viewer. It loads the Hestia and three contacts without opening a career. In game.html the helix query parameter chooses the set. The reworked Opus set opens by default. Use ?helix=astra to compare the earlier alternative.
+- VR_BASE_URL selects the served root for tests/browser/helix-room.mjs. VR_HELIX selects the set. The test taps a character, checks story presence, crowds the bar with optional contacts, opens the board, returns with reduced motion and launches. The desktop case also checks arrival, takeoff and the exterior transition.
+- The Astra rooms passed Chrome desktop, emulated Android and iPhone WebKit. Cold first flight measured 15,635,268 bytes with no request failures in the local throttled build. These checks do not measure performance on physical phones.
+- Both versions now use a wider view and a bounded room pixel grid. Astra seats Rin by the window, shades the faces and uniforms with the room lights and uses two planted leg poses. Opus groups patrons around a card table and along the counter. Visiting pilots get separate labels below them when the bar fills up.
+- The final two-version browser pass checked desktop Chrome, Android Chrome emulation and iPhone WebKit, including body hit tests for all five contacts, story-dependent absences, reduced motion and return to flight. Desktop also ran both landing and launch sequences. npm run build passed. Physical phone performance is unmeasured.
+
+Helix Freeport · Flight and station
+- The revised Opus rooms now open by default. The public gallery has sliding pressure doors, cargo counters, a cylindrical lift atrium, glazed cabins and a service bay. The bar retains its warm interior. The bar regulars and deck workers have revised faces, work gear, proportions and poses.
+- Both rooms use the flight resolution helper and the shared HDR colour and depth resolve. Two reusable Atlas and Hestia models traverse the outer lanes independently of the flight simulation. They load asynchronously and are released when the dock renderer closes.
+- The default route passed the Helix room checks on desktop Chromium, emulated Android and iPhone WebKit, including reduced motion, contact targets, both real traffic hulls, arrival and launch. The packaged cold flight downloaded 15,679,900 bytes with no request failures. Physical phone performance remains unmeasured.
+
+Helix character faces
+- Removed the projected face textures from both Helix sets. The Veks share modeled heads with shaped brows, eyes, animated lids and lips. Mara wears amber lenses. Dialogue still uses the original portraits.
+- Inspected both room variants and checked close-ups from the front and side. The default Helix room passed desktop Chrome and iPhone WebKit interaction tests, including the head checks, and npm run build passed.
+
+Helix marketplace
+- Added a fully 3D freight hall with a working crane, dock staff, an exposed turbine and a rotating Loki scale model. The market loads on entry and uses the Helix room renderer. The original painting remains the fallback.
+- The existing trade, equipment and shipyard menus open from projected labels or the displays themselves. The room viewer accepts ?room=market.
+- The Helix browser check passed desktop Chrome, emulated iPhone WebKit and Android Chrome, including opening and returning from each counter. The runtime build passed. Review captures are under output/helix/.
+
+Helix character pass
+- Opus rebuilt torsos, hands, faces, hair, clothing and poses across the bar, marketplace and concourse. Four instanced background characters share the new character lighting. The pilot at the bar has raised goggles while the dialogue art retains the flight mask.
+- The production build passed. The desktop Chrome, emulated Android Chrome and iPhone WebKit Helix checks passed with a shutdown timeout in output/helix/people/room-verdict.mjs after Chrome stalled on exit. The assertions are unchanged. See output/helix/people-review.html for matching views.

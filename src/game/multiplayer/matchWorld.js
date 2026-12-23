@@ -445,7 +445,7 @@ export class MatchWorld {
 
     collisionDamage(actor, damage, ownerId, time) {
         const applied = applyPilotWeaponHit(actor, damage, ENVIRONMENT, time);
-        this.events.push({ type: 'hit', targetId: actor.id, ownerId, position: [...actor.position], ...applied });
+        this.events.push({ type: 'hit', targetId: actor.id, ownerId, position: [...actor.position], collision:true, collapsed:applied.shield>0 && actor.shield<=0, ...applied });
         if (applied.killed) this.recordDeath(actor.id, ownerId);
     }
 

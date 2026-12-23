@@ -1,3 +1,4 @@
+import {restorePilotLog} from './pilotLog.js';
 import { reportSave } from './saveStatus.js';
 import { RECHARTED_GATES } from './sectorLocations.js';
 import {locationTargetable, resolveLocationId} from './locationTargets.js';
@@ -230,6 +231,7 @@ export const createNewSave = (seed = (Date.now() ^ Math.floor(Math.random() * 0x
             plannedSystemId: null,
             plannedDestinationId: null,
             pendingJump: null,
+            pilotLog: [],
             discoveredRouteIds: [],
             marchTrafficCalls: [],
             depletedAsteroids: {},
@@ -633,6 +635,11 @@ const normalizeMissionSettlements = (candidate) => {
             repDelta: number('repDelta'),
             factionDelta: number('factionDelta'),
             at: Math.max(0, number('at')),
+            ...(entry.authored && number('storyPremium')>0 && number('storyPremium')<=number('reward')
+                ? {storyPremium:number('storyPremium')} : {}),
+            ...(entry.crewPay>0 && Number.isFinite(entry.crewPay) ? {crewPay:entry.crewPay} : {}),
+            ...(entry.bonusMissed>0 && Number.isFinite(entry.bonusMissed) && ['early','fragile','intercept'].includes(entry.bonusKind)
+                ? {bonusMissed:entry.bonusMissed, bonusKind:entry.bonusKind} : {}),
             ...(entry.rankedUp === true ? { rankedUp: true } : {}),
             ...(typeof entry.rankName === 'string' && entry.rankName ? { rankName: entry.rankName } : {}),
             ...(typeof entry.issuer === 'string' && entry.issuer ? { issuer: entry.issuer } : {}),
@@ -874,6 +881,7 @@ export const hydrateSave = (candidate) => {
             // Legacy saves stored surrendered callsigns as a plain array (no
             // capture/fled distinction); default those to 'captured' so existing
             // recognition behavior is preserved.
+            pilotLog: restorePilotLog(candidate.world?.pilotLog, positive(candidate.world?.time)),
             deeds: normalizeDeeds(candidate.world?.deeds, positive(candidate.world?.time)),
             rival: normalizeRival(candidate.world?.rival),
             backupReadyAt: positive(candidate.world?.backupReadyAt),

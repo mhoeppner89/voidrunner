@@ -1,3 +1,4 @@
+import {logFlight} from './pilotLog.js';
 import {localNest} from './frontier.js';
 import {SYSTEMS} from './galaxy.js';
 import {isTutorialActive} from './tutorialCampaign.js';
@@ -87,7 +88,8 @@ export function recordDeed(session, kind, name) {
     const system = player.systemId;
     const deeds = world.deeds ??= [];
     const deed = {kind, system, sector: SYSTEMS[system].sectorId, at: world.time, heard: {}};
-    if (name) deed.name = name;
+    if (kind==='rescue') logFlight(session.save,'rescue',{name});
+    else if (name) deed.name = name;
     deeds.push(deed);
     while (deeds.length > MAX_DEEDS || world.time - deeds[0].at >= LIFETIME) deeds.shift();
 }

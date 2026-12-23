@@ -115,9 +115,13 @@ export class FlightSignals {
             const sender=controller.state.players.find(p=>p.id===event.ownerId);
             if(event.ownerId===controller.localId){s.setOwnMonitorStatus(t(calls[event.call]),1200);return;}
             if(event.call==='help')this.request=s.save.world.time+5;
-            if(event.targetId!==controller.localId)this.mark={id:event.targetId,until:s.save.world.time+5};
+            if(event.targetId!==controller.localId)this.mark={id:event.targetId,call:event.call,until:s.save.world.time+5};
             const line=event.bot && event.call==='cover'?'Watching your six.':calls[event.call];
-            s.ui.showPilotLine(sender.name,t(line),'ally',2300,false,'concord',sender.slot,sender.name,undefined,true,event.bot?'stock-wing':undefined);
+            if (!sender) return;
+            const target = controller.state.players.find(p=>p.id===event.targetId);
+            const message = (event.call==='mark' || event.call==='engage') && target
+                ? t(event.call==='mark'?'Focus fire on {pilot}.':'Engaging {pilot}.',{pilot:target.name}) : t(line);
+            s.ui.showPilotLine(sender.name,message,'ally',2300,false,'concord',sender.slot,sender.name,undefined,true,event.bot?'stock-wing':undefined);
             s.audio.playComms?.('steady');
         }
     }
@@ -187,7 +191,10 @@ export class FlightSignals {
         }
         if(shown && mark?.until>s.save.world.time){
             const ship=s.ships.find(a=>a.id===mark.id);
-            if(ship && ship.id!==box?.carrier)this.point(n++,ship.position,t(ship.hostile?'MARK':'ON ME'),'#57ffcf');
+            if(ship && ship.id!==box?.carrier) {
+                const intent = mark.call==='help' ? 'COVER ME' : mark.call==='cover' ? 'COVERING' : mark.call==='engage' ? 'ENGAGING' : 'FOCUS FIRE';
+                this.point(n++,ship.position,t(intent),'#57ffcf');
+            }
         }
         for(;n<this.markers.length;n++)this.markers[n].hidden=true;
     }

@@ -1,3 +1,5 @@
+import {internetOffer} from './peerSignal.js';
+import {lossReport} from '../combatFeedback.js';
 import { paintedPortrait, paintEntry, paintView, syncPaintPreview } from './matchPaintView.js';
 import { driftShopView } from './driftShopView.js';
 import { DRIFT_CARGO } from './driftHangar.js';
@@ -135,7 +137,7 @@ function roomCode(model) {
 function invitation(model) {
     const hasSeat = model.state.players.length < 4;
     if (!model.host || (!hasSeat && !model.state.players.some(p=>p.away)) || model.localOnly) return '';
-    const codes = model.invite ? `<div class="match-code-row">${output('invite', 'Invite code', model.invite)}</div>
+    const codes = model.invite ? `<div class="match-code-row">${output('invite', model.inviteUrl?'Internet invite':'Invite code', model.inviteUrl || model.invite)}</div>
         <label class="match-field">${literal('Reply code')}<textarea data-match-field="reply" rows="2" autocapitalize="off" autocorrect="off" spellcheck="false">${html(model.reply)}</textarea></label>
         <div class="match-actions">${button('accept-reply', t('Connect pilot'), { primary: true, disabled: model.busy })}${button('cancel-invite', t('Cancel invite'), { disabled: model.busy })}</div>`
         : button('make-invite', t(model.native ? 'Invite browser player' : 'Create invite code'), { disabled: model.busy });
@@ -151,10 +153,13 @@ function invitation(model) {
     }
     return `<section class="match-invite">
         ${model.roomUrl ? `<div class="match-code-row">${output('room', 'Room link', model.roomUrl)}</div>${model.qr?'<div class="match-qr"></div>':''}` : ''}
-        <details data-match-details="manual"${model.invite ? ' open' : ''}><summary>${literal('Invite with codes')}</summary>
+        ${!model.invite||model.inviteUrl?`<details data-match-details="internet"${model.inviteUrl?' open':''}><summary>${literal('Invite over the internet')}</summary>
+          <p>${literal(model.inviteUrl?'Send this private link to one pilot. Paste their reply here within five minutes.':'Both pilots use Google STUN to find a direct route and share network addresses. Some networks block direct play.')}</p>
+          ${model.inviteUrl?codes:button('make-internet',t('Create private link'),{disabled:model.busy})}</details>`:''}
+        ${model.inviteUrl?'':`<details data-match-details="manual"${model.invite ? ' open' : ''}><summary>${literal('Invite with codes')}</summary>
         <p>${literal('Send the invite code to one pilot. Paste the reply they send back.')}</p>
         ${codes}
-        </details>
+        </details>`}
     </section>`;
 }
 
@@ -255,13 +260,15 @@ function joining(model) {
         title: t('Join multiplayer'),
         body: `<div class="match-welcome match-join"><div class="sortie-scene" aria-hidden="true">${hullArt('lancer')}</div><div><label class="match-field">${literal('Pilot name')}<input data-match-field="name" maxlength="24" autocomplete="nickname" value="${html(model.name)}"></label>
         ${model.roomToken ? `<p>${literal('Open this room while connected to the host’s Wi-Fi.')}</p>`
+        : model.prefilledInvite ? `<p class="internet-note">${literal('Connect uses Google STUN and shares your network address with the host.')}</p>`
         : `<label class="match-field">${literal('Room code or invite code')}<input data-match-field="invite" enterkeyhint="go" class="match-code-input" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="0000 / VR1.…" value="${html(model.joinCode)}"></label>
-        <p>${literal('Enter four digits or paste a room link or invite code.')}</p>`}</div></div>`,
+        <p class="internet-note" ${internetOffer(model.joinCode)?'':'hidden'}>${literal('Connect uses Google STUN and shares your network address with the host.')}</p>
+        <p class="room-note">${literal('Enter four digits or paste a room link or invite code.')}</p>`}</div></div>`,
         footer: `${back(t('Back'))}${button('join-code', t(model.roomToken ? 'Join room' : 'Connect'), { primary: true, disabled: model.busy })}`,
     };
 }
 
-function quickRefit(pilot,shop){
+function quickRefit(pilot,shop,impact){
     const loss=pilot.loss;
     const missile=LAUNCHERS[loss?.weaponId];
     const weapon=missile??WEAPONS[loss?.weaponId];
@@ -283,7 +290,7 @@ function quickRefit(pilot,shop){
         if(cards.length===3)break;
     }
     return `<div class="loss-report">${hullArt(pilot.shipId, pilot.paint)}<span><small>${literal('Ship lost')}</small><b>${html(cause)}</b></span><strong>+${html(formatCredits(loss?.payout??0))}</strong></div>
-        ${cards.length?`<h3 class="fit-heading">${literal('Quick refit')}</h3><div class="quick-fits">${cards.join('')}</div>`:''}
+        ${lossReport(impact,html,false)}${cards.length?`<h3 class="fit-heading">${literal('Quick refit')}</h3><div class="quick-fits">${cards.join('')}</div>`:''}
         <h3 class="fit-heading">${literal('Workshop')}</h3>`;
 }
 
@@ -305,7 +312,7 @@ function shop(model) {
     return {
         title: t('Refit before relaunch'),
         body: `<div class="match-bank"><b>${html(formatCredits(pilot.credits))}</b><span>${html(SHIPS[pilot.shipId]?.name)} · ${literal('Tier')} ${html(SHIPS[pilot.shipId]?.tier)}</span><span>+${html(pilot.pointsPerKill)} ${literal('pts / kill')}</span></div>
-        ${quickRefit(pilot,shop)}<div class="match-refit"><details data-match-details="hulls"><summary>${hullArt(pilot.shipId, pilot.paint)}${literal('Ships')}</summary><ul class="match-shop-list">${hulls}</ul></details>
+        ${quickRefit(pilot,shop,model.loss)}<div class="match-refit"><details data-match-details="hulls"><summary>${hullArt(pilot.shipId, pilot.paint)}${literal('Ships')}</summary><ul class="match-shop-list">${hulls}</ul></details>
         ${equipment}</div>${roster(model, true)}`,
         footer: `${back(t('Leave room'))}${button('respawn', t('Relaunch'), { primary: true, disabled: model.busy })}`,
     };
@@ -383,10 +390,16 @@ function driftView(model) {
         <p><b>01</b>${literal('Fly close to scoop salvage. Your hold keeps the four most valuable finds.')}</p>
         <p><b>02</b>${literal('Near a gate, tap POWER or press J. Everyone sees it charge. A reactor core cuts 15 seconds.')}</p>
         <p><b>03</b>${literal('Fly through the green ring to keep your haul. Anyone can use it.')}</p></div>`;
+    const lost = report && !earned;
+    const equipment = Object.values(pilot?.starterGear ?? {}).filter(id=>id && OUTFIT_ITEMS[id]).map(id=>t(OUTFIT_ITEMS[id].name));
+    const fate = lost && craft !== 'wayfarer' ? t('Hull lost · Hestia insured') : lost ? t('Insured hull returned') : t('Hull returned');
     const manifest = sortie ? `<div class="drift-manifest">
-        <strong>${literal(earned?'Recovered':report?'Lost cargo':'In the hold')} · ${html(formatCredits(cargoValue(sortie.cargo)))}</strong>
-        ${sortie.cargo.map(id=>`<div><span>${literal(DRIFT_CARGO[id].name)}</span><b>${html(formatCredits(DRIFT_CARGO[id].price))}</b></div>`).join('') || `<p>${literal('Empty hold')}</p>`}
-        ${report ? `<p>${earned?literal('Salvage is in your hangar. Recovered equipment is ready to fit.'):literal('The Hestia is yours to fly again. Uninsured gear went down with the ship.')}</p>` : ''}
+        <strong class="${lost?'is-lost':''}">${literal(earned?'Salvage value':report?'Lost cargo':'In the hold')} · ${html(formatCredits(cargoValue(sortie.cargo)))}</strong>
+        ${sortie.cargo.map(id=>`<div><span>${literal(DRIFT_CARGO[id].name)}${earned&&id.includes(':')?' · '+literal('Equipment'):''}</span><b>${html(formatCredits(DRIFT_CARGO[id].price))}</b></div>`).join('') || `<p>${literal('Empty hold')}</p>`}
+        ${report ? `<p class="drift-fate" data-lost="${lost}">${html(fate)}</p>
+           ${equipment.length?`<p>${literal(lost?'Gear lost':'Gear returned')} · ${html(equipment.join(' · '))}</p>`:''}
+           ${earned && sortie.cargo.length?`<p>${literal('Sell cargo in the hangar for credits. Recovered gear is ready to fit.')}</p>`:''}
+           ${lost?lossReport(model.loss,html):''}` : ''}
         </div>` : '';
     const title = report ? t(labels[sortie.outcome]) : t('The Drift');
     const mode = state?.settings.friendlyFire?'Rivals':'Crew';
@@ -466,7 +479,7 @@ export class MultiplayerView {
         else if (screen === 'welcome') {
             view = {
                 title: t('Multiplayer'),
-                body: `<div class="match-welcome"><div class="sortie-scene" aria-hidden="true">${hullArt('blade')}${hullArt('talon')}</div><div><p>${literal('Play against bots or with up to three friends on the same Wi-Fi.')}</p>
+                body: `<div class="match-welcome"><div class="sortie-scene" aria-hidden="true">${hullArt('blade')}${hullArt('talon')}</div><div><p>${literal(model.native?'Play against bots or with up to three friends on the same Wi-Fi.':'Fly against bots or invite up to three friends over Wi-Fi or the internet.')}</p>
                     <label class="match-field">${literal('Pilot name')}<input data-match-field="name" maxlength="24" autocomplete="nickname" value="${html(model.name)}"></label>
                     <button class="drift-entry" data-match-action="drift"><strong>${literal('The Drift')}</strong><span>${literal('Salvage raid · 1–4 pilots')} ›</span></button>
                     ${model.native ? nearbyRooms(model) : ''}</div></div>`,
@@ -487,6 +500,10 @@ export class MultiplayerView {
             title: t('Room disconnected'), body: '', footer: back(t('Back to title')),
         };
         else return this.hide();
+        if (screen==='reconnect') {
+            view.title=t('Rejoin flight');
+            view.body=`<aside class="match-rejoin"><b data-rejoin-clock></b> ${model.guestReply?'':literal(model.native?'Find your room on the same Wi-Fi.':model.rejoinRoom?'Reconnect here to keep your pilot.':'Paste a fresh invite here to keep your pilot.')}</aside>`+view.body;
+        }
         const scroll = this.panel.querySelector('.match-scroll')?.scrollTop ?? 0;
         const openDetails = [...this.panel.querySelectorAll('details[open]')].map(item => item.dataset.matchDetails);
         const closeDetails = [...this.panel.querySelectorAll('details:not([open])')].map(item => item.dataset.matchDetails);
@@ -514,6 +531,17 @@ export class MultiplayerView {
             <p class="match-message" role="status">${html(model.status || (model.storageWarning && model.hangar && t('Hangar storage unavailable. Changes last only this session.')) || view.hint || '')}</p>
             <footer class="match-actions">${view.footer}</footer>
         </article>`;
+        clearInterval(this.rejoinTimer);
+        const clock = this.panel.querySelector('[data-rejoin-clock]');
+        if (clock) {
+            const update=()=>{
+                const seconds=Math.max(0,Math.ceil((model.rejoinUntil-Date.now())/1000));
+                clock.textContent=seconds?t('Autopilot · {seconds} s',{seconds}):t('Seat may have expired.');
+                if(!seconds || !clock.isConnected)clearInterval(this.rejoinTimer);
+            };
+            this.rejoinTimer=setInterval(update,1000);
+            update();
+        }
         const qr=this.panel.querySelector('.match-qr');
         if(qr)import('../../../vendor/qrcode.js').then(({default:encode})=>{
             if(!qr.isConnected)return;
@@ -554,6 +582,7 @@ export class MultiplayerView {
     }
 
     hide() {
+        clearInterval(this.rejoinTimer);
         if (this.paintPreview) void syncPaintPreview(this);
         this.panel.classList.add('is-hidden');
         this.panel.dataset.screen = '';

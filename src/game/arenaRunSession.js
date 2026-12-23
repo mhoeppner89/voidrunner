@@ -585,5 +585,5 @@ export const ArenaRunMethods={
    delete r.checkpoint;delete r.checkpointStoredRounds;delete r.checkpointWingmen;writeArenaRun(this.save);this.showRunPreparation();
   }
  },
- loseArenaRun(){const r=this.save.arenaRun;if(!r||r.phase!=='combat')return;this.ui.setObjectiveStrip?.(null);r.phase='lost';r.missiles+=Math.max(0,r.waveMissiles-(this.save.player.missiles??0));delete r.checkpoint;delete r.checkpointStoredRounds;delete r.checkpointWingmen;this.deathTimer=0;this.clearTransientSpace();this.ui.setRunInbound?.(null);recordArenaRun(this.save);writeArenaRun(this.save);this.showRunPreparation();},
+ loseArenaRun(){const r=this.save.arenaRun;if(!r||r.phase!=='combat')return;this.ui.setObjectiveStrip?.(null);r.phase='lost';r.loss=this.lastLoss;r.missiles+=Math.max(0,r.waveMissiles-(this.save.player.missiles??0));delete r.checkpoint;delete r.checkpointStoredRounds;delete r.checkpointWingmen;this.deathTimer=0;this.clearTransientSpace();this.ui.setRunInbound?.(null);recordArenaRun(this.save);writeArenaRun(this.save);this.showRunPreparation();},
 };

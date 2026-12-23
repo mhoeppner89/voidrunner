@@ -8,9 +8,10 @@ import {createMultiplayerServer} from '../../tools/multiplayer/serve.mjs';
 
 const hostProfile = process.env.VR_HOST_PROFILE ?? 'desktop';
 const joinMethod = process.env.VR_JOIN_METHOD ?? 'digits';
+const staticInvite = joinMethod === 'codes' || joinMethod === 'internet';
 const mixedBots = process.env.VR_MIXED_BOTS === '1';
 assert.ok(['desktop', 'iphone'].includes(hostProfile), 'Choose desktop or iphone for VR_HOST_PROFILE.');
-assert.ok(['digits', 'room', 'codes'].includes(joinMethod), 'Choose digits, room or codes for VR_JOIN_METHOD.');
+assert.ok(['digits', 'room', 'codes', 'internet'].includes(joinMethod), 'Choose digits, room, codes or internet for VR_JOIN_METHOD.');
 const guestProfile = hostProfile === 'iphone' ? 'android' : 'iphone';
 const hostName = hostProfile === 'iphone' ? 'iPhone pilot' : 'Desktop pilot';
 const guestName = guestProfile === 'android' ? 'Android pilot' : 'Phone pilot';
@@ -32,13 +33,24 @@ const waitSetting = (page, key, value) => page.waitForFunction(([key, value]) =>
 async function newDevice(name, browser, settings) {
     // The no-service case mocks a failed POST. A controlling worker can hide
     // that request from Playwright's route interception in WebKit.
-    const page = await browser.newPage({...settings, serviceWorkers:joinMethod === 'codes' ? 'block' : 'allow'});
+    const page = await browser.newPage({...settings, serviceWorkers:staticInvite ? 'block' : 'allow'});
     page.setDefaultTimeout(timeout);
     pages.push([name, page]);
-    if (joinMethod === 'codes') {
+    if (staticInvite) {
         // A static host serves the game assets, but has no room endpoint.
         await page.route('**/multiplayer', route => route.fulfill({status:405, contentType:'text/plain', body:'Method not allowed'}));
     }
+    // Exercise the real offer, reply and data channels locally. Record the
+    // requested STUN server without sending a packet to an external service.
+    if (joinMethod === 'internet') await page.addInitScript(() => {
+        window.serversRequested = [];
+        window.RTCPeerConnection = class extends RTCPeerConnection {
+            constructor(config) {
+                window.serversRequested.push(config?.iceServers);
+                super({...config, iceServers:[]});
+            }
+        };
+    });
     page.on('pageerror', error => {
         errors.push(name + ': ' + error.message);
         console.error(name, error.stack);
@@ -148,19 +160,35 @@ try {
     await action(host, 'host').click();
     await screen(host, 'lobby').waitFor();
     assert.ok(await action(host, 'start').isDisabled());
-    if (joinMethod === 'codes') {
-        await host.getByText('Use invite codes to connect on this site.', {exact:true}).waitFor();
-        await host.locator('details[data-match-details="manual"] > summary').click();
-        await action(host, 'make-invite').click();
-        const invite = await host.locator('[data-match-copy="invite"]').inputValue();
-        assert.match(invite, /^VR1\./);
-        await guest.goto(gameUrl);
-        await guest.locator('[data-ui-command="multiplayer"]').click();
-        await action(guest, 'show-join').click();
-        await field(guest, 'name').fill(guestName);
-        await field(guest, 'invite').fill(invite);
+    if (staticInvite) {
+        await host.getByText('Invite a friend with a private link or a pair of codes.', {exact:true}).waitFor();
+        if (joinMethod === 'internet') {
+            await host.locator('details[data-match-details="internet"] > summary').click();
+            await action(host, 'make-internet').click();
+            const link = await host.locator('[data-match-copy="invite"]').inputValue();
+            assert.ok(link.startsWith(gameUrl+'#invite=VR1.'));
+            await guest.goto(link);
+            await screen(guest, 'join').waitFor();
+            assert.equal(guest.url(),gameUrl);
+            assert.deepEqual(await guest.evaluate(()=>window.serversRequested),[]);
+            assert.match(await guest.locator('.internet-note').innerText(),/Google STUN/);
+            await field(guest, 'name').fill(guestName);
+            await guest.screenshot({path:out+'/invite.jpg',scale:'css'});
+        } else {
+            await host.locator('details[data-match-details="manual"] > summary').click();
+            await action(host, 'make-invite').click();
+            const invite = await host.locator('[data-match-copy="invite"]').inputValue();
+            assert.match(invite, /^VR1\./);
+            await guest.goto(gameUrl);
+            await guest.locator('[data-ui-command="multiplayer"]').click();
+            await action(guest, 'show-join').click();
+            await field(guest, 'name').fill(guestName);
+            await field(guest, 'invite').fill(invite);
+        }
         await action(guest, 'join-code').click();
         const reply = await guest.locator('[data-match-copy="reply"]').inputValue();
+        if (joinMethod === 'internet') for (const page of [host,guest])
+            assert.deepEqual(await page.evaluate(()=>window.serversRequested),[[{urls:'stun:stun.l.google.com:19302'}]]);
         assert.match(reply, /^VR1\./);
         await field(host, 'reply').fill(reply);
         await action(host, 'accept-reply').click();
@@ -390,6 +418,7 @@ try {
     assert.equal(Number(await guestRow.locator('td').last().innerText()), expectedScore);
     const bank = host.locator('.match-bank > b');
     assert.equal(Number((await bank.innerText()).replace(/\D/g, '')), 1000);
+    assert.match(await host.locator('.impact-report').innerText(),/Last 8 s/);
     await host.screenshot({path:out + '/' + hostProfile + '-refit.png'});
     const weapons = host.locator('details[data-match-details="gear-gun"]');
     await weapons.locator('summary').click();
@@ -406,10 +435,11 @@ try {
     assert.ok(await pilotDistance() >= 650, 'The relaunch stays outside immediate range of the killer');
     console.log('Guest fire killed the host. Score, 1,000 credits, hull purchase and relaunch passed.');
 
-    if (mixedBots && joinMethod !== 'codes') {
+    if (mixedBots && !staticInvite) {
         const seat = await guest.evaluate(() => {
             const c = __VOID_PRIVATEER__.getRuntime().arena.multiplayer.controller;
             c.link.disconnect('host', 'Lost Wi-Fi');
+            if(!document.querySelector('[data-rejoin-clock]')?.textContent.includes('Autopilot')) throw Error('Missing seat countdown');
             return c.localId;
         });
         await guest.waitForFunction(id => {

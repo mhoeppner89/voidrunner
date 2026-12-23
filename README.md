@@ -1,6 +1,6 @@
 # Wild Wild Space
 
-A browser spaceflight game with career missions, equipment loot, Arena Run and spectator battles. The current release is **0.8.2uk**.
+A browser spaceflight game with career missions, equipment loot, Arena Run and spectator battles. The current release is **0.8.2um**.
 
 On first launch the game follows your browser’s language preferences. You can switch between English and German on the title screen, even before rotating your phone. The first touchscreen flight briefly labels the stick, throttle and target monitor.
 
@@ -13,6 +13,10 @@ Flight, hangar views and menu portraits share the same stepped hull lighting. Ar
 At Helix, Azure and Rookhaven, check the bar for personal calls. Some callers leave things out until you ask. On the board, look for the story title in gold. A lead in flight can open another choice later. Visit the bar again to find out what happened.
 
 The twin-engine ship on the title screen is the **Iris TX-4S Ring Scout**. Buy it at Meridian Prime or Nacre Station for 210,000 cr. It shares Mercury’s cockpit and trades a gun and some armour for speed and cargo space.
+
+In combat, cyan hits confirm shield damage and gold hits confirm hull damage. Watch the target monitor for the Barrage’s flak countdown and Heimdall’s lance countdown. A **BREAK** cue tells you when to turn. After an emergency tow, an Arena defeat or a multiplayer loss, check the last few seconds of damage and the suggested evasive manoeuvre.
+
+In Spectator, tap a ship’s name to follow it. Tap it again or use **◎** to return to the fleet. After the battle, compare survivors and kills or restart with the same fleets.
 
 Every Arena level has its own battleground. Open the wave name during preparation to preview the terrain and read the flight tip. Follow the amber and blue approach lights toward the transfer wheel above Vesper, dodge ambushes in Redwake Belt, fight through a shattered carrier and meet the final fleet over the rim of Shardbelt. On close approach, sunlight picks out crater walls and ice faults, moving clouds cast shadows across coastlines and the rings resolve into drifting fragments. On the night side, follow city streets on Meridian Prime, haul roads on Vesper and chains of mining camps along Boreal’s ice fractures.
 
@@ -208,9 +212,15 @@ Within 260 km of a blue gate, press **J** or tap **POWER**. Only one gate can ch
 
 Your hangar lives on this device, separate from Career and Arena. Sell cargo, fit recovered equipment or buy a ship. Only the Hestia hull is insured. Destruction, abandoning a raid and missing the last gate cost you your deployed ship, fitted upgrades and unbanked cargo. Stored gear stays safe. The host decides recoveries and exits. As in other local modes, play with people you trust. There is no account service to verify local inventory.
 
-### LAN multiplayer
+The raid report lists cargo, its value, the ship and any fitted upgrades you kept or lost. Extracted cargo goes to your hangar. Sell it there for credits. Recovered equipment can be fitted immediately.
 
-Connect everyone to the same Wi-Fi. Choose **Multiplayer → Host room** and keep the host's game in the foreground during the match. The host taps the arena picture to choose a battleground. Tap the mode to cycle between Free-for-all, Team deathmatch and Black Box. Both team modes offer friendly fire. Deathmatches last five or ten minutes. Tap a bot’s name below the roster to add it, then use its row to change difficulty or team. Hyperdrive is disabled.
+### Multiplayer
+
+**Private internet games between browsers.** Open the published game and choose **Multiplayer → Host room → Invite over the internet → Create private link**. Send the link privately to one friend. They open it, choose **Connect** and send back the reply code. Paste that code in the original lobby and choose **Connect pilot** within five minutes. Repeat for each friend.
+
+Both browsers use Google STUN for these invitations and share network addresses to make a direct WebRTC connection. The game has no relay server. Some networks block direct connections. A link pointing to localhost or a private LAN address only works where that address is reachable.
+
+**Local play.** Connect everyone to the same Wi-Fi. Choose **Multiplayer → Host room** and keep the host's game in the foreground during the match. The host taps the arena picture to choose a battleground. Tap the mode to cycle between Free-for-all, Team deathmatch and Black Box. Both team modes offer friendly fire. Deathmatches last five or ten minutes. Tap a bot’s name below the roster to add it, then use its row to change difficulty or team. Hyperdrive is disabled.
 
 An app host can play with up to three guests in any mix of apps and browsers. Guests with the app use **Multiplayer → Find rooms**. For each browser guest, follow these steps.
 
@@ -241,7 +251,7 @@ npm run host:multiplayer
 
 Open the printed Wi-Fi address on every device. The host's lobby shows a four-digit room code; guests choose **Multiplayer → Join** and type it, or open the room link. The helper serves the game and exchanges connection details. The device that selected **Host room** runs the match. Both setup flows use direct WebRTC connections for the fight. Use a Wi-Fi network that lets connected devices reach each other. To serve the helper over HTTPS, supply `TLS_CERT` and `TLS_KEY` or run it behind a same-origin HTTPS reverse proxy.
 
-With the helper, guests can also scan the room QR code. Use Share where the browser supports it. If a guest loses the connection during play, autopilot can take over for up to 60 seconds. Keep the same game open. Helper guests try to reconnect automatically. App guests can find the room again. For manual codes, the host opens the scoreboard to create another invitation. The host must stay connected.
+With the helper, guests can also scan the room QR code. Use Share where the browser supports it. If a guest loses the connection during play, autopilot can take over for up to 60 seconds. Keep the same game open. Helper guests try to reconnect automatically. App guests can find the room again. For codes or private links, the host opens the scoreboard and creates a fresh invitation. Paste it in the reconnect screen of the original guest tab while the autopilot timer is running. The host must stay connected.
 
 Combat losses pay 1,000 credits. Crashing without recent enemy damage earns nothing. The refit screen shows the cause of the loss, affordable equipment suggestions and the full workshop. You can relaunch immediately. Purchases, credits and combat points last for the round. Choose **Rematch** to fly again with the original loadouts. A check mark appears beside each pilot who votes. The next round starts when all connected human pilots agree and the room still has enough pilots.
 

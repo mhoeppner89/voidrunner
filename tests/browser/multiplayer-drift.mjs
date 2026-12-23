@@ -1,5 +1,6 @@
 // Run against the multiplayer helper with VR_BASE_URL set. Use the actual RTC
-// channels and isolated saves. Only loot and ship positions are staged.
+// channels and isolated saves. Stage the cargo, a fitted module and the final impact.
+import {mkdir} from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import { chromium, devices } from 'playwright';
 
@@ -36,6 +37,9 @@ try {
     await click(host,'drift-host');
     const code=await host.locator('[data-match-room-code]').textContent();
     const guest=await pilot('Paul',true);
+    await guest.evaluate(()=>localStorage.setItem('voidrunner.drift.hangar.v1',JSON.stringify({
+        credits:300,shipId:'wayfarer',items:{'capacitor-bank':1},gear:{utility:'capacitor-bank'}
+    })));
     await click(guest,'show-join');
     await guest.locator('[data-match-field=invite]').fill(code);
     await click(guest,'join-code');
@@ -59,7 +63,8 @@ try {
         const gate=w.match.sector.gates[0];
         self.place=(actor,d)=>{actor.position=gate.position.map((p,i)=>p+gate.axis[i]*d);actor.velocity.fill(0);actor.throttle=0};
         h.position=[...w.match.sector.loot.find(l=>l.item==='blackbox').position];
-        w.drift.step([h]);
+        g.position=[...w.match.sector.loot.find(l=>l.item==='core').position];
+        w.drift.step([h,g]);
         place(h,65);
         place(g,210);
     });
@@ -76,13 +81,23 @@ try {
         const w=matchAuthority.world, step=w.step.bind(w);
         w.step=()=>{
             step();
-            w.recordDeath(w.match.connectedHumans()[1].id,'bot:brick');
+            w.collisionDamage(w.match.connectedHumans()[1].actor,10000,undefined,w.session.save.world.time);
             w.step=step;
         };
     });
     await Promise.all([screen(host,'ended'),screen(guest,'ended')]);
     assert.equal((await store(guest)).pending,null);
     assert.equal((await store(host)).cargo.blackbox,1);
+    assert.match(await host.locator('.drift-manifest').innerText(),/Salvage value/);
+    const losses=await guest.locator('.drift-manifest').innerText();
+    assert.match(losses,/Insured hull returned/);
+    assert.match(losses,/Reactor Core/);
+    assert.match(losses,/Gear lost/);
+    assert.match(losses,/Collision/);
+    assert.deepEqual((await store(guest)).items,{});
+    await mkdir('output/multiplayer',{recursive:true});
+    for (const [page,label] of [[host,'returned'],[guest,'lost']])
+        await page.screenshot({path:'output/multiplayer/drift-'+label+'.jpg',quality:94});
     await click(host,'rematch');
     await Promise.all([screen(host,'lobby'),screen(guest,'lobby')]);
     assert.deepEqual(errors,[]);

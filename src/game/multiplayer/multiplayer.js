@@ -11,7 +11,7 @@ import { MatchFlight } from './matchFlight.js';
 import { MultiplayerView, matchClock } from './multiplayerView.js';
 
 import { MotionReader, MotionWriter } from './motion.js';
-import { newToken } from './peerSignal.js';
+import { internetOffer, inviteLink, newToken } from './peerSignal.js';
 import { abandonDrift, driftLoadout, driftTrade, launchDrift, loadDriftHangar, saveDriftHangar, settleDrift } from './driftHangar.js';
 export const PROTOCOL = 5;
 const HOST = 'host';
@@ -49,7 +49,10 @@ export class Multiplayer {
     open(fromInvite) {
         if (this.link || this.authority) return;
         this.roomToken = !this.native && fromInvite ? roomTokenFromUrl() : undefined;
-        this.screen = this.roomToken ? 'join' : 'welcome';
+        this.joinCode = !this.native && fromInvite && internetOffer(location.href) ? location.href : '';
+        this.prefilledInvite = !!this.joinCode;
+        if (this.joinCode) history.replaceState(null, '', location.pathname + location.search);
+        this.screen = this.roomToken || this.joinCode ? 'join' : 'welcome';
         this.status = '';
         this.render();
     }
@@ -136,7 +139,11 @@ export class Multiplayer {
 
     async act(action, args = {}) {
         if (action === 'field') {
-            if (args.key === 'invite') this.joinCode = args.value;
+            if (args.key === 'invite') {
+                this.joinCode = args.value;
+                const note = this.view.panel.querySelector('.internet-note');
+                if (note) note.hidden = !internetOffer(this.joinCode.trim());
+            }
             else if (args.key === 'name') this.name = args.value;
             else if (args.key === 'reply') this.reply = args.value;
             return;
@@ -212,6 +219,7 @@ export class Multiplayer {
             }
         }
         if (action === 'show-join') {
+            this.prefilledInvite = false;
             this.screen = 'join';
             this.status = '';
             return this.render();
@@ -236,8 +244,8 @@ export class Multiplayer {
         }
         if(action.startsWith('share-')){
             const key=action.slice(6);
-            const value=key==='room'?this.roomUrl:key==='invite'?this.invite:this.guestReply;
-            try{await navigator.share(key==='room'?{url:value}:{text:value});}
+            const value=key==='room'?this.roomUrl:key==='invite'?this.inviteUrl||this.invite:this.guestReply;
+            try{await navigator.share(key==='room'||key==='invite'&&this.inviteUrl?{url:value}:{text:value});}
             catch(err){if(err.name!=='AbortError')this.status=t('Select and copy the code.');}
             return this.render();
         }
@@ -277,19 +285,26 @@ export class Multiplayer {
             if (action === 'host') this.hostRoom();
             if (action === 'solo-bots') this.hostRoom(true);
             if (action === 'join-code') await this.joinRoom();
-            if (action === 'make-invite' && this.link) {
-                const invite = await this.link.createInvite();
+            if ((action === 'make-invite' || action === 'make-internet' && !this.native) && this.link) {
+                const internet = action === 'make-internet';
+                this.status = t('Preparing invite…');
+                this.render();
+                const invite = await this.link.createInvite(internet);
                 if (this.busy !== task) return;
-                if ((this.state.phase === 'lobby' && this.state.players.length < 4) || this.state.players.some(p=>p.away)) this.invite = invite;
+                if ((this.state.phase === 'lobby' && this.state.players.length < 4) || this.state.players.some(p=>p.away)) {
+                    this.status = '';
+                    this.invite = invite;
+                    this.inviteUrl = internet ? inviteLink(invite) : '';
+                }
                 else await this.link.cancelInvite(invite);
             }
             if ((action === 'accept-reply' || action === 'cancel-invite') && this.link) {
                 if (action === 'accept-reply') await this.link.acceptReply(this.reply.trim());
                 else await this.link.cancelInvite(this.invite);
-                if (this.busy === task) this.invite = this.reply = '';
+                if (this.busy === task) this.invite = this.inviteUrl = this.reply = '';
             }
         } catch (error) {
-            if (this.busy === task) this.status = error.message;
+            if (this.busy === task) this.status = t(error.message);
         } finally {
             if (this.busy === task) {
                 this.busy = undefined;
@@ -333,7 +348,7 @@ export class Multiplayer {
                         if (this.screen === 'lobby') void this.openRoomLink(link);
                         return;
                     }
-                    this.status = error.message;
+                    this.status = t(error.message);
                     this.render();
                 }
             },
@@ -366,13 +381,14 @@ export class Multiplayer {
             if (this.screen === 'lobby') this.render();
         }).catch(() => {
             if (this.link !== link || this.screen !== 'lobby') return;
-            this.status = t('Use invite codes to connect on this site.');
+            this.status = t('Invite a friend with a private link or a pair of codes.');
             this.render();
         });
     }
 
     async joinRoom() {
         const value = this.joinCode.trim();
+        const offer = !this.native && internetOffer(value);
         const room = this.roomToken ?? roomCodeFrom(value) ?? roomTokenFromUrl(value);
         if (!room && !value) throw new Error(t('Enter the room code, a room link or an invite code.'));
         if (!room && /^[0-9\s]+$/.test(value)) throw new Error(t('Room codes have four digits.'));
@@ -382,10 +398,10 @@ export class Multiplayer {
         this.render();
         try {
             // Keep pasted links intact so reconnect can parse them again.
-            this.rejoinRoom = room ? this.roomToken ?? value : undefined;
+            this.rejoinRoom = this.roomToken ? location.href : room ? value : undefined;
             if (room) await link.joinRoom(room);
             else {
-                const reply = await link.acceptInvite(value);
+                const reply = await link.acceptInvite(offer || value, !!offer);
                 if (this.link !== link) return;
                 this.guestReply = reply;
                 this.status = '';
@@ -486,6 +502,7 @@ export class Multiplayer {
         } else if (message.type === 'assign') {
             this.localId = message.id;
             this.seat=message.seat;
+            this.rejoinUntil=undefined;
             this.guestReply='';
             this.busy=undefined;
             this.status = '';
@@ -536,7 +553,7 @@ export class Multiplayer {
             const accepting = (state.phase==='lobby' && state.players.length<4) || state.players.some(p=>p.away);
             if (!accepting && this.invite) {
                 void this.link?.cancelInvite(this.invite);
-                this.invite = this.reply = '';
+                this.invite = this.inviteUrl = this.reply = '';
             }
             if (this.native && this.link) {
                 if (!this.state) this.link.host(state.players[0].name);
@@ -725,7 +742,7 @@ export class Multiplayer {
     disconnected(id, reason, invite) {
         if (this.host) {
             // Only a pending offer can expire. A departing pilot must not clear a newer invite.
-            if (invite && this.invite === invite) this.invite = this.reply = '';
+            if (invite && this.invite === invite) this.invite = this.inviteUrl = this.reply = '';
             id=this.pilotId(id);
             const seat=this.seats?.get(id);
             if(this.live && seat?.peer && this.state.phase==='playing'){
@@ -736,17 +753,29 @@ export class Multiplayer {
             this.seats?.delete(id);
             this.authority?.send({type:'disconnect', id});
             if (!this.state?.players.some(pilot => pilot.id === id) && this.screen === 'lobby' && reason !== 'Invite cancelled.') {
-                this.status = reason;
+                this.status = t(reason);
                 this.render();
             }
         } else {
+            if(this.screen==='reconnect' && this.seat && this.state?.phase==='playing'){
+                this.closeLink();
+                this.guestReply='';
+                this.busy=undefined;
+                this.status=t(reason || 'The room is unavailable.');
+                if(this.native)this.makeLink('guest').browse();
+                this.render();
+                return;
+            }
             if(this.live && this.seat && this.state?.phase==='playing'){
                 this.closeLink();
                 this.live=false;
                 this.screen='reconnect';
+                this.rejoinUntil=Date.now()+60000;
                 this.guestReply='';
+                this.prefilledInvite=false;
+                this.roomToken=undefined;
                 this.joinCode=this.rejoinRoom??'';
-                this.status=t('Autopilot has your ship for up to 60 seconds.');
+                this.status='';
                 this.render();
                 if(this.rejoinRoom && !this.native)void this.act('join-code');
                 if(this.native){this.joiningNearby=undefined;this.makeLink('guest').browse();}
@@ -754,12 +783,13 @@ export class Multiplayer {
             }
             this.leave();
             this.screen = 'disconnected';
-            this.status = reason || t('The host left the room.');
+            this.status = t(reason || 'The host left the room.');
             this.render();
         }
     }
 
     clearFlight() {
+        this.loss = this.lossAt = undefined;
         clearTimeout(this.loadTimeout);
         clearTimeout(this.refitTimer);
         this.flight?.signals?.dispose();
@@ -788,7 +818,7 @@ export class Multiplayer {
         Object.assign(this, {
             paintBay: undefined, state: undefined, shop: undefined, host: false, localId: undefined,
             localOnly: false, launchAfterLoadout: false,
-            status: '', screen: '', invite: '', reply: '', roomUrl: '', roomCode: '', roomToken: undefined, guestReply: '', busy: undefined,
+            status: '', screen: '', invite: '', inviteUrl:'', rejoinUntil:undefined, reply: '', roomUrl: '', roomCode: '', roomToken: undefined, guestReply: '', busy: undefined,
             nativeRooms: [], nativeHosting: false, joiningNearby: undefined,
         });
         if (roomTokenFromUrl()) history.replaceState(null, '', location.pathname + location.search);

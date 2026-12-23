@@ -150,6 +150,12 @@ try {
             assert.equal(await page.locator('.map-scenery[title="Passage charted"]').count(), 2);
             assert.equal(await page.locator('[data-map-target-id^="kestrel-gap:distress-relay"]').count(), 0);
             assert.equal(await page.locator('.map-node[data-map-target-id="kestrel-gap--siltbank-point"]').count(), 1);
+            await page.locator('#map-galaxy-tab').click();
+            const passage = page.locator('#map-galaxy-view .new-passage');
+            assert.equal(await passage.getAttribute('data-route-id'), 'siltbank--kestrel-gap');
+            await capture('new-route');
+            await page.evaluate(()=>__VOID_PRIVATEER__.getRuntime().ui.hideMap());
+            assert.equal(await page.evaluate(()=>__VOID_PRIVATEER__.getRuntime().ui.newPassageId),undefined);
             assert.deepEqual(errors, []);
             console.log(profile, 'verified rumour, scan range, first fix and charted passage');
             await page.context().close();

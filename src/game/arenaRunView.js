@@ -1,3 +1,4 @@
+import {lossReport} from './combatFeedback.js';
 // Arena Run preparation screens: hull and wingman picks, reward draws, the
 // ready-room loadout and fitting, and the result. Pure markup from the save;
 // GameUI.showArenaRun mounts it and the shared click handler reads the
@@ -43,8 +44,9 @@ export function renderArenaRun(ui,save){
  const artPlate=(id,big=true)=>`<span class="run-art-plate${big?'':' is-small'}" ${paint(id)}>${icon(id)}<i class="run-tier">${ROMAN[item(id)?.tier??1]??''}</i></span>`;
  const ratingBadge=(id,against)=>{
   const d=item(id);if(!d)return '';
-  const value=equipmentRating(d),base=equipmentBaseId(id),compare=against!==undefined?against:fittedRating[base],up=compare!=null&&compare!==Infinity&&value>compare;
-  return `<span class="run-rating${up?' is-up':''}" title="${esc(t('Rating')+(up?' · '+t('Upgrade'):''))}"><small>${esc(t('Rating'))}</small><b>${up?'▲':''}${value}</b></span>`;
+  const value=equipmentRating(d),base=equipmentBaseId(id),compare=against!==undefined?against:fittedRating[base];
+  const delta=Number.isFinite(compare)?value-compare:0,up=delta>0;
+  return `<span class="run-rating${up?' is-up':''}" title="${esc(t('Rating')+(up?' · '+t('Upgrade'):''))}"><small>${esc(t('Rating'))}</small><b>${value}</b>${delta?`<em class="${up?'up':'down'}">${up?'+':'−'}${Math.abs(delta)}</em>`:''}</span>`;
  };
  // What the grade itself and each roll do, then the legendary trait.
  const modifierRows=id=>{
@@ -120,7 +122,7 @@ export function renderArenaRun(ui,save){
   const finalWave=wave??RUN_WAVES.at(-1),site=arenaSite(finalWave.site);
   body=`<div class="run-result ${won?'is-won':'is-lost'}" style="background-image:linear-gradient(90deg,#020a1852,#031023eb 58%,#030f21),url('./art/dock/arenas/${esc(finalWave.site)}.webp')">
    <figure><img src="./art/dock/hulls/${esc(p.shipId)}.webp" alt=""><figcaption>${esc(SHIPS[p.shipId].name)} · ${esc(t(site.name))}</figcaption></figure>
-   <div class="run-tally"><small>${esc(t(won?'Run complete':'Run ended'))}</small><b class="run-score">${num(runScore(r))}</b><span class="run-score-label">${esc(t('Score'))}</span><dl class="run-result-stats"><div><dt>${esc(t('Waves cleared'))}</dt><dd>${r.cleared}/${r.totalWaves??RUN_WAVES.length}</dd></div><div><dt>${esc(t('Damage dealt'))}</dt><dd>${num(Math.round(r.dealt??0))}</dd></div></dl></div></div>`;
+   <div class="run-tally"><small>${esc(t(won?'Run complete':'Run ended'))}</small><b class="run-score">${num(runScore(r))}</b><span class="run-score-label">${esc(t('Score'))}</span><dl class="run-result-stats"><div><dt>${esc(t('Waves cleared'))}</dt><dd>${r.cleared}/${r.totalWaves??RUN_WAVES.length}</dd></div><div><dt>${esc(t('Damage dealt'))}</dt><dd>${num(Math.round(r.dealt??0))}</dd></div></dl>${won?'':lossReport(r.loss,esc)}</div></div>`;
   footer=`${leave}<span class="run-spacer"></span>${key('sx-btn-primary',esc(t('New run')),'data-ui-command="new-arena-run"')}`;
  }else if(pending){
   const stage=DECISION_STAGES[r.wave],isHull=stage.type==='hull';
@@ -180,9 +182,12 @@ export function renderArenaRun(ui,save){
   }
   footer=`${leave}<span class="run-spacer"></span><button type="button" class="sx-btn sx-btn-secondary" data-ui-command="run-fit-toggle" aria-pressed="${Boolean(ui.runFitOpen)}">${esc(ui.runFitOpen?t('BACK'):t('Fitting'))}</button><button type="button" class="sx-btn sx-btn-primary primary" data-ui-command="run-launch">${esc(t('LAUNCH'))}</button>`;
  }
+ const previous=r.wave>0?RUN_WAVES[r.wave-1]?.objective:null;
+ const forfeited=!done && r.rewardForfeited && previous
+  ? `<p class="run-notice run-forfeit" role="status"><b>${esc(t(previous.failed??'Failed'))}</b> · ${esc(t('No equipment draw this wave. Your run continues.'))}</p>`:'';
  const step=done?'':pending?t(DECISION_STAGES[r.wave].type==='hull'?'HULL CHOICE':'WINGMAN CHOICE'):!r.rewardChosen?t(r.wave===0&&r.openingPicks===0?'WEAPONS · 1/2':r.wave===0&&r.openingPicks===1?'EQUIPMENT · 2/2':'EQUIPMENT CHOICE'):ui.runFitOpen?t('Fitting'):t('READY TO LAUNCH');
  const count=done?r.cleared:r.wave+1,total=r.totalWaves??RUN_WAVES.length,health=stats.hull>0?Math.max(0,Math.min(100,p.hull/stats.hull*100)):0;
  const header=`<header class="run-head"><div class="run-title"><h2>${esc(t('Arena Run'))}</h2><b class="run-wave" title="${esc(t('Waves cleared'))}: ${r.cleared}">${String(count).padStart(2,'0')}<small>/${total}</small></b>${r.hard?`<span class="run-hard">${esc(t('HARD'))}</span>`:''}</div>${done?'':`<div class="run-stage"><b>${esc(step)}</b><details class="run-next"><summary>${esc(t(wave.name))} · ${esc(t(site.name))}</summary>${next}</details></div>`}<span class="run-ship-status"><span>${esc(SHIPS[p.shipId].name)}</span><span class="run-health${health<35?' is-low':''}" role="progressbar" aria-valuemin="0" aria-valuemax="${stats.hull}" aria-valuenow="${Math.max(0,p.hull)}" aria-label="${esc(t('HULL'))}" title="${esc(t('HULL'))} ${Math.round(health)}%"><i style="width:${health.toFixed(1)}%"></i></span></span></header>`;
  const progress=done?'':`<div class="run-progress" role="progressbar" aria-label="${esc(t('Waves cleared'))}" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${r.cleared}">${Array.from({length:total},(_,i)=>`<i class="${i<r.cleared?'is-cleared':i===r.wave?'is-current':''}${DECISION_STAGES[i]?' is-decision':''}"></i>`).join('')}</div>`;
- return `<div class="modal-card run-card" data-run-view="${view}">${header}${progress}<div class="run-scroll">${ui.runFitNotice?`<p class="run-notice" role="status">${esc(ui.runFitNotice)}</p>`:''}${body}</div><footer class="run-actions">${footer}</footer></div>`;
+ return `<div class="modal-card run-card" data-run-view="${view}">${header}${progress}<div class="run-scroll">${forfeited}${ui.runFitNotice?`<p class="run-notice" role="status">${esc(ui.runFitNotice)}</p>`:''}${body}</div><footer class="run-actions">${footer}</footer></div>`;
 }

@@ -56,18 +56,21 @@ export class PeerLink {
         if (this.role !== role) throw Error('This action belongs to the ' + role + '.');
     }
 
-    addPeer(id, signalId) {
+    addPeer(id, signalId, internet = false) {
         if (this.life.signal.aborted) throw Error('This lobby has closed.');
         if (this.peers.has(id)) throw Error('This connection already exists.');
         if (this.peers.size >= (this.role === 'host' ? MAX_GUESTS : 1))
             throw Error(this.role === 'host' ? 'All three guest seats are reserved.' : 'Leave the current connection before joining another.');
-        const pc = new RTCPeerConnection(this.rtcConfig);
+        // Explicit internet invitations only. LAN, native and room-service
+        // sessions do not contact a public STUN server.
+        const config = internet ? {...this.rtcConfig, iceServers:[{urls:'stun:stun.l.google.com:19302'}]} : this.rtcConfig;
+        const pc = new RTCPeerConnection(config);
         // Both sides create stream 0. Either can make the offer and no in-band
         // channel announcement can arrive ahead of the guest's game handlers.
         let channel;
         try { channel = pc.createDataChannel('voidrunner-1', {negotiated:true, id:0, ordered:true}); }
         catch (error) { pc.close(); throw error; }
-        const peer = {pc, channel, id, signalId, open:false, grace:0, partial:''};
+        const peer = {pc, channel, internet, id, signalId, open:false, grace:0, partial:''};
         // Never fragment across unreliable packets. Opening states, fittings,
         // purchases, bolt births and hits always use the ordered channel.
         try {
@@ -98,15 +101,15 @@ export class PeerLink {
         channel.onerror = () => lost('The game connection failed.');
         pc.oniceconnectionstatechange = () => {
             clearTimeout(peer.grace);
-            if (['failed','closed'].includes(pc.iceConnectionState)) lost('The direct connection failed. Check that both pilots are on the same Wi-Fi.');
+            if (['failed','closed'].includes(pc.iceConnectionState)) lost(internet ? 'No direct route. Try another network or play on the same Wi-Fi.' : 'The direct connection failed. Check that both pilots are on the same Wi-Fi.');
             else if (pc.iceConnectionState === 'disconnected')
-                peer.grace = setTimeout(() => lost('Peer lost the Wi-Fi connection.'), 8000);
+                peer.grace = setTimeout(() => lost(internet ? 'Peer lost the connection.' : 'Peer lost the Wi-Fi connection.'), 8000);
         };
         return peer;
     }
 
-    async makeOffer(id, signalId) {
-        const peer = this.addPeer(id, signalId);
+    async makeOffer(id, signalId, internet) {
+        const peer = this.addPeer(id, signalId, internet);
         try {
             const code = await packSignal(signalId, await collectIce(peer.pc, 'offer'));
             if (this.peers.get(id) !== peer) throw Error('Connection cancelled.');
@@ -115,8 +118,8 @@ export class PeerLink {
         } catch (error) { this.disconnect(id, error.message); throw error; }
     }
 
-    async makeAnswer(id, offer) {
-        const peer = this.addPeer(id, offer.id);
+    async makeAnswer(id, offer, internet) {
+        const peer = this.addPeer(id, offer.id, internet);
         try {
             await peer.pc.setRemoteDescription(offer.description);
             return await packSignal(offer.id, await collectIce(peer.pc, 'answer'));
@@ -131,14 +134,14 @@ export class PeerLink {
         peer.invite = undefined;
         if (!peer.open) {
             clearTimeout(peer.deadline);
-            peer.deadline = setTimeout(() => this.disconnect(id, 'The direct connection timed out. Check the Wi-Fi network.'), 30_000);
+            peer.deadline = setTimeout(() => this.disconnect(id, peer.internet ? 'No direct route. Try another network or play on the same Wi-Fi.' : 'The direct connection timed out. Check the Wi-Fi network.'), 30_000);
         }
     }
 
-    async createInvite() {
+    async createInvite(internet = false) {
         this.requireRole('host');
         const id = newToken();
-        return this.makeOffer(id, id);
+        return this.makeOffer(id, id, internet);
     }
 
     async cancelInvite(code) {
@@ -147,9 +150,9 @@ export class PeerLink {
         if (this.peers.get(id)?.pc.signalingState === 'have-local-offer') this.disconnect(id, 'Invite cancelled.');
     }
 
-    async acceptInvite(code) {
+    async acceptInvite(code, internet = false) {
         this.requireRole('guest');
-        return this.makeAnswer('host', await unpackSignal(code, 'offer'));
+        return this.makeAnswer('host', await unpackSignal(code, 'offer'), internet);
     }
 
     async acceptReply(code) {

@@ -1,3 +1,4 @@
+import {confirmImpact, recordImpact, shieldCollapse} from '../combatFeedback.js';
 import { matchPaint } from './matchPaint.js';
 import { DriftFlight } from './driftFlight.js';
 import { FlightSignals, LocalTurn } from './flightSignals.js';
@@ -119,6 +120,8 @@ export class MatchFlight {
                 Object.assign(player, fitting.player);
                 player.shipPaints = { [me.shipId]: this.liveries.get(me.id) ?? 'original' };
                 this.fittingLife = me.life;
+                this.controller.loss = session.impactLog = undefined;
+                session.shieldBreakFeedbackAt = session.targetShieldFeedbackAt = undefined;
                 this.guns = mountedGunEntries(player);
                 this.predicted = undefined;
                 this.nextCue = 0;
@@ -347,22 +350,30 @@ export class MatchFlight {
                 if(!session.ships.some(s=>s.id===event.targetId) && event.targetId!==this.controller.localId)
                     session.renderer.spawnImpact(event.position, 0xffc36a, Boolean(LAUNCHERS[event.weaponId]));
             } else if (event.type === 'hit' && event.targetId === this.controller.localId) {
-                if(event.hull)session.cockpitHullHit(event.hull,event.position);
-                if(event.shield)session.cockpitFlash('shield',event.position,event.shield);
+                const from = session.ships.find(a=>a.id===event.ownerId)?.position;
+                if(event.hull)session.cockpitHullHit(event.hull,event.position,from);
+                if(event.shield)session.cockpitFlash('shield',from??event.position,event.shield);
                 if(event.disrupted)session.setOwnMonitorStatus(t('WEAPONS DISRUPTED'),1500);
-                session.kickCamera((event.shield + event.hull - 6) / 34);
-                session.audio.play(event.hull > 0 ? 'hit' : 'shield', .8);
+                const amount = event.shield + event.hull;
+                session.kickCamera((amount - 6) / 34);
+                const collapsed = event.collapsed && shieldCollapse(session,true);
+                if (collapsed) session.audio.playCockpit('shieldBreak',1);
+                if (!collapsed || event.hull) session.audio.playCockpit(event.hull ? 'hit' : 'shield',.85);
+                const beam=weapon?.kind==='beam';
+                if(beam || amount>1.5)session.haptics?.pulse(beam?40:Math.min(160,45+amount*2),event.hull ? .65 : .3,.5,beam?1:2,beam?0:Math.min(90,18+amount*2));
+                const cause = event.collision ? 'collision' : LAUNCHERS[event.weaponId] ? 'missile strike' : 'weapons fire';
+                const loss = recordImpact(session,event.shield,event.hull,cause,weapon,event.ownerId,event.killed);
+                if (loss) {
+                    loss.attacker = this.controller.state.players.find(p=>p.id===event.ownerId)?.name ?? loss.attacker;
+                    this.controller.loss = loss;
+                }
             }else if(event.type==='hit'){
                 const victim=session.ships.find(a=>a.id===event.targetId);
                 const origin=own?session.save.player.position:session.ships.find(a=>a.id===event.ownerId)?.position;
                 if(victim && weapon)session.renderer.weaponImpact(victim,hullExtents(victim),event.position,origin,weapon,weapon.tint??0xffbd63,!!LAUNCHERS[event.weaponId]);
-                const now=session.save.world.time;
-                if(own && now>=(session.nextHitTick??0)){
-                    session.hitTick=event.hull?'hull':'shield';
-                    session.hitTickUntil=now+.12;
-                    session.nextHitTick=now+.24;
-                    session.audio.playCockpit?.(event.hull?'confirmHull':'confirmShield');
-                }
+                if (own && event.collapsed && !event.killed && event.targetId === session.save.player.currentTargetId)
+                    shieldCollapse(session,false);
+                if (own && !event.collision) confirmImpact(session,event.hull,weapon);
             }
         }
     }
