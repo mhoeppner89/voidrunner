@@ -70,6 +70,7 @@ import {CRUCIBLE} from './locations/crucibleLayout.js';
 import {createCrucible} from './locations/crucibleView.js';
 import { DRYDOCK } from './locations/drydockLayout.js';
 import { createDockMesh } from './locations/drydock.js';
+import {CourseGates,paintCourseGate,syncTimingGates} from './courseGates.js';
 import {BeaconModels} from './beacons.js';
 import {beaconKind} from './beaconLayout.js';
 import { siteFixtureMesh } from './marchSiteFixtures.js';
@@ -4328,7 +4329,30 @@ export class SpaceRenderer {
     ventCargo(point,velocity) {
         this.preparePickupFx().vent(point,velocity);
     }
+    // Retire the lock immediately. Let projections fade and keep physical
+    // relays in view until the pilot has flown past them.
+    leaveSideBeacon(pickup) {
+        const mesh=this.pickupMeshes.get(pickup.slot);
+        if(!mesh || mesh.userData.targetId!==pickup.id)return;
+        this.clearSideBeacon();
+        this.pickupMeshes.delete(pickup.slot);
+        delete mesh.userData.targetId;
+        if(pickup.lead==='lap'){
+            paintCourseGate(mesh.children[1],0x53e6c8,0);
+            mesh.userData.fadeUntil=this.skyTime+.35;
+        }
+        this.recentSideBeacon=mesh;
+    }
+    clearSideBeacon() {
+        if(!this.recentSideBeacon)return;
+        this.recentSideBeacon.removeFromParent();
+        this.disposeObject(this.recentSideBeacon);
+        this.recentSideBeacon=undefined;
+    }
     syncPickups(pickups, store, alpha = 0) {
+        const recent=this.recentSideBeacon;
+        if(recent && (recent.userData.fadeUntil<=this.skyTime || recent.position.distanceToSquared(this.camera.position)>1500**2))
+            this.clearSideBeacon();
         this.pickupAlpha=alpha;
         let smoke;
         this.pickupInstances?.begin();
@@ -4341,7 +4365,7 @@ export class SpaceRenderer {
             let mesh = this.pickupMeshes.get(pickup.slot);
             if (mesh?.userData.syncRevision !== revision) liveCount++;
             if (mesh && (mesh.userData.pickupSource !== pickup.source ||
-                mesh.userData.targetId !== pickup.id && mesh.userData.lootBody)) {
+                mesh.userData.targetId !== pickup.id && (mesh.userData.lootBody || pickup.lead))) {
                 this.dynamicRoot.remove(mesh);
                 this.disposeObject(mesh);
                 this.pickupMeshes.delete(pickup.slot);
@@ -4349,16 +4373,33 @@ export class SpaceRenderer {
             }
             if (!mesh) {
                 let group;
-                if (pickup.source==='escapePod') {
+                if (pickup.source==='escapePod'||pickup.lead==='rescue') {
                     group=this.readyPod ?? createEscapePod(this.laserFx ??= new LaserFx(this.scene,this.effects));
                     this.readyPod=undefined;
+                } else if(pickup.lead==='lap'){
+                    // Both projections stay in world space. Only the active one
+                    // owns the pickup lock, including after a retry or reload.
+                    group=new THREE.Group();
+                    group.name='timing-gates';
+                    group.add(this.courseGate('timing-first'),this.courseGate('timing-second'));
+                    group.scale.setScalar(pickup.timingRadius);
+                    const [from,to]=pickup.job.trail.points;
+                    tmpGateAxis.fromArray(to).sub(this.tmpPrevPos.fromArray(from));
+                    group.userData.spacing=tmpGateAxis.length()/pickup.timingRadius;
+                    group.quaternion.setFromUnitVectors(FORWARD_AXIS,tmpGateAxis.normalize());
+                } else if(pickup.lead){
+                    const relay=pickup.lead==='echo';
+                    const {system,points}=pickup.job.trail;
+                    group=new THREE.Group();
+                    group.add(this.beaconModel(relay?'Relay':'Nav',{systemId:system,position:points[0]},group));
+                    group.scale.setScalar(relay ? .45 : .22);
                 } else if(pickup.source==='mining'){
                     group=new THREE.Group();
                     const resources=this.combatLootResources??=createLootVisualResources();
                     group.add(new THREE.Mesh(resources.rock,resources.stone));
                 }else{
                     this.combatLootResources??=createLootVisualResources();
-                    const marked=pickup.source==='jettison';
+                    const marked=pickup.source==='jettison'||!!pickup.caseKind;
                     const container=pickupContainer(pickup);
                     const commodity=marked || pickup.source==='combat' && container==='CargoL' ? pickup.commodity : undefined;
                     group=createLootVisual({container,commodity,prize:marked,position:[0,0,0],lootRarity:'common'},this.combatLootResources);
@@ -4382,6 +4423,12 @@ export class SpaceRenderer {
             if (alpha > 0) {
                 this.tmpPrevPos.set(prevPos[i], prevPos[i + 1], prevPos[i + 2]);
                 mesh.position.lerpVectors(this.tmpPrevPos, mesh.position, alpha);
+            }
+            if(pickup.lead && pickup.lead!=='rescue'){
+                if(pickup.lead==='lap' && mesh.userData.activeIndex!==pickup.job.trail.index){
+                    syncTimingGates(mesh,pickup.job.trail.index);
+                }
+                return;
             }
             const time=this.skyTime??0;
             if(mesh.userData.beacon){
@@ -4470,130 +4517,24 @@ export class SpaceRenderer {
         lines.geometry.attributes.position.needsUpdate=true;lines.material.opacity=intensity*.16;
         lines.material.color.setHex(0x91d8ed);
     }
-    createRaceGateMesh() {
-        const ring = new THREE.Mesh(new THREE.TorusGeometry(1, 0.055, 10, 40), new THREE.MeshBasicMaterial({ color: 0x53e6c8, transparent: true, opacity: 0.9, depthWrite: false, toneMapped: false }));
-        // Neutral glow texture tinted per state below (ported from the
-        // parallel 0.7.7a branch — matches the radar's gate blip language).
-        const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.radialTexture('#ffffff', '#5a6a78'), transparent: true, opacity: 0.34, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
-        // The finish ring stays hidden for ordinary checkpoints. Keeping it in
-        // every pooled group avoids allocating when a shorter course reuses a
-        // renderer that previously displayed a finish gate.
-        const finishRing = new THREE.Mesh(new THREE.TorusGeometry(1, 0.04, 10, 40), new THREE.MeshBasicMaterial({ color: 0xfff6d8, transparent: true, opacity: 0.95, depthWrite: false, toneMapped: false }));
-        finishRing.visible = false;
-        finishRing.scale.setScalar(1.16);
-        const group = new THREE.Group();
-        group.name = 'race-gate';
-        group.raycast = () => { };
-        ring.raycast = () => { };
-        glow.raycast = () => { };
-        finishRing.raycast = () => { };
-        group.add(ring);
-        group.add(glow);
-        group.add(finishRing);
-        group.userData.baseRingScale = 1;
-        group.userData.finishRingScale = 1.16;
-        group.userData.glowOpacity = 0.34;
-        group.userData.pulseUntil = 0;
-        return group;
+    courseGate(name) {
+        this.courseGates ??= new CourseGates(this.skyTime);
+        return this.courseGates.create(name);
     }
-    createRaceShortcutMesh() {
-        const ring = new THREE.Mesh(new THREE.TorusGeometry(1, 0.042, 8, 28), new THREE.MeshBasicMaterial({ color: 0xc894ff, transparent: true, opacity: 0.72, depthWrite: false, toneMapped: false }));
-        const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.radialTexture('#ffffff', '#9b68d8'), transparent: true, opacity: 0.27, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
-        glow.scale.setScalar(1.55);
-        const group = new THREE.Group();
-        group.name = 'race-shortcut-gate';
-        group.raycast = () => { };
-        ring.raycast = () => { };
-        glow.raycast = () => { };
-        group.add(ring);
-        group.add(glow);
-        group.userData.glowOpacity = 0.27;
-        group.userData.baseRingScale = 1;
-        return group;
-    }
-    // A compact physical marker at the gathering point. It is visible during
-    // travel, and has no physics representation. The ring is
-    // aligned to the supplied direction; the post remains upright so the
-    // marker reads clearly even when approached from above or below.
     syncRaceStart(gathering, phase = 'travel') {
-        if (!gathering?.position)
-            return this.clearRaceStart();
+        if (!gathering?.position)return this.clearRaceStart();
         if (!this.raceStartRoot) {
-            const root = new THREE.Group();
-            root.name = 'race-gathering-marker';
-            root.raycast = () => { };
-            const frame = new THREE.Group();
-            frame.name = 'race-start-frame';
-            frame.raycast = () => { };
-            const ringMaterial = new THREE.MeshBasicMaterial({ color: 0x5be4d0, transparent: true, opacity: 0.8, depthWrite: false, toneMapped: false });
-            const railMaterial = new THREE.MeshBasicMaterial({ color: 0x53b8cb, transparent: true, opacity: 0.48, depthWrite: false, toneMapped: false });
-            const ring = new THREE.Mesh(new THREE.TorusGeometry(1, 0.055, 10, 40), ringMaterial);
-            const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.radialTexture('#ffffff', '#4fcfc4'), transparent: true, opacity: 0.26, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
-            glow.scale.setScalar(2.1);
-            const railA = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.035, 1.5), railMaterial);
-            railA.position.x = -0.44;
-            const railB = railA.clone();
-            railB.position.x = 0.44;
-            railB.material = railMaterial;
-            const crossbar = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.035, 0.035), railMaterial);
-            crossbar.position.z = 0.22;
-            frame.add(ring);
-            frame.add(glow);
-            frame.add(railA);
-            frame.add(railB);
-            frame.add(crossbar);
-            const postMaterial = new THREE.MeshBasicMaterial({ color: 0xf4c766, transparent: true, opacity: 0.76, depthWrite: false, toneMapped: false });
-            const post = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.07, 1.25, 8), postMaterial);
-            post.position.y = 0.7;
-            const beacon = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.radialTexture('#fff8db', '#e7ae4d'), transparent: true, opacity: 0.42, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
-            beacon.position.y = 1.42;
-            beacon.scale.setScalar(1.3);
-            for (const object of [frame, ring, glow, railA, railB, crossbar, post, beacon])
-                object.raycast = () => { };
-            root.add(frame);
-            root.add(post);
-            root.add(beacon);
-            root.userData.frame = frame;
-            root.userData.ring = ring;
-            root.userData.glow = glow;
-            root.userData.post = post;
-            root.userData.beacon = beacon;
-            this.raceStartRoot = root;
-            this.scene.add(root);
+            this.raceStartRoot=this.courseGate('race-gathering-marker');
+            this.scene.add(this.raceStartRoot);
         }
-        const root = this.raceStartRoot;
-        const frame = root.userData.frame;
-        const ring = root.userData.ring;
-        const glow = root.userData.glow;
-        const post = root.userData.post;
-        const beacon = root.userData.beacon;
-        const radius = Math.max(0.1, Number.isFinite(gathering.radius) ? gathering.radius : 1);
-        // Arrival uses the full authored radius, but the world marker is only
-        // a signpost. Capping its visual size keeps the three waiting hulls
-        // visible through and around it during the approach.
-        const visualRadius = Math.min(radius, 30);
-        vectorInto(gathering.position, root.position);
-        unitDirectionInto(gathering.direction, tmpGateAxis);
-        frame.quaternion.setFromUnitVectors(FORWARD_AXIS, tmpGateAxis);
-        frame.scale.setScalar(visualRadius);
-        frame.userData.baseRadius = visualRadius;
-        // Travel is cool teal; countdown warms the same marker to gold without
-        // introducing a screen-space overlay or a new HUD card.
-        const countdown = phase !== 'travel';
-        ring.material.color.setHex(countdown ? 0xffd26b : 0x5be4d0);
-        ring.material.opacity = countdown ? 0.92 : 0.8;
-        glow.material.color.setHex(countdown ? 0xffc65b : 0x4fcfc4);
-        glow.material.opacity = countdown ? 0.38 : 0.26;
-        post.material.color.setHex(countdown ? 0xffd26b : 0xf4c766);
-        post.material.opacity = countdown ? 0.88 : 0.76;
-        beacon.material.color.setHex(countdown ? 0xffffe7 : 0xffe5a1);
-        beacon.material.opacity = countdown ? 0.62 : 0.42;
-        post.scale.setScalar(visualRadius);
-        beacon.scale.setScalar(visualRadius * (countdown ? 1.55 : 1.3));
-        beacon.position.y = visualRadius * 1.42;
-        root.userData.phase = phase;
-        root.userData.radius = visualRadius;
-        root.visible = true;
+        // Leave the waiting racers visible even at large gathering zones.
+        const root=this.raceStartRoot;
+        const radius=Number.isFinite(gathering.radius)?gathering.radius:1;
+        vectorInto(gathering.position,root.position);
+        root.quaternion.setFromUnitVectors(FORWARD_AXIS,unitDirectionInto(gathering.direction,tmpGateAxis));
+        root.scale.setScalar(clamp(radius,.1,30));
+        paintCourseGate(root,phase==='travel'?0x5be4d0:0xffd26b,1);
+        root.visible=true;
     }
     clearRaceStart() {
         if (this.raceStartRoot)
@@ -4610,9 +4551,9 @@ export class SpaceRenderer {
             return;
         }
         const root = this.ensureRaceGateRoot();
-        const currentIndex = Number.isFinite(activeIndex) ? activeIndex : 0;
+        const currentIndex = Number.isFinite(activeIndex) ? Math.max(0,Math.floor(activeIndex)) : 0;
         while (this.raceGateMeshes.length < gates.length) {
-            const group = this.createRaceGateMesh();
+            const group = this.courseGate('race-gate');
             root.add(group);
             this.raceGateMeshes.push(group);
         }
@@ -4625,7 +4566,11 @@ export class SpaceRenderer {
             }
             // Only the next five gates belong in the flight view. Passed
             // rings and a distant finish must not compete with the next turn.
-            group.visible = index >= currentIndex && index < currentIndex + 5;
+            const visible = index >= currentIndex && index < currentIndex + 5;
+            if(!visible){
+                group.visible=false;
+                return;
+            }
             vectorInto(gate.position, group.position);
             // Honor an authored gate direction. Older courses did not carry
             // one, so retain the predecessor/center fallback.
@@ -4647,31 +4592,19 @@ export class SpaceRenderer {
             group.userData.finish = gate.kind === 'finish';
             group.userData.pulseUntil = 0;
             group.userData.pulseDuration = 0;
-            const [ring, glow, finishRing] = group.children;
-            const isFinish = gate.kind === 'finish';
-            finishRing.visible = isFinish;
-            finishRing.scale.setScalar(group.userData.finishRingScale);
-            // Match the cockpit radar: next = green, following = yellow,
-            // remaining preview gates = grey. Finish keeps its double outline
-            // but follows the same next/following color priority.
-            const color = index === currentIndex ? 0x3dff6e : index === currentIndex + 1 ? 0xffd24a : 0x9aa6b0;
-            const opacity = index === currentIndex ? .95 : index === currentIndex + 1 ? .85 : .55;
-            const glowOpacity = index === currentIndex ? .5 : index === currentIndex + 1 ? .3 : .1;
-            ring.material.color.setHex(color);
-            ring.material.opacity = opacity;
-            glow.material.color.setHex(color);
-            glow.material.opacity = glowOpacity;
-            finishRing.material.color.setHex(color);
-            finishRing.material.opacity = .9;
-            group.userData.glowOpacity = glowOpacity;
-            ring.scale.setScalar(group.userData.baseRingScale);
+            // Preserve the cockpit's green, yellow, grey course sequence.
+            const offset=index-currentIndex;
+            this.courseGates.setPreview(group,offset>0);
+            const color=offset===0?0x3dff6e:offset===1?0xffd24a:0x9aa6b0;
+            paintCourseGate(group,color,offset===0 ? 1 : offset===1 ? .78 : .29,group.userData.finish);
+            group.visible=true;
         });
         for (let index = gates.length; index < this.raceGateMeshes.length; index += 1)
             this.raceGateMeshes[index].visible = false;
 
         const shortcuts = Array.isArray(options?.shortcuts) ? options.shortcuts : [];
         while (this.raceShortcutMeshes.length < shortcuts.length) {
-            const group = this.createRaceShortcutMesh();
+            const group = this.courseGate('race-shortcut-gate');
             root.add(group);
             this.raceShortcutMeshes.push(group);
         }
@@ -4701,8 +4634,7 @@ export class SpaceRenderer {
             group.userData.id = shortcut.id;
             group.userData.atGateIndex = shortcut.atGateIndex;
             group.userData.exitGateIndex = shortcut.exitGateIndex;
-            group.children[0].scale.setScalar(group.userData.baseRingScale);
-            group.children[1].material.opacity = group.userData.glowOpacity;
+            paintCourseGate(group,0xc894ff,.88);
         });
         this.raceActiveGate = currentIndex;
         root.visible = true;
@@ -4716,8 +4648,6 @@ export class SpaceRenderer {
         if (this.raceGateRoot)
             this.raceGateRoot.visible = false;
     }
-    // A smaller, amber sibling of the race gate: the transport's nav is dead,
-    // so these are the pilot's projected route, not official course furniture.
     setSolarFront(intensity = 0) {
         if (!this.solarFront)
             return;
@@ -4726,21 +4656,7 @@ export class SpaceRenderer {
         this.solarFront.material.visible = value > 0;
         this.solarFront.scale.setScalar(150000 + value * 80000);
     }
-    createDistressBeaconMesh() {
-        const ring = new THREE.Mesh(new THREE.TorusGeometry(1, 0.055, 8, 32), new THREE.MeshBasicMaterial({ color: 0xffc35a, transparent: true, opacity: 0.9, depthWrite: false, toneMapped: false }));
-        const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.radialTexture('#fff3d2', '#ffab3d'), transparent: true, opacity: 0.32, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
-        glow.scale.setScalar(1.7);
-        const group = new THREE.Group();
-        group.name = 'distress-beacon';
-        group.raycast = () => { };
-        ring.raycast = () => { };
-        glow.raycast = () => { };
-        group.add(ring);
-        group.add(glow);
-        group.userData.ring = ring;
-        group.userData.glow = glow;
-        return group;
-    }
+    // Amber projections guide the transport after its navigation fails.
     syncDistressBeacons(view) {
         if (!view || !Array.isArray(view.points) || view.points.length < 2) {
             this.clearDistressBeacons();
@@ -4756,7 +4672,7 @@ export class SpaceRenderer {
         const root = this.distressBeaconRoot;
         const points = view.points;
         while (this.distressBeaconMeshes.length < points.length) {
-            const group = this.createDistressBeaconMesh();
+            const group = this.courseGate('distress-beacon');
             root.add(group);
             this.distressBeaconMeshes.push(group);
         }
@@ -4777,7 +4693,6 @@ export class SpaceRenderer {
                 group.visible = false;
                 continue;
             }
-            group.visible = true;
             group.position.set(point[0], point[1], point[2]);
             const previous = points[Math.max(0, index - 1)];
             const next = points[Math.min(points.length - 1, index + 1)];
@@ -4788,13 +4703,9 @@ export class SpaceRenderer {
                 axis.normalize();
             group.quaternion.setFromUnitVectors(FORWARD_AXIS, axis);
             const active = index === activeIndex;
-            const pulse = active ? 1 + Math.sin((this.skyTime ?? 0) * 3.1) * 0.06 : 1;
-            group.scale.setScalar((active ? 34 : 26) * pulse);
-            const ring = group.userData.ring, glow = group.userData.glow;
-            ring.material.color.setHex(active ? 0xffc35a : 0x8fb0bd);
-            ring.material.opacity = active ? 0.95 : 0.5;
-            glow.material.color.setHex(active ? 0xffb347 : 0x7e9aa6);
-            glow.material.opacity = active ? 0.4 : 0.16;
+            group.scale.setScalar(active?34:26);
+            paintCourseGate(group,active?0xffb347:0x8fb0bd,active?1:.4);
+            group.visible=true;
         }
         for (let index = points.length; index < this.distressBeaconMeshes.length; index += 1)
             this.distressBeaconMeshes[index].visible = false;
@@ -6410,6 +6321,7 @@ export class SpaceRenderer {
         this.coverVisuals.clear();
     }
     clearEffects() {
+        this.clearSideBeacon();
         this.flareMesh?.removeFromParent();this.activeFlares=null;
         this.shipDamageFx?.clear();
         this.pickupFx?.clear();
@@ -6555,63 +6467,18 @@ export class SpaceRenderer {
             }
         }
         const mourningVisible = Boolean(this.instanceRoots.get('mourning-line')?.visible);
-        // Race visuals are pooled. The active gate breathes, while a caller's
-        // one-shot pulse is represented by a short scale/glow envelope stored
-        // in userData (no effect object to clean up after a finish transition).
-        if (this.raceGateRoot?.visible) {
-            for (let index = 0; index < this.raceGateMeshes.length; index += 1) {
-                const group = this.raceGateMeshes[index];
-                if (!group.visible)
-                    continue;
-                const ring = group.children[0];
-                const glow = group.children[1];
-                const finishRing = group.children[2];
-                const active = index === this.raceActiveGate;
-                const until = Number(group.userData.pulseUntil ?? 0);
-                const duration = Number(group.userData.pulseDuration ?? 0);
-                const remaining = until - this.skyTime;
-                const pulseProgress = until > this.skyTime && duration > 0
-                    ? clamp((duration - remaining) / duration, 0, 1)
-                    : 0;
-                const pulseEnvelope = pulseProgress > 0 ? Math.sin(pulseProgress * Math.PI) : 0;
-                const baseScale = Number(group.userData.baseRingScale ?? 1);
-                const activeBreath = active ? Math.sin(this.skyTime * 5.2) * 0.07 : 0;
-                const pulseAmplitude = group.userData.pulseCentered ? 0.16 : 0.1;
-                ring.rotation.z += dt * (active ? 1.6 : pulseEnvelope > 0 ? 0.34 : 0);
-                ring.scale.setScalar(baseScale + activeBreath + pulseEnvelope * pulseAmplitude);
-                if (finishRing?.visible) {
-                    finishRing.rotation.z += dt * (active ? 1.6 : pulseEnvelope > 0 ? 0.34 : 0);
-                    finishRing.scale.setScalar(Number(group.userData.finishRingScale ?? 1.16) + pulseEnvelope * (group.userData.pulseFinish ? 0.13 : 0.08));
-                }
-                if (glow?.material) {
-                    const glowBase = Number(group.userData.glowOpacity ?? 0);
-                    const glowBoost = group.userData.pulseFinish ? 1.3 : 0.8;
-                    glow.material.opacity = clamp(glowBase * (1 + pulseEnvelope * glowBoost), 0, 1);
-                }
-                if (until > 0 && remaining <= 0) {
-                    group.userData.pulseUntil = 0;
-                    group.userData.pulseDuration = 0;
-                    group.userData.pulseCentered = false;
-                    group.userData.pulseFinish = false;
-                }
+        // Pulse the projection without moving the scoring line.
+        if(this.courseGates)this.courseGates.clock.value=this.skyTime;
+        if(this.raceGateRoot?.visible){
+            const first=this.raceActiveGate;
+            for(let i=first;i<first+5 && i<this.raceGateMeshes.length;i++){
+                if(!this.raceGateMeshes[i].visible)continue;
+                const data=this.raceGateMeshes[i].userData;
+                const remaining=data.pulseUntil-this.skyTime;
+                const pulse=remaining>0 ? Math.sin(Math.PI*remaining/data.pulseDuration) : 0;
+                const strength=data.pulseFinish?1.3:data.pulseCentered?1:.7;
+                data.uniforms.power.value=data.basePower+strength*pulse;
             }
-        }
-        if (this.raceStartRoot?.visible) {
-            const frame = this.raceStartRoot.userData.frame;
-            const ring = this.raceStartRoot.userData.ring;
-            const glow = this.raceStartRoot.userData.glow;
-            const beacon = this.raceStartRoot.userData.beacon;
-            const radius = Number(frame?.userData.baseRadius ?? this.raceStartRoot.userData.radius ?? 1);
-            const breathe = 1 + Math.sin(this.skyTime * 3.1) * 0.045;
-            if (frame) {
-                frame.scale.setScalar(radius * breathe);
-                if (ring)
-                    ring.rotation.z += dt * 0.35;
-            }
-            if (glow?.material)
-                glow.material.opacity = (this.raceStartRoot.userData.phase === 'travel' ? 0.26 : 0.38) * (0.9 + Math.sin(this.skyTime * 3.1) * 0.1);
-            if (beacon?.material)
-                beacon.material.opacity = (this.raceStartRoot.userData.phase === 'travel' ? 0.42 : 0.62) * (0.92 + Math.sin(this.skyTime * 4.2) * 0.08);
         }
         const vesper = this.locationMeshes.get('vesper');
         if (vesper?.visible) {
@@ -8212,6 +8079,7 @@ export class SpaceRenderer {
         this.gatePortraits=undefined;
         this.clearEffects();
         this.beacons?.dispose();
+        this.courseGates?.dispose();
         this.transferModels?.dispose();
         this.depotColliders?.clear();
         this.cargoProps?.dispose();

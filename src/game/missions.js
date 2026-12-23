@@ -17,6 +17,7 @@ import { clamp, formatNumber, pick, proceduralCallsign, randomBetween, randomInt
 import { rollPilot, TIER_LABELS, TEMPERAMENT_LABELS } from './pilots.js';
 import { getLanguage, t } from './i18n.js';
 import { RACE_COURSES, raceBriefingLine, raceOffersForLocation, raceCourseUnlocked, normalizeRaceRecord } from './racing.js';
+import {evidenceTerms,signStoryJob,evidenceJobs,sideHint} from './sideStories.js';
 import { BAR_MESSAGES, LOCAL_CONTRACT_CHAIN_IDS, findNextLocalContractStage, localContractToMissionOffer } from './localContracts.js';
 import { isTutorialActive, tutorialContentUnlocked, tutorialGateOpen } from './tutorialCampaign.js';
 import { recordSortieCredit, recordSortieMission } from './careerMetrics.js';
@@ -504,6 +505,8 @@ export const missionTitle = (mission) => {
 export const missionBriefing = (mission) => {
     if (!mission)
         return '';
+    if(Object.hasOwn(evidenceJobs,mission.id))return t(mission.briefing)+' '+t('Cut your fire when the case comes free. Pick it up before you leave.');
+    if (mission.authored && sideHint(mission))return t(mission.briefing)+' '+sideHint(mission);
     if (mission.plan) return formationBrief(mission);
     if (mission.laneFrom) return laneBrief(mission);
     if (mission.nest) return t('The Red Talons are staging raids near {gate}. Drive off the whole band, including their leader, {name}.',
@@ -717,11 +720,11 @@ const withAuthoredLocalOffer = (offers, locationId, save, cycle = boardCycle(sav
             || (BAR_MESSAGES.has(stage.id) && isTutorialActive(save)))
             return [];
         const existing = offers.find((offer) => offer.authored && offer.id === stage.id);
-        const offer = existing ?? localContractToMissionOffer(stage, save.world.time);
+        const offer = existing?.chainLabel===stage.chainLabel ? existing : localContractToMissionOffer(stage, save.world.time);
         if (BAR_MESSAGES.has(stage.id))
             offer.reward = Math.round(stage.reward * routePay(stage.origin, stage.destination, save.world));
         pinWarrant(offer, save.player);
-        return [offer];
+        return [evidenceTerms(save,offer)];
     });
     return distinctBoard([...localOffers, ...ordinaryOffers],save);
 };
@@ -1130,9 +1133,9 @@ export function refreshMissionOffers(save, force = false) {
     }
     refreshBoards(save, force);
 }
-export const acceptMission = (save, locationId, missionId) => {
+export const acceptMission = (save, locationId, missionId, choice) => {
     const offered = save.world.offers[locationId]?.find((mission) => mission.id === missionId);
-    return activateMission(save, offered, locationId);
+    return activateMission(save, offered?.authored?signStoryJob(save,offered,choice):offered, locationId);
 };
 
 // Flight handoffs use the board's capacity, bond and sealed-cargo transaction.
@@ -1267,6 +1270,7 @@ const missionCompletionBonus = (save, mission) => {
 };
 const awardMission = (save, mission) => {
     mission.status = 'completed';
+    if(mission.storyPath)(save.world.sideStories??={})[mission.id]=mission.storyPath;
     if (mission.sample) (save.world.settledClaims ??= []).push(mission.claimNodeId);
     const bonus = missionCompletionBonus(save, mission);
     const factionDelta = Math.max(1, Math.floor(mission.guildRep / 3));
@@ -1352,12 +1356,21 @@ export const completeMissionsAtDock = (save, locationId, onlyId) => {
     const messages = [];
     const candidates = onlyId ? save.activeMissions.filter(m => m.id === onlyId) : [...save.activeMissions];
     for (const mission of candidates) {
-        if (mission.destination !== locationId)
+        // The job sets an initial course. Either port can honour the original beacon.
+        const claim=mission.id==='mourning-ledger-3' && mission.kind==='transport'
+            && (mission.storyPath==='union'||mission.storyPath==='bidder')
+            && (locationId==='cairn'||locationId==='vesper');
+        if (!claim && mission.destination !== locationId)
             continue;
         if (mission.kind === 'delivery' || mission.kind === 'transport') {
             const cargoIndex = save.player.sealedCargo.findIndex((cargo) => cargo.missionId === mission.id);
             if (cargoIndex < 0)
                 continue;
+            if(claim){
+                mission.destination=locationId;
+                mission.storyPath=locationId==='vesper'?'bidder':'union';
+                mission.title=locationId==='vesper'?'The yard’s offer':'The claim on the Nell';
+            }
             save.player.sealedCargo.splice(cargoIndex, 1);
             messages.push(awardMission(save, mission));
         }

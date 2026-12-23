@@ -103,7 +103,7 @@ export function rememberPilot(s,ship,kind,{escapedPod=false}={}) {
     r.voiceId??=rivalVoices[r.temperament];
     ship.voiceId=r.voiceId;
     ship.rival=true;ship.rivalDeparted=true;
-    r.lastSystem=s.save.player.systemId;r.zone=targetZone(s);r.lastKind=kind;
+    r.seenAt=world.time;r.lastSystem=s.save.player.systemId;r.zone=targetZone(s);r.lastKind=kind;
     r.drive=!!ship.crippled;r.guns=!!ship.gunsDamaged;r.active=null;
     if(kind==='fled' && warrant)warrant.escapedVisit=true;
     if(!escapedPod && kind==='fled')transmit(s,ship,pickLine(s,ship,'escape'));
@@ -228,7 +228,7 @@ export function spawnRival(s,position,mission,restoring=false) {
         if(r.drive)line+=' '+pickLine(s,lead,'drive');
         if(r.guns)line+=' '+pickLine(s,lead,'guns');
         s.sayPilotLine(lead,line);
-        r.lastSystem=s.save.player.systemId;r.zone=targetZone(s);
+        r.seenAt=world.time;r.lastSystem=s.save.player.systemId;r.zone=targetZone(s);
     }
     world.localContractOffersDirty=true;
     checkpointRival(s,lead);

@@ -1,6 +1,8 @@
 # Wild Wild Space
 
-A browser spaceflight game with career missions, equipment loot, Arena Run and spectator battles. The current release is **0.8.2ty**. Open the flight deck to inspect your ship, check the route or change fire groups. In Spectator, select a unit label to edit that ship in place.
+A browser spaceflight game with career missions, equipment loot, Arena Run and spectator battles. The current release is **0.8.2ub**. On the galaxy chart, select a dated report to plot a course. On touchscreens, tap the right monitor to cycle targets or hold for the nearest hostile. Open the flight deck to inspect your ship, check the route or change fire groups. In Spectator, select a unit label to edit that ship in place.
+
+At Helix, Azure and Rookhaven, check the bar for personal calls. Some callers leave things out until you ask. On the board, look for the story title in gold. A lead in flight can open another choice later. Visit the bar again to find out what happened.
 
 The twin-engine ship on the title screen is the **Iris TX-4S Ring Scout**. Buy it at Meridian Prime or Nacre Station for 210,000 cr. It shares Mercury’s cockpit and trades a gun and some armour for speed and cargo space.
 

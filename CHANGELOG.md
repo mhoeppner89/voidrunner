@@ -1,3 +1,16 @@
+## 0.8.2ub — Timing gates
+
+- Race checkpoints and Rin’s timing gates are projected in light. Moving traces and inward arrows frame a clear opening. The finish carries a chequered band. Rin’s gates fade as you pass.
+- Rescue routes use amber projected guides. Course previews share lighter geometry and keep their radar colours.
+
+## 0.8.2ua — The Short Leg
+
+- Seven local stories now have new English and German dialogue, choices and return visits. Ask Mara about Lene, reconstruct Rin’s eighth lap or test the voice unit in Paul’s tug.
+- Recover evidence from Vigil-Actual and Ledger Ghost, catch a forged clearance or rescue a shuttle pilot while the jammer is still transmitting. What you miss changes the next conversation.
+- The galaxy chart shows dated local intelligence, including market disruptions, pirate activity, distress signals and rival sightings. Select a report to navigate.
+- The cockpit glove follows touch steering without a floating circle. Tap the right monitor to cycle targets or hold to pick the nearest hostile.
+- Rin offers an optional shooting challenge on the first flight to Vesper.
+
 ## 0.8.2ty — Flight deck and station interfaces
 
 - System charts separate nearby labels and show the course name for active races.

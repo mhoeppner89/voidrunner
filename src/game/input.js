@@ -103,6 +103,7 @@ export class InputManager {
         this.gamepadNeedsNeutral = true;
         this.gamepadButtons.clear();
         this.cancelStick?.();
+        this.cancelTargetHold?.();
         this.keys.clear();
         this.pressed.clear();
         this.touchHeld.clear();
@@ -330,7 +331,21 @@ export class InputManager {
             this.addTouchListener(throttle, 'pointercancel', release);
         }
         this.root.querySelectorAll('[data-touch-action]').forEach((button) => {
+            // Commit a target tap on release so a hold never cycles first.
+            let targetPointer, targetTimer;
+            const cancelTarget = () => {
+                clearTimeout(targetTimer);
+                targetTimer=targetPointer=undefined;
+                button.classList.remove('target-hold','is-active');
+            };
+            if(button.dataset.touchAction==='targetNext'){
+                this.cancelTargetHold=cancelTarget;
+                this.addTouchListener(button,'lostpointercapture',event=>{
+                    if(event.pointerId===targetPointer)cancelTarget();
+                });
+            }
             const press = (event) => {
+                if(event.target?.closest?.('#capital-subtarget')||targetPointer!==undefined)return;
                 event.preventDefault();
                 const action = button.dataset.touchAction;
                 if (!action)
@@ -338,7 +353,15 @@ export class InputManager {
                 button._activeTouchAction = action;
                 button.setPointerCapture(event.pointerId);
                 button.classList.add('is-active');
-                if (HOLD_ACTIONS.has(action)) {
+                if (action==='targetNext' && event.pointerType==='touch') {
+                    targetPointer=event.pointerId;
+                    button.classList.add('target-hold');
+                    targetTimer=setTimeout(()=>{
+                        targetTimer=undefined;
+                        this.touchEdges.add('targetNearestHostile');
+                        if(this.vibrationEnabled)navigator.vibrate?.(16);
+                    },360);
+                } else if (HOLD_ACTIONS.has(action)) {
                     this.touchHeld.add(action);
                 }
                 else {
@@ -349,6 +372,11 @@ export class InputManager {
             };
             const release = (event) => {
                 event.preventDefault();
+                if(targetPointer!==undefined){
+                    if(targetPointer!==event.pointerId)return;
+                    if(event.type==='pointerup' && targetTimer!==undefined)this.touchEdges.add('targetNext');
+                    cancelTarget();
+                }
                 const action = button._activeTouchAction ?? button.dataset.touchAction;
                 button.classList.remove('is-active');
                 if (action)

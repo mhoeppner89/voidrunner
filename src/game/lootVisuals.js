@@ -67,6 +67,8 @@ export function wreckContainer(wreck) {
     return containerSize(units,!!tradeCommodity(wreck));
 }
 export function pickupContainer(pickup) {
+    if(pickup.source==='practice')return 'CargoL';
+    if(pickup.source==='evidence')return 'CargoM';
     if (!Object.hasOwn(COMMODITIES,pickup.commodity)) return 'CargoS';
     // Mounted combat cargo is a detached pod or stack. The courier key
     // and credit chips are deliberately excluded by the commodity check.

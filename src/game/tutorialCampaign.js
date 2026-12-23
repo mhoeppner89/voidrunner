@@ -179,7 +179,7 @@ export const tutorialCampaignSummary=save=>{
 };
 export const tutorialDialogue=(save,personId)=>{
     const q=getTutorialQuest(save);if(!q||q.flags?.skipped)return;
-    if(personId==='mara-vek'&&q.flags.blackBoxDelivered)return 'The black box is safe. Decoding it takes time. I will call when I have something you can use.';
+    if(personId==='mara-vek'&&q.flags.blackBoxDelivered&&!save.story?.ch1?.step)return 'The black box is safe. Decoding it takes time. I will call when I have something you can use.';
     if(personId==='mara-vek'&&q.stepId==='earn-standing')return 'Rin is following a lead. Take contracts and invest in your ship. I will call when she is back.';
     if(personId==='rin-vek'&&q.stepId==='mining-contract')return 'Open the mission board and accept the marked mining contract.';
     if(personId==='rin-vek'&&q.stepId==='fit-pdc')return TUTORIAL_STEPS['fit-pdc'].detail;

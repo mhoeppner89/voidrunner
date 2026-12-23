@@ -1,3 +1,5 @@
+import {communityStory,endingText,storyDecision,keepsake} from './sideStories.js';
+import {frontierReports} from './frontierReports.js';
 import {isSurfaceHost, locationCharted, locationTargetable} from './locationTargets.js';
 import {warrantRisk} from './warrantPlan.js';
 import {shipModel,shipNumber} from './shipInstances.js';
@@ -41,7 +43,7 @@ import { defaultSettings, saveGame } from './save.js';
 import { getLanguage, t } from './i18n.js';
 import { PaintedCockpit, hasPaintedCockpit, paintedCockpitAssets } from './cockpitArtwork.js';
 import {storyPeople,storyConversation,storyObjective,finishStoryScene,COPY,storyCargo} from './storyCampaign.js';
-import { BAR_MESSAGES, CAIRN_LEAD } from './localContracts.js';
+import { BAR_MESSAGES, CAIRN_LEAD, LOCAL_CONTRACT_CATALOG } from './localContracts.js';
 import { ADVENTURE_DIALOGUES, dialogueText } from './adventureDialogues.js';
 import { HULL_TRADE_IN_RATE, quoteShipTrade } from './shipTrade.js';
 import { LOADOUT_KEYS, HARDPOINT_SPECS, OUTFIT_ITEMS, OUTFIT_ITEM_IDS, fittingBudget, resaleValue, itemAvailable, itemFitsMount, loadoutFor, quoteOutfitting } from './outfitting.js';
@@ -1303,7 +1305,7 @@ const radarWarpFraction = (fraction, combat, scan, scanDisplay = 0.7, combatDisp
     return scanDisplay + (fraction - scan) * ((1 - scanDisplay) / (1 - scan));
 };
 
-const GAME_VERSION = '0.8.2ty';
+const GAME_VERSION = '0.8.2ub';
 const shipRoleLabel = role => ({allrounder:'All-rounder',industrial:'Industrial freighter',interceptor:'Interceptor',fighter:'Fighter',bomber:'Bomber',transport:'Transport'}[role] ?? role);
 // Local art review flags. `dev-dock` opens any concourse directly and
 // `dev-ship` selects the initial hull, so visual checks do not require a
@@ -2205,7 +2207,7 @@ export class GameUI {
           <div class="cockpit-screen cockpit-screen-radar" aria-label="${t('Radar display; tap to open navigation map')}">
             <div class="monitor-damage" aria-hidden="true"></div><div class="radar-screen-wrap"><canvas id="radar" width="220" height="220" role="button" tabindex="0" aria-label="${t('Open navigation map')}"></canvas></div>
           </div>
-          <div class="cockpit-screen cockpit-screen-target" data-touch-action="targetNext" aria-label="${t('Target status display; tap to cycle targets')}">
+          <div class="cockpit-screen cockpit-screen-target" data-touch-action="targetNext" aria-label="${this.adventureLabel('Tippen zum Wechseln, halten für den nächsten Gegner','Tap to cycle targets, hold for nearest hostile')}">
             <div class="monitor-damage" aria-hidden="true"></div><div class="screen-heading"><span>${t('TARGET STATUS')}</span><b id="screen-target-name">${t('NO LOCK')}</b></div>
             <button type="button" id="capital-subtarget" class="is-hidden" aria-label="Cycle capital ship component"><span class="capital-cycle-arrow" aria-hidden="true">‹</span><span id="capital-subtarget-label"></span><span id="capital-subtarget-health"></span><span class="capital-cycle-arrow" aria-hidden="true">›</span></button>
             <div id="screen-target-distance" class="screen-target-distance">—</div><div id="screen-target-readout" class="screen-target-readout">—</div>
@@ -2567,7 +2569,21 @@ export class GameUI {
             else if(target.dataset.raceHull){this.actions?.chooseRaceHull(target.dataset.raceHull);this.renderDock();}
             else if (target.dataset.missionId) {
                 // The session refreshes this same board after acceptance.
-                this.actions?.acceptMission(target.dataset.missionId);
+                const id=target.dataset.missionId;
+                const decision=storyDecision(this.save,id);
+                if(decision){
+                    const person={id:'exploration-signal',name:decision.name,icon:decision.icon};
+                    const nodes={};
+                    const choices=decision.options.map(({label,key,followUp})=>{
+                        if(!followUp)return {label,signJob:id,terms:key};
+                        nodes[key]={silent:true,text:t(followUp.text),
+                            choices:Object.entries(followUp.choices).map(([terms,line])=>({label:t(line),signJob:id,terms}))};
+                        return {label,next:key};
+                    });
+                    nodes.terms={silent:true,text:decision.text,choices};
+                    this.startAdventure(person,{start:'terms',nodes});
+                    this.adventure.greetingPending=false;
+                }else this.actions?.acceptMission(id);
             }
             else if (target.dataset.equipmentId) {
                 this.actions?.buyEquipment(target.dataset.equipmentId);
@@ -2921,6 +2937,21 @@ export class GameUI {
             case 'crew':
                 this.actions?.manageCrew(element.dataset.action,element.dataset.pilot,element.dataset.ship);
                 break;
+            case 'keepsake': {
+                const memory=communityStory(this.save,this.dockLocation);
+                if(memory&&!this.adventure){
+                    const choices=[
+                        {label:this.adventureLabel('Notiz von ','Note from ')+memory.name,next:'letter'},
+                        {label:t('Close'),complete:true},
+                    ];
+                    this.startAdventure({...memory,id:'exploration-signal',name:memory.label},{start:'note',nodes:{
+                        note:{silent:true,text:memory.text,choices},
+                        letter:{silent:true,text:memory.letter+'  — '+memory.name},
+                    }});
+                    this.adventure.greetingPending=false;
+                }
+                break;
+            }
             case 'bar-message':
                 this.openBarMessage(element.dataset.job);
                 break;
@@ -3702,11 +3733,13 @@ export class GameUI {
     }
     static contractNote(save, entry) {
         if (entry.outcome !== 'completed') return '';
-        const job = BAR_MESSAGES.get(entry.id);
+        const ending=endingText(save,entry.id);
+        if(ending)return `<p class="contract-note">${escapeHtml(ending)}</p>`;
+        const job = LOCAL_CONTRACT_CATALOG.find(stage=>stage.id===entry.id);
         if(job?.personId==='paul' && save.story?.ch1.paulDead)return '';
-        if (!job) return '';
+        if (!job?.receipt) return '';
         const ledger = entry.id === 'paul-tag-1' && save.world.offers.cairn?.some(m => m.id === 'mourning-ledger-1');
-        const line = job.receipt ? t(job.receipt) : t('Recorded message from {name}', {name: job.issuer});
+        const line = t(job.receipt);
         return `<p class="contract-note">${ledger ? escapeHtml(t(CAIRN_LEAD)) + '<br>' : ''}${escapeHtml(line)}</p>`;
     }
     renderMissionSettlements() {
@@ -3986,15 +4019,20 @@ export class GameUI {
         if (this.adventure) return;
         const job = hearBarMessage(this.save, this.dockLocation, id);
         if (!job) return;
-        const person = {id: job.personId, name: job.issuer, relationship: 'Recorded message'};
+        const person = {id: job.personId, name: job.issuer, relationship: 'Personal call'};
         const choices = [{label: t('View the offer'), job: id}, {label: t('Close'), complete: true}];
-        this.startAdventure(person, {start: 'offer', nodes: {offer: {text: t(job.briefing), choices}}});
+        const nodes={
+            offer:{text:t(job.briefing),choices:[{label:t(job.ask),next:'answer'},...choices]},
+            answer:{text:t(job.answer),silent:true,choices},
+        };
+        this.startAdventure(person, {start:'offer',jobId:id,nodes});
         this.adventure.greetingPending = false;
     }
     renderBar() {
         const people = this.barPeople();
         const known = person => person.report ? person.report.heard.patron !== undefined : this.save.world.npcMemory?.[person.id]?.met;
         const messages = barMessagesAt(this.save, this.dockLocation);
+        const memory=communityStory(this.save,this.dockLocation);
         const missionDesk = hasAnyLocationService(this.dockLocation, ['missions', 'race']);
         const guildDesk = this.localGuildIds().length > 0;
         if(this.barPanel==='crew')return this.renderCrew();
@@ -4009,7 +4047,8 @@ export class GameUI {
         <div class="scene-pointers" aria-label="${t(socialVenueKey(LOCATIONS[this.dockLocation]))}">
           ${missionDesk ? `<div class="scene-pointer bar-pointer-missions" data-bar-panel="missions" role="button" tabindex="0" aria-label="${t('Open the mission board')}"><i>✦</i><b>${t(missionBoardKey(LOCATIONS[this.dockLocation]))}</b><small>${hasLocationService(this.dockLocation, 'race') ? t('Enter a course') : t('Find work')}</small></div>` : ''}
           ${guildDesk ? `<div class="scene-pointer bar-pointer-guilds" data-bar-panel="guilds" role="button" tabindex="0" aria-label="${t('Open guilds')}"><i>◇</i><b>${t('LOCAL GUILDS')}</b><small>${t('{count} represented here', { count: this.localGuildIds().length })}</small></div>` : ''}
-          ${messages.map((job, i) => `<div class="scene-pointer bar-person-pointer is-new" style="--person-column:${(people.length + i) % 3};--person-row:${Math.floor((people.length + i)/3)}" data-ui-command="bar-message" data-job="${job.id}" role="button" tabindex="0"><b>▶ ${escapeHtml(t(job.chainLabel))}</b><small>${escapeHtml(t('Recorded message from {name}', {name:job.issuer}))}</small></div>`).join('')}
+          ${memory?`<button class="scene-pointer bar-memory" data-ui-command="keepsake">${keepsake(memory.icon,memory.visits>=2)}<b>${escapeHtml(memory.label)}</b></button>`:''}
+          ${messages.map((job, i) => `<div class="scene-pointer bar-person-pointer is-new" style="--person-column:${(people.length + i) % 3};--person-row:${Math.floor((people.length + i)/3)}" data-ui-command="bar-message" data-job="${job.id}" role="button" tabindex="0"><b>▶ ${escapeHtml(t(job.chainLabel))}</b><small>${escapeHtml(t('A call from {name}', {name:job.issuer}))}</small></div>`).join('')}
           ${people.map((person, index) => `
             <div class="scene-pointer bar-person-pointer ${known(person) ? 'is-known' : 'is-new'}" style="--person-column:${index%3};--person-row:${Math.floor(index/3)}" data-person-id="${person.id}" role="button" tabindex="0" aria-label="${t('Talk to {name}', { name: person.name })}"><i>●</i><b>${escapeHtml(person.name)}</b><small>${escapeHtml(t(person.role))}</small>${known(person) ? '' : `<em>${t('NEW CONTACT')}</em>`}</div>
           `).join('')}
@@ -4357,6 +4396,15 @@ export class GameUI {
             state.transcript.push({speaker:this.adventureLabel('Du','You'),text:dialogueText(choice.label,getLanguage())});
             if (choice.next) state.asked.add(choice.next);
         }
+        if(choice.next==='answer' && node.choices && state.script?.jobId==='mara-bell-1'){
+            const story=this.save.world.sideStories??={};
+            (story.leads??={}).books=true;
+        }
+        if(choice.signJob){
+            this.closeAdventure(false);
+            this.actions?.acceptMission(choice.signJob,choice.terms);
+            return;
+        }
         if (choice.job) {
             this.closeAdventure(false);
             this.missionBoardTab = 'available';
@@ -4476,7 +4524,7 @@ export class GameUI {
           <div class="adventure-stage">
             ${signalOnly?'':`<figure class="adventure-portrait">${this.portraitImage(person.id,person.name,person.portraitFaction,person.portraitIndex)}<figcaption>${escapeHtml(label)}${person.relationship ? `<small>${escapeHtml(t(person.relationship))}</small>` : ''}</figcaption></figure>`}
             <section class="adventure-dialogue">
-              <h2>${escapeHtml(label)}</h2>
+              <h2>${person.icon?keepsake(person.icon,person.visits>=2): ''}${escapeHtml(label)}</h2>
               ${state.history ? `<div class="adventure-transcript" tabindex="0">${[...(this.adventureHistory ?? []),...state.transcript].map(entry=>`<p><b>${escapeHtml(entry.speaker)}</b><br>${escapeHtml(entry.text)}</p>`).join('')}</div>` : `
                 ${node.mission ? `<section class="adventure-mission" aria-label="${this.adventureLabel('Auftrag','Mission')}">
                   <p class="adventure-mission-kicker">${escapeHtml(node.mission.kicker)}</p>
@@ -4982,7 +5030,7 @@ export class GameUI {
         }
         if (mission.kind === 'smuggle')
             return t('Sealed dark cargo aboard · avoid identification');
-        if (BAR_MESSAGES.has(mission.id))
+        if (mission.authored && mission.cargoLabel)
             return t(mission.cargoLabel);
         if (mission.kind === 'transport')
             return t('Priority passenger package aboard');
@@ -5088,7 +5136,7 @@ export class GameUI {
         return `<article class="mission-dossier sx-panel ${mission.kind} risk-${risk.tone}" style="--accent:${look.color}">
           <header class="mission-dossier-header"><img class="mission-destination" alt="" src="${plate}"><div class="mission-dossier-title"><span class="mission-kind">${this.missionBadge(mission)} · ${risk.label}</span>${look.pips}<h3>${escapeHtml(missionTitle(mission))}</h3><p>${escapeHtml(t(mission.issuer ?? ''))}</p></div><div class="mission-reward"><span class="sx-label">${t(share?'Net pay':'Reward')}</span><strong>${formatCredits(mission.reward-share)}</strong>${share?`<small>${t('Crew')} −${formatCredits(share)}</small>`:''}${complication && !complicationLost ? `<small>+${formatCredits(complication.bonus)} ${t('bonus')}</small>` : ''}</div></header><div class="mission-dossier-scroll">
 
-          ${mission.authored ? `<div class="mission-chain-mark"><span>${BAR_MESSAGES.has(mission.id) ? t('Recorded message') : t('LOCAL STORY')}</span><b>${escapeHtml(t(mission.chainLabel))}</b><small>${escapeHtml(t(mission.stageLabel))}</small></div>` : ''}
+          ${mission.authored ? `<div class="mission-chain-mark"><span>${escapeHtml(t(mission.chainLabel))} · ${mission.stageIndex}</span><p class="mission-briefing sx-copy">${escapeHtml(missionBriefing(mission))}</p></div>` : ''}
           <div class="mission-route-strip"><div class="mission-route-node"><span class="sx-label">${t('From')}</span><b>${escapeHtml(LOCATIONS[route.originId]?.shortName ?? t('Unknown destination'))}</b><small>${escapeHtml(SYSTEMS[LOCATIONS[route.originId]?.systemId]?.name ?? '')}</small></div><div class="mission-route-line" aria-hidden="true"><i></i>${Array.from({ length: Math.min(4, hops) }, () => '<i></i>').join('')}<i></i></div><em>${route.hops ? this.jumpCountLabel(route.hops, true) : t('{distance} km LOCAL', { distance: formatNumber(route.distance) })}</em><div class="mission-route-node is-target"><span class="sx-label">${t('To')}</span><b>${escapeHtml(signalDetails(this.save, LOCATIONS[route.targetId])?.name ?? LOCATIONS[route.targetId]?.shortName ?? route.targetName)}</b><small>${escapeHtml(route.systemName ?? '')}</small></div></div>
           <dl class="mission-terms">
             ${zoneDanger != null ? `<div><dt>${mission.kind === 'bounty' ? t('TARGET AREA RISK') : t('ROUTE RISK')}</dt><dd>${t(dangerLabel(zoneDanger))}</dd></div>` : ''}
@@ -5101,10 +5149,10 @@ export class GameUI {
           </dl>
           ${complication ? `<section class="mission-complication ${complicationLost ? 'is-lost' : ''}"><span>${intercept ? t('INTERCEPT BONUS') : complication.kind === 'fragile' ? t('FRAGILE LOAD') : t('EARLY DELIVERY BONUS')}</span><b>${complicationLost ? t('BONUS LOST') : `+${formatCredits(complication.bonus)}`}</b><p>${intercept ? t('Launch without trade goods or sealed cargo until the mark is down.') : complication.kind === 'fragile' ? t('Keep structural damage at zero after acceptance.') : t('Deliver within {time} to earn the bonus.', { time: complicationTime })}</p></section>` : ''}
           ${active ? this.miningOrderButton(mission) : ''}
-          ${active||mission.authored||!['delivery','transport','smuggle'].includes(mission.kind)?`<section class="mission-objective" aria-label="${active?t('CURRENT OBJECTIVE'):t('CONTRACT SUMMARY')}"><b>${escapeHtml(this.missionProgress(mission))}</b></section>`:''}<details class="contract-copy" ${this.missionMobileDetail||globalThis.innerHeight>520?'open':''}><summary>${t('Briefing')}</summary><p class="mission-briefing sx-copy">${escapeHtml(missionBriefing(mission))}</p></details>
+          ${active||mission.authored||!['delivery','transport','smuggle'].includes(mission.kind)?`<section class="mission-objective" aria-label="${active?t('CURRENT OBJECTIVE'):t('CONTRACT SUMMARY')}"><b>${escapeHtml(this.missionProgress(mission))}</b></section>`:''}${mission.authored?'':`<details class="contract-copy" ${this.missionMobileDetail||globalThis.innerHeight>520?'open':''}><summary>${t('Briefing')}</summary><p class="mission-briefing sx-copy">${escapeHtml(missionBriefing(mission))}</p></details>`}
           ${!active&&mission.kind==='race'?`<div class="race-hull-options">${Object.values(RACE_HULLS).map(h=>`<button data-race-hull="${h.id}" aria-pressed="${(this.save.player.raceHullChoice??'talon')===h.id}">${h.name}<small>${h.style}</small></button>`).join('')}</div>`:''}${!active && eligibility.issues.length ? `<ul class="mission-blockers">${eligibility.issues.map((issue) => `<li class="sx-hint is-danger">${escapeHtml(issue)}</li>`).join('')}</ul>` : ''}
           </div><footer class="mission-dossier-actions ${discardable ? 'has-discard' : ''}">
-            ${active ? `<button type="button" class="primary sx-btn sx-btn-primary" data-mission-course="${route.targetId}" ${route.targetId ? '' : 'disabled'}>${t('SET COURSE')}</button>` : `<button type="button" class="primary sx-btn sx-btn-primary" data-mission-id="${mission.id}" ${eligibility.ok && (tutorialContentUnlocked(this.save)||mission.id===TUTORIAL_MINING_CONTRACT_ID&&getTutorialQuest(this.save)?.flags.miningExplained) ? '' : 'disabled'}>${mission.locked ? t('COURSE LOCKED') : t('ACCEPT')}${mission.deposit > 0 && !mission.locked ? `<small>${t('BOND')} ${formatCredits(mission.deposit)}</small>` : ''}</button>`}
+            ${active ? `<button type="button" class="primary sx-btn sx-btn-primary" data-mission-course="${route.targetId}" ${route.targetId ? '' : 'disabled'}>${t('SET COURSE')}</button>` : `<button type="button" class="primary sx-btn sx-btn-primary" data-mission-id="${mission.id}" ${eligibility.ok && (tutorialContentUnlocked(this.save)||mission.id===TUTORIAL_MINING_CONTRACT_ID&&getTutorialQuest(this.save)?.flags.miningExplained) ? '' : 'disabled'}>${mission.locked ? t('COURSE LOCKED') : mission.authored && storyDecision(this.save,mission.id) ? t('Hear them out') : t('ACCEPT')}${mission.deposit > 0 && !mission.locked ? `<small>${t('BOND')} ${formatCredits(mission.deposit)}</small>` : ''}</button>`}
             ${LOCATIONS[route.targetId] ? `<button type="button" class="sx-btn sx-btn-secondary" data-ui-command="map" data-destination="${route.targetId}">${t('SHOW ON MAP')}</button>` : ''}
             ${mission.id===TUTORIAL_MINING_CONTRACT_ID&&!getTutorialQuest(this.save)?.flags.miningExplained?`<small>${t('Talk to Rin first.')}</small>`:''}
             ${discardable ? `<button type="button" class="mission-discard-action sx-btn sx-btn-ghost" data-mission-discard="${mission.id}" aria-expanded="${confirmingDiscard}">${t('DISCARD CONTRACT')}</button>` : ''}
@@ -7732,7 +7780,7 @@ export class GameUI {
         const plan = model.plannedSystemId && planRoute({systemId:model.systemId}, {systemId:model.plannedSystemId},
             {discoveredRouteIds:this.save.world.discoveredRouteIds});
         if (focus || this.galaxyChart?.model.systemId !== model.systemId) this.galaxySectorId = system.sectorId;
-        this.galaxyChart = { model, systems, routes, objectiveSystems, routeIds: new Set(plan?.routeIds) };
+        this.galaxyChart = { model, systems, routes, reports:frontierReports(this.save), objectiveSystems, routeIds: new Set(plan?.routeIds) };
         const headingTarget = focus ?? LOCATIONS[model.navTargetId];
         panel.innerHTML = `
       <div class="modal-card map-card" data-active-view="${this.mapView}">
@@ -7798,6 +7846,7 @@ export class GameUI {
               ${GALAXY_SECTORS.map(sector => `<button type="button" data-map-galaxy-sector="${sector.id}" aria-pressed="false" ${sectors.has(sector.id) ? `class="has-objectives" aria-label="${t(sector.name)} · ${mapObjectiveCount(sectors.get(sector.id))}"` : ''}>${t(sector.name)}</button>`).join('')}
             </div>
             <nav class="regional-galaxy-map galaxy-map-stage expanded-network" aria-label="${t('Regional systems')}"></nav>
+            <div class="lane-reports" hidden></div>
             <div class="galaxy-sector-gates" aria-label="${t('Sector crossings')}"></div>
             <div class="galaxy-route-key">
               <span class="route-patrolled"><i aria-hidden="true"></i>${t('PATROLLED ROUTE')}</span>
@@ -7830,16 +7879,34 @@ export class GameUI {
         const local = systems.filter(entry => SYSTEMS[entry.id]?.sectorId === id);
         const points = layoutGalaxySector(local, matchMedia('(max-height: 520px)').matches);
         const panel = this.root.querySelector('#map-galaxy-view');
+        const reports = chart.reports.filter(entry => entry.sector===id);
+        const rail = panel.querySelector('.lane-reports');
+        rail.hidden=!reports.length;
+        rail.innerHTML=reports.map(r=>`
+            <button type="button" class="lane-report ink-${r.tone}${r.stale?' old-fix':''}" data-map-target-kind="${r.targetKind}" data-map-target-id="${escapeHtml(r.targetId)}">
+              <i aria-hidden="true">${r.mark}</i><span><b>${escapeHtml(SYSTEMS[r.system].name)} · ${r.label}</b>${r.detail?`<small>${escapeHtml(r.detail)}</small>`:''}</span>
+              <time>${r.stale && r.stamp?'≈ ':''}${r.stamp}</time>
+            </button>`).join('');
+        rail.scrollLeft=0;
         const tone = route => route.kind === 'ungated' ? 'ungated' : route.security ?? 'open';
+        // Rumours flag the system's approaches. Only a signed warrant
+        // identifies the exact gate. Keep a plotted course visible over both.
+        const routeClass=route=>{
+            const hot=reports.some(r=>!r.stale && (r.kind==='nest'||r.kind==='blockade') && (r.gate
+                ? r.gate===route.fromLocationId||r.gate===route.toLocationId
+                : r.system===route.fromSystemId||r.system===route.toSystemId));
+            return 'route-'+tone(route)+(routeIds.has(route.id)?' plotted-route':hot?' reported-danger':'');
+        };
         panel.querySelectorAll('[data-map-galaxy-sector]').forEach(button => {
             button.setAttribute('aria-pressed', String(button.dataset.mapGalaxySector === id));
+            button.classList.toggle('has-reports', chart.reports.some(r=>r.sector===button.dataset.mapGalaxySector));
         });
         const stage = panel.querySelector('.galaxy-map-stage');
         stage.innerHTML = `
             <svg class="regional-route-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
               ${routes.map(route => {
                   const from = points.get(route.fromSystemId), to = points.get(route.toSystemId);
-                  return from && to ? `<line class="route-${tone(route)}${routeIds.has(route.id) ? ' plotted-route' : ''}" data-route-id="${route.id}" x1="${from.left}" y1="${from.top}" x2="${to.left}" y2="${to.top}"></line>` : '';
+                  return from && to ? `<line class="${routeClass(route)}" data-route-id="${route.id}" x1="${from.left}" y1="${from.top}" x2="${to.left}" y2="${to.top}"></line>` : '';
               }).join('')}
             </svg>
             ${local.map((entry, index) => {
@@ -7848,13 +7915,15 @@ export class GameUI {
                 const {left, top} = points.get(entry.id);
                 const state = current ? t('CURRENT') : planned ? t('ROUTE SET') : t('VISIBLE');
                 const danger = liveRegion(this.save.world, entry.id).label;
-                return `<button class="regional-system system-${entry.id} ${current ? 'current' : ''} ${planned ? 'planned' : ''} ${objective ? 'mission-objective' : ''}" style="--chart-x:${left}%;--chart-y:${top}%" data-system-order="${index + 1}" data-map-target-kind="system" data-map-target-id="${entry.id}" aria-label="${escapeHtml(entry.name)} · ${escapeHtml(state)}${objective ? ` · ${mapObjectiveCount(objective)}` : ''} · ${t('DANGER')}: ${t(danger)}"><i aria-hidden="true"></i><b>${escapeHtml(entry.name)}</b></button>`;
+                const report=reports.find(r=>r.system===entry.id);
+                const badge=report?`<strong aria-hidden="true" class="chart-report ink-${report.tone}${report.stale?' old-fix':''}">${report.mark}</strong>`:'';
+                return `<button class="regional-system system-${entry.id} ${current ? 'current' : ''} ${planned ? 'planned' : ''} ${objective ? 'mission-objective' : ''}" style="--chart-x:${left}%;--chart-y:${top}%" data-system-order="${index + 1}" data-map-target-kind="system" data-map-target-id="${entry.id}" aria-label="${escapeHtml(entry.name)} · ${escapeHtml(state)}${objective ? ` · ${mapObjectiveCount(objective)}` : ''} · ${t('DANGER')}: ${t(danger)}${report?' · '+report.label:''}"><i aria-hidden="true"></i><b>${escapeHtml(entry.name)}</b>${badge}</button>`;
             }).join('')}`;
         const crossings = panel.querySelector('.galaxy-sector-gates');
         crossings.innerHTML = routes.filter(route => points.has(route.fromSystemId) !== points.has(route.toSystemId)).map(route => {
             const [from, to] = points.has(route.fromSystemId) ? [route.fromSystemId, route.toSystemId] : [route.toSystemId, route.fromSystemId];
             const destination = SYSTEMS[to];
-            return `<button type="button" class="route-${tone(route)}${routeIds.has(route.id) ? ' plotted-route' : ''}" data-route-id="${route.id}" data-map-target-kind="system" data-map-target-id="${to}" aria-label="${escapeHtml(SYSTEMS[from].name)} → ${escapeHtml(destination.name)}"><small>${escapeHtml(SYSTEMS[from].name)}</small><b>→ ${escapeHtml(destination.name)}</b></button>`;
+            return `<button type="button" class="${routeClass(route)}" data-route-id="${route.id}" data-map-target-kind="system" data-map-target-id="${to}" aria-label="${escapeHtml(SYSTEMS[from].name)} → ${escapeHtml(destination.name)}"><small>${escapeHtml(SYSTEMS[from].name)}</small><b>→ ${escapeHtml(destination.name)}</b></button>`;
         }).join('');
         crossings.hidden = !crossings.firstElementChild;
     }
@@ -8150,7 +8219,7 @@ export class GameUI {
         <div class="settings-pane" id="settings-flight-pane" data-settings-pane="flight" role="tabpanel" aria-labelledby="settings-flight-tab" ${selected==='flight'?'':'hidden'}><div class="pause-grid"><section><label><span>${t('Flight assist')}</span><input type="checkbox" data-setting="flightAssist" ${settings.flightAssist ? 'checked' : ''}></label><label><span>${t('Aim assistance')}</span><input type="checkbox" data-setting="aimAssist" ${settings.aimAssist ? 'checked' : ''}></label><label><span>${t('Easy mode · 50% damage taken')}</span><input type="checkbox" data-setting="easyMode" ${settings.easyMode ? 'checked' : ''}></label></section></div></div>
         <div class="settings-pane" id="settings-audio-pane" data-settings-pane="audio" role="tabpanel" aria-labelledby="settings-audio-tab" ${selected==='audio'?'':'hidden'}><div class="pause-grid"><section><label><span>${t('Music')}</span><input type="range" min="0" max="1" step="0.05" value="${settings.music}" data-setting="music"><output>${Math.round((settings.music)*100)}%</output></label><label><span>${t('Effects')}</span><input type="range" min="0" max="1" step="0.05" value="${settings.effects}" data-setting="effects"><output>${Math.round((settings.effects)*100)}%</output></label><label><span>${t('Voices')}</span><input type="range" min="0" max="1" step="0.05" value="${settings.voices ?? 1}" data-setting="voices"><output>${Math.round((settings.voices ?? 1)*100)}%</output></label></section></div></div>
         <div class="settings-pane" id="settings-display-pane" data-settings-pane="display" role="tabpanel" aria-labelledby="settings-display-tab" ${selected==='display'?'':'hidden'}><div class="pause-grid"><section>${choices('powerMode','Power use',settings.powerMode??'auto',[['auto',t('Automatic')],['battery','30 FPS'],['performance','60 FPS']])}<label><span>${t('Reduced damage effects')}</span><input type="checkbox" data-setting="reducedDamageEffects" ${settings.reducedDamageEffects ? 'checked' : ''}></label><label data-fullscreen-control><span>${t('Fullscreen')}</span><button type="button" class="fullscreen-switch" data-ui-command="toggle-fullscreen" role="switch" aria-label="${t('Toggle fullscreen')}" aria-checked="false">⛶</button></label><label data-fullscreen-auto><span>${t('Full screen on start')}</span><input type="checkbox" data-setting="fullscreenOnStart" ${settings.fullscreenOnStart ? 'checked' : ''}></label></section><section>${choices('language','Language',settings.language??'de',[['de','Deutsch'],['en','English']])}<div class="career-file-keys">${careerFileKeys()}</div></section></div></div>
-        <div class="settings-pane" id="settings-controls-pane" data-settings-pane="controls" role="tabpanel" aria-labelledby="settings-controls-tab" ${selected==='controls'?'':'hidden'}><div class="pause-grid"><section><label><span>${t('Haptics')}</span><input type="checkbox" data-setting="vibration" ${settings.vibration ? 'checked' : ''}></label><label><span>${t('Touch scale')}</span><input type="range" min="0.8" max="1.3" step="0.05" value="${settings.touchScale}" data-setting="touchScale"><output>${Math.round((settings.touchScale)*100)}%</output></label><label><span>${t('Invert pitch')}</span><input type="checkbox" data-setting="tiltInvertPitch" ${settings.tiltInvertPitch ? 'checked' : ''}></label><label><span>${t('Invert yaw')}</span><input type="checkbox" data-setting="tiltInvertYaw" ${settings.tiltInvertYaw ? 'checked' : ''}></label><p class="settings-help">${t('Inversion applies to the joystick, keyboard and controller.')}</p></section><section class="controller-settings"><h3>${t('Controller')}</h3><p class="settings-help" data-controller-status aria-live="polite">${t('Connect a controller and press a button.')}</p><button type="button" data-ui-command="test-vibration">${t('Test vibration')}</button><p class="settings-help" data-vibration-status aria-live="polite"></p><label><span>${t('Stick deadzone')}</span><input type="range" min="0.05" max="0.35" step="0.01" value="${settings.controllerDeadzone ?? 0.13}" data-setting="controllerDeadzone"><output>${Math.round((settings.controllerDeadzone ?? 0.13)*100)}%</output></label><label><span>${t('Stick sensitivity')}</span><input type="range" min="0.5" max="1.8" step="0.05" value="${settings.controllerSensitivity ?? 1}" data-setting="controllerSensitivity"><output>${Math.round((settings.controllerSensitivity ?? 1)*100)}%</output></label><p class="settings-help">${t('Menus: left stick navigate · {confirm} confirm · {back} back · {next} next control · right stick scroll.',{confirm:this.controllerButtonLabel((settings.controllerBindings??defaultControllerBindings()).menus.confirm),back:this.controllerButtonLabel((settings.controllerBindings??defaultControllerBindings()).menus.back),next:this.controllerButtonLabel((settings.controllerBindings??defaultControllerBindings()).menus.nextControl)})}</p></section></div><details class="ui-details controller-binding-editor"><summary>${t('Button assignments')}</summary><div data-controller-bindings>${this.controllerBindingMarkup(settings)}</div></details><section class="controls-reference"><details class="ui-details"><summary>${t('KEYBOARD / CONTROLLER')}</summary>${this.keyboardReference()}<p>${t('Controller: left stick steer · right stick roll / throttle. See Button assignments for your current buttons.')}</p></details></section></div>
+        <div class="settings-pane" id="settings-controls-pane" data-settings-pane="controls" role="tabpanel" aria-labelledby="settings-controls-tab" ${selected==='controls'?'':'hidden'}><div class="pause-grid"><section><label><span>${t('Haptics')}</span><input type="checkbox" data-setting="vibration" ${settings.vibration ? 'checked' : ''}></label><label><span>${t('Touch scale')}</span><input type="range" min="0.8" max="1.3" step="0.05" value="${settings.touchScale}" data-setting="touchScale"><output>${Math.round((settings.touchScale)*100)}%</output></label><label><span>${t('Invert pitch')}</span><input type="checkbox" data-setting="tiltInvertPitch" ${settings.tiltInvertPitch ? 'checked' : ''}></label><label><span>${t('Invert yaw')}</span><input type="checkbox" data-setting="tiltInvertYaw" ${settings.tiltInvertYaw ? 'checked' : ''}></label><p class="settings-help">${t('Inversion applies to the joystick, keyboard and controller.')}</p><p class="settings-help">${this.adventureLabel('Rechten Monitor antippen, um Ziele zu wechseln. Halten, um den nächsten Gegner zu erfassen.','Tap the right monitor to cycle targets. Hold to lock the nearest hostile.')}</p></section><section class="controller-settings"><h3>${t('Controller')}</h3><p class="settings-help" data-controller-status aria-live="polite">${t('Connect a controller and press a button.')}</p><button type="button" data-ui-command="test-vibration">${t('Test vibration')}</button><p class="settings-help" data-vibration-status aria-live="polite"></p><label><span>${t('Stick deadzone')}</span><input type="range" min="0.05" max="0.35" step="0.01" value="${settings.controllerDeadzone ?? 0.13}" data-setting="controllerDeadzone"><output>${Math.round((settings.controllerDeadzone ?? 0.13)*100)}%</output></label><label><span>${t('Stick sensitivity')}</span><input type="range" min="0.5" max="1.8" step="0.05" value="${settings.controllerSensitivity ?? 1}" data-setting="controllerSensitivity"><output>${Math.round((settings.controllerSensitivity ?? 1)*100)}%</output></label><p class="settings-help">${t('Menus: left stick navigate · {confirm} confirm · {back} back · {next} next control · right stick scroll.',{confirm:this.controllerButtonLabel((settings.controllerBindings??defaultControllerBindings()).menus.confirm),back:this.controllerButtonLabel((settings.controllerBindings??defaultControllerBindings()).menus.back),next:this.controllerButtonLabel((settings.controllerBindings??defaultControllerBindings()).menus.nextControl)})}</p></section></div><details class="ui-details controller-binding-editor"><summary>${t('Button assignments')}</summary><div data-controller-bindings>${this.controllerBindingMarkup(settings)}</div></details><section class="controls-reference"><details class="ui-details"><summary>${t('KEYBOARD / CONTROLLER')}</summary>${this.keyboardReference()}<p>${t('Controller: left stick steer · right stick roll / throttle. See Button assignments for your current buttons.')}</p></details></section></div>
         </div>`;
     }
     showPause() {

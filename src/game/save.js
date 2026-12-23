@@ -11,6 +11,7 @@ import { defaultControllerBindings, normalizeControllerBindings } from './contro
 import {normalizeExploration} from './explorationData.js';
 import {normalizeDistress} from './distressData.js';
 import {createMarketEvents, restoreMarketEvents} from './marketEvents.js';
+import {restoreSideStories} from './sideStories.js';
 import {normalizeDeeds} from './worldDeeds.js';
 import {normalizeCareerLoot} from './careerLoot.js';
 import {normalizePaintDesign} from './paintDesign.js';
@@ -27,7 +28,7 @@ import { getEffectiveShipStats } from './shipStats.js';
 import { AMMO_CAPACITY, LEGACY_GUN_AMMO, WEAPON_ORDER, WEAPONS, LAUNCHERS, launcherIdForOutfit, mountedLauncherEntries, normalizeLauncherMagazines } from './weapons.js';
 import { BASE_OUTFIT_ITEMS, HULL_HARDPOINTS, legacySharedGunCount, usesSharedWeaponMounts, sharedWeaponEntries, outfitSlotValues, canonicalOutfitId,collapseOutfittingToSingleShip, createOutfittingState, normalizeOutfitting, projectLegacyEquipment, projectLegacyWeaponId } from './outfitting.js';
 import { combinedHullIntegrity, normalizeEnergy } from './combatResources.js';
-import {retirePaulContracts} from './localContracts.js';
+import {retirePaulContracts,LOCAL_CONTRACT_CATALOG} from './localContracts.js';
 import {normalizeStory,HOME,WRECKS} from './storyCampaign.js';
 import { normalizeQuestStates } from './quests.js';
 import { startTutorialCampaign, migrateTutorialCampaign, tutorialGateOpen } from './tutorialCampaign.js';
@@ -59,6 +60,7 @@ export function normalizeRival(raw) {
         callsign:raw.callsign.slice(0,100),hull:raw.hull,livery:typeof raw.livery==='string'?raw.livery:'original',
         tier:raw.tier,temperament:raw.temperament,portraitIndex:Number.isInteger(raw.portraitIndex)?Math.max(0,Math.min(5,raw.portraitIndex)):undefined,
         lastKind:raw.lastKind,lastSystem:raw.lastSystem,zone:raw.zone,
+        ...(Number.isFinite(raw.seenAt)&&raw.seenAt>=0?{seenAt:raw.seenAt}:{}),
         originalWarrant:typeof raw.originalWarrant==='string'?raw.originalWarrant:null,active,drive:raw.drive===true,guns:raw.guns===true,
         meetings:Math.max(1,Math.floor(positive(raw.meetings))),jumps:Math.floor(positive(raw.jumps)),
         lastReturn:raw.lastReturn==null?null:positive(raw.lastReturn),
@@ -252,7 +254,7 @@ export const createNewSave = (seed = (Date.now() ^ Math.floor(Math.random() * 0x
             // Highest completed stage in each authored local contract chain.
             // Active work remains in activeMissions; this only unlocks the
             // next posting when a stage settles.
-            localContractProgress: {},
+            localContractProgress: {}, sideStories: {},
             // Pilots who surrendered to the player, callsign → 'captured' (they
             // powered down in place) or 'fled' (they ran after surrendering): a
             // later spawn of the same name recognizes the player — captured
@@ -859,6 +861,7 @@ export const hydrateSave = (candidate) => {
             sortie: normalizeActiveSortie(candidate.world?.sortie),
             sortieHistory: normalizeSortieHistory(candidate.world?.sortieHistory),
             localContractProgress: normalizeLocalContractProgress(candidate.world?.localContractProgress),
+            sideStories:restoreSideStories(candidate.world?.sideStories,candidate.world?.time,candidate.player?.systemId),
             // Upgrade legacy rank/time entries into the persistent PB/split
             // shape and deliberately discard any old replay/ghost payloads.
             raceRecords: normalizeRaceRecords(candidate.world?.raceRecords,candidate.world?.shardRaceLayoutVersion),
@@ -906,6 +909,10 @@ export const hydrateSave = (candidate) => {
         && save.player.navTargetId==='helix' && !save.world.plannedSystemId){
         save.player.navTargetId=WRECKS;
         if(save.player.currentTargetId==='helix')save.player.currentTargetId=WRECKS;
+    }
+    // The flight pickup gets a fresh entity ID on load. Preserve a deliberate unlock.
+    for(const job of save.activeMissions){
+        if(job?.trail && typeof job.trail==='object')job.trail.locked=!!job.trail.pickupId && save.player.currentTargetId===job.trail.pickupId;
     }
     const savedTarget = LOCATIONS[save.player.currentTargetId];
     if (save.player.currentTargetId && (savedTarget?.systemId !== save.player.systemId
@@ -1107,6 +1114,19 @@ export const hydrateSave = (candidate) => {
         return restoreWarrant(mission,save.world.seed,save.world.time);
     };
     save.activeMissions = save.activeMissions.filter(restoreJob);
+    // Keep signed routes, deposits, cargo mass and deadlines on older careers.
+    for(const job of save.activeMissions){
+        if(!job.authored)continue;
+        const stage=LOCAL_CONTRACT_CATALOG.find(entry=>entry.id===job.id);
+        if(!stage || job.chainLabel===stage.chainLabel || job.storyPath)continue;
+        const {chainLabel,stageLabel,title,briefing,cargo}=stage;
+        Object.assign(job,{chainLabel,stageLabel,title,briefing});
+        if(cargo && job.kind==='transport'){
+            job.cargo=job.cargoLabel=cargo;
+            const load=save.player.sealedCargo.find(item=>item.missionId===job.id);
+            if(load)load.label=cargo;
+        }
+    }
     for (const [id,board] of Object.entries(save.world.offers))
         if (Array.isArray(board)) save.world.offers[id] = board.filter(m => restoreJob(m) && !(m.kind === 'bounty'
             && !m.authored && !m.rival && LOCATIONS[m.targetZone]?.dockRadius));

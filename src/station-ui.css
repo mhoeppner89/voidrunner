@@ -913,8 +913,6 @@
 #dock-screen .mission-briefing { margin: 0; }
 #dock-screen .mission-chain-mark { display: grid; gap: 4px; padding: 12px 16px; background: linear-gradient(90deg, rgba(255, 208, 92, 0.14), transparent); border-left: 2px solid var(--sx-gold); }
 #dock-screen .mission-chain-mark span { font: 700 11px/1 var(--ui-text-font); letter-spacing: 0.16em; color: var(--sx-gold); }
-#dock-screen .mission-chain-mark b { font: 400 16px/1.2 var(--pixel-font); color: var(--sx-text); }
-#dock-screen .mission-chain-mark small { font: 500 13px/1.2 var(--ui-text-font); color: var(--sx-text-3); }
 #dock-screen .mission-blockers { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
 #dock-screen .race-hull-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
 #dock-screen .race-hull-options button { display: grid; gap: 4px; min-height: 56px; padding: 8px 12px; margin: 0; text-align: left; font: 400 16px/1 var(--pixel-font); letter-spacing: 0; text-transform: none; color: var(--sx-text); background: rgba(255, 255, 255, 0.03); border: 1px solid var(--sx-line); border-radius: 0; box-shadow: none; text-shadow: none; clip-path: none; }
@@ -2617,7 +2615,8 @@
   font: 600 15px/1.2 var(--ui-text-font);
 }
 #dock-screen .mission-dossier-scroll .mission-objective { order: -1; }
-#dock-screen .mission-chain-mark { order: 1; }
+#dock-screen .mission-chain-mark { order: -2; padding: 8px 12px; }
+#dock-screen .mission-chain-mark .mission-briefing { color: var(--sx-text); line-height: 1.3; }
 #dock-screen:has(.sx-missions):has(> #console-notice:not([hidden])) .sx-missions { top: 32px; }
 #dock-screen .guild-crest { width: 100%; max-height: 80px; }
 #dock-screen .guild-card .guild-info { order: 1; }
@@ -2721,4 +2720,64 @@
   #ship-panel .ship-console-body .ship-gun-icon { width: 100px; height: 68px; flex-basis: 100px; }
   #pause-panel .pause-card:has(#settings-display-pane:not([hidden])) { height: auto; }
   #pause-panel .pause-card:has(#settings-display-pane:not([hidden])) .settings-content { flex: 0 1 auto; }
+}
+
+/* The chart only paints reports that have actually reached the pilot. */
+#map-panel .ink-alert { --report:#ff9067 }
+#map-panel .ink-trade { --report:#72edbb }
+#map-panel .ink-rival { --report:#ffcf61 }
+#map-panel .ink-signal { --report:#c9afff }
+#map-panel .lane-reports:not([hidden]) {
+    display:flex; flex:0 0 auto; gap:5px; padding:4px 8px; overflow-x:auto;
+    scrollbar-width:thin; background:#050e20; border-block:1px solid #28465c;
+}
+#map-panel .lane-report {
+    display:flex; flex:none; align-items:center; gap:9px; text-align:left;
+    border:1px solid #2a4960; border-left:3px solid var(--report); padding:4px 9px;
+    background:linear-gradient(110deg,#142940,#081226); color:#e4f6ff;
+    font:15px/1.05 var(--ui-text-font); text-transform:none;
+}
+#map-panel .lane-report:is(:hover,:focus-visible) { border-color:var(--report) }
+#map-panel .lane-report small { display:block; font-size:14px; color:#bcd3df }
+#map-panel .lane-report time { font-size:13px; color:#a3b8c6 }
+#map-panel .lane-report i { color:var(--report); font:20px/1 monospace }
+#map-panel .regional-system .chart-report {
+    position:absolute; top:-5px; right:-4px; background:#071122; color:var(--report);
+    border:1px solid currentColor; width:17px; line-height:15px; text-align:center;
+    font-size:14px; pointer-events:none; box-shadow:0 0 7px #000b;
+}
+#map-panel .old-fix { opacity:.74; border-style:dashed }
+#map-panel .galaxy-sector-tabs .has-reports { box-shadow:inset 0 -2px #72edbb }
+@media(prefers-reduced-motion:no-preference) {
+    .chart-report.ink-alert:not(.old-fix) { animation:lane-pulse 1.8s ease-in-out infinite alternate }
+}
+@keyframes lane-pulse { to { text-shadow:0 0 6px currentColor; filter:brightness(1.45) } }
+#dock-screen .bar-memory {
+    left:43%; top:22%; display:flex; gap:7px; align-items:center;
+    padding:3px 10px 3px 6px; min-height:44px; color:var(--sx-gold);
+}
+.keepsake { width:42px; height:42px; filter:drop-shadow(0 2px 3px #010613) }
+@media(max-height:520px) {
+    #dock-screen .bar-memory { left:40%; top:23%; gap:2px; padding:2px 5px }
+    #dock-screen .bar-memory .keepsake { width:30px; height:30px }
+}
+#adventure-panel .adventure-dialogue h2 .keepsake { vertical-align:middle; margin-right:12px }
+#map-panel .galaxy-map-section {
+    display:flex; flex-direction:column; min-height:0; overflow-y:auto;
+}
+#map-panel .galaxy-map-section > :not(.galaxy-map-stage) { flex-shrink:0 }
+#map-panel .galaxy-map-stage.expanded-network { height:auto; flex:1 0 213px }
+#map-panel .expanded-network .regional-route-lines line.reported-danger { stroke:#ff8155; stroke-width:2.4px }
+#map-panel .galaxy-sector-gates .reported-danger { border-color:#ff8155 }
+@media(max-height:520px) {
+    #map-panel .galaxy-map-stage.expanded-network { flex-basis:140px }
+    #map-panel .galaxy-map-section:has(.lane-report) .map-section-heading { display:none }
+    #map-panel .lane-reports:not([hidden]) { padding:2px 6px }
+    #map-panel .lane-report { font-size:13px; gap:5px; padding:2px 6px; min-height:36px }
+    #map-panel .lane-report small, #map-panel .lane-report time { font-size:12px }
+    #map-panel .regional-system .chart-report { top:0; right:0; font-size:12px; line-height:13px; width:14px }
+}
+
+@media(min-height:521px) and (min-width:901px) and (pointer:fine) {
+    #map-panel .galaxy-map-stage.expanded-network { flex-basis:clamp(213px,calc(85dvh - 286px),520px) }
 }

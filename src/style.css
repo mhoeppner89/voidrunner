@@ -9718,3 +9718,6 @@ dealer's tabs, or its two-column showroom) used to stretch the whole dock to
   0%, 15% { transform: translateX(0); }
   85%, 100% { transform: translateX(min(0px, calc(100cqw - 100%))); }
 }
+
+#game-shell .cockpit-screen.target-hold { animation:hostile-hold .36s ease-out forwards }
+@keyframes hostile-hold { from { box-shadow:inset 0 -2px #ffc758 } to { box-shadow:inset 0 0 0 3px #ff935b,inset 0 0 16px #fc822754 } }

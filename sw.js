@@ -2,7 +2,7 @@
 // and any future code-split modules enter this cache when the app requests
 // them, instead of blocking the first service-worker install on every asset
 // in the game.
-const CACHE = 'voidrunner-v812-flight-deck';
+const CACHE = 'voidrunner-v815-course-gates';
 
 // Static title imports and the first room for an offline return. Flight code
 // and optional models enter the release cache when a session requests them.
@@ -130,6 +130,7 @@ const CORE_ASSETS = [
   './src/game/equipmentNaming.js',
   './src/game/i18n.js',
   './src/game/localContracts.js',
+  './src/game/sideStories.js',
   './src/game/missionWorldData.js',
   './src/game/asteroidFieldLayout.js',
   './src/game/asteroidRoutes.js',
@@ -164,6 +165,7 @@ const CORE_ASSETS = [
   './src/game/save.js',
   './src/game/sensors.js',
   './src/game/worldDeeds.js',
+  './src/game/frontierReports.js',
   './src/game/careerMetrics.js',
   './src/game/careerCrew.js',
   './src/game/shipInstances.js',

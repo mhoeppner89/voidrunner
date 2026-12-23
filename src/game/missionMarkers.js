@@ -19,7 +19,7 @@ export function missionShip(s,ship){
 }
 
 export function missionPickup(pickup){
-    return pickup.commodity===KEY || pickup.distressSurvivor || pickup.tutorialLoot || pickup.tutorialCargo;
+    return !!pickup.lead || !!pickup.caseKind || pickup.commodity===KEY || pickup.distressSurvivor || pickup.tutorialLoot || pickup.tutorialCargo;
 }
 
 export function missionWreck(s,id){

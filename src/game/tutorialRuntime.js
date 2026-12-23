@@ -511,6 +511,12 @@ export const TutorialRuntimeMethods={
             if(facing<.96)return say('align','Turn towards {destination}. Follow its edge marker.',{destination:name});
             return say('drive','Tap HYPERDRIVE to travel to {destination}.',{destination:name});
         };
+        if(s==='fly-vesper'&&!this.autopilot){
+            if(this.flightCase?.source==='practice')return say('practice','Empty pod off my wing. Bet I can hit it before you do.');
+            if(this.save.world.time<this.practiceReplyUntil)return q.flags.rinChallenge==='hit'
+                ?say('beat-rin','Hey! I was still lining up.')
+                :say('rin-won','That one was mine. Next one’s yours.');
+        }
         if(s==='plot-vesper')return this.ui.root?.querySelector('#map-panel:not(.is-hidden)')?say('select-vesper','Select Vesper on the navigation map.'):say('map','Tap the centre radar to open the navigation map.');
         if(s==='flight-checks'){
             if(summary.lessonId==='ship-monitor')return say('ship-monitor','Tap the left monitor to open your ship status.');

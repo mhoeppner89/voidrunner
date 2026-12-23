@@ -2902,3 +2902,23 @@ Follow-up on berth supports and surface landing ports
 - All six surface ports share a single painted mesh beside the original LS-04 apron. Strip 01 has 36 × 64 m clear for the fleet. The longest playable hull is the Atlas Hauler at 54.19 m. Victoria is widest at 27.76 m.
 - Checked 5,952 positions along the mooring slides, 267 dock routes in both directions and all 16 gate approaches to the surface ports. The visibility probe recorded 103 visible passes in 4,562 frames without a violation.
 - All 2,566 tests passed. The build packaged 2,385,118 offline bytes. Cold first flight used 15,353,544 bytes with no request failures. See output/transfer-berths-2/index.md for the station measurements, desktop and phone comparisons and Metal and SwiftShader frame times.
+
+0.8.2tz — The Last Shift
+
+- Added reports to the galaxy chart with route selection, relative ages and a distinction between rumours and confirmed positions. A local market report goes to the port, and an active local distress report selects its waypoint.
+- The shift bell, finish photo and name tag now have decisions and return visits. Vigil-Actual and Ledger Ghost drop recoverable evidence. Six bars retain objects and signed notes. The new documents and Rin’s optional practice hints use English and German text. Existing takes are unchanged.
+- Added touch stick feedback and a 360 ms hold on the right monitor. The tap fires on release. The pod can be ignored without holding up travel.
+- 27 targeted regression checks and 8 new integration checks passed. Muted Chrome checks exercised the chart, offers, bar memories, practice timeout, evidence marker, touch drag, hold and tap. Phone checks used Pixel 7 emulation. The final build installed 2,530,181 offline bytes and loaded 15,566,285 bytes on cold first flight with zero startup failures. The earlier run retried once. Review fixtures and logs are in output/frontier-review/.
+
+0.8.2ua — The Short Leg
+- Replaced all seven authored chains (18 stages) and the Unmoored bar vignette in English and German. Opus and Neon reviewed the dialogue drafts. The new lines are text only pending voice production.
+- Added the books in Lene’s workshop, Rin’s timed split, Paul’s range check, the clinic intercept and a rescue during Ash Crown’s attack. The crew’s claim now follows the beacon to the port that actually receives it. Missing evidence changes the story. Landing again reveals a later scene.
+- The board leads with the character’s message. Removed the floating touch circle and kept the cockpit glove, target tap and right-monitor hold. Saved careers retain active terms. Flight checks restore the timer, position and lock.
+- 42 focused tests passed. Muted Chrome checks exercised the seven decisions, all four flight clues, evidence drops and a return visit. Pixel 7 landscape emulation confirmed that steering still works without the circle. Flight checks placed the pilot near the triggers. Manual routes and physical phones remain untested.
+- Production build and cold-start check passed. Offline install 2,547,336 bytes. Cold first flight 15,586,472 bytes with zero failed requests. Local review scenarios and screenshots are in output/story-room/.
+
+## 0.8.2ub — Projected gates
+- Replaced transient course markers with a single additive draw per gate and shared geometry. Active gates have short axial streaks, clear centres, moving light and fixed arrows. Previews use 96 triangles. A chequered projection marks the finish. Permanent jump gates are unchanged.
+- Rin’s two timing gates keep their world positions. Passing or retrying moves the lock and crossfades the light over 0.32 s. The last projection fades after the lock clears. The original 60 km trigger and seven-second interval are unchanged. Updated English and German wording.
+- Six focused tests, three Mourning courses in both desktop Chrome and iPhone WebKit emulation, and Rin’s two-gate flight passed. Checked Chrome desktop, Pixel 7 and iPhone landscape layouts in browsers. No physical device testing. Local gallery and recorded flight are under output/timing-gates/.
+- Production build and first-flight budget passed. Offline install 2,547,313 bytes. Cold first flight 15,587,442 bytes, zero failed requests.

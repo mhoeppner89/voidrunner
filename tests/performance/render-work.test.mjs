@@ -130,6 +130,30 @@ test('HUD sizing keeps the live-layout fallback on browsers without ResizeObserv
 });
 
 
+test('timing projections stay put, fade and transfer picking on a pass and retry',async()=>{
+    const { CourseGates, syncTimingGates } = await import('../../src/game/courseGates.js');
+    const gates=new CourseGates(),pair=new THREE.Group();
+    pair.add(gates.create('first'),gates.create('second'));
+    pair.userData.spacing=8;
+    for(const index of [0,1,0]){
+        gates.clock.value+=1;
+        pair.position.z=index*8;
+        syncTimingGates(pair,index);
+        pair.children.forEach((g,i)=>{
+            assert.equal(g.getWorldPosition(new THREE.Vector3()).z,8*i);
+            assert.equal(g.children[0].raycast===THREE.Mesh.prototype.raycast,i===index);
+            const u=g.userData.uniforms;
+            assert.equal(u.changedAt.value,gates.clock.value);
+            if(i===index)assert.equal(u.power.value,1);
+            if(i===0 && index===1){
+                assert.equal(u.fromPower.value,1);
+                assert.equal(u.power.value,0);
+            }
+        });
+    }
+    gates.dispose();
+});
+
 test('all races show only the next five rings, with distinct next/following colors, and reuse their pool',()=>{
     const r=Object.create(SpaceRenderer.prototype);
     r.scene=new THREE.Scene();r.raceGateMeshes=[];r.raceShortcutMeshes=[];
@@ -140,7 +164,18 @@ test('all races show only the next five rings, with distinct next/following colo
     assert.equal(r.raceGateMeshes[10].children[0].material.color.getHex(),0x3dff6e);
     assert.equal(r.raceGateMeshes[11].children[0].material.color.getHex(),0xffd24a);
     assert.ok([12,13,14].every(i=>r.raceGateMeshes[i].children[0].material.color.getHex()===0x9aa6b0));
+    const [field]=r.raceGateMeshes[10].children;
+    const [preview]=r.raceGateMeshes[11].children;
+    assert.equal(r.raceGateMeshes[10].children.length,1);
+    assert.ok(preview.geometry.index.count<field.geometry.index.count/4);
+    assert.equal(preview.geometry,r.raceGateMeshes[12].children[0].geometry);
+    assert.equal(field.material.uniforms.clock,preview.material.uniforms.clock);
+    assert.equal(field.material.depthWrite,false);
+    assert.equal(field.material.blending,THREE.AdditiveBlending);
+    assert.equal(field.material.forceSinglePass,true);
+    assert.notEqual(field.raycast,THREE.Mesh.prototype.raycast);
     const pool=[...r.raceGateMeshes];r.syncRaceGates(gates,40);
+    assert.equal(r.raceGateMeshes[40].children[0].geometry,field.geometry);
     assert.equal(r.raceGateMeshes.length,80);
     assert.ok(r.raceGateMeshes.every((g,i)=>g===pool[i]),'gate changes reuse existing meshes');
     assert.equal(r.raceGateMeshes.filter(g=>g.visible).length,5);
@@ -149,6 +184,8 @@ test('all races show only the next five rings, with distinct next/following colo
     assert.equal(r.raceGateMeshes[79].children[0].material.color.getHex(),0xffd24a,'finish still follows the upcoming color');
     r.syncRaceGates(gates,79);
     assert.equal(r.raceGateMeshes[79].children[0].material.color.getHex(),0x3dff6e,'finish becomes green when next');
+    assert.equal(r.raceGateMeshes[79].userData.uniforms.finish.value,1);
+    assert.equal(r.raceGateMeshes[78].userData.uniforms.finish.value,0);
     r.syncRaceGates(gates,80);
     assert.equal(r.raceGateMeshes.filter(g=>g.visible).length,0);
     r.syncRaceGates(gates.slice(0,16),0);

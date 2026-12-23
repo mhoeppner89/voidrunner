@@ -7,6 +7,9 @@ import {fighting, fleetRoom, fleetReady, joinFleet, FLEET_LIVE_CAP, FLEET_LINES}
 import {EJECTION_CHANCE, CAPTURE_BOUNTY_MULTIPLIER, civilian, canEject, launchPod, abandonHull, escapePodExpired, checkpointEjections, restoreEjections} from './careerEjection.js';
 export {CAPTURE_BOUNTY_MULTIPLIER};
 import {gateNormal,gateTravelFrame,transferGatePose,GATE_APERTURE,fitsGate,gateRun,gateWaypoint} from './gateGeometry.js';
+import {caseHit,dropEvidence,finishCase,movePractice,resumeEvidence,startPractice} from './flightCases.js';
+import {startLead,resumeLead,updateLead,endLead,leadName,leadReadout} from './sideFlights.js';
+import {evidenceLabel,visitCommunity} from './sideStories.js';
 import {missionGoals,missionMarkers,missionObjects,missionPickup,missionShip,missionWreck} from './missionMarkers.js';
 import {FLAGSHIP_POSITION,storySite,setFlagshipEntry,StoryRuntimeMethods} from './storyRuntime.js';
 import {COPY,SCRIP,KEY,storyCargo,storyDestination,CLERK,WRECKS,HOME,MEETING,RELAY,READ_SECONDS,TAG_READ} from './storyCampaign.js';
@@ -1451,6 +1454,8 @@ export class GameSession extends FieldCollision {
             return;
         this.initialTrafficSpawned = true;
         restoreEjections(this);
+        resumeEvidence(this);
+        resumeLead(this);
         this.spawnInitialTraffic();
     }
     ensureActiveRaceRestored() {
@@ -1765,6 +1770,7 @@ export class GameSession extends FieldCollision {
             if (!quest.flags['learned-steering'] && Math.max(Math.abs(actions.pitch??0),Math.abs(actions.yaw??0),Math.abs(actions.roll??0))>.15)
                 this.handleTutorialEvent('flight-lesson',{id:'steering'});
         }
+        if(quest.stepId==='fly-vesper'&&!quest.flags.rinChallenge)startPractice(this,quest);
         if(quest.flags['learned-boost'])return;
         const aboveLanding=Math.hypot(player.position[0]-LOCATIONS.vesper.position[0],player.position[1]-LOCATIONS.vesper.position[1],player.position[2]-LOCATIONS.vesper.position[2])-LOCATIONS.vesper.radius>5000;
         const burning=this.tutorialVesperApproach()&&aboveLanding&&this.afterburning
@@ -3515,6 +3521,7 @@ export class GameSession extends FieldCollision {
         this.updatePlayerRackLocks(dt);
         this.updateTutorialSurveyProgress();
         this.updateTutorialFlightChecks(dt, actions);
+        if(this.sideBeacon)updateLead(this,dt);
         this.updatePlayerSignature(dt);
         this.autoScanTarget();
         if(!this.arena)this.updateStory(dt);
@@ -5200,16 +5207,24 @@ export class GameSession extends FieldCollision {
                 : victim==='player' ? this.save.player : victim;
             if(capitalRelation(this,owner,firstActor)>0)return false;
         }
+        let hitCase=false;
+        if(ownerId==='player' && this.flightCase && weapon.kind!=='pdc'){
+            const hit=caseHit(this,start,end);
+            if(hit!==undefined&&hit<nearest){
+                nearest=hit;victim=droneVictim=undefined;hitCase=true;
+                finishCase(this,this.flightCase.source==='practice'?'hit':'lost');
+            }
+        }
         end.lerpVectors(start,end,nearest);
         const color=weapon.tint??(weapon.kind==='pdc'?(ownerId==='player'?0xdce9ff:0xff8a5b):(ownerId==='player'?0x7cffff:0xff7050));
         const hullHit = tuple(end);
-        const impactActor = victim === 'player' ? this.save.player : victim ?? (!droneVictim && obstacleHit?.obstacle.cover ? obstacleHit.obstacle : undefined);
+        const impactActor = hitCase ? null : victim === 'player' ? this.save.player : victim ?? (!droneVictim && obstacleHit?.obstacle.cover ? obstacleHit.obstacle : undefined);
         if (impactActor && this.renderer.weaponImpact) {
             const impact = this.renderer.weaponImpact(impactActor, victim === 'player' ? this.playerHullExtents() : victim ? this.npcHullExtents(victim) : impactActor.half, end, start, weapon, color);
             if (impact?.isVector3) end.copy(impact);
         } else if (victim || droneVictim || nearest < 1) this.renderer.spawnImpact(hullHit, color, false);
-        if(!victim&&!droneVictim&&obstacleHit?.obstacle.shape==='mine')burstMine(this,obstacleHit.obstacle,'shot',ownerId,intendedId);
-        if(ownerId==='player'&&!victim&&!droneVictim&&(obstacleHit?.obstacle?.shape==='wreck-node-mesh'||obstacleHit?.obstacle?.id===PICKET_LOCKER))
+        if(!hitCase&&!victim&&!droneVictim&&obstacleHit?.obstacle.shape==='mine')burstMine(this,obstacleHit.obstacle,'shot',ownerId,intendedId);
+        if(!hitCase&&ownerId==='player'&&!victim&&!droneVictim&&(obstacleHit?.obstacle?.shape==='wreck-node-mesh'||obstacleHit?.obstacle?.id===PICKET_LOCKER))
             this.hitSalvageWreck(obstacleHit.obstacle.id,weapon.damageFlat,hullHit,direction);
         if(droneVictim){if(droneVictim.ownerId)damageNpcDrone(this,droneVictim,weapon.damageFlat);else this.damagePdcDrone(droneVictim.id,weapon.damageFlat,'beam fire');}
         else if(victim==='player')this.damagePlayer(weapon.damageFlat,weapon.kind==='pdc'?'weapons fire':'beam fire',false,weapon,hullHit,start,ownerId);
@@ -6766,6 +6781,7 @@ export class GameSession extends FieldCollision {
         const decay = Math.exp(-1.25 * dt), travel = (1 - decay) / 1.25;
         for (const pickup of this.pickups) {
             if (pickup.life<=0) continue;
+            if (pickup.lead) continue; // Position and timer belong to the sidequest.
             // Rin waits for the pilot to complete the compulsory lesson.
             if (!pickup.tutorialLoot) pickup.life -= dt;
             if (pickup.source==='escapePod' && pickup.life<=0) {
@@ -6774,6 +6790,12 @@ export class GameSession extends FieldCollision {
             }
             const position = this.pickupStore.getPos(pickup.slot, this.tmpP0);
             const velocity = this.pickupStore.getVel(pickup.slot, this.tmpP4);
+            if(pickup.source==='practice'){
+                movePractice(this,pickup,position,dt);
+                this.pickupStore.setPosV(pickup.slot,position);
+                continue;
+            }
+            if(pickup.source==='evidence' && pickup.life<=0){finishCase(this,'lost');continue;}
             if(pickup.launch)stepLaunch(this,pickup,position,velocity,dt);
             else {
                 position.addScaledVector(velocity, travel);
@@ -6792,6 +6814,7 @@ export class GameSession extends FieldCollision {
             const position = this.pickupStore.getPos(pickup.slot, this.tmpP0);
             if (pickup.plea && this.save.player.currentTargetId === pickup.id && player.distanceToSquared(position) <= PROXIMITY_RANGE ** 2)
                 this.maybePodPlea(pickup);
+            if(pickup.lead||pickup.source==='practice')continue;
             const canCollect = pickupReady(pickup) && this.save.world.time >= (pickup.collectAfter ?? 0);
             if (enabled && canCollect && pickup.life > 0 && this.save.world.time >= (pickup.retryCollectionAt??0)) {
                 const point = this.tmpP2.set(position.x,position.y,position.z);
@@ -6812,8 +6835,14 @@ export class GameSession extends FieldCollision {
     }
 
     collectPickup(pickup) {
-        if (pickup.life <= 0 || !pickupReady(pickup))
+        if (pickup.lead || pickup.life <= 0 || !pickupReady(pickup))
             return;
+        if(pickup.caseKind){
+            if(pickup===this.flightCase&&pickup.source==='evidence'){
+                finishCase(this,'saved');this.audio.play('pickup',.7);this.persistSave();
+            }
+            return;
+        }
         if (pickup.commodity===KEY) return this.collectCourierKey(pickup);
         if (pickup.source==='escapePod') {
             pickup.life=0;
@@ -7111,12 +7140,16 @@ export class GameSession extends FieldCollision {
     // Pickup labels: a commodity name for cargo crates, CREDITS for a
     // surrendered pilot's transfer.
     pickupLabel(pickup) {
+        if(pickup.lead)return leadName(pickup);
+        if(pickup.caseKind)return pickup.source==='practice'?t('Practice pod'):evidenceLabel(pickup.caseKind);
         if (pickup.commodity===KEY) return t(storyCargo[KEY]);
         if (pickup.source==='escapePod') return t('ESCAPE POD');
         if (pickup.distressSurvivor) return distressText(['RETTUNGSKAPSEL', 'SURVIVOR POD']);
         return pickup.commodity === 'credits' ? t('CREDITS') : t(COMMODITIES[pickup.commodity].name);
     }
     pickupDetail(pickup) {
+        if(pickup.lead)return leadReadout(pickup);
+        if(pickup.caseKind)return pickup.source==='practice'?t('TARGET PRACTICE'):t('RECOVER INTACT');
         if (pickup.source==='escapePod') return pickup.name;
         if (pickup.distressSurvivor) return '1 POD';
         return pickup.commodity === 'credits' ? formatCredits(pickup.amount) : `${pickup.amount} ${t('UNITS')}`;
@@ -7729,6 +7762,8 @@ export class GameSession extends FieldCollision {
         else this.renderer?.clearEffects?.();
     }
     clearTransientSpace() {
+        if(this.sideBeacon)endLead(this);
+        if(this.flightCase)finishCase(this,this.flightCase.source==='practice'?'skip':'lost');
         cancelReserve(this);
         this.laneJob = this.laneDrop = undefined;
         suspendBattle(this);
@@ -11835,6 +11870,17 @@ export class GameSession extends FieldCollision {
                 };
                 if(projectile.targetMissile?.life>0)missileHit(projectile.targetMissile,1.6);
                 if(projectile.ownerId==='player'&&!isMissile)for(const torpedo of torpedoes)if(torpedo.life>0)missileHit(torpedo,TORPEDO_HIT_RADIUS);
+                if(this.flightCase&&projectile.ownerId==='player'){
+                    const hit=caseHit(this,sweepFrom,end);
+                    if(hit!==undefined&&hit<bestT){bestT=hit;hitKind='case';}
+                }
+                if(hitKind==='case'){
+                    const impact=this.tmpP4.copy(sweepFrom).lerp(end,bestT);
+                    this.renderer.spawnImpact(tuple(impact),0xffbd63,true);
+                    finishCase(this,this.flightCase.source==='practice'?'hit':'lost');
+                    projectile.life=0;
+                    break;
+                }
                 if(hitKind==='missile'){
                     const missile=hitMissile,at=tuple(this.tmpP4.copy(sweepFrom).lerp(end,bestT));
                     if((missile.shield??0)>0)missile.shield=Math.max(0,missile.shield-projectile.damage);
@@ -12788,6 +12834,7 @@ export class GameSession extends FieldCollision {
         if (!ship.rival && ['veteran','ace'].includes(ship.pilot?.tier))
             recordDeed(this, 'warrant', ship.name);
         this.ui.pushEvent(result.message, 'success', 6500, t('WARRANT CLEARED'));
+        dropEvidence(this,ship);
     }
     // A civilian the player just saved thanks the pilot: a comms line and a
     // small credit tip. Fires when the player destroys (or drives off) a
@@ -13365,6 +13412,7 @@ export class GameSession extends FieldCollision {
                 return;
             }
             const target = this.spawnWarrantTarget(mission, spawnPosition, zone);
+            if(mission.id==='cinder-crown-2')startLead(this,null,mission);
             recordSortieEncounter(this.save, 'mission', `bounty:${mission.id}`);
             const escorts = [];
             if (mission.escortCount) {
@@ -15524,7 +15572,10 @@ export class GameSession extends FieldCollision {
         // concourse opens on a payment card (pay or launch back out).
         if (this.save.player.transponder === false && this.darkDockPolicy(locationId) === 'syndicate')
             this.beginDarkArrival(locationId);
+        if(this.sideBeacon)endLead(this);
+        if(this.flightCase)finishCase(this,this.flightCase.source==='practice'?'skip':'lost');
         completeMissionsAtDock(this.save, locationId);
+        visitCommunity(this.save.world,locationId);
         this.settleDistressSurvivors();
         dockCrew(this,locationId);
         markSortieDocked(this.save, locationId);
@@ -15707,6 +15758,7 @@ export class GameSession extends FieldCollision {
             this.updateActiveInstance(true);
             this.updateAssetWarmup(true);
             this.ensureInitialTraffic();
+            startLead(this,locationId);
             if(locationId==='helix' && this.save.story?.ch1.step===10)this.save.story.ch1.departed=true;
             this.handleTutorialEvent('launched', { fromLocationId: locationId, foodCargo: this.save.player.cargo.food ?? 0 });
             this.restoreTutorialRuntime();
@@ -15764,6 +15816,10 @@ export class GameSession extends FieldCollision {
         }
         const result = tradeCommodity(this.save, dock, commodityId, kind, quantity);
         if (result.ok) {
+            if(dock==='unmoored-assembly' && commodityId==='food' && result.kind==='sell'){
+                const state=this.save.world.sideStories??={};
+                if(!state.fruit){state.fruit=true;visitCommunity(this.save.world,dock);}
+            }
             if (this.save.world.sortie?.supplyCredited) refreshMissionOffers(this.save);
             recordMarketVisit(this.save, dock);
             this.handleTutorialEvent('traded', {
@@ -15818,7 +15874,7 @@ export class GameSession extends FieldCollision {
         this.persistSave();
         return { ok: true, total };
     }
-    acceptMission(missionId) {
+    acceptMission(missionId,choice) {
         if (!tutorialContentUnlocked(this.save) && !(missionId === TUTORIAL_MINING_CONTRACT_ID && getTutorialQuest(this.save)?.stepId === 'mining-contract' && getTutorialQuest(this.save)?.flags.miningExplained)) {
             const message=t('Talk to Rin and accept the marked mining contract first.');
             this.ui.showToast(message,'info',4500); return {ok:false,message};
@@ -15828,7 +15884,7 @@ export class GameSession extends FieldCollision {
             return { ok: false, message: t('Dock before accepting a contract.') };
         if (missionId?.startsWith?.('race-'))
             return this.acceptRace(missionId.slice(5));
-        const result = acceptMission(this.save, dock, missionId);
+        const result = acceptMission(this.save, dock, missionId,choice);
         if (result.ok) {
             this.setMissionNavigation(result.mission);
             if (result.mission.plan) void this.prepareWarrantFlight();
@@ -16028,6 +16084,8 @@ export class GameSession extends FieldCollision {
         this.activeRace.sectorGap=undefined;
         this.activeRace.sectorIndex=0;
         player.raceGateIndex = 0;
+        if(this.sideBeacon)endLead(this);
+        if(this.flightCase)finishCase(this,this.flightCase.source==='practice'?'skip':'lost');
         this.resetPlayerInterpolation(true);
         this.projectiles = [];
         if (this.pendingFlakBursts) this.pendingFlakBursts.length = 0;
@@ -17145,9 +17203,10 @@ export class GameSession extends FieldCollision {
                     kind: 'pickup',
                     name: key ? t('Key') : target.name,
                     description: key ? target.name : undefined,
-                    subtitle: pickup?.source==='escapePod' ? pickup.name : t('EJECTED CARGO'),
+                    sideLead: pickup?.lead,
+                    subtitle: pickup?.lead || pickup?.caseKind ? this.pickupDetail(pickup) : pickup?.source==='escapePod' ? pickup.name : t('EJECTED CARGO'),
                     distance,
-                    readout: stats.lootRange>0?t('AUTO COLLECTION · {range} km',{range:stats.lootRange}):t('FLY OVER TO COLLECT'),
+                    readout: pickup?.lead ? leadReadout(pickup) : pickup?.source==='practice'?t('FIRE') : stats.lootRange>0?t('AUTO COLLECTION · {range} km',{range:stats.lootRange}):t('FLY OVER TO COLLECT'),
                     ...screen,
                 };
             }
@@ -17319,7 +17378,7 @@ export class GameSession extends FieldCollision {
             navDistance: player.distanceTo(this.tmpRadarPos.set(nav.position[0], nav.position[1], nav.position[2])),
             autopilot: this.autopilot,
             hyperdrive: this.hyperdriveFxState(),
-            hyperdriveStatus: driveRecoveryRemaining(this)>0 ? t('DRIVE RECOVERY · {seconds}s',{seconds:Math.ceil(driveRecoveryRemaining(this))})
+            hyperdriveStatus: !hudTarget?.sideLead && driveRecoveryRemaining(this)>0 ? t('DRIVE RECOVERY · {seconds}s',{seconds:Math.ceil(driveRecoveryRemaining(this))})
                 : this.save.world.time < this.hyperdriveStatusUntil && !hideGatePrompt ? this.hyperdriveStatus : undefined,
             // Pursuit recovery uses the existing drive status; encounter grace remains separate.
             // Never advertise READY through a drop/interrupt flash. An
