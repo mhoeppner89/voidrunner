@@ -1,9 +1,24 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {newArenaRun,runRewardPlan,RUN_EQUIPMENT_RARITY,chooseRunReward,ARENA_RUN_KEY,ARENA_RECORD_KEY} from '../../src/game/arenaRun.js';
+import {existsSync} from 'node:fs';
+import {newArenaRun,runRewardPlan,RUN_EQUIPMENT_RARITY,chooseRunReward,ARENA_RUN_KEY,ARENA_RECORD_KEY,RUN_WAVES} from '../../src/game/arenaRun.js';
 import {OUTFIT_ITEMS} from '../../src/game/outfitting.js';import{GameUI}from'../../src/game/ui.js';
 function ready(){const s=newArenaRun(false,714);s.arenaRun.hullChosen=true;s.arenaRun.decisions[0]=true;const fit=s.player.outfitting.loadouts[s.player.shipId];fit.guns[0]='pulse-cannon';fit.guns[1]='pulse-cannon';return s;}
 function panel(s){const node={innerHTML:'',classList:{remove(){}}},ui=Object.create(GameUI.prototype);ui.root={querySelector:()=>node};ui.updateOrientationNotice=()=>{};ui.showArenaRun(s);return node.innerHTML;}
 function arenaMenu(run=null,record=null){const node={innerHTML:'',classList:{remove(){}}},data=new Map(),ui=Object.create(GameUI.prototype);if(run)data.set(ARENA_RUN_KEY,JSON.stringify(run));if(record)data.set(ARENA_RECORD_KEY,JSON.stringify(record));globalThis.window={localStorage:{getItem:key=>data.get(key)??null}};ui.root={querySelector:()=>node};ui.updateOrientationNotice=()=>{};ui.showArena();return node.innerHTML;}
+test('every ready room and its expandable briefing show the upcoming battleground',()=>{
+ const save=ready(),run=save.arenaRun;
+ run.rewardChosen=true;
+ for(const [index,wave] of RUN_WAVES.entries()){
+  run.wave=run.cleared=index;
+  run.decisions[index]=true;
+  const path=`art/dock/arenas/${wave.site}.webp`,markup=panel(save);
+  assert.ok(existsSync(new URL('../../'+path,import.meta.url)),path);
+  for(const section of ['run-next','run-ready']){
+   const content=markup.split(`class="${section}"`)[1]?.split('</figure>')[0];
+   assert.ok(content?.includes(`src="./${path}"`),`${section} · ${wave.site}`);
+  }
+ }
+});
 test('arena hub offers only Arena Run and Spectator',()=>{
  const markup=arenaMenu();assert.equal((markup.match(/class="arena-mode-card/g)||[]).length,2);
  assert.match(markup,/id="arena-run-title">/);assert.match(markup,/id="arena-spectator-title">/);

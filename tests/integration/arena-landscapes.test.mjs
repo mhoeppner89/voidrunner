@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Matrix4, Quaternion, Vector3 } from 'three';
+import { Euler, Matrix4, Quaternion, Vector3 } from 'three';
 import { fieldWorld } from '../helpers/field-world.mjs';
 import { GameSession } from '../../src/game/game.js';
 import { arenaSite } from '../../src/game/arenaSites.js';
@@ -164,6 +164,29 @@ test('custom Arena scenery stays in four static draws with under 12,000 triangle
         });
         assert.ok(draws<=4 && draws>0,id+' draws '+draws);
         assert.ok(triangles<12000,id+' triangles '+triangles);
+    }
+});
+
+test('freight fixtures stay within the physical cover used by pilots and the LAN host',()=>{
+    for(const id of ['foundry-lanes','redwake-belt','lockwheel']){
+        const layout=arenaLandscape(arenaSite(id)),root=createArenaScenery(layout);
+        const point=new Vector3(),local=new Vector3();
+        const bounds=layout.boxes.map(box=>({
+            center:new Vector3(...box.position),
+            inverse:new Quaternion().setFromEuler(new Euler(...box.rotation)).invert(),
+            half:new Vector3(...box.size).multiplyScalar(.5).addScalar(.001)
+        }));
+        for(const mesh of root.children){
+            const pos=mesh.geometry.attributes.position;
+            for(let i=0;i<pos.count;i++){
+                point.fromBufferAttribute(pos,i);
+                const inside=bounds.some(({center,inverse,half})=>{
+                    local.copy(point).sub(center).applyQuaternion(inverse);
+                    return Math.abs(local.x)<=half.x&&Math.abs(local.y)<=half.y&&Math.abs(local.z)<=half.z;
+                });
+                if(!inside)assert.fail(id+' outside cover at '+point.toArray());
+            }
+        }
     }
 });
 

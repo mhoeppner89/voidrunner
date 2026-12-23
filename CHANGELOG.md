@@ -1,3 +1,14 @@
+## 0.8.2ty — Flight deck and station interfaces
+
+- System charts separate nearby labels and show the course name for active races.
+- Compare a paint draft with the installed finish, inspect the flight deck and switch fire groups. Radio history keeps speaker portraits.
+- Phone briefings open separately from the contract list. Guild desks show privileges and crew records include assignment costs.
+- Options use switches and faders. The controller diagram responds to face buttons.
+- Verge Lanes has a new transfer wheel and caged approach lights. Look for new freight towers, winches, prison modules, radio equipment and salvage details across five other arenas.
+- In the Crucible, amber lights mark the main shaft and cyan lights mark the side galleries. The cutters throw sparks and light up copper veins as they sweep past the crusher.
+- Arena briefings show all 25 battlegrounds from handpicked in-game viewpoints. Open the wave name to scout the terrain while choosing equipment.
+- Spectator keeps formations visible between edits. Arena and multiplayer reports show the battleground and ships.
+
 ## 0.8.2tx — Smaller first flight
 
 - Docking now prepares greetings and active tutorial dialogue. Other story lines load when you start the conversation, saving bandwidth for the first flight.

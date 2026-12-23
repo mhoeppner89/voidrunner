@@ -30,9 +30,9 @@ import { cargoCapacity, cargoFree, cargoMass, currentProfitableRoutes, denPrice,
 import { clamp, formatCredits, formatDuration, formatNumber } from './random.js';
 import { equipmentUnlocked, getEffectiveShipStats, dockServiceQuote, repaintCost } from './shipStats.js';
 import { AMMO_CAPACITY, WEAPON_ORDER, WEAPONS, TRACKING_LASER, LAUNCHERS, weaponForOutfit, launcherForOutfit, weaponRange, weaponShotDamage, weaponIdForOutfit, launcherMagazineEntries, weaponOwned } from './weapons.js';
-import {crewAvailable, crewOffers, wingSeats, eligibleHulls, deductible, wingPurchase} from './careerCrew.js';
+import {crewAvailable, crewShare, crewOffers, wingSeats, eligibleHulls, deductible, wingPurchase} from './careerCrew.js';
 import { TIER_LABELS, TEMPERAMENT_LABELS } from './pilots.js';
-import {equipmentIcon, commodityIcon} from './itemIcons.js';
+import {equipmentIcon, dockEquipmentIcon, commodityIcon} from './itemIcons.js';
 import {FullscreenUI, installStripMarkup, updateStripMarkup, careerFileKeys} from './fullscreenUi.js';
 import {uiIcon} from './uiIcons.js';
 import {magazineLabel,equipmentStatChanges} from './equipmentStatPresentation.js';
@@ -1171,6 +1171,64 @@ const layoutSystemMapPoints = (locationIds, systemId, dots, player) => {
     }
     return new Map(points.filter(p => !p.fixed).map(({ id, left, top }) => [id, { left, top }]));
 };
+// Run only on an open chart. Layout in CSS pixels after translated labels have
+// their real widths. Keep the underlying projection and world coordinates intact.
+function placeChartLabels(chart) {
+    const width=chart.clientWidth, height=chart.clientHeight;
+    if(!width || !height)return;
+    const boxes=[...chart.querySelectorAll('.map-node')].map(el=>({
+        el,w:el.offsetWidth,h:el.offsetHeight,
+        x:width*Number(el.dataset.x)/100,y:height*Number(el.dataset.y)/100,
+    }));
+    const fixed=[...chart.querySelectorAll('.map-star,.map-player-marker')].map(el=>({
+        x:el.offsetLeft,y:el.offsetTop,w:el.offsetWidth,h:el.offsetHeight,
+    }));
+    const placed=fixed.slice(),lines=[];
+    const bound=(x,max,size)=>Math.max(size/2+2,Math.min(max-size/2-2,x));
+    // Try the closest free edges of the already placed labels. A wide gate is
+    // harder to move than a narrow port. Give it first choice of space.
+    for(const box of boxes.sort((a,b)=>b.w-a.w)){
+        const {el,w,h,x,y}=box;
+        const xs=[bound(x,width,w)],ys=[bound(y,height,h)];
+        for(const other of placed){
+            for(const sign of [-1,1]){
+                xs.push(bound(other.x+sign*((other.w+w)/2+4),width,w));
+                ys.push(bound(other.y+sign*((other.h+h)/2+4),height,h));
+            }
+        }
+        let best=Infinity,bx=x,by=y;
+        for(const cx of xs)for(const cy of ys){
+            let score=(cx-x)**2+(cy-y)**2;
+            if(score>=best)continue;
+            for(const other of placed){
+                const dx=(other.w+w)/2+3-Math.abs(other.x-cx);
+                const dy=(other.h+h)/2+3-Math.abs(other.y-cy);
+                if(dx>0&&dy>0)score+=1e6+dx*dy*100;
+            }
+            if(score<best){best=score;bx=cx;by=cy;}
+        }
+        placed.push({x:bx,y:by,w,h});
+        el.style.left=bx+'px';el.style.top=by+'px';
+        if(Math.abs(x-bx)>w/2||Math.abs(y-by)>h/2)
+            lines.push(`<path d="M${x} ${y} L${bx} ${by}"/><circle cx="${x}" cy="${y}" r="2"/>`);
+    }
+    const index=boxes.findIndex(b=>b.el.classList.contains('selected'));
+    const pilot=chart.querySelector('.map-player-marker');
+    if(pilot&&index>=0){
+        const selected=placed[fixed.length+index];
+        lines.push(`<path class="chart-course" d="M${pilot.offsetLeft} ${pilot.offsetTop} L${selected.x} ${selected.y}"/>`);
+    }
+    chart.querySelector('.chart-leaders').innerHTML=lines.join('');
+}
+// Only load a room plate when the pilot inspects that destination.
+function destinationArt(site) {
+    if(!site)return '';
+    const arena={'mourning-line':'mourning-center',shardbelt:'shardbelt-rim'}[site.id];
+    if(arena)return `./art/dock/arenas/${arena}.webp`;
+    if(site.kind==='jump-point')return './art/dock/arenas/verge-lanes.webp';
+    return ACTIVE_DOCK_ART_BY_LOCATION[dockArtId(site.id)]?.concourse
+        ?? (site.kind==='asteroid-field'?'./art/dock/arenas/shardbelt-heart.webp':'');
+}
 const mapObjectiveCount = count => count === 1 ? t('1 objective') : t('{count} objectives', {count});
 const mapBodyLabel = site => site.bodyKind?.endsWith('-moon')
     ? t('{name} · Moon', {name:site.name}) : t('{name} · Planet', {name:site.name});
@@ -1245,7 +1303,7 @@ const radarWarpFraction = (fraction, combat, scan, scanDisplay = 0.7, combatDisp
     return scanDisplay + (fraction - scan) * ((1 - scanDisplay) / (1 - scan));
 };
 
-const GAME_VERSION = '0.8.2tx';
+const GAME_VERSION = '0.8.2ty';
 const shipRoleLabel = role => ({allrounder:'All-rounder',industrial:'Industrial freighter',interceptor:'Interceptor',fighter:'Fighter',bomber:'Bomber',transport:'Transport'}[role] ?? role);
 // Local art review flags. `dev-dock` opens any concourse directly and
 // `dev-ship` selects the initial hull, so visual checks do not require a
@@ -2626,6 +2684,8 @@ export class GameUI {
             if (!setting)
                 return;
             const value = element instanceof HTMLInputElement && element.type === 'checkbox' ? element.checked : element.type === 'range' ? Number(element.value) : element.value;
+            if(element.type==='range'&&element.nextElementSibling?.matches('output'))
+                element.nextElementSibling.value=Math.round(value*100)+'%';
             this.actions?.setSetting(setting, value);
         });
         this.root.addEventListener('change', (event) => {
@@ -2634,6 +2694,10 @@ export class GameUI {
                 return;
             this.installOutfittingItem(element.value);
         });
+        this.root.addEventListener('toggle',event=>{
+            if(event.target.matches('.controller-binding-editor[open]'))
+                event.target.closest('.settings-content').scrollTop=0;
+        },true);
         this.root.addEventListener('keydown', (event) => {
             if (event.key === 'Tab' && event.target.closest('#dock-screen')) event.stopPropagation();
             if (event.key !== 'Enter' && event.key !== ' ')
@@ -2709,6 +2773,11 @@ export class GameUI {
             case 'hard-arena-run':
                 this.hideArena();this.runFitOpen=false;this.actions?.startArenaRun(false,true);break;
             case 'run-launch':this.actions?.startRunWave();break;
+            case 'setting-choice':
+                for(const button of element.parentElement.querySelectorAll('button'))
+                    button.setAttribute('aria-pressed',String(button===element));
+                this.actions?.setSetting(element.dataset.key,element.dataset.choice);
+                break;
             case 'settings-tab':this.settingsTab=element.dataset.settingsTab;this.syncSettingsTabs();break;
             case 'run-mount':this.runMountId=element.dataset.runValue;this.showArenaRun(this.save);break;
             case 'run-fit-toggle':this.runFitOpen=!this.runFitOpen;this.showArenaRun(this.save);break;
@@ -2726,6 +2795,17 @@ export class GameUI {
                 if(this.root.querySelector('#ship-panel:not(.is-hidden)'))this.showShipMenu();
                 break;
             }
+            case 'observer-tray':
+                this.setObserverTray(element.dataset.tray);
+                break;
+            case 'observer-edit':
+                this.actions?.observerEditShip(element.dataset.observerUnit);
+                this.setObserverTray('ships',element.dataset.observerUnit,element.textContent);
+                break;
+            case 'observer-apply':
+                this.actions?.observerUpdateShip(element.dataset.observerUnit);
+                this.setObserverTray('');
+                break;
             case 'observer-map':
                 this.actions?.observerSetMap(element?.dataset.observerMap);
                 break;
@@ -2737,9 +2817,11 @@ export class GameUI {
                 break;
             case 'observer-ship':
                 this.actions?.observerSelectShip(element?.dataset.observerShip);
+                if(!element.closest('.editing'))this.setObserverTray('');
                 break;
             case 'observer-preset':
                 this.actions?.observerPreset(element?.dataset.observerPreset);
+                this.setObserverTray('');
                 break;
             case 'observer-fit':
                 this.actions?.observerSelectFit(element?.dataset.observerFit);
@@ -2761,9 +2843,11 @@ export class GameUI {
                 break;
             case 'observer-clear':
                 this.actions?.observerClearFormation();
+                this.setObserverTray('');
                 break;
             case 'observer-remove':
                 this.actions?.observerRemoveShip(element?.dataset.observerUnit);
+                this.setObserverTray('');
                 break;
             case 'observer-toggle-pause':
                 this.actions?.observerTogglePause();
@@ -3378,7 +3462,8 @@ export class GameUI {
         const prevBarPanel = dock.dataset.currentBarPanel ?? '';
         const prevBarPerson = dock.dataset.currentBarPerson ?? '';
         const oldBoard = dock.querySelector('.mission-browser');
-        const boardScroll = oldBoard?.querySelector('.sx-scroll').scrollTop;
+        // The phone briefing hides the list, which resets its DOM scroll offset.
+        const boardScroll = oldBoard?.offsetWidth ? oldBoard.querySelector('.sx-scroll').scrollTop : this.missionScroll;
         const prevScroll = dock.querySelector('.dock-content')?.scrollTop ?? 0;
         dock.style.setProperty('--dock-accent', location.accent);
         dock.style.setProperty('--dock-secondary', location.secondary);
@@ -3469,11 +3554,9 @@ export class GameUI {
             && prevBarPerson === (this.barPersonId ?? '');
         if (content)
             content.scrollTop = preserveScroll ? prevScroll : 0;
-        if (preserveScroll && oldBoard && boardScroll) {
-            const board = dock.querySelector('.mission-browser');
-            if (board && board.dataset.list === oldBoard.dataset.list)
-                board.querySelector('.sx-scroll').scrollTop = boardScroll;
-        }
+        const board = dock.querySelector('.mission-browser');
+        this.missionScroll = preserveScroll && board && board.dataset.list===oldBoard?.dataset.list ? boardScroll : 0;
+        if(this.missionScroll)board.querySelector('.sx-scroll').scrollTop=this.missionScroll;
         if (!preserveScroll)
             this.markEntering(dock);
         const illustration = dock.querySelector('.dock-backdrop img');
@@ -3942,19 +4025,19 @@ export class GameUI {
     renderCrew(){
         const {player,wing}=this.save,seats=wingSeats(this.save),hulls=eligibleHulls(player);
         const card=(pilot,i,hired)=>{
-            const button=(action,ship,label,disabled=false)=>`<button class="sx-btn sx-btn-secondary" data-ui-command="crew" data-action="${action}" data-pilot="${pilot.id}" data-ship="${ship}" ${disabled?'disabled':''}>${escapeHtml(label)}</button>`;
+            const button=(action,ship,label,disabled=false)=>`<button class="sx-btn sx-btn-secondary" data-ui-command="crew" data-action="${action}" data-pilot="${pilot.id}" data-ship="${ship}" ${disabled?'disabled':''}>${['assign','hire','replace'].includes(action)?`<img src="./art/dock/hulls/${shipModel(ship)}.webp" alt="">`:''}${escapeHtml(label)}</button>`;
             const berth=player.storedShips[pilot.ship],actions=[];
             if(berth) {
                 actions.push(button('bench',pilot.ship,t('Stand down')));
                 if(berth.reason && berth.locationId===player.dockedAt)actions.push(button('service',pilot.ship,t('Service')));
             } else for(const id of hulls)actions.push(button(hired?'assign':'hire',id,
-                t(hired?'Assign {ship}':'Hire with {ship}',{ship:SHIPS[shipModel(id)].name+shipNumber(id)}),!hired && (wing.pilots.length>=seats || pilot.fee>player.credits)));
+                t(hired?'Assign {ship}':'Hire with {ship}',{ship:SHIPS[shipModel(id)].name+shipNumber(id)})+(hired?'':` · ${formatCredits(pilot.fee)}`),!hired && (wing.pilots.length>=seats || pilot.fee>player.credits)));
             if(hired)for(const [id,b] of Object.entries(player.storedShips))if(b.lost===pilot.id)
                 actions.push(button('replace',id,t('Replace {ship} · {cost}',{ship:SHIPS[shipModel(id)].name+shipNumber(id),cost:formatCredits(deductible(id))}),player.credits<deductible(id)));
             const status=berth?SHIPS[shipModel(pilot.ship)].name+shipNumber(pilot.ship)+' · '+(i>=seats?t('No seat'):berth.locationId!==player.dockedAt?LOCATIONS[berth.locationId].shortName:t(berth.reason??'Ready')):t('Waiting');
-            return `<article class="sx-panel crew-card">${this.portraitImage(pilot.id,pilot.name,'independents',pilot.portraitIndex)}
+            return `<details class="sx-panel crew-card" name="crew"><summary>${this.portraitImage(pilot.id,pilot.name,'independents',pilot.portraitIndex)}
                 <div><h3>${escapeHtml(pilot.name)}</h3><span>${t(pilot.tier==='novice'?'Rookie':TIER_LABELS[pilot.tier])} · ${t(TEMPERAMENT_LABELS[pilot.temperament])}</span>
-                <p>${hired?escapeHtml(status):formatCredits(pilot.fee)}</p>${hired?`<small>${t('Sorties')} · ${pilot.sorties}</small>`:''}</div><div class="crew-actions">${actions.join('')}</div></article>`;
+                <p>${hired?escapeHtml(status):formatCredits(pilot.fee)}</p>${hired?`<small>${t('Sorties')} · ${pilot.sorties}</small>`:''}</div></summary><div class="crew-actions">${actions.join('')||`<span>${escapeHtml(note||status)}</span>`}</div></details>`;
         };
         const offers=crewOffers(this.save).filter(p=>!wing.pilots.some(h=>p.id===h.id));
         const note=!seats?t('Tier II ship required'):!hulls.length?t('No spare ship here'):'';
@@ -4222,7 +4305,7 @@ export class GameUI {
         const knownPerson = Object.values(LOCATIONS).flatMap(location => location.people ?? []).find(person => person.name === name)
             ?? { id: conversationId?.startsWith('exploration-')||conversationId?.startsWith('distress-')||name==='Sera'||name==='Lantern'?'exploration-signal':name === 'Rin Vek' ? 'rin-vek' : name==='Paul'?'paul':'', name };
         const person = faction ? { ...knownPerson, portraitFaction: faction, portraitIndex } : knownPerson;
-        this.commsLog.push({callsign:name,line:text,relation,story:true});
+        this.commsLog.push({callsign:name,line:text,relation,story:true,portrait:NPC_PORTRAIT_BY_ID[person.id]??this.commsPortrait(name,faction,portraitIndex)});
         if (this.commsLog.length > 40) this.commsLog.shift();
         const script = distressDialogue(conversationId,this.save) ?? explorationDialogue(conversationId,this.save) ?? (conversationId === 'rin-first-flight' ? ADVENTURE_DIALOGUES.flight
             : ADVENTURE_DIALOGUES[conversationId?.replace(/^tutorial-/, '')]);
@@ -4998,9 +5081,13 @@ export class GameUI {
         const zoneDanger = mission.warrantDestination ? mission.postedDanger
             : mission.kind === 'bounty' ? liveRegion(this.save.world, LOCATIONS[mission.targetZone]?.systemId, mission.targetZone).danger
             : ['delivery', 'transport', 'smuggle'].includes(mission.kind) ? contractRegionDanger(mission.origin, mission.destination, this.save.world) : undefined;
+        const share=crewShare(this.save,mission.reward,mission,true);
+        const plate=mission.kind==='bounty'&&SHIPS[mission.hullId]
+            ? `./art/dock/hulls/${mission.hullId}.webp`
+            : destinationArt(LOCATIONS[route.targetId])||'./art/dock/arenas/verge-lanes.webp';
         return `<article class="mission-dossier sx-panel ${mission.kind} risk-${risk.tone}" style="--accent:${look.color}">
-          <header class="mission-dossier-header"><div class="mission-dossier-title"><span class="mission-kind">${this.missionBadge(mission)} · ${risk.label}</span>${look.pips}<h3>${escapeHtml(missionTitle(mission))}</h3><p>${escapeHtml(t(mission.issuer ?? ''))}</p></div><div class="mission-reward"><span class="sx-label">${t('Reward')}</span><strong>${formatCredits(mission.reward)}</strong>${complication && !complicationLost ? `<small>+${formatCredits(complication.bonus)} ${t('bonus')}</small>` : ''}</div></header><div class="mission-dossier-scroll">
-          ${mission.authored?`<p class="mission-briefing">${escapeHtml(missionBriefing(mission))}</p>`: ''}
+          <header class="mission-dossier-header"><img class="mission-destination" alt="" src="${plate}"><div class="mission-dossier-title"><span class="mission-kind">${this.missionBadge(mission)} · ${risk.label}</span>${look.pips}<h3>${escapeHtml(missionTitle(mission))}</h3><p>${escapeHtml(t(mission.issuer ?? ''))}</p></div><div class="mission-reward"><span class="sx-label">${t(share?'Net pay':'Reward')}</span><strong>${formatCredits(mission.reward-share)}</strong>${share?`<small>${t('Crew')} −${formatCredits(share)}</small>`:''}${complication && !complicationLost ? `<small>+${formatCredits(complication.bonus)} ${t('bonus')}</small>` : ''}</div></header><div class="mission-dossier-scroll">
+
           ${mission.authored ? `<div class="mission-chain-mark"><span>${BAR_MESSAGES.has(mission.id) ? t('Recorded message') : t('LOCAL STORY')}</span><b>${escapeHtml(t(mission.chainLabel))}</b><small>${escapeHtml(t(mission.stageLabel))}</small></div>` : ''}
           <div class="mission-route-strip"><div class="mission-route-node"><span class="sx-label">${t('From')}</span><b>${escapeHtml(LOCATIONS[route.originId]?.shortName ?? t('Unknown destination'))}</b><small>${escapeHtml(SYSTEMS[LOCATIONS[route.originId]?.systemId]?.name ?? '')}</small></div><div class="mission-route-line" aria-hidden="true"><i></i>${Array.from({ length: Math.min(4, hops) }, () => '<i></i>').join('')}<i></i></div><em>${route.hops ? this.jumpCountLabel(route.hops, true) : t('{distance} km LOCAL', { distance: formatNumber(route.distance) })}</em><div class="mission-route-node is-target"><span class="sx-label">${t('To')}</span><b>${escapeHtml(signalDetails(this.save, LOCATIONS[route.targetId])?.name ?? LOCATIONS[route.targetId]?.shortName ?? route.targetName)}</b><small>${escapeHtml(route.systemName ?? '')}</small></div></div>
           <dl class="mission-terms">
@@ -5014,7 +5101,7 @@ export class GameUI {
           </dl>
           ${complication ? `<section class="mission-complication ${complicationLost ? 'is-lost' : ''}"><span>${intercept ? t('INTERCEPT BONUS') : complication.kind === 'fragile' ? t('FRAGILE LOAD') : t('EARLY DELIVERY BONUS')}</span><b>${complicationLost ? t('BONUS LOST') : `+${formatCredits(complication.bonus)}`}</b><p>${intercept ? t('Launch without trade goods or sealed cargo until the mark is down.') : complication.kind === 'fragile' ? t('Keep structural damage at zero after acceptance.') : t('Deliver within {time} to earn the bonus.', { time: complicationTime })}</p></section>` : ''}
           ${active ? this.miningOrderButton(mission) : ''}
-          ${active||mission.authored||!['delivery','transport','smuggle'].includes(mission.kind)?`<section class="mission-objective" aria-label="${active?t('CURRENT OBJECTIVE'):t('CONTRACT SUMMARY')}"><b>${escapeHtml(this.missionProgress(mission))}</b></section>`:''}${mission.authored?'':`<p class="mission-briefing sx-copy">${escapeHtml(missionBriefing(mission))}</p>`}
+          ${active||mission.authored||!['delivery','transport','smuggle'].includes(mission.kind)?`<section class="mission-objective" aria-label="${active?t('CURRENT OBJECTIVE'):t('CONTRACT SUMMARY')}"><b>${escapeHtml(this.missionProgress(mission))}</b></section>`:''}<details class="contract-copy" ${this.missionMobileDetail||globalThis.innerHeight>520?'open':''}><summary>${t('Briefing')}</summary><p class="mission-briefing sx-copy">${escapeHtml(missionBriefing(mission))}</p></details>
           ${!active&&mission.kind==='race'?`<div class="race-hull-options">${Object.values(RACE_HULLS).map(h=>`<button data-race-hull="${h.id}" aria-pressed="${(this.save.player.raceHullChoice??'talon')===h.id}">${h.name}<small>${h.style}</small></button>`).join('')}</div>`:''}${!active && eligibility.issues.length ? `<ul class="mission-blockers">${eligibility.issues.map((issue) => `<li class="sx-hint is-danger">${escapeHtml(issue)}</li>`).join('')}</ul>` : ''}
           </div><footer class="mission-dossier-actions ${discardable ? 'has-discard' : ''}">
             ${active ? `<button type="button" class="primary sx-btn sx-btn-primary" data-mission-course="${route.targetId}" ${route.targetId ? '' : 'disabled'}>${t('SET COURSE')}</button>` : `<button type="button" class="primary sx-btn sx-btn-primary" data-mission-id="${mission.id}" ${eligibility.ok && (tutorialContentUnlocked(this.save)||mission.id===TUTORIAL_MINING_CONTRACT_ID&&getTutorialQuest(this.save)?.flags.miningExplained) ? '' : 'disabled'}>${mission.locked ? t('COURSE LOCKED') : t('ACCEPT')}${mission.deposit > 0 && !mission.locked ? `<small>${t('BOND')} ${formatCredits(mission.deposit)}</small>` : ''}</button>`}
@@ -5085,13 +5172,13 @@ export class GameUI {
         const kindLabel = (kind) => kind === 'authored' ? t('STORY CONTRACT') : this.missionBadge({ kind });
         const tab = (id, label, count) => `<button type="button" data-mission-board-tab="${id}" aria-pressed="${this.missionBoardTab === id}">${t(label)} <b class="sx-badge">${count}</b></button>`;
         return `
-      <div class="mission-terminal sx-missions">
+      <div class="mission-terminal sx-missions ${this.missionMobileDetail?'is-reading':''}">
         <section class="mission-browser sx-panel" data-list="${this.missionBoardTab}-${filter}" aria-label="${t('Contract list')}">
           <header class="sx-panel-head"><div class="sx-seg mission-board-tabs">${tab('available', 'AVAILABLE', offers.length)}${tab('active', 'ACTIVE', active.length)}</div></header>
           ${kinds.length > 1 ? `<div class="sx-chips mission-filters">${[['all', t('All')], ...kinds.map((kind) => [kind, kindLabel(kind)])].map(([kind, label]) => `<button type="button" class="sx-filter" data-mission-kind="${kind}" aria-pressed="${filter === kind}">${escapeHtml(label)}</button>`).join('')}</div>` : ''}
           <div class="sx-scroll"><div class="sx-list mission-list">${source.length ? this.renderMissionRows(source, selected) : `<div class="mission-list-empty"><b>${this.missionBoardTab === 'active' ? t('NO ACTIVE CONTRACTS') : t('NO FRESH CONTRACTS')}</b><p>${this.missionBoardTab === 'active' ? t('Accepted work and live progress will appear here.') : t(tutorialCampaignSummary(this.save)?.active ? 'Finish the family prologue to take on contracts and races.' : 'Launch, trade, or return after the board cycles.')}</p></div>`}</div></div>
         </section>
-        <section class="mission-dossier-wrap">${this.renderMissionDossier(selected)}</section>
+        <section class="mission-dossier-wrap"><button class="contract-return" data-ui-command="mission-list">‹ ${t('Contract list')}</button>${this.renderMissionDossier(selected)}</section>
       </div>
     `;
     }
@@ -5265,10 +5352,10 @@ export class GameUI {
         const patterns=paintPatternsForHull(player.shipId),layout=PAINT_LAYOUTS[player.shipId];
         const colorStyle=design.colors.map((c,i)=>`--paint-${i}:${c}`).join(';')+`;--paint-pattern-count:${patterns.length}`;
         const path=points=>points.map(([x,z],i)=>`${i?'L':'M'}${x},${z}`).join(' ');
-        const aspect=SHIP_PAINT_MASKS[player.shipId].aspect;
-        const icon=p=>{const clip=`paint-${player.shipId}-${p.id}`;return `<svg viewBox="0 0 40 40" aria-hidden="true"><defs><clipPath id="${clip}"><path d="${path(layout.outline)}Z"/></clipPath></defs><g transform="translate(20 20) scale(${17*Math.min(1,aspect)} ${-17/Math.max(1,aspect)})"><g clip-path="url(#${clip})"><path class="paint-main" d="M-1 -1H1V1H-1Z"/>${p.top.map(s=>`<path class="paint-${s.color===1?'second':'accent'}" d="${path(s.points)}${s.width?'':'Z'}" ${s.width?`style="fill:none;stroke:var(--paint-${s.color});stroke-width:${s.width};stroke-linejoin:round"`:''}/>`).join('')}</g></g></svg>`;};
+        const aspect=Math.max(.78,Math.min(1.25,SHIP_PAINT_MASKS[player.shipId].aspect));
+        const icon=p=>{const clip=`paint-${player.shipId}-${p.id}`;return `<svg viewBox="0 0 40 40" aria-hidden="true"><defs><clipPath id="${clip}"><path d="${path(layout.outline)}Z"/></clipPath></defs><g transform="translate(20 20) scale(${17*Math.min(1,aspect)} ${-17/Math.max(1,aspect)})"><g clip-path="url(#${clip})"><path class="paint-main" d="M-1 -1H1V1H-1Z"/>${p.top.map(s=>`<path class="paint-${s.color===1?'second':'accent'}" d="${path(s.points)}${s.width?'':'Z'}" ${s.width?`style="fill:none;stroke:var(--paint-${s.color});stroke-width:${s.width};stroke-linejoin:round"`:''}/>`).join('')}</g><path fill="none" stroke="#f0e2bc" stroke-width=".035" d="${path(layout.outline)}Z"/></g></svg>`;};
         return `<section class="paint-workshop" style="${colorStyle}">
-          <div class="paint-stage sx-panel"><h3>${escapeHtml(SHIPS[player.shipId].name)}</h3><div class="ship-silhouette paint-editor-preview" data-variant="${escapeHtml(SHIPS[player.shipId].variant)}" data-repaint-preview role="img" aria-label="${escapeHtml(t('Paint preview'))}"></div><span class="paint-orbit-hint">${t('Drag to rotate')}</span></div>
+          <div class="paint-stage sx-panel"><h3>${escapeHtml(SHIPS[player.shipId].name)}</h3><div class="ship-silhouette paint-editor-preview" data-variant="${escapeHtml(SHIPS[player.shipId].variant)}" data-repaint-preview role="img" aria-label="${escapeHtml(t('Paint preview'))}"></div><div class="paint-tools"><span class="paint-orbit-hint">${t('Drag to rotate')}</span><button type="button" class="sx-btn sx-btn-secondary" data-compare>${t('Hold to compare')}</button></div></div>
           <div class="paint-controls sx-panel"><div class="paint-control-heading"><h3><span class="paint-heading-title">${t('Hull paint')}</span><span class="paint-current-pattern"></span></h3><button data-ui-command="paint-factory" aria-pressed="${this.paintDraft==='original'}">${t('Factory finish')}</button></div>
           <div class="paint-patterns" aria-label="${t('Pattern')}">${patterns.map(p=>`<button data-ui-command="paint-pattern" data-pattern="${p.id}" aria-label="${t(p.name)}" aria-pressed="${typeof this.paintDraft==='object'&&this.paintDraft.pattern===p.id}">${icon(p)}<span>${t(p.name)}</span></button>`).join('')}</div>
           <div class="paint-colors">${['Main color','Secondary color','Accent color'].map((name,i)=>`<label><span>${t(name)}</span><input type="color" data-paint-color="${i}" value="${design.colors[i]}" aria-label="${t(name)}"></label>`).join('')}</div>
@@ -5282,6 +5369,28 @@ export class GameUI {
         for(const b of workshop.querySelectorAll('[data-pattern]'))b.setAttribute('aria-pressed',typeof this.paintDraft==='object'&&this.paintDraft.pattern===b.dataset.pattern);
         workshop.querySelector('.paint-current-pattern').textContent=t(paintPatternsForHull(player.shipId).find(p=>p.id===this.paintDraft?.pattern)?.name??(this.paintDraft==='original'?'Factory finish':'Current paint'));
         workshop.querySelector('[data-ui-command="paint-factory"]').setAttribute('aria-pressed',this.paintDraft==='original');
+        const compare=workshop.querySelector('[data-compare]');
+        compare.disabled=same;
+        const showOriginal=held=>{
+            compare.classList.toggle('held',held);
+            for(const preview of this.shipPreviews){
+                if(!preview.paintPreview||!!preview.comparing===held)continue;
+                preview.comparing=held;
+                void preview.setPaint(held?(player.shipPaints?.[player.shipId]??'original'):this.paintDraft);
+            }
+        };
+        compare.onpointerdown=e=>{
+            if(e.button!==0)return;
+            compare.setPointerCapture(e.pointerId);
+            showOriginal(true);
+        };
+        compare.onpointercancel=compare.onlostpointercapture=compare.onblur=()=>showOriginal(false);
+        compare.onkeydown=compare.onkeyup=e=>{
+            if(e.key===' '||e.key==='Enter'){
+                e.preventDefault();
+                showOriginal(e.type==='keydown');
+            }
+        };
         const apply=workshop.querySelector('[data-ui-command="repaint"]');
         apply.disabled=same||player.credits<repaintCost(player)||this.paintPreviewPending;
         apply.textContent=t(same?'Current paint':'Apply paint')+(same?'':` · ${formatCredits(repaintCost(player))}`);
@@ -5860,6 +5969,20 @@ export class GameUI {
         return `<section class="standings sx-panel"><h3>${t('STANDINGS')}</h3><div class="standings-columns">
             <div><h4>${t('FACTIONS')}</h4>${factions}</div><div><h4>${t('GUILDS')}</h4>${guilds}</div></div></section>`;
     }
+    guildCrest(id) {
+        const [color,mark]={
+            bounty:['#ffaf72','M19 32H45M32 19V45M22 32A10 10 0 1 0 42 32A10 10 0 1 0 22 32'],
+            merchant:['#77e4db','M15 25H27L35 33L27 41H15M28 22H40L49 32L40 42H30'],
+            mining:['#ffd474','M19 24L28 18H39L46 24L32 44Z M19 24H46M28 24L32 44L37 24'],
+            salvage:['#8bcaff','M26 19V28L32 32L38 28V19L44 25V31L36 37V46H28V37L20 31V25Z'],
+            syndicate:['#dca5ff','M15 31L32 22L49 31L32 40Z M32 26L37 31L32 36L27 31Z']
+        }[id]??['#a3dae9','M22 32L32 22L42 32L32 42Z'];
+        return `<svg class="guild-crest" viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="${color}" stroke-width="2">
+          <path fill="#061327" d="M32 3L58 13V36L49 49L32 61L15 49L6 36V13Z"/>
+          <path opacity=".6" d="M10 22V16L32 8L54 16V22M11 37L21 48L32 55L43 48L53 37"/>
+          <path d="${mark}" stroke-width="3"/><path d="M1 22L12 26M1 28L12 32M63 22L52 26M63 28L52 32"/>
+        </svg>`;
+    }
     renderGuilds() {
         const guildIds = this.localGuildIds();
         return `
@@ -5874,12 +5997,12 @@ export class GameUI {
             const nextItems = Object.values(OUTFIT_ITEMS).filter((item) => item.requiredGuild === id && item.requiredRank === rank + 1).map((item) => equipmentName(item));
             const benefits = GUILD_BENEFIT_KEYS[id] ?? [];
             return `<article class="guild-card sx-panel guild-${id} ${joined ? 'is-member' : ''}">
-            <header class="guild-card-head">${representative ? this.portraitImage(representative.id, representative.name) : '<span class="guild-terminal-avatar">◇</span>'}<div><span class="eyebrow">${escapeHtml(t(GUILD_NAMES[id]))}</span><h3>${joined ? t(GUILD_RANK_NAMES[id][rank]) : t('NOT REGISTERED')}</h3><small>${representative ? `${escapeHtml(representative.name)} · ${escapeHtml(t(representative.role))}` : t('AUTOMATED DESK')}</small></div></header>
-            <details class="guild-info"><summary>${t('Details')}</summary><p class="guild-presence">${t('Independent guild')} · ${t((LOCATIONS[this.save.player.dockedAt]?.guildPresence?.[id]??0)>=.75?'Strong local presence':'Local presence')}<br>${t('Preferred ships')}: ${(GUILD_SHIP_PREFERENCES[id]??[]).map(h=>escapeHtml(SHIPS[h]?.name??h)).join(', ')}</p></details>
+            <header class="guild-card-head">${representative ? this.portraitImage(representative.id, representative.name) : this.guildCrest(id)}<div><span class="eyebrow">${escapeHtml(t(GUILD_NAMES[id]))}</span><h3>${t(GUILD_RANK_NAMES[id][joined?rank:0])}</h3><small>${representative ? `${escapeHtml(representative.name)} · ${escapeHtml(t(representative.role))}` : t('AUTOMATED DESK')}</small></div></header>
+            <details class="guild-info"><summary>${t('Details')}</summary><p>${escapeHtml(guildWork(id))}</p><p class="guild-presence">${t('Independent guild')} · ${t((LOCATIONS[this.save.player.dockedAt]?.guildPresence?.[id]??0)>=.75?'Strong local presence':'Local presence')}<br>${t('Preferred ships')}: ${(GUILD_SHIP_PREFERENCES[id]??[]).map(h=>escapeHtml(SHIPS[h]?.name??h)).join(', ')}</p></details>
             <div class="guild-meter"><i><b style="width:${progress}%"></b></i><em>${rep} ${t('REPUTATION')}</em></div>
-            <div class="guild-benefits"><span>${t(joined ? 'CURRENT ACCESS' : 'MEMBERS ONLY')}</span><b>${escapeHtml(guildWork(id))}</b></div>
+            <div class="guild-benefits"><span>${t(joined ? 'CURRENT ACCESS' : 'MEMBERS ONLY')}</span><b>${escapeHtml(t(benefits[joined?rank:0]??guildWork(id)))}</b></div>
             ${!joined
-                ? `<div class="guild-next"><span>${t('ENTRY RANK')} · ${escapeHtml(t(GUILD_RANK_NAMES[id][0]))}</span></div>`
+                ? ''
                 : rank < 3 ? `<div class="guild-next"><span>${t('NEXT RANK')} · ${escapeHtml(t(GUILD_RANK_NAMES[id][rank + 1]))} · ${nextThreshold} ${t('REPUTATION')}</span><p>${escapeHtml(t(benefits[rank + 1] ?? 'Higher-value contracts'))}${nextItems.length ? ` · ${t('UNLOCKS')}: ${escapeHtml(nextItems.join(', '))}` : ''}</p></div>` : `<div class="guild-next is-max"><span>${t('MAXIMUM STANDING')}</span></div>`}
             <button class="sx-btn ${joined ? 'sx-btn-ghost' : 'sx-btn-primary'}" data-guild-id="${id}" ${joined || !affordable ? 'disabled' : ''}>${joined ? t('MEMBERSHIP ACTIVE') : `${t('JOIN')} · ${formatCredits(cost)}`}</button>
             ${!joined && !affordable ? `<small class="guild-cost-warning">${t('You need {credits} more.', { credits: formatCredits(cost - this.save.player.credits) })}</small>` : ''}
@@ -5887,7 +6010,6 @@ export class GameUI {
           </article>`;
         }).join('') || `<div class="guild-empty sx-panel"><b>${t('NO LOCAL GUILD DESK')}</b><p>${t('This port relays contracts but does not register new members.')}</p></div>`}
         </div>
-        ${this.renderStandings()}
       </div>
     `;
     }
@@ -6063,7 +6185,7 @@ export class GameUI {
             weaponReadout.classList.toggle('is-visible', Boolean(weapon));
             setHudAttribute(weaponReadout, 'data-venting', weapon?.venting ? 'true' : 'false');
             if (weapon) {
-                const groupPrefix = weapon.group ? `${weapon.group==='ALL'?t('FIRE ALL'):weapon.group} · ` : '';
+                const groupPrefix = weapon.group ? `${weapon.group==='ALL'?t(globalThis.innerWidth<=900?'All':'FIRE ALL'):weapon.group} · ` : '';
                 const displayName = `${groupPrefix}${weapon.name}`;
                 setText('#screen-own-weapon-name', displayName);
                 setText('#screen-own-weapon-ammo', weapon.ammo
@@ -6556,7 +6678,7 @@ export class GameUI {
             clearHull();
             return;
         }
-        setText('#screen-target-name', (target.signalMark ? target.signalMark + ' ' : '') + target.name.toUpperCase());
+        setText('#screen-target-name', (target.signalMark ? target.signalMark + ' ' : '') + (globalThis.innerWidth<=740&&target.shortName?target.shortName:target.name).toUpperCase());
         setHudTitle(this.el('#screen-target-name'), target.description ?? target.name);
         setBar('#screen-target-shield', percent(target.shield ?? 0, target.maxShield ?? 0));
         setBar('#screen-target-hull', Number.isInteger(target.capitalMount)
@@ -7277,15 +7399,17 @@ export class GameUI {
         }
         return portraits[index];
     }
+    commsPortrait(identity,faction,portraitIndex) {
+        const id={'Rin Vek':'rin-vek','Mara Vek':'mara-vek',Paul:'paul'}[String(identity).split(' · ')[0]];
+        return NPC_PORTRAIT_BY_ID[id]??this.encounterPortraitSource(faction,identity,portraitIndex);
+    }
     renderCommsMessage(bar,callsign,line,story=false,faction,portraitIndex,portraitIdentity=callsign) {
         if(this.commsMessage?.voice)this.voice?.stop(this.commsMessage.voice);
         this.commsMessage={callsign,line,story,pinned:false};
         delete bar.dataset.page;
         window.clearTimeout(this.commsPageTimer);
         bar.textContent='';
-        const id={'Rin Vek':'rin-vek','Mara Vek':'mara-vek',Paul:'paul'}[String(portraitIdentity).split(' · ')[0]];
-        const encounterSource=this.encounterPortraitSource(faction,portraitIdentity,portraitIndex);
-        const source=NPC_PORTRAIT_BY_ID[id]??encounterSource;
+        const source=this.commsPortrait(portraitIdentity,faction,portraitIndex);
         bar.classList.toggle('has-portrait',Boolean(source));
         if(source){const img=document.createElement('img');img.className='comms-portrait';img.draggable=false;img.src=source;img.alt=callsign;img.addEventListener('error',()=>{img.remove();bar.classList.remove('has-portrait');this.scheduleCommsFit();},{once:true});bar.append(img);}
         const text=document.createElement('span');text.className='talker-text';text.textContent=`${commsSenderLabel(callsign)}: ${line}`;bar.append(text);
@@ -7375,15 +7499,15 @@ export class GameUI {
         bracket.classList.toggle('is-targeted',Boolean(speaker?.targeted));
         if(speaker)bracket.style.transform=`translate(${speaker.x}px, ${speaker.y}px)`;
     }
-    logCommsLine(callsign,line,relation,story=false) {
-        this.commsLog.push({callsign,line,relation,story});
+    logCommsLine(callsign,line,relation,story=false,portrait) {
+        this.commsLog.push({callsign,line,relation,story,portrait});
         if(this.commsLog.length>40)this.commsLog.shift();
     }
     showPilotLine(callsign, line, relation = 'neutral', duration = 6000, story = false, faction, portraitIndex, portraitIdentity = callsign, speakerId, chatter = false, voiceSpeaker) {
         relation=commsRelation(portraitIdentity,relation);
         // Append to the comms log (capped) so the chat panel can review the
         // whole conversation — nobody misses a line that faded off the bar.
-        this.logCommsLine(callsign,line,relation,story);
+        this.logCommsLine(callsign,line,relation,story,this.commsPortrait(portraitIdentity??callsign,faction,portraitIndex));
         if (story && this.save) {
             this.save.world.dialogueHistory ??= [];
             this.save.world.dialogueHistory.push({speaker:callsign,text:line});
@@ -7460,7 +7584,7 @@ export class GameUI {
             this.openStoryAdventure(name,text,relation,conversationId,faction,portraitIndex,voiceSpeaker);
             return;
         }
-        this.commsLog.push({ callsign: name, line: text, relation, story: true });
+        this.commsLog.push({ callsign: name, line: text, relation, story: true, portrait:this.commsPortrait(name,faction,portraitIndex) });
         const bar = this.el('#comms-bar');
         if (!bar)
             return;
@@ -7501,14 +7625,15 @@ export class GameUI {
         const visible = this.commsLog;
         const rows = [...visible].reverse().map((entry) => {
             const color = relationColor(entry.relation);
-            return `<div class="comms-row" style="border-left-color:${color};"><b style="color:${color};">${escapeHtml(callsignHandle(entry.callsign))}</b><p>${escapeHtml(entry.line)}</p></div>`;
+            const portrait=entry.portrait??this.commsPortrait(entry.callsign);
+            return `<div class="comms-row" style="border-left-color:${color};">${portrait?`<img loading="lazy" src="${escapeHtml(portrait)}" alt="">`:`<i>${uiIcon('comms',24)}</i>`}<b style="color:${color};">${escapeHtml(callsignHandle(entry.callsign))}</b><p>${escapeHtml(entry.line)}</p></div>`;
         }).join('');
         const countLabel = this.commsLog.length === 1
             ? t('{count} transmission recorded', { count: this.commsLog.length })
             : t('{count} transmissions recorded', { count: this.commsLog.length });
         panel.innerHTML = `
       <div class="modal-card comms-card">
-        <header><div><h2>${t('COMMS LOG / PAUSED')}</h2><small>${countLabel}</small></div><button data-ui-command="close-chat">${t('CLOSE')}</button></header>
+        <header><div><h2>${t('COMMS LOG / PAUSED')}</h2><small>${countLabel}</small></div><button class="sx-btn sx-btn-primary" data-ui-command="close-chat">${t('CLOSE')}</button></header>
         <div class="comms-log-list">${rows.length ? rows : `<p class="comms-log-empty">${t('No transmissions received.')}</p>`}</div>
       </div>`;
         this.hidePause();
@@ -7537,8 +7662,10 @@ export class GameUI {
         card.querySelectorAll('[data-map-view-panel]').forEach((section) => {
             section.hidden = section.dataset.mapViewPanel !== view;
         });
+        if(view==='sector')placeChartLabels(card.querySelector('.sector-system-map'));
     }
-    mapContracts(missions) {
+    mapContracts(missions, target) {
+        const plate=missions.length?'':destinationArt(target);
         const rows = missions.map(mission => {
             const route = this.missionRoute(mission);
             // Two contracts can share a destination: the title tells them apart,
@@ -7551,7 +7678,7 @@ export class GameUI {
         });
         return `<section class="map-section local-map-section dock-map-contracts">
             <div class="map-section-heading"><span>${t('ACTIVE CONTRACTS')}</span><b>${rows.length}</b></div>
-            <div class="contact-list">${rows.join('') || `<p>${t('No active contracts.')}</p>`}</div></section>`;
+            <div class="contact-list">${rows.join('') || `<div class="chart-destination">${plate?`<img class="chart-plate" src="${plate}" alt="">`:`<div class="chart-world world-${target.kind}" aria-hidden="true"><i></i></div>`}<b>${escapeHtml(mapLocationLabel(target))}</b><span>${escapeHtml(SYSTEMS[target.systemId].name)}</span><small>${t('No active contracts.')}</small></div>`}</div></section>`;
     }
     showMap(model, destinationId) {
         if (!this.save)
@@ -7625,6 +7752,7 @@ export class GameUI {
             <section class="map-section system-map-section">
               <div class="map-section-heading"><span>${t('SYSTEM POINTS')} <em class="system-star-key star-${escapeHtml(system.id)}"><i aria-hidden="true"></i>${t(stellarLabel(system))}</em></span><b>${escapeHtml(signals.get(headingTarget.id)?.name ?? mapLocationLabel(headingTarget))} · ${t('DANGER')}: ${t(liveRegion(this.save.world, system.id, headingTarget?.id).label)}</b></div>
               <div class="system-map sector-system-map map-stage" aria-label="${escapeHtml(system.name)} ${t('Sector chart')}">
+                <svg class="chart-leaders" aria-hidden="true"></svg>
                 <div class="map-orbit orbit-a" aria-hidden="true"></div><div class="map-orbit orbit-b" aria-hidden="true"></div><div class="map-orbit orbit-c" aria-hidden="true"></div>
                 <div class="map-star star-${escapeHtml(system.id)}" aria-hidden="true"></div>
                 ${here ? `<div class="map-player-marker" style="left:${playerPoint.left.toFixed(2)}%;top:${playerPoint.top.toFixed(2)}%" aria-label="${t('Current position')}"><i></i><span>${t('YOU')}</span></div>` : ''}
@@ -7645,11 +7773,11 @@ export class GameUI {
             const longWord = label.split(/\s+/).some(word => word.length >= 9);
             const objective = locations.get(id);
             const kind = this.save.player.discovered.includes(id) ? t(location.kind) : t('UNSURVEYED');
-            return `<button class="map-node kind-${location.kind} ${longWord ? 'long-label' : ''} ${signal ? `passage-signal signal-${signal.state}` : ''} ${selected ? 'selected' : ''} ${objective ? 'mission-objective' : ''}" style="left:${point.left.toFixed(2)}%;top:${point.top.toFixed(2)}%" data-map-layout="spatial" data-map-target-kind="location" data-map-target-id="${id}" title="${escapeHtml(signal?.progress ? signal.progress + ' · ' + signal.detail : signal?.detail ?? label)}" aria-label="${escapeHtml(label)} · ${escapeHtml(kind)} · ${t('DANGER')}: ${t(liveRegion(this.save.world, system.id, id).label)}${objective ? ` · ${mapObjectiveCount(objective)}` : ''}"><i aria-hidden="true">${signal?.mark ?? ''}</i><b>${escapeHtml(label)}</b></button>`;
+            return `<button class="map-node kind-${location.kind} ${longWord ? 'long-label' : ''} ${signal ? `passage-signal signal-${signal.state}` : ''} ${selected ? 'selected' : ''} ${objective ? 'mission-objective' : ''}" style="left:${point.left.toFixed(2)}%;top:${point.top.toFixed(2)}%" data-x="${point.left}" data-y="${point.top}" data-map-layout="spatial" data-map-target-kind="location" data-map-target-id="${id}" title="${escapeHtml(signal?.progress ? signal.progress + ' · ' + signal.detail : signal?.detail ?? label)}" aria-label="${escapeHtml(label)} · ${escapeHtml(kind)} · ${t('DANGER')}: ${t(liveRegion(this.save.world, system.id, id).label)}${objective ? ` · ${mapObjectiveCount(objective)}` : ''}"><i aria-hidden="true">${signal?.mark ?? ''}</i><b>${escapeHtml(label)}</b></button>`;
         }).join('')}
               </div>
             </section>
-            ${this.save.player.dockedAt ? this.mapContracts(missions) : `<section class="map-section local-map-section">
+            ${this.save.player.dockedAt ? this.mapContracts(missions, headingTarget) : `<section class="map-section local-map-section">
               <div class="map-section-heading"><span>${t('LOCAL CONTACTS')}</span><b>${model.contacts.length + signals.size} ${t('TRACKED')}</b></div>
               <div class="tactical-map map-stage">
                 <div class="tactical-rings"></div><div class="tactical-player"></div>
@@ -7685,6 +7813,10 @@ export class GameUI {
         this.hideShipMenu();
         panel.classList.remove('is-hidden');
         if(this.dockLocation)this.setDockMapOpen(true);
+        this.chartObserver?.disconnect();
+        const chart=panel.querySelector('.sector-system-map');
+        this.chartObserver=new ResizeObserver(()=>placeChartLabels(chart));
+        this.chartObserver.observe(chart);
         this.setMapView(this.mapView);
         this.showGalaxySector(this.galaxySectorId ?? GALAXY_SECTORS[0].id);
         this.updateOrientationNotice();
@@ -7736,6 +7868,7 @@ export class GameUI {
         }
     }
     hideMap() {
+        this.chartObserver?.disconnect();
         this.setDockMapOpen(false);
         this.root.querySelector('#map-panel')?.classList.add('is-hidden');
         this.updateOrientationNotice();
@@ -7768,8 +7901,8 @@ export class GameUI {
         const activeButtons=['A','B','ALL'].map(group=>command('fire-group-select',`data-group="${group}"`,group==='ALL'?t('FIRE ALL'):group,active===group,!guns.some(g=>group==='ALL'||fit.fireGroups.assignments[g.mount.id]===group))).join('');
         const groups=['A','B'].map(group=>{
             const fitted=guns.filter(g=>fit.fireGroups.assignments[g.mount.id]===group),mode=fit.fireGroups.firingModes?.[group]??'together';
-            return `<section class="ship-gun-group" data-weapon-group="${group}"><header><h3>${t('FIRE GROUP')} ${group}<small>${fitted.length}</small></h3><div class="ship-fire-modes" role="group" aria-label="${t('FIRING MODE')} ${group}">${['alternating','together'].map(value=>command('group-fire-mode',`data-group="${group}" data-fire-mode="${value}"`,t(value==='alternating'?'ALTERNATING':'TOGETHER'),mode===value)).join('')}</div></header>
-            ${fitted.map(({mount,index,item})=>`<div class="ship-gun-row" data-gun-mount="${mount.id}"><span class="ship-gun-number">${index+1}</span>${equipmentIcon(item,'ship-gun-icon')}<b>${escapeHtml(equipmentName(item,{affixes:false}))}</b><div class="ship-group-assignment" role="group" aria-label="${t('FIRE GROUP')} ${index+1}">${['A','B'].map(g=>command('weapon-group',`data-mount-id="${mount.id}" data-group="${g}"`,g,g===group)).join('')}</div></div>`).join('')}</section>`;
+            return `<section class="ship-gun-group" data-weapon-group="${group}" data-live="${fitted.length>0&&(active===group||active==='ALL')}"><header><h3>${t('FIRE GROUP')} ${group}<small>${fitted.length}</small></h3>${fitted.length?`<div class="ship-fire-modes" role="group" aria-label="${t('FIRING MODE')} ${group}">${['alternating','together'].map(value=>command('group-fire-mode',`data-group="${group}" data-fire-mode="${value}"`,t(value==='alternating'?'ALTERNATING':'TOGETHER'),mode===value)).join('')}</div>`:`<span class="bank-empty">${t('No guns assigned')}</span>`}</header>
+            ${fitted.map(({mount,index,item})=>`<div class="ship-gun-row" data-gun-mount="${mount.id}"><span class="ship-gun-number">${index+1}</span>${(globalThis.navigator?.onLine===false?equipmentIcon:dockEquipmentIcon)(item,'ship-gun-icon')}<b>${escapeHtml(equipmentName(item,{affixes:false}))}</b><div class="ship-group-assignment" role="group" aria-label="${t('FIRE GROUP')} ${index+1}">${['A','B'].map(g=>command('weapon-group',`data-mount-id="${mount.id}" data-group="${g}"`,g,g===group)).join('')}</div></div>`).join('')}</section>`;
         }).join('');
         const racks=launcherMagazineEntries(player);
         const launchers=racks.length?`<section class="ship-launcher-controls"><header><h3>${t('LAUNCHER FIRING')}</h3>${racks.length>1?`<div class="ship-fire-modes">${['alternating','together','single'].map(mode=>command('launcher-fire-mode',`data-launcher-mode="${mode}"`,t(mode==='alternating'?'ALTERNATING':mode==='together'?'TOGETHER':'SELECTED RACK ONLY'),(player.launcherFireMode??'alternating')===mode)).join('')}</div>`:''}</header>${racks.map(entry=>`<div class="weapon-row"><span>${escapeHtml(equipmentName(OUTFIT_ITEMS[entry.itemId],{affixes:false}))}</span><em>${entry.rounds}/${entry.capacity}</em></div>`).join('')}</section>`:'';
@@ -7866,7 +7999,19 @@ export class GameUI {
             ...(this.save.arena&&(droneBayLayoutFor(player.shipId).length||droneCount)?[['drones','Drones']]:[]),...(!this.save.arena?[['journal','Journal']]:[])];
         const tab=tabs.some(([id])=>id===this.shipMenuTab)?this.shipMenuTab:'flight';
         this.shipMenuTab=tab;
-        const flightPanel=`<div class="ship-console-grid">
+        const fit=loadoutFor(player);
+        const pin=(name,value,section)=>`<button data-ui-command="ship-section" data-ship-section="${section}">${t(name)}<b>${escapeHtml(String(value))}</b></button>`;
+        const flightPanel=`<div class="ship-console-grid flight-stations">
+          <div class="deck-schematic" data-damage="${player.hull<stats.hull*.5?'critical':player.hull<stats.hull?'worn':'clear'}">
+            <img src="./art/dock/hulls/${shipModel(player.shipId)}.webp" alt="">
+            <svg viewBox="0 0 400 180" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M66 46H118L174 90 M334 134H282L230 92"/>
+              <circle cx="174" cy="90" r="3"/><circle cx="230" cy="92" r="3"/>
+            </svg>
+            ${pin('Guns',fit.guns.filter(Boolean).length+' / '+HARDPOINT_SPECS[player.shipId].guns.length,'weapons')}
+            ${this.save.arena?pin('Missiles',launcherMagazineEntries(player).reduce((n,r)=>n+r.rounds,0),'weapons'):pin('CARGO',mass.toFixed(1)+' / '+capacity,'equipment')}
+            <strong>${t('HULL')} · ${Math.ceil(100*player.hull/stats.hull)}%</strong>
+          </div>
           <section class="ship-flight-controls"><h3>${t('FLIGHT SYSTEMS')}</h3>
             <button type="button" data-ui-command="transponder-toggle" aria-pressed="${player.transponder!==false}">${t(player.transponder!==false?'TRANSPONDER ON':'TRANSPONDER OFF')}</button>
             ${loadoutFor(player).turrets?.some(Boolean)?`<button type="button" data-ui-command="turret-toggle" aria-pressed="${!player.turretsHeld}">${t(player.turretsHeld?'TURRETS HOLD FIRE':'TURRETS ACTIVE')}</button>`:''}
@@ -7877,9 +8022,12 @@ export class GameUI {
         const explorationSection=explorationRows.length?`<section class="ship-menu-missions"><h3>${escapeHtml(explorationText(['ENTDECKUNGEN','DISCOVERIES']))}</h3>${explorationRows.map(row=>`<details><summary>${escapeHtml(row.title)}</summary><p>${escapeHtml(row.text)}</p>${row.action&&!player.dockedAt?`<button type="button" data-ui-command="exploration-journal" data-exploration-action="${row.action}">${escapeHtml(explorationText(row.action==='navigate'?['Wrack anvisieren','Target wreck']:['Notruf beantworten','Answer distress call']))}</button>`:''}</details>`).join('')}</section>`:'';
         const distressRows=distressJournal(this.save);
         const distressSection=distressRows.length?`<section class="ship-menu-missions"><h3>${escapeHtml(distressText(['NOTRUFE','DISTRESS CALLS']))}</h3>${distressRows.map(row=>`<details><summary>${escapeHtml(row.title)}</summary><p>${escapeHtml(row.text)}</p>${!player.dockedAt&&row.actions?.length?`<div class="ship-menu-actions">${row.actions.map(action=>`<button type="button" data-ui-command="distress-journal" data-distress-action="${action.id}">${escapeHtml(distressText(action.label))}</button>`).join('')}</div>`:''}</details>`).join('')}</section>`:'';
-        const journalPanel=`<div class="ship-console-grid ship-journal">${tutorialSection}${distressSection}${explorationSection}<section class="ship-menu-missions"><h3>${t('ACTIVE CONTRACTS · {count}/6',{count:missions.length})}</h3>${missionRows}</section>${tab==='journal'?this.renderStandings():''}
+        const journalPanel=`<div class="ship-console-grid ship-journal"><section class="ship-menu-missions">
+          <button type="button" class="journal-course" data-ui-command="map" data-destination="${player.navTargetId}">${uiIcon('map',18)} ${escapeHtml(LOCATIONS[player.navTargetId]?.name??t('NAV MAP'))} ›</button><h3>${t('ACTIVE CONTRACTS · {count}/6',{count:missions.length})}</h3>${missionRows}</section>
+          <details open class="ship-menu-events"><summary>${t('RECENT EVENTS · {count}',{count:events.length})}</summary>${eventRows}</details>
+          ${tutorialSection}${distressSection}${explorationSection}${tab==='journal'?this.renderStandings():''}
           <details class="ship-menu-account"><summary>${t('COMBAT VALUE')} · ${formatCredits(combatValue)}</summary><p>${t('SHIP + EQUIPMENT · HALF CASH · NO CARGO')}</p></details>
-          <details class="ship-menu-events"><summary>${t('RECENT EVENTS · {count}',{count:events.length})}</summary>${eventRows}</details></div>`;
+          </div>`;
         const prevPane=panel.querySelector('.ship-console')?.dataset.shipPane,wasHidden=panel.classList.contains('is-hidden');
         panel.innerHTML=`<div class="ship-console" data-ship-pane="${tab}">
           <header class="ship-console-header"><div class="ship-console-title"><span class="sx-label">${escapeHtml(t(shipRoleLabel(ship?.role ?? '')))}${ship?.tier ? ` · T${ship.tier}` : ''}</span><h2>${escapeHtml(ship?.name??'VOIDRUNNER')}</h2></div><div class="sx-chip ship-console-credits">${uiIcon('credits', 18)}<span><small>${t('CREDIT')}</small><b>${formatCredits(player.credits)}</b></span></div><button type="button" class="primary sx-btn sx-btn-primary" data-ui-command="close-ship">${t('Resume flight')}</button></header>
@@ -7936,7 +8084,12 @@ export class GameUI {
         const context=this.controllerBindingContext==='menus'?'menus':'flight';
         const bindings=normalizeControllerBindings(settings.controllerBindings)[context];
         const capture=this.controller?.bindingCapture;
-        return `<div class="controller-binding-context" role="group" aria-label="${t('Button context')}">${['flight','menus'].map(id=>`<button type="button" data-ui-command="controller-binding-context" data-binding-context="${id}" aria-pressed="${id===context}">${t(id==='flight'?'FLIGHT':'Menus')}</button>`).join('')}</div>
+        return `<svg class="binding-pad" viewBox="0 0 200 94" aria-hidden="true">
+          <path fill="#102848" stroke="#7ea5c6" stroke-width="2" d="M28 10H70L79 17H121L130 10H172L186 25L197 79L190 89H174L149 65H51L26 89H10L3 79L14 25Z"/>
+          <path fill="#85b7d4" d="M36 21H46V31H56V41H46V51H36V41H26V31H36Z"/>
+          <g fill="#071729" stroke="#81bbd9"><circle cx="73" cy="50" r="13"/><circle cx="127" cy="50" r="13"/></g>
+          ${['A','B','X','Y'].map((key,i)=>`<g data-controller-button="${i}" transform="translate(${[158,175,141,158][i]} ${[53,36,36,19][i]})"><circle r="10" fill="${['#80efbe','#ff9683','#80ccff','#ffdb78'][i]}"/><text y="4" text-anchor="middle">${key}</text></g>`).join('')}
+        </svg><div class="controller-binding-context" role="group" aria-label="${t('Button context')}">${['flight','menus'].map(id=>`<button type="button" data-ui-command="controller-binding-context" data-binding-context="${id}" aria-pressed="${id===context}">${t(id==='flight'?'FLIGHT':'Menus')}</button>`).join('')}</div>
         <p class="settings-help">${t('Select an action, release all buttons, then press its new button. Occupied buttons swap actions. Stick movement stays unchanged.')}</p>
         <p class="settings-help" data-controller-binding-status role="status">${escapeHtml(this.controllerBindingMessage??t('Changes save automatically for every career.'))}</p>
         <p class="controller-binding-live" data-controller-live aria-live="polite">${t('Press a button to test its assignment.')}</p>
@@ -7989,13 +8142,15 @@ export class GameUI {
             `<div><dt>${t(keys)}</dt><dd>${t(action)}</dd></div>`).join('')}</dl>`;
     }
     settingsSections(settings) {
+        const choices=(key,label,current,options)=>`<div class="settings-switch" role="group" aria-label="${t(label)}"><span>${t(label)}</span>
+            ${options.map(([id,text])=>`<button type="button" data-ui-command="setting-choice" data-key="${key}" data-choice="${id}" aria-pressed="${id===current}">${text}</button>`).join('')}</div>`;
         const selected=this.settingsTab??'flight';
         return `
         <div class="settings-content">
         <div class="settings-pane" id="settings-flight-pane" data-settings-pane="flight" role="tabpanel" aria-labelledby="settings-flight-tab" ${selected==='flight'?'':'hidden'}><div class="pause-grid"><section><label><span>${t('Flight assist')}</span><input type="checkbox" data-setting="flightAssist" ${settings.flightAssist ? 'checked' : ''}></label><label><span>${t('Aim assistance')}</span><input type="checkbox" data-setting="aimAssist" ${settings.aimAssist ? 'checked' : ''}></label><label><span>${t('Easy mode · 50% damage taken')}</span><input type="checkbox" data-setting="easyMode" ${settings.easyMode ? 'checked' : ''}></label></section></div></div>
-        <div class="settings-pane" id="settings-audio-pane" data-settings-pane="audio" role="tabpanel" aria-labelledby="settings-audio-tab" ${selected==='audio'?'':'hidden'}><div class="pause-grid"><section><label><span>${t('Music')}</span><input type="range" min="0" max="1" step="0.05" value="${settings.music}" data-setting="music"></label><label><span>${t('Effects')}</span><input type="range" min="0" max="1" step="0.05" value="${settings.effects}" data-setting="effects"></label><label><span>${t('Voices')}</span><input type="range" min="0" max="1" step="0.05" value="${settings.voices ?? 1}" data-setting="voices"></label></section></div></div>
-        <div class="settings-pane" id="settings-display-pane" data-settings-pane="display" role="tabpanel" aria-labelledby="settings-display-tab" ${selected==='display'?'':'hidden'}><div class="pause-grid"><section><label><span>${t('Power use')}</span><select data-setting="powerMode"><option value="auto" ${!settings.powerMode || settings.powerMode === 'auto' ? 'selected' : ''}>${t('Automatic')}</option><option value="battery" ${settings.powerMode === 'battery' ? 'selected' : ''}>${t('Battery saving · 30 FPS')}</option><option value="performance" ${settings.powerMode === 'performance' ? 'selected' : ''}>${t('Smoother motion · 60 FPS')}</option></select></label><label><span>${t('Reduced damage effects')}</span><input type="checkbox" data-setting="reducedDamageEffects" ${settings.reducedDamageEffects ? 'checked' : ''}></label><label data-fullscreen-control><span>${t('Fullscreen')}</span><button type="button" class="fullscreen-switch" data-ui-command="toggle-fullscreen" role="switch" aria-label="${t('Toggle fullscreen')}" aria-checked="false">⛶</button></label><label data-fullscreen-auto><span>${t('Full screen on start')}</span><input type="checkbox" data-setting="fullscreenOnStart" ${settings.fullscreenOnStart ? 'checked' : ''}></label></section><section><label><span>${t('Language')}</span><select data-setting="language"><option value="de" ${settings.language !== 'en' ? 'selected' : ''}>Deutsch</option><option value="en" ${settings.language === 'en' ? 'selected' : ''}>English</option></select></label><div class="career-file-keys">${careerFileKeys()}</div></section></div></div>
-        <div class="settings-pane" id="settings-controls-pane" data-settings-pane="controls" role="tabpanel" aria-labelledby="settings-controls-tab" ${selected==='controls'?'':'hidden'}><div class="pause-grid"><section><label><span>${t('Haptics')}</span><input type="checkbox" data-setting="vibration" ${settings.vibration ? 'checked' : ''}></label><label><span>${t('Touch scale')}</span><input type="range" min="0.8" max="1.3" step="0.05" value="${settings.touchScale}" data-setting="touchScale"></label><label><span>${t('Invert pitch')}</span><input type="checkbox" data-setting="tiltInvertPitch" ${settings.tiltInvertPitch ? 'checked' : ''}></label><label><span>${t('Invert yaw')}</span><input type="checkbox" data-setting="tiltInvertYaw" ${settings.tiltInvertYaw ? 'checked' : ''}></label><p class="settings-help">${t('Inversion applies to the joystick, keyboard and controller.')}</p></section><section class="controller-settings"><h3>${t('Controller')}</h3><p class="settings-help" data-controller-status aria-live="polite">${t('Connect a controller and press a button.')}</p><button type="button" data-ui-command="test-vibration">${t('Test vibration')}</button><p class="settings-help" data-vibration-status aria-live="polite"></p><label><span>${t('Stick deadzone')}</span><input type="range" min="0.05" max="0.35" step="0.01" value="${settings.controllerDeadzone ?? 0.13}" data-setting="controllerDeadzone"></label><label><span>${t('Stick sensitivity')}</span><input type="range" min="0.5" max="1.8" step="0.05" value="${settings.controllerSensitivity ?? 1}" data-setting="controllerSensitivity"></label><p class="settings-help">${t('Menus: left stick navigate · {confirm} confirm · {back} back · {next} next control · right stick scroll.',{confirm:this.controllerButtonLabel((settings.controllerBindings??defaultControllerBindings()).menus.confirm),back:this.controllerButtonLabel((settings.controllerBindings??defaultControllerBindings()).menus.back),next:this.controllerButtonLabel((settings.controllerBindings??defaultControllerBindings()).menus.nextControl)})}</p></section></div><details class="ui-details controller-binding-editor"><summary>${t('Button assignments')}</summary><div data-controller-bindings>${this.controllerBindingMarkup(settings)}</div></details><section class="controls-reference"><details class="ui-details"><summary>${t('KEYBOARD / CONTROLLER')}</summary>${this.keyboardReference()}<p>${t('Controller: left stick steer · right stick roll / throttle. See Button assignments for your current buttons.')}</p></details></section></div>
+        <div class="settings-pane" id="settings-audio-pane" data-settings-pane="audio" role="tabpanel" aria-labelledby="settings-audio-tab" ${selected==='audio'?'':'hidden'}><div class="pause-grid"><section><label><span>${t('Music')}</span><input type="range" min="0" max="1" step="0.05" value="${settings.music}" data-setting="music"><output>${Math.round((settings.music)*100)}%</output></label><label><span>${t('Effects')}</span><input type="range" min="0" max="1" step="0.05" value="${settings.effects}" data-setting="effects"><output>${Math.round((settings.effects)*100)}%</output></label><label><span>${t('Voices')}</span><input type="range" min="0" max="1" step="0.05" value="${settings.voices ?? 1}" data-setting="voices"><output>${Math.round((settings.voices ?? 1)*100)}%</output></label></section></div></div>
+        <div class="settings-pane" id="settings-display-pane" data-settings-pane="display" role="tabpanel" aria-labelledby="settings-display-tab" ${selected==='display'?'':'hidden'}><div class="pause-grid"><section>${choices('powerMode','Power use',settings.powerMode??'auto',[['auto',t('Automatic')],['battery','30 FPS'],['performance','60 FPS']])}<label><span>${t('Reduced damage effects')}</span><input type="checkbox" data-setting="reducedDamageEffects" ${settings.reducedDamageEffects ? 'checked' : ''}></label><label data-fullscreen-control><span>${t('Fullscreen')}</span><button type="button" class="fullscreen-switch" data-ui-command="toggle-fullscreen" role="switch" aria-label="${t('Toggle fullscreen')}" aria-checked="false">⛶</button></label><label data-fullscreen-auto><span>${t('Full screen on start')}</span><input type="checkbox" data-setting="fullscreenOnStart" ${settings.fullscreenOnStart ? 'checked' : ''}></label></section><section>${choices('language','Language',settings.language??'de',[['de','Deutsch'],['en','English']])}<div class="career-file-keys">${careerFileKeys()}</div></section></div></div>
+        <div class="settings-pane" id="settings-controls-pane" data-settings-pane="controls" role="tabpanel" aria-labelledby="settings-controls-tab" ${selected==='controls'?'':'hidden'}><div class="pause-grid"><section><label><span>${t('Haptics')}</span><input type="checkbox" data-setting="vibration" ${settings.vibration ? 'checked' : ''}></label><label><span>${t('Touch scale')}</span><input type="range" min="0.8" max="1.3" step="0.05" value="${settings.touchScale}" data-setting="touchScale"><output>${Math.round((settings.touchScale)*100)}%</output></label><label><span>${t('Invert pitch')}</span><input type="checkbox" data-setting="tiltInvertPitch" ${settings.tiltInvertPitch ? 'checked' : ''}></label><label><span>${t('Invert yaw')}</span><input type="checkbox" data-setting="tiltInvertYaw" ${settings.tiltInvertYaw ? 'checked' : ''}></label><p class="settings-help">${t('Inversion applies to the joystick, keyboard and controller.')}</p></section><section class="controller-settings"><h3>${t('Controller')}</h3><p class="settings-help" data-controller-status aria-live="polite">${t('Connect a controller and press a button.')}</p><button type="button" data-ui-command="test-vibration">${t('Test vibration')}</button><p class="settings-help" data-vibration-status aria-live="polite"></p><label><span>${t('Stick deadzone')}</span><input type="range" min="0.05" max="0.35" step="0.01" value="${settings.controllerDeadzone ?? 0.13}" data-setting="controllerDeadzone"><output>${Math.round((settings.controllerDeadzone ?? 0.13)*100)}%</output></label><label><span>${t('Stick sensitivity')}</span><input type="range" min="0.5" max="1.8" step="0.05" value="${settings.controllerSensitivity ?? 1}" data-setting="controllerSensitivity"><output>${Math.round((settings.controllerSensitivity ?? 1)*100)}%</output></label><p class="settings-help">${t('Menus: left stick navigate · {confirm} confirm · {back} back · {next} next control · right stick scroll.',{confirm:this.controllerButtonLabel((settings.controllerBindings??defaultControllerBindings()).menus.confirm),back:this.controllerButtonLabel((settings.controllerBindings??defaultControllerBindings()).menus.back),next:this.controllerButtonLabel((settings.controllerBindings??defaultControllerBindings()).menus.nextControl)})}</p></section></div><details class="ui-details controller-binding-editor"><summary>${t('Button assignments')}</summary><div data-controller-bindings>${this.controllerBindingMarkup(settings)}</div></details><section class="controls-reference"><details class="ui-details"><summary>${t('KEYBOARD / CONTROLLER')}</summary>${this.keyboardReference()}<p>${t('Controller: left stick steer · right stick roll / throttle. See Button assignments for your current buttons.')}</p></details></section></div>
         </div>`;
     }
     showPause() {
@@ -8239,11 +8394,30 @@ export class GameUI {
         this.root.querySelector('#arena-panel')?.classList.add('is-hidden');
         this.updateOrientationNotice();
     }
+    setObserverTray(tab,unitId,label) {
+        const tray=this.root.querySelector('#observer-editor');
+        if(!tray)return;
+        if(!unitId&&tray.dataset.page===tab)tab='';
+        const editing=unitId||(tab&&tab!=='match'&&tray.dataset.editing);
+        tray.dataset.page=tab;
+        tray.dataset.editing=editing||'';
+        tray.classList.toggle('editing',!!editing);
+        tray.querySelector('.observer-ship-section h3').textContent=t(editing?'Ships':'ADD SHIP');
+        tray.querySelector('[data-page-id="fit"] h3').textContent=t(editing?'Loadout':'LOADOUT FOR NEXT SHIP');
+        for(const button of tray.querySelectorAll('[data-tray]'))
+            button.setAttribute('aria-expanded',String(button.dataset.tray===tab));
+        for(const section of tray.querySelectorAll('[data-page-id]'))
+            section.hidden=section.dataset.pageId!==tab;
+        for(const button of tray.querySelectorAll('[data-observer-unit]'))
+            button.dataset.observerUnit=editing||'';
+        if(label)tray.querySelector('.observer-edit-label').textContent=label;
+        tray.querySelector('.observer-pages').scrollTop=0;
+    }
     showObserverView(config = {}) {
         const panel = this.root.querySelector('#observer-panel');
         if (!panel)
             return;
-        const maps = [['open', 'OPEN SPACE'], ['asteroid-field', 'ASTEROID FIELD'], ['debris-field', 'DEBRIS FIELD']];
+        const maps = [['open','OPEN SPACE','verge-lanes'],['asteroid-field','ASTEROID FIELD','shardbelt-rim'],['debris-field','DEBRIS FIELD','mourning-center']];
         const difficultyOptions = [['novice', 'ROOKIE'], ['veteran', 'VETERAN'], ['ace', 'ACE']];
         const fitOptions = [['varied', 'STOCK LOADOUT'], ['balanced', 'BALANCED FIT'], ['assault', 'CLOSE ASSAULT'], ['support', 'DEFENSIVE SUPPORT'], ['beam', 'BEAM FIT']];
         const paletteFitLabels = { varied: 'STOCK LOADOUT', balanced: 'BALANCED FIT', assault: 'CLOSE ASSAULT', support: 'DEFENSIVE SUPPORT', beam: 'BEAM FIT' };
@@ -8264,14 +8438,20 @@ export class GameUI {
       </div>
       <aside id="observer-editor" class="observer-editor">
         <div class="observer-editor-card">
-          <div class="observer-editor-title"><b>${t('BUILD YOUR FIGHT')}</b></div>
-          <section class="observer-editor-section"><h3>${t('QUICK MATCH')}</h3><div class="observer-editor-options">${['1v1','2v1','3v3','10v10'].map(id => `<button data-ui-command="observer-preset" data-observer-preset="${id}">${id}</button>`).join('')}</div><small id="observer-preset-hull"></small></section>
-          <section class="observer-editor-section"><h3>${t('MAP')}</h3><div class="observer-editor-options">${maps.map(([id, label]) => `<button data-ui-command="observer-map" data-observer-map="${id}">${t(label)}</button>`).join('')}</div></section>
-          <section class="observer-editor-section"><h3>${t('SIDE')}</h3><div class="observer-editor-options observer-team-options"><button data-ui-command="observer-team" data-observer-team="blue">${t('BLUE')}</button><button data-ui-command="observer-team" data-observer-team="red">${t('RED')}</button></div></section>
-          <section class="observer-editor-section"><h3>${t('PILOTS')}</h3><div class="observer-editor-options observer-difficulty-options">${difficultyOptions.map(([id, label]) => `<button data-ui-command="observer-difficulty" data-observer-difficulty="${id}">${t(label)}</button>`).join('')}</div></section>
-          <section class="observer-editor-section observer-aim-section"><h3>${t('NPC AIM ERROR')}</h3><div class="observer-aim-control"><input type="range" min="1" max="2" step="0.05" value="${Number(config.aimError ?? 1.5).toFixed(2)}" data-observer-aim-error aria-label="${t('NPC AIM ERROR')}" title="${t('1.00 = PRECISE · 1.50 = DEFAULT · FRIGATES IGNORE THIS')}"><output id="observer-aim-error-value">1.50×</output></div></section>
-          <section class="observer-editor-section"><h3>${t('LOADOUT FOR NEXT SHIP')}</h3><div class="observer-editor-options observer-fit-options">${fitOptions.map(([id, label]) => `<button data-ui-command="observer-fit" data-observer-fit="${id}">${t(label)}</button>`).join('')}</div></section>
-          <section class="observer-editor-section observer-ship-section"><h3>${t('ADD SHIP')}</h3><div class="observer-ship-palette">${ships.map(([id, label, fit]) => `<button data-ui-command="observer-ship" data-observer-ship="${id}">${Object.hasOwn(SHIPS,id)?`<span aria-hidden="true" style="background-image:url('./art/dock/hulls/${id}.webp')"></span>`:''}<b>${t(label)}</b>${fit==='STOCK LOADOUT'?'':`<small>${t(fit)}</small>`}</button>`).join('')}</div></section>
+          <nav class="observer-tabs">${[['match','QUICK MATCH'],['ships','Ships'],['fit','Loadout'],['advanced','Pilots']].map(([id,name])=>`<button data-ui-command="observer-tray" data-tray="${id}">${t(name)}</button>`).join('')}</nav>
+          <div class="observer-pages">
+          <section data-page-id="match" class="observer-editor-section"><h3>${t('QUICK MATCH')}</h3><div class="observer-editor-options">${['1v1','2v1','3v3','10v10'].map(id => `<button data-ui-command="observer-preset" data-observer-preset="${id}">${id}</button>`).join('')}</div><small id="observer-preset-hull"></small></section>
+          <section data-page-id="match" class="observer-editor-section"><h3>${t('MAP')}</h3><div class="observer-editor-options">${maps.map(([id,label,art]) => `<button data-ui-command="observer-map" data-observer-map="${id}" style="background-image:linear-gradient(transparent,#001027ec),url('./art/dock/arenas/${art}.webp')">${t(label)}</button>`).join('')}</div></section>
+          <section data-page-id="ships" class="observer-editor-section"><h3>${t('SIDE')}</h3><div class="observer-editor-options observer-team-options"><button data-ui-command="observer-team" data-observer-team="blue">${t('BLUE')}</button><button data-ui-command="observer-team" data-observer-team="red">${t('RED')}</button></div></section>
+          <section data-page-id="advanced" class="observer-editor-section"><h3>${t('PILOTS')}</h3><div class="observer-editor-options observer-difficulty-options">${difficultyOptions.map(([id, label]) => `<button data-ui-command="observer-difficulty" data-observer-difficulty="${id}">${t(label)}</button>`).join('')}</div></section>
+          <section data-page-id="advanced" class="observer-editor-section observer-aim-section"><h3>${t('NPC AIM ERROR')}</h3><div class="observer-aim-control"><input type="range" min="1" max="2" step="0.05" value="${Number(config.aimError ?? 1.5).toFixed(2)}" data-observer-aim-error aria-label="${t('NPC AIM ERROR')}" title="${t('1.00 = PRECISE · 1.50 = DEFAULT · FRIGATES IGNORE THIS')}"><output id="observer-aim-error-value">1.50×</output></div></section>
+          <section data-page-id="fit" class="observer-editor-section"><h3>${t('LOADOUT FOR NEXT SHIP')}</h3><div class="observer-editor-options observer-fit-options">${fitOptions.map(([id, label]) => `<button data-ui-command="observer-fit" data-observer-fit="${id}">${t(label)}</button>`).join('')}</div></section>
+          <section data-page-id="ships" class="observer-editor-section observer-ship-section"><h3>${t('ADD SHIP')}</h3><div class="observer-ship-palette">${ships.map(([id, label, fit]) => `<button data-ui-command="observer-ship" data-observer-ship="${id}">${Object.hasOwn(SHIPS,id)?`<span aria-hidden="true" style="background-image:url('./art/dock/hulls/${id}.webp')"></span>`:''}<b>${t(label)}</b>${fit==='STOCK LOADOUT'?'':`<small>${t(fit)}</small>`}</button>`).join('')}</div></section>
+          </div>
+          <div class="observer-edit-tools"><b class="observer-edit-label"></b>
+            <button data-ui-command="observer-remove" data-observer-unit>${t('Remove unit')}</button>
+            <button class="primary" data-ui-command="observer-apply" data-observer-unit>${t('Apply')}</button>
+          </div>
           <p id="observer-editor-hint" class="observer-editor-hint">${t('Select a ship, then tap the map to place it.')}</p>
 
           <div class="observer-editor-footer"><span id="observer-counts"></span><div><button data-ui-command="observer-clear">${t('CLEAR FORMATION')}</button><button id="observer-start" class="primary" data-ui-command="observer-start-battle">${t('START BATTLE')}</button></div></div>
@@ -8279,6 +8459,7 @@ export class GameUI {
       </aside>
       <div class="observer-legend" aria-label="${t('Teams')}"><span><i data-team="blue"></i>${t('BLUE')}</span><span><i data-team="red"></i>${t('RED')}</span><span class="visual-bar-key"><i data-tone="shield"></i><i data-tone="hull"></i></span></div>
       <div id="observer-units" class="observer-units" aria-label="${t('Observed combat units')}"></div>`;
+        this.setObserverTray('match');
         // Reading the toolbar after updating the clock and labels forces a
         // full layout every frame. Only a resize can move the legend.
         this.observerToolbarSize?.disconnect();
@@ -8414,11 +8595,14 @@ export class GameUI {
                 this.observerNodes.set(ship.id, node);
             }
             if (node.dataset.mode !== mode) {
-                const remove = editor
-                    ? `<button class="observer-unit-remove" data-ui-command="observer-remove" data-observer-unit="${escapeHtml(ship.draftId ?? '')}" aria-label="${escapeHtml(t('Remove unit'))}">×</button>`
-                    : '';
-                node.innerHTML = `<div class="observer-unit-label"><i></i><b></b>${remove}</div><div class="observer-unit-bars"><i class="observer-shield"><b data-observer-shield></b></i><i class="observer-hull"><b data-observer-hull></b></i></div><small></small>`;
+                const hull=editor&&Object.hasOwn(SHIPS,ship.shipType)
+                    ? `<img alt="" src="./art/dock/hulls/${ship.shipType}.webp">`:'';
+                const label=editor
+                    ? `<button class="observer-unit-edit" data-ui-command="observer-edit" data-observer-unit="${escapeHtml(ship.draftId??'')}">${hull}<b></b></button>`
+                    : '<b></b>';
+                node.innerHTML = `<div class="observer-unit-label"><i></i>${label}</div><div class="observer-unit-bars"><i class="observer-shield"><b data-observer-shield></b></i><i class="observer-hull"><b data-observer-hull></b></i></div><small></small>`;
                 node.dataset.mode = mode;
+                delete node.dataset.label;
             }
             const projection = ship.projection;
             const x = Number(projection?.x ?? -1000);
@@ -8429,8 +8613,10 @@ export class GameUI {
             node.style.top = `${y.toFixed(1)}px`;
             node.classList.toggle('is-offscreen', !projection?.visible);
             const label = node.querySelector('.observer-unit-label b');
-            if (label)
-                setHudText(label, ship.label ?? ship.id);
+            if (label && (!editor || node.dataset.label!==ship.label)) {
+                node.dataset.label=ship.label;
+                setHudText(label, editor ? (ship.label??ship.id).replace(/^(BLUE|RED) /,(_,team)=>t(team)+' ') : ship.label??ship.id);
+            }
             const shield = node.querySelector('[data-observer-shield]');
             const hull = node.querySelector('[data-observer-hull]');
             if (shield)

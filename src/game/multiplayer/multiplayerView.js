@@ -258,16 +258,27 @@ function shop(model) {
     };
 }
 
+function scoreBanner(state,title,ended) {
+    const site=state.settings.siteId, result=state.result;
+    const winners=ended?state.players.filter(p=>result?.winnerTeams?.length
+        ? result.winnerTeams.includes(p.team) : result?.winnerIds?.includes(p.id)):[];
+    const art=ARENA_SITES[site]?`<img class="match-panorama" alt="" src="./art/dock/arenas/${html(site)}.webp">`:'';
+    return `<div class="match-banner">${art}
+        <div><small>${literal(ARENA_SITES[site]?.name??'')}</small><p class="match-result">${html(title)}</p></div>
+        ${winners.map(p=>`<figure>${hullArt(p.shipId)}<figcaption>${html(p.name)}</figcaption></figure>`).join('')}
+    </div>`;
+}
+
 function scores(model, ended) {
     const { state } = model;
     const result = state.result;
-    const winners = result?.winnerTeams.length ? result.winnerTeams.map(teamLabel)
+    const winners = result?.winnerTeams?.length ? result.winnerTeams.map(teamLabel)
         : (result?.winnerIds ?? []).map(id => state.players.find(pilot => pilot.id === id)?.name).filter(Boolean);
     const title = ended ? t('Round complete') : t('Scoreboard');
     const winner = winners.length > 1 ? t('Tie · {names}', { names: winners.join(' / ') }) : t('Winner · {name}', { name: winners[0] ?? '—' });
     return {
         title,
-        body: `<p class="match-result">${html(ended ? winner : t('{time} remaining', { time: matchClock(model.remainingSeconds) }))}</p>${roster(model, true)}`,
+        body: `${scoreBanner(state,ended?winner:t('{time} remaining',{time:matchClock(model.remainingSeconds)}),ended)}${roster(model,true)}`,
         footer: `${ended ? back(t('Leave room')) : button('leave', t('Leave room'))}${ended ? model.host ? button('rematch', t('Return to lobby'), { primary: true }) : '' : back(t('Resume flight'))}`,
         hint: ended && !model.host ? t('Waiting for the host to return to the lobby.') : '',
     };

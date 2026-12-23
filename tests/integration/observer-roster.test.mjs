@@ -114,3 +114,23 @@ test('ten a side waits for four free places and lets both relief flights finish'
  advance(1);
  assert.equal(s.observerResult,'BLUE WINS');
 });
+
+test('editing one staged ship preserves its slot, position and the rest of the formation',()=>{
+ const s=observerSession();
+ Object.assign(s,{arena:{observer:true},observerEditor:true,observerPendingShip:'blade',observerPendingFit:'varied',
+  observerDifficulty:'veteran',observerDraft:[],observerCameraPan:new THREE.Vector3()});
+ s.renderer.syncShips=()=>{};s.ui.updateObserverView=()=>{};s.observerViewModel=()=>({});
+ assert.ok(s.observerPreset('3v3'));
+ const {id,position}=s.observerDraft[0],others=s.ships.slice(1);
+ s.observerEditShip(id);
+ assert.equal(s.observerPendingShip,'blade');
+ s.observerSelectShip('talon');
+ s.observerSelectFit('beam');
+ s.observerUpdateShip(id);
+ assert.equal(s.observerDraft[0].shipType,'talon');
+ assert.equal(s.observerDraft[0].fit,'beam');
+ assert.deepEqual(s.observerDraft[0].position,position);
+ assert.equal(s.ships.length,6);
+ assert.equal(s.ships.find(h=>h.observerUnitId===id).observerShipType,'talon');
+ assert.ok(others.every(h=>s.ships.includes(h)));
+});

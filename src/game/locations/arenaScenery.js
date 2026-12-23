@@ -1,3 +1,5 @@
+import {metalwork} from './freightMetal.js';
+import {vergeTraffic,freightWorks} from './freightScenery.js';
 import * as T from '../../../vendor/three.module.min.js';
 import { seededRandom } from '../random.js';
 import { basinHeight } from './ternBasin.js';
@@ -8,19 +10,17 @@ import { createShatteredArray } from './arrayScenery.js';
 // Prepare the instance colours and matrices once, while the ready room is up.
 function fittings(group) {
     const steel=[],lights=[];
-    const position=new T.Vector3(),size=new T.Vector3(),rotation=new T.Quaternion(),offset=new T.Quaternion();
+    const position=new T.Vector3(),size=new T.Vector3(),rotation=new T.Quaternion();
     const matrix=new T.Matrix4(),local=new T.Vector3();
     function part(box) {
         rotation.setFromEuler(new T.Euler(...box.rotation));
         position.fromArray(box.position);
-        return (xyz,dims,color,lit=false,tilt=0)=>{
+        return (xyz,dims,color,lit=false)=>{
             local.fromArray(xyz).applyQuaternion(rotation).add(position);
-            offset.setFromAxisAngle(axis,tilt).premultiply(rotation);
-            matrix.compose(local,offset,size.fromArray(dims));
+            matrix.compose(local,rotation,size.fromArray(dims));
             (lit?lights:steel).push([matrix.clone(),color]);
         };
     }
-    const axis=new T.Vector3(0,0,1);
     function finish(map) {
         const cube=new T.BoxGeometry();
         for (const batch of [steel,lights]) {
@@ -145,19 +145,43 @@ function lunarSurface(layout) {
     return surface;
 }
 
+// Each radial rib sits on a seam of the physical reflector. Panel edges,
+// fasteners and the outer retaining band cost one lookup, even on a low pass.
+function reflectorPaint(segments,rings) {
+    const n=256, data=new Uint8Array(n*n*4), rng=seededRandom('tern-reflector');
+    for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+        const dx=x+.5-n/2,dy=y+.5-n/2,r=Math.hypot(dx,dy)/(n/2-1);
+        const sector=(Math.atan2(dy,dx)/Math.PI+1)*segments/2;
+        const u=(sector%1)-.5,v=r*rings%1-.5;
+        const rib=(.5-Math.abs(u))*r,band=.5-Math.abs(v);
+        let shade=172+40*Math.sin(13*Math.floor(sector)+Math.floor(r*rings))+29*rng();
+        if(rib<.033||band<.036)shade=54;
+        else if(rib<.06||band<.071)shade=237;
+        if(Math.abs(Math.abs(u)-.32)<.038&&Math.abs(Math.abs(v)-.31)<.043)shade=32;
+        if(r<.12||r>.94)shade=r>.96||r<.08?48:155;
+        const k=(y*n+x)*4;
+        data[k]=data[k+1]=data[k+2]=shade;
+        data[k+3]=255;
+    }
+    return repeatMap('tern-receiver',data,n);
+}
+
 function addDish(group,box) {
     const geometry=new T.BufferGeometry();
     geometry.setAttribute('position',new T.BufferAttribute(box.vertices,3));
     geometry.setIndex(new T.BufferAttribute(box.indices,1));
     geometry.computeVertexNormals();
-    const panel=new T.Color(),colors=[];
+    const panel=new T.Color(),colors=[],uv=[];
     for(let i=0;i<box.segments;i++)for(let j=0;j<=box.rings;j++){
-        panel.setHex(j===box.rings ? 0x533926 : j===0 ? 0x273b4d : (i%4===0 ? 0xc98d5d : 0xe9d9bc));
+        const k=(i*(box.rings+1)+j)*3;
+        uv.push(.5+box.vertices[k]/box.size[0],.5+box.vertices[k+2]/box.size[2]);
+        panel.setHex(j===box.rings ? 0x7d6853 : j===0 ? 0x273b4d : (i%4===0 ? 0xc98d5d : 0xe9d9bc));
         colors.push(panel.r,panel.g,panel.b);
     }
     geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+    geometry.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
     const dish=new T.Mesh(geometry,new T.MeshStandardMaterial({vertexColors:true,metalness:.49,roughness:.48,
-        side:T.DoubleSide,flatShading:true,fog:false}));
+        map:reflectorPaint(box.segments,box.rings),side:T.DoubleSide,flatShading:true,fog:false}));
     dish.name='tern-radio-reflector';
     dish.position.fromArray(box.position);
     dish.rotation.set(...box.rotation);
@@ -166,45 +190,48 @@ function addDish(group,box) {
 
 function lunarStation(group,layout) {
     group.add(lunarSurface(layout));
-    const batch=fittings(group);
+    const kit=metalwork(group);
     for(const [index,box] of layout.boxes.entries()) {
         if(box.kind==='dish'){addDish(group,box);continue;}
-        if(box.kind==='fitting'){batch.part(box)([0,0,0],box.size,box.color,box.lit);continue;}
-        const piece=batch.part(box), [w,h]=box.size;
-        piece([0,-h*.23,0],[w,h*.54,w],0x526071);
-        piece([0,h*.22,0],[w*.67,h*.48,w*.67],0x8e8782);
-        for(let k=0;k<6;k++){
-            const s=k>2?.76:1.04;
-            piece([0,h*(k*.146-.32),0],[w*s,3,w*s],k%2?0xa64a24:0xb6b9b9);
-        }
-        piece([0,h*.453,0],[w*.87,5,w*.87],index?0xff8024:0x5bdaff,true);
-        if (!index)piece([0,h*.5+2,0],[w*.42,9,w*.42],0x304051);
-        piece([0,h*.485,0],[w*.56,h*.03,w*.56],0x1e2b3c);
-        for (const side of [-1,1]) {
-            piece([side*w*.32,-h*.16,w*.505],[w*.11,h*.52,1],0x283544);
-            piece([side*w*.32,h*.27,w*.34],[w*.07,h*.11,1],0xffc15a,true);
+        const rig=kit.child(...box.position,...box.rotation);
+        if(box.kind==='fitting'){rig.box(0,0,0,...box.size,box.color,box.lit?-3:0);continue;}
+        const [w,h]=box.size;
+        const tower=rig.child(0,0,0,-Math.PI/2);
+        tower.turn(8,[[-.5*h,.51*w,0x354153],[-.18*h,.51*w,0x677282,1],
+            [-.14*h,.49*w,0xb95a22],[-.07*h,.49*w,0xc3b9a2],[-.03*h,.33*w,0x364355],
+            [.29*h,.33*w,0x828995,1],[.35*h,.46*w,0xc46226],[.41*h,.46*w,0x232e3c],
+            [.44*h,.46*w,index?0xff8024:0x5bdaff,-2.5],[.47*h,.38*w,0xdee2d4],[.5*h,.25*w,0x394857]]);
+        for(let i=0;i<4;i++){
+            const arm=tower.child(0,0,0,0,0,i*Math.PI/2);
+            arm.box(.39*w,0,.105*h,.12*w,.14*w,.47*h,0x364253);
+            const port=arm.child(.46*w,0,.25*h,0,Math.PI/2);
+            port.panel(0,0,0,h*.064,w*.1,0xffac47,-2);
         }
     }
-    batch.finish();
+    kit.finish();
 }
 
 // Exposed hull ribs keep their rolled steel flanges and the remains of
 // the cutting crews' markings. Repeated armour seams live in a single map.
 function hullPlateMap() {
-    const n=128, data=new Uint8Array(n*n*4), rng=seededRandom('keel-plate');
+    const n=256, data=new Uint8Array(n*n*4), rng=seededRandom('keel-plate');
     for(let i=0;i<16;i++){
-        const ox=32*(i%4),oy=32*Math.floor(i/4),paint=183+64*rng();
-        const vent=rng()<.24, repair=rng()>.62;
-        for(let y=0;y<32;y++)for(let x=0;x<32;x++){
+        const ox=64*(i%4),oy=64*Math.floor(i/4),paint=158+92*rng();
+        const vent=i===5||i===11,patch=i===3||i===8;
+        for(let y=0;y<64;y++)for(let x=0;x<64;x++){
             const k=((oy+y)*n+ox+x)*4;
-            let v=paint-28*rng();
-            if(x===0||y===0)v=86;
-            else if(x===1||y===1)v=242;
-            else if(x===30||y===30)v*=.74;
-            else if(vent&&x>6&&x<26&&y>9&&y<20)v=y%3?77:141;
-            else if(repair&&x>8&&x<24&&y>11&&y<23)v*=.81;
-            if((x===3||x===28)&&(y===3||y===28))v=75;
-            data[k]=data[k+1]=data[k+2]=v;data[k+3]=255;
+            const edge=Math.min(x,y,63-x,63-y);
+            let v=paint-35*rng();
+            if(edge===0)v=31;
+            else if(edge===1)v=x===1||y===1?238:67;
+            else if(edge<5)v*=.8;
+            else if(vent&&x>9&&x<54&&y>11&&y<53)v=y%5?37:161;
+            else if(patch&&x>13&&x<52&&y>12&&y<46)v=(x===14||y===13)?255:v*.64;
+            else if(i%3===0&&y>42&&y<49&&x>17&&x<47)v=x%8<3?187:62;
+            if((x===5||x===58)&&y%16<3)v=32;
+            const cut=(i===1||i===2||i===12)&&y>=10&&y<23&&x>4&&x<59;
+            if(cut)v=(x+y)%18<8?29:240;
+            data[k]=v;data[k+1]=cut?v*.62:v;data[k+2]=cut?v*.28:v;data[k+3]=255;
         }
     }
     return repeatMap('keel-plate',data,n);
@@ -228,6 +255,12 @@ function breakerScenery(group,layout) {
             for(const s of [-1,-.38,.47,1])beam((l*.5-5)*s,0,0,10,t*.99,d*.95,s===1?0xbe602c:paint);
         } else if (box.kind==='plate') {
             part([0,0,0],[w*.84,h,d],paint);
+            // Cutting crew's stiffeners and the exposed amber service duct.
+            if(h>w)for(const side of [-1,1]){
+                part([0,0,side*d*.38],[w*.97,h*.97,7],0x384353);
+                part([0,0,side*d*.34],[w*.94,h*.84,4],0xbe632b);
+                part([0,side*h*.19,0],[w*.98,5,d*.73],0x394251);
+            }
             for(const t of [-1,1]){
                 part([0,t*(h*.5-9),0],[w,16,d],0x293449);
                 part([0,t*h*.28,0],[w*.96,14,d],t===1?0xe1a059:0xad5025);
@@ -293,121 +326,14 @@ function iceField(group,layout) {
     group.add(new T.Mesh(geometry,material));
 }
 
-function prisonWheel(group,layout) {
-    const batch=fittings(group);
-    for(const [index,box] of layout.boxes.entries()) {
-        const part=batch.part(box),[w,h,d]=box.size;
-        if(box.kind==='cell'){
-            part([0,0,0],[w,h,d*.84],0x38435b);
-            for(const sign of [-1,1]){
-                const z=sign*d*.46;
-                part([0,0,z],[w*.93,h*.93,14],index%4?0x97a4ad:0xbf501d);
-                part([0,0,z+sign*7],[82,103,3],0x242439);
-                for(let j=0;j<6;j++){
-                    const y=-40+16*j;
-                    part([0,y,z+sign*9],[64,5,2],(index+j)%5?0xff932d:0x9fe0fa,true);
-                }
-                part([sign*60,0,0],[4,133,18],0xe05a2a);
-                part([sign*62,0,0],[3,86,5],0xff200b,true);
-            }
-        } else {
-            part([0,0,0],box.size,0x4b5565);
-            for(const sign of [-1,1]){
-                part([0,sign*h*.44,0],[w,6,d],0xd79857);
-                part([sign*w*.5,0,0],[3,8,d*.87],0xff5020,true);
-                part([0,0,sign*d*.46],[w*.97,h*.97,d*.08],0xad3f17);
-            }
-        }
-    }
-    batch.finish(hullPlateMap());
-}
-
-// The transfer wheel and the two strings of approach lights are outside the
-// duel. Their spacing narrows towards the freight pier beyond the pilot's right.
-function vergeTraffic(group) {
-    const batch=fittings(group);
-    const wheel=batch.part({position:[3210,491,-6670],rotation:[.1,-1.23,.32]});
-    for(let i=0;i<24;i++) {
-        const a=i*Math.PI/12, x=Math.cos(a), y=Math.sin(a);
-        wheel([x*745,y*745,0],[96,202,165],i%3?0x889da7:0xcc712c,false,a);
-        wheel([x*755,y*755,88],[24,155,8],i%3?0x71d2ed:0xff9a3c,true,a);
-        if(i%4===0) {
-            wheel([x*395,y*395,0],[685,38,53],0x75889b,false,a);
-            wheel([x*815,y*815,-48],[133,116,290],0x48576c,false,a);
-        }
-    }
-    wheel([0,0,180],[240,232,1400],0x65768b);
-    for(let i=0;i<5;i++) {
-        wheel([0,0,i*240-420],[325,320,93],0xb0aaa2);
-        wheel([0,0,i*240-366],[298,298,23],0xffb054,true);
-    }
-    wheel([0,0,894],[177,167,34],0x253847);
-    for(const side of [-1,1]) {
-        wheel([side*515,0,-445],[850,45,63],0xe9a456);
-        for(let i=0;i<4;i++)wheel([side*(388+i*149),0,-445],[134,411,20],0x34537a);
-        for(let i=0;i<8;i++) {
-            const t=i/8, x=side*1520*(1-t)+t*3020;
-            const light=batch.part({position:[x,-335+680*t,-2320-4320*t],rotation:[0,0,.24]});
-            light([0,0,0],[25,84,29],0x718496);
-            light([0,38,0],[34,20,37],side<0?0xffad43:0x42cdda,true);
-            light([0,-31,0],[16,12,34],0xff7329,true);
-        }
-    }
-    batch.finish();
-}
-
-// Keep the navigation towers and abandoned lifting gear inside the same
-// oriented boxes used for steering, sight and hull impacts.
-function freightWorks(group,layout) {
-    const batch=fittings(group);
-    for(const box of layout.boxes) {
-        const part=batch.part(box), [w,h,d]=box.size;
-        if(layout.stage==='lane'){
-            const side=box.side;
-            part([0,0,0],[17,h-2,23],0x1b2537);
-            for(const sign of [-1,1]){
-                part([sign*10,0,0],[4,172,26],0x52667c);
-                part([0,sign*76,0],[w,32,d-.6],0x794019);
-                part([0,sign*94,0],[23,7,30],0x273446);
-                part([0,sign*88,0],[w,3,d],0xff8421,true);
-                part([0,sign*50,0],[26,13,31],0x374766);
-                part([-side*13,sign*25,0],[2.5,26,8],0x2fbacc,true);
-                for(const y of [65,70,75])part([0,sign*y,0],[w,y===65?4:2,d],0x252a32);
-                part([-side*12,sign*25,0],[4,41,20],0x183243);
-            }
-            for(let j=-1;j<=1;j++){
-                part([0,j*26,13],[13,3,3],0xda8429,true,side*.54);
-                part([0,j*26-7,13],[13,3,3],0xda8429,true,-side*.54);
-            }
-        } else {
-            for(const sign of [-1,1]) {
-                part([0,0,sign*d*.32],[w*.54,h*.84,d*.12],0x925332);
-                part([sign*w*.21,0,0],[w*.09,h*.79,d*.62],0x4a3941);
-            }
-            for(let i=-3;i<=3;i++){
-                part([0,i*h*.112,0],[w*.62,h*.029,d*.8],0xd09b64);
-                part([w*.32,i*h*.112,0],[2,h*.009,d*.4],0xe57529,true);
-            }
-            part([0,h*.27,0],[w-.4,h*.18,d-.4],0xab6137);
-            part([0,h*.3,0],[w,h*.046,d],0x2d2330);
-            for(let i=-2;i<=2;i++)part([w*.5-.4,h*.3,i*d*.175],[1.5,4,5],0xffae38,true);
-            part([0,-h*.35,0],[w*.92,h*.17,d*.95],0x554650);
-            part([0,0,0],[5,h,5],0xc48e70);
-            for(const sign of [-1,1])part([0,sign*(h*.5-4),0],[10,8,10],0xff6713,true);
-        }
-    }
-    batch.finish(hullPlateMap());
-}
-
 export function createArenaScenery(layout) {
     if (layout.stage==='array') return createShatteredArray(layout);
     const group=new T.Group();
     group.name=(layout.id ?? layout.anchorId)+'-arena';
     if (layout.stage==='open') vergeTraffic(group);
-    else if (layout.stage==='lane'||layout.stage==='shell') freightWorks(group,layout);
+    else if (layout.stage==='lane'||layout.stage==='shell'||layout.stage==='wheel') freightWorks(group,layout);
     else if (layout.stage==='basin') lunarStation(group,layout);
     else if (layout.stage==='comet'||layout.stage==='strait') iceField(group,layout);
-    else if (layout.stage==='wheel') prisonWheel(group,layout);
     else if (layout.stage==='yard') breakerScenery(group,layout);
     else return;
     return group;

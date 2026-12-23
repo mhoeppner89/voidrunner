@@ -5,29 +5,41 @@ import {seededRandom} from '../random.js';
 
 const rngFor=name=>seededRandom('coppercut:works:'+name);
 function assembly(root,p){const g=new T.Group();g.position.fromArray(p);root.add(g);return g;}
-function crusher(root,metal,sampler){
+function crusher(root,metal,sampler,fixed){
     const mount=assembly(root,machinery[0].position),k=new MineKit(mount,metal),rng=rngFor('crusher');
-    k.cylinder([0,0,0],[138,111,138],P.iron);
-    for(const y of [-57,-36,36,57])k.cylinder([0,y,0],[148,8,148],y>0?P.edge:P.steel);
-    for(const y of [-63,63]){
-        k.cylinder([0,y,0],[118,5,118],P.shadow);
-        k.cylinder([0,y*1.04,0],[71,6,71],P.teal);
-        k.cylinder([0,y*1.09,0],[29,7,29],P.ochre);
+    // A hot spindle behind staggered banks of replaceable cutting teeth.
+    k.cylinder([0,0,0],[129,117,129],P.shadow);
+    for(const sign of [-1,1]){
+        k.cylinder([0,sign*50,0],[146,17,146],P.iron);
+        k.band([0,sign*44,0],[148,3,148],P.amber,true);
+        k.cylinder([0,sign*60,0],[132,5,132],P.steel);
+        k.cylinder([0,sign*62,0],[102,3,102],P.shadow);
     }
+    k.cylinder([0,64,0],[63,2,63],P.rust);
+    k.cylinder([0,65,0],[49,1,49],P.iron);
+    k.cylinder([0,65.6,0],[27,1,27],P.shadow);
+    for(const y of [-12,12])k.band([0,y,0],[132,4,132],0xff6420,true);
     for(let i=0;i<24;i++){
         const a=i*Math.PI/12,s=Math.sin(a),c=Math.cos(a);
-        for(const y of [-54,54])k.box([s*73,y,c*73],[8,11,10],i%4?P.steel:P.ochre,[0,a,.1]);
+        k.box([s*69,53,c*69],[12,17,14],i%3?P.steel:P.ochre,[0,a,.13],false,i%3?1:2);
+        k.box([s*43,63.6,c*43],[6,1,15],i%3?P.iron:P.amber,[0,a,0],i%3===0);
+        k.box([s*22,66,c*22],[4,2,4],P.edge,[0,a,0]);
         for(let band=0;band<3;band++){
-            const angle=a+band*.19,rr=70+2*(i%2),y=-23+band*23;
-            k.box([rr*Math.sin(angle),y,rr*Math.cos(angle)],[10,12,10],i%3?P.rust:P.edge,[.25,angle,.24]);
+            const angle=a+band*.108,y=-25+band*25,sn=Math.sin(angle),cs=Math.cos(angle);
+            k.box([68*sn,y,68*cs],[13,19,10],i%3?P.rust:P.steel,[.12,angle,.21],false,1);
+            k.tooth([74*sn,y+2,74*cs],[12,14,9],i%3?P.steel:P.edge,[0,angle,.21]);
         }
-        k.cylinder([s*47,67,c*47],[4.5,2,4.5],P.edge);
     }
     k.finish();
-    const fixed=new MineKit(root,metal);
     for(const x of [-55,55]){
-        fixed.bar([x,-190,30],[x,-158,0],7,P.steel);
-        fixed.bar([x,-190,-30],[x,-158,0],7,P.iron);
+        for(const z of [-35,35]){
+            const foot=sampler.hit([x,-160,z],[0,-1,0],180);
+            if(!foot)continue;
+            fixed.bar(foot,[x,-158,0],9,P.steel);
+            fixed.bar(foot,[x*.38,-161,0],4,P.iron);
+            fixed.box(foot,[24,14,23],P.iron);
+            fixed.box([x,foot[1]+8,z],[18,3,14],P.ochre,undefined,false,2);
+        }
     }
     fixed.box([0,-161,0],[124,8,23],P.shadow);
     for(let i=0;i<42;i++){
@@ -35,7 +47,7 @@ function crusher(root,metal,sampler){
         const floor=sampler.hit([x,-110,z],[0,-1,0],240);
         if(floor)fixed.ore([x,floor[1]+1,z],[5+rng()*9,3+rng()*6,3+rng()*8],i%5?P.slag:P.rust,[rng(),rng()*5,0]);
     }
-    fixed.finish();return mount;
+    return mount;
 }
 function conveyor(root,metal,index,phone){
     const spec=machinery[index],length=spec.size[0],half=length/2,h=spec.size[1]/2,w=spec.size[2]/2;
@@ -46,16 +58,23 @@ function conveyor(root,metal,index,phone){
         for(let j=0;j<20;j++){
             const x=-half+length*j/20,x2=x+length/20;
             k.bar([x,-h,side*w],[x2,h,side*w],2.2,P.teal);
-            k.bar([x,h,side*w],[x2,-h,side*w],1.3,P.iron);
+            if(j%2===0)k.bar([x,h,side*w],[x2,-h,side*w],1.5,P.steel);
+            if(j%4===0)k.box([x+9,0,side*w],[17,2*h,4],P.ochre,undefined,false,2);
             k.box([x+3,h+1.4,side*w],[7,1.2,3],j%4?P.ochre:P.ice,undefined,j%4===0);
         }
     }
     const cells=phone?17:31;
-    for(let j=0;j<cells;j++)k.cylinder([-half+(j+.5)*length/cells,h-2,0],[5,w*1.7,5],P.edge,[Math.PI/2,0,0]);
+    for(let j=0;j<cells;j++)k.roller([-half+(j+.5)*length/cells,h-2,0],[5,w*1.7,5],P.edge,[Math.PI/2,0,0]);
     for(const side of [-1,1])k.box([side*(half-12),0,0],[20,h*2,2*w],P.teal);
     k.finish();
     const rng=rngFor('ore'+index),count=phone?13:27;
-    const stones=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),new T.MeshBasicMaterial({fog:false}),count);
+    const stone=new T.IcosahedronGeometry(1,0),normals=stone.attributes.normal,shades=[];
+    for(let i=0;i<normals.count;i++){
+        const light=.56+.43*normals.getY(i)-.24*normals.getX(i);
+        shades.push(light*1.25,light,light*.87);
+    }
+    stone.setAttribute('color',new T.Float32BufferAttribute(shades,3));
+    const stones=new T.InstancedMesh(stone,new T.MeshBasicMaterial({vertexColors:true,fog:false}),count);
     const dummy=new T.Object3D(),colors=[P.slag,P.rust,0x966d50,0x67594b];
     const starts=new Float32Array(count);
     for(let i=0;i<count;i++){
@@ -76,8 +95,8 @@ function conveyor(root,metal,index,phone){
 function sparkSpray(root,index,count){
     const rng=rngFor('molten'+index),seeds=[],positions=new Float32Array(count*6),colors=[];
     for(let i=0;i<count;i++){
-        seeds.push([rng(),.32+rng()*.57,rng()*6.28,7+rng()*23,8+rng()*29]);
-        colors.push(2.5,1.2,.37,.45,.065,.008);
+        seeds.push([rng(),.32+rng()*.57,rng()*6.28,16+rng()*46,18+rng()*42]);
+        colors.push(5,2.4,.86,.61,.087,.009);
     }
     const g=new T.BufferGeometry(),attr=new T.BufferAttribute(positions,3).setUsage(T.DynamicDrawUsage);
     g.setAttribute('position',attr);g.setAttribute('color',new T.Float32BufferAttribute(colors,3));
@@ -85,11 +104,11 @@ function sparkSpray(root,index,count){
     streaks.frustumCulled=false;root.add(streaks);
     return (time,active,p,dx,dz)=>{
         streaks.visible=active;if(!active)return;
-        streaks.position.fromArray(p);
+        streaks.position.set(p[0]-dx*4,p[1],p[2]-dz*4);
         for(let i=0;i<count;i++){
             const [offset,life,a,spread,back]=seeds[i],age=(time+offset)%life;
             for(let j=0;j<2;j++){
-                const t=Math.max(0,age-j*.07),k=i*6+j*3;
+                const t=Math.max(0,age-j*.12),k=i*6+j*3;
                 positions[k]=t*(-dx*back+dz*Math.cos(a)*spread);
                 positions[k+1]=t*(Math.sin(a)*spread+9)-31*t*t;
                 positions[k+2]=t*(-dz*back-dx*Math.cos(a)*spread);
@@ -99,32 +118,47 @@ function sparkSpray(root,index,count){
     };
 }
 
-function drill(root,metal,sampler,index,phone){
-    const h=heads[index],mount=assembly(root,h),fixed=new MineKit(mount,metal),rotor=new T.Group();
+function drill(root,metal,sampler,index,phone,impact,kit){
+    const h=heads[index],mount=assembly(root,h),fixed=kit.at(h),rotor=new T.Group();
     mount.add(rotor);
     const hw=DRILL.halfHeight;
     fixed.cylinder([0,-hw+3,0],[34,8,34],P.iron);
     fixed.cylinder([0,hw-5,0],[28,8,28],P.edge);
     fixed.box([0,0,-12],[24,hw*1.9,10],P.teal);
-    fixed.finish();
-    const k=new MineKit(rotor,metal);
-    for(const y of [-hw+10,0,hw-10]){
-        k.cylinder([-9,y,0],[25,28,25],P.iron,[0,0,Math.PI/2]);
-        k.cylinder([3,y,0],[19,9,19],P.edge,[0,0,Math.PI/2]);
-        k.box([-9,y+8,0],[25,4,22],P.ochre);
-        for(const z of [-12,12])k.bar([-13,y-8,z],[7,y+6,z],3,P.steel);
+    for(const sign of [-1,1]){
+        const hinge=[h[0],h[1]+sign*(hw-5),h[2]];
+        const anchor=sampler.hit(hinge,[Math.sign(h[0]),sign*.42,0],230);
+        if(anchor){
+            kit.bar(hinge,anchor,5,P.steel);
+            kit.box(anchor,[18,16,24],P.iron);
+        }
     }
-    for(const z of [-10,10]){
-        k.box([-4,0,z],[14,2*hw-8,5],P.teal);
-        for(let y=-hw+7;y<hw;y+=11)k.box([3,y,z],[4,4,6],P.edge);
+
+    const k=new MineKit(rotor,metal);
+    for(let i=-2;i<=2;i++){
+        const y=i*30;
+        k.cylinder([-3,y,0],[23,21,23],P.iron,[0,0,Math.PI/2]);
+        k.cylinder([6,y,0],[17,6,17],P.ochre,[0,0,Math.PI/2]);
+        k.box([-5,y,0],[18,25,24],P.iron,undefined,false,1);
+        for(const z of [-1,1]){
+            k.box([-4,y,z*12],[17,19,4],i%2?P.ochre:P.steel,undefined,false,i%2?2:1);
+            k.box([5,y,z*10],[9,21,7],P.rust);
+            k.box([10,y,z*10],[4,13,5],P.edge);
+            k.box([10,y+10,z*9],[3,4,6],P.shadow);
+        }
+    }
+    for(const z of [-1,1]){
+        k.box([-11,0,z*12],[5,2*hw-4,5],P.ochre);
+        k.box([3,0,z*7],[7,2*hw-6,5],P.shadow);
+        k.box([8,0,z*6],[3,2*hw-10,2],P.steel);
     }
     k.finish();
     const aperture=new T.Mesh(new T.BoxGeometry(2,2*hw-10,9),new T.MeshBasicMaterial({color:P.amber,fog:false}));
-    aperture.position.x=8;rotor.add(aperture);
+    aperture.position.x=9.5;rotor.add(aperture);
     const beacon=new T.Group();beacon.position.set(0,hw+4,0);mount.add(beacon);
-    const light=new T.Mesh(new T.BoxGeometry(23,5,5),new T.MeshBasicMaterial({color:P.amber,fog:false}));beacon.add(light);
+    const light=new T.Mesh(new T.BoxGeometry(26,7,9),new T.MeshBasicMaterial({color:P.amber,fog:false}));beacon.add(light);
     const beam=new T.Group();root.add(beam);
-    const glow=new T.Mesh(new T.BoxGeometry(1,1,1),new T.MeshBasicMaterial({color:0xff7632,transparent:true,opacity:.18,depthWrite:false,blending:T.AdditiveBlending,fog:false}));
+    const glow=new T.Mesh(new T.BoxGeometry(1,1,1),new T.MeshBasicMaterial({color:0xff7632,transparent:true,opacity:.12,depthWrite:false,blending:T.AdditiveBlending,fog:false}));
     const bands=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshBasicMaterial({color:0xffdfac,fog:false}),5);
     const rims=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshBasicMaterial({color:0xff893a,transparent:true,opacity:.54,depthWrite:false,blending:T.AdditiveBlending,fog:false}),5);
     const m=new T.Matrix4();
@@ -140,23 +174,23 @@ function drill(root,metal,sampler,index,phone){
         shader.fragmentShader='varying vec3 vSheath; uniform float uMineTime;\n'+shader.fragmentShader.replace('#include <alphamap_fragment>',`
             #include <alphamap_fragment>
             float wave=sin(vSheath.x*110.+sin(vSheath.y*29.-uMineTime*7.)*3.-uMineTime*11.);
-            diffuseColor.a*=.35+.65*abs(wave);
+            float rail=abs(fract(vSheath.y*4.132+.5)-.5);
+            diffuseColor.a*=(.19+.55*abs(wave)+1.2*max(0.,1.-6.*rail));
         `);
     };
-    const clock={value:0},pose={},points=[],contact=[0,0,0],scorch=new MineKit(root,metal);
-    const samples=64;
+    const clock={value:0},pose={},contact=[0,0,0];
+    const samples=64,depths=new Float32Array(samples+1),lip=90;
+    let previous;
     for(let i=0;i<=samples;i++){
-        drillPose(index*6+2+4*i/samples,index,pose);
+        drillPose(index*DRILL.period/2+DRILL.warning+DRILL.sweep*i/samples,index,pose);
         const dir=[pose.dx,0,pose.dz],p=sampler.hit(h,dir,1450);
-        points.push(p);
-        if(i>0&&p&&points[i-1]&&Math.hypot(...p.map((n,k)=>n-points[i-1][k]))<90){
-            const inset=point=>[point[0]-dir[0]*2,point[1],point[2]-dir[2]*2];
-            const a=inset(points[i-1]),b=inset(p);
-            scorch.bar(a,b,5.5,0x251d1a,3);
-            a[1]-=1.6;b[1]-=1.6;scorch.bar(a,b,1.3,0xbd612e,1);
-        }
+        if(p)depths[i]=Math.hypot(p[0]-h[0],p[2]-h[2]);
+        const groove=p&&[p[0]-dir[0]*2,p[1],p[2]-dir[2]*2];
+        if(previous&&groove&&Math.abs(depths[i]-depths[i-1])<lip)
+            kit.bar(previous,groove,4,0x251d1a,2);
+        previous=groove;
     }
-    scorch.finish();
+
     // The thin optical trace continues beyond the cutting focus to the
     // actual rock face. It marks the groove and anchors the molten spray.
     const trace=new T.Mesh(new T.BoxGeometry(1,1,1),new T.MeshBasicMaterial({color:0xffbd73,transparent:true,opacity:.83,fog:false,depthWrite:false}));
@@ -170,30 +204,35 @@ function drill(root,metal,sampler,index,phone){
         const yaw=-Math.atan2(pose.dz,pose.dx);
         rotor.rotation.y=yaw;beacon.rotation.y=time*(warning?7:1.6);
         beacon.visible=warning||active;
-        aperture.material.color.setRGB(warning?.5+phase*.6:active?3:.28,warning?.11+phase*.3:active?1.65:.11,active?.62:.04);
+        const pulse=warning?.5-.5*Math.cos(phase*Math.PI*4):0;
+        light.material.color.setRGB(1+3*pulse,.27+.83*pulse,.035);
+        aperture.material.color.setRGB(warning?1+1.5*pulse:active?3:.28,warning?.26+.46*pulse:active?1.65:.11,active?.62:.04);
         beam.visible=warning||active;
         if(beam.visible){
-            beam.scale.set(pose.length,2*hw,warning?1:DRILL.halfWidth*2);
+            beam.scale.set(pose.length,2*hw,warning?3.5:DRILL.halfWidth*2);
             beam.position.set(h[0]+pose.length*.5*pose.dx,h[1],h[2]+pose.length*.5*pose.dz);beam.rotation.y=yaw;
             glow.visible=rims.visible=active;
-            bands.material.color.setRGB(active?2.8:.61,active?2.25:.24,active?1.5:.06);
+            bands.material.color.setRGB(active?2.8:1+pulse,active?2.25:.28+.25*pulse,active?1.5:.04);
         }
-        const u=Math.min(samples-.0001,Math.max(0,(phase-2)*samples/4)),i=Math.floor(u),fraction=u-i,a=points[i],b=points[i+1];
+        const u=Math.min(samples-.0001,Math.max(0,(phase-DRILL.warning)*samples/DRILL.sweep)),i=Math.floor(u),fraction=u-i,a=depths[i],b=depths[i+1];
         const striking=Boolean(active&&a&&b);
         trace.visible=flare.visible=striking;
         if(striking){
-            for(let j=0;j<3;j++)contact[j]=a[j]+(b[j]-a[j])*fraction;
-            const distance=Math.hypot(contact[0]-h[0],contact[2]-h[2]);
+            // Across a gallery mouth the near lip and the far rock are
+            // separate surfaces. Never draw sparks in the space between.
+            const distance=Math.abs(b-a)<lip?a+(b-a)*fraction:(fraction<.5?a:b);
+            contact[0]=h[0]+pose.dx*distance;contact[1]=h[1];contact[2]=h[2]+pose.dz*distance;
             trace.scale.set(Math.max(.1,distance-pose.length),1.35,1.35);trace.rotation.y=yaw;
             trace.position.set(h[0]+pose.dx*(pose.length+distance)/2,h[1],h[2]+pose.dz*(pose.length+distance)/2);
             flare.position.set(contact[0]-pose.dx*3,contact[1],contact[2]-pose.dz*3);
+            impact.set(contact[0],contact[1],contact[2],.93+.07*Math.sin(time*47));
             flare.scale.setScalar(1+.25*Math.sin(time*47));
         }
         sparks(time,striking,contact,pose.dx,pose.dz);
     };
 }
-export function machineWorks(root,metal,sampler,phone){
-    const drum=crusher(root,metal,sampler),feed=conveyor(root,metal,1,phone),discharge=conveyor(root,metal,2,phone);
-    const west=drill(root,metal,sampler,0,phone),east=drill(root,metal,sampler,1,phone);
-    return time=>{drum.rotation.y=time*machinery[0].rate;feed(time);discharge(time);west(time);east(time);};
+export function machineWorks(root,metal,sampler,phone,impact,kit){
+    const drum=crusher(root,metal,sampler,kit),feed=conveyor(root,metal,1,phone),discharge=conveyor(root,metal,2,phone);
+    const west=drill(root,metal,sampler,0,phone,impact,kit),east=drill(root,metal,sampler,1,phone,impact,kit);
+    return time=>{impact.w=0;drum.rotation.y=time*machinery[0].rate;feed(time);discharge(time);west(time);east(time);};
 }

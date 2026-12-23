@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from '../../vendor/three.module.min.js';
+import {MineKit} from '../../src/game/locations/crucibleKit.js';
+import {mineSurfaceSampler} from '../../src/game/locations/crucibleStone.js';
+import {machineWorks} from '../../src/game/locations/crucibleMachinery.js';
 import {fieldWorld} from '../helpers/field-world.mjs';
 import {CRUCIBLE,heads,west,east,galleryBypass,DRILL,drillPose} from '../../src/game/locations/crucibleLayout.js';
 import {tickMine,mineEscape,mineWarrantPosition} from '../../src/game/locations/crucibleFlight.js';
@@ -131,4 +134,27 @@ test('a continuous drill crossing costs at most one quarter of a stock Mercury p
     assert.equal(damage,112.5);assert.equal(mine.stats.pilot,1);
     for(let i=0;i<720;i++)tickMine(s,1/60,n=>n.variant,()=>1);
     assert.equal(damage,225);assert.equal(mine.stats.pilot,2);
+});
+
+test('the mine lights the rock struck by each cutter and goes dark during warnings',()=>{
+    const root=new T.Group(),metal=new T.MeshBasicMaterial(),impact=new T.Vector4();
+    const sampler=mineSurfaceSampler(),kit=new MineKit(root,metal);
+    const update=machineWorks(root,metal,sampler,true,impact,kit);
+    kit.finish();
+    for(let i=0;i<2;i++){
+        const start=i*DRILL.period/2+DRILL.warning;
+        update(start-.01);
+        assert.equal(impact.w,0);
+        for(const fraction of [0,.25,.5,.75,.99]){
+            const t=start+fraction*DRILL.sweep;
+            update(t);
+            const {dx,dz}=drillPose(t,i,{});
+            const hit=sampler.hit(heads[i],[dx,0,dz]);
+            assert.ok(impact.w>0);
+            assert.ok(Math.hypot(impact.x-hit[0],impact.y-hit[1],impact.z-hit[2])<4);
+        }
+        update(start+DRILL.sweep);
+        assert.equal(impact.w,0);
+    }
+    sampler.dispose();
 });

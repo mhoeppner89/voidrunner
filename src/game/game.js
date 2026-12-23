@@ -2159,6 +2159,30 @@ export class GameSession extends FieldCollision {
         this.observerSelectedShipId = unitId;
         return true;
     }
+    observerEditShip(unitId) {
+        const entry=this.observerDraft.find(unit=>unit.id===unitId);
+        if(!this.observerEditor||!entry)return;
+        this.observerSelectedShipId=unitId;
+        this.observerPendingShip=entry.shipType;
+        this.observerTeam=entry.team;
+        this.observerDifficulty=entry.tier;
+        this.observerPendingFit=entry.fit;
+        this.ui.updateObserverView(this.observerViewModel());
+    }
+    observerUpdateShip(unitId) {
+        const entry=this.observerDraft.find(unit=>unit.id===unitId);
+        const type=this.observerShipType(this.observerPendingShip);
+        if(!this.observerEditor||!entry||!type)return;
+        // Rebuild just the chosen draft unit, leaving its formation coordinates intact.
+        entry.shipType=this.observerPendingShip;
+        entry.team=this.observerTeam;
+        entry.tier=this.observerDifficulty;
+        entry.fit=type.capitalVariant?'varied':this.observerPendingFit;
+        this.ships=this.ships.filter(ship=>ship.observerUnitId!==unitId);
+        this.spawnObserverDraftUnit(entry);
+        this.renderer.syncShips(this.ships);
+        this.ui.updateObserverView(this.observerViewModel());
+    }
     observerRemoveShip(unitId) {
         if (!this.observerEditor)
             return;
@@ -17157,6 +17181,7 @@ export class GameSession extends FieldCollision {
                         name: found.gathering
                             ? t('RACE START · {course}', { course: t(found.course.title) })
                             : t('GATE {n}/{total}', { n: found.index + 1, total: found.course.gates.length }),
+                        shortName: found.gathering?t('START LINE'):undefined,
                         subtitle: found.gathering
                             ? `${t(found.course.title.toUpperCase())} · ${t('START LINE')}`
                             : `${t(found.course.title.toUpperCase())} · ${t('RACE CHECKPOINT')}`,
@@ -17350,7 +17375,7 @@ export class GameSession extends FieldCollision {
         const activeRace = this.activeRace;
         const chart = {
             raceContract: activeRace && !['finished','failed'].includes(activeRace.state) ? {
-                kind: 'race', status: 'active', destination: activeRace.course.zone, deadline: activeRace.deadline,
+                kind: 'race', status: 'active', courseId: activeRace.course.id, destination: activeRace.course.zone, deadline: activeRace.deadline,
             } : undefined,
             systemId: this.save.player.systemId,
             systems: Object.values(SYSTEMS).map((system) => ({

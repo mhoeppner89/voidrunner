@@ -465,6 +465,8 @@ const actions = {
     observerStartBattle: () => session?.observerStartBattle(),
     observerReturnToEditor: () => session?.observerReturnToEditor(),
     observerClearFormation: () => session?.observerClearFormation(),
+    observerEditShip: (unitId) => session?.observerEditShip(unitId),
+    observerUpdateShip: (unitId) => session?.observerUpdateShip(unitId),
     observerRemoveShip: (unitId) => session?.observerRemoveShip(unitId),
     fullscreenOnStart,
     checkpointCareer: () => session?.persistSave(),

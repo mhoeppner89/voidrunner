@@ -25,6 +25,13 @@ import {EQUIPMENT_NAMING} from './equipmentNaming.js';
 // Player address is informal "du" throughout, matching the frontier voice of
 // the English lines. Values are plain text — never HTML.
 export const DE_CATALOG = {
+    'Crew':'Crew',
+    'Net pay':'Netto',
+    'Briefing':'Einsatzdetails',
+    'Apply':'Übernehmen',
+    'Pilots':'Piloten',
+    'No guns assigned':'Keine Waffen zugewiesen',
+    'Hold to compare':'Zum Vergleich halten',
     'Select quantity':'Menge wählen',
     'Balance after':'Guthaben danach',
     'Sell':'Verkaufen',
@@ -3949,7 +3956,6 @@ export const DE_CATALOG = {
     'Two forward guns and one belly turret.':'Zwei Bugwaffen und ein Geschützturm unter dem Rumpf.',
 
     // ── Race & arena modes ────────────────────────────────────────────────────
-    "Wave {wave} of {total}": "Welle {wave} von {total}",
     "Fight through {total} waves. Upgrade your ship between battles.": "Kämpfe dich durch {total} Wellen und rüste dein Schiff auf.",
     "Build two fleets and watch them fight.": "Stell zwei Flotten auf und sieh beim Kampf zu.",
     "Choose an arena": "Arena wählen",

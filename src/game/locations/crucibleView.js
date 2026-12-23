@@ -7,9 +7,11 @@ import {machineWorks} from './crucibleMachinery.js';
 export function createCrucible(group,phone){
     const metal=new T.MeshBasicMaterial({vertexColors:true,map:paintTexture(),fog:false});
     const sampler=mineSurfaceSampler();
-    const {lamps,gas}=buildMineWorks(group,metal,sampler,phone);
-    mineStone(group,lamps);
-    const animate=machineWorks(group,metal,sampler,phone);
+    const {lamps,gas,kit}=buildMineWorks(group,metal,sampler,phone);
+    const impact=new T.Vector4(0,0,0,0);
+    mineStone(group,lamps,impact);
+    const animate=machineWorks(group,metal,sampler,phone,impact,kit);
+    kit.finish();
     sampler.dispose();
     function update(time){
         animate(time);

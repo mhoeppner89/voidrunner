@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {career,hire} from '../helpers/crew.mjs';
-import {crewAction,crewOffers,deductible,shareAward} from '../../src/game/careerCrew.js';
+import {crewAction,crewOffers,deductible,shareAward,crewShare,startCrewSortie} from '../../src/game/careerCrew.js';
 import {checkpointCrew} from '../../src/game/crewFlight.js';
 import {hydrateSave} from '../../src/game/save.js';
 import {quoteShipTrade} from '../../src/game/shipTrade.js';
@@ -293,4 +293,15 @@ test('a wingman keeps pace with a cruising lead without jumping back to its slot
     }
     assert.ok(jump<20,`wing jumped ${jump.toFixed(0)} units in one step`);
     assert.ok(gap<300,`wing ${gap.toFixed(0)} units behind`);
+});
+
+test('the contract preview deducts exactly what the assigned crew will earn',()=>{
+    const {save}=career(),mission={kind:'delivery'};
+    hire(save);
+    const quote=crewShare(save,1279,mission,true);
+    assert.equal(quote,127);
+    assert.equal(crewShare(save,1279,{kind:'race'},true),0);
+    startCrewSortie(save,save.player.dockedAt);
+    shareAward(save,1279,mission);
+    assert.equal(save.wing.pay,quote);
 });

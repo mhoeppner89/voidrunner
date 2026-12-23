@@ -139,27 +139,36 @@ export function crewAction(save,action,id,ship) {
     return true;
 }
 
+function readyCrew(save,port) {
+    return save.wing.pilots.slice(0,wingSeats(save)).filter(pilot=>{
+        const berth=save.player.storedShips[pilot.ship];
+        return berth&&berth.locationId===port&&!berth.lost&&!berth.reason;
+    });
+}
 export function startCrewSortie(save,port) {
-    const {wing,player}=save;
+    const {wing}=save;
     if(!wing || !wing.pilots.length || !crewAvailable(save)) return;
     wing.log=[];
     wing.deployed=[];
     wing.pay=wing.service=0;
-    for(const pilot of wing.pilots.slice(0,wingSeats(save))) {
-        const berth=player.storedShips[pilot.ship];
-        if(!berth || berth.locationId!==port || berth.lost || berth.reason) continue;
+    for(const pilot of readyCrew(save,port)) {
         wing.deployed.push(pilot.id);
         pilot.flight={};
     }
     for(const mission of save.activeMissions)
         if(wing.deployed.length>(mission.crewSeats??0)) mission.crewSeats=wing.deployed.length;
 }
+export function crewShare(save,gross,mission,preview=false) {
+    if(!save.wing||mission?.kind==='race'||!crewAvailable(save))return 0;
+    const port=save.player.dockedAt;
+    const count=preview&&port?readyCrew(save,port).length:save.wing.deployed.length;
+    return Math.floor(gross/10)*Math.min(2,Math.max(count,mission?.crewSeats||0));
+}
 export function shareAward(save,gross,mission) {
     const wing=save.wing;
     if(!wing || mission?.kind==='race' || !crewAvailable(save)) return;
-    const seats=Math.min(2,Math.max(wing.deployed.length,mission?.crewSeats||0));
     if(mission && gross>0)for(const p of wing.pilots)if(p.flight)p.flight.job=true;
-    const pay=Math.floor(gross/10)*seats;
+    const pay=crewShare(save,gross,mission);
     if(pay>0) {charge(save,pay,'crewPay');wing.pay+=pay;}
 }
 

@@ -283,7 +283,7 @@ export class ShipPreview {
         if (this.disposed)
             return;
         if (this.visible && !document.hidden && this.container.isConnected) {
-            const rotating=Boolean(this.model)&&this.turntable&&!this.motionQuery.matches&&!this.drag&&now>=(this.rotateAfter??0);
+            const rotating=Boolean(this.model)&&this.turntable&&!this.comparing&&!this.motionQuery.matches&&!this.drag&&now>=(this.rotateAfter??0);
             if(this.dirty||rotating){const dt=this.frameBudget.take(now,30);if(dt!==null){
                 if(rotating)this.pivot.rotation.y+=dt*.5;
                 this.render();this.dirty=false;

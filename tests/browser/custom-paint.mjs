@@ -46,6 +46,14 @@ for(const[name,engine,device]of [['desktop',chromium,{viewport:{width:1440,heigh
    await page.locator('[data-paint-color="0"]').fill('#267e91');await paintReady();
    await page.locator('[data-paint-color="1"]').fill('#e0c487');await paintReady();
    await page.locator('[data-paint-color="2"]').fill('#a7335c');await paintReady();
+   await paintReady();
+   const compare=page.locator('[data-compare]');
+   await compare.focus();
+   await page.keyboard.down('Space');
+   const comparing=await page.evaluate(()=>{const u=__VOID_PRIVATEER__.getRuntime().ui,p=u.shipPreviews[0];return p.comparing&&p.options.paint===(u.save.player.shipPaints?.[u.save.player.shipId]??'original');});
+   assert.ok(comparing,'compare shows the installed paint');
+   await page.keyboard.up('Space');await paintReady();
+   assert.ok(await page.evaluate(()=>{const u=__VOID_PRIVATEER__.getRuntime().ui,p=u.shipPreviews[0];return !p.comparing&&p.options.paint===u.paintDraft;}),'release restores the draft');
    const canvas=page.locator('.paint-editor-preview canvas'),box=await canvas.boundingBox();
    const rotation=await page.evaluate(()=>__VOID_PRIVATEER__.getRuntime().ui.shipPreviews[0].pivot.rotation.y);
    await page.mouse.move(box.x+box.width*.4,box.y+box.height*.5);await page.mouse.down();await page.mouse.move(box.x+box.width*.6,box.y+box.height*.65,{steps:8});await page.mouse.up();
@@ -78,17 +86,16 @@ for(const[name,engine,device]of [['desktop',chromium,{viewport:{width:1440,heigh
    const idle=await page.evaluate(async()=>{const p=__VOID_PRIVATEER__.getRuntime().ui.shipPreviews[0],frame=p.renderer.info.render.frame;await new Promise(r=>setTimeout(r,250));return{turntable:p.turntable,frame,after:p.renderer.info.render.frame};});assert.equal(idle.turntable,false);assert.equal(idle.after,idle.frame,'the small service card stays idle');
    cases.push({hull,...saved});console.log(name,hull,'patterns, colors, fixed glass, rotation, uniform reuse, billing and save passed');
   }
-  // The actual dealer uses the same pixel finish and turntable, including
-  // drag-to-inspect without camera zoom or a snap when automatic turning resumes.
+  // The hangar holds the chosen pose. Only the paint booth turns automatically.
   await page.evaluate(()=>{const u=__VOID_PRIVATEER__.getRuntime().ui;u.switchToTerminal('market');u.shipDetailId='talon';});
   await page.locator('[data-market-point="shipyard"]').click();
   try{await ready();}catch(error){await page.screenshot({path:`${out}/${name}-shipyard-failure.png`});console.log('shipyard state',await page.evaluate(()=>{const u=__VOID_PRIVATEER__.getRuntime().ui;return{terminal:u.dockTerminal,point:u.marketPoint,selected:u.shipDetailId,canvases:document.querySelectorAll('.ship-preview-canvas').length,previews:u.shipPreviews.map(p=>({variant:p.variant,connected:p.container.isConnected,model:!!p.model,source:!!p.model?.paintSources,dirty:p.dirty,disposed:p.disposed,visible:p.visible,turntable:p.turntable}))};}),errors);throw error;}
   const broker=await page.evaluate(async()=>{const p=__VOID_PRIVATEER__.getRuntime().ui.shipPreviews[0],yaw=p.pivot.rotation.y;await new Promise(r=>setTimeout(r,300));p.render();const c=document.createElement('canvas');c.width=p.renderer.domElement.width;c.height=p.renderer.domElement.height;const ctx=c.getContext('2d');ctx.drawImage(p.renderer.domElement,0,0);const data=ctx.getImageData(0,0,c.width,c.height).data;let solid=0;for(let i=3;i<data.length;i+=4)if(data[i]>0)solid++;return{turn:p.pivot.rotation.y-yaw,alpha:data[3],solid,finish:p.pixelFinish.defines.PRESERVE_SCENE_ALPHA,scale:Number(p.renderer.domElement.dataset.pixelScale),renderWidth:c.width,cssWidth:p.container.clientWidth,filter:p.renderer.domElement.style.imageRendering};});
-  assert.ok(broker.turn>.03&&broker.turn<.25);assert.equal(broker.finish,1);assert.equal(broker.alpha,0,'transparent backdrop survives the shared resolve');assert.ok(broker.solid>100,'ship renders through the final shader');assert.equal(broker.filter,'pixelated');assert.equal(broker.renderWidth,Math.ceil(broker.cssWidth/broker.scale));
+  assert.equal(broker.turn,0,'dealer holds the inspection angle');assert.equal(broker.finish,1);assert.equal(broker.alpha,0,'transparent backdrop survives the shared resolve');assert.ok(broker.solid>100,'ship renders through the final shader');assert.equal(broker.filter,'pixelated');assert.equal(broker.renderWidth,Math.ceil(broker.cssWidth/broker.scale));
   const dealerCanvas=page.locator('.ship-showroom .ship-preview-canvas'),dealerBox=await dealerCanvas.boundingBox(),dealerBefore=await page.evaluate(()=>{const p=__VOID_PRIVATEER__.getRuntime().ui.shipPreviews[0];return{yaw:p.pivot.rotation.y,camera:p.camera.position.toArray()};});
   await page.mouse.move(dealerBox.x+dealerBox.width*.4,dealerBox.y+dealerBox.height*.5);await page.mouse.down();await page.mouse.move(dealerBox.x+dealerBox.width*.6,dealerBox.y+dealerBox.height*.6,{steps:5});await page.mouse.up();
   const dealerAfter=await page.evaluate(()=>{const p=__VOID_PRIVATEER__.getRuntime().ui.shipPreviews[0];return{yaw:p.pivot.rotation.y,camera:p.camera.position.toArray()};});assert.ok(dealerAfter.yaw>dealerBefore.yaw+.2);assert.deepEqual(dealerAfter.camera,dealerBefore.camera);
-  const resume=await page.evaluate(async()=>{const p=__VOID_PRIVATEER__.getRuntime().ui.shipPreviews[0],yaw=p.pivot.rotation.y;await new Promise(r=>setTimeout(r,250));const held=p.pivot.rotation.y;await new Promise(r=>setTimeout(r,2100));return{yaw,held,after:p.pivot.rotation.y};});assert.equal(resume.held,resume.yaw,'inspection pauses automatic turning');assert.ok(resume.after>resume.held&&resume.after-resume.held<.4,'automatic turn resumes without snapping');
+  const resume=await page.evaluate(async()=>{const p=__VOID_PRIVATEER__.getRuntime().ui.shipPreviews[0],yaw=p.pivot.rotation.y;await new Promise(r=>setTimeout(r,250));const held=p.pivot.rotation.y;await new Promise(r=>setTimeout(r,2100));return{yaw,held,after:p.pivot.rotation.y};});assert.equal(resume.held,resume.yaw,'inspection pauses automatic turning');assert.equal(resume.after,resume.held,'dealer keeps the manual angle');
   await page.emulateMedia({reducedMotion:'reduce'});await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
   const still=await page.evaluate(async()=>{const p=__VOID_PRIVATEER__.getRuntime().ui.shipPreviews[0],frame=p.renderer.info.render.frame;await new Promise(r=>setTimeout(r,250));return frame===p.renderer.info.render.frame;});assert.ok(still,'reduced motion leaves the preview still');await page.emulateMedia({reducedMotion:'no-preference'});
   await page.evaluate(()=>{__VOID_PRIVATEER__.getRuntime().ui.shipPreviews[0].container.style.transform='translateY(-300vh)';});await page.waitForFunction(()=>!__VOID_PRIVATEER__.getRuntime().ui.shipPreviews[0].visible);
