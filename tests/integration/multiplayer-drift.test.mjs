@@ -141,3 +141,37 @@ test('hold auto-upgrades, short handoff preserves cargo and a wreck spills it on
     assert.equal(match.sector.loot.filter(l=>l.item==='blackbox').length,1);
     assert.equal(guest.sortie.outcome,'destroyed');
 });
+
+test('Drift cockpit withholds power and core burn behind cover until the host sight test clears', async () => {
+    const {DriftFlight} = await import('../../src/game/multiplayer/driftFlight.js');
+    const sector = {gates:[{id:'A', position:[8,0,0]}], loot:[]};
+    let blocked = true, probes = 0;
+    const flight = new DriftFlight({lineBlocked(from,to) {
+        assert.equal(from.x,8);
+        assert.equal(to.x,0);
+        probes++;
+        return blocked;
+    }});
+    flight.sector = sector;
+    flight.cargo = ['core'];
+    const requests = [];
+    const controller = {state:{sector},gate:(...args)=>requests.push(args)};
+    const press = x => {
+        flight.update(controller, 0, {position:[x,0,0]});
+        flight.press(controller);
+    };
+    press(5000);
+    assert.equal(probes,0);
+    for (const active of [null, {id:'A',until:120}]) {
+        sector.active = active;
+        blocked = true;
+        press(0);
+        assert.equal(flight.blocked,true);
+        const hud = {};
+        flight.hud(hud,'0:01');
+        assert.ok(hud.ownMonitorSummary);
+        blocked = false;
+        press(0);
+    }
+    assert.deepEqual(requests,[['A',false],['A',true]]);
+});

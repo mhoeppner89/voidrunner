@@ -1527,9 +1527,9 @@
   :is(#map-panel, #pause-panel, #chat-panel) .modal-card > header { padding: 6px 10px; }
   :is(#map-panel, #pause-panel, #chat-panel) .modal-card > header h2, #map-panel .map-title { font-size: 16px; }
   #pause-panel .pause-actions { padding: 4px 10px; }
-  #pause-panel .pause-actions .sx-btn { min-height: 36px; }
+  #pause-panel .pause-actions .sx-btn { min-height: 40px; }
   #pause-panel .flight-key-list { font-size: 13px; }
-  #pause-panel .settings-tabs button, #map-panel .map-view-toggle button { min-height: 32px; padding: 0 10px; font-size: 12px; }
+  #pause-panel .settings-tabs button, #map-panel .map-view-toggle button { min-height: 40px; padding: 0 9px; font-size: 13px; }
 }
 @media (max-height: 520px) and (orientation: landscape) and (max-width: 700px) {
   #ship-panel .ship-console-tabs .sx-tab > span { display: none; }

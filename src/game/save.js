@@ -1,3 +1,4 @@
+import { reportSave } from './saveStatus.js';
 import { RECHARTED_GATES } from './sectorLocations.js';
 import {locationTargetable, resolveLocationId} from './locationTargets.js';
 import {validFleet} from './fleet.js';
@@ -451,11 +452,10 @@ const backupBeforeDroneMigration = (raw, parsed = raw ? JSON.parse(raw) : null) 
         && !window.localStorage.getItem(DRONE_MIGRATION_BACKUP_KEY))
         window.localStorage.setItem(DRONE_MIGRATION_BACKUP_KEY, raw);
 };
-export const saveGame = (save) => {
+export const saveGame = save => !save?.arena && reportSave(save, writeCareer(save));
+const writeCareer = (save) => {
     // The combat simulator uses an in-memory arena save and must never touch
     // the career autosave slot.
-    if (save?.arena)
-        return false;
     if (!storageAvailable())
         return false;
     try {

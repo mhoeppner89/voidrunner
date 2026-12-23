@@ -1,3 +1,4 @@
+import { watchSave, saveFailed } from './game/saveStatus.js';
 import { PROBE_LANGUAGE_KEY } from './game/storageKeys.js';
 import {fetchModelBytes} from './game/modelDelivery.js';
 import { normalizeControllerBindings } from './game/controllerBindings.js';
@@ -23,18 +24,14 @@ let multiplayer;
 let multiplayerLoading;
 let retiredCareer = false;
 let cachedSave = loadGame(() => { retiredCareer = true; });
-const loadGameSession = async () => {
-    // Let a slow first download finish. A stalled request still needs a way out.
-    const retry = host.querySelector('#loading-retry');
-    const timer = setTimeout(() => { retry.hidden = false; }, 20000);
-    try {
-        gameSessionModulePromise ??= import('./game/game.js');
-        return await gameSessionModulePromise;
-    } finally {
-        clearTimeout(timer);
-        retry.hidden = true;
-    }
-};
+const loadGameSession = () => gameSessionModulePromise ??= import('./game/game.js');
+let trackedSave;
+function trackProgress(save) {
+    if (trackedSave) watchSave(trackedSave, null);
+    trackedSave = save;
+    ui.showSaveFailure(false);
+    if (save) watchSave(save, ok => ui.showSaveFailure(!ok, Boolean(save.arenaRun)));
+}
 const nextPaint = () => new Promise((resolve) => {
     if (document.hidden) { resolve(); return; }
     const timer=setTimeout(resolve,250);
@@ -61,6 +58,7 @@ const syncTitleSettings = (settings = {}) => {
     saveSettingsPreferences(titleSettings);
 };
 const showTitleScreen = () => {
+    trackProgress(null);
     // Notices belong to the session that emitted them. Do not carry recovery,
     // combat, or dock feedback onto the title screen or into the next sortie.
     ui.clearStatusMessages();
@@ -157,6 +155,7 @@ const beginSession = (mode, arena, tutorial = true, playtest) => {
     ui.setLoading(true, t(mode === 'arena' ? 'PREPARING FLIGHT' : mode === 'observer' ? 'PREPARING OBSERVER' : 'LOADING CAREER'));
     const paint = nextPaint();
     void audioManager.enable(() => paint).catch(error => console.warn('Audio startup was interrupted.', error));
+    let nextSession;
     const starting = (async () => {
         // The generated audio buffers consume random numbers. Finish the mix
         // before generating the same seeded career/arena as synchronous boot.
@@ -274,10 +273,8 @@ const beginSession = (mode, arena, tutorial = true, playtest) => {
         // Its disposable save still keeps the sortie consequence-free, while an
         // arena run can no longer bypass installed-only weapons through the old
         // flat equipment list.
-        if (!arena?.multiplayer) {
-            cachedSave = save;
-            saveGame(save);
-        }
+        trackProgress(!arena || arena.run ? save : null);
+        if (!arena && saveGame(save)) cachedSave = save;
         // Asset warm-up is opportunistic. It must not be part of session boot:
         // iOS Safari can leave an explicit image decode pending, and a slow
         // GLB/image request must never keep the loading veil on screen.
@@ -293,24 +290,23 @@ const beginSession = (mode, arena, tutorial = true, playtest) => {
         if (save.player.systemId === LOCATIONS.azure.systemId) prepareAzureRingImage();
         await preparePlanetSurfaceTextures();
         const { GameSession } = gameModule;
-        const nextSession = new GameSession(save, ui, () => {
+        nextSession = new GameSession(save, ui, () => {
             session = undefined;
             if (arena?.multiplayer) {
                 multiplayer?.leave();
                 return;
             }
             cachedSave = loadGame();
-            if (cachedSave) {
-                Object.assign(cachedSave.settings, titleSettings);
-                saveGame(cachedSave);
-            }
+            // The global preference slot already holds settings changed in
+            // the simulator. Returning to the title must not rewrite a career.
+            if (cachedSave) Object.assign(cachedSave.settings, titleSettings);
             showTitleScreen();
         }, mode === 'arena' || mode === 'observer' ? arena : null, false, audioManager, true, playtest?.prepare);
         await nextSession.ready;
         session = nextSession;
         playtest?.stage(nextSession);
         if (!arena && save.player.dockedAt) {
-            if (!await nextSession.prepareDockedFlightRuntime({ showLoading: false }))
+            if (!await nextSession.prepareDockedFlightRuntime({ showLoading: false, startup: true }))
                 throw new Error('Flight preparation failed.');
         }
         else if (nextSession.renderer)
@@ -328,14 +324,14 @@ const beginSession = (mode, arena, tutorial = true, playtest) => {
         return nextSession;
     })().catch((error) => {
         console.error('Session startup failed.', error);
-        if (session)
-            session.dispose();
+        if (nextSession)
+            nextSession.dispose({persist: false});
         else
             audioManager.dispose();
         session = undefined;
         gameSessionModulePromise = undefined;
         showTitleScreen();
-        ui.showStartupError(true);
+        ui.showStartupError(true, /WebGL2? (is unavailable|context)/i.test(error?.message));
         return undefined;
     }).finally(() => {
         ui.setLoading(false);
@@ -543,6 +539,14 @@ const actions = {
     switchShip: (shipId) => session?.switchShip(shipId),
     joinGuild: (guildId) => session?.joinGuild(guildId),
     setShipPaint: paint => session?.setShipPaint(paint),
+    retrySave: () => {
+        if (session) session.retrySave();
+        else if (trackedSave && !trackedSave.arena) saveGame(trackedSave);
+    },
+    reloadPage: () => {
+        if (saveFailed(trackedSave)) ui.confirmUnsaved(() => location.reload());
+        else location.reload();
+    },
     saveNow: () => session?.saveNow(),
     resumeFlight: () => session?.resumeFlight(),
     quitToTitle: () => session?.quitToTitle(),
@@ -552,6 +556,7 @@ const actions = {
         // through here, and the reload guarantees every surface (static HUD
         // included) renders in the new language.
         if (key === 'language') {
+            if (session && !session.saveBeforeLeaving()) return;
             const language = value === 'en' ? 'en' : 'de';
             setLanguage(language);
             titleSettings.language = language;
@@ -559,9 +564,10 @@ const actions = {
             const save = session?.save ?? cachedSave ?? loadGame();
             if (save) {
                 save.settings.language = language;
-                cachedSave = save;
-                if (session) session.persistSave();
-                else saveGame(save);
+                if (!session) {
+                    cachedSave = save;
+                    saveGame(save);
+                }
             }
             location.reload();
             return;
@@ -598,11 +604,7 @@ window.addEventListener('pagehide', () => {
         session.persistSave();
 });
 const pauseFlightOnFocusLoss = () => {
-    if (!session || session.save.player.dockedAt || ui.isModalOpen)
-        return false;
-    if (session.arena?.multiplayer) return false;
-    ui.showPause();
-    return true;
+    session?.pauseInterruptedFlight();
 };
 // Interface feedback: every menu control answers a press, tabs and sliders
 // tick, and a mouse gliding over controls brushes them. Flight controls stay
@@ -630,8 +632,8 @@ document.addEventListener('input', (event) => {
 window.addEventListener('blur', pauseFlightOnFocusLoss);
 document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden' && session) {
-        pauseFlightOnFocusLoss();
-        session.persistSave();
+        // GameSession handles the pause and input reset on visibilitychange.
+        if (!session.deathTimer && !session.departureHandoff) session.persistSave();
     }
     session?.setPageVisible(document.visibilityState !== 'hidden');
 });

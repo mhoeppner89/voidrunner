@@ -866,3 +866,17 @@ test('the score rewards damage dealt, weighed against the pilot\'s own ship stre
  Object.assign(s.renderer,{spawnExplosion(){},spawnImpact(){}});s.audio.playAtDirection=()=>{};s.audio.play=()=>{};s.hyperdriveInterceptIds=new Set();s.tmpAudioLocal=new THREE.Vector3();s.tmpAudioOrientation=new THREE.Quaternion();
  s.ships.push(foe);s.damageShip(foe,500,'player',foe.position);assert.equal(s.save.arenaRun.dealt,30);
 });
+
+test('practice and spectator flights can leave without requesting a career or run checkpoint', () => {
+    const session = fixture();
+    session.persistSave = () => assert.fail('disposable flights have no checkpoint');
+    for (const arena of [{scenario:'free-flight'}, {observer:true}, {multiplayer:{}}]) {
+        session.arena = arena;
+        assert.equal(session.saveBeforeLeaving(), true);
+    }
+    session.persistSave = () => false;
+    for (const arena of [null, {run:true}]) {
+        session.arena = arena;
+        assert.equal(session.saveBeforeLeaving(), false);
+    }
+});

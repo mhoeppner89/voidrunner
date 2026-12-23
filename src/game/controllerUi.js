@@ -4,7 +4,7 @@ import { MENU_CONTROLLER_BINDINGS as DEFAULT_MENU, CONTROLLER_BUTTON_LABELS } fr
 
 const CONTROLS = 'button, a[href], input, select, textarea, summary, [role="button"], [role="tab"], [tabindex="0"]';
 const PANELS = ['#display-dialog[open]', '#junk-sale[open]', '#rotate-notice', '#new-career-panel', '#pause-panel', '#adventure-panel', '#story-panel', '#chat-panel', '#ship-panel', '#map-panel', '#arena-panel', '#observer-panel', '#multiplayer-panel', '#title-screen', '#dock-screen'];
-const BACK = ['close-display-dialog', 'cancel-junk', 'cancel-new-career', 'close-options', 'resume-flight', 'close-chat', 'close-ship', 'close-map', 'close-story', 'adventure-exit', 'close-arena', 'observer-exit', 'multiplayer-back'];
+const BACK = ['stay', 'close-display-dialog', 'cancel-junk', 'cancel-new-career', 'close-options', 'resume-flight', 'close-chat', 'close-ship', 'close-map', 'close-story', 'adventure-exit', 'close-arena', 'observer-exit', 'multiplayer-back'];
 const IDLE_PAD_CHECK_MS = 125;
 const visible = element => Boolean(element && !element.disabled && !element.closest('[hidden], .is-hidden, [inert]') && element.getClientRects().length);
 
@@ -99,6 +99,8 @@ export class ControllerUI {
         element.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     }
     scope() {
+        if (this.ui.unsavedDialog?.open) return this.ui.unsavedDialog;
+        if (this.ui.graphicsLost) return this.root.querySelector('#graphics-recovery');
         if (visible(this.root.querySelector('#loading-screen'))) return this.root.querySelector('#loading-screen');
         if (visible(this.ui.planetTransitOverlay)) return this.ui.planetTransitOverlay;
         const skip = this.root.querySelector('.concourse-landing-skip');

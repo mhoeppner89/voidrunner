@@ -1305,7 +1305,7 @@ const radarWarpFraction = (fraction, combat, scan, scanDisplay = 0.7, combatDisp
     return scanDisplay + (fraction - scan) * ((1 - scanDisplay) / (1 - scan));
 };
 
-const GAME_VERSION = '0.8.2uj';
+const GAME_VERSION = '0.8.2uk';
 const shipRoleLabel = role => ({allrounder:'All-rounder',industrial:'Industrial freighter',interceptor:'Interceptor',fighter:'Fighter',bomber:'Bomber',transport:'Transport'}[role] ?? role);
 // Local art review flags. `dev-dock` opens any concourse directly and
 // `dev-ship` selects the initial hull, so visual checks do not require a
@@ -1956,6 +1956,8 @@ export class GameUI {
     // Per-frame approved cockpit animation (anchored hand and control feedback).
     updateCockpitKit(dt, actions) {
         this.cockpitArtwork?.update(dt, actions);
+        if (this.touchGuidePending && !this.planetTransitOverlay && !this.isModalOpen && this.root.querySelector('#loading-screen').classList.contains('is-hidden'))
+            this.showTouchGuide();
     }
     // A hull hit in ship-local axes sparks the painted frame on that side.
     cockpitHullHit(x, y, z, strength) {
@@ -2256,7 +2258,7 @@ export class GameUI {
           <div class="title-card">
             <h1><img src="./art/sky/wild-wild-space.webp" width="620" height="280" alt="Wild Wild Space"></h1>
             <div class="title-actions">
-              <button hidden data-ui-command="resume">${t('RESUME CAREER')}</button>
+              <button hidden data-ui-command="resume"><span class="resume-label">${t('RESUME CAREER')}</span><small class="resume-berth"></small></button>
               <button data-ui-command="new">${t('NEW CAREER')}</button>
               <button hidden data-ui-command="load-career">${t('LOAD CAREER FILE')}</button>
               <button data-ui-command="arena">${t('Arena')}</button>
@@ -2281,6 +2283,7 @@ export class GameUI {
         <section id="new-career-panel" class="new-career-panel is-hidden" role="alertdialog" aria-modal="true" aria-labelledby="new-career-heading" aria-describedby="new-career-description">
           <div class="new-career-card">
             <h2 id="new-career-heading">${t('Play the tutorial?')}</h2>
+            <p class="career-intro">${t('Fly with Rin to learn trade, navigation and combat. Skip the lessons to set your own course from Helix.')}</p>
             <p id="new-career-description">${t('Your current career autosave will be replaced. This cannot be undone.')}</p>
             <div class="new-career-actions">
               <button type="button" data-ui-command="cancel-new-career">${t('Back')}</button>
@@ -2301,10 +2304,25 @@ export class GameUI {
         <section id="adventure-panel" class="adventure-panel is-hidden" role="dialog" aria-modal="true" aria-label="Conversation"></section>
         <section id="chat-panel" class="modal-panel is-hidden" aria-label="${t('Comms log')}"></section>
         <div id="rotate-notice" class="rotate-notice is-hidden" role="alertdialog" aria-label="${t('Rotate your screen to landscape')}">
+          <button type="button" class="rotate-language" data-ui-command="rotate-language">${getLanguage()==='de'?'English':'Deutsch'}</button>
           <div class="rotate-phone" aria-hidden="true"></div>
           <strong>${t('FLIP TO LANDSCAPE')}</strong>
           <span>${t('Wild Wild Space is built for horizontal play.')}<br>${t('Rotate your device — or widen the window — to continue.')}</span>
+          <span class="rotation-help" hidden>${t('If the screen stays upright, turn off Portrait Orientation Lock in Control Center.')}</span>
           <button type="button" data-fullscreen-control data-ui-command="fullscreen">${t('GO FULLSCREEN')}</button>
+        </div>
+        <aside id="save-alert" role="alert" hidden>
+          <span></span><button type="button" class="sx-btn sx-btn-secondary" data-ui-command="retry-save">${t('Retry save')}</button>
+        </aside>
+        <dialog id="unsaved-dialog" aria-labelledby="unsaved-heading">
+          <h2 id="unsaved-heading">${t('Progress not saved')}</h2>
+          <p>${t('Leaving now will lose changes since the last successful save. Free up browser storage and retry before leaving.')}</p>
+          <div><button class="sx-btn sx-btn-secondary" data-ui-command="discard-progress">${t('Leave anyway')}</button>
+          <button class="sx-btn sx-btn-primary" data-ui-command="stay" autofocus>${t('Stay')}</button></div>
+        </dialog>
+        <div id="graphics-recovery" role="alert" hidden>
+          <div><strong>${t('Restoring graphics')}</strong><p></p>
+          <button type="button" class="sx-btn sx-btn-secondary" data-ui-command="reload-page">${t('RELOAD')}</button></div>
         </div>
         <div id="loading-screen" class="loading-screen is-hidden" role="status" aria-live="polite" aria-busy="true">
           <div class="loading-panel">
@@ -2312,7 +2330,7 @@ export class GameUI {
             <strong id="loading-screen-label">${t('LOADING CAREER')}</strong>
             <i aria-hidden="true"></i>
             <div id="loading-retry" hidden>
-              ${t('Still downloading. You can wait or reload the page.')}
+              ${t('Still preparing. You can wait or reload the page.')}
               <button type="button" data-ui-command="reload-page">${t('RELOAD')}</button>
             </div>
           </div>
@@ -2899,11 +2917,19 @@ export class GameUI {
             case 'toggle-fullscreen':
                 this.actions?.toggleFullscreen();
                 break;
-            case 'reload-page':
-                window.location.reload();
+            case 'retry-save':
+                this.actions?.retrySave();
                 break;
+            case 'stay':
+            case 'discard-progress':
+                this.root.querySelector('#unsaved-dialog').close(command === 'stay' ? 'stay' : 'discard');
+                break;
+            case 'reload-page':
+                this.actions?.reloadPage();
+                break;
+            case 'rotate-language':
             case 'toggle-language':
-                // Flip between German (default) and English. setSetting persists
+                // Flip between German and English. setSetting persists
                 // the choice and reloads the page in the new language.
                 this.actions?.setSetting('language', getLanguage() === 'de' ? 'en' : 'de');
                 break;
@@ -3023,7 +3049,6 @@ export class GameUI {
                 this.actions?.saveNow();
                 break;
             case 'quit-title':
-                this.hidePause();
                 this.actions?.quitToTitle();
                 break;
             case 'weapon-group':
@@ -3197,6 +3222,12 @@ export class GameUI {
         if (resume) {
             resume.disabled = !hasSave;
             resume.hidden = !hasSave;
+            const berth = resume.querySelector?.('.resume-berth');
+            if (berth && hasSave) {
+                const pilot = save.player;
+                const place = pilot.dockedAt ? LOCATIONS[pilot.dockedAt] : SYSTEMS[pilot.systemId];
+                berth.textContent = [SHIPS[pilot.shipId]?.name, place?.name].filter(Boolean).join(' · ');
+            }
         }
         this.updateOrientationNotice();
     }
@@ -3206,23 +3237,103 @@ export class GameUI {
         this.root.querySelector('#title-screen')?.classList.add('is-hidden');
         this.updateOrientationNotice();
     }
+    // Name the actual controls once, on the fitted cockpit. Read the
+    // geometry only when the guide opens, never in steady-state flight.
+    showTouchGuide() {
+        this.touchGuidePending = false;
+        const hud = this.root.querySelector('#hud');
+        if (hud.classList.contains('is-hidden')) return;
+        const cues = [
+            ['[data-touch-stick]', t('DRAG TO TURN'), 'stick'],
+            ['[data-touch-throttle]', t('THRUST'), 'thrust'],
+            ['.cockpit-screen-target', t('HOLD TO TARGET'), 'target'],
+        ];
+        const rects = cues.map(([key]) => hud.querySelector(key)?.getBoundingClientRect());
+        if (rects.some(box => !box?.width)) return;
+        const guide = document.createElement('div');
+        guide.className = 'flight-guide';
+        for (const [i, [, text, anchor]] of cues.entries()) {
+            const box = rects[i], label = document.createElement('span');
+            label.textContent = text;
+            label.className = 'guide-' + anchor;
+            label.style.left = (anchor === 'thrust' ? box.right + 8 : box.left + box.width / 2) + 'px';
+            label.style.top = (anchor === 'thrust' ? box.top + box.height * .35 : anchor === 'stick'
+                ? box.bottom - box.height * .8 : box.top - 10) + 'px';
+            guide.append(label);
+        }
+        hud.append(guide);
+        this.touchGuideShown = true;
+        try { localStorage.setItem('wws-touch-guide-v1', '1'); } catch {}
+        const close = () => {
+            guide.remove();
+            window.removeEventListener('resize', close);
+            clearTimeout(timer);
+        };
+        const timer = setTimeout(close, 5500);
+        window.addEventListener('resize', close);
+    }
     showHud() {
+        if (!this.touchGuideShown && globalThis.matchMedia?.('(pointer: coarse)').matches && !this.save?.arena?.observer) {
+            try { this.touchGuideShown = localStorage.getItem('wws-touch-guide-v1') === '1'; } catch {}
+            this.touchGuidePending = !this.touchGuideShown;
+        }
         this.root.querySelector('#hud')?.classList.remove('is-hidden');
         this.updateOrientationNotice();
     }
     hideHud() {
         this.root.querySelector('#hud')?.classList.add('is-hidden');
     }
+    showSaveFailure(failed, arena = false) {
+        const alert = this.root.querySelector('#save-alert');
+        this.checkpointFailed = failed && arena;
+        const note = this.root.querySelector('.arena-checkpoint-note');
+        if (note) note.hidden = this.checkpointFailed;
+        alert.hidden = !failed;
+        if (failed) alert.querySelector('span').textContent = arena ? t('Checkpoint not saved') : t('Career not saved');
+        else if (this.unsavedDialog?.open) this.unsavedDialog.close('stay');
+    }
+    confirmUnsaved(leave) {
+        const dialog = this.unsavedDialog = this.root.querySelector('#unsaved-dialog');
+        if (dialog.open) return;
+        dialog.returnValue = 'stay';
+        dialog.onclose = () => {
+            dialog.onclose = null;
+            if (dialog.returnValue === 'discard') leave();
+        };
+        dialog.showModal();
+    }
+    setGraphicsLost(lost, multiplayer = false) {
+        this.graphicsLost = lost;
+        const panel = this.root.querySelector('#graphics-recovery');
+        panel.hidden = !lost;
+        if (lost) panel.querySelector('p').textContent = multiplayer
+            ? t('The match is still live. Controls will return when graphics recover.')
+            : t('Flight paused. If the picture does not return, reload to resume from your last save.');
+    }
     setLoading(active, message = t('LOADING CAREER')) {
+        const retry = this.root.querySelector('#loading-retry');
+        if (!active) {
+            clearTimeout(this.loadingTimer);
+            this.loadingTimer = undefined;
+            if (retry) retry.hidden = true;
+        } else if (retry && this.loadingTimer === undefined) {
+            this.loadingTimer = setTimeout(() => { retry.hidden = false; }, 20000);
+        }
         const screen = this.root.querySelector('#loading-screen');
         const label = this.root.querySelector('#loading-screen-label');
         if (label)
             label.textContent = message;
         screen?.classList.toggle('is-hidden', !active);
-        this.root.querySelector('#game-shell')?.setAttribute('aria-busy', String(Boolean(active)));
+        screen?.setAttribute('aria-busy', String(Boolean(active)));
+        this.root.setAttribute?.('aria-busy', String(Boolean(active)));
     }
-    showStartupError(visible) {
-        this.root.querySelector('#title-startup-error')?.classList.toggle('is-hidden', !visible);
+    showStartupError(visible, graphicsUnavailable = false) {
+        const panel = this.root.querySelector('#title-startup-error');
+        if (!panel) return;
+        panel.classList.toggle('is-hidden', !visible);
+        if (visible) panel.querySelector('span').textContent = graphicsUnavailable
+            ? t('Flight needs WebGL 2. Enable hardware acceleration or try another browser.')
+            : t('The game could not start. Check your connection and reload the page.');
     }
     showDock(save, locationId, {arrival=false, recovery}={}) {
         this.recoveryReceipt = recovery;
@@ -3632,7 +3743,7 @@ export class GameUI {
           ${this.portraitImage('rin-vek', 'Rin Vek')}
           <div class="tutorial-notice-copy">
             <p class="story-current-objective">${escapeHtml(objective)}${card.progress ? ` <em>${escapeHtml(card.progress)}</em>` : ''}</p>
-            ${instruction ? `<p class="${fitting ? 'tutorial-equipment-explainer' : 'story-objective-detail'}">${escapeHtml(instruction)}</p>` : ''}
+            ${instruction ? `<p class="${fitting ? 'tutorial-equipment-explainer' : 'story-objective-detail'}">${card.stepId === 'meet-family' ? uiIcon('story') : ''}${escapeHtml(instruction)}</p>` : ''}
             ${investmentProgress}
           </div>
         </aside>`;
@@ -8236,8 +8347,9 @@ export class GameUI {
         ${this.settingsSections(settings)}
         ${this.chapterTest?.controls ?? ''}
         <footer class="pause-actions">
+          ${this.save.arenaRun ? `<span class="arena-checkpoint-note" ${this.checkpointFailed ? 'hidden' : ''}>${t('Resume at the start of wave {wave}.', {wave:this.save.arenaRun.wave + 1})}</span>` : this.save.arena ? '' : `
           <button type="button" class="sx-btn sx-btn-secondary" data-ui-command="map">${t('NAV MAP')}</button>
-          <button type="button" class="sx-btn sx-btn-secondary" data-ui-command="save">${t('SAVE NOW')}</button>
+          <button type="button" class="sx-btn sx-btn-secondary" data-ui-command="save">${t('SAVE NOW')}</button>`}
           <button type="button" class="sx-btn sx-btn-ghost" data-ui-command="quit-title">${t('QUIT TO TITLE')}</button>
         </footer>
       </div>`;
@@ -8747,7 +8859,7 @@ export class GameUI {
         });
     };
     get isModalOpen() {
-        if (this.fullscreen?.dialog.open || this.junkSale?.dialog.open || this.newCareerConfirm || this.storyOpen) return true;
+        if (this.unsavedDialog?.open || this.graphicsLost || this.fullscreen?.dialog.open || this.junkSale?.dialog.open || this.newCareerConfirm || this.storyOpen) return true;
         // The forced-landscape overlay is a modal too: while it blocks play the
         // sim must freeze (the frame loop drops the accumulator for any open
         // modal), so a pilot can't drift into a wall or a pirate's guns while
@@ -8773,5 +8885,8 @@ export class GameUI {
             return;
         const portrait = window.innerHeight > window.innerWidth;
         notice.classList.toggle('is-hidden', !portrait);
+        // Switching catalogs reloads the document. Offer it before play only.
+        const language = notice.querySelector('.rotate-language');
+        if (language) language.hidden = !this.titleVisible;
     };
 }

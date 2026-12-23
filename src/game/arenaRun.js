@@ -1,3 +1,4 @@
+import { reportSave } from './saveStatus.js';
 import {ROOKERY_LAUNCH,SKIDBLADNIR_LAUNCH} from './corvetteMounts.js';
 import {arenaSite} from './arenaSites.js';
 import {equipmentBaseId,equipmentRating,RARITY_ORDER,NAMED_EQUIPMENT} from './equipmentCatalog.js';
@@ -276,6 +277,27 @@ export function readArenaRun(){try{
  }catch{return null;}}
 
 export function writeArenaRun(save){
+ return reportSave(save, writeCheckpoint(save));
+}
+// Retain the exact failed write. A pilot may retry after the wave has
+// started, when the live loadout and enemies no longer match the checkpoint.
+const pendingCheckpoints = new WeakMap();
+function storeCheckpoint(save, raw) {
+ try {
+  window.localStorage.setItem(ARENA_RUN_KEY, raw);
+  pendingCheckpoints.delete(save);
+  return true;
+ } catch {
+  pendingCheckpoints.set(save, raw);
+  return false;
+ }
+}
+export function retryArenaCheckpoint(save) {
+ const raw = pendingCheckpoints.get(save);
+ if (raw !== undefined) return reportSave(save, storeCheckpoint(save, raw));
+ return save.arenaRun.phase !== 'combat' && writeArenaRun(save);
+}
+function writeCheckpoint(save){
  if(save.arena?.preview)return true;
  try{
   const clean={...save,player:{...save.player}},run=save.arenaRun;
@@ -283,8 +305,7 @@ export function writeArenaRun(save){
   delete clean.player.turretRuntime;
   delete clean.player.prevPosition;
   delete clean.player.prevRotation;
-  window.localStorage.setItem(ARENA_RUN_KEY,JSON.stringify(clean));
-  return true;
+  return storeCheckpoint(save, JSON.stringify(clean));
  }catch{return false;}
 }
 export function arenaRecord(){try{return JSON.parse(window.localStorage.getItem(ARENA_RECORD_KEY))??{};}catch{return {};}}

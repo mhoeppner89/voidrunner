@@ -5,7 +5,7 @@ import {mkdir} from 'node:fs/promises';
 const base=process.env.VR_BASE_URL??'http://127.0.0.1:4192',out='output/startup-recovery';await mkdir(out,{recursive:true});
 const browser=await chromium.launch({headless:true,executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',args:['--no-sandbox','--disable-gpu-sandbox','--mute-audio','--use-gl=angle','--use-angle=swiftshader']});
 try{
- const context=await browser.newContext({...devices['Pixel 7 landscape'],serviceWorkers:'block'});
+ const context=await browser.newContext({...devices['Pixel 7 landscape'],locale:'de-DE',serviceWorkers:'block'});
  await context.addInitScript(()=>{localStorage.setItem('void-privateer-settings-v1',JSON.stringify({music:0,effects:0}));const A=window.AudioContext??window.webkitAudioContext;if(A)A.prototype.resume=async function(){await this.suspend();};});
  const page=await context.newPage();page.setDefaultTimeout(120000);const errors=[];page.on('pageerror',e=>errors.push(e.message));
  let releaseRequest;const pending=new Promise(resolve=>{releaseRequest=resolve;});

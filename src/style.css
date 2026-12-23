@@ -929,7 +929,9 @@ button.compact {
     linear-gradient(90deg, transparent 4%, #feac4dba, transparent 96%) center bottom / 100% 1px no-repeat;
   text-shadow:0 2px #46191b,0 0 15px #fd932b83;
 }
-#title-screen .title-actions button::before, #title-screen .title-actions button::after {
+#title-screen .title-actions button:not([data-ui-command="resume"])::before,
+#title-screen .title-actions button:not([data-ui-command="resume"])::after,
+#title-screen .resume-label::before, #title-screen .resume-label::after {
   content:""; display:inline-block; width:.72em; height:.86em; vertical-align:-.05em;
   margin-inline:.64em; background:currentColor; opacity:var(--title-cursor,0);
   clip-path:polygon(0 50%,38% 38%,50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%);
@@ -953,7 +955,9 @@ button.compact {
 .title-version { color:#b3cae2; font:400 14px/1.2 var(--pixel-font); text-shadow:1px 2px #020611; }
 .title-footer:has(.install-strip:not([hidden]), .title-startup-error:not(.is-hidden)) .title-version { display:none; }
 .title-startup-error { padding:8px; border-left:2px solid var(--void-gold); background:#071426; font:500 15px/1.3 var(--ui-text-font); }
-.title-startup-error button { min-height:42px; margin:4px; }
+.title-startup-error:not(.is-hidden) { display:flex; align-items:center; gap:10px; }
+.title-startup-error button { min-height:44px; flex:none; }
+.title-footer:has(.title-startup-error:not(.is-hidden)) .install-strip { display:none; }
 @media (max-height:520px) {
   .title-card { gap:1.6dvh; }
   .title-card h1 { width:min(100%, 71dvh); }
@@ -970,7 +974,7 @@ button.compact {
 .loading-screen {
   position: absolute;
   inset: 0;
-  z-index: 180;
+  z-index: 13001;
   display: grid;
   place-items: center;
   padding: max(1rem, var(--safe-top)) max(1rem, var(--safe-right)) max(1rem, var(--safe-bottom)) max(1rem, var(--safe-left));
@@ -9721,3 +9725,56 @@ dealer's tabs, or its two-column showroom) used to stretch the whole dock to
 
 #game-shell .cockpit-screen.target-hold { animation:hostile-hold .36s ease-out forwards }
 @keyframes hostile-hold { from { box-shadow:inset 0 -2px #ffc758 } to { box-shadow:inset 0 0 0 3px #ff935b,inset 0 0 16px #fc822754 } }
+
+/* Pilot recovery and first flight. Keep temporary labels clear of the sight. */
+#game-shell #rotate-notice { z-index:14000; overflow:auto; justify-content:safe center; }
+.rotate-notice .rotate-language {
+  position:absolute; top:calc(var(--safe-top) + 10px); right:calc(var(--safe-right) + 12px);
+  margin:0; min-height:44px; padding:0 15px; color:#c0e8ff; background:#05132bce;
+  font:500 16px/1.2 var(--ui-text-font); letter-spacing:.03em; border:1px solid #68bddd87;
+}
+.rotate-notice .rotation-help { color:#81d6e0; font:500 17px/1.3 var(--ui-text-font); max-width:32ch; }
+.rotate-notice [hidden], #graphics-recovery[hidden], #save-alert[hidden] {display:none}
+#title-screen .resume-berth {
+  display:block; font:500 clamp(13px,2.1dvh,18px)/1.2 var(--ui-text-font); color:#aed6e9; letter-spacing:.06em;
+  max-width:85%; margin:0 auto; overflow:hidden; white-space:nowrap; text-overflow:ellipsis;
+}
+.story-objective-detail svg { height:1em; width:1em; margin-right:6px; color:#ffd06d; vertical-align:-.1em }
+#pause-panel .arena-checkpoint-note {
+  flex:1; color:#bcdcee; font:500 clamp(14px,2.1vw,18px)/1.2 var(--ui-text-font);
+}
+#save-alert:not([hidden]) {
+  position:fixed; z-index:15001; bottom:calc(var(--safe-bottom) + 8px); left:50%; transform:translateX(-50%);
+  display:flex; align-items:center; gap:14px; padding:4px 5px 4px 14px; width:max-content; max-width:94vw;
+  background:#100e18; border:1px solid #b87d49; border-left:3px solid #ffab4a; box-shadow:0 4px 14px #000b;
+  color:#ffe4b2; font:600 17px/1.15 var(--ui-text-font);
+}
+/* Leave the radar and cockpit instruments clear when a save fails in flight. */
+#game-shell:has(#hud:not(.is-hidden)):not(:has(.modal-panel:not(.is-hidden))) #save-alert {
+  top:calc(var(--safe-top) + 6px); bottom:auto;
+}
+#save-alert button, #graphics-recovery button, #unsaved-dialog button {
+  min-height:44px; font:600 16px/1.05 var(--ui-text-font); padding:7px 14px; white-space:nowrap;
+}
+#graphics-recovery {
+  display:grid; place-items:center; position:fixed; inset:0; z-index:15000; background:#020818e8;
+}
+#unsaved-dialog::backdrop {background:#020818d9}
+#unsaved-dialog, #graphics-recovery > div {
+  padding:clamp(16px,4vw,32px); box-sizing:border-box; width:min(480px,94vw); border:1px solid #5493ba;
+  border-top:3px solid #ffce66; background:linear-gradient(160deg,#102440,#050d1c 75%);
+  box-shadow:0 8px 26px #000a; font:500 18px/1.32 var(--ui-text-font); color:#d5e6f4;
+}
+#unsaved-dialog h2, #graphics-recovery strong { margin:0; font:500 20px/1.3 var(--pixel-font); color:#ffda8b }
+#unsaved-dialog > div {display:flex; justify-content:flex-end; gap:10px}
+#graphics-recovery > div { text-align:center }
+.flight-guide { position:fixed; inset:0; pointer-events:none; z-index:43; animation:guide-clear 5.5s both }
+.flight-guide span {
+  position:absolute; padding:3px 7px; color:#ffdfa0; background:#040d1fee; border-bottom:1px solid #ffce65;
+  font:600 clamp(12px,1.65vw,17px)/1.15 var(--ui-text-font); letter-spacing:.05em;
+  white-space:nowrap; transform:translate(-50%,-100%); box-shadow:0 1px 5px #000b;
+}
+.flight-guide span::after { content:''; position:absolute; top:100%; left:50%; height:9px; border-left:1px solid #ffce65; }
+.flight-guide .guide-thrust { transform:translateY(-50%); border:none; border-left:1px solid #ffce65 }
+.flight-guide .guide-thrust::after {top:50%; left:-8px; width:8px; height:0; border-top:1px solid #ffce65}
+@keyframes guide-clear { 0%,82% {opacity:1} 100% {opacity:0} }

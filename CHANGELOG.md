@@ -1,3 +1,11 @@
+## 0.8.2uk — First flight and recovery
+
+- Failed Career and Arena writes show a persistent warning. Retry from the game or confirm before leaving. Arena retries preserve the original checkpoint.
+- Solo flight pauses when graphics are interrupted. Loading screens offer a reload after 20 seconds, and startup explains when WebGL 2 is unavailable.
+- The title shows your saved ship and location. Arena identifies the wave you can resume. Simulator sessions keep their progress separate from Career.
+- First launch uses your browser’s preferred supported language. On phones, switch languages before rotating, follow brief cockpit hints on your first flight and use larger controls in Options, the map and multiplayer.
+- The Drift reports when wreckage blocks gate activation or a core burn.
+
 ## 0.8.2uj — Touch aim assistance
 
 - Choose Off, Standard or Enhanced in Options → Flight. Enhanced is the default for new touchscreen pilots. Existing preferences carry over.

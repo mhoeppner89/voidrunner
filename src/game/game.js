@@ -1,3 +1,4 @@
+import { saveFailed } from './saveStatus.js';
 import {advanceSurveyFleet,checkpointSurveyFleet,clearSurveyFleet,insideSurveyHangar} from './flagshipFleet.js';
 import {locationCharted, locationTargetable, resolveLocationId, targetIdsForSystem} from './locationTargets.js';
 import {beginLootStep, placePickup, placeWreck} from './lootSeparation.js';
@@ -90,7 +91,7 @@ import {shipModel} from './shipInstances.js';
 import {checkpointCrew,spawnCrew,updateCrew,ejectCrew,withdrawCrew,readyEscorts,dockCrew,crewShot} from './crewFlight.js';
 import {shareAward,startCrewSortie,crewAction,serviceCrew,refitStored} from './careerCrew.js';
 import {CampaignWingMethods, campaignWingUnlocked} from './campaignWing.js';
-import {writeArenaRun} from './arenaRun.js';
+import {retryArenaCheckpoint, writeArenaRun} from './arenaRun.js';
 import { updateAutomaticTurrets } from './turrets.js';
 import {selectCombatFocus,fireCrossfireOpportunity,npcPlayerAttackWindow} from './combatAwareness.js';
 import { aceManeuver, maneuverHeading, maneuverSpeed, maneuverBank } from './aceManeuvers.js';
@@ -1441,6 +1442,8 @@ export class GameSession extends FieldCollision {
         this.renderer.setSystem?.(this.save.player.systemId);
         if (this.qualityScale !== 1)
             this.renderer.setQualityScale(this.qualityScale);
+        this.renderer.canvas.addEventListener('webglcontextlost', this.onFlightGraphicsLost);
+        this.renderer.canvas.addEventListener('webglcontextrestored', this.onFlightGraphicsRestored);
         this.renderer.canvas.addEventListener('pointerdown', this.onSpacePointerDown, { passive: true });
         this.renderer.canvas.addEventListener('pointermove', this.onSpacePointerMove, { passive: true });
         this.renderer.canvas.addEventListener('pointerup', this.onSpacePointerUp);
@@ -2944,7 +2947,7 @@ export class GameSession extends FieldCollision {
             activeInstance: this.activeInstanceId,
         };
     }
-    dispose() {
+    dispose({persist = true} = {}) {
         if (!this.active)
             return;
         if(this.departureHandoff?.loading||this.arenaWavePreparation)this.ui.setLoading(false);
@@ -2958,7 +2961,10 @@ export class GameSession extends FieldCollision {
         this.pdcDefenseChannels?.clear();
         cancelAnimationFrame(this.frameId);
         if (typeof document !== 'undefined') document.removeEventListener?.('visibilitychange', this.onPageVisibilityChange);
-        this.persistSave();
+        if (persist) this.persistSave();
+        this.renderer?.canvas.removeEventListener('webglcontextlost', this.onFlightGraphicsLost);
+        this.renderer?.canvas.removeEventListener('webglcontextrestored', this.onFlightGraphicsRestored);
+        if (this.graphicsInterrupted) this.ui.setGraphicsLost(false);
         this.renderer?.canvas.removeEventListener('pointerdown', this.onSpacePointerDown);
         this.renderer?.canvas.removeEventListener('pointermove', this.onSpacePointerMove);
         this.renderer?.canvas.removeEventListener('pointerup', this.onSpacePointerUp);
@@ -2966,7 +2972,7 @@ export class GameSession extends FieldCollision {
         this.renderer?.canvas.removeEventListener('click', this.onObserverCanvasClick);
         this.renderer?.canvas.removeEventListener('wheel', this.onObserverWheel);
         this.renderer?.canvas.removeEventListener('contextmenu', this.onObserverContextMenu);
-        this.input.dispose();
+        this.input?.dispose();
         this.renderer?.dispose();
         this.voice?.dispose();
         if(this.ui.voice===this.voice)this.ui.voice=undefined;
@@ -2999,10 +3005,34 @@ export class GameSession extends FieldCollision {
         this.fpsSampleAt = undefined;
         this.fpsFrames = 0;
     }
+    pauseInterruptedFlight() {
+        this.input?.onBlur?.();
+        this.simAccumulator = 0;
+        this.lastFrame = performance.now();
+        this.haptics?.stop();
+        this.audio?.setMissileBreakTone?.(false);
+        if (this.arena?.multiplayer || !this.flightPrepared || this.arenaWavePreparation ||
+            this.save.player.dockedAt || this.ui.isModalOpen || this.deathTimer > 0) return;
+        if (this.arena?.observer) {
+            if (this.observerStarted && !this.observerPaused) this.toggleObserverPause();
+        } else if (!this.departureHandoff && !this.playerDocking && !this.galaxyJump) {
+            this.ui.showPause();
+        }
+    }
+    onFlightGraphicsLost = () => {
+        this.graphicsInterrupted = true;
+        this.pauseInterruptedFlight();
+        this.ui.setGraphicsLost(true, Boolean(this.arena?.multiplayer));
+    };
+    onFlightGraphicsRestored = () => {
+        this.graphicsInterrupted = false;
+        this.simAccumulator = 0;
+        this.lastFrame = performance.now();
+        this.ui.setGraphicsLost(false);
+    };
     onPageVisibilityChange = () => {
         if (globalThis.document?.hidden) {
-            this.haptics?.stop();
-            this.audio?.setMissileBreakTone?.(false);
+            this.pauseInterruptedFlight();
         }
         this.lastFrame = performance.now();
         this.simAccumulator = 0;
@@ -3010,7 +3040,10 @@ export class GameSession extends FieldCollision {
         this.resetQualitySample();
     };
     updateFrame(now) {
-        if (typeof document !== 'undefined' && document.hidden) {
+        // A live match keeps its own clock. The recovery overlay blocks its
+        // controls while snapshots continue. A solo pilot cannot fly blind.
+        if ((typeof document !== 'undefined' && document.hidden) ||
+            (!this.arena?.multiplayer && (this.graphicsInterrupted || this.renderer?.contextLost))) {
             this.lastFrame = now;
             this.simAccumulator = 0;
             this.renderBudget?.reset();
@@ -3069,7 +3102,7 @@ export class GameSession extends FieldCollision {
             if (this.ui.isModalOpen) {
                 // Pause/map freeze the sim: drop the accumulated time entirely.
                 this.simAccumulator = 0;
-                if (actions.pause) {
+                if (actions.pause && !this.ui.unsavedDialog?.open) {
                     if (this.ui.storyOpen) this.ui.hideStory();
                     this.ui.hidePause();
                     this.ui.hideMap();
@@ -15599,7 +15632,7 @@ export class GameSession extends FieldCollision {
         else this.showTutorialDockBriefing();
         this.persistSave();
     }
-    async prepareDockedFlightRuntime({ showLoading = true } = {}) {
+    async prepareDockedFlightRuntime({ showLoading = true, startup = false } = {}) {
         if (this.flightPrepared)
             return true;
         if (this.flightPreparationPromise)
@@ -15626,6 +15659,7 @@ export class GameSession extends FieldCollision {
                 return true;
             }
             catch (error) {
+                if (startup) throw error;
                 console.error('Flight preparation failed.', error);
                 this.ui.showToast(t('Flight systems could not be loaded. Reload and try again.'), 'danger', 5200);
                 return false;
@@ -16667,7 +16701,22 @@ export class GameSession extends FieldCollision {
         this.audio.play('weaponSwitch', .65);
         this.persistSave();
     }
+    retrySave() {
+        if (this.arena?.run) {
+            // Only retry a failed checkpoint here. A normal mid-wave save
+            // would resurrect ammunition and ships from different instants.
+            if (saveFailed(this.save)) retryArenaCheckpoint(this.save);
+            if (!saveFailed(this.save)) this.ui.showToast(t('Arena checkpoint saved.'), 'success');
+            return;
+        }
+        this.saveNow();
+    }
     saveNow() {
+        if (this.arena) return;
+        if (this.settlingEjection || this.playerDocking || this.galaxyJump?.emerging) {
+            this.ui.showToast(t('Save after the transfer finishes.'), 'info');
+            return;
+        }
         const ok = this.persistSave();
         this.ui.showToast(ok ? t('Career state saved locally.') : t('Save failed in this browser context.'), ok ? 'success' : 'danger', undefined, t(ok ? 'CAREER SAVED' : 'SAVE FAILED'));
     }
@@ -16692,9 +16741,18 @@ export class GameSession extends FieldCollision {
         this.handleTutorialEvent('flight-lesson',{id:'ship-monitor'});
         this.ui.showShipMenu();
     }
-    quitToTitle() {
-        this.persistSave();
-        this.dispose();
+    saveBeforeLeaving() {
+        // Practice flights, spectators and live matches have no local checkpoint.
+        if (this.arena && !this.arena.run) return true;
+        return this.persistSave() && !saveFailed(this.save);
+    }
+    quitToTitle(discard = false) {
+        if (!discard && !this.saveBeforeLeaving()) {
+            this.ui.confirmUnsaved(() => this.quitToTitle(true));
+            return;
+        }
+        this.ui.hidePause?.();
+        this.dispose({persist: !discard});
         this.onQuit();
     }
     setShipPaint(paint) {

@@ -59,7 +59,10 @@ export class DriftFlight {
             pos.distanceToSquared(tmp.fromArray(a.position))<pos.distanceToSquared(tmp.fromArray(b.position))?a:b);
         this.near = pos.distanceTo(tmp.fromArray(this.gate.position))<=CONTACT_RANGE;
         this.seconds = active?.final ? Math.ceil(controller.remainingSeconds) : active && Math.max(0,Math.ceil((active.until-tick)/60));
-        this.burn = this.near && active && !active.open && !active.burnt && this.cargo.includes('core');
+        const canBurn = active && !active.open && !active.burnt && this.cargo.includes('core');
+        // Match the host's sight test. No ray is needed outside activation range.
+        this.blocked = this.near && (!active || canBurn) && this.session.lineBlocked(tmp, pos);
+        this.burn = this.near && !this.blocked && canBurn;
         let best = Infinity;
         const floor = this.cargo.length<HOLD ? 0 : Math.min(...this.cargo.map(id=>DRIFT_CARGO[id].price));
         this.pickup = null;
@@ -72,7 +75,7 @@ export class DriftFlight {
     }
 
     press(controller) {
-        if (!this.gate) return;
+        if (!this.gate || this.blocked) return;
         if (this.near && (!this.sector.active || this.burn)) controller.gate(this.gate.id,!!this.burn);
         else this.focus = !this.focus;
     }
@@ -81,9 +84,12 @@ export class DriftFlight {
         if (!this.gate) return;
         const {active} = this.sector;
         const id = this.gate.id;
-        model.wingCall = this.burn ? t('BURN CORE') : active ?
+        model.wingCall = this.blocked ? t('BLOCKED') : this.burn ? t('BURN CORE') : active ?
             (active.open?t('EXIT'):t('GATE'))+' '+id+' · '+this.seconds :
             this.near ? t('POWER {gate}',{gate:id}) : this.focus?t('SALVAGE'):t('FIND EXIT');
+        if (this.blocked && !model.ownMonitorStatus) {
+            model.ownMonitorStatus = model.ownMonitorSummary = t('MOVE INTO CLEAR SIGHT');
+        }
         if (!model.ownMonitorStatus) {
             // Supply a compact caption so the cockpit doesn't replace the
             // entire clock and manifest with the generic alert-log prompt.

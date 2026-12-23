@@ -2970,3 +2970,10 @@ Follow-up on berth supports and surface landing ports
 - Shape small steering inputs toward a visible hostile's intercept before solo integration and multiplayer prediction. The host checks its own bot roster, team and cover before granting additional projectile convergence. Beam and missile rules are unchanged.
 - Verified 47 focused checks, real touch events in emulated Android Career and Arena, English and German settings persistence on desktop, Android and iPhone profiles, a two-player match, mixed 2v2, reconnect and Drift. Build succeeded. First flight transferred 15,599,006 bytes with zero failures.
 - Run `node --import ./tests/helpers/offline-imports.mjs tools/playtest/probes/touch-aim.mjs` to repeat the paired synthetic test. With 3,816 shots per condition, Standard hit 650, Enhanced hit 952 against bots and 657 under PvP rules. Mean angular error fell from 2.63° to 2.47°. Physical device feel still needs pilot feedback.
+
+## 0.8.2uk — First flight and recovery
+- Added persistent failed-write warnings and protected exits. A failed Arena checkpoint keeps the original serialized state for retry. Practice and spectator modes have no local checkpoint. The title now identifies the saved ship and location.
+- Paused solo flight during graphics loss and added loading recovery across session and wave preparation. Multiplayer keeps the match live. Drift gate prompts use the host's line-of-sight test.
+- Added first-launch language detection, portrait language selection, a story-book cue, one-time instrument labels and larger short-screen controls. Existing manual choices take precedence.
+- Verified quota failure, retry, discard, Arena resume, WebGL loss and restoration, unsupported WebGL, stalled startup, Android offline resume and reconnect, German tutorial progression, iPhone rotation and installation, and a two-pilot Drift raid. Mobile checks used Playwright emulation.
+- Run the new recovery scenarios against a local server with VR_BASE_URL set and node tests/browser/flight-recovery.mjs. The captures go under output/pass-a/.

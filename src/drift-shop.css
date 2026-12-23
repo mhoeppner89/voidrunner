@@ -87,7 +87,7 @@
   .drift-scene div { padding:9px; }
   .drift-ledger { font-size:14px; padding-bottom:4px; margin-bottom:4px; }
   .drift-copy aside,.drift-scene small { font-size:13px; }
-  .drift-entry { margin-top:7px; padding:7px; font-size:14px; }
+  .drift-entry { min-height:44px; margin-top:7px; padding:7px; font-size:14px; }
   .drift-entry strong { font-size:15px; }
 }
 @media(max-width:570px) { .drift-brief { grid-template-columns:1fr; } }

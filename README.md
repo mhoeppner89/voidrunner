@@ -1,6 +1,12 @@
 # Wild Wild Space
 
-A browser spaceflight game with career missions, equipment loot, Arena Run and spectator battles. The current release is **0.8.2uj**. On the galaxy chart, select a dated report to plot a course. On touchscreens, tap the right monitor to cycle targets or hold for the nearest hostile. Open the flight deck to inspect your ship, check the route or change fire groups. In Spectator, select a unit label to edit that ship in place.
+A browser spaceflight game with career missions, equipment loot, Arena Run and spectator battles. The current release is **0.8.2uk**.
+
+On first launch the game follows your browser’s language preferences. You can switch between English and German on the title screen, even before rotating your phone. The first touchscreen flight briefly labels the stick, throttle and target monitor.
+
+Resume Career shows your ship and location. Arena Run resumes at the start of the saved wave. If a save fails, keep the page open, free up browser storage and choose **Retry save**. A graphics interruption pauses solo flight. Online matches stay live.
+
+On the galaxy chart, select a dated report to plot a course. On touchscreens, tap the right monitor to cycle targets or hold for the nearest hostile. Open the flight deck to inspect your ship, check the route or change fire groups. In Spectator, select a unit label to edit that ship in place.
 
 Flight, hangar views and menu portraits share the same stepped hull lighting. Arena and multiplayer previews show each battleground with its in-flight shading. Cloud bands follow the weather on inhabited worlds. Look for the moving bars outside projected gates and the chequered line at the end of a race.
 

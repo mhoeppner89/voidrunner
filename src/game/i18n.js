@@ -1,5 +1,4 @@
-// i18n: German-first localization. German is the game's default language;
-// English is the secondary catalog.
+// A saved language overrides the browser's preferred languages.
 //
 // Mechanism: translation keys ARE the canonical English source strings, so
 // the EN catalog is implicit (a missing English entry renders the key itself)
@@ -24,7 +23,7 @@ import {UI_TERMS} from './interfaceTerms.js';
 
 export const SUPPORTED_LANGUAGES = ['de', 'en'];
 export const DEFAULT_LANGUAGE = 'de';
-import { LANGUAGE_KEY } from './storageKeys.js';
+import { LANGUAGE_KEY, SETTINGS_KEY } from './storageKeys.js';
 
 let currentLanguage = DEFAULT_LANGUAGE;
 
@@ -36,14 +35,25 @@ const readStoredLanguage = () => {
     try {
         if (typeof localStorage === 'undefined')
             return undefined;
-        const stored = localStorage.getItem(LANGUAGE_KEY);
+        const stored = localStorage.getItem(LANGUAGE_KEY) ?? JSON.parse(localStorage.getItem(SETTINGS_KEY))?.language;
         return SUPPORTED_LANGUAGES.includes(stored) ? stored : undefined;
     }
     catch {
         return undefined;
     }
 };
-currentLanguage = readStoredLanguage() ?? DEFAULT_LANGUAGE;
+// Prefer the pilot's explicit choice, then the first supported browser
+// language. A headless tool without browser preferences keeps the DE catalog.
+function browserLanguage() {
+    if (typeof window === 'undefined') return DEFAULT_LANGUAGE;
+    const nav = window.navigator;
+    for (const tag of nav?.languages?.length ? nav.languages : [nav?.language]) {
+        const code = tag?.split('-')[0].toLowerCase();
+        if (SUPPORTED_LANGUAGES.includes(code)) return code;
+    }
+    return nav?.language ? 'en' : DEFAULT_LANGUAGE;
+}
+currentLanguage = readStoredLanguage() ?? browserLanguage();
 
 const normalizeLanguage = value => SUPPORTED_LANGUAGES.includes(value) ? value : DEFAULT_LANGUAGE;
 

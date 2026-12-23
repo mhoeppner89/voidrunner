@@ -68,7 +68,9 @@ export class FullscreenUI {
         const {native, standalone, iosBrowser, canElementFullscreen} = this.mode;
         const showManual = !native && !standalone && (iosBrowser || canElementFullscreen);
         for (const control of this.ui.root.querySelectorAll('[data-fullscreen-control]'))
-            control.hidden = !showManual;
+            control.hidden = !showManual || (iosBrowser && control.closest('#rotate-notice') !== null);
+        const help = this.ui.root.querySelector('.rotation-help');
+        if (help) help.hidden = !iosBrowser;
         const auto = this.ui.root.querySelector('[data-fullscreen-auto]');
         if (auto) auto.hidden = !showManual || iosBrowser || !canElementFullscreen;
         this.updateStrip.hidden = !this.updateWaiting;
