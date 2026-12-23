@@ -1,3 +1,4 @@
+import {paintBands} from './flightArt.js';
 import {cyclones,paintCyclone,giantWind,prepareWeather,weatherFragment,cloudLight,winds} from './planetWeather.js';
 import {colonies,lampMap} from './settlementLights.js';
 import * as THREE from 'three';
@@ -81,6 +82,22 @@ export function castRingShadow(material, ring) {
 }
 
 const settlements = {azure:[0,.78],vesper:[.31,.32],'meridian-prime':[.67,1.25]};
+// Rock, ice and gas retain their own hues. Only step the brightness,
+// leaving lamps, molten seams and the dark side of settled worlds alone.
+const portraitLight=`
+    {
+        float y=max(0.,dot(outgoingLight,vec3(.24,.64,.12)));
+        float stepY=paintBand(sqrt(y),10.64);
+        outgoingLight*=mix(1.,(.01+stepY*stepY)/(.01+y),.52*smoothstep(.008,.11,y));
+    }
+`;
+export function lightRogueWorld(material,owner){
+    material.customProgramCacheKey=()=>material.map?.userData?.jet?'rogue-jet':'rogue';
+    material.onBeforeCompile=shader=>{
+        giantWind(shader,owner,material.map?.userData?.jet);
+        shader.fragmentShader=paintBands+shader.fragmentShader.replace('#include <opaque_fragment>',portraitLight+'#include <opaque_fragment>');
+    };
+}
 export function lightWorld(material,id,direction,owner){
     const archipelago=id==='crownlight:crownlight';
     const cities=settlements[id], sky=cities&&weather[id], mining=id==='vesper', region=colonies[id];
@@ -151,7 +168,7 @@ export function lightWorld(material,id,direction,owner){
             shader.uniforms.chart={value:new THREE.Vector3(...region.center,1/region.span)};
             shader.uniforms.lampColour={value:new THREE.Vector3(...region.colour)};
         }
-        shader.fragmentShader='varying float vAltitude;\n'+(cities?'uniform sampler2D towns; uniform vec2 townProfile;\n':'')
+        shader.fragmentShader=paintBands+'varying float vAltitude;\n'+(cities?'uniform sampler2D towns; uniform vec2 townProfile;\n':'')
             +(cities?'uniform sampler2D yards; uniform float lampPower;\n':'')
             +(local?'uniform sampler2D colonyMap; uniform vec3 chart,lampColour; varying vec3 vChartNormal;\n':'')
             +(cities||terrain?'uniform sampler2D cloudGrain; varying vec2 vTerrainSun;\n':'')
@@ -230,6 +247,7 @@ export function lightWorld(material,id,direction,owner){
                 float dawn=1.-smoothstep(.0,.21,abs(vAltitude-.025));
                 outgoingLight*=mix(vec3(.16,.22,.35),vec3(1.),daylight);
                 outgoingLight+=dawn*vec3(.085,.027,.009)*sqrt(max(diffuseColor.rgb,vec3(0.)));
+                ${air?'':portraitLight}
                 ${cities?`#ifdef USE_MAP
                     vec2 townUv=vMapUv+vec2(townProfile.x,0.);
                     float clump=texture2D(towns,townUv).r;

@@ -41,13 +41,14 @@ const out = resolve(process.env.VR_OUTPUT_DIR ?? 'art/dock/arenas');
 const chrome = process.env.VR_CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 await mkdir(out,{recursive:true});
 const browser = await chromium.launch({executablePath:existsSync(chrome)?chrome:undefined,
-    args:['--mute-audio',...(process.platform==='darwin'?['--use-angle=metal']:['--enable-unsafe-swiftshader'])]});
+    args:['--no-sandbox','--disable-gpu-sandbox','--mute-audio',...(process.platform==='darwin'?['--use-angle=metal']:['--enable-unsafe-swiftshader'])]});
 try {
     const page = await browser.newPage({viewport:{width:960,height:432},serviceWorkers:'block'});
     page.setDefaultTimeout(90000);
-    page.on('pageerror', e=>console.error(e.message));
-    page.on('console',m=>{if(m.type()==='error')console.error(m.text().slice(0,200));});
-    await page.goto(base+'/game.html?startup-probe=1');
+    const errors=[];
+    page.on('pageerror', e=>errors.push(e.message));
+    page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
+    await page.goto(base+'/game.html?startup-probe=1&debug-shaders');
     await page.waitForFunction(()=>window.__VOID_PRIVATEER__?.startArena);
     const sites = await page.evaluate(async()=>{
         const {GameSession}=await import('/src/game/game.js');
@@ -77,7 +78,7 @@ try {
             s.snapshotInterpolationState();
             r.setCockpitVisible(false);
             s.syncRender(0,performance.now());
-            await Promise.all([r.chartedSurfacesReady,r.thunderhead?.paintReady,...(r.stationModelLoads?.values()??[])]);
+            await Promise.all([r.chartedSurfacesReady,r.thunderhead?.paintReady,...(r.worldTextureLoads??[]),...(r.stationModelLoads?.values()??[])]);
             await new Promise(done=>setTimeout(done,240));
             const origin=new T.Vector3(...player.position);
             const base=new T.Quaternion(...player.rotation);
@@ -109,6 +110,7 @@ try {
             ctx.drawImage(r.renderer.domElement,0,0,plate.width,plate.height);
             return plate.toDataURL('image/webp',.85);
         },{id,view:views[id]});
+        if(errors.length)throw Error(id+' '+errors.join('\n'));
         await writeFile(resolve(out,id+'.webp'),Buffer.from(frame.split(',')[1],'base64'));
         console.log(index+1,id);
     }

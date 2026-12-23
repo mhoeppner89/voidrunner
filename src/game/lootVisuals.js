@@ -4,38 +4,67 @@ import {EQUIPMENT_RARITIES,RARITY_ORDER} from './equipmentCatalog.js';
 import {hashString} from './random.js';
 
 const QUALITIES=RARITY_ORDER;
-// Rare and better crates sit in a pulsing sphere of their rarity colour, so
-// good drops read from a distance (owner: a sphere, not a light beam).
-const HALO_FROM=QUALITIES.indexOf('rare');
-const haloTime={value:0};
-// A soft ball of light (owner: soft glow, not a bubble): brightest through
-// its middle, fading to nothing at the edge, so it has no visible rim.
-// It breathes in the vertex shader; every grade shares one program.
-function haloMaterial(color,rank){
-    const epic=rank>=QUALITIES.indexOf('epic'), named=QUALITIES[rank]==='named';
+const HALO_FROM=QUALITIES.indexOf('uncommon');
+// Speed, radial swell, light strength and minimum diameter in CSS pixels.
+// Common is used only for explicitly marked cargo. Its reach stays physical.
+const HALOS={
+    common:   [1.6, .06, .80,  0],
+    uncommon:[1.4, .05, .62, 14],
+    rare:     [1.8, .07, 1.05,19],
+    epic:     [2.4, .09, 1.20,24],
+    named:    [3.4, .12, 1.45,30],
+};
+const haloTime={value:0}, haloHeight={value:560};
+function haloMaterial(rarity,local=false){
+    const pulse=new THREE.Vector4(...HALOS[rarity]);
+    if(local)pulse.w=0;
     return new THREE.ShaderMaterial({
-        uniforms:{time:haloTime,color:{value:new THREE.Color(color)},
-            pulse:{value:new THREE.Vector3(named?3.4:epic?2.4:1.6, epic?.09:.06, named?1.35:epic?1.2:rank>=HALO_FROM?1.05:.8)}},
+        uniforms:{time:haloTime,viewHeight:haloHeight,color:{value:new THREE.Color(EQUIPMENT_RARITIES[rarity].color)},
+            pulse:{value:pulse},doubleBeat:{value:rarity==='named'}},
         vertexShader:`
-            uniform float time; uniform vec3 pulse;
-            varying vec3 vNormal, vView; varying float vBeat;
+            uniform float time, viewHeight;
+            uniform vec4 pulse;
+            uniform bool doubleBeat;
+            varying vec3 vNormal, vView;
+            varying float vLight, vReach;
             void main(){
-                float beat=.5+.5*sin(time*pulse.x);
-                vBeat=beat;
-                vec4 world=modelViewMatrix*vec4(position*(1.+pulse.y*beat),1.);
+                float phase=time*pulse.x;
+                float beat=.5+.5*sin(phase);
+                if(doubleBeat){
+                    // Two soft flashes, then a pause. Keep the amber core lit.
+                    float second=.5+.5*sin(phase-1.95);
+                    beat=max(pow(beat,8.),.72*pow(second,8.));
+                }
+                vec3 center=modelViewMatrix[3].xyz;
+                vec3 offset=mat3(modelViewMatrix)*position;
+                float radius=length(modelViewMatrix[0].xyz);
+                float diameter=pulse.w*clamp(viewHeight/560.,1.,1.5);
+                float floorRadius=diameter*max(0.,-center.z)/(viewHeight*projectionMatrix[1][1]);
+                float reach=1.-smoothstep(2000.,3200.,length(center));
+                // Widen the existing light in the image plane only. Its depth
+                // stays at the crate, so cover still blocks the distant glow.
+                float scale=1.+reach*max(0.,floorRadius/max(.001,radius)-1.);
+                vReach=1.-1./scale;
+                offset.xy*=scale;
+                vec3 world=center+offset*(1.+pulse.y*beat);
                 vNormal=normalize(normalMatrix*normal);
-                vView=normalize(-world.xyz);
-                gl_Position=projectionMatrix*world;
+                // An expanded halo faces the screen. Keep the brightest point
+                // over the crate even at the edge of a wide cockpit.
+                vView=mix(normalize(-world),vec3(0.,0.,1.),vReach);
+                vLight=(.62+.38*beat)*pulse.z;
+                gl_Position=projectionMatrix*vec4(world,1.);
             }`,
         fragmentShader:`
-            uniform vec3 color; uniform vec3 pulse;
-            varying vec3 vNormal, vView; varying float vBeat;
+            uniform vec3 color;
+            varying vec3 vNormal, vView;
+            varying float vLight, vReach;
             void main(){
                 float facing=clamp(dot(normalize(vNormal),normalize(vView)),0.,1.);
-                // Path length through a sphere is proportional to facing; the
-                // square keeps a wide, gentle falloff toward the edge.
-                float glow=(.6*facing*facing+.4*facing*facing*facing*facing)*(.62+.38*vBeat)*pulse.z*.34;
-                gl_FragColor=vec4(color*glow,1.);
+                float f2=facing*facing;
+                float body=.34*(.6*f2+.4*f2*f2);
+                float soft=f2*f2, core=soft*soft*soft;
+                float glow=mix(body,.34*soft+.94*core,vReach);
+                gl_FragColor=vec4(color*glow*vLight,1.);
             }`,
         transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false,
     });
@@ -89,9 +118,9 @@ export function createLootVisualResources(){
     const hull=new THREE.MeshStandardMaterial({color:0x283846,roughness:.7,metalness:.65});
     const stone=new THREE.MeshStandardMaterial({color:0x72695d,roughness:.96});
     const halo=new THREE.IcosahedronGeometry(1,3);
-    const qualities=new Map(QUALITIES.map((rarity,rank)=>[rarity,{
+    const qualities=new Map(QUALITIES.map(rarity=>[rarity,{
         frame:new THREE.LineBasicMaterial({color:EQUIPMENT_RARITIES[rarity].color,toneMapped:false}),
-        halo:haloMaterial(EQUIPMENT_RARITIES[rarity].color,rank),
+        halo:haloMaterial(rarity),
     }]));
     const materials=[...qualities.values()].flatMap(q=>[q.frame,q.halo]);
     for(const resource of [...Object.values(boxes),rock,edges,hull,stone,halo,...materials])resource.userData.shared=true;
@@ -109,7 +138,13 @@ export function setLootVisualRarity(root,resources,rarity){
             halo=new THREE.Mesh(resources.halo,quality.halo);halo.raycast=()=>{};halo.renderOrder=2;
             root.add(halo);root.userData.lootHalo=halo;sizeHalo(root);
         }
-        halo.material=quality.halo;halo.visible=true;
+        // Discovery-limited wrecks must not advertise their location.
+        if(root.userData.lootNode.sensorRange && quality.halo.uniforms.pulse.value.w){
+            quality.localHalo??=haloMaterial(rarity,true);
+            quality.localHalo.userData.shared=true;
+            halo.material=quality.localHalo;
+        }else halo.material=quality.halo;
+        halo.visible=true;
     }else if(halo)halo.visible=false;
 }
 // The glow reaches well past the crate's corners.
@@ -138,12 +173,13 @@ export function createLootVisual(node,resources){
     return root;
 }
 // Every grade's shell shares one clock. Epic and legendary pulse faster.
-export function pulseLootHalos(resources,time){
+export function pulseLootHalos(resources,time,height=560){
     haloTime.value=time;
+    haloHeight.value=Math.max(240,height);
 }
 export function disposeLootVisualResources(resources){
     if(!resources)return;
-    for(const resource of [...Object.values(resources.boxes),resources.rock,resources.edges,resources.hull,resources.stone,resources.halo,...[...resources.qualities.values()].flatMap(q=>[q.frame,q.halo])])resource?.dispose();
+    for(const resource of [...Object.values(resources.boxes),resources.rock,resources.edges,resources.hull,resources.stone,resources.halo,...[...resources.qualities.values()].flatMap(q=>[q.frame,q.halo,q.localHalo])])resource?.dispose();
     resources.qualities.clear();
 }
 

@@ -84,7 +84,7 @@ async function flight(page, shipId, opponent) {
             document.querySelector('#game-shell')?.dataset.cockpitPaint === ship &&
             frame?.complete && frame.naturalWidth > 0 &&
             !document.querySelector('#hud')?.classList.contains('is-hidden') &&
-            document.querySelector('#hyperdrive-card')?.disabled &&
+            document.querySelector('#hyperdrive-card')?.disabled === !runtime.arena.multiplayer.me.team &&
             /\d+:\d{2}/.test(document.querySelector('#screen-event-ticker .ticker-line')?.title);
     }, [shipId, opponent], {timeout:180_000});
     for (const display of ['own','radar','target']) assert.ok(await page.locator('.cockpit-screen-' + display).isVisible());
@@ -172,6 +172,9 @@ try {
         assert.match(url, /#room=[a-f0-9]{32}$/);
         const code = await host.locator('[data-match-room-code]').textContent();
         assert.match(code, /^[0-9]{4}$/);
+        await action(host, 'qr').click();
+        await host.locator('.match-qr svg').waitFor();
+        await action(host, 'qr').click();
         if (joinMethod === 'room') {
             await guest.goto(url);
             await screen(guest, 'join').waitFor();
@@ -203,6 +206,8 @@ try {
     await setting(host, 'durationMinutes').click();
     await waitSetting(guest, 'durationMinutes', '10');
     await setting(host, 'mode').click();
+    await waitSetting(guest, 'mode', 'blackbox');
+    await setting(host,'mode').click();
     await waitSetting(guest, 'mode', 'ffa');
     await setting(host, 'siteId').click();
     await host.locator('[data-setting-value="verge-lanes"]').click();
@@ -371,6 +376,23 @@ try {
     assert.ok(await pilotDistance() >= 650, 'The relaunch stays outside immediate range of the killer');
     console.log('Guest fire killed the host. Score, 1,000 credits, hull purchase and relaunch passed.');
 
+    if (mixedBots && joinMethod !== 'codes') {
+        const seat = await guest.evaluate(() => {
+            const c = __VOID_PRIVATEER__.getRuntime().arena.multiplayer.controller;
+            c.link.disconnect('host', 'Lost Wi-Fi');
+            return c.localId;
+        });
+        await guest.waitForFunction(id => {
+            const c = __VOID_PRIVATEER__.getRuntime().arena.multiplayer.controller;
+            return c.live && c.localId === id && !c.localPilot()?.away && c.localPilot().kills === 1;
+        }, seat, {timeout:30000});
+        await host.waitForFunction(id => {
+            const c = __VOID_PRIVATEER__.getRuntime().arena.multiplayer.controller;
+            return c.seats.get(id)?.peer && c.seats.get(id).peer !== id && !c.state.players.find(p => p.id === id).away;
+        }, seat, {timeout:10000});
+        console.log('Reconnected on a new transport with the same pilot and kill.');
+    }
+
     await guest.locator('[data-ui-command="pause"]').click();
     await screen(guest, 'score').waitFor();
     await screen(guest, 'score').locator('[data-ui-command="multiplayer-back"]').click();
@@ -393,6 +415,7 @@ try {
     await action(guest, 'confirm-loadout').click();
     if (mixedBots) {
         await setting(host, 'mode').click();
+        await waitSetting(guest, 'mode', 'teams');
         await action(host, 'fill-bots').click();
         await screen(guest, 'lobby').getByText('Latch', {exact:true}).waitFor();
         assert.equal(await screen(guest, 'lobby').locator('.match-table tbody tr').count(), 4);
@@ -409,6 +432,16 @@ try {
                 && bots.some(bot => Math.hypot(...bot.velocity) > 1);
         });
         await guest.screenshot({path:out + '/mixed-flight.png'});
+        await host.evaluate(() => window.advanceTime(600_000));
+        await Promise.all([screen(host, 'ended').waitFor(), screen(guest, 'ended').waitFor()]);
+        const round = await host.evaluate(() => __VOID_PRIVATEER__.getRuntime().arena.multiplayer.controller.state.round);
+        await action(guest, 'again').click();
+        await action(host, 'again').click();
+        for (const page of [host, guest]) await page.waitForFunction(previous => {
+            const c = __VOID_PRIVATEER__.getRuntime()?.arena?.multiplayer?.controller;
+            return c?.live && c.state.round === previous + 1;
+        }, round);
+        await Promise.all([flight(host, 'wayfarer', guestName), flight(guest, 'scrapper', hostName)]);
         await host.evaluate(() => window.advanceTime(600_000));
         await Promise.all([screen(host, 'ended').waitFor(), screen(guest, 'ended').waitFor()]);
         await action(host, 'rematch').click();

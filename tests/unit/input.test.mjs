@@ -243,6 +243,15 @@ test('touch holds, touch edges, throttle slider, joystick, and vibration', () =>
     controls.fire.emit('pointerup', event({ pointerId: 1 }));
     assert.equal(input.getActions().fire, false);
 
+    controls.fire.emit('pointerdown', event({ pointerId: 20 }));
+    controls.fire.emit('pointerup', event({ type:'pointerup', pointerId:20 }));
+    controls.fire.emit('pointerleave', event({ type:'pointerleave', pointerId:20, buttons:0 }));
+    assert.equal(input.getActions(false, true).fire, true, 'multiplayer captures a tap between frames');
+    assert.equal(input.getActions(false, true).fire, false);
+    emitKey('Space');
+    emitKey('Space', 'keyup');
+    assert.equal(input.getActions(false, true).fire, true);
+    assert.equal(input.getActions(false, true).fire, false);
     controls.missile.emit('pointerdown', event({ pointerId: 2 }));
     assert.equal(input.getActions().missile, true);
     assert.equal(input.getActions().missile, false);

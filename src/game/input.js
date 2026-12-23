@@ -363,6 +363,7 @@ export class InputManager {
                     },360);
                 } else if (HOLD_ACTIONS.has(action)) {
                     this.touchHeld.add(action);
+                    if (action === 'fire') this.touchEdges.add(action);
                 }
                 else {
                     this.touchEdges.add(action);
@@ -379,6 +380,7 @@ export class InputManager {
                 }
                 const action = button._activeTouchAction ?? button.dataset.touchAction;
                 button.classList.remove('is-active');
+                if (button._activeTouchAction === 'fire' && event.type !== 'pointerup') this.touchEdges.delete('fire');
                 if (action)
                     this.touchHeld.delete(action);
                 delete button._activeTouchAction;
@@ -542,7 +544,7 @@ export class InputManager {
             map: edge('map'),
         };
     }
-    getActions(docked = false) {
+    getActions(docked = false, latchFire = false) {
         if (docked) {
             // ControllerUI owns the pad at the station. Discard flight edges
             // here so a key pressed at the dock cannot fire on departure.
@@ -555,6 +557,10 @@ export class InputManager {
             this.gamepadActive = this.gamepadConnected = false;
             return actions;
         }
+        // A whole tap can fit between two rendered frames. Consume both
+        // edges even while held so a release never produces a second shot.
+        const fireKey = this.pressed.delete('Space');
+        const fireTouch = this.touchEdges.delete('fire');
         const gamepad = this.readGamepad();
         const yawKeyboard = this.keyAxis(['KeyD', 'ArrowRight'], ['KeyA', 'ArrowLeft']);
         const pitchKeyboard = this.keyAxis(['KeyS', 'ArrowDown'], ['KeyW', 'ArrowUp']);
@@ -572,7 +578,7 @@ export class InputManager {
             roll: clamp((this.touchHeld.has('roll-right') ? 1 : 0) - (this.touchHeld.has('roll-left') ? 1 : 0) || rollKeyboard || gamepad.roll || 0, -1, 1),
             throttleDelta: throttleKeyboard * 0.46 + (gamepad.throttleDelta ?? 0),
             throttleSet,
-            fire: this.keys.has('Space') || this.touchHeld.has('fire') || Boolean(gamepad.fire),
+            fire: this.keys.has('Space') || this.touchHeld.has('fire') || Boolean(gamepad.fire) || (latchFire && (fireKey || fireTouch)),
             // Weapon slots: Digit1–Digit6 map onto WEAPON_ORDER as guns land,
             // or the touch weapon chips. All sources consume in the same
             // frame so a stale chip edge cannot leak into the next tick.

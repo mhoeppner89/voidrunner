@@ -3,7 +3,7 @@ import { startWithConfirmedLoadouts } from '../helpers/multiplayer.mjs';
 import test from 'node:test';
 import { createMultiplayerMatch } from '../../src/game/multiplayer/matchRules.js';
 import { MatchHost } from '../../src/game/multiplayer/matchHost.js';
-import { Multiplayer } from '../../src/game/multiplayer/multiplayer.js';
+import { Multiplayer, PROTOCOL } from '../../src/game/multiplayer/multiplayer.js';
 
 function host(ids) {
     const match = createMultiplayerMatch({ hostId: 'host' });
@@ -33,7 +33,7 @@ test('disconnecting during a four-pilot roster update keeps the seat open on eve
     for (const state of [room.state, ...lastState.values()])
         assert.deepEqual(state.players.map(p => p.id), ['host', 'a', 'c']);
     room.link.peerIds.push('d');
-    room.receive('d', { v: 3, type: 'hello', name: 'Replacement' });
+    room.receive('d', { v: PROTOCOL, type: 'hello', name: 'Replacement' });
     assert.equal(room.state.players.find(p => p.id === 'd').slot, 2);
     assert.equal(room.state.players.length, 4);
 });
@@ -116,7 +116,7 @@ test('solo Start guides the host through confirmation and waits if a guest joins
     assert.equal(room.screen, 'loadout');
     assert.ok(room.launchAfterLoadout);
     room.link.peerIds.push('a');
-    room.receive('a', { v: 3, type: 'hello', name: 'Guest' });
+    room.receive('a', { v: PROTOCOL, type: 'hello', name: 'Guest' });
     await room.act('confirm-loadout');
     assert.equal(room.match.phase, 'lobby');
     assert.ok(room.match.players.get('host').starterReady);

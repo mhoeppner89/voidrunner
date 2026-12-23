@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from '../../vendor/three.module.min.js';
+import {HullFlashes} from '../../src/game/flightArt.js';
 import {ShipWreckFactory} from '../../src/game/shipWreckFx.js';
 import {SpaceRenderer,GLB_SHIP_CONFIG,npcShipScaleForVariant} from '../../src/game/render.js';
 import {createHullDebris} from '../../src/game/explosionFx.js';
@@ -14,9 +15,10 @@ const source=()=>{const root=new T.Group(),texture=new T.DataTexture(new Uint8Ar
 const disposer={deferShaderDisposal:()=>false};
 const dispose=o=>SpaceRenderer.prototype.disposeObject.call(disposer,o);
 test('multiplayer wreck follows the death packet even after a snapshot removes the victim', () => {
-    const victim = {...actor, position: [...actor.position], variant: 'kestrel', rotation: [0, 1, 0, 0]};
+    const victim = {...actor, damageLog: new Map(), position: [...actor.position], variant: 'kestrel', rotation: [0, 1, 0, 0]};
     const world = Object.assign(Object.create(MatchWorld.prototype), {
-        match: {round: 1, recordDeath: () => ({ok: true, actor: victim, killerId: 'guest', points: 1})},
+        match: {round: 1, players: new Map([[victim.id,{actor:victim,credits:0}]]),
+            recordDeath: () => ({ok: true, actor: victim, killerId: 'guest', points: 1,credits:0})},
         inputs: new Map(), bots: new Map(), lastDeath: new Map(), events: [],
     });
     world.recordDeath(victim.id, 'guest', 1);
@@ -32,11 +34,11 @@ test('multiplayer wreck follows the death packet even after a snapshot removes t
         model.position.set(0, 0, 0);
         model.rotation.set(0, 0, 0);
         const renderer = Object.assign(Object.create(SpaceRenderer.prototype), {
-            scene: new T.Scene(), effects: [], shipMeshes: new Map(),
+            scene: new T.Scene(), effects: [], hullFlashes: new HullFlashes(), shipMeshes: new Map(),
             glbShipModels: new Map([['kestrel', model]]), radialTexture: () => new T.Texture(),
         });
         const flight = new MatchFlight({localId, state: {players: []}, localPilot: () => null});
-        flight.session = {renderer, ships: [], playWorldSound() {}, setOwnMonitorStatus() {}};
+        flight.session = {renderer, ships: [], playWorldSound() {}, cockpitFlash() {}, setOwnMonitorStatus() {}};
         flight.presentEvents(world.events);
         const [explosion, plates, wreck] = renderer.effects;
         assert.ok(wreck.combatWreck && wreck.sections.length >= 5);
@@ -46,7 +48,9 @@ test('multiplayer wreck follows the death packet even after a snapshot removes t
         assert.deepEqual(wreck.object.quaternion.toArray(), event.rotation);
         wreck.update(1);
         assert.deepEqual(wreck.object.position.toArray(), event.position.map((value, i) => value + event.velocity[i]));
+        assert.equal(renderer.hullFlashes.sources[0], explosion);
         renderer.clearEffects();
+        assert.equal(renderer.hullFlashes.sources[0], null);
         renderer.wreckFactory.dispose();
         dispose(model);
     }

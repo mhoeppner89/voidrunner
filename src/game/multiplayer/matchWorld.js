@@ -1,3 +1,5 @@
+import { Drift } from './drift.js';
+import { BlackBox, extractionRoute } from './blackBox.js';
 import { Matrix4, Quaternion, Vector3 } from '../../../vendor/three.module.min.js';
 import { arenaSite } from '../arenaSites.js';
 import { advanceCoverSearches, interruptFieldTactic } from '../combatTactics.js';
@@ -38,6 +40,7 @@ export class MatchWorld {
         this.tick = 0;
         this.accumulator = 0;
         this.inputs = new Map();
+        this.absent=new Map();
         this.bots = new Map();
         this.botRespawns = new Map();
         this.rosterDirty = false;
@@ -60,6 +63,11 @@ export class MatchWorld {
             canHit: (shooter, target) => match.canDamage(shooter.id, target.id),
         });
         this.spawnOptions = this.makeSpawnOptions();
+        if(match.drift)this.drift=new Drift(this);
+        if(match.settings.mode==='blackbox'){
+            const route=extractionRoute(this);
+            if(route)this.box=this.combat.box=new BlackBox(this,route);
+        }
     }
 
     makeSpawnOptions() {
@@ -102,6 +110,7 @@ export class MatchWorld {
         const blocked = (from, to) => this.site.instanceId && this.session.lineBlocked(from, to);
         for (const candidate of this.spawnOptions) {
             const centerDistance = candidate.distanceTo(this.center);
+            if (this.drift && actor.team!=='talons' && centerDistance<650) continue;
             if (centerDistance > ARENA_LIMIT - Math.max(80, radius)) continue;
             if (occupied.some(pilot => candidate.distanceToSquared(pilot.position) < pilot.gap ** 2)) continue;
             if (!this.session.siteSpotClear(this.site, candidate, obstacles, Math.max(36, radius + 12))) continue;
@@ -155,19 +164,44 @@ export class MatchWorld {
         actor.maxShield = actor.stats.shield;
         actor.deployUntilTick = this.tick + DEPLOYMENT_TICKS;
         initPilotCombat(actor);
-        const bot = this.match.players.get(actor.id)?.bot;
+        const bot = this.match.players.get(actor.id)?.bot ?? this.absent.get(actor.id)?.bot;
         if (bot) {
             this.botEnvironment ??= new MatchBotEnvironment(this);
             this.bots.set(actor.id, new MatchBot(actor, bot, `${this.match.seed}:${this.match.round}`, ARENA_LIMIT));
         }
         // Continue rejecting stale packets across respawns and accept input
         // only with the life number of this actor.
+        actor.damageLog=new Map();
         this.inputs.set(actor.id, createPilotInput());
         return true;
     }
 
     actors() {
         return [...this.match.players.values()].filter(pilot => pilot.alive && pilot.actor).map(pilot => pilot.actor);
+    }
+
+    handoff(id,away){
+        const pilot=this.match.players.get(id);
+        if(!pilot?.connected || pilot.bot || pilot.away===away)return;
+        pilot.away=away;
+        const actor=pilot.actor;
+        if(away){
+            const bot={characterId:'latch',difficulty:'veteran'};
+            this.absent.set(id,{bot,expires:this.tick+60*60});
+            if(actor){
+                this.botEnvironment??=new MatchBotEnvironment(this);
+                this.bots.set(id,new MatchBot(actor,bot,this.match.seed,ARENA_LIMIT));
+            }
+        }else{
+            this.absent.delete(id);
+            if(actor){
+                interruptFieldTactic(this.botEnvironment,actor);
+                this.inputs.set(id,createPilotInput());
+                this.bots.delete(id);
+            }
+            this.botRespawns.delete(id);
+        }
+        this.rosterDirty=true;
     }
 
     receiveInput(id, packet) {
@@ -182,13 +216,13 @@ export class MatchWorld {
         const previousBatch = Math.floor(this.tick / 3);
         const initialDeployment = this.tick < DEPLOYMENT_TICKS;
         const deploymentTime = initialDeployment ? (DEPLOYMENT_TICKS - this.tick) * MATCH_STEP - this.accumulator : 0;
-        this.accumulator = Math.min(this.accumulator + Math.min(seconds, this.match.remainingSeconds), MATCH_STEP * 6);
+        this.accumulator = Math.min(this.accumulator + (this.box ? seconds : Math.min(seconds, this.match.remainingSeconds)), MATCH_STEP * 6);
         while (this.accumulator >= MATCH_STEP && this.match.phase === 'playing') {
             this.accumulator -= MATCH_STEP;
             this.step();
         }
         const clockSeconds = initialDeployment ? Math.min(seconds, MATCH_STEP * 6) - deploymentTime : seconds;
-        const ended = this.tick >= DEPLOYMENT_TICKS && clockSeconds > 1e-8 && this.match.tick(clockSeconds);
+        const ended = this.match.phase==='ended' || this.tick >= DEPLOYMENT_TICKS && clockSeconds > 1e-8 && this.match.tick(clockSeconds);
         if (ended || Math.floor(this.tick / 3) !== previousBatch) {
             this.flushEvents();
             const force = ended || this.rosterDirty;
@@ -202,6 +236,13 @@ export class MatchWorld {
         const time = this.tick * MATCH_STEP;
         this.session.save.world.time = time;
         this.session.renderer.updateWorld(MATCH_STEP);
+        for(const [id,seat] of this.absent)if(this.tick>=seat.expires){
+            this.handoff(id,false);
+            this.drift?.depart(id);
+            this.match.removePlayer(id);
+            this.rosterDirty=true;
+            if(this.match.phase!=='playing')return;
+        }
         if (this.botRespawns.size) this.relaunchBots(time);
         // The spawn point reserves space during deployment. Its pilot only
         // joins the targeting, hit tests and movement once the jump ends.
@@ -216,6 +257,7 @@ export class MatchWorld {
             const input = this.inputs.get(actor.id);
             if (!input) continue;
             const command = this.bots.get(actor.id)?.actions(this.botEnvironment, time, MATCH_STEP) ?? takePilotActions(input, this.tick);
+            if (command.afterburner && this.box?.state.carrier === actor.id) command.afterburner = false;
             actions.set(actor.id, command);
             stepPilotFlight(actor, actor.stats, command, MATCH_STEP);
             this.resolveTerrain(actor, time);
@@ -229,9 +271,12 @@ export class MatchWorld {
                 bot.combatThreatUntil = time + 2;
                 registerHitReaction(bot, time, event.shield + event.hull);
             }
-            if (event.killed) this.recordDeath(event.targetId, event.ownerId, event.targetLife, event.ownerLife);
+            if(event.type==='hit')this.noteHit(event);
+            if (event.killed) this.recordDeath(event.targetId, event.ownerId, event.targetLife, event.ownerLife,event.weaponId);
             this.events.push(event);
         }
+        this.box?.step(actors);
+        this.drift?.step(actors);
     }
 
     flushEvents() {
@@ -240,13 +285,64 @@ export class MatchWorld {
         this.onEvents(events);
     }
 
-    recordDeath(victimId, killerId, victimLife, killerLife) {
+    noteHit(event){
+        const victim=this.match.players.get(event.targetId)?.actor;
+        const shooter=this.match.players.get(event.ownerId);
+        if(!victim || !shooter || (victim.team && victim.team===shooter.team))return;
+        victim.damageLog.set(shooter.id,{tick:this.tick,life:event.ownerLife});
+    }
+
+    radio(id){
+        const pilot=this.match.players.get(id),actor=pilot?.actor;
+        if(!actor?.team || actor.deployUntilTick>this.tick || pilot.away || this.tick<pilot.radioAt)return;
+        const wing=this.actors().find(a=>a.team===actor.team && a!==actor);
+        if(!wing)return;
+        const reply=actor.requestUntil>this.tick;
+        const mark=reply ? null : actor.targetId;
+        const call=reply?'cover':mark?'mark':'help';
+        pilot.radioAt=this.tick+180;
+        actor.requestUntil=0;
+        this.events.push({type:'radio',call,team:actor.team,ownerId:id,targetId:mark??id});
+        if(this.bots.has(wing.id)){
+            wing.markUntil=this.tick*MATCH_STEP+7;
+            wing.markId=mark??actor.combatThreatId??this.actors().find(a=>a.targetId===id && a.team!==actor.team)?.id;
+            wing.coverId=mark?null:id;
+            wing.nextScan=0;
+            this.events.push({type:'radio',call:mark?'engage':'cover',team:actor.team,ownerId:wing.id,targetId:mark??id,bot:true});
+        }else if(call==='help')wing.requestUntil=this.tick+300;
+    }
+
+    recordDeath(victimId, killerId, victimLife, killerLife,weaponId) {
+        const victim=this.match.players.get(victimId);
+        const log=victim?.actor?.damageLog;
+        if(!log)return;
+        if(!killerId){
+            let recent=this.tick-300;
+            for(const [id,hit] of log)if(hit.tick>=recent && this.match.players.get(id)?.connected){
+                recent=hit.tick;killerId=id;killerLife=hit.life;
+            }
+        }
+        const beforeLoss=victim.credits;
         const result = this.match.recordDeath(victimId, killerId, { victimLife, killerLife, round: this.match.round });
         if (!result?.ok) return;
+        const killer=this.match.players.get(result.killerId);
+        victim.loss={killer:killer?.name,weaponId,payout:killerId && killerId!==victimId?result.credits-beforeLoss:0};
+        if(killer?.team){
+            for(const wing of this.match.connectedPlayers()){
+                if(wing===killer||wing.team!==killer.team)continue;
+                const assist=this.tick-log.get(wing.id)?.tick<=480;
+                const save=wing.actor && wing.actor.hull<wing.actor.stats.hull*.4 && this.tick-wing.actor.damageLog.get(victimId)?.tick<=240;
+                if(assist)wing.assists++;
+                if(save)killer.saves++;
+                if(assist||save)this.events.push({type:'support',assist,save,ownerId:killer.id,wingId:wing.id});
+            }
+        }
+        this.box?.drop(result.actor);
+        this.drift?.destroyed(victim,result.actor);
         this.inputs.delete(victimId);
         if (this.bots.delete(victimId)) {
             interruptFieldTactic(this.botEnvironment, result.actor);
-            this.botRespawns.set(victimId, { due: this.tick * MATCH_STEP + BOT_REFIT_SECONDS });
+            if (!this.drift) this.botRespawns.set(victimId, { due: this.tick * MATCH_STEP + BOT_REFIT_SECONDS });
         }
         this.lastDeath.set(victimId, new Vector3().fromArray(result.actor.position));
         this.events.push({
@@ -260,12 +356,12 @@ export class MatchWorld {
         for (const [id, respawn] of this.botRespawns) {
             if (time < respawn.due) continue;
             const pilot = this.match.players.get(id);
-            if (!pilot?.bot || !this.match.canRefit(pilot)) {
+            if (!(pilot?.bot || pilot?.away) || !this.match.canRefit(pilot)) {
                 this.botRespawns.delete(id);
                 continue;
             }
             if (!respawn.refitted) {
-                refitMatchBot(this.match, pilot);
+                if(pilot.bot)refitMatchBot(this.match, pilot);
                 respawn.refitted = true;
             }
             const point = this.chooseSpawn({ id, team: pilot.team, variant: SHIPS[pilot.shipId].variant });
@@ -358,6 +454,7 @@ export class MatchWorld {
             const rack = actor.launcherMagazines[mountId];
             return {
                 id: actor.id, name: pilot.name, team: pilot.team, life: actor.life,
+                ack:this.inputs.get(actor.id)?.sequence, cm:actor.countermeasureCooldown,
                 deployTicks: Math.max(0, actor.deployUntilTick - this.tick),
                 shipId: actor.shipId, variant: actor.variant, scale: actor.scale,
                 position: [...actor.position], rotation: [...actor.rotation],
@@ -374,7 +471,7 @@ export class MatchWorld {
             weaponId: shot.weaponId, launcherId: shot.launcherId, position: Array.from(shot.position),
             velocity: Array.from(shot.velocity), life: shot.life, tint: shot.tint, salvo: shot.salvo, lostTrack: shot.lostTrack,
         }));
-        return { tick: this.tick, remainingSeconds: this.match.remainingSeconds, actors, projectiles };
+        return { tick: this.tick, box:this.box && {...this.box.state,route:this.box.route,scores:{...this.match.deliveries}}, remainingSeconds: this.match.remainingSeconds, actors, projectiles };
     }
 
     fittingFor(id) {

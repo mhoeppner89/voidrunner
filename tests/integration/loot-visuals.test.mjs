@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import * as THREE from '../../vendor/three.module.min.js';
-import {poseLoot,highestLootRarity,createLootVisualResources,createLootVisual,setLootVisualRarity,disposeLootVisualResources} from '../../src/game/lootVisuals.js';
+import {pulseLootHalos,poseLoot,highestLootRarity,createLootVisualResources,createLootVisual,setLootVisualRarity,disposeLootVisualResources} from '../../src/game/lootVisuals.js';
 import {SpaceRenderer} from '../../src/game/render.js';
 import {announceWreckDrop,combatWreckNode,recoverWreckEntry,makeCareerWreck} from '../../src/game/careerLoot.js';
 import {hydrateSave} from '../../src/game/save.js';
@@ -20,10 +20,10 @@ test('loot appearance uses the best remaining rarity and treats cargo/invalid ra
  for(const rarity of ['common','uncommon','rare','epic','named']){
   const root=createLootVisual({radius:3,position:[0,0,0],lootRarity:rarity},res);
   assert.equal(root.userData.lootFrame.material.color.getHexString(),EQUIPMENT_RARITIES[rarity].color.slice(1));
-  // Rare and better crates add one pulsing sphere; the crate itself is unchanged.
-  const beam=['rare','epic','named'].includes(rarity);
-  assert.equal(root.children.length,beam?2:1);assert.equal(root.children[0].children.length,1);
-  if(beam){assert.equal(root.userData.lootHalo.material.uniforms.color.value.getHexString(),EQUIPMENT_RARITIES[rarity].color.slice(1));assert.equal(root.userData.lootHalo.material.depthWrite,false);}
+  // Uncommon and better crates add one pulsing sphere; the crate itself is unchanged.
+  const glow=rarity!=='common';
+  assert.equal(root.children.length,glow?2:1);assert.equal(root.children[0].children.length,1);
+  if(glow){assert.equal(root.userData.lootHalo.material.uniforms.color.value.getHexString(),EQUIPMENT_RARITIES[rarity].color.slice(1));assert.equal(root.userData.lootHalo.material.depthWrite,false);}
   const prize=createLootVisual({radius:3,position:[0,0,0],lootRarity:rarity,prize:true},res);
   assert.ok(prize.userData.lootHalo.visible);
   assert.equal(prize.userData.lootHalo.material.uniforms.color.value.getHexString(),EQUIPMENT_RARITIES[rarity].color.slice(1));
@@ -32,6 +32,35 @@ test('loot appearance uses the best remaining rarity and treats cargo/invalid ra
  }
  disposeLootVisualResources(res);
 });
+test('distant glows scale by rarity and keep discovery-limited drops local',()=>{
+ const res=createLootVisualResources();
+ const crate=(lootRarity,sensorRange)=>createLootVisual({position:[0,0,-1000],lootRarity,sensorRange},res);
+ const grades=['uncommon','rare','epic','named'].map(grade=>crate(grade).userData.lootHalo);
+ pulseLootHalos(res,2.4,360);
+ let previous=0;
+ for(const halo of grades){
+  const u=halo.material.uniforms;
+  assert.ok(u.pulse.value.w>previous);
+  previous=u.pulse.value.w;
+  assert.equal(u.time.value,2.4);
+  assert.equal(u.viewHeight.value,360);
+  assert.equal(u.doubleBeat.value,halo===grades.at(-1));
+  assert.equal(halo.material.depthTest,true);
+  assert.equal(halo.geometry,res.halo);
+  const hits=[];
+  halo.raycast(null,hits);
+  assert.deepEqual(hits,[]);
+ }
+ const hidden=crate('epic',650).userData.lootHalo;
+ assert.equal(hidden.material.uniforms.pulse.value.w,0);
+ assert.equal(hidden.material,crate('epic',650).userData.lootHalo.material);
+ assert.notEqual(hidden.material,grades[2].material);
+ let disposed=0;
+ hidden.material.addEventListener('dispose',()=>disposed++);
+ disposeLootVisualResources(res);
+ assert.equal(disposed,1);
+});
+
 test('capital recovery radius does not produce a ship-sized loot crate',()=>{
  const res=createLootVisualResources(),node={radius:35,position:[0,0,0],lootRarity:'rare'},root=createLootVisual(node,res);
  assert.deepEqual(root.userData.lootFrame.scale.toArray(),[3,3,3]);assert.equal(root.userData.container,'CargoS');assert.equal(node.radius,35);

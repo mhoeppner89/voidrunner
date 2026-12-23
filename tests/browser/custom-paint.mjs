@@ -19,7 +19,7 @@ for(const[name,engine,device]of [['desktop',chromium,{viewport:{width:1440,heigh
   const ready=async()=>{await page.waitForFunction(()=>{const p=__VOID_PRIVATEER__.getRuntime().ui.shipPreviews[0];return p?.container?.isConnected&&p.renderer.domElement.isConnected&&p.model?.paintSources&&!p.dirty;});};
   const paintReady=async()=>{await page.waitForFunction(()=>{const u=__VOID_PRIVATEER__.getRuntime().ui,p=u.shipPreviews[0];return !u.paintPreviewPending&&p?.model?.userData.livery==='custom'&&p.model.customPaintState?.uniforms.length>0&&!p.dirty;});};
   for(const hull of hulls){
-   await page.evaluate(async hull=>{const r=__VOID_PRIVATEER__.getRuntime(),{createOutfittingState}=await import('/src/game/outfitting.js');cancelAnimationFrame(r.frameId);r.audio.setVolumes(0,0);r.save.player.shipId=hull;r.save.player.credits=10000;r.save.player.outfitting=createOutfittingState([hull]);r.save.player.dockedAt='helix';r.ui.showDock(r.save,'helix');r.ui.switchToTerminal('services');},hull);
+   await page.evaluate(async hull=>{const r=__VOID_PRIVATEER__.getRuntime(),{createOutfittingState}=await import('/src/game/outfitting.js');cancelAnimationFrame(r.frameId);r.audio.setVolumes(0,0);r.save.player.shipId=hull;r.save.player.credits=(await import('/src/game/shipStats.js')).repaintCost(r.save.player)+10000;r.save.player.outfitting=createOutfittingState([hull]);r.save.player.dockedAt='helix';r.ui.showDock(r.save,'helix');r.ui.switchToTerminal('services');},hull);
    await ready();assert.equal(await page.locator('.service-grid > article').count(),3);
    await page.locator('[data-ui-command="paint-open"]').click();await ready();
    if(name!=='desktop'){
@@ -118,11 +118,15 @@ for(const[name,engine,device]of [['desktop',chromium,{viewport:{width:1440,heigh
    // supports portrait. Use a real portrait device context: resizing a WebKit
    // landscape context can retain its old CSS layout viewport and only shrink
    // the visual viewport, which is not a device rotation.
+   await import('../../tools/playtest/repaint-review.mjs');
    const portrait=await browser.newPage({...devices['iPhone 13'],serviceWorkers:'block'});
    portrait.on('pageerror',e=>errors.push(e.message));await portrait.goto(`${base}/output/repaint/index.html?revision=0.8.2kr`);
    await portrait.waitForFunction(()=>window.paintReview?.shipPreviews[0]?.model?.paintSources);
    const layout=await portrait.evaluate(()=>({width:innerWidth,doc:document.documentElement.scrollWidth,client:document.documentElement.clientWidth}));
-   assert.equal(layout.doc>layout.width,false);assert.equal(await portrait.locator('#review-hull option').count(),15);
+   assert.equal(layout.doc>layout.width,false);
+   const stock=await portrait.evaluate(async()=>Object.entries((await import('/src/game/data.js')).SHIPS)
+       .filter(([,hull])=>!hull.npcOnly).map(([id])=>id));
+   assert.deepEqual(await portrait.locator('#review-hull option').evaluateAll(options=>options.map(o=>o.value)),stock);
    await portrait.locator('[data-ui-command="repaint"]').scrollIntoViewIfNeeded();await portrait.screenshot({path:`${out}/iphone-portrait-editor.png`});await portrait.close();
   }
   assert.deepEqual(errors,[]);await writeFile(`${out}/${name}-report.json`,JSON.stringify({cases,errors},null,2));

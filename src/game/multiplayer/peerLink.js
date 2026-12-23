@@ -68,6 +68,18 @@ export class PeerLink {
         try { channel = pc.createDataChannel('voidrunner-1', {negotiated:true, id:0, ordered:true}); }
         catch (error) { pc.close(); throw error; }
         const peer = {pc, channel, id, signalId, open:false, grace:0, partial:''};
+        // Never fragment across unreliable packets. Opening states, fittings,
+        // purchases, bolt births and hits always use the ordered channel.
+        try {
+            peer.motion=pc.createDataChannel('flight-4',{negotiated:true,id:2,ordered:false,maxRetransmits:0});
+            peer.motion.onmessage=event=>{
+                if(!peer.open || typeof event.data!=='string' || event.data.length>8192)return;
+                try {
+                    const msg=JSON.parse(event.data);
+                    if(this.role==='guest' && msg?.type==='world')this.onMessage(id,msg);
+                }catch{/* a disposable sample */}
+            };
+        } catch { /* use the ordered transport when a second channel is unavailable */ }
         this.peers.set(id, peer);
         const lost = reason => { if (this.peers.get(id) === peer) this.disconnect(id, reason); };
         peer.deadline = setTimeout(() => lost('The connection timed out. Send a fresh invite.'), SIGNAL_TTL);
@@ -236,6 +248,13 @@ export class PeerLink {
     send(id, message, {latest = false} = {}, encode = JSON.stringify) {
         const peer = this.peers.get(id);
         if (!peer?.open || peer.channel.readyState !== 'open') return false;
+        if(latest && message.type==='world' && peer.motion?.readyState==='open'){
+            if(peer.motion.bufferedAmount>16384)return false;
+            const data=encode(message);
+            if(data.length<=8192){
+                try{peer.motion.send(data);return true;}catch{return false;}
+            }
+        }
         if (latest && peer.channel.bufferedAmount > 32 * 1024) return false;
         if (peer.channel.bufferedAmount > 512 * 1024) {
             this.disconnect(id, 'The connection could not keep up.');

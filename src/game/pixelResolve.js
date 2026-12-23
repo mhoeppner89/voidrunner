@@ -92,7 +92,8 @@ export function createPixelResolveMaterial({preserveAlpha=false,shadowBloom=fals
    float bend=max(abs(l+r-2.*c),abs(a+b-2.*c))/depthScale;
    float crease=smoothstep(.025,.12,bend)*.12;
    float fade=1.-.88*smoothstep(2400.,12000.,c);
-   return max(edge,crease)*fade;
+   // Stronger hull contours at dogfight distances, gentler on the horizon.
+   return max(edge,crease)*fade*mix(.76,.65,smoothstep(120.,320.,c));
   }
   ${NEUTRAL_TONE_GLSL}
   vec3 sRGBTransferOETF(vec3 color){return mix(color*12.92,1.055*pow(max(color,vec3(0.)),vec3(1./2.4))-.055,step(vec3(.0031308),color));}
@@ -112,7 +113,7 @@ export function createPixelResolveMaterial({preserveAlpha=false,shadowBloom=fals
    }
    ${warpLens?'colour=finiteColour(colour*shift+light);':''}
    colour=sRGBTransferOETF(neutralToneMapping(colour));
-   colour*=1.-illustratedInk(depth)*.43;
+   colour*=1.-illustratedInk(depth);
    #ifdef PRESERVE_SCENE_ALPHA
    gl_FragColor=vec4(colour*alpha*uFade,alpha);
    #else

@@ -191,7 +191,7 @@ export function weatherFragment(id){
         vec3 billows=texture2D(cloudGrain,fineUv).rgb-.5;
         ${storm?'billows=mix(billows,polarPuff,stormWeight);':''}
         float tuft=texture2D(cloudGrain,deck*vec2(81.,41.)+billows.r*.17).r-.5;
-        float grain=billows.r*.48+tuft*.29;
+        float grain=billows.r*.3192+tuft*.1292;
         float front=max(0.,coverage-weather.z);
         float density=max(0.,front*weather.w+grain*smoothstep(.0,.21,front));
         float thickness=7.6*density*density;
@@ -212,6 +212,19 @@ export function weatherFragment(id){
 // Composite after surface BRDF and settlement lights. High towers still
 // see the sun after it drops below the ground horizon.
 export const cloudLight=`
+    // Anchor the dither to the cloud deck. Fade it when a cell projects
+    // below a pixel, so approaching an orbit never sets the horizon crawling.
+    float paper=0.;
+    #ifdef USE_MAP
+        vec2 cellUv=deck*vec2(2048.,1024.);
+        vec2 cellSpan=fwidth(cellUv);
+        vec2 parity=mod(floor(cellUv),2.);
+        paper=((2.*mod(parity.x+parity.y,2.)+parity.y)/3.-.5)
+            *(1.-smoothstep(.72,1.55,max(cellSpan.x,cellSpan.y)));
+    #endif
+    float cover=paintBand(smoothstep(.04,.90,cloudCover)+paper*.066,4.32);
+    cloudCover=mix(cloudCover,clamp(cover,0.,1.),.67);
+    cloudFace=mix(cloudFace,paintBand(cloudFace+paper*.063,4.32),.67);
     float altitude=vAltitude+.105*cloudHeight;
     float lit=smoothstep(-.032,.13,altitude);
     float duskSky=1.-smoothstep(.01,.32,altitude);
@@ -223,6 +236,15 @@ export const cloudLight=`
     cloudLit+=vec3(1.,.46,.17)*cityGlow*(1.-daylight)*1.5;
     float edge=1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.);
     cloudLit=mix(cloudLit,vec3(.23,.44,.77),edge*edge*hazeDay*(.68-.45*cloudHeight));
+    float amount=.67*daylight*(1.-smoothstep(.56,.98,edge));
+    vec3 palette=mix(vec3(.095,.174,.35),vec3(.39,.61,.82),smoothstep(.13,.57,cloudFace));
+    palette=mix(palette,vec3(1.05,1.04,.91),smoothstep(.56,.82,cloudFace));
+    cloudLit=mix(cloudLit,palette,amount*.8*(1.-ringShade));
+    float luma=max(0.,dot(outgoingLight,vec3(.24,.64,.12)));
+    float value=paintBand(sqrt(luma)+paper*.011,10.64);
+    vec3 paint=outgoingLight*(value*value+.01)/(luma+.01);
+    paint=mix(vec3(.006,.018,.062),paint*vec3(.95,1.18,1.28),.92);
+    outgoingLight=mix(outgoingLight,paint,amount*mix(.36,.86,smoothstep(.04,.16,luma)));
     outgoingLight=mix(outgoingLight,cloudLit,cloudCover);
     outgoingLight+=lightning*(vec3(.29,.42,1.5)+vec3(1.3,1.34,1.5)*lightning);
 `;

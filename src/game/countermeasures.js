@@ -1,4 +1,4 @@
-import {Quaternion,Vector3} from 'three';
+import {Quaternion,Vector3} from '../../vendor/three.module.min.js';
 
 export const COUNTERMEASURE_COOLDOWN = 30;
 export const FLARE_LIFE = 3;

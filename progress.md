@@ -2922,3 +2922,35 @@ Follow-up on berth supports and surface landing ports
 - Rin’s two timing gates keep their world positions. Passing or retrying moves the lock and crossfades the light over 0.32 s. The last projection fades after the lock clears. The original 60 km trigger and seven-second interval are unchanged. Updated English and German wording.
 - Six focused tests, three Mourning courses in both desktop Chrome and iPhone WebKit emulation, and Rin’s two-gate flight passed. Checked Chrome desktop, Pixel 7 and iPhone landscape layouts in browsers. No physical device testing. Local gallery and recorded flight are under output/timing-gates/.
 - Production build and first-flight budget passed. Offline install 2,547,313 bytes. Cold first flight 15,587,442 bytes, zero failed requests.
+
+## 0.8.2uc — Multiplayer and Black Box
+- Implemented the four-seat extraction prototype, team calls, assists, saves, combat flares, quick refits, rematch voting, local steering, compact projectile replication and guest recovery. Seed 718 found extraction routes at all 25 sites. Bot passes recorded extractions, carrier losses and steals in Verge Lanes, Grave Pocket and Breaker's Yard.
+- 67 focused tests passed plus all 17 input groups. Chrome and iPhone WebKit played through a disconnect and rejoin with a retained kill, refit and relaunch, a 2v2 rematch with two bots and both humans, and a return to the lobby without changing career saves. A bare Three.js import had triggered main-thread fallback. The host now runs on its worker.
+- A staged Black Box flight opened the case with a Space press and release between frames and scored through the red gate. Checked the phone refit and German desktop interface. No physical device testing. Local test setup and captures live under output/mp-review/.
+- Four Ripper pilots, ten simulated seconds, seed 718. Compact world snapshots peaked at 2,635 bytes with none above 8 KiB. 144 of the 200 uncompressed snapshots exceeded 8 KiB. The production build passed. Cold first flight used 15,588,858 bytes with zero failed requests.
+
+## 0.8.2ud — Distant equipment drops
+- Uncommon through Legendary equipment glows green, blue, purple or orange. Legendary gear has a two-beat pulse. The minimum diameter follows viewport height, stays at full strength to 2,000 km and fades back to physical size by 3,200 km. Discovery-limited wrecks retain their original reach. Drop chances, radar, collection and target hitboxes are unchanged.
+- 20 focused integration checks passed. Desktop Chrome, Pixel 7 Chrome and iPhone WebKit browser fixtures passed distant rendering, picking, partial recovery, drift and resource reuse. No physical devices tested. The staged gallery and 88-frame phone capture are under output/loot-review/.
+- Production build passed. Cold first flight used 15,589,410 bytes with zero failed requests.
+
+## 0.8.2ue — The Drift
+- Added Dead Watch in the Mourning Line, an independent extraction hangar, local Rivals and Crew rooms, and a solo race against Latch. The host resolves salvage, drops, shared exits and pilot outcomes. The local hangar settles a deployment once. Career and Arena progress stay separate.
+- The focused multiplayer, hangar and localization checks passed. Five raid tests cover shared exits, losses, cargo replacement, a short pilot handoff and an autonomous rival escaping with cargo. Two Chrome contexts completed a room-code raid with guest gate activation, host extraction, guest loss and a return to the lobby.
+- German Pixel 7 emulation verified the drive control, staged core burn, green crossing, sale and equipment recovery. iPhone WebKit emulation reached flight through the review link. Physical phones and a multi-device network remain untested.
+- Production build passed. Offline install used 2,552,588 bytes. Cold first flight used 15,592,789 bytes with no failed requests.
+
+## Retro flight art studies
+- Added a review-only shader harness for Azure, a Blade and Lancer firefight, and the active Drift exit. The shipped game has no dependency on these modules.
+- Captured current, subtle, moderate and strong versions at 960 × 540. Camera, sky time and resolution matched within each scene. Draw counts stayed at 14, 32 and 44 respectively.
+- Verified that all 12 captures decode and each treatment changes pixels. Tested the grid, enlarged frames and split slider in Chrome at 1440, 712 and 360 CSS pixels. Review at output/style-review/index.html. Motion and device GPU costs are still untested.
+
+## 0.8.2uf — Flight art
+- Promoted the moderate weather and gate studies and strong combat shading into the game. Worlds without cloud decks keep their local hues. Hulls in flight and in station previews share their paint response. Up to two moving ship blasts illuminate nearby armour. Missile impacts, the HUD and physical gate geometry are unchanged.
+- Azure, combat and Drift used 14, 32 and 44 draws respectively, matching the original poses. The review viewer at output/flight-art/index.html includes three before/after views and motion clips, plus Crownlight, Vesper, Bale and the shipyard. Weather time advances at 24× in the Azure clip. The other clips use real-time effect clocks over fixed poses.
+- Fixed a shader variable collision on Azure and updated test fixtures for pilot damage records, hull flashes, current repaint prices and the playable ship roster. The targeted weather, paint, normals, flash, damage, lifecycle, wreck and renderer tests passed. The illustrated finish passed all three browser profiles. Desktop Chrome and iPhone WebKit emulation verified the paint workflow on Lancer and Atlas, with the portrait workshop checked on WebKit.
+- Production build and first-flight budget passed. Offline install was 2,552,589 bytes. Cold flight was 15,595,321 bytes with no request failures. Physical-device frame time remains unmeasured.
+
+## 0.8.2ug — Menu previews
+- The live shipyard, fitting, paint and concourse views already used the hull shading. Regenerated the 20 stored showroom portraits and all 25 battlegrounds, including those shared by Spectator, multiplayer, the Drift and career. The illustrated title scene and tactical schematics stay separate.
+- Enabled shader diagnostics and error reporting in both generators, and waited for world textures before taking each Arena image. All 45 files decoded and had visible content in Chrome and iPhone WebKit emulation. Reviewed ship selection, Arena, multiplayer and the Drift at both sizes. All 17 targeted tests passed and the production package contains the same 45 images. Review at output/menu-art/index.html.

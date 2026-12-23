@@ -1,3 +1,4 @@
+import {paintBands} from './flightArt.js';
 import * as THREE from 'three';
 import {createFlightEffectMaterial} from './flightDepth.js';
 
@@ -37,6 +38,7 @@ const vertex=/* glsl */`
     }
 `;
 const field=/* glsl */`
+    ${paintBands}
     uniform vec3 tint,fromTint;
     uniform float power,fromPower,clock,changedAt,finish;
     varying vec3 gate;
@@ -76,6 +78,23 @@ const field=/* glsl */`
         float trail=stroke(r-1.19,.01,aa)*sweep;
         float beam=core*(1.55+sweep)+glow*glow*.52+arrow*1.35+arc*(.54+sweep)+tip+tick*.82+trail;
         float white=arrow*.85+core*(.09+sweep*.55)+tip*.46;
+        // The scoring line is continuous. A pulse steps along groups of
+        // six traces outside it. Merge them into arcs before they alias.
+        float slots=turn*112.;
+        float cell=floor(slots);
+        float gap=abs(fract(slots)-.5);
+        float bar=1.-smoothstep(.33,.39+angular*24.,gap);
+        float pulse=fract((cell+.5)/28.-clock*.55);
+        float energy=paintBand(pulse*pulse*pulse*pulse,4.);
+        float farView=smoothstep(.0,.004,angular);
+        float bars=bar*step(.5,mod(cell,7.))*stroke(r-1.068,.016,aa);
+        float spine=stroke(d,.010,aa);
+        float key=step(5.5,mod(cell,7.))*bar*stroke(r-1.092,.041,aa);
+        float line=spine*(1.3+.6*energy)+arrow*1.75+tip*.7;
+        float segments=bars*(.48+1.4*energy)+key*.68+tick*.62+arc*.16;
+        float halo=paintBand(glow*glow,6.)*.115;
+        beam=mix(beam,line+mix(segments,arc*.65,farView)+halo,.84);
+        white=mix(white,arrow*.91+spine*(.23+energy*.48)+(key*.34+bars*energy*.65)*(1.-farView),.67);
         // Two staggered rows make a chequered finish even when seen from behind.
         float check=mod(floor(turn*80.)+step(1.235,r),2.);
         white+=finish*stroke(r-1.235,.06,aa)*check*1.55;

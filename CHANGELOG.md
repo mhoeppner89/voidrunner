@@ -1,3 +1,33 @@
+## 0.8.2ug — Menu previews
+
+- Refreshed all 20 ship portraits and 25 Arena views from the updated showroom and flight renderer. Arena, Spectator, multiplayer, the Drift and career menus use these small images without starting another 3D view.
+
+## 0.8.2uf — Flight art
+
+- Clouds have cooler shadows and brighter crests. Rock, ice and gas keep their own colours as the light changes.
+- Ships show stronger panel highlights and pick up the glow of nearby explosions. The same paint treatment carries through to the hangar and ship previews.
+- Moving bars trace the outside of projected gates in races, missions, Black Box and the Drift. The crossing line stays clear.
+
+## 0.8.2ue — The Drift
+
+- Raid the carrier wreck in Dead Watch. Fly solo against a rival salvager or host a room for up to four pilots in Rivals or Crew.
+- Scoop salvage, intercept loaded ships and power a shared exit. Spend a reactor core for a shorter wait or bring it home to sell.
+- Keep extracted cargo and recovered equipment in a separate local hangar. The Hestia is insured. Other ships and fitted upgrades are at risk when deployed. Career and Arena saves stay separate.
+- A pilot can extract or lose their ship while the rest keep flying. Update all devices together.
+
+## 0.8.2ud — Loot visibility
+
+- Equipment drops stay visible at a distance. Uncommon gear glows green, Rare blue and Epic purple. Legendary gear flashes orange twice. The glow changes as you take items from the crate.
+- The larger glow fades beyond standard radar range. Discovery-limited wrecks keep their original visibility range.
+
+## 0.8.2uc — Black Box
+
+- Fight over a flight recorder in 2v2 across all 25 arenas. Break the case, recover the recorder and fly through your team's gate. The first team to make three deliveries wins.
+- Press J or tap the control above the radar to mark a target, call for help or offer cover. Bots respond to calls. Team reports show assists and saves.
+- Combat adds hit feedback, flares, short trigger taps and a view of your ship breaking up. See who hit you, fit a suggested upgrade or go straight back into the fight. Unforced crashes no longer pay.
+- Vote to rematch with the same starting ships. Share a room link by QR code with the LAN helper. A bot can cover for a returning guest for up to a minute.
+- Guest cockpits respond to steering and firing locally. The host decides hits. Straight shots use less bandwidth and browser movement updates can skip stale frames. Update all devices together.
+
 ## 0.8.2ub — Timing gates
 
 - Race checkpoints and Rin’s timing gates are projected in light. Moving traces and inward arrows frame a clear opening. The finish carries a chequered band. Rin’s gates fade as you pass.

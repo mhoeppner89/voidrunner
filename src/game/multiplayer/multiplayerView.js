@@ -1,3 +1,7 @@
+import { driftShopView } from './driftShopView.js';
+import { DRIFT_CARGO } from './driftHangar.js';
+import { cargoValue } from './drift.js';
+import { WEAPONS, LAUNCHERS } from '../weapons.js';
 import { ARENA_SITES } from '../arenaSites.js';
 import { runShipTotals } from '../equipmentStatPresentation.js';
 import { SHIPS } from '../data.js';
@@ -49,12 +53,13 @@ const hardware = (item, cls) => (globalThis.navigator?.onLine === false ? equipm
 function roster(model, score = false) {
     const { state, localId, host } = model;
     const rows = score ? state.standings.players : state.players;
-    const teams = state.settings.mode === 'teams';
-    const header = score ? `<th>${literal('Kills')}</th><th>${literal('Deaths')}</th><th>${literal('Points')}</th>`
+    const teams = state.settings.mode !== 'ffa';
+    const extraction = state.settings.mode === 'blackbox';
+    const header = score ? `<th>${literal('Kills')}</th><th>${literal('Deaths')}</th>${teams?`<th>${literal('Assists / Saves')}</th>`:''}<th>${literal(extraction ? 'Deliveries' : 'Points')}</th>`
         : `<th>${literal('Loadout')}</th><th>${literal('pts / kill')}</th>`;
     const body = rows.map(pilot => {
         const editBot = !score && host && pilot.bot;
-        const suffix = pilot.bot ? editBot ? t(BOT_CHARACTERS[pilot.bot.characterId].style)
+        const suffix = pilot.away?t('Autopilot'):pilot.bot ? editBot ? t(BOT_CHARACTERS[pilot.bot.characterId].style)
             : t('Bot') + ' · ' + t(BOT_DIFFICULTY_LABELS[pilot.bot.difficulty])
             : pilot.id === localId ? t('You') : pilot.id === state.hostId ? t('Host') : '';
         const name = `<td><b>${html(pilot.name)}</b>${suffix ? ` <small>${html(suffix)}</small>` : ''}${pilot.connected ? '' : ` <small>${literal('Left')}</small>`}</td>`;
@@ -73,7 +78,7 @@ function roster(model, score = false) {
             literal(pilot.starterReady ? 'Ready' : 'Unconfirmed');
         const remove = editBot ? `<button type="button" class="match-remove" data-match-action="remove-bot" data-match-id="${html(pilot.id)}" aria-label="${html(t('Remove {name}', {name:pilot.name}))}">×</button>` : '';
         const status = `<td class="${pilot.starterReady ? 'match-ready' : ''}">${controls}</td><td>${html(pilot.pointsPerKill)}${remove}</td>`;
-        return `<tr>${name}${team}${hull}${score ? `<td>${html(pilot.kills)}</td><td>${html(pilot.deaths)}</td><td><strong>${html(pilot.score)}</strong></td>` : status}</tr>`;
+        return `<tr>${name}${team}${hull}${score ? `<td>${html(pilot.kills)}</td><td>${html(pilot.deaths)}</td>${teams?`<td>${pilot.assists} / ${pilot.saves}</td>`:''}<td><strong>${html(extraction ? pilot.deliveries : pilot.score)}</strong></td>` : status}</tr>`;
     }).join('');
     const totals = score && state.standings.teams.length ? `<div class="match-team-totals">${state.standings.teams.map(team =>
         `<span class="match-team ${html(team.id)}">${html(teamLabel(team.id))} <b>${html(team.score)}</b></span>`).join('')}</div>` : '';
@@ -101,13 +106,14 @@ function settings(model) {
     const lock = { disabled: !model.host };
     return `<div class="match-settings">
         ${sitePlate(siteId, `data-match-setting="siteId" value="${html(siteId)}" aria-label="${literal('Choose an arena')} · ${literal(ARENA_SITES[siteId].name)}"${unavailable(!model.host)}`)}
-        ${dial('mode', t('Mode'), mode, [['ffa',t('Free-for-all')],['teams',t('Team deathmatch')]],lock)}
-        ${dial('durationMinutes', t('Round length'), durationMinutes, [5,10].map(minutes => [minutes,t('{minutes} min',{minutes})]),lock)}
-        ${mode === 'teams' ? dial('friendlyFire', t('Friendly fire'), friendlyFire, [[false,t('Off')],[true,t('On')]],lock) : ''}
+        ${dial('mode', t('Mode'), mode, [['ffa',t('Free-for-all')],['teams',t('Team deathmatch')],['blackbox',t('Black Box')]],lock)}
+        ${mode==='blackbox'?'<strong class="box-goal">'+literal('First to 3')+'</strong>':dial('durationMinutes', t('Round length'), durationMinutes, [5,10].map(minutes => [minutes,t('{minutes} min',{minutes})]),lock)}
+        ${mode==='blackbox'?'<p class="box-brief">'+literal('Shoot the case. Scoop the recorder. Fly through your team’s gate without boost.')+'</p>':''}
+        ${mode !== 'ffa' ? dial('friendlyFire', t('Friendly fire'), friendlyFire, [[false,t('Off')],[true,t('On')]],lock) : ''}
     </div>`;
 }
 
-const output = (key, label, value) => `<label class="match-field">${literal(label)}<input data-match-copy="${key}" type="text" value="${html(value)}" readonly></label>${button('copy-' + key, t('Copy'))}`;
+const output = (key, label, value) => `<label class="match-field">${literal(label)}<input data-match-copy="${key}" type="text" value="${html(value)}" readonly></label>${button('copy-' + key, t('Copy'))}${globalThis.navigator?.share?button('share-'+key,t('Share')):''}${key==='room'?button('qr',t('QR code')):''}`;
 
 // The code leads the lobby so a phone host sees it without scrolling.
 function roomCode(model) {
@@ -118,7 +124,7 @@ function roomCode(model) {
 
 function invitation(model) {
     const hasSeat = model.state.players.length < 4;
-    if (!model.host || !hasSeat || model.localOnly) return '';
+    if (!model.host || (!hasSeat && !model.state.players.some(p=>p.away)) || model.localOnly) return '';
     const codes = model.invite ? `<div class="match-code-row">${output('invite', 'Invite code', model.invite)}</div>
         <label class="match-field">${literal('Reply code')}<textarea data-match-field="reply" rows="2" autocapitalize="off" autocorrect="off" spellcheck="false">${html(model.reply)}</textarea></label>
         <div class="match-actions">${button('accept-reply', t('Connect pilot'), { primary: true, disabled: model.busy })}${button('cancel-invite', t('Cancel invite'), { disabled: model.busy })}</div>`
@@ -134,7 +140,7 @@ function invitation(model) {
         </section>`;
     }
     return `<section class="match-invite">
-        ${model.roomUrl ? `<div class="match-code-row">${output('room', 'Room link', model.roomUrl)}</div>` : ''}
+        ${model.roomUrl ? `<div class="match-code-row">${output('room', 'Room link', model.roomUrl)}</div>${model.qr?'<div class="match-qr"></div>':''}` : ''}
         <details data-match-details="manual"${model.invite ? ' open' : ''}><summary>${literal('Invite with codes')}</summary>
         <p>${literal('Send the invite code to one pilot. Paste the reply they send back.')}</p>
         ${codes}
@@ -155,7 +161,7 @@ function botControls(model, teamMode) {
 
 function lobby(model) {
     const ready = model.state.canStart || model.soloReady;
-    const teamMode = model.state.settings.mode === 'teams';
+    const teamMode = model.state.settings.mode !== 'ffa';
     const loadout = button('open-loadout', t(model.pilot.starterReady ? 'Review loadout' : 'Choose loadout'), { primary: !ready && !model.pilot.starterReady });
     const start = button('start', t('Start round'), { primary: ready, disabled: !ready || model.busy });
     return {
@@ -228,10 +234,36 @@ function joining(model) {
         title: t('Join multiplayer'),
         body: `<div class="match-welcome match-join"><div class="sortie-scene" aria-hidden="true">${hullArt('lancer')}</div><div><label class="match-field">${literal('Pilot name')}<input data-match-field="name" maxlength="24" autocomplete="nickname" value="${html(model.name)}"></label>
         ${model.roomToken ? `<p>${literal('Open this room while connected to the host’s Wi-Fi.')}</p>`
-        : `<label class="match-field">${literal('Room code or invite code')}<input data-match-field="invite" class="match-code-input" inputmode="numeric" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="0000 / VR1.…" value="${html(model.joinCode)}"></label>
+        : `<label class="match-field">${literal('Room code or invite code')}<input data-match-field="invite" class="match-code-input" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="0000 / VR1.…" value="${html(model.joinCode)}"></label>
         <p>${literal('Paste the invite code from the host’s app or browser. You can also use a room link or four-digit code.')}</p>`}</div></div>`,
         footer: `${back(t('Back'))}${button('join-code', t(model.roomToken ? 'Join room' : 'Connect'), { primary: true, disabled: model.busy })}`,
     };
+}
+
+function quickRefit(pilot,shop){
+    const loss=pilot.loss;
+    const missile=LAUNCHERS[loss?.weaponId];
+    const weapon=missile??WEAPONS[loss?.weaponId];
+    const cause=loss?.killer ? [loss.killer,weapon?t(weapon.nameKey??weapon.id):t('Collision')].join(' · ') : t('Collision');
+    const order=missile?['countermeasures','thrusters-mk2','recovery-shield']:!weapon?
+        ['armor-mk2','thrusters-mk2','shield-mk2']:weapon.kind==='beam'?
+        ['recovery-shield','shield-mk2','ripper']:['shield-mk2','armor-mk2','beam-emitter'];
+    const offers=shop?.equipment??[],cards=[];
+    for(const id of new Set([...order,...offers.map(item=>item.baseId)])){
+        const item=offers.find(i=>i.baseId===id && i.affordable);
+        if(!item)continue;
+        const slot=item.slots.find(s=>!s.itemId) ?? item.slots.find(s=>s.itemId!==item.id);
+        if(!slot || (slot.itemId && item.category==='utility'))continue;
+        const replacing=OUTFIT_ITEMS[slot.itemId];
+        cards.push(`<button class="quick-fit" data-match-action="buy-equipment" data-match-id="${html(item.id)}" data-match-slot="${html(slot.slot)}" data-match-index="${slot.index}">
+            ${hardware(OUTFIT_ITEMS[item.id],'match-gear-image')}
+            <span><b>${literal(item.name)}</b><small>${replacing?'↔ '+literal(replacing.name):literal('Slot')+' '+(slot.index+1)} · ${slot.pointsPerKill} ${literal('pts / kill')}</small>
+            <strong>${item.price?html(formatCredits(item.price)):literal('Owned spare')}</strong></span></button>`);
+        if(cards.length===3)break;
+    }
+    return `<div class="loss-report">${hullArt(pilot.shipId)}<span><small>${literal('Ship lost')}</small><b>${html(cause)}</b></span><strong>+${html(formatCredits(loss?.payout??0))}</strong></div>
+        ${cards.length?`<h3 class="fit-heading">${literal('Quick refit')}</h3><div class="quick-fits">${cards.join('')}</div>`:''}
+        <h3 class="fit-heading">${literal('Workshop')}</h3>`;
 }
 
 function shop(model) {
@@ -252,7 +284,7 @@ function shop(model) {
     return {
         title: t('Refit before relaunch'),
         body: `<div class="match-bank"><b>${html(formatCredits(pilot.credits))}</b><span>${html(SHIPS[pilot.shipId]?.name)} · ${literal('Tier')} ${html(SHIPS[pilot.shipId]?.tier)}</span><span>+${html(pilot.pointsPerKill)} ${literal('pts / kill')}</span></div>
-        <div class="match-refit"><details data-match-details="hulls"><summary>${hullArt(pilot.shipId)}${literal('Ships')}</summary><ul class="match-shop-list">${hulls}</ul></details>
+        ${quickRefit(pilot,shop)}<div class="match-refit"><details data-match-details="hulls"><summary>${hullArt(pilot.shipId)}${literal('Ships')}</summary><ul class="match-shop-list">${hulls}</ul></details>
         ${equipment}</div>${roster(model, true)}`,
         footer: `${back(t('Leave room'))}${button('respawn', t('Relaunch'), { primary: true, disabled: model.busy })}`,
     };
@@ -278,9 +310,9 @@ function scores(model, ended) {
     const winner = winners.length > 1 ? t('Tie · {names}', { names: winners.join(' / ') }) : t('Winner · {name}', { name: winners[0] ?? '—' });
     return {
         title,
-        body: `${scoreBanner(state,ended?winner:t('{time} remaining',{time:matchClock(model.remainingSeconds)}),ended)}${roster(model,true)}`,
-        footer: `${ended ? back(t('Leave room')) : button('leave', t('Leave room'))}${ended ? model.host ? button('rematch', t('Return to lobby'), { primary: true }) : '' : back(t('Resume flight'))}`,
-        hint: ended && !model.host ? t('Waiting for the host to return to the lobby.') : '',
+        body: `${scoreBanner(state,ended?winner:state.settings.mode==='blackbox'?t('First to 3'):t('{time} remaining',{time:matchClock(model.remainingSeconds)}),ended)}${roster(model,true)}${!ended && model.host && state.players.some(p=>p.away)?invitation(model):''}`,
+        footer: `${ended ? back(t('Leave room')) : button('leave', t('Leave room'))}${ended ? model.host ? button('rematch', t('Return to lobby')) : '' : back(t('Resume flight'))}${ended&&state.hasEnoughPilots?button('again',t(model.pilot.again?'Ready':'Same ships, rematch'),{primary:true,disabled:model.pilot.again}):''}`,
+        hint: ended&&state.hasEnoughPilots?t('Everyone confirms to fly again with their starting loadout.'):ended && !model.host ? t('Waiting for the host to return to the lobby.') : '',
     };
 }
 
@@ -293,6 +325,62 @@ function nearbyRooms(model) {
         ${rooms.length ? `<ul class="match-shop-list">${entries}</ul>` : model.link ? `<p>${literal('No open rooms found on this Wi-Fi.')}</p>` : ''}
     </section>`;
 }
+
+function driftView(model) {
+    const {state,pilot,hangar:h,host,screen} = model;
+    if (model.confirmLeave) {
+        const closing = host && !model.localOnly;
+        return {title:t(closing?'Close raid':'Leave'),
+            body:`<p>${literal(closing?'Close the raid? Pilots still flying will lose their ships and cargo.':'Abandon this raid? You will lose your cargo and uninsured gear.')}</p>`,
+            footer:button('drift-forfeit',t(closing?'Close raid':'Leave'))+button('drift-stay',t('Stay'),{primary:true})};
+    }
+    const sortie = pilot?.sortie;
+    const report = Boolean(sortie?.outcome);
+    const lobby = screen==='lobby';
+    const ready = lobby && pilot.starterReady;
+    const playing = state?.phase==='playing';
+    const labels = {extracted:'Extracted',destroyed:'Ship destroyed',stranded:'Stranded',lost:'Lost contact'};
+    const craft = sortie ? pilot.shipId : h.shipId;
+    const earned = sortie?.outcome==='extracted';
+    const risk = [h.shipId!=='wayfarer' && SHIPS[h.shipId].name,...Object.values(h.gear).map(id=>id && t(OUTFIT_ITEMS[id].name))].filter(Boolean);
+    const pilots = state?.players.filter(p=>!p.bot) ?? [];
+    const roster = pilots.length>1 || lobby && !model.localOnly ? `<div class="drift-roster">${pilots.map(p=>
+        `<div>${hullArt(p.shipId)}<span>${html(p.name)}</span><b>${literal(p.sortie?labels[p.sortie.outcome]??'In flight':p.starterReady?'Ready':'Fitting')}</b></div>`).join('')}</div>` : '';
+    const guide = `<div class="drift-guide">
+        <p><b>01</b>${literal('Fly close to scoop salvage. Your hold keeps the four most valuable finds.')}</p>
+        <p><b>02</b>${literal('Near a gate, tap POWER or press J. Everyone sees it charge. A reactor core cuts 15 seconds.')}</p>
+        <p><b>03</b>${literal('Fly through the green ring to keep your haul. Anyone can use it.')}</p></div>`;
+    const manifest = sortie ? `<div class="drift-manifest">
+        <strong>${literal(earned?'Recovered':report?'Lost cargo':'In the hold')} · ${html(formatCredits(cargoValue(sortie.cargo)))}</strong>
+        ${sortie.cargo.map(id=>`<div><span>${literal(DRIFT_CARGO[id].name)}</span><b>${html(formatCredits(DRIFT_CARGO[id].price))}</b></div>`).join('') || `<p>${literal('Empty hold')}</p>`}
+        ${report ? `<p>${earned?literal('Salvage is in your hangar. Recovered equipment is ready to fit.'):literal('The Hestia is yours to fly again. Uninsured gear went down with the ship.')}</p>` : ''}
+        </div>` : '';
+    const title = report ? t(labels[sortie.outcome]) : t('The Drift');
+    const mode = state?.settings.friendlyFire?'Rivals':'Crew';
+    const banner = `<section class="drift-brief">
+        <div class="drift-scene">${hullArt(craft)}
+        <div><small>${literal('Mourning Line')} · ${playing?`<span class="match-result">${html(matchClock(model.remainingSeconds))}</span>`:report?html(matchClock(state.remainingSeconds)):'10:00'}</small>
+        <strong>${literal('Dead Watch')}</strong></div></div>
+        <div class="drift-copy"><div class="drift-ledger"><b>${html(SHIPS[craft].name)}</b><strong>${html(formatCredits(h.credits))}</strong></div>
+        ${manifest || guide}
+        ${!sortie?`<aside>${risk.length?literal('At risk')+' · '+html(risk.join(' · ')):literal('Insured hull · No upgrades at risk')}</aside>`:''}</div></section>`;
+    const shop = button('drift-shop',t('Hangar'));
+    let footer;
+    if (screen==='drift') footer=back(t('Back'))+shop+button('drift-host',t('Host raid'))+button('drift-solo',t('Fly solo'),{primary:true});
+    else if (lobby) footer=back(t('Leave'))+(ready?'':shop)+button('drift-ready',t(ready?'Change fit':'Ready'),{primary:!ready})
+        +(host?button('start',t('Launch'),{primary:true,disabled:!state.canStart}):'');
+    else if (screen==='score') footer=button('leave',t('Leave'))+back(t('Resume'));
+    else if (playing) footer=button('leave',t(host?'Close raid':'Leave'));
+    else footer=back(t('Leave'))+shop+(host?button('rematch',t('Next raid'),{primary:true}):'');
+    const setup = lobby && !model.localOnly ? `<div class="drift-mode">${host?button('drift-mode',t(mode)+' ↔'):`<b>${literal(mode)}</b>`}
+        <span>${literal(mode==='Crew'?'Fly together. Friendly fire is off.':'Other pilots can shoot you and take your haul.')}</span></div>` : '';
+    const hint = playing && report ? t('Pilots are still flying. Keep the room open until they get out.')
+        : screen==='drift'?t('Your Drift hangar stays on this device. Career and Arena saves are separate.')
+        : screen==='score'?t('The raid continues while this screen is open.'):'';
+    return {title,body:(lobby?roomCode(model):'')+banner+setup+roster+(lobby || playing && pilots.some(p=>p.away)?invitation(model):'')
+        +(screen==='score'?guide:''),footer,hint};
+}
+
 
 export class MultiplayerView {
     constructor(ui, action) {
@@ -317,15 +405,19 @@ export class MultiplayerView {
     render(model) {
         const { screen } = model;
         let view;
-        if (screen === 'welcome') {
+        if (screen==='drift-shop') view=driftShopView(model,{html,literal,hardware,back});
+        else if (screen==='drift' || model.state?.settings.mode==='drift' && ['lobby','drift-result','score','ended'].includes(screen)) view=driftView(model);
+        else if (screen === 'welcome') {
             view = {
                 title: t('Multiplayer'),
                 body: `<div class="match-welcome"><div class="sortie-scene" aria-hidden="true">${hullArt('blade')}${hullArt('talon')}</div><div><p>${literal('Play against bots or with up to three friends on the same Wi-Fi.')}</p>
                     <label class="match-field">${literal('Pilot name')}<input data-match-field="name" maxlength="24" autocomplete="nickname" value="${html(model.name)}"></label>
+                    <button class="drift-entry" data-match-action="drift"><strong>${literal('The Drift')}</strong><span>${literal('Salvage raid · 1–4 pilots')} ›</span></button>
                     ${model.native ? nearbyRooms(model) : ''}</div></div>`,
                 footer: `${back(t('Back'))}${model.native ? '' : button('show-join', t('Join'))}${button('host', t('Host room'))}${button('solo-bots', t('Play vs bots'), { primary: true })}`,
             };
-        } else if (screen === 'join') view = joining(model);
+        } else if (screen === 'join' || screen==='reconnect') view = screen==='reconnect' && model.native
+            ? {title:t('Rejoin flight'),body:nearbyRooms(model),footer:back(t('Leave room'))}:joining(model);
         else if (screen === 'lobby') view = model.pickingSite ? siteChart(model) : lobby(model);
         else if (screen === 'loadout') view = startingLoadout(model);
         else if (screen === 'shop') view = shop(model);
@@ -358,9 +450,17 @@ export class MultiplayerView {
         this.panel.innerHTML = `<article class="match-card">
             <header><h2 id="multiplayer-heading" tabindex="-1">${html(view.title)}</h2></header>
             <div class="match-scroll">${view.body}</div>
-            <p class="match-message" role="status">${html(model.status || view.hint || '')}</p>
+            <p class="match-message" role="status">${html(model.status || (model.storageWarning && model.hangar && t('Hangar storage unavailable. Changes last only this session.')) || view.hint || '')}</p>
             <footer class="match-actions">${view.footer}</footer>
         </article>`;
+        const qr=this.panel.querySelector('.match-qr');
+        if(qr)import('../../../vendor/qrcode.js').then(({default:encode})=>{
+            if(!qr.isConnected)return;
+            const symbol=encode(0,'M');
+            symbol.addData(model.roomUrl);symbol.make();
+            qr.innerHTML=symbol.createSvgTag(4,16);
+            qr.scrollIntoView({block:'nearest'});
+        }).catch(()=>{qr.textContent=t('Select and copy the code.');});
         this.panel.classList.remove('is-hidden');
         this.ui.root.querySelector('#title-screen').inert = true;
         if (changingChart && screen === 'lobby') {

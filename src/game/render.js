@@ -4,7 +4,7 @@ import {finishStartupWork, runStartupWork, yieldStartup} from './startupWork.js'
 import { CIVILIAN_FLIGHT_MODELS } from './civilianFlightModels.js';
 import { shieldBypassFor } from './weaponDamage.js';
 import {systemStarProfile,companionSunPosition,SPACE_EXPOSURE,applySpaceLighting,createSpaceEnvironment} from './spaceLighting.js';
-import {stabilizeMaterialNormals} from './materialNormals.js';
+import {finishHull,HullFlashes} from './flightArt.js';
 import {createFlightRenderer, createFlightEffectMaterial} from './flightDepth.js';
 import {createPixelResolveMaterial,createPixelSceneTarget,pixelTargetSamples,bindPixelResolve,FINITE_COLOUR_GLSL} from './pixelResolve.js';
 import {blurCanvas} from './canvasBlur.js';
@@ -87,8 +87,8 @@ import { decodeModelImage,loadGlb,loadModelAtlas,modelLoaderBusy } from './glbLo
 import { paintShipMaterial, shipPaintFrames } from './shipLivery.js';
 import { addStationAssemblyShip, addStationOccupants, STATION_OCCUPANTS } from './stationOccupants.js';
 import { paintStation, stationFinish, addStationDressing, stationFinishIndex, finishStation, addStationPanes, balanceShipPaint, shipPaintBalance } from './stationDressing.js';
-import {giantWind,updateAzureStorm,updateStormFlash} from './planetWeather.js';
-import {lightWorld, prepareCloudDeck, WorldSurface, StationSurfaceDetail, castRingShadow, cloudDriftAt} from './environmentDetail.js';
+import {updateAzureStorm,updateStormFlash} from './planetWeather.js';
+import {lightWorld, lightRogueWorld, prepareCloudDeck, WorldSurface, StationSurfaceDetail, castRingShadow, cloudDriftAt} from './environmentDetail.js';
 import { stationModelId, stationModelPath } from './stationTemplates.js';
 import {loadStationSystem} from './stationArchives.js';
 import {createStationLod,attachStationLod,prepareStationGeometry,placeStation,installStationDrawRanges,prepareStationSides,stationCoverage,updateStationLod} from './stationLod.js';
@@ -430,6 +430,7 @@ export class SpaceRenderer {
     wreckRenderEntries = [];
     wreckNodeMeshes = new Map();
     effects = [];
+    hullFlashes = new HullFlashes();
     cockpit = new THREE.Group();
     cockpitWarning;
     hyperdriveFxState = 'none';
@@ -1468,8 +1469,7 @@ export class SpaceRenderer {
             group.add(body);
             if(SYSTEMS[location.systemId]?.stellar?.topology!=='starless' && location.systemId!=='acheron')
                 lightWorld(body.material,id,sunPositionForSystem(location.systemId),this);
-            else if(location.bodyKind==='rogue-giant')
-                body.material.onBeforeCompile=shader=>giantWind(shader,this,body.material.map?.userData.jet);
+            else lightRogueWorld(body.material,this);
             this.worldSurfaceMaterials ??= new Map();
             this.worldSurfaceMaterials.set(id, body.material);
             const weatherLoad=prepareCloudDeck(this,id);
@@ -3045,6 +3045,7 @@ export class SpaceRenderer {
         const voxelVariant = config?.placeholderVariant ?? variant;
         const palette = paletteForEntity(entity);
         const model = createVoxelShipModel(voxelVariant, palette);
+        finishHull(model.hullMaterial,this.hullFlashes);
         const group = model.group;
         const placeholderScale = config?.placeholderScale ?? 1;
         const baseScale = (config?.baseScale ?? (variant === 'atlas-freighter' ? 0.92 : entity.role === 'miner' ? 1.04 : entity.role === 'bounty' ? 1.02 : 1)) * placeholderScale * npcShipScaleForVariant(variant);
@@ -3386,7 +3387,7 @@ export class SpaceRenderer {
         });
         if(!entity.race&&!config.authoredPaint)applyFleetPaint(group,variant,entity);
         wrapper.userData.livery=config.authoredPaint?paint:group.userData.livery;
-        emissiveMaterials.length=0;group.traverse(o=>{if(o.isMesh)for(const m of Array.isArray(o.material)?o.material:[o.material])if(m&&!emissiveMaterials.includes(m)){stabilizeMaterialNormals(m);emissiveMaterials.push(m);}});
+        emissiveMaterials.length=0;group.traverse(o=>{if(o.isMesh)for(const m of Array.isArray(o.material)?o.material:[o.material])if(m&&!emissiveMaterials.includes(m)){finishHull(m,this.hullFlashes);emissiveMaterials.push(m);}});
         balanceShipPaint(wrapper,emissiveMaterials,this.systemId);
         const baseScale = config.baseScale ?? (variant === 'atlas-freighter' ? 0.92 : entity.role === 'miner' ? 1.04 : entity.role === 'bounty' ? 1.02 : 1);
         const engineColor = config.engineColor ?? palette.engine;
@@ -5728,6 +5729,8 @@ export class SpaceRenderer {
     }
     spawnExplosion(position, hostile = true, scale = 1, velocity, { capital } = {}) {
         const effect = createShipExplosion(position, scale, { velocity, capital });
+        // Intercepted ordnance must not occupy the slots for ship losses.
+        if(scale>=1.3)this.hullFlashes.add(effect);
         this.scene.add(effect.object);
         this.effects.push(effect);
         return effect;
@@ -6133,7 +6136,9 @@ export class SpaceRenderer {
             data.inverse.fromArray(player.rotation).invert();
             data.localStart.copy(start).sub(data.direction.fromArray(player.position)).applyQuaternion(data.inverse);
         }
-        beam.material.color.setHex(color);beam.material.opacity=0.9;
+        const light=beam.material.color.setHex(color).multiplyScalar(1.62);
+        light.r+=.21;light.g+=.20;light.b+=.14;
+        beam.material.opacity=0.9;
         beam.visible=true;beam.scale.x=beam.scale.z=width;data.fade=life>.1?life:.035;data.life=life;data.fresh=true;
         this.positionCombatBeam(beam);
     }
@@ -6321,6 +6326,7 @@ export class SpaceRenderer {
         this.coverVisuals.clear();
     }
     clearEffects() {
+        this.hullFlashes?.clear();
         this.clearSideBeacon();
         this.flareMesh?.removeFromParent();this.activeFlares=null;
         this.shipDamageFx?.clear();
@@ -6423,7 +6429,6 @@ export class SpaceRenderer {
             mesh.instanceMatrix.needsUpdate=true;
         }
         for(const mesh of this.combatLootMeshes?.values()??[])if(mesh.userData.derelictEffect?.object.visible)mesh.userData.derelictVents?.update(dt);
-        if(this.combatLootResources)pulseLootHalos(this.combatLootResources,this.skyTime??0);
         this.updatePdcTracers(dt);
         this.updateRailPlumes(dt);
         for(const beam of this.combatBeams?.values() ?? []) {
@@ -6800,7 +6805,7 @@ export class SpaceRenderer {
                 // cannot introduce its first bufferData call in a visible draw.
                 if (!geometries.has(object.geometry) || model.userData.livery && FIGHTER_PAINTS[variant]) {
                     const mesh = new THREE.Mesh(object.geometry, source.clone());
-                    stabilizeMaterialNormals(mesh.material);
+                    finishHull(mesh.material,this.hullFlashes);
                     mesh.name = 'traffic-geometry-warmup';
                     mesh.layers.mask = object.layers.mask;
                     mesh.userData.borrowedWarmupTextures = true;
@@ -6859,14 +6864,14 @@ export class SpaceRenderer {
                     };
                     if (!signatures.has('base|' + signature)) {
                         const mesh = makeMesh(source.clone());mesh.name = 'traffic-material-warmup';
-                        stabilizeMaterialNormals(mesh.material);
+                        finishHull(mesh.material,this.hullFlashes);
                         root.add(mesh);signatures.add('base|' + signature);
                         warmFade(mesh.material);
                     }
                     if((variant==='drover'||variant==='caravan'||variant==='barge') && !signatures.has('detached-pod|'+signature)){
                         const mesh=makeMesh(source.clone());
                         mesh.material.transparent=true;
-                        stabilizeMaterialNormals(mesh.material);
+                        finishHull(mesh.material,this.hullFlashes);
                         root.add(mesh);
                         signatures.add('detached-pod|'+signature);
                     }
@@ -6877,7 +6882,7 @@ export class SpaceRenderer {
                         const group=new THREE.Group(),mesh=makeMesh(source,false);
                         group.add(mesh);apply(group);
                         if(mesh.material===source){if(!mesh.userData.borrowedWarmupGeometry)mesh.geometry.dispose();return;}
-                        stabilizeMaterialNormals(mesh.material);
+                        finishHull(mesh.material,this.hullFlashes);
                         root.add(group);warmFade(mesh.material,false);signatures.add(key);
                     };
                     if(variant==='scrapper')special('authored-alliance',applyAuthoredAlliancePalette);
@@ -6889,7 +6894,7 @@ export class SpaceRenderer {
                         const group = new THREE.Group(), mesh = makeMesh(source, false); group.add(mesh);
                         applyWayfarerLivery(group, paint);
                         if (mesh.material === source) { if(!mesh.userData.borrowedWarmupGeometry)mesh.geometry.dispose(); continue; }
-                        stabilizeMaterialNormals(mesh.material);
+                        finishHull(mesh.material,this.hullFlashes);
                         mesh.name = 'traffic-wayfarer-warmup'; root.add(group); warmFade(mesh.material, false); signatures.add(key);
                     }
                     if (!signatures.has('paint|' + signature)) {
@@ -6898,7 +6903,7 @@ export class SpaceRenderer {
                             const group = new THREE.Group(), mesh = makeMesh(source);group.add(mesh);
                             applyIndependentPaint(group, paint, variant);
                             if (mesh.material === source) { if(!mesh.userData.borrowedWarmupGeometry)mesh.geometry.dispose();continue; }
-                            stabilizeMaterialNormals(mesh.material);
+                            finishHull(mesh.material,this.hullFlashes);
                             mesh.name = 'traffic-paint-warmup';root.add(group);warmFade(mesh.material);painted = true;
                         }
                         if (painted) signatures.add('paint|' + signature);
@@ -6906,7 +6911,7 @@ export class SpaceRenderer {
                     for (const faction of ['concord', 'alliance', 'pirates', 'neutral']) {
                         const material = source.clone();
                         if (!paintShipMaterial(material, faction, undefined, variant)) { material.dispose();continue; }
-                        stabilizeMaterialNormals(material);
+                        finishHull(material,this.hullFlashes);
                         // Each livery keeps its own uniform values even when it shares a program.
                         const detailed = variant === 'concord-frigate' && faction === 'pirates';
                         const key = faction + '|' + detailed + '|' + signature;
@@ -7706,6 +7711,7 @@ export class SpaceRenderer {
             return;
         if (this.resizePending) this.applyResize();
         this.updateWorldVisuals();
+        if(this.combatLootResources)pulseLootHalos(this.combatLootResources,this.skyTime??0,this.viewportHeight);
         if(this.gateSkies) updateWormholes(this,this.gateJump,this.arrivalGateId);
         // Keep the atmosphere shells' camera-distance uniform fresh so the
         // near-field dome fade tracks the pilot's altitude.
@@ -7723,6 +7729,7 @@ export class SpaceRenderer {
             updateAzureStorm(this.azureStormFrame.value,this.cloudDrift.value);
         if (this.stormFlash) updateStormFlash(this.stormFlash.value,this.skyTime,this.motionPreference?.matches);
         this.camera.updateWorldMatrix(true, false);
+        this.hullFlashes.update(this.camera.matrixWorldInverse);
         const view=this.camera.matrixWorldInverse.elements,focalHeight=this.viewportHeight*this.camera.projectionMatrix.elements[5];
         const elapsed=performance.now()/1000;
         if (this.isIOS && elapsed >= (this.nextSurfaceCheck ?? 0)) {
@@ -7828,7 +7835,7 @@ export class SpaceRenderer {
         bindPixelResolve(this.bloomCompositeMaterial,sceneTexture,this.bloomSceneTarget,this.camera,this.renderer.toneMappingExposure);
         bindBlackHoleShadow(this.bloomCompositeMaterial.uniforms,this.camera,lensVisible && this.blackHole);
         this.bloomCompositeMaterial.uniforms.tBloom.value = this.bloomBlurTargets[0].texture;
-        this.bloomCompositeMaterial.uniforms.uStrength.value = bloomOn ? 0.6 : 0;
+        this.bloomCompositeMaterial.uniforms.uStrength.value = bloomOn ? .36 : 0;
         this.bloomQuad.material = this.bloomCompositeMaterial;
         this.resolveFlight(this.bloomQuad, this.bloomCamera);
     }

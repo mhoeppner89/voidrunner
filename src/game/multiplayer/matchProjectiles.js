@@ -1,3 +1,4 @@
+import { FlareSalvo, FLARE_LIFE, COUNTERMEASURE_COOLDOWN } from '../countermeasures.js';
 import { Vector3 } from '../../../vendor/three.module.min.js';
 import { SHIP_COLLIDERS } from '../shipCollision.js';
 import { closestHullPoint, guideMissile, MISSILE_PADDING } from '../weaponFlight.js';
@@ -44,7 +45,9 @@ function queueHit(combat, owner, target, weapon, amount, position, splash = fals
 
 export function fireMatchBeam(combat, owner, weapon, mountId, muzzle, direction) {
     end.copy(muzzle).addScaledVector(direction, weapon.range);
-    const hit = traceMatchShot(muzzle, end, owner, combat.actors, combat);
+    let hit = traceMatchShot(muzzle, end, owner, combat.actors, combat);
+    if(combat.box)hit=combat.box.trace(muzzle,end,hit);
+    if(hit?.box)combat.box.release(owner);
     if (hit) end.lerpVectors(muzzle, end, hit.t);
     const position = muzzle.toArray(), endpoint = end.toArray();
     combat.events.push({ type: 'beam', ownerId: owner.id, weaponId: weapon.id, mountId,
@@ -81,12 +84,40 @@ function ordnanceHit(from, to, missile, radius) {
     if (t >= 0 && t <= 1) return t;
 }
 
+// Only the authority chooses diverted missiles. A redirected seeker follows
+// one of the same six ballistic flares shown on the pilots' displays.
+function decoys(combat,actor,dt){
+    if(!actor.stats?.decoyChance)return;
+    const salvo=actor.flareSalvo;
+    if(salvo?.age<FLARE_LIFE)salvo.advance(dt);
+    actor.countermeasureCooldown=Math.max(0,(actor.countermeasureCooldown??0)-dt);
+    if(actor.countermeasureCooldown>0)return;
+    const inbound=shot=>shot.launcherId && shot.life>0 && !shot.lostTrack && sources.get(shot)?.target===actor;
+    start.fromArray(actor.position);
+    if(!combat.projectiles.some(shot=>inbound(shot)&&offset.fromArray(shot.position).distanceToSquared(start)<=800**2))return;
+    const fan=actor.flareSalvo??=new FlareSalvo();
+    fan.fire(actor);
+    actor.countermeasureCooldown=COUNTERMEASURE_COOLDOWN;
+    for(const shot of combat.projectiles){
+        if(!inbound(shot)||offset.fromArray(shot.position).distanceToSquared(start)>1200**2)continue;
+        if(combat.random()*100>=actor.stats.decoyChance)continue;
+        sources.get(shot).flare=fan.nearest(offset);
+        shot.targetId=undefined;
+    }
+    combat.events.push({type:'flare',ownerId:actor.id,position:[...actor.position],rotation:[...actor.rotation],velocity:[...actor.velocity]});
+}
+
 function advanceOrdnance(combat, shot, source, dt) {
     const { target } = source;
     start.fromArray(shot.position);
     start.toArray(shot.previousPosition ??= []);
     velocity.fromArray(shot.velocity);
-    if (!shot.lostTrack) {
+    if(!shot.lostTrack && source.flare!==undefined){
+        const salvo=target.flareSalvo;
+        shot.lostTrack=salvo.age>=FLARE_LIFE || !combat.actors.includes(target)
+            || !guideMissile(velocity,offset.copy(salvo.points[source.flare]).sub(start),source.guidance,
+                dt,targetVelocity.copy(salvo.drift),target.rotation);
+    }else if (!shot.lostTrack) {
         shot.lostTrack = !target || target.hull <= 0 || !combat.actors.includes(target)
             || !guideMissile(velocity, offset.fromArray(target.position).sub(start), source.guidance,
                 dt, targetVelocity.fromArray(target.velocity), target.rotation);
@@ -121,7 +152,9 @@ function sweepProjectile(combat, shot, dt) {
     end.copy(start).addScaledVector(velocity, seconds);
     shot.life -= seconds;
     for (;;) {
-        const hit = traceProjectile(combat, shot, source, start, end);
+        let hit = traceProjectile(combat, shot, source, start, end);
+        if(combat.box)hit=combat.box.trace(start,end,hit);
+        if(hit?.box)combat.box.release(source.owner);
         if (!hit) {
             end.toArray(shot.position);
             return;
@@ -149,6 +182,7 @@ function sweepProjectile(combat, shot, dt) {
 
 export function resolveMatchFire(combat, dt) {
     combat.missiles.length = 0;
+    for(const actor of combat.actors)decoys(combat,actor,dt);
     for (const shot of combat.projectiles) {
         if (!shot.launcherId || shot.life <= 0) continue;
         const source = sources.get(shot);

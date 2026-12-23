@@ -1,3 +1,4 @@
+import {paintBands} from './flightArt.js';
 import {createFlightEffectMaterial} from './flightDepth.js';
 import * as THREE from 'three';
 import { seededRandom } from './random.js';
@@ -115,11 +116,14 @@ export function createShipExplosion(position, scale = 1, { velocity, variant, se
             precision highp float;
             uniform float heat; uniform float soot; uniform float flak; uniform vec3 flashTint;
             varying vec2 blastUv; varying float age; varying float seed; varying float flash; varying float visibility;
+            ${paintBands}
             float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
             float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
                 return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
             void main(){
-                float r=length(blastUv);
+                // Keep the blocks attached to the expanding sprite.
+                vec2 tile=(floor(blastUv*18.)+.5)/18.;
+                float r=length(tile);
                 if(r>1.) discard;
                 if(flash>.5){
                     float a=exp(-r*r*5.)*max(0.,1.-age/mix(.22,.1,flak));
@@ -130,14 +134,16 @@ export function createShipExplosion(position, scale = 1, { velocity, variant, se
                     }
                     gl_FragColor=vec4(tint,a); return;
                 }
-                vec2 p=blastUv*3.8+seed;
+                vec2 p=tile*3.8+seed;
                 float n=noise(p+age*.23)*.6+noise(p*2.1-age*.31)*.28+noise(p*4.3)*.12;
                 float density=smoothstep(.02,.55,1.-r+(n-.5)*.65);
                 float h=clamp(1.3+heat-age*.9/soot+(n-.5)*1.3-r*.3,0.,1.);
-                vec3 smoke=vec3(.14,.12,.105)*(0.8+n*.7)/soot;
-                vec3 fire=mix(vec3(.62,.075,.009),vec3(1.,.48,.055),smoothstep(.1,.65,h));
-                fire=mix(fire,mix(vec3(1.,.94,.69),vec3(.86,.94,1.),heat*2.),smoothstep(.7,1.,h));
-                vec3 color=mix(smoke,fire,smoothstep(.12,.55,h));
+                float flame=paintBand(clamp(h+.32*(n-.5)-.14*r,0.,1.),5.);
+                vec3 color=mix(vec3(.038,.025,.060),vec3(.50,.044,.017),smoothstep(.06,.32,flame));
+                color=mix(color,vec3(1.48,.24,.011),smoothstep(.36,.6,flame));
+                color=mix(color,vec3(1.85,.88,.12),smoothstep(.64,.81,flame));
+                color=mix(color,vec3(2.2,1.88,.94),smoothstep(.84,1.,flame));
+                density=paintBand(smoothstep(.13,.86,density),4.);
                 if(flak>.5){
                     vec3 charcoal=vec3(.015,.010,.007)*(.6+n);
                     float tongue=1.-smoothstep(.28,.9,r+(n-.5)*.9);
@@ -171,7 +177,7 @@ export function createShipExplosion(position, scale = 1, { velocity, variant, se
     // The blast keeps the dying ship's momentum and slowly sheds it.
     const momentum = velocity ? new THREE.Vector3().fromArray(velocity) : undefined;
     return {
-        object: root, life: duration, maxLife: duration, variant: kind,
+        object: root, life: duration, maxLife: duration, variant: kind, blastPace: pace.value,
         update(dt) {
             time.value += dt;
             for (const part of parts) part.update(dt);

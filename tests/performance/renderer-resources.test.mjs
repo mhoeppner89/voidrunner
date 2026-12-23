@@ -9,6 +9,7 @@ registerHooks({ resolve(specifier, context, nextResolve) {
 } });
 const THREE = await import('three');
 const { VolumetricPass } = await import('../../src/game/volumetricPass.js');
+const { HullFlashes } = await import('../../src/game/flightArt.js');
 const { SpaceRenderer } = await import('../../src/game/render.js');
 
 // Canvas drawing is irrelevant to ownership; keep actual Three textures,
@@ -21,6 +22,7 @@ globalThis.document = { createElement: () => ({ getContext: () => ({
 function renderer() {
     const r = Object.create(SpaceRenderer.prototype);
     r.pixelTextures = new Set();
+    r.hullFlashes = new HullFlashes();
     return r;
 }
 function watch(resource) {

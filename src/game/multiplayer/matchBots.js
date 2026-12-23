@@ -141,7 +141,9 @@ export class MatchBot {
             if (other === actor || other.faction === actor.faction || other.hull <= 0) continue;
             end.fromArray(other.position);
             const distance = position.distanceTo(end);
-            const cost = distance - (other === current ? 150 : 0) - (other.id === actor.combatThreatId && time < actor.combatThreatUntil ? 100 : 0);
+            if (env.world.drift && distance>550 && other!==current && other.id!==actor.combatThreatId) continue;
+            const priority=env.world.box?.state.carrier===other.id || (actor.markUntil>time && actor.markId===other.id);
+            const cost = distance - (priority?3000:0) - (other === current ? 150 : 0) - (other.id === actor.combatThreatId && time < actor.combatThreatUntil ? 100 : 0);
             if (cost >= best || dockConceals(env,end,position) || env.lineBlocked(position, end, actor.id)) continue;
             target = other;
             best = cost;
@@ -194,12 +196,32 @@ export class MatchBot {
             this.seenAt = time;
         }
         command.targetId = visible ? target.id : null;
+        command.gunAim=this.aim;
         command.fire = false;
         command.missile = false;
         let speed = stats.maxSpeed, burn = false, assisted = true, bank = 0, track = false;
         let move, nav;
         actor.botTravelGoal = null;
-        if (target && flyFieldTactic(env, actor, dt)) {
+        const box=env.world.box;
+        let objective=box?.goal(actor,env.ships,goal);
+        if(env.world.drift)objective=env.world.drift.goal(actor,goal,target);
+        if(actor.coverId && actor.markUntil>time && !objective){
+            const friend=env.ships.find(a=>a.id===actor.coverId);
+            if(friend && position.distanceToSquared(end.fromArray(friend.position))>380**2)objective=goal.copy(end);
+        }
+        if(objective){
+            const distance=position.distanceTo(goal);
+            heading.copy(goal).sub(position).normalize();
+            const route=env.activeInstanceId && combatRouteWaypoint(env,actor,position,goal,80,this.navHeading);
+            if(route){goal.copy(route);heading.copy(goal).sub(position).normalize();}
+            speed=Math.min(stats.maxSpeed,Math.max(35,Math.sqrt(stats.acceleration*distance)));
+            burn=!route && distance>450 && heading.dot(nose)>.91;
+            if(!route && box?.state.sealed && distance<500 && nose.dot(heading)>.996){
+                command.fire=true;
+                command.targetId=null;
+                command.gunAim=null;
+            }
+        } else if (target && flyFieldTactic(env, actor, dt)) {
             const point = actor.botTravelGoal;
             if (point.isVector3) goal.copy(point); else goal.fromArray(point);
             heading.copy(goal).sub(position).normalize();

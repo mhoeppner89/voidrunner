@@ -43,10 +43,10 @@ test('pilots fly apart after an authoritative ram, with damage determined by the
         const guest = world.match.players.get(teams ? 'wingman' : 'guest').actor;
         const attacker = teams ? guest : host;
         const target = teams ? host : guest;
-        attacker.position = [0, 0, 40];
+        attacker.position = world.center.clone().add(new Vector3(0,0,40)).toArray();
         attacker.rotation = [0, 0, 0, 1];
         attacker.velocity = [0, 0, -50];
-        target.position = [0, 0, 0];
+        target.position = world.center.toArray();
         target.rotation = [0, 1, 0, 0];
         const frame = teams ? 1 / 120 : 1 / 30;
         const startTick = world.tick;
@@ -55,7 +55,7 @@ test('pilots fly apart after an authoritative ram, with damage determined by the
             world.advance(frame);
         }
         assert.equal(world.tick - startTick, 120);
-        assert.ok(Math.hypot(...target.position) > 1, 'ram displaces the stationary pilot');
+        assert.ok(world.center.distanceTo(new Vector3(...target.position)) > 1, 'ram displaces the stationary pilot');
         assert.ok(!intersect(attacker, target), 'ships can fly clear');
         const hits = events.filter(event => event.type === 'hit');
         if (teams) {

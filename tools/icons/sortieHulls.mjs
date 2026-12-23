@@ -2,13 +2,16 @@
 // Run against the served source tree, e.g. VR_BASE_URL=http://127.0.0.1:4180.
 import {chromium} from 'playwright';
 import {mkdir,writeFile} from 'node:fs/promises';
-const out='art/dock/hulls';
+const out=process.env.VR_OUTPUT_DIR??'art/dock/hulls';
 await mkdir(out,{recursive:true});
-const browser=await chromium.launch({channel:'chrome',args:['--mute-audio','--use-angle=metal']});
+const browser=await chromium.launch({channel:'chrome',args:['--no-sandbox','--disable-gpu-sandbox','--mute-audio','--use-angle=metal']});
 try {
+ const errors=[];
  const page=await browser.newPage({serviceWorkers:'block',viewport:{width:1200,height:840}});
+ page.on('pageerror',e=>errors.push(e.message));
+ page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
  await page.addInitScript(()=>localStorage.setItem('void-privateer-settings-v1',JSON.stringify({music:0,effects:0})));
- await page.goto((process.env.VR_BASE_URL??'http://127.0.0.1:4180')+'/game.html?startup-probe=1');
+ await page.goto((process.env.VR_BASE_URL??'http://127.0.0.1:4180')+'/game.html?startup-probe=1&debug-shaders');
  const ids=await page.evaluate(async()=>{
   const {SHIPS}=await import('./src/game/data.js');
   return Object.keys(SHIPS);
@@ -45,6 +48,7 @@ try {
    trimmed.getContext('2d').drawImage(c,-l,-t);
    return trimmed.toDataURL('image/webp',.88).split(',')[1];
   },id);
+  if(errors.length)throw Error(id+' '+errors.join('\n'));
   await writeFile(out+'/'+id+'.webp',Buffer.from(portrait,'base64'));
   console.log(id);
  }

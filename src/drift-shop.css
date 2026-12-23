@@ -1,0 +1,93 @@
+#multiplayer-panel .match-card:has(.drift-shop) { width:min(940px,100%); }
+#multiplayer-panel .match-scroll:has(.drift-shop) { padding-top:0; }
+.drift-tabs {
+  position:sticky; top:0; z-index:2; display:flex; align-items:center;
+  gap:6px; padding:10px 0; margin-bottom:10px; background:#061227; border-bottom:1px solid #344d70;
+}
+.drift-tabs strong { margin-left:auto; color:var(--sx-gold); font:400 18px/1.2 var(--pixel-font); }
+#multiplayer-panel .drift-tabs .match-button[aria-pressed=true] {
+  background:#123b48; border-color:var(--sx-phosphor); color:var(--sx-phosphor);
+  box-shadow:inset 0 -2px var(--sx-phosphor);
+}
+#multiplayer-panel .drift-shop .run-hull-card:disabled { opacity:1; cursor:default; }
+#multiplayer-panel .drift-shop .run-hull-card:disabled:not(.is-selected) .match-hull-points { color:#aac0d7; }
+#multiplayer-panel .drift-shop .run-hull-card.is-selected .match-hull-points { color:var(--sx-phosphor); }
+.drift-item {
+  display:grid; grid-template-columns:74px minmax(0,1fr) auto; align-items:center;
+  gap:8px; padding:8px; border-left:3px solid #476586; background:#0e213b;
+}
+.drift-item + .drift-item { margin-top:4px; }
+.drift-item.is-fitted { background:#0d323a; border-color:var(--sx-phosphor); }
+.drift-item[data-rarity=rare] { border-color:var(--sx-gold); }
+.drift-item[data-rarity=uncommon] { border-color:var(--sx-cyan); }
+.drift-item span { overflow-wrap:anywhere; }
+.drift-item small { display:block; margin-top:3px; color:#b5ccdf; }
+.drift-trades { display:grid; gap:4px; }
+#multiplayer-panel .drift-shop .drift-art {
+  width:74px; height:56px; object-fit:contain; image-rendering:pixelated;
+  background:#071629 url('../art/dock/locker.webp') center/cover;
+}
+#multiplayer-panel .drift-item .match-button { padding:5px 8px; font-size:14px; }
+.drift-empty { display:grid; justify-items:center; gap:12px; padding:36px 0; color:var(--sx-text-2); }
+@media (max-width:760px) {
+  #multiplayer-panel .drift-shop .match-gear-pickers { grid-template-columns:1fr; }
+  .drift-tabs { gap:4px; flex-wrap:wrap; }
+  #multiplayer-panel .drift-tabs .match-button { flex:auto; font-size:14px; padding:5px; }
+  .drift-tabs strong { font-size:15px; }
+  .drift-item { grid-template-columns:50px minmax(0,1fr) auto; font-size:14px; gap:5px; padding:5px; }
+  #multiplayer-panel .drift-shop .drift-art { width:50px; height:40px; }
+}
+@media (max-height:540px) {
+  .drift-tabs { padding:3px 0; margin-bottom:5px; }
+  #multiplayer-panel .drift-tabs .match-button { min-height:34px; }
+  #multiplayer-panel .drift-shop .run-hull-card .run-hull-plate { flex-basis:64px; }
+}
+@media (min-width:620px) and (max-height:540px) {
+  #multiplayer-panel .drift-shop .match-gear-pickers { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  .drift-shop .drift-item { grid-template-columns:46px minmax(0,1fr) auto; gap:5px; padding:3px; font-size:13px; }
+  #multiplayer-panel .drift-shop .drift-art { width:46px; height:37px; }
+  .drift-shop .drift-item + .drift-item { margin-top:0; }
+  .drift-shop .drift-item small { font-size:11px; }
+  #multiplayer-panel .drift-shop .drift-item .match-button { padding:4px; min-height:36px; font-size:13px; }
+}
+
+/* The wreck frames the briefing and the return to the hangar. */
+.drift-entry,.drift-scene {
+  background:linear-gradient(90deg,#021125ea,#02112555),url('../art/dock/arenas/mourning-carrier.webp') center/cover;
+  color:#e7f2ff; border:1px solid #547195; border-left:3px solid var(--sx-gold);
+}
+.drift-entry { display:flex; flex-wrap:wrap; gap:5px 16px; width:100%; align-items:center; justify-content:space-between; margin-top:14px; padding:13px; font:500 17px var(--ui-text-font); cursor:pointer; }
+.drift-entry strong,.drift-scene strong { font:400 18px var(--pixel-font); color:var(--sx-gold); }
+.drift-entry:hover,.drift-entry:focus-visible { border-color:var(--sx-gold); }
+.drift-brief { display:grid; grid-template-columns:45% 1fr; border:1px solid #354b68; background:#051024; }
+.drift-scene { display:grid; position:relative; isolation:isolate; align-items:end; min-height:235px; border:0; background-image:linear-gradient(0deg,#030c1f 0%,transparent 55%),url('../art/dock/arenas/mourning-carrier.webp'); }
+.drift-scene img { position:absolute; width:87%; height:72%; left:6%; top:1%; object-fit:contain; image-rendering:pixelated; filter:drop-shadow(3px 8px 8px #000b); z-index:-1; }
+.drift-scene div { padding:18px; text-shadow:1px 2px 3px #010613; }
+.drift-scene small,.drift-copy aside { font:600 15px var(--ui-text-font); color:#78ecdf; letter-spacing:.06em; }
+.drift-scene strong { display:block; font-size:clamp(18px,2.1vw,30px); margin-top:6px; }
+.drift-copy { padding:18px; align-self:center; font:500 18px/1.26 var(--ui-text-font); color:#c8d8ec; }
+.drift-ledger,.drift-roster div,.drift-mode,.drift-manifest div { display:flex; align-items:center; gap:10px; }
+.drift-ledger { border-bottom:1px solid #2e4566; padding-bottom:8px; margin-bottom:10px; font:400 17px var(--pixel-font); }
+.drift-ledger strong,.drift-manifest b,.drift-roster b { margin-left:auto; color:var(--sx-gold); }
+.drift-guide p { display:flex; gap:10px; margin:9px 0; }
+.drift-guide b { color:#82bada; font:400 13px/1.6 var(--pixel-font); }
+.drift-manifest strong { color:#6de5cc; }
+.drift-manifest div { padding:6px 0; border-bottom:1px solid #203959; }
+.drift-manifest p { margin:10px 0 0; }
+.drift-roster { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr)); gap:6px; margin-block:8px; }
+.drift-roster div { background:#0b1c35; padding:5px 10px; }
+.drift-roster img { width:52px; height:36px; object-fit:contain; image-rendering:pixelated; }
+.drift-roster span { overflow-wrap:anywhere; }
+.drift-mode { margin-top:10px; }
+@media(max-height:520px), (max-width:620px) {
+  .drift-brief { grid-template-columns:37% 1fr; }
+  .drift-copy { padding:8px 11px; font-size:15px; }
+  .drift-guide p { margin:5px 0; gap:6px; }
+  .drift-scene { min-height:155px; }
+  .drift-scene div { padding:9px; }
+  .drift-ledger { font-size:14px; padding-bottom:4px; margin-bottom:4px; }
+  .drift-copy aside,.drift-scene small { font-size:13px; }
+  .drift-entry { margin-top:7px; padding:7px; font-size:14px; }
+  .drift-entry strong { font-size:15px; }
+}
+@media(max-width:570px) { .drift-brief { grid-template-columns:1fr; } }

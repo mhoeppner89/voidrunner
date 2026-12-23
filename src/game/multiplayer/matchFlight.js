@@ -1,15 +1,21 @@
-import { Vector3 } from 'three';
+import { DriftFlight } from './driftFlight.js';
+import { FlightSignals, LocalTurn } from './flightSignals.js';
+import { FlareSalvo } from '../countermeasures.js';
+import { hullExtents } from './matchProjectiles.js';
+import { Vector3, Quaternion } from 'three';
+import { SHIP_MOUNT_ANCHORS } from '../shipMounts.js';
 import { arenaSite } from '../arenaSites.js';
 import { SHIPS } from '../data.js';
 import { FrameBudget } from '../frameBudget.js';
 import { t } from '../i18n.js';
-import { LAUNCHERS, WEAPONS } from '../weapons.js';
+import { LAUNCHERS, WEAPONS, mountedGunEntries } from '../weapons.js';
 import { updateMissileWarning } from '../weaponFlight.js';
 import { ARENA_LIMIT, MATCH_STEP } from './matchTiming.js';
 import { createPilotFitting } from './pilotFitting.js';
 import { matchClock } from './multiplayerView.js';
 
 const EVENT_POSITION = new Vector3();
+const MUZZLE_ROTATION = new Quaternion();
 const BEAM_END = new Vector3();
 
 function factionFor(actor, team) {
@@ -30,6 +36,8 @@ export class MatchFlight {
 
     attach(session) {
         this.session = session;
+        this.turn=new LocalTurn();
+        this.signals=new FlightSignals(session);
         this.center = [...session.save.player.position];
         session.save.player.mode = 'combat';
         session.save.player.transponder = true;
@@ -60,6 +68,9 @@ export class MatchFlight {
         if (exitedJump) session.finishDeployment();
         this.me = me;
         this.updateLocalPilot(me);
+        this.signals.update(snapshot.box,snapshot.tick);
+        if (controller.state.sector) (this.signals.drift ??= new DriftFlight(session)).update(controller,snapshot.tick,me);
+        if(me && this.fittingLife===me.life)this.turn.reconcile(me,session.playerStats(),time);
         const oldShips = new Map(session.ships.map(ship => [ship.id, ship]));
         session.ships = snapshot.actors.filter(actor => actor.id !== controller.localId && !(actor.deployTicks > 0)).map(actor => {
             const previous = oldShips.get(actor.id);
@@ -98,6 +109,9 @@ export class MatchFlight {
             if (fitting) {
                 Object.assign(player, fitting.player);
                 this.fittingLife = me.life;
+                this.guns = mountedGunEntries(player);
+                this.predicted = undefined;
+                this.nextCue = 0;
                 session._statsDirty = true;
                 session.ui.setCockpitShip(me.shipId);
             }
@@ -107,7 +121,7 @@ export class MatchFlight {
         const lastPosition = player.position;
         const lastRotation = player.rotation;
         Object.assign(player, {
-            position: me.position, rotation: me.rotation, velocity: me.velocity, angularVelocity: me.angularVelocity,
+            position: me.position, rotation: [...me.rotation], countermeasureCooldown:me.cm??0, velocity: me.velocity, angularVelocity: me.angularVelocity,
             throttle: me.throttle, hull: me.hull, shield: me.shield, energy: me.energy,
             missiles: me.missiles, currentTargetId: me.targetId ?? undefined,
             credits: this.controller.localPilot()?.credits ?? 0, mode: 'combat',
@@ -176,15 +190,26 @@ export class MatchFlight {
         session.lastFrame = now;
         const modal = session.ui.isModalOpen;
         session.input.setGamepadBlocked(modal || session.ui.controller?.blocksFlight || !this.me);
-        const actions = session.input.getActions();
+        const actions = session.input.getActions(false, true);
         if (actions.pause || (!modal && this.me && (actions.shipMenu || actions.map || actions.controllerDisconnected)))
             this.controller.flightMenu();
         const flying = this.controller.live && this.me && !(this.me.deployTicks > 0)
             && !session.ui.isModalOpen && document.hasFocus();
-        if (flying) session.ui.updateCockpitKit(dt, actions);
+        if (flying) {
+            session.ui.updateCockpitKit(dt, actions);
+            if(actions.autopilot && this.signals.drift)this.signals.drift.press(this.controller);
+            else if(actions.autopilot && this.me.team){
+                this.controller.radio();
+                this.signals.request=0;
+            }
+            if(this.signals.box?.carrier===this.me.id)actions.afterburner=false;
+            actions.flightAssist=session.save.settings.flightAssist;
+            this.turn.draw(session.save.player,session.playerStats(),actions,now,dt);
+        }
         if (this.me?.deployTicks > 0) this.pendingActions = {};
         else if (this.controller.live && this.me) this.sendInput(flying ? actions : {}, session.save.settings, now);
         if (this.matchTick < 0) return;
+        this.fan?.advance(dt);
         this.updateAudio(dt);
         // Render between the two latest host snapshots. Local input continues
         // at frame cadence and edges are sent as soon as they're sampled.
@@ -202,6 +227,7 @@ export class MatchFlight {
             if (renderDt !== null) session.syncRender(renderDt, now);
             if (mode === 'auto') budget.observe(now, performance.now() - workStart, renderDt !== null, touch);
         }
+        this.signals.display(this.me,!session.ui.isModalOpen && !this.me?.deployTicks && !!this.me);
         session.lastRenderRevision = revision;
     }
 
@@ -211,14 +237,34 @@ export class MatchFlight {
         for (const key of ['throttleSet', 'weaponSelect', 'weaponCycle', 'launcherCycle', 'missile']) {
             if (actions[key] !== undefined && actions[key] !== false && (key === 'throttleSet' || actions[key])) edges[key] = actions[key];
         }
-        if (now < this.nextInputAt && Object.keys(edges).length === 0) return;
+        const trigger=!!actions.fire!==!!this.firing;
+        this.firing=!!actions.fire;
+        const immediate=trigger || Object.keys(edges).length>0;
+        if(now<this.nextInputAt && !immediate)return;
+        // Only anticipate the first muzzle flash. Fire rate, rounds, hits and
+        // energy come from the host. A matching echo still paints the beam.
+        if (trigger && this.firing && now >= this.nextCue && !edges.weaponSelect && !edges.weaponCycle) {
+            const gun = this.guns?.find(g => g.weaponId === this.me.weaponId);
+            const player = this.session.save.player;
+            const anchor = SHIP_MOUNT_ANCHORS[player.shipId]?.guns[gun?.index];
+            if (anchor && this.me.energy >= gun.weapon.energyCost) {
+                const muzzle = EVENT_POSITION.fromArray(anchor).multiplyScalar(this.me.scale ?? 1)
+                    .applyQuaternion(MUZZLE_ROTATION.fromArray(player.rotation)).add(BEAM_END.fromArray(player.position));
+                this.session.renderer.spawnMuzzleFlash(muzzle.x, muzzle.y, muzzle.z);
+                this.session.audio.play(gun.weapon.audioKey ?? (gun.weapon.kind === 'beam' ? 'beam' : 'laser'), .75);
+                this.nextCue = now + gun.weapon.cooldown * 1000;
+                this.predicted = { mount:gun.mount.id, until:now + 220 };
+            }
+        }
         this.nextInputAt = now + 1000 / 30;
         this.pendingActions = {};
-        this.controller.sendInput({
+        const packet={
             life: this.me.life, sequence: this.sequence++, ...edges,
             pitch: actions.pitch, yaw: actions.yaw, roll: actions.roll, throttleDelta: actions.throttleDelta,
             fire: actions.fire, afterburner: actions.afterburner, flightAssist: settings.flightAssist, aimAssist: settings.aimAssist,
-        }, Object.keys(edges).length > 0);
+        };
+        this.turn?.sent(packet,now);
+        this.controller.sendInput(packet,immediate);
     }
 
     updateAudio(dt) {
@@ -242,11 +288,16 @@ export class MatchFlight {
         const session = this.session;
         if (!session) return;
         for (const event of events) {
-            if (!event.position) continue;
+            if(!event.position){this.signals.receive(event,this.controller);continue;}
             const [x, y, z] = event.position;
             const own = event.ownerId === this.controller.localId;
             const weapon = WEAPONS[event.weaponId] ?? LAUNCHERS[event.weaponId];
-            if (event.type === 'death') {
+            if(event.type==='flare'){
+                const fan=this.fan??=new FlareSalvo();
+                fan.fire(event);
+                session.renderer.showFlareSalvo(fan);
+                if(own)session.audio.playCockpit?.('flare-dispense');
+            }else if (event.type === 'death') {
                 const local = event.targetId === this.controller.localId;
                 const victim = local ? this.me : session.ships.find(ship => ship.id === event.targetId);
                 const pilot = this.controller.state.players.find(entry => entry.id === event.targetId);
@@ -259,21 +310,46 @@ export class MatchFlight {
                 const explosion = session.renderer.spawnExplosion(ship.position, !own, 1.35, ship.velocity);
                 explosion.followObject = session.renderer.spawnPilotWreck(ship, 1.35);
                 session.playWorldSound('explosion', 1, x, y, z);
+                session.cockpitFlash('blast',event.position,1.35);
+                if(local)this.controller.lossAt=performance.now();
                 if (own && event.points) session.setOwnMonitorStatus(t('+{points} POINTS', { points: event.points }), 2400);
             } else if (event.type === 'beam' || event.type === 'shot') {
                 if (event.type === 'beam' && event.end) {
                     session.renderer.showCombatBeam(`${event.ownerId}:${event.mountId}`, EVENT_POSITION.set(x, y, z),
                         BEAM_END.fromArray(event.end), own ? 0x7cffff : 0xff7050, own ? session.save.player : undefined);
                 }
+                if (own && WEAPONS[event.weaponId]) {
+                    const now = performance.now();
+                    this.nextCue = now + weapon.cooldown * 1000;
+                    if (this.predicted?.mount === event.mountId && now <= this.predicted.until) {
+                        this.predicted = undefined;
+                        continue;
+                    }
+                }
                 session.renderer.spawnMuzzleFlash(x, y, z);
                 const sound = weapon?.audioKey ?? (event.type === 'beam' ? 'beam' : LAUNCHERS[event.weaponId] ? 'missile' : 'laser');
                 if (own) session.audio.play(sound, .75);
                 else session.playWorldSound(sound, .7, x, y, z);
             } else if (event.type === 'impact') {
-                session.renderer.spawnImpact(event.position, 0xffc36a, Boolean(LAUNCHERS[event.weaponId]));
+                if(!session.ships.some(s=>s.id===event.targetId) && event.targetId!==this.controller.localId)
+                    session.renderer.spawnImpact(event.position, 0xffc36a, Boolean(LAUNCHERS[event.weaponId]));
             } else if (event.type === 'hit' && event.targetId === this.controller.localId) {
+                if(event.hull)session.cockpitHullHit(event.hull,event.position);
+                if(event.shield)session.cockpitFlash('shield',event.position,event.shield);
+                if(event.disrupted)session.setOwnMonitorStatus(t('WEAPONS DISRUPTED'),1500);
                 session.kickCamera((event.shield + event.hull - 6) / 34);
                 session.audio.play(event.hull > 0 ? 'hit' : 'shield', .8);
+            }else if(event.type==='hit'){
+                const victim=session.ships.find(a=>a.id===event.targetId);
+                const origin=own?session.save.player.position:session.ships.find(a=>a.id===event.ownerId)?.position;
+                if(victim && weapon)session.renderer.weaponImpact(victim,hullExtents(victim),event.position,origin,weapon,weapon.tint??0xffbd63,!!LAUNCHERS[event.weaponId]);
+                const now=session.save.world.time;
+                if(own && now>=(session.nextHitTick??0)){
+                    session.hitTick=event.hull?'hull':'shield';
+                    session.hitTickUntil=now+.12;
+                    session.nextHitTick=now+.24;
+                    session.audio.playCockpit?.(event.hull?'confirmHull':'confirmShield');
+                }
             }
         }
     }
@@ -283,6 +359,16 @@ export class MatchFlight {
         const site = arenaSite(controller.state.settings.siteId);
         const player = session.save.player;
         model.multiplayer = true;
+        const team=controller.localPilot()?.team;
+        const box=this.signals.box;
+        if(this.signals.drift)this.signals.drift.hud(model,matchClock(controller.remainingSeconds));
+        else if(team){
+            model.wingCall=t(this.signals.request>session.save.world.time?'COVERING':player.currentTargetId?'MARK':'ON ME');
+            const totals=controller.state.standings.teams;
+            const score=team=>box?.scores[team]??totals.find(a=>a.id===team)?.score??0;
+            const ours=score(team),theirs=score(team==='red'?'blue':'red');
+            model.ownMonitorStatus ||= (box ? t('BOX') : matchClock(controller.remainingSeconds))+' · '+ours+' / '+theirs;
+        }
         model.zone = t(site.name);
         model.navName = t(site.name);
         model.navDistance = 0;
@@ -293,7 +379,7 @@ export class MatchFlight {
             const target = session.ships.find(ship => ship.id === player.currentTargetId);
             if (target) {
                 model.target.subtitle = SHIPS[target.shipId]?.name ?? '';
-                model.target.readout = target.team ? t(target.team === 'red' ? 'Red team' : 'Blue team').toUpperCase() : t('OPPONENT');
+                model.target.readout = this.signals.drift ? t(target.team==='talons'?'Red Talons':target.team==='crew'?'Crew':'Rival') : target.team ? t(target.team === 'red' ? 'Red team' : 'Blue team').toUpperCase() : t('OPPONENT');
             }
         }
         const distance = Math.hypot(...player.position.map((value, index) => value - this.center[index]));

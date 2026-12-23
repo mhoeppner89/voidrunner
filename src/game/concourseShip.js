@@ -1,3 +1,4 @@
+import {finishHull} from './flightArt.js';
 import {stabilizeMaterialNormals as stabilizeConcourseNormals} from './materialNormals.js';
 import {SPACE_EXPOSURE,createSpaceEnvironment} from './spaceLighting.js';
 import * as THREE from 'three';
@@ -223,7 +224,7 @@ export class ConcourseShip {
    this.modelBounds=new THREE.Box3().setFromObject(assembly);this.glows=[];
    model.traverse(o=>{if(!o.isMesh)return;o.castShadow=true;o.receiveShadow=true;
     for(const m of Array.isArray(o.material)?o.material:[o.material]){
-     if(m.roughness!==undefined)m.roughness=Math.max(.4,m.roughness);stabilizeConcourseNormals(m);
+     if(m.roughness!==undefined)m.roughness=Math.max(.4,m.roughness);finishHull(m);
      for(const value of Object.values(m))if(value?.isTexture){value.magFilter=THREE.NearestFilter;value.minFilter=THREE.LinearMipmapLinearFilter;value.anisotropy=2;}
     }});
    // Exhaust belongs to the authored engine sockets, so it rotates with the hull.

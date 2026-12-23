@@ -2,7 +2,7 @@
 // and any future code-split modules enter this cache when the app requests
 // them, instead of blocking the first service-worker install on every asset
 // in the game.
-const CACHE = 'voidrunner-v815-course-gates';
+const CACHE = 'voidrunner-v820-menu-art';
 
 // Static title imports and the first room for an offline return. Flight code
 // and optional models enter the release cache when a session requests them.
@@ -23,6 +23,7 @@ const CORE_ASSETS = [
   './src/game/multiplayer/nativeLink.js',
   './src/style.css',
   './src/station-ui.css',
+  './src/drift-shop.css',
   './src/main.js',
   './src/game/multiplayer/matchHostWorker.js',
   './src/game/modelDelivery.js',

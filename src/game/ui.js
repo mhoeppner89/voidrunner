@@ -1305,7 +1305,7 @@ const radarWarpFraction = (fraction, combat, scan, scanDisplay = 0.7, combatDisp
     return scanDisplay + (fraction - scan) * ((1 - scanDisplay) / (1 - scan));
 };
 
-const GAME_VERSION = '0.8.2ub';
+const GAME_VERSION = '0.8.2ug';
 const shipRoleLabel = role => ({allrounder:'All-rounder',industrial:'Industrial freighter',interceptor:'Interceptor',fighter:'Fighter',bomber:'Bomber',transport:'Transport'}[role] ?? role);
 // Local art review flags. `dev-dock` opens any concourse directly and
 // `dev-ship` selects the initial hull, so visual checks do not require a
@@ -6164,10 +6164,10 @@ export class GameUI {
         const card = this.el('#hyperdrive-card');
         if (card) {
             setHudAttribute(card, 'data-hyperdrive-ready', !model.raceControl && model.hyperdriveReady ? 'true' : 'false');
-            const driveDisabled = Boolean(model.raceControl || model.multiplayer);
+            const driveDisabled = Boolean(model.raceControl || (model.multiplayer && !model.wingCall));
             if (card.disabled !== driveDisabled) card.disabled = driveDisabled;
-            setText('#hyperdrive-card b', model.raceControl ? t(model.raceControl) : model.multiplayer ? t('JUMP OFF') : 'HYPERDRIVE');
-            setHudAttribute(card, 'aria-label', model.raceControl ? t(model.raceControl) : model.multiplayer ? t('Hyperdrive disabled') : t('Hyperdrive: engage jump to nav point'));
+            setText('#hyperdrive-card b', model.raceControl ? t(model.raceControl) : model.multiplayer ? model.wingCall??t('JUMP OFF') : 'HYPERDRIVE');
+            setHudAttribute(card, 'aria-label', model.raceControl ? t(model.raceControl) : model.multiplayer ? model.wingCall??t('Hyperdrive disabled') : t('Hyperdrive: engage jump to nav point'));
         }
         // The own monitor shows the latest recorder entry or an active warning.
         const renderTicker = (selector, entry) => {

@@ -1,6 +1,8 @@
 # Wild Wild Space
 
-A browser spaceflight game with career missions, equipment loot, Arena Run and spectator battles. The current release is **0.8.2ub**. On the galaxy chart, select a dated report to plot a course. On touchscreens, tap the right monitor to cycle targets or hold for the nearest hostile. Open the flight deck to inspect your ship, check the route or change fire groups. In Spectator, select a unit label to edit that ship in place.
+A browser spaceflight game with career missions, equipment loot, Arena Run and spectator battles. The current release is **0.8.2ug**. On the galaxy chart, select a dated report to plot a course. On touchscreens, tap the right monitor to cycle targets or hold for the nearest hostile. Open the flight deck to inspect your ship, check the route or change fire groups. In Spectator, select a unit label to edit that ship in place.
+
+Flight, hangar views and menu portraits share the same stepped hull lighting. Arena and multiplayer previews show each battleground with its in-flight shading. Cloud bands follow the weather on inhabited worlds. Look for the moving bars outside projected gates and the chequered line at the end of a race.
 
 At Helix, Azure and Rookhaven, check the bar for personal calls. Some callers leave things out until you ask. On the board, look for the story title in gold. A lead in flight can open another choice later. Visit the bar again to find out what happened.
 
@@ -59,6 +61,8 @@ Phone flight uses the on-screen joystick; older tilt-steering preferences migrat
 In flight, choose how much loose cargo to jettison from the equipment and cargo monitor, or select a cargo-held item to drop it. The resulting container remains in space and can be recovered after the ship has moved clear.
 
 Mission boards offer local and inter-system contracts. During the tutorial's gate repairs, inaccessible offers remain hidden until the gate opens.
+
+In flight, equipment crates pulse in the colour of the best item still inside. Green means Uncommon, blue Rare and purple Epic. A double orange pulse marks Legendary gear. Ordinary drops stay unlit.
 
 Equipment improves its primary performance with technology tier and rarity. Gear above the hull tier draws up to 6% of the bare reactor output per excess tier and installed item; the equipment screen shows the regeneration load. Exceptional equipment is less common in wrecks, while stations may stock one-off colored items that rotate after 30 minutes of simulation time and cost substantially more than common gear. Shipyard prices reflect combat strength, cargo space, drone capacity and strike roles. Multiplayer hull prices reflect the strength of the stock combat fit.
 
@@ -186,9 +190,19 @@ It serves on port 4192 (`npm run serve -- 4300` picks another). Avoid plain `pyt
 
 Open `http://127.0.0.1:4192/game.html`. Spectator mode: `game.html?mode=observer`.
 
+### The Drift
+
+Open **Multiplayer → The Drift** for a ten-minute salvage raid in the Mourning Line. Choose **Fly solo** to race Latch, or **Host raid** for up to four pilots. Guests use the normal multiplayer join screen. **Rivals** can fight over salvage. Switch to **Crew** to fly together with friendly fire off. Each pilot keeps their own haul.
+
+Fly within 50 km of salvage to collect it. The hold keeps the four most valuable items. Red Talons guard the wreck. A destroyed ship spills its haul and fitted upgrades. Use the flight menu to check the manifest while the raid continues.
+
+Within 260 km of a blue gate, press **J** or tap **POWER**. Only one gate can charge at a time. The amber signal draws attention for 25 seconds. Spend a reactor core worth 450 cr to cut 15 seconds. Anyone can fly through the green ring in either direction for the next 20 seconds. A final gate opens for the last 45 seconds. The host must keep the room open until everyone is out.
+
+Your hangar lives on this device, separate from Career and Arena. Sell cargo, fit recovered equipment or buy a ship. Only the Hestia hull is insured. Destruction, abandoning a raid and missing the last gate cost you your deployed ship, fitted upgrades and unbanked cargo. Stored gear stays safe. The host decides recoveries and exits. As in other local modes, play with people you trust. There is no account service to verify local inventory.
+
 ### LAN multiplayer
 
-Connect everyone to the same Wi-Fi. Choose **Multiplayer → Host room** and keep the host's game in the foreground during the match. The host taps the arena picture to choose a battleground. Tap the mode or timer to change it. Team deathmatch also offers friendly fire. Tap a bot’s name below the roster to add it, then use its row to change difficulty or team. Hyperdrive is disabled.
+Connect everyone to the same Wi-Fi. Choose **Multiplayer → Host room** and keep the host's game in the foreground during the match. The host taps the arena picture to choose a battleground. Tap the mode to cycle between Free-for-all, Team deathmatch and Black Box. Both team modes offer friendly fire. Deathmatches last five or ten minutes. Tap a bot’s name below the roster to add it, then use its row to change difficulty or team. Hyperdrive is disabled.
 
 An app host can play with up to three guests in any mix of apps and browsers. Guests with the app use **Multiplayer → Find rooms**. For each browser guest, follow these steps.
 
@@ -202,7 +216,11 @@ Each pilot opens **Choose loadout**, picks a Tier 1 ship, and can swap the first
 
 For a private round, choose **Multiplayer → Play vs bots → Start round** and confirm your loadout. Choose Novice, Veteran, or Ace for each bot. A solo free-for-all needs one opponent. For 2v2, choose **Fill teams with bots**. Brick moves from Hestia to Tyr to Bellona and buys defensive gear. Latch moves from Balor to Freya to Victoria, favoring reactor and weapon upgrades. Wisp moves from Loki to Mercury to Artemis, favoring speed and precision. Bots earn the same death payout, buy gear for their current hull, and save for their next hull. Rematches reset upgrades and keep the bot roster and difficulty.
 
-Browsers can also host other browsers. On the static site, open **Invite with codes → Create invite code** and use the same exchange. Free-for-all takes two to four pilots. Team deathmatch requires two pilots on each team.
+Browsers can also host other browsers. On the static site, open **Invite with codes → Create invite code** and use the same exchange. Free-for-all takes two to four pilots. The two team modes require two pilots on each side.
+
+**Black Box** ends when a team makes three deliveries. Shoot the case, fly close to the loose recorder to scoop it up, then fly through the projected gate in your team's colour. Carrying the recorder disables boost. If the carrier dies, either team can recover it. The cockpit points you to the case, the carrier or your extraction gate.
+
+In 2v2, press **J** or tap the control above the radar. Mark a selected enemy, call for help with no target or answer a wingmate’s request for cover. The cockpit shows your team’s score first. Press **Esc** or tap pause for the team totals, assists and saves. The match continues while the scoreboard is open.
 
 To join with a four-digit room code or a clickable room link, run the optional helper on a computer on the network:
 
@@ -213,7 +231,9 @@ npm run host:multiplayer
 
 Open the printed Wi-Fi address on every device. The host's lobby shows a four-digit room code; guests choose **Multiplayer → Join** and type it, or open the room link. The helper serves the game and exchanges connection details. The device that selected **Host room** runs the match. Both setup flows use direct WebRTC connections for the fight. Use a Wi-Fi network that lets connected devices reach each other. To serve the helper over HTTPS, supply `TLS_CERT` and `TLS_KEY` or run it behind a same-origin HTTPS reverse proxy.
 
-Every pilot starts in a chosen Tier 1 hull with its stock loadout. Death pays 1,000 credits and opens the refit shop. Credits, purchased ships, and equipment carry between lives for the round. The shop shows stock gear for your equipped hull's tier. Points already earned carry through refits. The shop previews how a purchase will change your next kill's score. Press **Esc** or tap the pause button to open the scoreboard while the round continues.
+With the helper, guests can also scan the room QR code. Use Share where the browser supports it. If a guest loses the connection during play, autopilot can take over for up to 60 seconds. Keep the same game open. Helper guests try to reconnect automatically. App guests can find the room again. For manual codes, the host opens the scoreboard to create another invitation. The host must stay connected.
+
+Combat losses pay 1,000 credits. Crashing without recent enemy damage earns nothing. The refit screen shows the cause of the loss, affordable equipment suggestions and the full workshop. You can relaunch immediately. Purchases, credits and combat points last for the round. Choose **Same ships, rematch** to fly again with the original loadouts once everyone agrees.
 
 Start a new career to play the rebuilt family prologue: trade and flight lessons, a mining contract, Paul’s rescue and repair-drone lesson, carrier-hangar stealth, then local free play and the black-box mission. The jump gate reopens after the Cairn reunion; Mara’s call keeps the existing 50k ship/equipment/half-cash value threshold. The cruiser rescue draws three groups of three pirates. Bring Paul along with Rin to the recorder and you face three groups of four. With Rin alone you face the original five.
 

@@ -47,6 +47,8 @@ export function acceptPilotInput(input, packet, step) {
     };
 
     const edges = input.edges;
+    // A down/up pair can reach the same host step. Keep the first shot.
+    if(packet.fire===true)edges.fire=true;
     if (Number.isFinite(packet.throttleSet)) edges.throttleSet = boundedNumber(packet.throttleSet, 0, 1);
     if (Number.isInteger(packet.weaponSelect) && weaponForSlot(packet.weaponSelect))
         edges.weaponSelect = packet.weaponSelect;
