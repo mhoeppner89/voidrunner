@@ -75,6 +75,10 @@ assert.deepEqual(loadSettingsPreferences(), { ...firstRunSettings, quality: 'hig
 assert.equal(defaultSettings().easyMode, false);
 assert.equal(defaultSettings().steering, 'stick');
 saveSettingsPreferences({...firstRunSettings,steering:'tilt'});
+for (const [aimAssist, expected] of [[true,'standard'],[false,'off'],['off','off'],['enhanced','enhanced'],['standard','standard']]) {
+    const save = hydrateSave({version:SAVE_VERSION,player:canonicalPlayer(),world:{seed:1190},settings:{aimAssist}});
+    assert.equal(save.settings.aimAssist, expected);
+}
 assert.equal(loadSettingsPreferences().steering,'stick','legacy global tilt settings migrate to the joystick');
 assert.equal(hydrateSave({version:SAVE_VERSION,player:canonicalPlayer(),world:{seed:1190},settings:{steering:'tilt'}}).settings.steering,'stick','legacy career tilt settings migrate to the joystick');
 

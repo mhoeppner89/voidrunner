@@ -61,7 +61,7 @@
 .drift-entry:hover,.drift-entry:focus-visible { border-color:var(--sx-gold); }
 .drift-brief { display:grid; grid-template-columns:45% 1fr; border:1px solid #354b68; background:#051024; }
 .drift-scene { display:grid; position:relative; isolation:isolate; align-items:end; min-height:235px; border:0; background-image:linear-gradient(0deg,#030c1f 0%,transparent 55%),url('../art/dock/arenas/mourning-carrier.webp'); }
-.drift-scene img { position:absolute; width:87%; height:72%; left:6%; top:1%; object-fit:contain; image-rendering:pixelated; filter:drop-shadow(3px 8px 8px #000b); z-index:-1; }
+.drift-scene .match-ship { position:absolute; width:87%; height:72%; left:6%; top:1%; object-fit:contain; image-rendering:pixelated; filter:drop-shadow(3px 8px 8px #000b); z-index:-1; }
 .drift-scene div { padding:18px; text-shadow:1px 2px 3px #010613; }
 .drift-scene small,.drift-copy aside { font:600 15px var(--ui-text-font); color:#78ecdf; letter-spacing:.06em; }
 .drift-scene strong { display:block; font-size:clamp(18px,2.1vw,30px); margin-top:6px; }
@@ -76,7 +76,7 @@
 .drift-manifest p { margin:10px 0 0; }
 .drift-roster { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr)); gap:6px; margin-block:8px; }
 .drift-roster div { background:#0b1c35; padding:5px 10px; }
-.drift-roster img { width:52px; height:36px; object-fit:contain; image-rendering:pixelated; }
+.drift-roster .match-ship { width:52px; height:36px; object-fit:contain; image-rendering:pixelated; }
 .drift-roster span { overflow-wrap:anywhere; }
 .drift-mode { margin-top:10px; }
 @media(max-height:520px), (max-width:620px) {

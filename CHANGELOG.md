@@ -1,3 +1,19 @@
+## 0.8.2uj — Touch aim assistance
+
+- Choose Off, Standard or Enhanced in Options → Flight. Enhanced is the default for new touchscreen pilots. Existing preferences carry over.
+- Enhanced steadies fine joystick movements near a selected enemy and eases off when you turn away. Only visible AI opponents get extra projectile correction. The multiplayer host enforces that limit.
+
+## 0.8.2ui — Multiplayer hull paint
+
+- Choose a free finish before a match or Drift raid. Drag the model to inspect five palettes and four patterns, or restore the original paint.
+- The roster and victory screen show each pilot’s finish. It stays with the pilot through ship changes, reconnects and rematches. Red and blue running lights identify teams in flight.
+
+## 0.8.2uh — Multiplayer lobby and results
+
+- Ready up directly in your row or tap again to withdraw. The lobby shows who is still choosing a ship and when the host can launch.
+- Check team totals, your own row and rematch votes on the results screen. A pilot leaving no longer stalls a unanimous rematch if enough pilots remain.
+- Enter joins a room from the keyboard. Pasted room links now work for automatic reconnection.
+
 ## 0.8.2ug — Menu previews
 
 - Refreshed all 20 ship portraits and 25 Arena views from the updated showroom and flight renderer. Arena, Spectator, multiplayer, the Drift and career menus use these small images without starting another 3D view.

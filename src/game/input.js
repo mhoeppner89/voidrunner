@@ -107,6 +107,7 @@ export class InputManager {
         this.keys.clear();
         this.pressed.clear();
         this.touchHeld.clear();
+        this.touchFire = this.touchSteering = false;
         this.touchEdges.clear();
         this.throttleSet = undefined;
         this.activeThrottlePointer = undefined;
@@ -363,7 +364,10 @@ export class InputManager {
                     },360);
                 } else if (HOLD_ACTIONS.has(action)) {
                     this.touchHeld.add(action);
-                    if (action === 'fire') this.touchEdges.add(action);
+                    if (action === 'fire') {
+                        this.touchFire = event.pointerType === 'touch' || event.pointerType === 'pen';
+                        this.touchEdges.add(action);
+                    }
                 }
                 else {
                     this.touchEdges.add(action);
@@ -399,6 +403,7 @@ export class InputManager {
             let stickPointer;
             const centerStick = () => {
                 stickPointer = undefined;
+                this.touchSteering = false;
                 this.joystickX = 0;
                 this.joystickY = 0;
                 knob.style.left = '50%';
@@ -430,6 +435,7 @@ export class InputManager {
                 if (stickPointer !== undefined) return;
                 event.preventDefault();
                 stickPointer = event.pointerId;
+                this.touchSteering = event.pointerType === 'touch' || event.pointerType === 'pen';
                 origin = stick.dataset.origin === 'touch' ? [event.clientX, event.clientY] : undefined;
                 stick.setPointerCapture(event.pointerId);
                 moveStick(event);
@@ -573,6 +579,8 @@ export class InputManager {
         const throttleSet = this.throttleSet;
         this.throttleSet = undefined;
         return {
+            touchAim: tiltValid || Boolean(!pitchKeyboard && !yawKeyboard && !gamepad.pitch && !gamepad.yaw &&
+                (this.touchSteering || this.touchFire && (this.touchHeld.has('fire') || fireTouch))),
             pitch: clamp(tiltValid ? tilt.pitch : pitch, -1, 1),
             yaw: clamp(tiltValid ? tilt.yaw : yaw, -1, 1),
             roll: clamp((this.touchHeld.has('roll-right') ? 1 : 0) - (this.touchHeld.has('roll-left') ? 1 : 0) || rollKeyboard || gamepad.roll || 0, -1, 1),

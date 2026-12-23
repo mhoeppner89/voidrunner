@@ -307,3 +307,28 @@ test('round timing, departures and rematch reset are host-owned and scoped to th
     assert.ok(match.snapshot().players.every(pilot => !pilot.connected));
     assert.equal(match.addPlayer('late').code, 'lobby-closed');
 });
+
+test('all multiplayer finishes are cosmetic, bounded and stable across rematches', async () => {
+    const { matchPaint } = await import('../../src/game/multiplayer/matchPaint.js');
+    const { normalizePaintDesign } = await import('../../src/game/paintDesign.js');
+    const match = twoPilotMatch();
+    const points = match.snapshot().players[1].pointsPerKill;
+    match.confirmStarter(GUEST);
+    for (let paint = 0; paint <= 20; paint++) {
+        assert.ok(match.selectPaint(GUEST, paint).ok);
+        const pilot = match.snapshot().players[1];
+        assert.equal(pilot.paint, paint);
+        assert.equal(pilot.pointsPerKill, points);
+        assert.ok(pilot.starterReady);
+        if (paint) for (const hull of Object.values(SHIPS).filter(p => !p.npcOnly))
+            assert.ok(normalizePaintDesign(matchPaint(paint), hull.id), hull.id);
+    }
+    for (const invalid of [-1, 21, 1.5, '8', {}, null])
+        assert.equal(match.selectPaint(GUEST, invalid).ok, false);
+    assert.ok(match.selectStarter(GUEST, 'scrapper').ok);
+    assert.ok(startWithConfirmedLoadouts(match).ok);
+    assert.equal(match.selectPaint(GUEST, 0).ok, false);
+    match.finish('time');
+    assert.ok(match.returnToLobby(HOST).ok);
+    assert.deepEqual(match.snapshot().players.map(p => p.paint), [0, 20]);
+});

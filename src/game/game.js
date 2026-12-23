@@ -119,7 +119,8 @@ import { hashString, hashUnsignedDecimal, mulberrySample, clamp, damp, formatCre
 import { EntityStore } from './entityStore.js';
 import {spawnCover,advanceCover,retireWreck,bumpCover,queueCapitalSections,advanceCapitalSections,WRECK_IMPACT} from './wreckCover.js';
 import { NPC_FIGHTER_SCALE, SpaceRenderer, npcShipScaleForVariant } from './render.js';
-import { saveGame } from './save.js';
+import { PrecisionAim } from './precisionAim.js';
+import { aimAssistMode, saveGame } from './save.js';
 import { beginSortie, finishSortie, markSortieDocked, recordSortieCredit, recordSortieEncounter, recordSortieUpgrade } from './careerMetrics.js';
 import { getQuest, setFlag, setStep, startQuest } from './quests.js';
 import { advanceTutorialCampaign, getTutorialQuest, isTutorialActive, skipTutorialCampaign, tutorialCampaignSummary, tutorialLaunchBlock, tutorialContentUnlocked, tutorialPeople, isTutorialGuided, tutorialGateOpen, TUTORIAL_FLIGHT_LESSONS, TUTORIAL_REQUIRED_SUPPLIES, TUTORIAL_MINING_CONTRACT_ID } from './tutorialCampaign.js';
@@ -127,7 +128,7 @@ import { TutorialRuntimeMethods, SURVEY_JUMP_MIN_DISTANCE } from './tutorialRunt
 import { TRAVEL_RADIO } from './tutorialRadio.js';
 import { playerStrengthValue } from './playerStrength.js';
 import { getEffectiveShipStats, dockServiceQuote, repaintCost } from './shipStats.js';
-import { WEAPON_DAMAGE_SCALE, weaponAssistCone, weaponRange, weaponShotDamage, ammoCapacity, AMMO_CAPACITY, clearLauncherMagazines, fillLauncherMagazines, launcherMagazineEntries, normalizeLauncherMagazines, syncLauncherMissileTotal, WEAPON_ORDER, WEAPONS, LAUNCHERS, weaponForSlot, weaponForOutfit, launcherForOutfit, weaponIdForOutfit, weaponOwned } from './weapons.js';
+import { WEAPON_DAMAGE_SCALE, projectileConvergence, weaponAssistCone, weaponRange, weaponShotDamage, ammoCapacity, AMMO_CAPACITY, clearLauncherMagazines, fillLauncherMagazines, launcherMagazineEntries, normalizeLauncherMagazines, syncLauncherMissileTotal, WEAPON_ORDER, WEAPONS, LAUNCHERS, weaponForSlot, weaponForOutfit, launcherForOutfit, weaponIdForOutfit, weaponOwned } from './weapons.js';
 import { LOADOUT_KEYS, HULL_HARDPOINTS, OUTFIT_ITEMS, OUTFIT_ITEM_IDS, canonicalOutfitId, collapseOutfittingToSingleShip, commitOutfitting, itemFitsMount, loadoutFor, normalizeOutfitting, outfitItem, projectLegacyEquipment, quoteOutfitting, outfittingUsage } from './outfitting.js';
 import { combinedHullIntegrity, normalizeEnergy, refitPools, SHIELD_ENERGY_PER_POINT, passiveShieldRechargeRate, regenerateCombatResources, registerCombatShieldHit, combatShieldRechargeScale, spendEnergy } from './combatResources.js';
 import { commitShipTrade, quoteShipTrade } from './shipTrade.js';
@@ -3109,6 +3110,7 @@ export class GameSession extends FieldCollision {
                 // press entirely. getActions() consumes each edge once.
                 if (this.deathTimer <= 0)
                     this.handleActions(actions);
+                this.precisionAim.update(this, actions, dt);
                 let steps = 0;
                 while (this.simAccumulator >= SIM_STEP && steps < MAX_SIM_STEPS) {
                     this.updateSimulation(SIM_STEP, actions);
@@ -5151,7 +5153,7 @@ export class GameSession extends FieldCollision {
     weaponAimDirection(position, velocity, weapon, target, baseDirection, out, muzzle = position, lockedShip) {
         out.copy(baseDirection);
         const assist = this.playerStats().assistMultiplier ?? 1;
-        if ((!this.save.settings.aimAssist && assist <= 1) || target?.kind !== 'ship')
+        if ((aimAssistMode(this.save.settings.aimAssist) === 'off' && assist <= 1) || target?.kind !== 'ship')
             return out;
         const ship = lockedShip ?? this.ships.find((entry) => entry.id === target.id);
         if (!ship)
@@ -5169,7 +5171,9 @@ export class GameSession extends FieldCollision {
         const time=relativeIntercept(position,aimPoint,velocity,ship.velocity,weapon.speed,predicted);
         if(!Number.isFinite(time)||time>weapon.life)return out;
         const length=predicted.length();predicted.normalize();
-        if(out.angleTo(predicted)<weaponAssistCone(weapon)*assist)out.lerp(predicted,Math.min(.9,.34*assist)).normalize();
+        const correction = projectileConvergence(out.angleTo(predicted), weaponAssistCone(weapon)*assist,
+            assist, this.precisionAim?.projectileTarget === ship.id);
+        if (correction) out.lerp(predicted, correction).normalize();
         // Converge all muzzles on the same assisted line, avoiding parallax.
         out.multiplyScalar(length).add(position).sub(muzzle).normalize();
         return out;
@@ -16735,7 +16739,8 @@ export class GameSession extends FieldCollision {
             this.save.settings[key] = Boolean(value);
             this.input.configureTilt({ [key]: this.save.settings[key] });
         }
-        else if (key === 'flightAssist' || key === 'aimAssist' || key === 'vibration' || key === 'reducedDamageEffects' || key === 'easyMode' || key === 'fullscreenOnStart') {
+        else if (key === 'aimAssist') this.save.settings.aimAssist = aimAssistMode(value);
+        else if (key === 'flightAssist' || key === 'vibration' || key === 'reducedDamageEffects' || key === 'easyMode' || key === 'fullscreenOnStart') {
             this.save.settings[key] = Boolean(value);
             if (key === 'vibration') {
                 this.input.configureGamepad(this.save.settings);
@@ -16861,21 +16866,23 @@ export class GameSession extends FieldCollision {
         }
         return false;
     }
-    // The slowest projectile gun in the active fire group: the lead the pilot must fly.
-    aimGun() {
+    precisionAim = new PrecisionAim();
+    // The HUD leads the slowest projectile. Steering can also use a beam-only group.
+    aimGun(includeBeam = false) {
         const p = this.save.player;
         const fit = p.outfitting?.loadouts?.[p.shipId];
         const mounts = HULL_HARDPOINTS[p.shipId]?.guns;
         if (!fit || !mounts) return;
         const group = this.activeFireGroup();
-        let gun;
+        let gun, beam;
         for (let i = 0; i < mounts.length; i++) {
             if (group !== 'ALL' && (fit.fireGroups?.assignments?.[mounts[i].id] ?? 'A') !== group) continue;
             const weapon = weaponForOutfit(fit.guns[i]);
-            if (weapon && weapon.kind !== 'beam' && (!gun || weapon.speed < gun.speed ||
+            if (weapon?.kind === 'beam') { beam = weapon; continue; }
+            if (weapon && (!gun || weapon.speed < gun.speed ||
                 weapon.speed===gun.speed && weapon.life>gun.life)) gun = weapon;
         }
-        return gun;
+        return gun ?? (includeBeam ? beam : undefined);
     }
     leadSolution() {
         const p = this.save.player;

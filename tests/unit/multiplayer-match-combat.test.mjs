@@ -187,3 +187,17 @@ test('pilots can shoot down a hostile torpedo after breaking its casing shield',
     assert.equal(events.filter(e => e.type === 'impact' && e.targetId === 'p-1').length, 2);
     assert.equal(events.some(e => e.type === 'hit' && e.weaponId === 'torpedo'), false);
 });
+
+test('host restricts enhanced projectile convergence to unobstructed enemy bots', () => {
+    function shot(aimAssist, bot, cover = false, team = 'b') {
+        const a = pilot('a', [0,0,0], {gun:'pulse-cannon'}), b = pilot('b', [4,0,-180], {team});
+        const arena = match([a,b], { isBot: id => bot && id === b.id, terrainHit: cover ? wall(-80) : undefined });
+        arena.step({a: {targetId:'b', fire:true, aimAssist}});
+        return arena.combat.projectiles[0].velocity[0];
+    }
+    const normal = shot(true, false);
+    assert.ok(shot('enhanced', true) > normal);
+    assert.equal(shot('enhanced', false), normal);
+    assert.equal(shot('enhanced', true, true), normal);
+    assert.equal(shot('enhanced', true, false, 'a'), normal);
+});

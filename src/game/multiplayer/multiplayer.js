@@ -1,3 +1,4 @@
+import { loadMatchPaint, saveMatchPaint, validPaint, matchPaint } from './matchPaint.js';
 import { t } from '../i18n.js';
 import { arenaSite } from '../arenaSites.js';
 import { HostLink } from './hostLink.js';
@@ -34,6 +35,7 @@ export class Multiplayer {
         this.view = new MultiplayerView(ui, (action, args) => void this.act(action, args));
         this.screen = '';
         this.name = '';
+        this.paint = loadMatchPaint();
         this.joinCode = '';
         this.reply = '';
         this.remainingSeconds = 0;
@@ -84,6 +86,10 @@ export class Multiplayer {
     }
 
     back() {
+        if (this.paintBay) {
+            this.paintBay = undefined;
+            return this.render();
+        }
         if (this.confirmLeave) {
             this.confirmLeave=false;
             return this.render();
@@ -135,6 +141,25 @@ export class Multiplayer {
             else if (args.key === 'reply') this.reply = args.value;
             return;
         }
+        if (action === 'paint-open' && (this.screen === 'drift' || this.state?.phase === 'lobby')) {
+            const shipId = this.screen === 'drift' || this.state.settings.mode === 'drift'
+                ? this.hangar.shipId : this.localPilot().starterShipId;
+            this.status = '';
+            this.paintBay = { shipId, draft: this.localPilot()?.paint ?? this.paint };
+            return this.render();
+        }
+        if (action === 'paint-select' && this.paintBay) {
+            const paint = Number(args.matchId);
+            if (validPaint(paint)) this.paintBay.draft = paint;
+            return this.render();
+        }
+        if (action === 'paint-apply' && this.paintBay) {
+            this.paint = this.paintBay.draft;
+            saveMatchPaint(this.paint);
+            this.paintBay = undefined;
+            if (this.state?.phase === 'lobby') this.command('paint', { paint: this.paint });
+            return this.render();
+        }
         if (action==='drift') {
             this.openHangar();
             this.screen='drift';
@@ -167,6 +192,8 @@ export class Multiplayer {
             }
             return this.leave();
         }
+        if (action === 'toggle-ready' && this.screen === 'lobby' && this.state.settings.mode !== 'drift')
+            return this.command(this.localPilot().starterReady ? 'unready' : 'confirm-loadout');
         if (action === 'open-loadout' && this.screen === 'lobby') return this.openLoadout();
         if (this.screen === 'loadout') {
             if (action === 'loadout-equipment' || action === 'loadout-hull') {
@@ -328,7 +355,7 @@ export class Multiplayer {
             reason => { if (this.authority === authority) this.hostFailure(reason); },
             new URLSearchParams(location.search).get('multiplayer-test') === '1',
         );
-        authority.send({type:'open', name:this.name, seed:Math.floor(Math.random() * 0x100000000), solo:localOnly, drift});
+        authority.send({type:'open', name:this.name, paint:this.paint, seed:Math.floor(Math.random() * 0x100000000), solo:localOnly, drift});
     }
 
     openRoomLink(link) {
@@ -348,12 +375,15 @@ export class Multiplayer {
         const value = this.joinCode.trim();
         const room = this.roomToken ?? roomCodeFrom(value) ?? roomTokenFromUrl(value);
         if (!room && !value) throw new Error(t('Enter the room code, a room link or an invite code.'));
+        if (!room && /^[0-9\s]+$/.test(value)) throw new Error(t('Room codes have four digits.'));
         const link = this.makeLink('guest');
         this.host = false;
         this.status = t('Connecting to the host…');
         this.render();
         try {
-            if (room) { this.rejoinRoom=room;await link.joinRoom(room); }
+            // Keep pasted links intact so reconnect can parse them again.
+            this.rejoinRoom = room ? this.roomToken ?? value : undefined;
+            if (room) await link.joinRoom(room);
             else {
                 const reply = await link.acceptInvite(value);
                 if (this.link !== link) return;
@@ -370,7 +400,7 @@ export class Multiplayer {
     }
 
     connected(id) {
-        if (!this.host) this.send(id, { type: 'hello', name: this.name, seat:this.seat });
+        if (!this.host) this.send(id, { type: 'hello', name: this.name, paint:this.paint, seat:this.seat });
     }
 
     // Transport IDs change on reconnect. Keep match IDs stable for already
@@ -420,7 +450,7 @@ export class Multiplayer {
                     this.send(slot[0],{type:'assign',id:slot[0],seat:message.seat});
                     this.motionWriter=undefined;
                     this.authority.send({type:'handoff',id:slot[0],round:this.state.round,away:false});
-                }else this.authority.send({type:'join', id, name:message.name});
+                }else this.authority.send({type:'join', id, name:message.name, paint:message.paint});
                 return;
             }
             if (this.seats && this.seats.get(this.pilotId(id))?.peer !== id) return;
@@ -566,6 +596,7 @@ export class Multiplayer {
         const previous = this.state;
         if(previous && state.round!==previous.round && this.flight)this.clearFlight();
         if (state.phase!=='playing') this.confirmLeave=false;
+        if (state.phase !== 'lobby') this.paintBay = undefined;
         this.state = state;
         this.shop = shop;
         if (state.settings.mode==='drift') {
@@ -610,6 +641,7 @@ export class Multiplayer {
     async prepareRound(state) {
         const { starterShipId, starterGear } = this.localPilot();
         const fit = createPilotFitting(starterShipId, starterMultiplayerFit(starterShipId, starterGear));
+        fit.player.shipPaints = { [starterShipId]: matchPaint(this.localPilot().paint) };
         this.motionReader=new MotionReader();
         this.motionWriter=undefined;
         const flight = new MatchFlight(this);
@@ -754,7 +786,7 @@ export class Multiplayer {
         this.authority = undefined;
         if (this.flight) this.clearFlight();
         Object.assign(this, {
-            state: undefined, shop: undefined, host: false, localId: undefined,
+            paintBay: undefined, state: undefined, shop: undefined, host: false, localId: undefined,
             localOnly: false, launchAfterLoadout: false,
             status: '', screen: '', invite: '', reply: '', roomUrl: '', roomCode: '', roomToken: undefined, guestReply: '', busy: undefined,
             nativeRooms: [], nativeHosting: false, joiningNearby: undefined,

@@ -28,6 +28,11 @@ async function pilot(name,mobile) {
 try {
     const host=await pilot('Mara',false);
     await click(host,'drift');
+    await click(host,'paint-open');
+    await host.locator('[data-choice=color3]').click();
+    await host.locator('[data-choice=layout2]').click();
+    await click(host,'paint-apply');
+    await host.locator('.drift-scene [data-paint-id="14"]').waitFor();
     await click(host,'drift-host');
     const code=await host.locator('[data-match-room-code]').textContent();
     const guest=await pilot('Paul',true);
@@ -35,6 +40,7 @@ try {
     await guest.locator('[data-match-field=invite]').fill(code);
     await click(guest,'join-code');
     await screen(guest,'lobby');
+    await guest.locator('.drift-roster [data-paint-id="14"]').waitFor();
     await click(host,'drift-mode');
     await action(host,'drift-shop').waitFor();
     await click(host,'drift-ready');

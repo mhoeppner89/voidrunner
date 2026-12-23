@@ -110,12 +110,17 @@ const coarsePointer = () => {
 const defaultPowerMode = () => coarsePointer() ? 'battery' : 'auto';
 // Bump when the power default changes so stored defaults migrate once.
 const POWER_DEFAULT_VERSION = 2;
+// Older saves stored this switch as a boolean. Only a missing preference
+// should pick up the device default.
+export const aimAssistMode = value => value === false || value === 'off' ? 'off'
+    : value === 'enhanced' ? 'enhanced' : 'standard';
+
 export const defaultSettings = () => ({
     music: 0.34,
     effects: 0.68,
     voices: 1,
     flightAssist: true,
-    aimAssist: true,
+    aimAssist: coarsePointer() ? 'enhanced' : 'standard',
     // High fidelity is the single shipping presentation. The retired Auto and
     // Low modes traded away too much resolution for inconsistent gains.
     quality: 'high',
@@ -316,7 +321,7 @@ const normalizeSettings = (candidate) => {
         effects: numberInRange('effects', 0, 1),
         voices: numberInRange('voices', 0, 1),
         flightAssist: boolean('flightAssist'),
-        aimAssist: boolean('aimAssist'),
+        aimAssist: source.aimAssist === undefined ? defaults.aimAssist : aimAssistMode(source.aimAssist),
         // Migrate every legacy Auto/Low preference to the high-fidelity
         // baseline. Keeping the field preserves save compatibility.
         quality: 'high',

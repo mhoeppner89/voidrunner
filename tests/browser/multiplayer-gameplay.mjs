@@ -74,6 +74,19 @@ async function newDevice(name, browser, settings) {
     return page;
 }
 
+async function choosePaint(page, palette, pattern, expected) {
+    await action(page, 'paint-open').click();
+    await page.waitForFunction(() => document.querySelector('[data-repaint-preview] canvas')
+        && !document.querySelector('[data-repaint-preview] .ship-preview-status'));
+    const canvas = await page.locator('[data-repaint-preview] canvas').elementHandle();
+    await page.locator(`[data-choice="color${palette}"]`).click();
+    await page.locator(`[data-choice="layout${pattern}"]`).click();
+    assert.ok(await canvas.evaluate(el => el.isConnected), 'Paint changes reuse the inspection canvas');
+    await action(page, 'paint-apply').click();
+    await page.locator(`tr.is-self [data-paint-id="${expected}"]`).waitFor();
+    assert.equal(await page.locator('[data-repaint-preview] canvas').count(), 0);
+}
+
 async function flight(page, shipId, opponent) {
     await page.waitForFunction(([ship, opponent]) => {
         const runtime = window.__VOID_PRIVATEER__?.getRuntime();
@@ -89,6 +102,14 @@ async function flight(page, shipId, opponent) {
     }, [shipId, opponent], {timeout:180_000});
     for (const display of ['own','radar','target']) assert.ok(await page.locator('.cockpit-screen-' + display).isVisible());
     assert.ok(await page.locator('#viewport canvas').isVisible());
+    const appearance = await page.evaluate(opponent => {
+        const rt = __VOID_PRIVATEER__.getRuntime();
+        const ship = rt.ships.find(s => s.name === opponent);
+        const pilot = rt.arena.multiplayer.controller.state.players.find(p => p.id === ship.id);
+        return [pilot.paint, ship.livery?.pattern, ship.livery?.colors?.[0], rt.save.player.shipPaints?.[rt.save.player.shipId]?.pattern];
+    }, opponent);
+    assert.deepEqual(appearance, opponent === guestName
+        ? [20, 'asymmetric', '#503e69', 'stripes'] : [8, 'stripes', '#a53532', 'asymmetric']);
 }
 
 async function deploymentFx(page, life) {
@@ -185,10 +206,19 @@ try {
             await field(guest, 'invite').fill(code.slice(0, 2) + ' ' + code.slice(2));
         }
         await field(guest, 'name').fill(guestName);
-        await action(guest, 'join-code').click();
+        if (joinMethod === 'digits') await field(guest, 'invite').press('Enter');
+        else await action(guest, 'join-code').click();
     }
     await screen(guest, 'lobby').waitFor();
+    await action(guest, 'toggle-ready').click();
+    await host.locator('.match-meter', {hasText:'1/2 ready'}).waitFor();
+    await guest.locator('[data-match-action="toggle-ready"][aria-pressed=true]').click();
+    await host.locator('.match-meter', {hasText:'0/2 ready'}).waitFor();
     await host.getByText(guestName, {exact:true}).waitFor();
+    await choosePaint(host, 2, 1, 8);
+    await choosePaint(guest, 4, 3, 20);
+    await host.locator('.match-table [data-paint-id="20"]').waitFor();
+    await guest.locator('.match-table [data-paint-id="8"]').waitFor();
     assert.ok(await setting(guest, 'siteId').isDisabled());
 
     assert.equal(await host.locator('#multiplayer-panel select').count(), 0);
@@ -401,6 +431,7 @@ try {
         const result = screen(page, 'ended');
         await result.waitFor();
         assert.equal(await result.locator('.match-result').innerText(), 'Winner · ' + guestName);
+        await result.locator('.match-banner [data-paint-id="20"]').waitFor();
         const winnerRow = result.locator('tbody tr').filter({hasText:guestName});
         assert.equal(Number(await winnerRow.locator('td').last().innerText()), expectedScore);
         assert.equal(await page.evaluate(() => __VOID_PRIVATEER__.getRuntime().arena.multiplayer.controller.state.result.reason), 'time');
@@ -431,11 +462,22 @@ try {
             return bots.length === 2 && bots.filter(bot => bot.hostile).length === 1
                 && bots.some(bot => Math.hypot(...bot.velocity) > 1);
         });
+        await guest.waitForFunction(() => {
+            const rt = __VOID_PRIVATEER__.getRuntime();
+            const ship = rt.ships.find(s => s.livery?.pattern === 'stripes');
+            const mesh = ship && rt.renderer.shipMeshes.get(ship.id);
+            return mesh?.userData.livery === 'custom' && mesh.children.filter(c => c.name === 'team-running-light').length === 2;
+        }, null, {timeout:15000});
         await guest.screenshot({path:out + '/mixed-flight.png'});
         await host.evaluate(() => window.advanceTime(600_000));
         await Promise.all([screen(host, 'ended').waitFor(), screen(guest, 'ended').waitFor()]);
         const round = await host.evaluate(() => __VOID_PRIVATEER__.getRuntime().arena.multiplayer.controller.state.round);
+        for (const page of [host, guest]) {
+            assert.equal(await page.locator('.match-scroll').evaluate(el => el.scrollHeight - el.clientHeight), 0);
+        }
         await action(guest, 'again').click();
+        await host.locator('.match-meter', {hasText:'1/2 ready'}).waitFor();
+        await guest.locator('.match-message', {hasText:hostName}).waitFor();
         await action(host, 'again').click();
         for (const page of [host, guest]) await page.waitForFunction(previous => {
             const c = __VOID_PRIVATEER__.getRuntime()?.arena?.multiplayer?.controller;

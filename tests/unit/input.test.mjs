@@ -353,6 +353,24 @@ test('docked input consumes menu keys once and discards flight edges before laun
     input.dispose();
 });
 
+test('touch aim follows active touch input and releases on cancellation or keyboard steering', () => {
+    gamepads = [];
+    const controls = makeTouchRoot();
+    const input = createInput(controls.root);
+    assert.equal(input.getActions().touchAim, false);
+    controls.stick.emit('pointerdown', event({ pointerId: 20, pointerType:'touch', clientX: 80, clientY: 50 }));
+    assert.equal(input.getActions().touchAim, true);
+    controls.stick.emit('pointercancel', event({pointerId:20}));
+    assert.equal(input.getActions().touchAim, false);
+    controls.fire.emit('pointerdown', event({pointerId:21,pointerType:'touch'}));
+    assert.equal(input.getActions().touchAim, true);
+    emitKey('KeyD');
+    assert.equal(input.getActions().touchAim, false);
+    windowFake.emit('blur');
+    assert.equal(input.getActions().touchAim, false);
+    input.dispose();
+});
+
 test('blur clears held and pending input state', () => {
     const controls = makeTouchRoot();
     const input = createInput(controls.root);
@@ -561,6 +579,7 @@ test('tilt permission, rotation, calibration, sensitivity, inversion, and malfor
     assert.equal(input.tiltActive, false, 'tilt needs calibration before steering');
     const neutral = input.calibrateTilt();
     assert.equal(input.tiltActive, true);
+    assert.equal(input.getActions().touchAim, true);
     assert.deepEqual(neutral, { beta: input.tiltNeutralBeta, gamma: input.tiltNeutralGamma, angle: 0 });
 
     input.configureTilt({ tiltSensitivity: 1.2, tiltInvertPitch: false, tiltInvertYaw: false });

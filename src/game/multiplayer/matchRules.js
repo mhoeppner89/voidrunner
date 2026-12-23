@@ -1,3 +1,4 @@
+import { validPaint } from './matchPaint.js';
 import { newToken } from './peerSignal.js';
 import { ARENA_SITE_IDS } from '../arenaSites.js';
 import { SHIPS } from '../data.js';
@@ -74,6 +75,7 @@ function pilotSnapshot(pilot) {
     const points = alive ? pilot.pointsByLife[life] : multiplayerKillPoints(shipId, pilot.outfitting);
     return {
         id, name, slot, team, starterShipId, shipId, credits, score, kills, deaths, connected, alive, life,
+        paint: pilot.paint ?? 0,
         sortie: pilot.sortie && { outcome:pilot.sortie.outcome, cargo:[...pilot.sortie.cargo] },
         again:pilot.again, assists:pilot.assists, saves:pilot.saves, deliveries:pilot.deliveries, loss:pilot.loss, away:pilot.away,
         starterGear: { ...pilot.starterGear }, starterReady: pilot.starterReady,
@@ -255,6 +257,15 @@ class MultiplayerMatch {
         return pass();
     }
 
+    selectPaint(id, paint) {
+        if (this.phase !== 'lobby') return fail('lobby-closed');
+        const pilot = this.players.get(id);
+        if (!pilot?.connected || pilot.bot) return fail('unknown-player');
+        if (!validPaint(paint)) return fail('invalid-paint');
+        pilot.paint = paint;
+        return pass();
+    }
+
     selectStarter(id, shipId) {
         if (this.phase !== 'lobby') return fail('lobby-closed');
         const pilot = this.players.get(id);
@@ -279,11 +290,11 @@ class MultiplayerMatch {
         return pass();
     }
 
-    confirmStarter(id) {
+    confirmStarter(id, ready = true) {
         if (this.phase !== 'lobby') return fail('lobby-closed');
         const pilot = this.players.get(id);
         if (!pilot?.connected) return fail('unknown-player');
-        pilot.starterReady = true;
+        pilot.starterReady = ready;
         return pass();
     }
 

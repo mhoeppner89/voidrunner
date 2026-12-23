@@ -33,3 +33,11 @@ test('a silent client releases controls and clearing a life drops its queued act
     assert.equal(acceptPilotInput(input, { sequence: 3, missile: true }, 35), false);
     assert.equal(takePilotActions(input, 35).missile, undefined);
 });
+
+test('only the explicit enhanced setting requests additional correction', () => {
+    const input = createPilotInput();
+    for (const [sequence, aimAssist] of ['enhanced', false, true, 'unknown'].entries()) {
+        acceptPilotInput(input, {sequence, aimAssist}, sequence);
+        assert.equal(takePilotActions(input,sequence).aimAssist, sequence === 3 ? true : aimAssist);
+    }
+});

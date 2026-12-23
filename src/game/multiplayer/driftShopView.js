@@ -1,4 +1,5 @@
 import { COMMODITIES, SHIPS } from '../data.js';
+import { paintedPortrait } from './matchPaintView.js';
 import { hullCardMaxima, renderHullCard } from '../hullCardView.js';
 import { t } from '../i18n.js';
 import { commodityIcon } from '../itemIcons.js';
@@ -30,7 +31,7 @@ export function driftShopView(model, { html, literal, hardware, back }) {
             const caption = hull.insured ? t('Insured') + ' · ' + action : action;
             return `<button type="button" class="run-offer run-hull-card${hull.equipped ? ' is-selected' : ''}"
                 data-match-action="drift-trade" data-type="hull" data-match-id="${html(hull.id)}" aria-pressed="${hull.equipped}"${!hull.affordable || hull.equipped ? ' disabled' : ''}>
-                ${renderHullCard(hull.id, { num: String, maxima, showMounts: false, caption })}</button>`;
+                ${renderHullCard(hull.id, { num: String, maxima, showMounts: false, portraitArt: paintedPortrait(hull.id, model.paint), caption })}</button>`;
         });
         body = `<div class="run-offers match-hulls">${cards.join('')}</div>`;
         hint = t('Hestia is insured. If you fail to extract, you lose any other ship you fly and all fitted upgrades.');

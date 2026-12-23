@@ -26,6 +26,7 @@ obj_models/
 !art/dock/*.webp
 !art/dock/equipment/*.webp
 !art/dock/hulls/*.webp
+!art/dock/paint/*.webp
 !art/dock/arenas/*.webp
 !art/commodities/*.webp
 !art/outfitting/*.webp

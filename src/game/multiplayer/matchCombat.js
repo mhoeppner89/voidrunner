@@ -5,7 +5,7 @@ import { seededRandom } from '../random.js';
 import { SHIP_MOUNT_ANCHORS } from '../shipMounts.js';
 import { disruptionFactor } from '../weaponDamage.js';
 import { rackLockProgress, relativeIntercept, torpedoMobilityFactor } from '../weaponFlight.js';
-import { mountedGunEntries, mountedLauncherEntries, weaponAssistCone, weaponForSlot } from '../weapons.js';
+import { mountedGunEntries, mountedLauncherEntries, projectileConvergence, weaponAssistCone, weaponForSlot } from '../weapons.js';
 import { stepPilotRecovery } from './combatDamage.js';
 import { fireMatchBeam, fireMatchRound, hullExtents, resolveMatchFire } from './matchProjectiles.js';
 import { createTurretSession, stepPilotTurrets } from './matchTurrets.js';
@@ -17,8 +17,8 @@ const bearing = new Vector3(), lead = new Vector3(), targetNose = new Vector3();
 const gunAnchor = [0, -.6, -2.8], rackAnchor = [0, -.6, -1.8];
 const lives = new WeakMap();
 
-export function createMatchCombat({ seed = 1, terrainHit, canHit = () => true, aimAssist = true } = {}) {
-    const combat = { terrainHit, canHit, aimAssist, random: seededRandom(seed), serial: 0,
+export function createMatchCombat({ seed = 1, terrainHit, isBot = () => false, canHit = () => true, aimAssist = true } = {}) {
+    const combat = { terrainHit, isBot, canHit, aimAssist, random: seededRandom(seed), serial: 0,
         projectiles: [], missiles: [], hits: [], events: [], actors: [], time: 0 };
     combat.turrets = createTurretSession(combat);
     return combat;
@@ -68,7 +68,7 @@ function updateSelection(actor, life, actions) {
     return true;
 }
 
-function aimedDirection(combat, actor, target, weapon) {
+function aimedDirection(combat, actor, target, weapon, enhanced) {
     direction.copy(nose);
     const assist = actor.stats.assistMultiplier ?? 1;
     if (!target || !combat.aimAssist || (!actor.aimAssist && assist <= 1)) return;
@@ -83,7 +83,8 @@ function aimedDirection(combat, actor, target, weapon) {
     if (!Number.isFinite(time) || time > weapon.life) return;
     const distance = lead.length();
     lead.normalize();
-    if (direction.angleTo(lead) < cone) direction.lerp(lead, Math.min(.9, .34 * assist)).normalize();
+    const correction = projectileConvergence(direction.angleTo(lead), cone, assist, enhanced);
+    if (correction) direction.lerp(lead, correction).normalize();
     direction.multiplyScalar(distance).add(center).sub(muzzle).normalize();
 }
 
@@ -129,6 +130,7 @@ function fireGun(combat, actor, target, entry, life) {
 function fireGuns(combat, actor, life, target, factor, input) {
     const { guns, groups, readyAt } = life;
     if (life.switchAt > combat.time) return;
+    let enhanced;
     const start = life.nextGun;
     for (let offset = 0; offset < guns.length; offset++) {
         const index = (start + offset) % guns.length;
@@ -144,7 +146,14 @@ function fireGuns(combat, actor, life, target, factor, input) {
             .multiplyScalar(actor.scale ?? 1).applyQuaternion(rotation).add(center);
         if (input.gunAim) {
             if (!aimMatchBotGun(combat, actor, target, entry, input)) continue;
-        } else aimedDirection(combat, actor, target, weapon);
+        } else {
+            if (enhanced === undefined && weapon.kind !== 'beam') {
+                enhanced = input.aimAssist === 'enhanced' && target && combat.isBot(target.id)
+                    && (!actor.team || actor.team !== target.team)
+                    && !combat.terrainHit?.(center, bearing.fromArray(target.position));
+            }
+            aimedDirection(combat, actor, target, weapon, enhanced);
+        }
         if (!spendEnergy(actor, weapon.energyCost * factor)) { life.nextGun = index; break; }
         fireGun(combat, actor, target, entry, life);
         if (weapon.ammoId) actor.ammo[weapon.ammoId]--;

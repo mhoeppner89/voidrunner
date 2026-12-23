@@ -362,6 +362,27 @@ const STATION_ASSET_IDS = Object.values(LOCATIONS).filter(location => location.k
 const STATION_SYSTEMS = new Set(STATION_ASSET_IDS.map(id => LOCATIONS[id].systemId));
 const GLB_FETCH_FIGHTER = 2500, GLB_FETCH_CAPITAL = 6000;
 const LARGE_HULL_PREFETCH_RANGE = 4000;
+// Model coordinates already include the flight yaw and scale. Find the
+// outermost real surface on each side once, even on asymmetric hulls.
+const matchLightMounts = new WeakMap();
+function teamLightPositions(model) {
+    if (matchLightMounts.has(model)) return matchLightMounts.get(model);
+    const point = new THREE.Vector3(), left = new THREE.Vector3(), right = new THREE.Vector3();
+    model.updateMatrixWorld(true);
+    model.traverse(node => {
+        if (!node.isMesh) return;
+        const vertices = node.geometry.attributes.position;
+        for (let i = 0; i < vertices.count; ++i) {
+            point.fromBufferAttribute(vertices, i).applyMatrix4(node.matrixWorld);
+            if (point.x < left.x) left.copy(point);
+            if (point.x > right.x) right.copy(point);
+        }
+    });
+    const mounts = [left, right];
+    matchLightMounts.set(model, mounts);
+    return mounts;
+}
+
 export class SpaceRenderer {
     container;
     scene = new THREE.Scene();
@@ -3433,6 +3454,19 @@ export class SpaceRenderer {
         wrapper.userData.variant = variant;
         wrapper.userData.fractureBounds=fractureBounds(variant,npcShipScaleForVariant(variant)/baseScale);
         wrapper.userData.engineFlares = flares;
+        if (entity.matchPilot && (entity.team === 'red' || entity.team === 'blue')) {
+            const color = entity.team === 'red' ? '#ff3922' : '#239aff';
+            const lamp = new THREE.SpriteMaterial({
+                map:this.radialTexture(color, color), blending:THREE.AdditiveBlending, depthWrite:false,
+            });
+            for (const mount of teamLightPositions(model)) {
+                const light = new THREE.Sprite(lamp);
+                light.name = 'team-running-light';
+                light.position.copy(mount).multiplyScalar(1.015);
+                light.scale.setScalar(.85 * npcShipScaleForVariant(variant));
+                wrapper.add(light);
+            }
+        }
         wrapper.userData.emissiveMaterials = emissiveMaterials;
         if(variant==='siege'){
             wrapper.userData.lanceCoils=Array.from({length:6},(_,i)=>emissiveMaterials.find(m=>m.name==='lance_coil_'+i));

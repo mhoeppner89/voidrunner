@@ -1,3 +1,4 @@
+import { paintedPortrait, paintEntry, paintView, syncPaintPreview } from './matchPaintView.js';
 import { driftShopView } from './driftShopView.js';
 import { DRIFT_CARGO } from './driftHangar.js';
 import { cargoValue } from './drift.js';
@@ -46,8 +47,8 @@ function dial(key, label, value, options, { id, disabled = false, compact = fals
         ${compact ? '' : `<small>${html(label)}</small>`}<b>${html(current)}</b></button>`;
 }
 
-const hullArt = id => Object.hasOwn(SHIPS, id) && globalThis.navigator?.onLine !== false
-    ? `<img class="match-ship" src="./art/dock/hulls/${html(id)}.webp" alt="">` : '';
+const hullArt = (id, paint) => paintedPortrait(id, paint) || (Object.hasOwn(SHIPS, id) && globalThis.navigator?.onLine !== false
+    ? `<img class="match-ship" src="./art/dock/hulls/${html(id)}.webp" alt="">` : '');
 const hardware = (item, cls) => (globalThis.navigator?.onLine === false ? equipmentIcon : dockEquipmentIcon)(item, cls);
 
 function roster(model, score = false) {
@@ -55,14 +56,20 @@ function roster(model, score = false) {
     const rows = score ? state.standings.players : state.players;
     const teams = state.settings.mode !== 'ffa';
     const extraction = state.settings.mode === 'blackbox';
-    const header = score ? `<th>${literal('Kills')}</th><th>${literal('Deaths')}</th>${teams?`<th>${literal('Assists / Saves')}</th>`:''}<th>${literal(extraction ? 'Deliveries' : 'Points')}</th>`
+    const header = score
+        ? ['Kills', 'Deaths', ...(teams ? ['Assists / Saves'] : []), extraction ? 'Deliveries' : 'Points']
+            .map(label => `<th class="match-stat">${literal(label)}</th>`).join('')
         : `<th>${literal('Loadout')}</th><th>${literal('pts / kill')}</th>`;
     const body = rows.map(pilot => {
         const editBot = !score && host && pilot.bot;
         const suffix = pilot.away?t('Autopilot'):pilot.bot ? editBot ? t(BOT_CHARACTERS[pilot.bot.characterId].style)
             : t('Bot') + ' · ' + t(BOT_DIFFICULTY_LABELS[pilot.bot.difficulty])
             : pilot.id === localId ? t('You') : pilot.id === state.hostId ? t('Host') : '';
-        const name = `<td><b>${html(pilot.name)}</b>${suffix ? ` <small>${html(suffix)}</small>` : ''}${pilot.connected ? '' : ` <small>${literal('Left')}</small>`}</td>`;
+        const voted = score && state.hasEnoughPilots && pilot.connected && pilot.again;
+        const name = `<td><b title="${html(pilot.name)}">${html(pilot.name)}</b>
+            ${voted ? `<span class="match-vote" role="img" aria-label="${literal('Ready')}">✓</span>` : ''}
+            ${suffix ? `<small${pilot.bot ? ' class="match-bot-note"' : ''}>${html(suffix)}</small>` : ''}
+            ${pilot.connected ? '' : `<small>${literal('Left')}</small>`}</td>`;
         let team = '';
         if (teams) {
             const canAssign = !score && (editBot || pilot.id === localId);
@@ -72,16 +79,19 @@ function roster(model, score = false) {
                 : pilot.team ? html(teamLabel(pilot.team)) : '—';
             team = `<td class="match-team ${html(pilot.team)}">${teamKey}</td>`;
         }
-        const hull = `<td class="match-pilot-hull">${hullArt(pilot.shipId)}<span>${html(SHIPS[pilot.shipId]?.name)}</span></td>`;
+        const hull = `<td class="match-pilot-hull">${hullArt(pilot.shipId, pilot.paint)}<span>${html(SHIPS[pilot.shipId]?.name)}</span></td>`;
+        const row = `<tr class="${pilot.id === localId ? 'is-self' : ''}">${name}${team}${hull}`;
+        if (score) return `${row}<td class="match-stat">${html(pilot.kills)}</td><td class="match-stat">${html(pilot.deaths)}</td>
+            ${teams ? `<td class="match-stat">${html(pilot.assists)} / ${html(pilot.saves)}</td>` : ''}
+            <td class="match-stat"><strong>${html(extraction ? pilot.deliveries : pilot.score)}</strong></td></tr>`;
         const controls = editBot ? dial('bot-difficulty', t('{name} difficulty', {name:pilot.name}), pilot.bot.difficulty,
-            BOT_DIFFICULTIES.map(v => [v, t(BOT_DIFFICULTY_LABELS[v])]), {id:pilot.id,compact:true}) :
-            literal(pilot.starterReady ? 'Ready' : 'Unconfirmed');
+            BOT_DIFFICULTIES.map(v => [v, t(BOT_DIFFICULTY_LABELS[v])]), {id:pilot.id,compact:true})
+            : pilot.id === localId ? `<button class="match-ready-toggle" data-match-action="toggle-ready" aria-pressed="${pilot.starterReady}">${pilot.starterReady ? '✓ ' : ''}${literal(pilot.starterReady ? 'Ready' : 'Ready up')}</button>`
+            : literal(pilot.starterReady ? 'Ready' : 'Unconfirmed');
         const remove = editBot ? `<button type="button" class="match-remove" data-match-action="remove-bot" data-match-id="${html(pilot.id)}" aria-label="${html(t('Remove {name}', {name:pilot.name}))}">×</button>` : '';
-        const status = `<td class="${pilot.starterReady ? 'match-ready' : ''}">${controls}</td><td>${html(pilot.pointsPerKill)}${remove}</td>`;
-        return `<tr>${name}${team}${hull}${score ? `<td>${html(pilot.kills)}</td><td>${html(pilot.deaths)}</td>${teams?`<td>${pilot.assists} / ${pilot.saves}</td>`:''}<td><strong>${html(extraction ? pilot.deliveries : pilot.score)}</strong></td>` : status}</tr>`;
+        return `${row}<td class="${pilot.starterReady ? 'match-ready' : ''}">${controls}</td><td>${html(pilot.pointsPerKill)}${remove}</td></tr>`;
     }).join('');
-    const totals = score && state.standings.teams.length ? `<div class="match-team-totals">${state.standings.teams.map(team =>
-        `<span class="match-team ${html(team.id)}">${html(teamLabel(team.id))} <b>${html(team.score)}</b></span>`).join('')}</div>` : '';
+    const totals = score && model.screen === 'shop' ? teamTotals(state) : '';
     return `${totals}<table class="match-table"><thead><tr><th>${literal('Pilot')}</th>${teams ? `<th>${literal('Team')}</th>` : ''}<th>${literal('Hull')}</th>${header}</tr></thead><tbody>${body}</tbody></table>`;
 }
 
@@ -159,20 +169,31 @@ function botControls(model, teamMode) {
     return `<section class="match-bots" aria-label="${literal('Add bot')}">${add}${fill}</section>`;
 }
 
+function readyMeter(pilots, key) {
+    const count = pilots.filter(p => p[key]).length;
+    const lights = pilots.map(p => `<i class="${p[key] ? 'lit' : ''}"></i>`).join('');
+    return `<span class="match-meter${count === pilots.length ? ' is-ready' : ''}"><span aria-hidden="true">${lights}</span>${html(t('{count}/{total} ready', { count, total: pilots.length }))}</span>`;
+}
+
 function lobby(model) {
     const ready = model.state.canStart || model.soloReady;
+    const { players, hostId, hasEnoughPilots } = model.state;
+    const pending = players.filter(p => !p.starterReady);
     const teamMode = model.state.settings.mode !== 'ffa';
     const loadout = button('open-loadout', t(model.pilot.starterReady ? 'Review loadout' : 'Choose loadout'), { primary: !ready && !model.pilot.starterReady });
     const start = button('start', t('Start round'), { primary: ready, disabled: !ready || model.busy });
     return {
         title: t(model.localOnly ? 'Play vs bots' : 'Multiplayer lobby'),
+        meter: readyMeter(players, 'starterReady'),
         body: `${model.native ? invitation(model) : roomCode(model)}
             <div class="battle-board">${settings(model)}<div class="match-roster">${roster(model)}${botControls(model, teamMode)}</div></div>
             ${model.native ? '' : invitation(model)}`,
         footer: `${back(t('Leave room'))}${loadout}${model.host ? start : ''}`,
-        hint: ready ? '' : model.state.hasEnoughPilots
-            ? t(model.pilot.starterReady ? 'Waiting for every pilot to confirm their loadout.' : 'Choose and confirm your loadout to get ready.')
-            : teamMode ? t('Two pilots per team are needed to start.') : t('Add a bot or invite a pilot to start.'),
+        hint: ready ? (model.host ? '' : t('Waiting for {name} to launch.', { name: players.find(p => p.id === hostId)?.name }))
+            : !hasEnoughPilots && teamMode ? t('Two pilots per team are needed to start.')
+            : !hasEnoughPilots ? t('Add a bot or invite a pilot to start.')
+            : !model.pilot.starterReady ? t('Ready up with your current ship or change your loadout.')
+            : t('Waiting for {names}', { names: pending.map(p => p.name).join(', ') }),
     };
 }
 
@@ -186,7 +207,7 @@ function startingLoadout(model) {
             const active = shipId === id;
             const points = multiplayerKillPoints(id, starterMultiplayerFit(id, starterGear));
             return `<button type="button" class="run-offer run-hull-card${active ? ' is-selected' : ''}" data-match-action="starter" data-match-id="${html(id)}" aria-pressed="${active}">
-                ${renderHullCard(id, { num, maxima: starterMaxima, showMounts: false, caption: `${num(points)} ${t('pts / kill')}` })}
+                ${renderHullCard(id, { num, maxima: starterMaxima, showMounts: false, portraitArt: paintedPortrait(id, model.pilot.paint), caption: `${num(points)} ${t('pts / kill')}` })}
             </button>`;
         }).join('');
         return {
@@ -234,8 +255,8 @@ function joining(model) {
         title: t('Join multiplayer'),
         body: `<div class="match-welcome match-join"><div class="sortie-scene" aria-hidden="true">${hullArt('lancer')}</div><div><label class="match-field">${literal('Pilot name')}<input data-match-field="name" maxlength="24" autocomplete="nickname" value="${html(model.name)}"></label>
         ${model.roomToken ? `<p>${literal('Open this room while connected to the host’s Wi-Fi.')}</p>`
-        : `<label class="match-field">${literal('Room code or invite code')}<input data-match-field="invite" class="match-code-input" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="0000 / VR1.…" value="${html(model.joinCode)}"></label>
-        <p>${literal('Paste the invite code from the host’s app or browser. You can also use a room link or four-digit code.')}</p>`}</div></div>`,
+        : `<label class="match-field">${literal('Room code or invite code')}<input data-match-field="invite" enterkeyhint="go" class="match-code-input" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="0000 / VR1.…" value="${html(model.joinCode)}"></label>
+        <p>${literal('Enter four digits or paste a room link or invite code.')}</p>`}</div></div>`,
         footer: `${back(t('Back'))}${button('join-code', t(model.roomToken ? 'Join room' : 'Connect'), { primary: true, disabled: model.busy })}`,
     };
 }
@@ -261,7 +282,7 @@ function quickRefit(pilot,shop){
             <strong>${item.price?html(formatCredits(item.price)):literal('Owned spare')}</strong></span></button>`);
         if(cards.length===3)break;
     }
-    return `<div class="loss-report">${hullArt(pilot.shipId)}<span><small>${literal('Ship lost')}</small><b>${html(cause)}</b></span><strong>+${html(formatCredits(loss?.payout??0))}</strong></div>
+    return `<div class="loss-report">${hullArt(pilot.shipId, pilot.paint)}<span><small>${literal('Ship lost')}</small><b>${html(cause)}</b></span><strong>+${html(formatCredits(loss?.payout??0))}</strong></div>
         ${cards.length?`<h3 class="fit-heading">${literal('Quick refit')}</h3><div class="quick-fits">${cards.join('')}</div>`:''}
         <h3 class="fit-heading">${literal('Workshop')}</h3>`;
 }
@@ -284,10 +305,15 @@ function shop(model) {
     return {
         title: t('Refit before relaunch'),
         body: `<div class="match-bank"><b>${html(formatCredits(pilot.credits))}</b><span>${html(SHIPS[pilot.shipId]?.name)} · ${literal('Tier')} ${html(SHIPS[pilot.shipId]?.tier)}</span><span>+${html(pilot.pointsPerKill)} ${literal('pts / kill')}</span></div>
-        ${quickRefit(pilot,shop)}<div class="match-refit"><details data-match-details="hulls"><summary>${hullArt(pilot.shipId)}${literal('Ships')}</summary><ul class="match-shop-list">${hulls}</ul></details>
+        ${quickRefit(pilot,shop)}<div class="match-refit"><details data-match-details="hulls"><summary>${hullArt(pilot.shipId, pilot.paint)}${literal('Ships')}</summary><ul class="match-shop-list">${hulls}</ul></details>
         ${equipment}</div>${roster(model, true)}`,
         footer: `${back(t('Leave room'))}${button('respawn', t('Relaunch'), { primary: true, disabled: model.busy })}`,
     };
+}
+
+function teamTotals(state) {
+    return state.standings.teams.length ? `<div class="match-team-totals">${state.standings.teams.map(team =>
+        `<span class="match-team ${html(team.id)}">${html(teamLabel(team.id))} <b>${html(team.score)}</b></span>`).join('')}</div>` : '';
 }
 
 function scoreBanner(state,title,ended) {
@@ -297,7 +323,8 @@ function scoreBanner(state,title,ended) {
     const art=ARENA_SITES[site]?`<img class="match-panorama" alt="" src="./art/dock/arenas/${html(site)}.webp">`:'';
     return `<div class="match-banner">${art}
         <div><small>${literal(ARENA_SITES[site]?.name??'')}</small><p class="match-result">${html(title)}</p></div>
-        ${winners.map(p=>`<figure>${hullArt(p.shipId)}<figcaption>${html(p.name)}</figcaption></figure>`).join('')}
+        ${teamTotals(state)}
+        ${winners.map(p=>`<figure>${hullArt(p.shipId, p.paint)}<figcaption>${html(p.name)}</figcaption></figure>`).join('')}
     </div>`;
 }
 
@@ -307,12 +334,18 @@ function scores(model, ended) {
     const winners = result?.winnerTeams?.length ? result.winnerTeams.map(teamLabel)
         : (result?.winnerIds ?? []).map(id => state.players.find(pilot => pilot.id === id)?.name).filter(Boolean);
     const title = ended ? t('Round complete') : t('Scoreboard');
-    const winner = winners.length > 1 ? t('Tie · {names}', { names: winners.join(' / ') }) : t('Winner · {name}', { name: winners[0] ?? '—' });
+    const humans = state.players.filter(p => p.connected && !p.bot);
+    const voting = ended && state.hasEnoughPilots && humans.length > 1;
+    const pending = humans.filter(p => !p.again);
+    const winner = winners.length > 1 ? t('Draw') : t('Winner · {name}', { name: winners[0] ?? '—' });
     return {
         title,
+        meter: voting ? readyMeter(humans, 'again') : '',
         body: `${scoreBanner(state,ended?winner:state.settings.mode==='blackbox'?t('First to 3'):t('{time} remaining',{time:matchClock(model.remainingSeconds)}),ended)}${roster(model,true)}${!ended && model.host && state.players.some(p=>p.away)?invitation(model):''}`,
-        footer: `${ended ? back(t('Leave room')) : button('leave', t('Leave room'))}${ended ? model.host ? button('rematch', t('Return to lobby')) : '' : back(t('Resume flight'))}${ended&&state.hasEnoughPilots?button('again',t(model.pilot.again?'Ready':'Same ships, rematch'),{primary:true,disabled:model.pilot.again}):''}`,
-        hint: ended&&state.hasEnoughPilots?t('Everyone confirms to fly again with their starting loadout.'):ended && !model.host ? t('Waiting for the host to return to the lobby.') : '',
+        footer: `${ended ? back(t('Leave room')) : button('leave', t('Leave room'))}${ended ? model.host ? button('rematch', t('Return to lobby')) : '' : back(t('Resume flight'))}${ended&&state.hasEnoughPilots?button('again',t(model.pilot.again?'Ready':'Rematch'),{primary:true,disabled:model.pilot.again}):''}`,
+        hint: voting && pending.length < humans.length ? t('Waiting for {names}', { names: pending.map(p => p.name).join(', ') })
+            : ended && state.hasEnoughPilots ? t('Rematch with your starting loadout.')
+            : ended && !model.host ? t('Waiting for the host to return to the lobby.') : '',
     };
 }
 
@@ -345,7 +378,7 @@ function driftView(model) {
     const risk = [h.shipId!=='wayfarer' && SHIPS[h.shipId].name,...Object.values(h.gear).map(id=>id && t(OUTFIT_ITEMS[id].name))].filter(Boolean);
     const pilots = state?.players.filter(p=>!p.bot) ?? [];
     const roster = pilots.length>1 || lobby && !model.localOnly ? `<div class="drift-roster">${pilots.map(p=>
-        `<div>${hullArt(p.shipId)}<span>${html(p.name)}</span><b>${literal(p.sortie?labels[p.sortie.outcome]??'In flight':p.starterReady?'Ready':'Fitting')}</b></div>`).join('')}</div>` : '';
+        `<div>${hullArt(p.shipId, p.paint)}<span>${html(p.name)}</span><b>${literal(p.sortie?labels[p.sortie.outcome]??'In flight':p.starterReady?'Ready':'Fitting')}</b></div>`).join('')}</div>` : '';
     const guide = `<div class="drift-guide">
         <p><b>01</b>${literal('Fly close to scoop salvage. Your hold keeps the four most valuable finds.')}</p>
         <p><b>02</b>${literal('Near a gate, tap POWER or press J. Everyone sees it charge. A reactor core cuts 15 seconds.')}</p>
@@ -358,7 +391,7 @@ function driftView(model) {
     const title = report ? t(labels[sortie.outcome]) : t('The Drift');
     const mode = state?.settings.friendlyFire?'Rivals':'Crew';
     const banner = `<section class="drift-brief">
-        <div class="drift-scene">${hullArt(craft)}
+        <div class="drift-scene">${hullArt(craft, pilot?.paint ?? model.paint)}
         <div><small>${literal('Mourning Line')} · ${playing?`<span class="match-result">${html(matchClock(model.remainingSeconds))}</span>`:report?html(matchClock(state.remainingSeconds)):'10:00'}</small>
         <strong>${literal('Dead Watch')}</strong></div></div>
         <div class="drift-copy"><div class="drift-ledger"><b>${html(SHIPS[craft].name)}</b><strong>${html(formatCredits(h.credits))}</strong></div>
@@ -396,6 +429,16 @@ export class MultiplayerView {
             const control = event.target.closest('[data-match-action]');
             if (control && !control.disabled) action(control.dataset.matchAction, control.dataset);
         });
+        this.panel.addEventListener('keydown', event => {
+            if (event.key !== 'Enter' || event.isComposing || !event.target.matches('input[data-match-field]')) return;
+            const join = this.panel.querySelector('[data-match-action="join-code"]');
+            if (!join) return;
+            event.preventDefault();
+            event.stopPropagation();
+            const invite = this.panel.querySelector('[data-match-field="invite"]');
+            if (invite && !invite.value.trim() && event.target !== invite) invite.focus();
+            else if (!event.repeat) join.click();
+        });
         this.panel.addEventListener('input', event => {
             const field = event.target;
             if (field.dataset.matchField) action('field', { key: field.dataset.matchField, value: field.value });
@@ -405,7 +448,20 @@ export class MultiplayerView {
     render(model) {
         const { screen } = model;
         let view;
-        if (screen==='drift-shop') view=driftShopView(model,{html,literal,hardware,back});
+        if (model.paintBay) {
+            view = paintView(model.paintBay, {button, back, html});
+            // Never detach the live canvas when another pilot readies up or
+            // the local pilot changes swatches during a drag.
+            const controls = this.panel.querySelector('.match-paint-controls');
+            if (controls && this.panel.dataset.paint === 'true') {
+                const choice = document.activeElement?.dataset.choice;
+                controls.innerHTML = view.controls;
+                this.panel.querySelector('[data-choice="factory"]').setAttribute('aria-pressed', !model.paintBay.draft);
+                if (choice) this.panel.querySelector(`[data-choice="${choice}"]`)?.focus({preventScroll:true});
+                void syncPaintPreview(this, model.paintBay);
+                return;
+            }
+        } else if (screen==='drift-shop') view=driftShopView(model,{html,literal,hardware,back});
         else if (screen==='drift' || model.state?.settings.mode==='drift' && ['lobby','drift-result','score','ended'].includes(screen)) view=driftView(model);
         else if (screen === 'welcome') {
             view = {
@@ -435,20 +491,25 @@ export class MultiplayerView {
         const openDetails = [...this.panel.querySelectorAll('details[open]')].map(item => item.dataset.matchDetails);
         const closeDetails = [...this.panel.querySelectorAll('details:not([open])')].map(item => item.dataset.matchDetails);
         const previous = this.panel.dataset.screen;
+        const showPaint = !model.paintBay && !model.pickingSite && (
+            screen === 'loadout' || screen === 'lobby' || screen === 'drift'
+            || (screen === 'drift-shop' && (!model.state || model.state.phase === 'lobby')));
+        const changingPaint = (this.panel.dataset.paint === 'true') !== Boolean(model.paintBay);
+        this.panel.dataset.paint = String(Boolean(model.paintBay));
         const chart = screen === 'lobby' && Boolean(model.pickingSite);
         const changingChart = (this.panel.dataset.chart === 'true') !== chart;
         this.panel.dataset.chart = String(chart);
         const previousStage = this.panel.dataset.loadoutStage;
         const focus = document.activeElement;
-        const keepNameFocus = previous === screen && focus?.matches('[data-match-field="name"]') && this.panel.contains(focus);
+        const field = previous === screen && this.panel.contains(focus) && focus.dataset.matchField;
         const keepControl = this.panel.contains(focus) && (
             screen === 'loadout' && focus.matches('[data-match-action="starter"], [data-match-action="starter-gear"]')
-            || screen === 'lobby' && focus.matches('[data-match-setting]')) ? focus.dataset : undefined;
-        const selection = keepNameFocus ? [focus.selectionStart, focus.selectionEnd] : undefined;
+            || screen === 'lobby' && focus.matches('[data-match-setting], [data-match-action=toggle-ready]')) ? focus.dataset : undefined;
+        const selection = field ? [focus.selectionStart, focus.selectionEnd, focus.selectionDirection] : undefined;
         this.panel.dataset.screen = screen;
         this.panel.dataset.loadoutStage = screen === 'loadout' ? model.loadoutStage : '';
         this.panel.innerHTML = `<article class="match-card">
-            <header><h2 id="multiplayer-heading" tabindex="-1">${html(view.title)}</h2></header>
+            <header><h2 id="multiplayer-heading" tabindex="-1">${html(view.title)}</h2>${showPaint ? paintEntry(model.pilot?.paint ?? model.paint) : ''}${view.meter ?? ''}</header>
             <div class="match-scroll">${view.body}</div>
             <p class="match-message" role="status">${html(model.status || (model.storageWarning && model.hangar && t('Hangar storage unavailable. Changes last only this session.')) || view.hint || '')}</p>
             <footer class="match-actions">${view.footer}</footer>
@@ -463,11 +524,14 @@ export class MultiplayerView {
         }).catch(()=>{qr.textContent=t('Select and copy the code.');});
         this.panel.classList.remove('is-hidden');
         this.ui.root.querySelector('#title-screen').inert = true;
-        if (changingChart && screen === 'lobby') {
+        if (model.paintBay || this.paintPreview) void syncPaintPreview(this, model.paintBay);
+        if (changingPaint && !model.paintBay && showPaint) {
+            this.panel.querySelector('[data-match-action="paint-open"]').focus({ preventScroll:true });
+        } else if (changingChart && screen === 'lobby') {
             const target = this.panel.querySelector(model.pickingSite ? '[data-setting-value][aria-pressed=true]' : '[data-match-setting=siteId]');
             target?.focus({preventScroll:true});
             target?.scrollIntoView({block:'nearest'});
-        } else if (previous !== screen || previousStage !== this.panel.dataset.loadoutStage) this.panel.querySelector('h2').focus({ preventScroll: true });
+        } else if (changingPaint || previous !== screen || previousStage !== this.panel.dataset.loadoutStage) this.panel.querySelector('h2').focus({ preventScroll: true });
         else {
             for (const details of this.panel.querySelectorAll('details')) {
                 if (openDetails.includes(details.dataset.matchDetails)) details.open = true;
@@ -476,7 +540,7 @@ export class MultiplayerView {
             // Expanded refit lists can be much taller than the category grid.
             this.panel.querySelector('.match-scroll').scrollTop = scroll;
             if (selection) {
-                const input = this.panel.querySelector('[data-match-field="name"]');
+                const input = [...this.panel.querySelectorAll('[data-match-field]')].find(el => el.dataset.matchField === field);
                 input?.focus({ preventScroll: true });
                 input?.setSelectionRange(...selection);
             }
@@ -490,8 +554,10 @@ export class MultiplayerView {
     }
 
     hide() {
+        if (this.paintPreview) void syncPaintPreview(this);
         this.panel.classList.add('is-hidden');
         this.panel.dataset.screen = '';
+        this.panel.dataset.paint = 'false';
         this.ui.root.querySelector('#title-screen').inert = false;
     }
 

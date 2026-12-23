@@ -15,6 +15,7 @@ export class MatchHost {
         const {type, id, round} = message;
         if (type === 'open') {
             this.match = createMultiplayerMatch({hostId:HOST, hostName:message.name, seed:message.seed, settings:message.drift ? {mode:'drift',siteId:'mourning-carrier',durationMinutes:10,friendlyFire:true} : {}});
+            this.match.selectPaint(HOST, message.paint ?? 0);
             if (message.solo && !message.drift) this.match.addBot(HOST, 'brick');
             this.publishState();
             return;
@@ -25,6 +26,7 @@ export class MatchHost {
             if (match.players.has(id)) return;
             const result = match.addPlayer(id, message.name);
             if (!result.ok) return this.error(id, result.code);
+            match.selectPaint(id, message.paint ?? 0);
             this.emit({type:'assign', id});
             this.publishState();
             return;
@@ -41,6 +43,7 @@ export class MatchHost {
             if(this.world?.absent?.has(id))this.world.handoff(id,false);
             this.world?.drift?.depart(id);
             if (!match.removePlayer(id).ok) return;
+            if (this.tryRematch()) return;
             this.publishState();
             this.tryLaunch();
             return;
@@ -85,12 +88,14 @@ export class MatchHost {
     command(id, action, args) {
         const match = this.match;
         let result, spawnPoint;
-        if (match.drift && !['drift-ready','configure','start','rematch'].includes(action)) return;
+        if (match.drift && !['drift-ready','paint','configure','start','rematch'].includes(action)) return;
         switch (action) {
+            case 'paint': result = match.selectPaint(id, args.paint); break;
             case 'drift-ready': result=match.driftReady(id,args); break;
             case 'configure': result = match.configure(id, args.patch); break;
             case 'starter': result = match.selectStarter(id, args.shipId); break;
             case 'starter-gear': result = match.selectStarterGear(id, args.slot, args.itemId); break;
+            case 'unready': result = match.confirmStarter(id, false); break;
             case 'confirm-loadout':
                 result = match.confirmStarter(id);
                 if (result.ok && args.launch && id === HOST && match.canStart() && match.connectedHumans().length === 1)
@@ -106,13 +111,8 @@ export class MatchHost {
             case 'again': {
                 if(match.phase!=='ended' || !match.hasEnoughPilots())return;
                 match.players.get(id).again=true;
-                if(match.connectedHumans().every(p=>p.again)){
-                    match.returnToLobby(HOST);
-                    this.world=undefined;
-                    for(const pilot of match.connectedHumans())match.confirmStarter(pilot.id);
-                    return this.command(HOST,'start',{});
-                }
-                return this.publishState();
+                if (!this.tryRematch()) this.publishState();
+                return;
             }
             case 'rematch': result = match.returnToLobby(id); break;
             case 'buy-hull': result = match.buyHull(id, args.shipId); break;
@@ -134,6 +134,19 @@ export class MatchHost {
             this.fit(id);
         }
         this.publishState();
+    }
+
+    // A pilot leaving the results screen can complete a pending vote.
+    tryRematch() {
+        const match = this.match;
+        if (match.phase !== 'ended' || match.drift || !match.hasEnoughPilots()) return false;
+        const humans = match.connectedHumans();
+        if (!humans.length || !humans.every(p => p.again)) return false;
+        if (!match.returnToLobby(HOST).ok) return false;
+        this.world = undefined;
+        for (const pilot of humans) match.confirmStarter(pilot.id);
+        this.command(HOST, 'start', {});
+        return true;
     }
 
     tryLaunch() {

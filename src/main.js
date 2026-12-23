@@ -3,7 +3,7 @@ import {fetchModelBytes} from './game/modelDelivery.js';
 import { normalizeControllerBindings } from './game/controllerBindings.js';
 import {newArenaRun,readArenaRun,writeArenaRun,arenaRecord} from './game/arenaRun.js';
 import { AudioManager } from './game/audio.js';
-import { TURRET_TEST_MODE, DRONE_TEST_MODE, LANDING_PREVIEW_ID, createNewSave, defaultSettings, loadGame, loadSettingsPreferences, saveGame, saveSettingsPreferences } from './game/save.js';
+import { TURRET_TEST_MODE, DRONE_TEST_MODE, LANDING_PREVIEW_ID, createNewSave, aimAssistMode, defaultSettings, loadGame, loadSettingsPreferences, saveGame, saveSettingsPreferences } from './game/save.js';
 import { DOCK_LOCATION_IDS, LOCATIONS, SHIPS } from './game/data.js';
 import { getLanguage, prepareLanguage, setLanguage, t } from './game/i18n.js';
 import { GameUI } from './game/ui.js';
@@ -415,7 +415,8 @@ const assignSetting = (settings, key, value) => {
     else if (key === 'steering') {
         settings.steering = 'stick';
     }
-    else if (key === 'tiltInvertPitch' || key === 'tiltInvertYaw' || key === 'flightAssist' || key === 'aimAssist' || key === 'vibration' || key === 'reducedDamageEffects' || key === 'easyMode' || key === 'fullscreenOnStart') {
+    else if (key === 'aimAssist') settings.aimAssist = aimAssistMode(value);
+    else if (key === 'tiltInvertPitch' || key === 'tiltInvertYaw' || key === 'flightAssist' || key === 'vibration' || key === 'reducedDamageEffects' || key === 'easyMode' || key === 'fullscreenOnStart') {
         settings[key] = Boolean(value);
     }
     else if (key === 'quality' && (value === 'auto' || value === 'low' || value === 'high')) {

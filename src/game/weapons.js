@@ -390,4 +390,11 @@ export const syncLauncherMissileTotal = (player) => {
 // fallback list remains solely for old tests/imported saves at the boundary.
 export const STANDARD_ISSUE = ['pulse', 'gauss'];
 
+// Keep the existing cone and equipment cap. Only a close aim gains the
+// extra 16 percentage points, tapering to normal by 4.5 degrees.
+export function projectileConvergence(angle, cone, assist, enhanced) {
+    if (angle >= cone) return 0;
+    const t = enhanced ? Math.max(0, 1 - angle / Math.min(.08, cone)) : 0;
+    return Math.min(.9, .34 * assist + .16 * t * t * (3 - 2 * t));
+}
 export const weaponAssistCone = weapon => 0.18 * (weapon?.assist ?? 1);

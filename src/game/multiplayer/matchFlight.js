@@ -1,3 +1,4 @@
+import { matchPaint } from './matchPaint.js';
 import { DriftFlight } from './driftFlight.js';
 import { FlightSignals, LocalTurn } from './flightSignals.js';
 import { FlareSalvo } from '../countermeasures.js';
@@ -32,6 +33,14 @@ export class MatchFlight {
         this.matchTick = -1;
         this.audioFlight = {};
         this.fittingLife = 0;
+        // A finish is fixed for the round, even across a purchase or handoff.
+        // Motion packets need no paint data. Bots keep their faction colours.
+        this.liveries = new Map();
+        this.botIds = new Set();
+        for (const pilot of controller.state?.players ?? []) {
+            if (pilot.bot) this.botIds.add(pilot.id);
+            else this.liveries.set(pilot.id, matchPaint(pilot.paint));
+        }
     }
 
     attach(session) {
@@ -78,7 +87,7 @@ export class MatchFlight {
             const team = controller.localPilot()?.team;
             const hostile = !team || team !== actor.team;
             return {
-                ...actor, matchPilot: true, identifiedByPlayer: true, scanned: true,
+                ...actor, matchPilot: true, matchBot: this.botIds.has(actor.id), livery: this.liveries.get(actor.id), identifiedByPlayer: true, scanned: true,
                 role: hostile ? 'pirate' : 'patrol', hostile, faction: factionFor(actor, team),
                 arenaFriendlyObjective: !hostile, playerSensorAwareness: 1,
                 jumpArrivalAt: livePrevious ? livePrevious.jumpArrivalAt : snapshot.tick * MATCH_STEP,
@@ -108,6 +117,7 @@ export class MatchFlight {
             const fitting = createPilotFitting(me.shipId, this.fit.outfitting);
             if (fitting) {
                 Object.assign(player, fitting.player);
+                player.shipPaints = { [me.shipId]: this.liveries.get(me.id) ?? 'original' };
                 this.fittingLife = me.life;
                 this.guns = mountedGunEntries(player);
                 this.predicted = undefined;
@@ -204,6 +214,8 @@ export class MatchFlight {
             }
             if(this.signals.box?.carrier===this.me.id)actions.afterburner=false;
             actions.flightAssist=session.save.settings.flightAssist;
+            session.precisionAim.update(session, actions, dt);
+            actions.enhancedAim = session.precisionAim.projectileTarget !== undefined;
             this.turn.draw(session.save.player,session.playerStats(),actions,now,dt);
         }
         if (this.me?.deployTicks > 0) this.pendingActions = {};
@@ -261,7 +273,8 @@ export class MatchFlight {
         const packet={
             life: this.me.life, sequence: this.sequence++, ...edges,
             pitch: actions.pitch, yaw: actions.yaw, roll: actions.roll, throttleDelta: actions.throttleDelta,
-            fire: actions.fire, afterburner: actions.afterburner, flightAssist: settings.flightAssist, aimAssist: settings.aimAssist,
+            fire: actions.fire, afterburner: actions.afterburner, flightAssist: settings.flightAssist,
+            aimAssist: actions.enhancedAim ? 'enhanced' : settings.aimAssist !== 'off' && settings.aimAssist !== false,
         };
         this.turn?.sent(packet,now);
         this.controller.sendInput(packet,immediate);
@@ -302,7 +315,7 @@ export class MatchFlight {
                 const victim = local ? this.me : session.ships.find(ship => ship.id === event.targetId);
                 const pilot = this.controller.state.players.find(entry => entry.id === event.targetId);
                 const ship = {
-                    id: event.targetId, variant: event.variant ?? victim?.variant,
+                    id: event.targetId, livery: this.liveries.get(event.targetId), variant: event.variant ?? victim?.variant,
                     faction: local ? 'player' : factionFor(pilot, this.controller.localPilot()?.team),
                     position: event.position, rotation: event.rotation ?? victim?.rotation,
                     velocity: event.velocity ?? victim?.velocity,

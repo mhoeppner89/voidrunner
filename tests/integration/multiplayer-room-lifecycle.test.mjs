@@ -164,3 +164,50 @@ test('a rematch requested during a cancelled load waits for a fresh session befo
     assert.equal(room.flight.session, nextSession);
     assert.deepEqual(messages.map(message => [message.type, message.round]), [['ready', 2]]);
 });
+
+test('pilots can withdraw readiness in the lobby without changing their ship', () => {
+    const { sim, match } = host(['a']);
+    const pilot = match.players.get('a');
+    const ship = pilot.starterShipId;
+    for (const id of ['host', 'a']) sim.receive({ type:'command', id, action:'confirm-loadout' });
+    assert.ok(match.canStart());
+    sim.receive({ type:'command', id:'a', action:'unready' });
+    assert.equal(match.canStart(), false);
+    assert.equal(pilot.starterShipId, ship);
+    assert.ok(match.players.get('host').starterReady);
+    assert.ok(startWithConfirmedLoadouts(match).ok);
+    assert.equal(match.confirmStarter('a', false).ok, false);
+});
+
+test('rematch checks remaining voters and minimum seats when a pilot leaves', () => {
+    for (const ids of [['a','b','c'], ['a','b'], ['a']]) {
+        const { sim, match } = host(ids);
+        sim.emit = () => {};
+        assert.ok(startWithConfirmedLoadouts(match).ok);
+        match.finish('time');
+        for (const id of ['host', ...ids.slice(0, 1)]) {
+            if (id !== ids.at(-1)) sim.receive({ type:'command', id, action:'again' });
+        }
+        assert.equal(match.phase, 'ended');
+        sim.receive({ type:'disconnect', id:ids.at(-1) });
+        const unanimous = ids.length === 2;
+        assert.equal(match.phase, unanimous ? 'playing' : 'ended');
+        assert.equal(match.round, unanimous ? 2 : 1);
+    }
+});
+
+test('pasted room links survive a reconnect and partial numeric codes stay local', async () => {
+    const joined = [];
+    const token = 'a'.repeat(32);
+    const room = Object.assign(Object.create(Multiplayer.prototype), {
+        render() {}, joinCode:'12 3',
+        makeLink() { return this.link = { joinRoom(value) { joined.push(value); }, close() {} }; },
+    });
+    await assert.rejects(room.joinRoom(), /four digits|vier Ziffern/);
+    assert.equal(room.link, undefined);
+    room.joinCode = 'https://example.test/game.html#room=' + token;
+    await room.joinRoom();
+    room.joinCode = room.rejoinRoom;
+    await room.joinRoom();
+    assert.deepEqual(joined, [token, token]);
+});

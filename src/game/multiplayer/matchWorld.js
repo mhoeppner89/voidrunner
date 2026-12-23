@@ -60,6 +60,8 @@ export class MatchWorld {
         this.combat = createMatchCombat({
             seed: match.seed,
             terrainHit: (from, to) => this.site.instanceId ? session.firstObstacleHitInfo(from, to) : undefined,
+            // An absent human may be flying under bot control. Use the actual roster.
+            isBot: id => Boolean(match.players.get(id)?.bot),
             canHit: (shooter, target) => match.canDamage(shooter.id, target.id),
         });
         this.spawnOptions = this.makeSpawnOptions();

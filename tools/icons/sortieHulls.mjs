@@ -2,7 +2,10 @@
 // Run against the served source tree, e.g. VR_BASE_URL=http://127.0.0.1:4180.
 import {chromium} from 'playwright';
 import {mkdir,writeFile} from 'node:fs/promises';
-const out=process.env.VR_OUTPUT_DIR??'art/dock/hulls';
+// VR_MATCH_PAINT=1 bakes a small contact sheet per playable hull. Only
+// participants using that hull and a non-stock scheme request its sheet.
+const paint = process.env.VR_MATCH_PAINT === '1';
+const out=process.env.VR_OUTPUT_DIR??(paint?'art/dock/paint':'art/dock/hulls');
 await mkdir(out,{recursive:true});
 const browser=await chromium.launch({channel:'chrome',args:['--no-sandbox','--disable-gpu-sandbox','--mute-audio','--use-angle=metal']});
 try {
@@ -12,17 +15,17 @@ try {
  page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
  await page.addInitScript(()=>localStorage.setItem('void-privateer-settings-v1',JSON.stringify({music:0,effects:0})));
  await page.goto((process.env.VR_BASE_URL??'http://127.0.0.1:4180')+'/game.html?startup-probe=1&debug-shaders');
- const ids=await page.evaluate(async()=>{
+ const ids=await page.evaluate(async paint=>{
   const {SHIPS}=await import('./src/game/data.js');
-  return Object.keys(SHIPS);
- });
+  return Object.keys(SHIPS).filter(id=>!paint || !SHIPS[id].npcOnly);
+ },paint);
  for(const id of process.argv.length>2 ? process.argv.slice(2) : ids){
-  const portrait=await page.evaluate(async id=>{
+  const portrait=await page.evaluate(async ([id,paint])=>{
    const {ShipPreview}=await import('./src/game/shipPreview.js'),{SHIPS}=await import('./src/game/data.js');
    const stage=document.createElement('div');
    stage.style.cssText='position:fixed;inset:0 auto auto 0;width:1050px;height:720px';
    document.body.append(stage);
-   const preview=new ShipPreview(stage,SHIPS[id].variant,{hangar:true});
+   const preview=new ShipPreview(stage,SHIPS[id].variant,{hangar:true,paintPreview:paint});
    const start=performance.now();
    while(!preview.model){
     if(performance.now()-start>12000)throw Error('Missing model '+id);
@@ -30,6 +33,28 @@ try {
    }
    preview.pivot.rotation.set(-.19,-.25,-.13);
    preview.frameInspection();
+   if(paint){
+    const {patterns,finishes,paintIndex,matchPaint}=await import('./src/game/multiplayer/matchPaint.js');
+    const w=144,h=100;
+    const sheet=document.createElement('canvas');
+    sheet.width=finishes.length*w;sheet.height=patterns.length*h;
+    const ctx=sheet.getContext('2d');
+    preview.renderer.setSize(w*2,h*2,false);
+    preview.pixelTarget.setSize(w*2,h*2);
+    const checks=new Set();
+    for(let y=0;y<patterns.length;y++)for(let x=0;x<finishes.length;x++){
+     await preview.setPaint(matchPaint(paintIndex(x,y)));
+     preview.render();
+     ctx.drawImage(preview.renderer.domElement,x*w,y*h,w,h);
+     const pixels=ctx.getImageData(x*w,y*h,w,h).data;
+     let hash=0;
+     for(const byte of pixels)hash=(Math.imul(hash,31)+byte)|0;
+     if(!hash||checks.has(hash))throw Error('Missing or duplicate finish '+id+' '+x+','+y);
+     checks.add(hash);
+    }
+    preview.dispose();stage.remove();
+    return sheet.toDataURL('image/webp',.88).split(',')[1];
+   }
    preview.renderer.setSize(840,576,false);
    preview.pixelTarget.setSize(840,576);
    preview.render();
@@ -47,7 +72,7 @@ try {
    const trimmed=document.createElement('canvas');trimmed.width=r-l+1;trimmed.height=b-t+1;
    trimmed.getContext('2d').drawImage(c,-l,-t);
    return trimmed.toDataURL('image/webp',.88).split(',')[1];
-  },id);
+  },[id,paint]);
   if(errors.length)throw Error(id+' '+errors.join('\n'));
   await writeFile(out+'/'+id+'.webp',Buffer.from(portrait,'base64'));
   console.log(id);

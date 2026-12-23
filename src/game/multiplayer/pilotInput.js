@@ -43,7 +43,7 @@ export function acceptPilotInput(input, packet, step) {
         afterburner: packet.afterburner === true,
         fire: packet.fire === true,
         flightAssist: packet.flightAssist !== false,
-        aimAssist: packet.aimAssist !== false,
+        aimAssist: packet.aimAssist === 'enhanced' ? 'enhanced' : packet.aimAssist !== false,
     };
 
     const edges = input.edges;

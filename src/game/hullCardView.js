@@ -36,7 +36,7 @@ function profileBox(profile) {
     return [minX - pad, minZ - pad, maxX - minX + pad * 2, maxZ - minZ + pad * 2];
 }
 
-export function renderHullCard(id, { num, pilot, caption, maxima, showMounts = true }) {
+export function renderHullCard(id, { num, pilot, caption, maxima, showMounts = true, portraitArt }) {
     const hull = SHIPS[id];
     const mounts = HARDPOINT_SPECS[id];
     const profile = shipTopDownProfile(hull.variant);
@@ -46,7 +46,8 @@ export function renderHullCard(id, { num, pilot, caption, maxima, showMounts = t
         ['Turrets', mounts.turrets.length], ['Systems', mounts.utility.length], ['Drones', mounts.droneBays.length]];
     const role = `T${hull.tier} · ${esc(t(roles[hull.role] ?? hull.role))}`;
     // The vector plan remains available offline before a portrait has been cached.
-    const portrait = globalThis.navigator?.onLine === false ? '' : `<span class="sortie-hull" style="background-image:url('./art/dock/hulls/${esc(id)}.webp')" aria-hidden="true"></span>`;
+    const portrait = portraitArt ? `<span class="sortie-hull" aria-hidden="true">${portraitArt}</span>`
+        : globalThis.navigator?.onLine === false ? '' : `<span class="sortie-hull" style="background-image:url('./art/dock/hulls/${esc(id)}.webp')" aria-hidden="true"></span>`;
     const silhouette = `<svg class="run-hull-image" viewBox="${profileBox(profile).map(value => +value.toFixed(2)).join(' ')}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${esc(hull.name)}"><path d="${shipProfilePath(profile)}" fill="rgba(105,228,242,.07)" stroke="currentColor" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linejoin="round"/><path d="${shipProfilePath(profile, true)}" fill="none" stroke="currentColor" stroke-width="1" vector-effect="non-scaling-stroke" opacity=".6" stroke-linejoin="round"/></svg>`;
     return `<span class="run-hull-head"><b class="run-hull-name">${esc(hull.name)}</b><span class="run-hull-role">${role}</span>${pilot ? `<span class="run-pilot">${esc(pilot)}</span>` : ''}</span>
         <span class="run-hull-plate">${silhouette}${portrait}<i class="run-tier">${tiers[hull.tier]}</i></span>

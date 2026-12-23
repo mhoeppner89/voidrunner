@@ -9,10 +9,6 @@ export async function launchHostScene(seed = 718, site = 'shardbelt-heart') {
     };
     const click = selector => document.querySelector(selector).click();
     const action = name => click('[data-match-action="' + name + '"]');
-    const select = (element, value) => {
-        element.value = value;
-        element.dispatchEvent(new Event('change', { bubbles: true }));
-    };
     click('[data-ui-command="multiplayer"]');
     await wait(() => document.querySelector('[data-match-action="solo-bots"]'));
     const random = Math.random;
@@ -21,16 +17,17 @@ export async function launchHostScene(seed = 718, site = 'shardbelt-heart') {
         action('solo-bots');
     } finally { Math.random = random; }
     await wait(() => document.querySelector('[data-match-setting="siteId"]'));
-    select(document.querySelector('[data-match-setting="siteId"]'), site);
+    click('[data-match-setting="siteId"]');
+    click('[data-setting-value="' + site + '"]');
+    await wait(() => document.querySelector('[data-match-setting="siteId"]')?.value === site);
     for (const id of ['latch','wisp']) {
-        select(document.querySelector('[data-match-setting="bot-character"]'), id);
-        action('add-bot');
+        click('[data-match-action="add-bot"][data-match-id="' + id + '"]');
         await wait(() => document.querySelector('[data-match-setting="bot-difficulty"][data-match-id="bot:' + id + '"]'));
     }
     await wait(() => document.querySelectorAll('[data-match-setting="bot-difficulty"]').length === 3);
     for (const id of ['brick', 'latch', 'wisp']) {
         const control = () => document.querySelector('[data-match-setting="bot-difficulty"][data-match-id="bot:' + id + '"]');
-        select(control(), 'ace');
+        control().click();
         await wait(() => control()?.value === 'ace');
     }
     action('start');
@@ -39,7 +36,7 @@ export async function launchHostScene(seed = 718, site = 'shardbelt-heart') {
     action('confirm-loadout');
     await wait(() => globalThis.__VOID_PRIVATEER__?.getRuntime()?.arena?.multiplayer?.me?.deployTicks === 0);
     const flight = __VOID_PRIVATEER__.getRuntime().arena.multiplayer;
-    if (flight.controller.state.seed !== seed || flight.controller.state.players.filter(p => p.bot?.difficulty === 'ace').length !== 3)
+    if (flight.controller.state.seed !== seed || flight.controller.state.settings.siteId !== site || flight.controller.state.players.filter(p => p.bot?.difficulty === 'ace').length !== 3)
         throw Error('Unexpected seed or roster');
 }
 
