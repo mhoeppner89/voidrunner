@@ -176,6 +176,7 @@ export class ConcourseShip {
   this.ground=new THREE.Mesh(new THREE.PlaneGeometry(60,60),new THREE.ShadowMaterial({color:0x08101b,opacity:.45}));this.ground.rotation.x=-Math.PI/2;this.ground.receiveShadow=true;this.scene.add(this.ground);
   this.finish=createConcourseFinish();this.deck=new ConcourseDeck(this.finish.uniforms.uBackdropUV);this.deck.clipShadow(this.ground.material);
   this.reflection=new ConcourseReflection(this.deck.uniforms);this.scene.add(this.reflection.plane);
+  this.deck.boundPlane(this.ground);this.deck.boundPlane(this.reflection.plane);
   this.target=new THREE.WebGLRenderTarget(1,1,{depthBuffer:true,stencilBuffer:false,type:THREE.HalfFloatType});
   this.target.depthTexture=new THREE.DepthTexture(1,1,THREE.UnsignedIntType);
   this.transitFinish=createPixelResolveMaterial();

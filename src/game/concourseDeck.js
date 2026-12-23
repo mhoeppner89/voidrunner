@@ -107,15 +107,40 @@ float deckMask(){
 }`;
 export class ConcourseDeck {
  constructor(backdropUV){
+  this.box=new THREE.Box2();
   this.uniforms={uDeckEdges:{value:Array.from({length:8},()=>new THREE.Vector3())},uDeckEdgeCount:{value:0},uDeckResolution:{value:new THREE.Vector2(1,1)},uDeckUV:backdropUV};
  }
  setLocation(id){
   const points=CONCOURSE_PADS[id]??CONCOURSE_PADS.helix,edges=this.uniforms.uDeckEdges.value;
   this.uniforms.uDeckEdgeCount.value=points.length;
+  this.box.makeEmpty();
+  for(const [x,y] of points)this.box.expandByPoint(new THREE.Vector2(x,1-y));
   for(let i=0;i<points.length;i++){
    const a=points[i],b=points[(i+1)%points.length],dx=(b[0]-a[0])*16/9,dy=b[1]-a[1],length=Math.hypot(dx,dy);
    edges[i].set(-dy/length,dx/length,(dy*a[0]*16/9-dx*a[1])/length);
   }
+ }
+ // Both transparent planes cover the entire camera. Reject whole tiles
+ // outside the pad before running either shader. The polygon mask still
+ // controls the exact edge, including the soft falloff inside the outline.
+ boundPlane(mesh){
+  const {min,max}=this.box,u=this.uniforms;
+  let clipped=false;
+  mesh.onBeforeRender=renderer=>{
+   const target=renderer.getRenderTarget(),uv=u.uDeckUV.value;
+   if(!target||target.scissorTest||this.box.isEmpty()||uv.z<=0||uv.w<=0)return;
+   const {x:w,y:h}=u.uDeckResolution.value;
+   const x0=Math.max(0,Math.floor((min.x-uv.x)*w/uv.z)-1);
+   const y0=Math.max(0,Math.floor((min.y-uv.y)*h/uv.w)-1);
+   const x1=Math.min(w,Math.ceil((max.x-uv.x)*w/uv.z)+1);
+   const y1=Math.min(h,Math.ceil((max.y-uv.y)*h/uv.w)+1);
+   renderer.setScissor(x0,y0,Math.max(0,x1-x0),Math.max(0,y1-y0));
+   renderer.setScissorTest(true);
+   clipped=true;
+  };
+  mesh.onAfterRender=renderer=>{
+   if(clipped){renderer.setScissorTest(false);clipped=false;}
+  };
  }
  clipShadow(material){
   material.depthWrite=false;

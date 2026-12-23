@@ -66,14 +66,14 @@ export class Build {
             let b=(a+1)%3,c=(a+2)%3;if(H[b]<H[c])[b,c]=[c,b];
             id[a]=[];
             for(const s of [0,1]){
-                id[a][s]={};
+                const corners=id[a][s]=[];
                 for(const sb of [0,1])for(const sc of [0,1]){
                     const P=[0,0,0],N=[0,0,0];
                     P[a]=(s?1:-1)*H[a];P[b]=(sb?1:-1)*(H[b]-e);P[c]=(sc?1:-1)*(H[c]-e);N[a]=s?1:-1;
-                    const key=[0,0,0];key[a]=s;key[b]=sb;key[c]=sc;
-                    id[a][s][key.join('')]=this.v(P[0]+C[0],P[1]+C[1],P[2]+C[2],N[0],N[1],N[2],P[b]+a*.37,P[c]+a*.19,p);
+                    const key=(s<<a)|(sb<<b)|(sc<<c);
+                    corners[key]=this.v(P[0]+C[0],P[1]+C[1],P[2]+C[2],N[0],N[1],N[2],P[b]+a*.37,P[c]+a*.19,p);
                 }
-                const k=(sb,sc)=>{const q=[0,0,0];q[a]=s;q[b]=sb;q[c]=sc;return id[a][s][q.join('')];};
+                const k=(sb,sc)=>corners[(s<<a)|(sb<<b)|(sc<<c)];
                 this.face(k(0,0),k(1,0),k(1,1),k(0,1));
             }
         }
@@ -81,12 +81,12 @@ export class Build {
             for(let c=0;c<3;c++){
                 const a=(c+1)%3,b=(c+2)%3;
                 for(const sa of [0,1])for(const sb of [0,1]){
-                    const q=[0,0,0];q[a]=sa;q[b]=sb;q[c]=0;const lo=q.join('');q[c]=1;const hi=q.join('');
+                    const lo=(sa<<a)|(sb<<b),hi=lo|(1<<c);
                     this.face(id[a][sa][lo],id[a][sa][hi],id[b][sb][hi],id[b][sb][lo]);
                 }
             }
             for(const sx of [0,1])for(const sy of [0,1])for(const sz of [0,1]){
-                const q=''+sx+sy+sz;this.tri(id[0][sx][q],id[1][sy][q],id[2][sz][q]);
+                const q=sx|(sy<<1)|(sz<<2);this.tri(id[0][sx][q],id[1][sy][q],id[2][sz][q]);
             }
         }
         const dims=[w,h,d].sort((a,b)=>b-a);
@@ -321,22 +321,58 @@ const VERT=`
 attribute vec3 aUv; attribute vec4 aC; attribute vec4 aM;
 varying vec3 vP,vN,vU; varying vec4 vC; flat varying vec4 vM;
 #ifdef CROWD
-attribute vec4 iPose; attribute vec4 iLook; attribute vec3 iTint;
+attribute vec4 iPose, iLook, iLeft, iRight; attribute vec3 iTint; attribute vec2 iStance;
 #endif
 void main(){
     vec3 p=position,n=normal; vU=aUv; vC=aC; vM=aM;
     #ifdef CROWD
-    // aM.y holds the limb: 1/2 legs, 3/4 arms. The gait swings about hip and shoulder.
-    float limb=aM.y, swing=iLook.y*sin(iLook.x+(limb==2.||limb==3.?3.14159:0.));
-    if(limb>.5){
-        float leg=step(limb,2.5),pivot=mix(1.36,.9,leg),a=swing*mix(.46,.396,leg);
-        float bend=leg*max(0.,-cos(iLook.x+(limb==2.?3.14159:0.)))*.73*iLook.y*(1.-smoothstep(.26,.54,p.y));
-        p.z+=(-bend*.28);p.y+=bend*.08;
-        float y=p.y-pivot;float c=cos(a),s=sin(a);
-        p=vec3(p.x,pivot+y*c-p.z*s,y*s+p.z*c);n=vec3(n.x,n.y*c-n.z*s,n.y*s+n.z*c);
+    // Left and right feet take turns supporting the body. Blend along
+    // the two leg segments and leave the sole flat during its stance.
+    float limb=aM.y, sway=iLook.x, bob=iLook.y;
+    if(limb==1.||limb==2.){
+        vec4 leg=limb==1.?iLeft:iRight;
+        vec2 shift=mix(leg.xy,leg.zw,clamp((p.y-.12)/.39,0.,1.));
+        p.zy+=mix(shift,vec2(0.,bob),clamp((p.y-.51)/.42,0.,1.));
+        // A shorter step at rest, one boot forward. Keep both soles fixed
+        // when the shoulders shift towards the supporting leg.
+        float side=limb==1.?1.:-1.;
+        p.z+=side*iStance.x*.092*(1.-smoothstep(.12,.93,p.y));
+        p.x+=side*abs(iStance.x)*.028*(1.-smoothstep(.2,.8,p.y));
+    }else{
+        if(limb>=3.){
+            // Relax the elbow on the forward swing.
+            float side=limb==3.?1.:-1.;
+            float swing=side*sway;
+            float bend=-max(0.,side*iStance.x)*.63*(1.-smoothstep(1.04,1.17,p.y));
+            mat2 elbow=mat2(cos(bend),sin(bend),-sin(bend),cos(bend));
+            p.yz=elbow*(p.yz-vec2(1.102,-.049))+vec2(1.102,-.049);
+            n.yz=elbow*n.yz;
+            float a=swing*.34+max(0.,-swing)*.11*smoothstep(-1.1,-.83,-p.y);
+            mat2 rot=mat2(cos(a),sin(a),-sin(a),cos(a));
+            p.yz=rot*(p.yz-vec2(1.36,0.))+vec2(1.36,0.);
+            n.yz=rot*n.yz;
+        }
+        // Let the coat skirt follow the knee, without dragging the hem
+        // through a swinging boot.
+        if(limb==0.&&p.y<.94){
+            float side=smoothstep(-.075,.075,p.x);
+            p.z+=mix(iRight.z,iLeft.z,side)*clamp((.93-p.y)/.42,0.,1.);
+        }
+        // Counter-rotate shoulders and let the head look independently.
+        float a=(.105*sway+.14*iStance.x)*smoothstep(.88,1.4,p.y)+iLook.w*smoothstep(1.46,1.57,p.y);
+        mat2 yaw=mat2(cos(a),-sin(a),sin(a),cos(a));
+        p.xz=yaw*p.xz;n.xz=yaw*n.xz;
+        p.y+=bob;
     }
-    p.y+=iLook.y*(.033-.044*abs(sin(iLook.x)));p*=iLook.z;
-    if(aM.w>250.)vC.rgb=iTint;
+    // Weight over the support leg, with a small forward lean.
+    p.x+=(.16*(iRight.y-iLeft.y)+iStance.y)*smoothstep(.13,.96,p.y);
+    p.x-=iStance.y*.68*smoothstep(.96,1.57,p.y);
+    p.z+=max(0.,p.y-.89)*(.064-.049*abs(iStance.x));
+    p*=iLook.z;
+    if(aM.w>250.){
+        float shade=.20*smoothstep(.10,.19,abs(p.x))*(1.-smoothstep(.18,.24,abs(p.x)));
+        vC.rgb=iTint*(1.-shade-.17*smoothstep(1.38,1.52,p.y));
+    }
     float cy=cos(iPose.w),sy=sin(iPose.w);
     p=vec3(p.x*cy+p.z*sy,p.y,p.z*cy-p.x*sy)+iPose.xyz;n=vec3(n.x*cy+n.z*sy,n.y,n.z*cy-n.x*sy);
     vM.y=0.;
@@ -411,8 +447,10 @@ void main(){
             base*=.72+.45*g2.r;base=mix(base,base*vec3(.38,.42,.42),smoothstep(.5,.72,g2.a+g.r*.18)*wear);metal=1.;gloss*=.75+.4*g.g;
         }else if(k==3){
             float w=g.b*.3+.85;base*=w*(.78+.4*g2.r);wrap=.3;
+            #ifndef PERSON
             vec2 q=vU.xy*vec2(.9,.55)+seed;float f0=texture(tGrit,q).a,fx=texture(tGrit,q+vec2(.012,0.)).a,fy=texture(tGrit,q+vec2(0.,.012)).a;
             vec3 T=normalize(cross(vec3(0.,1.,.01),N)),B=cross(N,T);N=normalize(N-(T*(fx-f0)+B*(fy-f0))*4.5);
+            #endif
         }else if(k==4){
             base*=.62+.75*g2.r;base=mix(base,base*1.9,smoothstep(.55,.8,g.r)*wear);wrap=.12;
         }else if(k==5){wrap=.38;}
@@ -492,26 +530,30 @@ void main(){
                 // The very broad light volume can fill both sides of a nose
                 // equally. Shape its warm overhead key into two soft bands,
                 // retaining the window fill and the moving specular glint.
-                float key=dot(N,normalize(vec3(.78,.68,.67)+.26*wd));
+                float key=dot(N,normalize(vec3(.60,.71,.37)+.11*V+.55*wd));
                 float plane=.55*smoothstep(-.42,.22,key)+.45*smoothstep(.2,.82,key);
-                vec3 light=mix(vec3(.44,.45,.58),vec3(1.47,1.32,1.23),plane);
-                c=base*light*(.46+.39*min(diff,vec3(1.65)))+spec*.32;
+                vec3 light=mix(vec3(.32,.33,.48),vec3(1.52,1.42,1.37),plane);
+                light+=vec3(.11,.018,-.015)*(1.-abs(2.*plane-1.));
+                c=base*light*(.38+.45*min(diff,vec3(1.58)))+spec*.16;
             }
             if(k==3||k==4||k==5||k==6){
                 float rim=pow(1.-max(0.,dot(N,V)),2.6);
                 c+=rim*(uCool*(cl*max(0.,nc+.45)+C.a*.35)+uWarm*(wl*max(0.,nw+.35)+W.a*.25))*(k==5?.10:k==6?.16:.3)*(.35+base*2.);
             }
             #ifdef PERSON
-            // The room volume is too coarse to model a body. Shape clothes and
-            // hair with the same overhead key as the faces, let the window
-            // light their far edge, and hold the shadows open.
+            // On a figure the broad fill washes over both sides of a
+            // sleeve. Keep the key on the shoulders, a cooler edge from
+            // the hangar, and a little reflected light from the deck.
             if(k==3||k==4||k==6||k==0){
-                float key=dot(N,normalize(vec3(.78,.68,.67)+.26*wd));
-                float plane=.5*smoothstep(-.5,.25,key)+.5*smoothstep(.25,.85,key);
-                vec3 light=mix(vec3(.24,.31,.52),vec3(1.72,1.46,1.18),plane);
-                c=base*light*(.25+.66*min(diff,vec3(1.5)))+(spec+env*gloss*(.08+.6*fr))*(k==6?.9:.55);
-                float edge=pow(1.-max(0.,dot(N,V)),3.);
-                c+=edge*smoothstep(-.2,.7,-N.x*.8-N.z*.5+.25)*vec3(.10,.20,.40)*(.35+base*1.6)*(.35+min(1.5,cl+C.a*2.));
+                float key=dot(N,normalize(vec3(.62,.85,.39)+.52*wd));
+                float plane=.54*smoothstep(-.28,.13,key)+.46*smoothstep(.34,.79,key);
+                vec3 light=mix(vec3(.21,.26,.44),vec3(1.86,1.58,1.36),plane);
+                light+=max(0.,-N.y)*vec3(.22,.15,.13);
+                float edge=pow(1.-clamp(dot(N,V),0.,1.),2.3);
+                vec3 bounce=vec3(.095,.22,.48)*smoothstep(-.18,.77,-N.x*.76-N.z*.54+.22);
+                vec3 satin=(spec+env*gloss*(.075+.6*fr))*(k==6?.86:k==3?.26:.48);
+                c=base*light*(.27+.66*min(diff,vec3(1.5)))+satin;
+                c+=edge*bounce*(.22+base*2.)*(.46+min(1.45,cl+C.a*2.));
             }
             #endif
             if(emit>0.)c+=base*emit;
@@ -531,7 +573,8 @@ void main(){
         float key=max(c.r,max(c.g,c.b));
         if(k==5)c*=1.02;
         #ifdef PERSON
-        if(k==5)c*=1.13;
+        if(k==5)c*=1.10;
+        else if(k==2)c*=.65;
         else if(k==3||k==4||k==6||k==0)c*=mix(.58,1.18,smoothstep(.01,.22,key));
         #endif
         else c*=mix(.26,1.35,smoothstep(.018,.36,key));
@@ -550,7 +593,9 @@ void main(){
 }`;
 
 export class Look {
-    constructor({lowPower=false}={}){
+    constructor({lowPower=false,roomLights,lightKey}={}){
+        this.roomLights=roomLights;
+        this.lightKey=lightKey;
         this.lowPower=lowPower;this.grit=gritTexture();this.materials=[];
         const blank=new THREE.Data3DTexture(new Uint16Array(4),1,1,1);blank.type=THREE.HalfFloatType;blank.format=THREE.RGBAFormat;blank.needsUpdate=true;this.blank=blank;
         this.uniforms={
@@ -565,13 +610,18 @@ export class Look {
         const m=new THREE.ShaderMaterial({vertexShader:VERT,fragmentShader:FRAG,defines:{STEPS:this.lowPower?4:7,...defines},uniforms:{...this.uniforms,...extra}});
         this.materials.push(m);return m;
     }
-    light(volume){
+    light(bounds,solids,lamps,options){
+        let volume=this.roomLights?.get(this.lightKey);
+        if(!volume){
+            volume=bakeLight(bounds,solids,lamps,options);
+            this.roomLights?.set(this.lightKey,volume);
+        }
         const u=this.uniforms;this.volume=volume;u.tWarm.value=volume.warm;u.tCool.value=volume.cool;u.uLo.value.copy(volume.min);
         u.uInv.value.set(1/volume.size.x,1/volume.size.y,1/volume.size.z);u.uCell.value=volume.cell;
     }
     accent(i,p,range,r,g,b){this.uniforms.uAccP.value[i].set(...p,range);this.uniforms.uAccC.value[i].setRGB(r,g,b);}
     dispose(){
-        this.grit.dispose();this.blank.dispose();this.volume?.warm.dispose();this.volume?.cool.dispose();for(const m of this.materials)m.dispose();
+        this.grit.dispose();this.blank.dispose();if(!this.roomLights){this.volume?.warm.dispose();this.volume?.cool.dispose();}for(const m of this.materials)m.dispose();
     }
 }
 
@@ -584,10 +634,14 @@ export class Mirror {
         mesh.material=look.material({MIRROR:1},{tMirror:{value:this.target.texture},uWet:{value:wet}});
         const x=new THREE.Vector3(),y=new THREE.Vector3(),z=new THREE.Vector3(),o=new THREE.Vector3(),plane=new THREE.Plane(),clip=new THREE.Vector4(),q=new THREE.Vector4();
         let busy=false;
-        mesh.onBeforeRender=(renderer,scene,camera)=>{
+        // Finish the reflection before submitting the first opaque draw.
+        // Switching targets mid-pass forces mobile GPUs to spill the HDR
+        // colour and depth tiles, then reload them to draw the floor.
+        mesh.parent.onBeforeRender=(renderer,scene,camera)=>{
+            if(busy)return;
+            this.sourceCamera=camera;
             const active=renderer.getRenderTarget();
             if(active)this.size.set(active.width,active.height);else renderer.getDrawingBufferSize(this.size);
-            if(busy)return;
             u.uRes.value.copy(this.size);
             busy=true;
             const w=max(32,Math.round(this.size.x*scale)),h=max(32,Math.round(this.size.y*scale));
@@ -602,9 +656,18 @@ export class Mirror {
             c.projectionMatrixInverse.copy(c.projectionMatrix).invert();
             const shown=this.hidden.filter(m=>m.visible);for(const m of shown)m.visible=false;mesh.visible=false;
             const auto=renderer.shadowMap.autoUpdate,clear=renderer.autoClear;renderer.shadowMap.autoUpdate=false;renderer.autoClear=true;u.uLite.value=1;
-            renderer.setRenderTarget(this.target);renderer.render(scene,c);renderer.setRenderTarget(active);
-            u.uLite.value=0;renderer.autoClear=clear;renderer.shadowMap.autoUpdate=auto;mesh.visible=true;for(const m of shown)m.visible=true;
-            busy=false;
+            const matrices=scene.matrixWorldAutoUpdate;
+            scene.matrixWorldAutoUpdate=false;
+            try{
+                renderer.setRenderTarget(this.target);
+                renderer.render(scene,c);
+            }finally{
+                renderer.setRenderTarget(active);
+                scene.matrixWorldAutoUpdate=matrices;
+                u.uLite.value=0;renderer.autoClear=clear;renderer.shadowMap.autoUpdate=auto;
+                mesh.visible=true;for(const m of shown)m.visible=true;
+                busy=false;
+            }
         };
     }
     dispose(){this.target.dispose();}

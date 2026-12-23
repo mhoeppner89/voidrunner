@@ -1,13 +1,62 @@
 // The Helix bar: a dark-timber saloon bolted inside a freeport hull. A panorama
 // of the Shattered Crown to the left, Mara's counter running away to the right.
 import * as THREE from 'three';
-import {Build,Glows,Mirror,K,A,paint,tint,bakeLight,random,contacts} from './opusHelixKit.js';
+import {porterTrip,samplePerson,progress} from './helixMotion.js';
+import {Build,Glows,Mirror,K,A,paint,tint,random,smooth,contacts} from './opusHelixKit.js';
 import {P,lettering,span,bottle,tumbler,lantern,pendant,stool,pipe,gauge,seal,longhorn,crate} from './opusHelixProps.js';
 import {Figure,SIT,PERCH,LEAN} from './opusHelixPeople.js';
 
 const {sin,cos,PI,abs,min,max}=Math,TAU=PI*2;
 const CARDS=[-1.5,3.05],SEATS=[[-2.42,2.72,1.25],[-1.02,2.12,-.42],[-1.2,3.98,2.85]];
 const TOP=1.08,CEIL=3.45,BACK=-3.35,LEFT=-6.6;
+
+// A moment with a fast onset, a hold and a slower release. The gestures
+// below share events, but each participant reacts at a different time.
+function beat(t,a,b,c,d){
+    return smooth(a,b,t)*(1-smooth(c,d,t));
+}
+
+const cardStock=paint(0xe4cfa4,K.cloth,.09);
+const cardRed=paint(0xa32c1c,K.cloth,.08),cardBlue=paint(0x224069,K.cloth,.14);
+function playingCard(b,i){
+    b.box(0,0,0,.057,.086,.0019,cardStock);
+    const ink=i%2?cardRed:cardBlue;
+    // A bordered back towards the other players and pips towards the owner.
+    b.box(0,0,.0013,.049,.077,.0006,cardBlue);
+    b.at(0,0,.0018,()=>b.box(0,0,0,.023,.023,.0006,P.brass),0,0,PI/4);
+    for(const k of [-1,1]){
+        b.box(k*.018,k*.031,-.0013,.008,.012,.0006,ink);
+        b.at(k*.007,k*.009,-.0014,()=>b.box(0,0,0,.013,.013,.0007,ink),0,0,PI/4);
+    }
+}
+
+// The hand and its fan share a wrist frame. Fingers fold under the
+// short edge onto the blue backs. The thumb presses against the faces.
+const fanOffset=side=>new THREE.Vector3(-side*.026,.045,.073);
+function cardGrip(b,side,{skin,glove,tipless}){
+    const p=glove??skin,tip=tipless?skin:p,offset=fanOffset(side);
+    b.ball(0,0,0,.028,.026,.027,p,10);
+    b.at(...offset.toArray(),()=>{
+        // Round the hand over the knuckles where the fingers turn up.
+        b.ball(.003*side,-.028,.018,.042,.016,.013,p,12);
+        b.sheet(16,8,(u,v)=>{
+            const a=u*TAU,w=.025+.018*smooth(.05,.81,v),d=.021-.006*v;
+            return [side*(.026-.023*v)-w*sin(a),-.045+.017*v+d*cos(a),-.089+.11*v,
+                tint(p,1-.23*smooth(.52,1,v)+.08*cos(a))];
+        },p);
+        for(let i=0;i<4;i++){
+            const x=side*(i-1.5)*.0205,h=[.035,.041,.032,.019][i];
+            const pad=.015+.075*x;
+            const joints=[[x,-.029,.009],[x,-.018,.031],[x+.003*side,h*.28,.033],
+                [x*.93,h-.009,pad+.006],[x*.84,h,pad]];
+            b.tube(joints,.01,7,tip,[.011,.010,.0105,.0085,.007],1,2);
+            if(tipless)b.tube(joints.slice(0,2),.012,7,p);
+            b.ball(x*.84,h,pad,.007,.007,.007,tint(tip,1.08),6);
+        }
+        b.tube([[-side*.009,-.039,-.055],[-side*.027,-.02,-.04],
+            [-side*.029,.008,-.022],[-side*.010,.024,-.011]],.014,8,tip,[.018,.016,.013,.010],1,3);
+    });
+}
 
 function shell(b,g){
     const r=random(12);
@@ -176,15 +225,17 @@ export function buildBar({scene,camera,people,look}){
     const lamps=[-1.15,-.15,.85,1.9,2.95];for(const x of lamps){pendant(b,x,2.12,-.62,CEIL);glow.add(x,2.14,-.62,.62,0xffa050,.42);glow.add(x,2.15,-.62,.17,0xffd9a0,.8);glow.add(x,1.72,-.62,.42,0xff9440,.085,0,1.5);}
     glow.add(CARDS[0],2.0,CARDS[1],.62,0xffa050,.42).add(CARDS[0],2.01,CARDS[1],.17,0xffd9a0,.8).add(CARDS[0],1.5,CARDS[1],.5,0xff9440,.09,0,1.4).add(1.62,.84,2.7,.42,0xff9538,.62,A.flame);
     clock(b);
-    for(const [x,z] of [[-1.49,.18],[.62,.2],[1.95,.18],[1.25,.22],[2.55,.2]])stool(b,x,z);
+    // The occupied stool sinks on its piston to meet the seated hips.
+    const patronX=people.includes('lane-patron')?2.55:1.95;
+    for(const [x,z] of [[-1.49,.18],[.62,.2],[1.95,.18],[1.25,.22],[2.55,.2]])stool(b,x,z,x===patronX?.64:.76);
     // A card game under its own lamp, and a table somebody just left.
     roundTable(b,...CARDS,.74,.56);pendant(b,CARDS[0],1.98,CARDS[1],CEIL);
-    b.at(CARDS[0],.742,CARDS[1],()=>{b.lathe(0,0,0,[[0,0],[.5,0],[.5,.004],[0,.004]],28,paint(0x1c4a3a,K.cloth,.06));for(let i=0;i<5;i++)b.box(-.16+i*.075,.007,.02+.01*sin(i*3),.055,.004,.08,paint(i===2?0xb8573f:0xd8ceb0,K.cloth,.1),.001);
-        for(const [u,v,n] of [[.12,-.16,5],[.17,-.13,3],[-.2,-.14,4],[.26,.14,6],[.31,.12,2],[-.27,.12,5]])for(let i=0;i<n;i++)b.lathe(u,.005+i*.008,v,[[0,0],[.02,0],[.02,.007],[0,.007]],8,i%2?P.brass:paint(0x93301f,K.cloth,.3));
-        tumbler(b,.38,.004,-.2);tumbler(b,-.36,.004,.24);bottle(b,-.34,.004,-.22,.3,1);});
+    b.at(CARDS[0],.742,CARDS[1],()=>{b.lathe(0,0,0,[[0,0],[.5,0],[.5,.004],[0,.004]],28,paint(0x1c4a3a,K.cloth,.06));for(let i=0;i<5;i++)b.at(-.16+i*.075,.006,.02+.01*sin(i*3),()=>playingCard(b,i),.09*sin(i*5),PI/2);
+        for(const [u,v,n] of [[.12,-.16,5],[.17,-.13,3],[-.34,.005,4],[.26,.14,6],[.31,.12,2],[-.27,.12,5]])for(let i=0;i<n;i++)b.lathe(u,.005+i*.008,v,[[0,0],[.02,0],[.02,.007],[0,.007]],8,i%2?P.brass:paint(0x93301f,K.cloth,.3));
+        tumbler(b,.38,.004,-.2);tumbler(b,-.36,.004,.24);bottle(b,-.107,.004,-.427,.3,1);});
     for(const s of SEATS)chair(b,...s);
     roundTable(b,1.55,2.75,.74,.46);lantern(b,1.62,.745,2.7,1);tumbler(b,1.34,.745,2.88);tumbler(b,1.42,.745,2.55,1,0);bottle(b,1.76,.745,2.92,.3,6);chair(b,.72,2.5,1.15);chair(b,1.95,3.6,-2.75);chair(b,2.35,2.15,-1.1);
-    roundTable(b,-3.75,.15,1.04,.34);lantern(b,-3.72,1.05,.12,.85);tumbler(b,-3.56,1.045,.24);roundTable(b,-4.95,-1.72);lantern(b,-5.0,.745,-1.62,.8);tumbler(b,-4.92,.745,-1.86);roundTable(b,-4.9,1.7);stool(b,-4.35,-1.3,.5,P.tan);stool(b,-5.42,-2.05,.62,P.tan);stool(b,-4.35,1.3,.5,P.tan);
+    roundTable(b,-3.75,.52,1.04,.34);roundTable(b,-4.95,-1.72);lantern(b,-5.0,.745,-1.62,.8);tumbler(b,-4.92,.745,-1.86);roundTable(b,-4.9,1.7);stool(b,-4.35,-1.3,.5,P.tan);stool(b,-5.42,-2.05,.62,P.tan);stool(b,-4.35,1.3,.5,P.tan);
     b.at(-3.5,0,-2.95,()=>crate(b,.62,.5,.5,P.hullLight),.1);b.at(-3.45,.51,-2.98,()=>crate(b,.42,.34,.36,P.rust),-.2);
     // Mission board: a split-flap sheet hung from the beams.
     b.at(-4.66,2.5,BACK+.2,()=>{
@@ -195,7 +246,7 @@ export function buildBar({scene,camera,people,look}){
     // Rear work lights and wear around the door side.
     for(const x of [-3.4,-5.0]){b.box(x,2.86,BACK+.12,.4,.05,.08,P.lamp,.01);glow.add(x,2.85,BACK+.25,.5,0xff9a4a,.3);}
     b.ghost(()=>outside(b,r));
-    const set=b.mesh(look.surface,scene);set.frustumCulled=false;
+    const set=b.mesh(look.surface,scene);set.name='architecture';set.frustumCulled=false;
     const sky=new Build(2);for(const [x,z,w,ry] of [[-240,0,900,PI/2],[0,-240,900,0]])sky.at(x,0,z,()=>sky.quad([-w/2,-300,0],[w/2,-300,0],[w/2,300,0],[-w/2,300,0],paint(0,K.sky)),ry);
     sky.mesh(look.surface,scene).frustumCulled=false;
     // Deck, inlaid with worn guide lines, polished enough to hold the lamps.
@@ -216,7 +267,7 @@ export function buildBar({scene,camera,people,look}){
         ...[-2.2,-.5,1.2,2.9].flatMap(z=>[{cool:1,p:[-6.35,1.35,z],i:2.3,r:9,soft:.7,dir:[.94,-.34,.1],inner:.6,outer:.05},{cool:1,p:[-6.3,2.5,z],i:2.6,r:9,soft:.7,dir:[.86,-.5,0],inner:.7,outer:.1}]),
         {cool:1,p:[-6.0,1.9,-3.0],i:.8,r:5,soft:.5},{cool:1,p:[.1,1.36,-.42],i:.12,r:1.6},{cool:1,p:[3.8,2.6,3],i:1.5,r:7,soft:.6},
     ];
-    look.light(bakeLight({min:[-6.75,0,-3.5],max:[4.6,3.5,7.4],cell:look.lowPower?.24:.2},b.solids,lights,{bounce:.34,ambient:[.008,.03]}));
+    look.light({min:[-6.75,0,-3.5],max:[4.6,3.5,7.4],cell:look.lowPower?.24:.2},b.solids,lights,{bounce:.34,ambient:[.008,.03]});
     look.accent(0,[-4.3,2.6,-.85],2.6,.8,.17,.05);look.accent(1,[-4.35,1.0,-2.45],2.0,.08,.55,.5);look.accent(2,[-1.02,1.74,-.56],1.7,.04,.36,.91);
     look.uniforms.uSun.value.set(-.874,.098,-.478).normalize();look.uniforms.uHaze.value=.0038;look.uniforms.uGain.value=.51;
 
@@ -233,7 +284,7 @@ export function buildBar({scene,camera,people,look}){
     const fan=new Build(5);fan.ghost(()=>{fan.lathe(0,-.09,0,[[0,0],[.05,0],[.1,.03],[.1,.1],[.04,.13]],14,P.brass);fan.lathe(0,-.17,0,[[0,0],[.045,.02],[.055,.06],[.03,.08]],12,P.lamp);for(let i=0;i<5;i++)fan.at(0,-.02,0,()=>{fan.box(.17,0,0,.16,.012,.035,P.brass,.004);fan.box(.52,0,0,.6,.014,.14,P.walnut,.006);},i*TAU/5,0,0);});
     const fans=[[-2.75,3.02,-1.15],[-4.9,3.05,.4]].map(p=>{const m=fan.mesh(look.surface,scene);m.position.set(...p);return m;});
     const rods=new Build(6);for(const [x,y,z] of [[-2.75,3.02,-1.15],[-4.9,3.05,.4]])rods.rod([x,y,z],[x,CEIL,z],.016,P.brass,8);rods.mesh(look.surface,scene);
-    const porter=servant(look);scene.add(porter.root);
+    const porter=servant(look,scene);scene.add(porter.root);
 
     const anchors={},cast=[],put=(id,x,z,yaw,options,y=0)=>{
         const f=new Figure(look,id,options);f.root.position.set(x,y,z);f.root.rotation.y=yaw;scene.add(f.root);cast.push(f);return f;
@@ -241,64 +292,239 @@ export function buildBar({scene,camera,people,look}){
     const has=id=>people.includes(id);
     if(has('mara-vek')){
         let glass,towel;
-        const f=put('mara-vek',.43,-1.36,.26,{gaze:{yaw:.02,pitch:-.018,meet:.06,tilt:-.02},lean:[.05,0,0],hands:[.75,1.15],move:(g,t,p,k)=>{
-            const s=p*2.6,rub=sin(p*.35)>-.55?1:0,a=sin(s)*rub,c=cos(s)*rub,y=1.215+sin(p*.8)*.006+k*.02;
-            glass.position.set(.045,y,.30);glass.rotation.set(-.35+sin(p*.5)*.12,0,-.38);
-            g.left.reach(.105,y-.03,.262,[-.75,.35,.45],[-.55,-.1,.6]);g.right.reach(-.075+a*.016,y+.03+c*.012,.268,[.7,.05,.6],[.6,-.35,-.1]);
-            towel.position.set(-.005+a*.018,y+.055+c*.012,.315);towel.rotation.set(.2+c*.14,a*.25,.45);
-        }});
+        const f=put('mara-vek',.43,-1.36,.26,{
+            spine:{slouch:.115,twist:-.12,tilt:.04},lean:[.025,-.03,.024],
+            gaze:{meet:.09},hands:[.78,1.03],
+            attention(g,t,p){
+                // Pause mid-polish at the sound of the wager. Inspect the
+                // rim against the lamp, then turn and answer a customer.
+                const listen=(beat(t,3.54,4.03,5.6,6.12)+beat(t,14.4,15.2,17.4,18.1))*(1-g.look);
+                const inspect=beat(t,6.7,7.43,8.8,9.43)*(1-g.look);
+                g.pitch=.29-.29*listen-.22*inspect;
+                g.yaw=g.yaw*.4-.15-.56*listen+.34*inspect;
+                g.tilt+=.085*listen-.1*inspect;
+                g.torso.rotation.y-=.17*listen;
+                g.smile=.84*listen;g.brow+=.54*listen+.22*inspect;
+                g.raise=inspect;
+                g.rub=(1-listen)*(1-inspect)*(1-g.look)*smooth(-.8,.24,sin(p*.8)+.24*sin(p*1.57));
+            },
+            move(g,t,p,k){
+                const s=p*4.4,rub=g.rub,a=sin(s)*rub,c=cos(s)*rub,u=g.raise;
+                const y=1.225+sin(p*.8)*.006+k*.02+.272*u;
+                glass.position.set(.045+.107*u,y,.30+.038*u);
+                glass.rotation.set(-.35+sin(p*.5)*.11+.32*u,0,-.38+.58*u);
+                g.left.reach(.105+.12*u,y-.03,.262+.055*u,[-.75,.35,.45],[-.55,-.1,.6]);
+                const x=-.073+.024*a-.106*u,h=y+.084+c*.015-.381*u;
+                g.right.reach(x,h,.257,[.7,.05-.46*u,.6],[.6,-.35,-.1]);
+                towel.position.set(x+.08,h-.012*u,.294);
+                towel.rotation.set(.14+c*.12,a*.22,-.36-.55*u);
+            }
+        });
         glass=f.hold(q=>{q.lathe(0,-.06,0,[[0,0],[.032,0],[.037,.012],[.043,.12],[.039,.12],[.034,.02]],14,paint(0xb9d2dc,K.glass,.98,.55));},look.surface);
-        towel=f.hold(q=>{const c=paint(0xc9c3b4,K.cloth,.08);q.sheet(14,10,(u,v)=>[(u-.5)*.13+sin(v*9)*.006,.045-v*.17-.03*abs(u-.5),sin(u*11+v*3)*.012+.035*cos((u-.5)*3)],c,true,1);q.ball(0,.02,.01,.045,.03,.035,c,9);},look.surface);
+        towel=f.hold(q=>{const c=paint(0x7794a1,K.cloth,.08);q.sheet(14,10,(u,v)=>[(u-.5)*.089+sin(v*9)*.004,.037-v*.136-.02*abs(u-.5),sin(u*11+v*3)*.009+.053*smooth(.11,.54,v)],c,true,1);},look.surface);
         anchors['mara-vek']=f.mark;
     }
     if(has('rin-vek')){
         let cup;
-        const f=put('rin-vek',-.42,.06,.62,{legs:LEAN,lean:[-.05,-.04,-.015],spine:{slouch:.05,tilt:-.13,twist:.10},gaze:{yaw:.015,pitch:-.017,meet:-.04},hands:[1.0,.35],move:(g,t,p,k)=>{
-            const sip=Math.max(0,sin(p*.36))**10*(1-k),x=-.10+sip*.05,y=1.17+sip*.24,z=.265-sip*.055;
-            cup.position.set(x+.055,y+.012,z+.045);cup.rotation.set(-sip*.75,0,0);
-            g.right.reach(x-.012,y-.012,z-.028,[.62,.12,.72],[.72,-.05,-.35]);
-            g.left.reach(.377,1.11,-.137+.004*sin(p),[.85,-.10,.42],[.1,-1,.05]);
-        }});
-        f.left.bend.set(.32,-1,-.47);
+        const rim=new THREE.Vector3(),wrist=new THREE.Vector3(),axis=new THREE.Vector3();
+        const fingers=[],palm=[];
+        const f=put('rin-vek',-.42,.06,.933,{
+            legs:LEAN,lean:[-.091,-.08,-.077],spine:{slouch:.04,tilt:-.115,twist:.10},
+            gaze:{meet:-.28},hands:[.98,.16],
+            attention(g,t,p){
+                // Follow the game, tip the cup and take a sip. Give the
+                // gesture time to settle before looking across the room.
+                const lift=beat(t,8.16,9.47,11.44,12.76)*(1-g.look);
+                const watch=beat(t,1.08,1.84,4.28,5.28)*(1-g.look);
+                g.sip=lift;g.tip=beat(t,9.47,10.43,10.94,11.45)*(1-g.look);
+                g.torso.rotation.y-=.23*watch;
+                g.yaw=g.yaw*(1-lift)-.39-.41*watch+.42*lift;
+                g.pitch+=.14*lift-.205*g.tip+.13*watch;
+                g.tilt+=.075-.08*lift-.1*watch;
+                g.smile=(.26+.54*beat(t,3.25,4.04,5.83,6.5))*(1-lift);
+                g.brow+=.12+.48*watch;
+            },
+            move:g=>{
+                // Place the near rim on the moving lower lip. Both the grip and
+                // glass are in chest space, so neither drifts through the face.
+                const tilt=-.19*g.sip-.43*g.tip;
+                cup.rotation.set(tilt,0,0);
+                rim.set(0,-.067,.096).multiply(g.head.scale).add(g.head.position)
+                    .applyQuaternion(g.neck.quaternion).add(g.neck.position);
+                wrist.set(0,.051,-.041).applyQuaternion(cup.quaternion);
+                rim.sub(wrist);
+                cup.position.set(-.115,1.16,.258).lerp(rim,g.sip);
+                cup.position.z+=.105*sin(PI*g.sip);
+                wrist.set(-.099,-.051,-.017).applyQuaternion(cup.quaternion).add(cup.position);
+                // As the wrist rises, guide the elbow out and forward on
+                // the drinking side. Keep the glass on the same lip target.
+                g.right.bend.set(-.32-.56*g.sip,-1,-.55+.73*g.sip);
+                axis.set(.55,.34,.72).applyQuaternion(cup.quaternion).toArray(fingers);
+                axis.set(.8,0,-.55).applyQuaternion(cup.quaternion).toArray(palm);
+                g.right.reach(wrist.x,wrist.y,wrist.z,fingers,palm);
+                g.restHand(g.left,.322,1.145,-.212,[.92,-.08,-.24],[0,-1,.1]);
+            }
+        });
+        f.left.bend.set(.24,-.78,-1.1);
         cup=f.hold(q=>{tumbler(q,0,-.045,0,1.05);},look.surface);
+        cup.name='rin-glass';
         anchors['rin-vek']=f.mark;
     }
     if(has('crew')){
         let slate;
-        const f=put('crew',-3.02,.42,.82,{spine:{slouch:.10,twist:-.06},gaze:{yaw:-.05,pitch:.22,meet:.02},hands:[.7,.75],move:(g,t,p,k)=>{
-            const y=1.15+sin(p*.7)*.008,tap=Math.max(0,sin(p*3.1))*(sin(p*.5)>0?1:0);
-            slate.position.set(.03,y,.33);slate.rotation.set(-.85,.12,.05);
-            g.left.reach(.135,y-.05,.27,[-.45,.35,.75],[-.6,.55,.1]);g.right.reach(-.075,y+.055+tap*.012,.262,[.6,-.12+tap*.15,.75],[.25,-1,.2]);
-        }});
-        slate=f.hold(q=>{q.box(0,0,0,.25,.18,.016,P.black,.008);q.box(0,.0,.008,.27,.03,.012,P.bronze,.004);q.at(0,0,.0105,()=>q.quad([-.11,-.078,0],[.11,-.078,0],[.11,.078,0],[-.11,.078,0],paint(0x6affc0,K.screen,.6,2.2,0,.2)));},look.surface);
+        const f=put('crew',-3.02,.42,.82,{
+            spine:{slouch:.135,twist:-.12,tilt:.06},gaze:{yaw:-.05,pitch:.43,meet:.02},hands:[.38,.75],
+            attention(g,t){
+                // Watch the porter draw alongside. Tilt the screen away
+                // from the moving tray before looking back down to sign.
+                const check=beat(t,2.77,3.36,6.12,6.8);
+                g.yaw-=.66*check;g.pitch-=.18*check;
+                g.torso.rotation.y-=.23*check;
+                g.turn=check;
+            },
+            move(g,t,p,k){
+                const sign=beat(t,8.65,8.94,10.06,10.5);
+                const tap=beat(t,.53,.73,.86,1.15)+beat(t,1.48,1.64,1.72,1.96)+sign;
+                const y=1.15+g.turn*.055+.031*k;
+                slate.position.set(.03,y,.33);
+                slate.rotation.set(-.91+.24*g.turn,.12,.05);
+                g.left.reach(.135,y-.05,.27,[-.45,.35,.75],[-.6,.55,.1]);
+                g.right.reach(-.158+.06*tap+.066*sign,y+.101-.029*tap,.208+.017*tap,
+                    [.63,-.27-.13*tap,.75],[.25,-1,.2]);
+            }});
+        slate=f.hold(q=>{
+            q.box(0,0,0,.25,.18,.016,P.black,.008);
+            q.box(0,0,.008,.27,.03,.012,P.bronze,.004);
+            q.box(0,0,.011,.222,.156,.005,P.hullDark);
+            for(let i=0;i<5;i++){
+                q.box(-.023,.052-i*.026,.015,.136-i*.013,.008,.002,i===4?P.lamp:P.teal);
+                q.box(.078,.052-i*.026,.015,.026,.008,.002,P.ice);
+            }
+        },look.surface);
         anchors.crew=f.mark;
     }
     if(has('stock-traffic')){
         let mug;
-        const f=put('stock-traffic',-1.49,.18,.95,{legs:PERCH,spine:{slouch:.20,tilt:.05,twist:-.08},gaze:{yaw:-.02,pitch:.08,meet:.02},lean:[.02,0,0],hands:[1.1,.6],move:(g,t,p,k)=>{
+        const f=put('stock-traffic',-1.49,.18,.95,{legs:PERCH,spine:{slouch:.20,tilt:.05,twist:-.08},gaze:{yaw:-.28,pitch:.115,meet:.02},lean:[.02,0,0],hands:[1.1,.6],move:(g,t,p,k)=>{
             const lift=Math.max(0,sin(p*.31+2))**8*(1-k),y=1.09+lift*.13;mug.position.set(.0,y,.33-lift*.05);mug.rotation.x=-lift*.5;
             g.right.reach(-.085,y-.01,.285-lift*.04,[.6,.05,.6],[.75,0,-.2]);g.left.reach(.17,1.0,.36,[-.35,-.25,.9],[-.2,-1,.2]);
         }},-.13);
         mug=f.hold(q=>{q.lathe(0,-.055,0,[[0,0],[.042,0],[.044,.01],[.044,.105],[.039,.105],[.038,.085],[0,.085,P.ebony]],14,P.steel);q.tube([[.042,.035,0],[.075,.03,0],[.075,-.025,0],[.042,-.03,0]],.006,6,P.steel,undefined,1,4);},look.surface);
         anchors['stock-traffic']=f.mark;
     }
-    if(has('lane-patron')){
-        const f=put('lane-patron',2.55,.2,-.35,{legs:PERCH,spine:{slouch:.38},gaze:{yaw:.1,pitch:.1,meet:.75},lean:[.03,0,0],hands:[.95,.85],move:(g,t,p)=>{const d=sin(p*.9)*.004;g.right.reach(-.075,1.045+d,.335,[.70,-.12,.70],[.70,.05,-.70]);g.left.reach(.080,1.055-d,.345,[-.70,-.18,.68],[-.68,-.1,-.72]);}},-.13);
-        anchors['lane-patron']=f.mark;
+    // Swivel the end stool towards the card table. The near forearm
+    // cradles a mug while the far hand braces against the brass rail.
+    {
+        const guest=has('lane-patron');
+        let mug;
+        const f=put('lane-patron',patronX,.2,-1.89,{
+            legs:PERCH,spine:{slouch:.235,tilt:.095,twist:.14},lean:[.048,.09,-.03],
+            gaze:{yaw:.41,pitch:.08,meet:1.2},hands:[.24,1.04],
+            attention(g,t){
+                const watch=beat(t,3.8,4.43,7.65,8.42);
+                g.yaw+=.34*watch;
+                g.pitch+=.19-.24*watch;g.tilt-=.13*watch;
+                g.torso.rotation.y+=.09*watch;
+            },
+            move(g,t,p){
+                const y=1.14+.012*sin(.7*p);
+                mug.position.set(.142,y,.34);
+                g.left.reach(.193,y-.034,.26,[-.34,.12,.87],[-1,0,-.19]);
+                g.restHand(g.right,-.413,1.285,.44,[.13,-.09,.92],[0,-1,.1]);
+            }
+        },-.13);
+        mug=f.hold(q=>tumbler(q,0,-.045,0,1.08,0xa54a26),look.surface);
+        if(guest)anchors['lane-patron']=f.mark;
     }
-    // Regulars: three at cards, one at the rail with their back to the room.
-    const low=-.40,elbow=(g,k,x,y,z)=>g[k].reach(x,y,z,[k==='left'?-.5:.5,-.1,.85],[0,-1,.1]);
-    const sat=(id,i,o,back=.0)=>{const [x,z,yaw]=SEATS[i];return put(id,x-sin(yaw)*back,z-cos(yaw)*back,yaw,{legs:SIT,...o},low);};
-    const hand=(f)=>f.hold(q=>{for(let i=0;i<4;i++)q.at(-.03+i*.02,0,i*.002,()=>q.box(0,.04,0,.05,.075,.002,paint(0xcfc4a4,K.cloth,.1),0),0,0,(1.5-i)*.2);},look.surface);
-    {let c;const f=sat('drifter',0,{phase:3,spine:{slouch:.24,twist:.08},lean:[.05,0,0],gaze:{yaw:.1,pitch:.16},hands:[1.0,.5],move:(g,t,p)=>{const u=max(0,sin(p*.45))**6;c.position.set(-.07,1.18,.35);c.rotation.set(-.35,.1,0);g.right.reach(-.09,1.15,.32,[.45,.6,.5],[.5,-.1,.7]);elbow(g,'left',.17-u*.05,1.17+u*.05,.36+u*.08);}});c=hand(f);}
-    {let c;const f=sat('docker',1,{phase:7,spine:{slouch:.16,tilt:.07,twist:-.10},lean:[.03,0,-.02],gaze:{yaw:-.1,pitch:.12},hands:[.5,1.0],dress:{bare:true,roll:.60,glove:undefined,skin:paint(0x6f4430,K.skin,.24),coat:paint(0xa89a78,K.cloth,.15),sleeve:0xa89a78,vest:paint(0x5a6238,K.cloth,.18),pant:paint(0x4a4438,K.cloth,.16)},move:(g,t,p)=>{c.position.set(.09,1.2,.33);c.rotation.set(-.35,-.1,0);g.left.reach(.10,1.16,.30,[-.4,.6,.5],[-.5,-.1,.7]);elbow(g,'right',-.17,1.17,.35);}});c=hand(f);}
-    sat('stock-traffic',2,{phase:11,spine:{slouch:.30,tilt:-.05,twist:.08},lean:[.05,0,.02],gaze:{yaw:-.05,pitch:.1},hands:[.6,.6],dress:{masked:true,coat:paint(0x6b3a2c,K.leather,.32,0,0,.7),sleeve:0x63372b},move:g=>{elbow(g,'right',-.15,1.17,.35);elbow(g,'left',.16,1.17,.35);}});
-    // The rail seat empties when a named traveller takes the end stool.
-    if(!has('lane-patron'))put('lane-patron',1.95,.20,PI-.35,{legs:PERCH,phase:5,spine:{slouch:.36,tilt:.05},lean:[.07,0,0],gaze:{yaw:-.25,pitch:.15},hands:[.9,.6],move:(g,t,p)=>{g.right.reach(-.10,1.19,.36,[.4,.1,.8],[.6,-.3,0]);elbow(g,'left',.17,1.18,.34);}},-.13);
+    // The drifter slides his stake forward. Let the bet stay there. One
+    // opponent looks at the chips, the other watches him for a tell.
+    const chips=new Build(213);
+    for(let i=0;i<4;i++)chips.lathe(0,.009*i,0,
+        [[0,0],[.022,0],[.022,.008],[0,.008]],10,i===2?P.bone:cardRed);
+    const bet=chips.mesh(look.surface,scene);
+    const seated=(id,i,o)=>{
+        const [x,z,yaw]=SEATS[i];
+        const player=put(id,x,z,yaw,{legs:SIT,...o},-.4);
+        const cards=player.hold(q=>{
+            for(let j=0;j<4;j++)q.at((j-1.5)*.021,.043,j*.0026,()=>playingCard(q,j),0,0,(1.5-j)*.24);
+        },look.surface);
+        const side=i===1?1:-1;
+        const grip=side===1?player.left:player.right;
+        const offset=fanOffset(side),axis=new THREE.Vector3(),turn=new THREE.Quaternion();
+        const rotation=new THREE.Euler(0,0,0,'YXZ'),up=[],back=[];
+        // Parent the fan to the wrist so even a reach limited by arm
+        // length keeps both sides of the pinch in contact.
+        grip.hand.add(cards);
+        cards.name='held-cards';
+        cards.position.copy(offset);
+        cards.scale.setScalar(1/grip.hand.scale.x);
+        return (x,y,z,angle)=>{
+            turn.setFromEuler(rotation.set(angle,-side*.22,side*.12));
+            axis.set(0,1,0).applyQuaternion(turn).toArray(up);
+            axis.set(0,0,1).applyQuaternion(turn).toArray(back);
+            axis.copy(offset).multiply(grip.hand.scale).applyQuaternion(turn);
+            grip.reach(x-axis.x,y-axis.y,z-axis.z,up,back);
+        };
+    };
+    const hat=seated('drifter',0,{
+        phase:3,spine:{slouch:.25,twist:.11,tilt:.045},lean:[.05,0,0],hands:[cardGrip,.20],
+        attention(g,t,p){
+            const decide=beat(t,.55,1.08,1.84,2.44),challenge=beat(t,3.54,4.14,7.36,8.52);
+            g.pitch+=.14+.15*decide-.17*challenge;
+            g.yaw+=.34*decide-.33*challenge;
+            g.smile=.82*challenge;g.brow+=decide*.54;
+            g.torso.rotation.x+=.056*beat(t,2.2,2.92,3.53,4.32);
+            g.check=decide+.44*smooth(.58,.93,sin(p*.69)*cos(p*.15));
+        },
+        move(g,t){
+            const push=smooth(2.42,3.16,t),reach=push*(1-smooth(3.35,4.15,t));
+            hat(-.094+.04*g.check,1.288+.086*g.check,.375,-.24-.24*g.check);
+            g.restHand(g.left,.164-.088*reach,1.214+.010*reach,.445+.068*reach,[-.37,-.08,.91],[0,-1,.1]);
+            bet.position.set(-1.796+.054*push,.746,2.876+.106*push);
+        }
+    });
+    const mechanic=seated('docker',1,{
+        phase:7,spine:{slouch:.14,tilt:.08,twist:-.14},lean:[.025,0,-.018],hands:[.22,cardGrip],
+        dress:{bare:true,roll:.60,glove:undefined,skin:paint(0x6f4430,K.skin,.24),coat:paint(0xa89a78,K.cloth,.15),sleeve:0xa89a78,vest:paint(0x5a6238,K.cloth,.18),pant:paint(0x4a4438,K.cloth,.16)},
+        attention(g,t,p){
+            const bet=beat(t,2.91,3.35,4.3,4.94);
+            const read=beat(t,5.02,5.61,7.3,8.74)+.68*smooth(.67,.96,sin(p*.51)*sin(p*.16));
+            g.check=min(1,read);
+            g.yaw+=-.23+.45*g.check;
+            g.pitch+=.056+.32*bet+.26*g.check;g.tilt-=.13*g.check;
+            g.brow+=.83*bet;
+        },
+        move(g){
+            mechanic(.144-.074*g.check,1.28+.095*g.check,.382,-.27-.18*g.check);
+            g.restHand(g.right,-.17,1.211,.484,[.37,-.08,.91],[0,-1,.1]);
+        }
+    });
+    const pilot=seated('stock-traffic',2,{
+        phase:11,spine:{slouch:.30,tilt:-.05,twist:.08},lean:[.05,0,.02],hands:[cardGrip,.22],
+        dress:{masked:true,coat:paint(0x6b3a2c,K.leather,.32,0,0,.7),sleeve:0x63372b},
+        attention(g,t,p){
+            const watch=beat(t,1.68,2.21,4.54,5.08);
+            g.pitch+=.20-.16*watch;g.yaw+=.34*watch-.27*beat(t,5.24,5.81,8.9,9.43);
+            g.check=beat(t,7.5,8,9,10)+.32*smooth(.54,.91,sin(p*.57)*cos(p*.31));
+        },
+        move(g){
+            pilot(-.086,1.29+.047*g.check,.376,-.38-.12*g.check);
+            g.restHand(g.left,.16,1.211,.484,[-.37,-.08,.91],[0,-1,.1]);
+        }
+    });
     const spots=cast.map(f=>{const q=f.root.position;return [q.x+sin(f.root.rotation.y)*.05,0,q.z+cos(f.root.rotation.y)*.05,.34,.34,.72];});
     for(const [x,z] of [[-1.49,.18],[.62,.2],[1.95,.18],[1.25,.22],[2.55,.2],[-4.35,-1.3],[-5.42,-2.05],[-4.35,1.3]])spots.push([x,0,z,.3,.3,.7]);
-    for(const [x,z] of [CARDS,[1.55,2.75],[-3.75,.15],[-4.95,-1.72],[-4.9,1.7]])spots.push([x,0,z,.55,.55,.72]);for(const [x,z] of [[.72,2.5],[1.95,3.6],[2.35,2.15]])spots.push([x,0,z,.32,.32,.6]);
-    spots.push([1.2,0,-.36,3.4,.22,.55]);contacts(scene,spots);
+    for(const [x,z] of [CARDS,[1.55,2.75],[-3.75,.52],[-4.95,-1.72],[-4.9,1.7]])spots.push([x,0,z,.55,.55,.72]);for(const [x,z] of [[.72,2.5],[1.95,3.6],[2.35,2.15]])spots.push([x,0,z,.32,.32,.6]);
+    spots.push([1.2,0,-.36,3.4,.22,.55]);
+    // Anchor the bottle, glasses and chip stacks to the felt, in the
+    // same instanced pass as the soft shadows on the deck.
+    for(const [x,z,r] of [[-.107,-.427,.105],[.38,-.2,.10],[-.36,.24,.1],[.14,-.145,.09],[-.34,.005,.066],[.28,.13,.083],[-.27,.12,.064]]){
+        spots.push([CARDS[0]+x,.736,CARDS[1]+z,r,r,.62]);
+    }
+    if(has('rin-vek'))spots.push([-.36,TOP-.010,-.414,.122,.16,.51,-.87]);
+    const robotIndex=spots.length;
+    spots.push([0,0,0,.25,.25,.7]);
+    const shadows=contacts(scene,spots);
 
     const mark=(id,x,y,z)=>{const o=new THREE.Object3D();o.position.set(x,y,z);scene.add(o);anchors[id]=o;};
     mark('missions',-4.66,3.0,BACK+.3);mark('guilds',.9,2.99,-2.0);mark('message',.07,1.62,-.62);mark('bar',1.75,1.62,-.62);
@@ -314,21 +540,52 @@ export function buildBar({scene,camera,people,look}){
             look.uniforms.uTime.value=t;
             const dx=sin(t*.11)*.045,dy=sin(t*.083+1)*.014;camera.position.set(eye.x+dx+pan*.3,eye.y+dy,eye.z);camera.up.set(0,1,0);camera.lookAt(aim.x,aim.y,aim.z);
             fans[0].rotation.y=t*1.9;fans[1].rotation.y=t*1.7+1;porter.update(t);
+            shadows.at.setXYZ(robotIndex,porter.root.position.x,0,porter.root.position.z);
+            shadows.at.needsUpdate=true;
             for(const f of cast)f.update(t,f.id===hovered);
         }};
 }
 // A squat house robot ferrying drinks across the deck.
-function servant(look){
+function servant(look,scene){
     const root=new THREE.Group(),b=new Build(13);b.ghost(()=>{
         b.lathe(0,.07,0,[[0,0],[.17,0],[.19,.03],[.19,.12],[.15,.17],[.12,.2],[.115,.5],[.14,.54],[.14,.6],[0,.62]],20,P.bone);b.lathe(0,.16,0,[[.191,0],[.195,.01],[.191,.03]],20,P.amberPaint);
         for(let i=0;i<3;i++){const a=i*TAU/3;b.at(sin(a)*.14,.055,cos(a)*.14,()=>b.lathe(0,-.02,0,[[0,0],[.055,0],[.055,.04],[0,.04]],12,P.black),a,0,PI/2);}
-        b.rod([.1,.6,-.02],[.13,.82,-.02],.012,P.steel,6);b.rod([-.1,.6,-.02],[-.13,.82,-.02],.012,P.steel,6);b.lathe(0,.82,0,[[0,0],[.23,0],[.245,.02],[.24,.03],[.22,.012],[0,.012]],24,P.brass);
-        tumbler(b,.08,.834,.06);tumbler(b,-.07,.834,.09,1,0x2f8f7a);tumbler(b,-.03,.834,-.08);bottle(b,.12,.834,-.07,.26,4);
+        for(const k of [-1,1])b.rod([k*.125,.53,0],[k*.125,.79,0],.024,P.steel,7);
     });b.mesh(look.surface,root);
+    const tray=new Build(15),post=new Build(16),slide=new Build(17);
+    tray.lathe(0,0,0,[[0,0],[.23,0],[.245,.02],[.24,.03],[.22,.012],[0,.012]],24,P.brass);
+    tumbler(tray,.08,.014,.06);tumbler(tray,-.07,.014,.09,1,0x2f8f7a);
+    tumbler(tray,-.03,.014,-.08);bottle(tray,.12,.014,-.07,.26,4);
+    for(const k of [-1,1]){
+        post.rod([k*.125,0,0],[k*.125,1,0],.017,P.iron,6);
+        slide.box(k*.125,0,.5,.035,.034,1,P.steel,.007);
+    }
+    const drinks=tray.mesh(look.surface,scene),jack=post.mesh(look.surface,root),fork=slide.mesh(look.surface,root);
+    drinks.name='drinks-tray';
+    jack.position.y=.755;
     const head=new Build(14);head.ghost(()=>{head.lathe(0,0,0,[[.09,0],[.115,.03],[.11,.09],[.07,.125],[0,.135]],18,P.bone);head.box(0,.055,.085,.15,.05,.07,P.black,.02);head.ball(0,.055,.118,.024,.02,.014,paint(0xffb347,K.glow,.5,5,A.pulse),8);});
     const h=head.mesh(look.surface,root);h.position.y=.68;h.scale.setScalar(.8);
+    const pose={};
     return {root,update(t){
-        const c=22,u=(t%c)/c,go=u<.5?u*2:2-u*2,s=max(0,min(1,(go-.12)/.76)),e=s*s*(3-2*s);root.position.set(-3.45+e*2.35,Math.abs(sin(t*9))*.0015,1.72-.35*sin(e*PI));
-        const turn=u<.5?1:-1,k=min(1,max(0,go<.12?1-go/.12:0));root.rotation.y=turn*(PI/2)*(1-k)+(k?sin(t)*.2:0);h.rotation.y=sin(t*.7)*.6;
+        samplePerson(porterTrip,t,pose);
+        root.position.set(pose.x,0,pose.z);
+        root.rotation.y=pose.yaw;
+        // Lift the tray, slide it onto the standing table, then withdraw
+        // the supports. Leave the drinks in room space after release.
+        const lift=progress(t,6.6,1),reach=progress(t,7.65,1.35);
+        const retract=progress(t,9.25,1.15),lower=progress(t,10.5,1.05);
+        const height=.82+.244*lift-.244*lower;
+        jack.scale.y=height-.772;
+        fork.position.y=height-.017;
+        fork.scale.z=.12+.79*(reach-retract);
+        if(t<10.4){
+            drinks.position.set(pose.x+.91*reach*sin(pose.yaw),.82+.244*lift-.039*retract,
+                pose.z+.91*reach*cos(pose.yaw));
+            drinks.rotation.y=pose.yaw;
+        }else{
+            drinks.position.set(-3.75,1.025,.52);
+            drinks.rotation.y=-PI;
+        }
+        h.rotation.y=.5*progress(t,10.6,1.2)-.5*progress(t,13,1.2);
     }};
 }

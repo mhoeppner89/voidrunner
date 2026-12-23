@@ -3018,3 +3018,34 @@ Helix marketplace
 Helix character pass
 - Opus rebuilt torsos, hands, faces, hair, clothing and poses across the bar, marketplace and concourse. Four instanced background characters share the new character lighting. The pilot at the bar has raised goggles while the dialogue art retains the flight mask.
 - The production build passed. The desktop Chrome, emulated Android Chrome and iPhone WebKit Helix checks passed with a shutdown timeout in output/helix/people/room-verdict.mjs after Chrome stalled on exit. The assertions are unchanged. See output/helix/people-review.html for matching views.
+
+Helix movement and character polish
+- Separated foot traffic from freight, rounded walking routes, and timed turns, stops and steps to match travel. Adjusted the tug, lifts, drones, crane and bar robot. Updated faces, gaze, clothing, hands and contact shadows in the three rooms.
+- The four Helix motion checks passed, including sampled route clearance against room geometry and foot placement. The production build and Helix room checks passed on desktop Chrome, emulated Android Chrome and iPhone WebKit using the same shutdown timeout as the previous pass.
+- See output/helix/motion/helix.mp4 for the concourse, walking close-up, market and bar. The close-up uses a review camera.
+
+Helix errands and deliveries
+- The airlock now opens for a passenger. Customers queue at the freight desk, workers check cargo and meet on the gallery, and a pilot stops to watch the berth. Lifts stop at floors and drones move to inspection points.
+- The cranes leave their crates on receiving shelves. The bar robot sets down a tray and returns empty. Each room resumes its own clock until launch.
+- The build, four movement checks and Helix flow passed on desktop Chrome, emulated iPhone WebKit and Android Chrome. The browser check now tests resuming the concourse after a market visit. Used the same bounded browser shutdown in output/helix/jobs/verify.mjs. Review footage is in output/helix/jobs/helix.mp4.
+
+Helix character interaction pass
+- Adjusted facial proportions, eye movement, expressions, shoulder position and weight shifts. The marshal signals during ship transit. The two travellers review a slate and the trade clerk checks a manifest. Bar patrons handle glasses and cards with anchored hands.
+- Added a fifth motion check for the bar, covering hand placement, the bottle and Rin's moving glass. All five checks and the runtime build passed. The Helix flow passed on desktop Chrome, emulated iPhone WebKit and Android Chrome using the bounded shutdown copy of the browser test.
+- The matched close-ups and 49-second video are in output/helix/natural/. The regular camera starts at 31 seconds.
+
+Helix character review with Neon, Opus and Astra
+- Reworked the hair shapes, eye lines, expressions, necklines, jackets, and room lighting. Softened small interior ink lines only in Helix. Added varied stances to the instanced crowd.
+- The bar patrons react to the same wager. Mara checks a glass against the light, Rin takes a drink, and the shoppers use the angled screens. A sixth motion check covers both screens.
+- All six Helix motion checks, the production build and the desktop Chrome, emulated iPhone WebKit and Android Chrome room flows passed. Peak sampled mobile bar geometry rose from 507,601 to about 523,000 triangles. Physical phone frame times remain unmeasured.
+- See output/helix/ensemble/index.html for matched before and after shots and output/helix/ensemble/helix.mp4 for motion. The gameplay cameras start at 31 seconds.
+
+Helix bar grip corrections
+- Rin keeps her drinking elbow on her side as she tilts the glass. The three card players now grip their hands of cards from below with the thumb on the face and fingertips up the back.
+- Both targeted bar checks passed, including new checks for the sleeve and both sides of each grip. See output/helix/grip/helix-bar.mp4 for the 19-second review.
+
+Location rendering cost
+- Helix precomputes visible triangles for the camera and floor reflection, retaining the original mesh for other viewpoints. The reflection runs before the main pass. Room lighting is reused across visits until leaving Helix.
+- In the Pixel 7 landscape profile on an M3 Pro, the three rooms submitted 38–39% fewer triangles at the sampled pose. Median time per frame fell by 18–22% across ten alternating batches of 30 frames. All 30 paired captures, including pans, matched exactly. The additional index buffers used about 1.1–2.7 MB per loaded room.
+- Painted docks limit shadow and reflection shading to the pad bounds. The clipped and full passes matched for 89 pad masks on both desktop and the phone profile using the Azure dock fixture. The bounds covered 21% of the phone render target on average.
+- Local benchmark and image comparisons are under output/helix/cost. These are emulated profiles. Sustained frame time and temperature on physical phones remain unmeasured.

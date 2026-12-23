@@ -1,6 +1,7 @@
 // Helix Freeport. Passenger galleries and the lift atrium overlook the working apron.
 import * as THREE from 'three';
-import {Build,Glows,Mirror,K,A,paint,tint,bakeLight,random,smooth,contacts} from './opusHelixKit.js';
+import {portPeople,samplePerson,legPose,tugX,TUG_Z,liftHeight,progress} from './helixMotion.js';
+import {Build,Glows,Mirror,K,A,paint,tint,random,smooth,contacts} from './opusHelixKit.js';
 import {P,lettering,span,pipe,crate,gauge} from './opusHelixProps.js';
 import {Figure,PLANT} from './opusHelixPeople.js';
 
@@ -143,6 +144,13 @@ function spindle(b){
         // The double helix: twin conveyor ramps climbing the column.
         for(const o of [0,PI]){const pts=Array.from({length:121},(_,i)=>{const t=i/120,a=o+t*TAU*2.6;return [sin(a)*4.6,1+t*32,cos(a)*4.6];});b.tube(pts,.26,8,P.copper);b.tube(pts.map(([a,h,c])=>[a*1.055,h+.1,c*1.055]),.09,5,o?paint(0xffa445,K.glow,.5,3.2):paint(0x35d8e8,K.glow,.5,2.6));for(let i=6;i<120;i+=10)b.rod([pts[i][0]*.42,pts[i][1],pts[i][2]*.42],pts[i],.1,P.iron,5);}
     });
+    // Separate lift shafts outside the spiral conveyor and a transverse
+    // gantry over the freight desks, short of the pressure wall.
+    for(const a of [-.55,0,.55]){
+        for(const k of [-1,1])b.box(x+sin(a)*6.32+k*1.03,14,z+cos(a)*6.32-.38,.09,28,.12,P.iron);
+    }
+    b.box(-9,14.48,-23.65,13.5,.36,.91,P.hullDark,.04);
+    b.box(-9,14.51,-23.14,13.5,.11,.14,P.amberPaint);
     // Terraces wrapping the atrium, lit homes and shops all the way up.
     const r=random(31);
     for(let k=0;k<6;k++){
@@ -232,7 +240,7 @@ function services(b){
 function framing(b,g){
     const r=random(6);
     // Overhead girders, runway lights and long service pipes.
-    for(let i=0;i<6;i++){const z=6-i*8;if(i<4){b.box(-1,15.6,z,48,.9,.8,P.hullDark,.06);b.box(-1,15.1,z,48,.12,1.1,P.hull,.03);}else{b.box(-14,15.6,z,24,.9,.8,P.hullDark,.06);continue;}if(i)for(const x of [-14,-6,2,10,18])b.box(x,14.98,z,1.6,.1,.4,P.lamp,.01);}
+    for(let i=0;i<6;i++){const z=i===4?-29:6-i*8;if(i<4){b.box(-1,15.6,z,48,.9,.8,P.hullDark,.06);b.box(-1,15.1,z,48,.12,1.1,P.hull,.03);}else{b.box(-14,15.6,z,24,.9,.8,P.hullDark,.06);continue;}if(i)for(const x of [-14,-6,2,10,18])b.box(x,14.98,z,1.6,.1,.4,P.lamp,.01);}
     for(const [x,z,h] of [[-1.4,-16.2,16],[-15.6,.2,16],[13.9,.4-14,16]]){b.box(x,h/2,z,1.05,h,1.05,P.hull,.12);b.box(x,h/2,z+.56,.4,h,.1,P.hullLight,.03);for(let k=0;k<4;k++){b.box(x,2.6+k*3.6,z,1.35,.3,1.35,P.hullDark,.06);b.box(x,3.9+k*3.6,z+.63,.12,1.1,.03,k%2?P.ice:P.lamp,.01);}b.box(x,.4,z,1.6,.8,1.6,P.hullDark,.1);for(let q=0;q<4;q++)b.box(x-.6+q*.4,1.05,z+.55,.18,.36,.03,q%2?P.black:P.amberPaint,0);}
     pipe(b,[[-20.5,13.2,-9],[-9,13.2,-10.4],[-1.7,13.2,-15.0],[-1.7,16.5,-15.6]],.24,P.copper,3);
     // Power and coolant trunk between the pressure modules and dock 8.
@@ -275,7 +283,7 @@ function folk(look,kind){
         for(const k of [-1,1]){
             const leg=k===1?LIMB.legL:LIMB.legR,swing=k===1?LIMB.armL:LIMB.armR;
             // The pilot keeps a helmet under one arm, the trader grips a pack strap.
-            const held=pilot&&k===1||trader&&k===-1,arm=held?0:swing;
+            const held=(pilot||traveller)&&k===1||trader&&k===-1,arm=held?0:swing;
             const boot=gear(leather,leg,K.leather),glove=loader?gear(0xa87a3a,arm,K.leather):skin(arm);
             b.tube([[k*.080,.93,0],[k*.090,.70,.018],[k*.098,.51,.022],[k*.100,.34,-.008],[k*.104,.14,-.010]],
                 .08,9,gear(trouser,leg),[.092*slim,.082*slim,.060,.064,.052]);
@@ -283,11 +291,17 @@ function folk(look,kind){
             b.sheet(10,5,(u,v)=>{const a=u*TAU,e=sqrt(max(0,1-abs(v*2-1)**3)),z=mix(-.075,.190,v);return [k*(.106+.014*v)+sin(a)*.050*e,.004+max(0,(1+cos(a))*.5)*mix(.110,.058,smooth(.2,.8,v))*e,z];},boot,false);
             b.box(k*.112,.014,.056,.098,.028,.250,gear(0x14181f,leg),.008);
             if(loader)b.box(k*.098,.50,.082,.09,.13,.03,gear(0x262d38,leg),.01);
-            const elbow=held&&pilot?[k*.262,1.13,-.045]:held?[k*.250,1.12,.040]:[k*.240,1.12,-.036],wrist=held&&pilot?[k*.215,1.04,.165]:held?[k*.150,1.27,.165]:[k*.250,.900,.052];
-            const sleeve=trader&&arm===0||trader?gear(0xb7a784,arm):wear(arm);
+            const elbow=held&&(pilot||traveller)?[k*.286,1.13,-.052]:held?[k*.250,1.12,.040]:[k*.226,1.102,-.049],wrist=held&&traveller?[.244,1.095,.055]:held&&pilot?[k*.215,1.04,.165]:held?[k*.150,1.27,.165]:[k*.218,.875,.044];
+            const sleeve=trader?gear(0xb7a784,arm):wear(arm);
             b.tube([[k*.166*slim,1.405,-.004],[k*.205*slim,1.352,-.008],[k*.226*slim,1.26,-.020],elbow,elbow.map((q,i)=>q+(wrist[i]-q)*.55),wrist],
                 .062,8,sleeve,[.050,.074*slim,.064*slim,.052,.046,.036],1,2);
-            b.ball(...wrist.map((q,i)=>q+(q-elbow[i])*.24),.034,.050,.036,glove,7);
+            const [hx,hy,hz]=wrist.map((q,i)=>q+(q-elbow[i])*.26);
+            b.ball(hx,hy,hz,.029,.056,.038,glove,7);
+            if(!held){
+                b.tube([[hx,hy-.018,hz],[hx-k*.004,hy-.052,hz+.009],[hx-k*.018,hy-.089,hz+.005]],
+                    .023,6,glove,[.027,.023,.013]);
+                b.ball(hx-k*.021,hy-.011,hz+.029,.013,.028,.016,glove,6);
+            }
             if(loader)ring(k*.231,1.185,-.024,.066,.040,gear(0xf0d48c,arm));
         }
         // Seat, ribcage and neck.
@@ -304,11 +318,16 @@ function folk(look,kind){
             b.box(0,1.26,-.155,.235,.30,.105,rubber,.03);b.box(0,1.27,-.212,.17,.18,.02,gear(0x90a0b4,0,K.metal),.01);b.box(0,1.33,-.226,.085,.016,.008,lamp,0);
         }else if(traveller){
             // Long coat, open at the front, with a scarf and a slung case.
-            const coat=wear(),n=26;
-            b.sheet(n,6,(u,v)=>{const a=mix(.34,TAU-.34,u),y=mix(1.0,.42,v),s=sin(a),c=cos(a),f=.012*sin(a*7)*v;return [s*(.176+.062*v+f),y,c*(.126+.068*v+f)-.004];},coat,true,2);
+            const coat=wear(),n=24;
+            b.sheet(n,8,(u,v)=>{
+                const slit=.18+.54*v,a=mix(slit,TAU-slit,u),f=.007*sin(a*7)*v;
+                // The front splits around the thighs, with a fuller cut
+                // than the trouser tubes even at maximum knee flexion.
+                return [sin(a)*(.202+.058*v+f),mix(.998,.49,v),cos(a)*(.152+.093*v+f)];
+            },coat,true,2);
             for(const k of [-1,1])b.tube([[k*.030,1.43,.092],[k*.058,1.30,.128],[k*.034,1.05,.112]],.011,5,gear(0x2b2320),undefined,.6,3);
             b.sheet(12,6,(u,v)=>{const a=u*TAU,w=v*TAU,r=.030+.004*sin(a*4);return [sin(a)*(.076+cos(w)*r),1.482+sin(w)*r,cos(a)*(.076+cos(w)*r)];},gear(0xb04a30));b.box(.036,1.36,.128,.052,.19,.018,gear(0xb04a30),.006);
-            b.rod([-.12,1.43,.05],[.17,1.02,.125],.014,gear(0x6a4a2c),5);b.rod([-.12,1.43,-.06],[.18,1.02,-.115],.014,gear(0x6a4a2c),5);b.box(.225,.93,.0,.09,.20,.28,gear(0x7a5530,0,K.leather),.02);
+            b.tube([[-.12,1.43,.05],[-.046,1.335,.133],[.02,1.244,.143],[.17,1.02,.125]],.014,5,gear(0x6a4a2c));b.rod([-.12,1.43,-.06],[.18,1.02,-.115],.014,gear(0x6a4a2c),5);b.box(.247,.93,.0,.09,.20,.28,gear(0x7a5530,0,K.leather),.02);
         }else if(pilot){
             // Short jacket with a stand collar, thigh holster, helmet on the hip.
             oval([[1.435,.092,.082,-.006],[1.50,.100,.092,-.014]],gear(0xd2c3a0));
@@ -324,8 +343,32 @@ function folk(look,kind){
         }
         // Head: jaw, cranium, nose and hair, then whatever is worn on top.
         const face=skin(0);
-        b.sheet(16,9,(u,v)=>{const a=u*TAU,y=mix(-.118,.118,v),e=sqrt(max(0,1-(y/.119)**2)),jaw=smooth(.02,-.10,y),s=sin(a),c=cos(a);return [s*.078*(.35*jaw+e*(1-.35*jaw))*(1-.22*jaw),1.632+y,c*.095*(.5*jaw+e*(1-.5*jaw))+.012*jaw+.006+(c>.85?.012*Math.exp(-(((y+.022)/.022)**2)):0),y>.004&&y<.022&&c>.45&&abs(s)>.18?gear(0x2a1c18,0,K.skin):undefined];},face);
-        for(const k of [-1,1])b.ball(k*.080,1.622,0,.010,.024,.016,face,6);
+        b.sheet(16,10,(u,v)=>{
+            const a=u*TAU,y=mix(-.118,.118,v),e=sqrt(max(0,1-(y/.119)**2));
+            const jaw=smooth(.02,-.10,y),s=sin(a),c=cos(a);
+            return [s*.080*(.35*jaw+e*(1-.35*jaw))*(1-.22*jaw),1.632+y,
+                c*.095*(.5*jaw+e*(1-.5*jaw))+.012*jaw+.006];
+        },face);
+        // Keep features broad enough to survive the flight pixel resolve.
+        const shadow=tint(face,.48);
+        for(const k of [-1,1]){
+            b.ball(k*.080,1.622,0,.010,.024,.016,face,6);
+            b.at(k*.033,1.64,.092,()=>{
+                b.box(0,.014,0,.046,.009,.009,gear(hair,0,K.hair),0);
+                b.box(0,-.002,0,.032,.009,.009,rubber,0);
+            },k*.43,0,k*.093);
+        }
+        b.rod([0,1.645,.097],[0,1.607,.113],.008,face,6,.013);
+        b.box(0,1.587,.100,.042,.006,.007,shadow,0);
+        if(loader||traveller){
+            const lens=gear(loader?0x324359:0x274448,0,K.glass);
+            for(const k of [-1,1])b.at(k*.036,1.635,.103,()=>{
+                b.box(0,0,0,.073,.039,.017,rubber,.006);
+                b.box(0,0,.009,.062,.03,.008,lens,.004);
+                b.box(0,.009,.014,.048,.004,.002,gear(0xa6cdd4,0,K.metal),0);
+            },k*.39);
+            b.box(0,1.64,.112,.017,.007,.01,rubber,0);
+        }
         const mane=gear(hair,0,K.hair);
         if(!loader)b.sheet(18,7,(u,v)=>{const a=u*TAU,c=cos(a),e=mix(c>.25?.42:mix(-.45,.42,smooth(-.2,.25,c)),1,v),k=cos(e*PI/2);return [sin(a)*k*.089,1.636+sin(e*PI/2)*.126,c*k*.108-.002];},mane,true);
         else b.sheet(14,3,(u,v)=>{const a=mix(1.2,TAU-1.2,u);return [sin(a)*.084,mix(1.665,1.575,v),cos(a)*.101];},mane,true);
@@ -350,22 +393,85 @@ export class Crowd {
         this.sets=[0,1,2,3].filter(h=>h<list.length).map(h=>{
             const items=list.filter((_,i)=>i%4===h),{geometry:g,material}=folk(look,h),n=items.length,pose=new THREE.InstancedBufferAttribute(new Float32Array(n*4),4),gait=new THREE.InstancedBufferAttribute(new Float32Array(n*4),4),tone=new THREE.InstancedBufferAttribute(new Uint8Array(n*3),3,true);
             pose.setUsage(THREE.DynamicDrawUsage);gait.setUsage(THREE.DynamicDrawUsage);g.setAttribute('iPose',pose);g.setAttribute('iLook',gait);g.setAttribute('iTint',tone);g.instanceCount=n;
+            const stance=new THREE.InstancedBufferAttribute(new Float32Array(n*2),2);
+            g.setAttribute('iStance',stance.setUsage(THREE.DynamicDrawUsage));
+            const legs=['iLeft','iRight'].map(key=>{
+                const data=new THREE.InstancedBufferAttribute(new Float32Array(n*4),4);
+                g.setAttribute(key,data.setUsage(THREE.DynamicDrawUsage));
+                return data;
+            });
             const first=Math.floor(r(0,8));
-            items.forEach((q,i)=>{const c=tints[(first+i*3)%8];tone.setXYZ(i,(c>>16)/255,(c>>8&255)/255,(c&255)/255);gait.setZ(i,(h===2?.965:1)*r(.95,1.06));q.offset??=r(0,1);if(q.path){q.length=0;q.seg=q.path.slice(1).map((p,k)=>{const l=Math.hypot(p[0]-q.path[k][0],p[1]-q.path[k][1]);q.length+=l;return l;});}});
-            const mesh=new THREE.Mesh(g,material);mesh.frustumCulled=false;scene.add(mesh);return {items,pose,gait};
+            items.forEach((q,i)=>{
+                const c=tints[(first+i*3)%8];
+                tone.setXYZ(i,(c>>16)/255,(c>>8&255)/255,(c&255)/255);
+                q.height=(h===2?.965:1)*r(.95,1.06);
+                q.phase=r(0,1);
+                q.stance=(q.phase<.5?-1:1)*(.56+.44*abs(sin(q.phase*21)));
+                gait.setZ(i,q.height);
+            });
+            const mesh=new THREE.Mesh(g,material);mesh.frustumCulled=false;scene.add(mesh);
+            return {items,pose,gait,legs,tone,stance};
         });
     }
     update(t){
-        for(const {items,pose,gait} of this.sets){
-            items.forEach((q,i)=>{
-                if(!q.path){Object.assign(q.shade,{x:q.x,y:q.y??0,z:q.z});pose.setXYZW(i,q.x,q.y??0,q.z,q.yaw+.12*sin(t*.4+i));gait.setX(i,sin(t*.8+i)*.12);gait.setY(i,0);return;}
-                let d=((t*(q.speed??1.15)/q.length+q.offset*2)%2)*q.length,back=d>q.length;if(back)d=2*q.length-d;
-                let k=0;while(k<q.seg.length-1&&d>q.seg[k]){d-=q.seg[k];k++;}
-                const a=q.path[k],b=q.path[k+1],u=d/q.seg[k],yaw=Math.atan2(b[0]-a[0],b[1]-a[1])+(back?PI:0);
-                const x=a[0]+(b[0]-a[0])*u+(back?.6:-.6)*cos(yaw)*.5,z=a[1]+(b[1]-a[1])*u;q.shade.x=x;q.shade.z=z;pose.setXYZW(i,x,q.y??0,z,yaw);gait.setX(i,(t+q.offset*9)*(q.speed??1.15)*4.8);gait.setY(i,1);
-            });pose.needsUpdate=gait.needsUpdate=true;
+        for(const {items,pose,gait,legs,tone,stance} of this.sets){
+            for(let i=0;i<items.length;i++){
+                const q=items[i],p=q.shade;
+                samplePerson(q,t,p);
+                if(q.airlock&&p.booking!==q.booking){
+                    // Change coats only behind the closed door or below frame.
+                    q.booking=p.booking;
+                    const c=[0xbd8045,0x538a91,0x96534c,0x6a728b,0x638271][p.booking%5];
+                    tone.setXYZ(i,(c>>16)/255,(c>>8&255)/255,(c&255)/255);
+                    tone.needsUpdate=true;
+                }
+                const phase=q.phase+p.distance/(1.16*q.height);
+                const swing=cos(phase*TAU),bob=-.045*swing*swing*p.walk;
+                const glance=p.look+.19*sin(.86*t+q.phase*TAU)*max(0,sin(.48*t+q.phase*21));
+                pose.setXYZW(i,p.x,p.y,p.z,p.yaw);
+                gait.setX(i,swing*p.walk);gait.setY(i,bob);gait.setW(i,glance);
+                const rest=1-max(p.walk,p.turn);
+                stance.setXY(i,q.stance*rest,(q.stance*.046+.016*sin(.69*t+q.phase*18))*rest);
+                const step=phase+p.pivot;
+                legPose(legs[0],i,step,p.walk,p.turn,bob);
+                legPose(legs[1],i,step+.5,p.walk,p.turn,bob);
+            }
+            stance.needsUpdate=pose.needsUpdate=gait.needsUpdate=legs[0].needsUpdate=legs[1].needsUpdate=true;
         }
     }
+}
+
+// A load goes onto a receiving shelf. The cable then winds up and the
+// empty trolley parks. All transforms also work when seeking directly.
+export function unload(scene,look,trolley,box,{from,to,y,z,drop,height,width,depth,boxHeight,duration}){
+    const deck=y-height-drop;
+    const shelf=new Build(142);
+    shelf.box(to,deck-.13,z,width+.5,.23,depth+.34,P.hullDark,.04);
+    shelf.box(to,deck-.11,z+depth*.5+.18,width+.52,.12,.04,P.amberPaint);
+    for(const k of [-1,1]){
+        const x=to+k*(width*.5+.2);
+        shelf.box(x,(y+deck)/2,z-depth*.5-.24,.12,y-deck,.14,P.iron);
+        shelf.rod([x,deck-.13,z+.55],[x,deck+1.6,z-depth*.5-.24],.065,P.iron,6);
+    }
+    shelf.mesh(look.surface,scene);
+    const cables=new Build(143),grab=new Build(144);
+    for(const k of [-1,1])for(const j of [-1,1])
+        cables.rod([k*.84,0,j*.48],[k*.84,-1,j*.48],.027,P.iron,6);
+    grab.box(0,0,0,width+.1,.22,depth+.06,P.amberPaint,.04);
+    for(const k of [-1,1])grab.box(k*.88,0,depth*.5+.05,.19,.08,.04,P.lamp);
+    const line=cables.mesh(look.surface,trolley),head=grab.mesh(look.surface,trolley);
+    const load=box.mesh(look.surface,scene);
+    const cable=height-boxHeight-.13;
+    trolley.name='gantry';load.name='delivered-freight';line.position.y=-.4;
+    return t=>{
+        const across=progress(t,0,duration),down=progress(t,duration+.25,2.4);
+        const up=progress(t,duration+3.45,3.2),park=progress(t,duration+7.3,4.7);
+        const x=from+(to-from)*across;
+        trolley.position.set(x+(from-to)*.65*park,y,z);
+        line.scale.y=cable-.4+drop*down-(cable+drop-1.1)*up;
+        head.position.y=-.4-line.scale.y;
+        load.position.set(x,y-height-drop*down,z);
+    };
 }
 
 export function buildPort({scene,camera,people,ship,look}){
@@ -373,7 +479,7 @@ export function buildPort({scene,camera,people,ship,look}){
     gallery(b);[[-4.9,-9.6,.28],[-.2-1.6,-14.6,-.5],[-6.0,-16.8,.5],[-2.0,-22.5,-.45],[-6.0,-25.5,.4]].forEach(([x,z,ry],i)=>freightDesk(b,x,z,ry,i,lamps));
     spindle(b);gate(b);marks.ghost(()=>pad(b,marks));services(b);framing(b,glow);b.ghost(()=>beyond(b));
     b.solid(PAD[0],1.5,PAD[1],2.3,.7,3.4);
-    const set=b.mesh(look.surface,scene);set.frustumCulled=false;
+    const set=b.mesh(look.surface,scene);set.name='architecture';set.frustumCulled=false;
     marks.ghost(()=>{for(let i=0;i<10;i++)marks.box(-2.75,.006,7.5-i*2.4,.14,.008,1.5,tint(P.amberPaint,.8),0);for(let i=0;i<22;i++)marks.at(-7.4+i*.62,.006,8.3,()=>marks.box(0,0,0,.16,.008,.8,tint(P.amberPaint,.75),0),.6);marks.box(-2.9,.006,-9.6,.07,.008,38,paint(0x7f8b98,K.metal,.4,0,0,.8),0);});
     marks.mesh(look.surface,scene).frustumCulled=false;
     const sky=new Build(2);sky.at(0,0,-420,()=>sky.quad([-700,-400,0],[700,-400,0],[700,400,0],[-700,400,0],paint(0,K.sky)));sky.mesh(look.surface,scene).frustumCulled=false;
@@ -394,7 +500,7 @@ export function buildPort({scene,camera,people,ship,look}){
         {cool:1,p:[-4.5,14,-33],i:120,r:34,soft:2,dir:[0,-.4,.9],inner:.6,outer:-.2},{cool:1,p:[-4.5,7,-36],i:60,r:26,soft:2},{cool:1,p:[-6,14,14],i:46,r:26,soft:2},{cool:1,p:[14,12,10],i:46,r:24,soft:2},
         {cool:1,p:[PAD[0],.7,PAD[1]],i:2.2,r:5,soft:.7},
     ];
-    look.light(bakeLight({min:[-22,0,-36],max:[23,15.4,18],cell:look.lowPower?.95:.8},b.solids,lights,{bounce:.4,ambient:[.012,.05]}));
+    look.light({min:[-22,0,-36],max:[23,15.4,18],cell:look.lowPower?.95:.8},b.solids,lights,{bounce:.4,ambient:[.012,.05]});
     const u=look.uniforms;u.uOpen.value=0;u.uHaze.value=.00135;u.uFar.value=3.2;u.uFog.value.setRGB(.028,.066,.135);u.uGain.value=.66;u.uSun.value.set(.375,.085,-.921).normalize();
     look.accent(0,facade(0,6.8,2.8),6,.1,.35,.76);look.accent(1,facade(4.9,5.6,2),4,.05,.5,.45);look.accent(2,[PAD[0],.5,PAD[1]],5,.05,.22,.4);
 
@@ -424,31 +530,101 @@ export function buildPort({scene,camera,people,ship,look}){
         m.rotation.y=.6;
         return m;
     });
-    const cab=new Build(64);cab.ghost(()=>{cab.box(0,0,0,1.1,1.9,1,P.hullLight,.1);cab.box(0,.1,.52,.8,1.2,.04,P.lamp,0);cab.box(0,1.1,0,.8,.3,.7,P.iron,.05);});const lifts=[0,1,2].map(i=>{const m=cab.mesh(look.surface,scene),a=-.55+i*.55;m.position.set(SPINE[0]+sin(a)*4.2,4,SPINE[1]+cos(a)*4.2);m.rotation.y=a;m.scale.setScalar(1.25);return m;});
-    const crane=new THREE.Group();scene.add(crane);{const c=new Build(65);c.ghost(()=>{c.box(0,0,0,2.4,.8,1.6,P.amberPaint,.08);c.box(0,-.5,0,1.2,.3,1,P.iron,.04);for(const k of [-.3,.3])c.rod([k,-.5,0],[k,-4.1,0],.035,P.black,5);c.box(0,-4.3,0,1.3,.35,.5,P.amberPaint,.05);c.ball(1.05,-.5,.6,.13,.13,.13,P.red,8);});c.mesh(look.surface,crane);const load=new Build(66);load.ghost(()=>{load.at(0,-6.2,0,()=>crate(load,2.4,1.5,1.8,P.rust));for(const k of [-1,1])load.rod([0,-4.4,0],[k*1.1,-4.75,0],.03,P.black,5);});load.mesh(look.surface,crane);crane.position.set(-6,13.9,-26);}
+    const cab=new Build(64);cab.ghost(()=>{cab.box(0,0,0,1.1,1.9,1,P.hullLight,.1);cab.box(0,.1,.52,.8,1.2,.04,P.lamp,0);cab.box(0,1.1,0,.8,.3,.7,P.iron,.05);});const lifts=[0,1,2].map(i=>{const m=cab.mesh(look.surface,scene),a=-.55+i*.55;m.position.set(SPINE[0]+sin(a)*6.32,4,SPINE[1]+cos(a)*6.32);m.rotation.y=a;m.scale.setScalar(1.25);return m;});
+    const carriage=new Build(65),freight=new Build(66);
+    carriage.box(0,0,0,2.4,.8,1.6,P.amberPaint,.08);
+    carriage.box(0,-.5,0,1.2,.3,1,P.iron,.04);
+    carriage.ball(1.05,-.5,.6,.13,.13,.13,P.red,8);
+    crate(freight,2.4,1.5,1.8,P.rust);
+    const crane=unload(scene,look,carriage.mesh(look.surface,scene),freight,
+        {from:-4,to:-14,y:13.9,z:-23.65,drop:1.75,height:6.2,width:2.4,depth:1.8,boxHeight:1.5,duration:12});
     const tug=new THREE.Group();scene.add(tug);{const c=new Build(67);c.ghost(()=>{c.box(0,.5,1.4,1.4,.55,1.9,P.amberPaint,.12);c.box(0,1.15,1.1,1.2,.8,.1,P.black,.03);c.box(0,1.6,.7,1.3,.08,1.1,P.hullDark,.03);for(const k of [-.6,.6])c.rod([k,.75,.3],[k,1.58,.3],.035,P.iron,5);for(const k of [-.45,.45])c.box(k,.55,2.37,.24,.16,.05,paint(0xffe2b0,K.glow,.5,5),.02);for(const z of [-1.2,-3.4]){c.box(0,.38,z,1.4,.14,1.8,P.hull,.04);c.at(0,.45,z,()=>crate(c,1.2,.9,1.4,z<-2?P.rust:P.hullLight));}for(const z of [2,.9,-.7,-1.7,-2.9,-3.9])for(const k of [-.62,.62])c.at(k,.2,z,()=>c.lathe(0,-.1,0,[[0,0],[.2,0],[.2,.2],[0,.2]],10,P.black),0,0,PI/2);c.ball(0,1.72,.7,.08,.1,.08,P.red,8);});c.mesh(look.surface,tug);}
-    const drone=new Build(68);drone.ghost(()=>{drone.lathe(0,-.18,0,[[0,0],[.2,.05],[.3,.2],[.2,.34],[0,.38]],12,P.bone);drone.box(0,0,.24,.16,.08,.08,P.ice,.02);for(const k of [-1,1]){drone.box(k*.42,.02,0,.3,.05,.12,P.iron,.02);drone.lathe(k*.6,-.05,0,[[.16,0],[.2,.05],[.16,.1]],12,P.amberPaint);}drone.ball(0,.26,0,.045,.045,.045,P.red,6);});const drones=[0,1,2,3].map(()=>drone.mesh(look.surface,scene));
+    const drone=new Build(68);drone.ghost(()=>{drone.lathe(0,-.18,0,[[0,0],[.2,.05],[.3,.2],[.2,.34],[0,.38]],12,P.bone);drone.box(0,0,.24,.16,.08,.08,P.ice,.02);for(const k of [-1,1]){drone.box(k*.42,.02,0,.3,.05,.12,P.iron,.02);drone.lathe(k*.6,-.05,0,[[.16,0],[.2,.05],[.16,.1]],12,P.amberPaint);}drone.ball(0,.26,0,.045,.045,.045,P.red,6);});
+    // Dispatch to the freight arch, servicing bay and launch clearance
+    // point, respectively. Inspect on approach and hold station there.
+    const drones=[[-3.4,8.35,-1.7,-3.9,-9.2,2,7],[1,10.48,-5.1,10,-4,9,8],[6,11.94,1,7,-11,19,10]].map(
+        ([x,y,z,endX,endZ,start,duration])=>({mesh:drone.mesh(look.surface,scene),x,y,z,endX,endZ,start,duration}));
+    for(const lift of lifts)lift.name='lift';
+    for(const {mesh} of drones)mesh.name='drone';
+    tug.name='freight-tug';
     const spark=new Glows();for(let i=0;i<14;i++)spark.drift(0,0,0,r(.03,.055),0xffd080,1,-r(1.6,2.8),r(.9,1.5),.28);spark.add(0,0,0,.55,0xbfe4ff,1.2);const weld=spark.mesh(look,scene);weld.position.set(0,0,0);
     const arm=welder(look);scene.add(arm.root);
     spark.items.forEach((q,i)=>{const w=arm.tip;weld.geometry.attributes.iA.setXYZ(i,w[0],w[1],w[2]);});
 
     // The atrium: passengers, customers, cargo handlers, gallery passengers.
-    const walk=[];for(let i=0;i<12;i++)walk.push({path:[[-3.4+r(-.7,.7),r(4,8)],[-2.63+r(-.18,.18),-9.6],[-4.12,-14.5],[-3.52,-17],[-4.27,-22.3],[-3.4,-26],[-2.6,-34]],speed:r(.85,1.35)});
-    for(let i=0;i<4;i++)walk.push({path:[[-7.5+r(-1,1),-1+i*.6],[-3.4,-3-i],[-2.61,-12]],speed:r(.8,1.1)});for(let i=0;i<8;i++)walk.push({path:[[-16+r(0,3),-39-i*1.2],[-2.5,-39-i*1.5]],speed:r(.8,1.3)});
-    const still=[[-4.2,-7.9,.25+PI],[-5.6,-7.8,2.6],[-3.0,-13.4,1.9],[-3.4,-15.2,1.4],[-4.6,-16.0,-2.2],[-5,-15.2,-2.6],[-3.4,-21.8,1.9],[-4.9,-24.6,-2.3],[-5.1,-10.4,.28],[-1.5,-15.4,-.5],[-6.3,-17.6,.5],[-1.6,-23.2,-.45],[12.4,-5.2,-2.2],[13.6,-4.6,2.6]].map(([x,z,yaw])=>({x,z,yaw}));
-    for(const [k,v,y,w] of [[-3.2,1.5,.28,2.2],[-2.4,1.6,.28,-1.6],[2.2,1.7,.28,.4],[-2.6,1.48,3.98,.2],[-1.9,1.48,3.98,-.5],[2.4,1.48,3.98,.1]]){const q=facade(k,y,v);still.push({x:q[0],y:q[1],z:q[2],yaw:w+.6});}
-    const crowd=new Crowd(look,scene,[...walk,...still]);
-    const shade=contacts(scene,[...crowd.shades.map(()=>[0,0,0,.36,.36,.72]),[0,0,0,1.0,3.4,.75],[PAD[0],0,PAD[1],3.4,5.2,.62,PARK],[9.9,0,1.9,1.1,1.1,.6],[9.6,0,6.4,1.1,2.1,.65,.5],...[[-.7,5.2],[-7.7,5.0],[-6.95,5.7]].map(([x,z])=>[x,0,z,.42,.42,.75]),[-10.2,0,2.6,1.2,1.2,.6],[8.6,0,8.4,1.1,1.1,.6],[-10.6,0,4.6,.8,1,.6]]);
+    const pedestrians=portPeople();
+    for(const [k,v,y,w] of [[-3.28,1.48,.28,2.2],[-2.27,1.49,.28,-1.6],[2.2,1.7,.28,.4],[-2.6,1.48,3.98,.2],[-1.66,1.48,3.98,-.5],[2.4,1.48,3.98,.1]]){const q=facade(k,y,v);pedestrians.push({x:q[0],y:q[1],z:q[2],yaw:w+.6});}
+    const crowd=new Crowd(look,scene,pedestrians);
+    const shade=contacts(scene,[...crowd.shades.map(()=>[0,0,0,.36,.36,.72]),[0,0,0,3.8,1.0,.75],[PAD[0],0,PAD[1],3.4,5.2,.62,PARK],[9.9,0,1.9,1.1,1.1,.6],[9.6,0,6.4,1.1,2.1,.65,.5],...[[-.7,5.2],[-7.7,5.0],[-6.95,5.7]].map(([x,z])=>[x,0,z,.42,.42,.75]),[-10.2,0,2.6,1.2,1.2,.6],[8.6,0,8.4,1.1,1.1,.6],[-10.6,0,4.6,.8,1,.6]]);
 
     // Detailed people close to the lens.
     const anchors={},cast=[],put=(id,x,z,yaw,o={})=>{const f=new Figure(look,id,o);f.root.position.set(x,o.y??0,z);f.root.rotation.y=yaw;scene.add(f.root);cast.push(f);return f;};
-    let wands;const chief=put('docker',-.7,5.2,2.44,{legs:PLANT,spine:{slouch:-.05},gaze:{yaw:.1,pitch:-.08},hands:[1.3,1.3],move:(g,t,p)=>{const s=sin(p*1.9),y=1.36+.2*s;g.right.reach(-.36,y,.24,[.12,.25,1],[1,.1,-.1]);g.left.reach(.36,y,.24,[-.12,.25,1],[-1,.1,-.1]);wands[0].position.set(-.322,y+.02,.325);wands[1].position.set(.322,y+.02,.325);for(const [i,w] of wands.entries())w.rotation.set(.25,0,(i?-1:1)*(.15+.2*s));}});
+    let wands;
+    // The marshal only gives guidance while the hull is in transit.
+    const chief=put('docker',-.7,5.2,2.44,{
+        legs:PLANT,spine:{slouch:-.06,twist:.13,tilt:.04},hands:[1.24,1.24],
+        attention(g,t){
+            g.yaw-=.24;
+            g.pitch-=.16+.26*aloft;
+        },
+        move(g,t){
+            const guide=smooth(.01,.26,aloft);
+            const wave=guide*(.5+.5*sin(t*3.2));
+            const y=.89+.46*guide+.16*wave,x=.285+.095*guide,z=.115+.16*guide;
+            for(let i=0;i<2;i++){
+                const k=i===0?-1:1,w=wands[i];
+                const angle=2.28-2.06*guide;
+                w.rotation.set(angle,0,-k*(.24+.32*wave));
+                w.position.set(k*(x-.033),y+.016,z+.069);
+                const arm=i?g.left:g.right;
+                arm.reach(k*x,y,z,[-k*.25,-.35+guide*.61,1],[-k,.15,.1]);
+            }
+        }
+    });
     wands=[0,1].map(()=>chief.hold(q=>{q.cyl(0,-.1,0,.017,.16,P.black,8);q.lathe(0,.06,0,[[.02,0],[.024,.02],[.022,.34],[0,.36]],8,paint(0xff7a2a,K.glow,.5,4));},look.surface));
     put('docker',...(()=>{const q=facade(-1.35,.28,1.85);return [q[0],q[2]];})(),.75,{y:.28,gaze:{yaw:.15,pitch:.12},spine:{slouch:.08,tilt:.06},lean:[-.04,0,.03],hands:[.7,.7],move:g=>{g.right.reach(-.17,1.0,.19,[.8,-.5,.1],[.1,-.1,-1]);g.left.reach(.17,1.0,.19,[-.8,-.5,.1],[-.1,-.1,-1]);}});
-    // Two travellers settling a price in the foreground.
-    put('crew',-7.7,5.0,1.05,{phase:2,spine:{tilt:-.06,twist:.08},gaze:{yaw:.2,pitch:.02},hands:[.5,.6],move:(g,t,p)=>{const w=sin(p*1.1)*max(0,sin(p*.4));g.right.reach(-.26,1.12+w*.06,.24,[-.1,.35,.9],[.3,1,.1]);g.left.reach(.20,1.0,.15,[-.9,-.1,.3],[-.1,-.2,-1]);}});
-    put('stock-traffic',-6.95,5.7,-2.35,{phase:9,legs:PLANT,spine:{slouch:.07},dress:{masked:true},gaze:{yaw:.1},hands:[.8,.8],move:g=>{g.right.reach(-.02,1.13,.20,[.9,.15,.1],[0,-.1,-1]);g.left.reach(.04,1.18,.23,[-.9,.1,.05],[0,-.1,-1]);}});
-    const spots={'mara-vek':[-6.6,1.2,.55],'rin-vek':[-1.0,3.2,-.5],crew:[-5.0,-1.4,.5],'stock-traffic':[-6.4,-4.2,.5],'lane-patron':[-8.4,-2.2,.7]};
+    // A quote on the slate. The pilot reads it, looks up, then nods
+    // while the dispatcher indicates the price with her free hand.
+    let quote;
+    const dispatch=put('crew',-7.7,5,1.05,{
+        phase:2,spine:{tilt:-.065,twist:.07,slouch:.09},hands:[.38,.84],
+        attention(g,t){
+            const point=smooth(.12,.83,sin(t*.59+.55));
+            g.point=point;
+            g.yaw-=.18+.08*point;
+            g.pitch+=.035+.32*point;
+        },
+        move(g,t){
+            const a=g.point,y=1.145+.056*a;
+            quote.position.set(.007,y,.367);
+            quote.rotation.set(-1.26+.26*a,.02,.055);
+            g.left.reach(.15,y-.068,.322,[-.48,.13,.83],[-.55,.91,.07]);
+            g.right.reach(-.24+.093*a,1.034+.234*a,.186+.105*a,
+                [.44,-.7*a,.78],[.52,.83-1.6*a,-.14]);
+        }
+    });
+    quote=dispatch.hold(q=>{
+        q.box(0,0,0,.25,.175,.017,P.black,.008);
+        q.box(0,0,.01,.222,.145,.004,P.hullDark);
+        for(let i=0;i<4;i++)q.box(-.017,i*.027-.042,.014,.134-i*.014,.008,.003,i===3?P.lamp:P.teal);
+    },look.surface);
+    put('stock-traffic',-6.95,5.7,-1.89,{
+        phase:9,spine:{slouch:.17,twist:-.17,tilt:-.09},lean:[.03,-.08,.015],hands:[.56,.62],
+        attention(g,t){
+            const read=smooth(-.3,.57,sin(t*.59+.12));
+            g.yaw-=.34+.09*read;
+            g.torso.rotation.x+=.076*read;
+            g.torso.rotation.y-=.13*read;
+            g.pitch+=.03+.36*read+.10*smooth(.85,1,sin(t*.59-2.4));
+            g.tilt+=.085*(1-read);
+            g.brow+=.78*read;g.smile=.68*(1-read);
+        },
+        move:g=>{
+            g.right.reach(-.217,.871,.078,[.19,-1,.12],[1,.12,.1]);
+            g.left.reach(.13,1.038,.171,[-.86,-.38,.21],[-.1,.16,-1]);
+        }
+    });
+    const spots={'mara-vek':[-9.66,-.34,.55],'rin-vek':[-10.74,.35,1.64],crew:[-5.0,-1.4,.5],'stock-traffic':[-6.4,-4.2,.5],'lane-patron':[-9.48,.78,-2.75]};
     for(const id of people){const s=spots[id];if(!s||cast.some(f=>f.id===id))continue;const f=put(id,...s,{gaze:{yaw:id==='mara-vek'?-.2:0},move:(g,t,p)=>{const d=sin(p*.8)*.006;g.right.reach(-.2,1.02+d,.16,[.6,-.6,.3],[.6,-.2,-.6]);g.left.reach(.23,.93+d,.08,[0,-1,.15],[-1,0,.1]);}});anchors[id]=f.mark;}
 
     // The pilot's own hull, lit by real lamps to keep its authored materials.
@@ -474,14 +650,18 @@ export function buildPort({scene,camera,people,ship,look}){
             camera.position.set(eye.x+sin(t*.1)*.22+pan*.8,eye.y+sin(t*.077+1)*.07,eye.z);camera.up.set(0,1,0);camera.lookAt(aim);
             if(!aloft){berth.position.set(PAD[0],rest+sin(t*.8)*.035,PAD[1]);berth.rotation.set(0,PARK,sin(t*.55)*.004);}
             crowd.update(t);for(const f of cast)f.update(t,f.id===hovered);arm.update(t);
-            const open=THREE.MathUtils.smoothstep(sin(t*.58),.26,.79);
+            const open=pedestrians[0].shade.door;
             doors.forEach((d,i)=>d.position.set(...facade((i?1:-1)*(.56+open*1.04),1.61,.48)));
-            lifts.forEach((m,i)=>{const c=(t*.045+i*.31)%1,s=c<.5?c*2:2-c*2;m.position.y=3+22*s*s*(3-2*s);});
-            const c=(t*.018)%1,s=c<.5?c*2:2-c*2;crane.position.x=-9+16*s*s*(3-2*s);crane.children[1].rotation.z=sin(t*.9)*.018;
-            const q=(t*.03)%1;tug.position.set(-2.2+sin(q*PI)*.4,0,10-q*50);tug.rotation.y=PI;tug.visible=q<.98;
-            drones.forEach((m,i)=>{const a=t*[.16,-.12,.2,-.17][i]+i*1.9;m.position.set(-3+sin(a)*(6+i*2.2),6.6+i*1.5+sin(t*.8+i)*.25,-16+cos(a)*(7+i*2));m.rotation.y=a+([1,-1,1,-1][i])*PI/2;});
+            lifts.forEach((m,i)=>{m.position.y=liftHeight(t,i);});
+            crane(t);
+            tug.position.set(tugX(t),0,TUG_Z);tug.rotation.y=PI/2;
+            for(const {mesh,x,y,z,endX,endZ,start,duration} of drones){
+                const travel=progress(t,start,duration),inspect=progress(t,start+duration,2.6);
+                mesh.position.set(x+(endX-x)*travel,y+.05*sin(t*1.45+x),z+(endZ-z)*travel);
+                mesh.rotation.set(.19*inspect,Math.atan2(endX-x,endZ-z)+.45*inspect,0,'YXZ');
+            }
             weld.visible=!aloft&&sin(t*.6)>-.35&&sin(t*31)+sin(t*47)>-1.1;
-            for(const [i,q] of crowd.shades.entries())shade.at.setXYZ(i,q.x,q.y,q.z);shade.at.setXYZ(crowd.shades.length,tug.position.x,0,tug.position.z-1);shade.at.needsUpdate=true;
+            for(const [i,q] of crowd.shades.entries())shade.at.setXYZ(i,q.x,q.y,q.z);shade.at.setXYZ(crowd.shades.length,tug.position.x-1,0,tug.position.z);shade.at.needsUpdate=true;
         },
         // 0 parked, 1 gone. Ships leave nose first and come home nose first.
         flight(f){

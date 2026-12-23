@@ -92,8 +92,14 @@ export function createPixelResolveMaterial({preserveAlpha=false,shadowBloom=fals
    float bend=max(abs(l+r-2.*c),abs(a+b-2.*c))/depthScale;
    float crease=smoothstep(.025,.12,bend)*.12;
    float fade=1.-.88*smoothstep(2400.,12000.,c);
+   #ifdef HELIX_ROOM
+   // Keep the outside silhouette intact. A full ink line between a
+   // hand and a sleeve can cover the entire hand at concourse scale.
+   return max(edge,crease)*mix(.34,.74,smoothstep(.12,.48,bend));
+   #else
    // Stronger hull contours at dogfight distances, gentler on the horizon.
    return max(edge,crease)*fade*mix(.76,.65,smoothstep(120.,320.,c));
+   #endif
   }
   ${NEUTRAL_TONE_GLSL}
   vec3 sRGBTransferOETF(vec3 color){return mix(color*12.92,1.055*pow(max(color,vec3(0.)),vec3(1./2.4))-.055,step(vec3(.0031308),color));}

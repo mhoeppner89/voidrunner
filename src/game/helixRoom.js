@@ -18,6 +18,9 @@ export class HelixRoom {
         this.renderer=new T.WebGLRenderer({antialias:false,powerPreference:'low-power',stencil:false});
         this.renderer.info.autoReset=false;
         this.traffic=new HelixTraffic();
+        // Keep jobs and deliveries where the pilot left them until launch.
+        this.roomTimes=new Map();
+        this.roomLights=new Map();
         this.canvas=this.renderer.domElement;
         this.canvas.className='helix-stage';
         this.canvas.setAttribute('aria-hidden','true');
@@ -74,7 +77,9 @@ export class HelixRoom {
         const build=opus?sets.createOpusHelix:sets.createHelix;
         this.room=build({scene:this.stage,camera:this.camera,room:isBar?'bar':isMarket?'market':'concourse',
             buildMarket:market?.buildMarket,
-            people,ship:this.ship??null,THREE:T});
+            people,ship:this.ship??null,THREE:T,roomLights:this.roomLights});
+        this.roomKey=isBar?'bar':isMarket?'market':'concourse';
+        this.elapsed=this.roomTimes.get(this.roomKey)??0;
         this.opus=opus;
         this.bar=isBar;
         this.market=isMarket;
@@ -85,6 +90,7 @@ export class HelixRoom {
                 this.target=createPixelSceneTarget(1,1,hdr?pixelTargetSamples(this.renderer):0);
                 if(!hdr)this.target.texture.type=T.UnsignedByteType;
                 this.resolve=new T.Mesh(new T.PlaneGeometry(2,2),createPixelResolveMaterial());
+                this.resolve.material.defines.HELIX_ROOM=1;
                 this.resolveCamera=new T.OrthographicCamera(-1,1,1,-1,0,1);
             }
             this.traffic.mount(this.stage,isBar,this.renderer,()=>{
@@ -302,6 +308,8 @@ export class HelixRoom {
         });
         for(const r of resources)r.dispose();
         this.backdrop=this.stage=this.camera=this.scene=this.room=this.view=this.ship=this.hull=this.contacts=this.rows=this.controls=null;
+        if(this.roomKey)this.roomTimes.set(this.roomKey,this.elapsed);
+        this.roomKey=null;
         this.elapsed=this.last=this.pan=this.aim=0;
     }
     dispose(){
@@ -310,6 +318,10 @@ export class HelixRoom {
         this.canvas.removeEventListener('webglcontextlost',this.lost);
         this.canvas.removeEventListener('webglcontextrestored',this.redraw);
         this.traffic.dispose();
+        for(const volume of this.roomLights.values()){
+            volume.warm.dispose();volume.cool.dispose();
+        }
+        this.roomLights.clear();
         this.target?.dispose();
         this.resolve?.geometry.dispose();
         this.resolve?.material.dispose();

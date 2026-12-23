@@ -21,6 +21,11 @@ export function createConcourseFinish(){
   void main(){
    vec4 ship=texture2D(tScene,vUv);float alpha=ship.a;
    bool paintPlate=uConcourse*uHasBackdrop>.5;
+   // Most pixels contain only the original artwork.
+   if(paintPlate&&alpha==0.){
+    gl_FragColor=vec4(texture2D(tBackdrop,uBackdropUV.xy+vUv*uBackdropUV.zw).rgb*uFade,1.);
+    return;
+   }
    if(!paintPlate&&alpha<.001){gl_FragColor=vec4(0.);return;}
    vec3 radiance=finiteColour(ship.rgb/max(alpha,.001));
    vec3 colour=srgb(uConcourse>.5?vec3(1.)-exp(-radiance*uExposure):neutralToneMapping(radiance))*alpha;

@@ -1,10 +1,11 @@
 // The exchange occupies the freight side of Dock 8. The window, crane and
 // bonded stores are behind the counters, leaving the public aisle clear.
 import * as T from 'three';
-import {Build,Glows,Mirror,K,A,paint,bakeLight,contacts} from './opusHelixKit.js';
+import {Build,Glows,Mirror,K,A,paint,contacts,smooth} from './opusHelixKit.js';
 import {P,lettering,span,pipe,crate} from './opusHelixProps.js';
 import {Figure} from './opusHelixPeople.js';
-import {Crowd,beyond} from './opusHelixPort.js';
+import {marketPeople} from './helixMotion.js';
+import {Crowd,beyond,unload} from './opusHelixPort.js';
 
 const {sin,cos,PI}=Math,TAU=2*PI;
 const orange=paint(0xbd4a21,K.metal,.3,0,0,.8),blue=paint(0x235478,K.metal,.4);
@@ -39,10 +40,10 @@ function hall(b){
     b.box(-9,.32,-15.7,15,.64,.85,P.hull,.06);
     rail(b,-16,.6,-15.3,14);
     for(const y of [8.55,9.5]){
-        b.box(-9,y,-10.6,18,.24,.85,P.amberPaint,.04);
-        b.box(-9,y-.12,-10.13,18,.1,.14,P.black);
+        b.box(-9,y,-11.12,18,.24,.85,P.amberPaint,.04);
+        b.box(-9,y-.12,-10.65,18,.1,.14,P.black);
     }
-    for(let i=0;i<17;i++)b.rod([-17+i,i%2?9.5:8.55,-10.4],[-16+i,i%2?8.55:9.5,-10.4],.08,P.bronze,6);
+    for(let i=0;i<17;i++)b.rod([-17+i,i%2?9.5:8.55,-10.92],[-16+i,i%2?8.55:9.5,-10.92],.08,P.bronze,6);
     for(const z of [-12,-6,0]){
         b.box(0,10.5,z,34,.68,1,P.hullDark,.08);
         for(let x=-13;x<15;x+=4)b.box(x,10.08,z,2.1,.16,.4,P.lamp);
@@ -117,13 +118,12 @@ function hoist(scene,look){
     for(const x of [-.88,.88]){
         b.box(x,.12,.95,.25,1.3,.24,P.hullDark,.03);
         b.box(x,-.45,.99,.14,.12,.25,P.red);
-        for(const z of [-.52,.52])b.rod([x,-.4,z],[x,-2.36,z],.027,P.iron,6);
     }
-    b.box(0,-2.43,0,2.5,.23,1.5,P.amberPaint,.05);
-    b.at(0,-3.82,0,()=>crate(b,2.35,1.26,1.38,orange,stripes));
-    for(let i=-3;i<=3;i++)b.box(.29*i,-3.17,.72,.07,1.2,.09,P.rust);
-    for(const d of [-1,1])b.box(d,-2.51,.77,.24,.072,.036,P.lamp);
-    return b.mesh(look.surface,scene);
+    const box=new Build(182);
+    crate(box,2.35,1.26,1.38,orange,stripes);
+    for(let i=-3;i<=3;i++)box.box(.29*i,.65,.72,.07,1.2,.09,P.rust);
+    return unload(scene,look,b.mesh(look.surface,scene),box,
+        {from:-5.2,to:-11.1,y:9,z:-11.1,drop:1.85,height:3.82,width:2.35,depth:1.38,boxHeight:1.26,duration:6});
 }
 
 // At flight resolution, silhouettes and bars stay legible on a board
@@ -156,6 +156,14 @@ function freight(b){
         b.box(0,3,-1.8,5.2,.32,.5,P.iron,.05);
         b.box(0,2.83,-1.62,4.45,.047,.24,P.lamp);
         for(const d of [-1,1])b.at(d*1.14,2.22,-1.72,()=>dispatch(b));
+        b.at(.035,1.113,-.46,()=>{
+            b.box(0,0,0,.33,.023,.255,P.iron,.007);
+            b.box(0,.013,0,.296,.006,.22,P.black);
+            for(let i=0;i<5;i++){
+                b.box(-.028,.018,.072-i*.036,.18-i%2*.05,.004,.012,P.ice);
+                b.box(.109,.018,.072-i*.036,.03,.004,.012,i===1?P.amberPaint:P.teal);
+            }
+        },-.12);
         b.at(.72,1.28,.29,()=>panel(b,0,0,0,.54,.32),0,-.56);
         for(const x of [-2.04,-1.21,1.9])b.at(x,1.12,-.05,()=>crate(b,.71,.47,.71,x<0?P.hullLight:P.rust,P.bone));
     },.46);
@@ -242,21 +250,57 @@ function cargo(b,x,z,yaw,kind){
 }
 function staff(scene,look){
     const workers=[];
-    function place(id,x,z,yaw,phase,serve,spine){
-        const f=new Figure(look,id,{phase,spine,gaze:{yaw:.08,pitch:.16},hands:[.6,.6],move(g,t,p){
-            const s=sin(p*1.4);
-            g.right.reach(-.19,1.17+.045*s,.32,[.7,-.5,.1],[.3,-.4,-1]);
-            if(serve)g.left.reach(.21+.08*s,1.23,.32,[0,-1,.1],[-1,-.3,0]);
-            else g.left.reach(.24,.91,.08,[0,-1,.15],[-1,0,.1]);
-        }});
+    function place(id,x,z,yaw,phase,spine){
+        const clerk=id==='docker',customer=id==='crew';
+        const f=new Figure(look,id,{phase,spine,gaze:{meet:customer?-.26:.28},
+            hands:clerk?[.31,.17]:customer?[.19,.46]:[.18,.19],
+            attention(g,t){
+                // One person reads out an item, the other checks the order.
+                const read=smooth(-.36,.48,sin(t*.58+(customer?-.65:.35)));
+                g.read=read;
+                const compare=smooth(2.5,3.35,t)-smooth(7.25,8.05,t);
+                g.compare=compare;
+                g.pitch+=clerk?.09+.39*read:customer?.05+.31*read:.49-.56*compare;
+                if(!clerk&&!customer){
+                    g.yaw-=.30*compare;
+                    g.torso.rotation.x-=.11*compare;
+                    g.torso.rotation.y-=.14*compare;
+                }
+                g.yaw+=clerk?.24-.31*read:customer?-.15-.17*read:-.06;
+                g.tilt+=clerk?.09*read:-.06*read;
+                g.brow+=.55*(1-read);g.smile=.68*(1-read);
+            },
+            move(g,t,p){
+                if(clerk){
+                    // Brace one hand on the counter and run the other over
+                    // the rows of the manifest.
+                    const check=g.read*(1-g.look);
+                    g.restHand(g.left,.221,1.155,.398,[-.32,-.05,.94],[0,-1,0]);
+                    g.restHand(g.right,-.15+.077*check,1.201+.032*(1-check),.345+.044*check,
+                        [.52,-.1,.84],[.16,-1,0]);
+                }else if(customer){
+                    // Confirm one line, then turn back to the clerk.
+                    const press=smooth(1.7,2.1,t)-smooth(2.32,2.7,t);
+                    g.restHand(g.right,-.231,1.301+.041*(1-press),.490-.065*(1-press),
+                        [-.14,-.27,.95],[-.31,-.85,.04]);
+                    g.left.reach(.21,.869,.058,[-.08,-1,.21],[-1,-.1,.12]);
+                }else{
+                    // Select a hull, then lean back to study the actual
+                    // ship. The left hand stays braced on the lower bezel.
+                    const tap=smooth(.68,1.13,t)-smooth(1.43,1.92,t),a=g.compare;
+                    g.restHand(g.right,-.168-.047*a,1.201+.057*(1-tap)-.35*a,.536-.075*(1-tap)-.26*a,
+                        [.18,-.21-.69*a,.92-.58*a],[.21+.53*a,-.88+.77*a,.27]);
+                    g.restHand(g.left,.218,1.128,.364+.024*a,[-.15,-.09,.94],[.21,-.91,.15]);
+                }
+            }});
         f.root.position.set(x,0,z);
         f.root.rotation.y=yaw;
         scene.add(f.root);
         workers.push(f);
     }
-    place('docker',-6.42,-2.46,.51,1,true,{slouch:.10,twist:-.08});
-    place('crew',-4.9,-.85,-2.35,2,false,{slouch:.06,tilt:-.07,twist:.08});
-    place('lane-patron',3.75,1.14,2.18,4,true,{slouch:.22,twist:.06});
+    place('docker',-6.42,-2.46,.51,1,{slouch:.19,twist:-.08,tilt:-.05});
+    place('crew',-4.994,-.868,-2.35,2,{slouch:.14,tilt:-.065,twist:.08});
+    place('lane-patron',3.75,1.14,2.18,4,{slouch:.22,twist:.06});
     return workers;
 }
 export function buildMarket({scene,camera,look}){
@@ -283,7 +327,7 @@ export function buildMarket({scene,camera,look}){
         }
         for(let i=0;i<3;i++)for(const d of [-1,1])b.at(d*.28,.016,2+i*.55,()=>b.box(0,0,0,.66,.01,.12,P.bone,0),-d*.56);
     });
-    b.mesh(look.surface,scene);
+    b.mesh(look.surface,scene).name='architecture';
     const sky=new Build(12);
     sky.quad([-700,-400,-420],[700,-400,-420],[700,400,-420],[-700,400,-420],paint(0,K.sky));
     sky.mesh(look.surface,scene);
@@ -302,7 +346,7 @@ export function buildMarket({scene,camera,look}){
         ...[1,5,8].flatMap(x=>[2.95,6.2].map(y=>({p:[x,y,-10.9],i:6,r:8,soft:.8}))),
         ...[-6,0,4].map(z=>({p:[9.6,3.35,z],i:6,r:8,soft:.9}))
     ];
-    look.light(bakeLight({min:[-15,0,-17],max:[15,12,10],cell:look.lowPower ? .76 : .59},b.solids,lights,{bounce:.42,ambient:[.014,.042]}));
+    look.light({min:[-15,0,-17],max:[15,12,10],cell:look.lowPower ? .76 : .59},b.solids,lights,{bounce:.42,ambient:[.014,.042]});
     const u=look.uniforms;
     u.uOpen.value=0;u.uHaze.value=.003;u.uFar.value=3.2;
     u.uFog.value.setRGB(.028,.066,.135);u.uGain.value=.68;u.uSun.value.set(-.33,.174,-1).normalize();
@@ -317,14 +361,11 @@ export function buildMarket({scene,camera,look}){
     const crane=hoist(scene,look),rotor=impeller(scene,look);
     const figures=staff(scene,look);
     mirror.hidden=figures.flatMap(f=>f.trifles);
-    const crowd=new Crowd(look,scene,[
-        {path:[[-12,-11],[-3,-11]],speed:1.1},{path:[[-2.8,-8.7],[8,-8.7]],speed:.88},
-        {path:[[.3,-11],[8,-11]],y:4.26,speed:.83},{x:7.25,y:4.26,z:-10.69,yaw:-.75},
-        {x:-4.7,z:-9.3,yaw:2.1},{x:-3.86,z:-9.8,yaw:-1.3},{x:2.7,z:-4.3,yaw:-1.9},
-        {x:-2.76,z:-4.7,yaw:1.5},{x:8.2,z:-5.5,yaw:.8},{x:8.78,z:-4.46,yaw:-2.7}
-    ]);
-    contacts(scene,[
+    const crowd=new Crowd(look,scene,marketPeople());
+    const shadows=contacts(scene,[
+        ...crowd.shades.map(()=>[0,0,0,.37,.37,.68]),
         ...figures.map(f=>[f.root.position.x,0,f.root.position.z,.44,.44,.78]),
+        [-6.07,1.09,-2.14,.115,.14,.58,.46],[-6.19,1.09,-2.03,.235,.18,.64,.34],
         [-5.95,0,-1.6,3.8,1.45,.88,.46],[0,0,-5,3.4,1.72,.92],[5.76,0,-1.65,3.4,3.4,.85],
         [-4.9,0,3.8,1.8,1.4,.85,.46],[5.46,0,3.98,1.8,1.4,.85,-.4]
     ]);
@@ -346,11 +387,16 @@ export function buildMarket({scene,camera,look}){
             u.uTime.value=t;
             camera.position.set(.56*pan+.11*sin(t*.17),3.84,12);
             camera.lookAt(0,2.43,-4);
-            crane.position.set(-8.2+sin(t*.19-1.08)*3.07,9,-10.58);
+            crane(t);
             rotor.rotation.z=-t*.73;
             display.position.set(5.76,1.98+sin(t*1.1)*.056,-1.65);
             display.rotation.set(-.088,2.45+t*.19,-.32,'YXZ');
             crowd.update(t);
+            for(let i=0;i<crowd.shades.length;i++){
+                const p=crowd.shades[i];
+                shadows.at.setXYZ(i,p.x,p.y,p.z);
+            }
+            shadows.at.needsUpdate=true;
             figures.forEach((f,i)=>f.update(t,hover===(i===2?'shipyard':'commodities')));
         }
     };

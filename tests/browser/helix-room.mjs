@@ -84,6 +84,9 @@ try {
         await p.waitForFunction(()=>window.__VOID_PRIVATEER__?.getRuntime()?.flightPrepared && document.querySelector('#loading-screen').classList.contains('is-hidden'));
         await p.evaluate(()=>{window.r=__VOID_PRIVATEER__.getRuntime();r.ui.showDock(r.save,'helix');});
         await ready('concourse-screen');await shot('port');
+        // Speed through the delivery, then leave while the next passenger
+        // is on the way. Changing terminals mustn't replay the opening.
+        if(variant==='opus')await p.evaluate(()=>{r.ui.helixRoom.elapsed=48;});
         await click('.concourse-pointer-market');
         await ready('market-scene');await shot('market');
         for(const id of ['commodities','equipment','shipyard']){
@@ -93,6 +96,7 @@ try {
             await ready('market-scene');
         }
         await cmd('dock-concourse');await ready('concourse-screen');
+        if(variant==='opus')assert.ok(await p.evaluate(()=>r.ui.helixRoom.elapsed>=48),'concourse resumes its shift');
         await click('.concourse-pointer-bar');
         await ready('bar-scene');await shot('bar');
         const mara=p.locator('[data-person-id="mara-vek"]');
