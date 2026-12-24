@@ -4,6 +4,7 @@ import {fetchModelBytes} from './game/modelDelivery.js';
 import { normalizeControllerBindings } from './game/controllerBindings.js';
 import {arenaSite} from './game/arenaSites.js';
 import {RUN_WAVES,newArenaRun,readArenaRun,writeArenaRun,arenaRecord} from './game/arenaRun.js';
+import { titleMusic } from './game/titleMusic.js';
 import { AudioManager } from './game/audio.js';
 import { TURRET_TEST_MODE, DRONE_TEST_MODE, LANDING_PREVIEW_ID, createNewSave, aimAssistMode, defaultSettings, loadGame, loadSettingsPreferences, saveGame, saveSettingsPreferences } from './game/save.js';
 import { DOCK_LOCATION_IDS, LOCATIONS, SHIPS } from './game/data.js';
@@ -50,6 +51,7 @@ const titleSettings = {
     ...(loadSettingsPreferences() ?? {}),
     language: getLanguage(),
 };
+const menuMusic = titleMusic(titleSettings, () => !session && !sessionStarting);
 const titleSave = () => cachedSave ?? { settings: titleSettings };
 const titleHaptics = new Haptics(() => titleSave().settings.vibration, () => undefined);
 window.addEventListener('blur', () => titleHaptics.stop());
@@ -144,6 +146,7 @@ const scheduleLikelyFlightWarmup = () => {
 const beginSession = (mode, arena, tutorial = true, playtest) => {
     if (sessionStarting)
         return sessionStarting;
+    menuMusic.stop();
     const previousSession = session;
     ui.showStartupError(false);
     session = undefined;
@@ -591,6 +594,7 @@ const actions = {
         if (!assignSetting(titleSettings, key, value))
             return;
         if (key === 'vibration' && !value) titleHaptics.stop();
+        if (key === 'music') menuMusic.volume();
         saveSettingsPreferences(titleSettings);
         const save = cachedSave ?? loadGame();
         if (save) {

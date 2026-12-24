@@ -25,8 +25,16 @@ Public HQ MP3 previews used, with excerpts, filtering, boundary fades and gain a
 ## ElevenLabs generated effects
 Shield hits and regular explosions: three variants each generated in the project owner's ElevenLabs account on 2026-09-22. Sunlance: supplied by the owner as a_spaceship_fires_a__#3-1790080855029.mp3. Generated with ElevenLabs (https://elevenlabs.io/); these are not CC0 recordings. Applicable ElevenLabs/account license governs these outputs. Designs retained with level adjustment and short boundary fades.
 
+## OpenAI Sound
+
+The twenty tracks on **Out Past the Beacons** were generated for Wild Wild Space with OpenAI Sound. The game uses six flight songs, six combat tracks, four stealth tracks and four port themes. See `src/game/musicBeacons.js` for the MP3 filenames, playback levels and loop points.
+
+**Backroads** adds 37 original OpenAI Sound instrumentals. The game uses loudness-matched MP3s, with quiet gaps shortened where needed. The catalogue in `src/game/musicBackroads.js` lists the playback levels and loop points. The chapter reprise uses the closing minute of the title recording.
+
+The earlier OpenAI Sound recordings Redwake Rattler, Hell-Bent for Helix, Ironjaw, Snake Oil Special and Blackstar Showdown remain available for local review. The runtime package omits all recordings outside the active score.
+
 ## Recorded combat score — ElevenLabs Music
-`score/` holds the combat tracks, generated with ElevenLabs Music (https://elevenlabs.io/music) in the project owner's account on the Starter plan, which includes a commercial licence, in December 2026. The briefs, including every prompt, are in `authoring/music/combat-briefs.json`. The masters were trimmed after their loop end, loudness-normalised to −16 LUFS and re-encoded at 160 kbps by `tools/audio/score-pack.mjs`. Loop points on bar lines come from `tools/audio/score-loops.py`. These are not CC0 recordings. ElevenLabs' terms apply.
+The earlier combat tracks in `score/` were generated with ElevenLabs Music (https://elevenlabs.io/music) in the project owner's account on the Starter plan, which includes a commercial licence, in December 2026. The briefs, including every prompt, are in `authoring/music/combat-briefs.json`. The masters were trimmed after their loop end, loudness-normalised to −16 LUFS and re-encoded at 160 kbps by `tools/audio/score-pack.mjs`. Loop points on bar lines come from `tools/audio/score-loops.py`. These are not CC0 recordings. ElevenLabs' terms apply.
 
 Gator Tooth Clench, Dust and Bone, Dust and Sinew, Dust Devil Pursuit and Friction in the Dust were re-arranged after generation. Their own instruments were separated with Demucs (htdemucs_6s), remixed into two to three minutes, and given added guitar melodies, solos and bass lines played on the CC0 steel, acoustic guitar, electric guitar and upright bass notes listed below. The edited masters and their render scripts are kept with the project's generated audio (`output/music-eleven/astra/`).
 

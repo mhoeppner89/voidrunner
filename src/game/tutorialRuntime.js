@@ -495,7 +495,10 @@ export const TutorialRuntimeMethods={
         }
         if(['rescue-paul','black-box-fight','hide-patrol'].includes(s)){q.flags.encounterStartedAt=this.save.world.time;this.ensureTutorialCompanion();this.ensureTutorialEnemy();}
         if(s==='rescue-paul')this.ui.showPilotLine?.('Paul',t('Mayday! Balors on my tail by the cruiser. I could use a hand!'),'ally',12000,true);
-        if(s==='talk-paul')this.playTutorialBriefing('paul-rescue');
+        if(s==='talk-paul'){
+            this.audio?.music?.queueStory?.('rescue');
+            this.playTutorialBriefing('paul-rescue');
+        }
         if(s==='land-mining'&&q.flags.tutorialLootWreckId)this.playTutorialBriefing('loot');
         if(s==='carrier-wait')q.flags.carrierWaitStartedAt=this.save.world.time;
         if(s==='return-helix')this.playTutorialBriefing('paul-clear');

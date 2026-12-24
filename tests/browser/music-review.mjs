@@ -14,7 +14,7 @@ for(const [name,device]of [['desktop',{viewport:{width:1440,height:1000}}],['and
   page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error'&&!/404/.test(m.text()))errors.push(m.text());});
   page.on('response',r=>{if(r.status()>=400&&!r.url().includes('/output/audio-mix/'))errors.push(`${r.status()} ${r.url()}`);});
   await page.addInitScript(()=>localStorage.setItem('void-privateer-save-v1','{"musicReviewSentinel":true}'));
-  await page.goto(`${base}/tools/playtest/sound-review/music.html?rotation`);await page.waitForFunction(()=>window.musicReview);
+  await page.goto(`${base}/tools/playtest/sound-review/music.html?rotation&all`);await page.waitForFunction(()=>window.musicReview);
   assert.equal(await page.evaluate(()=>musicReview.audio.context),undefined,'no audio before a gesture');
   const listed=await page.evaluate(async()=>{const {MUSIC_PIECES,APPROVED_PIECES,RETIRED_PIECES}=await import('/src/game/musicScore.js');return {retired:RETIRED_PIECES.size,cards:new Set([...document.querySelectorAll('[data-piece]')].map(card=>card.dataset.piece)).size,pieces:MUSIC_PIECES.length,pending:new Set([...document.querySelectorAll('.chip.pending')].map(chip=>chip.closest('[data-piece]').dataset.piece)).size,approved:[...APPROVED_PIECES].sort()};});
   assert.equal(listed.cards,listed.pieces,'every piece has a card');assert.equal(listed.pending,listed.pieces-listed.approved.length-listed.retired);
@@ -23,7 +23,7 @@ for(const [name,device]of [['desktop',{viewport:{width:1440,height:1000}}],['and
   const playing=id=>page.waitForFunction(id=>musicReview.audio.music.piece?.id===id,id);
   // A retired open-space piece, a recorded docked theme and a 7/8 combat piece.
   await page.locator('[data-piece="open-pale-rime"]').first().getByRole('button',{name:'Play',exact:true}).click();await playing('open-pale-rime');
-  await page.locator('[data-piece="dock-blackglass"] .actions button',{hasText:'Play'}).click();await playing('dock-blackglass');
+  await page.locator('[data-piece="dock-the-house-takes-ten"] .actions button',{hasText:'Play'}).click();await playing('dock-the-house-takes-ten');
   assert.equal(await page.evaluate(()=>musicReview.audio.currentContext),'station');
   // Docked themes are recordings now: wait until the file plays.
   await page.waitForFunction(()=>musicReview.audio.music.group?.track?.current&&musicReview.audio.context.currentTime>musicReview.audio.music.group.track.current.at+1);
@@ -36,7 +36,11 @@ for(const [name,device]of [['desktop',{viewport:{width:1440,height:1000}}],['and
   await page.waitForFunction(()=>musicReview.audio.currentContext==='open',undefined,{timeout:30000});
   // The game's rotation for a docked place, including pieces awaiting review.
   await page.locator('#rot-system').selectOption('pale-ring');await page.locator('#rot-place').selectOption('dock:nacre');
-  await page.locator('#rot-play').click();await playing('dock-nacre');
+  await page.locator('#rot-play').click();await playing('dock-last-train-from-nacre');
+  assert.deepEqual(await page.evaluate(async()=>{
+   const {RETIRED_PIECES,APPROVED_PIECES}=await import('/src/game/musicScore.js');
+   return [...APPROVED_PIECES].filter(id=>RETIRED_PIECES.has(id));
+  }),[],'including pending music never restores retired tracks');
   // Verdicts are kept per piece and exported; the game's approval list is untouched.
   await page.locator('[data-piece="open-pale-rime"]').first().locator('[data-verdict="approve"]').click();
   await page.locator('[data-piece="open-pale-rime"]').first().locator('textarea').fill('Lovely and cold.');

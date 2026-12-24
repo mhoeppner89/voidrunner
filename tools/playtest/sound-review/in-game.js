@@ -15,9 +15,12 @@ const calm=live('open'),rest=ROTATION.open.rest;
 const GROUPS=[
  ['Calm flight',`Open space, near planets, in fields and graveyards. A song plays once, then ${rest[0]}–${rest[1]} s of quiet before the next; a place change never cuts one.`,calm],
  ['Combat','One recording per fight, looping on its bar lines. A fight that flares up again resumes it; after three minutes the score turns to another track.',live('combat')],
- ['Running dark','Holds while hiding from a patrol.',live('stealth')],
+ ['Running dark','Holding a low profile around known patrols and threats.',live('stealth')],
+ ['Racing','Plays during a race.',live('race')],
+ ['Story','One-time cues for campaign events.',live('story')],
+ ['Title','Main menu and campaign reprise.',live('title')],
  ['Docked','Each station or planet port has its theme.',live('station')],
-];
+].filter(([, , pieces])=>pieces.length);
 const all=GROUPS.flatMap(([,,pieces])=>pieces);
 $('summary').innerHTML=GROUPS.map(([title,,pieces])=>`<span><b>${pieces.length}</b> ${title.toLowerCase()}</span>`).join('')+`<span><b>${all.filter(piece=>piece.track).length}</b> recordings</span>`;
 

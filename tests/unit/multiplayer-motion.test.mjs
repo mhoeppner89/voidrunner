@@ -392,6 +392,7 @@ test('MatchFlight reuses ship and projectile entries in place, pools tracks and 
 
     // updateAudio reports accurate hostile count and lock state without mutating state.
     flight.updateAudio(1/60);
+    assert.equal(flight.audioFlight.combatCue,'multi');
     assert.equal(audioUpdates.at(-1)[4],1,'one hostile ship');
     assert.equal(audioUpdates.at(-1)[7].lockState,'locked');
 

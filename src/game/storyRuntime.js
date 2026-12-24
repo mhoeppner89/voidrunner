@@ -109,6 +109,7 @@ function tickRelay(s,c,dt){
     }else if(c.read>=READ_SECONDS-1e-6){
         c.read=READ_SECONDS;
         c.step=4;
+        s.audio.music?.queueStory?.('reveal');
         if(!s.save.world.scannedNodes.includes(RELAY))s.save.world.scannedNodes.push(RELAY);
         s.selectTarget('location',CLERK,'automatic');
         s.setMonitorStatus(t('RELAY LOG SAVED'));
@@ -535,6 +536,7 @@ export const StoryRuntimeMethods={
         else if(c.step===6)tickAmbush(this,c,dt);
         else if(c.step===10 && c.departed && !this.distressSectorBusy()){
             c.step=11;
+            this.audio.music?.queueStory?.('reprise');
             this.audio.play('lane-handshake');
             transmit(this,'lanes',t('Off-band signal'),'neutral');
             this.persistSave();
@@ -770,6 +772,7 @@ export const StoryRuntimeMethods={
     loseStoryWing(ship){
         const c=this.save.story.ch1;
         c.paulDead=true;
+        this.audio.music?.queueStory?.('loss');
         retirePaulContracts(this.save);
         // The player can still see and hit Memento on its final approach
         // after Paul has already passed the log to them.
@@ -812,6 +815,7 @@ export const StoryRuntimeMethods={
         }
         for(const key of ['paul','meeting','radioAt','warned','escortDistance','clearedRaid','clearSeconds','relocate'])delete c[key];
         c.step=7;
+        if(!c.paulDead)this.audio.music?.queueStory?.('homecoming');
         if(!this.autopilot)this.selectTarget('location','helix','automatic');
         this.ui.setObjectiveStrip?.(null);
         banner(this,c.paulDead?"Paul's survey log":'Paul is safe',storyObjective(this.save));

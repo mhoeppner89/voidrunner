@@ -6,7 +6,7 @@ import {LOCATIONS} from '/src/game/data.js';
 import {SYSTEMS} from '/src/game/galaxy.js';
 
 const $=id=>document.getElementById(id),audio=new AudioManager(),NOTES_KEY='voidrunner-music-review-v1';
-const GAME_APPROVED=new Set(APPROVED_PIECES),ALL_IDS=MUSIC_PIECES.map(piece=>piece.id);
+const GAME_APPROVED=new Set(APPROVED_PIECES),REVIEW_IDS=MUSIC_PIECES.filter(piece=>!RETIRED_PIECES.has(piece.id)).map(piece=>piece.id);
 const flight={speed:0,turn:0,yaw:0,shield:1,hyper:false,missileThreat:0,dockKind:undefined,dockId:undefined,systemId:'helios-verge',regionId:undefined};
 let review={};try{review=JSON.parse(localStorage.getItem(NOTES_KEY))??{};}catch{}
 let enabled=false,playing=null,last=performance.now(),frameId=0;
@@ -34,7 +34,10 @@ const GROUPS=[
  ['Running dark','Holds while hiding from a patrol.',live(PIECES_BY_CONTEXT.stealth)],
  ['Combat','One piece per fight, escalating with the number of hostiles.',live(PIECES_BY_CONTEXT.combat)],
  ['Docked','Each theme belongs to its station or planet; small outposts share with a sibling.',live(PIECES_BY_CONTEXT.station)],
- ['Retired','Rejected; kept here for reference and never played in the game.',MUSIC_PIECES.filter(piece=>RETIRED_PIECES.has(piece.id))],
+ ['Racing','Starts when the race begins.',live(PIECES_BY_CONTEXT.race)],
+ ['Story','One-time cues for campaign events.',live(PIECES_BY_CONTEXT.story)],
+ ['Title','Main menu and campaign reprise.',live(PIECES_BY_CONTEXT.title)],
+ ['Retired','Off rotation. Choose a track here to audition it.',MUSIC_PIECES.filter(piece=>RETIRED_PIECES.has(piece.id))],
 ];
 
 const few=(names)=>names.length>3?`${names.slice(0,3).join(', ')} and ${names.length-3} more`:names.join(', ');
@@ -118,7 +121,7 @@ function audition(piece,{bars,rest,keep}={}){
 function playRotation(){
  if(!enabled)return;
  const [kind,id]=$('rot-place').value.split(':');
- setApproved($('rot-pending').checked?ALL_IDS:GAME_APPROVED);
+ setApproved($('rot-pending').checked?REVIEW_IDS:GAME_APPROVED);
  audio.music.audition=null;audio.music.pace=$('rot-short').checked?{bars:16,rest:6}:null;audio.music.slot='';
  const location=LOCATIONS[id];
  playing={piece:null,context:kind==='dock'?'open':kind==='open'?'open':contextOfKind[location.kind],docked:kind==='dock',dockId:kind==='dock'?id:undefined,systemId:$('rot-system').value,regionId:kind==='near'?id:undefined,enemies:0};
@@ -148,7 +151,7 @@ function frame(now){
   $('now-title').textContent=label;
   $('now-progress').textContent=piece&&Number.isFinite(state.length)?`bar ${state.bar} / ${state.length}`:piece?`bar ${state.bar}`:'';
   $('now-bar').style.width=piece&&Number.isFinite(state.length)?`${Math.min(100,state.bar/state.length*100)}%`:'0%';
-  $('status').textContent=playing.piece?`Auditioning ${playing.piece.title}${GAME_APPROVED.has(playing.piece.id)?'':' (awaiting review)'}`:`The game’s choice · ${systemName(playing.systemId)} · ${$('rot-place').selectedOptions[0].textContent}`;
+  $('status').textContent=playing.piece?`Auditioning ${playing.piece.title}${GAME_APPROVED.has(playing.piece.id)?'':RETIRED_PIECES.has(playing.piece.id)?' (retired)':' (awaiting review)'}`:`The game’s choice · ${systemName(playing.systemId)} · ${$('rot-place').selectedOptions[0].textContent}`;
  }
  else if(enabled)audio.update(dt,0,false,0,0,'open',0,flight);
  frameId=requestAnimationFrame(frame);

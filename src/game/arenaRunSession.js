@@ -1,3 +1,4 @@
+import {arenaCue} from './scoreScenes.js';
 import {normalizeEquipmentInventory} from './equipmentInventory.js';
 import {equipFrigate} from './capitalCombat.js';
 import * as THREE from 'three';
@@ -239,7 +240,7 @@ export const ArenaRunMethods={
   this.ui.setObjectiveStrip?.(null);this.ui.hideObjectiveBanner?.();r.countdown=ARENA_COUNTDOWN_SECONDS;r.startedAt=this.save.world.time;this.runBattle=battleState(wave,r.wave,r.hard);r.waveMissiles=this.save.player.missiles??0;delete r.clearAt;
   writeArenaRun(this.save);this.placeDeploymentStart();this.ui.hideArena();this.ui.hidePause();this.ui.showHud();
   const showCountdown=()=>{
-   this.audio.freshFight?.();
+   this.audio.freshFight?.(arenaCue(r.wave));
    const site=arenaSite(wave.site);
    this.ui.pushEvent(t('Wave {wave} of {total}',{wave:r.wave+1,total:RUN_WAVES.length})+' · '+t(wave.name)+' · '+t(site.name)+', '+t(site.place),'info',5000, t('WAVE {wave}/{total}',{wave:r.wave+1,total:RUN_WAVES.length}));
    this.ui.showRunCountdown?.(3,t(wave.name),`${t(site.name)} · ${t(site.place)}`);

@@ -41,9 +41,9 @@ const CALM = new Set(['open', 'planet', 'field', 'graveyard']);
 // A fight that flares up again this soon resumes its piece instead of
 // starting a new one.
 const COMBAT_MEMORY = 90;
-// How many recent pieces a context avoids. Combat has the largest pool and
-// fights come back to back (Arena waves), so it remembers one more.
-const HISTORY = { combat: 3 };
+// Calm locations share the same four-song history, including interruptions.
+const HISTORY = { combat: 3, open: 4 };
+const historyKey = context => CALM.has(context) ? 'open' : context;
 // A long fight hands a recorded track over to another one at the first seam
 // after this many seconds, so a short loop never wears on the player.
 const TRACK_TURN = 180;
@@ -51,6 +51,7 @@ const TRACK_TURN = 180;
 // `fadeOut`, the new one starts after `delay` and swells in over `swell`.
 // Combat lands at once on its opening hit; everything else breathes.
 const transition = (previous, context) => {
+    if (context === 'race') return { fadeOut: 1.5, delay: .1, swell: 1 };
     if (context === 'combat') return { fadeOut: 1.2, delay: 0.06, swell: 0 };
     if (previous === 'combat') return { fadeOut: 4, delay: 3.5, swell: 5 };
     if (context === 'station' || previous === 'station') return { fadeOut: 3.5, delay: 2, swell: 4 };
@@ -306,6 +307,17 @@ export class MusicDirector {
     pick(list) { return list[Math.floor(this.random() * list.length)]; }
     chance(probability) { return this.random() < probability; }
 
+    // Radio scenes can begin during the combat hold. Let the fight resolve,
+    // but never play a delayed story cue in an unrelated scene.
+    queueStory(cue) {
+        const piece = cue === 'reprise' ? PIECE_BY_ID['title-wild-wild-space'] :
+            PIECES_BY_CONTEXT.story.find(item => item.cue === cue);
+        if (piece && isApproved(piece)) {
+            // The chapter closes with the last section of the title recording.
+            this.story = { piece: cue === 'reprise' ? {...piece, start: 94} : piece, until: this.context.currentTime + 35 };
+        }
+    }
+
     // `place` is the caller's flight scratch: { systemId, regionId, dockId }.
     update(dt, context, danger, place) {
         const { manager } = this, now = this.context.currentTime;
@@ -317,6 +329,25 @@ export class MusicDirector {
         this.sweep(now);
         if (now < (this.holdUntil ?? 0)) return;
         if (place) { this.systemId = place.systemId; this.regionId = place.regionId; this.dockId = place.dockId; }
+        this.combatCue = place?.combatCue;
+        // A sustained low-shield burn is a deliberate break, not a short
+        // strafing pass. Allow one change per fight, never on a single tap.
+        if (context === 'combat' && this.current === 'combat' && this.combatCue === 'escape' && !this.audition) {
+            this.escapeSince ??= now;
+            if (!this.escaped && now - this.escapeSince >= 2 && this.piece?.cue !== 'escape') {
+                const escape = PIECES_BY_CONTEXT.combat.find(p => p.cue === 'escape' && isApproved(p));
+                this.escaped = true;
+                if (escape) this.enter(context, 'combat', now, escape);
+            }
+        } else {
+            this.escapeSince = undefined;
+            if (context !== 'combat') this.escaped = false;
+        }
+        if (this.story && (this.story.until < now || context === 'station')) this.story = null;
+        if (this.story && CALM.has(context) && !this.audition) {
+            this.enter(context, 'calm', now, this.story.piece);
+            this.story = null;
+        }
         if (context === 'station' && (this.stationSlot === undefined || this.slotDockId !== this.dockId)) {
             this.slotDockId = this.dockId;
             this.stationSlot = `station:${this.dockId ?? ''}`;
@@ -325,7 +356,7 @@ export class MusicDirector {
         if (slot !== this.slot) {
             // Combat, docking and undocking change at once; calm places settle first.
             // An emptied slot is a forced restart (death, the review page).
-            const urgent = !this.current || !this.slot || context === 'combat' || context === 'station' || this.current === 'combat' || this.current === 'station';
+            const urgent = context === 'race' || this.current === 'race' || !this.current || !this.slot || context === 'combat' || context === 'station' || this.current === 'combat' || this.current === 'station';
             if (this.pendingSlot !== slot) { this.pendingSlot = slot; this.pendingSince = now; }
             if (urgent || now - this.pendingSince >= SETTLE_SECONDS) { this.pendingSlot = ''; this.enter(context, slot, now); }
         }
@@ -354,7 +385,7 @@ export class MusicDirector {
     }
 
     // A new place: fade out whatever plays and start that place's music.
-    enter(context, slot, now) {
+    enter(context, slot, now, selection) {
         const previous = this.current, outgoing = this.piece;
         let handover = transition(previous, context);
         // A forced restart (review page auditions) switches briskly.
@@ -366,6 +397,8 @@ export class MusicDirector {
             this.remember('combat', outgoing.id);
             this.lastCombat = this.freshFightPending ? null : { piece: outgoing, at: now };
         }
+        if (outgoing && previous !== 'combat' && (previous !== 'station' || outgoing.once) && this.group?.track?.current)
+            this.remember(outgoing.context, outgoing.id);
         this.freshFightPending = false;
         if (this.group) this.retire(this.group, handover.fadeOut);
         // Resting (no group) there is nothing to wait for.
@@ -373,7 +406,7 @@ export class MusicDirector {
         this.group = null;
         this.current = context; this.slot = slot;
         this.piece = null;
-        this.begin(this.choose(context), now, previous, outgoing, handover);
+        this.begin(selection ?? this.choose(context), now, previous, outgoing, handover);
     }
 
     // Which piece plays here. Weighted by system/region, never the same
@@ -390,17 +423,24 @@ export class MusicDirector {
         const last = this.lastCombat;
         if (context === 'combat' && last && this.context.currentTime - last.at < COMBAT_MEMORY && isApproved(last.piece)) return last.piece;
         let pool = (PIECES_BY_CONTEXT[context] ?? PIECES_BY_CONTEXT.open).filter(isApproved);
-        // A calm place without approved pieces of its own plays the open-space songs.
         if (!pool.length && CALM.has(context)) pool = PIECES_BY_CONTEXT.open.filter(isApproved);
+        const recent = this.history.get(historyKey(context)) ?? [];
+        const cue = context === 'combat' && this.combatCue;
+        if (context === 'combat') {
+            // Reserve competition tracks for the appropriate mode. Allow
+            // standard combat tracks between exclusives to avoid repeats.
+            pool = pool.filter(p => !p.cue || p.cue === cue);
+            const next = this.nextCombat;
+            this.nextCombat = undefined;
+            if (next && pool.includes(next) && !recent.includes(next.id) && next.cue === cue) return next;
+            const matches = cue && pool.filter(p => p.cue === cue && !recent.includes(p.id));
+            if (matches?.length) return this.pick(matches);
+            if (next && pool.includes(next) && !recent.includes(next.id)) return next;
+        }
         if (pool.length <= 1) return pool[0];
-        const recent = this.history.get(context) ?? [];
-        // The recording fetched ahead of the fight, unless it played recently.
-        const next = context === 'combat' ? this.nextCombat : undefined;
-        this.nextCombat = undefined;
-        if (next && isApproved(next) && !recent.includes(next.id)) return next;
-        const weights = pool.map((piece) => pieceWeight(piece, this.systemId, this.regionId));
-        if (!weights.some((weight) => weight > 0)) weights.fill(1);
-        const fresh = weights.map((weight, index) => (recent.includes(pool[index].id) ? 0 : weight));
+        const weights = pool.map(piece => pieceWeight(piece, this.systemId, this.regionId, context));
+        if (!weights.some(weight => weight > 0)) weights.fill(1);
+        const fresh = weights.map((weight, index) => recent.includes(pool[index].id) ? 0 : weight);
         const index = weightedIndex(fresh.some((weight) => weight > 0) ? fresh : weights, this.random());
         return pool[Math.max(0, index)];
     }
@@ -408,7 +448,8 @@ export class MusicDirector {
     // A new fight by design (an Arena wave): it never resumes the previous
     // piece. Mid-fight (the score still holding from the last wave) it lands
     // on a new piece at once, with the full opening hit.
-    freshFight() {
+    freshFight(cue) {
+        if (cue) this.combatCue = cue;
         this.lastCombat = null;
         if (this.current !== 'combat' || !this.piece) return;
         this.freshFightPending = true;
@@ -416,6 +457,7 @@ export class MusicDirector {
     }
 
     remember(context, id) {
+        context = historyKey(context);
         const recent = this.history.get(context) ?? [];
         const index = recent.indexOf(id);
         if (index >= 0) recent.splice(index, 1);
@@ -628,7 +670,7 @@ export class MusicDirector {
     // Choose the next fight's recording now and fetch its bytes in calm
     // flight, so the fight does not wait on the network.
     prefetchCombat() {
-        if (this.nextCombat || !this.manager.prefetchTrack) return;
+        if (this.nextCombat || !this.manager.prefetchTrack || this.current === 'race') return;
         const next = this.choose('combat');
         if (!next?.track) return;
         this.nextCombat = next;
@@ -693,7 +735,7 @@ export class MusicDirector {
         this.remember('combat', piece.id);
         let next = this.choose('combat');
         if (next === piece) {
-            const others = PIECES_BY_CONTEXT.combat.filter((other) => other !== piece && other.track && isApproved(other));
+            const others = PIECES_BY_CONTEXT.combat.filter(other => other !== piece && other.track && isApproved(other) && (!other.cue || other.cue === this.combatCue));
             next = others.length ? this.pick(others) : undefined;
         }
         if (!next?.track) return false;

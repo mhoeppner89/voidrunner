@@ -3143,3 +3143,30 @@ Flight, Arena and multiplayer performance (local)
 - Neon optimized host snapshot encoding, client bolt tracking and motion interpolation, combat checks and marker updates. Keep the shot callbacks on the combat instance and clear missing target and rack fields when reusing pilots. Multiplayer tests passed, including 26 targeted checks after those fixes.
 - The Mac-hosted Playwright match with simulated packet loss recorded no motion freezes or reversals in desktop Chromium, mobile WebKit or Android Chrome profiles at the selected 30 fps cap. WebKit career, docking, Arena, Arena Run and Spectator checks, the wreck browser checks and npm run build passed. Physical phones were left untouched this pass.
 - Local reports are in output/perf-pass, output/opus-perf and output/neon-perf. The six alternating WebKit batches on Mac took median 8 ms for 25 Arena offer draws, 31 ms to index 32 hulls and 124.5 ms to generate their wreck collision pieces. These are isolated workloads, not frame times.
+
+Open-space score and combat auditions (local)
+- Added Redwake Rattler to calm flight. The Helix opener remains Stellar Highway Bandit. Four OpenAI Sound recordings are in the combat review catalogue only, with full three-minute masters and MP3s under output/sound/combat-Q6rBuS.
+- Auditioned all four tracks and their loop transitions. The offline music mix measured −25.2 to −25.3 LUFS in combat and −30.4 LUFS for Redwake Rattler. Stop the offline render at the calm track's duration, since the director disconnects retired tracks before a longer offline render starts.
+- All 19 music score tests passed. The retired signature weighting test uses a fixed sample of songs. The live catalogue test verifies Redwake Rattler is available across systems.
+
+Out Past the Beacons · local soundtrack review
+- Twenty original three-minute OpenAI Sound instrumentals live in output/sound/frontier-HnlxS3/. Listen.html contains filters, 30-second excerpts, full playback and JSON review export. The MP3 archive includes the offline player and playlist. The WAV archive holds the unedited masters.
+- Six open-space songs, six combat tracks, four stealth cues and four port themes are staged for review only. The game/ MP3s and catalogue.json have the proposed loops, start offsets and volume trims. Port suggestions are for review and must not silently replace existing dock themes.
+- Verified duration, decoding and archive checksums. Auditioned the loop points and checked all twenty against the real mixer using local test routes. Each 60-second measurement was within 0.5 LUFS of the context target. Chromium and WebKit passed the playback, preview advance, filter and review export checks.
+
+Out Past the Beacons · active soundtrack
+- The owner approved the twenty-track set and asked to take older songs out for now. Only these twenty ship. The 77 earlier pieces are off rotation and four earlier combat candidates remain pending for local review. The optional review rotation also excludes retired music.
+- Helix opens with Freewheeling to Vesper. Coffee Before Reentry plays on return. The four station tracks cover all 89 dockable locations, using named assignments and port roles.
+- Passed 40 focused score, network and survey tests and both desktop and Android music review checks. The build contained byte-identical copies of the 20 game MP3s (65,333,135 bytes). Offline install used 2,581,132 bytes and cold first flight used 15,736,053 bytes with no failed requests.
+- In the packaged game, a muted Chromium career opened at Helix, played Dead Man's Switch in combat and switched to Coffee Before Reentry after docking. All three recordings loaded and started. Logs are in output/sound/frontier-HnlxS3/.
+
+Backroads · local soundtrack review
+- The proposed category totals add 37 recordings, giving 57 overall. On the local source server use /game.html?score=backroads for the game, /tools/playtest/sound-review/in-game.html?score=backroads for the combined catalogue, or output/sound/backroads/Listen.html to review just the 37 new titles and export notes. The ordinary runtime package retains only the previous 20 approved tracks.
+- Ten signature docks and eight region or terrain songs join the original rotation. The director shares calm history across places, counts interruptions, respects the current sector and limits competition cues to their own modes. Age and identification of sensor contacts guide combat and stealth. Race state, multiplayer, public Arena briefings, Paul's rescue and chapter one feed the score. The main menu unlocks on interaction. After chapter one the last minute of that theme returns.
+- Sound masters, private continuation files and listening copies stay in the ignored output directory. Quiet gaps were shortened in ten pieces. Measured each new track for 60 seconds with the game mixer. All 37 are within 0.4 LUFS of the targets. Game recordings total 102,919,397 bytes, requested as needed. Backroads-MP3.zip includes an offline player. Backroads-WAV.zip holds the same listening edits.
+- The music, story, multiplayer and tutorial checks passed after resolving a catalogue ID collision with the retired Broadside. Desktop and Android music review, Chromium and WebKit listening and title checks passed. The normal package uses 2,586,837 offline install bytes and 15,741,875 bytes on cold first flight, with no request failures. Test logs are under output/sound/backroads/.
+
+0.8.2uy · soundtrack release
+- Approved all 37 Backroads recordings alongside the 20 from Out Past the Beacons. The regular game now uses all 57 without a preview flag. The package includes only approved tracks, loaded on demand.
+- All 28 focused tests and desktop and Android music review checks passed. Verified 57 byte-identical recordings in dist (168,252,532 bytes). The offline install uses 2,586,698 bytes. Cold first flight used 15,741,738 bytes with no request failures.
+- Muted Chromium playback in the packaged game confirmed Wild Wild Space at the title, Freewheeling to Vesper at first start, Rust in the Barrel in combat and Porch Light at Helix on return.

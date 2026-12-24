@@ -93,6 +93,7 @@ import {shipModel} from './shipInstances.js';
 import {checkpointCrew,spawnCrew,updateCrew,ejectCrew,withdrawCrew,readyEscorts,dockCrew,crewShot} from './crewFlight.js';
 import {shareAward,startCrewSortie,crewAction,serviceCrew,refitStored} from './careerCrew.js';
 import {CampaignWingMethods, campaignWingUnlocked} from './campaignWing.js';
+import {flightScore, noteScoreContact, resetScoreContacts} from './scoreScenes.js';
 import {retryArenaCheckpoint, writeArenaRun} from './arenaRun.js';
 import { updateAutomaticTurrets } from './turrets.js';
 import {selectCombatFocus,fireCrossfireOpportunity,npcPlayerAttackWindow} from './combatAwareness.js';
@@ -3219,6 +3220,8 @@ export class GameSession extends FieldCollision {
         // must not keep the engine wash alive on landing screens. (`flying`
         // is already declared above — same frame-gating value.)
         const throttle = flying && Number.isFinite(this.save.player.throttle) ? this.save.player.throttle : 0;
+        const flight = (this.audioFlight ??= {});
+        resetScoreContacts(flight);
         let nearbyEnemies = 0;
         let hostileContact = false;
         if (!this.save.player.dockedAt && this.ships) {
@@ -3232,8 +3235,10 @@ export class GameSession extends FieldCollision {
                 const dz = pz - ship.position[2];
                 const distanceSq = dx * dx + dy * dy + dz * dz;
                 if (ship.hostile && ship.hull > 0 && distanceSq < 2500 * 2500) hostileContact = true;
-                if ((ship.hostile || ship.role === 'pirate' || ship.role === 'bounty') && ship.targetId === 'player' && distanceSq < 625 * 625)
-                    nearbyEnemies += 1;
+                if (this.arena?.observer) {
+                    if (ship.hostile && ship.hull > 0 && distanceSq < 625 ** 2) nearbyEnemies++;
+                } else if (ship.hull > 0 && distanceSq < 2500 * 2500)
+                    nearbyEnemies += noteScoreContact(flight, ship, distanceSq, this.save.world.time);
                 // Fly-by: a ship that was closing and is now opening, close and fast.
                 if (distanceSq < 190 * 190 && ship.hull > 0 && !ship.capitalClass) {
                     const previous = passes.get(ship);
@@ -3277,10 +3282,8 @@ export class GameSession extends FieldCollision {
                 }
             }
         }
-        if (flying) musicContext=this.tutorialMusicContext()??musicContext;
         // Flight state for the mixer (one reused object: speed, manoeuvre load,
         // shields, drive state, nearest inbound missile, what we are docked at).
-        const flight = (this.audioFlight ??= { speed: 0, turn: 0, yaw: 0, shield: 1, hyper: false, missileThreat: 0, dockKind: undefined, dockId: undefined, systemId: undefined, regionId: undefined });
         const spin = this.save.player.angularVelocity, velocity = this.save.player.velocity;
         flight.speed = flying ? clamp(Math.hypot(velocity[0], velocity[1], velocity[2]) / Math.max(1, stats.maxSpeed), 0, 1.4) || 0 : 0;
         flight.turn = flying && spin ? clamp(Math.hypot(spin[0], spin[1], spin[2]) / 1.4, 0, 1) || 0 : 0;
@@ -3291,6 +3294,8 @@ export class GameSession extends FieldCollision {
         flight.dockRoom = this.save.player.dockedAt ? this.ui?.dockTerminal : undefined;
         flight.dockKind = LOCATIONS[this.save.player.dockedAt]?.kind;
         flight.dockId = this.save.player.dockedAt || undefined;
+        if (flying) musicContext = this.tutorialMusicContext() ?? flightScore(this, flight, musicContext);
+        else flight.lastThreat = undefined;
         flight.systemId = this.save.player.systemId;
         flight.regionId = musicRegion;
         updateMissileWarning(flight, flying ? this.projectiles : null, this.projStore, this.save.player, flying ? this.audio?.outputLatency?.() ?? 0 : 0);

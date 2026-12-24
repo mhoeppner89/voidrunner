@@ -4,6 +4,7 @@ import {basename, dirname, join, relative, resolve, sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {gunzipSync,gzipSync} from 'node:zlib';
 import {GAME_BUILD} from '../../src/game/gameUpdates.js';
+import {MUSIC_PIECES, isApproved} from '../../src/game/musicScore.js';
 import {LOCATIONS} from '../../src/game/data.js';
 import {SYSTEMS} from '../../src/game/galaxy.js';
 import {unpackStationSystem} from '../../src/game/stationArchives.js';
@@ -13,9 +14,11 @@ import {packWrecks, verifyWrecks} from '../assets/pack-graveyard-models.mjs';
 import {packColliders} from '../assets/pack-colliders.mjs';
 import {packModelDelivery} from '../assets/pack-model-delivery.mjs';
 
+const scoreFiles = new Set(MUSIC_PIECES.filter(piece => piece.track && isApproved(piece)).map(piece => 'assets/audio/' + piece.track));
 const cockpitFiles = new Set(Object.keys(COCKPITS).flatMap(id => paintedCockpitAssets(id)).map(url => fileURLToPath(url)));
 function includeRuntimeAsset(path) {
     const key = relative(process.cwd(), resolve(path)).split(sep).join('/');
+    if (key.startsWith('assets/audio/score/')) return scoreFiles.has(key);
     if (basename(path) === '.DS_Store' || key === 'art/title-cockpit.webp') return false;
     if (/^art\/(locations|portraits)\/v\d+(\/|$)/.test(key)) return false;
     if (/^art\/portraits\/[^/]+\.webp$/.test(key) || /^art\/outfitting\/v2(\/|$)/.test(key)) return false;
@@ -100,6 +103,7 @@ async function packageRuntime(output) {
     const files = ['index.html','game.html','favicon.svg','manifest.webmanifest','sw.js','THIRD_PARTY_NOTICES.md'];
     for (const path of [...files,'src','vendor','assets','art'])
         await cp(path,join(output,path),{recursive:true,filter:includeRuntimeAsset});
+    await Promise.all([...scoreFiles].map(key => access(join(output, key))));
     for (const name of ['game.html','index.html']) {
         const path = join(output,name);
         const html = await readFile(path,'utf8');

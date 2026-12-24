@@ -1,3 +1,10 @@
+## 0.8.2uy — Backroads and Out Past the Beacons
+
+- The new soundtrack brings 57 instrumentals to Wild Wild Space, including a main menu theme, acoustic rock and blues, and 14 port themes.
+- Exploration music follows the sector and nearby terrain. A song interrupted by combat is less likely to repeat when you return to cruising.
+- Combat music responds to identified opponents, fleet size and low-shield escapes. Stealth music also plays during smuggling, surveillance and evasion.
+- Arena, multiplayer, races and key campaign moments have dedicated tracks.
+
 ## 0.8.2ux — Smoother Arena and multiplayer flight
 
 - Arena Run responds faster when you pick a starting ship or choose rewards. The game prepares more of the first fight before the countdown.

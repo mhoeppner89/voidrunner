@@ -40,7 +40,7 @@ export class MatchFlight {
         this.trackPool = [];
         this.matchTick = -1;
         this.clock = new MotionClock(controller.host);
-        this.audioFlight = {};
+        this.audioFlight = {combatCue: 'multi'};
         this.fittingLife = 0;
         // A finish is fixed for the round, even across a purchase or handoff.
         // Motion packets need no paint data. Bots keep their faction colours.

@@ -1,6 +1,5 @@
-// Recorded score: finished tracks generated with ElevenLabs Music (Starter
-// plan, commercial licence) from the briefs in authoring/music/. Each piece
-// plays its file through the music director (`track`), looping on bar lines
+// Recorded score. See assets/audio/SOURCES.md for the origins of the tracks.
+// Each piece plays its file through the music director (`track`), looping on bar lines
 // between `loop` [start, end] seconds with a short crossfade at the seam;
 // `start` skips a quiet opening. Files live in assets/audio/score/ (packed by
 // tools/audio/score-pack.mjs, loop points from tools/audio/score-loops.py)
@@ -13,7 +12,7 @@
 const REWORKED = { reworked: true };
 const combat = (id, title, tempo, loop, extra = {}) => ({
     id: `combat-${id}`, context: 'combat', title, tempo, track: `score/${id}.mp3`, loop, trim: 1.08, ...extra,
-    note: `Recorded blues rock (ElevenLabs Music${extra.reworked ? ', re-arranged with added guitar melody and solos' : ''}), ${tempo} BPM; loops ${loop[0]}–${loop[1]} s.`,
+    note: `Recorded blues rock (${extra.source ?? 'ElevenLabs Music'}${extra.reworked ? ', re-arranged with added guitar melody and solos' : ''}), ${tempo} BPM; loops ${loop[0]}–${loop[1]} s.`,
 });
 
 // Calm-flight songs: about two minutes of western ambient each, the whole
@@ -48,6 +47,7 @@ const SONGS = [
     song('stellar-horizon-free', 'Stellar Horizon Free', 92, { source: BUILT_OUT, minutes: 'about three minutes' }),
     song('stellar-horizon-rebel', 'Stellar Horizon Rebel', 92, { source: OWNER }),
     song('dust-and-deep-space', 'Dust and Deep Space', 81, { source: OWNER, trim: 0.7 }),
+    song('redwake-rattler', 'Redwake Rattler', 107, { source: 'Space-western blues rock with slide guitar, generated with OpenAI Sound', minutes: 'about three minutes' }),
 ];
 
 // Running dark: western pieces that hold while the pilot hides from a
@@ -77,4 +77,8 @@ export default [
     combat('space-western-test', 'Dust and Starbeams', 85, [25.468, 104.195]),
     combat('friction-in-the-dust', 'Friction in the Dust', 120, [4.037, 132.037], { ...REWORKED, trim: 1.15 }),
     combat('friction-slow-burn', 'Friction, Slow Burn', 104, [6.993, 96.993]),
+    combat('hell-bent-for-helix', 'Hell-Bent for Helix', 162.5, [3.8, 169.49], { source: 'OpenAI Sound' }),
+    combat('ironjaw', 'Ironjaw', 116.4, [17.59, 156.21], { source: 'OpenAI Sound' }),
+    combat('snake-oil-special', 'Snake Oil Special', 144.8, [12.01, 163.17], { source: 'OpenAI Sound', start: 0.1 }),
+    combat('blackstar-showdown', 'Blackstar Showdown', 129.5, [5.71, 149.17], { source: 'OpenAI Sound', start: 0.7 }),
 ];

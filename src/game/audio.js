@@ -313,8 +313,8 @@ export class AudioManager {
     }
 
     // An Arena wave is a new fight: it gets its own combat piece.
-    freshFight() {
-        this.music?.freshFight();
+    freshFight(cue) {
+        this.music?.freshFight(cue);
     }
 
     setStationMode(station) {

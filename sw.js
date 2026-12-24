@@ -2,7 +2,7 @@
 // and any future code-split modules enter this cache when the app requests
 // them, instead of blocking the first service-worker install on every asset
 // in the game.
-const CACHE = 'voidrunner-v850-flight';
+const CACHE = 'voidrunner-v851-score';
 
 // Static title imports and the first room for an offline return. Flight code
 // and optional models enter the release cache when a session requests them.
@@ -86,6 +86,10 @@ const CORE_ASSETS = [
   './src/game/audioMusic.js',
   './src/game/musicKit.js',
   './src/game/musicScore.js',
+  './src/game/musicBeacons.js',
+  './src/game/musicBackroads.js',
+  './src/game/titleMusic.js',
+  './src/game/scoreScenes.js',
   './src/game/musicSpace.js',
   './src/game/musicFlight.js',
   './src/game/musicRecorded.js',

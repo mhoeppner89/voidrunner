@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {existsSync} from 'node:fs';
 import {MusicDirector} from '../../src/game/audioMusic.js';
-import {MUSIC_CONTEXTS,MUSIC_PIECES,PIECE_BY_ID,PIECES_BY_CONTEXT,ROTATION,APPROVED_PIECES,DOCK_THEMES,DOCK_FALLBACK,dockThemeFor,pieceWeight} from '../../src/game/musicScore.js';
+import {MUSIC_CONTEXTS,MUSIC_PIECES,PIECE_BY_ID,PIECES_BY_CONTEXT,ROTATION,APPROVED_PIECES,RETIRED_PIECES,DOCK_THEMES,DOCK_FALLBACK,dockThemeFor,pieceWeight} from '../../src/game/musicScore.js';
 import {LOCATIONS} from '../../src/game/data.js';
 import {SYSTEM_IDS} from '../../src/game/galaxy.js';
 import {SOUNDS} from '../../src/game/soundBank.js';
@@ -40,7 +40,7 @@ test('the catalogue is complete: every context has at least two new pieces besid
   if(piece.context==='combat'&&!piece.track)assert.ok(piece.resolve?.length>=3,`${piece.id} needs a resolve chord`);
  }
  for(const id of ORIGINAL)assert.ok(PIECE_BY_ID[id],`original ${id} kept`);
- for(const context of MUSIC_CONTEXTS)assert.ok(PIECES_BY_CONTEXT[context].length>=3,`${context} has ${PIECES_BY_CONTEXT[context].length} pieces`);
+ for(const context of MUSIC_CONTEXTS)assert.ok(PIECES_BY_CONTEXT[context].length>=(context==='title'?1:3),`${context} has ${PIECES_BY_CONTEXT[context].length} pieces`);
  for(const id of APPROVED_PIECES)assert.ok(PIECE_BY_ID[id],`approved ${id} exists`);
  // Open space: a shared pool plus two signature pieces for every system.
  const open=PIECES_BY_CONTEXT.open;
@@ -55,10 +55,12 @@ test('every station and planet has a docked theme; outposts share sensibly',()=>
  const docks=Object.entries(LOCATIONS).filter(([,location])=>['station','planet'].includes(location.kind)).map(([id])=>id);
  for(const id of docks)assert.ok(DOCK_THEMES[id],`${id} has no docked theme`);
  for(const [id,piece] of Object.entries(DOCK_THEMES)){assert.ok(LOCATIONS[id],`theme for unknown dock ${id}`);assert.equal(PIECE_BY_ID[piece].context,'station');}
- const themes=new Set(Object.values(DOCK_THEMES));assert.ok(themes.size>=12,`only ${themes.size} distinct docked themes`);
- // Unapproved themes fall back to the lounge.
- withApproved(ORIGINAL,()=>{assert.equal(dockThemeFor('rook').id,DOCK_FALLBACK);assert.equal(dockThemeFor(undefined).id,DOCK_FALLBACK);});
- withApproved([...ORIGINAL,'dock-bastion'],()=>{assert.equal(dockThemeFor('rook').id,'dock-bastion');assert.equal(dockThemeFor('gatehouse-twelve').id,'dock-bastion');});
+ assert.deepEqual(new Set(Object.values(DOCK_THEMES)),new Set(PIECES_BY_CONTEXT.station.filter(p=>APPROVED_PIECES.has(p.id)).map(p=>p.id)));
+ assert.equal(dockThemeFor('rook').id,'dock-the-watch-at-rook');
+ assert.equal(dockThemeFor('gatehouse-twelve').id,'dock-clocking-out-at-argent');
+ assert.equal(dockThemeFor('argent-argent').id,'dock-foundry-hands');
+ withApproved([DOCK_FALLBACK],()=>{assert.equal(dockThemeFor('rook').id,DOCK_FALLBACK);assert.equal(dockThemeFor(undefined).id,DOCK_FALLBACK);});
+ withApproved([],()=>assert.equal(dockThemeFor('helix'),undefined));
 });
 
 test('every piece schedules valid audio for many bars at every combat tier, inside the house rules',()=>{
@@ -116,8 +118,12 @@ test('rotating contexts close a piece with a rest and then choose a different on
  });
 });
 
-test('open-space choices favour the current system and never borrow another system\'s signature',()=>{
- withApproved(MUSIC_PIECES.map(piece=>piece.id),()=>{
+test('a mixed score favours the current system and never borrows another system\'s signature',()=>{
+ // Signatures are retired in live flight. Exercise their original weighting
+ // with a stable mix of written themes and ten equally weighted songs.
+ const written=PIECES_BY_CONTEXT.open.filter(piece=>!piece.once);
+ const sampleSongs=PIECES_BY_CONTEXT.open.filter(piece=>piece.once).slice(0,10);
+ withApproved([...written,...sampleSongs].map(piece=>piece.id),()=>{
   for(const system of SYSTEM_IDS){
    const counts={},manager=fakeMusicManager(),director=new MusicDirector(manager);
    director.systemId=system;director.current='open';
@@ -142,7 +148,7 @@ test('open-space choices favour the current system and never borrow another syst
 test('only approved pieces play in the game; the review page can audition any piece',()=>{
  withApproved(ORIGINAL,()=>{
   const manager=fakeMusicManager(),director=new MusicDirector(manager);
-  for(const context of MUSIC_CONTEXTS)for(let i=0;i<40;i+=1)assert.ok(APPROVED_PIECES.has(director.choose(context).id),context);
+  for(const context of ORIGINAL.map(id=>PIECE_BY_ID[id].context))for(let i=0;i<40;i+=1)assert.ok(APPROVED_PIECES.has(director.choose(context).id),context);
   director.audition={id:'open-pale-rime'};
   run(director,1,'open',{systemId:'helios-verge'});
   assert.equal(director.piece.id,'open-pale-rime');
@@ -157,8 +163,8 @@ test('only approved pieces play in the game; the review page can audition any pi
 test('docking changes the theme with the dock, and music off releases everything',()=>{
  withApproved(MUSIC_PIECES.map(piece=>piece.id),()=>{
   const manager=fakeMusicManager(),director=new MusicDirector(manager);
-  run(director,1,'station',{dockId:'blackglass'});assert.equal(director.piece.id,'dock-blackglass');
-  run(director,1,'station',{dockId:'nacre'});assert.equal(director.piece.id,'dock-nacre');
+  run(director,1,'station',{dockId:'blackglass'});assert.equal(director.piece.id,'dock-blackglass-credit');
+  run(director,1,'station',{dockId:'nacre'});assert.equal(director.piece.id,'dock-last-train-from-nacre');
   assert.equal(director.length,Infinity,'docked themes hold');
   manager.musicVolume=0;run(director,0.5,'station',{dockId:'nacre'});
   assert.equal(director.group,null);assert.equal(director.piece,null);
@@ -168,7 +174,7 @@ test('docking changes the theme with the dock, and music off releases everything
 test('the service worker precaches every score module',async()=>{
  const {readFileSync}=await import('node:fs');
  const worker=readFileSync(new URL('../../sw.js',import.meta.url),'utf8');
- for(const name of ['audioMusic.js','musicKit.js','musicScore.js','musicSpace.js','musicFlight.js','musicDocked.js','musicRecorded.js'])assert.ok(worker.includes(`'./src/game/${name}'`),name);
+ for(const name of ['audioMusic.js','musicKit.js','musicScore.js','musicBeacons.js','musicBackroads.js','titleMusic.js','musicSpace.js','musicFlight.js','musicDocked.js','musicRecorded.js'])assert.ok(worker.includes(`'./src/game/${name}'`),name);
 });
 
 test('one fight keeps one piece; calm places never cut a piece; handovers breathe',()=>{withApproved(MUSIC_PIECES.map(piece=>piece.id),()=>{
@@ -290,15 +296,27 @@ test('the live catalogue gives every calm place the western songs and every dock
  // Calm flight is one shared pool of recorded songs (owner, 2026-12-20): no
  // synthesized piece plays there, and planets, fields and graveyards borrow it.
  const calm=PIECES_BY_CONTEXT.open.filter(piece=>APPROVED_PIECES.has(piece.id));
- assert.ok(calm.filter(piece=>piece.once).length>=8,'the songs');
+ assert.ok(calm.every(piece=>piece.once),'every flight song plays through once');
  for(const context of ['planet','field','graveyard'])assert.ok(!PIECES_BY_CONTEXT[context].some(piece=>APPROVED_PIECES.has(piece.id)),`${context} uses the shared pool`);
  for (const systemId of SYSTEM_IDS) assert.ok(calm.some(piece=>pieceWeight(piece,systemId)>0),systemId);
  for (const location of Object.values(LOCATIONS)) {
   if (location.dockRadius) assert.ok(APPROVED_PIECES.has(DOCK_THEMES[location.id]),location.id);
  }
  const manager=fakeMusicManager(),director=new MusicDirector(manager);
- // The pool also holds the written Dry Gulch, so check membership, not `once`.
  for(const context of ['planet','field','graveyard'])for(let draw=0;draw<40;draw+=1){director.current=context;assert.ok(calm.includes(director.choose(context)),`${context} plays from the calm pool`);}
+});
+
+test('the released soundtrack contains both approved albums and no retired tracks',()=>{
+ const live=[...APPROVED_PIECES].map(id=>PIECE_BY_ID[id]);
+ assert.equal(new Set(live.map(piece=>piece.track)).size,57);
+ for(const [context,count] of Object.entries({open:14,combat:17,stealth:4,station:14,race:3,story:4,title:1})){
+  assert.equal(live.filter(piece=>piece.context===context).length,count,context);
+ }
+ for(const piece of live){
+  assert.ok(piece.track && !RETIRED_PIECES.has(piece.id),piece.id);
+  if(['open','story','title'].includes(piece.context))assert.ok(piece.once,piece.id);
+  else assert.ok(piece.loop,piece.id);
+ }
 });
 
 test('a calm song plays its recording once, from its first note, then rests',async()=>{
@@ -333,24 +351,24 @@ test('a calm song that cannot load gives way to the rest',async()=>{
  });}finally{PIECES_BY_CONTEXT.open.pop();}
 });
 
-test('a session that starts docked at Helix opens with Stellar Highway Bandit, then the dock theme',async()=>{
+test('a session that starts docked at Helix opens with Freewheeling to Vesper, then the dock theme',async()=>{
  await withApprovedAsync([...APPROVED_PIECES],async()=>{
   const manager=fakeMusicManager();
   manager.loadTrack=file=>Promise.resolve({duration:30,file});
   const settle=()=>new Promise(resolve=>setTimeout(resolve,0));
   const director=new MusicDirector(manager),helix={systemId:'helios-verge',dockId:'helix'};
   run(director,0.5,'station',helix);await settle();
-  assert.equal(director.piece.id,'open-stellar-highway-bandit');
+  assert.equal(director.piece.id,'open-freewheeling-to-vesper');
   assert.equal(director.length,Infinity,'it plays through, then the dock rests');
   run(director,31,'station',helix);assert.equal(director.piece,null,'the song plays once');
-  run(director,45,'station',helix);assert.equal(director.piece.id,'dock-lounge','then the Helix theme');
+  run(director,45,'station',helix);assert.equal(director.piece.id,'dock-porch-light-at-helix','then the Helix theme');
   run(director,2,'open',helix);run(director,2,'station',helix);
-  assert.equal(director.piece.id,'dock-lounge','docking again later plays the theme');
+  assert.equal(director.piece.id,'dock-porch-light-at-helix','docking again later plays the theme');
   const elsewhere=new MusicDirector(fakeMusicManager());
   run(elsewhere,0.5,'open',{systemId:'helios-verge'});run(elsewhere,2,'station',helix);
-  assert.equal(elsewhere.piece.id,'dock-lounge','a session that starts in flight docks to the theme');
+  assert.equal(elsewhere.piece.id,'dock-porch-light-at-helix','a session that starts in flight docks to the theme');
   const vesper=new MusicDirector(fakeMusicManager());
   run(vesper,0.5,'station',{systemId:'helios-verge',dockId:'vesper'});
-  assert.notEqual(vesper.piece.id,'open-stellar-highway-bandit','only Helix has an opener');
+  assert.notEqual(vesper.piece.id,'open-freewheeling-to-vesper','only Helix has an opener');
  });
 });
