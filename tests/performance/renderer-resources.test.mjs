@@ -477,3 +477,64 @@ test('flight batches preserve stock turret pivots and restore visibility even on
     assert.ok(batches.group.children.every(mesh=>!mesh.count));
     batches.dispose();
 });
+
+test('atlas-painted guns share draws only after their program was prepared', async () => {
+    const {createTurretModel, paintFrigateTurret, TurretBatches} = await import('../../src/game/turretModels.js');
+    const {setCoverage} = await import('../../src/game/hullPresentation.js');
+    const {camera} = fieldRenderer(), scene = new THREE.Scene(), view = frustum(camera);
+    const hull = new THREE.MeshStandardMaterial({map: new THREE.Texture(), normalMap: new THREE.Texture()});
+    const guns = [0, 0, 0, .5, 0].map((pedestal, i) => {
+        const gun = createTurretModel('laser', 'S', pedestal);
+        gun.position.set(i - 2, 0, -40);
+        paintFrigateTurret(gun, hull);
+        scene.add(gun);
+        return gun;
+    });
+    // A completed fade leaves an equivalent private copy of the paint.
+    setCoverage(guns[1], .5); setCoverage(guns[1], 1);
+    guns[2].traverse(o => { if (o.isMesh) o.material = o.material.clone(); });
+    guns[4].userData.healthFraction = 0;
+    const batches = new TurretBatches(), seen = () => {
+        let state;
+        batches.draw({render() { state = {individual: guns.map(g => g.visible), counts: batches.group.children.map(m => m.count)}; }}, scene, camera, guns, view);
+        return state;
+    };
+    assert.deepEqual(seen(), {individual: [true, true, true, true, true], counts: []}, 'no unprepared program in flight');
+    const samples = batches.representatives(guns);
+    assert.equal(samples.length, 4, 'three pivots and the seat');
+    assert.ok(samples.every(mesh => mesh.material === guns[0].getObjectByProperty('isMesh', true).material));
+    batches.admit(samples);
+    const state = seen();
+    assert.deepEqual(state.individual, [false, false, true, false, true], 'liveries and destroyed guns stay separate');
+    assert.deepEqual(state.counts, [3, 3, 3, 1]);
+    assert.ok(guns.every(gun => gun.visible));
+    for (const mesh of batches.group.children) {
+        assert.notEqual(mesh.material, samples[0].material);
+        assert.equal(mesh.material.map, hull.map);
+        assert.equal(mesh.material.customProgramCacheKey(), samples[0].material.customProgramCacheKey());
+    }
+    const released = batches.group.children.map(mesh => watch(mesh.material));
+    batches.admit([]);
+    assert.ok(released.every(calls => calls() === 1), 'an earlier battle does not retain its hull maps');
+    assert.equal(batches.group.children.length, 0);
+    assert.deepEqual(seen().individual, [true, true, true, true, true]);
+    batches.dispose();
+});
+
+test('batches of one rock shape own their vertex arrays and share the vertex data', async () => {
+    const {instanceGeometryView} = await import('../../src/game/render.js');
+    const source = new THREE.IcosahedronGeometry(1, 1);
+    source.userData.shared = true;
+    const first = instanceGeometryView(source), second = instanceGeometryView(source);
+    assert.equal(new Set([source.id, first.id, second.id]).size, 3);
+    for (const name in source.attributes) assert.equal(first.attributes[name], source.attributes[name]);
+    assert.equal(first.index, source.index);
+    assert.equal(first.boundingSphere, source.boundingSphere);
+    assert.equal(first.userData.shared, true);
+    const a = watch(first), b = watch(second);
+    first.dispose();
+    source.dispose();
+    assert.deepEqual([a(), b()], [1, 1], 'the source releases remaining views once');
+    source.dispose();
+    assert.deepEqual([a(), b()], [1, 1]);
+});

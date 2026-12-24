@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { SHIP_COLLIDERS } from '../../src/game/shipCollision.js';
 import { traceMatchShot } from '../../src/game/multiplayer/shotTrace.js';
 
 const actor = (id, z, team = 'red') => ({
@@ -28,4 +29,14 @@ test('terrain hides a ship when its surface is first on the firing line', () => 
     const cover = { t: .35, obstacle: { id: 'rock' } };
     assert.equal(traceMatchShot(from, to, shooter, [target], { terrainHit: () => cover }), cover);
     assert.equal(traceMatchShot(from, to, shooter, [target], { terrainHit: () => ({ t: .9 }) }).actor, target);
+});
+
+test('broad-phase rejection preserves padded and scaled edge hits', () => {
+    const scaled = { ...actor('scaled', -60, 'blue'), scale: 2 };
+    const edgeX = SHIP_COLLIDERS.kestrel.max[0] * 2 + .2;
+    const offAxis = { x: edgeX, y: 0, z: 0 };
+    const offAxisTo = { x: edgeX, y: 0, z: -100 };
+    assert.equal(traceMatchShot(offAxis, offAxisTo, shooter, [scaled], { padding: .6 }).actor, scaled);
+    const farAway = { ...actor('far', -60, 'blue'), position: [500, 0, -60] };
+    assert.equal(traceMatchShot(from, to, shooter, [farAway], { padding: .6 }), undefined);
 });

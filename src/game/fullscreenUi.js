@@ -1,5 +1,5 @@
 import { checkGameUpdate } from './gameUpdates.js';
-import { displayMode } from './displayMode.js';
+import { displayMode, installIphoneViewport } from './displayMode.js';
 import { isAppleTouchDevice } from './renderWork.js';
 import { getLanguage, t } from './i18n.js';
 import { uiIcon } from './uiIcons.js';
@@ -36,6 +36,7 @@ export class FullscreenUI {
     constructor(ui) {
         this.ui = ui;
         this.mode = displayMode();
+        installIphoneViewport();
         ui.root.classList.toggle('is-standalone', this.mode.standalone);
         this.strip = ui.root.querySelector('.install-strip:not(.update-strip)');
         this.updateStrip = ui.root.querySelector('.update-strip');

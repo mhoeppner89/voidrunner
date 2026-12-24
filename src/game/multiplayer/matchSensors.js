@@ -79,7 +79,8 @@ export function stepReceivers(world,actors,actions,now,dt){
     for(const a of actors){
         const input=actions.get(a.id);
         if(input?.transponder){a.dark=!a.dark;sampleDue=true;}
-        a.driveHeat=stepDriveHeat(a.driveHeat,Math.hypot(...a.velocity)/a.speed,a.afterburning,dt);
+        const v=a.velocity;
+        a.driveHeat=stepDriveHeat(a.driveHeat,Math.hypot(v[0],v[1],v[2])/a.speed,a.afterburning,dt);
         a.emissionHeat=stepEmissionHeat(a.emissionHeat,dt);
         if(!a.receiver.sampled)sampleDue=true;
     }

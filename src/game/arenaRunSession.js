@@ -14,6 +14,9 @@ import {loadoutFor} from './outfitting.js';
 import {SHIPS} from './data.js';
 import {FIGHTER_PAINTS} from './fleetPaintCatalog.js';
 import {t} from './i18n.js';
+import {prepareAsteroidTerrain} from './asteroidTerrain.js';
+import {prepareFlightColliders} from './shipCollision.js';
+import {playerShipVariant} from './voxelModels.js';
 import {yieldStartup} from './startupWork.js';
 import {arenaSite} from './arenaSites.js';
 import {LAUNCHERS} from './weapons.js';
@@ -107,6 +110,7 @@ export const ArenaRunMethods={
    let actor=actors.get(key);
    if(!actor){
     actor={id:'warm-'+key,variant,hullId:spec.hullId,faction,role:spec.role??'pirate',
+     hostile:!spec.friendly&&!spec.ally,
      position:[0,0,0],rotation:[0,0,0,1],velocity:[0,0,0],turretKinds:[]};
     actors.set(key,actor);
    }
@@ -147,9 +151,9 @@ export const ArenaRunMethods={
   this.setupArena({run:true,preparing:true,site:RUN_WAVES[r.wave].site,environment:RUN_WAVES[r.wave].environment,scenario:'free-flight'},false);
   refreshRunHullOffers(this.save);refreshRunWingmanOffers(this.save);refreshRunRewardOffers(this.save);writeArenaRun(this.save);this.showRunPreparation();
  },
- showRunPreparation(){
+ showRunPreparation(prepareRoom=true){
   this.ui.setWingTactics?.([],0);this.ui.showArenaRun(this.save);
-  this.prepareRunRoom();
+  if(prepareRoom)this.prepareRunRoom();
  },
  prepareRunRoom(){
   const actors=this.preloadRunWaveModels();
@@ -163,7 +167,11 @@ export const ArenaRunMethods={
   renderer.updateCamera(p.position,p.prevPosition,p.rotation,p.prevRotation,p.angularVelocity,0,false,0,0);
   void renderer.prepareArenaWave(actors,site);
   const next=RUN_WAVES[run.wave+1];
-  if(next)void renderer.warmQuarrySystem?.(arenaSite(next.site).systemId);
+  if(next){
+   const upcoming=arenaSite(next.site);
+   void renderer.warmQuarrySystem?.(upcoming.systemId);
+   if(upcoming.instanceId==='shardbelt')void prepareAsteroidTerrain(2,true);
+  }
  },
  arenaRunAction(action,value,key,index){
   const r=this.save.arenaRun;if(!r)return;
@@ -172,12 +180,30 @@ export const ArenaRunMethods={
   // a row without an index addresses the whole crew.
   if(action==='order'){const wing=Number(index);this.setWingOrder(value,Number.isInteger(wing)?wing:undefined);return;}
   if(r.phase!=='prepare')return;
+  // A highlighted card changes no equipment, ship stats or incoming actors.
+  if(action==='reward'){
+   if(r.rewardChosen||!r.offers.includes(value)||r.selectedReward===value)return;
+   r.selectedReward=value;
+   if(!this.ui.selectArenaReward?.(value))this.showRunPreparation(false);
+   writeArenaRun(this.save);
+   return;
+  }
   const beforeStats=this.playerStats();
-  if(action==='reward'&&!r.rewardChosen&&r.offers.includes(value))r.selectedReward=value;
   if((action==='accept'||action==='equip')&&!chooseRunReward(this.save,r.selectedReward))return;
   if(action==='skip'&&!skipRunReward(this.save))return;
   if(action==='hull'){
-   if(changeRunHull(this.save,value)){this.ui.setCockpitShip?.(this.save.player.shipId);this.ui.runFitNotice='';}
+   if(changeRunHull(this.save,value)){
+    this.ui.runFitNotice='';
+    // Let WebKit paint the weapons before switching the hidden cockpit's
+    // SVGs and decoding its masks. A fast launch also binds it under cover.
+    const save=this.save,shipId=save.player.shipId;
+    if(typeof requestAnimationFrame==='function'){
+     requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      if(this.active&&this.save===save&&r.phase==='prepare'&&save.player.shipId===shipId)
+       this.ui.setCockpitShip?.(shipId);
+     }));
+    }else this.ui.setCockpitShip?.(shipId);
+   }
    else this.ui.runFitNotice=t('That hull cannot take your forward guns. Choose another.');
   }
   if(action==='wingman'){
@@ -188,8 +214,12 @@ export const ArenaRunMethods={
   if(action==='fit')this.ui.runFitNotice=fitRunItem(this.save,key,Number(index),value)?'':t('That fitting exceeds the limits or leaves no forward gun.');
   if(action==='group'&&r.rewardChosen){const fit=this.save.player.outfitting.loadouts[this.save.player.shipId];if(Object.hasOwn(fit.fireGroups.assignments,value))fit.fireGroups.assignments[value]=fit.fireGroups.assignments[value]==='A'?'B':'A';}
   this._statsDirty=true;const p=this.save.player;refitPools(p,beforeStats,this.playerStats());p.turretRuntime=[];
-  this.syncWeaponProjection();writeArenaRun(this.save);if(action==='equip')this.ui.runFitOpen=true;
-  if(action==='accept'&&r.rewardChosen){this.ui.runFitOpen=false;this.startRunWave();}else this.showRunPreparation();
+  this.syncWeaponProjection();
+  // startRunWave writes the combat checkpoint before it yields.
+  if(action==='accept'&&r.rewardChosen){this.ui.runFitOpen=false;this.startRunWave();return;}
+  writeArenaRun(this.save);
+  if(action==='equip')this.ui.runFitOpen=true;
+  this.showRunPreparation(action==='wingman');
  },
  startRunWave(){
   if(this.arenaWavePreparation)return this.arenaWavePreparation;
@@ -222,10 +252,16 @@ export const ArenaRunMethods={
     await yieldStartup();
     if(!this.active||renderer.contextLost||globalThis.document?.hidden)return;
     const p=this.save.player;
+    this.ui.setCockpitShip?.(p.shipId);
     renderer.updateCamera(p.position,p.prevPosition,p.rotation,p.prevRotation,p.angularVelocity,0,false,0,0);
     renderer.syncShips(this.ships);
     const site=arenaSite(wave.site);
-    await renderer.prepareArenaWave(actors,wave.site,true);
+    // The starter picker can change hull after initial scene preparation.
+    // Resolve lazy collision geometry under cover, before the first shot.
+    await Promise.all([
+     renderer.prepareArenaWave(actors,wave.site,true),
+     prepareFlightColliders([playerShipVariant(p.shipId),...actors.map(actor=>actor.variant)]),
+    ]);
     if(this.active&&!renderer.contextLost&&!globalThis.document?.hidden){
      await this.ui.prepareArenaHud?.(this.buildHudModel(),actors[0],t(wave.name),
       `${t(site.name)} · ${t(site.place)}`,()=>this.active&&this.arenaWavePreparation===task);

@@ -142,6 +142,12 @@ body,
   background: #020405;
 }
 
+/* The installed iPhone app has no browser chrome. Let the scene reach the
+   screen edge while controls continue to use the safe-area insets. */
+@media (orientation: landscape) {
+  html.iphone-standalone { height: 100lvh; }
+}
+
 html,
 body {
   overscroll-behavior: none;

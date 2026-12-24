@@ -501,6 +501,7 @@ const SHIP_BUILDERS = {
     blade:buildLancer, speedster:buildTalon, legionary:buildLancer, andromeda:buildWarden, torsas:buildKestrel, astra:buildKestrel,
     kestrel: buildKestrel,
     talon: buildTalon,
+    iris: buildTalon,
     demon: buildTalon,
     mule: buildAtlasFreighter,
     scrapper: buildTalon,

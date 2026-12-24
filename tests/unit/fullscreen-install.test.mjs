@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {displayMode} from '../../src/game/displayMode.js';
+import {displayMode, installIphoneViewport} from '../../src/game/displayMode.js';
 import {describeCareerImport, exportCareerFile, parseCareerFile, restoreCareerFile} from '../../src/game/careerFile.js';
 import {SAVE_KEY, SETTINGS_KEY, DRONE_MIGRATION_BACKUP_KEY, INVENTORY_MIGRATION_BACKUP_KEY, createNewSave} from '../../src/game/save.js';
 import {ARENA_RECORD_KEY, ARENA_RUN_KEY} from '../../src/game/arenaRun.js';
@@ -41,6 +41,51 @@ test('native, installed launch modes and temporarily fullscreen tabs remain dist
     const tab = device('Linux', 5, 'fullscreen');
     tab.document.fullscreenElement = tab.document.documentElement;
     assert.equal(displayMode(tab).standalone, false);
+});
+
+test('a short iPhone Home Screen viewport recovers once and always restores cover', () => {
+    const cover = 'width=device-width, initial-scale=1, viewport-fit=cover';
+    const meta = {content:cover};
+    const pending = new Set();
+    const tick = () => {
+        const callbacks = [...pending];
+        pending.clear();
+        for (const callback of callbacks) callback();
+    };
+    const phone = Object.assign(new EventTarget(), {
+        navigator:{platform:'iPhone', standalone:true},
+        document:Object.assign(new EventTarget(), {
+            documentElement:{classList:{add() {}}, getBoundingClientRect:() => ({height:414})},
+            querySelector:() => meta,
+        }),
+        innerWidth:896, outerWidth:896, innerHeight:366, outerHeight:414,
+        visualViewport:{height:366, scale:1},
+        setTimeout:fn => { pending.add(fn); return fn; },
+        clearTimeout:fn => pending.delete(fn),
+    });
+    installIphoneViewport(phone);
+    phone.dispatchEvent(new Event('pageshow'));
+    assert.equal(pending.size, 1);
+    tick();
+    assert.match(meta.content, /viewport-fit=contain/);
+    phone.dispatchEvent(new Event('resize'));
+    assert.equal(meta.content, cover);
+    assert.equal(pending.size, 0);
+
+    phone.dispatchEvent(new Event('orientationchange'));
+    tick();
+    assert.match(meta.content, /viewport-fit=contain/);
+    tick(); // WebKit can skip the resize notification.
+    assert.equal(meta.content, cover);
+    assert.equal(pending.size, 0);
+
+    for (const height of [210, 414]) {
+        phone.visualViewport.height = height;
+        if (height === 414) phone.innerHeight = height;
+        phone.document.dispatchEvent(new Event('visibilitychange'));
+        tick();
+        assert.equal(meta.content, cover, 'leave keyboard and correct viewports alone');
+    }
 });
 
 function localStore(pairs = []) {

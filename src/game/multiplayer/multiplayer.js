@@ -515,7 +515,7 @@ export class Multiplayer {
             if (message.type === 'fit') this.flight.setFitting(message.fit);
             if(message.type==='bolts')this.motionReader?.receive(message.shots);
             if(message.type==='world' && message.snapshot.tick>this.flight.matchTick)
-                this.applyWorld(message.snapshot.ids ? this.motionReader.decode(message.snapshot) : message.snapshot);
+                this.applyWorld(message.snapshot.ids ? this.motionReader.decode(message.snapshot,true) : message.snapshot);
             if (message.type === 'events') this.flight.presentEvents(message.events);
         }
     }
@@ -592,10 +592,11 @@ export class Multiplayer {
             const opening = !this.live && this.state.phase === 'playing';
             if(this.link && message.views){
                 const writers=this.pilotWriters??=new Map();
+                const shared=message.views.length>1 ? {} : null;
                 for(const view of message.views){
                     let writer=writers.get(view.id);
                     if(!writer)writers.set(view.id,writer=new MotionWriter());
-                    const {fresh,motion}=writer.encode(view.snapshot);
+                    const {fresh,motion}=writer.encode(view.snapshot,shared);
                     if(fresh.length)this.send(view.id,{type:'bolts',round,shots:fresh});
                     this.send(view.id,{type,round,snapshot:motion},!message.force);
                 }

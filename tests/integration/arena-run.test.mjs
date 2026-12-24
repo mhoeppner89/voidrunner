@@ -54,6 +54,24 @@ function runSession(wave=1,configure=()=>{}){const s=fixture();s.save=closeOpeni
  s.clearTransientSpace=()=>{for(const p of s.projectiles)s.projStore.free(p.slot);s.projectiles=[];s.ships=[];};
  s.selectTarget=(kind,id)=>s.save.player.currentTargetId=id;configure(s);s.setupRun();return s;
 }
+test('compact Arena checkpoints keep the opening draft and discard legacy career boards',()=>{
+ const data=storage(),save=newArenaRun(false,718);
+ assert.deepEqual(save.world.offers,{});
+ assert.deepEqual(save.world.market,{});
+ assert.ok(changeRunHull(save,'speedster'));
+ save.arenaRun.selectedReward=save.arenaRun.offers[1];
+ save.world.offers={helix:[{id:'career-only'}]};
+ save.world.market={helix:{gold:{supply:9}}};
+ data.set(ARENA_RUN_KEY,JSON.stringify(save));
+ const restored=readArenaRun();
+ assert.equal(restored.player.shipId,'speedster');
+ assert.deepEqual(restored.arenaRun.offers,save.arenaRun.offers);
+ assert.equal(restored.arenaRun.selectedReward,save.arenaRun.selectedReward);
+ assert.deepEqual(restored.world.offers,{});
+ assert.deepEqual(restored.world.market,{});
+ assert.ok(writeArenaRun(restored));
+ assert.ok(data.get(ARENA_RUN_KEY).length<20000);
+});
 test('wave preparation freezes the clock and reveals the full countdown after the covered draw',async()=>{
  storage();
  const s=runSession(6),events=[];

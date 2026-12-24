@@ -138,7 +138,7 @@ import { commitShipTrade, quoteShipTrade } from './shipTrade.js';
 import { TURRET_LAYOUTS } from './turretLayouts.js';
 import { SHIP_MOUNT_ANCHORS } from './shipMounts.js';
 import { canMineWithHull, createDroneUnit, DRONE_BAY_CAPACITY, DRONE_RULES, DRONE_TYPES, droneBayLayoutFor, normalizeDroneFleet, validateDroneBays,droneUnitAccessible } from './droneData.js';
-import { deliverMiningPayload, destroyMiningUnit, finishMiningRecall, miningReservedMass, miningStartEligibility, recallMining, startMining } from './droneMining.js';
+import { deliverMiningPayload, destroyMiningUnit, finishMiningRecall, hasMiningWork, miningReservedMass, miningStartEligibility, recallMining, startMining } from './droneMining.js';
 import { createMiningDroneSystem } from './droneSystem.js';
 import { createPdcDroneController, destroyPdcDrone } from './dronePdc.js';
 import { quoteDroneService, commitDroneService } from './droneService.js';
@@ -3520,10 +3520,12 @@ export class GameSession extends FieldCollision {
         if(this.activeInstanceId==='thunderhead-deck')stepWeather(this,dt);
         this.updatePassageSignals();
         this.updateHyperdriveDroneRecovery(dt);
-        if (tickEconomy(this.save.world, dt) && !this.arena && !isTutorialGuided(this.save))
-            settleUnloadedMarchFreight(this);
-        if (!this.arena && Math.floor(this.save.world.time) !== priorSecond) tickMarketEvents(this.save);
-        refreshMissionOffers(this.save);
+        if (!this.arena) {
+            if (tickEconomy(this.save.world, dt) && !isTutorialGuided(this.save))
+                settleUnloadedMarchFreight(this);
+            if (Math.floor(this.save.world.time) !== priorSecond) tickMarketEvents(this.save);
+            refreshMissionOffers(this.save);
+        }
         this.gunCooldown -= dt;
         this.playerShieldDelay -= dt;
         this.collisionMessageCooldown -= dt;
@@ -3596,9 +3598,11 @@ export class GameSession extends FieldCollision {
         this.updatePlayer(dt, actions);
         if (this.galaxyJump) return; // the crossing consumed this step
         this.updatePlayerRackLocks(dt);
-        this.updateTutorialSurveyProgress();
-        this.updateTutorialFlightChecks(dt, actions);
-        if(this.sideBeacon)updateLead(this,dt);
+        if (!this.arena) {
+            this.updateTutorialSurveyProgress();
+            this.updateTutorialFlightChecks(dt, actions);
+            if(this.sideBeacon)updateLead(this,dt);
+        }
         this.updatePlayerSignature(dt);
         this.autoScanTarget();
         if(!this.arena)this.updateStory(dt);
@@ -3607,23 +3611,27 @@ export class GameSession extends FieldCollision {
         this.updateActiveInstance();
         this.updateAssetWarmup();
         if(this.activeInstanceId===WARDLINE_FIELD)tickMinefield(this);
-        if (this.raidReserve) tickRaidReserve(this);
-        if (!this.raidReserve) this.updateBountySpawns();
-        if (!this.arena && this.save.world.time >= (this.raidCheckAt ?? 0)) {
-            this.raidCheckAt = this.save.world.time + 1;
-            if (!this.raidReserve) checkPortRaid(this);
+        // Arena Run owns its arrivals. Keep career encounters and the
+        // contract board off the first combat tick and out of the fight.
+        if (!this.arena?.run) {
+            if (this.raidReserve) tickRaidReserve(this);
+            if (!this.raidReserve) this.updateBountySpawns();
+            if (!this.arena && this.save.world.time >= (this.raidCheckAt ?? 0)) {
+                this.raidCheckAt = this.save.world.time + 1;
+                if (!this.raidReserve) checkPortRaid(this);
+            }
+            if(!this.arena && this.save.world.time >= (this.memoryCheckAt??0))tickMemory(this);
+            if (this.save.activeMissions.some(m => m.kind === 'patrol')) {
+                for (const message of completeSiteWork(this.save,'patrol')) this.ui.showToast(message,'success', undefined, t('PATROL COMPLETE'));
+            }
+            this.updateExploration();
+            this.updateDistress();
+            // The debris escort needs 60 Hz for the trail and the corridor tube;
+            // the 2 Hz distress tick still owns the event lifecycle.
+            this.updateDistressEscort(dt);
+            this.updateDynamicEncounters();
+            this.updateRace(dt);
         }
-        if(!this.arena && this.save.world.time >= (this.memoryCheckAt??0))tickMemory(this);
-        if (this.save.activeMissions.some(m => m.kind === 'patrol')) {
-            for (const message of completeSiteWork(this.save,'patrol')) this.ui.showToast(message,'success', undefined, t('PATROL COMPLETE'));
-        }
-        this.updateExploration();
-        this.updateDistress();
-        // The debris escort needs 60 Hz for the trail and the corridor tube;
-        // the 2 Hz distress tick still owns the event lifecycle.
-        this.updateDistressEscort(dt);
-        this.updateDynamicEncounters();
-        this.updateRace(dt);
         this.updateShips(dt);
         // Ship-to-ship contacts resolve last, once every hull has settled its
         // position for the frame against the environment.
@@ -3641,7 +3649,7 @@ export class GameSession extends FieldCollision {
         this.cleanupEntities();
         if(this.arena?.run)this.tickArenaRun(dt);
         if(this.arena&&!this.arena.observer)updateArenaSweep(this,dt);
-        if (this.save.world.time - this.lastMissionCheck > 0.8) {
+        if (!this.arena && this.save.world.time - this.lastMissionCheck > 0.8) {
             this.lastMissionCheck = this.save.world.time;
             failExpiredMissions(this.save).forEach((message) => this.ui.pushEvent(message, 'danger', 4800, t('CONTRACT EXPIRED')));
         }
@@ -6118,12 +6126,26 @@ export class GameSession extends FieldCollision {
         }
         return context;
     }
+    needsSupportDroneStep(player) {
+        // Turrets share the interception ledger. Even a ship without drones
+        // needs to retire stale assignments, and a hull swap resets anchors.
+        if (this.pdcDroneShipId !== player.shipId || this.pdcRecallReason || this.pdcAssignments?.size) return true;
+        const units = player.droneFleet.unitsById;
+        for (const id in units) if (units[id].type !== 'mining' && units[id].state !== 'destroyed') return true;
+        return false;
+    }
     updatePdcDrones(dt = SIM_STEP) {
         if(this.hyperdriveDroneRecoveryUntil!==undefined)return [];
         if (!this.save?.player?.droneFleet?.unitsById) return;
         if (dt === 0) return [];
         if (!Number.isFinite(dt) || Math.abs(dt - SIM_STEP) > 1e-10)
             throw new RangeError('PDC drones require one fixed 1/60-second step.');
+        if (this.pdcDroneController && !this.needsSupportDroneStep(this.save.player)) {
+            this.pdcDroneEvents.length = 0;
+            this.pdcLiveThreats.clear();
+            this.finishDroneBayChanges();
+            return this.pdcDroneEvents;
+        }
         const context = this.preparePdcDroneContext(dt);
         if (!context) return [];
         const events = this.pdcDroneEvents;
@@ -6431,8 +6453,15 @@ export class GameSession extends FieldCollision {
             this.abandonMiningDrones(player.dockedAt ? 'docked' : 'ship-unavailable');
             return;
         }
-        const context = this.prepareMiningDroneContext(dt);
         const fleet = player.droneFleet;
+        // Idle miners need fresh anchors only when a command or the HUD
+        // requests them. A restored packet or a returning miner still ticks.
+        if (fleet.controller.phase === 'idle' && this.miningDroneShipId === player.shipId
+            && !this.save.wing?.deployed.length && !hasMiningWork(fleet)) {
+            this.miningDroneEvents.length = 0;
+            return;
+        }
+        const context = this.prepareMiningDroneContext(dt);
         // A full imported hold can retain a packet safely inside its bay.
         // Retry the normal cargo transaction once room becomes available.
         for(const id in fleet.unitsById){const unit=fleet.unitsById[id];if(unit.type==='mining'&&unit.state==='stowed'&&unit.payload){unit.state='docking';const event=deliverMiningPayload(fleet,id,context);unit.state='stowed';if(event.ok){context.cargoMass+=event.units*event.unitMass;this.processMiningDroneEvent(event);}}}

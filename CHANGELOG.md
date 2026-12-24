@@ -1,3 +1,10 @@
+## 0.8.2ux — Smoother Arena and multiplayer flight
+
+- Arena Run responds faster when you pick a starting ship or choose rewards. The game prepares more of the first fight before the countdown.
+- The installed iPhone game fills the landscape screen again if Safari leaves a blue strip below the cockpit after rotation or resume.
+- Large battles take fewer draw calls. Preparing wrecks and plotting routes through debris fields also take less work.
+- Multiplayer hosts share calculations across guest updates. Joining pilots reuse motion history and projectile data to reduce pauses during heavy fire.
+
 ## 0.8.2uw — Fullscreen flight and multiplayer
 
 - Turning toward the sun no longer triggers a costly cockpit redraw in mobile Safari. The lighting still follows the hull and the direction of the sun.

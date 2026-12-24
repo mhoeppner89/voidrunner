@@ -500,7 +500,7 @@ test('an unpinned mission transmission owns the bar until its display timer fini
     companion.storyPersonId='rin';
     const bar={classList:{add(){},remove(){}},style:{},setAttribute(){}};
     const ui=Object.assign(Object.create(GameUI.prototype),{
-        el:id=>id==='#comms-bar'?bar:undefined,commsLog:[],pushEvent(){},scheduleCommsFit(){},
+        el:id=>id==='#comms-bar'?bar:undefined,commsLog:[],encounterPortraitChoices:new Map(),pushEvent(){},scheduleCommsFit(){},
         renderCommsMessage(_bar,callsign,line,story){this.commsMessage={callsign,line,story,pinned:false};},
     });
     Object.defineProperty(ui,"isModalOpen",{value:false});

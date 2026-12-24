@@ -127,6 +127,25 @@ const planetSurfaceCanvases=new Map(), preparedPlanetTextures=new Map();
 let preparingPlanetTextures;
 const planetTextureKey=(seed,base,accent,size,water)=>`${seed}:${base}:${accent}:${size}:${Boolean(water)}`;
 export { isAppleTouchDevice };
+// Three keeps one vertex array per geometry and program. Instanced batches that
+// share a geometry overwrite each other's instance bindings in it, so every draw
+// specifies all attributes again. A view gives a permanent batch its own vertex
+// array over the same attribute buffers. Its lifetime follows the shared source.
+export function instanceGeometryView(source) {
+    const view = new THREE.BufferGeometry();
+    view.name = source.name;
+    view.index = source.index;
+    Object.assign(view.attributes, source.attributes);
+    view.groups = source.groups;
+    view.userData = source.userData;
+    if (!source.boundingSphere) source.computeBoundingSphere();
+    view.boundingSphere = source.boundingSphere;
+    view.boundingBox = source.boundingBox;
+    const release = () => view.dispose();
+    source.addEventListener('dispose', release);
+    view.addEventListener('dispose', () => source.removeEventListener('dispose', release));
+    return view;
+}
 export function renderBaseWidth({ qualityMode, isIOS = false, touchDevice = false, viewportWidth = 0 }) {
     if (touchDevice || isIOS) return viewportWidth;
     if (qualityMode === 'low') return 640;
@@ -2295,7 +2314,7 @@ export class SpaceRenderer {
             const [shapeStr, kind] = key.split(':');
             const shape = Number(shapeStr);
             const material = materialByKind[kind];
-            const mesh = new THREE.InstancedMesh(geometries[shape % geometries.length], material, entries.length);
+            const mesh = new THREE.InstancedMesh(instanceGeometryView(geometries[shape % geometries.length]), material, entries.length);
             mesh.matrixAutoUpdate = false; // Instance transforms carry the motion.
             mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
             mesh.frustumCulled = false;
@@ -2425,7 +2444,7 @@ export class SpaceRenderer {
             });
             if (finish === 'machinery' || finish === 'structure')
                 finishGraveyardMachinery(material, this.graveyardSheet, kind === 'machinery');
-            const mesh = new THREE.InstancedMesh(getGraveyardGeometry(kind), material, pieces.length);
+            const mesh = new THREE.InstancedMesh(instanceGeometryView(getGraveyardGeometry(kind)), material, pieces.length);
             mesh.matrixAutoUpdate = false; // Instance transforms carry the motion.
             mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
             mesh.frustumCulled = false;
@@ -3373,6 +3392,24 @@ export class SpaceRenderer {
     // mesh's quaternion and scale every frame, which would wipe the yaw and
     // world size if they lived on the same object. Geometry and textures stay
     // shared with the cached model.
+    // The warmup already cloned a complete fighter for each wave paint.
+    // Hand a matching one to its first arrival, including ownership of
+    // its materials. Later arrivals use the normal constructor.
+    takeArenaFighter(entity, variant) {
+        const batch = this.arenaWarmup;
+        if (!entity.arenaRunEnemy || !entity.hostile || entity.capitalClass || !batch?.hulls ||
+            batch.pending || batch.interrupted || batch.generation !== this.contextGeneration) return;
+        const paint = resolveFleetPaint(variant, entity);
+        for (const [mesh, actor] of batch.hulls) {
+            if (!mesh.userData.glb || !actor.hostile || actor.variant !== variant ||
+                actor.role !== entity.role || actor.faction !== entity.faction ||
+                resolveFleetPaint(variant, actor) !== paint) continue;
+            batch.hulls.delete(mesh);
+            (batch.claimed ??= new WeakSet()).add(mesh);
+            this.tagTargetable(mesh, 'ship', entity.id);
+            return mesh;
+        }
+    }
     createGlbShipMesh(entity, model, config, variantOverride) {
         if (config.turretPaintVariant) this.ensureGlbShipModel(config.turretPaintVariant);
         const wrapper = new THREE.Group();
@@ -3589,7 +3626,14 @@ export class SpaceRenderer {
             const materials = Array.isArray(child.material) ? child.material : [child.material];
             materials.forEach((material) => { if (material) ownedMaterials.add(material); });
         });
-        for (const material of ownedMaterials) if(!material.userData?.shared)material.dispose();
+        // A warmed fighter can be the last owner of both the fading and
+        // opaque programs. Keep those linked through the reinforcement jump.
+        const batch = this.arenaWarmup;
+        const retained = batch?.claimed?.has(mesh) && batch.retainedMaterials;
+        for (const material of ownedMaterials) if (!material.userData?.shared) {
+            if (retained) retained.add(material);
+            else material.dispose();
+        }
     }
     createPicketShell(){
         const material=createFlightEffectMaterial({
@@ -3718,7 +3762,8 @@ export class SpaceRenderer {
             if (!mesh) {
                 const ready = this.glbShipModels.get(variant);
                 if (ready && (entity.race || !ready.prepareCombatWreck)) {
-                    mesh = this.createGlbShipMesh(entity, ready, GLB_SHIP_CONFIG[variant], variant);
+                    mesh = this.takeArenaFighter(entity, variant) ??
+                        this.createGlbShipMesh(entity, ready, GLB_SHIP_CONFIG[variant], variant);
                 }
                 else {
                     const index=this.departurePlaceholders?.findIndex(p=>!entity.race && p.entity.variant===variant &&
@@ -7438,11 +7483,19 @@ export class SpaceRenderer {
         const timeout=new Promise(resolve=>{timer=setTimeout(resolve,SHADER_WARMUP_TIMEOUT_MS);});
         const wait=task=>Promise.race([task,timeout]);
         this.releaseArenaWarmup?.();
-        const hulls=[],wrecks=[],turrets=[];
+        const hulls=new Map(),wrecks=[],turrets=[],gunBatches=[];
+        this.turretBatches??=new TurretBatches();
+        batchState.generation=generation;
+        batchState.hulls=hulls;
+        batchState.retainedMaterials=new Set();
         this.releaseArenaWarmup=()=>{
             for(const wreck of wrecks)wreck.dispose();
             for(const turret of turrets)this.disposeObject(turret);
-            for(const hull of hulls)if(hull.userData.glb)this.disposeGlbShip(hull);else this.disposeObject(hull);
+            for(const batch of gunBatches)batch.dispose();
+            for(const hull of hulls.keys())if(hull.userData.glb)this.disposeGlbShip(hull);else this.disposeObject(hull);
+            hulls.clear();
+            for(const material of batchState.retainedMaterials)material.dispose();
+            batchState.retainedMaterials=undefined;
             this.releaseArenaWarmup=undefined;
         };
         const collect=(roots,meshes)=>{
@@ -7509,7 +7562,7 @@ export class SpaceRenderer {
                 if(stopped())return false;
                 const model=this.glbShipModels.get(actor.variant);
                 const hull=model?this.createGlbShipMesh(actor,model,GLB_SHIP_CONFIG[actor.variant],actor.variant):this.createShipMesh(actor);
-                hulls.push(hull);
+                hulls.set(hull,actor);
                 const paintVariant=GLB_SHIP_CONFIG[actor.variant]?.turretPaintVariant;
                 if(paintVariant)await this.glbShipLoading.get(paintVariant);
                 if(stopped())return false;
@@ -7545,6 +7598,8 @@ export class SpaceRenderer {
                 const moving=[hull,...hardware,...templateTurrets],meshes=[];
                 if(systems)moving.push(systems);
                 collect(moving,meshes);
+                const instanced=this.turretBatches.representatives([...hardware,...templateTurrets]);
+                gunBatches.push(...instanced);meshes.push(...instanced);
                 let cutBuffers;
                 if(model){
                     const wreck=this.wreckFactory.create(hull,actor,hardware,this.wreckLayouts??{},{awaitGeometry:true});
@@ -7588,7 +7643,10 @@ export class SpaceRenderer {
             // cover, still bounded by the original launch-time limit.
             const timeoutMs=Math.max(0,(batchState.launchDeadline??deadline)-performance.now());
             const ready=await waitForRenderWork(this.renderer,{timeoutMs,shouldCancel:stale});
-            if(ready)this.poolPreparedMissiles();
+            if(ready){
+                this.poolPreparedMissiles();
+                this.turretBatches.admit(gunBatches);
+            }
             return Boolean(ready);
         }finally{
             finished=true;

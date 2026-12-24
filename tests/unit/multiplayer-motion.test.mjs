@@ -1,10 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {MotionClock,MotionTrack} from '../../src/game/multiplayer/motion.js';
+import {MotionClock,MotionReader,MotionTrack,MotionWriter} from '../../src/game/multiplayer/motion.js';
 import {encodeMotion,expandMotion} from '../../src/game/multiplayer/peerPacket.js';
 import {PeerLink} from '../../src/game/multiplayer/peerLink.js';
 import {MatchFlight} from '../../src/game/multiplayer/matchFlight.js';
 import {Multiplayer} from '../../src/game/multiplayer/multiplayer.js';
+import {EntityStore} from '../../src/game/entityStore.js';
+import {createOutfittingState} from '../../src/game/outfitting.js';
+import {createPilotFitting} from '../../src/game/multiplayer/pilotFitting.js';
 
 test('presentation follows the 60 Hz host through jitter, drops and recovery without running ahead',()=>{
     const clock=new MotionClock();
@@ -176,4 +179,225 @@ test('repeated packet gaps earn a temporary cushion without slowing the host or 
     assert.equal(stops,0,'the playhead crosses subsequent drops smoothly');
     assert.equal(guest.reserve,0);
     assert.ok(Math.abs(719-guest.cursor-guest.base)<.05);
+});
+
+test('motion codec round-trips every pilot and missile field bit and rejects malformed rows',()=>{
+    const fullActor={id:'p1',name:'Ace',team:'red',life:2,ack:7,cm:1.5,deployTicks:0,justDeployed:true,
+        shipId:'wayfarer',variant:'wayfarer',scale:1.25,position:[1.5,-2.25,3.75],rotation:[0,0,0,1],
+        velocity:[10,-20,30],angularVelocity:[.1,-.2,.3],throttle:.8,afterburning:true,dark:false,
+        shield:80,maxShield:100,hull:90,maxHull:120,energy:45,weaponId:'pulse',group:'A',missiles:4,
+        targetId:'p2',lockProgress:.5,rack:{mountId:'rack-0',rounds:4},identifiedByPlayer:true,scanned:true};
+    const fullMissile={id:'m-1',ownerId:'p1',targetId:'p2',kind:'missile',weaponId:'seeker',
+        launcherId:'seeker',position:[4,5,6],velocity:[7,8,9],life:2.5,tint:0xffaa00,salvo:3,lostTrack:true};
+
+    // Each individual field encodes/decodes cleanly on its own bit.
+    for (const [key,val] of Object.entries(fullActor)) {
+        const msg={type:'world',round:1,v:6,snapshot:{tick:1,actors:[{[key]:val}],projectiles:[]}};
+        assert.deepEqual(expandMotion(JSON.parse(encodeMotion(msg))),msg,`pilot field ${key}`);
+    }
+    for (const [key,val] of Object.entries(fullMissile)) {
+        const msg={type:'world',round:1,v:6,snapshot:{tick:1,actors:[],projectiles:[{[key]:val}]}};
+        assert.deepEqual(expandMotion(JSON.parse(encodeMotion(msg))),msg,`missile field ${key}`);
+    }
+    // Undefined fields are omitted cleanly and unknown fields stay as plain objects.
+    const withUndef={...fullActor,rack:undefined};
+    const msg={type:'world',round:1,v:6,snapshot:{tick:2,actors:[withUndef,{id:'x',extraField:1}],projectiles:[fullMissile,{id:'m-x',extra:true}]}};
+    const wire=JSON.parse(encodeMotion(msg));
+    assert.equal(Array.isArray(wire.snapshot.actors[0]),true);
+    assert.equal(Array.isArray(wire.snapshot.actors[1]),false);
+    assert.equal(Array.isArray(wire.snapshot.projectiles[0]),true);
+    assert.equal(Array.isArray(wire.snapshot.projectiles[1]),false);
+    const expanded=expandMotion(wire);
+    const {rack:_omitted,...expectedActor}=withUndef;
+    assert.deepEqual(expanded.snapshot.actors[0],expectedActor);
+    assert.deepEqual(expanded.snapshot.actors[1],{id:'x',extraField:1});
+    assert.deepEqual(expanded.snapshot.projectiles[0],fullMissile);
+    assert.deepEqual(expanded.snapshot.projectiles[1],{id:'m-x',extra:true});
+
+    // Extra or missing elements throw.
+    const extraRow=JSON.parse(encodeMotion({type:'world',round:1,v:6,snapshot:{tick:1,actors:[fullActor],projectiles:[fullMissile]}}));
+    extraRow.snapshot.projectiles[0].push(999);
+    assert.throws(()=>expandMotion(extraRow),/Incomplete motion sample/);
+});
+
+test('shared MotionWriter cache matches independent writers across steady, reconnecting and empty views',()=>{
+    const makeActors=(offset)=>[
+        {id:'host',position:[1.2345+offset,2.3456,3.4567],velocity:[10.1234,0,0],angularVelocity:[0,0.0016,0]},
+        {id:'g1',position:[-4.5678,5.6789,6.7891],velocity:[0,-5.5555,0],angularVelocity:[0,0,0]},
+    ];
+    const sharedProjectiles=[
+        {id:'b-1',position:[1.1116,2.2226,3.3336],velocity:[60.4444,0,0],life:2},
+        {id:'b-2',position:[4.4446,5.5556,6.6666],velocity:[0,60.4444,0],life:2},
+        {id:'m-1',launcherId:'seeker',position:[7.7776,8.8886,9.9996],velocity:[0,0,-90.1234],life:4},
+    ];
+    const actors=makeActors(0);
+    const views=[
+        {tick:10,actors,projectiles:sharedProjectiles},
+        {tick:10,actors:[actors[0],{...actors[1],name:''}],projectiles:sharedProjectiles},
+        {tick:10,actors:[],projectiles:[]},
+    ];
+    const sharedWriters=[new MotionWriter(),new MotionWriter(),new MotionWriter()];
+    const soloWriters=[new MotionWriter(),new MotionWriter(),new MotionWriter()];
+
+    // Prime guest 0 only, leaving guest 1 cold (as on reconnect) and guest 2 empty (eliminated in Drift).
+    sharedWriters[0].encode(views[0]);
+    soloWriters[0].encode(views[0]);
+
+    const sharedCache={};
+    for (let i=0;i<views.length;i++) {
+        const a=sharedWriters[i].encode(views[i],sharedCache);
+        const b=soloWriters[i].encode(views[i]);
+        assert.deepEqual(a,b,`guest ${i} tick 10`);
+        assert.deepEqual([...sharedWriters[i].bolts],[...soloWriters[i].bolts]);
+    }
+
+    // Expire b-1 and spawn b-3 on next tick.
+    const nextProjectiles=[sharedProjectiles[1],sharedProjectiles[2],
+        {id:'b-3',position:[9.1234,0,0],velocity:[30,0,0],life:2}];
+    const nextActors=makeActors(5);
+    const nextViews=[
+        {tick:13,actors:nextActors,projectiles:nextProjectiles},
+        {tick:13,actors:[nextActors[0],{...nextActors[1],name:''}],projectiles:nextProjectiles},
+        {tick:13,actors:[],projectiles:[]},
+    ];
+    const nextCache={};
+    for (let i=0;i<nextViews.length;i++) {
+        const a=sharedWriters[i].encode(nextViews[i],nextCache);
+        const b=soloWriters[i].encode(nextViews[i]);
+        assert.deepEqual(a,b,`guest ${i} tick 13`);
+        assert.deepEqual([...sharedWriters[i].bolts],[...soloWriters[i].bolts]);
+    }
+    assert.equal(sharedWriters[0].bolts.has('b-1'),false);
+    assert.equal(sharedWriters[0].bolts.has('b-3'),true);
+});
+
+test('MotionReader reuse mode and MotionTrack pose copying stay isolated across ticks and expiry',()=>{
+    const writer=new MotionWriter(), pureReader=new MotionReader(), liveReader=new MotionReader();
+    const shots=Array.from({length:40},(_,i)=>({
+        id:`p-${i}`,ownerId:'host',kind:'laser',weaponId:'pulse',
+        position:[i,0,0],velocity:[60,15,0],life:2,
+    }));
+    const first=writer.encode({tick:10,actors:[],projectiles:shots});
+    pureReader.receive(first.fresh);
+    liveReader.receive(first.fresh);
+
+    const track=new MotionTrack();
+    const snap1=writer.encode({tick:13,actors:[],projectiles:shots}).motion;
+    const pure1=pureReader.decode({...snap1,projectiles:snap1.projectiles.slice()},false);
+    const live1=liveReader.decode({...snap1,projectiles:snap1.projectiles.slice()},true);
+    assert.deepEqual(live1.projectiles,pure1.projectiles);
+    track.push(13,live1.projectiles[0]);
+
+    const snap2=writer.encode({tick:16,actors:[],projectiles:shots.slice(10)}).motion;
+    const pure2=pureReader.decode({...snap2,projectiles:snap2.projectiles.slice()},false);
+    const live2=liveReader.decode({...snap2,projectiles:snap2.projectiles.slice()},true);
+    assert.deepEqual(live2.projectiles,pure2.projectiles);
+    assert.equal(liveReader.bolts.size,30);
+    // Live reuse updated the reused bolt buffer in place, but MotionTrack kept its copied tick-13 pose.
+    track.push(16,live2.projectiles[0]);
+    const sampled=[0,0,0];
+    track.sample(13,sampled);
+    assert.deepEqual(sampled,[3,0.75,0]);
+    track.sample(14.5,sampled);
+    assert.deepEqual(sampled,[9.5,1.125,0]);
+});
+
+test('MatchFlight reuses ship and projectile entries in place, pools tracks and resets cleanly on new life',()=>{
+    const outfit=createOutfittingState(['wayfarer']);
+    const fit=createPilotFitting('wayfarer',outfit);
+    const players=[
+        {id:'g1',team:'blue',shipId:'wayfarer',starterShipId:'wayfarer',paint:0,credits:250},
+        {id:'host',team:'red',shipId:'wayfarer',starterShipId:'wayfarer',paint:1,credits:0},
+    ];
+    const controller={
+        host:false,localId:'g1',live:true,remainingSeconds:180,
+        state:{players,settings:{siteId:'verge-lanes'},standings:{teams:[]}},
+        localPilot(){return players[0];},
+        sendInput(){},
+    };
+    const flight=new MatchFlight(controller);
+    const audioUpdates=[];
+    const session={
+        save:{
+            player:{
+                ...fit.player,position:[0,0,0],rotation:[0,0,0,1],
+                prevPosition:new Float64Array(3),prevRotation:new Float64Array(4),
+                velocity:[0,0,0],angularVelocity:[0,0,0],
+            },
+            world:{time:0},
+            settings:{flightAssist:true,aimAssist:true,powerMode:'auto'},
+        },
+        ships:[],projectiles:[],projStore:new EntityStore(64),
+        playerStats:()=>fit.stats,
+        renderer:{updateWorld(){},setTarget(){},touchDevice:false},
+        audio:{play(){},update:(...args)=>audioUpdates.push(args),outputLatency:()=>0},
+        ui:{isModalOpen:false,setCockpitShip(){},cockpitArtwork:{setHardware(){}}},
+        setMonitorStatus(){},finishDeployment(){},
+    };
+    flight.attach(session);
+    flight.setFitting({life:1,outfitting:outfit});
+
+    const makeSnap=(tick,hostLife,hostX,shots)=>({
+        tick,remainingSeconds:180,
+        actors:[
+            {id:'g1',name:'Guest',team:'blue',life:1,ack:0,cm:0,deployTicks:0,justDeployed:false,
+                shipId:'wayfarer',variant:'wayfarer',scale:1,position:[0,0,tick],rotation:[0,0,0,1],
+                velocity:[3,4,0],angularVelocity:[0,0,0],throttle:.5,afterburning:false,dark:false,
+                shield:100,maxShield:100,hull:100,maxHull:100,energy:80,weaponId:'beam',group:'A',
+                missiles:2,targetId:'host',lockProgress:0},
+            {id:'host',name:'Host',team:'red',life:hostLife,ack:0,cm:0,deployTicks:0,justDeployed:false,
+                shipId:'wayfarer',variant:'wayfarer',scale:1,position:[hostX,0,-50],rotation:[0,0,0,1],
+                velocity:[10,0,0],angularVelocity:[0,0,0],throttle:.75,afterburning:false,dark:false,
+                shield:100,maxShield:100,hull:100,maxHull:100,energy:80,weaponId:'beam',group:'A',
+                missiles:2,targetId:'g1',lockProgress:1,rack:hostLife===1?{mountId:'rack-0',rounds:2}:undefined},
+        ],
+        projectiles:shots,
+    });
+
+    const shipsRef=session.ships;
+    const projRef=session.projectiles;
+    flight.updateSnapshot(makeSnap(3,1,10,[
+        {id:'p-1',ownerId:'host',targetId:'g1',kind:'laser',weaponId:'pulse',position:[1,2,3],velocity:[0,0,-50],life:1},
+    ]),1000);
+    const hostShip1=session.ships[0];
+    const hostPosRef=hostShip1.position;
+    const shotTrack1=session.projectiles[0].track;
+    const playerPosRef=session.save.player.position;
+
+    // Second snapshot on same life reuses ship, player position array, ships/projectiles arrays.
+    const unlocked = makeSnap(6,1,40,[]);
+    delete unlocked.actors[1].targetId;
+    delete unlocked.actors[1].rack;
+    unlocked.actors[1].lockProgress=0;
+    flight.updateSnapshot(unlocked,1050);
+    assert.equal(hostShip1.targetId,undefined);
+    assert.equal(hostShip1.rack,undefined);
+    assert.equal(session.ships,shipsRef);
+    assert.equal(session.projectiles,projRef);
+    assert.equal(session.ships[0],hostShip1);
+    assert.equal(session.ships[0].position,hostPosRef);
+    assert.equal(session.save.player.position,playerPosRef);
+    assert.deepEqual(session.save.player.position,[0,0,6]);
+    assert.deepEqual(Array.from(session.save.player.prevPosition),[0,0,3]);
+    assert.equal(session.projectiles.length,0);
+    assert.ok(flight.trackPool.includes(shotTrack1),'expired projectile returns its MotionTrack to the pool');
+
+    // Spawning a new projectile recycles the pooled MotionTrack cleanly.
+    flight.updateSnapshot(makeSnap(9,1,70,[
+        {id:'p-2',ownerId:'g1',targetId:'host',kind:'laser',weaponId:'pulse',position:[5,6,7],velocity:[0,0,-50],life:1},
+    ]),1100);
+    assert.equal(session.projectiles[0].track,shotTrack1);
+    assert.equal(hostShip1.targetId,'g1');
+    assert.equal(shotTrack1.frames.length,1);
+
+    // updateAudio reports accurate hostile count and lock state without mutating state.
+    flight.updateAudio(1/60);
+    assert.equal(audioUpdates.at(-1)[4],1,'one hostile ship');
+    assert.equal(audioUpdates.at(-1)[7].lockState,'locked');
+
+    // Respawn on new life creates a fresh ship entry instead of carrying stale state.
+    flight.updateSnapshot(makeSnap(12,2,0,[]),1150);
+    assert.notEqual(session.ships[0],hostShip1);
+    assert.equal(session.ships[0].life,2);
+    assert.equal(session.ships[0].rack,undefined);
 });

@@ -157,20 +157,30 @@ function buildFieldRoadmap(session, map, budgetMs, maxBatches) {
     const started = performance.now(), deadline = started + budgetMs;
     const scratch = map.scratch ??= { a: new THREE.Vector3(), b: new THREE.Vector3(), c: new THREE.Vector3(), d: new THREE.Vector3(), side: new THREE.Vector3(), up: new THREE.Vector3() };
     const { n, spacing } = map, half = (n - 1) / 2;
-    // Consecutive lattice points share a Y/Z row. Retain the same boxes and
-    // spheres entryPositionClear could reach on that row, in their original
-    // order. Refresh at each slice in case a mobile obstacle has moved.
+    // Narrow the field once per Z layer, then once per Y row. Keep the
+    // original obstacle order and refresh each slice as obstacles drift.
     let rowY, rowZ;
+    const layer = scratch.layer ??= [], reaches = scratch.reaches ??= [];
     const row = scratch.row ??= [];
     const includesTerrain = map.obstacles.at(-1)?.terrain;
     const nodeFree = (point) => {
-        if (rowY !== point.y || rowZ !== point.z) {
-            rowY = point.y; rowZ = point.z;
-            row.length = 0;
+        if (rowZ !== point.z) {
+            rowZ = point.z;
+            rowY = undefined;
+            layer.length = reaches.length = 0;
             for (const o of map.obstacles) {
                 const b=o.box, reach=(b ? b.hx+b.hy+b.hz : Math.abs(o.collisionRadius)) + NODE_CLEARANCE + 1e-6;
-                if (Math.abs(o.y-rowY)>reach || Math.abs(o.z-rowZ)>reach) continue;
-                row.push(o);
+                if (Math.abs(o.z-rowZ)>reach) continue;
+                layer.push(o);
+                reaches.push(reach);
+            }
+        }
+        if (rowY !== point.y) {
+            rowY = point.y;
+            row.length = 0;
+            for (let i=0; i<layer.length; i++) {
+                if (Math.abs(layer[i].y-rowY)>reaches[i]) continue;
+                row.push(layer[i]);
             }
         }
         if (session.entryPositionClear(point, row, NODE_CLEARANCE, Boolean(includesTerrain))) return true;
@@ -304,6 +314,7 @@ function finishRoadmap(map) {
     // Query scratch, reused across plans (a stamp avoids refilling).
     map.cost = new Float64Array(count); map.parent = new Int32Array(count); map.stamp = new Uint32Array(count); map.closed = new Uint32Array(count); map.query = 0;
     map.positions = map.edgeA = map.edgeB = map.obstacles = undefined;
+    map.scratch.layer = map.scratch.reaches = map.scratch.row = undefined;
     map.phase = 'ready'; map.ready = true;
 }
 

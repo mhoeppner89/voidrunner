@@ -86,25 +86,37 @@ function ordnanceHit(from, to, missile, radius) {
 
 // Only the authority chooses diverted missiles. A redirected seeker follows
 // one of the same six ballistic flares shown on the pilots' displays.
-function decoys(combat,actor,dt){
-    if(!actor.stats?.decoyChance)return;
-    const salvo=actor.flareSalvo;
-    if(salvo?.age<FLARE_LIFE)salvo.advance(dt);
-    actor.countermeasureCooldown=Math.max(0,(actor.countermeasureCooldown??0)-dt);
-    if(actor.countermeasureCooldown>0)return;
-    const inbound=shot=>shot.launcherId && shot.life>0 && !shot.lostTrack && sources.get(shot)?.target===actor;
+function decoys(combat, actor, dt, hasMissiles) {
+    if (!actor.stats?.decoyChance) return;
+    const salvo = actor.flareSalvo;
+    if (salvo?.age < FLARE_LIFE) salvo.advance(dt);
+    actor.countermeasureCooldown = Math.max(0, (actor.countermeasureCooldown ?? 0) - dt);
+    if (actor.countermeasureCooldown > 0 || !hasMissiles) return;
     start.fromArray(actor.position);
-    if(!combat.projectiles.some(shot=>inbound(shot)&&offset.fromArray(shot.position).distanceToSquared(start)<=800**2))return;
-    const fan=actor.flareSalvo??=new FlareSalvo();
-    fan.fire(actor);
-    actor.countermeasureCooldown=COUNTERMEASURE_COOLDOWN;
-    for(const shot of combat.projectiles){
-        if(!inbound(shot)||offset.fromArray(shot.position).distanceToSquared(start)>1200**2)continue;
-        if(combat.random()*100>=actor.stats.decoyChance)continue;
-        sources.get(shot).flare=fan.nearest(offset);
-        shot.targetId=undefined;
+    const projectiles = combat.projectiles;
+    let triggered = false;
+    for (let i = 0; i < projectiles.length; i++) {
+        const shot = projectiles[i];
+        if (!shot.launcherId || shot.life <= 0 || shot.lostTrack || sources.get(shot)?.target !== actor) continue;
+        if (offset.fromArray(shot.position).distanceToSquared(start) <= 800 * 800) {
+            triggered = true;
+            break;
+        }
     }
-    combat.events.push({type:'flare',ownerId:actor.id,position:[...actor.position],rotation:[...actor.rotation],velocity:[...actor.velocity]});
+    if (!triggered) return;
+    const fan = actor.flareSalvo ??= new FlareSalvo();
+    fan.fire(actor);
+    actor.countermeasureCooldown = COUNTERMEASURE_COOLDOWN;
+    for (let i = 0; i < projectiles.length; i++) {
+        const shot = projectiles[i];
+        if (!shot.launcherId || shot.life <= 0 || shot.lostTrack) continue;
+        const source = sources.get(shot);
+        if (source?.target !== actor || offset.fromArray(shot.position).distanceToSquared(start) > 1200 * 1200) continue;
+        if (combat.random() * 100 >= actor.stats.decoyChance) continue;
+        source.flare = fan.nearest(offset);
+        shot.targetId = undefined;
+    }
+    combat.events.push({ type: 'flare', ownerId: actor.id, position: [...actor.position], rotation: [...actor.rotation], velocity: [...actor.velocity] });
 }
 
 function advanceOrdnance(combat, shot, source, dt) {
@@ -127,10 +139,13 @@ function advanceOrdnance(combat, shot, source, dt) {
 }
 
 function traceProjectile(combat, shot, source, from, to) {
-    const hit = traceMatchShot(from, to, source.owner, combat.actors, {
-        canHit: combat.canHit, terrainHit: combat.terrainHit, skipId: source.lastHitId,
-        padding: shot.launcherId ? MISSILE_PADDING : .12,
-    });
+    // The callbacks close over this match and its session. Keep their lifetime local.
+    const traceOptions = combat.traceOptions ??= {};
+    traceOptions.canHit = combat.canHit;
+    traceOptions.terrainHit = combat.terrainHit;
+    traceOptions.skipId = source.lastHitId;
+    traceOptions.padding = shot.launcherId ? MISSILE_PADDING : .12;
+    const hit = traceMatchShot(from, to, source.owner, combat.actors, traceOptions);
     if (shot.launcherId) return hit;
     let nearest = hit;
     for (const missile of combat.missiles) {
@@ -182,14 +197,24 @@ function sweepProjectile(combat, shot, dt) {
 
 export function resolveMatchFire(combat, dt) {
     combat.missiles.length = 0;
-    for(const actor of combat.actors)decoys(combat,actor,dt);
-    for (const shot of combat.projectiles) {
-        if (!shot.launcherId || shot.life <= 0) continue;
-        const source = sources.get(shot);
-        source.guidance ??= { hitWeapon: source.weapon, homingSpeed: shot.homingSpeed,
-            homingTurn: shot.homingTurn, acceleration: shot.acceleration };
-        advanceOrdnance(combat, shot, source, Math.min(shot.life, dt));
-        combat.missiles.push(shot);
+    const projectiles = combat.projectiles;
+    let hasMissiles = false;
+    for (let i = 0; i < projectiles.length; i++) {
+        const shot = projectiles[i];
+        if (shot.launcherId && shot.life > 0) { hasMissiles = true; break; }
+    }
+    const actors = combat.actors;
+    for (let i = 0; i < actors.length; i++) decoys(combat, actors[i], dt, hasMissiles);
+    if (hasMissiles) {
+        for (let i = 0; i < projectiles.length; i++) {
+            const shot = projectiles[i];
+            if (!shot.launcherId || shot.life <= 0) continue;
+            const source = sources.get(shot);
+            source.guidance ??= { hitWeapon: source.weapon, homingSpeed: shot.homingSpeed,
+                homingTurn: shot.homingTurn, acceleration: shot.acceleration };
+            advanceOrdnance(combat, shot, source, Math.min(shot.life, dt));
+            combat.missiles.push(shot);
+        }
     }
     // A defender can destroy a warhead during its approach.
     for (const shot of combat.projectiles) if (!shot.launcherId && shot.life > 0) sweepProjectile(combat, shot, dt);

@@ -18,15 +18,11 @@ export function prepareSurfaceMeshIndex(vertices, indices) {
     for (let n = 0; n < count; n++) {
         order[n] = n * 3;
         const out = n * 6;
-        bounds[out] = bounds[out + 1] = bounds[out + 2] = Infinity;
-        bounds[out + 3] = bounds[out + 4] = bounds[out + 5] = -Infinity;
-        for (let j = 0; j < 3; j++) {
-            const vertex = indices[n * 3 + j] * 3;
-            for (let axis = 0; axis < 3; axis++) {
-                const value = vertices[vertex + axis];
-                bounds[out + axis] = Math.min(bounds[out + axis], value);
-                bounds[out + 3 + axis] = Math.max(bounds[out + 3 + axis], value);
-            }
+        const a = indices[n * 3] * 3, b = indices[n * 3 + 1] * 3, c = indices[n * 3 + 2] * 3;
+        for (let axis = 0; axis < 3; axis++) {
+            const x = vertices[a + axis], y = vertices[b + axis], z = vertices[c + axis];
+            bounds[out + axis] = Math.min(x, y, z);
+            bounds[out + axis + 3] = Math.max(x, y, z);
         }
     }
     const nodes = [];
@@ -56,28 +52,40 @@ export function prepareSurfaceMeshIndex(vertices, indices) {
         }
     }
     function build(first, end, parentAxis) {
-        const node = { minX: Infinity, minY: Infinity, minZ: Infinity,
-            maxX: -Infinity, maxY: -Infinity, maxZ: -Infinity,
-            first, end, leaf: end - first <= LEAF_TRIANGLES, skip: 0 };
-        nodes.push(node);
+        let minX = Infinity, minY = Infinity, minZ = Infinity;
+        let maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
         for (let n = first; n < end; n++) {
             const at = order[n] * 2;
-            node.minX = Math.min(node.minX, bounds[at]);
-            node.minY = Math.min(node.minY, bounds[at + 1]);
-            node.minZ = Math.min(node.minZ, bounds[at + 2]);
-            node.maxX = Math.max(node.maxX, bounds[at + 3]);
-            node.maxY = Math.max(node.maxY, bounds[at + 4]);
-            node.maxZ = Math.max(node.maxZ, bounds[at + 5]);
+            minX = Math.min(minX, bounds[at]);
+            minY = Math.min(minY, bounds[at + 1]);
+            minZ = Math.min(minZ, bounds[at + 2]);
+            maxX = Math.max(maxX, bounds[at + 3]);
+            maxY = Math.max(maxY, bounds[at + 4]);
+            maxZ = Math.max(maxZ, bounds[at + 5]);
         }
+        const node = { minX, minY, minZ, maxX, maxY, maxZ,
+            first, end, leaf: end - first <= LEAF_TRIANGLES, skip: 0 };
+        nodes.push(node);
         if (!node.leaf) {
-            const spans = [node.maxX - node.minX, node.maxY - node.minY, node.maxZ - node.minZ];
-            const axis = spans[1] > spans[0] ? (spans[2] > spans[1] ? 2 : 1) : (spans[2] > spans[0] ? 2 : 0);
+            const x = maxX - minX, y = maxY - minY, z = maxZ - minZ;
+            const axis = y > x ? (z > y ? 2 : 1) : (z > x ? 2 : 0);
             // Cold build only: reorder triangle references, never source buffers.
             const middle = first + Math.floor((end - first) / 2);
             partition(first, end, middle, compare[axis]);
             build(first, middle, axis); build(middle, end, axis);
         } else if (parentAxis !== undefined) {
-            order.subarray(first, end).sort(compare[parentAxis]);
+            // At most twelve offsets. Sort directly in the parent buffer
+            // without a typed-array view and a native sort for every leaf.
+            const cmp = compare[parentAxis];
+            for (let i = first + 1; i < end; i++) {
+                const value = order[i];
+                let j = i;
+                while (j > first && cmp(order[j - 1], value) > 0) {
+                    order[j] = order[j - 1];
+                    j--;
+                }
+                order[j] = value;
+            }
         }
         node.skip = nodes.length;
     }

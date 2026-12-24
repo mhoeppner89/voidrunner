@@ -11,39 +11,69 @@ const WRECK_FIGHTER_LENGTH=36;
 const axisY = new THREE.Vector3(0,1,0);
 const isSolid = mesh => mesh.isMesh && mesh.geometry?.attributes.position &&
     (Array.isArray(mesh.material)?mesh.material:[mesh.material]).some(m=>m?.isMeshStandardMaterial);
-const interpolate = (a,b,t) => ({p:a.p.map((x,i)=>x+(b.p[i]-x)*t),n:a.n.map((x,i)=>x+(b.n[i]-x)*t),uv:a.uv.map((x,i)=>x+(b.uv[i]-x)*t),c:a.c.map((x,i)=>x+(b.c[i]-x)*t),pp:(a.pp??a.p).map((x,i)=>x+((b.pp??b.p)[i]-x)*t),pn:(a.pn??a.n).map((x,i)=>x+((b.pn??b.n)[i]-x)*t)});
+const mix3=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+function interpolate(a,b,t,collisionOnly){
+    const p=mix3(a.p,b.p,t);
+    if(collisionOnly)return {p};
+    return {p,n:mix3(a.n,b.n,t),uv:[a.uv[0]+(b.uv[0]-a.uv[0])*t,a.uv[1]+(b.uv[1]-a.uv[1])*t],
+        c:mix3(a.c,b.c,t),pp:mix3(a.pp??a.p,b.pp??b.p,t),pn:mix3(a.pn??a.n,b.pn??b.n,t)};
+}
 const distance = (v,plane) => v.p[0]*plane.n.x+v.p[1]*plane.n.y+v.p[2]*plane.n.z-plane.d;
 const fan=(out,vertices,mat)=>{for(let i=1;i+1<vertices.length;i++)out.push({v:[vertices[0],vertices[i],vertices[i+1]],mat});};
-function* closeCut(segments,plane,negative,positive,epsilon,tile) {
-    const nodes=new Map(),key=p=>p.map(x=>Math.round(x/epsilon)).join(',');
+function* closeCut(segments,plane,negative,positive,epsilon,tile,collisionOnly) {
+    // Weld once. Both ends refer to the same edge, so walking a loop needs
+    // neither new string keys nor a temporary list of unused neighbours.
+    const nodes=new Map();
+    const key=p=>Math.round(p[0]/epsilon)+','+Math.round(p[1]/epsilon)+','+Math.round(p[2]/epsilon);
     let processed=0;
-    for(const [a,b]of segments){if(++processed%128===0)yield;const ka=key(a),kb=key(b);if(ka===kb)continue;
-        for(const [k,p,next]of [[ka,a,kb],[kb,b,ka]]){if(!nodes.has(k))nodes.set(k,{p,next:new Set()});nodes.get(k).next.add(next);}
+    for(const [a,b]of segments){
+        if(++processed%128===0)yield;
+        const ka=key(a),kb=key(b);
+        if(ka===kb)continue;
+        let left=nodes.get(ka),right=nodes.get(kb);
+        if(!left)nodes.set(ka,left={p:a,edges:new Map()});
+        if(!right)nodes.set(kb,right={p:b,edges:new Map()});
+        if(left.edges.has(right))continue;
+        const edge={used:false};
+        left.edges.set(right,edge);
+        right.edges.set(left,edge);
     }
-    const used=new Set(),edge=(a,b)=>a<b?`${a}|${b}`:`${b}|${a}`;
+    const sideA=new THREE.Vector3(),sideB=new THREE.Vector3(),base=new THREE.Vector3();
     const u=new THREE.Vector3().crossVectors(Math.abs(plane.n.y)<.9?axisY:new THREE.Vector3(1,0,0),plane.n).normalize(),v=new THREE.Vector3().crossVectors(plane.n,u);
     const project=p=>new THREE.Vector2(p[0]*u.x+p[1]*u.y+p[2]*u.z,p[0]*v.x+p[1]*v.y+p[2]*v.z);
-    for(const [start,node]of nodes)for(const next of node.next){if(used.has(edge(start,next)))continue;
-        const loop=[node.p];let previous=start,current=next,closed=false;
+    for(const start of nodes.values())for(const [next,first] of start.edges){
+        if(first.used)continue;
+        first.used=true;
+        const loop=[start.p];let current=next,closed=false;
         for(let guard=0;guard<=nodes.size;guard++){
-            used.add(edge(previous,current));if(current===start){closed=true;break;}loop.push(nodes.get(current).p);
-            const choices=[...nodes.get(current).next].filter(k=>k!==previous&&!used.has(edge(current,k)));
-            if(!choices.length)break;previous=current;current=choices[0];
+            if(current===start){closed=true;break;}
+            loop.push(current.p);
+            let following;
+            for(const [neighbor,edge] of current.edges){
+                if(edge.used)continue;
+                edge.used=true;following=neighbor;break;
+            }
+            if(!following)break;
+            current=following;
         }
         if(!closed||loop.length<3)continue;
         const points=loop.map(project),faces=THREE.ShapeUtils.triangulateShape(points,[]);
         for(const face of faces){
             if(++processed%128===0)yield;
-            const vertices=face.map(i=>({p:loop[i],n:plane.n.toArray(),uv:[points[i].x/tile,points[i].y/tile],c:[1,1,1]}));
+            const vertices=face.map(i=>collisionOnly?{p:loop[i]}:({p:loop[i],n:plane.n.toArray(),uv:[points[i].x/tile,points[i].y/tile],c:[1,1,1]}));
             // Correct outward winding on both sides; the original UVs/normals
             // on the exterior are left untouched.
-            const a=new THREE.Vector3(...vertices[1].p).sub(new THREE.Vector3(...vertices[0].p)),b=new THREE.Vector3(...vertices[2].p).sub(new THREE.Vector3(...vertices[0].p));
-            if(a.cross(b).dot(plane.n)<0)vertices.reverse();negative.push({v:vertices,mat:-1});
-            positive.push({v:[...vertices].reverse().map(x=>({...x,n:x.n.map(n=>-n)})),mat:-1});
+            base.fromArray(vertices[0].p);
+            sideA.fromArray(vertices[1].p).sub(base);
+            sideB.fromArray(vertices[2].p).sub(base);
+            if(sideA.cross(sideB).dot(plane.n)<0)vertices.reverse();
+            negative.push({v:vertices,mat:-1});
+            const back=[vertices[2],vertices[1],vertices[0]];
+            positive.push({v:collisionOnly?back:back.map(x=>({...x,n:x.n.map(n=>-n)})),mat:-1});
         }
     }
 }
-function* split(triangles,plane,epsilon,tile){
+function* split(triangles,plane,epsilon,tile,collisionOnly=false){
     const negative=[],positive=[],segments=[];
     let processed=0;
     for(const t of triangles){
@@ -61,7 +91,7 @@ function* split(triangles,plane,epsilon,tile){
             if((da<0&&db>0)||(da>0&&db<0)){
                 // Both clipped polygons have the same edge vertex. Fracture
                 // passes only read these attributes after interpolation.
-                const hit=interpolate(vertex,t.v[j],da/(da-db));
+                const hit=interpolate(vertex,t.v[j],da/(da-db),collisionOnly);
                 lo.push(hit);hi.push(hit);
                 // The cap owns its vertex independently of the exterior.
                 cut.push(hit.p.slice());
@@ -71,7 +101,7 @@ function* split(triangles,plane,epsilon,tile){
         fan(positive,hi,t.mat);
         if(cut.length===2)segments.push(cut);
     }
-    yield* closeCut(segments,plane,negative,positive,epsilon*4,tile);return[negative,positive];
+    yield* closeCut(segments,plane,negative,positive,epsilon*4,tile,collisionOnly);return[negative,positive];
 }
 function fractureTree(bounds,seed){
     const size=bounds.getSize(new THREE.Vector3()),c=bounds.getCenter(new THREE.Vector3()),random=seededRandom(seed??size.toArray().map(n=>n.toFixed(3)).join(':'));
@@ -81,13 +111,13 @@ function fractureTree(bounds,seed){
     // propulsion sections. Slightly oblique planes avoid identical bread slices.
     return {plane:plane([.11,.13,1],p(0,0,-.23+(random()-.5)*.07)),lo:{plane:plane([.12,1,.18],p(0,.015,-.35))},hi:{plane:plane([-.09,-.12,1],p(0,0,.15+(random()-.5)*.08)),lo:{plane:plane([1,.16,-.12],p(-.06+(random()-.5)*.08,0,0))},hi:{plane:plane([1,-.13,.08],p(-.19,0,.35)),hi:{plane:plane([1,.11,-.06],p(.19,0,.35))}}}};
 }
-export function* fractureLeaves(triangles,bounds,seed){
+export function* fractureLeaves(triangles,bounds,seed,collisionOnly=false){
     const size=bounds.getSize(new THREE.Vector3()),epsilon=Math.max(size.x,size.y,size.z)*1e-6;
     const tile=Math.max(.1,Math.min(size.x,size.z)*.12),leaves=[];
     function* visit(tris,node,key,planes){
         if(!tris.length)return;
         if(!node){leaves.push({tris,planes,key});return;}
-        const [lo,hi]=yield* split(tris,node.plane,epsilon,tile);
+        const [lo,hi]=yield* split(tris,node.plane,epsilon,tile,collisionOnly);
         yield;
         yield* visit(lo,node.lo,key*2,[...planes,node.plane]);
         yield* visit(hi,node.hi,key*2+1,[...planes,node.plane]);
@@ -791,8 +821,8 @@ export class ShipWreckFactory {
             const mesh=new THREE.Mesh(child.geometry.clone(),Array.isArray(child.material)?child.material.map(damaged):damaged(child.material));mesh.geometry.userData.shared=false;ownedHardware.add(mesh.geometry);if(!mesh.geometry.attributes.color){const colors=new Float32Array(mesh.geometry.attributes.position.count*3);colors.fill(1);mesh.geometry.setAttribute('color',new THREE.BufferAttribute(colors,3));}mesh.geometry.setAttribute('wreckSourcePosition',mesh.geometry.attributes.position);mesh.geometry.setAttribute('wreckSourceNormal',mesh.geometry.attributes.normal);mesh.matrixAutoUpdate=false;mesh.matrix.makeTranslation(-closest.origin.x,-closest.origin.y,-closest.origin.z).multiply(local);mesh.raycast=()=>undefined;closest.group.add(mesh);
         };
         for(const {mesh,matrix}of data.hardware)attach(mesh,matrix);
-        if(source.userData.glb)for(const extra of source.children.slice(1)){if(extra.name==='drone-docking-ports')continue;extra.traverseVisible(child=>{if(isSolid(child))attach(child,new THREE.Matrix4().multiplyMatrices(inverse,child.matrixWorld));});}
-        for(const extra of externalHardware){extra.updateWorldMatrix(true,true);extra.traverseVisible(child=>{if(isSolid(child))attach(child,new THREE.Matrix4().multiplyMatrices(inverse,child.matrixWorld));});}
+        if(source.userData.glb)for(const extra of source.children.slice(1)){if(extra.name==='drone-docking-ports')continue;extra.traverseVisible(child=>{if(isSolid(child)&&!child.userData.joinedPanels)attach(child,new THREE.Matrix4().multiplyMatrices(inverse,child.matrixWorld));});}
+        for(const extra of externalHardware){extra.updateWorldMatrix(true,true);extra.traverseVisible(child=>{if(isSolid(child)&&!child.userData.joinedPanels)attach(child,new THREE.Matrix4().multiplyMatrices(inverse,child.matrixWorld));});}
         root.name=`wreck-${ship.id}`;root.userData.wreckSections=parts;const drift=new THREE.Vector3().fromArray(ship.velocity??[0,0,0]),q=new THREE.Quaternion(),colors=[...materials.values()].filter(m=>m.color).map(m=>[m,m.color.clone()]);let age=0,disposed=false;
         const signature=data.signature;
         this.users.set(signature,(this.users.get(signature)??0)+1);

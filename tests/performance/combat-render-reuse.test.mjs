@@ -12,6 +12,33 @@ function fixture(){
  Object.assign(r,{projectileMeshes:new Map(),projectileSyncRevision:0,dynamicRoot:new THREE.Group(),tmpPrevPos:new THREE.Vector3(),forward:new THREE.Vector3(),tmpQuaternion:new THREE.Quaternion()});
  return {r,store,shot:(faction='player')=>{const slot=store.alloc();store.setPos(slot,1,2,-30);store.setVel(slot,0,0,-100);return{slot,kind:'pdc',faction};}};
 }
+test('only a matching Arena fighter can claim a warmed hull and its picking surfaces once',()=>{
+ const r=Object.create(SpaceRenderer.prototype),mesh=new THREE.Group(),panel=new THREE.Mesh();
+ mesh.userData.glb=true;mesh.add(panel);
+ const actor={id:'warm',variant:'jackal',faction:'pirates',hostile:true,role:'pirate',livery:'original'};
+ const ship={...actor,id:'incoming',arenaRunEnemy:true};
+ r.contextGeneration=2;
+ const batch=r.arenaWarmup={generation:1,hulls:new Map([[mesh,actor]])};
+ assert.equal(r.takeArenaFighter(ship,'jackal'),undefined);
+ batch.generation=2;batch.pending=true;
+ assert.equal(r.takeArenaFighter(ship,'jackal'),undefined);
+ batch.pending=false;
+ for(const change of [{livery:'red-talons'},{arenaRunEnemy:false},{faction:'independents'},{role:'escort'}])
+  assert.equal(r.takeArenaFighter({...ship,...change},'jackal'),undefined);
+ assert.equal(r.takeArenaFighter(ship,'jackal'),mesh);
+ assert.equal(panel.userData.targetId,ship.id);
+ assert.equal(batch.hulls.size,0,'warmup cleanup no longer owns the flying fighter');
+ assert.equal(r.takeArenaFighter(ship,'jackal'),undefined);
+ let disposed=0;
+ panel.material.addEventListener('dispose',()=>disposed++);
+ batch.retainedMaterials=new Set();
+ r.disposeGlbShip(mesh);
+ assert.equal(disposed,0,'a kill cannot evict the only warmed program before reinforcements');
+ assert.ok(batch.retainedMaterials.has(panel.material));
+ for(const material of batch.retainedMaterials)material.dispose();
+ panel.geometry.dispose();
+ assert.equal(disposed,1);
+});
 test('repeated salvos reuse their GPU resources without changing transforms or faction',()=>{
  const {r,store,shot}=fixture(),a=shot();r.syncProjectiles([a],store);
  const mesh=r.projectileMeshes.get(a.slot);let disposed=0;mesh.geometry.addEventListener('dispose',()=>disposed++);mesh.material.addEventListener('dispose',()=>disposed++);

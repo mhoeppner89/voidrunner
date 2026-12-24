@@ -78,7 +78,7 @@ export function renderArenaRun(ui,save){
   const shown=delta!=null&&Math.abs(delta)>1e-6,good=shown&&(lowerBetter?delta<0:delta>0);
   return `<span class="run-stat"${stat?` data-stat="${stat}"`:''}><small>${esc(t(label))}</small><b>${typeof value==='string'?esc(value):num(value)}${unit?`<span class="run-unit">${esc(unit)}</span>`:''}</b>${shown?`<em class="${good?'up':'down'}">${delta>0?'+':'−'}${num(Math.abs(delta))}</em>`:''}</span>`;
  };
- const statTiles=(id,replaced)=>{
+ const statTiles=(id,replaced,planned)=>{
   const d=item(id),w=flight(id);
   if(w){
    const old=replaced&&item(replaced)?.category===d.category?flight(replaced):undefined,diff=(a,b)=>old&&a!=null&&b!=null?a-b:undefined;
@@ -92,7 +92,7 @@ export function renderArenaRun(ui,save){
    return `<span class="run-stats">${tile('Hull',type?.maxHull??0)}${tile('Range',d.droneType==='repair'?200:300,' km')}${d.droneType==='repair'?tile('Repair per second',type?.repairRate??0):tile('Intercepts',t('Missiles'))}</span>`;
   }
   // Systems preview the actual fitted outcome, including trade-offs.
-  const plan=runRewardPlan(save,id),outfitting=previewOutfitting(p,plan?.changes??[],id);
+  const plan=planned??runRewardPlan(save,id,fit),outfitting=previewOutfitting(p,plan?.changes??[],id);
   const rows=equipmentStatChanges(stats,getEffectiveShipStats({...p,outfitting}),d),primary=rows.filter(row=>row.primary),tradeoffs=rows.filter(row=>!row.primary);
   const unit=row=>row.unit&&row.unit!=='%'?` ${row.unit.trim()}`:row.unit??'';
   // Every loss from the item this replaces stays visible as a compact chip.
@@ -101,7 +101,7 @@ export function renderArenaRun(ui,save){
  };
 
  const totalsNow=runShipTotals(p);
- const shipAfter=(changes,id,heading)=>renderShipAfter(totalsNow,runShipTotals(p,previewOutfitting(p,changes,id)),{heading});
+ const shipAfter=(changes,id,heading)=>renderShipAfter(totalsNow,runShipTotals(p,previewOutfitting(p,changes,id)),{heading,format:formatter});
 
  const leave=key('sx-btn-ghost run-leave',uiIcon('back',18),`data-ui-command="quit-title" aria-label="${esc(t('Save and leave'))}" title="${esc(t('Save and leave'))}"`);
  let body='',footer='',view=done?'result':pending?'hulls':!r.rewardChosen?'rewards':ui.runFitOpen?'fitting':'ready';
@@ -136,7 +136,7 @@ export function renderArenaRun(ui,save){
  }else if(!r.rewardChosen){
   const opening=r.wave===0&&r.openingPicks===0;
   body=`<div class="run-offers">${r.offers.map(id=>{
-   const plan=runRewardPlan(save,id);if(!plan)return '';
+   const plan=runRewardPlan(save,id,fit);if(!plan)return '';
    const selected=r.selectedReward===id,mark='<span class="run-selected-mark" aria-hidden="true">✓</span>';
    if(SERVICES.includes(id)){
     const title=id==='resupply'?t('Recharge'):id==='rearm'?t('Reload missiles'):t('Field repairs');
@@ -147,9 +147,9 @@ export function renderArenaRun(ui,save){
    const replaced=[...new Set(plan.replaced)],first=replaced[0],against=first&&equipmentBaseId(first)===equipmentBaseId(id)?equipmentRating(item(first)):undefined;
    const swap=`<span class="run-replacement"><small>${esc(t(replaced.length?'Replaces':'Empty mount'))}</small>${replaced.length?replaced.map(old=>`<span class="run-swap-item" ${paint(old)}>${icon(old)}<span>${esc(name(old))}</span></span>`).join(''):'<span class="run-empty-mount">+</span>'}${plan.count>1?`<em class="run-quantity">×${plan.count}</em>`:''}</span>`;
    const label=`${plan.count}× ${name(id)} · ${t(EQUIPMENT_RARITIES[quality(id)].name)}`;
-   return command('reward',id,`<span class="run-offer-head">${artPlate(id)}${titleBlock(id)}${ratingBadge(id,against)}</span>${statTiles(id,first)}<span class="run-offer-mods">${modifiers(id)}</span>${shipAfter(plan.changes,id)}${swap}${mark}`,`class="run-offer ${selected?'is-selected':''}" ${paint(id)} title="${esc([equipmentName(item(id)),summary(id,true)].filter(Boolean).join(' — '))}" aria-label="${esc(label)}" aria-pressed="${selected}"`);
+   return command('reward',id,`<span class="run-offer-head">${artPlate(id)}${titleBlock(id)}${ratingBadge(id,against)}</span>${statTiles(id,first,plan)}<span class="run-offer-mods">${modifiers(id)}</span>${shipAfter(plan.changes,id)}${swap}${mark}`,`class="run-offer ${selected?'is-selected':''}" ${paint(id)} title="${esc([equipmentName(item(id)),summary(id,true)].filter(Boolean).join(' — '))}" aria-label="${esc(label)}" aria-pressed="${selected}"`);
   }).join('')}</div>`;
-  const armed=fit.guns.some(Boolean),chosen=r.offers.includes(r.selectedReward)&&runRewardPlan(save,r.selectedReward);
+  const armed=fit.guns.some(Boolean),chosen=r.offers.includes(r.selectedReward)&&runRewardPlan(save,r.selectedReward,fit);
   footer=`${leave}${armed?command('skip','',`${esc(t('Skip draw'))}<small>${esc(t('+50% hull · rarity +1'))}</small>`,`class="sx-btn sx-btn-secondary" title="${esc(t('Repair 50% hull, refill missiles; next round rewards are one rarity higher.'))}"`):''}<span class="run-spacer"></span>${opening?'':command('equip','',esc(t('Fitting')),`class="sx-btn sx-btn-secondary" ${chosen?'':'disabled'}`)}${command('accept','',esc(t(opening?'NEXT':'LAUNCH')),`class="sx-btn sx-btn-primary" ${chosen?'':'disabled'}`)}`;
  }else{
   const slots=['guns','launchers','turrets','utility'].flatMap(k=>spec[k].map((mount,index)=>({key:k,mount,index,id:fit[k][index]})));

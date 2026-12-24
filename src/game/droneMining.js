@@ -103,11 +103,7 @@ export function miningStartEligibility(fleet, context) {
     }
     if (!ready) return fail('no-miners');
     // Never change targets underneath miners still carrying work from a cycle.
-    for (const id in fleet.unitsById) {
-        if (!Object.hasOwn(fleet.unitsById, id)) continue;
-        const unit = fleet.unitsById[id];
-        if (unit.type === 'mining' && (airborne(unit) || unit.job || unit.payload)) return fail('miners-busy');
-    }
+    if (hasMiningWork(fleet)) return fail('miners-busy');
     const cycle = fleet.controller.cycleId;
     if (!Number.isSafeInteger(cycle) || cycle < 0 || cycle >= Number.MAX_SAFE_INTEGER) return fail('identity-exhausted');
     return { ok: true, code: 'can-start', targetNodeKey: context.targetNodeKey };
@@ -291,15 +287,18 @@ export function destroyMiningUnit(fleet, unitId, reason = 'destroyed') {
         releasedMass: (job?.units ?? 0) * (job?.unitMass ?? 0) + (payload?.units ?? 0) * (payload?.unitMass ?? 0) };
 }
 
-export function miningRecallEligibility(fleet) {
-    if (fleet.controller.phase === 'recalling') return fail('already-recalling');
-    if (fleet.controller.phase === 'running') return { ok: true, code: 'can-recall' };
+export function hasMiningWork(fleet) {
     for (const id in fleet.unitsById) {
         if (!Object.hasOwn(fleet.unitsById, id)) continue;
         const unit = fleet.unitsById[id];
-        if (unit.type === 'mining' && (airborne(unit) || unit.job || unit.payload)) return { ok: true, code: 'can-recall' };
+        if (unit.type === 'mining' && (airborne(unit) || unit.job || unit.payload)) return true;
     }
-    return fail('idle');
+    return false;
+}
+
+export function miningRecallEligibility(fleet) {
+    if (fleet.controller.phase === 'recalling') return fail('already-recalling');
+    return fleet.controller.phase === 'running' || hasMiningWork(fleet) ? { ok: true, code: 'can-recall' } : fail('idle');
 }
 
 /** Cancel all uncut miner jobs; packets return intact. Selection changes do not
@@ -341,12 +340,7 @@ export function stopMining(fleet, targetNodeKey = fleet.controller.targetNodeKey
 /** Call after docking/destruction. Returns null until the recall finishes. */
 export function finishMiningRecall(fleet) {
     const controller = fleet.controller;
-    if (controller.phase !== 'recalling') return null;
-    for (const id in fleet.unitsById) {
-        if (!Object.hasOwn(fleet.unitsById, id)) continue;
-        const unit = fleet.unitsById[id];
-        if (unit.type === 'mining' && (airborne(unit) || unit.job || unit.payload)) return null;
-    }
+    if (controller.phase !== 'recalling' || hasMiningWork(fleet)) return null;
     const targetNodeKey = controller.targetNodeKey;
     controller.phase = 'idle';
     controller.targetNodeKey = null;

@@ -137,7 +137,7 @@ export class FlightSignals {
         pod.scale.setScalar(box.sealed?4:3);
     }
     point(i,position,label,color){
-        const s=this.session,r=s.renderer,p=r.projectToScreen(position,{},true);
+        const s=this.session,r=s.renderer,p=r.projectToScreen(position,SCREEN,true);
         let marker=this.markers[i];
         if(!marker){
             marker=document.createElement('div');
@@ -155,30 +155,56 @@ export class FlightSignals {
             ? Math.max(Math.abs(x)/(w*.345),Math.abs(y)/(h*(y>0 ? .065 : .23)),.001)
             : Math.max(Math.abs(x)/(w*.39),Math.abs(y)/(h*.29),.001);
         const edge=p.behind||scale>1;
+        const invScale = edge ? scale : 1;
         if (this.drift) {
             // Reserve the short strip above the drive key. Stack only the
             // most useful bearing when two signals fall on the same sightline.
-            const px=x/(edge?scale:1), py=y/(edge?scale:1);
+            const px=x/invScale, py=y/invScale;
             marker.signalX=px;
             marker.signalY=py;
-            marker.lastChild.style.top=py>h*.01?'-22px':'26px';
+            const labelTop=py>h*.01?'-22px':'26px';
+            if (marker._labelTop!==labelTop) {
+                marker._labelTop=labelTop;
+                marker.lastChild.style.top=labelTop;
+            }
             for (let j=0;j<i;j++) {
                 const earlier=this.markers[j];
                 if (!earlier.hidden && Math.abs(earlier.signalX-px)<128 && Math.abs(earlier.signalY-py)<38) {
-                    marker.hidden=true;
+                    if (!marker.hidden) marker.hidden=true;
                     return;
                 }
             }
         }
-        marker.hidden=false;
-        marker.classList.toggle('edge',edge);
-        marker.style.color=color;
-        marker.style.left=(50+100*x/(edge?scale:1)/w)+'%';
-        marker.style.top=(50+100*y/(edge?scale:1)/h)+'%';
-        marker.firstChild.style.transform='rotate('+(edge?Math.atan2(y,x)+Math.PI/4:Math.PI/4)+'rad)';
+        if (marker.hidden) marker.hidden=false;
+        if (marker._edge!==edge) {
+            marker._edge=edge;
+            marker.classList.toggle('edge',edge);
+        }
+        if (marker._color!==color) {
+            marker._color=color;
+            marker.style.color=color;
+        }
+        const left=(50+100*x/invScale/w)+'%';
+        if (marker._left!==left) {
+            marker._left=left;
+            marker.style.left=left;
+        }
+        const top=(50+100*y/invScale/h)+'%';
+        if (marker._top!==top) {
+            marker._top=top;
+            marker.style.top=top;
+        }
+        const rot='rotate('+(edge?Math.atan2(y,x)+Math.PI/4:Math.PI/4)+'rad)';
+        if (marker._rot!==rot) {
+            marker._rot=rot;
+            marker.firstChild.style.transform=rot;
+        }
         const distance=Math.round(r.camera.position.distanceTo(POINT.fromArray(position)));
         const caption=label+' · '+distance;
-        if(marker.lastChild.textContent!==caption)marker.lastChild.textContent=caption;
+        if(marker._caption!==caption){
+            marker._caption=caption;
+            marker.lastChild.textContent=caption;
+        }
     }
     display(me,shown){
         const {box,session:s,mark}=this;
@@ -197,7 +223,7 @@ export class FlightSignals {
                 this.point(n++,ship.position,t(intent),'#57ffcf');
             }
         }
-        for(;n<this.markers.length;n++)this.markers[n].hidden=true;
+        for(;n<this.markers.length;n++)if(!this.markers[n].hidden)this.markers[n].hidden=true;
     }
     dispose(){
         this.drift?.dispose();
@@ -209,3 +235,4 @@ export class FlightSignals {
     }
 }
 const POINT=new Vector3();
+const SCREEN={};

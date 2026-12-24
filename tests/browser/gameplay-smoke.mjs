@@ -39,8 +39,28 @@ for(const [name,type,device] of profiles){
   });
   await page.evaluate(()=>__VOID_PRIVATEER__.startArena('open','3v3','veteran'));await stop();const arena=await simulate(15);console.log(name,'arena passed');await page.screenshot({path:`${out}/${name}-arena-combat.png`});assert(arena.rounds>0);
   await page.evaluate(()=>__VOID_PRIVATEER__.startArenaRun(false));await stop();
-  await page.evaluate(()=>{const r=__VOID_PRIVATEER__.getRuntime();r.arenaRunAction('hull','wayfarer');for(let pick=0;pick<2;pick++){const offers=r.save.arenaRun.offers;r.arenaRunAction('reward',offers.find(x=>x!=='repair')??offers[0]);r.arenaRunAction('accept');}});
-  const run=await simulate(12);console.log(name,'arena run passed');await page.screenshot({path:`${out}/${name}-arena-run.png`});
+  await page.locator('[data-run-action="hull"][data-run-value="speedster"]').click();
+  for(let pick=0;pick<2;pick++){
+   const cards=page.locator('#arena-panel [data-run-action="reward"]');
+   const first=await cards.first().elementHandle();
+   await cards.first().click();
+   await cards.nth(1).click();
+   assert.ok(await first.evaluate(el=>el.isConnected&&el.getAttribute('aria-pressed')==='false'),'switching cards keeps the original DOM');
+   assert.equal(await cards.nth(1).getAttribute('aria-pressed'),'true');
+   await page.locator('[data-run-action="accept"]').click();
+  }
+  await page.evaluate(async()=>{
+   const r=__VOID_PRIVATEER__.getRuntime();
+   await r.arenaWavePreparation;
+   r.save.world.economyClock=44.99;
+  });
+  const run=await simulate(12);
+  assert.ok(run.ships>0);
+  assert.deepEqual(await page.evaluate(()=>{
+   const {world}=__VOID_PRIVATEER__.getRuntime().save;
+   return [world.economyClock,world.offers,world.market];
+  }),[44.99,{},{}]);
+  console.log(name,'arena run passed');await page.screenshot({path:`${out}/${name}-arena-run.png`});
   await page.evaluate(()=>__VOID_PRIVATEER__.startObserver('shardbelt'));await stop();
   await page.evaluate(()=>{const r=__VOID_PRIVATEER__.getRuntime();r.observerSelectShip('lancer');r.observerPreset('3v3');r.observerStartBattle();});
   const spectator=await simulate(18);console.log(name,'spectator passed');await page.screenshot({path:`${out}/${name}-spectator.png`});assert(spectator.rounds>0);

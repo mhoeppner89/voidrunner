@@ -37,7 +37,7 @@ try {
             const row=await page.evaluate(async({variant,livery,mode})=>{
                 const T=await import('three');
                 const {SpaceRenderer,GLB_SHIP_CONFIG,npcShipScaleForVariant}=await import('/src/game/render.js');
-                const {buildGlbScene}=await import('/src/game/glbLoader.js');
+                const {loadGlb}=await import('/src/game/glbLoader.js');
                 const {ShipWreckFactory,wreckLayoutKey}=await import('/src/game/shipWreckFx.js');
                 const {wreckLayouts}=await import('/src/game/wreckLayouts.js');
                 const {spawnCover,advanceCover}=await import('/src/game/wreckCover.js');
@@ -51,7 +51,7 @@ try {
                 const sun=new T.DirectionalLight(0xffe6d0,3.8);sun.position.set(1,2,2);
                 scene.add(sun,new T.AmbientLight(0xeefaee,2));
                 const r=Object.assign(Object.create(SpaceRenderer.prototype),{qualityMode:'high',scene,camera,
-                    effects:[],shipMeshes:new Map(),radialTexture:()=>null,wreckLayouts,ensureGlbShipModel(){},
+                    effects:[],shipMeshes:new Map(),wreckLayouts,ensureGlbShipModel(){},
                     wreckFactory:{schedule(){}},createDronePorts:()=>new T.Group()});
                 const cfg=GLB_SHIP_CONFIG[variant],actor={id:'review-death',variant,livery,role:'trader',faction:'concord',
                     position:[0,0,0],rotation:[0,0,0,1],velocity:[0,0,0],capitalClass:variant==='concord-carrier'?'carrier':undefined};
@@ -76,8 +76,9 @@ try {
                         require(!model.prepareCombatWreck,'fighter still waiting after preparation');
                     }
                 }else{
-                    const response=await fetch('/'+(cfg.path??'assets/models/ships/'+cfg.file));
-                    model=r.prepareGlbShip(await buildGlbScene(await response.arrayBuffer()),cfg,variant);
+                    // Use the same authored contact shadows as the streamed hull.
+                    // Only the wreck preparation state should vary between cases.
+                    model=r.prepareGlbShip(await loadGlb(cfg.path??'assets/models/ships/'+cfg.file),cfg,variant);
                 }
                 const source=r.createGlbShipMesh(actor,model,cfg,variant);
                 const twin=mode==='partial'?r.createGlbShipMesh(actor,model,cfg,variant):undefined;
@@ -195,7 +196,8 @@ try {
                             if(!key.endsWith(suffix))continue;
                             const uniforms=keys(copy);
                             require([...shipPaint].some(src=>src.name===copy.name&&key===src.customProgramCacheKey()+suffix
-                                &&src.emissive.equals(copy.emissive)&&src.emissiveIntensity===copy.emissiveIntensity
+                                // Wrecks keep the paint but power down the lamps.
+                                &&src.emissive.equals(copy.emissive)&&Math.min(src.emissiveIntensity,.46)===copy.emissiveIntensity
                                 &&Object.keys(src).every(k=>!src[k]?.isTexture||src[k]===copy[k])
                                 &&keys(src).length===uniforms.length&&uniforms.every(([k,u])=>{
                                     const v=gl.properties.get(src).uniforms?.[k]?.value;

@@ -2,7 +2,8 @@ import { watchSave, saveFailed } from './game/saveStatus.js';
 import { PROBE_LANGUAGE_KEY } from './game/storageKeys.js';
 import {fetchModelBytes} from './game/modelDelivery.js';
 import { normalizeControllerBindings } from './game/controllerBindings.js';
-import {newArenaRun,readArenaRun,writeArenaRun,arenaRecord} from './game/arenaRun.js';
+import {arenaSite} from './game/arenaSites.js';
+import {RUN_WAVES,newArenaRun,readArenaRun,writeArenaRun,arenaRecord} from './game/arenaRun.js';
 import { AudioManager } from './game/audio.js';
 import { TURRET_TEST_MODE, DRONE_TEST_MODE, LANDING_PREVIEW_ID, createNewSave, aimAssistMode, defaultSettings, loadGame, loadSettingsPreferences, saveGame, saveSettingsPreferences } from './game/save.js';
 import { DOCK_LOCATION_IDS, LOCATIONS, SHIPS } from './game/data.js';
@@ -285,7 +286,11 @@ const beginSession = (mode, arena, tutorial = true, playtest) => {
         ]);
         const gameModule = await loadGameSession();
         const {prepareAsteroidTerrain, approachingAsteroidTerrain, SHARDBELT_COLLISION_WARMUP} = await import('./game/asteroidTerrain.js');
-        if (arena || approachingAsteroidTerrain(save.player.systemId, save.player.position))
+        // The run stages at its authored site, not at the career spawn.
+        // Later Shardbelt rounds start the terrain job in the prior ready room.
+        const needsBelt = arena?.run ? arenaSite(RUN_WAVES[save.arenaRun.wave].site).instanceId === 'shardbelt'
+            : arena || approachingAsteroidTerrain(save.player.systemId, save.player.position);
+        if (needsBelt)
             await prepareAsteroidTerrain(8, Boolean(arena) || approachingAsteroidTerrain(save.player.systemId,save.player.position,undefined,SHARDBELT_COLLISION_WARMUP));
         const {prepareAzureRingImage,preparePlanetSurfaceTextures} = await import('./game/render.js');
         if (save.player.systemId === LOCATIONS.azure.systemId) prepareAzureRingImage();

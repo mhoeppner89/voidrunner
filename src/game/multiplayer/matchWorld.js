@@ -55,6 +55,9 @@ export class MatchWorld {
         this.normal = new Vector3();
         this.contact = {};
         this.events = [];
+        this._stepActions = new Map();
+        this._stepActors = [];
+        this._liveActors = [];
         this.spawnRandom = seededRandom(`${match.seed}:${match.round}:${match.settings.siteId}`);
         this.lastSpawn = new Map();
         this.lastDeath = new Map();
@@ -250,14 +253,21 @@ export class MatchWorld {
         if (this.botRespawns.size) this.relaunchBots(time);
         // The spawn point reserves space during deployment. Its pilot only
         // joins the targeting, hit tests and movement once the jump ends.
-        const actors = this.actors().filter(actor => this.tick > actor.deployUntilTick);
+        const actors = this._stepActors;
+        actors.length = 0;
+        for (const pilot of this.match.players.values()) {
+            const actor = pilot.alive && pilot.actor;
+            if (actor && this.tick > actor.deployUntilTick) actors.push(actor);
+        }
         if (this.bots.size) {
             this.botEnvironment.ships = actors;
             if (this.site.instanceId) advanceFieldRoadmap(this.session, 2);
             advanceCoverSearches(this.botEnvironment);
         }
-        const actions = new Map();
-        for (const actor of actors) {
+        const actions = this._stepActions;
+        actions.clear();
+        for (let i = 0; i < actors.length; i++) {
+            const actor = actors[i];
             const input = this.inputs.get(actor.id);
             if (!input) continue;
             const command = this.bots.get(actor.id)?.actions(this.botEnvironment, time, MATCH_STEP) ?? takePilotActions(input, this.tick);
@@ -268,7 +278,12 @@ export class MatchWorld {
         }
         this.resolveShipContacts(actors, time);
         stepReceivers(this,actors,actions,time,MATCH_STEP);
-        const events = stepMatchCombat(this.combat, actors.filter(actor => actor.hull > 0), actions, time, MATCH_STEP);
+        const liveActors = this._liveActors;
+        liveActors.length = 0;
+        for (let i = 0; i < actors.length; i++) {
+            if (actors[i].hull > 0) liveActors.push(actors[i]);
+        }
+        const events = stepMatchCombat(this.combat, liveActors, actions, time, MATCH_STEP);
         for (const event of events) {
             shotEmission(this,event);
             const bot = event.type === 'hit' && this.bots.get(event.targetId)?.actor;

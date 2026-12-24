@@ -222,12 +222,12 @@ export const createNewSave = (seed = (Date.now() ^ Math.floor(Math.random() * 0x
             economyClock: 0,
             encounterClock: 0,
             goldHeatUntil: 0,
-            market: createInitialMarket(seed),
+            market: options.arenaRun ? {} : createInitialMarket(seed),
             marketEvents: createMarketEvents(seed),
             // Sparse learned-price ledger. Ports are added by recordMarketVisit
             // only when the player has actually visited them.
             marketIntel: {},
-            offers: Object.fromEntries(MISSION_LOCATION_IDS.map((locationId) => [locationId, []])),
+            offers: options.arenaRun ? {} : Object.fromEntries(MISSION_LOCATION_IDS.map((locationId) => [locationId, []])),
             plannedSystemId: null,
             plannedDestinationId: null,
             pendingJump: null,
@@ -293,7 +293,7 @@ export const createNewSave = (seed = (Date.now() ^ Math.floor(Math.random() * 0x
     normalizeLauncherMagazines(save.player, { fill: true });
     if (options.tutorial === true)
         startTutorialCampaign(save, save.world.time);
-    refreshMissionOffers(save, true);
+    if (!options.arenaRun) refreshMissionOffers(save, true);
     return save;
 };
 const storageAvailable = () => {
@@ -749,8 +749,11 @@ function migrateSharedMagazines(player, run) {
         state.missiles = Object.values(next).reduce((total,mag) => total + mag.rounds,0);
     }
 }
-export const hydrateSave = (candidate) => {
+export const hydrateSave = (candidate, {arenaRun = false} = {}) => {
     candidate = candidate && typeof candidate === 'object' && !Array.isArray(candidate) ? candidate : {};
+    // Older Arena checkpoints included every career board and market. Drop
+    // them before cloning. The actual draft is stored in arenaRun.offers.
+    if (arenaRun) candidate = {...candidate, world: {...candidate.world, market: {}, offers: {}}};
     const parsedVersion = Number(candidate.version ?? 1);
     const sourceVersion = Number.isFinite(parsedVersion) ? parsedVersion : 1;
     // Copy the input: hydration must never mutate an imported save.
@@ -786,7 +789,7 @@ export const hydrateSave = (candidate) => {
             if (unit.payload) unit.payload.unitMass = 1;
         }
     }
-    const fallback = createNewSave(candidate.world?.seed);
+    const fallback = createNewSave(candidate.world?.seed, {arenaRun});
     const save = {
         ...fallback,
         ...candidate,
@@ -1148,16 +1151,20 @@ export const hydrateSave = (candidate) => {
     // Re-derive market prices from the current base prices on load, so a
     // balance pass (e.g. ore/salvage revaluation) lands immediately instead of
     // waiting for the next 45s economy tick.
-    restoreMarketEvents(save.world, candidate.world?.marketEvents);
-    refreshAllPrices(save.world.market, save.world.seed, save.world.economyClock, save.world);
+    if (!arenaRun) {
+        restoreMarketEvents(save.world, candidate.world?.marketEvents);
+        refreshAllPrices(save.world.market, save.world.seed, save.world.economyClock, save.world);
+    }
     // Authored local contracts were added after procedural boards already
     // existed in many careers. Reconcile their single story slot on every
     // load so an upgraded save sees the next stage immediately instead of
     // waiting for the board's timed refresh.
     if(save.story.ch1.paulDead)retirePaulContracts(save);
-    save.world.localContractOffersDirty = true;
-    refreshMissionOffers(save);
-    if (legacyGuilds && Object.keys(save.player.guildMembers).length) addMemberOffers(save);
+    if (!arenaRun) {
+        save.world.localContractOffersDirty = true;
+        refreshMissionOffers(save);
+        if (legacyGuilds && Object.keys(save.player.guildMembers).length) addMemberOffers(save);
+    }
     if ((candidate.version ?? 0) < 13) {
         let refund = 0;
         for (const [id, [cap, cost]] of Object.entries(LEGACY_GUN_AMMO)) {

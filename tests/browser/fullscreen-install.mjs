@@ -101,6 +101,7 @@ try {
         if (A) A.prototype.resume = async function () { await this.suspend(); };
         if (profile === 'standalone') {
             prop(navigator, 'standalone', true);
+            prop(navigator, 'platform', 'iPhone');
             prop(navigator, 'canShare', ({files}) => files.length === 1);
             prop(navigator, 'share', async ({files}) => { window.sharedCareer = files[0]; });
         }
@@ -136,6 +137,7 @@ try {
         await page.setViewportSize({width:667,height:375});
     }
     await newTitle();
+    assert.equal(await page.locator('html').evaluate(root => root.classList.contains('iphone-standalone')), profile === 'standalone');
     assert.equal(await visible('install-help', title), profile === 'iphone');
     assert.equal(await visible('load-career', title), profile === 'standalone');
     assert.equal(await visible('toggle-fullscreen', title), !['standalone','native'].includes(profile));
@@ -284,13 +286,21 @@ try {
             await page.waitForFunction(() => window.__VOID_PRIVATEER__?.getRuntime()?.flightPrepared, null, {timeout:120000});
             await page.evaluate(() => __VOID_PRIVATEER__.getRuntime().launch());
             await page.waitForFunction(() => __VOID_PRIVATEER__.getRuntime()?.ui.cockpitArtwork.layout);
-            for (const [width,height,side,bottom] of [[667,375,0,0],[896,414,44,21],[812,375,44,21]]) {
+            for (const [width,height,side,bottom] of [[667,375,0,0],[896,414,48,21],[812,375,44,21]]) {
                 await page.setViewportSize({width,height});
                 await page.evaluate(({side,bottom}) => {
                     for (const [name,n] of Object.entries({left:side,right:side,bottom}))
                         document.documentElement.style.setProperty('--fixture-'+name,n+'px');
                     __VOID_PRIVATEER__.getRuntime().ui.cockpitArtwork.invalidate();
                 }, {side,bottom});
+                // Allow the renderer's resize callback to update the canvas.
+                await page.waitForFunction(() => {
+                    const shell = document.querySelector('#game-shell');
+                    return shell.contains(document.elementFromPoint(innerWidth / 2, innerHeight - 1))
+                        && ['#game-shell', '#viewport', '#space-canvas'].every(selector =>
+                            document.querySelector(selector).getBoundingClientRect().bottom >= innerHeight);
+                }, null, {timeout: 5000});
+                if (width === 896) await page.screenshot({path:`${out}/flight-896x414.png`, scale:'css'});
                 await fit('.pause-button, .touch-boost-right, .touch-fire, .touch-missile, [data-touch-throttle]', {left:side,right:side,bottom});
                 // The painted stick stays on its socket; its central steering area
                 // remains clear of the cutout on either side.

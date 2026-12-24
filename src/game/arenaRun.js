@@ -231,7 +231,7 @@ export const HULL_STAGES=Object.freeze(Object.fromEntries(
 export const HULL_STAGE_WAVES=Object.freeze(Object.keys(HULL_STAGES).map(Number));
 export const DECISION_WAVES=Object.freeze(Object.keys(DECISION_STAGES).map(Number).sort((a,b)=>a-b));
 export function newArenaRun(hard=false,seed=Date.now()) {
- const save=createNewSave(seed,{tutorial:false});save.arena={run:true};normalizeEquipmentInventory(save.player,{disabled:true});save.player.credits=0;save.player.cargo={};save.player.throttle=.35;
+ const save=createNewSave(seed,{arenaRun:true});save.arena={run:true};normalizeEquipmentInventory(save.player,{disabled:true});save.player.credits=0;save.player.cargo={};save.player.throttle=.35;
  for(const key of LOADOUT_KEYS){save.player.outfitting.loadouts[save.player.shipId][key].fill(null);save.player.outfitting.factory[save.player.shipId][key].fill(false);}
  save.player.equipment=[];save.player.weaponId=null;save.player.launcherMagazines={};save.player.missiles=0;
  clearRunMiningDrones(save.player);
@@ -255,7 +255,7 @@ export function readArenaRun(){try{
  if(![1,2,3].includes(r?.version)||!['prepare','combat','won','lost'].includes(r.phase)||!Number.isInteger(r.wave)||r.wave<0||r.wave>=totals[r.version])return null;
  if(r.checkpoint?.shipId&&!isFlyableHull(r.checkpoint.shipId))return null;
  registerInventoryDefinitions({items:r.rewardRecords});
- const save=hydrateSave(raw);
+ const save=hydrateSave(raw,{arenaRun:true});
  r=save.arenaRun;delete r.nextEnemy;delete r.warned;delete r.entry;save.arena={run:true};normalizeEquipmentInventory(save.player,{disabled:true});
  // Finished short runs stay finished with their old totals; an active one moves
  // into the current five-act run at the same fraction of the way through.
@@ -371,45 +371,63 @@ function enoughRunEquipment(save,id,owned){
 // build: a better grade than what it replaces, an empty bay filled, or
 // relief for what the fit lacks. Below 1 it is a downgrade.
 const FILLS_EMPTY_BAY=1.5;
-export function rewardFitScore(save,id,plan=runRewardPlan(save,id)){
+function rewardNeeds(p,fit){
+ const stats=getEffectiveShipStats(p);
+ let draw=0;
+ for(const gun of fit.guns){
+  const w=gun&&weaponForOutfit(gun);
+  if(w?.cooldown>0)draw+=(w.energyCost??0)/w.cooldown;
+ }
+ return {power:draw>stats.reactorOutput*1.5,defense:stats.shield<120,launcher:!fit.launchers.some(Boolean)};
+}
+export function rewardFitScore(save,id,plan=runRewardPlan(save,id),needs){
  if(!plan)return 0;
  if(['repair','rearm','resupply'].includes(id))return 1;
  const p=save.player,item=OUTFIT_ITEMS[id];if(!item)return 0;
  if(item.category==='drone')return plan.replaced.length?1.2:FILLS_EMPTY_BAY;
  const rating=equipmentRating(item),same=plan.replaced.filter(old=>OUTFIT_ITEMS[old]?.category===item.category).map(old=>equipmentRating(OUTFIT_ITEMS[old]));
  let score=!plan.replaced.length?FILLS_EMPTY_BAY:same.length?rating/Math.max(...same):1.05;
- const stats=getEffectiveShipStats(p),fit=loadoutFor(p);
- let draw=0;for(const gun of fit.guns){const w=gun&&weaponForOutfit(gun);if(w?.cooldown>0)draw+=(w.energyCost??0)/w.cooldown;}
- if(item.category==='power'&&draw>stats.reactorOutput*1.5)score*=1.3;
- if(item.category==='defense'&&stats.shield<120)score*=1.2;
- // A fit without missiles lacks a whole capability; offer one.
- if(item.category==='launcher'&&!fit.launchers.some(Boolean))score*=1.3;
+ needs??=rewardNeeds(p,loadoutFor(p));
+ if(item.category==='power'&&needs.power)score*=1.3;
+ if(item.category==='defense'&&needs.defense)score*=1.2;
+ if(item.category==='launcher'&&needs.launcher)score*=1.3;
  return score;
 }
 // The best few rewards of a pool, then a weighted draw among them so runs
 // still vary. Downgrades only appear when nothing better fits.
-function pickForFit(save,ids,rng){
- const scored=ids.map(id=>({id,score:rewardFitScore(save,id)})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score);
+function pickForFit(candidates,rng){
+ const scored=candidates.filter(x=>x.score>0).sort((a,b)=>b.score-a.score);
  const useful=scored.filter(x=>x.score>=1),pool=(useful.length?useful:scored).slice(0,3);
  if(!pool.length)return;
  let roll=rng()*pool.reduce((sum,x)=>sum+x.score,0);
  for(const x of pool)if((roll-=x.score)<=0)return x.id;
  return pool.at(-1).id;
 }
+export const OPENING_GUNS=Object.freeze(['pulse-cannon','beam-emitter','ripper']);
 export function runOffers(save){
  const r=save.arenaRun,p=save.player,fit=loadoutFor(p),owned=LOADOUT_KEYS.flatMap(k=>fit[k]).filter(Boolean);
- if(r.wave===0&&r.openingPicks===0)return ['pulse-cannon','beam-emitter','ripper'].filter(id=>runRewardPlan(save,id));
+ if(r.wave===0&&r.openingPicks===0)return OPENING_GUNS.filter(id=>runRewardPlan(save,id,fit));
  const rng=seededRandom(`${r.seed}:reward:${r.wave}:${p.shipId}`);
- const eligible=id=>runRewardPlan(save,id)&&!enoughRunEquipment(save,id,owned);
- const candidates=Object.fromEntries(Object.entries(rewardPools).map(([key,ids])=>[key,ids.filter(id=>r.wave===0 ? id!=='fire-control'&&id!=='countermeasures' : r.wave>=(rewardWave[id]??1)).map(id=>runRewardItem(save,id)).filter(eligible).map(id=>({id,sort:rng()})).sort((a,b)=>a.sort-b.sort).map(x=>x.id)]));
+ // One immutable fit per draw. Keep the original pool order and consume one
+ // random value per eligible item, including those used to fill a short draw.
+ const needs=rewardNeeds(p,fit),candidates={};
+ for(const [key,ids] of Object.entries(rewardPools)){
+  const pool=candidates[key]=[];
+  for(const base of ids){
+   if(r.wave===0 ? base==='fire-control'||base==='countermeasures' : r.wave<(rewardWave[base]??1))continue;
+   const id=runRewardItem(save,base),plan=runRewardPlan(save,id,fit);
+   if(plan&&!enoughRunEquipment(save,id,owned))pool.push({id,score:rewardFitScore(save,id,plan,needs),sort:rng()});
+  }
+  pool.sort((a,b)=>a.sort-b.sort);
+ }
  const offers=[];
  // Offer a fitted counter to the frigate. Stored copies do not block the offer.
  if(r.wave===RUN_WAVES.length-1){
   const counters=['torpedo-launcher','mortar'];
-  if(!owned.some(id=>counters.includes(equipmentBaseId(id)))){const counter=counters.map(id=>runRewardItem(save,id)).find(id=>runRewardPlan(save,id));if(counter)offers.push(counter);}
+  if(!owned.some(id=>counters.includes(equipmentBaseId(id)))){const counter=counters.map(id=>runRewardItem(save,id)).find(id=>runRewardPlan(save,id,fit));if(counter)offers.push(counter);}
  }
- for(const key of ['offense','survival','handling']){if(key==='offense'&&offers.length)continue;const id=pickForFit(save,candidates[key].filter(id=>!offers.includes(id)),rng);if(id)offers.push(id);}
- while(offers.length<3){const id=pickForFit(save,Object.values(candidates).flat().filter(id=>!offers.includes(id)),rng);if(!id)break;offers.push(id);}
+ for(const key of ['offense','survival','handling']){if(key==='offense'&&offers.length)continue;const id=pickForFit(candidates[key].filter(card=>!offers.includes(card.id)),rng);if(id)offers.push(id);}
+ while(offers.length<3){const id=pickForFit(Object.values(candidates).flat().filter(card=>!offers.includes(card.id)),rng);if(!id)break;offers.push(id);}
  // Draws hold equipment only (owner): Skip draw always repairs half the hull,
  // reloads every launcher and raises the next rarity, so the old repair and
  // reload services would only take a slot. A hull that owns every upgrade it
@@ -438,18 +456,18 @@ export function recoverRun(save,extra=false){const p=save.player,stats=getEffect
  if(extra)fillLauncherMagazines(p);else {for(const entry of normalizeLauncherMagazines(p))if(entry.rounds<entry.capacity)p.launcherMagazines[entry.mount.id].rounds++;normalizeLauncherMagazines(p);}
 }
 // A reward is a complete, mount-checked replacement plan, not a loose gun.
-export function runRewardPlan(save,id){
+export function runRewardPlan(save,id,currentFit){
  if(['repair','rearm','resupply'].includes(id))return {id,count:1,changes:[],replaced:[]};
  const p=save.player,item=OUTFIT_ITEMS[id],spec=HULL_HARDPOINTS[p.shipId];if(!item||equipmentBaseId(id)==='ion-blaster'&&spec.guns.length<2)return null;
  if(item.category==='drone'){
   // A combat drone takes an empty bay first, else one flying another role.
-  const bays=loadoutFor(p).droneBays??[],typeOf=bay=>p.droneFleet?.unitsById?.[bay.unitIds?.[0]]?.type;
+  const bays=(currentFit??loadoutFor(p)).droneBays??[],typeOf=bay=>p.droneFleet?.unitsById?.[bay.unitIds?.[0]]?.type;
   const index=[bays.findIndex(bay=>!typeOf(bay)),bays.findIndex(bay=>typeOf(bay)&&typeOf(bay)!==item.droneType)].find(i=>i>=0);
   if(index===undefined||!DRONE_TYPES[item.droneType])return null;
   const old=typeOf(bays[index]);
   return {id,count:1,changes:[{key:'droneBays',index,old:old?`${old}-drone`:null}],replaced:old?[`${old}-drone`]:[]};
  }
- const fit=loadoutFor(p),key=item.category==='gun'?'guns':item.category==='launcher'?'launchers':item.category==='turret'?'turrets':'utility';if(!key)return null;
+ const fit=currentFit??loadoutFor(p),key=item.category==='gun'?'guns':item.category==='launcher'?'launchers':item.category==='turret'?'turrets':'utility';if(!key)return null;
  let indices=spec[key].map((m,i)=>itemFitsMount(item,m)?i:-1).filter(i=>i>=0);
  if(!indices.length)return null;
  const free=indices.filter(i=>!fit[key][i]);
@@ -459,8 +477,9 @@ export function runRewardPlan(save,id){
   .sort((a,b)=>equipmentRating(OUTFIT_ITEMS[fit[key][a]])-equipmentRating(OUTFIT_ITEMS[fit[key][b]]))).slice(0,maxChanges);
  if(!indices.length)return null;
  const changes=indices.map(index=>({key,index,old:fit[key][index]}));
- for(const change of changes)fit[key][change.index]=id;
- if(!validateLoadout(p,p.shipId,fit).ok||!fit.guns.some(Boolean))return null;
+ const draft={...fit,[key]:fit[key].slice()};
+ for(const change of changes)draft[key][change.index]=id;
+ if(!validateLoadout(p,p.shipId,draft).ok||!draft.guns.some(Boolean))return null;
  return {id,count:['gun','launcher','turret'].includes(item.category)?2:changes.length,changes,replaced:changes.map(c=>c.old).filter(Boolean)};
 }
 export function chooseRunReward(save,id){

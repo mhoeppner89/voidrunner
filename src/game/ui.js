@@ -27,7 +27,7 @@ import {SHIP_PAINT_MASKS} from './shipPaintMaskCatalog.js';
 import {GUILD_SHIP_PREFERENCES,HOSTILE_REPUTATION,ALLIED_REPUTATION,factionStanding} from './factions.js';
 import { CanvasSizeCache } from './canvasSizeCache.js';
 import {cockpitDamageMarkup,CANOPY_APERTURES} from './cockpitDamage.js';
-import {RUN_EQUIPMENT_RARITY,RUN_WAVES,HULL_STAGES,DECISION_STAGES,isPendingDecision,waveAct,readArenaRun,arenaRecord,runScore,runRewardPlan,runHullOffers,runWingmanOffers,WING_ORDERS,WING_ORDER_LABEL,WING_ORDER_SHORT,normalizeWingOrder,wingmanOrder} from './arenaRun.js';
+import {RUN_EQUIPMENT_RARITY,RUN_WAVES,OPENING_GUNS,HULL_STAGES,DECISION_STAGES,isPendingDecision,waveAct,readArenaRun,arenaRecord,runScore,runRewardPlan,runHullOffers,runWingmanOffers,WING_ORDERS,WING_ORDER_LABEL,WING_ORDER_SHORT,normalizeWingOrder,wingmanOrder} from './arenaRun.js';
 import {MAX_RUN_WINGMEN,PLAYER_FLYABLE_HULLS} from './shipPool.js';
 import { dealerOpen, dealerPrice, COMMODITIES, CONCORD_CAPITAL_CLASSES, DOCK_LOCATION_IDS, EQUIPMENT, FACTION_NAMES, GUILD_NAMES, GUILD_RANK_NAMES, guildStanding, dockArtId, LOCATIONS, SHIPS, SYSTEM_MAP_EXTENT, commodityIds, displaySpeed, navLocationIdsForSystem, routeDistanceBetween, ROUTE_DISTANCE_SCALE } from './data.js';
 import { GALAXY_SECTORS, JUMP_ROUTES, SYSTEMS, planRoute, routeAvailable } from './galaxy.js';
@@ -1310,7 +1310,7 @@ const radarWarpFraction = (fraction, combat, scan, scanDisplay = 0.7, combatDisp
     return scanDisplay + (fraction - scan) * ((1 - scanDisplay) / (1 - scan));
 };
 
-const GAME_VERSION = '0.8.2uw';
+const GAME_VERSION = '0.8.2ux';
 const shipRoleLabel = role => ({allrounder:'All-rounder',industrial:'Industrial freighter',interceptor:'Interceptor',fighter:'Fighter',bomber:'Bomber',transport:'Transport'}[role] ?? role);
 // Local art review flags. `dev-dock` opens any concourse directly and
 // `dev-ship` selects the initial hull, so visual checks do not require a
@@ -6597,7 +6597,7 @@ export class GameUI {
             layer.insertAdjacentHTML('beforeend','<i></i>');
         for(let i=0;i<layer.children.length;i++){
             const element=layer.children[i],m=markers[i];
-            element.hidden=!m;
+            if(element.hidden===Boolean(m))element.hidden=!m;
             if(!m)continue;
             element.classList.toggle('edge',m.angle!=null);
             element.style.transform=`translate(${Math.round(m.x)}px,${Math.round(m.y)}px)`;
@@ -8741,10 +8741,29 @@ export class GameUI {
         }
         if(previousCount!==rail.children.length){this.scheduleCommsFit();this.cockpitArtwork?.invalidate();}
     }
+    selectArenaReward(value) {
+        const panel = this.root.querySelector('#arena-panel');
+        const cards = panel?.querySelectorAll?.('[data-run-action="reward"]');
+        if (!cards || !Array.from(cards).some(card => card.dataset.runValue === value)) return false;
+        for (const card of cards) {
+            const selected = card.dataset.runValue === value;
+            card.classList.toggle('is-selected', selected);
+            card.setAttribute('aria-pressed', String(selected));
+        }
+        for (const button of panel.querySelectorAll('[data-run-action="accept"], [data-run-action="equip"]'))
+            button.disabled = false;
+        return true;
+    }
     showArenaRun(save) {
         // Markup lives in arenaRunView.js; the click handler reads its data-run-* attributes.
         const panel=this.root.querySelector('#arena-panel');
         panel.innerHTML=renderArenaRun(this,save);
+        // All three starters lead to the same gun art. Decode just those
+        // small plates while the pilot is still looking at the hulls.
+        const run=save.arenaRun;
+        if (this.warmImageSlots && run.wave===0 && run.openingPicks===0 && !run.hullChosen && navigator.onLine!==false)
+            void this.preloadImageSet('arena-guns', OPENING_GUNS.map(id=>`./art/dock/equipment/${id}-1.webp`));
+        else if (this.warmImageSlots?.has('arena-guns')) this.clearWarmImageSlot('arena-guns');
         panel.classList.remove('is-hidden');this.updateOrientationNotice();
     }
 
@@ -8778,6 +8797,7 @@ export class GameUI {
         this.updateOrientationNotice();
     }
     hideArena() {
+        if (this.warmImageSlots?.has('arena-guns')) this.clearWarmImageSlot('arena-guns');
         this.root.querySelector('#arena-panel')?.classList.add('is-hidden');
         this.updateOrientationNotice();
     }

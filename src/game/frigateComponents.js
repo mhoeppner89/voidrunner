@@ -31,12 +31,44 @@ function scars(root,w,d,y){
  }
  root.userData.scars=g;
 }
+// The panels stay separate for damage, geometry checks and wrecks. In flight
+// one joined mesh per finish draws them. Only the joined mesh is on the camera
+// and picking layer.
+function joinPanels(root,key){
+ const finishes=new Map();
+ for(const panel of root.children){
+  if(!panel.isMesh)continue;
+  panel.updateMatrix();
+  if(!finishes.has(panel.material))finishes.set(panel.material,[]);
+  finishes.get(panel.material).push(panel);
+ }
+ for(const [material,panels] of finishes){
+  const joined=new THREE.Mesh(geom(`joined-${key}-${material.color.getHex()}`,()=>{
+   const position=[],normal=[],p=new THREE.Vector3(),turn=new THREE.Matrix3();
+   for(const {geometry,matrix} of panels){
+    const points=geometry.attributes.position,normals=geometry.attributes.normal,index=geometry.index;
+    turn.getNormalMatrix(matrix);
+    for(let i=0,n=index?.count??points.count;i<n;i++){
+     const v=index?index.getX(i):i;
+     position.push(...p.fromBufferAttribute(points,v).applyMatrix4(matrix));
+     normal.push(...p.fromBufferAttribute(normals,v).applyMatrix3(turn).normalize());
+    }
+   }
+   const geometry=new THREE.BufferGeometry();
+   geometry.setAttribute('position',new THREE.Float32BufferAttribute(position,3));
+   geometry.setAttribute('normal',new THREE.Float32BufferAttribute(normal,3));
+   return geometry;
+  }),material);
+  joined.name='joined-panels';joined.userData.joinedPanels=true;root.add(joined);
+  for(const panel of panels)panel.layers.disableAll();
+ }
+}
 function generator(){
  const r=new THREE.Group();plate(r,8,12,-.65,1.2,'steel');plate(r,7.2,10.8,1.2,4.8,'navy');plate(r,6.5,10,4.8,5.4,'armor');
  for(const x of [-2.75,2.75])box(r,.32,4.9,10.2,'gold',x,2.8,0);
  for(const z of [-3,0,3]){box(r,4,.28,.55,'dark',0,5.56,z);box(r,3.5,.3,.22,'cyan',0,5.58,z);}
 
- scars(r,6.5,10,5.6);return r;
+ scars(r,6.5,10,5.6);joinPanels(r,'generator');return r;
 }
 function torpedo(){
  const r=new THREE.Group();
@@ -51,7 +83,7 @@ function torpedo(){
   const bottom=mesh(r,geom('cell-floor',()=>new THREE.CircleGeometry(l.cellInner,6)),'dark',x,l.capHeight+.02,z);bottom.name='launch-cell-floor';bottom.rotation.x=-Math.PI/2;
  }
  for(const x of [-l.width/2+.13,l.width/2-.13]){box(r,.12,.15,10,'gold',x,1.7,0);box(r,.14,.6,2.5,'steel',x,1,0);}
- box(r,3.4,.05,.3,'cyan',0,l.capHeight+.03,0);scars(r,10,14,l.capHeight+.035);return r;
+ box(r,3.4,.05,.3,'cyan',0,l.capHeight+.03,0);scars(r,10,14,l.capHeight+.035);joinPanels(r,'torpedo');return r;
 }
 function engine(radius){
  const r=new THREE.Group();
@@ -72,6 +104,8 @@ export function createFrigateSystems(ownerId){
   part.userData.targetKind='ship';part.userData.targetId=ownerId;part.userData.targetMount=i;
   root.add(part);root.userData.components.set(i,part);
  }
+ // Fittings never move against their hull.
+ root.traverse(o=>{o.updateMatrix();o.matrixAutoUpdate=false;});
  return root;
 }
 export function setFrigateComponentDamage(root,health,maxHealth){

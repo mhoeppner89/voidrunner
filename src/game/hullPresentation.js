@@ -3,6 +3,9 @@
 import {MathUtils} from 'three';
 
 const paintDefaults = new WeakMap();
+const fadeSources = new WeakMap();
+// The shared finish behind a hull's private fading copy.
+export const sharedPaint = material => fadeSources.get(material) ?? material;
 
 // A wreck owns its material. Coverage on the living hull is transient.
 export function restoreAuthoredCoverage(copy, source) {
@@ -54,6 +57,7 @@ export function setCoverage(root, value, soft = false) {
                 copy.userData.shared = false;
                 copy.userData.borrowedTextures = true;
                 owned.set(material,copy);
+                fadeSources.set(copy,material);
             }
             return copy;
         };

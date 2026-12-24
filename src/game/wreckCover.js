@@ -28,16 +28,16 @@ export function fractureBounds(variant,scale){
 function* buildSections(variant,collisionVariant,scale,key,warm=false){
     const hull=SHIP_COLLIDERS[collisionVariant],bounds=fractureBounds(variant,scale);
     const vertices=[],tris=[],v=hull.meshVerts,idx=hull.meshIndices;
-    const n=[0,1,0],uv=[0,0],c=[1,1,1];
+    // Collision cuts share the visible hull planes and winding, but only need positions.
     for(let i=0;i<v.length;i+=3){
-        vertices.push({p:[v[i]*scale,v[i+1]*scale,v[i+2]*scale],n,uv,c});
+        vertices.push({p:[v[i]*scale,v[i+1]*scale,v[i+2]*scale]});
         if(i%1536===1533)yield;
     }
     for(let i=0;i<idx.length;i+=3){
         tris.push({v:[vertices[idx[i]],vertices[idx[i+1]],vertices[idx[i+2]]],mat:0});
         if(i%1536===1533)yield;
     }
-    const leaves=yield* fractureLeaves(tris,bounds,variant);
+    const leaves=yield* fractureLeaves(tris,bounds,variant,true);
     const shapes=[];
     for(const {tris,key} of leaves){
         const box=new T.Box3(),unique=new Map(),coords=[],indices=[];

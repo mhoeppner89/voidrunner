@@ -1,10 +1,13 @@
 import {stabilizeMaterialNormals} from './materialNormals.js';
 import * as THREE from 'three';
+import {sharedPaint} from './hullPresentation.js';
 import {TURRET_MODEL_DATA} from './turretModelData.js';
 // Blender-authored meshes shared across instances; each instance owns only pivots.
 const templates = new Map();
 const frigateMaterials=new WeakMap();
 const unpaintedTurrets=new WeakMap();
+// One mesh per pivot after a stock gun takes the hull atlas.
+const paintedTurrets=new WeakMap();
 const atlasGeometries=new Map();
 // Each face uses a 56px panel inside the hull's existing 64px atlas tiles.
 function armorUV(part,kind,index,geometry){
@@ -49,7 +52,11 @@ export function paintFrigateTurret(root,hullMaterial,tint=hullMaterial?.color){
         }
         delete root.userData.visualParts;
         unpaintedTurrets.delete(root);
+        paintedTurrets.set(root, {kind: unpainted.kind, meshes: Array.from(unpainted.parts.values(), meshes => meshes[0]),
+            support: root.children.find(child => child.userData.turretSeatConnector)});
     }
+    const painted = paintedTurrets.get(root);
+    if (painted) painted.finish = material;
     root.userData.armorAtlas=hullMaterial.map;root.userData.armorTint=material.color;delete root.userData.healthFraction;
 }
 function joinGeometries(parts) {
@@ -142,55 +149,113 @@ export function createTurretModel(kind, size, pedestal=0, footprintScale=1) {
     return root;
 }
 
+const hasRoom = mesh => mesh.count < mesh.instanceMatrix.count;
+const intactPaint = ({finish, meshes, support}) => meshes.every(mesh => sharedPaint(mesh.material) === finish) &&
+    (!support || sharedPaint(support.material) === finish);
+
 // A Blade flight can have sixty turrets. Keep the original articulated
-// meshes for picking, damage and wrecks. Only substitute intact stock parts
-// while drawing the flight camera. Painted, fading and overflow mounts use
-// their individual meshes.
+// meshes for picking, damage and wrecks. Only substitute intact stock or
+// atlas-painted parts while drawing the flight camera. Fading, custom-painted
+// and overflow mounts use their individual meshes.
 export class TurretBatches {
     constructor() {
         this.batches = new Map();
+        this.finishes = new Map();
+        this.atlases = new Set();
         this.hidden = [];
         this.relative = new THREE.Matrix4();
         this.group = new THREE.Group();
         this.group.name = 'Flight turret instances';
+    }
+    createBatch(parts) {
+        return parts.map(part => {
+            const mesh = new THREE.InstancedMesh(part.geometry, part.material, 80);
+            mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+            mesh.frustumCulled = false;
+            mesh.count = 0;
+            return mesh;
+        });
+    }
+    stockBatch(kind) {
+        let batch = this.batches.get(kind);
+        if (!batch) {
+            batch = this.createBatch(templates.get(kind));
+            this.group.add(...batch);
+            this.batches.set(kind, batch);
+        }
+        return batch;
+    }
+    paintedBatch(finish, kind, meshes) {
+        let entry = this.finishes.get(finish);
+        if (!entry) {
+            // A separate material keeps the individual meshes from switching
+            // program variants with the batch.
+            const material = finish.clone();
+            material.onBeforeCompile = finish.onBeforeCompile;
+            material.customProgramCacheKey = finish.customProgramCacheKey;
+            this.finishes.set(finish, entry = {material, batches: new Map()});
+        }
+        let batch = entry.batches.get(kind);
+        if (!batch) {
+            batch = this.createBatch(meshes.map(({geometry}) => ({geometry, material: entry.material})));
+            this.group.add(...batch);
+            entry.batches.set(kind, batch);
+        }
+        return batch;
+    }
+    // Instanced atlas paint needs its own program. Flight preparation links and
+    // draws these representatives under its cover, then admits the atlas. Guns
+    // on an atlas that was never prepared keep their individual meshes instead
+    // of compiling a program in a visible frame. A tint changes only a uniform.
+    representatives(roots) {
+        const meshes = [];
+        for (const root of roots) {
+            const painted = paintedTurrets.get(root);
+            if (!painted || !intactPaint(painted) || meshes.some(mesh => mesh.userData.atlas === painted.finish.map)) continue;
+            // The seat has no tangents and therefore a program of its own.
+            for (const geometry of [...painted.meshes.map(mesh => mesh.geometry), supportGeometry]) {
+                const mesh = new THREE.InstancedMesh(geometry, painted.finish, 1);
+                mesh.setMatrixAt(0, this.relative.identity());
+                mesh.userData.atlas = painted.finish.map;
+                meshes.push(mesh);
+            }
+        }
+        return meshes;
+    }
+    // Forget finishes from earlier battles so their hull maps can be released.
+    admit(meshes) {
+        this.atlases = new Set(meshes.map(mesh => mesh.userData.atlas));
+        for (const [finish, entry] of this.finishes) if (!this.atlases.has(finish.map)) this.releaseFinish(finish, entry);
+    }
+    releaseFinish(finish, {material, batches}) {
+        for (const batch of batches.values()) for (const mesh of batch) { mesh.removeFromParent(); mesh.dispose(); }
+        material.dispose();
+        this.finishes.delete(finish);
+    }
+    submit(mesh, part, eye, frustum) {
+        if (!frustum.intersectsObject(part)) return;
+        // Camera-relative translations retain precision far from the system
+        // origin when converted to Float32 instances.
+        const matrix = this.relative.copy(part.matrixWorld), e = matrix.elements;
+        e[12] -= eye.x; e[13] -= eye.y; e[14] -= eye.z;
+        mesh.setMatrixAt(mesh.count++, matrix);
     }
     draw(renderer, scene, camera, turrets, frustum) {
         const eye = camera.position;
         this.group.position.copy(eye);
         try {
             for (const root of turrets.values()) {
-                const stock = unpaintedTurrets.get(root);
-                if (!stock || !root.visible || root.userData.pedestal || root.userData.healthFraction === 0 ||
+                const stock = unpaintedTurrets.get(root), source = stock ?? paintedTurrets.get(root);
+                if (!source || !root.visible || (stock && root.userData.pedestal) || root.userData.healthFraction === 0 ||
                     root.userData.livery === 'custom' || (root.userData.coverage ?? 1) !== 1) continue;
-                let batch = this.batches.get(stock.kind);
-                if (!batch) {
-                    batch = templates.get(stock.kind).map(part => {
-                        const mesh = new THREE.InstancedMesh(part.geometry, part.material, 80);
-                        mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-                        mesh.frustumCulled = false;
-                        mesh.count = 0;
-                        this.group.add(mesh);
-                        return mesh;
-                    });
-                    this.batches.set(stock.kind, batch);
-                }
-                // The fleet paint pass also visits untextured stock guns.
-                // Only atlas replacements actually change their finish, and
-                // paintFrigateTurret removes those from unpaintedTurrets.
-                let full = false;
-                for (const mesh of batch) if (mesh.count === mesh.instanceMatrix.count) { full = true; break; }
-                if (full) continue;
+                // A fleet livery can replace the finish on single guns.
+                if (!stock && !(this.atlases.has(source.finish.map) && intactPaint(source))) continue;
+                const batch = stock ? this.stockBatch(stock.kind) : this.paintedBatch(source.finish, source.kind, source.meshes);
+                const seats = source.support && this.paintedBatch(source.finish, 'seat', [source.support]);
+                if (!batch.every(hasRoom) || (seats && !seats.every(hasRoom))) continue;
                 root.updateMatrixWorld();
-                for (let i = 0; i < batch.length; i++) {
-                    const part = stock.meshes[i];
-                    if (!frustum.intersectsObject(part)) continue;
-                    // Camera-relative translations retain precision far from
-                    // the system origin when converted to Float32 instances.
-                    const matrix = this.relative.copy(part.matrixWorld), e = matrix.elements;
-                    e[12] -= eye.x; e[13] -= eye.y; e[14] -= eye.z;
-                    const mesh = batch[i];
-                    mesh.setMatrixAt(mesh.count++, matrix);
-                }
+                for (let i = 0; i < batch.length; i++) this.submit(batch[i], source.meshes[i], eye, frustum);
+                if (seats) this.submit(seats[0], source.support, eye, frustum);
                 this.hidden.push(root);
                 root.visible = false;
             }
@@ -214,6 +279,8 @@ export class TurretBatches {
         }
     }
     dispose() {
+        for (const [finish, entry] of this.finishes) this.releaseFinish(finish, entry);
+        this.atlases.clear();
         for (const mesh of this.group.children) mesh.dispose();
     }
 }

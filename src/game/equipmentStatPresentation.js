@@ -119,8 +119,7 @@ export function previewOutfitting(player,changes,id){
 }
 
 const esc=value=>String(value??'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'})[c]);
-export function renderShipAfter(before, after, {heading='Ship after', career=false}={}) {
-    const format = new Intl.NumberFormat(getLanguage(), {maximumFractionDigits: 1});
+export function renderShipAfter(before, after, {heading='Ship after', career=false, format=new Intl.NumberFormat(getLanguage(), {maximumFractionDigits: 1})}={}) {
     const num = value => format.format(Number(value) || 0);
     const fields = career ? [...TOTAL_ROWS, ...CAREER_TOTAL_ROWS] : TOTAL_ROWS;
     const changed = fields.filter(([key]) => Math.abs((after[key] ?? 0) - (before[key] ?? 0)) > .05);

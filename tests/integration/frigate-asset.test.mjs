@@ -126,7 +126,7 @@ test('complete frigate equipment stays below ten thousand triangles and damage i
  const {FRIGATE_MOUNTS,FRIGATE_ENGINE_MOUNTS}=await import('../../src/game/frigateMounts.js');
  const {equipFrigate,damageFrigateMount,frigateMountPosition}=await import('../../src/game/capitalCombat.js');
  const systems=createFrigateSystems('test'),other=createFrigateSystems('other');let triangles=3821;
- const count=o=>o.traverse(m=>{if(m.isMesh)triangles+=(m.geometry.index?.count??m.geometry.attributes.position.count)/3;});count(systems);
+ const count=o=>o.traverse(m=>{if(m.isMesh&&!m.userData.joinedPanels)triangles+=(m.geometry.index?.count??m.geometry.attributes.position.count)/3;});count(systems);
  for(let i=0;i<8;i++)count(createTurretModel(i<4?'laser':'pdc',i<4?'M':'S'));
  assert.equal(triangles,9301);assert.ok(triangles<10000);assert.equal(systems.userData.components.size,6);
  const ship={capitalClass:'frigate',position:[0,0,0],rotation:[0,0,0,1],speed:18};equipFrigate(ship);
@@ -146,4 +146,31 @@ test('complete frigate equipment stays below ten thousand triangles and damage i
  equipFrigate(ship);updateFrigateSystems(systems,ship);assert.equal(ship.speed,18);assert.equal(ship.turnRate,.12);
  for(let i=0;i<3;i++)assert.equal(frigateEngineFraction(ship,i),1);
  assert.equal(frigateEngineFraction(ship,3),1,'extra placeholder flares stay lit while the GLB loads');
+});
+
+test('joined launcher and generator panels draw every separate face once with the same finish',async()=>{
+ const {createFrigateSystems,setFrigateComponentDamage}=await import('../../src/game/frigateComponents.js');
+ const systems=createFrigateSystems('joined'),camera=new THREE.PerspectiveCamera(),v=new THREE.Vector3(),turn=new THREE.Matrix3();
+ const faces=(meshes)=>meshes.flatMap(mesh=>{
+  mesh.updateMatrix();turn.getNormalMatrix(mesh.matrix);
+  const {position,normal}=mesh.geometry.attributes,index=mesh.geometry.index,out=[];
+  for(let i=0,n=index?.count??position.count;i<n;i+=3)out.push([0,1,2].map(j=>{
+   const k=index?index.getX(i+j):i+j;
+   return [...v.fromBufferAttribute(position,k).applyMatrix4(mesh.matrix),...v.fromBufferAttribute(normal,k).applyMatrix3(turn).normalize()].map(x=>(Math.round(x*1e3)/1e3+0).toFixed(3)).join();
+  }).join('|'));
+  return out;
+ }).sort();
+ for(const index of [9,10,11]){
+  const part=systems.userData.components.get(index),joined=part.children.filter(o=>o.userData.joinedPanels),panels=part.children.filter(o=>o.isMesh&&!o.userData.joinedPanels);
+  assert.equal(new Set(joined.map(o=>o.material)).size,joined.length);assert.ok(joined.length<=6&&panels.length>joined.length);
+  for(const mesh of joined){
+   assert.equal(mesh.layers.test(camera.layers),true);
+   assert.deepEqual(faces([mesh]),faces(panels.filter(o=>o.material===mesh.material)));
+  }
+  assert.ok(panels.every(o=>!o.layers.test(camera.layers)),'a panel is never drawn twice');
+  const healthy=joined.map(o=>o.material);
+  setFrigateComponentDamage(part,0,100);
+  assert.ok(joined.every((o,i)=>o.material!==healthy[i]&&o.material.emissiveIntensity===0),'destroyed panels char on screen');
+  setFrigateComponentDamage(part,100,100);assert.deepEqual(joined.map(o=>o.material),healthy);
+ }
 });

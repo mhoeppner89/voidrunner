@@ -223,7 +223,7 @@ test('cockpit images are preloaded on ship changes, not every HUD update', t => 
     flushFrames();
 });
 
-test('every player hull selects and warms its own approved full frame and shared pilot assets', async t => {
+test('every player hull selects and warms its approved full frame and shared pilot assets', async t => {
     const {readFile}=await import('node:fs/promises');
     const {SHIPS}=await import('../../src/game/data.js');
     const {getCockpitDefinition,paintedCockpitAssets}=await import('../../src/game/cockpitDefinitions.js');
@@ -241,10 +241,15 @@ test('every player hull selects and warms its own approved full frame and shared
         for(const asset of paintedCockpitAssets(id))assert.ok(preloaded.includes(asset),`${id} warms ${asset}`);
         assert.ok(!preloaded.some(url=>url.includes(`cockpit-${id}-sprite`)),`${id} does not warm a legacy plate`);
         const png=await readFile(new URL(definition.shell));assert.equal(png[25],6,`${id} retains transparent glass`);
-        frames.add(definition.shell);
+        // The TX-4S is the scout variant of the TX-4, with the same complete cockpit.
+        if (id === 'iris') assert.equal(definition, getCockpitDefinition('talon'));
+        else {
+            assert.ok(!frames.has(definition.shell), `${id} has a distinct full frame`);
+            frames.add(definition.shell);
+        }
         const count=kitCalls.length;for(let n=0;n<60;n++)ui.setCockpitShip(id);assert.equal(kitCalls.length,count,'steady HUD updates never reactivate the cockpit');
     }
-    assert.equal(frames.size,Object.keys(SHIPS).filter(id=>!SHIPS[id].npcOnly).length,'every hull has a distinct full frame');flushFrames();
+    flushFrames();
 });
 
 test('flight log groups identical consecutive notices without merging different rewards', () => {
