@@ -1,3 +1,9 @@
+## 0.8.2uw — Fullscreen flight and multiplayer
+
+- Turning toward the sun no longer triggers a costly cockpit redraw in mobile Safari. The lighting still follows the hull and the direction of the sun.
+- Matches prepare the arena, the pilots’ chosen ships and their paint before the countdown. Phones no longer load an unrelated pirate fighter for the opening fight.
+- After an interruption, ship movement catches up as fresh positions arrive. The camera and other ships can resume smooth movement without waiting for the old queue to play out.
+
 ## 0.8.2uv — Phone and multiplayer performance
 
 - Online matches smooth out uneven arrivals from the host. A phone can send fresh steering samples without waiting for older ones to arrive. Firing, purchases and targeting stay reliable.

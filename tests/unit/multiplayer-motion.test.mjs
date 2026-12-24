@@ -28,6 +28,47 @@ test('presentation follows the 60 Hz host through jitter, drops and recovery wit
     assert.ok(clock.read(10600)>890);
 });
 
+test('a queued burst after suspension catches up inside the four retained poses',()=>{
+    const clock=new MotionClock(), track=new MotionTrack(), position=[];
+    clock.receive(60,1000);
+    let previous=clock.read(1000);
+    for(let tick=63;tick<=120;tick+=3){
+        const now=2000+(tick-63)/3;
+        assert.equal(clock.receive(tick,now),tick===63,'only the interruption resets tracks');
+        track.push(tick,{position:[tick,0,0]});
+        const cursor=clock.read(now);
+        assert.ok(cursor>=previous && cursor<=tick);
+        previous=cursor;
+    }
+    for(let frame=0;frame<3;frame++){
+        const cursor=clock.read(2019+frame*1000/60);
+        track.sample(cursor,position);
+        assert.ok(cursor>111 && cursor<=120);
+        assert.equal(position[0],cursor,'interpolates instead of sticking to the oldest pose');
+        if(frame)assert.ok(cursor>previous);
+        previous=cursor;
+    }
+});
+
+test('match warmup uses the current roster, team, bot ID and distinct finishes before deployment',()=>{
+    const players=[
+        {id:'self',team:'blue',shipId:'wayfarer',paint:0},
+        {id:'wing',team:'blue',shipId:'wayfarer',paint:0},
+        {id:'rival',team:'red',shipId:'wayfarer',paint:0},
+        {id:'paint',team:'red',shipId:'wayfarer',paint:4},
+        {id:'bot',team:'red',shipId:'scrapper',starterShipId:'wayfarer',bot:{}},
+    ];
+    const flight=new MatchFlight({state:{players},localPilot:()=>players[0]});
+    const actors=flight.warmupActors();
+    assert.deepEqual(actors.map(a=>[a.id,a.hullId,a.faction]),[
+        ['self','wayfarer','concord'],['rival','wayfarer','pirates'],
+        ['paint','wayfarer','pirates'],['bot','scrapper','pirates'],
+    ]);
+    assert.equal(actors[1].livery,'original');
+    assert.equal(actors[2].livery,flight.liveries.get('paint'));
+    assert.equal(actors[3].livery,undefined);
+});
+
 test('motion history keeps early packets, respects corners and never writes to the original poses',()=>{
     const m=new MotionTrack(),p=[0,0,0],q=[],orig=[0,0,0,1];
     m.push(1,{position:[0,0,0],rotation:orig});
@@ -98,6 +139,21 @@ test('older hosts and ordered-only peers still receive controls, congested motio
     guest.sendInput({fire:false},true);assert.equal(ordered.length,2);
     peer.motion.readyState='closed';
     guest.sendInput({yaw:0},false);assert.equal(ordered.length,3);
+});
+
+test('Wi-Fi bursts with consecutive ticks earn the guest cushion and release it on a clean link',()=>{
+    const guest=new MotionClock(),host=new MotionClock(true);
+    // Consecutive packets from the fullscreen Pixel, including two bursts.
+    for (const [i,now] of [485,557,582,705,706,747,873,875,890,1036,1037,1037].entries()) {
+        guest.receive(i*3,now);
+        host.receive(i*3,now);
+        assert.equal(host.reserve,0);
+        assert.equal(guest.reserve,i<6?0:2.4);
+        const tick=guest.read(now);
+        assert.ok(tick>=i*3-9 && tick<=i*3);
+    }
+    for(let i=1;i<=65;i++)guest.receive(33+i*3,1037+i*50);
+    assert.equal(guest.reserve,0);
 });
 
 test('repeated packet gaps earn a temporary cushion without slowing the host or a clean link',()=>{

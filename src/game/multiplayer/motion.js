@@ -66,9 +66,11 @@ export class MotionClock {
             this.last = now;
         } else {
             // A single late packet should not slow a healthy connection.
-            // Repeated missing snapshots earn up to 40 ms of extra history.
+            // Wi-Fi can deliver several snapshots together without dropping
+            // a single tick. Repeated gaps of about two packet intervals
+            // need the same 40 ms cushion as actual packet loss.
             // Ease it out after a quiet second, independent of render rate.
-            if (!this.host && tick - this.tick >= 6) {
+            if (!this.host && (tick - this.tick >= 6 || now - this.arrival >= 95)) {
                 if (now - this.lastGap <= 1800) this.reserve = 2.4;
                 this.lastGap = now;
             } else if (this.reserve && now - this.lastGap > 1000) {
@@ -78,7 +80,16 @@ export class MotionClock {
             // over the playhead, especially after a burst of queued packets.
             const error = sample - this.offset;
             this.jitter += (Math.min(1.75, Math.abs(error)) - this.jitter) * .12;
-            this.offset += Math.max(-1, Math.min(1, error)) * .12;
+            // After a stall the first packet can be the oldest in a queue.
+            // A newer tick more than a snapshot ahead proves our estimate
+            // is stale. Catch up without discarding the intervening poses.
+            if (error > 3) {
+                this.offset = sample;
+                this.cursor = Math.max(this.cursor, tick - this.base - this.jitter - this.reserve);
+                this.last = now;
+            } else {
+                this.offset += Math.max(-1, Math.min(1, error)) * .12;
+            }
         }
         this.arrival = now;
         this.tick = tick;
@@ -93,7 +104,9 @@ export class MotionClock {
         // interruption should resume promptly instead of replaying the pause.
         const adjust = Math.min(elapsed * .1, Math.abs(error) * .15);
         const next = this.cursor + elapsed + Math.sign(error) * adjust;
-        this.cursor = Math.min(this.tick, Math.max(next, target - 3));
+        // Four consecutive poses span nine ticks. After a burst the oldest
+        // pose would otherwise be repeated until the clock reached it.
+        this.cursor = Math.min(this.tick, Math.max(next, target - 3, this.tick - 9));
         return this.cursor;
     }
 }

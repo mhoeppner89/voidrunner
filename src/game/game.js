@@ -1423,10 +1423,11 @@ export class GameSession extends FieldCollision {
         if (this.renderer)
             return this.renderer;
         const initialVariant = playerShipVariant(this.save.player.shipId);
-        const pirateVariant = shipVariantForRole('pirate');
-        const renderer = new SpaceRenderer(this.ui.viewport, this.save.world.seed, this.asteroids, this.graveyard, this.wreckNodes, this.save.settings.quality, this.save.player.systemId, this.regionalFields, [initialVariant, pirateVariant], true);
+        const match = this.arena?.multiplayer;
+        const pirateVariant = match ? undefined : shipVariantForRole('pirate');
+        const renderer = new SpaceRenderer(this.ui.viewport, this.save.world.seed, this.asteroids, this.graveyard, this.wreckNodes, this.save.settings.quality, this.save.player.systemId, this.regionalFields, match ? [] : [initialVariant, pirateVariant], true);
         renderer.canPickLocation = id => locationTargetable(LOCATIONS[id], this.save);
-        renderer.preparingArenaRun = Boolean(this.arena?.run);
+        renderer.preparingArenaRun = Boolean(this.arena?.run || match);
         renderer.firstCombatVariant = pirateVariant;
         yield* renderer.scenePreparation;
         delete renderer.scenePreparation;
@@ -1509,7 +1510,13 @@ export class GameSession extends FieldCollision {
         }
         this.renderer.preloadGlbShips?.(forecast,{encounter:true,departure:true});
         const warrants = this.prepareWarrantFlight?.();
-        await prepareFlightColliders([...forecast,playerShipVariant(this.save.player.shipId), preferredNpcHull('pirates','pirate'), ...this.ships.map(npcFlightVariant)]);
+        const matchActors = this.arena?.multiplayer?.warmupActors?.();
+        if (matchActors) {
+            for (const actor of matchActors) this.renderer.ensureGlbShipModel(actor.variant);
+            await prepareFlightColliders(matchActors.map(actor => actor.variant));
+        } else {
+            await prepareFlightColliders([...forecast,playerShipVariant(this.save.player.shipId), preferredNpcHull('pirates','pirate'), ...this.ships.map(npcFlightVariant)]);
+        }
         for (const ship of this.ships) this.prepareCapitalSections?.(ship);
         if (this.renderer.firstCombatVariant) {
             const variant=this.renderer.firstCombatVariant, preparation={};
@@ -1539,7 +1546,10 @@ export class GameSession extends FieldCollision {
         if (!globalThis.document?.hidden) {
             const generation=this.renderer.contextGeneration;
             let ready;
-            if(this.arena?.run && this.arenaStage && this.renderer.prepareArenaWave){
+            if (matchActors) {
+                this.renderer.startTrafficLinks?.();
+                ready = await this.renderer.prepareArenaWave(matchActors, this.arena.site, false, true);
+            } else if(this.arena?.run && this.arenaStage && this.renderer.prepareArenaWave){
                 this.renderer.startTrafficLinks?.();
                 ready=await this.renderer.prepareArenaWave(this.preloadRunWaveModels(),this.arenaStage.siteId,false,true);
             }else ready=await this.renderer.prepareActiveScene?.({docked:Boolean(dock),departureStation:dock});
@@ -1556,6 +1566,9 @@ export class GameSession extends FieldCollision {
                 if(stationCollider) fittedPlayerBerths(dock,playerShipVariant(this.save.player.shipId),stationCollider);
                 this.renderer.markVisibleShipsPresented?.();
                 this.renderer.render();
+                // Keep the first full-size cockpit submission behind the ready
+                // handshake. The host starts the countdown as soon as we join.
+                if (matchActors) await this.renderer.finishArenaFrame();
                 if(dock && interrupted && !this.renderer.touchDevice && this.renderer.renderer?.extensions?.has?.('KHR_parallel_shader_compile')){
                     // This is the first frame with the final station and all
                     // presented traffic together. Drain it under the dock cover.

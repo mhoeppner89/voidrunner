@@ -32,6 +32,31 @@ for(const [name,engine,device] of [['desktop',chromium,{viewport:{width:1440,hei
    observer.disconnect();u.updateWeaponButtons=original;
    const fire=u.el('#touch-fire'),missile=u.el('#touch-missile'),count=u.el('#touch-missile-count');
    const check=(ok,message)=>{if(!ok)throw Error(message);};
+   // Compare the flight canvas with the previous full-strength wash multiplied
+   // by its display opacity. Keep the same bearing across intensity changes.
+   const art=u.cockpitArtwork;
+   await art.ready;
+   const layer=art.sunWash, reference=document.createElement('canvas');
+   reference.width=layer.width;reference.height=layer.height;
+   const pixels=canvas=>canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data;
+   art.paintWash(reference,.5,.21,.56,'#ffecb8');
+   const full=pixels(reference), style=layer.style.cssText;
+   const view={systemId:'test',camera:{matrixWorldInverse:{elements:[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]}},
+    sunDirection:{x:0,y:0,z:-1},sunLight:{color:{getStyle:()=>'#ffecb8'}}};
+   for(const level of [12,5,0,5]){
+    view.sunDirection.z=-(.54+level/26.4);
+    art.sunlight(view,true);
+    check(layer.style.cssText===style,'sunlight must not restyle the masked canvas');
+    const actual=pixels(layer);
+    let peak=0,error=0;
+    for(let i=3;i<full.length;i+=4){
+     peak=Math.max(peak,actual[i]);
+     error=Math.max(error,Math.abs(actual[i]-full[i]*level*.028));
+    }
+    check(level?peak>0:peak===0,'sunlight clears and returns at the same bearing');
+    check(error<2,'cockpit light opacity changed by '+error);
+   }
+   art.sunlight(r.renderer,true);
    const drones={phase:'idle',bays:[],action:{ok:true,label:'Mine'}};
    u.updateWeaponButtons({kind:'asteroid'},'mining',drones);check(missile.dataset.touchAction==='miningDrones'&&!missile.disabled,'mine action');
    drones.phase='recalling';drones.action={ok:false,label:'Returning'};u.updateWeaponButtons({kind:'asteroid'},'mining',drones);check(missile.disabled&&missile.classList.contains('is-recalling'),'recall updates immediately');

@@ -419,6 +419,37 @@ test('a session that times out releases flight before its next visible render',a
     await GameSession.prototype.prepareFlightScene.call(session);assert.equal(draws,1);
 });
 
+test('multiplayer prepares the selected arena and finishes its first frame before reporting ready',async()=>{
+    const {GameSession}=await import('../../src/game/game.js');
+    const actors=[{variant:'kestrel'},{variant:'scrapper'}], events=[];
+    let submit,finish;
+    const drawing=new Promise(resolve=>{submit=resolve;});
+    const submitted=new Promise(resolve=>{finish=resolve;});
+    const session={save:{player:{}},ships:[],flightPrepared:false,
+        arena:{site:'shardbelt',multiplayer:{warmupActors:()=>actors}},
+        renderer:{
+            updateCamera(){},syncShips(){},syncProjectiles(){},syncPickups(){},
+            ensureGlbShipModel(variant){events.push(variant);},
+            startTrafficLinks(){events.push('links');},
+            async prepareArenaWave(roster,site,retry,initial){
+                assert.equal(roster,actors);
+                assert.equal(retry,false);
+                assert.equal(initial,true);
+                events.push(site);
+                return true;
+            },
+            render(){events.push('draw');},
+            async finishArenaFrame(){submit();await submitted;events.push('finished');},
+        }};
+    const preparation=GameSession.prototype.prepareFlightScene.call(session);
+    await drawing;
+    assert.equal(session.flightPrepared,false);
+    finish();
+    await preparation;
+    assert.deepEqual(events,['kestrel','scrapper','links','shardbelt','draw','finished']);
+    assert.equal(session.flightPrepared,true);
+});
+
 test('a docked warmup that misses its deadline schedules recovery after the dock opens',async()=>{
     const {GameSession}=await import('../../src/game/game.js');
     const events=[];

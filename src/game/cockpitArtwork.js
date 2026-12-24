@@ -187,15 +187,20 @@ export class PaintedCockpit {
             layer.style.maskImage=`url("${this.frame.src}")`;
             layer.style.clipPath=this.frame.style.clipPath;
         }
+        this.sunWash.getContext('2d').clearRect(0,0,this.sunWash.width,this.sunWash.height);
+        this.sunWash.style.opacity='1';
+        this.sunLevel=0;
         this.lightReady=true;
     }
-    paintWash(layer,x,y,radius,color){
+    paintWash(layer,x,y,radius,color,opacity=1){
         const ctx=layer.getContext('2d'),w=layer.width,h=layer.height;
         const gradient=ctx.createRadialGradient(x*w,y*h,0,x*w,y*h,radius*w);
         gradient.addColorStop(0,color);
         gradient.addColorStop(1,'transparent');
         ctx.globalCompositeOperation='copy';
+        ctx.globalAlpha=opacity;
         ctx.fillStyle=gradient;ctx.fillRect(0,0,w,h);
+        ctx.globalAlpha=1;
         ctx.globalCompositeOperation='destination-in';
         ctx.drawImage(this.lightMask,0,0);
     }
@@ -209,22 +214,24 @@ export class PaintedCockpit {
         this.lightPulse=this.flashWash.animate([{opacity:peak},{opacity:peak*.56,offset:.29},{opacity:0}],
             {duration:jump?680:blast?520:300,easing:'ease-out'});
     }
-    // Called at HUD cadence. Only a change of sun bearing needs a new gradient.
+    // Changing CSS opacity on the masked canvas stalls mobile WebKit. Keep
+    // the layer stable and paint intensity into the same gradient as bearing.
     sunlight(view,enabled){
         if(!this.active||!this.lightReady)return;
         const dir=view.sunDirection,m=view.camera?.matrixWorldInverse?.elements;
         const facing=enabled&&m&&dir ? -(m[2]*dir.x+m[6]*dir.y+m[10]*dir.z) : 0;
         const level=Math.round(clamp((facing-.54)*2.2,0,1)*12);
-        if(this.sunLevel!==level){
-            this.sunWash.style.opacity=String(level*.028);
-            this.sunLevel=level;
+        const changed=this.sunLevel!==level;
+        this.sunLevel=level;
+        if(!level){
+            if(changed)this.sunWash.getContext('2d').clearRect(0,0,this.sunWash.width,this.sunWash.height);
+            return;
         }
-        if(!level)return;
         const x=Math.round((m[0]*dir.x+m[4]*dir.y+m[8]*dir.z)*9);
         const y=Math.round((m[1]*dir.x+m[5]*dir.y+m[9]*dir.z)*9);
-        if(this.sunX===x&&this.sunY===y&&this.sunSystem===view.systemId)return;
+        if(!changed&&this.sunX===x&&this.sunY===y&&this.sunSystem===view.systemId)return;
         this.sunX=x;this.sunY=y;this.sunSystem=view.systemId;
-        this.paintWash(this.sunWash,.5+x*.067,.21-y*.065,.56,view.sunLight.color.getStyle());
+        this.paintWash(this.sunWash,.5+x*.067,.21-y*.065,.56,view.sunLight.color.getStyle(),level*.028);
     }
     alphaResource(path,width,height){
         const key=`${path}:${width}:${height}`;

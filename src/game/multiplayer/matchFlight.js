@@ -48,6 +48,29 @@ export class MatchFlight {
         }
     }
 
+    // The roster is known before the first live snapshot. Prepare each visible
+    // finish once, including the faction paint used by bots.
+    warmupActors() {
+        const team = this.controller.localPilot()?.team;
+        const actors = new Map();
+        for (const pilot of this.controller.state.players) {
+            const hullId = pilot.shipId ?? pilot.starterShipId;
+            const variant = SHIPS[hullId]?.variant;
+            if (!variant) continue;
+            const faction = factionFor(pilot, team);
+            // Bot paint can be chosen from the pilot ID by the renderer.
+            const key = variant + '/' + faction + '/' + (pilot.bot ? 'bot-' + pilot.id : pilot.paint ?? 0);
+            if (actors.has(key)) continue;
+            actors.set(key, {
+                id: pilot.id, variant, hullId, faction, team: pilot.team,
+                matchPilot: true, livery: this.liveries.get(pilot.id),
+                role: faction === 'pirates' ? 'pirate' : 'patrol', turretKinds: [],
+                position: [0,0,0], rotation: [0,0,0,1], velocity: [0,0,0],
+            });
+        }
+        return [...actors.values()];
+    }
+
     attach(session) {
         this.session = session;
         this.turn=new LocalTurn();
