@@ -525,12 +525,26 @@ export class MultiplayerView {
         const selection = field ? [focus.selectionStart, focus.selectionEnd, focus.selectionDirection] : undefined;
         this.panel.dataset.screen = screen;
         this.panel.dataset.loadoutStage = screen === 'loadout' ? model.loadoutStage : '';
-        this.panel.innerHTML = `<article class="match-card">
-            <header><h2 id="multiplayer-heading" tabindex="-1">${html(view.title)}</h2>${showPaint ? paintEntry(model.pilot?.paint ?? model.paint) : ''}${view.meter ?? ''}</header>
-            <div class="match-scroll">${view.body}</div>
-            <p class="match-message" role="status">${html(model.status || (model.storageWarning && model.hangar && t('Hangar storage unavailable. Changes last only this session.')) || view.hint || '')}</p>
-            <footer class="match-actions">${view.footer}</footer>
-        </article>`;
+        // A remote ready/roster update can arrive between pointerdown and
+        // click. Keep unchanged footer controls attached through that update.
+        if (!this.card || previous !== screen) {
+            this.panel.innerHTML = `<article class="match-card">
+                <header></header>
+                <div class="match-scroll"></div>
+                <p class="match-message" role="status"></p>
+                <footer class="match-actions"></footer>
+            </article>`;
+            this.card = this.panel.firstElementChild;
+            this.footer = undefined;
+        }
+        const [header, body, status, footer] = this.card.children;
+        header.innerHTML = `<h2 id="multiplayer-heading" tabindex="-1">${html(view.title)}</h2>${showPaint ? paintEntry(model.pilot?.paint ?? model.paint) : ''}${view.meter ?? ''}`;
+        body.innerHTML = view.body;
+        status.textContent = model.status || (model.storageWarning && model.hangar && t('Hangar storage unavailable. Changes last only this session.')) || view.hint || '';
+        if (this.footer !== view.footer) {
+            footer.innerHTML = view.footer;
+            this.footer = view.footer;
+        }
         clearInterval(this.rejoinTimer);
         const clock = this.panel.querySelector('[data-rejoin-clock]');
         if (clock) {

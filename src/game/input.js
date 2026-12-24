@@ -307,15 +307,23 @@ export class InputManager {
             this.addTouchListener(pad, 'selectstart', preventNativeHold);
             this.addTouchListener(pad, 'contextmenu', preventNativeHold);
         }
+        // Layout can be dirty after every HUD update. Measure the pads on
+        // contact, then only remeasure if the viewport changes mid-drag.
+        let throttleRect, stickRect;
+        const invalidatePads = () => { throttleRect = stickRect = undefined; };
+        this.addTouchListener(window, 'resize', invalidatePads);
+        if (window.visualViewport) this.addTouchListener(window.visualViewport, 'resize', invalidatePads);
         const thumb = this.root.querySelector('[data-touch-throttle-thumb]');
         if (throttle && thumb) {
             const update = (event) => {
-                const rect = throttle.getBoundingClientRect();
+                const rect = throttleRect ??= throttle.getBoundingClientRect();
                 const value = clamp(1 - (event.clientY - rect.top) / rect.height, 0, 1);
                 this.throttleSet = value;
                 thumb.style.bottom = `${value * 100}%`;
             };
             this.addTouchListener(throttle, 'pointerdown', (event) => {
+                if (this.activeThrottlePointer !== undefined) return;
+                throttleRect = undefined;
                 this.activeThrottlePointer = event.pointerId;
                 throttle.setPointerCapture(event.pointerId);
                 update(event);
@@ -330,6 +338,7 @@ export class InputManager {
             };
             this.addTouchListener(throttle, 'pointerup', release);
             this.addTouchListener(throttle, 'pointercancel', release);
+            this.addTouchListener(throttle, 'lostpointercapture', release);
         }
         this.root.querySelectorAll('[data-touch-action]').forEach((button) => {
             // Commit a target tap on release so a hold never cycles first.
@@ -414,12 +423,17 @@ export class InputManager {
             // where the thumb lands and travel comes from data-travel.
             let origin;
             const moveStick = (event) => {
-                const rect = stick.getBoundingClientRect();
-                const scale = stick.offsetWidth > 0 ? rect.width / stick.offsetWidth : 1;
-                const cx = origin ? origin[0] : rect.left + rect.width / 2;
-                const cy = origin ? origin[1] : rect.top + rect.height / 2;
-                const presetTravel = Number(stick.dataset.travel);
-                const halfTravel = presetTravel > 0 ? presetTravel : Math.max(1, (stick.offsetWidth - knob.offsetWidth) / 2);
+                if (!stickRect) {
+                    const rect = stick.getBoundingClientRect();
+                    const width = stick.offsetWidth, travel = Number(stick.dataset.travel);
+                    stickRect = {
+                        scale: width > 0 && rect.width > 0 ? rect.width / width : 1,
+                        cx: origin ? origin[0] : rect.left + rect.width / 2,
+                        cy: origin ? origin[1] : rect.top + rect.height / 2,
+                        halfTravel: travel > 0 ? travel : Math.max(1, (width - knob.offsetWidth) / 2),
+                    };
+                }
+                const { scale, cx, cy, halfTravel } = stickRect;
                 let dx = (event.clientX - cx) / scale;
                 let dy = (event.clientY - cy) / scale;
                 const distance = Math.hypot(dx, dy);
@@ -428,12 +442,14 @@ export class InputManager {
                 const strength = Math.max(0, (travel / halfTravel - 0.08) / 0.92);
                 this.joystickX = travel ? dx / travel * strength : 0;
                 this.joystickY = travel ? dy / travel * strength : 0;
+                if (origin) return; // The painted hand supplies the feedback.
                 knob.style.left = `calc(50% + ${dx}px)`;
                 knob.style.top = `calc(50% + ${dy}px)`;
             };
             this.addTouchListener(stick, 'pointerdown', (event) => {
                 if (stickPointer !== undefined) return;
                 event.preventDefault();
+                stickRect = undefined;
                 stickPointer = event.pointerId;
                 this.touchSteering = event.pointerType === 'touch' || event.pointerType === 'pen';
                 origin = stick.dataset.origin === 'touch' ? [event.clientX, event.clientY] : undefined;
@@ -541,6 +557,7 @@ export class InputManager {
             targetNext: edge('targetNext'),
             capitalSubtarget: edge('capitalSubtarget'),
             autopilot: edge('autopilot'),
+            radarPulse: edge('radarPulse'),
             transponder: edge('transponder'),
             jettison: edge('jettison'),
             shipMenu: edge('shipMenu'),
@@ -598,6 +615,7 @@ export class InputManager {
             launcherCycle: this.consumePressed('KeyL') || this.consumeTouch('launcherCycle') || Boolean(gamepad.launcherCycle),
             wingOrder: this.consumePressed('KeyY', 'KeyZ') || this.consumeTouch('wingOrder') || Boolean(gamepad.wingOrder),
             missile: this.consumePressed('KeyM') || this.consumeTouch('missile') || Boolean(gamepad.missile),
+            radarPulse: this.consumePressed('KeyC') || this.consumeTouch('radarPulse') || Boolean(gamepad.radarPulse),
             scan: this.consumeTouch('scan'),
             miningDrones: this.consumeTouch('miningDrones'),
             utility: this.keys.has('KeyM') || this.touchHeld.has('utility') || Boolean(gamepad.utility),

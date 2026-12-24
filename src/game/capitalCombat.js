@@ -429,7 +429,12 @@ export function updateCapitalBroadsideAttack(session,ship,targetPosition,targetV
  }
  const burning=njord&&ship.burning;
  const traffic=TRAFFIC_HULLS[ship.variant];
- const preferred=traffic?.preferredRange??(traffic?520:FRIGATE_GUN.range*.69),band=traffic?20:FRIGATE_GUN.range*.06;
+ // The survey frigate has its fighters out already. Close to gun range
+ // instead of holding at the carrier's normal 1,200 km launch distance.
+ const preferred=ship.tutorialPatrol && ship.variant==='rookery'
+  ?ROOKERY_BROADSIDE.range*.8
+  :traffic?.preferredRange??(traffic?520:FRIGATE_GUN.range*.69);
+ const band=traffic?20:FRIGATE_GUN.range*.06;
  // Aim a broadside at the primary. If a valid enemy is substantially
  // opposite it, bisect the pair so one can fall on each side of the hull.
  n.axis.copy(n.radial);

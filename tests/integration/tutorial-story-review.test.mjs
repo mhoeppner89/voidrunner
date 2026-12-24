@@ -52,11 +52,25 @@ test('mining coaching respects the real drone deployment range before asking for
  const {session,save,quest}=tutorialFixture('mine-shardbelt');save.player.dockedAt=undefined;session.activeInstanceId='shardbelt';
  const node=session.asteroids.find(n=>n.remaining>0);quest.flags.oreTargetId=node.id;node.scanned=true;save.player.currentTargetId=node.id;save.player.position=[node.position[0]+200,node.position[1],node.position[2]];
  session.miningDroneActionState=()=>({code:'out-of-range',range:100});assert.match(session.tutorialFlightGuidance().text,/within 100 km/);
- session.miningDroneActionState=()=>({code:'can-deploy',range:100});assert.match(session.tutorialFlightGuidance().text,/press M on desktop/);
+ session.miningDroneActionState=()=>({code:'can-deploy',range:100});assert.match(session.tutorialFlightGuidance().text,/same button as launching a missile/);
 });
-test('re-entering Equipment clears a stale item detail without auto-selecting or installing another item',()=>{
- const ui=Object.create(GameUI.prototype),{save}=tutorialFixture('fit-pdc');ui.save=save;ui.dockLocation=save.player.dockedAt='vesper';ui.inventoryItemId='old-reactor';ui.inventoryMountId='old-mount';ui.inventoryFitExplicit=true;ui.renderDock=()=>{};
- ui.openMarketPoint('equipment');assert.equal(ui.inventoryItemId,undefined);assert.equal(ui.inventoryMountId,undefined);assert.equal(ui.inventoryFitExplicit,false);
+test('Equipment always reopens in Fitting with the lesson mount ready and no part selected',()=>{
+ for(const step of ['meet-family','fit-upgrade','fit-pdc']){
+  const ui=Object.create(GameUI.prototype),{save,session}=tutorialFixture(step);
+  ui.save=save;ui.dockLocation=save.player.dockedAt='vesper';ui.renderDock=()=>{};
+  session.ensureTutorialEquipment();
+  Object.assign(ui,{fittingBay:false,inventoryTab:'shop',inventoryItemId:'old-reactor',inventoryMountId:'old-mount',inventoryFitExplicit:true});
+  ui.openMarketPoint('equipment');
+  assert.equal(ui.fittingBay,true);assert.equal(ui.inventoryItemId,undefined);assert.equal(ui.inventoryFitExplicit,false);
+  if(step==='meet-family')assert.equal(ui.inventoryMountId,undefined);
+  const bay=ui.renderOutfitting();
+  assert.match(bay,/class="fitting-bay /);
+  if(step==='fit-upgrade'||step==='fit-pdc'){
+   const base=step==='fit-upgrade'?'sustained-reactor':'pdc-drone';
+   const gift=Object.values(save.player.inventory.items).find(i=>i.baseId===base&&i.location.kind!=='installed');
+   assert.ok(gift,base);assert.ok(bay.includes('data-inventory-id="'+gift.id+'"'),base);
+  }
+ }
 });
 
 test('Paul introduces sensor cover at the carrier without waiting for the approaching patrol to disappear',()=>{
@@ -91,7 +105,7 @@ test('the edited first-combat lines and branches agree in German and English',()
  assert.match(d.loot.nodes.find.text.en,/recover equipment or cargo/);
  assert.match(d.loot.nodes.rarity.text.de,/aktuelles Schiff.*Stufe I/);
  assert.match(d.loot.nodes.rarity.text.en,/current ship.*tier I/);
- for(const lang of ['de','en']){setLanguage(lang);assert.match(t('Fly into the escape pod or use your tractor beam.'),lang==='de'?/Traktorstrahl/:/tractor beam/);assert.match(t('Nice cargo. I will take it! Cut your drive and drop the ore, then you can go.'),lang==='de'?/Nette Fracht/:/Nice cargo/);}
+ for(const lang of ['de','en']){setLanguage(lang);assert.match(t('Fly into the escape pod or use a tractor beam.'),lang==='de'?/Traktorstrahl/:/tractor beam/);assert.match(t('Nice cargo. I will take it! Cut your drive and drop the ore, then you can go.'),lang==='de'?/Nette Fracht/:/Nice cargo/);}
  setLanguage('en');
 });
 

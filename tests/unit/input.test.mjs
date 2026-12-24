@@ -201,7 +201,7 @@ test('keyboard axes, holds, edge actions, and browser-default prevention', () =>
 
     const edges = [
         ['KeyX', 'weaponCycle'], ['KeyL', 'launcherCycle'], ['KeyY', 'wingOrder'], ['KeyZ', 'wingOrder'], ['KeyT', 'targetNext'], ['KeyH', 'targetNearestHostile'],
-        ['KeyN', 'navNext'], ['KeyJ', 'autopilot'], ['KeyB', 'transponder'],
+        ['KeyN', 'navNext'], ['KeyJ', 'autopilot'], ['KeyB', 'transponder'], ['KeyC', 'radarPulse'],
         ['KeyG', 'jettison'], ['Escape', 'pause'], ['KeyK', 'map'],
     ];
     for (const [code, action] of edges) {
@@ -289,6 +289,41 @@ test('touch holds, touch edges, throttle slider, joystick, and vibration', () =>
     assert.equal(input.getActions().yaw, 0);
     assert.equal(controls.stickKnob.style.left, '50%');
     assert.equal(controls.stickKnob.style.top, '50%');
+    input.dispose();
+});
+
+test('simultaneous painted stick and throttle drags measure once, then follow a resize', () => {
+    const {root,stick,stickKnob,throttle} = makeTouchRoot();
+    const input = createInput(root);
+    let reads = 0;
+    for (const pad of [stick, throttle]) pad.getBoundingClientRect = () => { reads++; return {...pad.rect}; };
+    stick.dataset.origin = 'touch';
+    stick.dataset.travel = '40';
+    const drag = (target, type, id, x, y) => target.emit(type,event({pointerId:id, pointerType:'touch',clientX:x,clientY:y}));
+    drag(stick,'pointerdown',1,21,31);
+    assert.equal(input.joystickX,0);
+    drag(throttle,'pointerdown',2,0,100);
+    drag(throttle,'pointerdown',3,0,200);
+    for(let i=0;i<120;i++){
+        drag(stick,'pointermove',1,41,31);
+        drag(throttle,'pointermove',2,0,200);
+    }
+    assert.equal(reads,2);
+    assert.equal(input.throttleSet,.5);
+    assert.ok(input.joystickX>0 && input.joystickX<.5);
+    assert.ok(!stickKnob.style.left?.includes('calc'));
+    stick.rect.width=50;
+    throttle.rect.top=150;
+    windowFake.emit('resize');
+    drag(stick,'pointermove',1,41,31);
+    drag(throttle,'pointermove',2,0,200);
+    assert.equal(reads,4);
+    assert.equal(input.throttleSet,.75);
+    assert.equal(input.joystickX,1);
+    drag(throttle,'lostpointercapture',2,0,200);
+    drag(stick,'pointercancel',1,41,31);
+    assert.equal(input.activeThrottlePointer,undefined);
+    assert.equal(input.joystickX,0);
     input.dispose();
 });
 
@@ -455,19 +490,15 @@ test('haptic setting applies to touch buttons and rumble stops on input handoff'
     input.dispose();gamepads=[];
 });
 
-test('the approved export maps every physical flight button and leaves stick clicks unbound',()=>{
+test('default flight controls map both stick clicks without triggering other actions',()=>{
     const input=createInput(new FakeRoot());gamepads=[makePad()];input.getActions();
-    const expected=[[0,'fire'],[1,'targetNext'],[2,'missile'],[3,'autopilot'],[4,'launcherCycle'],[5,'wingOrder'],[6,'weaponCycle'],[7,'afterburner'],[8,'map'],[9,'pause'],[12,'shipMenu'],[13,'targetNearestHostile'],[14,'transponder'],[15,'navNext']];
+    const expected=[[0,'fire'],[1,'targetNext'],[2,'missile'],[3,'autopilot'],[4,'launcherCycle'],[5,'wingOrder'],[6,'weaponCycle'],[7,'afterburner'],[8,'map'],[9,'pause'],[10,'radarPulse'],[11,'capitalSubtarget'],[12,'shipMenu'],[13,'targetNearestHostile'],[14,'transponder'],[15,'navNext']];
     for(const [button,action] of expected){
         gamepads=[makePad()];input.getActions();gamepads=[makePad({pressed:[button]})];
         const actions=input.getActions();
         for(const [,other] of expected)assert.equal(actions[other],other===action,`${button}: ${other}`);
         assert.equal(Object.hasOwn(actions,'cycleMode'),false);assert.equal(actions.roll,0);
         assert.equal(actions.utility,button===2);
-    }
-    for(const button of [10,11]){
-        gamepads=[makePad()];input.getActions();gamepads=[makePad({pressed:[button]})];
-        const actions=input.getActions();for(const [,action] of expected)assert.equal(actions[action],false,`stick click ${button} is unbound`);
     }
     gamepads=[makePad({axes:[0,0,.13,1]})];
     const actions=input.getActions();assert.equal(actions.roll,0);assert.equal(actions.throttleDelta,-.42);

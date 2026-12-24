@@ -230,8 +230,18 @@ test('editorial rules keep hardware in hints and resolve labels before hashing a
     const fire=get('rin.adventuredialogues.combat.nodes.weapons.text');
     assert.doesNotMatch(fire.text.en+' '+fire.spoken.de,/Space on desktop|phone|Leertaste|Smartphone/i);
     assert.ok(lines.filter(l=>l.speaker==='wanderer').every(l=>l.silent&&l.reason));
-    const hint=get('rin.tutorialruntime.onetask.defeat-raider');
-    assert.ok(hint.silent);assert.match(hint.text.de,/Leertaste/);
+    assert.ok(get('wanderer.tutorialruntime.onetask.talk-paul')?.silent);
+    assert.ok(get('paul.tutorialruntime.tutorialflightguidance.incoming')?.spoken.de);
+    assert.ok(!get('rin.tutorialruntime.tutorialflightguidance.incoming'));
+    assert.equal(get('rin.tutorialruntime.onetask.defeat-raider'),undefined);
+    assert.ok(get('rin.tutorialruntime.tutorialflightguidance.deploy').spoken.en.includes('same button'));
+    const guidance=lines.filter(l=>/^(oneTask|tutorialFlightGuidance|flightLesson)\./.test(l.source.key));
+    assert.equal(new Set(guidance.map(l=>l.source.key)).size,28);
+    assert.equal(guidance.filter(l=>!l.silent).length,33);
+    for(const l of guidance.filter(l=>l.speaker!=='wanderer')){
+        for(const lang of ['en','de'])assert.doesNotMatch(l.spoken[lang],/[{}]/);
+    }
+    assert.ok(get('mara.localcontracts.mara-bell-1.answer').spoken.de);
     const trade=get('rin.adventuredialogues.rin.nodes.trade.text');
     assert.doesNotMatch(trade.text.de,/\{ui\./);assert.match(trade.text.de,/MARKTPLATZ/);
     assert.match(trade.spoken.de,/Marktplatz/);assert.ok(!trade.flags.includes('placeholder'));

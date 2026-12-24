@@ -265,7 +265,7 @@ export function reserveReady(live, arrivedAt, now) {
     return live <= 1 || now - arrivedAt >= 20 - 1e-6;
 }
 
-export function reserveEntry(s, flight, count, preferred, large=false) {
+export function reserveEntry(s, flight, count, preferred, large=false, warningSeconds=WARNING) {
     const now = s.save.world.time;
     if (now < (s.waveRetry ?? 0)) return;
     if (flight.warning) {
@@ -279,7 +279,7 @@ export function reserveEntry(s, flight, count, preferred, large=false) {
     } else {
         const entry = formation(s,count,preferred,null,s.waveOwner,undefined,large);
         if (!entry) return;
-        flight.warning = {...entry,at:now+WARNING};
+        flight.warning = {...entry,at:now+warningSeconds};
         s.audio.play('signal-ping',.35);
         showBearing(s,flight.warning);
     }

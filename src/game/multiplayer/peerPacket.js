@@ -35,3 +35,57 @@ export function receivePacket(peer, text) {
     if (!object || typeof object !== 'object' || Array.isArray(object)) throw Error();
     return object;
 }
+
+// Negotiated per connection. Each sample is self-contained, so a dropped
+// datagram can't strand a delta or resurrect a contact the sensors just lost.
+// Keep the field order fixed for version 1. Unknown layouts stay as objects.
+const pilotFields = [
+    'id','name','team','life','ack','cm','deployTicks','justDeployed','shipId','variant','scale',
+    'position','rotation','velocity','angularVelocity','throttle','afterburning','dark',
+    'shield','maxShield','hull','maxHull','energy','weaponId','group','missiles','targetId',
+    'lockProgress','rack','identifiedByPlayer','scanned',
+];
+const missileFields = [
+    'id','ownerId','targetId','kind','weaponId','launcherId','position','velocity','life','tint','salvo','lostTrack',
+];
+function layout(fields) {
+    const keys=new Set(fields);
+    return {
+        pack(record){
+            for(const key in record)if(!keys.has(key))return record;
+            const row=[0];
+            for(let i=0;i<fields.length;i++){
+                const v=record[fields[i]];
+                if(v===undefined)continue;
+                row[0]|=1<<i;
+                row.push(v);
+            }
+            return row;
+        },
+        unpack(row){
+            if(!Array.isArray(row))return row;
+            const result={},mask=row[0];
+            let j=1;
+            for(let i=0;i<fields.length;i++)if(mask & (1<<i))result[fields[i]]=row[j++];
+            if(j!==row.length)throw Error('Incomplete motion sample');
+            return result;
+        },
+    };
+}
+const pilots=layout(pilotFields),missiles=layout(missileFields);
+
+export function encodeMotion(message) {
+    const s=message.snapshot;
+    return JSON.stringify({...message,rows:1,snapshot:{...s,
+        actors:s.actors.map(pilots.pack),projectiles:s.projectiles.map(missiles.pack)}});
+}
+
+export function expandMotion(message) {
+    if(message.rows===1){
+        const s=message.snapshot;
+        s.actors=s.actors.map(pilots.unpack);
+        s.projectiles=s.projectiles.map(missiles.unpack);
+        delete message.rows;
+    }
+    return message;
+}

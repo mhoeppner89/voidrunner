@@ -5,14 +5,17 @@ import {mkdir} from 'node:fs/promises';
 const base=process.env.VR_BASE_URL??'http://127.0.0.1:4192',out='output/phone-joystick';await mkdir(out,{recursive:true});
 for(const [name,engine,device] of [['android',chromium,devices['Pixel 7 landscape']],['iphone',webkit,devices['iPhone 13 landscape']]]){
  if(process.env.VR_PROFILES&&!process.env.VR_PROFILES.split(',').includes(name))continue;
- const browser=await engine.launch({headless:true,...(engine===chromium?{executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',args:['--no-sandbox','--disable-gpu-sandbox','--mute-audio','--use-gl=angle','--use-angle=swiftshader']}:{})});
+ const browser=await engine.launch({headless:true,...(engine===chromium?{executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',args:['--no-sandbox','--disable-gpu-sandbox','--mute-audio','--use-gl=angle','--use-angle='+(process.env.VR_ANGLE??'swiftshader')]}:{})});
  try{
   const context=await browser.newContext({...device,serviceWorkers:'block'});
   await context.addInitScript(()=>{localStorage.setItem('void-privateer-settings-v1',JSON.stringify({music:0,effects:0,steering:'tilt'}));window.motionPermissionsRequested=0;Object.defineProperty(window,'DeviceOrientationEvent',{configurable:true,value:class extends Event{static requestPermission(){window.motionPermissionsRequested++;return Promise.resolve('granted');}}});const A=window.AudioContext??window.webkitAudioContext;if(A)A.prototype.resume=async function(){await this.suspend();};});
   const page=await context.newPage();page.setDefaultTimeout(120000);const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto(`${base}/game.html?startup-probe=1`);await page.waitForFunction(()=>window.__VOID_PRIVATEER__?.newGame);
   await page.evaluate(()=>void __VOID_PRIVATEER__.newGame());await page.waitForFunction(()=>__VOID_PRIVATEER__.getRuntime()?.flightPrepared&&document.querySelector('#loading-screen').classList.contains('is-hidden'));
-  await page.evaluate(async()=>{const r=__VOID_PRIVATEER__.getRuntime();r.audio.setVolumes(0,0);r.ui.hideStory();r.skipTutorial();await r.launch();cancelAnimationFrame(r.frameId);r.ui.showHud();});
+  await page.evaluate(async()=>{const r=__VOID_PRIVATEER__.getRuntime();r.audio.setVolumes(0,0);r.ui.hideStory();r.skipTutorial();await r.launch();});
+  // Let the real departure ticks uncover the cockpit before freezing the test.
+  await page.waitForFunction(()=>!__VOID_PRIVATEER__.getRuntime().departureHandoff&&document.querySelector('#loading-screen').classList.contains('is-hidden'));
+  await page.evaluate(()=>cancelAnimationFrame(__VOID_PRIVATEER__.getRuntime().frameId));
   const stick=page.locator('[data-touch-stick]'),throttle=page.locator('[data-touch-throttle]');assert.ok(await stick.isVisible());assert.ok(await throttle.isVisible());
   const initial=await page.evaluate(()=>{const r=__VOID_PRIVATEER__.getRuntime();window.dispatchEvent(new Event('deviceorientation'));return{settings:r.save.settings.steering,active:r.input.tiltActive,permission:window.motionPermissionsRequested};});
   assert.deepEqual(initial,{settings:'stick',active:false,permission:0});

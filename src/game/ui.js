@@ -18,7 +18,7 @@ import {distressDialogue,distressJournal,distressText} from './distressData.js';
 import {installRetroDisplay,monitorRasterRatio} from './retroDisplay.js';
 import {RACE_HULLS} from './raceHulls.js';
 import {EQUIPMENT_RARITIES,equipmentName,modifiedWeapon,equipmentBaseId,rarityRank} from './equipmentCatalog.js';
-import {normalizeEquipmentInventory} from './equipmentInventory.js';
+import {equipmentInstallMount, inventoryMounts, normalizeEquipmentInventory} from './equipmentInventory.js';
 import {renderEquipmentInventory,bindEquipmentInventory,renderJunkKey,handleJunkSale} from './equipmentUi.js';
 import {renderArenaRun} from './arenaRunView.js';
 import {FLEET_PAINTS,fleetHullId} from './fleetPaintCatalog.js';
@@ -31,6 +31,7 @@ import {RUN_EQUIPMENT_RARITY,RUN_WAVES,HULL_STAGES,DECISION_STAGES,isPendingDeci
 import {MAX_RUN_WINGMEN,PLAYER_FLYABLE_HULLS} from './shipPool.js';
 import { dealerOpen, dealerPrice, COMMODITIES, CONCORD_CAPITAL_CLASSES, DOCK_LOCATION_IDS, EQUIPMENT, FACTION_NAMES, GUILD_NAMES, GUILD_RANK_NAMES, guildStanding, dockArtId, LOCATIONS, SHIPS, SYSTEM_MAP_EXTENT, commodityIds, displaySpeed, navLocationIdsForSystem, routeDistanceBetween, ROUTE_DISTANCE_SCALE } from './data.js';
 import { GALAXY_SECTORS, JUMP_ROUTES, SYSTEMS, planRoute, routeAvailable } from './galaxy.js';
+import { baseSignatureForVariant, PULSE_COOLDOWN } from './sensors.js';
 import { cargoCapacity, cargoFree, cargoMass, currentProfitableRoutes, denPrice, knownMarketQuotes, liveBid, marketLists, quoteCommodityTrade, SYNDICATE_DEN_FAVOR } from './economy.js';
 import { clamp, formatCredits, formatDuration, formatNumber } from './random.js';
 import { equipmentUnlocked, getEffectiveShipStats, dockServiceQuote, repaintCost } from './shipStats.js';
@@ -53,7 +54,7 @@ import { LOADOUT_KEYS, HARDPOINT_SPECS, OUTFIT_ITEMS, OUTFIT_ITEM_IDS, fittingBu
 import { playerStrengthValue, storyReadiness } from './playerStrength.js';
 import { dangerLabel, liveRegion } from './careerDanger.js';
 import { barMessagesAt, hearBarMessage, contractRegionDanger, guildJoinCost, guildWork, warrantFormation, missionAvailableThroughGate, missionBriefing, missionTargetId, missionTitle } from './missions.js';
-import { getTutorialQuest, tutorialCampaignSummary, tutorialCardContent, tutorialDialogue, tutorialPeople, tutorialConversation, tutorialContentUnlocked, tutorialGateOpen, tutorialTradePrice, tutorialLaunchBlock, TUTORIAL_MINING_CONTRACT_ID, TUTORIAL_MARA_CALL_MIN_COMBAT_VALUE } from './tutorialCampaign.js';
+import { getTutorialQuest, tutorialCampaignSummary, tutorialCardContent, tutorialGuide, tutorialDialogue, tutorialPeople, tutorialConversation, tutorialContentUnlocked, tutorialGateOpen, tutorialTradePrice, tutorialLaunchBlock, TUTORIAL_MINING_CONTRACT_ID, TUTORIAL_MARA_CALL_MIN_COMBAT_VALUE } from './tutorialCampaign.js';
 import { canMineWithHull, DRONE_BAY_CAPACITY, DRONE_TYPES, droneBayLayoutFor } from './droneData.js';
 const WARM_IMAGE_TIMEOUT_MS = 5000;
 const cockpitPolygonContains=(points,x,y)=>{
@@ -1309,7 +1310,7 @@ const radarWarpFraction = (fraction, combat, scan, scanDisplay = 0.7, combatDisp
     return scanDisplay + (fraction - scan) * ((1 - scanDisplay) / (1 - scan));
 };
 
-const GAME_VERSION = '0.8.2um';
+const GAME_VERSION = '0.8.2uv';
 const shipRoleLabel = role => ({allrounder:'All-rounder',industrial:'Industrial freighter',interceptor:'Interceptor',fighter:'Fighter',bomber:'Bomber',transport:'Transport'}[role] ?? role);
 // Local art review flags. `dev-dock` opens any concourse directly and
 // `dev-ship` selects the initial hull, so visual checks do not require a
@@ -2212,7 +2213,7 @@ export class GameUI {
             <div class="screen-ship-layout"><div class="screen-flight"><div><span data-short="SPD">${t('SPD')}</span><b id="screen-own-speed">0</b><small id="screen-own-max-speed">/100</small></div><div><span id="screen-own-drive-label" data-short="THR">${t('THR')}</span><b id="screen-own-drive">0</b><small>%</small></div></div><div class="screen-own-weapon" id="screen-own-weapon" data-touch-action="weaponCycle" data-venting="false" role="button" tabindex="0" title="${t('Switch fire group — press X or tap')}"><span id="screen-own-weapon-name"></span><em id="screen-own-weapon-ammo">∞</em><small id="screen-own-launcher"></small><small id="screen-own-drone-pdc" class="is-hidden"></small></div><span id="screen-cm" hidden></span><canvas class="hull-outline" id="own-hull-outline" aria-hidden="true"></canvas><div class="screen-bars"><div><span data-short="S">${t('SHIELDS')}</span><i><b id="screen-own-shield"></b></i></div><div><span data-short="E">${t('ENERGY')}</span><i><b id="screen-own-energy"></b></i></div><div><span data-short="H">${t('HULL')}</span><i><b id="screen-own-hull"></b></i></div></div><div class="screen-ticker screen-event-ticker" id="screen-event-ticker" data-tone="info"></div></div>
           </div>
           <div class="cockpit-screen cockpit-screen-radar" aria-label="${t('Radar display; tap to open navigation map')}">
-            <div class="monitor-damage" aria-hidden="true"></div><div class="radar-screen-wrap"><canvas id="radar" width="220" height="220" role="button" tabindex="0" aria-label="${t('Open navigation map')}"></canvas></div>
+            <div class="monitor-damage" aria-hidden="true"></div><div class="radar-screen-wrap"><canvas id="radar" title="${t('Tap for map · Hold for radar pulse (C)')}" width="220" height="220" role="button" tabindex="0" aria-label="${t('Tap for map · Hold for radar pulse (C)')}"></canvas></div>
           </div>
           <div class="cockpit-screen cockpit-screen-target" data-touch-action="targetNext" aria-label="${this.adventureLabel('Tippen zum Wechseln, halten für den nächsten Gegner','Tap to cycle targets, hold for nearest hostile')}">
             <div class="monitor-damage" aria-hidden="true"></div><div class="screen-heading"><span>${t('TARGET STATUS')}</span><b id="screen-target-name">${t('NO LOCK')}</b></div>
@@ -2276,7 +2277,13 @@ export class GameUI {
             <button data-fullscreen-control class="title-fullscreen-button" data-ui-command="toggle-fullscreen" aria-label="${t('Toggle fullscreen')}">⛶</button>
           </div>
           <div class="title-footer">
-            <span class="title-version">v${GAME_VERSION}</span>
+            <div class="title-release">
+              <span class="title-version">v${GAME_VERSION}</span>
+              <button type="button" class="title-check" data-ui-command="check-update" hidden>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M13 7a5.2 5.2 0 1 0-.6 3.6M13 2v5H8"/></svg>
+                <span aria-live="polite">${t('Check for updates')}</span>
+              </button>
+            </div>
             <div id="title-startup-error" class="title-startup-error is-hidden" role="alert"><span>${t('The game could not start. Check your connection and reload the page.')}</span> <button type="button" data-ui-command="reload-page">${t('RELOAD')}</button></div>
             ${installStripMarkup()}
             ${updateStripMarkup()}
@@ -2639,10 +2646,24 @@ export class GameUI {
                 image.closest('.outfit-item-art-wrap')?.classList.add('is-missing');
         }, true);
         const radar = this.root.querySelector('#radar');
-        radar?.addEventListener('pointerup', (event) => {
+        radar?.addEventListener('pointerdown', event => {
+            if(event.button!==0 || this.radarPress)return;
+            radar.setPointerCapture(event.pointerId);
+            this.radarPress={id:event.pointerId,start:performance.now()};
+        });
+        const cancelRadar = event => {
+            if(this.radarPress?.id===event.pointerId)this.radarPress=undefined;
+        };
+        radar?.addEventListener('pointercancel',cancelRadar);
+        radar?.addEventListener('lostpointercapture',cancelRadar);
+        radar?.addEventListener('pointerup', event => {
+            if(this.radarPress?.id!==event.pointerId)return;
             event.preventDefault();
             event.stopPropagation();
-            this.actions?.openMap();
+            const pulse=performance.now()-this.radarPress.start>=450;
+            cancelRadar(event);
+            if(pulse)this.actions?.radarPulse?.();
+            else this.actions?.openMap();
         });
         radar?.addEventListener('keydown', (event) => {
             if (event.key !== 'Enter' && event.key !== ' ')
@@ -2779,6 +2800,7 @@ export class GameUI {
             case 'outfit-stage':
                 this.setOutfittingStage(element?.dataset.outfitStage);
                 break;
+            case 'check-update': void this.fullscreen.checkUpdate(); break;
             case 'install-help': this.fullscreen.help(); break;
             case 'dismiss-install': this.fullscreen.dismiss(); break;
             case 'install-app': void this.fullscreen.install(); break;
@@ -3574,10 +3596,12 @@ export class GameUI {
             this.localGuildIds().length ? tab('bar:guilds', bar === 'guilds', 'GUILDS', 'guilds') : '',
         ].filter(Boolean);
         if (!tabs.length) return '';
-        return `<nav id="dock-directory" popover="auto" aria-label="${t('Station directory')}">
+        // Safari 16 treats a popover as ordinary, permanently visible content.
+        const tag = globalThis.HTMLElement?.prototype.showPopover ? 'nav' : 'dialog';
+        return `<${tag} id="dock-directory" ${tag==='nav'?'popover="auto"':''} aria-label="${t('Station directory')}">
           <strong>${t('Station directory')}<small>${t(venue.kind.toUpperCase())} · ${t(FACTION_NAMES[venue.faction])}</small></strong>
           ${tabs.join('')}
-        </nav>`;
+        </${tag}>`;
     }
     // The screen name shown in the dock header. Content panels no longer
     // repeat it as their own title band, so this is the single "where am I".
@@ -3606,10 +3630,14 @@ export class GameUI {
     }
     async mountHelixRoom(scene) {
         try {
-            const {HelixRoom}=await import('./helixRoom.js');
-            if (!scene.isConnected || scene.closest('.is-hidden')) return;
-            this.helixRoom ??= new HelixRoom();
+            if(!this.helixRoom){
+                const {HelixRoom}=await import('./helixRoom.js');
+                if(!scene.isConnected||scene.closest('.is-hidden'))return;
+                this.helixRoom??=new HelixRoom();
+            }
             await this.helixRoom.mount(scene,this.concourseShip);
+            if(scene.isConnected&&this.helixRoom?.roomKey==='concourse')
+                this.helixRoom.warmNeighbours(()=>this.barPeople('helix').map(p=>p.id));
         } catch (error) {
             // The painted room and its ordinary controls remain fully usable.
             if (scene.isConnected) {
@@ -3624,6 +3652,8 @@ export class GameUI {
     renderDock() {
         if (!this.save || !this.dockLocation)
             return;
+        // Leave the opening frames of each counter and room to the pilot.
+        this.dockChangedAt=performance.now();
         this.concourseShip?.pause();
         if(this.dockLocation==='helix')this.helixRoom?.unmount();
         else if(this.helixRoom){this.helixRoom.dispose();this.helixRoom=undefined;}
@@ -3701,6 +3731,17 @@ export class GameUI {
             // restores focus to the place name. Don't pause on the same Escape.
             const current = menu.querySelector('[aria-current="location"]') ?? menu.querySelector('button');
             current.autofocus = true;
+            if (menu.tagName === 'DIALOG') {
+                const trigger = dock.querySelector('.dock-directory-key');
+                trigger.setAttribute('aria-haspopup','dialog');
+                trigger.onclick = () => menu.showModal();
+                menu.onclick = event => {
+                    if (event.target !== menu) return;
+                    const b = menu.getBoundingClientRect();
+                    if (event.clientX < b.left || event.clientX > b.right ||
+                        event.clientY < b.top || event.clientY > b.bottom) menu.close();
+                };
+            }
             menu.onkeydown = event => {
                 // Flight also listens for Space, Tab and the arrow keys.
                 event.stopPropagation();
@@ -3782,6 +3823,8 @@ export class GameUI {
         }
         const card = tutorialCardContent(this.save);
         if (!card) return '';
+        const guide = tutorialGuide(card.stepId);
+        const portrait = {'Paul':'paul','Rin Vek':'rin-vek','Mara Vek':'mara-vek'}[guide];
         const fitting = card.stepId === 'fit-upgrade';
         const liveHint = !this.save.player.dockedAt && this.tutorialHint?.key?.startsWith(card.stepId + ':') && this.tutorialHint.text;
         const objective = liveHint || t(card.objective);
@@ -3790,7 +3833,7 @@ export class GameUI {
         const goal = TUTORIAL_MARA_CALL_MIN_COMBAT_VALUE;
         const investmentProgress = investment === undefined ? '' : `<p class="story-investment-progress">${t('Ship readiness: {current} / {goal} ({percent}%).', {current:formatCredits(investment),goal:formatCredits(goal),percent:Math.min(100,Math.floor(investment/goal*100))})}</p><p>${t('Mara rates your ship and equipment for readiness. Half your cash also counts. Cargo does not count.')}</p><p>${t('{remaining} remaining until Mara calls.', {remaining:formatCredits(Math.max(0,goal-investment))})}</p>`;
         return `<aside class="tutorial-dock-notice" aria-label="${t('Family prologue objective')}">
-          ${this.portraitImage('rin-vek', 'Rin Vek')}
+          ${portrait ? this.portraitImage(portrait, guide) : ''}
           <div class="tutorial-notice-copy">
             <p class="story-current-objective">${escapeHtml(objective)}${card.progress ? ` <em>${escapeHtml(card.progress)}</em>` : ''}</p>
             ${instruction ? `<p class="${fitting ? 'tutorial-equipment-explainer' : 'story-objective-detail'}">${card.stepId === 'meet-family' ? uiIcon('story') : ''}${escapeHtml(instruction)}</p>` : ''}
@@ -4188,7 +4231,7 @@ export class GameUI {
         const choices = [{label: t('View the offer'), job: id}, {label: t('Close'), complete: true}];
         const nodes={
             offer:{text:t(job.briefing),choices:[{label:t(job.ask),next:'answer'},...choices]},
-            answer:{text:t(job.answer),silent:true,choices},
+            answer:{text:t(job.answer),choices},
         };
         this.startAdventure(person, {start:'offer',jobId:id,nodes});
         this.adventure.greetingPending = false;
@@ -4795,11 +4838,16 @@ export class GameUI {
             this.fitShip=this.save.player.shipId;
             this.inspectingFit=false;
             this.fittingReceipt=undefined;
-            this.fittingBay=!tutorialCampaignSummary(this.save)?.active;
+            this.fittingBay = true;
             this.inventoryTab=undefined;
             this.inventoryCategory=this.inventoryFreight=undefined;
             this.inventoryItemId = undefined;
-            this.inventoryMountId = undefined;
+            // Show the lesson's slot without choosing or installing a part for the pilot.
+            const lesson = tutorialCampaignSummary(this.save);
+            const step = lesson?.active && lesson.stepId;
+            this.inventoryMountId = step === 'fit-upgrade'
+                ? equipmentInstallMount(this.save.player, OUTFIT_ITEMS['sustained-reactor'])?.mount.id
+                : step === 'fit-pdc' ? inventoryMounts(this.fitShip).find(slot => slot.key === 'droneBays')?.mount.id : undefined;
             this.inventoryFitExplicit = false;
             this.inventoryNotice = undefined;
             this.outfittingItemId = undefined;
@@ -6057,6 +6105,7 @@ export class GameUI {
             ['ENERGY', ship.energyCapacity, ship.energyCapacity - current.energyCapacity],
             ['AFTERBURNER', displaySpeed(ship.afterburnSpeed), displaySpeed(ship.afterburnSpeed) - displaySpeed(current.afterburnSpeed)],
         ];
+        stats.push(['Signature',baseSignatureForVariant(ship.variant),0]);
         const specLabel=label=>t({'CRUISE SPEED':'Speed','ACCELERATION':'Accel.','TURN RATE':'Turning','SHIELD':'Shield','HULL INTEGRITY':'Hull','CARGO':'Cargo'}[label]??label);
         const fittings = fittingBudget(shipModel(saleId));
         const wingQuote=wingPurchase(this.save,saleId);
@@ -6521,7 +6570,7 @@ export class GameUI {
             else
                 setHudTitle(standoff, '');
         }
-        this.drawRadar(model.contacts, model.radarRings, model.searchRings, model.radarWarp);
+        this.drawRadar(model.contacts, model.radarRings, model.searchRings, model.radarWarp, model.pulseRemaining);
         setBar('#screen-own-shield', percent(model.shield, model.maxShield));
         setBar('#screen-own-energy', percent(model.energy, model.maxEnergy));
         setBar('#screen-own-hull', percent(model.hull, model.maxHull));
@@ -6535,10 +6584,11 @@ export class GameUI {
         for (const button of this.boostButtons) setHudAttribute(button, 'aria-label', boostLabel);
         const throttleThumb = this.el('[data-touch-throttle-thumb]');
         const throttleFill = this.el('.touch-throttle-fill');
-        if (throttleThumb)
-            throttleThumb.style.bottom = `${model.throttle * 100}%`;
-        if (throttleFill)
-            throttleFill.style.height = `${model.throttle * 100}%`;
+        const throttlePosition = `${model.throttle * 100}%`;
+        if (throttleThumb && throttleThumb.style.bottom !== throttlePosition)
+            throttleThumb.style.bottom = throttlePosition;
+        if (throttleFill && throttleFill.style.height !== throttlePosition)
+            throttleFill.style.height = throttlePosition;
     }
     updateMissionMarkers(markers=[]) {
         const layer=this.el('#mission-markers');
@@ -7238,7 +7288,7 @@ export class GameUI {
             else ctx.fill();
         }
     }
-    drawRadar(contacts, rings, searchRings = [], warpCombat = 0.2) {
+    drawRadar(contacts, rings, searchRings = [], warpCombat = 0.2, pulseRemaining = 0) {
         const canvas = this.radarContext.canvas;
         const ratio = this.monitorRatio ??= monitorRasterRatio();
         if (ratio !== this.radarPixelRatio)
@@ -7288,7 +7338,7 @@ export class GameUI {
                 paths: typeof Path2D === 'function' ? {} : undefined,
                 font: `${Math.max(10, Math.floor(10.5 * ratio))}px "Courier New", monospace`};
         }
-        const empty = !contacts.length && !searchRings.length;
+        const empty = !contacts.length && !searchRings.length && !pulseRemaining && !this.radarPress;
         if (empty && dial.empty && !resized) return;
         dial.empty = empty;
         const radarTextFont = dial.font;
@@ -7297,6 +7347,25 @@ export class GameUI {
         ctx.translate(cx, cy);
         this.drawRadarDial(ctx, radius, ratio, ringFractions, combat, dial.paths);
         const now = performance.now();
+        if(pulseRemaining>0 || this.radarPress){
+            ctx.save();
+            const ready=this.radarPress ? Math.min(1,(now-this.radarPress.start)/450) : 1-pulseRemaining/PULSE_COOLDOWN;
+            ctx.beginPath();
+            ctx.arc(0,0,radius*.98,-Math.PI/2,2*Math.PI*ready-Math.PI/2);
+            ctx.strokeStyle=this.radarPress?'#ffcd5f':'#52bcc6';
+            ctx.lineWidth=1.5*ratio;
+            ctx.stroke();
+            const sweep=(PULSE_COOLDOWN-pulseRemaining)/.82;
+            if(sweep<1){
+                ctx.globalAlpha=1-sweep;
+                ctx.beginPath();
+                ctx.arc(0,0,radius*sweep,0,Math.PI*2);
+                ctx.strokeStyle='#89ffff';
+                ctx.lineWidth=3*ratio;
+                ctx.stroke();
+            }
+            ctx.restore();
+        }
         // Active searches: a dashed ring at the last-known-position anchor,
         // scaled to the sweep radius — blue for a Concord patrol, red for a
         // hostile — so a hunt near the pilot shows on the disc, not just as a
@@ -7400,6 +7469,36 @@ export class GameUI {
             const scale = radialScale(contact.x, contact.y);
             const x = contact.x * scale * radius;
             const y = contact.y * scale * radius;
+            if(contact.surveyFlyby){
+                // Compact returns keep the screen and the three large hulls
+                // distinct even on the phone's small scope.
+                const size=(contact.capitalClass?3.5:2)*ratio;
+                const left=Math.round(x-size/2),top=Math.round(y-size/2);
+                ctx.fillStyle='#280e19';
+                ctx.fillRect(left-ratio,top-ratio,size+2*ratio,size+2*ratio);
+                ctx.fillStyle=contact.capitalClass?'#ff6046':'#ffaf83';
+                ctx.fillRect(left,top,size,size);
+                continue;
+            }
+            if(contact.type==='formation'||contact.type==='unresolved'||contact.type==='echo'||contact.type==='intercept'){
+                const echo=contact.type==='echo', intercept=contact.type==='intercept';
+                ctx.save();
+                ctx.strokeStyle=echo?'#76faff':intercept?'#ff965a':'#ffc150';
+                ctx.globalAlpha=echo?Math.max(.15,(pulseRemaining-6)/4):.72+.26*Math.sin(now/210);
+                ctx.lineWidth=1.3*ratio;
+                if(intercept){
+                    const a=Math.atan2(y,x);
+                    ctx.lineWidth=3*ratio;
+                    ctx.beginPath();ctx.arc(0,0,radius*.9,a-.19,a+.19);ctx.stroke();
+                }else if(echo){
+                    const r=(2+contact.strength)*ratio;
+                    ctx.strokeRect(x-r,y-r,2*r,2*r);
+                }else{
+                    ctx.beginPath();ctx.arc(x,y,4*ratio,0,2*Math.PI);ctx.stroke();
+                }
+                ctx.restore();
+                continue;
+            }
             if(contact.type==='mine'||contact.type==='armed-mine'){
                 const armed=contact.type==='armed-mine',size=(armed?2.5:1.75)*ratio;
                 ctx.strokeStyle=armed?'#ff785f':'#bd6e62';
@@ -7633,12 +7732,21 @@ export class GameUI {
     }
     speakTransmission(name,story,speaker) {
         const message=this.commsMessage;
-        if(this.tutorialHint?.text===message.line)return;
+        const hint=this.tutorialHint;
+        const guidance=hint && hint.speaker===name && hint.text===message.line;
+        if(guidance){
+            message.hint=hint;
+            // Keep selection prompts useful after every kill without saying
+            // the same line nine times. The ship's own notices stay silent.
+            if(name==='Wanderer'||this.spokenGuidance?.has(hint.key))return;
+        }
+        const spoken=guidance?this.spokenGuidance:undefined;
         const ticket=this.voice?.play(speaker??name,message.line,{radio:true,story});
         if(!ticket)return;
         message.voice=ticket;
         message.ended=ticket.done.then(played=>{
             if(played)message.voiceHoldUntil=performance.now()+400;
+            if(played&&spoken)spoken.add(hint.key);
         });
     }
     afterCommsVoice(message,action) {
@@ -7751,8 +7859,19 @@ export class GameUI {
         this.commsBarTimer = window.setTimeout(() => this.afterCommsVoice(message,()=>this.clearPilotLine()), duration);
     }
     setTutorialHint(speaker,text,key) {
-        if(!text){const hadHint=Boolean(this.tutorialHint);this.tutorialHint=undefined;if(hadHint)this.clearPilotLine();return;}
-        if(this.tutorialHint?.key===key||this.voice?.current?.story&&this.commsMessage?.voice===this.voice.current)return;
+        if(!text){
+            const hint=this.tutorialHint;
+            this.tutorialHint=undefined;
+            if(hint&&this.commsMessage?.hint===hint)this.clearPilotLine();
+            return;
+        }
+        if(this.tutorialHint?.key===key&&this.tutorialHint.text===text)return;
+        if(this.voice?.current?.story&&this.commsMessage?.voice===this.voice.current)return false;
+        const step=key.split(':')[0];
+        if(this.guidanceStep!==step){
+            this.guidanceStep=step;
+            this.spokenGuidance=new Set();
+        }
         this.tutorialHint={speaker,text,key};
         this.showPilotLine(speaker,text,'ally',12000,true);
     }
@@ -7773,6 +7892,7 @@ export class GameUI {
         if(bar&&this.tutorialHint&&!this.dockLocation){
             bar.classList.add('active');
             this.renderCommsMessage(bar,this.tutorialHint.speaker,this.tutorialHint.text,true);
+            this.commsMessage.hint=this.tutorialHint;
             this.commsMessage.pinned=true;
             bar.style.color=relationColor(commsRelation(this.tutorialHint.speaker,'ally'));bar.style.borderColor=bar.style.color;
         }
@@ -7998,11 +8118,11 @@ export class GameUI {
               <div class="tactical-map map-stage">
                 <div class="tactical-rings"></div><div class="tactical-player"></div>
                 ${(model.searchRings ?? []).map((ring) => `<span class="tactical-search-ring ${ring.color}" style="left:${(50 + ring.x * 42).toFixed(2)}%;top:${(50 + ring.y * 42).toFixed(2)}%;width:${Math.max(6, ring.fraction * 84).toFixed(1)}%;height:${Math.max(6, ring.fraction * 84).toFixed(1)}%"></span>`).join('')}
-                ${model.contacts.map((contact) => `<button class="tactical-contact ${contactTone(contact)} ${contact.ghost ? 'ghost' : ''} ${contact.distress ? 'distress' : ''} ${contact.selected ? 'selected' : ''}" style="left:${(50 + contact.x * 42).toFixed(2)}%;top:${(50 + contact.y * 42).toFixed(2)}%;opacity:${contact.ghost ? (contact.lostAlpha ?? 0.9) : 1}" data-map-target-kind="${contact.kind}" data-map-target-id="${escapeHtml(contact.id)}" aria-label="${escapeHtml(contact.name)}"><i></i>${contact.gate && Math.abs(contact.altitude ?? 0) > 0.02 ? `<b class="tactical-alt ${(contact.altitude ?? 0) > 0 ? 'up' : 'down'}" style="--alt:${Math.min(1, Math.abs(contact.altitude ?? 0)).toFixed(2)}"></b>` : ''}</button>`).join('')}
+                ${model.contacts.map((contact) => `<button class="tactical-contact ${contactTone(contact)} ${contact.ghost ? 'ghost' : ''} ${contact.distress ? 'distress' : ''} ${contact.selected ? 'selected' : ''}" style="left:${(50 + contact.x * 42).toFixed(2)}%;top:${(50 + contact.y * 42).toFixed(2)}%;opacity:${contact.ghost ? (contact.lostAlpha ?? 0.9) : 1}" ${contact.faint ? 'disabled' : `data-map-target-kind="${contact.kind}" data-map-target-id="${escapeHtml(contact.id)}"`} aria-label="${escapeHtml(contact.name)}"><i></i>${contact.gate && Math.abs(contact.altitude ?? 0) > 0.02 ? `<b class="tactical-alt ${(contact.altitude ?? 0) > 0 ? 'up' : 'down'}" style="--alt:${Math.min(1, Math.abs(contact.altitude ?? 0)).toFixed(2)}"></b>` : ''}</button>`).join('')}
               </div>
               <div class="contact-list">
                 ${Array.from(signals, ([id, signal]) => `<button class="contact-row passage-signal signal-${signal.state}" data-map-target-kind="location" data-map-target-id="${id}"><i aria-hidden="true">${signal.mark}</i><span><b>${escapeHtml(signal.name)}</b><small>${escapeHtml(signal.detail)}</small></span><em>${escapeHtml(signal.progress ?? '')}</em></button>`).join('')}
-                ${model.contacts.length ? model.contacts.map((contact) => `<button class="contact-row ${contactTone(contact)} ${contact.selected ? 'selected' : ''}" data-map-target-kind="${contact.kind}" data-map-target-id="${escapeHtml(contact.id)}"><i></i><span><b>${escapeHtml(contact.name)}</b><small>${escapeHtml(t(contact.subtitle))}</small></span><em>${formatNumber(contact.distance)} km</em></button>`).join('') : signals.size ? '' : `<div class="contact-empty"><b>${t('NO LOCAL CONTACTS')}</b><span>${t('Only contacts inside sensor range appear here.')}</span></div>`}
+                ${model.contacts.length ? model.contacts.map((contact) => `<button class="contact-row ${contactTone(contact)} ${contact.selected ? 'selected' : ''}" ${contact.faint ? 'disabled' : `data-map-target-kind="${contact.kind}" data-map-target-id="${escapeHtml(contact.id)}"`}><i></i><span><b>${escapeHtml(contact.name)}</b><small>${escapeHtml(t(contact.subtitle))}</small></span><em>${formatNumber(contact.distance)} km</em></button>`).join('') : signals.size ? '' : `<div class="contact-empty"><b>${t('NO LOCAL CONTACTS')}</b><span>${t('Only contacts inside sensor range appear here.')}</span></div>`}
               </div>
             </section>`}
           </div>
@@ -8241,6 +8361,15 @@ export class GameUI {
         this.shipMenuTab=tab;
         const fit=loadoutFor(player);
         const pin=(name,value,section)=>`<button data-ui-command="ship-section" data-ship-section="${section}">${t(name)}<b>${escapeHtml(String(value))}</b></button>`;
+        const exposure=this.actions?.exposure?.();
+        const sensorDetails=exposure?`<div class="flight-signature">
+            <b>${t('Signature')} · ${baseSignatureForVariant(ship?.variant)}</b>
+            <span>${t('Your ship')} · ${Math.round(exposure.own)} km</span>
+            ${exposure.wings.map(wing=>`<span>${escapeHtml(wing.name)} · ${Math.round(wing.range)} km</span>`).join('')}
+            ${exposure.wings.length?`<b>${t('Formation')} · ${Math.round(exposure.formation)} km</b>`:''}
+            <small>${t('Tap for map · Hold for radar pulse (C)')}</small>
+            <small>${t('Pulse heard up to {range} km away · 10 s cooldown',{range:Math.round(stats.radarRange*4)})}</small>
+        </div>`:'';
         const flightPanel=`<div class="ship-console-grid flight-stations">
           <div class="deck-schematic" data-damage="${player.hull<stats.hull*.5?'critical':player.hull<stats.hull?'worn':'clear'}">
             <img src="./art/dock/hulls/${shipModel(player.shipId)}.webp" alt="">
@@ -8255,6 +8384,7 @@ export class GameUI {
           <section class="ship-flight-controls"><h3>${t('FLIGHT SYSTEMS')}</h3>
             <button type="button" data-ui-command="transponder-toggle" aria-pressed="${player.transponder!==false}">${t(player.transponder!==false?'TRANSPONDER ON':'TRANSPONDER OFF')}</button>
             ${loadoutFor(player).turrets?.some(Boolean)?`<button type="button" data-ui-command="turret-toggle" aria-pressed="${!player.turretsHeld}">${t(player.turretsHeld?'TURRETS HOLD FIRE':'TURRETS ACTIVE')}</button>`:''}
+            ${sensorDetails}
           </section>
           ${wingSection}
         </div>`;
@@ -8377,7 +8507,7 @@ export class GameUI {
             ['Shift', 'Boost / afterburner'], ['Space', 'Primary fire'], ['1–6', 'Select gun group'], ['X', 'Cycle fire group'],
             ['L', 'Cycle launcher'], ['M', 'Missile / mining drones'], ['T / Tab', 'Cycle target'], ['H', 'Nearest hostile'],
             ['V', 'Cycle capital subsystem'], ['Y / Z', 'Cycle wing order'], ['N', 'Cycle navigation destination'],
-            ['J', 'Hyperdrive'], ['K', 'Navigation map'], ['B', 'Toggle transponder'], ['G', 'Drop cargo'], ['Esc / P', 'Pause'],
+            ['J', 'Hyperdrive'], ['K', 'Navigation map'], ['C', 'Radar pulse'], ['B', 'Toggle transponder'], ['G', 'Drop cargo'], ['Esc / P', 'Pause'],
         ];
         return `<dl class="flight-key-list">${bindings.map(([keys, action]) =>
             `<div><dt>${t(keys)}</dt><dd>${t(action)}</dd></div>`).join('')}</dl>`;

@@ -249,7 +249,7 @@ export function continueTerrainManeuver(session,ship,dt){
  const target=ship.targetId==='player'?session.save.player:session.ships.find(other=>other.id===ship.targetId&&combatTargetEligible(other));
  if(!target||target.hull<=0||target.dockedAt){stop(ship,s,now);return false;}
  s.position.fromArray(ship.position);s.candidate.fromArray(target.position);
- const sensed=ship.targetId==='player'?session.shipTracksPlayer(ship):!session.canSee||session.canSee(ship.position,target.position,target.dark,target.velocity?Math.hypot(...target.velocity):0,target.speed);
+ const sensed=ship.targetId==='player'?session.shipTracksPlayer(ship):!session.canSee||session.canSee(ship.position,target.position,target.dark,target.velocity?Math.hypot(...target.velocity):0,target.speed,target,ship);
  const visible=sensed&&!session.lineBlocked(s.position,s.candidate,ship.id);
  s.targetHidden=!visible;
  if(visible){s.target.copy(s.candidate);if(target.velocity)s.targetVelocity.fromArray(target.velocity);else s.targetVelocity.set(0,0,0);}

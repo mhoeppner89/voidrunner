@@ -44,7 +44,7 @@ for(const [name,engine,device,invitePaul] of profiles){
   await page.locator('.concourse-screen.is-arriving').waitFor({state:'hidden'});
   await page.evaluate(()=>tutorialCheck.finish());
   await page.locator('[data-dock-hotspot="market"]').click();await page.locator('[data-market-point="equipment"]').click();
-  if(await page.locator('[data-inventory-tab]').isVisible())await page.locator('[data-inventory-tab]').selectOption('storage');else await page.locator('[data-inventory-action="tab"][data-tab="storage"]').click();
+  await page.locator('.fitting-bay .bay-nav [aria-current="page"]').waitFor();
   const gift=await page.evaluate(()=>Object.values(__VOID_PRIVATEER__.getRuntime().save.player.inventory.items).find(i=>i.baseId==='sustained-reactor'&&i.location.kind==='station').id);
   await page.locator(`[data-inventory-id="${gift}"]`).click();await page.locator('[data-inventory-action="install"]').click();
   const equipment=await page.evaluate(money=>{
@@ -83,7 +83,7 @@ for(const [name,engine,device,invitePaul] of profiles){
     if(reserve.length!==3)throw Error('Missing rescue reinforcements');
     for(const wing of reserve)r.damageShip(wing,100000,'player',wing.position);
    }
-   r.updateTutorialCampaignRuntime();c.step('talk-paul');r.ui.openStoryAdventure('Paul','Thank you','ally','tutorial-paul-rescue');c.finish();c.step('survey-carrier');
+   r.updateTutorialCampaignRuntime();c.step('talk-paul');if(r.ui.adventure?.conversationId!=='tutorial-paul-rescue')throw Error('Missing Paul rescue call');c.finish();c.step('survey-carrier');
    for(let i=0;i<2;i++){const marker=r.tutorialFieldTarget();r.save.player.position.splice(0,3,...marker.position);r.updateActiveInstance(true);r.updateTutorialCampaignRuntime();}c.step('carrier-wait');r.save.world.time+=11;r.updateTutorialCampaignRuntime();c.step('hide-patrol');c.paint();return {paulHull:paul.hull,fleet:r.tutorialFleet.ships.length,minersInCargo:miners.length};
   });assert.equal(survey.fleet,8);await page.screenshot({path:`${output}/${name}-carrier-fleet.png`});
   if(process.env.VR_TUTORIAL_FLIGHT_ONLY){assert.deepEqual(errors,[]);console.log(name,'mining fight and PDC survey launch passed');continue;}

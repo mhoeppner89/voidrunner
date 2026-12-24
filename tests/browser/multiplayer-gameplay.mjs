@@ -144,7 +144,7 @@ try {
     }
     const chromePath = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
     const chrome = await chromium.launch({executablePath:existsSync(chromePath) ? chromePath : undefined,
-        args:['--no-sandbox','--disable-gpu-sandbox','--mute-audio','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+        args:['--no-sandbox','--disable-gpu-sandbox','--mute-audio','--use-gl=angle','--use-angle='+(process.env.VR_ANGLE??'swiftshader'),'--enable-unsafe-swiftshader']});
     browsers.push(chrome);
     const safari = await webkit.launch();
     browsers.push(safari);
@@ -346,6 +346,37 @@ try {
             await new Promise(resolve => setTimeout(resolve, 16));
         }
     }, guestId);
+    // A real pilot goes dark beyond passive range but inside the sweep.
+    // The guest must get a frozen echo, the host a bearing, neither a lock.
+    await worker.evaluate(() => {
+        const {world}=matchAuthority, [a,b]=world.actors();
+        const {x,y,z}=world.center;
+        for(const [actor,dz] of [[a,400],[b,-400]]){
+            actor.position.splice(0,3,x,y,z+dz);
+            actor.velocity.fill(0);
+            actor.throttle=0;
+        }
+    });
+    await host.keyboard.press('b');
+    await guest.waitForFunction(()=>__VOID_PRIVATEER__.getRuntime().ships.length===0,null,{timeout:15000});
+    await guest.keyboard.press('c');
+    await Promise.all([
+        guest.waitForFunction(()=>{
+            const r=__VOID_PRIVATEER__.getRuntime();
+            return r.save.world.pulseReadyAt>r.save.world.time && !r.save.player.currentTargetId &&
+                !r.ships.length && r.radarContacts().some(c=>c.type==='echo');
+        },null,{timeout:15000}),
+        host.waitForFunction(()=>{
+            const r=__VOID_PRIVATEER__.getRuntime();
+            return r.save.player.transponder===false && r.radarContacts().some(c=>c.type==='intercept');
+        },null,{timeout:15000}),
+    ]);
+    const until=await guest.evaluate(()=>__VOID_PRIVATEER__.getRuntime().save.world.pulseReadyAt);
+    await guest.keyboard.press('c');
+    await host.keyboard.press('b');
+    await guest.waitForFunction(()=>__VOID_PRIVATEER__.getRuntime().ships.length===1,null,{timeout:15000});
+    assert.equal(await guest.evaluate(()=>__VOID_PRIVATEER__.getRuntime().save.world.pulseReadyAt),until);
+    console.log('The guest swept a dark pilot without a lock. Only the host received the bearing. Cooldown held.');
     const separated = await worker.evaluate(async () => {
         const [{ Vector3, Quaternion }, { shipVsShip }] = await Promise.all([
             import('../../../vendor/three.module.min.js'), import('../shipCollision.js'),

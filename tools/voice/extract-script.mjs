@@ -3,7 +3,7 @@ import {STORY_LINES} from '../../src/game/storyCampaign.js';
 import {BAR_MESSAGES} from '../../src/game/localContracts.js';
 import {ADVENTURE_DIALOGUES} from '../../src/game/adventureDialogues.js';
 import {TRAVEL_RADIO} from '../../src/game/tutorialRadio.js';
-import {TUTORIAL_FLIGHT_LESSONS, TUTORIAL_STEPS} from '../../src/game/tutorialCampaign.js';
+import {TUTORIAL_FLIGHT_LESSONS, TUTORIAL_STEPS, tutorialGuide} from '../../src/game/tutorialCampaign.js';
 import {LOCATIONS, MARKET_LOCATION_IDS} from '../../src/game/data.js';
 import {goodsAt, marketLine, MARKET_RADIO, MARKET_RUMOURS} from '../../src/game/marketEvents.js';
 import {DE_CATALOG} from '../../src/game/i18n-de.js';
@@ -163,21 +163,21 @@ function deedScript(add) {
             add('worldDeeds', key, speakers[channel], text, {context:station ? 'station' : 'radio', urgent:channel === 'pirate'}));
     }
 }
-function flightGuidance(add) {
+export function flightGuidance(add) {
+    const guide=(step,key)=>{const name=tutorialGuide(step,key);return aliases[name]??name.toLowerCase();};
+    const rescue=new Set(['incoming','regroup','search']);
     const all=['rin','paul','wanderer'];
-    const shared=new Set(['route','drive','cruise','align']);
-    const survey=new Set(['select-marker','local-jump','waypoint']);
-    const approach=new Set(['lock','station-approach','station-dock']);
-    const hide=new Set(['transponder','dark','cover','stop','hidden']);
+    const hide=new Set(['cover','escape']);
     for (const {node} of walk(source('tutorialRuntime'))) {
         if (node.type!=='CallExpression'||callName(node)!=='say') continue;
         const key=node.arguments[0]?.value, value=node.arguments[1]?.value;
         if (!key||!value) continue;
-        const who=shared.has(key)?all:survey.has(key)?['paul','wanderer']:approach.has(key)?['rin','paul']:hide.has(key)?'paul':'rin';
+        const who=key==='drive'?all:key==='station-dock'||key==='select-raider'?['rin','paul']:
+            rescue.has(key)?guide('rescue-paul',key):hide.has(key)?'paul':'rin';
         add('tutorialRuntime','tutorialFlightGuidance.'+key,who,value,{urgent:hide.has(key)||['pod','select-raider'].includes(key)});
     }
     for (const [key,v] of Object.entries(literal(declaration('tutorialRuntime','oneTask'))))
-        add('tutorialRuntime','oneTask.'+key,key==='carrier-wait'?'paul':'rin',v,{urgent:['defeat-raider','rescue-paul','black-box-fight'].includes(key)});
+        add('tutorialRuntime','oneTask.'+key,guide(key,key),v,{urgent:['defeat-raider','rescue-paul','black-box-fight'].includes(key)});
     for (const [key,,v] of literal(declaration('tutorialRuntime','hidingConversation')))
         add('tutorialRuntime','hidingConversation.'+key,'paul',v);
     for (const l of TUTORIAL_FLIGHT_LESSONS.filter(l=>l.id!=='ship-monitor')) add('tutorialCampaign','flightLesson.'+l.id,'rin',l.detail);
@@ -277,8 +277,11 @@ export async function extract() {
     adventureScript(ADVENTURE_DIALOGUES,add);
     for(const [key,line] of Object.entries(STORY_LINES))
         add('storyCampaign',key,line.speaker,line.text,{context:line.radio?'radio':'station',urgent:['paulWarning','pursuit','demand','cleanup','engines','spool','bayLost','recoverKey'].includes(key)});
-    for (const job of BAR_MESSAGES.values())
-        add('localContracts', job.id + '.briefing', aliases[job.personId] ?? job.personId, job.briefing, {context:'station'});
+    for (const job of BAR_MESSAGES.values()){
+        const speaker=aliases[job.personId]??job.personId;
+        add('localContracts',job.id+'.briefing',speaker,job.briefing,{context:'station'});
+        add('localContracts',job.id+'.answer',speaker,job.answer,{context:'station'});
+    }
     stationScript(add,cast);chatterScript(add);flightGuidance(add);inlineScript(add);distressScript(add);deedScript(add);marketScript(add);
     const previous=await optionalJson(join(author,'script.json'));
     const lines=preservePoolIds([...ids.values()],previous?.lines && [...new Map(previous.lines.map(l=>[l.templateId??l.id,l.templateId?{...l,id:l.templateId}:l])).values()]);

@@ -1,7 +1,8 @@
 import {UI_TERMS} from '../../src/game/interfaceTerms.js';
 import {DE_CATALOG} from '../../src/game/i18n-de.js';
 import {interfaceText} from '../../src/game/i18n.js';
-import {SHIPS,GUILD_RANK_NAMES} from '../../src/game/data.js';
+import {DRONE_RULES} from '../../src/game/droneData.js';
+import {LOCATIONS,SHIPS,GUILD_RANK_NAMES} from '../../src/game/data.js';
 import {SYSTEMS} from '../../src/game/galaxy.js';
 import {digest} from './common.mjs';
 
@@ -31,28 +32,43 @@ export function spokenText(text,lang) {
         .replace(/\((?:static|Rauschen)\)|^(?:Automated voice|Automatische Stimme):\s*/gi,'').trim();
 }
 const closed={rank:GUILD_RANK_NAMES.bounty,system:Object.values(SYSTEMS).map(s=>s.name),ship:Object.values(SHIPS).filter(s=>!s.npcOnly).map(s=>s.name)};
+// Expand only destinations reachable with this guide. Keep the ship's own
+// messages silent and never send a placeholder to speech production.
+const guideDestinations = {
+    rin:['vesper','cairn','helix','shardbelt','mourning-line'],
+    paul:['helix','mourning-line'],
+};
 export function editorial(line) {
     for(const lang of ['en','de'])line.text[lang]=interfaceText(line.text[lang],lang);
     const key=line.source.key;
     const tokens=[...new Set(Object.values(line.text).flatMap(text=>Array.from((text??'').matchAll(/\{([^}]+)\}/g),m=>m[1])))];
-    const unknown=tokens.find(token=>!Object.hasOwn(closed,token));
+    const guidance=/^(oneTask|tutorialFlightGuidance|flightLesson)\./.test(key);
+    const values=key==='tutorialFlightGuidance.drive'
+        ?{destination:(guideDestinations[line.speaker]??[]).map(id=>LOCATIONS[id].shortName)}
+        :key==='tutorialFlightGuidance.mining-range'?{range:[String(DRONE_RULES.operatingRange)]}:closed;
+    const unknown=tokens.find(token=>!Object.hasOwn(values,token));
     let reason;
-    if(line.speaker==='wanderer'||/^(oneTask\.|tutorialFlightGuidance\.|flightLesson\.|fit-pdc\.detail)/.test(key)||key.endsWith('.hint')||key.includes('.logObjective.'))reason='objective or step hint';
+    if(line.speaker==='wanderer'||key==='fit-pdc.detail'||key.endsWith('.hint')||key.includes('.logObjective.'))reason='objective or step hint';
     else if(/dialogueResponse\.[014]$/.test(key))reason='live board or price readout';
     else if(unknown)reason='runtime value: '+unknown;
     else if(!line.text.de)reason='missing translation';
     const hardware=/\b(on desktop|on (?:your|a) phone|tap or click|press [a-z]\b|am (?:Computer|Smartphone)|Leertaste|Feuertaste)\b/i;
-    if(!reason && Object.values(line.text).some(text=>hardware.test(text)))throw Error('Move the hardware instruction from '+line.id+' into its silent step hint.');
+    if(!reason && key!=='tutorialFlightGuidance.search' && Object.values(line.text).some(text=>hardware.test(text)))throw Error('Move the hardware instruction from '+line.id+' into its silent step hint.');
     let variants=[{id:line.id,text:{...line.text}}];
-    if(!reason)for(const token of tokens)variants=variants.flatMap(({id,text})=>[...new Set(closed[token])].map(value=>({
+    if(!reason)for(const token of tokens)variants=variants.flatMap(({id,text})=>[...new Set(values[token])].map(value=>({
         id:id+'.'+token+'-'+digest(value).slice(0,12),
         ...(token==='system' && line.speaker.startsWith('pirate-')?{system:value}:{}),
         text:Object.fromEntries(Object.entries(text).map(([lang,t])=>[lang,t.replaceAll('{'+token+'}',lang==='de'&&token!=='system'?DE_CATALOG[value]??value:value)])),
     })));
     return variants.map(({id,text,system})=>{
+        const speak=lang=>{
+            let value=spokenText(text[lang],lang);
+            if(guidance)value=value.replace(/\b(HYPERDRIVE|VESPER|CAIRN|HELIX|CROWN|MOURNING)\b/g,word=>word[0]+word.slice(1).toLowerCase());
+            return value;
+        };
         return {...line,id,...(system?{system}:{}),...(id!==line.id?{templateId:line.id}:{}),text,hash:Object.fromEntries(Object.entries(text).map(([k,v])=>[k,v?digest(v):null])),
             flags:line.flags.filter(f=>f!=='placeholder'||Object.values(text).some(t=>t?.includes('{'))),
-            ...(reason?{silent:true,reason}:{spoken:{de:spokenText(text.de,'de'),en:spokenText(text.en,'en')}})};
+            ...(reason?{silent:true,reason}:{spoken:{de:speak('de'),en:speak('en')}})};
     });
 }
 

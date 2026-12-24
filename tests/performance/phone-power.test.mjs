@@ -21,6 +21,7 @@ function frameSession(touch=true,powerMode='auto') {
     s.handleActions=()=>{};s.playerStats=()=>({hull:185,afterburnSpeed:100});s.currentNavLocationIds=()=>[];
     s.hyperdriveFxState=()=>({fx:'idle',progress:0});s.lastHudUpdate=Infinity;
     for(const method of ['setHyperdriveFx','updateCamera','setDamageWarning','syncShips','syncProjectiles','syncPickups','render'])s.renderer[method]=()=>{};
+    s.precisionAim={update(){}};
     s.audio={calls:0,update(){this.calls++;}};
     s.steps=0;s.draws=[];
     s.updateSimulation=dt=>{s.steps++;s.save.world.time+=dt;};
@@ -135,6 +136,7 @@ test('iPhone High builds the full flight sky and warp field on its bounded scene
 });
 test('Low graphics uses the bounded pixel resolve when the ring volume is inactive',()=>{
     const r=Object.create(SpaceRenderer.prototype);
+    r.hullFlashes={update(){}};
     r.contextLost=false;r.isIOS=true;r.qualityMode='low';r.scene=new THREE.Scene();
     r.camera=new THREE.PerspectiveCamera(60,2,0.1,1000);r.viewProjection=new THREE.Matrix4();r.viewFrustum=new THREE.Frustum();
     r.atmosphereShells=[];r.instanceRoots=new Map();r.locationMeshes=new Map();r.ringVolumeEnabled=false;
@@ -270,6 +272,7 @@ test('Apple fades the distant sheet into its depth-clipped volume and culls out-
     const r=Object.create(SpaceRenderer.prototype);r.camera=new THREE.PerspectiveCamera(60,2.2,0.1,100000);
     r.camera.position.set(0,0,1000);r.viewProjection=new THREE.Matrix4();r.viewFrustum=new THREE.Frustum();
     r.instanceRoots=new Map();r.locationMeshes=new Map([['azure',{visible:true}]]);r.atmosphereShells=[];
+    r.hullFlashes={update(){}};
     r.ringVolume=volume;r.ringVolumeEnabled=true;r.hyperdriveFxState='none';r.bloomCamera=new THREE.Camera();
     r.bloomSceneTarget={width:100,height:50,texture:{},depthTexture:{}};r.bloomBlurTargets=[{texture:{}},{texture:{}}];
     const material=()=>({uniforms:{uResolution:{value:new THREE.Vector2()},uDirection:{value:new THREE.Vector2()},tDiffuse:{},uExposure:{},tScene:{},tDepth:{},uNearFar:{value:new THREE.Vector2()},tBloom:{},uStrength:{}}});
@@ -300,7 +303,7 @@ test('Apple fades the distant sheet into its depth-clipped volume and culls out-
     assert.equal(r.bloomCompositeMaterial.uniforms.tDepth.value,r.bloomSceneTarget.depthTexture);
     assert.equal(r.bloomCompositeMaterial.uniforms.uStrength.value,0);
     r.qualityMode='high';calls=0;r.render();
-    assert.equal(calls,5);assert.equal(r.bloomCompositeMaterial.uniforms.uStrength.value,.6);
+    assert.equal(calls,5);assert.equal(r.bloomCompositeMaterial.uniforms.uStrength.value,.36);
     volume.mesh.geometry.dispose();volume.mesh.material.dispose();
 });
 test('steady engine settings stop adding audio automation, changes still apply',()=>{

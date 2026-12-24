@@ -50,7 +50,7 @@ export function trackLaunchImages() {
     };
 }
 
-export async function observeLaunch(detailed = false) {
+export async function observeLaunch(detailed = false, fromBerth = false) {
     const rt = __VOID_PRIVATEER__.getRuntime(), world = rt.renderer;
     const port = rt.save.player.dockedAt;
     if (port!=='helix') throw Error('Expected to start at Helix, got '+port);
@@ -125,7 +125,11 @@ export async function observeLaunch(detailed = false) {
             powerMode:rt.save.settings.powerMode, forecast:[...(world.forecastVariants??[])]});
         const before=snapshot(),command=at();
         performance.mark('voidrunner-launch-command');
-        if (!await rt.launch()) throw Error('Helix launch refused');
+        if (fromBerth) {
+            const ship=document.querySelector('.helix-live .concourse-hover-ship');
+            if (!ship || ship.disabled) throw Error('Helix ship unavailable');
+            ship.click();
+        } else if (!await rt.launch()) throw Error('Helix launch refused');
         while (!visible && at()-command<30000) await pause(25);
         if (!visible) throw Error('Cockpit never appeared');
         await pause(Math.max(0,visible+10080-at()));

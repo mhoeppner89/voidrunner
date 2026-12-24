@@ -1,12 +1,13 @@
 // The same unmarked group passes the carrier before the flagship extraction.
-// Only the two interceptors ever leave formation to investigate the survey.
+// The six warships switch from flyby poses to combat on detection. The two
+// salvage tugs stay on their original course and clear the engagement.
 import {Euler,Quaternion,Vector3} from 'three';
 import {LOCATIONS,SHIPS} from './data.js';
 import {GRAVEYARD_MODEL_WRECKS} from './graveyardLayout.js';
 import {graveyardWreckInteriorAt} from './worldData.js';
 import {snapshot,restoreShip} from './careerWaves.js';
 import {validSurvivor} from './warrantPlan.js';
-import {groupRadio} from './combatRadio.js';
+import {checkpointShip,restoreEncounterMembers} from './frigateEncounters.js';
 import {t} from './i18n.js';
 
 export const FLAGSHIP_GROUP={
@@ -18,17 +19,20 @@ const attitude=new Euler(...carrier.rotation);
 const field=LOCATIONS['mourning-line'].position;
 const origin=new Vector3(...carrier.local).add(new Vector3(...field));
 const direction=new Vector3(1,0,0).applyEuler(attitude);
-const heading=new Quaternion().setFromUnitVectors(new Vector3(0,0,-1),direction);
+// Bank the broad decks toward the opening so the ships read in silhouette.
+const heading=new Quaternion().setFromUnitVectors(new Vector3(0,0,-1),direction)
+    .multiply(new Quaternion().setFromAxisAngle(new Vector3(0,0,1),-.59));
 const local=(x,y,z)=>new Vector3(x,y,z).applyEuler(attitude).add(origin);
 // Continue the survey approach through the open side of the flight deck.
 // The lower deck hides the entire crossing from the centre of the bay.
 export const SURVEY_LOOKOUT=local(0,115,-185).toArray();
 // Local offsets from Red Brigid. Keep the two lead escort slots first.
 const slots=[
-    [escort,185,40,65],[escort,155,-58,30],[leader,220,-5,0],
-    [capitals[0],0,0,0,'frigate'],[capitals[1],95,66,-65,'corvette'],[capitals[2],-90,-70,55,'corvette'],
+    [escort,185,40,35],[escort,155,-58,0],[leader,220,-5,0],
+    [capitals[0],0,0,0,'frigate'],[capitals[1],95,66,-65,'corvette'],[capitals[2],-90,-70,35,'corvette'],
     [tug,-145,32,20],[tug,-196,-14,-20],
 ];
+const warshipCount=slots.findIndex(([id])=>id===tug);
 const scratch=new Vector3(),eye=new Vector3();
 const seed=(s,index)=>s.save.world.seed+'-survey-'+index;
 
@@ -56,34 +60,60 @@ export function ensureSurveyFleet(s,flags){
         id:'survey-fleet-'+i,hullId,variant:SHIPS[hullId]?.variant??hullId,
         capitalClass,
         role:'escort',faction:'pirates',livery:'original',surveyFlyby:true,
-        station:local(x,y-20,z-830),position:[],rotation:heading.toArray(),velocity:[],hull:1,maxHull:1,
+        station:local(x,y+14,z-743),position:[],rotation:heading.toArray(),velocity:[],hull:1,maxHull:1,
     }));
     const fleet=s.tutorialFleet={flags,ships,guards:[]};
     positionFleet(fleet,now);
-    if(flags.fleetAlertAt!=null)deployScreen(s,fleet);
+    if(flags.fleetAlertAt!=null)engageFleet(s,fleet);
     if(flags.fleetGone)ships.length=0;
 }
 
-function deployScreen(s,fleet){
+function engageFleet(s,fleet){
     const {flags,guards,ships}=fleet;
     const now=s.save.world.time;
     flags.fleetPassAt??=now;
     flags.fleetAlertAt??=now;
-    for(const [index,slot] of ships.splice(0,2).entries()){
+    delete flags.hiddenSince;
+    if(s.save.player.currentTargetId==='tutorial-hide')s.clearTarget();
+    const paul=s.ships.find(h=>h.tutorialCompanion && h.storyPersonId==='paul');
+    for(const [index,slot] of ships.splice(0,warshipCount).entries()){
         if(flags['defeated-screen-'+index])continue;
-        const fitSeed=seed(s,index),saved=s.save.world.surveyScreen?.[index];
-        const state=saved && validSurvivor(saved,{fitSeed})?saved:undefined;
-        const ship=s.spawnShip('escort',state?.position??slot.position,undefined,t('Unmarked escort')+' '+(index+1),
-            {tier:'novice',temperament:'steady'},{hullId:escort,livery:'original',fitSeed,physical:true,placed:true,snapshot:state});
+        const saved=s.save.world.surveyScreen?.[index];
+        let ship,resume;
+        if(slot.capitalClass){
+            const state=saved?.state;
+            resume=state?.id===slot.id && state.variant===slot.variant && state.hull>0
+                && Array.isArray(state.capitalMountHull) && state.position?.length===3;
+            ship=resume?restoreEncounterMembers(s,[saved])[0]
+                :s.spawnTrafficCapital(slot.variant,slot.position,false,{tier:'veteran'},true);
+        }else{
+            // The first two indices and their equipment seeds also work with
+            // saves from the earlier two-escort encounter.
+            const fitSeed=seed(s,index),state=saved && validSurvivor(saved,{fitSeed})?saved:undefined;
+            const lead=slot.hullId===leader;
+            ship=s.spawnShip('escort',state?.position??slot.position,undefined,lead?t('[no_ID] Artemis'):t('Unmarked escort')+' '+(index+1),
+                {tier:lead?'ace':'veteran',temperament:'aggressive'},
+                {hullId:slot.hullId,livery:'original',fitSeed,physical:true,placed:true,snapshot:state});
+            resume=!!state;
+            if(state)restoreShip(ship,state);
+            if(index===1 && paul)ship.tutorialPursuit=paul.id;
+        }
+        if(!resume){
+            ship.rotation=slot.rotation;
+            ship.velocity=slot.velocity;
+        }
         Object.assign(ship,{id:slot.id,tutorialPatrol:true,tutorialEnemy:true,campaignCombat:true,tutorialEncounter:'screen',
-            tutorialIndex:index,noSurrender:true,mugCapable:false,unmarked:true,dark:false,identifiedByPlayer:true,
-            playerIdentified:true,playerAwareness:1,playerSensorAwareness:1,jumpArrivalAt:undefined,careerJump:false,
-            tutorialDetectedUntil:Number.isFinite(state?.detectedUntil)?state.detectedUntil:now+10,
-            rotation:slot.rotation,velocity:slot.velocity,destination:slot.station.addScaledVector(direction,3000).toArray()});
-        if(state)restoreShip(ship,state);
+            tutorialIndex:index,noSurrender:true,mugCapable:false,unmarked:true,hostile:true,dark:false,identifiedByPlayer:true,
+            playerIdentified:true,jumpArrivalAt:undefined,careerJump:false,holdFire:false,pursuitHoldFire:false});
         guards.push(ship);
     }
-    if(guards.length)groupRadio(guards);
+    if(guards.length)s.stageHunterGroup(guards[0],guards.slice(1),{opening:false,restoring:!!s.save.world.surveyScreen});
+}
+
+export function surveyFleetDefeated(flags){
+    if(flags.fleetAlertAt==null)return false;
+    for(let i=0;i<warshipCount;i++)if(!flags['defeated-screen-'+i])return false;
+    return true;
 }
 
 export function checkpointSurveyFleet(s){
@@ -91,7 +121,7 @@ export function checkpointSurveyFleet(s){
     if(!fleet?.guards.length)return;
     const states=s.save.world.surveyScreen=[];
     for(const ship of fleet.guards){
-        if(ship.hull>0)states[ship.tutorialIndex]={...snapshot(ship),detectedUntil:ship.tutorialDetectedUntil};
+        if(ship.hull>0)states[ship.tutorialIndex]=ship.capitalClass?checkpointShip(ship):snapshot(ship);
         else fleet.flags['defeated-screen-'+ship.tutorialIndex]=true;
     }
 }
@@ -109,9 +139,13 @@ export function clearSurveyFleet(s,coast=false){
     delete s.save.world.surveyScreen;
 }
 
+export function surveyStopped(p){
+    return (p.throttle??0)<=.01 && Math.hypot(...p.velocity)<3;
+}
+
 function quiet(s){
     const p=s.save.player;
-    return p.transponder===false && Math.hypot(...p.velocity)<12 && (s.playerEmissionHeat??0)<40 && !s.utilityActive;
+    return p.transponder===false && surveyStopped(p) && !s.afterburning && (s.playerEmissionHeat??0)<40 && !s.utilityActive;
 }
 
 const bayPosition=[0,0,0];
@@ -121,29 +155,25 @@ export function insideSurveyHangar(position){
 }
 
 export function surveyHidden(s){
-    if(!quiet(s) || s.tutorialFleet?.flags.fleetFiredUntil>s.save.world.time)return false;
+    if(!quiet(s) || s.tutorialFleet?.flags.fleetAlertAt!=null)return false;
     return insideSurveyHangar(s.save.player.position);
 }
 
 export function advanceSurveyFleet(s){
     const fleet=s.tutorialFleet,{flags,ships}=fleet,now=s.save.world.time,p=s.save.player;
     positionFleet(fleet,now);
-    const fired=fleet.fired || s.lastPlayerGunAt===now;
-    fleet.fired=false;
-    if(!fleet.departing){
-        if(fired){
-            // A burst can cool between radio ticks. Remember the shot even
-            // when the pilot immediately cuts power again.
-            flags.fleetFiredUntil=now+3;
-            for(const ship of fleet.guards)ship.tutorialDetectedUntil=now+10;
-        }
-        if(fired || flags.hiddenSince!=null && !quiet(s))flags.hiddenSince=undefined;
+    // A single simulation step can give us away, even between sensor scans.
+    // Turning to watch the convoy is safe. Once settled, thrust or ID is not.
+    const exposed=!fleet.departing && flags.fleetAlertAt==null && (fleet.fired || s.lastPlayerGunAt===now || s.afterburning ||
+        fleet.pulsed || (flags.hiddenSince!=null && (!surveyStopped(p) || p.transponder!==false)));
+    fleet.fired=fleet.pulsed=false;
+    if(exposed){
+        // Cut off Paul's reassurance if the pilot gives away the hiding spot.
+        if(flags.hiddenSince!=null && s.ui.commsMessage?.portraitIdentity==='Paul')s.ui.clearPilotLine?.();
     }
-    if(!fired && now<fleet.nextScan)return;
+    if(!fleet.departing && (exposed || flags.hiddenSince!=null && !quiet(s)))flags.hiddenSince=undefined;
+    if(!exposed && now<fleet.nextScan)return;
     fleet.nextScan=now+.25;
-    // Break pursuit as soon as the ship goes quiet. Waiting for the next
-    // radio tick can give the escorts another shot and heat the hull again.
-    if(fleet.guards.length && flags.hiddenSince==null && surveyHidden(s))flags.hiddenSince=now;
     if(!ships.length)return;
     eye.fromArray(p.position);
     // Keep the distant hulls out of reach, including on a deliberate rush.
@@ -156,9 +186,15 @@ export function advanceSurveyFleet(s){
     }
     if(flags.fleetAlertAt==null){
         const range=s.playerExposureRange();
-        const seen=now-flags.fleetArrivedAt>=20 && ships.some((ship,index)=>index<2 &&
+        // A dark approach gets time to brake. Broadcasting in clear view
+        // is detectable from the moment the fleet arrives.
+        const approachingDark=p.transponder===false && flags.fleetPassAt==null && now-flags.fleetArrivedAt<20;
+        const seen=!approachingDark && !surveyHidden(s) && ships.some((ship,index)=>index<warshipCount &&
             scratch.fromArray(ship.position).distanceToSquared(eye)<range*range && !s.lineBlocked(scratch,eye));
-        if(fired || close || seen)deployScreen(s,fleet);
+        if(exposed || close || seen){
+            engageFleet(s,fleet);
+            s.warnSurveyFleet();
+        }
     }
     if(close || passed){
         flags.fleetGone=true;

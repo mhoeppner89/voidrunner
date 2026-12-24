@@ -1336,19 +1336,19 @@ export const voiceManifest = {
     "speaker": "mara",
     "context": "station"
   },
-  "mara.localcontracts.mara-bell-1.briefing": {
-    "file": "assets/audio/voice/en/mara/localcontracts.mara-bell-1.briefing.mp3",
-    "hash": "dfca3d1bde025a54627d8ec1fa57dcc8b11ef28e1ebc30c33479d8f8914e23d1",
-    "text": "The old shift bell cracked. Take it down to Vesper. The foundry owes me a favor.",
-    "duration": 5.38125,
+  "mara.localcontracts.mara-bell-1.answer": {
+    "file": "assets/audio/voice/en/mara/localcontracts.mara-bell-1.answer.mp3",
+    "hash": "8f591311c4d7548560b5e2d8621f40c113830277961ed391ad7cca4b3152e092",
+    "text": "We built this place together. She built the counter. I kept the books. Funny how there was always enough to pay the brewer and never enough to pay her.",
+    "duration": 9.2735,
     "speaker": "mara",
     "context": "station"
   },
-  "mara.localcontracts.mara-bell-2.briefing": {
-    "file": "assets/audio/voice/en/mara/localcontracts.mara-bell-2.briefing.mp3",
-    "hash": "9390910e3cb321981dd678f4ce2fac6cdd852c94fab664bb78e1bbb0a3d3fe1f",
-    "text": "They melted it down! Twelve little bells, one for each of the old crew. Get them to Helix before the last shift clocks out.",
-    "duration": 8.202458,
+  "mara.localcontracts.mara-bell-2.answer": {
+    "file": "assets/audio/voice/en/mara/localcontracts.mara-bell-2.answer.mp3",
+    "hash": "6d4ad79b5f0f073fd9b635779041eddafa7fc4188037a7d9e41426a55914a0ad",
+    "text": "I put fresh sheets on the bed upstairs. They needed changing anyway.",
+    "duration": 3.9445,
     "speaker": "mara",
     "context": "station"
   },
@@ -2362,9 +2362,9 @@ export const voiceManifest = {
   },
   "paul.adventuredialogues.paul-hide.nodes.transponder.text": {
     "file": "assets/audio/voice/en/paul/adventuredialogues.paul-hide.nodes.transponder.text.mp3",
-    "hash": "cda1ca6a8d3a321cb401583f5a0a05ee17e20c351106203429212ddb0bba7836",
-    "text": "Damn. A frigate and two corvettes. Kill your transponder before they pick us up. See the green XPDR switch? While it’s lit and the ship monitor reads TRANSPONDER ON, you’re broadcasting your ID.",
-    "duration": 13.139583,
+    "hash": "2eaada681dc5f8a5b82fa53a6a967a093483040ed192d682d37e5940839914ef",
+    "text": "Damn. A frigate and two corvettes.",
+    "duration": 2.847375,
     "speaker": "paul",
     "context": "radio"
   },
@@ -2386,9 +2386,9 @@ export const voiceManifest = {
   },
   "paul.adventuredialogues.paul-rescue.nodes.route.text": {
     "file": "assets/audio/voice/en/paul/adventuredialogues.paul-rescue.nodes.route.text.mp3",
-    "hash": "be15f457d32eaad3f318e8b5304d2663443a64e0321abcc668c7623e242b9e7d",
-    "text": "You are surveying the field? Let us visit the remaining points together. I remember that carrier from better days. I owe you a favour anyway.",
-    "duration": 8.620417,
+    "hash": "461eb55cb78ef9f03b075c23ac02031f86cd7c74307b764a7ba087245b51e164",
+    "text": "The carrier? I used to haul spare parts out there. I’ll fly with you and show you the way in. I owe you that much.",
+    "duration": 7.183667,
     "speaker": "paul",
     "context": "radio"
   },
@@ -2402,9 +2402,17 @@ export const voiceManifest = {
   },
   "paul.adventuredialogues.paul-rescue.nodes.thanks.text": {
     "file": "assets/audio/voice/en/paul/adventuredialogues.paul-rescue.nodes.thanks.text.mp3",
-    "hash": "1ba302add3832b0aedb0e6f195a67b4afadf29f05e2a790a5adb1e20be07f1b8",
-    "text": "Thank you! Without you, my Freya would be another wreck. I am Paul; nice to meet you.",
-    "duration": 6.034292,
+    "hash": "7616c70660c8e3959ea7627297be8939a3a75d5f07edbded308ef3d753f09fdc",
+    "text": "That was close. I thought I’d be leaving my Freya here with the rest of them. Thanks. I’m Paul.",
+    "duration": 5.851458,
+    "speaker": "paul",
+    "context": "radio"
+  },
+  "paul.adventuredialogues.paul-rescue.nodes.transponder.text": {
+    "file": "assets/audio/voice/en/paul/adventuredialogues.paul-rescue.nodes.transponder.text.mp3",
+    "hash": "c86925379b653a3771293963fa2f2070a1db00d095cacf38a12e3465021fa51a",
+    "text": "I left my transponder on. Might as well have sent them an invitation. If your XPDR light’s green, switch it off. Let’s go the rest of the way dark.",
+    "duration": 9.560833,
     "speaker": "paul",
     "context": "radio"
   },
@@ -2608,19 +2616,35 @@ export const voiceManifest = {
     "speaker": "paul",
     "context": "radio"
   },
+  "paul.localcontracts.paul-tag-1.answer": {
+    "file": "assets/audio/voice/en/paul/localcontracts.paul-tag-1.answer.mp3",
+    "hash": "44c068db27e922b4bd0a03e0d66b5cf74b40598bf8ef8836f041d672df92c4ce",
+    "text": "I tow wrecks for a living. I spend half my life looking over my shoulder.",
+    "duration": 4.832667,
+    "speaker": "paul",
+    "context": "station"
+  },
   "paul.localcontracts.paul-tag-1.briefing": {
     "file": "assets/audio/voice/en/paul/localcontracts.paul-tag-1.briefing.mp3",
-    "hash": "223d9245f3c6fc5ccb2d623cc6695fa0e0bb8be71989359d75479df2480af2fb",
-    "text": "I pulled a bag of name tags out of a wreck. Take them to Merrit Voss at Cairn Yard. They’re for the recovery ledger.",
-    "duration": 6.582875,
+    "hash": "5f94f3e24bcfece225dde878a5181800c4d511b6883cc8c7588ed24e66458882",
+    "text": "I bought a little tug for the tight spots. Every time I back up, a man says, “Easy, love.” Scared the hell out of me the first time. Take the voice unit to Merrit Voss at Cairn Yard. He sold me the tug.",
+    "duration": 12.721958,
+    "speaker": "paul",
+    "context": "station"
+  },
+  "paul.localcontracts.paul-tag-2.answer": {
+    "file": "assets/audio/voice/en/paul/localcontracts.paul-tag-2.answer.mp3",
+    "hash": "577e6524b8ce714c0485781408f53b022a79ffe1ff35f002d6ee21022905bb14",
+    "text": "I don’t know. I’m not setting fire to an engine to find out.",
+    "duration": 3.657167,
     "speaker": "paul",
     "context": "station"
   },
   "paul.localcontracts.paul-tag-2.briefing": {
     "file": "assets/audio/voice/en/paul/localcontracts.paul-tag-2.briefing.mp3",
-    "hash": "798bb8c840dd0f8bd23c983e5e5adc1a390ec3a9b9f3022938b2cb950bee8284",
-    "text": "One of those tags is mine. They’re about to pay out on me! Get it back to Rookhaven before my sister gets the letter.",
-    "duration": 6.687375,
+    "hash": "cb8236f8992c5c2ceecc1e8bae14befca463cc1a7be7bd8b38ffeb6beb1ac22a",
+    "text": "It’s the old owner’s husband. He recorded all the warnings for her when her sight started going. Merrit’s fitted a switch. Bring the unit back to Rookhaven, will you?",
+    "duration": 9.795917,
     "speaker": "paul",
     "context": "station"
   },
@@ -2744,11 +2768,91 @@ export const voiceManifest = {
     "speaker": "paul",
     "context": "radio"
   },
+  "paul.tutorialruntime.tutorialflightguidance.cover": {
+    "file": "assets/audio/voice/en/paul/tutorialruntime.tutorialflightguidance.cover.mp3",
+    "hash": "843e167e76a7ae830879888449b6e51e8f056e06089da35a5e977c1ed19b4c22",
+    "text": "Fly into the marked carrier hangar. No weapons, boost or radar pulse.",
+    "duration": 5.0155,
+    "speaker": "paul",
+    "context": "radio"
+  },
+  "paul.tutorialruntime.tutorialflightguidance.drive.destination-10506a073fae": {
+    "file": "assets/audio/voice/en/paul/tutorialruntime.tutorialflightguidance.drive.destination-10506a073fae.mp3",
+    "hash": "0535caec8de2da3f566a55eeeb7885fe23639f4c7e82948fe1a95bf7761df9d0",
+    "text": "Tap HYPERDRIVE to travel to HELIX.",
+    "duration": 2.769,
+    "speaker": "paul",
+    "context": "radio"
+  },
+  "paul.tutorialruntime.tutorialflightguidance.drive.destination-37c70064fe60": {
+    "file": "assets/audio/voice/en/paul/tutorialruntime.tutorialflightguidance.drive.destination-37c70064fe60.mp3",
+    "hash": "54b60bff75fe13428d25a64860fdfdc48fc67971466f42b7d8ac1c55b7b270db",
+    "text": "Tap HYPERDRIVE to travel to MOURNING.",
+    "duration": 2.586125,
+    "speaker": "paul",
+    "context": "radio"
+  },
+  "paul.tutorialruntime.tutorialflightguidance.escape": {
+    "file": "assets/audio/voice/en/paul/tutorialruntime.tutorialflightguidance.escape.mp3",
+    "hash": "8732e8d444878edfaef8fd03cb634e0c67840fc1018e1f903081dd2f61f4c4e7",
+    "text": "Get clear of the fleet. Use the wrecks for cover.",
+    "duration": 3.056333,
+    "speaker": "paul",
+    "context": "radio"
+  },
+  "paul.tutorialruntime.tutorialflightguidance.incoming": {
+    "file": "assets/audio/voice/en/paul/tutorialruntime.tutorialflightguidance.incoming.mp3",
+    "hash": "6a80f50434458fb91a58a5fb8d46f8cdcb984e82459450912b39afd0ec15ee2e",
+    "text": "More raiders inbound. Stay near the cruiser.",
+    "duration": 2.690625,
+    "speaker": "paul",
+    "context": "radio"
+  },
+  "paul.tutorialruntime.tutorialflightguidance.regroup": {
+    "file": "assets/audio/voice/en/paul/tutorialruntime.tutorialflightguidance.regroup.mp3",
+    "hash": "00c3c7c72ff2c85b9f7f8f29f2679f275142853bba80bc43c6920485870e3fa9",
+    "text": "Circle back to the marked cruiser and look for the remaining raiders.",
+    "duration": 3.89225,
+    "speaker": "paul",
+    "context": "radio"
+  },
+  "paul.tutorialruntime.tutorialflightguidance.search": {
+    "file": "assets/audio/voice/en/paul/tutorialruntime.tutorialflightguidance.search.mp3",
+    "hash": "2c5b988873274648df740541debd745d84303ea529fe13f02d8f38ff6e001736",
+    "text": "Move clear of the wreckage. Hold the radar or press C to send a pulse.",
+    "duration": 4.623667,
+    "speaker": "paul",
+    "context": "radio"
+  },
+  "paul.tutorialruntime.tutorialflightguidance.select-raider": {
+    "file": "assets/audio/voice/en/paul/tutorialruntime.tutorialflightguidance.select-raider.mp3",
+    "hash": "bd905fc000b2d6ac8b9ef42c37f14aedae299f053afccf6a6ba879a1250215a2",
+    "text": "Select the raider as your target.",
+    "duration": 2.272667,
+    "speaker": "paul",
+    "context": "radio"
+  },
+  "paul.tutorialruntime.tutorialflightguidance.station-dock": {
+    "file": "assets/audio/voice/en/paul/tutorialruntime.tutorialflightguidance.station-dock.mp3",
+    "hash": "2cd6924966a71c9a60735e3574d6e355eefc15957b58d8c0c48b252d5f93ae62",
+    "text": "Set thrust to zero. Docking control will take you in.",
+    "duration": 3.657167,
+    "speaker": "paul",
+    "context": "radio"
+  },
   "paul.tutorialruntime.updatetutorialcampaignruntime.showpilotline.0": {
     "file": "assets/audio/voice/en/paul/tutorialruntime.updatetutorialcampaignruntime.showpilotline.0.mp3",
     "hash": "3713144b20943e39cfaf93c2810d15c267edbdd9b6893576870edea80fe66575",
     "text": "A Concord carrier. Still huge, even as a wreck.",
     "duration": 4.127375,
+    "speaker": "paul",
+    "context": "radio"
+  },
+  "paul.tutorialruntime.warnsurveyfleet.showpilotline.0": {
+    "file": "assets/audio/voice/en/paul/tutorialruntime.warnsurveyfleet.showpilotline.0.mp3",
+    "hash": "af9dcb2ea683dda0232c0ee7d4c836789ad7258be4fa61ab63610368ca158b85",
+    "text": "The whole fleet is turning on us. Break away!",
+    "duration": 3.291458,
     "speaker": "paul",
     "context": "radio"
   },
@@ -16040,19 +16144,35 @@ export const voiceManifest = {
     "speaker": "rin",
     "context": "radio"
   },
+  "rin.localcontracts.rin-film-1.answer": {
+    "file": "assets/audio/voice/en/rin/localcontracts.rin-film-1.answer.mp3",
+    "hash": "bb4fbd3ab1c2b5694cf1f5408bef0ba88672fc3a52ae171dfa84decf462e1481",
+    "text": "Lap eight. Blue tug by the last gate. If you get to the bit where I throw up, you’ve gone too far.",
+    "duration": 6.45225,
+    "speaker": "rin",
+    "context": "station"
+  },
   "rin.localcontracts.rin-film-1.briefing": {
     "file": "assets/audio/voice/en/rin/localcontracts.rin-film-1.briefing.mp3",
-    "hash": "22f8b5e267cac36f71bbc3e59c0f212f862ca954310316d4a600c07b307a643f",
-    "text": "I left a reel on Azure. Take it to the race desk at Cairn. I want a print of my first win.",
-    "duration": 5.694708,
+    "hash": "1feb4118dee54a083b36e1090e73406ac15e21f1c8332bab1fbd3d1726768d30",
+    "text": "Know that picture of me taking the cup on Azure? My old instructor Tilda keeps it in her office. Take this film to the race desk at Cairn. There’s a shot on there I’d rather she had.",
+    "duration": 10.475125,
+    "speaker": "rin",
+    "context": "station"
+  },
+  "rin.localcontracts.rin-film-2.answer": {
+    "file": "assets/audio/voice/en/rin/localcontracts.rin-film-2.answer.mp3",
+    "hash": "674064c63fa97ec9d6540e1c62975e595b4bb130d080ca85ebd5add7ff6e4c82",
+    "text": "She gave me her spare. I’ve still got a pair of her socks stuffed in the back to make it fit.",
+    "duration": 4.780417,
     "speaker": "rin",
     "context": "station"
   },
   "rin.localcontracts.rin-film-2.briefing": {
     "file": "assets/audio/voice/en/rin/localcontracts.rin-film-2.briefing.mp3",
-    "hash": "60eef8d52befc6d6be071f19f2fa4ae57511294b6ce72fce91e254d7ddee4d0e",
-    "text": "Dead heat. Two noses on the line. Take both prints to the bar on Azure. I'll tell them about the tie myself.",
-    "duration": 6.582875,
+    "hash": "e3b437f6f753342bc9636605168adc3d40b7ecc5b84e73d90a5fab104444aea2",
+    "text": "That’s Tilda in the tug. I’d spun out. She came to tow me in and I waved her off. Get two prints made and take them to the bar on Azure. I’ll pick them up there.",
+    "duration": 10.057958,
     "speaker": "rin",
     "context": "station"
   },
@@ -16152,6 +16272,22 @@ export const voiceManifest = {
     "speaker": "rin",
     "context": "station"
   },
+  "rin.tutorialcampaign.flightlesson.target-monitor": {
+    "file": "assets/audio/voice/en/rin/tutorialcampaign.flightlesson.target-monitor.mp3",
+    "hash": "dbc99853bf352eec668487ce47ae153c4f2d0ea4c72a370016db96e464bccb53",
+    "text": "Tap the right monitor to cycle contacts. It shows your target and its distance.",
+    "duration": 4.963292,
+    "speaker": "rin",
+    "context": "radio"
+  },
+  "rin.tutorialcampaign.flightlesson.thrust": {
+    "file": "assets/audio/voice/en/rin/tutorialcampaign.flightlesson.thrust.mp3",
+    "hash": "5946057bc188a6f1eb6e750f72e46a45246f2573ce6bbad599cfc3f438cc88e7",
+    "text": "Drag the thrust slider on the left upward.",
+    "duration": 2.769,
+    "speaker": "rin",
+    "context": "radio"
+  },
   "rin.tutorialcampaign.tutorialdialogue.rin-vek.launch-black-box": {
     "file": "assets/audio/voice/en/rin/tutorialcampaign.tutorialdialogue.rin-vek.launch-black-box.mp3",
     "hash": "b079e35097b92752324c0c1e2c329be9c16125b21b176529c3466c8d23a7b6ac",
@@ -16181,6 +16317,174 @@ export const voiceManifest = {
     "hash": "61a70c821e31ebef43e121c49d83be3494793c09fed18752bc120b2cf911ad17",
     "text": "I will scout ahead. Keep your eyes open too; we will compare notes when Mara has decoded the recorder.",
     "duration": 5.799208,
+    "speaker": "rin",
+    "context": "radio"
+  },
+  "rin.tutorialruntime.onetask.black-box-fight": {
+    "file": "assets/audio/voice/en/rin/tutorialruntime.onetask.black-box-fight.mp3",
+    "hash": "8866939452c741d6859e00dfd3fa291700416ba4c0f3f07011f124c37ac7b617",
+    "text": "Drive off the pirates.",
+    "duration": 1.567375,
+    "speaker": "rin",
+    "context": "radio"
+  },
+  "rin.tutorialruntime.tutorialflightguidance.beat-rin": {
+    "file": "assets/audio/voice/en/rin/tutorialruntime.tutorialflightguidance.beat-rin.mp3",
+    "hash": "bf05b18e4c7f3b9069e68087d9036c3f8459fac47d3ae27312a37f1ed395f5cd",
+    "text": "Hey! I was still lining up.",
+    "duration": 1.985333,
+    "speaker": "rin",
+    "context": "radio"
+  },
+  "rin.tutorialruntime.tutorialflightguidance.boost-approach": {
+    "file": "assets/audio/voice/en/rin/tutorialruntime.tutorialflightguidance.boost-approach.mp3",
+    "hash": "e13808e624346795ba87f04549f0a514a34f3ecb138bc61d5aed6b4d05b2297f",
+    "text": "Use the afterburner to get there quicker.",
+    "duration": 2.220417,
+    "speaker": "rin",
+    "context": "radio"
+  },
+  "rin.tutorialruntime.tutorialflightguidance.boost-thrust": {
+    "file": "assets/audio/voice/en/rin/tutorialruntime.tutorialflightguidance.boost-thrust.mp3",
+    "hash": "5fc29fc8e67a98386dd0130d6b9554f1054961a7da31d4e8f77a8a4c4794246b",
+    "text": "Raise thrust to maximum.",
+    "duration": 1.906958,
+    "speaker": "rin",
+    "context": "radio"
+  },
+  "rin.tutorialruntime.tutorialflightguidance.brake": {
+    "file": "assets/audio/voice/en/rin/tutorialruntime.tutorialflightguidance.brake.mp3",
+    "hash": "698bc75efe9d04d9147846c36eebedd1494d18fe755276bd3a55a81712e48049",
+    "text": "Set thrust to zero to slow down for landing.",
+    "duration": 2.82125,
+    "speaker": "rin",
+    "context": "radio"
+  },
+  "rin.tutorialruntime.tutorialflightguidance.deploy": {
+    "file": "assets/audio/voice/en/rin/tutorialruntime.tutorialflightguidance.deploy.mp3",
+    "hash": "5fbd7fd6316299f2c71ae89e6c6b6863576714122461671013b413d48344dfe8",
+    "text": "Deploy your miners. It's the same button as launching a missile.",
+    "duration": 3.761625,
+    "speaker": "rin",
+    "context": "radio"
+  },
+  "rin.tutorialruntime.tutorialflightguidance.drive.destination-08bb962ac96b": {
+    "file": "assets/audio/voice/en/rin/tutorialruntime.tutorialflightguidance.drive.destination-08bb962ac96b.mp3",
+    "hash": "1bd9807787e8a071e59b86bc8b1e4017ac2dc20b2aad5fc01ec94cf1ed0c75d2",
+    "text": "Tap HYPERDRIVE to travel to CROWN.",
+    "duration": 2.351042,
+    "speaker": "rin",
+    "context": "radio"
+  },
+  "rin.tutorialruntime.tutorialflightguidance.drive.destination-10506a073fae": {
+    "file": "assets/audio/voice/en/rin/tutorialruntime.tutorialflightguidance.drive.destination-10506a073fae.mp3",
+    "hash": "0535caec8de2da3f566a55eeeb7885fe23639f4c7e82948fe1a95bf7761df9d0",
+    "text": "Tap HYPERDRIVE to travel to HELIX.",
+    "duration": 2.403292,
+    "speaker": "rin",
+    "context": "radio"
+  },
+  "rin.tutorialruntime.tutorialflightguidance.drive.destination-37c70064fe60": {
+    "file": "assets/audio/voice/en/rin/tutorialruntime.tutorialflightguidance.drive.destination-37c70064fe60.mp3",
+    "hash": "54b60bff75fe13428d25a64860fdfdc48fc67971466f42b7d8ac1c55b7b270db",
+    "text": "Tap HYPERDRIVE to travel to MOURNING.",
+    "duration": 2.324917,
+    "speaker": "rin",
+    "context": "radio"
+  },
+  "rin.tutorialruntime.tutorialflightguidance.drive.destination-c90eee318972": {
+    "file": "assets/audio/voice/en/rin/tutorialruntime.tutorialflightguidance.drive.destination-c90eee318972.mp3",
+    "hash": "fd7ecd2aed0bf55e11d7d278a5dfbf96dc2ac8e4cab1251a5100280d0a63cbce",
+    "text": "Tap HYPERDRIVE to travel to VESPER.",
+    "duration": 2.403292,
+    "speaker": "rin",
+    "context": "radio"
+  },
+  "rin.tutorialruntime.tutorialflightguidance.drive.destination-f38c7be4fe20": {
+    "file": "assets/audio/voice/en/rin/tutorialruntime.tutorialflightguidance.drive.destination-f38c7be4fe20.mp3",
+    "hash": "e40b4f93988c1bab1888cadc02378eb7484f90d5026f01328c529c6c3b2a8238",
+    "text": "Tap HYPERDRIVE to travel to CAIRN.",
+    "duration": 2.324917,
+    "speaker": "rin",
+    "context": "radio"
+  },
+  "rin.tutorialruntime.tutorialflightguidance.map": {
+    "file": "assets/audio/voice/en/rin/tutorialruntime.tutorialflightguidance.map.mp3",
+    "hash": "5255b1cf4d695320f1971d24edbae8b89a7e20d88e26298c2a2ee7c6bdf470bd",
+    "text": "Tap the centre radar to open the navigation map.",
+    "duration": 2.925708,
+    "speaker": "rin",
+    "context": "radio"
+  },
+  "rin.tutorialruntime.tutorialflightguidance.mining": {
+    "file": "assets/audio/voice/en/rin/tutorialruntime.tutorialflightguidance.mining.mp3",
+    "hash": "20a255eb0921249971d7e158c4dedfc9670247e973984730120ef483fe7d583f",
+    "text": "Wait for your miners to deliver the contract ore.",
+    "duration": 2.82125,
+    "speaker": "rin",
+    "context": "radio"
+  },
+  "rin.tutorialruntime.tutorialflightguidance.mining-range.range-ad5736686512": {
+    "file": "assets/audio/voice/en/rin/tutorialruntime.tutorialflightguidance.mining-range.range-ad5736686512.mp3",
+    "hash": "e3864adf826161e89df2cb8c1332066dd8508b28cd5dbaf8b820208b5cfbd3b8",
+    "text": "Move within 100 km of the deposit to deploy your miners.",
+    "duration": 4.022875,
+    "speaker": "rin",
+    "context": "radio"
+  },
+  "rin.tutorialruntime.tutorialflightguidance.pod": {
+    "file": "assets/audio/voice/en/rin/tutorialruntime.tutorialflightguidance.pod.mp3",
+    "hash": "1e33beb8d39c05e2af3787c58059773ccddf72db10a056faa0b953807ea24534",
+    "text": "Fly into the escape pod or use a tractor beam.",
+    "duration": 2.951833,
+    "speaker": "rin",
+    "context": "radio"
+  },
+  "rin.tutorialruntime.tutorialflightguidance.rin-won": {
+    "file": "assets/audio/voice/en/rin/tutorialruntime.tutorialflightguidance.rin-won.mp3",
+    "hash": "aabdb675e7c56d46c4575c2c83bce709a4cacd1506d694c4ad19eb0e5ba89b4c",
+    "text": "That one was mine. Next one’s yours.",
+    "duration": 2.403292,
+    "speaker": "rin",
+    "context": "radio"
+  },
+  "rin.tutorialruntime.tutorialflightguidance.salvage": {
+    "file": "assets/audio/voice/en/rin/tutorialruntime.tutorialflightguidance.salvage.mp3",
+    "hash": "0782b4e17e475108bfd91ce7d7e726361cf54fe6707e01158baff14cbefa623a",
+    "text": "Shoot the marked wreckage, then fly over the released flight recorder.",
+    "duration": 4.022875,
+    "speaker": "rin",
+    "context": "radio"
+  },
+  "rin.tutorialruntime.tutorialflightguidance.select-raider": {
+    "file": "assets/audio/voice/en/rin/tutorialruntime.tutorialflightguidance.select-raider.mp3",
+    "hash": "bd905fc000b2d6ac8b9ef42c37f14aedae299f053afccf6a6ba879a1250215a2",
+    "text": "Select the raider as your target.",
+    "duration": 2.089958,
+    "speaker": "rin",
+    "context": "radio"
+  },
+  "rin.tutorialruntime.tutorialflightguidance.select-vesper": {
+    "file": "assets/audio/voice/en/rin/tutorialruntime.tutorialflightguidance.select-vesper.mp3",
+    "hash": "ac11eeaeb1e1b170fc7a1462628c226ec4d95cc8a37faffb7ce5d98203867884",
+    "text": "Select Vesper on the navigation map.",
+    "duration": 2.403292,
+    "speaker": "rin",
+    "context": "radio"
+  },
+  "rin.tutorialruntime.tutorialflightguidance.ship-monitor": {
+    "file": "assets/audio/voice/en/rin/tutorialruntime.tutorialflightguidance.ship-monitor.mp3",
+    "hash": "ddce8f725c651add47d0a78ea6cecbc5190627c08f7f01ed9c397194aeca4712",
+    "text": "Tap the left monitor to open your ship status.",
+    "duration": 2.769,
+    "speaker": "rin",
+    "context": "radio"
+  },
+  "rin.tutorialruntime.tutorialflightguidance.station-dock": {
+    "file": "assets/audio/voice/en/rin/tutorialruntime.tutorialflightguidance.station-dock.mp3",
+    "hash": "2cd6924966a71c9a60735e3574d6e355eefc15957b58d8c0c48b252d5f93ae62",
+    "text": "Set thrust to zero. Docking control will take you in.",
+    "duration": 3.369792,
     "speaker": "rin",
     "context": "radio"
   },

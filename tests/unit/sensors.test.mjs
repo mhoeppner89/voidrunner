@@ -34,7 +34,7 @@ assert.ok(working > quiet);
 assert.ok(npcPhysicalSignatureRange({ variant: 'talon', speed: 30, maxSpeed: 40, burning: true })
     > npcPhysicalSignatureRange({ variant: 'talon', speed: 30, maxSpeed: 40 }), 'NPC afterburn should enlarge its physical signature');
 assert.equal(signatureBand(quiet), 'low');
-assert.equal(signatureBand(850), 'high');
+assert.equal(signatureBand(1700), 'high');
 
 let awareness = 0;
 for (let i = 0; i < 300; i += 1)

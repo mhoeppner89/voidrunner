@@ -3,6 +3,7 @@ import {access, chmod, cp, mkdir, mkdtemp, readFile, readdir, rename, rm, writeF
 import {basename, dirname, join, relative, resolve, sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {gunzipSync,gzipSync} from 'node:zlib';
+import {GAME_BUILD} from '../../src/game/gameUpdates.js';
 import {LOCATIONS} from '../../src/game/data.js';
 import {SYSTEMS} from '../../src/game/galaxy.js';
 import {unpackStationSystem} from '../../src/game/stationArchives.js';
@@ -132,7 +133,15 @@ async function packageRuntime(output) {
     await packColliders(output);
     const worker = join(output, 'sw.js');
     const workerSource = await readFile(worker, 'utf8');
-    await writeFile(worker, workerSource.replaceAll("./assets/models/ships/wayfarer.glb'", "./assets/models/ships/wayfarer.glb.gz'"));
+    const updates = join(output, 'src/game/gameUpdates.js');
+    const updateSource = await readFile(updates, 'utf8');
+    if (!workerSource.includes(`const CACHE = '${GAME_BUILD}';`)) throw Error('Game and worker build IDs differ');
+    // Pages can publish fixes without a new public version. Give each
+    // deployed commit its own worker, offline cache and menu identifier.
+    const sha = process.env.GITHUB_SHA;
+    const build = sha ? GAME_BUILD + '-' + sha.slice(0,12) : GAME_BUILD;
+    await writeFile(updates, updateSource.replace(GAME_BUILD, build));
+    await writeFile(worker, workerSource.replace(GAME_BUILD, build).replaceAll("./assets/models/ships/wayfarer.glb'", "./assets/models/ships/wayfarer.glb.gz'"));
     execFileSync('python3',['tools/assets/pack-screen-art.py',output],{stdio:'inherit'});
     // Source definitions still describe the approved PNG masters. Publish the
     // same names with the lossless WebP extension in the shipping modules.

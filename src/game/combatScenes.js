@@ -215,6 +215,8 @@ export function createCombatStart(d,seed){
         const q=getTutorialQuest(save);
         q.stepId=d.step;q.flags.paulInvited=id==='recorderPaul';q.flags.encounterStartedAt=world.time;
         if(d.step==='hide-patrol'){
+            // This scene starts after Paul's transponder lesson.
+            p.transponder=false;
             p.navTargetId=WRECKS;
             p.position=tutorialWreckPoint('concord-carrier-wreck');
             const inward=new Vector3(...SURVEY_LOOKOUT).sub(new Vector3(...p.position)).normalize();

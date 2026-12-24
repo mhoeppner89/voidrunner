@@ -37,6 +37,10 @@ for(const [name,engine,device]of [['desktop',chromium,{viewport:{width:1440,heig
   const visit=async expected=>{
    const result=await page.evaluate(()=>{const r=__VOID_PRIVATEER__.getRuntime(),p=r.save.player,m=r.tutorialFieldTarget();r.tutorialSurveyTrack=undefined;const direction=new surveyT.Vector3(...p.position).sub(new surveyT.Vector3(...m.position)).normalize(),near=new surveyT.Vector3(...m.position).addScaledVector(direction,79);survey.aim(near.toArray(),m.position);p.velocity.splice(0,3,...direction.multiplyScalar(-180).toArray());survey.tick(.1);return{step:r.tutorialSummary().stepId,index:r.save.quests.find(q=>q.id==='the-spare-key').flags.surveyIndex,error:r.frameErrorAt??null};});assert.equal(result.step,expected);assert.equal(result.error,null);return result;
   };
+  const toggle=async()=>{
+   if(name==='desktop'){await page.keyboard.press('b');await page.evaluate(()=>survey.frame());}
+   else{await page.locator('.cockpit-screen-own .screen-bars').tap();await press(page.locator('[data-ship-section="flight"]'));await press(page.locator('[data-ui-command="transponder-toggle"]'));await press(page.locator('[data-ui-command="close-ship"]'));await page.evaluate(()=>survey.frame());}
+  };
   await visit('survey-graveyard');
   for(const index of [1,2,3,4]){
    const setup=await page.evaluate(()=>{
@@ -75,8 +79,18 @@ for(const [name,engine,device]of [['desktop',chromium,{viewport:{width:1440,heig
      world.time=Math.max(world.time,world.combatDriveReadyAt??0);
      r.updateTutorialCampaignRuntime();survey.frame();
     });
-    while(await page.locator('#adventure-panel [data-ui-command="adventure-choice"]').last().isVisible())await press(page.locator('#adventure-panel [data-ui-command="adventure-choice"]').last());
-    await page.evaluate(()=>{const r=__VOID_PRIVATEER__.getRuntime();r.refreshStoryLine();if(r.tutorialSummary().stepId!=='survey-carrier')throw Error('Paul rescue did not resume survey');survey.frame();});
+    const rescueChoice=page.locator('#adventure-panel [data-ui-command="adventure-choice"]').last();
+    assert.ok(await rescueChoice.isVisible(),'Paul should call after the last flight');
+    if(name==='desktop'){
+     await page.keyboard.press('Escape');
+     assert.ok(!await rescueChoice.isVisible());
+     await page.evaluate(()=>{__VOID_PRIVATEER__.getRuntime().refreshStoryLine();survey.tick(4.5);});
+     assert.ok(await rescueChoice.isVisible(),'An interrupted call should resume');
+    }
+    while(await rescueChoice.isVisible())await press(rescueChoice);
+    await page.evaluate(()=>{const r=__VOID_PRIVATEER__.getRuntime();r.refreshStoryLine();if(r.tutorialSummary().stepId!=='survey-carrier')throw Error('Paul rescue did not resume survey');if(r.save.player.currentTargetId!=='tutorial-survey-3')throw Error('Missing fourth survey fix');survey.frame();});
+    // Go dark on Paul's advice before entering the fleet's detection range.
+    await toggle();assert.equal(await page.evaluate(()=>__VOID_PRIVATEER__.getRuntime().save.player.transponder),false);
    }
   }
   await page.evaluate(()=>{const r=__VOID_PRIVATEER__.getRuntime();r.save.player.velocity.fill(0);r.save.player.throttle=0;survey.tick(12);});
@@ -90,11 +104,6 @@ for(const [name,engine,device]of [['desktop',chromium,{viewport:{width:1440,heig
    assert.equal(count,2,`${label}: expected two concise pages`);await page.evaluate(()=>{__VOID_PRIVATEER__.getRuntime().refreshStoryLine();survey.frame();});
   };
   await lesson('paul-hide');
-  const toggle=async()=>{
-   if(name==='desktop'){await page.keyboard.press('b');await page.evaluate(()=>survey.frame());}
-   else{await page.locator('.cockpit-screen-own .screen-bars').tap();await press(page.locator('[data-ship-section="flight"]'));await press(page.locator('[data-ui-command="transponder-toggle"]'));await press(page.locator('[data-ui-command="close-ship"]'));await page.evaluate(()=>survey.frame());}
-  };
-  await toggle();assert.equal(await page.evaluate(()=>__VOID_PRIVATEER__.getRuntime().save.player.transponder),false);
   const hiding=await page.evaluate(()=>{
    const r=__VOID_PRIVATEER__.getRuntime(),p=r.save.player,goal=r.ensureTutorialHidePosition(),q=r.save.quests.find(q=>q.id==='the-spare-key');
    if(!goal)throw Error('No cover position');
@@ -106,7 +115,7 @@ for(const [name,engine,device]of [['desktop',chromium,{viewport:{width:1440,heig
    if(r.renderer.missionMarker||!r.buildHudModel().target?.chartFix)throw Error('The hangar needs a HUD-only marker');
    return{hidden:q.flags.hiddenSince!==undefined,clear:r.tutorialHidingPositionClear(new surveyT.Vector3(...goal)),context:r.tutorialMusicContext(),audio:r.audio.currentContext};
   });
-  assert.ok(hiding.hidden&&hiding.clear);assert.equal(hiding.context,'stealth');assert.equal(hiding.audio,'stealth');report.push(hiding);await page.screenshot({path:`${out}/${name}-hidden.png`});
+  assert.ok(hiding.hidden&&hiding.clear,JSON.stringify(hiding));assert.equal(hiding.context,'stealth');assert.equal(hiding.audio,'stealth');report.push(hiding);await page.screenshot({path:`${out}/${name}-hidden.png`});
   const crossing=await page.evaluate(async()=>{
    const r=__VOID_PRIVATEER__.getRuntime(),v=r.renderer;
    survey.tick(8);

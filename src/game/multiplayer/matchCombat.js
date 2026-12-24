@@ -257,7 +257,7 @@ export function stepMatchCombat(combat, actors, actions, time, dt) {
         stepPilotRecovery(actor, actor.stats, dt);
         if (updateSelection(actor, life, input)) life.switchAt = time + .12;
         const target = actors.find(other => other.id === actor.targetId && other !== actor
-            && other.hull > 0 && combat.canHit(actor, other));
+            && other.hull > 0 && (!actor.receiver || actor.receiver.tracks.has(other.id)) && combat.canHit(actor, other));
         if (!target) actor.targetId = null;
         center.fromArray(actor.position);
         rotation.fromArray(actor.rotation);

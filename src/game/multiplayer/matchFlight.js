@@ -12,10 +12,12 @@ import { FrameBudget } from '../frameBudget.js';
 import { t } from '../i18n.js';
 import { LAUNCHERS, WEAPONS, mountedGunEntries } from '../weapons.js';
 import { updateMissileWarning } from '../weaponFlight.js';
+import { MotionClock, MotionTrack } from './motion.js';
 import { ARENA_LIMIT, MATCH_STEP } from './matchTiming.js';
 import { createPilotFitting } from './pilotFitting.js';
 import { matchClock } from './multiplayerView.js';
 
+const RADAR_CONTACTS = new Set(['friendly','hostile','unknown','unresolved','formation','echo','intercept']);
 const EVENT_POSITION = new Vector3();
 const MUZZLE_ROTATION = new Quaternion();
 const BEAM_END = new Vector3();
@@ -29,9 +31,11 @@ export class MatchFlight {
         this.controller = controller;
         this.pendingActions = {};
         this.nextInputAt = 0;
+        this.lastEdge = -1;
         this.sequence = 0;
         this.projectiles = new Map();
         this.matchTick = -1;
+        this.clock = new MotionClock(controller.host);
         this.audioFlight = {};
         this.fittingLife = 0;
         // A finish is fixed for the round, even across a purchase or handoff.
@@ -67,8 +71,7 @@ export class MatchFlight {
         if (!session || snapshot.tick <= this.matchTick) return;
         const previousTick = this.matchTick;
         this.matchTick = snapshot.tick;
-        this.snapshotTime = time;
-        this.snapshotInterval = Math.max(1, snapshot.tick - Math.max(0, previousTick)) * MATCH_STEP;
+        const restart = this.clock.receive(snapshot.tick,time);
         session.save.world.time = snapshot.tick * MATCH_STEP;
         session.renderer.updateWorld(Math.max(0, snapshot.tick - Math.max(0, previousTick)) * MATCH_STEP);
         controller.remainingSeconds = snapshot.remainingSeconds;
@@ -76,30 +79,49 @@ export class MatchFlight {
         const enteredJump = me?.deployTicks > 0 && me.life !== this.me?.life;
         const exitedJump = me && me.life === this.me?.life && this.me.deployTicks > 0 && me.deployTicks === 0;
         if (exitedJump) session.finishDeployment();
+        if (restart || this.me?.life !== me?.life || exitedJump) this.cameraTrack = undefined;
+        if (me) (this.cameraTrack ??= new MotionTrack()).push(snapshot.tick,me);
         this.me = me;
         this.updateLocalPilot(me);
+        const sensor=snapshot.sensor;
+        if(sensor){
+            const world=session.save.world;
+            if(sensor.readyAt>world.time && sensor.readyAt!==world.pulseReadyAt)session.audio.play('scan',.7);
+            if(sensor.warning && sensor.warning.until!==session.radarWarning?.until){
+                session.audio.play('radar-jam',.45);
+                session.setMonitorStatus(t('RADAR SWEEP DETECTED'),2200);
+            }
+            world.pulseReadyAt=sensor.readyAt;
+            session.radarWarning=sensor.warning;
+            session.pulseEchoes=sensor.echoes;
+            session.formationReturns=sensor.returns;
+            session.formationExposure=sensor.exposure;
+        }
         this.signals.update(snapshot.box,snapshot.tick);
         if (controller.state.sector) (this.signals.drift ??= new DriftFlight(session)).update(controller,snapshot.tick,me);
         if(me && this.fittingLife===me.life)this.turn.reconcile(me,session.playerStats(),time);
-        const oldShips = new Map(session.ships.map(ship => [ship.id, ship]));
+        const oldShips = this.oldShips ??= new Map();
+        for (const ship of session.ships) oldShips.set(ship.id,ship);
+        const team = controller.localPilot()?.team;
         session.ships = snapshot.actors.filter(actor => actor.id !== controller.localId && !(actor.deployTicks > 0)).map(actor => {
             const previous = oldShips.get(actor.id);
             const livePrevious = previous?.life === actor.life ? previous : undefined;
-            const team = controller.localPilot()?.team;
+            const track = (!restart && livePrevious?.track) || new MotionTrack();
+            track.push(snapshot.tick,actor);
             const hostile = !team || team !== actor.team;
             return {
-                ...actor, matchPilot: true, matchBot: this.botIds.has(actor.id), livery: this.liveries.get(actor.id), identifiedByPlayer: true, scanned: true,
+                ...actor, matchPilot: true, matchBot: this.botIds.has(actor.id), livery: this.liveries.get(actor.id), identifiedByPlayer: actor.identifiedByPlayer ?? true, scanned: actor.scanned ?? true,
                 role: hostile ? 'pirate' : 'patrol', hostile, faction: factionFor(actor, team),
                 arenaFriendlyObjective: !hostile, playerSensorAwareness: 1,
-                jumpArrivalAt: livePrevious ? livePrevious.jumpArrivalAt : snapshot.tick * MATCH_STEP,
+                jumpArrivalAt: livePrevious ? livePrevious.jumpArrivalAt : actor.justDeployed ? snapshot.tick * MATCH_STEP : undefined,
                 engineThrust: actor.throttle, burning: actor.afterburning,
-                prevPosition: livePrevious?.position ?? actor.position,
-                prevRotation: livePrevious?.rotation ?? actor.rotation,
+                track, position:[...actor.position], rotation:[...actor.rotation],
                 lastSeenPosition: livePrevious?.lastSeenPosition,
                 lastSeenAt: livePrevious?.lastSeenAt,
             };
         });
-        this.updateProjectiles(snapshot.projectiles);
+        oldShips.clear();
+        this.updateProjectiles(snapshot.projectiles,restart);
         return enteredJump || exitedJump;
     }
 
@@ -134,8 +156,8 @@ export class MatchFlight {
         const lastPosition = player.position;
         const lastRotation = player.rotation;
         Object.assign(player, {
-            position: me.position, rotation: [...me.rotation], countermeasureCooldown:me.cm??0, velocity: me.velocity, angularVelocity: me.angularVelocity,
-            throttle: me.throttle, hull: me.hull, shield: me.shield, energy: me.energy,
+            position: [...me.position], rotation: [...me.rotation], countermeasureCooldown:me.cm??0, velocity: me.velocity, angularVelocity: me.angularVelocity,
+            transponder: !me.dark, throttle: me.throttle, hull: me.hull, shield: me.shield, energy: me.energy,
             missiles: me.missiles, currentTargetId: me.targetId ?? undefined,
             credits: this.controller.localPilot()?.credits ?? 0, mode: 'combat',
         });
@@ -152,9 +174,11 @@ export class MatchFlight {
         session.renderer.setTarget?.(player.currentTargetId);
     }
 
-    updateProjectiles(shots) {
+    updateProjectiles(shots,restart) {
         const { controller, session, projectiles } = this;
-        const active = new Set(shots.map(shot => shot.id));
+        const active = this.activeShots ??= new Set();
+        active.clear();
+        for (const shot of shots) active.add(shot.id);
         const store = session.projStore;
         for (const [id, old] of projectiles) {
             if (active.has(id)) continue;
@@ -175,6 +199,8 @@ export class MatchFlight {
                 };
                 projectiles.set(shot.id, entry);
             }
+            if (restart || !entry.track) entry.track = new MotionTrack();
+            entry.track.push(this.matchTick,shot);
             store.setPos(entry.slot, ...shot.position);
             store.setVel(entry.slot, ...shot.velocity);
             if (entry.life === undefined) store.snapshot(entry.slot);
@@ -226,11 +252,10 @@ export class MatchFlight {
         if (this.matchTick < 0) return;
         this.fan?.advance(dt);
         this.updateAudio(dt);
-        // Render between the two latest host snapshots. Local input continues
-        // at frame cadence and edges are sent as soon as they're sampled.
-        const alpha = Math.min(1, (now - this.snapshotTime) / Math.max(1, this.snapshotInterval * 1000));
-        session.simAccumulator = Math.max(0, alpha) * MATCH_STEP;
+        // Input (including local turn prediction) stays at display cadence.
+        // Only sample the other poses on frames we're actually going to draw.
         const revision = session.renderer.renderRevision ?? 0;
+        let drew = false;
         const budget = session.renderBudget ??= new FrameBudget();
         if (session.ui.isModalOpen) {
             budget.reset();
@@ -239,23 +264,46 @@ export class MatchFlight {
             const touch = session.renderer.touchDevice;
             const mode = session.save.settings.powerMode;
             const renderDt = budget.take(now, budget.target(mode, touch));
-            if (renderDt !== null) session.syncRender(renderDt, now);
+            if (renderDt !== null) {
+                drew = true;
+                this.sampleMotion(now);
+                session.syncRender(renderDt, now);
+            }
             if (mode === 'auto') budget.observe(now, performance.now() - workStart, renderDt !== null, touch);
         }
-        this.signals.display(this.me,!session.ui.isModalOpen && !this.me?.deployTicks && !!this.me);
+        const showSignals = !session.ui.isModalOpen && !this.me?.deployTicks && !!this.me;
+        if (drew || this.showSignals !== showSignals) this.signals.display(this.me,showSignals);
+        this.showSignals = showSignals;
         session.lastRenderRevision = revision;
+    }
+
+    sampleMotion(now) {
+        const tick = this.clock.read(now);
+        const {session} = this;
+        if (this.me && this.fittingLife === this.me.life)
+            this.cameraTrack.sample(tick, session.save.player.position);
+        for (const ship of session.ships) ship.track.sample(tick,ship.position,0,ship.rotation);
+        for (const shot of session.projectiles) shot.track.sample(tick,session.projStore.pos,3*shot.slot);
+        // These are already interpolated. The match worker retains every
+        // authoritative position, hit decision and sensor test.
+        session.simAccumulator = MATCH_STEP;
     }
 
     sendInput(actions, settings, now) {
         if (actions.targetNext || actions.targetNearestHostile) this.cycleTarget(actions.targetNearestHostile);
         const edges = this.pendingActions;
-        for (const key of ['throttleSet', 'weaponSelect', 'weaponCycle', 'launcherCycle', 'missile']) {
+        for (const key of ['throttleSet', 'weaponSelect', 'weaponCycle', 'launcherCycle', 'missile', 'radarPulse', 'transponder']) {
             if (actions[key] !== undefined && actions[key] !== false && (key === 'throttleSet' || actions[key])) edges[key] = actions[key];
         }
         const trigger=!!actions.fire!==!!this.firing;
         this.firing=!!actions.fire;
-        const immediate=trigger || Object.keys(edges).length>0;
-        if(now<this.nextInputAt && !immediate)return;
+        const steering=!!(actions.pitch || actions.yaw || actions.roll);
+        const change=steering!==!!this.steering || !!actions.afterburner!==!!this.boost;
+        this.steering=steering;
+        this.boost=!!actions.afterburner;
+        const edgeKeys=Object.keys(edges);
+        const immediate=trigger || edgeKeys.some(key=>key!=='throttleSet');
+        if(now+.5<this.nextInputAt && !immediate && !change)return;
         // Only anticipate the first muzzle flash. Fire rate, rounds, hits and
         // energy come from the host. A matching echo still paints the beam.
         if (trigger && this.firing && now >= this.nextCue && !edges.weaponSelect && !edges.weaponCycle) {
@@ -271,7 +319,11 @@ export class MatchFlight {
                 this.predicted = { mount:gun.mount.id, until:now + 220 };
             }
         }
-        this.nextInputAt = now + 1000 / 30;
+        // Follow the display phase instead of rounding every 33.33 ms
+        // deadline up to the next refresh on 60, 90 and 120 Hz phones.
+        const interval=1000/30;
+        if(now+.5>=this.nextInputAt)
+            this.nextInputAt=(now-this.nextInputAt<interval ? this.nextInputAt : now)+interval;
         this.pendingActions = {};
         const packet={
             life: this.me.life, sequence: this.sequence++, ...edges,
@@ -280,7 +332,10 @@ export class MatchFlight {
             aimAssist: actions.enhancedAim ? 'enhanced' : settings.aimAssist !== 'off' && settings.aimAssist !== false,
         };
         this.turn?.sent(packet,now);
-        this.controller.sendInput(packet,immediate);
+        // A later held sample must never overtake a reliable tap, release,
+        // target or throttle setting. Resume disposable packets after its ack.
+        if(trigger || edgeKeys.length)this.lastEdge=packet.sequence;
+        this.controller.sendInput(packet,this.lastEdge>(this.me.ack??-1));
     }
 
     updateAudio(dt) {
@@ -293,9 +348,13 @@ export class MatchFlight {
         audioFlight.speed = Math.min(1.4, Math.hypot(...player.velocity) / Math.max(1, stats.maxSpeed));
         audioFlight.hyper = this.me?.deployTicks > 0;
         audioFlight.shield = player.shield / Math.max(1, stats.shield);
-        const hostileLock = Math.max(0, ...session.ships.filter(ship => ship.hostile && ship.targetId === this.controller.localId).map(ship => ship.lockProgress));
+        let hostileLock = 0;
+        for (const ship of session.ships) {
+            if (ship.hostile && ship.targetId === this.controller.localId && ship.lockProgress > hostileLock)
+                hostileLock = ship.lockProgress;
+        }
         audioFlight.lockState = audioFlight.trackingMissile ? 'missile' : hostileLock === 1 ? 'locked' : hostileLock > 0 ? 'acquiring' : 'off';
-        session.ui.cockpitArtwork?.setHardware(audioFlight.lockState, true, true, alive && !session.ui.isModalOpen);
+        session.ui.cockpitArtwork?.setHardware(audioFlight.lockState, !this.me?.dark, true, alive && !session.ui.isModalOpen);
         session.audio.update(dt, alive ? player.throttle : 0, alive && session.afterburning, 1 - player.hull / Math.max(1, stats.hull),
             session.ships.filter(ship => ship.hostile).length, arenaSite(this.controller.state.settings.siteId).environment, 0, audioFlight);
     }
@@ -398,10 +457,10 @@ export class MatchFlight {
         model.navDistance = 0;
         model.hyperdriveReady = false;
         model.hyperdriveStatus = undefined;
-        model.contacts = model.contacts.filter(contact => contact.type === 'friendly' || contact.type === 'hostile');
+        model.contacts = model.contacts.filter(contact => RADAR_CONTACTS.has(contact.type));
         if (model.target?.kind === 'ship') {
             const target = session.ships.find(ship => ship.id === player.currentTargetId);
-            if (target) {
+            if (target?.identifiedByPlayer) {
                 model.target.subtitle = SHIPS[target.shipId]?.name ?? '';
                 model.target.readout = this.signals.drift ? t(target.team==='talons'?'Red Talons':target.team==='crew'?'Crew':'Rival') : target.team ? t(target.team === 'red' ? 'Red team' : 'Blue team').toUpperCase() : t('OPPONENT');
             }

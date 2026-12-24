@@ -1,3 +1,4 @@
+import {botSenses} from './matchSensors.js';
 import {dockConceals} from '../locations/drydockLayout.js';
 import { Matrix4, Quaternion, Vector3 } from '../../../vendor/three.module.min.js';
 import { aceManeuver, maneuverBank, maneuverHeading, maneuverSpeed } from '../aceManeuvers.js';
@@ -138,6 +139,7 @@ export class MatchBot {
         const current = this.target;
         let target = null, best = Infinity;
         for (const other of env.ships) {
+            if (actor.receiver && !botSenses(actor,other))continue;
             if (other === actor || other.faction === actor.faction || other.hull <= 0) continue;
             end.fromArray(other.position);
             const distance = position.distanceTo(end);
@@ -153,7 +155,7 @@ export class MatchBot {
         if (target) {
             selectCombatFocus(env, actor);
             const focus = env.ships.find(other => other.id === actor.targetId && other.hull > 0);
-            this.target = focus && (focus === target || !dockConceals(env,focus.position,actor.position) && !env.lineBlocked(position, end.fromArray(focus.position), actor.id)) ? focus : target;
+            this.target = focus && (!actor.receiver || botSenses(actor,focus)) && (focus === target || !dockConceals(env,focus.position,actor.position) && !env.lineBlocked(position, end.fromArray(focus.position), actor.id)) ? focus : target;
             actor.targetId = this.target.id;
             if (this.target !== current) this.clearTactic(env);
             this.lastSeen.fromArray(this.target.position);
@@ -189,7 +191,7 @@ export class MatchBot {
         if (time >= this.nextScan || this.target && (this.target.hull <= 0 || !env.ships.includes(this.target))) this.acquireTarget(env, time);
         const target = this.target;
         actor.targetId = target?.id ?? null;
-        const visible = target && !actor.patrolMemoryActive && !env.lineBlocked(position, end.fromArray(target.position), actor.id);
+        const visible = target && (!actor.receiver || botSenses(actor,target)) && !actor.patrolMemoryActive && !env.lineBlocked(position, end.fromArray(target.position), actor.id);
         actor.patrolMemoryActive = !visible;
         if (visible) {
             this.lastSeen.copy(end);
@@ -221,7 +223,7 @@ export class MatchBot {
                 command.targetId=null;
                 command.gunAim=null;
             }
-        } else if (target && flyFieldTactic(env, actor, dt)) {
+        } else if (target && (!target.dark || visible) && flyFieldTactic(env, actor, dt)) {
             const point = actor.botTravelGoal;
             if (point.isVector3) goal.copy(point); else goal.fromArray(point);
             heading.copy(goal).sub(position).normalize();
@@ -357,6 +359,11 @@ export class MatchBot {
                 && !friendlyFiringLaneBlocked(env, actor, position, bearing, distance));
             track = visible && !nav?.active && !route && !missileBreak && !move && !terrainMove && !judgment
                 && actor.combatIntent === 'hunt';
+        } else if(actor.receiver?.warning?.until>time){
+            // A sweep is a direction to investigate, never a firing target.
+            heading.fromArray(actor.receiver.warning.direction);
+            goal.copy(position).addScaledVector(heading,800);
+            speed *= .7;
         } else {
             goal.copy(env.world.center);
             heading.copy(goal).sub(position).normalize();

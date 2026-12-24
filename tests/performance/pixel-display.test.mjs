@@ -31,6 +31,27 @@ test('pixel resolve reuses buffers each frame and releases the previous target o
  r.renderer.domElement.width=720;r.ensurePixelPipeline();assert.equal(disposed,1);assert.notEqual(r.pixelSceneTarget,target);assert.equal(r.pixelSceneTarget.width,720);assert.equal(r.pixelResolveMaterial,material);
  r.pixelSceneTarget.dispose();material.dispose();geometry.dispose();
 });
+test('switching to bloom reuses the non-bloom scene and leaves one resize owner',()=>{
+ const view=Object.create(SpaceRenderer.prototype);
+ view.renderer={domElement:{width:720,height:340}};
+ view.ensurePixelPipeline();
+ const target=view.pixelSceneTarget;
+ let disposals=0;
+ target.addEventListener('dispose',()=>disposals++);
+ view.bloomBlurTargets=[];
+ view.bloomBlurMaterial={uniforms:{uResolution:{value:new THREE.Vector2()}}};
+ view.resizeBloomTargets();
+ assert.equal(view.bloomSceneTarget,target);
+ assert.equal(view.pixelSceneTarget,undefined);
+ assert.equal(disposals,0);
+ view.renderer.domElement.width=800;
+ view.resizeBloomTargets();
+ assert.equal(disposals,1);
+ assert.equal(view.bloomSceneTarget.width,800);
+ view.bloomSceneTarget.dispose();
+ for(const t of view.bloomBlurTargets)t.dispose();
+ view.pixelResolveMaterial.dispose();view.pixelQuad.geometry.dispose();
+});
 test('flight resizes the drawing buffer only while drawing its replacement frame', () => {
     const viewport = {width: 852, height: 393};
     const container = {getBoundingClientRect: () => viewport};

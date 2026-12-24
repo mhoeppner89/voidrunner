@@ -7,7 +7,10 @@ export function createTurretSession(combat) {
     const session = {
         save: { player: null, world: { time: 0 } },
         renderer: {},
-        get ships() { return combat.actors; },
+        get ships() {
+            const rx=session.save.player.receiver;
+            return rx ? combat.actors.filter(other=>rx.tracks.has(other.id)) : combat.actors;
+        },
         projectiles: combat.projectiles,
         projStore: {
             getPos: (slot, out) => out.fromArray(combat.projectiles[slot].position),

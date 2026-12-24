@@ -58,7 +58,7 @@ test('the eight flagship ships pass a cold pilot, resume in formation and leave 
  assert.equal(r.tutorialFleet,undefined);
 });
 
-test('firing releases only the two escorts and a checkpoint retains one damaged survivor',()=>{
+test('firing commits all six warships and a checkpoint preserves losses, fighter damage and capital mounts',()=>{
  const {session:s,save,quest}=hideFixture();
  s.updateTutorialCampaignRuntime();
  const ids=s.tutorialFleet.ships.map(h=>h.id);
@@ -66,25 +66,36 @@ test('firing releases only the two escorts and a checkpoint retains one damaged 
  assert.equal(quest.flags.hiddenSince,undefined);
  const [first,other]=s.tutorialFleet.guards;
  assert.deepEqual([...s.tutorialFleet.guards,...s.tutorialFleet.ships].map(h=>h.id),ids);
- s.updateTutorialPatrol(first,1/60);
+ assert.equal(s.tutorialFleet.guards.length,6);
+ assert.deepEqual(s.tutorialFleet.guards.map(h=>h.variant),['demon','demon','lancer','rookery','ironjaw','barge']);
+ assert.deepEqual(s.tutorialFleet.guards.slice(0,3).map(h=>h.pilot.tier),['veteran','veteran','ace']);
+ assert.equal(s.tutorialFieldTarget(),undefined);
+ const frigate=s.tutorialFleet.guards[3];
+ frigate.capitalMountHull[0]=0;frigate.shield=12;
  assert.equal(first.targetId,'player');assert.equal(s.tutorialMusicContext(),'combat');
  first.hull=0;other.hull-=17;other.shield=0;other.position[0]+=200;
  checkpointSurveyFleet(s);
  const resumed=tutorialFixture('hide-patrol',hydrateSave(JSON.parse(JSON.stringify(save))));
  const r=resumed.session;r.restoreTutorialRuntime();r.restoreTutorialRuntime();
- assert.equal(r.tutorialFleet.ships.length,6);
- assert.equal(r.ships.filter(h=>h.tutorialPatrol).length,1);
+ assert.equal(r.tutorialFleet.ships.length,2);
+ assert.equal(r.ships.filter(h=>h.tutorialPatrol).length,5);
+ const restored=r.ships.find(h=>h.variant==='rookery');
+ assert.equal(restored.capitalMountHull[0],0);assert.equal(restored.shield,12);
+ assert.deepEqual(restored.position,frigate.position);
  const [guard]=r.tutorialFleet.guards;
  assert.equal(guard.id,other.id);assert.equal(guard.hull,other.hull);assert.equal(guard.shield,0);
- assert.deepEqual(guard.position,other.position);assert.equal(guard.tutorialDetectedUntil,other.tutorialDetectedUntil);
+ assert.deepEqual(guard.position,other.position);assert.equal(guard.targetId,'player');
  guard.hull=0;r.handleTutorialEvent('ship-defeated',guard);r.updateTutorialCampaignRuntime();
+ assert.equal(resumed.quest.stepId,'hide-patrol','killing the original pair must not finish the encounter');
+ for(const h of r.tutorialFleet.guards.slice(1)){h.hull=0;r.handleTutorialEvent('ship-defeated',h);}
+ r.updateTutorialCampaignRuntime();
  assert.equal(resumed.quest.stepId,'return-helix');assert.equal(resumed.save.world.surveyScreen,undefined);
 });
 
-test('rushing the fleet sends the main group away, with no second pass after reloading or escaping',()=>{
+test('rushing the fleet sends the tugs away and leaves the warships in pursuit until the pilot escapes',()=>{
  const {session:s,save}=hideFixture();save.player.position=[...s.tutorialFleet.ships[3].position];
  advanceSurveyFleet(s);checkpointSurveyFleet(s);
- assert.equal(s.tutorialFleet.guards.length,2);assert.equal(s.tutorialFleet.ships.length,0);
+ assert.equal(s.tutorialFleet.guards.length,6);assert.equal(s.tutorialFleet.ships.length,0);
  const {session:r,save:restored,quest}=tutorialFixture('hide-patrol',hydrateSave(JSON.parse(JSON.stringify(save))));
  r.restoreTutorialRuntime();assert.equal(r.tutorialFleet.ships.length,0);
  restored.world.time+=26;restored.player.position[0]+=5000;r.updateTutorialCampaignRuntime();

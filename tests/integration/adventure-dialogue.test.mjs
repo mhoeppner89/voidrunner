@@ -69,7 +69,7 @@ test('final acknowledgement records the encounter once',()=>{const {ui,calls}=fi
 test('space dialogue holds the modal pause until the final reply',()=>{
     const {ui,calls}=fixture(ADVENTURE_DIALOGUES['paul-rescue'],true);
     assert.equal(ui.isModalOpen,true);
-    for(const node of ['repairs','support','route']){ui.advanceAdventure(0);assert.equal(ui.adventure.nodeId,node);assert.equal(ui.isModalOpen,true);}
+    for(const node of ['repairs','support','route','transponder']){ui.advanceAdventure(0);assert.equal(ui.adventure.nodeId,node);assert.equal(ui.isModalOpen,true);}
     ui.advanceAdventure(0);
     assert.equal(ui.isModalOpen,false);assert.equal(ui.storyDismissed,true);assert.equal(calls.length,0);
 });
@@ -98,6 +98,9 @@ test('repair and loot details are optional without completing their conversation
         }
         assert.equal(ui.adventure.nodeId,continuation);
         assert.equal(ui.isModalOpen,true);assert.equal(calls.length,0);
+        if(script==='paul-rescue'){
+            ui.advanceAdventure(0);assert.equal(ui.adventure.nodeId,'transponder');
+        }
         ui.advanceAdventure(0);assert.equal(ui.isModalOpen,false);
     }
 });
@@ -170,7 +173,7 @@ test('random encounter dialogue shows the assigned faction portrait',()=>{
         const shell={classList:{add(){}}};
         const ui=Object.create(GameUI.prototype),portraitCalls=[];
         ui.root={querySelector:selector=>selector==='#adventure-panel'?panel:shell};
-        ui.commsLog=[];ui.dockLocation=undefined;
+        ui.commsLog=[];ui.encounterPortraitChoices=new Map();ui.dockLocation=undefined;
         ui.portraitImage=(...args)=>{portraitCalls.push(args);return '<img class="adventure-pilot">';};
         ui.openStoryAdventure('MV Bright Mercy','Please come closer.','neutral','distress-test','independents',2);
         assert.deepEqual(portraitCalls[0],['exploration-signal','MV Bright Mercy','independents',2]);

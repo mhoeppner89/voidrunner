@@ -1,5 +1,5 @@
 import {newToken, packSignal, unpackSignal, roomRequest, roomCodeFrom, roomTokenFromUrl, TOKEN_PATTERN} from './peerSignal.js';
-import {sendPacket, receivePacket} from './peerPacket.js';
+import {sendPacket, receivePacket, encodeMotion, expandMotion} from './peerPacket.js';
 export {roomCodeFrom, roomTokenFromUrl} from './peerSignal.js';
 
 const MAX_GUESTS = 3;
@@ -79,7 +79,8 @@ export class PeerLink {
                 if(!peer.open || typeof event.data!=='string' || event.data.length>8192)return;
                 try {
                     const msg=JSON.parse(event.data);
-                    if(this.role==='guest' && msg?.type==='world')this.onMessage(id,msg);
+                    if(this.role==='guest' && msg?.type==='world')this.onMessage(id,expandMotion(msg));
+                    if(this.role==='host' && msg?.type==='input')this.onMessage(id,msg);
                 }catch{/* a disposable sample */}
             };
         } catch { /* use the ordered transport when a second channel is unavailable */ }
@@ -95,6 +96,7 @@ export class PeerLink {
         channel.onmessage = event => {
             let message;
             try { message = receivePacket(peer, event.data); } catch { return lost('Invalid game message.'); }
+            if (message?.type==='hello')peer.compact=message.motionFormat===1;
             if (message) this.onMessage(id, message);
         };
         channel.onclose = () => lost('Peer left the session.');
@@ -251,9 +253,11 @@ export class PeerLink {
     send(id, message, {latest = false} = {}, encode = JSON.stringify) {
         const peer = this.peers.get(id);
         if (!peer?.open || peer.channel.readyState !== 'open') return false;
-        if(latest && message.type==='world' && peer.motion?.readyState==='open'){
-            if(peer.motion.bufferedAmount>16384)return false;
-            const data=encode(message);
+        if(latest && (message.type==='world'||message.type==='input') && peer.motion?.readyState==='open'){
+            // Skip superseded controls instead of queuing stale steering
+            // behind a slow transfer. A new held sample follows in 33 ms.
+            if(peer.motion.bufferedAmount>(message.type==='input'?1024:16384))return false;
+            const data=peer.compact && message.type==='world' ? encodeMotion(message) : encode(message);
             if(data.length<=8192){
                 try{peer.motion.send(data);return true;}catch{return false;}
             }

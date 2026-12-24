@@ -1,3 +1,4 @@
+import { checkGameUpdate } from './gameUpdates.js';
 import { displayMode } from './displayMode.js';
 import { isAppleTouchDevice } from './renderWork.js';
 import { getLanguage, t } from './i18n.js';
@@ -38,6 +39,8 @@ export class FullscreenUI {
         ui.root.classList.toggle('is-standalone', this.mode.standalone);
         this.strip = ui.root.querySelector('.install-strip:not(.update-strip)');
         this.updateStrip = ui.root.querySelector('.update-strip');
+        this.checkButton = ui.root.querySelector('.title-check');
+        this.checkButton.hidden = this.mode.native || !navigator.serviceWorker;
         this.dialog = ui.root.querySelector('#display-dialog');
         this.input = ui.root.querySelector('#career-file');
         this.input.addEventListener('change', () => void this.readFile());
@@ -77,6 +80,38 @@ export class FullscreenUI {
         this.strip.hidden = this.updateWaiting || native || standalone || (!iosBrowser && !this.prompt) || this.dismissedUntil > Date.now();
         for (const button of this.ui.root.querySelectorAll('[data-ui-command="install-app"]')) button.hidden = !this.prompt;
         this.ui.root.querySelector('.title-actions [data-ui-command="load-career"]').hidden = native || !standalone || this.ui.hasCareerSave;
+    }
+
+    async checkUpdate() {
+        if (this.checkingUpdate || this.updateWaiting) return;
+        const button = this.checkButton, label = button.querySelector('span');
+        clearTimeout(this.resetUpdateLabel);
+        this.checkingUpdate = true;
+        button.disabled = true;
+        button.setAttribute('aria-busy', 'true');
+        label.textContent = t('Checking…');
+        const controller = new AbortController();
+        // Worker registration itself has no abort option. Allow a retry
+        // even if the browser is still waiting for its script request.
+        let timeout;
+        const deadline = new Promise((_, reject) => {
+            timeout = setTimeout(() => { controller.abort(); reject(new Error('Update timed out')); }, 45000);
+        });
+        try {
+            const ready = await Promise.race([deadline, checkGameUpdate(controller.signal, () => {
+                label.textContent = t('Downloading update…');
+            })]);
+            if (ready) this.updateReady();
+            else label.textContent = t('Up to date');
+        } catch {
+            label.textContent = navigator.onLine ? t('Check failed · Retry') : t('Offline · Retry');
+        } finally {
+            clearTimeout(timeout);
+            this.checkingUpdate = false;
+            button.disabled = false;
+            button.removeAttribute('aria-busy');
+            this.resetUpdateLabel = setTimeout(() => { label.textContent = t('Check for updates'); }, 5000);
+        }
     }
 
     updateReady() {

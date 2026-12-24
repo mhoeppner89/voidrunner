@@ -1,6 +1,8 @@
 # Wild Wild Space
 
-A browser spaceflight game with career missions, equipment loot, Arena Run and spectator battles. The current release is **0.8.2um**.
+A browser spaceflight game with career missions, equipment loot, Arena Run and spectator battles. The current release is **0.8.2uv**.
+
+Select **Check for updates** beside the version number on the main menu. When the download finishes, choose **Restart** to load the new build. Saved careers and settings stay on the device.
 
 On first launch the game follows your browser’s language preferences. You can switch between English and German on the title screen, even before rotating your phone. The first touchscreen flight briefly labels the stick, throttle and target monitor.
 
@@ -34,7 +36,7 @@ All 50 systems in the [Galaxy Model](docs/GALAXY_MODEL.md) are flyable in Career
 
 League patrols can field the Heimdall rail corvette. Take cover or break across its frozen white beam. The Concord Tacita protects its escorts with a violet jamming field. Target its emitter to restore missile guidance.
 
-Controller support covers flight, combat, cockpit menus, career dialogue and Arena rewards. Connect an Xbox/PlayStation-style controller and press a button. In **Options → Controls**, adjust the stick deadzone, sensitivity and inversion. **Button assignments** lets you assign flight and menu buttons, swap occupied bindings, test live input and restore your defaults. Bindings persist across careers; stick axes remain fixed. Menus use the D-pad/left stick, A/✕ to confirm, B/○ to go back, X/□ to cycle controls, bumpers to switch tabs and the right stick/triggers to scroll. The approved flight layout uses the left stick to steer, right stick for roll/throttle, A/✕ to fire, X/□ for missiles/mining drones and RT/R2 for boost. B/○ cycles targets, LT/L2 cycles fire groups, LB/L1 cycles launchers, RB/R1 gives wing orders, and D-pad left toggles the transponder. Full bindings are in the same Controls screen. Combat, mining and salvage context follows the selected target automatically; there is no manual activity switch. Disconnecting an active controller pauses flight; keyboard and touch remain available. Controller rumble responds to firing and damage when supported; **Options → Controls → Test vibration** checks the connected device. Turning vibration off stops both controller rumble and phone feedback.
+Controller support covers flight, combat, cockpit menus, career dialogue and Arena rewards. Connect an Xbox/PlayStation-style controller and press a button. In **Options → Controls**, adjust the stick deadzone, sensitivity and inversion. **Button assignments** lets you assign flight and menu buttons, swap occupied bindings, test live input and restore your defaults. Bindings persist across careers; stick axes remain fixed. Menus use the D-pad/left stick, A/✕ to confirm, B/○ to go back, X/□ to cycle controls, bumpers to switch tabs and the right stick/triggers to scroll. The approved flight layout uses the left stick to steer, right stick for roll/throttle, A/✕ to fire, X/□ for missiles/mining drones and RT/R2 for boost. B/○ cycles targets, LT/L2 cycles fire groups, LB/L1 cycles launchers, RB/R1 gives wing orders, and D-pad left toggles the transponder. Click the left stick for an active radar pulse or the right stick to cycle capital subsystems. Full bindings are in the same Controls screen. Combat, mining and salvage context follows the selected target automatically; there is no manual activity switch. Disconnecting an active controller pauses flight; keyboard and touch remain available. Controller rumble responds to firing and damage when supported; **Options → Controls → Test vibration** checks the connected device. Turning vibration off stops both controller rumble and phone feedback.
 
 For designing a new default button layout, open `tools/playtest/controller-layout.html` on the local server. This standalone editor shows live button/stick feedback, learns assignments, highlights conflicts and exports `voidrunner-controller-layout.json`; it does not change the live game.
 
@@ -172,6 +174,16 @@ Each of the twelve generic station types appears at three Career ports with dist
 
 The thirteen original ports received exterior refits. Their architecture reflects how each station operates, from the enclosed city decks on Helix to the cliffside settlement at Blackglass and the open service yards at Argent and Unity Shipworks.
 
+## Radar and stealth
+
+Press **B** or hold the cockpit XPDR switch to toggle your transponder. Switching it off cuts your hull signature to a quarter. You can fly at half cruise speed without a speed penalty to stealth. A standard fighter shows up at 2,000 km with the transponder on and 500 km with it off. Full cruise raises those distances by half. Afterburners multiply them by 2.5, and the drive takes time to cool. Weapon fire, damage and working beams can still give you away.
+
+Hired wingmen follow your transponder setting. They stop boosting to catch up five seconds after your last burn. The ship computer shows each nearby wingman's contribution. Ships flying together can appear as a single amber ring before radar resolves a target.
+
+Press **C**, click the left stick, or hold the radar for 0.45 seconds and release to send a pulse. A quick tap still opens the map. A pulse doubles detection range up to 2,000 km with standard radar or 3,000 km with Mk II. Cyan squares mark where ships were when you swept. They fade after four seconds and cannot guide missiles. An orange arc shows the direction of another ship's pulse.
+
+Other ships can hear your pulse from 8,000 km away, or 12,000 km if you transmit with Mk II. Cover can block either signal. Each pulse has a ten-second cooldown and uses no capacitor energy.
+
 ## Hired wingmen
 
 After the prologue, the bar sometimes has pilots looking for work. Signing one costs 50,000, 150,000 or 300,000 cr, and each pilot then takes 10% of contract rewards and bounties earned while flying with you. A pilot flies a spare ship you own and keep at that port, with its own fit. Tier I ships fly alone, tier II ships take one wingman and tier III ships two. Wingmen follow the wing orders, fight, mine beside you and jump with you. At 25% hull a wingman pulls back. Pilots always eject safely. A lost ship can be replaced at a dock for a quarter of its list price with its fit restored.
@@ -217,6 +229,8 @@ The raid report lists cargo, its value, the ship and any fitted upgrades you kep
 ### Multiplayer
 
 **Private internet games between browsers.** Open the published game and choose **Multiplayer → Host room → Invite over the internet → Create private link**. Send the link privately to one friend. They open it, choose **Connect** and send back the reply code. Paste that code in the original lobby and choose **Connect pilot** within five minutes. Repeat for each friend.
+
+For a Mac and two phones on the same Wi-Fi, the Mac can host from [GitHub Pages](https://mhoeppner89.github.io/voidrunner/). Keep the host tab visible. Create a separate private link for each phone and accept each reply on the Mac. The phones need no app or local helper. Each browser loads its own arena assets. The Mac runs the match and sends each pilot the contacts their sensors can see.
 
 Both browsers use Google STUN for these invitations and share network addresses to make a direct WebRTC connection. The game has no relay server. Some networks block direct connections. A link pointing to localhost or a private LAN address only works where that address is reachable.
 
@@ -306,6 +320,16 @@ npm ci
 npx playwright install chromium webkit
 VR_BASE_URL=http://127.0.0.1:4192 npm run test:browser
 ```
+
+For a Mac host and two mobile browser profiles, run `VR_BASE_URL=http://127.0.0.1:4192 node tests/browser/multiplayer-phones.mjs` against a static build. This test uses Chrome and Playwright WebKit on the Mac. It exercises private invites, overlapping lobby actions, full throttle, steering and fire. It delays disposable packets and drops every 19th one. Set `VR_JITTER=0` for a clean connection. The test saves frame traces and screenshots under `output/playtest/multiplayer-phone/`. By default all connections stay on the Mac and use no external discovery.
+
+To replace the Android profile with a USB-connected Pixel, unlock the phone, authorize ADB and put both devices on the same Wi-Fi. Serve the packaged build on a fresh loopback port to isolate test settings and saves. With `adb` on your path or `ADB` set to its location, run the following command using your port.
+
+```sh
+VR_PIXEL=1 VR_JITTER=0 VR_BASE_URL=http://127.0.0.1:4399/ node tests/browser/multiplayer-phones.mjs
+```
+
+This uses the game's private internet invite with Google STUN. ADB forwards the static build and drives the test tab in Chrome. Gameplay uses WebRTC over the network. The script restores rotation and charging wake settings on exit. Set `POWER_MODE=performance` to test 60 fps, or omit it to use the normal device defaults.
 
 `npm run test:browser:sound` boots a real flight with the audio engine running (muted), stages a fight and checks the bank, voices, score state, master level and teardown on desktop Chrome and iPhone/WebKit.
 

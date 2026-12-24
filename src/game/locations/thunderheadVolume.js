@@ -359,6 +359,7 @@ vec4 marchVolume(vec3 eyeWorld,vec3 rd,float tMax,float jitter){
    light=mix(light,uStormColor*(.3+.7*skyVis),clamp(storm.z*2.,0.,.85));
    if(rain>0.)light=mix(light,uStormColor*1.2+ambient*.4,rain/(density+rain+1e-4));
    for(int k=0;k<3;k++){
+    if(uLights[k].w==0.)continue;
     vec3 d=p-uLights[k].xyz;
     float r2=dot(d,d);
     // In-cloud glow, dimmed by the gas between the channel and this point.

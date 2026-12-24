@@ -85,7 +85,7 @@ function awareness(session,ship,now){
   if(other.faction===ship.faction){if(other.targetId===ship.targetId&&!other.fleeing)s.allies++;continue;}
   if(other.targetId!==ship.id&&other.id!==ship.targetId&&!(other.id===ship.combatThreatId&&now<ship.combatThreatUntil))continue;
   s.end.fromArray(other.position);
-  if(session.lineBlocked(s.position,s.end,ship.id)||session.canSee&&!session.canSee(ship.position,other.position,other.dark,Math.hypot(...other.velocity),other.speed))continue;
+  if(session.lineBlocked(s.position,s.end,ship.id)||session.canSee&&!session.canSee(ship.position,other.position,other.dark,Math.hypot(...other.velocity),other.speed,other,ship))continue;
   let c=s.pool.get(other.id);
   if(!c){c={id:other.id,ship:other,position:new THREE.Vector3(),nose:new THREE.Vector3()};s.pool.set(other.id,c);}
   c.ship=other;c.seenAt=now;c.position.copy(s.end);c.distance=distance;c.nose.copy(FORWARD).applyQuaternion(s.q.fromArray(other.rotation));c.facing=-c.nose.dot(s.delta)/Math.max(1,distance);
@@ -173,7 +173,7 @@ export function fireCrossfireOpportunity(session,ship){
   if(facing<=Math.cos(npcForwardCone(weapon))){c.alignedAt=undefined;continue;}
   c.alignedAt??=now;
   if(facing<=bestFacing||(weapon.id==='gauss'||weapon.id==='mortar')&&now-c.alignedAt<npcGunneryProfile(ship).settle)continue;
-  if(c.id!=='player'&&session.canSee&&!session.canSee(ship.position,other.position,other.dark,Math.hypot(...other.velocity),other.speed))continue;
+  if(c.id!=='player'&&session.canSee&&!session.canSee(ship.position,other.position,other.dark,Math.hypot(...other.velocity),other.speed,other,ship))continue;
   s.end.fromArray(other.position);if(session.lineBlocked(s.position,s.end,ship.id))continue;
   best=c;bestFacing=facing;s.edge.copy(s.delta);
  }

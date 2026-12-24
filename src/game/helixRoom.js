@@ -3,8 +3,9 @@
 import * as T from 'three';
 import {flightRenderSize,isAppleTouchDevice} from './render.js';
 import {createPixelSceneTarget,createPixelResolveMaterial,bindPixelResolve,pixelTargetSamples} from './pixelResolve.js';
+import {configureShaderDiagnostics,prepareRenderScene} from './renderWork.js';
 import {SPACE_EXPOSURE} from './spaceLighting.js';
-import {HelixTraffic} from './helixTraffic.js';
+import {HelixTraffic,displayHull} from './helixTraffic.js';
 
 const selectors={
     commodities:'.market-pointer-commodities',equipment:'.market-pointer-equipment',shipyard:'.market-pointer-shipyard',
@@ -16,16 +17,22 @@ const clamp=T.MathUtils.clamp;
 export class HelixRoom {
     constructor(){
         this.renderer=new T.WebGLRenderer({antialias:false,powerPreference:'low-power',stencil:false});
+        configureShaderDiagnostics(this.renderer);
         this.renderer.info.autoReset=false;
         this.traffic=new HelixTraffic();
         // Keep jobs and deliveries where the pilot left them until launch.
+        this.rooms=new Map();
+        this.pending=new Map();
         this.roomTimes=new Map();
         this.roomLights=new Map();
         this.canvas=this.renderer.domElement;
         this.canvas.className='helix-stage';
         this.canvas.setAttribute('aria-hidden','true');
         this.point=new T.Vector3();
-        this.resize=new ResizeObserver(()=>this.fit());
+        this.resize=new ResizeObserver(()=>{
+            // The first notification follows the synchronous fit in mount.
+            if(this.scene && (this.scene.clientWidth!==this.w || this.scene.clientHeight!==this.h))this.fit();
+        });
         this.motion=matchMedia('(prefers-reduced-motion: reduce)');
         this.motion.addEventListener('change',this.redraw);
         this.canvas.addEventListener('webglcontextlost',this.lost);
@@ -50,6 +57,116 @@ export class HelixRoom {
         this.aim=clamp(2*(event.clientX-r.left)/r.width-1,-1,1);
     };
     rest=()=>{this.aim=0;};
+    // One resident set per destination, sharing the renderer and HDR target.
+    // Keep no detached UI or input listeners in these entries.
+    *createRoom(key,aspect,people,model,opus,sets,market){
+        const stage=new T.Scene(),camera=new T.PerspectiveCamera(45,aspect,.1,10000);
+        const ship=model?new T.Group():null,hull=model?displayHull(model):null;
+        let length,origin;
+        if(ship){
+            ship.add(hull);
+            const size=new T.Box3().setFromObject(hull).getSize(new T.Vector3());
+            length=Math.max(size.x,size.y,size.z);
+            origin=hull.position.clone();
+        }
+        const params={scene:stage,camera,room:key,marketSteps:market?.buildMarketSteps,
+            people,ship,THREE:T,roomLights:this.roomLights};
+        const room=opus?yield* sets.roomSteps(params):sets.createHelix(params);
+        const lane=opus?this.traffic.createLane(stage,key==='bar',key==='market'):null;
+        const entry={stage,camera,room,model,ship,hull,origin,length,lane,opus,people:people.join(',')};
+        this.rooms.set(key,entry);
+        return entry;
+    }
+    // Prepare the two neighbouring rooms in short slices. Only the active
+    // room gets a frame loop. A click can take over a partial build at once.
+    warmNeighbours(guests){
+        if(!this.opus||this.warming)return;
+        this.warming=true;
+        const queue=(key,people,market)=>{
+            if(this.disposed||this.rooms.has(key)||this.loading===key)return;
+            const steps=this.createRoom(key,this.w/this.h,people,null,true,this.builders,market);
+            this.pending.set(key,{people:people.join(','),steps});
+            this.scheduleBuild();
+        };
+        queue('bar',guests());
+        const connection=navigator.connection;
+        if(!connection?.saveData&&!['slow-2g','2g'].includes(connection?.effectiveType)){
+            import('./opusHelixMarket.js').then(m=>queue('market',[],m),()=>{});
+        }
+    }
+    inTransit(){
+        return this.view && (this.view.transit || this.view.waitingArrival || this.view.phase!=='idle' ||
+            this.scene.classList.contains('is-launching') || this.scene.classList.contains('is-arriving'));
+    }
+    async prepareNeighbour(key,entry){
+        const {stage,camera}=entry;
+        const shouldCancel=()=>this.disposed || this.rooms.get(key)!==entry || this.stage===stage ||
+            this.renderer.getContext().isContextLost() || this.inTransit();
+        if(shouldCancel())return;
+        if(entry.lane){
+            this.traffic.populateFromActiveLane(entry.lane);
+            this.traffic.update(0,key==='bar',entry.room.display,entry.lane);
+        }
+        // Submit textures and wait for links away from the first tap. The
+        // mirror and geometry also need a real draw, without the screen resolve.
+        if(!await prepareRenderScene(this.renderer,stage,camera,this.target,{shouldCancel}))return;
+        await new Promise(resolve=>requestAnimationFrame(resolve));
+        if(shouldCancel() || document.hidden)return;
+        const old=this.renderer.getRenderTarget();
+        try{
+            this.renderer.setRenderTarget(this.target);
+            this.renderer.render(stage,camera);
+        }finally{this.renderer.setRenderTarget(old);}
+    }
+    scheduleBuild(){
+        if(!this.pending.size||this.disposed||this.cancelBuild)return;
+        const run=deadline=>{
+            this.cancelBuild=null;
+            if(this.disposed||this.renderer.getContext().isContextLost())return;
+            if(this.inTransit() || document.hidden){
+                const timer=setTimeout(()=>{this.cancelBuild=null;this.scheduleBuild();},200);
+                this.cancelBuild=()=>clearTimeout(timer);
+                return;
+            }
+            const end=performance.now()+Math.min(5,deadline?.timeRemaining()??5);
+            const key=this.pending.keys().next().value;
+            const job=this.pending.get(key);
+            if(!job)return;
+            try{
+                do {
+                    const result=job.steps.next();
+                    if(result.done){
+                        this.pending.delete(key);
+                        this.prepareNeighbour(key,result.value).catch(error=>console.warn('Helix warmup failed',error));
+                        break;
+                    }
+                }while(performance.now()<end);
+            }catch(error){
+                this.pending.delete(key);
+                console.warn('Could not prepare Helix room',error);
+            }
+            this.scheduleBuild();
+        };
+        if(window.requestIdleCallback){
+            const ticket=requestIdleCallback(run,{timeout:100});
+            this.cancelBuild=()=>cancelIdleCallback(ticket);
+        }else{
+            const ticket=setTimeout(run,12);
+            this.cancelBuild=()=>clearTimeout(ticket);
+        }
+    }
+    releaseRoom(entry){
+        // The hull and traffic share materials with their respective owners.
+        entry.ship?.removeFromParent();
+        entry.lane?.removeFromParent();
+        entry.room.dispose?.();
+        const resources=new Set();
+        entry.stage.traverse(node=>{
+            if(node.geometry&&!node.isSprite)resources.add(node.geometry);
+            if(node.material)for(const m of [].concat(node.material))resources.add(m);
+        });
+        for(const r of resources)r.dispose();
+    }
     async mount(scene,view){
         this.unmount();
         this.scene=scene;
@@ -58,44 +175,51 @@ export class HelixRoom {
         const people=[...scene.querySelectorAll('[data-person-id]')].map(e=>e.dataset.personId);
         const isMarket=scene.classList.contains('market-scene');
         const opus=isMarket||new URLSearchParams(location.search).get('helix')!=='astra';
-        const [sets,market]=await Promise.all([
-            opus?import('./opusHelix.js'):import('./helixSets.js'),
-            isMarket?import('./opusHelixMarket.js'):null
-        ]);
-        if(this.scene!==scene || !scene.isConnected)return;
-        this.stage=new T.Scene();
-        this.camera=new T.PerspectiveCamera(45,scene.clientWidth/(scene.clientHeight||1),.1,10000);
-        if(!isBar&&!isMarket&&view?.model){
-            this.view=view;
-            this.ship=new T.Group();
-            this.hull=view.model.clone(true);
-            this.ship.add(this.hull);
-            const size=new T.Box3().setFromObject(this.hull).getSize(new T.Vector3());
-            this.length=Math.max(size.x,size.y,size.z);
-            this.origin=this.hull.position.clone();
+        const key=isBar?'bar':isMarket?'market':'concourse';
+        const model=key==='concourse'?view?.model:null;
+        let entry=this.rooms.get(key);
+        if(entry&&(entry.model!==model||entry.opus!==opus||entry.people!==people.join(','))){
+            this.rooms.delete(key);
+            this.releaseRoom(entry);
+            entry=null;
         }
-        const build=opus?sets.createOpusHelix:sets.createHelix;
-        this.room=build({scene:this.stage,camera:this.camera,room:isBar?'bar':isMarket?'market':'concourse',
-            buildMarket:market?.buildMarket,
-            people,ship:this.ship??null,THREE:T,roomLights:this.roomLights});
-        this.roomKey=isBar?'bar':isMarket?'market':'concourse';
-        this.elapsed=this.roomTimes.get(this.roomKey)??0;
+        if(!entry){
+            const pending=this.pending.get(key);
+            this.pending.delete(key);
+            let steps=opus&&pending?.people===people.join(',')?pending.steps:null;
+            if(!steps){
+                this.loading=key;
+                const [sets,market]=await Promise.all([
+                    opus?import('./opusHelix.js'):import('./helixSets.js'),
+                    isMarket?import('./opusHelixMarket.js'):null
+                ]);
+                if(this.scene!==scene || !scene.isConnected)return;
+                if(opus)this.builders=sets;
+                steps=this.createRoom(key,scene.clientWidth/(scene.clientHeight||1),people,model,opus,sets,market);
+            }
+            let result;
+            do {result=steps.next();} while(!result.done);
+            entry=result.value;
+        }
+        this.stage=entry.stage;this.camera=entry.camera;this.room=entry.room;
+        this.ship=entry.ship;this.hull=entry.hull;this.origin=entry.origin;this.length=entry.length;
+        if(entry.lane)this.traffic.activate(entry.lane,this.renderer,()=>{
+            if(this.motion.matches)this.redraw();
+        });
+        if(model)this.view=view;
+        this.roomKey=key;
+        this.elapsed=this.roomTimes.get(key)??0;
         this.opus=opus;
         this.bar=isBar;
         this.market=isMarket;
         this.presentation=view?.flightPresentation;
-        if(opus){
-            if(!this.target){
-                const hdr=this.renderer.extensions.has('EXT_color_buffer_float');
-                this.target=createPixelSceneTarget(1,1,hdr?pixelTargetSamples(this.renderer):0);
-                if(!hdr)this.target.texture.type=T.UnsignedByteType;
-                this.resolve=new T.Mesh(new T.PlaneGeometry(2,2),createPixelResolveMaterial());
-                this.resolve.material.defines.HELIX_ROOM=1;
-                this.resolveCamera=new T.OrthographicCamera(-1,1,1,-1,0,1);
-            }
-            this.traffic.mount(this.stage,isBar,this.renderer,()=>{
-                if(this.motion.matches)this.redraw();
-            },isMarket);
+        if(opus&&!this.target){
+            const hdr=this.renderer.extensions.has('EXT_color_buffer_float');
+            this.target=createPixelSceneTarget(1,1,hdr?pixelTargetSamples(this.renderer):0);
+            if(!hdr)this.target.texture.type=T.UnsignedByteType;
+            this.resolve=new T.Mesh(new T.PlaneGeometry(2,2),createPixelResolveMaterial());
+            this.resolve.material.defines.HELIX_ROOM=1;
+            this.resolveCamera=new T.OrthographicCamera(-1,1,1,-1,0,1);
         }
         this.controls=[];
         if(!isBar&&!isMarket)this.room.anchors.den??=this.room.anchors.market;
@@ -136,7 +260,7 @@ export class HelixRoom {
             const {qualityMode='auto',qualityScale=1}=this.presentation??{};
             const {width,height}=flightRenderSize(w,h,qualityMode,qualityScale,
                 matchMedia('(pointer:coarse)').matches||isAppleTouchDevice());
-            this.renderer.setSize(width,height,false);
+            if(this.canvas.width!==width||this.canvas.height!==height)this.renderer.setSize(width,height,false);
             this.target.setSize(width,height);
             bindPixelResolve(this.resolve.material,this.target.texture,this.target,this.camera,SPACE_EXPOSURE);
         }else{
@@ -160,6 +284,9 @@ export class HelixRoom {
                 c.targetWidth=Math.max(44,h*.138);
                 c.span=undefined;
             }
+        }
+        // Batch the dimensions so laying out one label doesn't invalidate the next.
+        for(const c of this.controls){
             c.half=Math.ceil(c.el.offsetWidth/2)+4;
             c.height=c.el.offsetHeight;
             c.y=undefined;
@@ -252,10 +379,12 @@ export class HelixRoom {
     draw=now=>{
         if(!this.scene?.isConnected||!this.room)return;
         if(!this.motion.matches)this.frame=requestAnimationFrame(this.draw);
-        if(this.canvas.hidden || now-this.last<this.interval-1 && this.last)return;
+        const moving=this.view?.phase==='takeoff'||this.view?.phase==='landing';
+        const interval=moving?1000/30:this.interval;
+        if(this.canvas.hidden || now-this.last<interval-1 && this.last)return;
         if(this.last&&(this.view?.transit||this.scene.closest('.is-hidden')||
             document.querySelector('#adventure-panel:not(.is-hidden),#map-panel:not(.is-hidden),#pause-panel:not(.is-hidden)'))){
-            this.suspended=true;return;
+            this.suspended=true;this.last=now;return;
         }
         if(this.last&&!this.suspended)this.elapsed+=Math.min(.15,(now-this.last)/1000);
         this.suspended=false;this.last=now;
@@ -297,26 +426,22 @@ export class HelixRoom {
         this.canvas.remove();
         for(const c of this.controls??[])if(c.person||this.market)c.el.querySelector('.helix-body')?.remove();
         if(this.view)this.view.helixScene=false;
-        // The hull shares geometry and paint with the exterior cinematic.
-        this.ship?.removeFromParent();
-        this.traffic.unmount();
-        this.room?.dispose?.();
-        const resources=new Set();
-        this.stage?.traverse(node=>{
-            if(node.geometry&&!node.isSprite)resources.add(node.geometry);
-            if(node.material)for(const m of [].concat(node.material))resources.add(m);
-        });
-        for(const r of resources)r.dispose();
+        this.traffic.lane=null;
         this.backdrop=this.stage=this.camera=this.scene=this.room=this.view=this.ship=this.hull=this.contacts=this.rows=this.controls=null;
         if(this.roomKey)this.roomTimes.set(this.roomKey,this.elapsed);
-        this.roomKey=null;
+        this.roomKey=this.loading=null;
         this.elapsed=this.last=this.pan=this.aim=0;
     }
     dispose(){
+        this.disposed=true;
+        this.cancelBuild?.();
+        this.pending.clear();
         this.unmount();
         this.motion.removeEventListener('change',this.redraw);
         this.canvas.removeEventListener('webglcontextlost',this.lost);
         this.canvas.removeEventListener('webglcontextrestored',this.redraw);
+        for(const entry of this.rooms.values())this.releaseRoom(entry);
+        this.rooms.clear();
         this.traffic.dispose();
         for(const volume of this.roomLights.values()){
             volume.warm.dispose();volume.cool.dispose();

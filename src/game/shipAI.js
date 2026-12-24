@@ -1,3 +1,4 @@
+import {stalk} from './silentPatrol.js';
 import { stationApproach, reserveStationDock, updateStationDock } from './stationTraffic.js';
 // NPC ship AI hierarchy — task → interaction → behavior.
 //
@@ -237,6 +238,7 @@ export function updateShipAI(session, ship, dt) {
     // but it cannot receive the player's live position until it has built a
     // firing-quality track; otherwise it follows its fixed intelligence point.
     session.updateSensorAwareness?.(ship, dt);
+    if(ship.stalking && stalk(session,ship,dt))return;
 
     // A working freighter must choose escape before self-defence resolves a
     // target and sends it into fighter attack passes. Authored encounters and

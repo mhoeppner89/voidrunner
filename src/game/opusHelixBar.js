@@ -2,7 +2,7 @@
 // of the Shattered Crown to the left, Mara's counter running away to the right.
 import * as THREE from 'three';
 import {porterTrip,samplePerson,progress} from './helixMotion.js';
-import {Build,Glows,Mirror,K,A,paint,tint,random,smooth,contacts} from './opusHelixKit.js';
+import {Build,Glows,Mirror,finishBuild,K,A,paint,tint,random,smooth,contacts} from './opusHelixKit.js';
 import {P,lettering,span,bottle,tumbler,lantern,pendant,stool,pipe,gauge,seal,longhorn,crate} from './opusHelixProps.js';
 import {Figure,SIT,PERCH,LEAN} from './opusHelixPeople.js';
 
@@ -219,15 +219,21 @@ function outside(b,r){
     for(let i=0;i<46;i++){const a=r(-1.3,1.1),R=150+r(-20,20),s=r(.5,1)**3*r(1.2,8.5),y=r(-1,1)*4+(a+.3)*17-2;b.at(-cos(a)*R,y,-sin(a)*R-8,()=>{const q=random(i+5),k=Array.from({length:6},()=>q(.6,1.25));b.lathe(0,-1,0,[[0,0],[.62*k[0],.22],[.98*k[1],.7],[1.02*k[2],1.15],[.6*k[3],1.72],[0,1.95]],7,rock);},r(0,6),r(0,6),r(0,6),[s*r(.7,1.4),s,s*r(.7,1.3)]);}
 }
 
-export function buildBar({scene,camera,people,look}){
+export function buildBar(params){return finishBuild(buildBarSteps(params));}
+export function* buildBarSteps({scene,camera,people,look}){
     const b=new Build(21),glow=new Glows(),r=random(4);
-    shell(b,glow);counter(b);backBar(b);still(b);jukebox(b);booth(b);neon(b);counterTop(b);glassRack(b);
+    shell(b,glow);counter(b);
+    yield;
+    backBar(b);still(b);jukebox(b);booth(b);
+    yield;
+    neon(b);counterTop(b);glassRack(b);
     const lamps=[-1.15,-.15,.85,1.9,2.95];for(const x of lamps){pendant(b,x,2.12,-.62,CEIL);glow.add(x,2.14,-.62,.62,0xffa050,.42);glow.add(x,2.15,-.62,.17,0xffd9a0,.8);glow.add(x,1.72,-.62,.42,0xff9440,.085,0,1.5);}
     glow.add(CARDS[0],2.0,CARDS[1],.62,0xffa050,.42).add(CARDS[0],2.01,CARDS[1],.17,0xffd9a0,.8).add(CARDS[0],1.5,CARDS[1],.5,0xff9440,.09,0,1.4).add(1.62,.84,2.7,.42,0xff9538,.62,A.flame);
     clock(b);
     // The occupied stool sinks on its piston to meet the seated hips.
     const patronX=people.includes('lane-patron')?2.55:1.95;
     for(const [x,z] of [[-1.49,.18],[.62,.2],[1.95,.18],[1.25,.22],[2.55,.2]])stool(b,x,z,x===patronX?.64:.76);
+    yield;
     // A card game under its own lamp, and a table somebody just left.
     roundTable(b,...CARDS,.74,.56);pendant(b,CARDS[0],1.98,CARDS[1],CEIL);
     b.at(CARDS[0],.742,CARDS[1],()=>{b.lathe(0,0,0,[[0,0],[.5,0],[.5,.004],[0,.004]],28,paint(0x1c4a3a,K.cloth,.06));for(let i=0;i<5;i++)b.at(-.16+i*.075,.006,.02+.01*sin(i*3),()=>playingCard(b,i),.09*sin(i*5),PI/2);
@@ -245,7 +251,9 @@ export function buildBar({scene,camera,people,look}){
     });
     // Rear work lights and wear around the door side.
     for(const x of [-3.4,-5.0]){b.box(x,2.86,BACK+.12,.4,.05,.08,P.lamp,.01);glow.add(x,2.85,BACK+.25,.5,0xff9a4a,.3);}
+    yield;
     b.ghost(()=>outside(b,r));
+    yield;
     const set=b.mesh(look.surface,scene);set.name='architecture';set.frustumCulled=false;
     const sky=new Build(2);for(const [x,z,w,ry] of [[-240,0,900,PI/2],[0,-240,900,0]])sky.at(x,0,z,()=>sky.quad([-w/2,-300,0],[w/2,-300,0],[w/2,300,0],[-w/2,300,0],paint(0,K.sky)),ry);
     sky.mesh(look.surface,scene).frustumCulled=false;
@@ -267,7 +275,7 @@ export function buildBar({scene,camera,people,look}){
         ...[-2.2,-.5,1.2,2.9].flatMap(z=>[{cool:1,p:[-6.35,1.35,z],i:2.3,r:9,soft:.7,dir:[.94,-.34,.1],inner:.6,outer:.05},{cool:1,p:[-6.3,2.5,z],i:2.6,r:9,soft:.7,dir:[.86,-.5,0],inner:.7,outer:.1}]),
         {cool:1,p:[-6.0,1.9,-3.0],i:.8,r:5,soft:.5},{cool:1,p:[.1,1.36,-.42],i:.12,r:1.6},{cool:1,p:[3.8,2.6,3],i:1.5,r:7,soft:.6},
     ];
-    look.light({min:[-6.75,0,-3.5],max:[4.6,3.5,7.4],cell:look.lowPower?.24:.2},b.solids,lights,{bounce:.34,ambient:[.008,.03]});
+    yield* look.lightSteps({min:[-6.75,0,-3.5],max:[4.6,3.5,7.4],cell:look.lowPower?.24:.2},b.solids,lights,{bounce:.34,ambient:[.008,.03]});
     look.accent(0,[-4.3,2.6,-.85],2.6,.8,.17,.05);look.accent(1,[-4.35,1.0,-2.45],2.0,.08,.55,.5);look.accent(2,[-1.02,1.74,-.56],1.7,.04,.36,.91);
     look.uniforms.uSun.value.set(-.874,.098,-.478).normalize();look.uniforms.uHaze.value=.0038;look.uniforms.uGain.value=.51;
 
@@ -289,6 +297,7 @@ export function buildBar({scene,camera,people,look}){
     const anchors={},cast=[],put=(id,x,z,yaw,options,y=0)=>{
         const f=new Figure(look,id,options);f.root.position.set(x,y,z);f.root.rotation.y=yaw;scene.add(f.root);cast.push(f);return f;
     };
+    yield;
     const has=id=>people.includes(id);
     if(has('mara-vek')){
         let glass,towel;
@@ -324,6 +333,7 @@ export function buildBar({scene,camera,people,look}){
         towel=f.hold(q=>{const c=paint(0x7794a1,K.cloth,.08);q.sheet(14,10,(u,v)=>[(u-.5)*.089+sin(v*9)*.004,.037-v*.136-.02*abs(u-.5),sin(u*11+v*3)*.009+.053*smooth(.11,.54,v)],c,true,1);},look.surface);
         anchors['mara-vek']=f.mark;
     }
+    yield;
     if(has('rin-vek')){
         let cup;
         const rim=new THREE.Vector3(),wrist=new THREE.Vector3(),axis=new THREE.Vector3();
@@ -370,6 +380,7 @@ export function buildBar({scene,camera,people,look}){
         cup.name='rin-glass';
         anchors['rin-vek']=f.mark;
     }
+    yield;
     if(has('crew')){
         let slate;
         const f=put('crew',-3.02,.42,.82,{
@@ -403,6 +414,7 @@ export function buildBar({scene,camera,people,look}){
         },look.surface);
         anchors.crew=f.mark;
     }
+    yield;
     if(has('stock-traffic')){
         let mug;
         const f=put('stock-traffic',-1.49,.18,.95,{legs:PERCH,spine:{slouch:.20,tilt:.05,twist:-.08},gaze:{yaw:-.28,pitch:.115,meet:.02},lean:[.02,0,0],hands:[1.1,.6],move:(g,t,p,k)=>{
@@ -412,6 +424,7 @@ export function buildBar({scene,camera,people,look}){
         mug=f.hold(q=>{q.lathe(0,-.055,0,[[0,0],[.042,0],[.044,.01],[.044,.105],[.039,.105],[.038,.085],[0,.085,P.ebony]],14,P.steel);q.tube([[.042,.035,0],[.075,.03,0],[.075,-.025,0],[.042,-.03,0]],.006,6,P.steel,undefined,1,4);},look.surface);
         anchors['stock-traffic']=f.mark;
     }
+    yield;
     // Swivel the end stool towards the card table. The near forearm
     // cradles a mug while the far hand braces against the brass rail.
     {
@@ -466,6 +479,7 @@ export function buildBar({scene,camera,people,look}){
             grip.reach(x-axis.x,y-axis.y,z-axis.z,up,back);
         };
     };
+    yield;
     const hat=seated('drifter',0,{
         phase:3,spine:{slouch:.25,twist:.11,tilt:.045},lean:[.05,0,0],hands:[cardGrip,.20],
         attention(g,t,p){
@@ -483,6 +497,7 @@ export function buildBar({scene,camera,people,look}){
             bet.position.set(-1.796+.054*push,.746,2.876+.106*push);
         }
     });
+    yield;
     const mechanic=seated('docker',1,{
         phase:7,spine:{slouch:.14,tilt:.08,twist:-.14},lean:[.025,0,-.018],hands:[.22,cardGrip],
         dress:{bare:true,roll:.60,glove:undefined,skin:paint(0x6f4430,K.skin,.24),coat:paint(0xa89a78,K.cloth,.15),sleeve:0xa89a78,vest:paint(0x5a6238,K.cloth,.18),pant:paint(0x4a4438,K.cloth,.16)},
@@ -499,6 +514,7 @@ export function buildBar({scene,camera,people,look}){
             g.restHand(g.right,-.17,1.211,.484,[.37,-.08,.91],[0,-1,.1]);
         }
     });
+    yield;
     const pilot=seated('stock-traffic',2,{
         phase:11,spine:{slouch:.30,tilt:-.05,twist:.08},lean:[.05,0,.02],hands:[cardGrip,.22],
         dress:{masked:true,coat:paint(0x6b3a2c,K.leather,.32,0,0,.7),sleeve:0x63372b},
@@ -512,6 +528,7 @@ export function buildBar({scene,camera,people,look}){
             g.restHand(g.left,.16,1.211,.484,[-.37,-.08,.91],[0,-1,.1]);
         }
     });
+    yield;
     const spots=cast.map(f=>{const q=f.root.position;return [q.x+sin(f.root.rotation.y)*.05,0,q.z+cos(f.root.rotation.y)*.05,.34,.34,.72];});
     for(const [x,z] of [[-1.49,.18],[.62,.2],[1.95,.18],[1.25,.22],[2.55,.2],[-4.35,-1.3],[-5.42,-2.05],[-4.35,1.3]])spots.push([x,0,z,.3,.3,.7]);
     for(const [x,z] of [CARDS,[1.55,2.75],[-3.75,.52],[-4.95,-1.72],[-4.9,1.7]])spots.push([x,0,z,.55,.55,.72]);for(const [x,z] of [[.72,2.5],[1.95,3.6],[2.35,2.15]])spots.push([x,0,z,.32,.32,.6]);

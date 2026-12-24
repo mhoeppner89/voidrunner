@@ -17,6 +17,8 @@ try {
         const errors=[];
         p.on('console',e=>{if(/Helix room unavailable|Shader Error|GL_INVALID/.test(e.text()))errors.push(e.text());});
         p.on('pageerror',e=>errors.push(e.message));
+        // Exercise the dialog fallback used on iOS 16 as well as native popovers.
+        if(apple)await p.addInitScript(()=>{delete HTMLElement.prototype.showPopover;});
         await p.addInitScript(()=>{
             localStorage.setItem('void-privateer-settings-v1',JSON.stringify({music:0,effects:0,voices:0}));
             const A=window.AudioContext??window.webkitAudioContext;
@@ -86,19 +88,36 @@ try {
         await ready('concourse-screen');await shot('port');
         // Speed through the delivery, then leave while the next passenger
         // is on the way. Changing terminals mustn't replay the opening.
-        if(variant==='opus')await p.evaluate(()=>{r.ui.helixRoom.elapsed=48;});
+        if(variant==='opus')await p.evaluate(()=>{
+            window.visit=r.ui.helixRoom;
+            window.portStage=visit.stage;
+            visit.elapsed=48;
+        });
+        const menu=p.locator('#dock-directory');
+        assert.equal(await menu.count(),1);
+        assert.equal(await menu.isVisible(),false);
+        await click('.dock-directory-key');
+        assert.ok(await menu.isVisible());
+        await click('[data-dock-jump="market:equipment"]');
+        await p.waitForFunction(()=>r.ui.marketPoint==='equipment');
+        assert.equal(await menu.isVisible(),false);
+        await cmd('market-overview');await ready('market-scene');
+        await cmd('dock-concourse');await ready('concourse-screen');
         await click('.concourse-pointer-market');
         await ready('market-scene');await shot('market');
+        await p.evaluate(()=>{window.exchange=r.ui.helixRoom.stage;});
         for(const id of ['commodities','equipment','shipyard']){
             await click('.market-pointer-'+id+' .helix-body');
             await p.waitForFunction(point=>r.ui.marketPoint===point&&document.querySelector('#market-point-content')?.childElementCount>0,id);
             await cmd('market-overview');
             await ready('market-scene');
+            assert.ok(await p.evaluate(()=>r.ui.helixRoom.stage===exchange),'market survives counter visits');
         }
         await cmd('dock-concourse');await ready('concourse-screen');
-        if(variant==='opus')assert.ok(await p.evaluate(()=>r.ui.helixRoom.elapsed>=48),'concourse resumes its shift');
+        if(variant==='opus')assert.ok(await p.evaluate(()=>visit.elapsed>=48&&visit.stage===portStage),'concourse and its shift survive room changes');
         await click('.concourse-pointer-bar');
         await ready('bar-scene');await shot('bar');
+        if(variant==='opus')assert.ok(await p.evaluate(()=>visit.rooms.size===3&&!visit.pending.size),'one resident set per room');
         const mara=p.locator('[data-person-id="mara-vek"]');
         const b=await mara.boundingBox();
         await (desktop?p.mouse.click(b.x+b.width/2,b.y+b.height+32):p.touchscreen.tap(b.x+b.width/2,b.y+b.height+32));
@@ -141,6 +160,7 @@ try {
         }
         await p.waitForFunction(()=>!r.save.player.dockedAt);
         assert.equal(await p.evaluate(()=>!!r.ui.helixRoom),false);
+        if(variant==='opus')assert.ok(await p.evaluate(()=>!visit.rooms.size&&!visit.pending.size&&!visit.roomLights.size&&!visit.traffic.models.size),'launch releases all rooms');
         assert.deepEqual(errors,[]);
         await p.close();
     }

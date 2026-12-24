@@ -50,13 +50,19 @@ function rivalTransmission(manifest,speaker,text) {
     if(!rest)return cues;
 }
 const stepCues={
+    'plot-vesper':['tutorialflightguidance.map','tutorialflightguidance.select-vesper'],
+    'flight-checks':['flightlesson.','tutorialflightguidance.ship-monitor'],
+    'fly-vesper':['tutorialflightguidance.practice','tutorialflightguidance.beat-rin','tutorialflightguidance.rin-won',
+        'tutorialflightguidance.boost-','tutorialflightguidance.brake'],
+    'mine-shardbelt':['tutorialflightguidance.mining','tutorialflightguidance.deploy'],
     'return-mining':['applytutorialtransition.showpilotline.0'],
     'raider-standoff':['applytutorialtransition.showpilotline.1'],
-    'defeat-raider':['adventuredialogues.combat.','adventuredialogues.ejection.'],
+    'defeat-raider':['adventuredialogues.combat.','adventuredialogues.ejection.','tutorialflightguidance.pod','tutorialflightguidance.select-raider'],
     'land-mining':['adventuredialogues.loot.'],
-    'rescue-paul':['applytutorialtransition.showpilotline.2'],'talk-paul':['adventuredialogues.paul-rescue.'],
+    'rescue-paul':['applytutorialtransition.showpilotline.2','tutorialflightguidance.incoming','tutorialflightguidance.regroup',
+        'tutorialflightguidance.search','tutorialflightguidance.select-raider'],'talk-paul':['adventuredialogues.paul-rescue.'],
     'survey-carrier':['updatetutorialcampaignruntime.showpilotline.0'],
-    'hide-patrol':['adventuredialogues.paul-hide.','hidingconversation.'],'return-helix':['adventuredialogues.paul-clear.'],
+    'hide-patrol':['adventuredialogues.paul-hide.','hidingconversation.','warnsurveyfleet.','tutorialflightguidance.cover','tutorialflightguidance.escape'],'return-helix':['adventuredialogues.paul-clear.'],
     'deliver-black-box':['adventuredialogues.paul-farewell.'],'meet-cairn':['adventuredialogues.mara-cairn.'],
     'complete':['applytutorialtransition.showpilotline.3'],
 };

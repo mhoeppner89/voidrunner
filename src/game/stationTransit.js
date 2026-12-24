@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import {transitNoise,transitSkyGLSL} from './transitSky.js';
+import {TransitDeck} from './transitDeck.js';
 import {loadGlb} from './glbLoader.js';
 import {disposeObject} from './shipPreview.js';
 import {LOCATIONS} from './data.js';
@@ -31,7 +33,15 @@ export class StationTransit {
   this.fill=new THREE.AmbientLight();this.scene.add(this.fill);
   this.engineLight=new THREE.PointLight(0x70ceff,.32,2,2);this.scene.add(this.engineLight);
   this.geometry=new THREE.PlaneGeometry(2,2);
-  this.background=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,toneMapped:false,vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,1.,1.);}',fragmentShader:`varying vec2 vUv;float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}void main(){vec2 cell=floor(vUv*vec2(700.,430.));float star=step(.997,hash(cell))*pow(hash(cell+19.),3.);vec3 colour=mix(vec3(.002,.004,.012),vec3(.012,.025,.045),exp(-length((vUv-vec2(.6,.4))*vec2(1.5,1.))*3.));gl_FragColor=vec4(colour+vec3(star*.7),1.);}`});
+  this.background=new THREE.ShaderMaterial({
+   uniforms:{uNoise:{value:transitNoise()},uAspect:{value:1},uPan:{value:new THREE.Vector2()}},
+   depthTest:false,depthWrite:false,toneMapped:false,
+   vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,1.,1.);}',
+   fragmentShader:`varying vec2 vUv;
+    uniform float uAspect;
+    uniform vec2 uPan;
+    ${transitSkyGLSL}
+    void main(){gl_FragColor=vec4(transitSky((vUv-.5)*vec2(uAspect,1.)+uPan),1.);}`});
   const sky=new THREE.Mesh(this.geometry,this.background);sky.frustumCulled=false;sky.renderOrder=-100;this.scene.add(sky);
   this.moon=new THREE.Mesh(new THREE.SphereGeometry(73.8,40,24),new THREE.MeshStandardMaterial({color:0x343947,roughness:1,metalness:0}));this.moon.position.set(0,0,-75.15);this.moon.visible=false;this.scene.add(this.moon);
  }
@@ -80,6 +90,11 @@ export class StationTransit {
   this.ready=this.loadModel(stationModelPath(location),true).then(async model=>{
    if(this.disposed||generation!==this.generation){disposeObject(model);return false;}
    try{
+    // Apply the yard finish only to the architecture, before adding traffic.
+    this.deck??=new TransitDeck(this.pad,this.out,this.right);
+    model.traverse(o=>{
+     if(o.isMesh)for(const m of Array.isArray(o.material)?o.material:[o.material])this.deck.apply(m);
+    });
     unmasked=model;
     applyMasks();
     if(location?.stationTemplate){
@@ -124,24 +139,35 @@ export class StationTransit {
   applySpaceLighting(this,location.systemId);this.scene.environmentIntensity=1;
   this.update(0);
  }
- resize(aspect){this.camera.aspect=aspect;this.camera.zoom=Math.min(1,aspect/1.35);this.camera.updateProjectionMatrix();}
+ resize(aspect){this.background.uniforms.uAspect.value=aspect;this.camera.aspect=aspect;this.camera.zoom=Math.min(1,aspect/1.35);this.camera.updateProjectionMatrix();}
  update(t){
   if(this.berthTime)this.berthTime.value=t*this.duration/1000;
-  this.progress=t;const q=ease(THREE.MathUtils.clamp(t,0,1)),entry=this.direction==='entry';
-  this.point.lerpVectors(entry?this.gate:this.pad,entry?this.pad:this.gate,q);
-  // Establish the station, then reach the close three-quarter shot before
-  // the final fade. Small fighters must remain readable in the larger halls.
-  const close=ease(THREE.MathUtils.clamp(t/.72,0,1)),near=Math.max(1.1,this.shipLength*2.2);
-  const distance=entry?THREE.MathUtils.lerp(Math.max(10,this.shipLength*9),near,close):near*1.1+q*1.6;
-  const side=entry?THREE.MathUtils.lerp(this.cameraLayout?.entrySide??.1,.28,close):.28;
+  this.progress=t;
+  const entry=this.direction==='entry',q=ease(THREE.MathUtils.clamp(t,0,1));
+  // Brake early on approach. Give the engines a beat to spool up on exit.
+  const travel=entry?q+.78*q*(1-q):q-.72*q*(1-q);
+  this.point.lerpVectors(entry?this.gate:this.pad,entry?this.pad:this.gate,travel);
+  const close=ease(THREE.MathUtils.clamp((t-.05)/.67,0,1));
+  const near=Math.max(.94,this.shipLength*1.86);
+  const distance=entry?THREE.MathUtils.lerp(Math.max(8,this.shipLength*7),near,close):near*(1+.87*travel)+travel*1.12;
+  const side=entry?THREE.MathUtils.lerp(this.cameraLayout?.entrySide??.1,.42,close):.46-.31*q;
+  this.background.uniforms.uPan.value.set(-side*.65,.1);
+  if(this.deck){
+   const u=this.deck.uniforms;
+   u.uLane.value=Math.max(.42,this.shipLength*.71);
+   u.uShipZ.value=this.pad.distanceTo(this.point);
+   u.uTime.value=t*this.duration*.001*(entry?-1:1);
+  }
   this.look.copy(this.point);this.look.y+=this.shipHeight*.5;
   // Establish the cliff galleries above the pad; settle back onto the hull
   // for the close shot. The craft stays in the lower third of the wide shot.
   if(this.cliffPort&&entry)this.look.y+=2.5*(1-close);
   this.camera.position.copy(this.look).addScaledVector(this.out,distance).addScaledVector(this.right,distance*side);this.camera.position.y+=distance*this.cameraElevation+(this.cameraLayout?.lift??.2);this.camera.lookAt(this.look);this.camera.updateMatrixWorld();
   this.engineLight.position.copy(this.point).addScaledVector(this.out,(entry?1:-1)*this.shipLength*.4);this.engineLight.position.y+=this.shipHeight*.5;
-  return {x:this.point.x,y:this.point.y,z:this.point.z,pitch:this.euler.x,yaw:this.euler.y,roll:this.euler.z,scale:this.shipScale,thrust:entry?.22+.25*(1-q):.5+q*.5,fade:Math.max(0,Math.min(1,t/.09,(1-t)/.12))};
+  const thrust=entry?.12+.67*(1-travel):.18+1.05*ease(Math.min(1,t*2.7));
+  this.engineLight.intensity=(.18+.85*thrust)*this.shipLength**2;
+  return {x:this.point.x,y:this.point.y,z:this.point.z,pitch:this.euler.x,yaw:this.euler.y,roll:this.euler.z,scale:this.shipScale,thrust,fade:Math.max(0,Math.min(1,t/.09,(1-t)/.12))};
  }
  release(){this.scene.environment=null;this.clearTraffic();}
- dispose(){if(this.disposed)return;this.disposed=true;this.releaseStationRanges?.();this.generation=(this.generation??0)+1;this.release();if(this.model)disposeObject(this.model);this.geometry.dispose();this.background.dispose();this.moon.geometry.dispose();this.moon.material.dispose();}
+ dispose(){if(this.disposed)return;this.disposed=true;this.releaseStationRanges?.();this.generation=(this.generation??0)+1;this.release();if(this.model)disposeObject(this.model);this.geometry.dispose();this.deck?.dispose();this.background.uniforms.uNoise.value.dispose();this.background.dispose();this.moon.geometry.dispose();this.moon.material.dispose();}
 }

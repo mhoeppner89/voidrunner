@@ -1,4 +1,5 @@
 import { Quaternion, Vector3 } from 'three';
+import {baseSignatureForVariant,radarGain,combinedRange} from './sensors.js';
 import {groupRadio} from './combatRadio.js';
 import {fleetRoom} from './fleet.js';
 import { LOCATIONS } from './data.js';
@@ -388,11 +389,15 @@ export function stageMarchTraffic(session, localPortId) {
         if(civilians<caps.civilian && stageLighter(session,port))civilians++;
     }
     const due = [];
+    // Reuse the timetable and approach geometry for a distant return.
+    // No collision hull, pilot or mesh until the usual staging boundary.
+    const gain=radarGain(session.playerStats?.());
+    state.distant=undefined;
     for (const call of state.calls) {
         if (localPortId && (call.id !== localPortId || !['passenger','capital'].includes(call.hull.berthClass))) continue;
         if (!call.berth || occupied.has(call.slot)) continue;
         const reach = distance(player.position,call.berth.gate ?? call.berth.position);
-        if (reach > STAGING_RANGE) continue;
+        if (reach > STAGING_RANGE && (localPortId || !call.capital && !call.watch)) continue;
         const departure = Math.floor((world.time - call.phase) / call.period);
         const age = world.time - (call.phase + departure * call.period);
         // A rare rotation occupies the airspace only during its actual sortie.
@@ -401,11 +406,25 @@ export function stageMarchTraffic(session, localPortId) {
         if (state.last.get(call) === departure) continue;
         const token = sailingToken(systemId,call.service?.id ?? call.key,call.reverse,call.index??0,departure);
         if (alreadyCompleted(session,token)) continue;
-        due.push({call,departure,token,rank:reach + age / call.period * 1800});
+        due.push({call,departure,token,reach,rank:reach + age / call.period * 1800});
     }
     due.sort((a,b)=>a.rank-b.rank);
-    for (const {call,departure,token} of due) {
+    for (const {call,departure,token,reach} of due) {
         if (occupied.has(call.slot) || (call.watch ? patrols>=caps.patrol : civilians>=caps.civilian) || (call.capital && capital)) continue;
+        if(reach>STAGING_RANGE){
+            if(state.distant)continue;
+            const approach=sailingApproach(call);
+            const position=offset(approach.target,call.berth.outward,approach.range);
+            let sum=0,largest=0;
+            for(const h of call.watch?.formation ?? [call.service]){
+                const range=2*baseSignatureForVariant(h.hullId);
+                sum+=range*(h.count??1);
+                largest=Math.max(largest,range);
+            }
+            const signature=combinedRange(sum,largest);
+            if(distance(player.position,position)<=signature*gain)state.distant={position,signature};
+            continue;
+        }
         const originalCount = session.ships.length;
         let staged;
         try {

@@ -155,11 +155,18 @@ export function fragmentDistance(f, x, y, z, parentDistance, fractureRoughness) 
     // The extra kilometre also keeps rounding at the bound out of the blend.
     return wornIntersection(distance, -passageDistance(w[0], w[1], w[2], 25 - distance), 24);
 }
-export function shardbeltSolidDistance(x, y, z) {
-    let distance = Infinity;
-    for (const f of SHARDBELT_FRAGMENTS) {
-        const p = worldToFragment(f, x, y, z);
-        distance = Math.min(distance, fragmentDistance(f, ...p));
+// Every worn intersection is at least as large as either operand.
+// The fracture plane adds 34 and noise bounded by (40 + 10) * .52 = 26.
+// Reject distant pieces before sampling the parent rock or its tunnels.
+// A caller checking clearance only needs the distance up to that limit.
+export function shardbeltSolidDistance(x, y, z, limit = Infinity) {
+    let distance = limit;
+    fragment: for (const f of SHARDBELT_FRAGMENTS) {
+        const [fx,fy,fz] = worldToFragment(f, x, y, z);
+        for (const p of f.planes) {
+            if (fx*p[0]+fy*p[1]+fz*p[2]-p[3]+8 > distance+1e-6) continue fragment;
+        }
+        distance = Math.min(distance, fragmentDistance(f,fx,fy,fz));
     }
     return distance;
 }

@@ -281,13 +281,18 @@ test('a wingman keeps pace with a cruising lead without jumping back to its slot
     // Lead cruises along its nose at 45, a little under the Hestia's top speed of 50.
     const [x,y,z,w]=p.rotation,nose=[-2*(x*z+w*y),-2*(y*z-w*x),2*(x*x+y*y)-1];
     p.velocity=nose.map(v=>v*45);
+    // The lead just let go of boost, allowing five seconds for the
+    // wing to catch up before the formation falls silent.
+    s.lastWingBoost=save.world.time;
     // The wing starts 400 behind, as after breaking off a fight.
     for(let k=0;k<3;k++){ship.position[k]=p.position[k]-nose[k]*400;ship.velocity[k]=0;}
     let jump=0,gap=0;
     for(let i=0;i<60*30;i++){
         for(let k=0;k<3;k++)p.position[k]+=p.velocity[k]/60;
         const before=[...ship.position];
+        save.world.time+=1/60;
         s.updateShip(ship,1/60,s.tmpShipPlayer.fromArray(p.position));
+        if(i>=300)assert.ok(!ship.burning);
         jump=Math.max(jump,Math.hypot(...ship.position.map((v,k)=>v-before[k])));
         gap=Math.hypot(...ship.position.map((v,k)=>v-p.position[k]));
     }

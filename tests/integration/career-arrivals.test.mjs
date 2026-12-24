@@ -16,6 +16,7 @@ import {formation, startBattle, tickBattle, tickRaidReserve} from '../../src/gam
 import {warrantPlan} from '../../src/game/warrantPlan.js';
 import {takeShipJumpArrival} from '../../src/game/jumpArrival.js';
 import {driveRecoveryRemaining,updateLocalPursuit} from '../../src/game/combatTravel.js';
+import {pingRadar} from '../../src/game/sensorFlight.js';
 import {advanceSurveyFleet,SURVEY_LOOKOUT} from '../../src/game/flagshipFleet.js';
 import {getTutorialQuest} from '../../src/game/tutorialCampaign.js';
 
@@ -242,6 +243,9 @@ test('jumping hunters track a moving pilot beyond sensor range until local conta
     for (const kind of ['bounty','rescue-paul','black-box-fight','story','ambient']) {
         const tutorial = kind === 'rescue-paul' || kind === 'black-box-fight';
         const s=flight(tutorial);
+        // A lit starter now reaches the whole jump band. Run dark so this
+        // still tests the handoff from pursuit intel to a local sighting.
+        s.save.player.transponder=false;
         if (tutorial) {
             s.activeInstanceId='mourning-line';
             const quest=getTutorialQuest(s.save);
@@ -309,27 +313,100 @@ test('a jump fix expires after eighteen flight seconds without a sighting',()=>{
     assert.deepEqual(h.lastResolvedPlayer,last);
 });
 
-test('survey escorts need a visible signature after the grace period and break pursuit in the hangar',()=>{
+test('the survey frigate detects a broadcasting pilot as soon as the carrier stops masking the signal',()=>{
     const s=flight(true),{player,world}=s.save,q=getTutorialQuest(s.save);
     s.activeInstanceId='mourning-line';
     q.stepId='hide-patrol';
     player.position=[...SURVEY_LOOKOUT];player.transponder=true;
     s.ensureTutorialEnemy();
-    s.lineBlocked=()=>false;
-    world.time+=19;advanceSurveyFleet(s);assert.equal(s.tutorialFleet.guards.length,0);
     s.lineBlocked=()=>true;
-    world.time+=2;advanceSurveyFleet(s);assert.equal(s.tutorialFleet.guards.length,0);
-    s.lineBlocked=()=>false;
+    advanceSurveyFleet(s);assert.equal(s.tutorialFleet.guards.length,0);
+    const calls=[];
+    s.ui.showPilotLine=(name,line)=>calls.push([name,line]);
+    const frigate=s.tutorialFleet.ships[3];
+    s.lineBlocked=from=>from.distanceToSquared({x:frigate.position[0],y:frigate.position[1],z:frigate.position[2]})>1;
     world.time++;advanceSurveyFleet(s);
-    assert.equal(s.tutorialFleet.guards.length,2);
+    assert.equal(s.tutorialFleet.guards.length,6);
+    world.time++;advanceSurveyFleet(s);
+    assert.deepEqual(calls.map(c=>c[0]),['Paul'],'warn the player once when the fleet turns');
     const [guard]=s.tutorialFleet.guards;
     assert.ok(!takeShipJumpArrival(guard,world.time),'the escort is already in flight');
-    s.updateTutorialPatrol(guard,1/60);
     assert.equal(guard.targetId,'player');
     player.transponder=false;
     s.updateTutorialCampaignRuntime();
-    s.updateTutorialPatrol(guard,1/60);
-    assert.equal(guard.targetId,undefined);assert.equal(guard.holdFire,true);
+    assert.equal(q.flags.hiddenSince,undefined,'flipping the switch back cannot erase a sighting');
+    world.time+=10;
+    s.updateTutorialCampaignRuntime();
+    assert.equal(guard.targetId,'player');assert.equal(guard.holdFire,false);
+    assert.equal(q.flags.hiddenSince,undefined);
+    assert.equal(s.tutorialFlightGuidance().key,'hide-patrol:escape');
+});
+
+test('a tow after detection restarts the carrier approach without repeating the rescue',()=>{
+    const s=flight(true),{player,world}=s.save,q=getTutorialQuest(s.save);
+    s.activeInstanceId='mourning-line';
+    q.stepId='hide-patrol';
+    Object.assign(q.flags,{surveyIndex:5,'briefingRead-paul-hide':true,'defeated-rescue-0':true});
+    Object.assign(player,{position:[...SURVEY_LOOKOUT],transponder:true,throttle:0});
+    player.velocity.fill(0);
+    s.ensureTutorialEnemy();
+    s.lineBlocked=()=>false;
+    advanceSurveyFleet(s);
+    assert.equal(s.tutorialFleet.guards.length,6);
+    q.flags['defeated-screen-0']=true;
+    s.recoverPlayer();
+    assert.ok(player.dockedAt);
+    assert.equal(q.stepId,'survey-carrier');
+    assert.equal(q.flags.surveyIndex,4);
+    assert.equal(q.flags['defeated-rescue-0'],true);
+    for(const key of ['fleetAlertAt','fleetPassAt','fleetArrivedAt','briefingRead-paul-hide','defeated-screen-0'])
+        assert.equal(q.flags[key],undefined,key);
+    assert.equal(s.tutorialFleet,undefined);
+    assert.equal(world.surveyScreen,undefined);
+    assert.equal(s.tutorialFieldTarget().id,'tutorial-survey-4');
+});
+
+test('the pass is visible on passive radar and a single mistake gives the lookout away',()=>{
+    for(const action of ['boost','pulse','transponder','throttle','quiet']){
+        const s=flight(true),{player,world}=s.save,q=getTutorialQuest(s.save);
+        s.activeInstanceId='mourning-line';
+        q.stepId='hide-patrol';
+        Object.assign(player,{position:[...SURVEY_LOOKOUT],transponder:false,throttle:0});
+        player.velocity.fill(0);
+        s.ensureTutorialEnemy();
+        s.updateTutorialCampaignRuntime();
+        assert.equal(q.flags.hiddenSince,world.time);
+        s.lineBlocked=()=>true;
+        world.time+=19.99;
+        advanceSurveyFleet(s);
+        const marks=()=>s.radarContacts([]).filter(c=>c.surveyFlyby);
+        const before=marks();
+        assert.equal(before.length,8);
+        assert.equal(before.filter(m=>m.capitalClass).length,3);
+        assert.ok(before.every(m=>m.type==='hostile'&&!m.selected));
+        if(action==='boost')s.afterburning=true;
+        if(action==='pulse')assert.equal(pingRadar(s),true);
+        if(action==='transponder')player.transponder=true;
+        if(action==='throttle')player.throttle=.2;
+        if(action==='quiet'){
+            world.pulseReadyAt=world.time+1;
+            assert.equal(pingRadar(s),false,'a blocked command emits nothing');
+            player.rotation=[0,1,0,0];
+        }
+        world.time+=1/60;
+        advanceSurveyFleet(s);
+        s.updateTutorialCampaignRuntime();
+        if(action==='quiet'){
+            assert.equal(q.stepId,'return-helix');
+            assert.equal(s.tutorialFleet.guards.length,0);
+            continue;
+        }
+        assert.equal(q.stepId,'hide-patrol',action);
+        assert.equal(q.flags.hiddenSince,undefined,action);
+        assert.equal(s.tutorialFleet.guards.length,6,action);
+        assert.equal(marks().length,2,'only the salvage tugs retain flyby markers');
+        assert.ok(s.tutorialFleet.guards.every(h=>h.hostile&&h.targetId==='player'&&!h.holdFire));
+    }
 });
 
 function arrivalRenderer(s) {
@@ -344,12 +421,24 @@ function arrivalRenderer(s) {
     });
 }
 
+test('the Redwake approach allows quiet braking but one frame of afterburner turns the fleet hostile',async()=>{
+    const {createCombatStart,scenes,isolateCombat,stageCombat}=await import('../../src/game/combatScenes.js');
+    const start=createCombatStart(scenes.find(d=>d.id==='redwake'),718);
+    const s=career(start.save);
+    isolateCombat(s,start);stageCombat(s,start);
+    s.updateSimulation(1/60,{throttleSet:0});
+    assert.equal(s.tutorialFleet.guards.length,0);
+    s.updateSimulation(1/60,{throttleSet:0,afterburner:true});
+    assert.equal(s.tutorialFleet.guards.length,6);
+});
+
 test('the Redwake playtest stages the carrier approach and a real shot interrupts hiding',async()=>{
     const {createCombatStart,scenes,isolateCombat,stageCombat}=await import('../../src/game/combatScenes.js');
     const start=createCombatStart(scenes.find(d=>d.id==='redwake'),718);
     const s=career(start.save),{player}=s.save,q=getTutorialQuest(s.save);
     isolateCombat(s,start);stageCombat(s,start);
     assert.equal(player.currentTargetId,'tutorial-hide');
+    assert.equal(player.transponder,false);
     assert.equal(player.navTargetId,'mourning-line');
     assert.equal(s.tutorialFleet.ships.length,8);
     const r=arrivalRenderer(s);
@@ -363,16 +452,22 @@ test('the Redwake playtest stages the carrier approach and a real shot interrupt
     s.updateTutorialCampaignRuntime();
     assert.equal(q.flags.hiddenSince,undefined,'the burst is remembered after its heat fades');
     assert.equal(s.tutorialMusicContext(),'combat');
-    assert.equal(s.tutorialFleet.guards.length,2);
-    assert.equal(s.tutorialFleet.ships.length,6);
+    assert.equal(s.tutorialFleet.guards.length,6);
+    assert.equal(s.tutorialFleet.ships.length,2);
     sync();
     assert.equal(r.shipMeshes.size,8);
     for(const [id,mesh] of before)assert.equal(r.shipMeshes.get(id),mesh,'same mesh when splitting off');
     assert.equal(r.effects.length,0,'no second jump');
     for(let i=0;i<180;i++)s.updateSimulation(1/60,{throttleSet:0});
+    assert.equal(q.flags.hiddenSince,undefined,'the fleet stays hostile after the weapon signature fades');
+    for(let i=0;i<330;i++)s.updateSimulation(1/60,{throttleSet:0});
     s.updateTutorialCampaignRuntime();s.updateSimulation(1/60,{throttleSet:0});
-    assert.equal(s.tutorialMusicContext(),'stealth');
-    assert.ok(s.tutorialFleet.guards.every(h=>h.holdFire && !h.targetId));
+    assert.equal(s.tutorialMusicContext(),'combat');
+    assert.equal(q.flags.hiddenSince,undefined,'sitting still after discovery cannot restart the hide timer');
+    assert.ok(s.tutorialFleet.guards.some(h=>h.variant==='barge'&&h.bargeLaunch));
+    const frigate=s.tutorialFleet.guards.find(h=>h.variant==='rookery');
+    assert.ok(frigate.capitalPreferredRange<550,'the frigate closes to broadside range');
+    assert.ok(!s.ships.some(h=>h.launchOwner),'the survey fight has no off-roster reinforcements');
 });
 
 test('each career jump creates a shared arrival flash even outside the first camera view', () => {

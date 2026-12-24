@@ -2,6 +2,11 @@ import { connectedGamepad, padAxis, padButton, padNeutral } from './gamepad.js';
 import { t } from './i18n.js';
 import { MENU_CONTROLLER_BINDINGS as DEFAULT_MENU, CONTROLLER_BUTTON_LABELS } from './controllerBindings.js';
 
+function openDirectory(scope) {
+    const menu = scope.querySelector('#dock-directory');
+    return menu?.open || (menu?.showPopover && menu.matches(':popover-open')) ? menu : null;
+}
+
 const CONTROLS = 'button, a[href], input, select, textarea, summary, [role="button"], [role="tab"], [tabindex="0"]';
 const PANELS = ['#display-dialog[open]', '#junk-sale[open]', '#rotate-notice', '#new-career-panel', '#pause-panel', '#adventure-panel', '#story-panel', '#chat-panel', '#ship-panel', '#map-panel', '#arena-panel', '#observer-panel', '#multiplayer-panel', '#title-screen', '#dock-screen'];
 const BACK = ['stay', 'close-display-dialog', 'cancel-junk', 'cancel-new-career', 'close-options', 'resume-flight', 'close-chat', 'close-ship', 'close-map', 'close-story', 'adventure-exit', 'close-arena', 'observer-exit', 'multiplayer-back'];
@@ -114,7 +119,7 @@ export class ControllerUI {
         return undefined;
     }
     candidates(scope) {
-        if (scope.id === 'dock-screen') scope = scope.querySelector('#dock-directory:popover-open') ?? scope;
+        if (scope.id === 'dock-screen') scope = openDirectory(scope) ?? scope;
         const elements = [...scope.querySelectorAll(CONTROLS)];
         if (scope.matches(CONTROLS)) elements.unshift(scope);
         return elements.filter(element => {
@@ -159,9 +164,10 @@ export class ControllerUI {
         this.focus(best ?? elements[(elements.indexOf(current) + (dx + dy > 0 ? 1 : -1) + elements.length) % elements.length]);
     }
     back(scope) {
-        const directory = scope.id === 'dock-screen' && scope.querySelector('#dock-directory:popover-open');
+        const directory = scope.id === 'dock-screen' && openDirectory(scope);
         if (directory) {
-            directory.hidePopover();
+            if (directory.open) directory.close();
+            else directory.hidePopover();
             this.focus(scope.querySelector('.dock-directory-key'));
             return;
         }

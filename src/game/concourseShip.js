@@ -7,6 +7,7 @@ import {GLB_SHIP_CONFIG,stationOccupantScale,flightRenderSize,isAppleTouchDevice
 import {createConcourseFinish} from './concourseFinish.js';
 import {createPixelResolveMaterial,bindPixelResolve} from './pixelResolve.js';
 import {FrameBudget} from './frameBudget.js';
+import {createTransitExhaust} from './transitExhaust.js';
 import {PlanetTransit} from './planetTransit.js';
 import {StationTransit} from './stationTransit.js';
 import {blurCanvas} from './canvasBlur.js';
@@ -127,14 +128,14 @@ const smooth=t=>t*t*(3-2*t);
 export function concoursePose(phase,t,time=0,path){
  t=THREE.MathUtils.clamp(t,0,1);
  if(phase==='landing'){
-  const settle=smooth(Math.min(1,t/.82)),end=1-settle;
+  const settle=smooth(Math.min(1,t/.8)),end=1-settle;
   const entry=path?.entry??{x:-5,y:3,z:2.5};
-  return {x:entry.x*end,y:.14+entry.y*end+Math.sin(t*Math.PI*3)*.08*(1-t),z:entry.z*end,yaw:-.55*end,pitch:.12*end,roll:-.13*end,scale:1,thrust:.15+end*.65};
+  return {x:entry.x*end,y:.14+entry.y*end+.48*(1-smooth(Math.max(0,(t-.52)/.48))),z:entry.z*end,yaw:-.55*end,pitch:.12*end+.065*Math.sin(Math.PI*settle),roll:-.13*end,scale:1,thrust:.08+end*.72};
  }
  if(phase==='takeoff'){
-  const lift=smooth(Math.min(1,t/.4)),go=smooth(Math.max(0,(t-.25)/.75));
+  const lift=smooth(Math.min(1,t/.46)),go=smooth(Math.max(0,(t-.32)/.68));
   const exit=path?.exit??{x:-1.8,y:3,z:-15};
-  return {x:exit.x*go,y:.14+1.2*lift+exit.y*go,z:exit.z*go,yaw:.55*lift,pitch:-.18*go,roll:-.12*Math.sin(t*Math.PI),scale:1,thrust:.4+lift*.9};
+  return {x:exit.x*go,y:.14+1.2*lift+exit.y*go,z:exit.z*go,yaw:.55*lift,pitch:-.18*go,roll:-.12*Math.sin(t*Math.PI),scale:1,thrust:.08+lift*1.2};
  }
  return hoverPose(time,{x:0,y:0,z:0,yaw:0,pitch:0,roll:0,scale:1,thrust:.08});
 }
@@ -218,7 +219,7 @@ export class ConcourseShip {
    const model=await loadPreviewGlb(variant,options,this.renderer);
    if(this.disposed||generation!==this.generation){if(model)disposeObject(model);return false;}
    if(!model)return false;
-   this.pivot.clear();for(const glow of this.glows)glow.material.dispose();if(this.model)disposeObject(this.model);this.model=model;
+   this.jets?.dispose();this.pivot.clear();for(const glow of this.glows)glow.material.dispose();if(this.model)disposeObject(this.model);this.model=model;
    const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());
    const scale=4*(CONCOURSE_HULL_SCALE[shipId]??1)/Math.max(size.x,size.y,size.z);
    const assembly=new THREE.Group();assembly.add(model);model.position.sub(center);assembly.scale.setScalar(scale);assembly.position.y=size.y*scale*.5;
@@ -235,7 +236,10 @@ export class ConcourseShip {
    for(const port of config?.enginePorts??[]){const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:this.exhaustTexture,color:0x6bcbff,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));glow.position.fromArray(port).add(rear);glow.scale.setScalar(.13);hull.add(glow);this.glows.push(glow);}
    // Include socket glows in screen fitting, but use the solid hull alone
    // for deck clearance so the approved resting height stays unchanged.
-   this.framingBounds=new THREE.Box3().setFromObject(assembly);this.setLayout(this.profile);this.pivot.add(assembly);
+   this.framingBounds=new THREE.Box3().setFromObject(assembly);this.setLayout(this.profile);
+   this.jets=createTransitExhaust(this.glows,4*(CONCOURSE_HULL_SCALE[shipId]??1));
+   this.pivot.add(assembly);
+   if(this.jets)this.pivot.add(this.jets.mesh);
    this.loadedShipId=shipId;this.loadedVariant=variant;this.host?.classList.add('has-model');this.renderer.shadowMap.needsUpdate=true;this.reflection.dirty=true;this.resetPose();
    await this.prepareDockScene();if(!this.paused)this.resume();
    // A cancelled warmup does not discard the loaded model or poison the
@@ -408,7 +412,12 @@ export class ConcourseShip {
   if(this.transit){this.pivot.position.set(p.x,p.y,p.z);this.pivot.rotation.set(p.pitch,p.yaw,p.roll);}
   else{const r=this.dockRotation;this.deckClearance=this.dockHeight(p.y);this.pivot.position.set(p.x*this.dockCos+p.z*this.dockSin,this.deckClearance+this.deckLift*p.scale,p.z*this.dockCos-p.x*this.dockSin);this.pivot.rotation.set(p.pitch+r.x,p.yaw+r.y,p.roll+r.z);}
   this.pivot.scale.setScalar(p.scale);
-  for(const glow of this.glows){glow.material.opacity=p.thrust*.75;glow.scale.setScalar(.1+p.thrust*.18);}}
+  this.jets?.set(p.thrust,(this.transit?this.transit.progress*this.transit.duration:this.elapsed)/1000);
+  for(const glow of this.glows){
+   glow.material.opacity=Math.min(1,p.thrust*1.36);
+   glow.scale.setScalar(.1+p.thrust*.25);
+  }
+ }
  render(){
   if(this.helixScene&&!this.transit)return;
   if(this.disposed||this.contextLost||!this.model||this.dockPreparing||this.transitPreparing)return;
@@ -567,6 +576,6 @@ export class ConcourseShip {
   }this.raf=requestAnimationFrame(this.tick);
  };
  dispose(){if(this.disposed)return;this.disposed=true;this.pause();this.outputHost?.classList.remove('has-concourse-composite');this.generation++;this.resizeObserver.disconnect();if(this.resizeFrame)cancelAnimationFrame(this.resizeFrame);window.removeEventListener('resize',this.onViewportResize);window.visualViewport?.removeEventListener('resize',this.onViewportResize);document.removeEventListener('visibilitychange',this.onVisibility);this.motionQuery.removeEventListener('change',this.onMotion);this.canvas.removeEventListener('webglcontextlost',this.onLost);this.canvas.removeEventListener('webglcontextrestored',this.onRestored);
-  this.atmosphereView?.dispose();this.stationView?.dispose();this.exteriorEnvironment?.dispose();this.transitWarmupTarget?.dispose();this.reflection.dispose();for(const glow of this.glows)glow.material.dispose();if(this.model)disposeObject(this.model);this.ground.geometry.dispose();this.ground.material.dispose();this.sun.shadow.map?.dispose();this.scene.environment?.dispose();this.exhaustTexture?.dispose();this.backdropTexture?.dispose();this.target.dispose();this.finish.dispose();this.transitFinish.dispose();this.quad.geometry.dispose();this.renderer.dispose();this.canvas.remove();
+  this.jets?.dispose();this.atmosphereView?.dispose();this.stationView?.dispose();this.exteriorEnvironment?.dispose();this.transitWarmupTarget?.dispose();this.reflection.dispose();for(const glow of this.glows)glow.material.dispose();if(this.model)disposeObject(this.model);this.ground.geometry.dispose();this.ground.material.dispose();this.sun.shadow.map?.dispose();this.scene.environment?.dispose();this.exhaustTexture?.dispose();this.backdropTexture?.dispose();this.target.dispose();this.finish.dispose();this.transitFinish.dispose();this.quad.geometry.dispose();this.renderer.dispose();this.canvas.remove();
  }
 }

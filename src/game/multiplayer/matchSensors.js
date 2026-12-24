@@ -1,0 +1,120 @@
+import {addEmissionHeat,bearingAt,distanceSq,echoAt,formationReturns,interceptReach,physicalSignatureRangeValues,
+    pulseReach,radarGain,stepDriveHeat,stepEmissionHeat,stepSensorAwareness,
+    PULSE_COOLDOWN,SENSOR_TRACK_THRESHOLD,SENSOR_CONTACT_THRESHOLD,SENSOR_IDENTIFY_THRESHOLD} from '../sensors.js';
+import {radarOffline} from '../locations/thunderheadWeather.js';
+import {clearSignal} from '../sensorFlight.js';
+
+const sameWing=(a,b)=>a.team && a.team===b.team;
+export function resetReceiver(actor){
+    actor.dark=false;
+    actor.driveHeat=actor.emissionHeat=0;
+    actor.receiver={tracks:new Set(),levels:new Map(),groups:new Map(),returns:[],echoes:[],readyAt:0};
+}
+
+export function botSenses(actor,target){
+    // Bots already test cover on the fire tick. Avoid a 100 ms delay on
+    // opening sightlines for a live transponder.
+    return target.dark ? actor.receiver.tracks.has(target.id) :
+        distanceSq(actor.position,target.position)<=(signature(target)*radarGain(actor.stats))**2;
+}
+function signature(a){
+    return physicalSignatureRangeValues(a.variant,a.driveHeat,a.emissionHeat,false,false,1-a.hull/a.maxHull,1,a.dark);
+}
+function ping(world,actor,actors,now){
+    const rx=actor.receiver,gain=radarGain(actor.stats);
+    if(now<rx.readyAt || radarOffline(world.session,actor))return;
+    rx.readyAt=now+PULSE_COOLDOWN;
+    rx.echoes=[];
+    for(const other of actors){
+        if(actor===other || sameWing(actor,other))continue;
+        if(clearSignal(world.session,actor,other,pulseReach(signature(other),gain)))
+            rx.echoes.push(echoAt(other.position,other.variant,now));
+        if(clearSignal(world.session,other,actor,interceptReach(gain)))
+            other.receiver.warning=bearingAt(other.position,actor.position,now);
+    }
+    const bot=world.bots.get(actor.id);
+    if(bot?.target && rx.echoes.length && actor.patrolMemoryActive){
+        const fix=rx.echoes.find(e=>distanceSq(e.position,bot.target.position)<1);
+        if(fix)bot.lastSeen.fromArray(fix.position);
+    }
+}
+
+function sample(world,actor,actors,now){
+    const rx=actor.receiver, gain=radarGain(actor.stats);
+    const candidates=[], faint=[];
+    const dt=rx.sampled ? Math.min(.1,Math.max(0,now-rx.sampledAt)) : .1;
+    rx.sampledAt=now;
+    rx.tracks.clear();
+    for(const other of actors){
+        if(other===actor)continue;
+        if(sameWing(actor,other)){rx.tracks.add(other.id);continue;}
+        const sig=signature(other),d=Math.sqrt(distanceSq(actor.position,other.position));
+        if(!clearSignal(world.session,actor,other,Math.max(8000,sig)*gain)){
+            rx.levels.delete(other.id);
+            continue;
+        }
+        if(d>sig*gain){
+            rx.levels.delete(other.id);
+            candidates.push({id:other.id,position:other.position,signature:sig});
+            continue;
+        }
+        const previous=rx.levels.get(other.id);
+        const level=stepSensorAwareness(previous?.life===other.life?previous.level:0,d,sig*gain,false,!other.dark,dt);
+        rx.levels.set(other.id,{life:other.life,level});
+        if(level>=SENSOR_TRACK_THRESHOLD || d<=70)rx.tracks.add(other.id);
+        else if(level>=SENSOR_CONTACT_THRESHOLD)faint.push({position:other.position.map(x=>Math.round(x/50)*50)});
+    }
+    rx.returns=formationReturns(candidates,rx.groups,gain)
+        .filter(g=>distanceSq(actor.position,g.position)<=g.range**2)
+        .map(g=>({position:g.position.map(x=>Math.round(x/100)*100)})).concat(faint);
+    if(rx.warning?.until<=now)rx.warning=undefined;
+    if(rx.echoes[0]?.until<=now)rx.echoes=[];
+    rx.sampled=true;
+}
+
+// The authoritative world owns the pulse clock and track eligibility. Sample
+// passive contacts at 10 Hz. Switch edges always affect the current tick.
+export function stepReceivers(world,actors,actions,now,dt){
+    let sampleDue=world.tick%6===0;
+    for(const a of actors){
+        const input=actions.get(a.id);
+        if(input?.transponder){a.dark=!a.dark;sampleDue=true;}
+        a.driveHeat=stepDriveHeat(a.driveHeat,Math.hypot(...a.velocity)/a.speed,a.afterburning,dt);
+        a.emissionHeat=stepEmissionHeat(a.emissionHeat,dt);
+        if(!a.receiver.sampled)sampleDue=true;
+    }
+    for(const a of actors){
+        if(sampleDue)sample(world,a,actors,now);
+        const bot=world.bots.get(a.id);
+        if(actions.get(a.id)?.radarPulse || bot?.target && a.patrolMemoryActive && now-bot.seenAt>2)
+            ping(world,a,actors,now);
+    }
+}
+export function shotEmission(world,event){
+    if(event.type!=='shot' && event.type!=='beam')return;
+    const a=world.match.players.get(event.ownerId)?.actor;
+    if(a)a.emissionHeat=addEmissionHeat(a.emissionHeat,event.launcherId || event.kind==='missile'?900:420);
+}
+
+export function receiverView(world,snapshot,id){
+    const a=world.match.players.get(id)?.actor,rx=a?.receiver;
+    // A spectator keeps the ordinary match view. In a raid eliminated pilots
+    // must not provide a remote surveillance camera.
+    if(!a || !rx || !world.match.players.get(id).alive)
+        return world.drift ? {...snapshot,actors:[],projectiles:[]} : snapshot;
+    const actors=snapshot.actors.filter(b=>b.id===id || rx.tracks.has(b.id))
+        .map(b=>{
+            if(b.id===id)return b;
+            const identified=!b.dark || sameWing(a,b) || rx.levels.get(b.id)?.level>=SENSOR_IDENTIFY_THRESHOLD;
+            const visible={...b,identifiedByPlayer:!!identified,scanned:!!identified && distanceSq(a.position,b.position)<=(a.stats?.scanRange??500)**2};
+            if(!identified)visible.name='';
+            if(b.targetId && b.targetId!==id && !rx.tracks.has(b.targetId)){
+                visible.targetId=null;
+                visible.lockProgress=0;
+            }
+            return visible;
+        });
+    const sensor={readyAt:rx.readyAt,echoes:rx.echoes,warning:rx.warning,returns:rx.returns,
+        exposure:signature(a)};
+    return {...snapshot,actors,sensor};
+}

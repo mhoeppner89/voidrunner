@@ -1,3 +1,4 @@
+import { receiverView } from './matchSensors.js';
 import { SHIPS } from '../data.js';
 import { createMultiplayerMatch } from './matchRules.js';
 import { MatchField } from './matchField.js';
@@ -176,7 +177,11 @@ export class MatchHost {
 
     publishWorld(force) {
         if (force) this.publishState();
-        this.emit({type:'world', round:this.match.round, snapshot:this.world.snapshot(), force});
+        const frame=this.world.snapshot();
+        if(!frame.actors)return this.emit({type:'world',round:this.match.round,snapshot:frame,force});
+        const views=this.match.connectedHumans().filter(p=>p.id!==HOST)
+            .map(p=>({id:p.id,snapshot:receiverView(this.world,frame,p.id)}));
+        this.emit({type:'world',round:this.match.round,snapshot:receiverView(this.world,frame,HOST),views,force});
     }
 
     events(events) {

@@ -88,6 +88,11 @@ export const wingOrderTarget=(session,ship,order,heldId,options)=>{
     let best, bestPriority=Infinity, bestDistance=Infinity;
     for(const entry of session.ships) {
         if(entry===ship || !combatTargetEligible(entry) || !isOpponent(entry))continue;
+        // Dark formation: wait for the lead to open fire, or defend against
+        // a real attack. A searcher's intent alone is not an attack.
+        if(player.transponder===false && order!=='drawfire' &&
+            !(session.lastWingFire+10>now || session.lastWingThreat+10>now ||
+            ship.combatThreatUntil>now || (entry.targetId===ship.id || entry.targetId==='player') && entry.emissionHeat>0))continue;
         const distance=wingOrderPilotDistance(entry,player.position);
         if(distance>gate.release)continue;
         const inRange=distance<=(entry.id===heldId ? gate.release : gate.acquire);

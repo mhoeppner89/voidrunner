@@ -16,7 +16,8 @@ async function configure(mode) {
             deviceProbe.widths.push([performance.now(),canvas.width,canvas.height]);
     };
     record();
-    new MutationObserver(record).observe(canvas,{attributes:true,attributeFilter:['width','height']});
+    deviceProbe.widthObserver=new MutationObserver(record);
+    deviceProbe.widthObserver.observe(canvas,{attributes:true,attributeFilter:['width','height']});
 }
 
 async function sample(scene,seconds) {
@@ -68,6 +69,7 @@ async function sample(scene,seconds) {
         await wait(Math.max(0,seconds*1000-(performance.now()-start)));
     }finally{
         for(const undo of restore)undo();
+        deviceProbe.widthObserver.disconnect();
         report=handle.stop();
     }
     const frames=report.frames.filter(f=>f.phase==='normal-flight'&&!f.transition);

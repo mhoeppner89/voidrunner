@@ -410,7 +410,7 @@ export class FieldCollision {
         }
         if (includesTerrain) {
             const origin = LOCATIONS.shardbelt.position;
-            if (shardbeltSolidDistance(position.x-origin[0],position.y-origin[1],position.z-origin[2]) < clearance)
+            if (shardbeltSolidDistance(position.x-origin[0],position.y-origin[1],position.z-origin[2],clearance) < clearance)
                 return false;
         }
         // Class fields initialize these in the real constructor, but headless

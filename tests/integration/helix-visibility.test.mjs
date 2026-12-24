@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {BoxGeometry,Mesh,PerspectiveCamera,Scene} from 'three';
+import {BoxGeometry,Group,Mesh,PerspectiveCamera,Scene} from 'three';
 import {prepareRoomViews} from '../../src/game/helixVisibility.js';
+import {displayHull} from '../../src/game/helixTraffic.js';
 import {Look} from '../../src/game/opusHelixKit.js';
 
 test('room and reflection keep opposite faces, with a full mesh outside the camera bounds',()=>{
@@ -54,4 +55,20 @@ test('lighting is reusable within a visit and stays separate for different seati
     assert.equal(visit('bar'),bar);
     assert.notEqual(visit('occupied'),bar);
     assert.equal(roomLights.size,2);
+});
+
+test('room hulls share paint and fittings without serializing live turret data',()=>{
+    const ship=new Group(),turret=new Group(),barrel=new Mesh(new BoxGeometry());
+    ship.add(turret);
+    turret.add(barrel);
+    turret.userData.pitch=barrel;
+    barrel.toJSON=()=>assert.fail('the turret would encode its textures');
+    barrel.position.set(1,2,-3);
+    const copy=displayHull(ship),gun=copy.children[0].children[0];
+    assert.notEqual(gun,barrel);
+    assert.deepEqual(gun.position,barrel.position);
+    assert.equal(gun.geometry,barrel.geometry);
+    assert.equal(gun.material,barrel.material);
+    assert.equal(turret.userData.pitch,barrel);
+    assert.equal(barrel.parent,turret);
 });

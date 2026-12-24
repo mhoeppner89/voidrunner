@@ -4,6 +4,18 @@ import {SHIPS} from './data.js';
 import {loadPreviewGlb,disposeObject} from './shipPreview.js';
 import {finishHull} from './flightArt.js';
 
+// Preview turrets keep live Object3D references in userData. Three's clone()
+// would JSON-serialize them, including PNG encodes of their hull textures.
+// Copy the display hierarchy without that flight-only metadata. Meshes still
+// share the original geometry and materials, including paint and fittings.
+export function displayHull(source){
+    const pose=Object.create(source);
+    pose.userData={};
+    const copy=new source.constructor().copy(pose,false);
+    for(const child of source.children)copy.add(displayHull(child));
+    return copy;
+}
+
 export class HelixTraffic {
     models=new Map();
     load(id,renderer){
@@ -25,7 +37,7 @@ export class HelixTraffic {
         }
         return this.models.get(id);
     }
-    mount(scene,bar,renderer,redraw,market){
+    createLane(scene,bar,market){
         if(bar){
             const key=new T.DirectionalLight(0xffe6bc,3.8);
             key.position.set(1,3,2);
@@ -33,21 +45,37 @@ export class HelixTraffic {
         }
         const lane=new T.Group();
         scene.add(lane);
-        this.lane=lane;
         for(const [id,size] of [['atlas',18],market?['speedster',6.3]:['wayfarer',8]]){
             const craft=new T.Group();
             craft.name=id;
             lane.add(craft);
             craft.scale.setScalar(size*(bar ? .49 : .78));
-            this.load(id,renderer).then(model=>{
-                if(!model||this.lane!==lane)return;
-                craft.add(model.clone(true));
-                redraw();
+        }
+        return lane;
+    }
+    // The bar lights its passing ships differently from the port. Prepare
+    // that shader variant with hulls already requested for the active room.
+    // Leave the showroom's unique hull unloaded until someone enters.
+    populateFromActiveLane(lane){
+        if(!this.lane)return;
+        for(const craft of lane.children){
+            const source=this.lane.children.find(other=>other.name===craft.name);
+            if(source?.children.length&&!craft.children.length)craft.add(displayHull(source.children[0]));
+        }
+    }
+    activate(lane,renderer,redraw){
+        this.lane=lane;
+        for(const craft of lane.children){
+            if(craft.children.length)continue;
+            this.load(craft.name,renderer).then(model=>{
+                if(!model||!lane.parent||craft.children.length)return;
+                craft.add(displayHull(model));
+                if(this.lane===lane)redraw();
             });
         }
     }
-    update(t,bar,display){
-        const [hauler,escort]=this.lane.children;
+    update(t,bar,display,lane=this.lane){
+        const [hauler,escort]=lane.children;
         // Loop well outside the opening. The banking angle exposes the
         // dorsal plate and cargo pods even at a few dozen pixels across.
         if(display){
@@ -69,10 +97,6 @@ export class HelixTraffic {
             escort.position.set(25-b,6.1,-54-b*.25);
             escort.rotation.set(0,1.326,.62,'YXZ');
         }
-    }
-    unmount(){
-        this.lane?.removeFromParent();
-        this.lane=null;
     }
     dispose(){
         for(const request of this.models.values())request.then(model=>{if(model)disposeObject(model);});

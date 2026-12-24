@@ -4420,6 +4420,29 @@
       }
     },
     {
+      "id": "mara.localcontracts.mara-bell-1.answer",
+      "speaker": "mara",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/localContracts.js",
+        "key": "mara-bell-1.answer"
+      },
+      "text": {
+        "en": "We built this place together. She built the counter. I kept the books. Funny how there was always enough to pay the brewer and never enough to pay her.",
+        "de": "Wir haben die Bar zusammen aufgemacht. Sie hat den Tresen gebaut, ich hab die Bücher geführt. Komisch, für die Brauerei war immer Geld da. Für Lene nie."
+      },
+      "hash": {
+        "en": "8f591311c4d7548560b5e2d8621f40c113830277961ed391ad7cca4b3152e092",
+        "de": "aaf689fe020211be96c28d0a71d11d67e116e994d41a161ee372c843a80d9d18"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Wir haben die Bar zusammen aufgemacht. Sie hat den Tresen gebaut, ich hab die Bücher geführt. Komisch, für die Brauerei war immer Geld da. Für Lene nie.",
+        "en": "We built this place together. She built the counter. I kept the books. Funny how there was always enough to pay the brewer and never enough to pay her."
+      }
+    },
+    {
       "id": "mara.localcontracts.mara-bell-1.briefing",
       "speaker": "mara",
       "context": "station",
@@ -4429,17 +4452,40 @@
         "key": "mara-bell-1.briefing"
       },
       "text": {
-        "en": "The old shift bell cracked. Take it down to Vesper. The foundry owes me a favor.",
-        "de": "Die alte Schichtglocke hat einen Sprung. Bring sie nach Vesper runter. Die Gießerei schuldet mir noch was."
+        "en": "Take this stool to Lene on Vesper. I want a dozen just like it. Tell her the floor still slopes down by the taps. She’ll know which leg to cut short. Used to cost me a fortune in broken glasses.",
+        "de": "Bring den Hocker zu Lene nach Vesper. Zwölf Stück brauch ich, genau wie den hier. Sag ihr, der Boden vorm Zapfhahn ist immer noch schief. Dann weiß sie schon, welches Bein kürzer sein muss. Was mich das früher an Gläsern gekostet hat ..."
       },
       "hash": {
-        "en": "dfca3d1bde025a54627d8ec1fa57dcc8b11ef28e1ebc30c33479d8f8914e23d1",
-        "de": "3eb9ad50e4e20ad09b32da1d949d7e91f1c7f285d328ffc833b3d32250b2ad72"
+        "en": "e54c21dc7da9c529c1f5a77e4e946b4a2a3b7249f9f312a2e6c0a1c76cebbbab",
+        "de": "f2c90297cbefc2fc8e634d29e853b450e55389214d1f6ebbed3aba5f5f4183d8"
       },
       "flags": [],
       "spoken": {
-        "de": "Die alte Schichtglocke hat einen Sprung. Bring sie nach Vesper runter. Die Gießerei schuldet mir noch was.",
-        "en": "The old shift bell cracked. Take it down to Vesper. The foundry owes me a favor."
+        "de": "Bring den Hocker zu Lene nach Vesper. Zwölf Stück brauch ich, genau wie den hier. Sag ihr, der Boden vorm Zapfhahn ist immer noch schief. Dann weiß sie schon, welches Bein kürzer sein muss. Was mich das früher an Gläsern gekostet hat ...",
+        "en": "Take this stool to Lene on Vesper. I want a dozen just like it. Tell her the floor still slopes down by the taps. She’ll know which leg to cut short. Used to cost me a fortune in broken glasses."
+      }
+    },
+    {
+      "id": "mara.localcontracts.mara-bell-2.answer",
+      "speaker": "mara",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/localContracts.js",
+        "key": "mara-bell-2.answer"
+      },
+      "text": {
+        "en": "I put fresh sheets on the bed upstairs. They needed changing anyway.",
+        "de": "Ich hab oben das Bett frisch bezogen. War sowieso fällig."
+      },
+      "hash": {
+        "en": "6d4ad79b5f0f073fd9b635779041eddafa7fc4188037a7d9e41426a55914a0ad",
+        "de": "0a528291f3ea769d84ce9896073b6fb6e8154bbab9c926ec1e721dc967b558ee"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Ich hab oben das Bett frisch bezogen. War sowieso fällig.",
+        "en": "I put fresh sheets on the bed upstairs. They needed changing anyway."
       }
     },
     {
@@ -4452,17 +4498,17 @@
         "key": "mara-bell-2.briefing"
       },
       "text": {
-        "en": "They melted it down! Twelve little bells, one for each of the old crew. Get them to Helix before the last shift clocks out.",
-        "de": "Sie haben sie eingeschmolzen! Zwölf kleine Glocken, für jeden aus der alten Mannschaft eine. Bring sie nach Helix, bevor die letzte Schicht Feierabend hat."
+        "en": "I’ve paid Lene for all twelve. And for some work she did years ago. Would you check we’re square? Oh, and did she say who’s coming to fit them?",
+        "de": "Ich hab Lene alle zwölf bezahlt. Und ein paar alte Rechnungen von damals. Fragst du sie, ob wir jetzt quitt sind? Ach, hat sie gesagt, wer die Hocker montiert?"
       },
       "hash": {
-        "en": "9390910e3cb321981dd678f4ce2fac6cdd852c94fab664bb78e1bbb0a3d3fe1f",
-        "de": "37406f5625f80ec3c459fc21f6ed0f45a06fc1c94630edd70cb6005c7d3b102b"
+        "en": "5adf05b48d404ae06efcd38a76d793fbea53ee0775760b0c66bd9f10674167dc",
+        "de": "24b44acd5350293ae2c1ef06ff2c78dfffc4af0621a6e0a15724662a49256258"
       },
       "flags": [],
       "spoken": {
-        "de": "Sie haben sie eingeschmolzen! Zwölf kleine Glocken, für jeden aus der alten Mannschaft eine. Bring sie nach Helix, bevor die letzte Schicht Feierabend hat.",
-        "en": "They melted it down! Twelve little bells, one for each of the old crew. Get them to Helix before the last shift clocks out."
+        "de": "Ich hab Lene alle zwölf bezahlt. Und ein paar alte Rechnungen von damals. Fragst du sie, ob wir jetzt quitt sind? Ach, hat sie gesagt, wer die Hocker montiert?",
+        "en": "I’ve paid Lene for all twelve. And for some work she did years ago. Would you check we’re square? Oh, and did she say who’s coming to fit them?"
       }
     },
     {
@@ -7766,17 +7812,17 @@
         "key": "paul-hide.nodes.transponder.text"
       },
       "text": {
-        "de": "Mist. Eine Fregatte und zwei Korvetten. Schalt den Transponder aus, bevor sie uns orten. Siehst du den grünen XPDR-Schalter? Solange der leuchtet und im Schiffsmonitor TRANSPONDER AN steht, sendest du deine Kennung.",
-        "en": "Damn. A frigate and two corvettes. Kill your transponder before they pick us up. See the green XPDR switch? While it’s lit and the ship monitor reads TRANSPONDER ON, you’re broadcasting your ID."
+        "de": "Mist. Eine Fregatte und zwei Korvetten.",
+        "en": "Damn. A frigate and two corvettes."
       },
       "hash": {
-        "de": "11307962534f8b33723134daee965b88e1531b7938a63f4ad84481ca3b28863c",
-        "en": "cda1ca6a8d3a321cb401583f5a0a05ee17e20c351106203429212ddb0bba7836"
+        "de": "8a9732aefca1645556061c58c5822607f0eee6eb91500abc31da2f4bb0680a1b",
+        "en": "2eaada681dc5f8a5b82fa53a6a967a093483040ed192d682d37e5940839914ef"
       },
       "flags": [],
       "spoken": {
-        "de": "Mist. Eine Fregatte und zwei Korvetten. Schalt den Transponder aus, bevor sie uns orten. Siehst du den grünen Transponder-Schalter? Solange der leuchtet und im Schiffsmonitor Transponder an steht, sendest du deine Kennung.",
-        "en": "Damn. A frigate and two corvettes. Kill your transponder before they pick us up. See the green Transponder switch? While it’s lit and the ship monitor reads Transponder on, you’re broadcasting your ID."
+        "de": "Mist. Eine Fregatte und zwei Korvetten.",
+        "en": "Damn. A frigate and two corvettes."
       }
     },
     {
@@ -7835,17 +7881,17 @@
         "key": "paul-rescue.nodes.route.text"
       },
       "text": {
-        "de": "Du kartierst das Feld? Dann fliegen wir die übrigen Punkte zusammen ab. Den Träger kenne ich noch aus besseren Zeiten. Ich schulde dir ohnehin einen Gefallen.",
-        "en": "You are surveying the field? Let us visit the remaining points together. I remember that carrier from better days. I owe you a favour anyway."
+        "de": "Der Träger? Da hab ich früher Ersatzteile abgeliefert. Ich flieg mit und zeig dir, wo du reinkommst. Das bin ich dir schuldig.",
+        "en": "The carrier? I used to haul spare parts out there. I’ll fly with you and show you the way in. I owe you that much."
       },
       "hash": {
-        "de": "9b8f7194b2317b96edb94ecbf30b5b4c3387d93c3e126b44d72ab79bd1b11994",
-        "en": "be15f457d32eaad3f318e8b5304d2663443a64e0321abcc668c7623e242b9e7d"
+        "de": "8225ac7f67e85ab6496d141388357f2e55bcaea251eb0c19b85aea22a187f856",
+        "en": "461eb55cb78ef9f03b075c23ac02031f86cd7c74307b764a7ba087245b51e164"
       },
       "flags": [],
       "spoken": {
-        "de": "Du kartierst das Feld? Dann fliegen wir die übrigen Punkte zusammen ab. Den Träger kenne ich noch aus besseren Zeiten. Ich schulde dir ohnehin einen Gefallen.",
-        "en": "You are surveying the field? Let us visit the remaining points together. I remember that carrier from better days. I owe you a favour anyway."
+        "de": "Der Träger? Da hab ich früher Ersatzteile abgeliefert. Ich flieg mit und zeig dir, wo du reinkommst. Das bin ich dir schuldig.",
+        "en": "The carrier? I used to haul spare parts out there. I’ll fly with you and show you the way in. I owe you that much."
       }
     },
     {
@@ -7881,17 +7927,40 @@
         "key": "paul-rescue.nodes.thanks.text"
       },
       "text": {
-        "de": "Danke! Ohne dich wäre meine Freya jetzt ein weiteres Wrack. Ich bin Paul. Schön, dich kennenzulernen.",
-        "en": "Thank you! Without you, my Freya would be another wreck. I am Paul; nice to meet you."
+        "de": "Puh. Ich hab meine Freya schon zwischen den anderen Wracks liegen sehen. Danke dir. Ich bin Paul.",
+        "en": "That was close. I thought I’d be leaving my Freya here with the rest of them. Thanks. I’m Paul."
       },
       "hash": {
-        "de": "4f8499f27d6b8e1476c425e33c913e04716f2ad0dac2a35cc774a86ddcff1aa3",
-        "en": "1ba302add3832b0aedb0e6f195a67b4afadf29f05e2a790a5adb1e20be07f1b8"
+        "de": "b136eec34efa7eec189d60efe4e010ed3a7c351ce524cc1ce498b267a84227d6",
+        "en": "7616c70660c8e3959ea7627297be8939a3a75d5f07edbded308ef3d753f09fdc"
       },
       "flags": [],
       "spoken": {
-        "de": "Danke! Ohne dich wäre meine Freya jetzt ein weiteres Wrack. Ich bin Paul. Schön, dich kennenzulernen.",
-        "en": "Thank you! Without you, my Freya would be another wreck. I am Paul; nice to meet you."
+        "de": "Puh. Ich hab meine Freya schon zwischen den anderen Wracks liegen sehen. Danke dir. Ich bin Paul.",
+        "en": "That was close. I thought I’d be leaving my Freya here with the rest of them. Thanks. I’m Paul."
+      }
+    },
+    {
+      "id": "paul.adventuredialogues.paul-rescue.nodes.transponder.text",
+      "speaker": "paul",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/adventureDialogues.js",
+        "key": "paul-rescue.nodes.transponder.text"
+      },
+      "text": {
+        "de": "Ich hatte den Transponder an. Da hätte ich sie auch gleich einladen können. Leuchtet dein XPDR-Schalter grün? Dann schalt ihn aus. Wir fliegen ohne Kennung weiter.",
+        "en": "I left my transponder on. Might as well have sent them an invitation. If your XPDR light’s green, switch it off. Let’s go the rest of the way dark."
+      },
+      "hash": {
+        "de": "ce82e0483012e24454c3baf10d30b184ee023ae551298e4fc7748528ce89d3c5",
+        "en": "c86925379b653a3771293963fa2f2070a1db00d095cacf38a12e3465021fa51a"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Ich hatte den Transponder an. Da hätte ich sie auch gleich einladen können. Leuchtet dein Transponder-Schalter grün? Dann schalt ihn aus. Wir fliegen ohne Kennung weiter.",
+        "en": "I left my transponder on. Might as well have sent them an invitation. If your Transponder light’s green, switch it off. Let’s go the rest of the way dark."
       }
     },
     {
@@ -8470,6 +8539,29 @@
       }
     },
     {
+      "id": "paul.localcontracts.paul-tag-1.answer",
+      "speaker": "paul",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/localContracts.js",
+        "key": "paul-tag-1.answer"
+      },
+      "text": {
+        "en": "I tow wrecks for a living. I spend half my life looking over my shoulder.",
+        "de": "Ich schleppe Wracks ab. Die Hälfte meines Lebens guck ich über die Schulter."
+      },
+      "hash": {
+        "en": "44c068db27e922b4bd0a03e0d66b5cf74b40598bf8ef8836f041d672df92c4ce",
+        "de": "a6f4bd824278d3dbe95ba105809191d1492dded2e4d55ada9c4a3e0f56391975"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Ich schleppe Wracks ab. Die Hälfte meines Lebens guck ich über die Schulter.",
+        "en": "I tow wrecks for a living. I spend half my life looking over my shoulder."
+      }
+    },
+    {
       "id": "paul.localcontracts.paul-tag-1.briefing",
       "speaker": "paul",
       "context": "station",
@@ -8479,17 +8571,40 @@
         "key": "paul-tag-1.briefing"
       },
       "text": {
-        "en": "I pulled a bag of name tags out of a wreck. Take them to Merrit Voss at Cairn Yard. They’re for the recovery ledger.",
-        "de": "Ich hab einen Beutel mit Namensmarken aus einem Wrack geholt. Bring sie zu Merrit Voss auf Cairn Yard. Die sind fürs Bergungsregister."
+        "en": "I bought a little tug for the tight spots. Every time I back up, a man says, “Easy, love.” Scared the hell out of me the first time. Take the voice unit to Merrit Voss at Cairn Yard. He sold me the tug.",
+        "de": "Ich hab mir für die engen Stellen einen kleinen Schlepper gekauft. Immer wenn ich rückwärts Schub gebe, sagt ein Mann „Sachte, Schatz“. Beim ersten Mal bin ich fast aus dem Sitz gefallen. Bring das Sprachmodul zu Merrit Voss nach Cairn. Der hat mir den Schlepper verkauft."
       },
       "hash": {
-        "en": "223d9245f3c6fc5ccb2d623cc6695fa0e0bb8be71989359d75479df2480af2fb",
-        "de": "6fa79daaee7a27c3ebedf42d770a8593794e56394ae132fc98c6e671b156a1cf"
+        "en": "5f94f3e24bcfece225dde878a5181800c4d511b6883cc8c7588ed24e66458882",
+        "de": "8d16816d901d0fc60bc622759ab0df30172d54dbfadfc4c4aa58cf942d31cf67"
       },
       "flags": [],
       "spoken": {
-        "de": "Ich hab einen Beutel mit Namensmarken aus einem Wrack geholt. Bring sie zu Merrit Voss auf Cairn Yard. Die sind fürs Bergungsregister.",
-        "en": "I pulled a bag of name tags out of a wreck. Take them to Merrit Voss at Cairn Yard. They’re for the recovery ledger."
+        "de": "Ich hab mir für die engen Stellen einen kleinen Schlepper gekauft. Immer wenn ich rückwärts Schub gebe, sagt ein Mann „Sachte, Schatz“. Beim ersten Mal bin ich fast aus dem Sitz gefallen. Bring das Sprachmodul zu Merrit Voss nach Cairn. Der hat mir den Schlepper verkauft.",
+        "en": "I bought a little tug for the tight spots. Every time I back up, a man says, “Easy, love.” Scared the hell out of me the first time. Take the voice unit to Merrit Voss at Cairn Yard. He sold me the tug."
+      }
+    },
+    {
+      "id": "paul.localcontracts.paul-tag-2.answer",
+      "speaker": "paul",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/localContracts.js",
+        "key": "paul-tag-2.answer"
+      },
+      "text": {
+        "en": "I don’t know. I’m not setting fire to an engine to find out.",
+        "de": "Keine Ahnung. Ich zünd doch nicht extra ein Triebwerk an."
+      },
+      "hash": {
+        "en": "577e6524b8ce714c0485781408f53b022a79ffe1ff35f002d6ee21022905bb14",
+        "de": "eb01ccd459cb6dc9b471354af15f851b94710a6071b8de815f88d14e25b07c00"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Keine Ahnung. Ich zünd doch nicht extra ein Triebwerk an.",
+        "en": "I don’t know. I’m not setting fire to an engine to find out."
       }
     },
     {
@@ -8502,17 +8617,17 @@
         "key": "paul-tag-2.briefing"
       },
       "text": {
-        "en": "One of those tags is mine. They’re about to pay out on me! Get it back to Rookhaven before my sister gets the letter.",
-        "de": "Eine der Marken gehört mir. Die wollen schon meine Versicherung auszahlen! Bring sie zurück nach Rookhaven, bevor meine Schwester den Brief kriegt."
+        "en": "It’s the old owner’s husband. He recorded all the warnings for her when her sight started going. Merrit’s fitted a switch. Bring the unit back to Rookhaven, will you?",
+        "de": "Das war der Mann der Vorbesitzerin. Als ihre Augen schlechter wurden, hat er ihr alle Warnungen eingesprochen. Merrit hat einen Schalter eingebaut. Bringst du mir das Modul zurück nach Rookhaven?"
       },
       "hash": {
-        "en": "798bb8c840dd0f8bd23c983e5e5adc1a390ec3a9b9f3022938b2cb950bee8284",
-        "de": "a5797789dff6d3ee4019edd4193338a8b7fab791ba2c24fae510c81e53654025"
+        "en": "cb8236f8992c5c2ceecc1e8bae14befca463cc1a7be7bd8b38ffeb6beb1ac22a",
+        "de": "3ad4199db5ee38bfd26822e67303cd46fd9deaaa7f34f2aa9af1cf3336248471"
       },
       "flags": [],
       "spoken": {
-        "de": "Eine der Marken gehört mir. Die wollen schon meine Versicherung auszahlen! Bring sie zurück nach Rookhaven, bevor meine Schwester den Brief kriegt.",
-        "en": "One of those tags is mine. They’re about to pay out on me! Get it back to Rookhaven before my sister gets the letter."
+        "de": "Das war der Mann der Vorbesitzerin. Als ihre Augen schlechter wurden, hat er ihr alle Warnungen eingesprochen. Merrit hat einen Schalter eingebaut. Bringst du mir das Modul zurück nach Rookhaven?",
+        "en": "It’s the old owner’s husband. He recorded all the warnings for her when her sight started going. Merrit’s fitted a switch. Bring the unit back to Rookhaven, will you?"
       }
     },
     {
@@ -8861,50 +8976,6 @@
       }
     },
     {
-      "id": "paul.tutorialruntime.onetask.carrier-wait",
-      "speaker": "paul",
-      "context": "radio",
-      "register": "calm",
-      "source": {
-        "file": "src/game/tutorialRuntime.js",
-        "key": "oneTask.carrier-wait"
-      },
-      "text": {
-        "en": "Stay near the carrier while Paul checks the flight deck.",
-        "de": "Bleib beim Träger, während Paul das Flugdeck prüft."
-      },
-      "hash": {
-        "en": "31522da7056c45cf8a48a60d56594715b9b48a46a49bc8e5e6695227b3e0d36e",
-        "de": "a4a3f68185b9aeb4f27119052f4c29e975964ec802bfcf90e314d6e8ebda1fae"
-      },
-      "flags": [],
-      "silent": true,
-      "reason": "objective or step hint"
-    },
-    {
-      "id": "paul.tutorialruntime.tutorialflightguidance.align",
-      "speaker": "paul",
-      "context": "radio",
-      "register": "calm",
-      "source": {
-        "file": "src/game/tutorialRuntime.js",
-        "key": "tutorialFlightGuidance.align"
-      },
-      "text": {
-        "en": "Turn towards {destination}. Follow its edge marker.",
-        "de": "Richte das Schiff auf {destination} aus. Der Randmarker zeigt die Richtung."
-      },
-      "hash": {
-        "en": "64fc155207fe5cb290e966c24c440cd9a5ccf18f614461326ce3696cab03158b",
-        "de": "7703c8f0f840e5c8f7b71f9fbacf0ba66dfee2a7ea9c3f44d8e907801de2eb39"
-      },
-      "flags": [
-        "placeholder"
-      ],
-      "silent": true,
-      "reason": "objective or step hint"
-    },
-    {
       "id": "paul.tutorialruntime.tutorialflightguidance.cover",
       "speaker": "paul",
       "context": "radio",
@@ -8914,63 +8985,21 @@
         "key": "tutorialFlightGuidance.cover"
       },
       "text": {
-        "en": "Fly into the marked carrier hangar. Its hull will block their sensors.",
-        "de": "Fliege in den markierten Trägerhangar. Seine Hülle schirmt dich vor ihren Sensoren ab."
+        "en": "Fly into the marked carrier hangar. No weapons, boost or radar pulse.",
+        "de": "Flieg in den markierten Hangar. Keine Waffen, kein Nachbrenner, kein Radarimpuls."
       },
       "hash": {
-        "en": "594bb20834167c2c521c13caec5d51529e7bb465f5dbf16c4a13e374cf5b01d8",
-        "de": "49485394b83af02c2ad52d901b044036be6a8352a3cf5b563ec5b0dfef33d6b0"
+        "en": "843e167e76a7ae830879888449b6e51e8f056e06089da35a5e977c1ed19b4c22",
+        "de": "d80c7c5bc6de36e31aaad56e45486473b45952aa57f72b04b45d2ed2197f7f62"
       },
       "flags": [],
-      "silent": true,
-      "reason": "objective or step hint"
+      "spoken": {
+        "de": "Flieg in den markierten Hangar. Keine Waffen, kein Nachbrenner, kein Radarimpuls.",
+        "en": "Fly into the marked carrier hangar. No weapons, boost or radar pulse."
+      }
     },
     {
-      "id": "paul.tutorialruntime.tutorialflightguidance.cruise",
-      "speaker": "paul",
-      "context": "radio",
-      "register": "calm",
-      "source": {
-        "file": "src/game/tutorialRuntime.js",
-        "key": "tutorialFlightGuidance.cruise"
-      },
-      "text": {
-        "en": "Stay on course until hyperdrive drops at {destination}.",
-        "de": "Halte den Kurs, bis der Hyperdrive bei {destination} endet."
-      },
-      "hash": {
-        "en": "cae04d27c2d5098744e670df7b4b2ea839085d75f39e346de304605122d13b03",
-        "de": "20bab0da6e615a9ab40b511bbe5b2266e8022d663f6955ea63af310dfe00850b"
-      },
-      "flags": [
-        "placeholder"
-      ],
-      "silent": true,
-      "reason": "objective or step hint"
-    },
-    {
-      "id": "paul.tutorialruntime.tutorialflightguidance.dark",
-      "speaker": "paul",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/tutorialRuntime.js",
-        "key": "tutorialFlightGuidance.dark"
-      },
-      "text": {
-        "en": "Turn the transponder OFF in the left monitor, hold and release the green XPDR switch, or press B.",
-        "de": "Schalte den Transponder im linken Monitor AUS, halte den grünen XPDR-Schalter kurz gedrückt und lass los oder drücke B."
-      },
-      "hash": {
-        "en": "85941e3527ef84ac7ee36af7f4ee02279629445c2fb2da5c02246d8e705e58cc",
-        "de": "36d5ad92681494f5f56bf5ba1bfd558a22e6511ba9a3bf7f0a75c0b5e10e37bd"
-      },
-      "flags": [],
-      "silent": true,
-      "reason": "objective or step hint"
-    },
-    {
-      "id": "paul.tutorialruntime.tutorialflightguidance.drive",
+      "id": "paul.tutorialruntime.tutorialflightguidance.drive.destination-10506a073fae",
       "speaker": "paul",
       "context": "radio",
       "register": "calm",
@@ -8979,148 +9008,158 @@
         "key": "tutorialFlightGuidance.drive"
       },
       "text": {
-        "en": "Tap HYPERDRIVE to travel to {destination}.",
-        "de": "Tippe auf HYPERDRIVE, um nach {destination} zu fliegen."
+        "en": "Tap HYPERDRIVE to travel to HELIX.",
+        "de": "Tippe auf HYPERDRIVE, um nach HELIX zu fliegen."
       },
       "hash": {
-        "en": "b0fd05419ea487c4336ef029875ce40e72a4adf97b6c557c3293c814b9643e24",
-        "de": "b5676afc191efda0b70d2a66f2e4ba5bcccbf9c249b37f0cd2258574d77a9f06"
+        "en": "0535caec8de2da3f566a55eeeb7885fe23639f4c7e82948fe1a95bf7761df9d0",
+        "de": "b53dfc0928d94a36b089e7c97eb9ed493d278f316d9ced59bfd0569d26024cc9"
       },
-      "flags": [
-        "placeholder"
-      ],
-      "silent": true,
-      "reason": "objective or step hint"
+      "flags": [],
+      "templateId": "paul.tutorialruntime.tutorialflightguidance.drive",
+      "spoken": {
+        "de": "Tippe auf Hyperdrive, um nach Helix zu fliegen.",
+        "en": "Tap Hyperdrive to travel to Helix."
+      }
     },
     {
-      "id": "paul.tutorialruntime.tutorialflightguidance.hidden",
+      "id": "paul.tutorialruntime.tutorialflightguidance.drive.destination-37c70064fe60",
+      "speaker": "paul",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/tutorialRuntime.js",
+        "key": "tutorialFlightGuidance.drive"
+      },
+      "text": {
+        "en": "Tap HYPERDRIVE to travel to MOURNING.",
+        "de": "Tippe auf HYPERDRIVE, um nach MOURNING zu fliegen."
+      },
+      "hash": {
+        "en": "54b60bff75fe13428d25a64860fdfdc48fc67971466f42b7d8ac1c55b7b270db",
+        "de": "04617c8b4ff803dc1e176d5f9a4899ac6bc63ef3f60b2b021c7d5f2d7ba722a6"
+      },
+      "flags": [],
+      "templateId": "paul.tutorialruntime.tutorialflightguidance.drive",
+      "spoken": {
+        "de": "Tippe auf Hyperdrive, um nach Mourning zu fliegen.",
+        "en": "Tap Hyperdrive to travel to Mourning."
+      }
+    },
+    {
+      "id": "paul.tutorialruntime.tutorialflightguidance.escape",
       "speaker": "paul",
       "context": "radio",
       "register": "urgent",
       "source": {
         "file": "src/game/tutorialRuntime.js",
-        "key": "tutorialFlightGuidance.hidden"
+        "key": "tutorialFlightGuidance.escape"
       },
       "text": {
-        "en": "Stay hidden while the fleet passes.",
-        "de": "Bleib im Versteck, bis die Flotte vorbei ist."
+        "en": "Get clear of the fleet. Use the wrecks for cover.",
+        "de": "Schüttle die Flotte ab. Nutze die Wracks als Deckung."
       },
       "hash": {
-        "en": "a18db4548052331402c2154aeca122de262afb2a6879e2408bd4a74aa8b63e39",
-        "de": "3b51e86c1cec62972904f56d5f5c8801b0b133f99214c589035aee7abd0841de"
+        "en": "8732e8d444878edfaef8fd03cb634e0c67840fc1018e1f903081dd2f61f4c4e7",
+        "de": "2e92d72e89be6f874765c914e93219d0dd690a7fc2fc51cb6ee2d644fa7dd251"
       },
       "flags": [],
-      "silent": true,
-      "reason": "objective or step hint"
+      "spoken": {
+        "de": "Schüttle die Flotte ab. Nutze die Wracks als Deckung.",
+        "en": "Get clear of the fleet. Use the wrecks for cover."
+      }
     },
     {
-      "id": "paul.tutorialruntime.tutorialflightguidance.local-jump",
+      "id": "paul.tutorialruntime.tutorialflightguidance.incoming",
       "speaker": "paul",
       "context": "radio",
       "register": "calm",
       "source": {
         "file": "src/game/tutorialRuntime.js",
-        "key": "tutorialFlightGuidance.local-jump"
+        "key": "tutorialFlightGuidance.incoming"
       },
       "text": {
-        "en": "Aim at the survey marker and engage HYPERDRIVE.",
-        "de": "Richte dein Schiff auf den Vermessungsmarker und aktiviere HYPERDRIVE."
+        "en": "More raiders inbound. Stay near the cruiser.",
+        "de": "Weitere Piraten im Anflug. Bleib beim Kreuzer."
       },
       "hash": {
-        "en": "d7b9558a60e8bb0dcf8e6f621448471690644b75b7443c32a26d037fa8cf9aba",
-        "de": "6700e2995898f431ce148a2821ed79ee05207b2013084de2a7e9bc6b5c70ed08"
+        "en": "6a80f50434458fb91a58a5fb8d46f8cdcb984e82459450912b39afd0ec15ee2e",
+        "de": "bc8d18563e57a1c4f4b3f370ad670ffcbc4ba19161b8d11b800dd5fd9082f58b"
       },
       "flags": [],
-      "silent": true,
-      "reason": "objective or step hint"
+      "spoken": {
+        "de": "Weitere Piraten im Anflug. Bleib beim Kreuzer.",
+        "en": "More raiders inbound. Stay near the cruiser."
+      }
     },
     {
-      "id": "paul.tutorialruntime.tutorialflightguidance.lock",
+      "id": "paul.tutorialruntime.tutorialflightguidance.regroup",
       "speaker": "paul",
       "context": "radio",
       "register": "calm",
       "source": {
         "file": "src/game/tutorialRuntime.js",
-        "key": "tutorialFlightGuidance.lock"
+        "key": "tutorialFlightGuidance.regroup"
       },
       "text": {
-        "en": "Select {destination} as your target.",
-        "de": "Wähle {destination} als Ziel."
+        "en": "Circle back to the marked cruiser and look for the remaining raiders.",
+        "de": "Flieg zurück zum markierten Kreuzer und such nach den übrigen Piraten."
       },
       "hash": {
-        "en": "86dc1f0fa653016149e8cd12e4f9af7ddd59ccfd030617c65ef65e871015901b",
-        "de": "020f0cfbaa1d945b7a3b7287a43fee30b3c3ae8f27c081af08dc4c1dd48f3f1d"
-      },
-      "flags": [
-        "placeholder"
-      ],
-      "silent": true,
-      "reason": "objective or step hint"
-    },
-    {
-      "id": "paul.tutorialruntime.tutorialflightguidance.route",
-      "speaker": "paul",
-      "context": "radio",
-      "register": "calm",
-      "source": {
-        "file": "src/game/tutorialRuntime.js",
-        "key": "tutorialFlightGuidance.route"
-      },
-      "text": {
-        "en": "Select {destination} on the navigation map.",
-        "de": "Wähle {destination} auf der Navigationskarte."
-      },
-      "hash": {
-        "en": "1490392017597e988440b9424c4eed42ba45adbebdda7d4e5af6ec194636208d",
-        "de": "3c284ced9b29830d79a67a399d0dbb9358c57283f584319b57d9c978d112979f"
-      },
-      "flags": [
-        "placeholder"
-      ],
-      "silent": true,
-      "reason": "objective or step hint"
-    },
-    {
-      "id": "paul.tutorialruntime.tutorialflightguidance.select-marker",
-      "speaker": "paul",
-      "context": "radio",
-      "register": "calm",
-      "source": {
-        "file": "src/game/tutorialRuntime.js",
-        "key": "tutorialFlightGuidance.select-marker"
-      },
-      "text": {
-        "en": "Select the highlighted marker as your target.",
-        "de": "Wähle den hervorgehobenen Marker als Ziel."
-      },
-      "hash": {
-        "en": "32d3f8e5e265b348a11f1987355f0dbd854f7b92d359adff86f37daa67cff76c",
-        "de": "0ad8b5544a7b32b77c9fef19a671647919e5ea33c49b78209f156a4ba2404edd"
+        "en": "00c3c7c72ff2c85b9f7f8f29f2679f275142853bba80bc43c6920485870e3fa9",
+        "de": "4df0c616e8634188dd469479590db1402ff093100da2a87ea37f7c135125e6dd"
       },
       "flags": [],
-      "silent": true,
-      "reason": "objective or step hint"
+      "spoken": {
+        "de": "Flieg zurück zum markierten Kreuzer und such nach den übrigen Piraten.",
+        "en": "Circle back to the marked cruiser and look for the remaining raiders."
+      }
     },
     {
-      "id": "paul.tutorialruntime.tutorialflightguidance.station-approach",
+      "id": "paul.tutorialruntime.tutorialflightguidance.search",
       "speaker": "paul",
       "context": "radio",
       "register": "calm",
       "source": {
         "file": "src/game/tutorialRuntime.js",
-        "key": "tutorialFlightGuidance.station-approach"
+        "key": "tutorialFlightGuidance.search"
       },
       "text": {
-        "en": "Approach to 200 km from the station.",
-        "de": "Nähere dich der Station auf 200 km."
+        "en": "Move clear of the wreckage. Hold the radar or press C to send a pulse.",
+        "de": "Flieg aus der Deckung. Halte das Radar gedrückt oder drücke C für einen Radarimpuls."
       },
       "hash": {
-        "en": "58f88d4255d4e881c891da533b2cb3fe6c743b10ced11f2b3598855f8154fa17",
-        "de": "f97c10abff9fcb92ac6e5cd36e7dd3762318f5e522879e6cae12c88740f6e9c4"
+        "en": "2c5b988873274648df740541debd745d84303ea529fe13f02d8f38ff6e001736",
+        "de": "0c7c8826665ec2ab488964c1b686d176e441ee92d0ea3e6366f8e1530a9636a0"
       },
       "flags": [],
-      "silent": true,
-      "reason": "objective or step hint"
+      "spoken": {
+        "de": "Flieg aus der Deckung. Halte das Radar gedrückt oder drücke C für einen Radarimpuls.",
+        "en": "Move clear of the wreckage. Hold the radar or press C to send a pulse."
+      }
+    },
+    {
+      "id": "paul.tutorialruntime.tutorialflightguidance.select-raider",
+      "speaker": "paul",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/tutorialRuntime.js",
+        "key": "tutorialFlightGuidance.select-raider"
+      },
+      "text": {
+        "en": "Select the raider as your target.",
+        "de": "Wähle den Piraten als Ziel."
+      },
+      "hash": {
+        "en": "bd905fc000b2d6ac8b9ef42c37f14aedae299f053afccf6a6ba879a1250215a2",
+        "de": "8ab735bce76cc4f6194543ea3a58a6d3ed128d3337d2fd6f659574ba9365034a"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Wähle den Piraten als Ziel.",
+        "en": "Select the raider as your target."
+      }
     },
     {
       "id": "paul.tutorialruntime.tutorialflightguidance.station-dock",
@@ -9140,71 +9179,10 @@
         "de": "06cb2dcdd2f633186c0f602b7c9e872d1358b1dc1447b3d44ac9d8c97ca89b69"
       },
       "flags": [],
-      "silent": true,
-      "reason": "objective or step hint"
-    },
-    {
-      "id": "paul.tutorialruntime.tutorialflightguidance.stop",
-      "speaker": "paul",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/tutorialRuntime.js",
-        "key": "tutorialFlightGuidance.stop"
-      },
-      "text": {
-        "en": "Set thrust to zero inside the hangar.",
-        "de": "Setze im Hangar den Schub auf null."
-      },
-      "hash": {
-        "en": "f326bc2c415b5d5f8c9882bf350dceeb0cdf67eb0a1f314275748414c7418fca",
-        "de": "07514d1cc1aa7c73f7d3de88b712e318eebd877f1aa8dbb6166f419029913325"
-      },
-      "flags": [],
-      "silent": true,
-      "reason": "objective or step hint"
-    },
-    {
-      "id": "paul.tutorialruntime.tutorialflightguidance.transponder",
-      "speaker": "paul",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/tutorialRuntime.js",
-        "key": "tutorialFlightGuidance.transponder"
-      },
-      "text": {
-        "en": "The fleet has passed. Turn the transponder ON in the left monitor, hold and release the dark XPDR switch, or press B.",
-        "de": "Die Flotte ist vorbei. Schalte im linken Monitor den Transponder EIN, halte den dunklen XPDR-Schalter kurz gedrückt und lass los oder drücke B."
-      },
-      "hash": {
-        "en": "949faa0044719868c26c4e6181688404b66148dc0b233ea370f5e39fffba6e64",
-        "de": "45851c0f2a0525fa7c4d1633c431cfd82c061259a68723426c4ed180af747e10"
-      },
-      "flags": [],
-      "silent": true,
-      "reason": "objective or step hint"
-    },
-    {
-      "id": "paul.tutorialruntime.tutorialflightguidance.waypoint",
-      "speaker": "paul",
-      "context": "radio",
-      "register": "calm",
-      "source": {
-        "file": "src/game/tutorialRuntime.js",
-        "key": "tutorialFlightGuidance.waypoint"
-      },
-      "text": {
-        "en": "Fly within 100 km of the survey marker.",
-        "de": "Nähere dich dem Vermessungsmarker auf unter 100 km."
-      },
-      "hash": {
-        "en": "66cdbcd37f161ca124c96467cd2e86c8ce861f5da9cc8f86774c3db1dad51f0f",
-        "de": "b9da1f583568c2a39a67c4e0ad8a96c60180a07d50c3b76b9ebfe76095e7e318"
-      },
-      "flags": [],
-      "silent": true,
-      "reason": "objective or step hint"
+      "spoken": {
+        "de": "Setze den Schub auf null. Die Dockkontrolle übernimmt den Anflug.",
+        "en": "Set thrust to zero. Docking control will take you in."
+      }
     },
     {
       "id": "paul.tutorialruntime.updatetutorialcampaignruntime.showpilotline.0",
@@ -9227,6 +9205,29 @@
       "spoken": {
         "de": "Ein Concord-Träger. Selbst als Wrack ist er noch riesig.",
         "en": "A Concord carrier. Still huge, even as a wreck."
+      }
+    },
+    {
+      "id": "paul.tutorialruntime.warnsurveyfleet.showpilotline.0",
+      "speaker": "paul",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/tutorialRuntime.js",
+        "key": "warnSurveyFleet.showPilotLine.0"
+      },
+      "text": {
+        "en": "The whole fleet is turning on us. Break away!",
+        "de": "Die ganze Flotte dreht auf uns ein. Nichts wie weg!"
+      },
+      "hash": {
+        "en": "af9dcb2ea683dda0232c0ee7d4c836789ad7258be4fa61ab63610368ca158b85",
+        "de": "4d7c5595f88a7c03fac19eddbbba41c67a0a024d635a7af70daf841a28b07c5b"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Die ganze Flotte dreht auf uns ein. Nichts wie weg!",
+        "en": "The whole fleet is turning on us. Break away!"
       }
     },
     {
@@ -84115,6 +84116,29 @@
       }
     },
     {
+      "id": "rin.localcontracts.rin-film-1.answer",
+      "speaker": "rin",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/localContracts.js",
+        "key": "rin-film-1.answer"
+      },
+      "text": {
+        "en": "Lap eight. Blue tug by the last gate. If you get to the bit where I throw up, you’ve gone too far.",
+        "de": "Achte Runde, blauer Schlepper am letzten Tor. Wenn du siehst, wie ich kotze, bist du schon zu weit."
+      },
+      "hash": {
+        "en": "bb4fbd3ab1c2b5694cf1f5408bef0ba88672fc3a52ae171dfa84decf462e1481",
+        "de": "281eccf49a6778d0e6dbf934418acc1b782f60dbe0e97a8048e54e529e002f22"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Achte Runde, blauer Schlepper am letzten Tor. Wenn du siehst, wie ich kotze, bist du schon zu weit.",
+        "en": "Lap eight. Blue tug by the last gate. If you get to the bit where I throw up, you’ve gone too far."
+      }
+    },
+    {
       "id": "rin.localcontracts.rin-film-1.briefing",
       "speaker": "rin",
       "context": "station",
@@ -84124,17 +84148,40 @@
         "key": "rin-film-1.briefing"
       },
       "text": {
-        "en": "I left a reel on Azure. Take it to the race desk at Cairn. I want a print of my first win.",
-        "de": "Auf Azure liegt noch ein Film von mir. Bring ihn ins Rennbüro auf Cairn. Ich will einen Abzug von meinem ersten Sieg."
+        "en": "Know that picture of me taking the cup on Azure? My old instructor Tilda keeps it in her office. Take this film to the race desk at Cairn. There’s a shot on there I’d rather she had.",
+        "de": "Kennst du das Foto von mir mit dem Pokal auf Azure? Hängt bei Tilda im Büro, meiner alten Fluglehrerin. Bring den Film zur Rennleitung auf Cairn. Da ist eins drauf, das hätt ich viel lieber bei ihr an der Wand."
       },
       "hash": {
-        "en": "22f8b5e267cac36f71bbc3e59c0f212f862ca954310316d4a600c07b307a643f",
-        "de": "8b0f4df31a73766d617c46c91b21c3562b37014166f18c54b5c098b349ebd6fa"
+        "en": "1feb4118dee54a083b36e1090e73406ac15e21f1c8332bab1fbd3d1726768d30",
+        "de": "85629dda973fc6d937d192b2ccfc1f793ba9ea4d1ffadcb2d1bc3c7fe297c820"
       },
       "flags": [],
       "spoken": {
-        "de": "Auf Azure liegt noch ein Film von mir. Bring ihn ins Rennbüro auf Cairn. Ich will einen Abzug von meinem ersten Sieg.",
-        "en": "I left a reel on Azure. Take it to the race desk at Cairn. I want a print of my first win."
+        "de": "Kennst du das Foto von mir mit dem Pokal auf Azure? Hängt bei Tilda im Büro, meiner alten Fluglehrerin. Bring den Film zur Rennleitung auf Cairn. Da ist eins drauf, das hätt ich viel lieber bei ihr an der Wand.",
+        "en": "Know that picture of me taking the cup on Azure? My old instructor Tilda keeps it in her office. Take this film to the race desk at Cairn. There’s a shot on there I’d rather she had."
+      }
+    },
+    {
+      "id": "rin.localcontracts.rin-film-2.answer",
+      "speaker": "rin",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/localContracts.js",
+        "key": "rin-film-2.answer"
+      },
+      "text": {
+        "en": "She gave me her spare. I’ve still got a pair of her socks stuffed in the back to make it fit.",
+        "de": "Sie hat mir ihren Ersatzhelm geschenkt. Ich hab hinten noch ein Paar Socken von ihr drin, damit er mir passt."
+      },
+      "hash": {
+        "en": "674064c63fa97ec9d6540e1c62975e595b4bb130d080ca85ebd5add7ff6e4c82",
+        "de": "04b736674a380bd29b2214cd166314049fcd37178b96147ed25a891c3d1e8bc5"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Sie hat mir ihren Ersatzhelm geschenkt. Ich hab hinten noch ein Paar Socken von ihr drin, damit er mir passt.",
+        "en": "She gave me her spare. I’ve still got a pair of her socks stuffed in the back to make it fit."
       }
     },
     {
@@ -84147,17 +84194,17 @@
         "key": "rin-film-2.briefing"
       },
       "text": {
-        "en": "Dead heat. Two noses on the line. Take both prints to the bar on Azure. I'll tell them about the tie myself.",
-        "de": "Totes Rennen. Beide gleichzeitig im Ziel. Bring beide Abzüge in die Bar auf Azure. Vom Gleichstand erzähl ich ihnen lieber selbst."
+        "en": "That’s Tilda in the tug. I’d spun out. She came to tow me in and I waved her off. Get two prints made and take them to the bar on Azure. I’ll pick them up there.",
+        "de": "Das ist Tilda im Schlepper. Ich war ins Trudeln geraten. Sie wollte mich abschleppen, ich hab sie weggeschickt. Lass zwei Abzüge machen und bring sie in die Bar auf Azure. Ich hol sie da ab."
       },
       "hash": {
-        "en": "60eef8d52befc6d6be071f19f2fa4ae57511294b6ce72fce91e254d7ddee4d0e",
-        "de": "d87d14ec05b00874e9d2612fa3cb9822311eeff533fbbb4072b89cabeef6d1ee"
+        "en": "e3b437f6f753342bc9636605168adc3d40b7ecc5b84e73d90a5fab104444aea2",
+        "de": "b22e6ca3f9dbe4089985f5d2d992e9c613dec51f7cfbe6e10017836ec0ae2483"
       },
       "flags": [],
       "spoken": {
-        "de": "Totes Rennen. Beide gleichzeitig im Ziel. Bring beide Abzüge in die Bar auf Azure. Vom Gleichstand erzähl ich ihnen lieber selbst.",
-        "en": "Dead heat. Two noses on the line. Take both prints to the bar on Azure. I'll tell them about the tie myself."
+        "de": "Das ist Tilda im Schlepper. Ich war ins Trudeln geraten. Sie wollte mich abschleppen, ich hab sie weggeschickt. Lass zwei Abzüge machen und bring sie in die Bar auf Azure. Ich hol sie da ab.",
+        "en": "That’s Tilda in the tug. I’d spun out. She came to tow me in and one waved her off. Get two prints made and take them to the bar on Azure. I’ll pick them up there."
       }
     },
     {
@@ -84458,29 +84505,6 @@
       "reason": "objective or step hint"
     },
     {
-      "id": "rin.tutorialcampaign.flightlesson.steering",
-      "speaker": "rin",
-      "context": "radio",
-      "register": "calm",
-      "source": {
-        "file": "src/game/tutorialCampaign.js",
-        "key": "flightLesson.steering"
-      },
-      "text": {
-        "en": "Desktop: WASD or arrow keys. Phone: use the joystick. The edge marker points to your selected target.",
-        "de": "Desktop: WASD oder Pfeiltasten. Handy: Steuere mit dem Joystick. Der Randmarker zeigt zum gewählten Ziel."
-      },
-      "hash": {
-        "en": "eae8c147a70c61a81ffb7d7ad8b13b9d44708203c38b7fab0a70648b8b1c0c85",
-        "de": "408f3959f9950ebfaa4d3103a93d74c8d675f66e2b06e51e53265a85ecad726f"
-      },
-      "flags": [
-        "device"
-      ],
-      "silent": true,
-      "reason": "objective or step hint"
-    },
-    {
       "id": "rin.tutorialcampaign.flightlesson.target-monitor",
       "speaker": "rin",
       "context": "radio",
@@ -84498,8 +84522,10 @@
         "de": "9a56325dd6448a51ace2075fb02d08814a3cd3a05d0ed4f32a043995c12c47ca"
       },
       "flags": [],
-      "silent": true,
-      "reason": "objective or step hint"
+      "spoken": {
+        "de": "Tippe den rechten Monitor an, um Kontakte zu wechseln. Er zeigt Ziel und Entfernung.",
+        "en": "Tap the right monitor to cycle contacts. It shows your target and its distance."
+      }
     },
     {
       "id": "rin.tutorialcampaign.flightlesson.thrust",
@@ -84519,8 +84545,10 @@
         "de": "dc307f6c3da57c101c3d768a5a9c9f02ca0f72d9784b80d7995a4cf23051d623"
       },
       "flags": [],
-      "silent": true,
-      "reason": "objective or step hint"
+      "spoken": {
+        "de": "Ziehe den Schubregler links nach oben.",
+        "en": "Drag the thrust slider on the left upward."
+      }
     },
     {
       "id": "rin.tutorialcampaign.tutorialdialogue.rin-vek.launch-black-box",
@@ -84632,117 +84660,33 @@
         "de": "81530cb74b296b68ff8222a3e92d9caa0c1f035332392a29d2cec68d0fa1dced"
       },
       "flags": [],
-      "silent": true,
-      "reason": "objective or step hint"
+      "spoken": {
+        "de": "Vertreibe die Piraten.",
+        "en": "Drive off the pirates."
+      }
     },
     {
-      "id": "rin.tutorialruntime.onetask.defeat-raider",
-      "speaker": "rin",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/tutorialRuntime.js",
-        "key": "oneTask.defeat-raider"
-      },
-      "text": {
-        "en": "Fire as the pirate crosses your sights: hold Space on desktop or FIRE on phone.",
-        "de": "Feuere, wenn der Pirat durch dein Visier fliegt: Leertaste am Computer halten oder FEUER auf dem Handy."
-      },
-      "hash": {
-        "en": "7b89b2418a632a2df5bccf4e482df49fafe57c262648827e12a08ae23709047c",
-        "de": "732a9d93882b2475d5814dee93f3d8fbb04c7e5fcf59c8145f9a9cd63957561b"
-      },
-      "flags": [
-        "device"
-      ],
-      "silent": true,
-      "reason": "objective or step hint"
-    },
-    {
-      "id": "rin.tutorialruntime.onetask.rescue-paul",
-      "speaker": "rin",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/tutorialRuntime.js",
-        "key": "oneTask.rescue-paul"
-      },
-      "text": {
-        "en": "Help Paul fight off the Balors.",
-        "de": "Hilf Paul gegen die Balors."
-      },
-      "hash": {
-        "en": "8e84b8099ceaeb113842580d45c34ea6cd6b90a56001ec1f23925e01f4deb4ff",
-        "de": "de3d3cc490f731b7371a759aee52613ce7b40bb59bf7f62f94604052cea33a09"
-      },
-      "flags": [],
-      "silent": true,
-      "reason": "objective or step hint"
-    },
-    {
-      "id": "rin.tutorialruntime.onetask.talk-paul",
+      "id": "rin.tutorialruntime.tutorialflightguidance.beat-rin",
       "speaker": "rin",
       "context": "radio",
       "register": "calm",
       "source": {
         "file": "src/game/tutorialRuntime.js",
-        "key": "oneTask.talk-paul"
+        "key": "tutorialFlightGuidance.beat-rin"
       },
       "text": {
-        "en": "Open Paul’s transmission.",
-        "de": "Öffne Pauls Funkspruch."
+        "en": "Hey! I was still lining up.",
+        "de": "He! Ich hab noch gezielt."
       },
       "hash": {
-        "en": "b7db6b7b3e34d116a28c81098e445ce5c0585b89adfe6167af625e81f41af74c",
-        "de": "46201d6bb14579d134c2c682411b9da86672fefb1378e4285e70dc022caa4766"
+        "en": "bf05b18e4c7f3b9069e68087d9036c3f8459fac47d3ae27312a37f1ed395f5cd",
+        "de": "c628a12f0513b21741af2e0a105825821315f4e1583e0f308bee7651da61afb4"
       },
       "flags": [],
-      "silent": true,
-      "reason": "objective or step hint"
-    },
-    {
-      "id": "rin.tutorialruntime.tutorialflightguidance.align",
-      "speaker": "rin",
-      "context": "radio",
-      "register": "calm",
-      "source": {
-        "file": "src/game/tutorialRuntime.js",
-        "key": "tutorialFlightGuidance.align"
-      },
-      "text": {
-        "en": "Turn towards {destination}. Follow its edge marker.",
-        "de": "Richte das Schiff auf {destination} aus. Der Randmarker zeigt die Richtung."
-      },
-      "hash": {
-        "en": "64fc155207fe5cb290e966c24c440cd9a5ccf18f614461326ce3696cab03158b",
-        "de": "7703c8f0f840e5c8f7b71f9fbacf0ba66dfee2a7ea9c3f44d8e907801de2eb39"
-      },
-      "flags": [
-        "placeholder"
-      ],
-      "silent": true,
-      "reason": "objective or step hint"
-    },
-    {
-      "id": "rin.tutorialruntime.tutorialflightguidance.approach",
-      "speaker": "rin",
-      "context": "radio",
-      "register": "calm",
-      "source": {
-        "file": "src/game/tutorialRuntime.js",
-        "key": "tutorialFlightGuidance.approach"
-      },
-      "text": {
-        "en": "Approach to 5,000 km above the surface. Watch the distance on your target monitor.",
-        "de": "Fliege bis auf 5.000 km über die Oberfläche heran. Die Entfernung steht im Zielmonitor."
-      },
-      "hash": {
-        "en": "62ae1f98f0455e2d9e6a775d9fe9ae5dbc5d97be2cf86e92556cb323bda88ed8",
-        "de": "4d43fb6251ff9d286d15dde6fd5a259610673d0d45b13a895bd6601f68dd5e63"
-      },
-      "flags": [],
-      "silent": true,
-      "reason": "objective or step hint"
+      "spoken": {
+        "de": "He! Ich hab noch gezielt.",
+        "en": "Hey! I was still lining up."
+      }
     },
     {
       "id": "rin.tutorialruntime.tutorialflightguidance.boost-approach",
@@ -84754,18 +84698,18 @@
         "key": "tutorialFlightGuidance.boost-approach"
       },
       "text": {
-        "en": "Hold the afterburner until 5,000 km: Shift on desktop, the gold button on phone.",
-        "de": "Halte den Nachbrenner bis auf 5.000 km: Shift am Desktop, die goldene Taste am Smartphone."
+        "en": "Use the afterburner to get there quicker.",
+        "de": "Nutze den Nachbrenner, um schneller anzukommen."
       },
       "hash": {
-        "en": "6e236c2996c9520f190ade916fda0ec2719ff89138c33a75449050fc0bf3f30c",
-        "de": "50f3b601da2ac433f33ea107e63f4b42ffe5d6d9ed324986236c5a5ddab74233"
+        "en": "e13808e624346795ba87f04549f0a514a34f3ecb138bc61d5aed6b4d05b2297f",
+        "de": "0b6805cc542dacf87629bf3140a399e4cd9d6e97350295eebb48bb5fc1c080ed"
       },
-      "flags": [
-        "device"
-      ],
-      "silent": true,
-      "reason": "objective or step hint"
+      "flags": [],
+      "spoken": {
+        "de": "Nutze den Nachbrenner, um schneller anzukommen.",
+        "en": "Use the afterburner to get there quicker."
+      }
     },
     {
       "id": "rin.tutorialruntime.tutorialflightguidance.boost-thrust",
@@ -84785,8 +84729,10 @@
         "de": "1b34a00ffe1b8a68dbe795b5315295b41f3e786b6130381c69f02835a95bf97d"
       },
       "flags": [],
-      "silent": true,
-      "reason": "objective or step hint"
+      "spoken": {
+        "de": "Stelle den Schub auf Maximum.",
+        "en": "Raise thrust to maximum."
+      }
     },
     {
       "id": "rin.tutorialruntime.tutorialflightguidance.brake",
@@ -84806,31 +84752,10 @@
         "de": "0fd02eee1ed28c2487baeb713ff34fbb3c7ce255698bd29c3c28d41da378b8ae"
       },
       "flags": [],
-      "silent": true,
-      "reason": "objective or step hint"
-    },
-    {
-      "id": "rin.tutorialruntime.tutorialflightguidance.cruise",
-      "speaker": "rin",
-      "context": "radio",
-      "register": "calm",
-      "source": {
-        "file": "src/game/tutorialRuntime.js",
-        "key": "tutorialFlightGuidance.cruise"
-      },
-      "text": {
-        "en": "Stay on course until hyperdrive drops at {destination}.",
-        "de": "Halte den Kurs, bis der Hyperdrive bei {destination} endet."
-      },
-      "hash": {
-        "en": "cae04d27c2d5098744e670df7b4b2ea839085d75f39e346de304605122d13b03",
-        "de": "20bab0da6e615a9ab40b511bbe5b2266e8022d663f6955ea63af310dfe00850b"
-      },
-      "flags": [
-        "placeholder"
-      ],
-      "silent": true,
-      "reason": "objective or step hint"
+      "spoken": {
+        "de": "Setze den Schub auf null, um für die Landung abzubremsen.",
+        "en": "Set thrust to zero to slow down for landing."
+      }
     },
     {
       "id": "rin.tutorialruntime.tutorialflightguidance.deploy",
@@ -84842,21 +84767,21 @@
         "key": "tutorialFlightGuidance.deploy"
       },
       "text": {
-        "en": "Deploy your miners: tap MINE, or press M on desktop.",
-        "de": "Starte die Abbaudrohnen: Tippe auf ABBAU oder drücke am Computer M."
+        "en": "Deploy your miners. It's the same button as launching a missile.",
+        "de": "Starte die Abbaudrohnen. Geht genauso wie eine Rakete abfeuern."
       },
       "hash": {
-        "en": "38d20dfb388e4f343c5ac260478795368f99b5bae18307120e31d49170db8af2",
-        "de": "02a530e91b3692984e7104e8dbf5e389c6c19f2b39893d750f4712e7ff048b0c"
+        "en": "5fbd7fd6316299f2c71ae89e6c6b6863576714122461671013b413d48344dfe8",
+        "de": "52c24bc31e2a52181951a3f7367f3004037e763e93216e2652b8d0b6bc931567"
       },
-      "flags": [
-        "device"
-      ],
-      "silent": true,
-      "reason": "objective or step hint"
+      "flags": [],
+      "spoken": {
+        "de": "Starte die Abbaudrohnen. Geht genauso wie eine Rakete abfeuern.",
+        "en": "Deploy your miners. It's the same button as launching a missile."
+      }
     },
     {
-      "id": "rin.tutorialruntime.tutorialflightguidance.drive",
+      "id": "rin.tutorialruntime.tutorialflightguidance.drive.destination-c90eee318972",
       "speaker": "rin",
       "context": "radio",
       "register": "calm",
@@ -84865,62 +84790,115 @@
         "key": "tutorialFlightGuidance.drive"
       },
       "text": {
-        "en": "Tap HYPERDRIVE to travel to {destination}.",
-        "de": "Tippe auf HYPERDRIVE, um nach {destination} zu fliegen."
+        "en": "Tap HYPERDRIVE to travel to VESPER.",
+        "de": "Tippe auf HYPERDRIVE, um nach VESPER zu fliegen."
       },
       "hash": {
-        "en": "b0fd05419ea487c4336ef029875ce40e72a4adf97b6c557c3293c814b9643e24",
-        "de": "b5676afc191efda0b70d2a66f2e4ba5bcccbf9c249b37f0cd2258574d77a9f06"
-      },
-      "flags": [
-        "placeholder"
-      ],
-      "silent": true,
-      "reason": "objective or step hint"
-    },
-    {
-      "id": "rin.tutorialruntime.tutorialflightguidance.land",
-      "speaker": "rin",
-      "context": "radio",
-      "register": "calm",
-      "source": {
-        "file": "src/game/tutorialRuntime.js",
-        "key": "tutorialFlightGuidance.land"
-      },
-      "text": {
-        "en": "Hold position. Landing starts automatically below 5,000 km.",
-        "de": "Halte die Position. Unter 5.000 km beginnt die Landung automatisch."
-      },
-      "hash": {
-        "en": "9ba57d7689f55dccf891768796a32174e9bb81c5cfefbcd100063ebad3896d61",
-        "de": "5116d3c1994dc7d89075fc960e569122577bb38dfe4bc998ef1f4e7359b9a762"
+        "en": "fd7ecd2aed0bf55e11d7d278a5dfbf96dc2ac8e4cab1251a5100280d0a63cbce",
+        "de": "2cf302f875e1c5ab3c0e223297b46b2e1c3f20d63c1b157b33f9d99c82115a43"
       },
       "flags": [],
-      "silent": true,
-      "reason": "objective or step hint"
+      "templateId": "rin.tutorialruntime.tutorialflightguidance.drive",
+      "spoken": {
+        "de": "Tippe auf Hyperdrive, um nach Vesper zu fliegen.",
+        "en": "Tap Hyperdrive to travel to Vesper."
+      }
     },
     {
-      "id": "rin.tutorialruntime.tutorialflightguidance.lock",
+      "id": "rin.tutorialruntime.tutorialflightguidance.drive.destination-f38c7be4fe20",
       "speaker": "rin",
       "context": "radio",
       "register": "calm",
       "source": {
         "file": "src/game/tutorialRuntime.js",
-        "key": "tutorialFlightGuidance.lock"
+        "key": "tutorialFlightGuidance.drive"
       },
       "text": {
-        "en": "Select {destination} as your target.",
-        "de": "Wähle {destination} als Ziel."
+        "en": "Tap HYPERDRIVE to travel to CAIRN.",
+        "de": "Tippe auf HYPERDRIVE, um nach CAIRN zu fliegen."
       },
       "hash": {
-        "en": "86dc1f0fa653016149e8cd12e4f9af7ddd59ccfd030617c65ef65e871015901b",
-        "de": "020f0cfbaa1d945b7a3b7287a43fee30b3c3ae8f27c081af08dc4c1dd48f3f1d"
+        "en": "e40b4f93988c1bab1888cadc02378eb7484f90d5026f01328c529c6c3b2a8238",
+        "de": "5a1adc9edc823a72b1fe6212fae9736983dbdfd1a05f158e910ccccd39f1cfbf"
       },
-      "flags": [
-        "placeholder"
-      ],
-      "silent": true,
-      "reason": "objective or step hint"
+      "flags": [],
+      "templateId": "rin.tutorialruntime.tutorialflightguidance.drive",
+      "spoken": {
+        "de": "Tippe auf Hyperdrive, um nach Cairn zu fliegen.",
+        "en": "Tap Hyperdrive to travel to Cairn."
+      }
+    },
+    {
+      "id": "rin.tutorialruntime.tutorialflightguidance.drive.destination-10506a073fae",
+      "speaker": "rin",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/tutorialRuntime.js",
+        "key": "tutorialFlightGuidance.drive"
+      },
+      "text": {
+        "en": "Tap HYPERDRIVE to travel to HELIX.",
+        "de": "Tippe auf HYPERDRIVE, um nach HELIX zu fliegen."
+      },
+      "hash": {
+        "en": "0535caec8de2da3f566a55eeeb7885fe23639f4c7e82948fe1a95bf7761df9d0",
+        "de": "b53dfc0928d94a36b089e7c97eb9ed493d278f316d9ced59bfd0569d26024cc9"
+      },
+      "flags": [],
+      "templateId": "rin.tutorialruntime.tutorialflightguidance.drive",
+      "spoken": {
+        "de": "Tippe auf Hyperdrive, um nach Helix zu fliegen.",
+        "en": "Tap Hyperdrive to travel to Helix."
+      }
+    },
+    {
+      "id": "rin.tutorialruntime.tutorialflightguidance.drive.destination-08bb962ac96b",
+      "speaker": "rin",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/tutorialRuntime.js",
+        "key": "tutorialFlightGuidance.drive"
+      },
+      "text": {
+        "en": "Tap HYPERDRIVE to travel to CROWN.",
+        "de": "Tippe auf HYPERDRIVE, um nach CROWN zu fliegen."
+      },
+      "hash": {
+        "en": "1bd9807787e8a071e59b86bc8b1e4017ac2dc20b2aad5fc01ec94cf1ed0c75d2",
+        "de": "1e9c22d5e83cf3eb6808a85a4750e5516f6dd46411ec754dfe5124224e513817"
+      },
+      "flags": [],
+      "templateId": "rin.tutorialruntime.tutorialflightguidance.drive",
+      "spoken": {
+        "de": "Tippe auf Hyperdrive, um nach Crown zu fliegen.",
+        "en": "Tap Hyperdrive to travel to Crown."
+      }
+    },
+    {
+      "id": "rin.tutorialruntime.tutorialflightguidance.drive.destination-37c70064fe60",
+      "speaker": "rin",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/tutorialRuntime.js",
+        "key": "tutorialFlightGuidance.drive"
+      },
+      "text": {
+        "en": "Tap HYPERDRIVE to travel to MOURNING.",
+        "de": "Tippe auf HYPERDRIVE, um nach MOURNING zu fliegen."
+      },
+      "hash": {
+        "en": "54b60bff75fe13428d25a64860fdfdc48fc67971466f42b7d8ac1c55b7b270db",
+        "de": "04617c8b4ff803dc1e176d5f9a4899ac6bc63ef3f60b2b021c7d5f2d7ba722a6"
+      },
+      "flags": [],
+      "templateId": "rin.tutorialruntime.tutorialflightguidance.drive",
+      "spoken": {
+        "de": "Tippe auf Hyperdrive, um nach Mourning zu fliegen.",
+        "en": "Tap Hyperdrive to travel to Mourning."
+      }
     },
     {
       "id": "rin.tutorialruntime.tutorialflightguidance.map",
@@ -84940,29 +84918,10 @@
         "de": "e95e23c2647cf0d360f6074e575919e50cf987151dfbe41273dcbfc252b06809"
       },
       "flags": [],
-      "silent": true,
-      "reason": "objective or step hint"
-    },
-    {
-      "id": "rin.tutorialruntime.tutorialflightguidance.marker",
-      "speaker": "rin",
-      "context": "radio",
-      "register": "calm",
-      "source": {
-        "file": "src/game/tutorialRuntime.js",
-        "key": "tutorialFlightGuidance.marker"
-      },
-      "text": {
-        "en": "Fly towards the highlighted marker.",
-        "de": "Fliege zum hervorgehobenen Marker."
-      },
-      "hash": {
-        "en": "732c72518ce98560d0b4bcfabc292db25b4df27775d6f8c9d380ffb1c35e4695",
-        "de": "94ca31501f0f65c3261180ed5611970fd1d926b297928f3c2a170d4624c10924"
-      },
-      "flags": [],
-      "silent": true,
-      "reason": "objective or step hint"
+      "spoken": {
+        "de": "Tippe auf das mittlere Radar, um die Navigationskarte zu öffnen.",
+        "en": "Tap the centre radar to open the navigation map."
+      }
     },
     {
       "id": "rin.tutorialruntime.tutorialflightguidance.mining",
@@ -84982,11 +84941,13 @@
         "de": "f87a7f2c875626237bb5bca2e80b97d0cbdafb5f81005021a45dac68b1dcc9b2"
       },
       "flags": [],
-      "silent": true,
-      "reason": "objective or step hint"
+      "spoken": {
+        "de": "Warte, bis deine Abbaudrohnen das Erz für den Auftrag geliefert haben.",
+        "en": "Wait for your miners to deliver the contract ore."
+      }
     },
     {
-      "id": "rin.tutorialruntime.tutorialflightguidance.mining-range",
+      "id": "rin.tutorialruntime.tutorialflightguidance.mining-range.range-ad5736686512",
       "speaker": "rin",
       "context": "radio",
       "register": "calm",
@@ -84995,18 +84956,19 @@
         "key": "tutorialFlightGuidance.mining-range"
       },
       "text": {
-        "en": "Move within {range} km of the deposit to deploy your miners.",
-        "de": "Nähere dich der Lagerstätte auf {range} km, damit die Abbaudrohnen starten können."
+        "en": "Move within 100 km of the deposit to deploy your miners.",
+        "de": "Nähere dich der Lagerstätte auf 100 km, damit die Abbaudrohnen starten können."
       },
       "hash": {
-        "en": "4c8667287a7e07cdbfe0997f1c7a7aa1538a53901ad5e9a67ba139130d718251",
-        "de": "a65ffce64e5c79bd14b6a7c319ff6cc5c51ded469c820895f89000347f30b8fc"
+        "en": "e3864adf826161e89df2cb8c1332066dd8508b28cd5dbaf8b820208b5cfbd3b8",
+        "de": "6d6d44041a35aa9e6e97c29d0852df94d66466d631aaac56fb6fca506704e644"
       },
-      "flags": [
-        "placeholder"
-      ],
-      "silent": true,
-      "reason": "objective or step hint"
+      "flags": [],
+      "templateId": "rin.tutorialruntime.tutorialflightguidance.mining-range",
+      "spoken": {
+        "de": "Nähere dich der Lagerstätte auf einhundert Kilometer, damit die Abbaudrohnen starten können.",
+        "en": "Move within one hundred kilometres of the deposit to deploy your miners."
+      }
     },
     {
       "id": "rin.tutorialruntime.tutorialflightguidance.pod",
@@ -85018,60 +84980,64 @@
         "key": "tutorialFlightGuidance.pod"
       },
       "text": {
-        "en": "Fly into the escape pod or use your tractor beam.",
-        "de": "Flieg zur Rettungskapsel und berühre sie oder nutze den Traktorstrahl."
+        "en": "Fly into the escape pod or use a tractor beam.",
+        "de": "Flieg zur Rettungskapsel und berühre sie oder nutze einen Traktorstrahl."
       },
       "hash": {
-        "en": "85ad144c45e9e750da1085d20a8b0b736bdc1f21a59877555eb8d67b2d55dd8e",
-        "de": "424594bc4fba94aae99d5e5342457a386d410244ea01b674eaf47bc3aefff350"
+        "en": "1e33beb8d39c05e2af3787c58059773ccddf72db10a056faa0b953807ea24534",
+        "de": "1c5fe5cfd8bdae264720d79fa8e73dffc0d35e26790c6ba8e3bd1c7e46fbccf5"
       },
       "flags": [],
-      "silent": true,
-      "reason": "objective or step hint"
+      "spoken": {
+        "de": "Flieg zur Rettungskapsel und berühre sie oder nutze einen Traktorstrahl.",
+        "en": "Fly into the escape pod or use a tractor beam."
+      }
     },
     {
-      "id": "rin.tutorialruntime.tutorialflightguidance.release-boost",
+      "id": "rin.tutorialruntime.tutorialflightguidance.practice",
       "speaker": "rin",
       "context": "radio",
       "register": "calm",
       "source": {
         "file": "src/game/tutorialRuntime.js",
-        "key": "tutorialFlightGuidance.release-boost"
+        "key": "tutorialFlightGuidance.practice"
       },
       "text": {
-        "en": "Release the afterburner.",
-        "de": "Lass den Nachbrenner los."
+        "en": "Empty pod off my wing. Bet I can hit it before you do.",
+        "de": "Leere Kapsel neben meinem Flügel. Wetten, ich treffe sie vor dir?"
       },
       "hash": {
-        "en": "01bb1743823acd6149d3e72c27c297b16c6553382169fef401142f8924b79f79",
-        "de": "d239088daa82958b4cfafc2307a68829399e6e77ae435ff764603f68477a479f"
+        "en": "8f727899186ac10135745554e4eaed1583379cc8dc410dc221ebc7bc29dbba22",
+        "de": "65d08024658f49a7e85bfca1b3e5fdee14a4130b94fc7f437fc613efbe0e9865"
       },
       "flags": [],
-      "silent": true,
-      "reason": "objective or step hint"
+      "spoken": {
+        "de": "Leere Kapsel neben meinem Flügel. Wetten, ich treffe sie vor dir?",
+        "en": "Empty pod off my wing. Bet I can hit it before you do."
+      }
     },
     {
-      "id": "rin.tutorialruntime.tutorialflightguidance.route",
+      "id": "rin.tutorialruntime.tutorialflightguidance.rin-won",
       "speaker": "rin",
       "context": "radio",
       "register": "calm",
       "source": {
         "file": "src/game/tutorialRuntime.js",
-        "key": "tutorialFlightGuidance.route"
+        "key": "tutorialFlightGuidance.rin-won"
       },
       "text": {
-        "en": "Select {destination} on the navigation map.",
-        "de": "Wähle {destination} auf der Navigationskarte."
+        "en": "That one was mine. Next one’s yours.",
+        "de": "Die war für mich. Die nächste gehört dir."
       },
       "hash": {
-        "en": "1490392017597e988440b9424c4eed42ba45adbebdda7d4e5af6ec194636208d",
-        "de": "3c284ced9b29830d79a67a399d0dbb9358c57283f584319b57d9c978d112979f"
+        "en": "aabdb675e7c56d46c4575c2c83bce709a4cacd1506d694c4ad19eb0e5ba89b4c",
+        "de": "69e79964ab8d4ac2a56be2b190dafac4dff2c9af9d963f75de8abd82b325f58c"
       },
-      "flags": [
-        "placeholder"
-      ],
-      "silent": true,
-      "reason": "objective or step hint"
+      "flags": [],
+      "spoken": {
+        "de": "Die war für mich. Die nächste gehört dir.",
+        "en": "That one was mine. Next one’s yours."
+      }
     },
     {
       "id": "rin.tutorialruntime.tutorialflightguidance.salvage",
@@ -85091,50 +85057,10 @@
         "de": "e0211fb0383a24a20bc2dc6d09ae6f1cdb13b067ce66981ab5f88306e2d46ca7"
       },
       "flags": [],
-      "silent": true,
-      "reason": "objective or step hint"
-    },
-    {
-      "id": "rin.tutorialruntime.tutorialflightguidance.salvage-pickup",
-      "speaker": "rin",
-      "context": "radio",
-      "register": "calm",
-      "source": {
-        "file": "src/game/tutorialRuntime.js",
-        "key": "tutorialFlightGuidance.salvage-pickup"
-      },
-      "text": {
-        "en": "Fly over the released flight recorder to collect it.",
-        "de": "Flieg über den freigelegten Flugrekorder, um ihn einzusammeln."
-      },
-      "hash": {
-        "en": "64916e90ae07703006e514f12c17b555ae5ada31171951c9dac6324e49352150",
-        "de": "92aa963d5cc7c94f38031f542fec9ada5cf69b00f6d02384749fe2545160bf6f"
-      },
-      "flags": [],
-      "silent": true,
-      "reason": "objective or step hint"
-    },
-    {
-      "id": "rin.tutorialruntime.tutorialflightguidance.scan",
-      "speaker": "rin",
-      "context": "radio",
-      "register": "calm",
-      "source": {
-        "file": "src/game/tutorialRuntime.js",
-        "key": "tutorialFlightGuidance.scan"
-      },
-      "text": {
-        "en": "Keep the marker selected while the scan completes.",
-        "de": "Lass den Marker ausgewählt, bis der Scan abgeschlossen ist."
-      },
-      "hash": {
-        "en": "f5a4e737dc6cfed33e441e5e5f5f747601809640939e7d188ea1fedc77db379f",
-        "de": "7f5d75015ebdc405908c63beccb2f85e46e93a37aa77264b3d1bc145c3106bdb"
-      },
-      "flags": [],
-      "silent": true,
-      "reason": "objective or step hint"
+      "spoken": {
+        "de": "Beschieße das markierte Wrackteil und flieg dann über den freigelegten Flugrekorder.",
+        "en": "Shoot the marked wreckage, then fly over the released flight recorder."
+      }
     },
     {
       "id": "rin.tutorialruntime.tutorialflightguidance.select-raider",
@@ -85154,8 +85080,10 @@
         "de": "8ab735bce76cc4f6194543ea3a58a6d3ed128d3337d2fd6f659574ba9365034a"
       },
       "flags": [],
-      "silent": true,
-      "reason": "objective or step hint"
+      "spoken": {
+        "de": "Wähle den Piraten als Ziel.",
+        "en": "Select the raider as your target."
+      }
     },
     {
       "id": "rin.tutorialruntime.tutorialflightguidance.select-vesper",
@@ -85175,8 +85103,10 @@
         "de": "c666ebb44fb8522322230e188dee4b9bdf451a541bb2589e159340d04d9a63bd"
       },
       "flags": [],
-      "silent": true,
-      "reason": "objective or step hint"
+      "spoken": {
+        "de": "Wähle Vesper auf der Navigationskarte.",
+        "en": "Select Vesper on the navigation map."
+      }
     },
     {
       "id": "rin.tutorialruntime.tutorialflightguidance.ship-monitor",
@@ -85196,29 +85126,10 @@
         "de": "74fbacdc5e389697ecaa02308e35231fa46e773473de7a3aa5c62643cfeeb52e"
       },
       "flags": [],
-      "silent": true,
-      "reason": "objective or step hint"
-    },
-    {
-      "id": "rin.tutorialruntime.tutorialflightguidance.station-approach",
-      "speaker": "rin",
-      "context": "radio",
-      "register": "calm",
-      "source": {
-        "file": "src/game/tutorialRuntime.js",
-        "key": "tutorialFlightGuidance.station-approach"
-      },
-      "text": {
-        "en": "Approach to 200 km from the station.",
-        "de": "Nähere dich der Station auf 200 km."
-      },
-      "hash": {
-        "en": "58f88d4255d4e881c891da533b2cb3fe6c743b10ced11f2b3598855f8154fa17",
-        "de": "f97c10abff9fcb92ac6e5cd36e7dd3762318f5e522879e6cae12c88740f6e9c4"
-      },
-      "flags": [],
-      "silent": true,
-      "reason": "objective or step hint"
+      "spoken": {
+        "de": "Tippe auf den linken Monitor, um deinen Schiffsstatus zu öffnen.",
+        "en": "Tap the left monitor to open your ship status."
+      }
     },
     {
       "id": "rin.tutorialruntime.tutorialflightguidance.station-dock",
@@ -85238,8 +85149,10 @@
         "de": "06cb2dcdd2f633186c0f602b7c9e872d1358b1dc1447b3d44ac9d8c97ca89b69"
       },
       "flags": [],
-      "silent": true,
-      "reason": "objective or step hint"
+      "spoken": {
+        "de": "Setze den Schub auf null. Die Dockkontrolle übernimmt den Anflug.",
+        "en": "Set thrust to zero. Docking control will take you in."
+      }
     },
     {
       "id": "rin.ui.dialogueresponse.0",
@@ -90253,6 +90166,31 @@
       "voice": "alliance-b"
     },
     {
+      "id": "stock-patrol-alliance.careermemory.memory_lines.cold.0.ship-65003c7a1864",
+      "speaker": "stock-patrol-alliance",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/careerMemory.js",
+        "key": "MEMORY_LINES.cold.0"
+      },
+      "text": {
+        "en": "Last warning, Iris.",
+        "de": "Letzte Warnung, Iris."
+      },
+      "hash": {
+        "en": "cc2ecad2d5ef7bb898df73e402576234b29dfd04371dda7c11a600b41abb1ac1",
+        "de": "ccf8167aeb8a2861d5ffdc3cf952eb1fce1d42964880015aab43c91ad132f8dc"
+      },
+      "flags": [],
+      "templateId": "stock-patrol-alliance.careermemory.memory_lines.cold.0",
+      "spoken": {
+        "de": "Letzte Warnung, Iris.",
+        "en": "Last warning, Iris."
+      },
+      "voice": "alliance-a"
+    },
+    {
       "id": "stock-patrol-alliance.careermemory.memory_lines.cold.0.ship-6a7367ef7970",
       "speaker": "stock-patrol-alliance",
       "context": "radio",
@@ -90626,6 +90564,31 @@
         "en": "Argo, cut power."
       },
       "voice": "alliance-a"
+    },
+    {
+      "id": "stock-patrol-alliance.careermemory.memory_lines.cold.1.ship-65003c7a1864",
+      "speaker": "stock-patrol-alliance",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/careerMemory.js",
+        "key": "MEMORY_LINES.cold.1"
+      },
+      "text": {
+        "en": "Iris, cut power.",
+        "de": "Iris, Reaktor aus."
+      },
+      "hash": {
+        "en": "ef3cf50562c37b7b637d94a4940f8154e5d3aa2e36648aeeac6def4fa4cb4cc8",
+        "de": "93e33e301cd0a81efa6ace18d18b256030018029c814e25d853c53c19c66452c"
+      },
+      "flags": [],
+      "templateId": "stock-patrol-alliance.careermemory.memory_lines.cold.1",
+      "spoken": {
+        "de": "Iris, Reaktor aus.",
+        "en": "Iris, cut power."
+      },
+      "voice": "alliance-b"
     },
     {
       "id": "stock-patrol-alliance.careermemory.memory_lines.cold.1.ship-6a7367ef7970",
@@ -91003,6 +90966,31 @@
       "voice": "alliance-b"
     },
     {
+      "id": "stock-patrol-alliance.careermemory.memory_lines.cold.2.ship-65003c7a1864",
+      "speaker": "stock-patrol-alliance",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/careerMemory.js",
+        "key": "MEMORY_LINES.cold.2"
+      },
+      "text": {
+        "en": "Weapons free on Iris.",
+        "de": "Feuer frei auf Iris."
+      },
+      "hash": {
+        "en": "2b42ac50692244b646150f3579d881a7af0e3228a04ab77cac994a10101958a8",
+        "de": "7ef06e53a0672de1bf772a605270452fbd350ea7487bc79ad59cd7d918a4eede"
+      },
+      "flags": [],
+      "templateId": "stock-patrol-alliance.careermemory.memory_lines.cold.2",
+      "spoken": {
+        "de": "Feuer frei auf Iris.",
+        "en": "Weapons free on Iris."
+      },
+      "voice": "alliance-a"
+    },
+    {
       "id": "stock-patrol-alliance.careermemory.memory_lines.cold.2.ship-6a7367ef7970",
       "speaker": "stock-patrol-alliance",
       "context": "radio",
@@ -91376,6 +91364,31 @@
         "en": "Clear skies, Argo."
       },
       "voice": "alliance-a"
+    },
+    {
+      "id": "stock-patrol-alliance.careermemory.memory_lines.friendly.0.ship-65003c7a1864",
+      "speaker": "stock-patrol-alliance",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/careerMemory.js",
+        "key": "MEMORY_LINES.friendly.0"
+      },
+      "text": {
+        "en": "Clear skies, Iris.",
+        "de": "Freien Flug, Iris."
+      },
+      "hash": {
+        "en": "320550cc7ee97b5c48468497bc1f799b92652f571e2a8d00065b1c5d96ccdb30",
+        "de": "ff3694a78d0420ad3aa6813146ecaa00f6f81e9fbd42621202a0d932e15cfeb9"
+      },
+      "flags": [],
+      "templateId": "stock-patrol-alliance.careermemory.memory_lines.friendly.0",
+      "spoken": {
+        "de": "Freien Flug, Iris.",
+        "en": "Clear skies, Iris."
+      },
+      "voice": "alliance-b"
     },
     {
       "id": "stock-patrol-alliance.careermemory.memory_lines.friendly.0.ship-6a7367ef7970",
@@ -91753,6 +91766,31 @@
       "voice": "alliance-b"
     },
     {
+      "id": "stock-patrol-alliance.careermemory.memory_lines.friendly.1.ship-65003c7a1864",
+      "speaker": "stock-patrol-alliance",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/careerMemory.js",
+        "key": "MEMORY_LINES.friendly.1"
+      },
+      "text": {
+        "en": "Good to see you, Iris.",
+        "de": "Schön, dich zu sehen, Iris."
+      },
+      "hash": {
+        "en": "da3dba3abeb470ed523ba976bf6602dd443c9714fd04c55e0e994e6cefcb3446",
+        "de": "addb94f82cca3a7a34ab31a24d486ead1698629f6281b275f669aa2697b11bf1"
+      },
+      "flags": [],
+      "templateId": "stock-patrol-alliance.careermemory.memory_lines.friendly.1",
+      "spoken": {
+        "de": "Schön, dich zu sehen, Iris.",
+        "en": "Good to see you, Iris."
+      },
+      "voice": "alliance-a"
+    },
+    {
       "id": "stock-patrol-alliance.careermemory.memory_lines.friendly.1.ship-6a7367ef7970",
       "speaker": "stock-patrol-alliance",
       "context": "radio",
@@ -92126,6 +92164,31 @@
         "en": "Quiet watch today, Argo."
       },
       "voice": "alliance-a"
+    },
+    {
+      "id": "stock-patrol-alliance.careermemory.memory_lines.friendly.2.ship-65003c7a1864",
+      "speaker": "stock-patrol-alliance",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/careerMemory.js",
+        "key": "MEMORY_LINES.friendly.2"
+      },
+      "text": {
+        "en": "Quiet watch today, Iris.",
+        "de": "Ruhige Schicht heute, Iris."
+      },
+      "hash": {
+        "en": "c043de0b575569c674cc38091f1e0c8b059b3351c98e7e5c6d46f7b1919cb3b0",
+        "de": "6b41a7682cfb18a4f5e1b868cf26a6c294d31bf729ca5490463e41226a950477"
+      },
+      "flags": [],
+      "templateId": "stock-patrol-alliance.careermemory.memory_lines.friendly.2",
+      "spoken": {
+        "de": "Ruhige Schicht heute, Iris.",
+        "en": "Quiet watch today, Iris."
+      },
+      "voice": "alliance-b"
     },
     {
       "id": "stock-patrol-alliance.careermemory.memory_lines.friendly.2.ship-6a7367ef7970",
@@ -92503,6 +92566,31 @@
       "voice": "alliance-b"
     },
     {
+      "id": "stock-patrol-alliance.careermemory.memory_lines.hunter.0.ship-65003c7a1864",
+      "speaker": "stock-patrol-alliance",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/careerMemory.js",
+        "key": "MEMORY_LINES.hunter.0"
+      },
+      "text": {
+        "en": "Iris, cut your drive. You're wanted here.",
+        "de": "Iris, Antrieb aus. Du wirst hier gesucht."
+      },
+      "hash": {
+        "en": "a60590887e84f6ea5cc725abd8bd2a7c20889770842954c326f6f14a5e6a97ce",
+        "de": "0802a0ef9ebb8f855f193660256280e20db415b401b5a6a3e4a5a8c1a7966276"
+      },
+      "flags": [],
+      "templateId": "stock-patrol-alliance.careermemory.memory_lines.hunter.0",
+      "spoken": {
+        "de": "Iris, Antrieb aus. Du wirst hier gesucht.",
+        "en": "Iris, cut your drive. You're wanted here."
+      },
+      "voice": "alliance-a"
+    },
+    {
       "id": "stock-patrol-alliance.careermemory.memory_lines.hunter.0.ship-6a7367ef7970",
       "speaker": "stock-patrol-alliance",
       "context": "radio",
@@ -92878,6 +92966,31 @@
       "voice": "alliance-a"
     },
     {
+      "id": "stock-patrol-alliance.careermemory.memory_lines.hunter.1.ship-65003c7a1864",
+      "speaker": "stock-patrol-alliance",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/careerMemory.js",
+        "key": "MEMORY_LINES.hunter.1"
+      },
+      "text": {
+        "en": "Iris, there's a warrant on your hull.",
+        "de": "Iris, gegen dich liegt ein Haftbefehl vor."
+      },
+      "hash": {
+        "en": "6c5ea3fe645478bb6ba95a4e56b27dd1094a37be448b514d68c02686927630c3",
+        "de": "d3aa8398a601352568157c561460369d4f249579c30f76f5e7a167ebc2404f01"
+      },
+      "flags": [],
+      "templateId": "stock-patrol-alliance.careermemory.memory_lines.hunter.1",
+      "spoken": {
+        "de": "Iris, gegen dich liegt ein Haftbefehl vor.",
+        "en": "Iris, there's a warrant on your hull."
+      },
+      "voice": "alliance-b"
+    },
+    {
       "id": "stock-patrol-alliance.careermemory.memory_lines.hunter.1.ship-6a7367ef7970",
       "speaker": "stock-patrol-alliance",
       "context": "radio",
@@ -93251,6 +93364,31 @@
         "en": "Argo, we have orders to bring you in."
       },
       "voice": "alliance-b"
+    },
+    {
+      "id": "stock-patrol-alliance.careermemory.memory_lines.hunter.2.ship-65003c7a1864",
+      "speaker": "stock-patrol-alliance",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/careerMemory.js",
+        "key": "MEMORY_LINES.hunter.2"
+      },
+      "text": {
+        "en": "Iris, we have orders to bring you in.",
+        "de": "Iris, wir haben Befehl, dich festzunehmen."
+      },
+      "hash": {
+        "en": "c7d8438fe0348b5bb65b58baf74817c38039ae0650820a989a878cdd82cacdad",
+        "de": "a746046de8e590ff32e7ced903a5424198e216025a673420d68d05289e98f2b7"
+      },
+      "flags": [],
+      "templateId": "stock-patrol-alliance.careermemory.memory_lines.hunter.2",
+      "spoken": {
+        "de": "Iris, wir haben Befehl, dich festzunehmen.",
+        "en": "Iris, we have orders to bring you in."
+      },
+      "voice": "alliance-a"
     },
     {
       "id": "stock-patrol-alliance.careermemory.memory_lines.hunter.2.ship-6a7367ef7970",
@@ -94847,6 +94985,31 @@
       "voice": "concord-b"
     },
     {
+      "id": "stock-patrol-concord.careermemory.memory_lines.cold.0.ship-65003c7a1864",
+      "speaker": "stock-patrol-concord",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/careerMemory.js",
+        "key": "MEMORY_LINES.cold.0"
+      },
+      "text": {
+        "en": "Last warning, Iris.",
+        "de": "Letzte Warnung, Iris."
+      },
+      "hash": {
+        "en": "cc2ecad2d5ef7bb898df73e402576234b29dfd04371dda7c11a600b41abb1ac1",
+        "de": "ccf8167aeb8a2861d5ffdc3cf952eb1fce1d42964880015aab43c91ad132f8dc"
+      },
+      "flags": [],
+      "templateId": "stock-patrol-concord.careermemory.memory_lines.cold.0",
+      "spoken": {
+        "de": "Letzte Warnung, Iris.",
+        "en": "Last warning, Iris."
+      },
+      "voice": "concord-a"
+    },
+    {
       "id": "stock-patrol-concord.careermemory.memory_lines.cold.0.ship-6a7367ef7970",
       "speaker": "stock-patrol-concord",
       "context": "radio",
@@ -95220,6 +95383,31 @@
         "en": "Argo, cut power."
       },
       "voice": "concord-a"
+    },
+    {
+      "id": "stock-patrol-concord.careermemory.memory_lines.cold.1.ship-65003c7a1864",
+      "speaker": "stock-patrol-concord",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/careerMemory.js",
+        "key": "MEMORY_LINES.cold.1"
+      },
+      "text": {
+        "en": "Iris, cut power.",
+        "de": "Iris, Reaktor aus."
+      },
+      "hash": {
+        "en": "ef3cf50562c37b7b637d94a4940f8154e5d3aa2e36648aeeac6def4fa4cb4cc8",
+        "de": "93e33e301cd0a81efa6ace18d18b256030018029c814e25d853c53c19c66452c"
+      },
+      "flags": [],
+      "templateId": "stock-patrol-concord.careermemory.memory_lines.cold.1",
+      "spoken": {
+        "de": "Iris, Reaktor aus.",
+        "en": "Iris, cut power."
+      },
+      "voice": "concord-b"
     },
     {
       "id": "stock-patrol-concord.careermemory.memory_lines.cold.1.ship-6a7367ef7970",
@@ -95597,6 +95785,31 @@
       "voice": "concord-b"
     },
     {
+      "id": "stock-patrol-concord.careermemory.memory_lines.cold.2.ship-65003c7a1864",
+      "speaker": "stock-patrol-concord",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/careerMemory.js",
+        "key": "MEMORY_LINES.cold.2"
+      },
+      "text": {
+        "en": "Weapons free on Iris.",
+        "de": "Feuer frei auf Iris."
+      },
+      "hash": {
+        "en": "2b42ac50692244b646150f3579d881a7af0e3228a04ab77cac994a10101958a8",
+        "de": "7ef06e53a0672de1bf772a605270452fbd350ea7487bc79ad59cd7d918a4eede"
+      },
+      "flags": [],
+      "templateId": "stock-patrol-concord.careermemory.memory_lines.cold.2",
+      "spoken": {
+        "de": "Feuer frei auf Iris.",
+        "en": "Weapons free on Iris."
+      },
+      "voice": "concord-a"
+    },
+    {
       "id": "stock-patrol-concord.careermemory.memory_lines.cold.2.ship-6a7367ef7970",
       "speaker": "stock-patrol-concord",
       "context": "radio",
@@ -95970,6 +96183,31 @@
         "en": "Clear skies, Argo."
       },
       "voice": "concord-a"
+    },
+    {
+      "id": "stock-patrol-concord.careermemory.memory_lines.friendly.0.ship-65003c7a1864",
+      "speaker": "stock-patrol-concord",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/careerMemory.js",
+        "key": "MEMORY_LINES.friendly.0"
+      },
+      "text": {
+        "en": "Clear skies, Iris.",
+        "de": "Freien Flug, Iris."
+      },
+      "hash": {
+        "en": "320550cc7ee97b5c48468497bc1f799b92652f571e2a8d00065b1c5d96ccdb30",
+        "de": "ff3694a78d0420ad3aa6813146ecaa00f6f81e9fbd42621202a0d932e15cfeb9"
+      },
+      "flags": [],
+      "templateId": "stock-patrol-concord.careermemory.memory_lines.friendly.0",
+      "spoken": {
+        "de": "Freien Flug, Iris.",
+        "en": "Clear skies, Iris."
+      },
+      "voice": "concord-b"
     },
     {
       "id": "stock-patrol-concord.careermemory.memory_lines.friendly.0.ship-6a7367ef7970",
@@ -96347,6 +96585,31 @@
       "voice": "concord-b"
     },
     {
+      "id": "stock-patrol-concord.careermemory.memory_lines.friendly.1.ship-65003c7a1864",
+      "speaker": "stock-patrol-concord",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/careerMemory.js",
+        "key": "MEMORY_LINES.friendly.1"
+      },
+      "text": {
+        "en": "Good to see you, Iris.",
+        "de": "Schön, dich zu sehen, Iris."
+      },
+      "hash": {
+        "en": "da3dba3abeb470ed523ba976bf6602dd443c9714fd04c55e0e994e6cefcb3446",
+        "de": "addb94f82cca3a7a34ab31a24d486ead1698629f6281b275f669aa2697b11bf1"
+      },
+      "flags": [],
+      "templateId": "stock-patrol-concord.careermemory.memory_lines.friendly.1",
+      "spoken": {
+        "de": "Schön, dich zu sehen, Iris.",
+        "en": "Good to see you, Iris."
+      },
+      "voice": "concord-a"
+    },
+    {
       "id": "stock-patrol-concord.careermemory.memory_lines.friendly.1.ship-6a7367ef7970",
       "speaker": "stock-patrol-concord",
       "context": "radio",
@@ -96720,6 +96983,31 @@
         "en": "Quiet watch today, Argo."
       },
       "voice": "concord-a"
+    },
+    {
+      "id": "stock-patrol-concord.careermemory.memory_lines.friendly.2.ship-65003c7a1864",
+      "speaker": "stock-patrol-concord",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/careerMemory.js",
+        "key": "MEMORY_LINES.friendly.2"
+      },
+      "text": {
+        "en": "Quiet watch today, Iris.",
+        "de": "Ruhige Schicht heute, Iris."
+      },
+      "hash": {
+        "en": "c043de0b575569c674cc38091f1e0c8b059b3351c98e7e5c6d46f7b1919cb3b0",
+        "de": "6b41a7682cfb18a4f5e1b868cf26a6c294d31bf729ca5490463e41226a950477"
+      },
+      "flags": [],
+      "templateId": "stock-patrol-concord.careermemory.memory_lines.friendly.2",
+      "spoken": {
+        "de": "Ruhige Schicht heute, Iris.",
+        "en": "Quiet watch today, Iris."
+      },
+      "voice": "concord-b"
     },
     {
       "id": "stock-patrol-concord.careermemory.memory_lines.friendly.2.ship-6a7367ef7970",
@@ -97097,6 +97385,31 @@
       "voice": "concord-b"
     },
     {
+      "id": "stock-patrol-concord.careermemory.memory_lines.hunter.0.ship-65003c7a1864",
+      "speaker": "stock-patrol-concord",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/careerMemory.js",
+        "key": "MEMORY_LINES.hunter.0"
+      },
+      "text": {
+        "en": "Iris, cut your drive. You're wanted here.",
+        "de": "Iris, Antrieb aus. Du wirst hier gesucht."
+      },
+      "hash": {
+        "en": "a60590887e84f6ea5cc725abd8bd2a7c20889770842954c326f6f14a5e6a97ce",
+        "de": "0802a0ef9ebb8f855f193660256280e20db415b401b5a6a3e4a5a8c1a7966276"
+      },
+      "flags": [],
+      "templateId": "stock-patrol-concord.careermemory.memory_lines.hunter.0",
+      "spoken": {
+        "de": "Iris, Antrieb aus. Du wirst hier gesucht.",
+        "en": "Iris, cut your drive. You're wanted here."
+      },
+      "voice": "concord-a"
+    },
+    {
       "id": "stock-patrol-concord.careermemory.memory_lines.hunter.0.ship-6a7367ef7970",
       "speaker": "stock-patrol-concord",
       "context": "radio",
@@ -97472,6 +97785,31 @@
       "voice": "concord-a"
     },
     {
+      "id": "stock-patrol-concord.careermemory.memory_lines.hunter.1.ship-65003c7a1864",
+      "speaker": "stock-patrol-concord",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/careerMemory.js",
+        "key": "MEMORY_LINES.hunter.1"
+      },
+      "text": {
+        "en": "Iris, there's a warrant on your hull.",
+        "de": "Iris, gegen dich liegt ein Haftbefehl vor."
+      },
+      "hash": {
+        "en": "6c5ea3fe645478bb6ba95a4e56b27dd1094a37be448b514d68c02686927630c3",
+        "de": "d3aa8398a601352568157c561460369d4f249579c30f76f5e7a167ebc2404f01"
+      },
+      "flags": [],
+      "templateId": "stock-patrol-concord.careermemory.memory_lines.hunter.1",
+      "spoken": {
+        "de": "Iris, gegen dich liegt ein Haftbefehl vor.",
+        "en": "Iris, there's a warrant on your hull."
+      },
+      "voice": "concord-b"
+    },
+    {
       "id": "stock-patrol-concord.careermemory.memory_lines.hunter.1.ship-6a7367ef7970",
       "speaker": "stock-patrol-concord",
       "context": "radio",
@@ -97845,6 +98183,31 @@
         "en": "Argo, we have orders to bring you in."
       },
       "voice": "concord-b"
+    },
+    {
+      "id": "stock-patrol-concord.careermemory.memory_lines.hunter.2.ship-65003c7a1864",
+      "speaker": "stock-patrol-concord",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/careerMemory.js",
+        "key": "MEMORY_LINES.hunter.2"
+      },
+      "text": {
+        "en": "Iris, we have orders to bring you in.",
+        "de": "Iris, wir haben Befehl, dich festzunehmen."
+      },
+      "hash": {
+        "en": "c7d8438fe0348b5bb65b58baf74817c38039ae0650820a989a878cdd82cacdad",
+        "de": "a746046de8e590ff32e7ced903a5424198e216025a673420d68d05289e98f2b7"
+      },
+      "flags": [],
+      "templateId": "stock-patrol-concord.careermemory.memory_lines.hunter.2",
+      "spoken": {
+        "de": "Iris, wir haben Befehl, dich festzunehmen.",
+        "en": "Iris, we have orders to bring you in."
+      },
+      "voice": "concord-a"
     },
     {
       "id": "stock-patrol-concord.careermemory.memory_lines.hunter.2.ship-6a7367ef7970",
@@ -102279,48 +102642,65 @@
       }
     },
     {
-      "id": "wanderer.tutorialruntime.tutorialflightguidance.align",
+      "id": "wanderer.tutorialruntime.onetask.carrier-wait",
       "speaker": "wanderer",
       "context": "radio",
       "register": "calm",
       "source": {
         "file": "src/game/tutorialRuntime.js",
-        "key": "tutorialFlightGuidance.align"
+        "key": "oneTask.carrier-wait"
       },
       "text": {
-        "en": "Turn towards {destination}. Follow its edge marker.",
-        "de": "Richte das Schiff auf {destination} aus. Der Randmarker zeigt die Richtung."
+        "en": "Stay near the carrier while Paul checks the flight deck.",
+        "de": "Bleib beim Träger, während Paul das Flugdeck prüft."
       },
       "hash": {
-        "en": "64fc155207fe5cb290e966c24c440cd9a5ccf18f614461326ce3696cab03158b",
-        "de": "7703c8f0f840e5c8f7b71f9fbacf0ba66dfee2a7ea9c3f44d8e907801de2eb39"
+        "en": "31522da7056c45cf8a48a60d56594715b9b48a46a49bc8e5e6695227b3e0d36e",
+        "de": "a4a3f68185b9aeb4f27119052f4c29e975964ec802bfcf90e314d6e8ebda1fae"
       },
-      "flags": [
-        "placeholder"
-      ],
+      "flags": [],
       "silent": true,
       "reason": "objective or step hint"
     },
     {
-      "id": "wanderer.tutorialruntime.tutorialflightguidance.cruise",
+      "id": "wanderer.tutorialruntime.onetask.rescue-paul",
+      "speaker": "wanderer",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/tutorialRuntime.js",
+        "key": "oneTask.rescue-paul"
+      },
+      "text": {
+        "en": "Help Paul fight off the Balors.",
+        "de": "Hilf Paul gegen die Balors."
+      },
+      "hash": {
+        "en": "8e84b8099ceaeb113842580d45c34ea6cd6b90a56001ec1f23925e01f4deb4ff",
+        "de": "de3d3cc490f731b7371a759aee52613ce7b40bb59bf7f62f94604052cea33a09"
+      },
+      "flags": [],
+      "silent": true,
+      "reason": "objective or step hint"
+    },
+    {
+      "id": "wanderer.tutorialruntime.onetask.talk-paul",
       "speaker": "wanderer",
       "context": "radio",
       "register": "calm",
       "source": {
         "file": "src/game/tutorialRuntime.js",
-        "key": "tutorialFlightGuidance.cruise"
+        "key": "oneTask.talk-paul"
       },
       "text": {
-        "en": "Stay on course until hyperdrive drops at {destination}.",
-        "de": "Halte den Kurs, bis der Hyperdrive bei {destination} endet."
+        "en": "Open Paul’s transmission.",
+        "de": "Öffne Pauls Funkspruch."
       },
       "hash": {
-        "en": "cae04d27c2d5098744e670df7b4b2ea839085d75f39e346de304605122d13b03",
-        "de": "20bab0da6e615a9ab40b511bbe5b2266e8022d663f6955ea63af310dfe00850b"
+        "en": "b7db6b7b3e34d116a28c81098e445ce5c0585b89adfe6167af625e81f41af74c",
+        "de": "46201d6bb14579d134c2c682411b9da86672fefb1378e4285e70dc022caa4766"
       },
-      "flags": [
-        "placeholder"
-      ],
+      "flags": [],
       "silent": true,
       "reason": "objective or step hint"
     },
@@ -102344,92 +102724,6 @@
       "flags": [
         "placeholder"
       ],
-      "silent": true,
-      "reason": "objective or step hint"
-    },
-    {
-      "id": "wanderer.tutorialruntime.tutorialflightguidance.local-jump",
-      "speaker": "wanderer",
-      "context": "radio",
-      "register": "calm",
-      "source": {
-        "file": "src/game/tutorialRuntime.js",
-        "key": "tutorialFlightGuidance.local-jump"
-      },
-      "text": {
-        "en": "Aim at the survey marker and engage HYPERDRIVE.",
-        "de": "Richte dein Schiff auf den Vermessungsmarker und aktiviere HYPERDRIVE."
-      },
-      "hash": {
-        "en": "d7b9558a60e8bb0dcf8e6f621448471690644b75b7443c32a26d037fa8cf9aba",
-        "de": "6700e2995898f431ce148a2821ed79ee05207b2013084de2a7e9bc6b5c70ed08"
-      },
-      "flags": [],
-      "silent": true,
-      "reason": "objective or step hint"
-    },
-    {
-      "id": "wanderer.tutorialruntime.tutorialflightguidance.route",
-      "speaker": "wanderer",
-      "context": "radio",
-      "register": "calm",
-      "source": {
-        "file": "src/game/tutorialRuntime.js",
-        "key": "tutorialFlightGuidance.route"
-      },
-      "text": {
-        "en": "Select {destination} on the navigation map.",
-        "de": "Wähle {destination} auf der Navigationskarte."
-      },
-      "hash": {
-        "en": "1490392017597e988440b9424c4eed42ba45adbebdda7d4e5af6ec194636208d",
-        "de": "3c284ced9b29830d79a67a399d0dbb9358c57283f584319b57d9c978d112979f"
-      },
-      "flags": [
-        "placeholder"
-      ],
-      "silent": true,
-      "reason": "objective or step hint"
-    },
-    {
-      "id": "wanderer.tutorialruntime.tutorialflightguidance.select-marker",
-      "speaker": "wanderer",
-      "context": "radio",
-      "register": "calm",
-      "source": {
-        "file": "src/game/tutorialRuntime.js",
-        "key": "tutorialFlightGuidance.select-marker"
-      },
-      "text": {
-        "en": "Select the highlighted marker as your target.",
-        "de": "Wähle den hervorgehobenen Marker als Ziel."
-      },
-      "hash": {
-        "en": "32d3f8e5e265b348a11f1987355f0dbd854f7b92d359adff86f37daa67cff76c",
-        "de": "0ad8b5544a7b32b77c9fef19a671647919e5ea33c49b78209f156a4ba2404edd"
-      },
-      "flags": [],
-      "silent": true,
-      "reason": "objective or step hint"
-    },
-    {
-      "id": "wanderer.tutorialruntime.tutorialflightguidance.waypoint",
-      "speaker": "wanderer",
-      "context": "radio",
-      "register": "calm",
-      "source": {
-        "file": "src/game/tutorialRuntime.js",
-        "key": "tutorialFlightGuidance.waypoint"
-      },
-      "text": {
-        "en": "Fly within 100 km of the survey marker.",
-        "de": "Nähere dich dem Vermessungsmarker auf unter 100 km."
-      },
-      "hash": {
-        "en": "66cdbcd37f161ca124c96467cd2e86c8ce861f5da9cc8f86774c3db1dad51f0f",
-        "de": "b9da1f583568c2a39a67c4e0ad8a96c60180a07d50c3b76b9ebfe76095e7e318"
-      },
-      "flags": [],
       "silent": true,
       "reason": "objective or step hint"
     },

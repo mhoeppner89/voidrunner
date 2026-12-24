@@ -54,6 +54,8 @@ export function acceptPilotInput(input, packet, step) {
         edges.weaponSelect = packet.weaponSelect;
     if (packet.weaponCycle === true) edges.weaponCycle = true;
     if (packet.launcherCycle === true) edges.launcherCycle = true;
+    if (packet.radarPulse === true) edges.radarPulse = true;
+    if (packet.transponder === true) edges.transponder = true;
     if (packet.missile === true) edges.missile = true;
     if (packet.targetId === null || (typeof packet.targetId === 'string' && packet.targetId.length <= 64))
         edges.targetId = packet.targetId;

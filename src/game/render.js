@@ -2623,6 +2623,7 @@ export class SpaceRenderer {
             Math.abs(view.y) <= halfHeight * margin + radius;
     }
     beginDeparture(port) {
+        this.dockAtlasChange = undefined;
         this.departurePort = port;
         // Let the touch cadence governor sample its initial twelve seconds
         // before optional transfers can occupy the driver queue.
@@ -3114,6 +3115,7 @@ export class SpaceRenderer {
     preloadGlbShips(variants = [], {encounter = false, departure = false} = {}) {
         const requested = new Set(variants);
         if (departure) {
+            this.dockAtlasChange = undefined;
             this.forecastVariants = requested;
             this.departureQuietUntil = 0;
         }
@@ -3165,26 +3167,43 @@ export class SpaceRenderer {
         return await this.prepareArenaBatch(meshes,this.graveyardModelMeshes,lighting,this.flightWarmupTarget(),stopped,true)
             && waitForRenderWork(this.renderer,{shouldCancel:stopped});
     }
-    preloadDockedAtlases() {
+    forecastQuietUntil() {
+        // A transfer can already be in progress when the player opens a room.
+        // Recheck before decoding and before each queued GPU upload as well.
+        return Math.max(this.departureQuietUntil??0,(this.dockAtlasChange?.()??-Infinity)+1800);
+    }
+    preloadDockedAtlases(lastChange) {
         clearTimeout(this.dockAtlasTimer);
-        const load = () => {
-            if (this.disposed) return;
-            const remaining = this.departureQuietUntil - performance.now();
-            if (remaining > 0) {
-                this.dockAtlasTimer = setTimeout(load, remaining);
+        const forecast=this.forecastVariants;
+        const pending=Array.from(forecast??[]).filter(id=>GLB_SHIP_CONFIG[id]?.largeAtlas);
+        if(!pending.length)return;
+        this.dockAtlasChange=lastChange;
+        // A 4K hull can cost several frames even when its images decode on a
+        // worker. Don't unpack two together or start one over a room change.
+        const load=()=>{
+            if(this.disposed || forecast!==this.forecastVariants)return;
+            const remaining=this.forecastQuietUntil()-performance.now();
+            if(remaining>0){
+                this.dockAtlasTimer=setTimeout(load,remaining);
                 return;
             }
-            for (const variant of this.forecastVariants ?? []) {
-                if (GLB_SHIP_CONFIG[variant]?.largeAtlas) this.ensureGlbShipModel(variant, true);
+            const variant=pending.shift();
+            if(forecast.has(variant))this.ensureGlbShipModel(variant,true);
+            if(pending.length){
+                const next=()=>{
+                    if(!this.disposed && forecast===this.forecastVariants)
+                        this.dockAtlasTimer=setTimeout(load,250);
+                };
+                Promise.resolve(this.glbShipLoading.get(variant)).then(next,next);
             }
         };
         // A brief dock visit should spend its bandwidth on the first flight.
         // Keep the forecast for the next quiet interval if the pilot launches.
-        this.dockAtlasTimer = setTimeout(load, 4000);
+        this.dockAtlasTimer=setTimeout(load,4000);
     }
     forecastHeld(variant) {
         return !this.disposed && !this.combatHullPriority && this.forecastVariants?.has(variant) &&
-            performance.now() < this.departureQuietUntil;
+            performance.now() < this.forecastQuietUntil();
     }
     async waitForForecast(variant) {
         // Promotion keeps the network request and wakes the same decoded
@@ -3382,6 +3401,9 @@ export class SpaceRenderer {
                 if (!entity.race) material.userData.minimumEmissiveIntensity = lampFloor(source);
                 tintedMaterials.set(paintKey, material);
                 const isCanopy = material.name.startsWith('VR_Canopy_');
+                // Lift the passing fleet's painted panels against the dark
+                // wreck field. Only touch this hull's own material at creation.
+                if(entity.surveyFlyby && !isCanopy && material.map)material.color.multiplyScalar(1.65);
                 if((variant==='concord-battleship'&&isCanopy)||(variant==='concord-carrier'&&source.name.startsWith('Carrier habitation glazing'))){
                     // Small window stand-offs need a depth bias with the flight
                     // camera's very wide near/far range, especially at distance.
@@ -6618,9 +6640,17 @@ export class SpaceRenderer {
             stencilBuffer: false,
             colorSpace: THREE.LinearSRGBColorSpace,
         });
-        if (this.bloomSceneTarget)
-            this.bloomSceneTarget.dispose();
-        this.bloomSceneTarget = createPixelSceneTarget(sceneWidth,sceneHeight,pixelTargetSamples(this.renderer),this.renderer.capabilities?.reversedDepthBuffer);
+        // Once bloom or ring compositing starts, even unlit frames use this
+        // pipeline. Transfer the identical HDR and depth buffers instead of
+        // keeping a second multisampled scene resident through every resize.
+        const target = this.bloomSceneTarget ?? this.pixelSceneTarget;
+        this.pixelSceneTarget = undefined;
+        if (target && target.width === sceneWidth && target.height === sceneHeight) {
+            this.bloomSceneTarget = target;
+        } else {
+            target?.dispose();
+            this.bloomSceneTarget = createPixelSceneTarget(sceneWidth,sceneHeight,pixelTargetSamples(this.renderer),this.renderer.capabilities?.reversedDepthBuffer);
+        }
         this.ringAttachment?.dispose();
         this.ringAttachment = null;
         for (const target of this.bloomBlurTargets)

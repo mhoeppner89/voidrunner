@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {transitNoise,transitSkyGLSL} from './transitSky.js';
 import {LOCATIONS} from './data.js';
 import {hashString} from './random.js';
 import {applySpaceLighting} from './spaceLighting.js';
@@ -24,16 +25,11 @@ const ease=t=>t*t*(3-2*t);
 export function planetTransitPose(direction,t){
  const q=ease(THREE.MathUtils.clamp(t,0,1));
  return direction==='entry'
-  ? {altitude:1-q,x:.5-q*.9,y:.35-q*.65,z:-q*1.5,yaw:-.18+q*.3,pitch:.09,roll:Math.sin(q*Math.PI)*-.13,scale:1,thrust:.34,fade:Math.min(1,t/.08,(1-t)/.1)}
-  : {altitude:q,x:-.7+q*2,y:-.25+q*2.4,z:-q*20,yaw:-.1,pitch:.16-q*.03,roll:Math.sin(q*Math.PI)*-.06,scale:1,thrust:1.1,fade:Math.min(1,t/.08,(1-t)/.1)};
+  ? {altitude:1-q,x:.5-q*.9,y:.35-q*.65,z:-q*1.5,yaw:-.26+q*.46,pitch:-.08-.13*Math.sin(q*Math.PI),roll:Math.sin(q*Math.PI)*-.42+.1,scale:1,thrust:.76-.43*q,fade:Math.min(1,t/.08,(1-t)/.1)}
+  : {altitude:q,x:-.7+q*2,y:-.25+q*2.4,z:-q*20,yaw:-.18+.16*q,pitch:.29-q*.21,roll:Math.sin(q*Math.PI)*.32-.09,scale:1,thrust:1.16-q*.42,fade:Math.min(1,t/.08,(1-t)/.1)};
 }
 const vertex='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,1.,1.);}';
-const noise=`
- float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
- float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
- float terrain(vec2 p){return noise(p)*.56+noise(p*2.03+7.1)*.28+noise(p*4.07-3.2)*.11+noise(p*8.1)*.05;}
-`;
-function uniforms(p,surface){return {uSurface:{value:surface??null},uHasSurface:{value:surface?.image?1:0},uAspect:{value:1},uDeparture:{value:0},uPlanetCenter:{value:new THREE.Vector2()},uPlanetRadius:{value:1},uAltitude:{value:1},uTravel:{value:0},uSeed:{value:p.seed},uSky:{value:new THREE.Color(p.sky)},uHaze:{value:new THREE.Color(p.haze)},uLand:{value:new THREE.Color(p.land)},uSea:{value:new THREE.Color(p.sea)},uCloud:{value:new THREE.Color(p.cloud)},uWater:{value:p.water}};}
+function uniforms(p,surface){return {uNoise:{value:transitNoise()},uSurface:{value:surface??null},uHasSurface:{value:surface?.image?1:0},uAspect:{value:1},uDeparture:{value:0},uPlanetCenter:{value:new THREE.Vector2()},uPlanetRadius:{value:1},uAltitude:{value:1},uTravel:{value:0},uSeed:{value:p.seed},uSky:{value:new THREE.Color(p.sky)},uHaze:{value:new THREE.Color(p.haze)},uLand:{value:new THREE.Color(p.land)},uSea:{value:new THREE.Color(p.sea)},uCloud:{value:new THREE.Color(p.cloud)},uWater:{value:p.water}};}
 export class PlanetTransit {
  constructor(pivot,environment,id,direction,surface){
   this.direction=direction;this.duration=PLANET_TRANSIT_DURATION[direction];this.palette=planetTransitPalette(id);
@@ -46,57 +42,78 @@ export class PlanetTransit {
   this.geometry=new THREE.PlaneGeometry(2,2);
   this.background=new THREE.ShaderMaterial({uniforms:this.uniforms,vertexShader:vertex,depthTest:false,depthWrite:false,toneMapped:false,fragmentShader:`
    varying vec2 vUv;uniform float uAspect,uAltitude,uTravel,uSeed,uWater,uHasSurface,uDeparture,uPlanetRadius;uniform vec2 uPlanetCenter;uniform sampler2D uSurface;uniform vec3 uSky,uHaze,uLand,uSea,uCloud;
-   ${noise}
+   ${transitSkyGLSL}
    void main(){
-    vec2 p=(vUv-.5)*vec2(uAspect,1.);float low=1.-uAltitude;
-    vec3 space=vec3(.003,.006,.017);vec2 cell=floor((p+4.)*180.);
-    float star=step(.997,hash(cell))*pow(hash(cell+19.),4.)*.75;
-    vec3 col=space+vec3(star)*uAltitude;
-    float radius=uDeparture>.5?uPlanetRadius:mix(1.85,12.,low*low),top=mix(-.035,.04,low);
-    vec2 center=uDeparture>.5?uPlanetCenter:vec2(.3,-radius+top);
-    vec2 d=p-center;float dist=length(d),edge=radius-dist;
+    vec2 p=(vUv-.5)*vec2(uAspect,1.);
+    float low=1.-uAltitude,air=low*low;
+    vec2 sun=p-vec2(-uAspect*.30,.253-.1*low);
+    float r=length(sun);
+    vec3 solar=mix(vec3(1.,.72,.38),uHaze,.35);
+    vec3 col=transitSky(p+vec2(uTravel*.07,.04*low));
+    // The descent banks into the sun. The curved limb climbs through the
+    // shot while the ascent uses the projection of the fixed globe.
+    float radius=uDeparture>.5?uPlanetRadius:mix(1.32,7.,air);
+    float top=mix(-.11,.29,low);
+    vec2 center=uDeparture>.5?uPlanetCenter:vec2(.19+radius*(.21-.36*low),-radius+top);
+    vec2 d=p-center;
+    float edge=radius-length(d);
     vec3 normal=vec3(d/radius,sqrt(max(0.,1.-dot(d,d)/(radius*radius))));
-    float atmosphere=exp(-abs(edge)*mix(95.,28.,low));
-    col+=uSky*atmosphere*(.65+.35*low);
+    float day=dot(normal,normalize(vec3(-.84,.62,.28)));
+    float light=smoothstep(-.18,.52,day);
+    float rim=exp(-abs(edge)*mix(49.,13.,low));
+    vec3 sky=mix(uSky*vec3(.18,.36,.72),uHaze,1.-smoothstep(-.1,.62,p.y));
+    col=mix(col,sky,air*low*.97);
+    // Finest detail is supplied by the actual flight texture. Sample the
+    // same periodic field for eroded ridges, sunward slopes and cloud shade.
     if(edge>0.){
-     vec2 angles=vec2(atan(normal.x,normal.z),asin(clamp(normal.y,-1.,1.)));
-     vec2 uv=(uDeparture>.5?angles*4.:vec2(normal.x*6.,normal.z*6.+normal.y*3.))+vec2(uSeed,uTravel*.12);
-     float light=.36+.64*max(0.,dot(normal,normalize(vec3(-.6,.8,.6))));
-     // The outbound view reveals the whole disc. Put its poles on the
-     // vertical axis, rather than pointing a texture pole at the camera.
      vec2 globe=uDeparture>.5
-      ? vec2(angles.x/6.2831853+.5+uTravel*.025,angles.y/3.14159265+.5)
-      : vec2(atan(normal.x,normal.y)/6.2831853+.5+uTravel*.025,asin(clamp(normal.z,-1.,1.))/3.14159265+.4);
-     vec3 ground;
+      ? vec2(atan(normal.x,normal.z)/6.2831853+.5+uTravel*.023,asin(clamp(normal.y,-1.,1.))/3.14159265+.5)
+      : vec2(atan(normal.x,normal.y)/6.2831853+.5+uTravel*.05,asin(clamp(normal.z,-1.,1.))/3.14159265+.4);
+     vec2 uv=globe*vec2(4.,2.)+fract(uSeed*vec2(.079,.131));
+     vec2 broad=texture2D(uNoise,uv).rg;
+     vec2 terrain=uv*3.5+broad*.34;
+     vec2 rock=texture2D(uNoise,terrain).rg;
+     float ridge=texture2D(uNoise,terrain*4.).g;
+     float relief=texture2D(uNoise,terrain+vec2(.008,-.006)).g-rock.g;
+     vec3 land=mix(uLand*.58,uLand*1.48,smoothstep(.22,.74,broad.r));
+     vec3 ground=mix(land,mix(uSea,land,smoothstep(.46,.51,broad.r)),uWater);
      if(uHasSurface>.5)ground=texture2D(uSurface,globe).rgb;
-     else{float n=terrain(uv*2.2);vec3 rock=uLand*(.7+.5*n),ocean=uSea*(.75+.35*n);ground=mix(rock,mix(ocean,rock,smoothstep(.46,.56,n)),uWater);}
-     float cloud=smoothstep(.57,.76,terrain(uv*1.7+vec2(8.,uTravel*.08)))*mix(.35,1.,uWater);
-     // Broad cloud banks cast a little shade onto the surface, rather than
-     // making the entire day side uniformly luminous.
-     ground*=1.-cloud*.17;
-     ground=mix(ground,uCloud*.925,cloud*mix(.8,.3,low))*light;
-     float limb=pow(1.-normal.z,4.);ground=mix(ground,uHaze,.15+limb*.48);
-     col=mix(col,ground,smoothstep(0.,.006,edge));
+     ground*=clamp(.65+rock.g*.87+ridge*.42+relief*2.7,.28,1.52);
+     vec2 wind=uv*vec2(1.7,3.8)+vec2(.1*uTravel,.3)+broad*.45;
+     vec2 storm=texture2D(uNoise,wind).rg;
+     float drift=texture2D(uNoise,wind*3.6+storm*.48).r;
+     float cloud=smoothstep(.54,.77,storm.r*.72+.28*drift+.08*rock.r)*mix(.52,.98,uWater);
+     float shade=smoothstep(.52,.69,texture2D(uNoise,wind+vec2(-.024,.018)).r);
+     ground*=1.-.44*shade;
+     ground=mix(ground,uCloud*(.52+drift)*1.3,cloud);
+     ground*=mix(vec3(.032,.049,.105),vec3(.96,.88,.81)*(.52+.63*max(day,0.)),light);
+     float limb=pow(1.-normal.z,3.);
+     ground=mix(ground,uHaze*(.23+light*.67),.038+limb*.46+.22*air);
+     col=mix(col,ground,smoothstep(0.,.003,edge));
     }
-    float air=low*low;vec3 sky=mix(uSky*.55,uHaze*.8,clamp(1.-vUv.y,0.,1.));
-    col=mix(col,sky,air*(edge>0.?.18:.94));
-    vec2 sun=p-vec2(-uAspect*.31,.30);float r=length(sun);
-    col+=vec3(1.,.81,.59)*(exp(-r*13.)*.16+(.4+.6*uAltitude)*(1.-smoothstep(.017,.021,r))*1.7)*step(edge,0.);
-    gl_FragColor=vec4(col,1.);
+    vec3 arc=mix(uSky,vec3(.22,.56,1.),.43);
+    col+=(arc*rim*.83+vec3(.6,.9,1.)*exp(-abs(edge)*270.))*(.23+light*.89);
+    float visible=1.-smoothstep(-.008,.02,edge);
+    float glint=exp(-abs(sun.y)*310.-abs(sun.x)*6.);
+    col+=solar*(.075*exp(-r*4.)+visible*(exp(-r*18.)*1.45+glint*.92+(1.-smoothstep(.017,.021,r))*4.));
+   gl_FragColor=vec4(col,1.);
    }`});
   const background=new THREE.Mesh(this.geometry,this.background);background.frustumCulled=false;background.renderOrder=-100;this.scene.add(background);
   this.clouds=new THREE.ShaderMaterial({uniforms:this.uniforms,vertexShader:vertex,transparent:true,depthTest:false,depthWrite:false,toneMapped:false,fragmentShader:`
    varying vec2 vUv;uniform float uAspect,uAltitude,uTravel,uSeed,uDeparture;uniform vec3 uCloud;
-   ${noise}
+   uniform sampler2D uNoise;
    void main(){
     vec2 p=(vUv-.5)*vec2(uAspect,1.);
-    vec2 wind=uTravel*mix(vec2(1.1,.14),vec2(1.6,.7),uDeparture);
-    float n=terrain((p+wind)*vec2(2.2,5.)+uSeed);
-    float banks=smoothstep(.46,.76,n);
-    float borders=smoothstep(.08,.48,abs(vUv.y-.51)+abs(vUv.x-.5)*.35);
-    float altitude=1.-smoothstep(.05,.85,uAltitude);
-    float veil=banks*altitude*(.15+borders*.75);
-    gl_FragColor=vec4(uCloud*(.62+n*.3),veil);
+    float air=1.-smoothstep(.08,.67,uAltitude);
+    vec2 wind=p*vec2(.48,1.2)+vec2(-.62,.24)*uTravel+fract(uSeed*.341);
+    vec2 body=texture2D(uNoise,wind).rg;
+    float fine=texture2D(uNoise,wind*4.+body*.6).r;
+    float vapor=texture2D(uNoise,wind*vec2(2.,11.)+vec2(-uTravel,.1)).r;
+    float banks=smoothstep(.4,.72,.68*body.r+.21*fine+.11*vapor);
+    float gap=smoothstep(.08,.38,abs(p.y+.15*p.x)+abs(p.x)*.21);
+    float veil=air*banks*(.12+gap*.78);
+    vec3 lit=mix(vec3(.19,.29,.46),uCloud*1.48,smoothstep(.25,.72,fine*.6+body.r*.4));
+    gl_FragColor=vec4(lit,veil);
    }`});
   const foreground=new THREE.Mesh(this.geometry,this.clouds);foreground.frustumCulled=false;foreground.renderOrder=100;this.scene.add(foreground);
   const p=this.palette;
@@ -126,11 +143,11 @@ export class PlanetTransit {
   if(outbound){
    // Front-quarter tracking shot: the nose heads into clear space while the
    // fixed planet stays aft. Arrival retains its rear-quarter descent camera.
-   this.camera.position.set(pose.x+9-q*.8,pose.y+4+q*.6,pose.z-12+q);
-   this.look.set(pose.x,pose.y+.1,pose.z-.5);
+   this.camera.position.set(pose.x+7.5+q*2,pose.y+2.7+q*1.6,pose.z-7.6-q*3.7);
+   this.look.set(pose.x+.46,pose.y+.48,pose.z+.55);
   }else{
-   this.camera.position.set(9-q*1.8,3.8-q*.8,10-q);
-   this.look.set(pose.x*.35,pose.y*.25,-.8-q);
+   this.camera.position.set(4.4+q*3.2,3.2-q*1.4,9.5-q*5.2);
+   this.look.set(pose.x-.34,pose.y+.56,-.52-q*1.24);
   }
   this.camera.lookAt(this.look);this.camera.updateMatrixWorld();
   if(outbound){
@@ -152,5 +169,5 @@ export class PlanetTransit {
   return pose;
  }
  release(){this.scene.environment=null;this.uniforms.uSurface.value=null;this.uniforms.uHasSurface.value=0;}
- dispose(){this.release();this.geometry.dispose();this.background.dispose();this.clouds.dispose();}
+ dispose(){this.release();this.uniforms.uNoise.value.dispose();this.geometry.dispose();this.background.dispose();this.clouds.dispose();}
 }

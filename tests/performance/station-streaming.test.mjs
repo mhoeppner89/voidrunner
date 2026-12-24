@@ -5,7 +5,7 @@ import {SpaceRenderer} from '../../src/game/render.js';
 import {prepareRenderScene,configureShaderDiagnostics} from '../../src/game/renderWork.js';
 import {addStationActivity,updateStationActivity} from '../../src/game/stationActivity.js';
 import {applyIndependentPaint} from '../../src/game/independentPaints.js';
-import {stabilizeMaterialNormals} from '../../src/game/materialNormals.js';
+import {finishHull} from '../../src/game/flightArt.js';
 
 test('station film warmup uses the actual target, uploads shared textures once and restores state while awaiting',async()=>{
  const texture=new THREE.Texture(),scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera();
@@ -130,11 +130,13 @@ test('independent paint programs are shared across hulls while retaining exact h
 test('traffic warmup retains voxel fallbacks and one paint representative per material layout',()=>{
  const r=Object.create(SpaceRenderer.prototype),root=new THREE.Group(),template=new THREE.Group(),map=new THREE.Texture();
  const material=new THREE.MeshStandardMaterial({map,normalMap:map});material.name='Hull plating';const geometry=new THREE.BoxGeometry();geometry.computeTangents();template.add(new THREE.Mesh(geometry,material));
+ r.hullFlashes={uniform:{value:0}};
  r.glbShipModels=new Map([['demon',template],['lancer',template]]);r.prepareTrafficWarmup(root);
  const owned=[];root.traverse(o=>{if(o.userData.borrowedWarmupTextures)owned.push(o);});const paint=owned.filter(o=>o.name==='traffic-paint-warmup');
  assert.equal(paint.length,6,'hull variants share three paints in authored-tangent and derivative forms');assert.ok(paint.some(m=>m.geometry.attributes.tangent)&&paint.some(m=>!m.geometry.attributes.tangent));assert.ok(root.getObjectByName('voxel-hull'));assert.ok(root.getObjectByName('voxel-glow'));assert.ok(root.getObjectByName('hull-rim'));
  const live=new THREE.Group(),liveMesh=new THREE.Mesh(geometry,material);live.add(liveMesh);
- applyIndependentPaint(live,'independent-surveyor','demon');stabilizeMaterialNormals(liveMesh.material);
+ applyIndependentPaint(live,'independent-surveyor','demon');finishHull(liveMesh.material,r.hullFlashes);
+ assert.match(liveMesh.material.customProgramCacheKey(),/-stable-normal-v1:flight-hull$/);
  assert.ok(paint.some(m=>m.material.customProgramCacheKey()===liveMesh.material.customProgramCacheKey()),'warmup includes the normal-stabilized shader used by a real painted hull');
  if(liveMesh.material!==material)liveMesh.material.dispose();
  const count=root.children.length;r.prepareTrafficWarmup(root);assert.equal(root.children.length,count,'repeat preparation is bounded');
@@ -444,4 +446,44 @@ test('docking resumes forecast uploads and an urgent pilot promotes the pending 
     assert.ok(r.forecastVariants.has('torsas'));
     r.targetId=trader.id;r.queueTrafficHull(trader,'torsas',true);
     assert.equal(r.forecastVariants.has('torsas'),false);assert.deepEqual(loads,['torsas']);
+});
+
+test('room changes delay speculative atlases, and the next hull waits for the first',async t=>{
+    t.mock.timers.enable({apis:['setTimeout']});
+    const r=Object.create(SpaceRenderer.prototype),loads=[];
+    let now=0,changed=0,finish;
+    t.mock.method(performance,'now',()=>now);
+    const advance=ms=>{now+=ms;t.mock.timers.tick(ms);};
+    r.glbShipLoading=new Map();
+    r.ensureGlbShipModel=(id,background)=>{
+        assert.equal(background,true);
+        loads.push(id);
+        r.glbShipLoading.set(id,new Promise(resolve=>{finish=resolve;}));
+    };
+    r.preloadGlbShips(['lancer','torsas'],{departure:true});
+    r.preloadDockedAtlases(()=>changed);
+    advance(3700);changed=now;advance(300);
+    assert.deepEqual(loads,[]);
+    advance(1500);assert.deepEqual(loads,['lancer']);
+    changed=now;
+    assert.equal(r.forecastHeld('lancer'),true,'a room opened during the transfer');
+    assert.equal(r.forecastHeld('jackal'),false);
+    advance(3000);assert.deepEqual(loads,['lancer']);
+    assert.equal(r.forecastHeld('lancer'),false);
+    finish();await Promise.resolve();
+    changed=now;advance(250);assert.deepEqual(loads,['lancer']);
+    advance(1550);assert.deepEqual(loads,['lancer','torsas']);
+    finish();
+});
+
+test('a different departure replaces queued dock traffic',async t=>{
+    t.mock.timers.enable({apis:['setTimeout']});
+    const r=Object.create(SpaceRenderer.prototype),loads=[];
+    r.glbShipLoading=new Map();
+    r.ensureGlbShipModel=id=>loads.push(id);
+    r.preloadGlbShips(['lancer','torsas'],{departure:true});
+    r.preloadDockedAtlases();t.mock.timers.tick(4000);
+    r.preloadGlbShips([],{departure:true});
+    await Promise.resolve();t.mock.timers.tick(5000);
+    assert.deepEqual(loads,['lancer']);
 });

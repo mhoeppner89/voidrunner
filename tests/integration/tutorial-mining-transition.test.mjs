@@ -33,8 +33,14 @@ test('learned travel instructions remain silent for a minute, nudge once and res
  session.tutorialNudge=undefined;session.updateTutorialGuidance(g);save.world.time+=50;save.player.position[0]-=500;session.updateTutorialGuidance(g);save.world.time+=59;session.updateTutorialGuidance(g);assert.equal(messages(),1);save.world.time++;session.updateTutorialGuidance(g);assert.equal(messages(),2);
  session.updateTutorialGuidance({...g,key:'return-mining:drive'});save.world.time+=59;session.updateTutorialGuidance({...g,key:'return-mining:drive'});assert.equal(messages(),2);
 });
-test('automatic cruising, scanning and drone work do not produce instructional nudges',()=>{
- const {session,save,lines}=tutorialFixture('mine-shardbelt');save.player.dockedAt=undefined;for(const stage of ['cruise','recover-drones','mining','scan']){session.updateTutorialGuidance({key:`mine-shardbelt:${stage}`,speaker:'Rin',text:'No action needed'});save.world.time+=120;session.updateTutorialGuidance({key:`mine-shardbelt:${stage}`,speaker:'Rin',text:'No action needed'});}assert.ok(!lines.some(a=>a[1]==='No action needed'));
+test('Rin confirms drone deployment just once while the miners work',()=>{
+ const {session,save,lines}=tutorialFixture('mine-shardbelt');
+ save.player.dockedAt=undefined;
+ const mining={key:'mine-shardbelt:mining',speaker:'Rin Vek',text:'Wait for your miners to deliver the contract ore.'};
+ session.updateTutorialGuidance(mining);
+ save.world.time+=120;
+ session.updateTutorialGuidance(mining);
+ assert.equal(lines.filter(a=>a[1]===mining.text).length,1);
 });
 test('Rin opens the paused combat lesson four seconds after the pirate arrives',()=>{
  const {session,save,quest}=tutorialFixture('raider-standoff');save.player.dockedAt=undefined;
@@ -44,4 +50,18 @@ test('Rin opens the paused combat lesson four seconds after the pirate arrives',
  save.world.time+=3.99;session.updateTutorialCampaignRuntime();assert.equal(quest.stepId,'raider-standoff');assert.equal(briefings,0);
  save.world.time+=.01;session.updateTutorialCampaignRuntime();assert.equal(quest.stepId,'defeat-raider');assert.equal(briefings,1);assert.equal(session.ui.isModalOpen,true);assert.equal(save.wingOrder,'defensive');
  session.updateTutorialCampaignRuntime();assert.equal(briefings,1,'the lesson does not reopen');
+});
+
+test('Rin waits for Ash Moth to finish speaking and for the last subtitle to settle',()=>{
+ const {session:s,save,quest}=tutorialFixture('raider-standoff');
+ save.player.dockedAt=undefined;quest.flags.standoffStartedAt=save.world.time;
+ s.ensureTutorialCompanion=()=>{};s.ensureTutorialEnemy=()=>{};
+ const ticket={};s.ui.voice={current:ticket};s.ui.commsMessage={callsign:'Ash Moth',voice:ticket};
+ const lessons=[];s.playTutorialBriefing=id=>lessons.push(id);
+ save.world.time+=6;s.updateTutorialCampaignRuntime();
+ assert.equal(quest.stepId,'raider-standoff');
+ s.ui.voice.current=null;s.ui.commsMessage.voiceHoldUntil=performance.now()+400;
+ s.updateTutorialCampaignRuntime();assert.deepEqual(lessons,[]);
+ s.ui.commsMessage.voiceHoldUntil=0;s.updateTutorialCampaignRuntime();
+ assert.deepEqual(lessons,['combat']);
 });

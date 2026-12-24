@@ -1,7 +1,7 @@
 // The exchange occupies the freight side of Dock 8. The window, crane and
 // bonded stores are behind the counters, leaving the public aisle clear.
 import * as T from 'three';
-import {Build,Glows,Mirror,K,A,paint,contacts,smooth} from './opusHelixKit.js';
+import {Build,Glows,Mirror,finishBuild,K,A,paint,contacts,smooth} from './opusHelixKit.js';
 import {P,lettering,span,pipe,crate} from './opusHelixProps.js';
 import {Figure} from './opusHelixPeople.js';
 import {marketPeople} from './helixMotion.js';
@@ -248,7 +248,7 @@ function cargo(b,x,z,yaw,kind){
         }
     },yaw);
 }
-function staff(scene,look){
+function* staff(scene,look){
     const workers=[];
     function place(id,x,z,yaw,phase,spine){
         const clerk=id==='docker',customer=id==='crew';
@@ -299,16 +299,22 @@ function staff(scene,look){
         workers.push(f);
     }
     place('docker',-6.42,-2.46,.51,1,{slouch:.19,twist:-.08,tilt:-.05});
+    yield;
     place('crew',-4.994,-.868,-2.35,2,{slouch:.14,tilt:-.065,twist:.08});
+    yield;
     place('lane-patron',3.75,1.14,2.18,4,{slouch:.22,twist:.06});
     return workers;
 }
-export function buildMarket({scene,camera,look}){
+export function buildMarket(params){return finishBuild(buildMarketSteps(params));}
+export function* buildMarketSteps({scene,camera,look}){
     const b=new Build(170,look.lowPower ? .78 : 1);
     hall(b);
     b.ghost(()=>b.at(-126,8,0,()=>beyond(b)));
+    yield;
     freight(b);
+    yield;
     workshop(b);
+    yield;
     showroom(b);
     cargo(b,-4.9,3.8,.46,1);
     cargo(b,5.46,3.98,-.4,0);
@@ -327,6 +333,7 @@ export function buildMarket({scene,camera,look}){
         }
         for(let i=0;i<3;i++)for(const d of [-1,1])b.at(d*.28,.016,2+i*.55,()=>b.box(0,0,0,.66,.01,.12,P.bone,0),-d*.56);
     });
+    yield;
     b.mesh(look.surface,scene).name='architecture';
     const sky=new Build(12);
     sky.quad([-700,-400,-420],[700,-400,-420],[700,400,-420],[-700,400,-420],paint(0,K.sky));
@@ -346,7 +353,7 @@ export function buildMarket({scene,camera,look}){
         ...[1,5,8].flatMap(x=>[2.95,6.2].map(y=>({p:[x,y,-10.9],i:6,r:8,soft:.8}))),
         ...[-6,0,4].map(z=>({p:[9.6,3.35,z],i:6,r:8,soft:.9}))
     ];
-    look.light({min:[-15,0,-17],max:[15,12,10],cell:look.lowPower ? .76 : .59},b.solids,lights,{bounce:.42,ambient:[.014,.042]});
+    yield* look.lightSteps({min:[-15,0,-17],max:[15,12,10],cell:look.lowPower ? .76 : .59},b.solids,lights,{bounce:.42,ambient:[.014,.042]});
     const u=look.uniforms;
     u.uOpen.value=0;u.uHaze.value=.003;u.uFar.value=3.2;
     u.uFog.value.setRGB(.028,.066,.135);u.uGain.value=.68;u.uSun.value.set(-.33,.174,-1).normalize();
@@ -359,8 +366,10 @@ export function buildMarket({scene,camera,look}){
     for(const x of [1.3,4.9,8.5])glow.add(x,3.49,-10.5,2,0xffa744,.36);
     glow.mesh(look,scene);
     const crane=hoist(scene,look),rotor=impeller(scene,look);
-    const figures=staff(scene,look);
+    yield;
+    const figures=yield* staff(scene,look);
     mirror.hidden=figures.flatMap(f=>f.trifles);
+    yield;
     const crowd=new Crowd(look,scene,marketPeople());
     const shadows=contacts(scene,[
         ...crowd.shades.map(()=>[0,0,0,.37,.37,.68]),

@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wild Wild Space · Tutorial guidance</title>
+<style>
+:root{
+  color-scheme:light dark;
+  --ink:var(--foreground,light-dark(#172a38,#edf4fa));
+  --dim:var(--muted-foreground,light-dark(#506474,#acbed0));
+  --line:var(--border,light-dark(#d5dfe6,#384654));
+  --panel:var(--card,light-dark(#f7f9fb,#172330));
+  --sea:light-dark(#006c63,#62decb);
+  --gold:light-dark(#8a5400,#ffcc70);
+  --red:light-dark(#b3313a,#ff9094);
+  --r:var(--radius,12px);
+  --mono:var(--font-mono,ui-monospace,monospace)
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:14px/1.45 var(--font-sans,system-ui,sans-serif)}
+main{max-width:980px;margin:auto}
+button,input,textarea{font:inherit;color:inherit}
+button,input,textarea,summary{border:1px solid var(--line);border-radius:8px;background:transparent}
+button,summary{padding:7px 12px;cursor:pointer;font-size:13px;font-weight:600;min-height:36px}
+button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--sea);outline-offset:1px}
+button:hover,summary:hover,button[aria-pressed=true]{background:color-mix(in srgb,currentColor 10%,transparent)}
+button[aria-pressed=true]{border-color:currentColor}
+button:disabled{opacity:.55;cursor:default}
+.flex{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.between{justify-content:space-between}
+h1{font-size:19px;letter-spacing:-.4px;margin:0;font-weight:670}
+small,.small{font-size:12px;color:var(--dim)}
+#progress{height:5px;border-radius:4px;background:var(--line);display:flex;overflow:hidden;margin:12px 0}
+#progress span{background:currentColor}
+.accepted{color:var(--sea)}.edited{color:var(--gold)}.scrapped,.error{color:var(--red)}
+#filters{gap:4px}
+#filters button{padding:5px 8px;min-height:32px;font-size:12px}
+#filters button[aria-pressed=false]{border-color:transparent}
+#search{padding:6px 10px;width:175px;font-size:13px;min-width:0;flex:1}
+#list{margin:10px 0;max-height:610px;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain}
+article{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);padding:16px;margin-bottom:10px}
+article:last-child{margin-bottom:0}
+article[data-state=accepted]{border-left:3px solid var(--sea)}
+article[data-state=edited]{border-left:3px solid var(--gold)}
+article[data-state=scrapped]{border-left:3px solid var(--red)}
+.num,.lang{font:600 11px/1.4 var(--mono);letter-spacing:1px;color:var(--dim)}
+.num{font-size:12px;letter-spacing:.3px}
+.speaker{display:inline-flex;gap:5px;align-items:center;font-size:12px;font-weight:600}
+.speaker img{height:28px;width:25px;object-fit:cover;border-radius:4px;image-rendering:pixelated}
+.speaker svg{height:24px;width:24px;color:var(--sea)}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin:13px 0 16px}
+.text{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.48;font-size:15px;display:block;margin-top:3px}
+.lang{display:block}
+mark{color:var(--gold);background:transparent;font: .94em var(--mono)}
+textarea{display:block;width:100%;margin-top:5px;padding:8px;resize:vertical;min-height:105px;background:color-mix(in srgb,var(--ink) 4%,transparent)}
+.orig{margin-top:6px;font-size:12px;color:var(--dim);overflow-wrap:anywhere}
+article footer{border-top:1px solid var(--line);padding-top:11px}
+article footer button{padding:6px 14px}
+article footer .accepted,#download{background:var(--sea);color:var(--panel);border-color:transparent}
+article footer .accepted:hover,#download:hover{filter:brightness(.91)}
+#exchange{position:relative}
+summary{list-style:none}summary::-webkit-details-marker{display:none}
+#box{margin:10px 0;padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}
+#box p{margin:0 0 10px}
+#plain{max-height:130px;font:12px/1.4 var(--mono)}
+#message{font-size:13px;margin:4px 0}
+#blank{padding:38px 0;text-align:center;color:var(--dim)}
+[hidden]{display:none!important}
+@media(max-width:600px){
+  .pair{grid-template-columns:1fr;gap:12px}
+  .text{font-size:14px}
+  #search{flex-basis:100%}
+  #filters{gap:0;justify-content:space-between;width:100%}
+  #filters button{padding:4px;font-size:11px}
+  #count{font-size:12px}
+  #list{max-height:560px}
+  article footer button{padding:7px 12px}
+  .head{gap:5px}
+  h1{font-size:17px}
+}
+</style>
+</head>
+<body>
+<main>
+<header class="flex between">
+  <div class="flex"><h1>Tutorial guidance</h1><span id="count" class="small" aria-live="polite"></span></div>
+  <div class="flex"><button id="options" aria-expanded="false" aria-controls="box">Import / copy</button><button id="download">Export JSON</button></div>
+</header>
+<div id="progress" aria-hidden="true"></div>
+<div id="box" hidden>
+  <p>Export your decisions to share them or resume in another browser. Importing replaces the current review.</p>
+  <div class="flex"><button id="load">Import JSON</button><input type="file" id="file" accept=".json,application/json" hidden>
+  <button id="copy">Copy decisions</button><button id="close">Close</button></div>
+  <textarea id="plain" aria-label="Review JSON for manual copy" readonly hidden></textarea>
+</div>
+<div id="message" role="status"></div>
+<div class="flex between">
+  <nav class="flex" id="filters" aria-label="Review status"></nav>
+  <input type="search" id="search" placeholder="Find text or speaker" aria-label="Search both languages, section or speaker">
+</div>
+<section id="list" aria-label="Bilingual tutorial lines" tabindex="0"></section>
+<div class="flex between small"><span id="storage"></span><span>Each decision covers both languages.</span></div>
+</main>
+<script type="application/json" id="data">/*REVIEW_DATA*/</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const {revision,rows,portraits}=JSON.parse($('data').textContent);
+const key='wild-wild-space.guidance.'+revision;
+const names={paul:'Paul',rin:'Rin Vek',wanderer:'Wanderer'};
+const labels={all:'All',pending:'Pending',accepted:'Accepted',edited:'Edited',scrapped:'Scrapped'};
+const languages={en:'English',de:'Deutsch'};
+const cards=new Map(), filters=new Map();
+let reviews={}, filter='all';
+const node=(tag,cls='',text='')=>{
+  const el=document.createElement(tag);el.className=cls;el.textContent=text;return el;
+};
+function button(label,cls,action){
+  const btn=node('button',cls,label);btn.type='button';btn.onclick=action;return btn;
+}
+function notice(text,error=false){
+  $('message').textContent=text;$('message').className=error?'error':'';
+}
+const status=row=>reviews[row.id]?.status||'pending';
+const parts=str=>(str.match(/\{[^{}]*\}/g)||[]).sort().join(' ');
+function problem(row,text){
+  for(const [lang,name] of Object.entries(languages)){
+    const value=text[lang];
+    if(typeof value!=='string'||!value.trim())return name+' needs a line.';
+    if(parts(value)!==parts(row[lang])||/[{}]/.test(value.replace(/\{[^{}]*\}/g,'')))
+      return name+' needs the original placeholders'+(parts(row[lang])?' '+parts(row[lang]):'')+'.';
+  }
+  return '';
+}
+function validate(data){
+  if(data?.revision!==revision || !Array.isArray(data.decisions))throw Error('Choose a review exported from this version.');
+  const result={};
+  for(const record of data.decisions){
+    const row=rows.find(r=>r.id===record?.id);
+    if(!row||result[row.id]||!['accepted','edited','scrapped','pending'].includes(record.status))throw Error('Invalid review entry.');
+    const {status,en,de,draft}=record;
+    if(status==='edited'&&problem(row,record))throw Error(problem(row,record));
+    if(draft&&(typeof draft.en!=='string'||typeof draft.de!=='string'))throw Error('Invalid draft.');
+    result[row.id]={status,...(status==='edited'?{en,de}:{}),...(draft?{draft}:{})};
+  }
+  return result;
+}
+function documentData(){
+  return {project:'Wild Wild Space',revision,decisions:rows.filter(r=>reviews[r.id]).map(r=>({id:r.id,...reviews[r.id]}))};
+}
+function persist(){
+  try{
+    localStorage.setItem(key,JSON.stringify(documentData()));
+    $('storage').textContent='Saved in this browser · Export to share';
+  }catch{
+    $('storage').textContent='Session only · Export before closing';
+  }
+}
+function refresh(){
+  const totals={all:rows.length,pending:0,accepted:0,edited:0,scrapped:0};
+  const query=$('search').value.toLowerCase().trim();
+  let shown=0;
+  for(const row of rows){
+    const review=reviews[row.id],state=status(row);
+    totals[state]++;
+    const haystack=[row.en,row.de,row.section,row.id,...row.speakers.map(s=>names[s]),review?.en,review?.de].join(' ').toLowerCase();
+    const card=cards.get(row.id);
+    card.hidden=(filter!=='all'&&state!==filter)||!haystack.includes(query);
+    if(!card.hidden)shown++;
+  }
+  $('count').textContent=(rows.length-totals.pending)+' / '+rows.length+' reviewed';
+  $('progress').replaceChildren();
+  for(const [id,btn] of filters){
+    btn.textContent=labels[id]+' '+totals[id];
+    btn.setAttribute('aria-pressed',String(filter===id));
+    if(id!=='all'&&id!=='pending'){
+      const bar=node('span',id);bar.style.width=100*totals[id]/rows.length+'%';$('progress').append(bar);
+    }
+  }
+  $('blank').hidden=!!shown;
+  $('blank').textContent=filter==='pending'&&!totals.pending?'All lines reviewed. Export your decisions above.':'No matches. Try a different filter or search.';
+}
+function commit(row,next){
+  if(next)reviews[row.id]=next;else delete reviews[row.id];
+  notice('');persist();paint(row);refresh();
+}
+function speaker(id){
+  const label=node('span','speaker');
+  if(portraits[id]){
+    const img=node('img');img.src=portraits[id];img.alt='';label.append(img);
+  }else{
+    label.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 5l6 12-6-3-6 3z" fill="currentColor"/></svg>';
+  }
+  label.append(names[id]);return label;
+}
+function paint(row){
+  const card=cards.get(row.id),review=reviews[row.id],state=status(row);
+  card.dataset.state=state;
+  const text=state==='edited'?review:row;
+  const fields=node('div','pair'),actions=node('footer','flex between'),controls=node('div','flex');
+  const error=node('div','error small');error.setAttribute('role','alert');
+  const inputs={};
+  for(const [lang,label] of Object.entries(languages)){
+    const block=node(review?.draft?'label':'div');block.lang=lang;
+    block.append(node('span','lang',label.toUpperCase()));
+    if(review?.draft){
+      const input=inputs[lang]=node('textarea');input.value=review.draft[lang];input.lang=lang;
+      input.oninput=()=>{review.draft[lang]=input.value;error.textContent='';notice('');persist();};
+      block.append(input,node('div','orig',row[lang]));
+    }else{
+      const line=node('span','text');
+      for(const word of text[lang].split(/(\{[^{}]+\})/g))
+        line.append(word.startsWith('{')?node('mark','',word):word);
+      block.append(line);
+    }
+    fields.append(block);
+  }
+  if(review?.draft){
+    controls.append(button('Save edit','accepted',()=>{
+      const edit={en:inputs.en.value.trim(),de:inputs.de.value.trim()};
+      error.textContent=problem(row,edit);
+      if(!error.textContent)commit(row,edit.en===row.en&&edit.de===row.de?{status:'accepted'}:{status:'edited',...edit});
+    }),button('Cancel','',()=>{
+      const {draft,...prior}=review;
+      commit(row,state==='pending'?null:prior);
+    }));
+    actions.append(controls,node('span','small','Original shown below each field'));
+  }else{
+    if(state==='pending'){
+      controls.append(button('Accept','accepted',()=>commit(row,{status:'accepted'})));
+    }
+    controls.append(button('Edit','',()=>{
+      commit(row,{...review,status:state,draft:{en:text.en,de:text.de}});
+      card.querySelector('textarea').focus({preventScroll:true});
+    }));
+    if(state!=='scrapped')controls.append(button('Scrap','scrapped',()=>commit(row,{status:'scrapped'})));
+    if(state!=='pending')controls.append(button('Undo','',()=>commit(row,null)));
+    actions.append(controls,node('span',state==='pending'?'small':state,labels[state]));
+  }
+  card.replaceChildren(card.firstElementChild,fields,error,actions);
+}
+function init(){
+  for(const id of Object.keys(labels)){
+    const btn=button('',id,()=>{filter=id;refresh();$('list').scrollTop=0;});
+    filters.set(id,btn);$('filters').append(btn);
+  }
+  for(const [i,row] of rows.entries()){
+    const card=node('article'),header=node('div','flex between head'),people=node('div','flex');
+    const title=String(i+1).padStart(2,'0')+' / '+row.section;
+    header.append(node('span','num',title),people);
+    for(const id of row.speakers)people.append(speaker(id));
+    card.setAttribute('aria-label',title);card.append(header);cards.set(row.id,card);
+    $('list').append(card);paint(row);
+  }
+  const blank=node('div');blank.id='blank';$('list').append(blank);
+  $('search').oninput=()=>{refresh();$('list').scrollTop=0;};
+  refresh();
+}
+function exchange(open){
+  $('box').hidden=!open;$('options').setAttribute('aria-expanded',String(open));
+  $('plain').hidden=true;notice('');
+}
+$('options').onclick=()=>exchange($('box').hidden);
+$('close').onclick=()=>exchange(false);
+function exportText(){
+  const unfinished=rows.find(row=>reviews[row.id]?.draft);
+  if(unfinished){
+    filter='all';$('search').value='';refresh();
+    const card=cards.get(unfinished.id);card.scrollIntoView({block:'nearest'});
+    card.querySelector('textarea').focus();
+    notice('Save or cancel the open edit on line '+(rows.indexOf(unfinished)+1)+' before exporting.',true);
+    return;
+  }
+  return JSON.stringify(documentData(),null,2);
+}
+$('download').onclick=()=>{
+  const text=exportText();if(!text)return;
+  const a=node('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));
+  a.download='wild-wild-space-guidance.json';document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+  notice('If the download is blocked, use Import / copy to copy your decisions.');
+};
+$('copy').onclick=async()=>{
+  const text=exportText();if(!text)return;
+  try{await navigator.clipboard.writeText(text);notice('Copied. Paste your decisions into the conversation.');}
+  catch{$('plain').hidden=false;$('plain').value=text;$('plain').select();notice('Copy the selected text and paste it into the conversation.');}
+};
+$('load').onclick=()=>$('file').click();
+$('file').onchange=async()=>{
+  const file=$('file').files[0];if(!file)return;
+  try{
+    const next=validate(JSON.parse(await file.text()));
+    const conflicts=Object.keys(reviews).some(id=>JSON.stringify(next[id])!==JSON.stringify(reviews[id]));
+    if(conflicts&&!confirm('Replace your current review with the imported decisions?'))return;
+    reviews=next;persist();exchange(false);
+    for(const row of rows)paint(row);
+    filter='all';$('search').value='';refresh();$('list').scrollTop=0;notice('Review imported.');
+  }catch(e){notice('Could not import. '+e.message,true);}
+  finally{$('file').value='';}
+};
+try{
+  const stored=localStorage.getItem(key);
+  if(stored)reviews=validate(JSON.parse(stored));
+  $('storage').textContent='Autosaves in this browser · Export to share';
+}catch{$('storage').textContent='Session only · Export before closing';}
+init();
+</script>
+</body>
+</html>

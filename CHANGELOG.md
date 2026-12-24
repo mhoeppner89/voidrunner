@@ -1,3 +1,60 @@
+## 0.8.2uv — Phone and multiplayer performance
+
+- Online matches smooth out uneven arrivals from the host. A phone can send fresh steering samples without waiting for older ones to arrive. Firing, purchases and targeting stay reliable.
+- Browser matches send smaller updates when both players support them. Peers that do not negotiate compact updates keep the existing format.
+- Changing readiness in the lobby no longer cancels another pilot’s tap on an unchanged footer button.
+- On short phone screens, Pause and Fullscreen sit beside the throttle so full thrust stays reachable with the browser toolbar open.
+
+- Fixed the station directory staying open on older Safari versions.
+- Touch steering and throttle now reuse the controls’ positions during a drag and adjust after a resize.
+- Helix prepares room textures and shaders before entry and avoids redrawing an unchanged room on arrival. Takeoff and landing now target 30 fps in the hangar.
+- Large hull textures now load one ship at a time in the background and pause during room changes.
+- Flight reuses its full-size image and depth buffers when bloom starts. Battles skip unnecessary collision checks and Shardbelt route planning skips distant rock fragments.
+
+## 0.8.2uu — Flight guidance
+
+- Rin and Paul now speak the reviewed flight instructions. The ship’s notices stay on screen. Repeated targeting prompts only play once per fight.
+- Removed 21 prompts, including the steering lesson, and updated the afterburner, mining and escape pod advice in English and German.
+- Personal calls use the new side stories and include voiced replies to follow-up questions.
+
+## 0.8.2ut — Survey comms
+
+- Paul and the Wanderer handle the wreck survey after Rin leaves. The Story card shows Paul during the rescue and the return to Helix.
+
+## 0.8.2us — Spotted at the carrier
+
+- If the fleet spots you and Paul, all six warships break formation and attack. Switching the transponder off after detection won’t shake them. Escape through the wrecks or fight your way out.
+- A tow lets you retry the carrier approach without repeating Paul’s rescue. Saving in combat preserves damage and losses on both the fighters and the capital ships.
+
+## 0.8.2ur — Paul’s rescue
+
+- The mission tracks each of the nine raiders. If contact is lost, the cruiser becomes a rally point for the search. An interrupted call from Paul comes back automatically.
+- Paul explains how the pirates found him and why he knows the carrier. His new dialogue is voiced in English and German.
+
+## 0.8.2uq — Approaches and departures
+
+- Station cameras follow the ship past moving guide lights and detailed plating. Planetary flights bank through cloud layers and cross a sunlit horizon. Engine plumes follow each hull’s exhaust ports.
+- Rin waits for Ash Moth to finish his demand. Recovering his pod starts a short warning for the second Balor.
+
+## 0.8.2up — Paul’s survey flight
+
+- Paul explains how to go dark when you tell him about the survey. His English and German recordings now follow the new conversation order.
+- Watch the fleet cross the carrier opening on passive radar. Hold still for 20 seconds with your transponder off. Fire, boost or send a radar pulse and two escorts break away to investigate.
+
+## 0.8.2uo — Radar and stealth
+
+- Each hull has its own signature. Speed, transponders, gunfire and nearby ships affect when a flight appears on radar.
+- Press C, click the left stick or hold and release the radar to sweep for contacts. The pulse reveals your bearing at long range and takes ten seconds to recharge.
+- Wingmen follow your transponder and boost use. Roaming pirates can approach under cover or fly in quietly from outside sensor range.
+- Multiplayer hosts send each pilot their own radar picture and check target locks. All players need the updated multiplayer protocol.
+
+## 0.8.2un — Station performance and game updates
+
+- Check for updates beside the version number on the main menu. Restart when the new build is ready, even if its version number stayed the same.
+- Equipment always opens in Fitting. During the tutorial, the reactor and drone lessons open on the matching slot.
+- Moving between the Helix concourse, bar and market is faster. The game keeps each room ready until launch and pauses the ones you leave.
+- Helix has more natural gestures and footwork. Room reflections and landing-pad effects take less work to draw, and returning to a room reuses its lighting.
+
 ## 0.8.2um — Pilot log and station life
 
 - Helix Freeport now has a 3D concourse and bar. Watch the lift tower and cargo crews, see Atlas and Hestia traffic through the windows and tap people at the bar to talk. The rooms use the flight view’s pixel scale and outlines.

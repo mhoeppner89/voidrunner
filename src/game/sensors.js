@@ -2,88 +2,116 @@
 // All helpers are scalar-only so the per-ship AI can use them without
 // allocating vectors or temporary objects in its hot path.
 
-export const SENSOR_HORIZON = 1000;
+export const SENSOR_HORIZON = 2000;
 export const SENSOR_CONTACT_THRESHOLD = 0.16;
 export const SENSOR_TRACK_THRESHOLD = 0.52;
 export const SENSOR_IDENTIFY_THRESHOLD = 0.82;
 export const SENSOR_CLOSE_VISUAL_RANGE = 70;
 
-const BASE_SIGNATURE_BY_VARIANT = Object.freeze({
-    kestrel: 105,
-    iris: 120,
-    talon: 125,
-    scrapper: 105, demon:140, mule:235,
-    lancer: 155,
-    warden: 180,
-    prospector: 210,
-    'atlas-freighter': 260,
-    'concord-frigate': 520,
-    'concord-cruiser': 720,
-    'concord-carrier': 850,
-    'concord-battleship': 920,
+export const HULL_SIGNATURES = Object.freeze({
+    iris:600,
+    kestrel:1000, talon:1000, scrapper:1000, demon:1000, lancer:1000, warden:1000,
+    blade:1000, jackal:1000, maul:1000, reaver:1000, longshot:1000, speedster:1000,
+    legionary:1000, andromeda:1000, torsas:1000, astra:1000, lighter:1000,
+    aegir:2000, 'aegir-alpha':2000, 'aegir-beta':2000,
+    portunus:2000, 'portunus-alpha':2000, 'portunus-beta':2000,
+    ran:2000, 'ran-alpha':2000, 'ran-beta':2000,
+    theia:2000, 'theia-alpha':2000, 'theia-beta':2000,
+    dvergr:1000, 'dvergr-alpha':1000, 'dvergr-beta':1000,
+    khepri:1000, 'khepri-alpha':1000, 'khepri-beta':1000,
+    hermod:1000, 'hermod-alpha':1000, 'hermod-beta':1000,
+    daedalus:1000, 'daedalus-alpha':1000, 'daedalus-beta':1000,
+    mule:2000, prospector:2000, 'atlas-freighter':2000,
+    drover:2000, ironjaw:2000, barge:2000, siege:2000, picket:2000,
+    caravan:4000, rookery:4000, skidbladnir:4000, 'concord-frigate':4000,
+    'concord-cruiser':8000, 'concord-carrier':8000, 'concord-battleship':8000,
 });
+export const baseSignatureForVariant = variant => HULL_SIGNATURES[variant] ?? 1000;
+const clamp01 = value => Math.max(0, Math.min(1, Number.isFinite(value) ? value : 0));
+export const radarGain = stats => (stats?.radarRange || SENSOR_HORIZON) / SENSOR_HORIZON;
 
-const clamp01 = (value) => Math.max(0, Math.min(1, Number.isFinite(value) ? value : 0));
-const damp = (current, target, sharpness, dt) => target + (current - target) * Math.exp(-sharpness * Math.max(0, dt));
+// 300 heat units add one base signature. Acceleration is immediately audible.
+// Cutting power cannot shed the previous burn in a single simulation tick.
+export function stepDriveHeat(current, speedFraction, afterburning, dt) {
+    const demand = afterburning ? 450 : 150 * clamp01(speedFraction * 2 - 1);
+    return Math.max(demand, (current || 0) - 100 * Math.max(0, dt));
+}
+export function stepEmissionHeat(current,dt) {
+    // Muzzle flash fades fast, residual heat cools at the usual rate.
+    const heat=current||0, flash=Math.max(0,heat-220), elapsed=Math.max(0,dt);
+    return Math.max(0,heat-Math.min(flash,elapsed*500)-Math.max(0,elapsed-flash/500)*78);
+}
+export const addEmissionHeat = (current, amount) => Math.min(1600, Math.max(0, current || 0) + Math.max(0, amount || 0));
 
-export const baseSignatureForVariant = (variant) => BASE_SIGNATURE_BY_VARIANT[variant] ?? 150;
-
-// Drive heat follows power demand, not velocity. This is important for the
-// hybrid flight model: boost, cut thrust, and coast keeps momentum while the
-// hot drive gradually becomes quiet again.
-export function stepDriveHeat(current, throttle, afterburning, dt) {
-    const demand = clamp01(throttle);
-    const target = Math.min(430, demand * demand * 315 + (afterburning ? 185 : 0));
-    const sharpness = target > current ? 3.2 : 0.32;
-    return damp(Math.max(0, current || 0), target, sharpness, dt);
+// Kilometres against a standard receiver. Masking applies last. The receiver's
+// gain belongs to the observer, never to the ship being detected.
+export function physicalSignatureRangeValues(variant, driveHeat=0, emissionHeat=0, utility=false,
+    jumping=false, damage=0, mask=1, dark=true) {
+    const hull = baseSignatureForVariant(variant) * (dark ? .5 : 2) * (1 + driveHeat / 300);
+    const emissions = emissionHeat + (utility ? 1000 : 0) + clamp01(damage) * 300;
+    return Math.max(jumping ? 6000 : 0, hull + emissions) * mask;
+}
+export function physicalSignatureRange({variant,driveHeat,emissionHeat,utilityActive,hyperdriveActive,damagedFraction,environmentMask,dark}){
+    return physicalSignatureRangeValues(variant,driveHeat,emissionHeat,utilityActive,hyperdriveActive,damagedFraction,environmentMask,dark);
+}
+export function npcPhysicalSignatureRangeValues(variant, speed=0, maxSpeed=1, emissionHeat=0, burning=false, dark=true) {
+    const heat = stepDriveHeat(0, speed/Math.max(1,maxSpeed), burning, 0);
+    return physicalSignatureRangeValues(variant,heat,emissionHeat,false,false,0,1,dark);
+}
+export function npcPhysicalSignatureRange({variant,speed,maxSpeed,emissionHeat,burning,dark}){
+    return npcPhysicalSignatureRangeValues(variant,speed,maxSpeed,emissionHeat,burning,dark);
 }
 
-export function stepEmissionHeat(current, dt) {
-    return Math.max(0, (current || 0) - Math.max(0, dt) * 78);
+export const PULSE_COOLDOWN = 10;
+export const ECHO_SECONDS = 4;
+export const pulseReach = (signature, gain=1) => Math.min(2000, 2 * signature) * gain;
+export const interceptReach = (gain=1) => 8000 * gain;
+export const combinedRange = (sum, largest) => Math.max(largest, Math.min(8000,sum));
+export const isWing = ship => Boolean(ship.crewPilot || ship.arenaRunWingman || ship.practiceWingman || ship.tutorialCompanion && !ship.hostile);
+export const distanceSq = (a,b) => (a[0]-b[0])**2 + (a[1]-b[1])**2 + (a[2]-b[2])**2;
+
+// Snapshot only. Neither echo nor warning carries an actor ID, velocity or
+// affiliation. A listener receives a bearing, never the emitter's distance.
+export function echoAt(position, variant, now) {
+    const base=baseSignatureForVariant(variant);
+    return {position:[...position],size:base>=4000?3:base>=2000?2:1,until:now+ECHO_SECONDS};
+}
+export function bearingAt(listener, emitter, now) {
+    const d=Math.sqrt(distanceSq(listener,emitter))||1;
+    return {direction:emitter.map((v,i)=>(v-listener[i])/d),until:now+ECHO_SECONDS};
 }
 
-export function addEmissionHeat(current, amount) {
-    return Math.min(520, Math.max(0, current || 0) + Math.max(0, amount || 0));
-}
-
-export function physicalSignatureRange({
-    variant,
-    driveHeat = 0,
-    emissionHeat = 0,
-    utilityActive = false,
-    hyperdriveActive = false,
-    damagedFraction = 0,
-    environmentMask = 1,
-    horizon = SENSOR_HORIZON,
-}) {
-    return physicalSignatureRangeValues(variant, driveHeat, emissionHeat, utilityActive, hyperdriveActive, damagedFraction, environmentMask, horizon);
-}
-
-export function physicalSignatureRangeValues(
-    variant,
-    driveHeat = 0,
-    emissionHeat = 0,
-    utilityActive = false,
-    hyperdriveActive = false,
-    damagedFraction = 0,
-    environmentMask = 1,
-    horizon = SENSOR_HORIZON,
-) {
-    const machinery = Math.max(0, driveHeat) + Math.max(0, emissionHeat);
-    const utility = utilityActive ? 420 : 0;
-    const drive = hyperdriveActive ? horizon : 0;
-    const damage = clamp01(damagedFraction) * 150;
-    const raw = Math.max(drive, baseSignatureForVariant(variant) + machinery + utility + damage);
-    return Math.max(SENSOR_CLOSE_VISUAL_RANGE, Math.min(horizon, raw * Math.max(0.55, Math.min(1, environmentMask))));
-}
-
-export function npcPhysicalSignatureRange({ variant, speed = 0, maxSpeed = 1, emissionHeat = 0, burning = false, horizon = SENSOR_HORIZON }) {
-    return npcPhysicalSignatureRangeValues(variant, speed, maxSpeed, emissionHeat, burning, horizon);
-}
-
-export function npcPhysicalSignatureRangeValues(variant, speed = 0, maxSpeed = 1, emissionHeat = 0, burning = false, horizon = SENSOR_HORIZON) {
-    const speedFraction = maxSpeed > 0 ? clamp01(speed / maxSpeed) : 0;
-    return physicalSignatureRangeValues(variant, speedFraction * speedFraction * 280, (emissionHeat || 0) + (burning ? 260 : 0), false, false, 0, 1, horizon);
+// Group only clear, unresolved returns. Anchor on the first member so a chain
+// of passing ships cannot join the entire sector. Retain the previous grouping
+// across the 400–600 km boundary. Run at sensor cadence, never per draw.
+export function formationReturns(candidates, previous, gain=1) {
+    const groups=[], returns=[];
+    for(const c of candidates){
+        const prior=previous.get(c.id);
+        let group;
+        for(const g of groups){
+            const join=prior!==undefined && g.prior===prior ? 600 : 400;
+            if(distanceSq(c.position,g.anchor)<=join*join){group=g;break;}
+        }
+        if(!group){
+            group={id:c.id,prior,anchor:c.position,position:[0,0,0],count:0,sum:0,largest:0};
+            groups.push(group);
+        }
+        c.group=group.id;
+        group.count++;
+        group.sum+=c.signature;
+        group.largest=Math.max(group.largest,c.signature);
+        for(let i=0;i<3;i++)group.position[i]+=c.position[i]*c.signature;
+    }
+    previous.clear();
+    for(const c of candidates)previous.set(c.id,c.group);
+    for(const g of groups){
+        if(g.count<2 || !g.sum)continue;
+        const p=g.position;
+        for(let i=0;i<3;i++)p[i]/=g.sum;
+        returns.push({position:p,range:combinedRange(g.sum,g.largest)*gain});
+    }
+    return returns;
 }
 
 export function signatureBand(range, horizon = SENSOR_HORIZON) {
@@ -119,7 +147,7 @@ export function stepSensorAwareness(current, distance, signatureRange, occluded,
             return 1;
         const proximity = closeVisual ? 1 : clamp01(1 - distance / Math.max(1, signatureRange));
         const gain = 0.12 + proximity * proximity * 1.55;
-        next += gain * Math.max(0, dt);
+        next = Math.max(SENSOR_CONTACT_THRESHOLD, next + gain * Math.max(0, dt));
     }
     else {
         // Occlusion sheds a firing solution faster than an out-of-range signal,

@@ -503,6 +503,25 @@ export async function task(device,fn,...args){
     },fn.name,flightCheck?360000:110000);
     return device.eval(()=>deviceProbe.job.result);
 }
+// Safari can report a healthy WebGL context yet return black for every
+// draw, even outside the game. Fail before timing instead of counting those
+// frames. Run only on test pages, before loading flight or the station.
+export function checkDeviceGraphics() {
+    const canvas=document.createElement('canvas');
+    canvas.width=canvas.height=2;
+    const gl=canvas.getContext('webgl2',{depth:false,antialias:false});
+    if(!gl)throw Error('WebGL2 unavailable on the device');
+    try{
+        const pixel=new Uint8Array(4);
+        gl.clearColor(1,.5,.25,1);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel);
+        if(gl.isContextLost() || pixel[0]!==255 || Math.abs(pixel[1]-128)>1 ||
+            Math.abs(pixel[2]-64)>1 || pixel[3]!==255)
+            throw Error('Invalid WebGL clear before measurement ('+pixel.join(',')+'). Check the display and browser.');
+    }finally{gl.getExtension('WEBGL_lose_context')?.loseContext();}
+}
+
 export async function prepare(device,name,scene,url){
     if(name==='pixel')device.wake();
     await device.go(url+'?scene='+scene);
@@ -516,7 +535,7 @@ export async function prepare(device,name,scene,url){
         if(innerWidth<=innerHeight)throw Error('Portrait viewport: rotate the phone to landscape.');
         if(document.hidden)throw Error('Test page is hidden');
         return rt?.flightPrepared && document.querySelector('#loading-screen')?.classList.contains('is-hidden') &&
-            (scene!=='concourse'||(rt.ui.concourseShip?.model && rt.ui.concourseShip?.renderCount>0 &&
+            (scene!=='concourse'||(rt.ui.concourseShip?.model && (rt.ui.helixRoom?.roomKey==='concourse'||rt.ui.concourseShip.renderCount>0) &&
               !rt.ui.concourseArrivalPending && rt.ui.concourseShip.phase==='idle'));
     },scene),'scene ready');
 }
@@ -597,7 +616,7 @@ async function runDevice(name,url){
         let previousError;
         return waitFor(async()=>{
             try{const connected=await iphone(release);console.log('iPhone WebDriver connected');return connected;}
-            catch(e){if(!/device is locked|Remote Automation is turned off|timed out while connecting|Safari instance|could not establish/i.test(e.message))throw e;
+            catch(e){if(!/device is locked|Remote Automation is turned off|timed out while connecting|Safari instance|could not establish|could not connect to device/i.test(e.message))throw e;
                 if(previousError!==e.message){console.log('Waiting for Safari:',e.message);previousError=e.message;}
                 await sleep(2500);return false;}
         },'iPhone unlock',1800000);
@@ -615,14 +634,16 @@ async function runDevice(name,url){
                 ...(device.trace?{trace:(...args)=>device.trace(...args)}:{}),
                 ...(device.landscape?{landscape:()=>device.landscape()}:{}),
                 go:async next=>{
-                    try{return await device.go(next);}
+                    try{await device.go(next);}
                     catch(e){
                         if(!/invalid session|session.+(terminated|closed)|WebDriver (404|500)|no such window|disconnected/i.test(e.message))throw e;
-                        await reconnect();return device.go(next);
+                        await reconnect();await device.go(next);
                     }
+                    if(flightCheck)await device.eval(checkDeviceGraphics);
                 },
             };
-            const runPanel=flightCheck?(await import('./device-flight-check.mjs')).runFlightCheck:runCapacity;
+            const runPanel=flightCheck&&env.VISIT==='1'?(await import('./device-visit.mjs')).runVisit:
+                flightCheck?(await import('./device-flight-check.mjs')).runFlightCheck:runCapacity;
             await runPanel({device:live,name,scenes,url,prepare,stageAction,task,seed,runDir,revision,comparisonPose,reconnect});
             return;
         }

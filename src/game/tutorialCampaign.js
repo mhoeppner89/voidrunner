@@ -9,6 +9,7 @@ export const TUTORIAL_MARA_CALL_MIN_COMBAT_VALUE = 50000;
 export const TUTORIAL_MINING_CONTRACT_ID = 'tutorial-vesper-mining';
 export const TUTORIAL_MINING_QUANTITY = 6;
 export const TUTORIAL_MINING_REWARD = 3000;
+export const RESCUE_RAIDERS = Object.freeze(Array(3).fill(['scrapper','scrapper','jackal']).flat());
 export const tutorialMiningQuantity = save => save?.activeMissions?.find(m=>m.id===TUTORIAL_MINING_CONTRACT_ID)?.quantity ?? getTutorialQuest(save)?.flags?.miningQuantity ?? TUTORIAL_MINING_QUANTITY;
 // Story progress is separate from the restrictions used during guided lessons.
 const definitions = [
@@ -31,9 +32,9 @@ const definitions = [
     ['survey-graveyard',4,'The Wrecks Remember','Chart the major wrecks in Mourning Line.','Fly alone to Mourning Line. Fly within 100 km of each survey marker to chart it.','mourning-line'],
     ['rescue-paul',4,'The Wrecks Remember','Help Paul fight off the Balors.','Paul’s Freya is under attack beside the cruiser. Destroy the pirate ships.','mourning-line'],
     ['talk-paul',4,'The Wrecks Remember','Answer Paul’s transmission.','Paul wants to thank you. Open his comms message.','mourning-line'],
-    ['survey-carrier',4,'The Wrecks Remember','Chart the remaining wrecks with Paul.','Follow the survey markers to the carrier. Paul is on your wing.','mourning-line'],
+    ['survey-carrier',4,'The Wrecks Remember','Chart the remaining wrecks with Paul.','Switch off your transponder and follow the survey markers to the carrier.','mourning-line'],
     ['carrier-wait',4,'The Wrecks Remember','Stay near the carrier with Paul.','Keep close to the carrier while Paul checks the old flight deck.','mourning-line'],
-    ['hide-patrol',4,'The Wrecks Remember','Switch off your transponder and hide inside the carrier.','Open the left ship monitor, choose Flight and switch the transponder OFF. Enter the marked carrier hangar, lower thrust and do not fire.','mourning-line'],
+    ['hide-patrol',4,'The Wrecks Remember','Switch off your transponder and hide inside the carrier.','Switch off your transponder. Stop inside the marked hangar for 20 seconds. Firing, boosting or sending a radar pulse will give you away.','mourning-line'],
     ['return-helix',4,'The Wrecks Remember','Return to Helix and dock.','Switch your transponder ON, select Helix and slow down near the station.','helix'],
     ['mara-debrief',4,'The Wrecks Remember','Talk to Mara at Helix.','Mara is waiting in the bar.','helix'],
     ['earn-standing',5,'Your Own Course','Earn and equip your ship.','Trade, mine and take contracts in the starting system. Mara will call when your ship and equipment are ready. The jump gate is closed for repairs.','helix'],
@@ -47,9 +48,19 @@ const definitions = [
     ['complete',6,'The Black Box','Explore on your own terms.','Mara is decoding the black box. Rin is following the next lead. Trade, explore and take contracts across the open jump gate.','helix'],
 ];
 export const TUTORIAL_STEPS = Object.freeze(Object.fromEntries(definitions.map(([id,chapter,chapterTitle,objective,detail,destinationId])=>[id,Object.freeze({id,chapter,chapterTitle,objective,detail,destinationId})])));
+const paulSurveySteps = new Set(['rescue-paul','talk-paul','survey-carrier','carrier-wait','hide-patrol','return-helix']);
+export const isPaulSurveyStep = step => paulSurveySteps.has(step);
+// The ship gives instructions about Paul. His own calls and the mission
+// portrait belong to Paul from the distress call through the return flight.
+const shipPrompts = new Set(['talk-paul','rescue-paul','carrier-wait']);
+export function tutorialGuide(step, prompt) {
+    if (step === 'survey-graveyard') return 'Wanderer';
+    if (isPaulSurveyStep(step)) return shipPrompts.has(prompt) ? 'Wanderer' : 'Paul';
+    if (step === 'mara-debrief') return 'Mara Vek';
+    return 'Rin Vek';
+}
 export const TUTORIAL_FLIGHT_LESSONS = [
     {id:'thrust',objective:'Raise thrust and get moving.',detail:'Drag the thrust slider on the left upward.'},
-    {id:'steering',objective:'Turn the ship.',detail:'Desktop: WASD or arrow keys. Phone: use the joystick. The edge marker points to your selected target.'},
     {id:'target-monitor',objective:'Try the target monitor.',detail:'Tap the right monitor to cycle contacts. It shows your target and its distance.'},
     {id:'ship-monitor',objective:'Open your ship monitor.',detail:'Tap the left monitor to see your equipment, cargo and mission. Close it to return to flight.'},
 ];
@@ -116,8 +127,12 @@ export const skipTutorialCampaign=(save,at=save?.world?.time??0)=>{const q=getTu
 export const advanceTutorialCampaign=(save,event={})=>{
     migrateTutorialCampaign(save);const q=getTutorialQuest(save);if(!isTutorialActive(save))return {changed:false,quest:q};
     const s=q.stepId,f=q.flags,type=event.type;
-    if(type==='ship-defeated' && event.tutorialEncounter && Number.isInteger(event.tutorialIndex))
-        f[`defeated-${event.tutorialEncounter}-${event.tutorialIndex}`]=true;
+    if(type==='ship-defeated' && event.tutorialEncounter && Number.isInteger(event.tutorialIndex)){
+        const key=`defeated-${event.tutorialEncounter}-${event.tutorialIndex}`;
+        const first=!f[key];
+        f[key]=true;
+        if(first&&s==='rescue-paul'&&event.tutorialEncounter==='rescue')return {changed:true,quest:q,fromStepId:s,stepId:s};
+    }
     const next=id=>transition(save,q,id);
     const talked=(person,port)=>type==='talked'&&event.personId===person&&event.locationId===port&&(!event.topicId||event.topicId==='greeting');
     const dock=port=>type==='docked'&&event.locationId===port;
@@ -174,8 +189,13 @@ export const tutorialCampaignSummary=save=>{
     const q=getTutorialQuest(save);if(!q)return;const step=TUTORIAL_STEPS[q.stepId]??TUTORIAL_STEPS['meet-family'];
     const lesson=q.stepId==='flight-checks'?TUTORIAL_FLIGHT_LESSONS.find(l=>!q.flags['learned-'+l.id]):undefined;
     let progress;if(q.stepId==='sell-supplies')progress=`${Math.min(q.flags.suppliesSold??0,q.flags.deliveryRequired??16)}/${q.flags.deliveryRequired??16}`;if(q.stepId==='mine-shardbelt')progress=`${q.flags.oreRecovered??0}/${tutorialMiningQuantity(save)}`;
+    if(q.stepId==='rescue-paul'){
+        let defeated=0;
+        for(let i=0;i<RESCUE_RAIDERS.length;i++)if(q.flags['defeated-rescue-'+i])defeated++;
+        progress=defeated+'/'+RESCUE_RAIDERS.length;
+    }
     const pod=q.stepId==='defeat-raider' && q.flags.firstRaiderEjected && !q.flags['defeated-mining-0'];
-    return {...step,id:q.id,title:'The Family Ship',label:'FAMILY PROLOGUE',active:isTutorialActive(save),guided:isTutorialGuided(save),completed:q.completedAt!==undefined,skipped:Boolean(q.flags.skipped),stepId:q.stepId,chapterCount:TUTORIAL_CHAPTER_COUNT,objective:pod?'Collect Ash Moth’s escape pod.':lesson?.objective??(q.stepId==='mine-shardbelt'?`Mine ${tutorialMiningQuantity(save)} units of ore from the marked deposit.`:step.objective),detail:pod?'Fly into the escape pod or use your tractor beam.':lesson?.detail??step.detail,lessonId:lesson?.id,progress};
+    return {...step,id:q.id,title:'The Family Ship',label:'FAMILY PROLOGUE',active:isTutorialActive(save),guided:isTutorialGuided(save),completed:q.completedAt!==undefined,skipped:Boolean(q.flags.skipped),stepId:q.stepId,chapterCount:TUTORIAL_CHAPTER_COUNT,objective:pod?'Collect Ash Moth’s escape pod.':lesson?.objective??(q.stepId==='mine-shardbelt'?`Mine ${tutorialMiningQuantity(save)} units of ore from the marked deposit.`:step.objective),detail:pod?'Fly into the escape pod or use a tractor beam.':lesson?.detail??step.detail,lessonId:lesson?.id,progress};
 };
 export const tutorialDialogue=(save,personId)=>{
     const q=getTutorialQuest(save);if(!q||q.flags?.skipped)return;
@@ -205,7 +225,7 @@ const CARD_COPY = Object.freeze({
     "flight-checks": ["Follow Rin’s flight instructions.", ""],
     "fly-vesper": ["Fly to Vesper.", "Follow the instructions on the comms display."],
     "sell-supplies": ["Sell your Protein at Vesper.", "{ui.trade} → Protein → {ui.sellAll}."],
-    "fit-upgrade": ["Install the gifted reactor.", "{ui.equipment} → {ui.storage} → Reactor Upgrade → {ui.install}."],
+    "fit-upgrade": ["Install the gifted reactor.", "{ui.equipment} → Reactor Upgrade → {ui.install}."],
     "mining-contract": ["Talk to Rin in the bar.", ""],
     "mine-shardbelt": ["Mine 6 units of ore at the marked deposit.", "Scan the rock, then tap MINE."],
     "return-mining": ["Return to Vesper.", ""],
@@ -213,7 +233,7 @@ const CARD_COPY = Object.freeze({
     "defeat-raider": ["Defeat Ash Moth.", "Tap or click a target, or cycle the right monitor. Give Rin orders with Y or her upper-right display."],
     "land-mining": ["Land at Vesper.", "Approach slowly; landing is automatic."],
     "salvage-briefing": ["Talk to Rin in the bar.", ""],
-    "fit-pdc": ["Switch your drone bay to PDC.", "{ui.equipment} → {ui.cargo} → PDC Drone."],
+    "fit-pdc": ["Switch your drone bay to PDC.", "{ui.equipment} → {ui.droneBay} 1 → PDC Drone → {ui.install}."],
     "survey-graveyard": ["Chart the marked wrecks in Mourning Line.", "Fly within 100 km of each survey marker."],
     "rescue-paul": ["Help Paul fight off the Balors.", ""],
     "talk-paul": ["Open Paul’s comms message.", ""],
@@ -244,9 +264,15 @@ export const tutorialCardContent = save => {
         objective = campaign.objective;
         instruction = campaign.detail;
     }
-    if (campaign.stepId === 'hide-patrol' && save.player.transponder === false) {
+    if (campaign.stepId === 'survey-carrier' && save.player.transponder !== false) {
+        [objective, instruction] = ['Switch your transponder OFF.', 'Open the left ship monitor.'];
+    }
+    if (campaign.stepId === 'hide-patrol' && quest.flags.fleetAlertAt!=null) {
+        objective = 'Get clear of the fleet. Use the wrecks for cover.';
+        instruction = '';
+    } else if (campaign.stepId === 'hide-patrol' && save.player.transponder === false) {
         objective = 'Hide inside the marked carrier hangar.';
-        instruction = 'Lower thrust and hold fire.';
+        instruction = 'Hold still for 20 seconds. No weapons, boost or radar pulse.';
     }
     return {objective, instruction, progress: campaign.progress, stepId: campaign.stepId};
 };

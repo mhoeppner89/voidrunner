@@ -7,6 +7,7 @@ import { AudioManager } from './game/audio.js';
 import { TURRET_TEST_MODE, DRONE_TEST_MODE, LANDING_PREVIEW_ID, createNewSave, aimAssistMode, defaultSettings, loadGame, loadSettingsPreferences, saveGame, saveSettingsPreferences } from './game/save.js';
 import { DOCK_LOCATION_IDS, LOCATIONS, SHIPS } from './game/data.js';
 import { getLanguage, prepareLanguage, setLanguage, t } from './game/i18n.js';
+import { registerGameWorker } from './game/gameUpdates.js';
 import { GameUI } from './game/ui.js';
 import { Haptics } from './game/haptics.js';
 import { ControllerUI } from './game/controllerUi.js';
@@ -491,6 +492,8 @@ const actions = {
     openMap: destinationId => !(session?.arena?.multiplayer && multiplayer?.flightMenu()) && session?.openMap(destinationId),
     openShipMenu: () => !(session?.arena?.multiplayer && multiplayer?.flightMenu()) && session?.openShipMenu(),
     weaponCycle: () => session?.arena?.multiplayer ? (session.arena.multiplayer.pendingActions.weaponCycle = true) : session?.cycleWeapon(),
+    radarPulse: () => session?.input.touchEdges.add('radarPulse'),
+    exposure: () => session?.exposureReadout(),
     toggleTransponder: () => session?.toggleTransponder(),
     toggleTurrets: () => session?.toggleTurrets(),
     toggleMiningDrones: () => session?.toggleMiningDrones(),
@@ -643,15 +646,14 @@ const isProductionBuild = import.meta.env?.PROD ?? location.protocol !== 'file:'
 // fresh profile. Do not let a background first-install cache race those page
 // loads; ordinary development and production URLs still register normally.
 if ('serviceWorker' in navigator && !window.VoidrunnerNative && isProductionBuild && !startupProbe && !document.documentElement.dataset.testBuild) {
-    // Register the worker for offline/asset caching. A new deploy's worker
-    // takes over on the NEXT full page load (skipWaiting + clients.claim),
-    // never by force-reloading the running page — that surprise reload was
-    // dumping players straight back to the title screen mid-interaction.
-    const registerWorker = () => { void navigator.serviceWorker.register('./sw.js').catch(() => undefined); };
+    const registerWorker = () => { void registerGameWorker().catch(() => undefined); };
     // A worker replacing an earlier one means a new release finished
     // installing. Offer a restart on the title instead of reloading.
-    if (navigator.serviceWorker.controller)
-        navigator.serviceWorker.addEventListener('controllerchange', () => ui.fullscreen?.updateReady(), {once:true});
+    let controlled = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (controlled && !ui.fullscreen?.checkingUpdate) ui.fullscreen?.updateReady();
+        controlled = !!navigator.serviceWorker.controller;
+    });
     // Module evaluation can resume after the load event when booting a language pack.
     if (document.readyState === 'complete') registerWorker();
     else window.addEventListener('load', registerWorker, {once:true});

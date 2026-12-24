@@ -10,8 +10,10 @@ function finishReserve(s){
  const q=s.save.quests.find(q=>q.stepId==='defeat-raider');
  assert.ok(q);
  s.ensureTutorialEnemy();
- assert.equal(q.flags['reserve-mining'].warning.at,s.save.world.time+5);
- s.save.world.time+=5;
+ assert.equal(q.flags['reserve-mining'].warning.at,s.save.world.time+1.25);
+ s.save.world.time+=1;
+ assert.equal(s.ensureTutorialEnemy(),undefined);
+ s.save.world.time+=.25;
  const wing=s.ensureTutorialEnemy();
  assert.equal(wing.tutorialIndex,1);
  assert.equal(wing.guaranteedLootId,undefined);
@@ -77,6 +79,7 @@ test('Ash Moth ejects on a lethal hit and the second Balor waits for pod collect
  assert.ok(pod.life>0 && !quest.flags['reserve-mining']?.warning);
  save.player.position=s.pickupStore.getPos(pod.slot,s.tmpP0).toArray();
  s.updatePickups(1/60);
+ assert.equal(quest.flags['reserve-mining'].warning.at,save.world.time+1.25);
  assert.equal(save.player.credits-before,Math.round(1.2*bounty));
  finishReserve(s);
  assert.equal(quest.stepId,'land-mining');

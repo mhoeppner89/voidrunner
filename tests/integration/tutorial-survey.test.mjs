@@ -37,9 +37,9 @@ test('short jumps enforce the strict 2000 km boundary, alignment, real cover and
  s.toggleHyperdrive();assert.equal(s.autopilot,true);s.selectTarget('location','vesper');assert.equal(s.autopilot,false);assert.equal(s.hyperdriveWaypoint,undefined);assert.equal(save.player.currentTargetId,'vesper');
  save.player.currentTargetId=marker.id;s.activeInstanceId='shardbelt';assert.equal(s.tutorialLocalWaypoint(),undefined);
 });
-test('a stalled pilot who changed target is nudged to reselect the survey marker before jumping',()=>{
- const {session:s,save,marker}=surveyFlight(3000);save.player.currentTargetId='paul';assert.match(s.tutorialFlightGuidance().text,/Select the highlighted marker/);
- save.player.currentTargetId=marker.id;assert.match(s.tutorialFlightGuidance().text,/engage HYPERDRIVE/);
+test('local survey markers stay usable without repeated targeting and jump advice',()=>{
+ const {session:s,save,marker}=surveyFlight(3000);save.player.currentTargetId='paul';assert.equal(s.tutorialFlightGuidance(),undefined);
+ save.player.currentTargetId=marker.id;assert.equal(s.tutorialFlightGuidance(),undefined);assert.equal(s.tutorialLocalWaypoint().id,marker.id);
 });
 test('active survey drive follows its validated line even from an imperfect initial heading',()=>{
  const {session:s,save,marker}=surveyFlight(6000);save.player.rotation=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),.45).toArray();
@@ -71,11 +71,11 @@ test('all survey markers and their 500 km drop points are clear of actual wreck 
   previous=end;
  }
 });
-test('Paul explains the transponder immediately when the patrol arrives',()=>{
+test('Paul identifies the fleet immediately when the patrol arrives',()=>{
  const {session:s,quest,save}=tutorialFixture('carrier-wait'),shown=[];save.player.dockedAt=undefined;s.ensureTutorialHidePosition=()=>tutorialWreckPoint('concord-carrier-wreck',true);s.hostilesVisibleNear=()=>true;s.playTutorialBriefing=GameSession.prototype.playTutorialBriefing;s.ui.showStoryLine=(...args)=>shown.push(args);
  s.handleTutorialEvent('patrol-arrived');assert.equal(quest.stepId,'hide-patrol');assert.equal(shown.length,1);assert.equal(shown[0][3],'tutorial-paul-hide');
 });
-test('resuming an unread transponder lesson restores it once, then respects completion',()=>{
+test('resuming an unread patrol briefing restores it once, then respects completion',()=>{
  for(const [step,id]of [['hide-patrol','paul-hide'],['return-helix','paul-clear']]){
   const {session:s,quest,save}=tutorialFixture(step),shown=[];save.player.dockedAt=undefined;s.activeInstanceId='mourning-line';quest.flags['briefingShown-'+id]=true;
   s.ensureTutorialHidePosition=()=>tutorialWreckPoint('concord-carrier-wreck',true);s.hostilesVisibleNear=()=>true;s.playTutorialBriefing=GameSession.prototype.playTutorialBriefing;s.ui.showStoryLine=(...args)=>shown.push(args);
@@ -112,12 +112,18 @@ test('stealth score yields to actual aggression and uses the audio context trans
 test('both languages explain genuine transponder controls and station access matches the lesson',()=>{
  for(const language of ['de','en']){
   const hide=Object.values(ADVENTURE_DIALOGUES['paul-hide'].nodes).map(n=>dialogueText(n.text,language)).join(' '),clear=Object.values(ADVENTURE_DIALOGUES['paul-clear'].nodes).map(n=>dialogueText(n.text,language)).join(' ');
-  for(const line of [hide,clear]){assert.match(line,/XPDR/);assert.doesNotMatch(line,/\bB\b/);}
+  const rescue=dialogueText(ADVENTURE_DIALOGUES['paul-rescue'].nodes.transponder.text,language);
+  assert.doesNotMatch(hide,/XPDR/);
+  assert.match(ADVENTURE_DIALOGUES['paul-hide'].nodes.cover.choices[0].label[language],/Nachbrenner.*Radarimpuls|boost.*radar pulse/);
+  for(const line of [rescue,clear]){assert.match(line,/XPDR/);assert.doesNotMatch(line,/\bB\b/);}
   const controls=Object.entries(DE_CATALOG).filter(([en])=>en.includes('XPDR switch, or press B.'));
   assert.equal(controls.length,2);
   for(const [en,de] of controls){const line=language==='en'?en:de;assert.match(line,/gedrückt|hold/i);assert.match(line,/\bB\b/);}
   assert.match(hide,language==='de'?/Fregatte und zwei Korvetten/:/frigate and two corvettes/);
-  assert.match(hide,/TRANSPONDER (AN|ON)/);assert.match(clear,/TRANSPONDER (AUS|OFF)/);assert.match(clear,/Patrouillen|patrols/);assert.match(clear,/mit oder ohne|with or without/);
+  assert.match(rescue,/Einladung|einladen|invitation/);
+  assert.match(rescue,/grün|green/);
+  assert.match(ADVENTURE_DIALOGUES['paul-rescue'].nodes.route.choices[0].label[language],/gefunden|find you/);
+  assert.match(clear,/TRANSPONDER (AUS|OFF)/);assert.match(clear,/Patrouillen|patrols/);assert.match(clear,/mit oder ohne|with or without/);
  }
  const {session:s}=tutorialFixture();for(const location of Object.values(LOCATIONS).filter(l=>l.kind==='station'))assert.notEqual(s.darkDockPolicy(location.id),'deny',location.id);assert.equal(s.darkDockPolicy('helix'),'syndicate');
 });
@@ -246,4 +252,75 @@ test('cockpit flashes follow the local hit direction and respect range, reduced 
     s.arena={observer:true};
     s.cockpitFlash('blast',[5,0,10],1);
     assert.equal(seen.length,2);
+});
+
+test('Paul calls again after an interrupted rescue conversation and locks survey fix four on completion',()=>{
+ const {session:s,save,quest}=tutorialFixture('rescue-paul');
+ save.player.dockedAt=undefined;quest.flags.surveyIndex=3;
+ const shown=[];s.ui.showStoryLine=(...args)=>shown.push(args[3]);
+ s.playTutorialBriefing=GameSession.prototype.playTutorialBriefing;
+ for(let i=0;i<9;i++)quest.flags['defeated-rescue-'+i]=true;
+ s.updateTutorialCampaignRuntime();
+ assert.equal(quest.stepId,'talk-paul');
+ assert.deepEqual(shown,['tutorial-paul-rescue']);
+ s.finishTutorialBriefing('tutorial-paul-rescue',false);
+ save.world.time+=5;
+ s.updateTutorialCampaignRuntime();s.updateTutorialCampaignRuntime();
+ assert.deepEqual(shown,['tutorial-paul-rescue','tutorial-paul-rescue']);
+ s.finishTutorialBriefing('tutorial-paul-rescue',true);
+ assert.equal(quest.stepId,'survey-carrier');
+ assert.equal(save.player.currentTargetId,'tutorial-survey-3');
+ s.updateTutorialCampaignRuntime();assert.equal(shown.length,2);
+});
+
+test('rescue guidance distinguishes the jump warning, a masked survivor and leaving the graveyard',()=>{
+ const {session:s,save,quest}=tutorialFixture('rescue-paul');
+ save.player.dockedAt=undefined;
+ s.ensureTutorialEnemy();
+ const first=s.ships.filter(h=>h.tutorialEncounter==='rescue');
+ assert.equal(first.length,3);
+ for(const ship of first){
+  ship.hull=0;
+  s.handleTutorialEvent('ship-defeated',{tutorialEncounter:'rescue',tutorialIndex:ship.tutorialIndex});
+ }
+ s.updateTutorialCampaignRuntime();
+ assert.equal(s.tutorialSummary().progress,'3/9');
+ assert.equal(s.tutorialFlightGuidance().key,'rescue-paul:incoming');
+ save.world.time+=5;s.updateTutorialCampaignRuntime();
+ s.lineBlocked=()=>true;
+ assert.equal(s.tutorialFlightGuidance().key,'rescue-paul:search');
+ assert.equal(quest.stepId,'rescue-paul');
+ s.lineBlocked=()=>false;
+ assert.equal(s.tutorialFlightGuidance().key,'rescue-paul:select-raider');
+ s.activeInstanceId=undefined;
+ assert.equal(s.tutorialFlightGuidance(),undefined);
+});
+
+test('a lost last raider searches the charted cruiser without getting a lock or a free kill',()=>{
+ const {session:s,save,quest}=tutorialFixture('rescue-paul'),p=save.player;
+ const fix=tutorialWreckPoint('concord-cruiser-alpha-wreck');
+ p.dockedAt=undefined;p.position=[...fix];p.position[0]+=900;
+ quest.flags.surveyIndex=3;quest.flags['survey-position-2']=fix;
+ for(const key of ['entered-rescue','reinforced-rescue','reinforced-rescue-6'])quest.flags[key]=true;
+ for(let i=0;i<8;i++)quest.flags['defeated-rescue-'+i]=true;
+ const h=s.ensureTutorialEnemy();
+ const oldAnchor=fix.map((x,i)=>i===1?x+3200:x);
+ Object.assign(h,{position:[...oldAnchor],playerAwareness:0,playerSensorAwareness:0,entryIntelUntil:0});
+ h.task.anchor=oldAnchor;
+ s.updateTutorialCampaignRuntime();
+ assert.equal(s.tutorialSummary().progress,'8/9');
+ assert.equal(s.tutorialFieldTarget(),undefined);
+ save.world.time+=10;s.updateTutorialCampaignRuntime();
+ const search=h.search;
+ assert.deepEqual(search.anchor,fix);assert.notDeepEqual(search.anchor,p.position);
+ assert.deepEqual(h.position,oldAnchor);assert.equal(s.canTargetShip(h),false);
+ assert.equal(p.currentTargetId,'tutorial-rescue-cruiser');
+ assert.equal(s.tutorialFlightGuidance().key,'rescue-paul:regroup');
+ save.world.time++;s.updateTutorialCampaignRuntime();assert.equal(h.search,search);
+ h.position=p.position.map((x,i)=>i===2?x+100:x);h.playerSensorAwareness=1;
+ s.updateTutorialCampaignRuntime();assert.equal(s.tutorialFieldTarget(),undefined);
+ assert.equal(p.currentTargetId,undefined);assert.equal(quest.stepId,'rescue-paul');
+ let saved=0;s.persistSave=()=>saved++;
+ h.hull=0;s.handleTutorialEvent('ship-defeated',{tutorialEncounter:'rescue',tutorialIndex:8});
+ assert.equal(saved,1);s.updateTutorialCampaignRuntime();assert.equal(quest.stepId,'talk-paul');
 });

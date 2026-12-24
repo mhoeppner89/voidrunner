@@ -2,7 +2,7 @@
 // and any future code-split modules enter this cache when the app requests
 // them, instead of blocking the first service-worker install on every asset
 // in the game.
-const CACHE = 'voidrunner-v837-helix';
+const CACHE = 'voidrunner-v848-phone';
 
 // Static title imports and the first room for an offline return. Flight code
 // and optional models enter the release cache when a session requests them.
@@ -16,6 +16,7 @@ const CORE_ASSETS = [
   './assets/icons/voidrunner-512.png',
   './assets/icons/voidrunner-maskable-512.png',
   './src/game/displayMode.js',
+  './src/game/gameUpdates.js',
   './src/game/fullscreenUi.js',
   './src/game/careerFile.js',
   './src/game/storageKeys.js',
@@ -198,17 +199,39 @@ const CORE_ASSETS = [
   './vendor/meshoptimizer-0.24.0/meshopt_decoder.module.js',
 ];
 
+// Preserve canonical cache keys for offline reads. On an upgrade, fetch the
+// new code under release-specific URLs so a stale CDN entry cannot refill it.
+const releaseURL = path => {
+  const url = new URL(path, self.location.href);
+  url.searchParams.set('release', CACHE);
+  return url.href;
+};
 const cacheCoreAssets = async () => {
+  const previous = self.registration?.active;
+  const requested = new URL(self.location.href).searchParams.get('release');
+  // A later automatic update may reuse the installed script URL.
+  const manual = requested && previous?.scriptURL !== self.location.href;
+  if (manual && requested !== CACHE) throw new Error('Deployment changed during update');
+  const upgrading = previous || manual;
+  const fresh = upgrading && !(await caches.keys()).includes(CACHE);
   const cache = await caches.open(CACHE);
   // Leave connections available for title controls and the pilot's next action.
   for (let i = 0; i < CORE_ASSETS.length; i += 4) {
-    await Promise.all(CORE_ASSETS.slice(i, i + 4).map(async asset => {
-      try {
-        const response = await fetch(asset, {cache: 'no-cache', priority: 'low'});
-        if (response.ok && !(isArtAsset({url: new URL(asset, self.location.href).href}) && isHtmlResponse(response)))
-          await cache.put(asset, response);
-      } catch { /* The next online request retries a missing entry. */ }
+    const batch = await Promise.allSettled(CORE_ASSETS.slice(i, i + 4).map(async asset => {
+      const code = /\.(?:js|css)$/.test(asset);
+      const url = upgrading && code ? releaseURL(asset) : asset;
+      const response = await fetch(url, {cache: 'no-cache', priority: 'low'});
+      if (!response.ok || ((code || isArtAsset({url: new URL(asset, self.location.href).href})) && isHtmlResponse(response)))
+        throw new Error('Missing offline asset: ' + asset);
+      await cache.put(asset, response);
     }));
+    const failed = batch.find(result => result.status === 'rejected');
+    if (failed && upgrading) {
+      // Wait for all writes before removing an incomplete new cache. Leave
+      // any previously installed copy alone even if this was a retry.
+      if (fresh) await caches.delete(CACHE);
+      throw failed.reason;
+    }
   }
 };
 
@@ -292,7 +315,8 @@ const fetchAndCache = (request) => {
   foregroundTransfers++;
   wreckTransfer?.abort();
   let persistence = Promise.resolve();
-  const response = fetch(request, { cache: 'no-cache' })
+  const code = /\/(?:src|vendor)\/.*\.(?:js|css)$/.test(new URL(request.url).pathname);
+  const response = fetch(code ? releaseURL(request.url) : request, { cache: 'no-cache' })
     .then((networkResponse) => {
       const cached = cacheResponse(request, networkResponse);
       persistence = cached.persistence;
@@ -359,6 +383,8 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET' || !isSameOrigin(request))
     return;
 
+  // A manual probe must never be served from, or added to, offline storage.
+  if (request.cache === 'no-store' && new URL(request.url).pathname === self.location.pathname) return;
   saveDataRequested = request.headers?.get('Save-Data') === 'on';
   // The worker and module cache are release-versioned together.
   const pathname = new URL(request.url).pathname;

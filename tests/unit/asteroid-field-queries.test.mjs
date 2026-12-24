@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {passageDistance,rockNoise,shardbeltRaceClear} from '../../src/game/asteroidFieldLayout.js';
+import {passageDistance,rockNoise,shardbeltRaceClear,SHARDBELT_FRAGMENTS,worldToFragment,fragmentDistance,shardbeltSolidDistance} from '../../src/game/asteroidFieldLayout.js';
 import {SHARDBELT_PASSAGES,SHARD_RACE_LAYOUTS} from '../../src/game/asteroidRoutes.js';
 
 // Exhaustive references intentionally do no spatial rejection.
@@ -19,4 +19,14 @@ test('tunnel and race clearance broadphase matches exhaustive segment distances'
   assert.equal(passageDistance(x,y,z),expected,`tunnel distance at ${[x,y,z]}`);
   for(const reach of [0,40,140])assert.equal(shardbeltRaceClear([x,y,z],reach),courses.every(b=>distance(x,y,z,b)>reach+b.radius+8),`race clearance at ${[x,y,z]}, ${reach}`);
  }
+});
+
+test('Shardbelt clearance agrees with all ten exact fragment distances, including threshold ties',()=>{
+    for(let i=0;i<2400;i++){
+        const point=[i*859%4201-2100,i*983%2603-1300,i*509%4601-2300];
+        const exact=Math.min(...SHARDBELT_FRAGMENTS.map(f=>fragmentDistance(f,...worldToFragment(f,...point))));
+        assert.equal(shardbeltSolidDistance(...point),exact);
+        for(const limit of [30,exact-1e-7,exact,exact+1e-7])
+            assert.equal(shardbeltSolidDistance(...point,limit),Math.min(limit,exact));
+    }
 });

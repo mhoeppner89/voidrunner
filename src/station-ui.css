@@ -78,6 +78,9 @@
   border: 1px solid #7893a9; border-top: 2px solid var(--sx-gold); box-shadow: 0 8px 28px #000a;
 }
 #dock-screen #dock-directory:popover-open { display: grid; }
+/* Keep separate so a browser without :popover-open still parses this rule. */
+#dock-screen dialog#dock-directory[open] { display:grid; }
+#dock-screen:has(#dock-directory[open]) .dock-directory-key::after { transform: translateY(2px) rotate(225deg); }
 #dock-directory::backdrop { background: #01051152; }
 #dock-directory > strong { display: flex; align-items: center; justify-content: space-between; gap: 8px; grid-column: 1 / -1; padding: 6px 6px 12px; color: var(--sx-gold); font: 400 18px/1 var(--pixel-font); }
 #dock-directory > strong small { font: 600 12px/1.1 var(--ui-text-font); text-transform: uppercase; color: var(--sx-phosphor); text-align: right; letter-spacing: .06em; }

@@ -14,7 +14,7 @@ function fixture(t) {
     s.handleTutorialEvent = () => {};
     s.updateAssetWarmup = () => {};
     s.renderer.setTarget = () => {};
-    s.ships = ['a', 'b', 'c'].map((id, i) => ({id, name:id, position:[100 * (i + 1), 0, 0], hostile:true, hull:100}));
+    s.ships = ['a', 'b', 'c'].map((id, i) => ({id, name:id, position:[100 * (i + 1), 0, 0], hostile:true, hull:100, playerSensorAwareness:1}));
     return {s, advance(ms) {clock += ms;}, pick() {s.cycleTarget(); return s.save.player.currentTargetId;}};
 }
 

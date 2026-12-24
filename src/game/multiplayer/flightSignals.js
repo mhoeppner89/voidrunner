@@ -177,7 +177,8 @@ export class FlightSignals {
         marker.style.top=(50+100*y/(edge?scale:1)/h)+'%';
         marker.firstChild.style.transform='rotate('+(edge?Math.atan2(y,x)+Math.PI/4:Math.PI/4)+'rad)';
         const distance=Math.round(r.camera.position.distanceTo(POINT.fromArray(position)));
-        marker.lastChild.textContent=label+' · '+distance;
+        const caption=label+' · '+distance;
+        if(marker.lastChild.textContent!==caption)marker.lastChild.textContent=caption;
     }
     display(me,shown){
         const {box,session:s,mark}=this;

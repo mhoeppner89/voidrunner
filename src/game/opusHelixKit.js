@@ -227,7 +227,7 @@ export function curve(points,sub=6){
 // traced to every open cell once, which gives soft occluded light and light
 // shafts for two lookups per pixel, whatever the number of lamps. The two
 // volumes hold tungsten and starlight: xyz is the light vector, w the fill.
-export function bakeLight({min:lo,max:hi,cell},solids,lights,{bounce=.5,ambient=[.02,.05]}={}){
+function* bakeLightSteps({min:lo,max:hi,cell},solids,lights,{bounce=.5,ambient=[.02,.05]}={}){
     const nx=Math.ceil((hi[0]-lo[0])/cell),ny=Math.ceil((hi[1]-lo[1])/cell),nz=Math.ceil((hi[2]-lo[2])/cell),n=nx*ny*nz;
     const den=new Float32Array(n),p=new THREE.Vector3(),scale=new THREE.Vector3();
     for(const s of solids){
@@ -247,6 +247,7 @@ export function bakeLight({min:lo,max:hi,cell},solids,lights,{bounce=.5,ambient=
     for(let i=0;i<n;i++)den[i]=min(1,den[i]);
     const warm=new Float32Array(n*4),cool=new Float32Array(n*4),step=cell*.95;
     for(const L of lights){
+        yield;
         const [lx,ly,lz]=L.p,R=L.r,out=L.cool?cool:warm,soft=(L.soft??.25)**2;
         const x0=max(0,floor((lx-R-lo[0])/cell)),x1=min(nx-1,floor((lx+R-lo[0])/cell)),y0=max(0,floor((ly-R-lo[1])/cell)),y1=min(ny-1,floor((ly+R-lo[1])/cell)),z0=max(0,floor((lz-R-lo[2])/cell)),z1=min(nz-1,floor((lz+R-lo[2])/cell));
         for(let z=z0;z<=z1;z++)for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
@@ -277,8 +278,10 @@ export function bakeLight({min:lo,max:hi,cell},solids,lights,{bounce=.5,ambient=
             }
         return src;
     };
+    yield;
     const near=spread(den.slice(),1),wide=spread(den.slice(),3);
-    [warm,cool].forEach((vol,channel)=>{
+    for(const [channel,vol] of [warm,cool].entries()){
+        yield;
         const soft=new Float32Array(n);for(let i=0;i<n;i++)soft[i]=vol[i*4+3];
         spread(spread(soft,2),3);
         for(let i=0;i<n;i++){
@@ -295,7 +298,8 @@ export function bakeLight({min:lo,max:hi,cell},solids,lights,{bounce=.5,ambient=
             }
             if(w>.05)for(let q=0;q<4;q++)vol[i*4+q]=s[q]/w;
         }
-    });
+    }
+    yield;
     const texture=data=>{
         const half=new Uint16Array(data.length);for(let i=0;i<half.length;i++)half[i]=THREE.DataUtils.toHalfFloat(data[i]);
         const t=new THREE.Data3DTexture(half,nx,ny,nz);t.format=THREE.RGBAFormat;t.type=THREE.HalfFloatType;t.minFilter=t.magFilter=THREE.LinearFilter;t.unpackAlignment=1;t.needsUpdate=true;return t;
@@ -592,6 +596,13 @@ void main(){
     gl_FragColor=vec4(max(c*1.42,vec3(0.)),1.);
 }`;
 
+// An early click finishes the same work that was started between frames.
+export function finishBuild(steps){
+    let result;
+    do {result=steps.next();} while(!result.done);
+    return result.value;
+}
+
 export class Look {
     constructor({lowPower=false,roomLights,lightKey}={}){
         this.roomLights=roomLights;
@@ -610,10 +621,11 @@ export class Look {
         const m=new THREE.ShaderMaterial({vertexShader:VERT,fragmentShader:FRAG,defines:{STEPS:this.lowPower?4:7,...defines},uniforms:{...this.uniforms,...extra}});
         this.materials.push(m);return m;
     }
-    light(bounds,solids,lamps,options){
+    light(...args){finishBuild(this.lightSteps(...args));}
+    *lightSteps(bounds,solids,lamps,options){
         let volume=this.roomLights?.get(this.lightKey);
         if(!volume){
-            volume=bakeLight(bounds,solids,lamps,options);
+            volume=yield* bakeLightSteps(bounds,solids,lamps,options);
             this.roomLights?.set(this.lightKey,volume);
         }
         const u=this.uniforms;this.volume=volume;u.tWarm.value=volume.warm;u.tCool.value=volume.cool;u.uLo.value.copy(volume.min);

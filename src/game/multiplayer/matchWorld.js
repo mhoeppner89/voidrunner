@@ -1,3 +1,4 @@
+import {resetReceiver,stepReceivers,shotEmission} from './matchSensors.js';
 import { Drift } from './drift.js';
 import { BlackBox, extractionRoute } from './blackBox.js';
 import { Matrix4, Quaternion, Vector3 } from '../../../vendor/three.module.min.js';
@@ -166,6 +167,7 @@ export class MatchWorld {
         actor.maxShield = actor.stats.shield;
         actor.deployUntilTick = this.tick + DEPLOYMENT_TICKS;
         initPilotCombat(actor);
+        resetReceiver(actor);
         const bot = this.match.players.get(actor.id)?.bot ?? this.absent.get(actor.id)?.bot;
         if (bot) {
             this.botEnvironment ??= new MatchBotEnvironment(this);
@@ -265,8 +267,10 @@ export class MatchWorld {
             this.resolveTerrain(actor, time);
         }
         this.resolveShipContacts(actors, time);
+        stepReceivers(this,actors,actions,time,MATCH_STEP);
         const events = stepMatchCombat(this.combat, actors.filter(actor => actor.hull > 0), actions, time, MATCH_STEP);
         for (const event of events) {
+            shotEmission(this,event);
             const bot = event.type === 'hit' && this.bots.get(event.targetId)?.actor;
             if (bot && !event.killed && event.ownerId) {
                 bot.combatThreatId = event.ownerId;
@@ -458,10 +462,11 @@ export class MatchWorld {
                 id: actor.id, name: pilot.name, team: pilot.team, life: actor.life,
                 ack:this.inputs.get(actor.id)?.sequence, cm:actor.countermeasureCooldown,
                 deployTicks: Math.max(0, actor.deployUntilTick - this.tick),
+                justDeployed: this.tick - actor.deployUntilTick < 6,
                 shipId: actor.shipId, variant: actor.variant, scale: actor.scale,
                 position: [...actor.position], rotation: [...actor.rotation],
                 velocity: [...actor.velocity], angularVelocity: [...actor.angularVelocity],
-                throttle: actor.throttle, afterburning: actor.afterburning,
+                throttle: actor.throttle, afterburning: actor.afterburning, dark:actor.dark,
                 shield: actor.shield, maxShield: actor.stats.shield, hull: actor.hull, maxHull: actor.stats.hull,
                 energy: actor.energy, weaponId: actor.weaponId, group: actor.activeGroup, missiles: actor.missiles,
                 targetId: actor.targetId, lockProgress: actor.lockProgress ?? 0,

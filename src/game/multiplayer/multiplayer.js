@@ -13,7 +13,7 @@ import { MultiplayerView, matchClock } from './multiplayerView.js';
 import { MotionReader, MotionWriter } from './motion.js';
 import { internetOffer, inviteLink, newToken } from './peerSignal.js';
 import { abandonDrift, driftLoadout, driftTrade, launchDrift, loadDriftHangar, saveDriftHangar, settleDrift } from './driftHangar.js';
-export const PROTOCOL = 5;
+export const PROTOCOL = 6;
 const HOST = 'host';
 const COMMAND_ERRORS = {
     'not-enough-pilots': 'More pilots are needed to start.',
@@ -416,7 +416,7 @@ export class Multiplayer {
     }
 
     connected(id) {
-        if (!this.host) this.send(id, { type: 'hello', name: this.name, paint:this.paint, seat:this.seat });
+        if (!this.host) this.send(id, { type: 'hello', name: this.name, paint:this.paint, seat:this.seat, motionFormat:1 });
     }
 
     // Transport IDs change on reconnect. Keep match IDs stable for already
@@ -463,7 +463,8 @@ export class Multiplayer {
                         return;
                     }
                     slot[1].peer=id;
-                    this.send(slot[0],{type:'assign',id:slot[0],seat:message.seat});
+                    this.send(slot[0],{type:'assign',id:slot[0],seat:message.seat,fastInput:true});
+                    this.pilotWriters?.delete(slot[0]);
                     this.motionWriter=undefined;
                     this.authority.send({type:'handoff',id:slot[0],round:this.state.round,away:false});
                 }else this.authority.send({type:'join', id, name:message.name, paint:message.paint});
@@ -502,6 +503,8 @@ export class Multiplayer {
         } else if (message.type === 'assign') {
             this.localId = message.id;
             this.seat=message.seat;
+            // Hosts predating the input channel only listen on stream zero.
+            this.fastInput=message.fastInput===true;
             this.rejoinUntil=undefined;
             this.guestReply='';
             this.busy=undefined;
@@ -535,7 +538,7 @@ export class Multiplayer {
         if(type==='assign'){
             const seat=newToken();
             (this.seats??=new Map()).set(id,{peer:id,token:seat});
-            return this.send(id,{type,id,seat});
+            return this.send(id,{type,id,seat,fastInput:true});
         }
         if (type === 'error') {
             const text = t(COMMAND_ERRORS[message.code] ?? 'That action is unavailable.');
@@ -587,7 +590,16 @@ export class Multiplayer {
             this.flight.presentEvents(message.events);
         } else if (type === 'world') {
             const opening = !this.live && this.state.phase === 'playing';
-            if(this.link && message.snapshot.actors){
+            if(this.link && message.views){
+                const writers=this.pilotWriters??=new Map();
+                for(const view of message.views){
+                    let writer=writers.get(view.id);
+                    if(!writer)writers.set(view.id,writer=new MotionWriter());
+                    const {fresh,motion}=writer.encode(view.snapshot);
+                    if(fresh.length)this.send(view.id,{type:'bolts',round,shots:fresh});
+                    this.send(view.id,{type,round,snapshot:motion},!message.force);
+                }
+            }else if(this.link && message.snapshot.actors){
                 const {fresh,motion}=(this.motionWriter??=new MotionWriter()).encode(message.snapshot);
                 if(fresh.length)this.broadcast({type:'bolts',round,shots:fresh});
                 this.broadcast({type,round,snapshot:motion},!message.force);
@@ -659,6 +671,7 @@ export class Multiplayer {
         const { starterShipId, starterGear } = this.localPilot();
         const fit = createPilotFitting(starterShipId, starterMultiplayerFit(starterShipId, starterGear));
         fit.player.shipPaints = { [starterShipId]: matchPaint(this.localPilot().paint) };
+        this.pilotWriters=undefined;
         this.motionReader=new MotionReader();
         this.motionWriter=undefined;
         const flight = new MatchFlight(this);
@@ -736,7 +749,7 @@ export class Multiplayer {
 
     sendInput(input, reliable) {
         if (this.host) this.authority.send({type:'input', id:HOST, round:this.state.round, input});
-        else this.send(HOST, { type: 'input', round: this.state.round, input }, !reliable);
+        else this.send(HOST, { type: 'input', round: this.state.round, input }, this.fastInput && !reliable);
     }
 
     disconnected(id, reason, invite) {
