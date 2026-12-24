@@ -62,6 +62,10 @@ const SCENARIOS = {
     hyper: { seconds: 22, context: 'open', state: `(t) => ({ throttle: 0.7, speed: t > 4 && t < 14 ? 1.3 : 0.6, hyper: t > 4 && t < 14 })`, actions: `[[2, (a) => a.play('hyperSpool')], [4, (a) => a.play('hyperActive')], [14, (a) => a.play('hyperDrop')], [16, (a) => a.play('dock')]]` },
     // A live Hestia through a gate: arm, aperture sphere at 6.1 s, swell 1.2 s before the plane at 10.8 s.
     gate: { seconds: 20, context: 'open', state: `(t) => ({ throttle: 0.7, speed: 0.6, hyper: false })`, actions: `[[2, (a) => a.play('gateArm')], [8.07, (a) => a.play('gateEnter')], [11.6, (a) => a.play('gateSwell')], [12.8, (a) => a.play('gateCross')]]` },
+    ...Object.fromEntries(['bar','market','concourse'].map(dockRoom=>[dockRoom,{
+        seconds:24,docked:true,dockId:'helix',dockKind:'station',dockRoom,seed:'helix-'+dockRoom,
+        state:'() => ({})',actions:'[]',
+    }])),
     dock: { seconds: 40, docked: true, dockKind: 'station', state: `() => ({})`, actions: `[[3, (a) => a.play('ui')], [3.4, (a) => a.play('uiTab')], [5, (a) => a.play('purchase')], [7, (a) => a.play('deny')], [9, (a) => a.play('equip')], [11, (a) => a.play('confirm')], [13, (a) => a.play('uiOpen')], [14, (a) => a.play('uiClose')], [16, (a) => a.play('reward')]]` },
     planetDock: { seconds: 24, docked: true, dockKind: 'planet', state: `() => ({})`, actions: `[]` },
     planet: { seconds: 36, context: 'planet', state: `() => ({ throttle: 0.5, speed: 0.5 })`, actions: `[]` },
@@ -153,6 +157,14 @@ try {
             }
             if (scenario.effectsOnly) audio.engine?.silence();
             const flight = {}, baseline = created;
+            if (scenario.dockRoom && audio.effectsVolume) {
+                flight.dockLocation = (await import('/src/game/data.js')).LOCATIONS[scenario.dockId];
+                flight.dockRoom = scenario.dockRoom;
+                const rooms = audio.ambience.rooms;
+                rooms.enter(flight.dockLocation, flight.dockRoom);
+                await rooms.current.ready;
+                if (!rooms.current.loop) throw Error('Missing room mix ' + scenario.dockRoom);
+            }
             let next = 0, steady = 0;
             for (let frame = 0; frame < scenario.seconds * 60; frame += 1) {
                 clock = frame / 60;

@@ -1,3 +1,8 @@
+## 0.8.2uz — Life at the docks
+
+- Bar crowds, freight traffic, workshops, guild offices and landing pads now sound different across the 89 ports. Room audio fades between visits and quiets down for conversations.
+- At Helix, listen for the card game, Rin's glass, the passing freight tug, cranes and traffic beyond the windows.
+
 ## 0.8.2uy — Backroads and Out Past the Beacons
 
 - The new soundtrack brings 57 instrumentals to Wild Wild Space, including a main menu theme, acoustic rock and blues, and 14 port themes.

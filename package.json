@@ -89,7 +89,7 @@
     "audio:forge": "node tools/audio/forge.mjs",
     "audio:mix": "node tools/audio/render-mix.mjs",
     "test:browser:weapon-sound-review": "node tests/browser/weapon-sound-review.mjs",
-    "test:browser:sound": "node tests/browser/sound-design.mjs && node tests/browser/transit-audio.mjs && node tests/browser/music-review.mjs && node tests/browser/german-voices.mjs"
+    "test:browser:sound": "node tests/browser/sound-design.mjs && node tests/browser/room-audio.mjs && node tests/browser/transit-audio.mjs && node tests/browser/music-review.mjs && node tests/browser/german-voices.mjs"
   },
   "version": "0.8.2-a",
   "devDependencies": {

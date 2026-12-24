@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Wild Wild Space · Sounds of the ports</title>
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="./weapons.css">
+<style>
+main{max-width:880px}
+header{flex-wrap:wrap;gap:0 12px}
+h1,h2,.eyebrow,button{font-family:monospace}
+h2{font-size:17px;margin:20px 0 10px}
+button[aria-pressed=true]{border-color:#68ebda;color:#83fcec;background:#104044}
+#rooms,#ports,#details{display:flex;gap:8px;flex-wrap:wrap}
+#ports button{flex:1 1 152px;text-align:left}
+small{display:block;color:var(--muted)}
+#status{color:var(--gold)}
+.toolbar{top:4px}
+#details button{text-transform:capitalize}
+@media(max-height:500px){.toolbar{position:static}}
+</style>
+</head>
+<body><main>
+<header><div><span class="eyebrow">WILD WILD SPACE / AUDIO REVIEW</span><h1>Sounds of the ports</h1></div>
+<a href="/game.html" target="_blank" rel="noopener">Open game ↗</a></header>
+<p>Choose a room to listen. Keep the room selected and switch ports to compare the same space across the frontier. Music is off here so you can hear the details.</p>
+<section class="toolbar" aria-label="Listening controls">
+<button id="play" class="primary">Play Helix bar</button>
+<button id="talk" aria-pressed="false">Conversation</button>
+<label>Effects <input id="volume" type="range" min="0" max="100" value="68"></label>
+<p id="status" role="status">Ready · Helix Freeport</p>
+</section>
+<h2>Room</h2><div id="rooms"></div>
+<h2>Port</h2><div id="ports"></div>
+<h2>Individual sounds</h2>
+<p>These sounds play occasionally. Tap one to hear it now. Conversation lowers the room volume and pauses new effects. In the game, Helix also follows the action on screen.</p>
+<div id="details"></div>
+</main><script type="module" src="./rooms.js"></script></body></html>

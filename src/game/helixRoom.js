@@ -20,6 +20,7 @@ export class HelixRoom {
         configureShaderDiagnostics(this.renderer);
         this.renderer.info.autoReset=false;
         this.traffic=new HelixTraffic();
+        this.soundPoint=new T.Vector3();
         // Keep jobs and deliveries where the pilot left them until launch.
         this.rooms=new Map();
         this.pending=new Map();
@@ -414,6 +415,18 @@ export class HelixRoom {
             this.renderer.setRenderTarget(null);
             this.renderer.render(this.resolve,this.resolveCamera);
         }
+        // Trigger only on a loaded ship crossing the window, never while
+        // preparing another room behind the scenes or wrapping a flight path.
+        if(this.opus&&!this.bar&&this.traffic.lane){
+            for(const craft of this.traffic.lane.children){
+                if(!craft.children.length||craft.name==='speedster')continue;
+                const point=this.soundPoint.setFromMatrixPosition(craft.matrixWorld).project(this.camera);
+                const x=point.x, last=craft.userData.screenX;
+                if(Math.abs(x)<.1&&Math.abs(point.y)<1&&Math.abs(point.z)<1&&last*x<=0&&Math.abs(last-x)<.12)
+                    this.flyby={at:this.elapsed,pan:x>last?-.42:.42};
+                craft.userData.screenX=x;
+            }
+        }
         this.project();
     };
     unmount(){
@@ -429,6 +442,7 @@ export class HelixRoom {
         this.traffic.lane=null;
         this.backdrop=this.stage=this.camera=this.scene=this.room=this.view=this.ship=this.hull=this.contacts=this.rows=this.controls=null;
         if(this.roomKey)this.roomTimes.set(this.roomKey,this.elapsed);
+        this.flyby=undefined;
         this.roomKey=this.loading=null;
         this.elapsed=this.last=this.pan=this.aim=0;
     }

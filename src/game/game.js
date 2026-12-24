@@ -106,6 +106,7 @@ import { weaponDamage, disruptWeapons, disruptionFactor, snareDrive, driveStats,
 import {CAREER_WING_LINES,drawWingFire,drawingWing,wingTailThreat,WING_ORDER_GATE} from './wingOrders.js';
 import { combatProfile, interceptTime, tacticLegSpeed, advanceCoverSearches, releaseUnavailablePilot, flyFieldTactic, ambushShot } from './combatTactics.js';
 import * as THREE from 'three';
+import { dockSoundRoom } from './roomAudio.js';
 import { AudioManager } from './audio.js';
 import { FrameBudget, flightFrameRate } from './frameBudget.js';
 import { dealerOpen, dealerPrice, COMMODITIES, CONCORD_CAPITAL_CLASSES, DEFAULT_DOCK_LOCATION_BY_SYSTEM, DEFAULT_NAV_LOCATION_BY_SYSTEM, DOCK_LOCATION_IDS, EQUIPMENT, HYPERDRIVE_CRUISE_SPEED, HYPERDRIVE_SPOOL_SECONDS, JUMP_POINT_ACTIVATION_RADIUS, LOCATIONS, MARKET_LOCATION_IDS, SHIPS, activityLocationIdsForSystem, displaySpeed, dockLocationIdsForSystem, hyperdriveArrivalRadius, locationInstanceRadius, locationCollisionRadius, navLocationIdsForSystem, spawnClearance } from './data.js';
@@ -3291,7 +3292,10 @@ export class GameSession extends FieldCollision {
         flight.shield = stats.shield > 0 ? clamp(this.save.player.shield / stats.shield, 0, 1) || 0 : 1;
         // A gate crossing carries its own sound; only passages use the drive bed.
         flight.hyper = this.deploymentActive() || this.hyperdriveFx === 'active' || (this.hyperdriveFx === 'gate' && !this.galaxyJump?.entrySign);
-        flight.dockRoom = this.save.player.dockedAt ? this.ui?.dockTerminal : undefined;
+        flight.dockLocation = LOCATIONS[this.save.player.dockedAt];
+        flight.dockRoom = flight.dockLocation ? dockSoundRoom(this.ui) : undefined;
+        flight.dockTalking = Boolean(flight.dockLocation && this.ui?.adventure);
+        flight.dockScene = this.save.player.dockedAt === 'helix' ? this.ui?.helixRoom : undefined;
         flight.dockKind = LOCATIONS[this.save.player.dockedAt]?.kind;
         flight.dockId = this.save.player.dockedAt || undefined;
         if (flying) musicContext = this.tutorialMusicContext() ?? flightScore(this, flight, musicContext);

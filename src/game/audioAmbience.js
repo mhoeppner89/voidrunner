@@ -1,9 +1,7 @@
-// Ambience: the sound of *being somewhere*.
-//
-// Each place is a quiet continuous bed plus sparse, randomly placed detail
-// one-shots. The beds are filtered from one shared noise loop (no decoded
-// audio, no repetition); the details come from the sound bank. Nothing here
-// plays on a fixed loop, so a long stay never reveals a pattern.
+import { RoomAudio } from './roomAudio.js';
+
+// Shared air and machinery bridge room changes. For an uncached room
+// offline, keep the original dock bed and sparse sound bank details.
 //
 // Beds:     cockpit (life support, avionics hum), station hangar, planetside
 //           wind, and a low "presence" near planets, the belt and the graveyard.
@@ -23,6 +21,7 @@ const REGION_PRESENCE = { planet: 1, field: 0.7, graveyard: 0.85 };
 export class AmbienceAudio {
     constructor(manager) {
         this.manager = manager;
+        this.rooms = new RoomAudio(manager);
         const context = manager.context;
         this.detailTimes = [];
         this.sources = [];
@@ -66,18 +65,21 @@ export class AmbienceAudio {
         noise.start();
     }
 
-    update(dt, context, dockKind, room) {
+    update(dt, context, flight) {
+        const dockKind = flight?.dockKind, room = flight?.dockRoom;
         const { manager } = this, now = manager.context.currentTime;
         const docked = manager.stationMode, planetside = docked && dockKind === 'planet';
         manager.setEngineTarget(this.cockpit.gain, docked ? 0 : 1, now, 0.4);
+        const recorded = this.rooms.update(docked ? flight?.dockLocation : undefined, room, flight?.dockTalking, flight?.dockScene);
         const inBar = docked && room === 'bar';
-        manager.setEngineTarget(this.bar.gain, inBar ? 1 : 0, now, .5);
-        manager.setEngineTarget(this.station.gain, docked && !planetside ? (inBar ? .6 : 1) : 0, now, 0.5);
-        manager.setEngineTarget(this.planet.gain, planetside ? 1 : 0, now, 0.5);
+        manager.setEngineTarget(this.bar.gain, inBar && !recorded ? 1 : 0, now, .5);
+        manager.setEngineTarget(this.station.gain, docked && !planetside ? (recorded ? .24 : inBar ? .6 : 1) : 0, now, 0.5);
+        manager.setEngineTarget(this.planet.gain, planetside ? (recorded ? room === 'concourse' ? .28 : .06 : 1) : 0, now, 0.5);
         manager.setEngineTarget(this.region.gain, docked ? 0 : REGION_PRESENCE[context] ?? 0, now, 1.2);
         const place = docked ? (room === 'bar' || room === 'market' ? room : planetside ? 'planetDock' : 'station') : context;
-        const details = DETAILS[place];
-        if (place !== this.place) {
+        const details = recorded || flight?.dockTalking ? undefined : DETAILS[place];
+        if (place !== this.place || details !== this.details) {
+            this.details = details;
             this.place = place;
             this.detailTimes.length = 0;
             this.nextDetail = Infinity;
@@ -102,6 +104,7 @@ export class AmbienceAudio {
     }
 
     dispose() {
+        this.rooms.dispose();
         for (const source of this.sources) { try { source.stop(); } catch { /* already stopped */ } }
         this.sources.length = 0;
     }

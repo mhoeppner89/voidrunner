@@ -22,5 +22,5 @@ export function* roomSteps({scene,camera,room,people=[],ship=null,buildMarket,ma
     const resize=aspect=>{set.resize(aspect);};
     resize(camera.aspect||16/9);set.update(0,undefined);
     prepareRoomViews(scene,camera,set.mirror,room==='bar'?.37:room==='market'?.69:1.06);
-    return {anchors:set.anchors,display:set.display,resize,update:set.update,...(set.flight?{flight:set.flight}:{}),dispose(){set.dispose?.();set.mirror?.dispose();look.dispose();}};
+    return {anchors:set.anchors,rin:set.rin,display:set.display,resize,update:set.update,...(set.flight?{flight:set.flight}:{}),dispose(){set.dispose?.();set.mirror?.dispose();look.dispose();}};
 }

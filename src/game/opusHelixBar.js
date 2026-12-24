@@ -548,7 +548,7 @@ export function* buildBarSteps({scene,camera,people,look}){
 
     mirror.hidden=cast.flatMap(f=>f.trifles);
     const eye=new THREE.Vector3(4.05,2.45,7.5),aim=new THREE.Vector3(-1.4,1.06,-1.5);
-    return {anchors,mirror,
+    return {anchors,mirror,rin:cast.find(f=>f.id==='rin-vek'),
         resize(aspect){
             const wide=Math.max(aspect,.4),h=THREE.MathUtils.degToRad(57);
             camera.fov=THREE.MathUtils.clamp(THREE.MathUtils.radToDeg(2*Math.atan(Math.tan(h/2)/wide)),28.5,56);camera.aspect=aspect;camera.updateProjectionMatrix();

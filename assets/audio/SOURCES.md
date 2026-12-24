@@ -63,3 +63,7 @@ Everything in `fx/` is rendered by `tools/audio/forge.mjs` from the recipes in `
 The earlier synthesised interface tones (`ui-0`, `success-0`, `warning-0`, `scan-0`) were retired in 0.8.2ou in favour of the forged interface set.
 
 All recorded assets above are mono MP3 at 44.1 kHz / 128 kbps. Engine beds have an overlap crossfade at the loop boundary. The local development scripts preserve original downloads and exact processing recipes.
+
+## Dock ambience
+
+The 34 recordings in `rooms/` were created for Wild Wild Space with OpenAI Sound. Sixteen stereo environments use overlapping ends, a quarter-second handle at each end and 24 kHz MP3 delivery. Crowd mixes include quieter, offset layers of their own recordings. Eighteen mono spot effects were trimmed and levelled separately. The game places them in stereo using the room and visible action. All are requested on demand.
