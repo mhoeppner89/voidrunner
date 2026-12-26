@@ -236,6 +236,7 @@ try {
         await field(guest, 'name').fill(guestName);
         if (joinMethod === 'digits') await field(guest, 'invite').press('Enter');
         else await action(guest, 'join-code').click();
+        await action(host, 'approve').click();
     }
     await screen(guest, 'lobby').waitFor();
     await action(guest, 'toggle-ready').click();

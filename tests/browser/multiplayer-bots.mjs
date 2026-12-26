@@ -51,7 +51,7 @@ try {
         if (Audio) Audio.prototype.resume = async function () { await this.suspend(); };
     }, { publicRoom, nativeBridge, hiddenStartup });
     let roomRequests = 0;
-    page.on('request', request => { if (new URL(request.url()).pathname === '/multiplayer') roomRequests++; });
+    page.on('request', request => { if (new URL(request.url()).pathname === '/multiplayer' && request.postDataJSON()?.action !== 'list') roomRequests++; });
     const action = name => page.locator(`[data-match-action="${name}"]`);
     const setting = name => page.locator(`[data-match-setting="${name}"]`);
     const screen = name => page.locator(`#multiplayer-panel[data-screen="${name}"]:not(.is-hidden)`);
@@ -159,7 +159,7 @@ try {
     await screen('loadout').locator('[data-ui-command="multiplayer-back"]').click();
     await screen('lobby').waitFor();
     if (!publicRoom) {
-        assert.equal(roomRequests, 0, 'solo play never contacts the room service');
+        assert.equal(roomRequests, 0, 'solo play never opens or joins a room');
         assert.deepEqual(await page.evaluate(() => window.setupTraffic), [], 'solo play never asks the native network bridge');
     }
     assert.deepEqual(errors, []);

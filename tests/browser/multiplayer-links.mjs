@@ -13,7 +13,7 @@ try {
     const request = body => fetch(base + '/multiplayer', {
         method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body),
     });
-    const owner = await (await request({action:'create'})).json();
+    const owner = await (await request({action:'create',seats:3})).json();
     const roomId = owner.room;
     const visitor = await (await request({action:'join', room:roomId, offer:'VR1.test'})).json();
     const outsider = await (await request({action:'join', room:roomId, offer:'VR1.test'})).json();
@@ -41,6 +41,7 @@ try {
             window.messages = [];
             window.disconnects = [];
             window.link = new PeerLink({role,
+                onRequests:requests=>{ for(const {id} of requests) void link.decide(id,true); },
                 onMessage:(id, message) => messages.push([id,message]),
                 onClose:(id, reason) => disconnects.push([id,reason]),
             });

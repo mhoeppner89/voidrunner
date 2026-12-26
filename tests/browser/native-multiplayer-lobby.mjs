@@ -20,7 +20,10 @@ async function addPilot(name, settings, native = true) {
     page.setDefaultTimeout(20_000);
     page.on('pageerror', error => errors.push(`${name}: ${error.message}`));
     await page.route('**/multiplayer', route => {
-        browserFallbackRequests.push(route.request().url());
+        // Web guests look up nearby games on the welcome screen. Native
+        // players should never reach the browser service, even for discovery.
+        if (native || route.request().postDataJSON()?.action!=='list')
+            browserFallbackRequests.push(route.request().url());
         return route.abort();
     });
     await page.addInitScript(native => {

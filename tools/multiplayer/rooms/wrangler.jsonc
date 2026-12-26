@@ -1,0 +1,10 @@
+{
+  "name": "wild-wild-space-rooms",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-03-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "vars": { "GAME_ORIGIN": "https://mhoeppner89.github.io" },
+  "durable_objects": { "bindings": [{ "name": "ROOMS", "class_name": "Rooms" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Rooms"] }]
+}

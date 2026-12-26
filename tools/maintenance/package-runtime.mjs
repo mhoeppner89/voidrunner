@@ -184,13 +184,17 @@ async function packageRuntime(output) {
     }
     await packSoundEffects(output);
     const entries = await minifyRuntime(output);
+    const {origin} = JSON.parse(await readFile('tools/multiplayer/rooms/origin.json','utf8'));
+    if (origin && !/^https:\/\/wild-wild-space-rooms\.[a-z0-9-]+\.workers\.dev$/.test(origin))
+        throw Error('Unexpected room service origin.');
+    const rooms = origin ? `<meta name="wws-rooms" content="${origin}/multiplayer">` : '';
     for (const name of ['game.html','index.html']) {
         const path = join(output,name);
         const html = await readFile(path,'utf8');
         // Discover the actual title bundle early. A second async script
         // evaluating the same language module can race its top-level await
         // on WebKit, leaving the cockpit without a translation function.
-        await writeFile(path,html.replace(/<html\b/,'<html data-packed-models')
+        await writeFile(path,html.replace('<head>', '<head>'+rooms).replace(/<html\b/,'<html data-packed-models')
             .replace('</script>', `</script>\n    <link rel="modulepreload" href="./${entries.get('src/main.js')}" />`));
     }
     await stampLargeMedia(output);

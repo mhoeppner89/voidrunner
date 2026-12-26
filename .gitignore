@@ -71,3 +71,6 @@ obj_models/
 /authoring/references/
 *.blend1
 *.blend2
+
+# Local Cloudflare Worker state
+.wrangler/

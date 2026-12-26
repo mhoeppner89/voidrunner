@@ -1,4 +1,4 @@
-import {internetOffer} from './peerSignal.js';
+import {internetOffer,roomCodeFrom,roomTokenFromUrl} from './peerSignal.js';
 import {lossReport} from '../combatFeedback.js';
 import { paintedPortrait, paintEntry, paintView, syncPaintPreview } from './matchPaintView.js';
 import { driftShopView } from './driftShopView.js';
@@ -131,7 +131,7 @@ const output = (key, label, value) => `<label class="match-field">${literal(labe
 function roomCode(model) {
     if (!model.host || model.native || model.localOnly || !model.roomCode || model.state.players.length >= 4) return '';
     return `<div class="match-room-code"><span>${literal('Room code')}</span><b data-match-room-code>${html(model.roomCode)}</b>
-        <p>${literal('Pilots on this Wi-Fi open Multiplayer → Join and type this code.')}</p></div>`;
+        <p>${literal(model.listed ? 'Nearby pilots can request a seat. Others can enter the code under Join.' : 'Hidden from nearby pilots. Share the code with friends.')}</p></div>`;
 }
 
 function invitation(model) {
@@ -250,6 +250,12 @@ function startingLoadout(model) {
 }
 
 function joining(model) {
+    if (model.waiting) return {
+        title:t('Join multiplayer'),
+        body:`<div class="match-welcome match-join"><div class="sortie-scene" aria-hidden="true">${hullArt('lancer')}</div>
+            <div><h2>${html(model.nearbyName || model.joinCode || t('Room link'))}</h2><p>${html(model.name)}</p></div></div>`,
+        footer:back(t('Cancel request')),
+    };
     if (model.guestReply) return {
         title: t('Join multiplayer'),
         body: `<p>${literal('Send the reply code to the host to finish joining.')}</p>
@@ -259,10 +265,10 @@ function joining(model) {
     return {
         title: t('Join multiplayer'),
         body: `<div class="match-welcome match-join"><div class="sortie-scene" aria-hidden="true">${hullArt('lancer')}</div><div><label class="match-field">${literal('Pilot name')}<input data-match-field="name" maxlength="24" autocomplete="nickname" value="${html(model.name)}"></label>
-        ${model.roomToken ? `<p>${literal('Open this room while connected to the host’s Wi-Fi.')}</p>`
+        ${model.roomToken ? `<p>${literal(model.onlineRooms ? 'Connect uses Google STUN and shares your network address with the host.' : 'Open this room while connected to the host’s Wi-Fi.')}</p>`
         : model.prefilledInvite ? `<p class="internet-note">${literal('Connect uses Google STUN and shares your network address with the host.')}</p>`
         : `<label class="match-field">${literal('Room code or invite code')}<input data-match-field="invite" enterkeyhint="go" class="match-code-input" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="0000 / VR1.…" value="${html(model.joinCode)}"></label>
-        <p class="internet-note" ${internetOffer(model.joinCode)?'':'hidden'}>${literal('Connect uses Google STUN and shares your network address with the host.')}</p>
+        <p class="internet-note" ${internetOffer(model.joinCode)||model.onlineRooms && (roomCodeFrom(model.joinCode)||roomTokenFromUrl(model.joinCode))?'':'hidden'}>${literal('Connect uses Google STUN and shares your network address with the host.')}</p>
         <p class="room-note">${literal('Enter four digits or paste a room link or invite code.')}</p>`}</div></div>`,
         footer: `${back(t('Back'))}${button('join-code', t(model.roomToken ? 'Join room' : 'Connect'), { primary: true, disabled: model.busy })}`,
     };
@@ -354,6 +360,23 @@ function scores(model, ended) {
             : ended && state.hasEnoughPilots ? t('Rematch with your starting loadout.')
             : ended && !model.host ? t('Waiting for the host to return to the lobby.') : '',
     };
+}
+
+function browserRooms(model) {
+    const rooms=model.rooms;
+    const hint = rooms===undefined ? 'Looking for rooms…' : rooms===null ? 'Directory offline. Use a private invite.'
+        : 'No rooms nearby. Have a code? Choose Join.';
+    return `<strong>${literal('Nearby rooms')}</strong>${rooms?.length ? rooms.map(room =>
+        `<button data-match-action="join-nearby" data-match-id="${html(room.id)}"><bdi>${html(room.name)}</bdi>
+            <span>${4-room.seats}/4</span><b>${literal('Join')} ›</b></button>`).join('') : `<span>${literal(hint)}</span>`}`;
+}
+
+function admissions(model) {
+    return model.requests.map(({id,name})=>`<div class="match-admit">
+        <span>${literal('Join request')} · <bdi>${html(name)}</bdi></span>
+        <button class="match-button" data-match-action="decline" data-match-id="${html(id)}">${literal('Decline')}</button>
+        <button class="match-button match-primary" data-match-action="approve" data-match-id="${html(id)}">${literal('Approve')}</button>
+    </div>`).join('');
 }
 
 function nearbyRooms(model) {
@@ -458,6 +481,11 @@ export class MultiplayerView {
         });
     }
 
+    updateRooms(model) {
+        const panel=this.panel.querySelector('.match-directory');
+        if (panel) panel.innerHTML=browserRooms(model);
+    }
+
     render(model) {
         const { screen } = model;
         let view;
@@ -479,8 +507,10 @@ export class MultiplayerView {
         else if (screen === 'welcome') {
             view = {
                 title: t('Multiplayer'),
-                body: `<div class="match-welcome"><div class="sortie-scene" aria-hidden="true">${hullArt('blade')}${hullArt('talon')}</div><div><p>${literal(model.native?'Play against bots or with up to three friends on the same Wi-Fi.':'Fly against bots or invite up to three friends over Wi-Fi or the internet.')}</p>
+                body: `<div class="match-welcome"><div class="match-window"><div class="sortie-scene" aria-hidden="true">${hullArt('blade')}${hullArt('talon')}</div>
+                    ${model.discovery ? `<section class="match-directory" aria-live="polite">${browserRooms(model)}</section>` : ''}</div><div><p>${literal(model.discovery ? model.onlineRooms ? 'Nearby rooms share a public network address. Joining uses Google STUN.' : 'Choose a nearby room or host a game for up to four pilots.' : model.native?'Play against bots or with up to three friends on the same Wi-Fi.':'Fly against bots or invite up to three friends over Wi-Fi or the internet.')}</p>
                     <label class="match-field">${literal('Pilot name')}<input data-match-field="name" maxlength="24" autocomplete="nickname" value="${html(model.name)}"></label>
+                    ${model.discovery ? `<button class="match-visibility" data-match-action="visibility" aria-pressed="${model.listed}">${literal('List my room nearby')}</button>` : ''}
                     <button class="drift-entry" data-match-action="drift"><strong>${literal('The Drift')}</strong><span>${literal('Salvage raid · 1–4 pilots')} ›</span></button>
                     ${model.native ? nearbyRooms(model) : ''}</div></div>`,
                 footer: `${back(t('Back'))}${model.native ? '' : button('show-join', t('Join'))}${button('host', t('Host room'))}${button('solo-bots', t('Play vs bots'), { primary: true })}`,
@@ -500,6 +530,8 @@ export class MultiplayerView {
             title: t('Room disconnected'), body: '', footer: back(t('Back to title')),
         };
         else return this.hide();
+        if (screen==='lobby' && model.requests?.length && !model.paintBay)
+            view.body=`<aside class="match-requests" aria-live="polite">${admissions(model)}</aside>`+view.body;
         if (screen==='reconnect') {
             view.title=t('Rejoin flight');
             view.body=`<aside class="match-rejoin"><b data-rejoin-clock></b> ${model.guestReply?'':literal(model.native?'Find your room on the same Wi-Fi.':model.rejoinRoom?'Reconnect here to keep your pilot.':'Paste a fresh invite here to keep your pilot.')}</aside>`+view.body;

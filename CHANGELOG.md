@@ -1,3 +1,8 @@
+## 0.8.2vc — Nearby rooms
+
+- Browser hosts can list a room for nearby players or keep it private. Guests can also use the four-digit code or room link. Hosts approve requests before browsers exchange connection details.
+- The local helper includes discovery. The GitHub Pages build connects to the Cloudflare room service. Flight stays on direct WebRTC connections.
+
 ## 0.8.2vb — On the horizon
 
 - Stations, the Shattered Crown and the Mourning Line keep their shapes at a distance. Hyperdrive and gates prepare the destination while you travel.

@@ -3072,3 +3072,32 @@
 #dock-screen .bar-scene.helix-live [data-person-id].helix-below::before { top:3px; bottom:auto; }
 #dock-screen .bar-scene.helix-live [data-person-id].helix-below::after { top:6px; bottom:auto; }
 #dock-screen .bar-scene.helix-live [data-person-id]::before { left:calc(50% + var(--contact-offset,0px)); }
+
+/* The approach window doubles as the local room board. */
+.match-window { position:relative; min-width:0; display:grid; }
+.match-window .sortie-scene, .match-directory { grid-area:1 / 1; }
+.match-directory {
+  align-self:end; position:relative; display:grid; gap:4px; padding:24px 14px 14px;
+  max-height:190px; overflow:auto; min-width:0; background:linear-gradient(transparent,#030c1bf5 25px);
+  color:#c6d9e8; font:500 16px/1.2 var(--ui-text-font);
+}
+.match-directory strong { color:var(--sx-phosphor); text-transform:uppercase; font:400 14px var(--pixel-font); }
+.match-directory button, .match-admit {
+  display:flex; align-items:center; gap:12px; min-height:44px; padding:5px 10px;
+  background:#0a1e35; border:1px solid #335478; border-left:3px solid var(--sx-phosphor);
+  font:600 17px var(--ui-text-font); color:#c6d9e8; min-width:0;
+}
+.match-directory button { cursor:pointer; }
+.match-directory button:is(:hover,:focus-visible) { background:#173857; }
+.match-directory bdi, .match-admit > span { flex:1; text-align:left; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; color:#fff; }
+.match-directory b { color:var(--sx-gold); text-transform:uppercase; }
+.match-visibility { display:flex; align-items:center; gap:9px; color:#cfdfec; background:none; border:0; min-height:40px; padding:0; font:500 16px var(--ui-text-font); cursor:pointer; }
+.match-visibility::before { content:""; width:12px; height:12px; border:1px solid #6187a9; box-shadow:inset 0 0 0 2px #071527; }
+.match-visibility[aria-pressed=true]::before { background:var(--sx-phosphor); }
+.match-requests { position:sticky; top:0; z-index:3; max-height:124px; overflow:auto; margin-bottom:8px; }
+.match-admit { border-left-color:var(--sx-gold); background:#10243e; }
+@media (max-height:500px) {
+  .match-visibility { min-height:34px; }
+  .match-directory { padding:18px 9px 9px; max-height:145px; }
+  .match-directory button { min-height:40px; }
+}

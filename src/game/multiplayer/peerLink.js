@@ -1,4 +1,4 @@
-import {newToken, packSignal, unpackSignal, roomRequest, roomCodeFrom, roomTokenFromUrl, TOKEN_PATTERN} from './peerSignal.js';
+import {roomEndpoint, onlineRooms, newToken, packSignal, unpackSignal, roomRequest, roomCodeFrom, roomTokenFromUrl, TOKEN_PATTERN} from './peerSignal.js';
 import {sendPacket, receivePacket, encodeMotion, expandMotion} from './peerPacket.js';
 export {roomCodeFrom, roomTokenFromUrl} from './peerSignal.js';
 
@@ -35,16 +35,18 @@ async function collectIce(pc, type) {
 
 export class PeerLink {
     constructor({role, onOpen = () => {}, onMessage = () => {}, onClose = () => {},
-        onError = () => {}, rtcConfig = {iceServers:[]}, endpoint = './multiplayer',
+        onError = () => {}, onRequests = () => {}, canResume = () => false,
+        rtcConfig = {iceServers:[]}, endpoint = roomEndpoint ?? './multiplayer',
         pageUrl = globalThis.location?.href} = {}) {
         if (role !== 'host' && role !== 'guest') throw Error('Choose host or guest.');
         if (typeof RTCPeerConnection !== 'function') throw Error('WebRTC is unavailable in this browser. Try opening the game over HTTPS.');
-        Object.assign(this, {role, onOpen, onMessage, onClose, onError, rtcConfig, pageUrl});
+        Object.assign(this, {role, onOpen, onMessage, onClose, onError, onRequests, canResume, rtcConfig, pageUrl});
         this.endpoint = new URL(endpoint, pageUrl);
-        if (this.endpoint.origin !== new URL(pageUrl).origin) throw Error('The room service must be on the game site.');
+        if (endpoint !== roomEndpoint && this.endpoint.origin !== new URL(pageUrl).origin) throw Error('The room service must be on the game site.');
         this.peers = new Map();
         this.life = new AbortController();
         this.room = null;
+        this.listing = {seats:3, listed:true};
     }
 
     get peerIds() {
@@ -61,8 +63,7 @@ export class PeerLink {
         if (this.peers.has(id)) throw Error('This connection already exists.');
         if (this.peers.size >= (this.role === 'host' ? MAX_GUESTS : 1))
             throw Error(this.role === 'host' ? 'All three guest seats are reserved.' : 'Leave the current connection before joining another.');
-        // Explicit internet invitations only. LAN, native and room-service
-        // sessions do not contact a public STUN server.
+        // Local helper and native sessions stay on the LAN.
         const config = internet ? {...this.rtcConfig, iceServers:[{urls:'stun:stun.l.google.com:19302'}]} : this.rtcConfig;
         const pc = new RTCPeerConnection(config);
         // Both sides create stream 0. Either can make the offer and no in-band
@@ -168,10 +169,27 @@ export class PeerLink {
     // The four-digit code guests type; empty until the room service answers.
     get roomCode() { return this.room?.code ?? ''; }
 
-    async openRoom() {
+    approvedName(id) { return this.peers.get(id)?.approvedName; }
+
+    setListing(seats, listed, away) {
+        if (seats===this.listing.seats && listed===this.listing.listed && away===this.away) return;
+        this.listing = {seats,listed};
+        this.away = away;
+        this.wake?.();
+    }
+
+    async decide(id, allow) {
+        this.requireRole('host');
+        if (!this.room) throw Error('This room has expired or closed.');
+        const {room,key}=this.room;
+        await this.request({action:allow?'approve':'decline',room,key,id});
+        this.wake?.();
+    }
+
+    async openRoom(name) {
         this.requireRole('host');
         if (!this.room) {
-            this.roomOpening ??= this.request({action:'create'}).then(room => {
+            this.roomOpening ??= this.request({action:'create',name,...this.listing}).then(room => {
                 this.requireRole('host');
                 this.room = room;
                 void this.pollHost(room);
@@ -189,13 +207,31 @@ export class PeerLink {
         let failures = 0;
         while (!this.life.signal.aborted && this.room === room) {
             try {
-                const {offers} = await this.request({...auth, action:'poll'});
+                const listing = this.listing;
+                const {requests, offers} = await this.request({...auth,action:'poll',...listing});
+                if (this.room !== room) return;
+                const waiting = [];
+                for (const {id,name,resume} of requests) {
+                    if (resume) {
+                        const allow=this.canResume(resume);
+                        if (allow!==undefined) await this.decide(id,allow);
+                    } else if (this.listing.seats) waiting.push({id,name});
+                }
+                this.onRequests(waiting);
                 const pending = new Set(offers.map(o => o.id));
                 for (const id of results.keys()) if (!pending.has(id)) results.delete(id);
-                for (const {id, offer} of offers) {
+                for (const {id, offer, name} of offers) {
                     if (!results.has(id)) {
                         try {
-                            const answer = await this.makeAnswer(id, await unpackSignal(offer, 'offer'));
+                            const answer = await this.makeAnswer(id, await unpackSignal(offer, 'offer'), onlineRooms);
+                            const peer = this.peers.get(id);
+                            if (peer) {
+                                peer.approvedName = name;
+                                // A guest can leave after receiving approval. Release
+                                // an unanswered seat well before a manual invite expires.
+                                clearTimeout(peer.deadline);
+                                peer.deadline=setTimeout(()=>this.disconnect(id,'Guest connection has closed.'),30000);
+                            }
                             results.set(id, {answer});
                         } catch (error) { results.set(id, {error:error.message}); }
                     }
@@ -206,35 +242,45 @@ export class PeerLink {
                     }
                 }
                 failures = 0;
+                if (this.listing !== listing) continue;
             } catch (error) {
                 if (this.life.signal.aborted || this.room !== room) return;
                 if (error.status === 410 || error.status === 403) {
                     this.room = null;
+                    this.onRequests([]);
                     this.onError(error);
                     return;
                 }
                 if (++failures === 3) this.onError(error);
             }
-            await sleep(failures ? 2000 : POLL_MS);
+            // Keep the code alive during play. Wake immediately for a lost seat.
+            if (this.life.signal.aborted) return;
+            const delay = failures ? 2500 : this.listing.seats || this.away ? 1400 : 12000;
+            await new Promise(resolve => {
+                const timer = setTimeout(resolve, delay);
+                this.wake = () => { clearTimeout(timer); resolve(); };
+            });
+            this.wake = undefined;
         }
     }
 
-    async joinRoom(value) {
+    async joinRoom(value, name, resume, onApproved = () => {}) {
         this.requireRole('guest');
         const code = roomCodeFrom(value);
         const room = code ? null : TOKEN_PATTERN.test(value) ? value : roomTokenFromUrl(value);
         if (!room && !code) throw Error('This room link is incomplete.');
-        const signalId = newToken();
-        const offer = await this.makeOffer('host', signalId);
-        const peer = this.peers.get('host');
-        let auth;
+        const joined = await this.request({action:'join', code, room, name, resume});
+        const auth = {room:joined.room, id:joined.id, key:joined.key};
         try {
-            const joined = await this.request(code ? {action:'join', code, offer} : {action:'join', room, offer});
-            auth = {room:joined.room ?? room, id:joined.id, key:joined.key};
-            const deadline = Date.now() + 45_000;
-            while (Date.now() < deadline && this.peers.get('host') === peer) {
+            const deadline = Date.now() + 55000;
+            while (Date.now() < deadline && !this.life.signal.aborted) {
                 const result = await this.request({...auth, action:'read'});
                 if (result.error) throw Error(result.error);
+                if (result.approved) {
+                    onApproved();
+                    const offer = await this.makeOffer('host', newToken(), onlineRooms);
+                    await this.request({...auth,action:'offer',offer});
+                }
                 if (result.answer) {
                     await this.applyAnswer('host', await unpackSignal(result.answer, 'answer'));
                     return;
@@ -243,10 +289,10 @@ export class PeerLink {
             }
             throw Error('The host did not answer. Ask them to reopen the lobby.');
         } catch (error) {
-            if (this.peers.get('host') === peer) this.disconnect('host', error.message);
+            this.disconnect('host', error.message);
             throw error;
         } finally {
-            if (auth) void roomRequest(this.endpoint, {...auth, action:'finish'}).catch(() => {});
+            void roomRequest(this.endpoint, {...auth, action:'finish'}).catch(() => {});
         }
     }
 
@@ -297,6 +343,7 @@ export class PeerLink {
     close() {
         if (this.life.signal.aborted) return;
         this.life.abort();
+        this.wake?.();
         if (this.room) {
             const {room, key} = this.room;
             this.room = null;

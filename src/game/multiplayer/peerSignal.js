@@ -49,6 +49,11 @@ export function roomTokenFromUrl(value = globalThis.location?.href) {
     } catch { return null; }
 }
 
+// The build (or LAN helper) chooses the service. Never take an endpoint
+// from a pasted room link, the fragment or the query string.
+export const roomEndpoint = globalThis.document?.querySelector('meta[name="wws-rooms"]')?.content;
+export const onlineRooms = !!roomEndpoint && new URL(roomEndpoint,location.href).origin !== location.origin;
+
 export async function roomRequest(endpoint, body, signal) {
     const controller = new AbortController();
     const cancel = () => controller.abort();

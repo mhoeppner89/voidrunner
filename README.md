@@ -1,6 +1,6 @@
 # Wild Wild Space
 
-A browser spaceflight game with career missions, equipment loot, Arena Run and spectator battles. The current release is **0.8.2vb**.
+A browser spaceflight game with career missions, equipment loot, Arena Run and spectator battles. The current release is **0.8.2vc**.
 
 Select **Check for updates** beside the version number on the main menu. When the download finishes, choose **Restart** to load the new build. Saved careers and settings stay on the device.
 
@@ -228,11 +228,13 @@ The raid report lists cargo, its value, the ship and any fitted upgrades you kep
 
 ### Multiplayer
 
-**Private internet games between browsers.** Open the published game and choose **Multiplayer → Host room → Invite over the internet → Create private link**. Send the link privately to one friend. They open it, choose **Connect** and send back the reply code. Paste that code in the original lobby and choose **Connect pilot** within five minutes. Repeat for each friend.
+**Nearby rooms in a browser.** With the local helper or a configured Pages build, open **Multiplayer** on every device. On the Mac, enter a pilot name, leave **List my room nearby** on and choose **Host room**. Keep the host tab visible. On each phone, tap the host’s room. Choose **Approve** or **Decline** on the Mac. The host can turn listing off before creating a room and share its four-digit code, link or QR instead. Enter a code under **Join**. The host still approves each guest.
 
-For a Mac and two phones on the same Wi-Fi, the Mac can host from [GitHub Pages](https://mhoeppner89.github.io/voidrunner/). Keep the host tab visible. Create a separate private link for each phone and accept each reply on the Mac. The phones need no app or local helper. Each browser loads its own arena assets. The Mac runs the match and sends each pilot the contacts their sensors can see.
+On [GitHub Pages](https://mhoeppner89.github.io/voidrunner/), discovery compares the public IPv4 address or IPv6 /64 seen by the room service. A shared connection can show people outside your Wi-Fi. A VPN, mixed IPv4 and IPv6, or a privacy relay can hide friends. Approve only pilots you expect. Use the four-digit code when a room is missing. The Pages service requires [one-time setup](tools/multiplayer/rooms/README.md). If no directory is configured, use private invitations or the local helper below.
 
-Both browsers use Google STUN for these invitations and share network addresses to make a direct WebRTC connection. The game has no relay server. Some networks block direct connections. A link pointing to localhost or a private LAN address only works where that address is reachable.
+**Private invitations without a directory.** Choose **Multiplayer → Host room → Invite over the internet → Create private link**. Send the link privately to one friend. They open it, choose **Connect** and send back the reply code. Paste that code in the original lobby and choose **Connect pilot** within five minutes. Repeat for each friend.
+
+Online rooms and internet invitations use Google STUN and exchange network addresses to make a direct WebRTC connection. Some networks block direct play. The Mac runs the match. Each phone loads the game assets independently. The directory handles connection setup and never carries the flight data.
 
 **Local play.** Connect everyone to the same Wi-Fi. Choose **Multiplayer → Host room** and keep the host's game in the foreground during the match. The host taps the arena picture to choose a battleground. Tap the mode to cycle between Free-for-all, Team deathmatch and Black Box. Both team modes offer friendly fire. Deathmatches last five or ten minutes. Tap a bot’s name below the roster to add it, then use its row to change difficulty or team. Hyperdrive is disabled.
 
@@ -256,16 +258,16 @@ Browsers can also host other browsers. On the static site, open **Invite with co
 
 In 2v2, press **J** or tap the control above the radar. Mark a selected enemy, call for help with no target or answer a wingmate’s request for cover. The cockpit shows your team’s score first. Press **Esc** or tap pause for the team totals, assists and saves. The match continues while the scoreboard is open.
 
-To join with a four-digit room code or a clickable room link, run the optional helper on a computer on the network:
+**Local browser helper.** To use nearby rooms independently of GitHub Pages and Cloudflare, run these commands on a computer on the network.
 
 ```sh
 npm run build
 npm run host:multiplayer
 ```
 
-Open the printed Wi-Fi address on every device. The host's lobby shows a four-digit room code; guests choose **Multiplayer → Join** and type it, or open the room link. The helper serves the game and exchanges connection details. The device that selected **Host room** runs the match. Both setup flows use direct WebRTC connections for the fight. Use a Wi-Fi network that lets connected devices reach each other. To serve the helper over HTTPS, supply `TLS_CERT` and `TLS_KEY` or run it behind a same-origin HTTPS reverse proxy.
+Open the printed Wi-Fi address on **every** device. The helper serves the game, lists its own open rooms and exchanges connection details locally. If port 4174 is busy, the helper prints a different port. Use a Wi-Fi network that lets devices reach each other. Supply `TLS_CERT` and `TLS_KEY` for HTTPS or use a same-origin HTTPS reverse proxy.
 
-With the helper, guests can also scan the room QR code. Use Share where the browser supports it. If a guest loses the connection during play, autopilot can take over for up to 60 seconds. Keep the same game open. Helper guests try to reconnect automatically. App guests can find the room again. For codes or private links, the host opens the scoreboard and creates a fresh invitation. Paste it in the reconnect screen of the original guest tab while the autopilot timer is running. The host must stay connected.
+If a guest loses the connection during play, autopilot can take over for up to 60 seconds. Keep the same game open. Directory guests try to reconnect automatically. App guests can find the room again. For manual invitations, the host opens the scoreboard and creates a fresh invitation. Paste it in the original guest tab while the autopilot timer is running.
 
 Combat losses pay 1,000 credits. Crashing without recent enemy damage earns nothing. The refit screen shows the cause of the loss, affordable equipment suggestions and the full workshop. You can relaunch immediately. Purchases, credits and combat points last for the round. Choose **Rematch** to fly again with the original loadouts. A check mark appears beside each pilot who votes. The next round starts when all connected human pilots agree and the room still has enough pilots.
 
