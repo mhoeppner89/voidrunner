@@ -13,14 +13,40 @@ export async function voiceHash(text) {
     const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));
     return Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
 }
+const indexedManifests=new WeakMap();
+function indexManifest(manifest) {
+    let index=indexedManifests.get(manifest);
+    if(index)return index;
+    const bySpeaker=new Map(),byStock=new Map(),distress=[];
+    const entries=Object.entries(manifest);
+    for(const entry of entries){
+        const [key,cue]=entry;
+        if(!cue)continue;
+        let list=bySpeaker.get(cue.speaker);
+        if(!list)bySpeaker.set(cue.speaker,list=[]);
+        list.push(entry);
+        const dot=key.indexOf('.');
+        if(dot>0&&key.startsWith('stock-')){
+            const stock=key.slice(0,dot);
+            let group=byStock.get(stock);
+            if(!group)byStock.set(stock,group=[]);
+            group.push(entry);
+            if(stock==='stock-distress'||stock==='stock-false-distress')distress.push(entry);
+        }
+    }
+    index={bySpeaker,byStock,distress,entries};
+    indexedManifests.set(manifest,index);
+    return index;
+}
 export function findCue(manifest,speaker,hash,id,text) {
-    // LAN HTTP may lack SubtleCrypto. The packaged text is the exact hash
-    // input, so it can also be compared directly on those origins.
+    // The runtime uses the exact displayed text. Authoring tools can also
+    // verify a cue against its recorded digest in the full source manifest.
     const match=(key,c)=>c && (speaker.startsWith('stock-')?key.startsWith(speaker+'.'):c.speaker===speaker)
         && (hash ? c.hash===hash : typeof text==='string' && c.text===text);
     if(id)return match(id,manifest[id])?manifest[id]:undefined;
-    const entries=Object.entries(manifest);
-    const exact=entries.find(([key,c])=>match(key,c))?.[1];
+    const {bySpeaker,byStock,distress}=indexManifest(manifest);
+    const candidates=speaker.startsWith('stock-')?byStock.get(speaker):bySpeaker.get(speaker);
+    const exact=candidates?.find(([key,c])=>match(key,c))?.[1];
     if(exact || !text || !/^(?:stock-(?:false-)?distress$|civil-|pirate-)/.test(speaker))return exact;
     // The encounter card can put a caller's quoted speech beside silent
     // narration. Compare complete displayed quotes or paragraphs verbatim.
@@ -28,8 +54,7 @@ export function findCue(manifest,speaker,hash,id,text) {
         const quote=paragraph.match(/^[^„“”]*„([^„“”]+)“$/u) ?? paragraph.match(/^[^„“”]*“([^„“”]+)”$/u);
         const wording=quote?.[1]??paragraph;
         if(wording===text)continue;
-        const segment=entries.find(([key,c])=>/^stock-(?:false-)?distress\./.test(key) &&
-            (key.startsWith(speaker+'.') || c.speaker===speaker) && c.text===wording);
+        const segment=distress.find(([key,c])=>(key.startsWith(speaker+'.') || c.speaker===speaker) && c.text===wording);
         if(segment)return segment[1];
     }
 }
@@ -37,7 +62,7 @@ export function findCue(manifest,speaker,hash,id,text) {
 // Match the entire displayed transmission, including spaces, before playback.
 function rivalTransmission(manifest,speaker,text) {
     if(!speaker.startsWith('pirate-'))return;
-    const pool=Object.entries(manifest).filter(([id,c])=>c.speaker===speaker && id.includes('.careermemory.memory_lines.'));
+    const pool=(indexManifest(manifest).bySpeaker.get(speaker)??[]).filter(([id])=>id.includes('.careermemory.memory_lines.'));
     const opening=pool.find(([id,c])=>id.includes('.system-') && text.startsWith(c.text+' '));
     if(!opening)return;
     const cues=[opening[1]];
@@ -83,8 +108,9 @@ export class VoiceChannel {
         if(this.index)return this.index;
         const request=manifests[getLanguage()]().then(({voiceManifest})=>{
             if(this.index!==request || this.closed)return {};
+            const {entries}=indexManifest(voiceManifest);
             this.barkTexts=new Map();
-            for(const [id,cue] of Object.entries(voiceManifest))if(id.startsWith('stock-') || cue.speaker.startsWith('pirate-')){
+            for(const [id,cue] of entries)if(id.startsWith('stock-') || cue.speaker.startsWith('pirate-')){
                 if(!this.barkTexts.has(cue.speaker))this.barkTexts.set(cue.speaker,new Set());
                 this.barkTexts.get(cue.speaker).add(cue.text);
             }
@@ -100,7 +126,9 @@ export class VoiceChannel {
             const ctx=this.audio.context;
             const job=fetch(new URL('../../'+key,import.meta.url)).then(async r=>{
                 if(!r.ok)throw Error('Missing voice');
-                const b=await ctx.decodeAudioData(await r.arrayBuffer());
+                const bytes=await r.arrayBuffer();
+                // Keep the 24 kHz mono recordings at their native rate.
+                const b=await (this.audio.bank?.decode ? this.audio.bank.decode(bytes,24000) : ctx.decodeAudioData(bytes));
                 if(!this.closed){
                     cache.set(key,b);
                     this.samples=(this.samples??0)+b.length;
@@ -112,35 +140,67 @@ export class VoiceChannel {
         }
         return this.loading.get(key);
     }
-    async warm(select){
+    // Keep only the most recent room's warmup. Real dialogue and tutorial
+    // cues always take priority over predictions for the people at a dock.
+    waitForStation(){
+        this.cancelStation?.();
+        return new Promise(resolve=>{
+            let timer;
+            const finish=ready=>{clearTimeout(timer);this.cancelStation=undefined;resolve(ready);};
+            const check=()=>{
+                if(!this.available() || !this.audio.stationMode)return finish(false);
+                if(this.audio.networkHold())timer=setTimeout(check,250);
+                else finish(this.audio.context.state!=='suspended');
+            };
+            this.cancelStation=()=>finish(false);
+            timer=setTimeout(check,400);
+        });
+    }
+    async warm(select,options){
         const net=globalThis.navigator?.connection;
         if(!this.available()||net?.saveData||['slow-2g','2g'].includes(net?.effectiveType))return;
+        if(options?.stationOnly && this.audio.networkHold && !await this.waitForStation())return;
         const request=this.manifest(),manifest=await request;
-        if(request!==this.index || !this.available())return;
-        for(const [id,cue] of Object.entries(manifest))if(select(id,cue)&&!this.buffers.has(cue.file)){this.queue.add(cue);if(cue.context==='radio')void this.audio.bank?.load('voice');}
+        if(request!==this.index || !this.available() || (options?.stationOnly && this.audio.stationMode===false))return;
+        for(const [id,cue] of indexManifest(manifest).entries)if(select(id,cue)&&!this.buffers.has(cue.file)){this.queue.add(cue);if(cue.context==='radio')void this.audio.bank?.load('voice');}
         if(this.warming)return;
         this.warming=true;
         try{
             while(this.queue.size&&this.available()){
-                const pair=[...this.queue].slice(0,2);
-                for(const cue of pair)this.queue.delete(cue);
+                const pair=[];
+                for(const cue of this.queue){
+                    this.queue.delete(cue);
+                    if(this.audio.stationMode===false && cue.context==='station')continue;
+                    pair.push(cue);
+                    if(pair.length===2)break;
+                }
                 await Promise.allSettled(pair.map(c=>this.buffer(c)));
             }
         }finally{this.warming=false;}
     }
     station(people){
-        const cues=people.map(({person,scene,text})=>({speaker:speakerId(person),scene,text}));
-        return this.warm((id,c)=>c.context==='station'&&cues.some(({speaker,scene,text})=>
-            c.speaker===speaker&&(scene?id.includes('.adventuredialogues.'+scene+'.'):text===c.text)));
+        const cues=people.map(({person,scene,text})=>({speaker:speakerId(person),scene,text,count:0}));
+        return this.warm((id,c)=>{
+            if(c.context!=='station')return false;
+            const entry=cues.find(({speaker,scene,text,count})=>c.speaker===speaker &&
+                (scene ? count<2 && id.includes('.adventuredialogues.'+scene+'.') : text===c.text));
+            if(!entry)return false;
+            entry.count+=1;
+            return true;
+        },{stationOnly:true});
     }
     step(step){const terms=stepCues[step];if(terms)void this.warm(id=>terms.some(t=>id.includes('.'+t)));}
+    prepareRadio(){
+        this.cancelStation?.();
+        if(!this.available() || this.audio.context.state==='suspended')return;
+        // The first encounter needs the line index and squelch, never two
+        // arbitrary recordings from every pilot's pool.
+        void this.manifest();
+        void this.audio.bank?.load('voice');
+    }
     pilot(speaker){
-        if(!speaker)return;
-        // A veteran has hundreds of ship- and system-name variants. Warm two
-        // ordinary barks at spawn and fetch specific variants when they occur.
-        let count=0;
-        void this.warm((id,c)=>c.speaker===speaker&&c.context==='radio'&&!id.includes('.adventuredialogues.')&&
-            !id.includes('.tutorialruntime.')&&!/\.(?:ship|system)-[a-f0-9]{12}/.test(id)&&count++<2);
+        if(!speaker || speaker.startsWith('announcer-') || this.index || this.audio.stationMode)return;
+        this.prepareRadio();
     }
     stop(ticket=this.current){
         if(!ticket||this.current!==ticket)return;
@@ -159,8 +219,8 @@ export class VoiceChannel {
         const cutoff=performance.now()+500;
         ticket.deadline=setTimeout(()=>this.stop(ticket),500);
         void (async()=>{
-            const [manifest,hash]=await Promise.all([this.manifest(),voiceHash(text)]);
-            const cue=findCue(manifest,speaker,hash,id,text);
+            const manifest=await this.manifest();
+            const cue=findCue(manifest,speaker,null,id,text);
             const clips=cue?[cue]:!id && rivalTransmission(manifest,speaker,text);
             if(!clips || this.current!==ticket)return this.stop(ticket);
             radio=radio||clips[0].context==='radio';
@@ -169,7 +229,7 @@ export class VoiceChannel {
             if(this.current!==ticket||performance.now()>=cutoff||!this.available()||this.audio.context.state!=='running')return this.stop(ticket);
             let buffer=buffers[0];
             if(buffers.length>1){
-                // Packaged voice clips are mono and decode at the context rate.
+                // Packaged voice clips are mono and share one sample rate.
                 buffer=this.audio.context.createBuffer(1,buffers.reduce((sum,b)=>sum+b.length,0),buffer.sampleRate);
                 let offset=0;
                 for(const part of buffers){buffer.copyToChannel(part.getChannelData(0),0,offset);offset+=part.length;}
@@ -182,5 +242,12 @@ export class VoiceChannel {
         })().catch(()=>this.stop(ticket));
         return ticket;
     }
-    dispose(){this.closed=true;this.unsubscribe();this.stop();this.queue.clear();this.buffers.clear();}
+    dispose(){
+        this.closed=true;
+        this.cancelStation?.();
+        this.unsubscribe();
+        this.stop();
+        this.queue.clear();
+        this.buffers.clear();
+    }
 }

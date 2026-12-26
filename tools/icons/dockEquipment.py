@@ -345,6 +345,29 @@ def panel(name):
 
 def sensor(name):
     foot(.246,1.179)
+    if name=='flight-computer':
+        # Recessed gyro with an illuminated horizon and stacked processing cards.
+        box(0,.1,1.4,2.6,1.82,1.64,case,.08,clip=.23)
+        for side in (-1,1):
+            box(side*1.27,.1,1.42,.27,1.58,1.22,edge,.035)
+            for k in range(6):
+                box(side*1.44,.24*k-.51,1.45,.115,.104,.96,trim,.012)
+            box(side*1.03,-.84,1.43,.24,.14,1.29,rubber,.02)
+            for k in range(4):
+                box(side*1.03,-.93,1.06+k*.21,.13,.048,.095,ice if k<tier else iron)
+        for i in range(tier):
+            box(0,.5-i*.43,2.26,1.98,.32,.27,edge,.04,clip=.08)
+            box(0,.5-i*.43,2.40,1.68,.125,.054,teal)
+        for y,r,c in ((-.86,.92,edge),(-.98,.82,trim),(-1.06,.745,black),(-1.13,.636,teal),(-1.19,.55,navy)):
+            drum(0,y,1.43,r,.13,c,Y,24)
+        for k in range(12):
+            a=tau*k/12
+            box(.683*cos(a),-1.22,1.43+.683*sin(a),.13,.04,.055,ice if k%3==0 else silver,.006,(0,-a,0))
+        for s in (-1,1):
+            box(s*.31,-1.29,1.43,.38,.04,.069,ember,.008)
+        beam((-.15,-1.29,1.34),(0,-1.29,1.59),.075,ice)
+        beam((0,-1.29,1.59),(.15,-1.29,1.34),.075,ice)
+        return
     if name=='radar-mk2':
         box(0,.158,1.096,.897,1.073,.918,case,.128,clip=.226)
         # Parabolic receiver with alternating metal gores and a tripod feed.

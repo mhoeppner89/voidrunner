@@ -7,7 +7,7 @@ export async function createOfflineTestOrigin(base, fixtures = new Map()){
  let stallGameModule=false;const stalled=new Set();
  const server=createServer(async(req,res)=>{
   const pathname=new URL(req.url,'http://test').pathname;
-  if(stallGameModule&&pathname==='/src/game/game.js'){stalled.add(res);res.once('close',()=>stalled.delete(res));return;}
+  if(stallGameModule&&/^\/src\/game\/game(?:-[A-Z0-9]{8})?\.js$/.test(pathname)){stalled.add(res);res.once('close',()=>stalled.delete(res));return;}
   if(fixtures.has(pathname)){res.writeHead(200,{'content-type':'text/html; charset=utf-8'});res.end(fixtures.get(pathname));return;}
   try{const response=await fetch(base+req.url);res.writeHead(response.status,{'content-type':response.headers.get('content-type')??'application/octet-stream'});res.end(Buffer.from(await response.arrayBuffer()));}
   catch{if(!res.destroyed){res.writeHead(502);res.end('Preview upstream unavailable');}}

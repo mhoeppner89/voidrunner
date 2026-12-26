@@ -39,7 +39,7 @@ const capablePlayer = (overrides = {}) => ({
     ...overrides,
 });
 
-assert.equal(OUTFIT_ITEM_IDS.length, 33, 'registry includes the shop roster, Snare rack and three capital salvage modules');
+assert.equal(OUTFIT_ITEM_IDS.length, 34, 'registry includes the shop roster, Snare rack and three capital salvage modules');
 assert.equal(new Set(OUTFIT_ITEM_IDS).size, OUTFIT_ITEM_IDS.length, 'registry ids are unique');
 assert.deepEqual(OUTFIT_ITEM_IDS, [
     'mining-drone','pdc-drone','repair-drone',
@@ -47,7 +47,7 @@ assert.deepEqual(OUTFIT_ITEM_IDS, [
     'pulse-cannon', 'gauss-cannon', 'pdc', 'ripper', 'ion-blaster', 'mortar',
     'seeker-launcher', 'snare-launcher', 'swarm-launcher', 'shield-seeker-launcher', 'shield-swarm-launcher', 'torpedo-launcher',
     'engine-mk2', 'thrusters-mk2', 'shield-mk2', 'armor-mk2',
-    'radar-mk2', 'cargo-pods', 'fire-control', 'countermeasures', 'loot-collector', 'salvage-mk2',
+    'radar-mk2', 'cargo-pods', 'flight-computer', 'fire-control', 'countermeasures', 'loot-collector', 'salvage-mk2',
     'frigate-battery', 'cruiser-battery', 'capital-shield-generator',
 ]);
 all(OUTFIT_ITEM_IDS, (id) => {

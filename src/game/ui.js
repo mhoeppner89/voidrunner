@@ -1310,7 +1310,8 @@ const radarWarpFraction = (fraction, combat, scan, scanDisplay = 0.7, combatDisp
     return scanDisplay + (fraction - scan) * ((1 - scanDisplay) / (1 - scan));
 };
 
-const GAME_VERSION = '0.8.2uz';
+const livePort=id=>!!LOCATIONS[id]?.services?.market;
+const GAME_VERSION = '0.8.2va';
 const shipRoleLabel = role => ({allrounder:'All-rounder',industrial:'Industrial freighter',interceptor:'Interceptor',fighter:'Fighter',bomber:'Bomber',transport:'Transport'}[role] ?? role);
 // Local art review flags. `dev-dock` opens any concourse directly and
 // `dev-ship` selects the initial hull, so visual checks do not require a
@@ -1786,7 +1787,6 @@ const COCKPIT_LAYOUT_BY_SHIP = Object.freeze({
         hyperdrivePhone: {left: '50%', top: '87%', width: '10%', height: '6%'},
     },
 });
-const FLIGHT_SCREEN_ART = Object.freeze(['./art/sky/milky-way-wide-alpha-v3.webp']);
 const OUTFIT_CATEGORY_KEYS = Object.freeze({ turrets:'TURRETS',power:'POWER',guns: 'Gun', launchers: 'Missile', drive: 'DRIVE', defense: 'DEFENSE', utility: 'UTILITY' });
 const OUTFIT_CATEGORY_TO_KEY = Object.freeze({ gun: 'guns', launcher: 'launchers', drive: 'drive', defense: 'defense', utility: 'utility' });
 const OUTFIT_DEALER_CATEGORIES = Object.freeze({
@@ -1920,7 +1920,7 @@ export class GameUI {
             return;
         // The approved starter frame and hand replace its legacy cockpit plate.
         const kit = Boolean(getCockpitDefinition(nextId,{review}));
-        void this.preloadImageSet('flight-core', kit ? [...paintedCockpitAssets(nextId), ...FLIGHT_SCREEN_ART] : [COCKPIT_ART_BY_SHIP[nextId], ...FLIGHT_SCREEN_ART], { priority: 'high' });
+        void this.preloadImageSet('flight-core', kit ? paintedCockpitAssets(nextId) : [COCKPIT_ART_BY_SHIP[nextId]], { priority: 'high' });
         this.cockpitShipId = nextId;
         if (kit) this.cockpitArtwork?.activate(nextId,{review,shell});
         else this.cockpitArtwork?.deactivate();
@@ -2146,7 +2146,7 @@ export class GameUI {
         const owned = save?.player?.shipId;
         const shipId = hasPaintedCockpit(owned) || COCKPIT_ART_BY_SHIP[owned] ? owned : 'wayfarer';
         const cockpitArt = hasPaintedCockpit(shipId) ? paintedCockpitAssets(shipId) : [COCKPIT_ART_BY_SHIP[shipId]];
-        const jobs = [this.preloadImageSet('flight-core', [...cockpitArt, ...FLIGHT_SCREEN_ART], { priority })];
+        const jobs = [this.preloadImageSet('flight-core', cockpitArt, { priority })];
         if (!includeLocation) {
             this.clearWarmImageSlot('location-current');
             this.clearWarmImageSlot('location-next');
@@ -3537,7 +3537,7 @@ export class GameUI {
             const options={paint:player.shipPaints?.[id]??'original',fit:player.outfitting?.loadouts?.[id],fleet:player.droneFleet,worldSeed:this.save.world.seed};
             const ready=await settleWarmupPromise(this.concourseShip.configure(id,SHIPS[id].variant,options,this.dockLocation),false,15000);
             if(generation!==this.concourseGeneration||!host.isConnected){resolveModel?.(false);return;}
-            if(this.dockLocation==='helix'&&ready)await this.mountHelixRoom(scene);
+            if(livePort(this.dockLocation)&&ready)await this.mountHelixRoom(scene);
             resolveModel?.(ready);
             if(generation!==this.concourseGeneration||!host.isConnected)return;
             this.syncConcourseOverlay();
@@ -3633,17 +3633,19 @@ export class GameUI {
             if(!this.helixRoom){
                 const {HelixRoom}=await import('./helixRoom.js');
                 if(!scene.isConnected||scene.closest('.is-hidden'))return;
-                this.helixRoom??=new HelixRoom();
+                // Flight time stays fixed while docked, including after a reload.
+                const {seed,time}=this.save.world;
+                this.helixRoom??=new HelixRoom(this.dockLocation,`${seed}:${time}`,undefined,seed);
             }
             await this.helixRoom.mount(scene,this.concourseShip);
             if(scene.isConnected&&this.helixRoom?.roomKey==='concourse')
-                this.helixRoom.warmNeighbours(()=>this.barPeople('helix').map(p=>p.id));
+                this.helixRoom.warmNeighbours(()=>this.barPeople(this.dockLocation).map(p=>p.id));
         } catch (error) {
             // The painted room and its ordinary controls remain fully usable.
             if (scene.isConnected) {
                 this.helixRoom?.dispose();this.helixRoom=undefined;
                 this.fitScenePointers(scene);
-                console.warn('Helix room unavailable',error);
+                console.warn('Dock room unavailable',this.dockLocation,error);
             }
         } finally {
             scene.classList.remove('helix-preparing');
@@ -3655,7 +3657,7 @@ export class GameUI {
         // Leave the opening frames of each counter and room to the pilot.
         this.dockChangedAt=performance.now();
         this.concourseShip?.pause();
-        if(this.dockLocation==='helix')this.helixRoom?.unmount();
+        if(this.helixRoom?.port===this.dockLocation)this.helixRoom.unmount();
         else if(this.helixRoom){this.helixRoom.dispose();this.helixRoom=undefined;}
         this.disposeShipPreviews(this.dockTerminal==='services', this.dockTerminal==='market' && this.marketPoint==='equipment');
         const dock = this.root.querySelector('#dock-screen');
@@ -3761,7 +3763,7 @@ export class GameUI {
         }
         this.syncPaintControls();
         if (this.dockTerminal === 'services') this.mountShipPreviews();
-        const helixScene=this.dockLocation==='helix'&&dock.querySelector('.station-scene.concourse-screen, .station-scene.bar-scene, .station-scene.market-scene');
+        const helixScene=livePort(this.dockLocation)&&dock.querySelector('.station-scene.concourse-screen, .station-scene.bar-scene, .station-scene.market-scene');
         if(helixScene)helixScene.classList.add('helix-preparing');
         if (this.dockTerminal === 'concourse') void this.mountConcourseShip();
         if (this.storyOpen) this.renderStory();
@@ -6665,6 +6667,8 @@ export class GameUI {
         if(bracket){
             bracket.classList.toggle('chart-fix',Boolean(target?.chartFix));
             bracket.classList.toggle('subsystem',Number.isInteger(target?.capitalMount));
+            bracket.classList.toggle('guns-in-range',Boolean(target?.gunRange));
+            bracket.classList.toggle('guns-full-range',target?.gunRange==='full');
             const gap=Math.round((1-progress)*28);
             if(this.rackLockGap!==gap){bracket.style.setProperty('--lock-gap',gap+'px');this.rackLockGap=gap;}
             bracket.classList.toggle('rack-locking',progress>0);
@@ -8519,6 +8523,8 @@ export class GameUI {
         return `
         <div class="settings-content">
         <div class="settings-pane" id="settings-flight-pane" data-settings-pane="flight" role="tabpanel" aria-labelledby="settings-flight-tab" ${selected==='flight'?'':'hidden'}><div class="pause-grid"><section><label><span>${t('Flight assist')}</span><input type="checkbox" data-setting="flightAssist" ${settings.flightAssist ? 'checked' : ''}></label>
+            <label><span>${t('Target tracking')}</span><input type="checkbox" data-setting="targetTracking" aria-describedby="tracking-help" ${settings.targetTracking ? 'checked' : ''}></label>
+            <p class="aim-help" id="tracking-help">${t('Bring a selected enemy near the crosshair to follow it. Steer to take over.')}</p>
             ${choices('aimAssist','Aim assistance',aimAssistMode(settings.aimAssist),[['off',t('Off')],['standard',t('Standard')],['enhanced',t('Enhanced')]])}
             <p class="aim-help">${t('Enhanced steadies the touch joystick near your aim point. Only shots at AI pilots get extra correction.')}</p>
             <label><span>${t('Easy mode · 50% damage taken')}</span><input type="checkbox" data-setting="easyMode" ${settings.easyMode ? 'checked' : ''}></label></section></div></div>

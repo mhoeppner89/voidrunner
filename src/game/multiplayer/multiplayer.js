@@ -7,7 +7,6 @@ import { starterMultiplayerFit } from './matchShop.js';
 import { createPilotFitting } from './pilotFitting.js';
 import { PeerLink, roomCodeFrom, roomTokenFromUrl } from './peerLink.js';
 import { NativeLink, nativeBridgeAvailable } from './nativeLink.js';
-import { MatchFlight } from './matchFlight.js';
 import { MultiplayerView, matchClock } from './multiplayerView.js';
 
 import { MotionReader, MotionWriter } from './motion.js';
@@ -624,6 +623,7 @@ export class Multiplayer {
     applyState(state, shop) {
         if (!state?.players?.some(pilot => pilot.id === this.localId)) return;
         const previous = this.state;
+        if (state.phase !== 'playing' || state.round !== previous?.round) this.pendingRound = undefined;
         if(previous && state.round!==previous.round && this.flight)this.clearFlight();
         if (state.phase!=='playing') this.confirmLeave=false;
         if (state.phase !== 'lobby') this.paintBay = undefined;
@@ -639,6 +639,9 @@ export class Multiplayer {
         }
         this.remainingSeconds = state.remainingSeconds;
         if (state.phase === 'lobby') {
+            // Only a pilot with a seat needs the flight and collision graph.
+            // A reconnect may go straight to play and await it in prepareRound.
+            if (previous?.phase !== 'lobby') void this.loadFlightClass().catch(() => {});
             if (previous?.phase !== 'lobby' && this.flight) this.clearFlight();
             if (previous?.phase !== 'lobby' || !['loadout','drift-shop'].includes(this.screen)) this.screen = 'lobby';
             if (!this.native && this.host && this.link && previous?.phase === 'ended' && !this.roomUrl) void this.openRoomLink(this.link);
@@ -668,14 +671,34 @@ export class Multiplayer {
         if (this.screen !== 'flight' || !this.view.panel.classList.contains('is-hidden')) this.render();
     }
 
+    async loadFlightClass() {
+        this.Flight ??= (await import('./matchFlight.js')).MatchFlight;
+    }
+
     async prepareRound(state) {
+        if (this.pendingRound) return;
+        if (!this.Flight) {
+            // State snapshots may arrive repeatedly while loading. An ended
+            // round, a rematch or leaving the room invalidates this start.
+            this.pendingRound = state;
+            this.screen = 'preparing';
+            this.render();
+            try {
+                await this.loadFlightClass();
+            } catch (error) {
+                if (this.pendingRound === state) this.hostFailure(error);
+                return;
+            }
+            if (this.pendingRound !== state) return;
+            this.pendingRound = undefined;
+        }
         const { starterShipId, starterGear } = this.localPilot();
         const fit = createPilotFitting(starterShipId, starterMultiplayerFit(starterShipId, starterGear));
         fit.player.shipPaints = { [starterShipId]: matchPaint(this.localPilot().paint) };
         this.pilotWriters=undefined;
         this.motionReader=new MotionReader();
         this.motionWriter=undefined;
-        const flight = new MatchFlight(this);
+        const flight = new this.Flight(this);
         this.flight = flight;
         this.screen = 'preparing';
         this.render();
@@ -819,6 +842,7 @@ export class Multiplayer {
     }
 
     leave() {
+        this.pendingRound = undefined;
         if (this.hangar?.pending) this.saveHangar(abandonDrift(this.hangar));
         this.confirmLeave=false;
         this.qr=false;

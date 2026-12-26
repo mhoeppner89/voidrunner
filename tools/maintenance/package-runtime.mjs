@@ -1,5 +1,6 @@
 import {execFileSync} from 'node:child_process';
-import {access, chmod, cp, mkdir, mkdtemp, readFile, readdir, rename, rm, writeFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {access, chmod, cp, mkdir, mkdtemp, readFile, readdir, rename, rm, stat, writeFile} from 'node:fs/promises';
 import {basename, dirname, join, relative, resolve, sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {gunzipSync,gzipSync} from 'node:zlib';
@@ -12,7 +13,8 @@ import {minifyRuntime} from './minify-runtime.mjs';
 import {COCKPITS, hasPaintedCockpit, paintedCockpitAssets} from '../../src/game/cockpitDefinitions.js';
 import {packWrecks, verifyWrecks} from '../assets/pack-graveyard-models.mjs';
 import {packColliders} from '../assets/pack-colliders.mjs';
-import {packModelDelivery} from '../assets/pack-model-delivery.mjs';
+import {packModelDelivery, linkSharedTextures} from '../assets/pack-model-delivery.mjs';
+import {packSoundEffects} from '../assets/pack-sound-effects.mjs';
 
 const scoreFiles = new Set(MUSIC_PIECES.filter(piece => piece.track && isApproved(piece)).map(piece => 'assets/audio/' + piece.track));
 const cockpitFiles = new Set(Object.keys(COCKPITS).flatMap(id => paintedCockpitAssets(id)).map(url => fileURLToPath(url)));
@@ -26,7 +28,7 @@ function includeRuntimeAsset(path) {
     const legacy = /^assets\/remaster\/cockpit-([a-z]+)-sprite(?:-v\d+)?\.png$/.exec(key);
     if (key === 'assets/remaster/cockpit-frame.webp' || (legacy && hasPaintedCockpit(legacy[1]))) return false;
     if (key.startsWith('assets/cockpits/')) return cockpitFiles.has(resolve(path));
-    // packWrecks emits one verified gzip payload for each current field wreck.
+    // packWrecks emits the current wrecks and their shared maps.
     return !/^assets\/models\/wrecks\/[^/]+\.glb(?:\.gz)?$/.test(key);
 }
 
@@ -48,7 +50,7 @@ async function verifyStationArchives(output) {
     if(remaining.size)throw Error('Missing station meshes: '+[...remaining].join(', '));
 }
 
-async function verifyOfflineShell(output) {
+async function verifyOfflineShell(output,entries) {
     const worker = await readFile(join(output,'sw.js'),'utf8');
     const listStart = worker.indexOf('const CORE_ASSETS');
     const list = worker.slice(listStart,worker.indexOf('];',listStart));
@@ -76,7 +78,7 @@ async function verifyOfflineShell(output) {
         }
     }
     await checkShell(join(output,'src/main.js'));
-    await checkShell(join(output,'src/game/i18n-de.js'));
+    await checkShell(join(output,entries.get('src/game/i18n-de.js')));
 
     // Module workers have no import map. Verify the shipped graph after
     // packing (its top-level awaits load archives relative to each module).
@@ -99,6 +101,28 @@ async function verifyOfflineShell(output) {
     await checkWorker(join(output,hostWorker));
 }
 
+// The shell and code live in the release cache. The worker activates an
+// exact set of media and binary archive revisions with that release.
+async function stampLargeMedia(output) {
+    const worker = join(output, 'sw.js');
+    const source = await readFile(worker, 'utf8');
+    const shell = source.match(/const CORE_ASSETS = \[([\s\S]*?)\];/)[1];
+    const revisions = {};
+    for (const dir of ['art','assets']) {
+        for (const path of (await readdir(join(output,dir), {recursive:true})).sort()) {
+            const file = dir+'/'+path.split(sep).join('/');
+            if (!/\.(?:webp|png|jpg|mp3|ogg|glb\.gz|bin\.gz)$/.test(file) &&
+                !/^assets\/audio\/banks\/[a-f0-9]{64}\.bin$/.test(file)) continue;
+            if (shell.includes("'./"+file+"'")) continue;
+            const full = join(output, file);
+            if ((await stat(full)).size < 64*1024) continue;
+            revisions[file] = createHash('sha256').update(await readFile(full)).digest('hex').slice(0,32);
+        }
+    }
+    if (!source.includes('MEDIA_REVISIONS = {}')) throw Error('Missing media manifest');
+    await writeFile(worker,source.replace('MEDIA_REVISIONS = {}','MEDIA_REVISIONS = '+JSON.stringify(revisions)));
+}
+
 async function packageRuntime(output) {
     const files = ['index.html','game.html','favicon.svg','manifest.webmanifest','sw.js','THIRD_PARTY_NOTICES.md'];
     for (const path of [...files,'src','vendor','assets','art'])
@@ -113,7 +137,12 @@ async function packageRuntime(output) {
             .replace('</script>', '</script>\n    <script type="module" async src="./src/game/i18n.js"></script>'));
     }
     await packWrecks(output);
-    await verifyWrecks(output);
+    const sharedWreckAssets = new Set();
+    await verifyWrecks(output, sharedWreckAssets);
+    const delivery = join(output, 'src/game/modelDelivery.js');
+    const modelSource = await readFile(delivery,'utf8');
+    if (!modelSource.includes('WRECK_DEPENDENCIES = []')) throw Error('Missing wreck cache manifest');
+    await writeFile(delivery, modelSource.replace('WRECK_DEPENDENCIES = []', 'WRECK_DEPENDENCIES = '+JSON.stringify([...sharedWreckAssets])));
     for (const category of ['ships','capital','props'])
         execFileSync('python3',['tools/assets/pack-hull-textures.py',join(output,'assets/models',category),category],{stdio:'inherit'});
     if (process.env.VR_KTX2_HULLS === '1') {
@@ -129,6 +158,7 @@ async function packageRuntime(output) {
         await cp('tools/assets/licenses/basis-universal.txt', join(kit,'libs/basis/LICENSE'));
     }
     const geometryReport = await packModelDelivery(output, {quantize:process.env.VR_QUANTIZE_GEOMETRY === '1'});
+    await linkSharedTextures(output);
     if (geometryReport.length) {
         const dir=resolve('output/optimize/size');
         await mkdir(dir,{recursive:true});
@@ -159,8 +189,10 @@ async function packageRuntime(output) {
         const dest = relative(process.cwd(),path).replace(/\.png$/,'.webp');
         await access(join(output,dest));
     }
-    await minifyRuntime(output);
-    await verifyOfflineShell(output);
+    await packSoundEffects(output);
+    const entries = await minifyRuntime(output);
+    await stampLargeMedia(output);
+    await verifyOfflineShell(output,entries);
     await verifyStationArchives(output);
 }
 

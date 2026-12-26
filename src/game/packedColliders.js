@@ -1,7 +1,7 @@
 import {readGzipResponse} from './modelDelivery.js';
 
-// VRC2, followed by the little-endian collision payload.
-export const COLLISION_MAGIC = 0x32435256;
+// VRC3, followed by the little-endian collision payload.
+export const COLLISION_MAGIC = 0x33435256;
 
 // The build writes exact Float32 bit patterns once per distinct coordinate in
 // each axis. A reference selects the original bits, including signed zero.
@@ -22,7 +22,10 @@ function decodeReferences(buffer, offset, target, axis=0, stride=1, dictionary) 
 function expandAxes(buffer, axes, count) {
     const words = new Uint32Array(count * axes.length);
     for (const [axis, [dictionaryOffset, size, referenceOffset]] of axes.entries()) {
-        const dictionary = new Uint32Array(buffer, dictionaryOffset, size);
+        // The coordinate words are themselves delta-coded. Unsigned writes
+        // restore wraparound exactly, including the sign bit of negative zero.
+        const dictionary = new Uint32Array(size);
+        decodeReferences(buffer,dictionaryOffset,dictionary);
         decodeReferences(buffer,referenceOffset,words,axis,axes.length,dictionary);
     }
     return new Float32Array(words.buffer);

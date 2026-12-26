@@ -11,19 +11,41 @@ export const P={
 // Stroke lettering for signs. Each glyph sits in a unit box.
 const O=(cx,cy,rx,ry,a=0,b=TAU,n=14)=>Array.from({length:n+1},(_,i)=>{const t=a+(b-a)*i/n;return [cx+sin(t)*rx,cy+cos(t)*ry];});
 export const GLYPH={
+    J:[[[.55,1],[.55,.18],[.43,.02],[.13,.02],[0,.18],[0,.32]]],
+    U:[[[0,1],[0,.18],[.15,0],[.47,0],[.62,.18],[.62,1]]],
+    W:[[[0,1],[.14,0],[.42,.64],[.7,0],[.84,1]]],
     G:[O(.36,.5,.36,.5,PI*.28,-PI*1.5),[[.72,.5],[.41,.5]]],
     A:[[[0,0],[.35,1],[.7,0]],[[.14,.36],[.56,.36]]],B:[[[0,0],[0,1],[.4,1],[.58,.88],[.58,.64],[.4,.53],[0,.53]],[[.4,.53],[.64,.4],[.64,.14],[.42,0],[0,0]]],
     C:[O(.36,.5,.36,.5,PI*.28,-PI*1.28).map(([a,b])=>[a,b]).reverse()],D:[[[0,0],[0,1],[.34,1],[.6,.76],[.6,.24],[.34,0],[0,0]]],V:[[[0,1],[.33,0],[.66,1]]],E:[[[.56,1],[0,1],[0,0],[.56,0]],[[0,.52],[.46,.52]]],F:[[[.56,1],[0,1],[0,0]],[[0,.52],[.46,.52]]],H:[[[0,0],[0,1]],[[.6,0],[.6,1]],[[0,.52],[.6,.52]]],
     I:[[[0,0],[0,1]]],K:[[[0,0],[0,1]],[[.58,1],[0,.45]],[[.17,.6],[.6,0]]],L:[[[0,1],[0,0],[.54,0]]],M:[[[0,0],[0,1],[.38,.4],[.76,1],[.76,0]]],N:[[[0,0],[0,1],[.62,0],[.62,1]]],O:[O(.38,.5,.38,.5)],
     P:[[[0,0],[0,1],[.42,1],[.6,.88],[.6,.6],[.42,.47],[0,.47]]],R:[[[0,0],[0,1],[.42,1],[.6,.88],[.6,.6],[.42,.47],[0,.47]],[[.36,.47],[.64,0]]],S:[[[.58,.84],[.44,.98],[.16,.98],[.02,.83],[.04,.64],[.5,.42],[.6,.24],[.5,.05],[.18,.0],[0,.14]]],T:[[[0,1],[.68,1]],[[.34,1],[.34,0]]],X:[[[0,0],[.62,1]],[[0,1],[.62,0]]],Y:[[[0,1],[.33,.5],[.66,1]],[[.33,.5],[.33,0]]],Z:[[[0,1],[.6,1],[0,0],[.6,0]]],'8':[O(.3,.75,.26,.24),O(.3,.27,.3,.26)],' ':[],
 };
+// End a tube at a sharp turn. Carrying its normal around a hairpin
+// pinches strokes like the diagonal in N almost completely flat.
 export function lettering(b,text,x,y,z,size,p,r=.011,gap=.3,back){
-    let u=x;b.ghost(()=>{for(const c of text){
-        const g=GLYPH[c]??[];let w=c===' '?.35:0;
-        for(const s of g){for(const q of s)w=max(w,q[0]);b.tube(s.map(([a,h])=>[u+a*size,y+h*size,z]),r,6,p);
-            if(back)for(const q of [s[0],s.at(-1)])b.rod([u+q[0]*size,y+q[1]*size,z],[u+q[0]*size,y+q[1]*size,z-back],r*.7,P.black,5);}
-        u+=(w+gap)*size;
-    }});return u-gap*size;
+    let u=x;
+    b.ghost(()=>{
+        for(const c of text){
+            let width=c===' '?.35:0;
+            const at=([a,h])=>[u+a*size,y+h*size,z];
+            for(const line of GLYPH[c]??[]){
+                let first=0;
+                for(let i=1;i<line.length;i++){
+                    const a=line[i-1],o=line[i],q=line[i+1];
+                    if(q){
+                        const dx=o[0]-a[0],dy=o[1]-a[1],ex=q[0]-o[0],ey=q[1]-o[1];
+                        if(dx*ex+dy*ey>=-.05*Math.hypot(dx,dy)*Math.hypot(ex,ey))continue;
+                    }
+                    b.tube(line.slice(first,i+1).map(at),r,6,p);
+                    first=i;
+                }
+                for(const q of line)width=max(width,q[0]);
+                if(back)for(const q of [line[0],line.at(-1)])b.rod(at(q),[u+q[0]*size,y+q[1]*size,z-back],r*.7,P.black,5);
+            }
+            u+=(width+gap)*size;
+        }
+    });
+    return u-gap*size;
 }
 export const span=(text,size,gap=.3)=>[...text].reduce((s,c)=>s+(Math.max(c===' '?.35:0,...(GLYPH[c]??[]).flat().map(q=>q[0]))+gap)*size,0)-gap*size;
 
@@ -99,3 +121,87 @@ export function longhorn(b,x,y,z,s=1,p=paint(0xcbb48c,K.leather,.35,0,0,.2)){
 }
 export function rug(b,x,z,w,d,ry=0){b.at(x,.006,z,()=>{b.quad([-w/2,0,d/2],[w/2,0,d/2],[w/2,0,-d/2],[-w/2,0,-d/2],paint(0x5c1f1a,K.cloth,.05));},ry);}
 export {smooth};
+
+// A removed thruster collar on a repair stand. The torch can work on this
+// seam regardless of which hull is parked or how far its wingtips reach.
+export function weldStand(b,[x,y,z],paint){
+    b.at(x,0,z,()=>{
+        b.box(0,.1,0,1.18,.2,.91,P.hullDark,.04);
+        for(const k of [-1,1]){
+            b.box(.37*k,.56,0,.19,.95,.62,paint,.03);
+            b.box(.37*k,.78,.32,.2,.1,.04,P.black);
+        }
+        b.box(0,.97,0,1.12,.14,.83,P.iron,.03);
+        b.cyl(0,1.04,0,.42,y-1.08,P.hull,16);
+        b.cyl(0,y-.09,0,.47,.08,P.steel,16);
+        b.box(0,y-.015,0,.91,.03,.095,P.copper);
+    });
+}
+
+// Service bays. The jack controls sit outside the yellow line, away from
+// the moving carriage. All fittings are part of the room's static batch.
+export function guardRail(b,x,z,width,trim=P.amberPaint,angle=0){
+    b.at(x,0,z,()=>{
+        const n=Math.ceil(width/1.65);
+        for(let i=0;i<=n;i++){
+            const u=width*(i/n-.5);
+            b.box(u,.085,0,.24,.17,.26,P.iron);
+            b.box(u,.56,0,.105,1,.115,P.hullDark);
+            b.box(u,.88,0,.118,.15,.13,trim);
+            b.box(u,1.08,0,.14,.08,.14,P.lampSoft);
+        }
+        b.box(0,.99,0,width,.075,.09,trim);
+        b.box(0,.49,0,width,.045,.055,P.steel);
+        b.box(0,.12,0,width,.16,.054,P.hullLight);
+        for(let i=0;i<width*2;i++)b.at(-width/2+.24+i*.5,.014,.3,()=>b.box(0,0,0,.20,.012,.39,trim),.62);
+    },angle);
+}
+
+// A bridge hoist with a stowed lifting beam, twin sheaves and power feed.
+export function serviceBridge(b,x,z,w,h,trim,light){
+    b.at(x,0,z,()=>{
+        for(const k of [-1,1]){
+            const u=k*w/2;
+            b.box(u,h/2,0,.24,h,.38,P.iron);
+            b.box(u,h/2,.2,.11,h,.04,trim);
+            b.box(u,.52,0,.46,1.04,.59,P.hullDark,.04);
+            b.box(u,.86,.31,.34,.12,.028,trim);
+            b.rod([u,h-1.42,0],[u-k*1.41,h,0],.115,P.hullLight,5);
+            b.box(u,h-.53,.23,.12,.51,.07,light);
+            b.box(0,h+k*.19,0,w+.57,.083,.46,P.iron);
+        }
+        b.box(0,h,0,w+.3,.33,.23,trim);
+        b.box(0,h,-.26,w,.22,.11,P.black);
+        for(let j=0;j<4;j++){
+            const u=w/2-j*.68;
+            b.tube([[u,h,-.27],[u-.32,h-.54-j*.09,-.27],[u-.68,h,-.27]],.041,5,P.black,undefined,1,3);
+        }
+        b.at(.34,h,0,()=>{
+            b.box(0,0,0,1.8,.72,.81,P.hullDark,.055);
+            b.box(0,0,.41,1.55,.47,.09,trim);
+            for(let j=-2;j<=2;j++)b.at(j*.28,0,.47,()=>b.box(0,0,0,.13,.43,.03,P.black),0,0,-.43);
+            for(const k of [-1,1]){
+                b.box(.74*k,-.37,.19,.3,.085,.36,light);
+                for(const d of [-1,1])b.rod([.52*k,-.3,d*.13],[.52*k,-1.02,d*.13],.028,P.steel,5);
+                b.box(k*1.02,-1.11,0,.17,.33,.36,trim);
+            }
+            b.box(0,-1.02,0,2.38,.19,.31,P.iron);
+            b.box(0,-1.13,0,1.51,.05,.22,light);
+        });
+    });
+}
+
+// Quick-release filter cassettes on the air return. Slats, captive latches
+// and the indicator are readable even when the panel is only 30 pixels wide.
+export function filterBank(b,x,y,z,width,count,trim,light){
+    const pitch=width/count;
+    b.box(x,y,z,width,.51,.24,P.hullDark,.035);
+    for(let i=0;i<count;i++){
+        const u=x-width/2+(i+.5)*pitch;
+        b.box(u,y,z+.125,pitch-.045,.44,.038,trim);
+        b.box(u,y,z+.15,pitch-.13,.33,.021,P.black);
+        for(let j=-1;j<=1;j++)b.box(u-.03,y+j*.083,z+.168,pitch-.29,.028,.03,P.hullLight);
+        b.box(u+pitch*.5-.124,y+.08,z+.17,.046,.09,.024,light);
+        b.box(u+pitch*.5-.124,y-.075,z+.17,.05,.065,.028,P.steel);
+    }
+}

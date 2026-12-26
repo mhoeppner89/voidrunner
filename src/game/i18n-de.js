@@ -1080,9 +1080,17 @@ export const DE_CATALOG = {
     'CM READY': 'TK BEREIT',
     'CM FLARES': 'TK AUSSTOSS',
     'CM {seconds}s': 'TK {seconds}s',
+    'Target tracking': 'Zielverfolgung',
+    'Bring a selected enemy near the crosshair to follow it. Steer to take over.': 'Nimm den gewählten Gegner ins Visier. Dein Schiff folgt ihm, bis du selbst steuerst.',
+    'Tracking cone': 'Verfolgungswinkel',
+    'Steering assist': 'Lenkhilfe',
+    'Wider tracking cone and stronger steering': 'Größerer Verfolgungswinkel und stärkere Lenkhilfe',
+    'Helps turn your ship to follow a selected enemy. Enable Target tracking in Flight settings. Steer to take over.': 'Richtet dein Schiff auf den gewählten Gegner aus. Aktiviere dazu die Zielverfolgung in den Flugeinstellungen. Du kannst jederzeit selbst steuern.',
     'Aim cone': 'Zielwinkel',
     '+45% aim cone · stronger convergence': '+45% Zielwinkel · stärkere Zielkorrektur',
-    'Steers gunfire toward the lead diamond, even with aim assistance off. Only the strongest fitted unit counts.': 'Lenkt Schüsse zur Vorhaltemarke, auch bei ausgeschalteter Zielhilfe. Nur die stärkste eingebaute Zielhilfe zählt.',
+    'Leads shots when the target speeds up or brakes. Works with aim assistance off. Only the strongest unit counts.': 'Passt den Vorhalt an, wenn das Ziel beschleunigt oder bremst. Funktioniert auch bei deaktivierter Zielhilfe. Nur das stärkste Gerät zählt.',
+    'Accounts for acceleration and sustained turns. Works with aim assistance off. Only the strongest unit counts.': 'Berücksichtigt Beschleunigung und gleichmäßige Kurven. Funktioniert auch bei deaktivierter Zielhilfe. Nur das stärkste Gerät zählt.',
+    'Tracks acceleration and turns, adapting the lead as the target changes course. Works with aim assistance off. Only the strongest unit counts.': 'Erkennt Beschleunigung und Kurvenflug und passt den Vorhalt bei Kurswechseln an. Funktioniert auch bei deaktivierter Zielhilfe. Nur das stärkste Gerät zählt.',
     'DRIVE DAMAGED': 'ANTRIEB BESCHÄDIGT',
     'KILL · {credits}': 'ABSCHUSS · {credits}',
     'TARGET DESTROYED': 'ZIEL ZERSTÖRT',
@@ -3804,7 +3812,6 @@ export const DE_CATALOG = {
     'WEAPON · {name}': 'WAFFE · {name}',
     'Weapon — press X': 'Waffe — X drücken',
     'Switch fire group — press X or tap': 'Feuergruppe wechseln — X drücken oder antippen',
-    'MAGRAIL': "MAGNETKANONE",
     'WEAPON SYSTEMS': 'WAFFENSYSTEME',
     'ANY-RANGE REPEATER · REACH {range}U': "VIELSEITIGE SCHNELLFEUERWAFFE · REICHWEITE {range}U",
     'DUELIST · WINS BEYOND 300U · PUNCHES THROUGH': "PRÄZISIONSWAFFE · STARK AB 300U · DURCHSCHLAGEND",
@@ -4966,7 +4973,7 @@ export const DE_CATALOG = {
     ...Object.fromEntries(['equipment', 'terms', 'affixes', 'named']
         .flatMap((group) => Object.values(EQUIPMENT_NAMING[group]).map(({ en, de }) => [en, de]))),
     // The gun's cockpit shorthand matches its approved Gauss equipment name.
-    ...{ MAGRAIL: 'GAUSSKANONE' },
+    MAGRAIL: 'GAUSSKANONE',
     // ── Generated: tutorial copy (single source of truth) ─────────────────────
     ...TUTORIAL_TRANSLATIONS,
 

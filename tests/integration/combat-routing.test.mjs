@@ -333,3 +333,48 @@ test('scraping terrain keeps the actual attacker in the fighter’s threat memor
  assert.equal(ship.combatPressure,8);
  assert.equal(ship.combatPressureAt,1);
 });
+
+test('a battle wider than one lattice finishes a roadmap for each end and keeps both',()=>{
+ const s=fieldWorld(718);s.stageArenaSite('shardbelt-heart');
+ const near=s.fieldRoadmap,[x,y,z]=near.center,far=[x+2500,y,z],seen=new Set([near]);
+ // Pilots at both ends ask in turn, as blocked pursuits do.
+ for(let i=0;i<600&&!(seen.size===2&&[...seen].every(map=>map.ready));i++){
+  s.save.world.time=i;
+  seen.add(requestFieldRoadmap(s,near.center));seen.add(requestFieldRoadmap(s,far));
+  advanceFieldRoadmap(s,Infinity,16);
+ }
+ assert.equal(seen.size,2,'neither end discards the other build');
+ for(const map of seen)assert.ok(map.ready&&map.nodeCount>0);
+ assert.equal(requestFieldRoadmap(s,near.center),near);
+ assert.equal(s.fieldRoadmap,near);
+ assert.notEqual(requestFieldRoadmap(s,far),near);
+});
+
+test('kept roadmaps are limited, and one in demand is never evicted',()=>{
+ const s=fieldWorld(718);s.stageArenaSite('shardbelt-heart');
+ const [x,y,z]=s.fieldRoadmap.center,at=i=>[x+i*2600,y,z];
+ s.save.world.time=100;
+ const maps=[0,1,2,3].map(i=>requestFieldRoadmap(s,at(i)));
+ assert.equal(new Set(maps).size,4);
+ assert.equal(requestFieldRoadmap(s,at(4)),null,'every slot is still in demand');
+ assert.deepEqual(maps[0].siblings,maps);
+ s.save.world.time=110;for(const i of [0,2,3])requestFieldRoadmap(s,at(i));
+ const fifth=requestFieldRoadmap(s,at(4));
+ assert.equal(fifth.siblings.length,4);
+ assert.ok(!fifth.siblings.includes(maps[1]),'the one nobody asked for makes room');
+ // Leaving the site still drops all of them.
+ s.fieldRoadmap=undefined;
+ assert.equal(requestFieldRoadmap(s,at(0)).siblings.length,1);
+});
+
+test('blocked pilots share a limited number of route searches per step',()=>{
+ const s=built('shardbelt-rim'),target=v(s.save.player.position),entry=s.arenaStage.entries.find(e=>s.lineBlocked(v(e.position),target));
+ assert.ok(entry);
+ const out=v([]),ships=Array.from({length:6},(_,i)=>({id:`hunter-${i}`,position:[...entry.position]}));
+ const step=time=>{s.save.world.time=time;for(const ship of ships)combatRouteWaypoint(s,ship,v(ship.position),target,450,out);};
+ const planned=()=>ships.filter(ship=>ship.combatRoute.waypoints).length;
+ step(10);const start=10+ROUTE_BLOCKED_DELAY+.25;
+ step(start);assert.equal(planned(),2);
+ step(start+1/60);assert.equal(planned(),4);
+ step(start+2/60);assert.equal(planned(),6,'nobody is left waiting');
+});

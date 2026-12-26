@@ -33,6 +33,7 @@ const MATCH_PRICES = {
     'shield-mk2': [1000, 1600, 2400],
     'armor-mk2': [800, 1300, 2000],
     'radar-mk2': [700, 1100, 1600],
+    'flight-computer': [800, 1300, 1900],
     'fire-control': [700, 1100, 1700],
     'countermeasures': [800, 1200, 1800],
 };

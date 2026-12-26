@@ -898,3 +898,23 @@ test('practice and spectator flights can leave without requesting a career or ru
         assert.equal(session.saveBeforeLeaving(), false);
     }
 });
+
+test('Arena flight computers require tracking and upgrade in place with a spare bay',()=>{
+ const save=closeOpeningWithWeapon(newArenaRun(false,718)),r=save.arenaRun,p=save.player;
+ r.wave=2;r.rewardChosen=false;
+ runOffers(save);
+ const trackingId=()=>Object.keys(r.rewardRecords).find(id=>equipmentBaseId(id)==='flight-computer');
+ assert.equal(trackingId(),undefined);
+ save.settings.targetTracking=true;
+ const fit=p.outfitting.loadouts[p.shipId];
+ fit.utility[0]='flight-computer';
+ runOffers(save);
+ const id=trackingId();
+ assert.ok(id);
+ assert.deepEqual(runRewardPlan(save,id).changes,[{key:'utility',index:0,old:'flight-computer'}]);
+ r.offers=[id];
+ assert.ok(chooseRunReward(save,id));
+ assert.equal(loadoutFor(p).utility[0],id);
+ assert.equal(loadoutFor(p).utility[1],null);
+ assert.equal(p.outfitting.locker['flight-computer'],1);
+});

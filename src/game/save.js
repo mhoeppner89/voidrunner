@@ -122,6 +122,7 @@ export const defaultSettings = () => ({
     effects: 0.68,
     voices: 1,
     flightAssist: true,
+    targetTracking: false,
     aimAssist: coarsePointer() ? 'enhanced' : 'standard',
     // High fidelity is the single shipping presentation. The retired Auto and
     // Low modes traded away too much resolution for inconsistent gains.
@@ -324,6 +325,7 @@ const normalizeSettings = (candidate) => {
         effects: numberInRange('effects', 0, 1),
         voices: numberInRange('voices', 0, 1),
         flightAssist: boolean('flightAssist'),
+        targetTracking: boolean('targetTracking'),
         aimAssist: source.aimAssist === undefined ? defaults.aimAssist : aimAssistMode(source.aimAssist),
         // Migrate every legacy Auto/Low preference to the high-fidelity
         // baseline. Keeping the field preserves save compatibility.

@@ -2,10 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile,access} from 'node:fs/promises';
 import vm from 'node:vm';
+import {createHash,webcrypto} from 'node:crypto';
 
 const source=await readFile(new URL('../../sw.js',import.meta.url),'utf8');
-function workerFixture(scope='https://example.test/voidrunner/') {
- const handlers=new Map(),stores=new Map(),requests=[];
+function workerFixture(scope='https://example.test/voidrunner/',revisions={},stores=new Map()) {
+ const handlers=new Map(),requests=[],modes=[];
  let online=false,contentType='image/webp',hang=false,networkResponse;
  const storage={};
  const key=input=>new URL(typeof input==='string'?input:input.url,scope).href;
@@ -24,17 +25,35 @@ function workerFixture(scope='https://example.test/voidrunner/') {
    delete:async request=>store.delete(key(request)),
   };
  };
- const self={navigator:{storage},location:new URL('sw.js',scope),clients:{claim:async()=>{}},skipWaiting:async()=>{},addEventListener:(name,fn)=>handlers.set(name,fn)};
- vm.runInNewContext(source,{self,URL,Response,Promise,AbortController,setTimeout,clearTimeout,caches:{open:async name=>cacheFor(name),keys:async()=>[...stores.keys()],delete:async name=>stores.delete(name)},fetch:async request=>{
-  requests.push(key(request));if(hang)return new Promise(()=>{});if(!online)throw Error('offline');
+ const claims=[];
+ const self={navigator:{storage},location:new URL('sw.js',scope),clients:{claim:async()=>{claims.push(requests.length);}},skipWaiting:async()=>{},addEventListener:(name,fn)=>handlers.set(name,fn)};
+ vm.runInNewContext(source.replace('MEDIA_REVISIONS = {}','MEDIA_REVISIONS = '+JSON.stringify(revisions)),{self,URL,Request,Response,crypto:webcrypto,Promise,AbortController,AbortSignal,setTimeout,clearTimeout,caches:{open:async name=>cacheFor(name),keys:async()=>[...stores.keys()],delete:async name=>stores.delete(name)},fetch:async (request,options)=>{
+  modes.push(options?.cache??request.cache);requests.push(key(request));if(hang)return new Promise(()=>{});if(!online)throw Error('offline');
   return networkResponse?.clone()??new Response('network asset',{headers:{'content-type':contentType}});
  }});
  const cacheName=source.match(/const CACHE = '([^']+)'/)[1];
- return {handlers,requests,storage,respondWith:r=>{networkResponse=r;},cache:cacheFor(cacheName),online:value=>{online=value;},hang:value=>{hang=value;},contentType:value=>{contentType=value;},async event(name){let task;handlers.get(name)({waitUntil:p=>{task=p;}});await task;},async fetch(path,mode='navigate',responseOnly=false,headers={}){
+ return {self,claims,handlers,requests,modes,storage,respondWith:r=>{networkResponse=r;},cache:cacheFor(cacheName),online:value=>{online=value;},hang:value=>{hang=value;},contentType:value=>{contentType=value;},async event(name){let task;handlers.get(name)({waitUntil:p=>{task=p;}});await task;},async fetch(path,mode='navigate',responseOnly=false,headers={}){
   let response;const tasks=[];handlers.get('fetch')({request:{url:key(path),method:'GET',mode,headers:new Headers(headers)},respondWith:p=>{response=p;},waitUntil:p=>tasks.push(p)});
   const result=await response;if(!responseOnly)await Promise.all(tasks);return result;
  }};
 }
+
+test('upgrading keeps visited media by published content and evicts changed or retired assets',async()=>{
+ const stores=new Map(),hull='assets/models/ships/torsas.glb.gz',song='assets/audio/score/song.mp3',old='art/locations/old.webp';
+ const first=workerFixture(undefined,{[hull]:'one',[song]:'two',[old]:'three'},stores);
+ first.online(true);
+ for(const path of [hull,song,old]) await first.fetch(path,'cors');
+ const second=workerFixture(undefined,{[hull]:'one',[song]:'new'},stores);
+ await second.event('activate');
+ assert.equal(await (await second.fetch(hull,'cors')).text(),'network asset');
+ assert.equal(second.requests.length,0,'unchanged hull works offline after the upgrade');
+ assert.equal((await second.fetch(song,'cors')).ok,false,'superseded song cannot answer offline');
+ assert.equal((await second.fetch(old,'cors')).ok,false);
+ assert.equal(stores.get('wws-media-v1:/voidrunner/').size,1);
+ second.online(true);
+ second.respondWith(new Response('new song'));
+ assert.equal(await (await second.fetch(song,'cors')).text(),'new song');
+});
 
 test('a stalled network request falls back to the cached flight module',async()=>{
  const w=workerFixture();await w.cache.put('./src/game/game.js',new Response('cached flight module'));w.hang(true);
@@ -61,14 +80,30 @@ test('a cached HTML error under an art URL is bypassed and repaired online',asyn
 });
 
 test('install saves the opening room, portraits and the opening 3D hull rather than only JavaScript',async()=>{
- const w=workerFixture();w.online(true);await w.event('install');w.online(false);
+ const w=workerFixture();w.online(true);await w.event('install');
+ assert.equal(w.requests.length,0,'A first visit claims the page before downloading the offline shell');
+ await w.event('activate');w.online(false);
+ assert.deepEqual(w.claims,[0]);
  for(const path of ['./art/locations/simplified/helix-hd-v1.webp','./art/locations/simplified/bar-helix-hd-v1.webp','./art/locations/simplified/market-helix-hd-v1.webp','./art/portraits/simplified/mara-vek-hd-v2.webp','./art/portraits/simplified/rin-vek-hd-v1.webp','./assets/models/ships/wayfarer.glb']){
   await access(new URL('../../'+path.slice(2),import.meta.url));assert.equal(await(await w.fetch(path,'no-cors')).text(),'network asset',path);
  }
 });
 
+test('an existing worker remains in control until its replacement has the complete shell',async()=>{
+ const w=workerFixture();
+ w.self.registration={active:{scriptURL:w.self.location.href}};
+ await assert.rejects(w.event('install'),/offline/);
+ assert.deepEqual(w.claims,[]);
+ w.online(true);await w.event('install');
+ const staged=w.requests.length;
+ assert.ok(await w.cache.match('./index.html'));
+ await w.event('activate');
+ assert.deepEqual(w.claims,[staged]);
+ assert.equal(w.requests.length,staged,'An upgrade never downloads its shell twice');
+});
+
 test('flight caches the prop modules and packed models on first use',async()=>{
- const w=workerFixture();w.online(true);await w.event('install');
+ const w=workerFixture();w.online(true);await w.event('install');await w.event('activate');
  for (const path of ['./src/game/beacons.js','./src/game/beaconLayout.js','./assets/models/props/beacons.glb.gz',
     './src/game/transferModels.js','./src/game/transferMounts.js','./src/game/transferFlight.js','./assets/models/props/transfer-berths.glb.gz',
     './assets/models/ships/lighter.glb.gz','./src/game/civilianColliders/lighter.js',
@@ -80,7 +115,7 @@ test('flight caches the prop modules and packed models on first use',async()=>{
 });
 
 test('an HTML fallback cannot poison precached opening artwork during install',async()=>{
- const w=workerFixture();w.online(true);w.contentType('text/html');await w.event('install');
+ const w=workerFixture();w.online(true);w.contentType('text/html');await w.event('install');await w.event('activate');
  assert.equal(await w.cache.match('./art/portraits/simplified/rin-vek-hd-v1.webp'),undefined);
  w.contentType('image/webp');assert.equal(await(await w.fetch('./art/portraits/simplified/rin-vek-hd-v1.webp','no-cors')).text(),'network asset');
 });
@@ -129,4 +164,68 @@ test('an ordinary hull fetch trims optional art before keeping the complete resp
  assert.equal(await (await w.fetch(file,'cors')).text(),'current release');
  assert.equal(await w.cache.match(optional),undefined);
  assert.equal(await (await w.cache.match(file)).text(),'current release');
+});
+
+test('first-visit immutable chunks reuse the HTTP cache while mutable code stays release-specific', async () => {
+ const w=workerFixture();
+ w.online(true);
+ w.contentType('text/javascript');
+ for(const path of ['./src/game/shipPreview-3B5DPA6J.js','./assets/models/shared/'+'b'.repeat(64)+'.webp']){
+  await w.fetch(path,'cors');
+  assert.equal(w.requests.at(-1),new URL(path,'https://example.test/voidrunner/').href);
+  assert.equal(w.modes.at(-1),'force-cache');
+  assert.ok(await w.cache.match(path));
+ }
+ await w.fetch('./src/game/gameUpdates.js','cors');
+ assert.ok(new URL(w.requests.at(-1)).searchParams.has('release'));
+ assert.equal(w.modes.at(-1),'no-cache');
+});
+
+test('an optional ship missing offline returns a temporary miss and can be loaded on reconnect',async()=>{
+ const w=workerFixture(),file='./assets/models/ships/speedster.glb.gz';
+ const offline=await w.fetch(file,'cors');
+ assert.equal(offline.status,503);
+ assert.equal(offline.headers.get('cache-control'),'no-store');
+ w.online(true);
+ assert.equal(await (await w.fetch(file,'cors')).text(),'network asset');
+ w.online(false);
+ assert.equal(await (await w.fetch(file,'cors')).text(),'network asset');
+});
+
+test('collision downloads and offline keys follow the exact revision in the active release',async()=>{
+ const stores=new Map(),file='assets/collision/fleet.bin.gz';
+ const first=workerFixture(undefined,{[file]:'fleet1'},stores);
+ first.online(true);
+ await first.fetch(file,'cors');
+ assert.equal(new URL(first.requests[0]).searchParams.get('asset'),'fleet1');
+ const same=workerFixture(undefined,{[file]:'fleet1'},stores);
+ await same.event('activate');
+ assert.equal((await same.fetch(file,'cors')).ok,true);
+ assert.equal(same.requests.length,0);
+ const next=workerFixture(undefined,{[file]:'fleet2'},stores);
+ await next.event('activate');
+ assert.equal((await next.fetch(file,'cors')).ok,false);
+ next.online(true);
+ assert.equal((await next.fetch(file,'cors')).ok,true);
+ assert.equal(new URL(next.requests.at(-1)).searchParams.get('asset'),'fleet2');
+});
+
+test('first claim retains only cached, release-matching flight resources from this game',async()=>{
+ const base='https://example.test/voidrunner/',file='assets/collision/fleet.bin.gz',changed='assets/collision/wrecks.bin.gz';
+ const revision=createHash('sha256').update('network asset').digest('hex').slice(0,32);
+ const w=workerFixture(base,{[file]:revision,[changed]:'different'});
+ const code='src/game/chunk-ABC12345.js';
+ w.online(true);
+ let done;
+ w.handlers.get('message')({data:{type:'retain-startup',urls:[
+  base+file,base+file,base+changed,base+code,base+'src/main.js','https://other.invalid/'+code,
+  'https://example.test/another/'+code,base+'assets/models/unknown.glb'
+ ]},waitUntil:promise=>{done=promise;}});
+ await done;
+ assert.deepEqual(w.modes,['only-if-cached','only-if-cached','only-if-cached']);
+ w.online(false);
+ assert.equal(await (await w.fetch(file,'cors')).text(),'network asset');
+ assert.equal(await (await w.fetch(code,'cors')).text(),'network asset');
+ assert.equal(w.requests.length,3);
+ assert.equal((await w.fetch(changed,'cors')).ok,false);
 });

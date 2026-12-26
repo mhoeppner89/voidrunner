@@ -2,7 +2,16 @@
 // and any future code-split modules enter this cache when the app requests
 // them, instead of blocking the first service-worker install on every asset
 // in the game.
-const CACHE = 'voidrunner-v852-rooms';
+const CACHE = 'voidrunner-v853-lean';
+// The build fingerprints large optional media. Retain only the exact published
+// bytes between releases, without copying a player's library on every update.
+const MEDIA_REVISIONS = {};
+const MEDIA_CACHE = 'wws-media-v1:' + new URL('.', self.location.href).pathname;
+const mediaKeys = new Map(Object.entries(MEDIA_REVISIONS).map(([file, revision]) => {
+  const url = new URL(file, self.location.href);
+  return [url.href, url.href + '?asset=' + revision];
+}));
+const assetStore = key => caches.open(mediaKeys.has(key) ? MEDIA_CACHE : CACHE);
 
 // Static title imports and the first room for an offline return. Flight code
 // and optional models enter the release cache when a session requests them.
@@ -211,8 +220,12 @@ const releaseURL = path => {
   url.searchParams.set('release', CACHE);
   return url.href;
 };
-const cacheCoreAssets = async () => {
-  const previous = self.registration?.active;
+// A first visit can download flight chunks before the worker takes
+// control. Reuse those exact bytes from the HTTP cache, even on an upgrade.
+// Mutable URL entry points still use a release-specific network read.
+const immutable = path => /\/src\/game\/[\w-]+-[A-Z0-9]{8}\.js$|\/assets\/(?:models\/shared|audio\/banks)\/[a-f0-9]{64}\.[a-z0-9.]+$/.test(path);
+const cacheCoreAssets = async (firstVisit = false) => {
+  const previous = !firstVisit && self.registration?.active;
   const requested = new URL(self.location.href).searchParams.get('release');
   // A later automatic update may reuse the installed script URL.
   const manual = requested && previous?.scriptURL !== self.location.href;
@@ -222,10 +235,14 @@ const cacheCoreAssets = async () => {
   const cache = await caches.open(CACHE);
   // Leave connections available for title controls and the pilot's next action.
   for (let i = 0; i < CORE_ASSETS.length; i += 4) {
+    // On a fresh visit fetches can be queued behind activation. A stalled
+    // optional portrait must not hold up the whole flight indefinitely.
+    const signal = firstVisit ? AbortSignal.timeout?.(8000) : undefined;
     const batch = await Promise.allSettled(CORE_ASSETS.slice(i, i + 4).map(async asset => {
       const code = /\.(?:js|css)$/.test(asset);
-      const url = upgrading && code ? releaseURL(asset) : asset;
-      const response = await fetch(url, {cache: 'no-cache', priority: 'low'});
+      const hashed = immutable(asset);
+      const url = upgrading && code && !hashed ? releaseURL(asset) : asset;
+      const response = await fetch(url, {cache: hashed ? 'force-cache' : 'no-cache', priority: 'low', signal});
       if (!response.ok || ((code || isArtAsset({url: new URL(asset, self.location.href).href})) && isHtmlResponse(response)))
         throw new Error('Missing offline asset: ' + asset);
       await cache.put(asset, response);
@@ -240,17 +257,33 @@ const cacheCoreAssets = async () => {
   }
 };
 
+// First visits have no preceding version to protect. Claim the page before
+// warming the shell so the browser queues early flight imports for this worker.
+// An upgrade must still finish every write before replacing the old version.
+let firstVisit = false;
 self.addEventListener('install', (event) => {
-  event.waitUntil(cacheCoreAssets().then(() => self.skipWaiting()));
+  firstVisit = !self.registration?.active && !new URL(self.location.href).searchParams.has('release');
+  event.waitUntil(firstVisit ? self.skipWaiting() : cacheCoreAssets().then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
+    // Discard obsolete bodies only once the new shell has installed. An
+    // interrupted installation must leave the active version usable offline.
+    if (keys.includes(MEDIA_CACHE)) {
+      try {
+        const media = await caches.open(MEDIA_CACHE);
+        const keep = new Set(mediaKeys.values());
+        await Promise.all((await media.keys()).filter(req => !keep.has(req.url)).map(req => media.delete(req)));
+      } catch { /* A missing cache never blocks activation. New keys cannot hit old entries. */ }
+    }
     await Promise.all(keys
       .filter((key) => key.startsWith('voidrunner-') && key !== CACHE)
       .map((key) => caches.delete(key)));
     await self.clients.claim();
+    // The global may have been restarted between install and activate.
+    if (firstVisit || !keys.includes(CACHE)) await cacheCoreAssets(true);
   })());
 });
 
@@ -260,7 +293,10 @@ self.addEventListener('activate', (event) => {
 // issued by the title shell.
 const IMMUTABLE_ART = /\.(?:png|jpe?g|webp|gif|svg|avif|ico|woff2?|ttf|otf|mp3|ogg|wasm|ktx2|bin\.gz|glb(?:\.gz)?)$/i;
 const isSameOrigin = (request) => new URL(request.url).origin === self.location.origin;
-const isArtAsset = (request) => IMMUTABLE_ART.test(new URL(request.url).pathname);
+const isArtAsset = (request) => {
+  const path = new URL(request.url).pathname;
+  return IMMUTABLE_ART.test(path) || /\/assets\/audio\/banks\/[a-f0-9]{64}\.bin$/.test(path);
+};
 // Some static hosts return their HTML entry page with status 200 for missing
 // assets. Such a response cannot be decoded as art and must not become an
 // authoritative cache hit for the rest of the release.
@@ -270,24 +306,28 @@ const isHtmlResponse = (response) => /\b(?:text\/html|application\/xhtml\+xml)\b
 // assets, code, visited cockpits and ship textures available for offline resume.
 const corePaths = new Set(CORE_ASSETS.map(path => new URL(path, self.location.href).pathname));
 let lastStorageCheck = 0;
-async function trimOptionalArt(cache) {
+async function trimOptionalArt() {
   const now = Date.now();
   if (now - lastStorageCheck < 60000 || !self.navigator?.storage?.estimate) return;
   lastStorageCheck = now;
   const {usage, quota} = await self.navigator.storage.estimate();
   if (!quota || usage < quota * 0.85) return;
-  const optional = (await cache.keys()).filter(request => {
-    const path = new URL(request.url).pathname;
-    return !corePaths.has(path) && /\/(?:models\/wrecks|art\/(?:locations|portraits))\//.test(path);
-  });
-  for (const old of optional.slice(0, Math.ceil(optional.length / 3))) await cache.delete(old);
+  for (const name of mediaKeys.size ? [CACHE, MEDIA_CACHE] : [CACHE]) {
+    const cache = await caches.open(name);
+    const optional = (await cache.keys()).filter(request => {
+      const path = new URL(request.url).pathname;
+      return !corePaths.has(path) && /\/(?:models\/wrecks|art\/(?:locations|portraits))\//.test(path);
+    });
+    for (const old of optional.slice(0, Math.ceil(optional.length / 3))) await cache.delete(old);
+  }
 }
 
 const largeHulls = new Set(['lancer','torsas'].map(id =>
   new URL('./assets/models/ships/' + id + '.glb.gz', self.location.href).href));
 // A server can ignore Range and send a complete asset with Vary: Range.
 // Share that full response with ordinary and ranged requests during offline play.
-const assetCacheKey = request => largeHulls.has(request.url) || request.headers?.get('range') ? request.url : request;
+const assetCacheKey = request => mediaKeys.get(request.url) ??
+  (largeHulls.has(request.url) || request.headers?.get('range') ? request.url : request);
 
 // Return the response immediately while exposing the cache-write promise
 // separately. Fetch handlers register that promise with waitUntil(), so the
@@ -297,9 +337,9 @@ const cacheResponse = (request, response) => {
     return { response, persistence: Promise.resolve() };
   try {
     const copy = response.clone();
-    const persistence = caches.open(CACHE)
+    const persistence = assetStore(request.url)
       .then(async cache => {
-        if (isArtAsset(request)) await trimOptionalArt(cache).catch(() => {});
+        if (isArtAsset(request)) await trimOptionalArt().catch(() => {});
         await cache.put(assetCacheKey(request), copy);
       })
       .catch(() => undefined);
@@ -320,8 +360,15 @@ const fetchAndCache = (request) => {
   foregroundTransfers++;
   wreckTransfer?.abort();
   let persistence = Promise.resolve();
-  const code = /\/(?:src|vendor)\/.*\.(?:js|css)$/.test(new URL(request.url).pathname);
-  const response = fetch(code ? releaseURL(request.url) : request, { cache: 'no-cache' })
+  const path = new URL(request.url).pathname;
+  const code = /\/(?:src|vendor)\/.*\.(?:js|css)$/.test(path);
+  const hashed = immutable(path);
+  // A new collider table must never receive the old archive under its
+  // new cache key. Give static hosts the same revision used for storage.
+  const archive = /\/assets\/(?:collision|station-lod)\/.*\.bin\.gz$/.test(path);
+  const input = archive ? mediaKeys.get(request.url) ?? releaseURL(request.url) :
+    code && !hashed ? releaseURL(request.url) : request;
+  const response = fetch(input, { cache: hashed ? 'force-cache' : 'no-cache' })
     .then((networkResponse) => {
       const cached = cacheResponse(request, networkResponse);
       persistence = cached.persistence;
@@ -363,7 +410,7 @@ const cacheFirst = (request) => {
   let persistence = Promise.resolve();
   const response = (async () => {
     try {
-      const cache = await caches.open(CACHE);
+      const cache = await assetStore(request.url);
       const cached = await cache.match(assetCacheKey(request));
       if (cached && cached.ok && !isHtmlResponse(cached))
         return cached;
@@ -373,7 +420,11 @@ const cacheFirst = (request) => {
     }
     const network = fetchAndCache(request);
     persistence = network.lifetime;
-    return (await network.response) ?? Response.error();
+    // Missing optional media is recoverable. A synthetic network error can
+    // surface as an uncaught page error in WebKit during a reconnect.
+    return (await network.response) ?? (isArtAsset(request)
+      ? new Response(null, {status:503, headers:{'Cache-Control':'no-store'}})
+      : Response.error());
   })();
   // The variable is updated before the response awaits the network, so this
   // lifetime promise includes the cache write on a cache miss and resolves
@@ -406,12 +457,41 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(network.response.then(response => response ?? offlineFallback(request)));
 });
 
+// Before the first claim, the browser may already have loaded flight modules
+// and archives. Copy those HTTP cache hits into offline storage without ever
+// requesting another network transfer. Only adopt identifiable release bytes.
+async function retainStartup(urls) {
+  const base = new URL('./', self.location.href).href;
+  const files = [...new Set(urls)].filter(url => typeof url === 'string' && url.startsWith(base) &&
+    (immutable(url) || mediaKeys.has(url)) && !corePaths.has(new URL(url).pathname));
+  async function retain(url) {
+    const key = mediaKeys.get(url) ?? url;
+    const cache = await assetStore(url);
+    if (await cache.match(key)) return;
+    const request = new Request(url, {cache:'only-if-cached', mode:'same-origin'});
+    if (request.cache !== 'only-if-cached') return;
+    const response = await fetch(request);
+    if (response.status !== 200 || isHtmlResponse(response)) return;
+    if (!immutable(url)) {
+      const digest = await crypto.subtle.digest('SHA-256', await response.clone().arrayBuffer());
+      const revision = Array.from(new Uint8Array(digest,0,16), b => b.toString(16).padStart(2,'0')).join('');
+      if (key !== url + '?asset=' + revision) return;
+    }
+    await cache.put(key,response);
+  }
+  for (let i=0; i<files.length; i+=4) await Promise.allSettled(files.slice(i,i+4).map(retain));
+}
+
 // The flight loop grants one transfer at a time and withdraws it on combat or
 // docking. Cache the response body directly, without inflating or decoding it.
 self.addEventListener('message', event => {
   const {type, file} = event.data ?? {};
+  if (type === 'retain-startup' && Array.isArray(event.data.urls)) {
+    event.waitUntil(retainStartup(event.data.urls));
+    return;
+  }
   const port = event.ports[0];
-  if (type !== 'cache-wreck' || !port || !/^assets\/models\/wrecks\/[\w-]+\.glb(?:\.gz)?$/.test(file)) return;
+  if (type !== 'cache-wreck' || !port || !/^assets\/models\/(?:wrecks\/[\w-]+\.glb(?:\.gz)?|shared\/[a-f0-9]{64}\.(?:png|webp|jpg|bin\.gz))$/.test(file)) return;
   const connection = self.navigator?.connection;
   if (foregroundTransfers || wreckTransfer || saveDataRequested || connection?.saveData ||
       ['slow-2g', '2g'].includes(connection?.effectiveType)) { port.postMessage(false); port.close(); return; }
@@ -421,12 +501,14 @@ self.addEventListener('message', event => {
   event.waitUntil((async () => {
     let saved = false;
     try {
-      const cache = await caches.open(CACHE);
-      if (!await cache.match(file)) {
+      const url = new URL(file, self.location.href).href;
+      const cache = await assetStore(url);
+      const key = mediaKeys.get(url) ?? file;
+      if (!await cache.match(key)) {
         const response = await fetch(file, {priority:'low', signal:controller.signal});
-        if (!response.ok || isHtmlResponse(response)) return;
-        await trimOptionalArt(cache).catch(() => {});
-        await cache.put(file, response);
+        if (response.status !== 200 || isHtmlResponse(response)) return;
+        await trimOptionalArt().catch(() => {});
+        await cache.put(key, response);
       }
       saved = true;
     } catch { /* Offline, interrupted or out of quota: retry on a later idle flight. */ }

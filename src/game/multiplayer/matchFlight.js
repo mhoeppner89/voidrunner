@@ -12,6 +12,7 @@ import { FrameBudget } from '../frameBudget.js';
 import { t } from '../i18n.js';
 import { LAUNCHERS, WEAPONS, mountedGunEntries } from '../weapons.js';
 import { updateMissileWarning } from '../weaponFlight.js';
+import { observeFireControl } from '../fireControl.js';
 import { MotionClock, MotionTrack } from './motion.js';
 import { ARENA_LIMIT, MATCH_STEP } from './matchTiming.js';
 import { createPilotFitting } from './pilotFitting.js';
@@ -201,6 +202,10 @@ export class MatchFlight {
             shipsById.set(actor.id, ship);
         }
         ships.length = shipCount;
+        // Only new authoritative velocities count as observations. Render
+        // interpolation and repeated display frames must not change the fit.
+        const tracked = me && !me.deployTicks && shipsById.get(me.targetId);
+        observeFireControl(session, tracked, tracked && session.playerStats().fireControlTier, session.save.world.time);
         for (const removed of oldShips.values()) this.releaseTrack(removed.track);
         oldShips.clear();
         this.updateProjectiles(snapshot.projectiles,restart);

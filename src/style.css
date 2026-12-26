@@ -3282,6 +3282,19 @@ button.primary {
 #target-bracket .lock-chevron:nth-of-type(3) { top:-13px; left:calc(50% - 6px); rotate:135deg; translate:0 calc(-1 * var(--lock-gap,28px)); }
 #target-bracket .lock-chevron:nth-of-type(4) { bottom:-13px; left:calc(50% - 6px); rotate:315deg; translate:0 var(--lock-gap,28px); }
 #target-bracket.rack-locked .lock-chevron { filter:drop-shadow(0 0 2px currentColor) drop-shadow(0 0 6px currentColor); }
+/* A short dash for partial gun reach. At full reach the line slips
+   under both 22% corners, leaving the centre clear for the lead marker. */
+#target-bracket.guns-in-range::before {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 42%;
+  right: 42%;
+  height: 2px;
+  background: var(--target-relation-color, #eec751);
+  box-shadow: 0 0 0 1px rgba(4, 8, 16, .78);
+}
+#target-bracket.guns-full-range::before { left: 20%; right: 20%; }
 .speaker-bracket { pointer-events:none; }
 #speaker-bracket i { border-color:var(--speaker-yellow); }
 .speaker-bracket.is-targeted {

@@ -201,3 +201,22 @@ test('host restricts enhanced projectile convergence to unobstructed enemy bots'
     assert.equal(shot('enhanced', true, true), normal);
     assert.equal(shot('enhanced', true, false, 'a'), normal);
 });
+
+test('host samples the equipped pilot’s lock before firing and drops its prediction on lock loss',()=>{
+    function shot(tier, lost=false, allowed=true) {
+        const a=pilot('a',[0,0,0],{gun:'pulse-cannon'}), b=pilot('b',[0,0,-300]);
+        a.stats.assistMultiplier=1.45;
+        a.stats.fireControlTier=tier;
+        const arena=match([a,b],{aimAssist:allowed});
+        for(let i=-24;i<=0;i++){
+            b.velocity[0]=i;
+            b.position[0]=.5*i*i/60;
+            arena.step({a:{fire:i===0,targetId:lost&&i===-1?null:'b',aimAssist:false}});
+        }
+        return arena.combat.projectiles[0].velocity[0];
+    }
+    const linear=shot(0);
+    assert.ok(shot(1)>linear+8);
+    assert.equal(shot(1,true),linear);
+    assert.equal(shot(1,false,false),shot(0,false,false));
+});

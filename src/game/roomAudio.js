@@ -70,10 +70,20 @@ export class RoomAudio {
         this.context = manager.context;
         this.bus = this.context.createGain();
         this.bus.connect(manager.ambienceBus);
+        this.bedCache = new Map();
+        this.clipCache = new Map();
     }
 
     async load(state, id) {
         const {signal} = state.controller;
+        const isBed = Object.hasOwn(ROOM_LOOPS, id);
+        const cache = isBed ? this.bedCache : this.clipCache;
+        if (cache.has(id)) {
+            const cached = cache.get(id);
+            cache.delete(id);
+            cache.set(id, cached);
+            return signal.aborted ? undefined : cached;
+        }
         try {
             const url = new URL('../../assets/audio/rooms/' + id + '.mp3', import.meta.url);
             const response = await fetch(url, {signal});
@@ -81,6 +91,10 @@ export class RoomAudio {
             const bytes = await response.arrayBuffer();
             if (signal.aborted) return;
             const buffer = await this.manager.bank.decode(bytes, 24000);
+            if (buffer && !signal.aborted) {
+                cache.set(id, buffer);
+                if (isBed) while (cache.size > 5) cache.delete(cache.keys().next().value);
+            }
             if (!signal.aborted) return buffer;
         } catch { /* An unvisited room can be unavailable offline. */ }
     }
@@ -88,7 +102,10 @@ export class RoomAudio {
     async prepare(state) {
         const {bed, gain, sync, local, distant} = state.profile;
         const buffer = await this.load(state, bed);
-        if (!buffer || this.current !== state) return;
+        if (!buffer || this.current !== state) {
+            if (this.current === state) state.failed = true;
+            return;
+        }
         const now = this.context.currentTime;
         const loop = this.context.createBufferSource();
         loop.buffer = buffer;
@@ -126,6 +143,10 @@ export class RoomAudio {
     }
 
     leave(immediate = false) {
+        if (immediate || this.manager.stationMode === false) {
+            this.bedCache.clear();
+            this.clipCache.clear();
+        }
         const state = this.current;
         if (!state) return;
         this.current = undefined;
@@ -168,8 +189,20 @@ export class RoomAudio {
     }
 
     update(location, room, talking, scene) {
-        if (!location || !this.manager.effectsVolume) { this.leave(); return false; }
+        if (!location || !this.manager.effectsVolume) {
+            if (this.current) this.leave();
+            this.enterAfter = undefined;
+            return false;
+        }
         if (!this.current && this.manager.networkHold?.()) return false;
+        // A direct launch can pass through the opening concourse for only a
+        // frame. Let the synthesized room tone cover that transition. The
+        // recorded bed starts on a real visit, with no delay on room switches.
+        if (!this.current && room === 'concourse' && !talking && this.manager.networkHold) {
+            this.enterAfter ??= this.context.currentTime + .22;
+            if (this.context.currentTime < this.enterAfter) return false;
+        }
+        this.enterAfter = undefined;
         if (location !== this.current?.location || room !== this.current.profile.room) this.enter(location, room);
         const state = this.current, now = this.context.currentTime;
         this.manager.setEngineTarget(this.bus.gain, talking ? .4 : 1, now, talking ? .07 : .24);

@@ -1,3 +1,11 @@
+## 0.8.2va — Smaller downloads and smoother battles
+
+- Opening the title or multiplayer lobby no longer starts loading a career. Arena loads the selected battlefield first.
+- Updates can reuse unchanged ships, textures and recordings. Identical wreck textures and ship parts download once.
+- On slow connections the game waits to download large freighters until they come into view or become relevant to an encounter.
+- Multiplayer hosts spend less time checking hull collisions. Pilots fighting in different parts of an asteroid field can keep their routes through cover.
+- Station floors draw reflections only where they can reach the deck. Ship engine glows warm up before the first fight.
+
 ## 0.8.2uz — Life at the docks
 
 - Bar crowds, freight traffic, workshops, guild offices and landing pads now sound different across the 89 ports. Room audio fades between visits and quiets down for conversations.

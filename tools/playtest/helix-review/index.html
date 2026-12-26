@@ -5,77 +5,282 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <base href="../../../">
 <link rel="icon" href="favicon.svg">
-<title>Helix Freeport · Room comparison</title>
+<title>Wild Wild Space · Port interiors</title>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 <style>
 @font-face{font-family:VGA;src:url(assets/fonts/void-vga-text.ttf)}
 *{box-sizing:border-box}
-body{margin:0;background:#030916;color:#ffe1a0;display:grid;grid-template-rows:auto 1fr;height:100dvh;font:18px VGA,monospace}
+body{margin:0;background:#030916;color:#ffe1a0;display:grid;grid-template: auto minmax(0,1fr) / minmax(0,1fr);height:100dvh;font:18px VGA,monospace}
 header,nav{display:flex;align-items:center;gap:6px}
-header{padding:8px max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));border-bottom:1px solid #495974;background:#0c192b;flex-wrap:wrap;justify-content:space-between}
-button{color:#c3d9ee;background:#071528;border:1px solid #415573;font:inherit;min-height:44px;padding:5px 16px;cursor:pointer}
+header{padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));border-bottom:1px solid #495974;background:#0c192b;flex-wrap:wrap;justify-content:space-between}
+button{color:#c3d9ee;background:#071528;border:1px solid #415573;font:inherit;min-height:44px;padding:5px 16px;cursor:pointer;touch-action:manipulation;white-space:nowrap}
 button[aria-pressed=true]{color:#091731;background:#ffcf74;border-color:#ffeacc}
-button:hover,button:focus-visible{outline:2px solid #77edff;outline-offset:1px}
-main{position:relative;overflow:hidden;touch-action:none}
-section,canvas{position:absolute;inset:0;width:100%;height:100%}
-canvas{image-rendering:pixelated}
+button:focus-visible{outline:2px solid #77edff;outline-offset:1px}
+nav[hidden]{display:none}
+/* Let the renderer measure a landscape stage even in a narrow embedded view.
+   It observes the section, so rotation resizes the live room in place. */
+main{position:relative;overflow:hidden;container-type:size;display:flex;align-items:center;justify-content:center}
+section{position:relative;flex:none;width:min(100cqw,220cqh);height:min(100cqh,56.25cqw);touch-action:none}
+canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
 output{position:absolute;inset:48% 0 auto;text-align:center;pointer-events:none}
-@media(max-height:500px){header{padding-block:2px}body{font-size:15px}button{padding-inline:10px}}
-@media(max-width:600px){header strong{display:none}header{justify-content:center}button{padding-inline:7px;font-size:13px}}
+#expand{position:absolute;top:max(5px,env(safe-area-inset-top));right:max(5px,env(safe-area-inset-right));width:44px;padding:10px;background:#061226cc;border-color:#a5c1d177;color:#ffe1a0}
+#expand svg{display:block;width:22px;fill:none;stroke:currentColor;stroke-width:2}
+body.expanded{grid-template-rows:1fr}
+.expanded header,.expanded #enter,body:not(.expanded) #leave{display:none}
+@container (orientation:portrait){
+    /* Some in-app browsers keep reporting portrait when the phone turns. */
+    .expanded section{width:min(100cqh,220cqw);height:min(100cqw,56.25cqh);transform:rotate(90deg)}
+}
+@media(max-width:1110px),(max-height:500px){
+    header{gap:4px;padding-block:max(2px,env(safe-area-inset-top)) 2px;padding-inline:max(4px,env(safe-area-inset-left)) max(4px,env(safe-area-inset-right))}
+    nav{gap:3px}
+    button{padding-inline:6px;font-size:16px}
+}
+@media(max-width:910px){
+    header{justify-content:center}
+    button{padding-inline:4px;font-size:14px}
+}
+@media(orientation:landscape) and (max-width:820px){
+    #flight span{display:none}
+    button{padding-inline:3px}
+}
+@media(orientation:portrait){
+    body{grid-template-rows:auto auto;align-content:center}
+    header{justify-content:center;gap:8px;padding:8px 4px 12px}
+    nav{justify-content:center;max-width:100%}
+    nav:first-child,nav:last-child{width:100%}
+    nav[aria-label="Port"]:not([hidden]){display:grid;grid-template-columns:repeat(5,max-content)}
+    #outer{grid-column:1/4}
+    #stock{grid-column:4/6}
+    nav[aria-label="Frontier"],nav[aria-label="Station"]{width:100%}
+    #family,#location,#site{white-space:normal;overflow-wrap:anywhere;min-width:0}
+    #back,#forward,#prev,#next{min-width:44px}
+    #location,#site{flex:1}
+    #family,#site,#region,#location{font-size:14px;padding-inline:4px}
+    button{padding-inline:7px;font-size:16px}
+    body:not(.expanded) main{height:calc(56.25vw + 56px);padding-bottom:56px}
+    body:not(.expanded) #expand{inset:auto auto 0;display:flex;align-items:center;gap:10px;width:auto;padding-inline:16px}
+    body:not(.expanded) #expand::after{content:attr(aria-label)}
+    body.expanded main{height:100dvh}
+}
+@media(max-width:411px){button{padding-inline:4px;font-size:14px}}
+@media(max-width:348px){
+    nav[aria-label="Port"]:not([hidden]){display:flex;flex-wrap:wrap}
+    #family,#site,#region,#location{font-size:13px}
+}
 </style>
 </head>
 <body>
 <header>
-    <strong>HELIX FREEPORT</strong>
+    <nav aria-label="Port"><button data-port="helix">Helix</button><button data-port="rook">Rookhaven</button><button data-port="cairn">Cairn</button><button data-port="vesper">Vesper</button><button data-port="azure">Azure</button><button id="outer">Ports</button><button id="stock">Bases</button></nav>
+    <nav aria-label="Frontier" hidden>
+        <button id="verge">Verge</button>
+        <button id="region" title="Switch between stations and planets"></button>
+        <button id="back" aria-label="Previous port">◀</button>
+        <button id="location" title="Next port"></button>
+        <button id="forward" aria-label="Next port">▶</button>
+    </nav>
+    <nav aria-label="Station" hidden>
+        <button id="home">Verge</button>
+        <button id="prev" aria-label="Previous family">◀</button>
+        <button id="family" aria-label="Next family"></button>
+        <button id="next" aria-label="Next family">▶</button>
+        <button id="site" title="Next station in family"></button>
+    </nav>
     <nav aria-label="Version"><button data-helix="astra">Astra</button><button data-helix="opus">Opus</button></nav>
+    <nav aria-label="Flight"><button id="hull">Dealer hull</button><button id="flight" aria-label="Fly out and back">Fly<span> out &amp; back</span></button></nav>
+    <nav aria-label="Customers" hidden><button id="shift" title="Change customers">Next shift</button></nav>
     <nav aria-label="Room"><button data-room="concourse">Concourse</button><button data-room="bar">Bar</button><button data-room="market">Market</button></nav>
 </header>
-<main id="dock-screen"><output>Preparing Helix…</output></main>
+<main id="dock-screen">
+    <output>Preparing port…</output>
+    <button id="expand" aria-label="Full screen" title="Full screen">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path id="enter" d="M3 9V3H9 M15 3H21V9 M21 15V21H15 M9 21H3V15"/>
+            <path id="leave" d="M3 9H9V3 M15 3V9H21 M21 15H15V21 M9 21V15H3"/>
+        </svg>
+    </button>
+</main>
 <script type="module">
 import * as T from 'three';
 import {HelixRoom} from './src/game/helixRoom.js';
-import {loadPreviewGlb} from './src/game/shipPreview.js';
+import {loadPreviewGlb,disposeObject} from './src/game/shipPreview.js';
 import {finishHull} from './src/game/flightArt.js';
-import {SHIPS} from './src/game/data.js';
+import {SHIPS,LOCATIONS} from './src/game/data.js';
 
-const stage=new HelixRoom();
+let stage;
 const dock=document.querySelector('main'),status=document.querySelector('output');
-let ship;
-async function starter(){
-    const model=await loadPreviewGlb(SHIPS.wayfarer.variant,{},stage.renderer);
-    if(!model)throw new Error('Could not load the Hestia.');
+const hull=document.querySelector('#hull'),flight=document.querySelector('#flight');
+const shift=document.querySelector('#shift');
+const shiftNumber=q=>Math.max(0,parseInt(q.get('shift'),10)||0);
+shift.onclick=()=>{
+    const url=new URL(location.href);
+    url.searchParams.set('shift',shiftNumber(url.searchParams)+1);
+    history.replaceState(null,'',url);
+    show();
+};
+let ship,shipId,frame;
+const expand=document.querySelector('#expand');
+function setExpanded(on){
+    document.body.classList.toggle('expanded',on);
+    expand.title=on?'Exit full screen':'Full screen';
+    expand.setAttribute('aria-label',expand.title);
+}
+expand.onclick=async()=>{
+    if(document.body.classList.contains('expanded')){
+        setExpanded(false);
+        if(document.fullscreenElement)await document.exitFullscreen();
+        return;
+    }
+    setExpanded(true);
+    // Keep the CSS view available in embedded browsers without fullscreen.
+    if(!document.fullscreenEnabled)return;
+    try{
+        await document.documentElement.requestFullscreen({navigationUI:'hide'});
+        await screen.orientation?.lock?.('landscape');
+    }catch{ /* The stage can also rotate inside a portrait viewport. */ }
+};
+document.addEventListener('fullscreenchange',()=>{
+    if(!document.fullscreenElement)setExpanded(false);
+});
+document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&!document.fullscreenElement)setExpanded(false);
+});
+
+async function starter(id){
+    const model=await loadPreviewGlb(SHIPS[id].variant,{},stage.renderer);
+    if(!model)throw new Error('Could not load '+SHIPS[id].name);
     model.position.sub(new T.Box3().setFromObject(model).getCenter(new T.Vector3()));
     model.traverse(o=>{if(o.isMesh)for(const m of [].concat(o.material))finishHull(m);});
     return {model,phase:'idle',resume(){}};
 }
+const bases=Object.values(LOCATIONS).filter(s=>s.stationTemplate?.startsWith('generic-'));
+const frontier=Object.values(LOCATIONS).filter(s=>s.services?.market&&s.systemId!=='helios-verge'&&!s.stationTemplate);
+const families=[...new Set(bases.map(s=>s.stationTemplate))];
+const button=id=>document.getElementById(id);
+function choose(port){
+    const url=new URL(location.href);
+    url.searchParams.delete('helix');
+    url.searchParams.set('port',port);
+    history.replaceState(null,'',url);
+    show();
+}
+function browse(base,remote){
+    document.querySelector('[aria-label="Frontier"]').hidden=!remote;
+    if(remote){
+        const group=frontier.filter(s=>s.kind===remote.kind),index=group.indexOf(remote);
+        const step=n=>choose(group[(index+n+group.length)%group.length].id);
+        button('region').textContent=remote.kind==='planet'?'Planets ↻':'Stations ↻';
+        button('region').onclick=()=>choose(frontier.find(s=>s.kind!==remote.kind).id);
+        button('back').onclick=()=>step(-1);
+        button('forward').onclick=button('location').onclick=()=>step(1);
+        button('location').textContent=remote.shortName+' '+(index+1)+'/'+group.length;
+        button('location').title=remote.name;
+    }
+    document.querySelector('[aria-label="Port"]').hidden=!!base||!!remote;
+    document.querySelector('[aria-label="Station"]').hidden=!base;
+    if(!base)return;
+    const index=families.indexOf(base.stationTemplate);
+    const group=bases.filter(s=>s.stationTemplate===base.stationTemplate);
+    const move=step=>choose(bases.find(s=>s.stationTemplate===families[(index+step+families.length)%families.length]).id);
+    button('family').textContent=base.stationTemplate.slice(8).replace('-',' ').toUpperCase();
+    button('prev').onclick=()=>move(-1);
+    button('next').onclick=button('family').onclick=()=>move(1);
+    button('site').textContent=base.shortName+' ↻';
+    button('site').onclick=()=>choose(group[(group.indexOf(base)+1)%group.length].id);
+}
+button('outer').onclick=()=>choose(frontier[0].id);
+button('verge').onclick=button('home').onclick=()=>choose('helix');
+button('stock').onclick=()=>choose('march-crosswind-exchange');
 async function show(){
     const q=new URLSearchParams(location.search);
+    const base=bases.find(s=>s.id===q.get('port'));
+    const remote=frontier.find(s=>s.id===q.get('port'));
+    browse(base,remote);
+    const port=remote?.id??base?.id??[...document.querySelectorAll('[data-port]')].find(el=>el.dataset.port===q.get('port'))?.dataset.port??'helix';
+    cancelAnimationFrame(frame);
+    const stock=LOCATIONS[port].shipsForSale?.at(-1);
+    const requested=q.get('ship');
+    const id=requested==='dealer'&&stock?stock:Object.hasOwn(SHIPS,requested)?requested:'wayfarer';
+    hull.hidden=!stock;
+    hull.textContent=id==='wayfarer'?'Dealer hull':'Hestia';
+    const visit=shiftNumber(q),level=(visit+2)%3;
+    if(stage?.port!==port||id!==shipId||stage.visit!==visit){
+        ship?.then(view=>disposeObject(view.model),()=>{});
+        ship=null;shipId=id;
+        stage?.dispose();
+        stage=new HelixRoom(port,visit,level);
+    }
+    document.querySelector('[aria-label="Version"]').hidden=port!=='helix';
+    document.querySelector('[data-room="bar"]').textContent=port==='cairn'?'Race desk':!LOCATIONS[port].services.bar?'Desk':'Bar';
     const market=q.get('room')==='market',bar=q.get('room')==='bar',opus=q.get('helix')!=='astra';
-    for(const b of document.querySelectorAll('button')){
+    shift.parentElement.hidden=!bar||!opus;
+    shift.textContent=['Quiet','Regular','Busy'][level]+' ↻';
+    shift.setAttribute('aria-label','Next shift, currently '+shift.textContent.slice(0,-2));
+    flight.disabled=true;
+    flight.hidden=market||bar||!opus||stage.motion.matches;
+    hull.hidden||=market||bar;
+    flight.parentElement.hidden=flight.hidden&&hull.hidden;
+    for(const b of document.querySelectorAll('button[data-port],button[data-helix],button[data-room]')){
         b.disabled=market&&!!b.dataset.helix;
-        const selected=b.dataset.room?b.dataset.room===(bar?'bar':market?'market':'concourse'):b.dataset.helix===(opus?'opus':'astra');
+        const selected=b.dataset.port?b.dataset.port===port:b.dataset.room?b.dataset.room===(bar?'bar':market?'market':'concourse'):b.dataset.helix===(opus?'opus':'astra');
         b.setAttribute('aria-pressed',String(selected));
     }
     const scene=document.createElement('section');
+    scene.style.visibility='hidden';
     scene.className=bar?'bar-scene':market?'market-scene':'concourse-screen';
-    if(bar)for(const id of ['mara-vek','rin-vek','crew']){
+    if(bar)for(const id of remote||base?[...(LOCATIONS[port].people??[]).map(p=>p.id),'crew','stock-traffic']:port==='helix'?['mara-vek','rin-vek','crew']:['crew','stock-traffic']){
         const marker=document.createElement('span');
         marker.dataset.personId=id;marker.hidden=true;scene.append(marker);
     }
     stage.unmount();
     dock.querySelector('section')?.remove();
     dock.prepend(scene);
-    status.textContent='Preparing Helix…';
+    status.textContent='Preparing port…';
     try{
-        const view=bar||market?null:await (ship??=starter());
+        const view=bar||market?null:await (ship??=starter(id));
         if(!scene.isConnected)return;
+        if(view)view.phase='idle';
         await stage.mount(scene,view);
-        if(scene.isConnected)status.textContent='';
+        // A direct preview has no exterior arrival to cover cold downloads.
+        // Start with the same traffic as a fully loaded visit.
+        if(!scene.isConnected)return;
+        await Promise.all(stage.traffic.models.values());
+        if(scene.isConnected){
+            if(stage.traffic.lane)stage.traffic.admitTraffic(stage.camera,true);
+            stage.fit();
+            scene.style.visibility='';
+            status.textContent='';
+            flight.disabled=!view;
+        }
     }catch(error){if(scene.isConnected)status.textContent=error.message;console.error(error);}
 }
-for(const button of document.querySelectorAll('button'))button.onclick=()=>{
+// Preview the same phase durations and actual transforms used by the game.
+flight.onclick=()=>{
+    const view=stage.view,scene=stage.scene,start=performance.now();
+    flight.disabled=true;
+    function tick(now){
+        const t=now-start;
+        if(t>=4410){view.phase='idle';scene.style.opacity='';flight.disabled=false;return;}
+        // The game cuts to exterior flight between these two shots.
+        // Dip to black while switching from outbound to inbound here.
+        scene.style.opacity=String(Math.min(1,Math.max(0,Math.abs(t-1730)-80)/180));
+        view.phase=t<1730?'takeoff':'landing';
+        view.elapsed=t<1730?Math.min(t,1650):Math.max(0,t-1810);
+        frame=requestAnimationFrame(tick);
+    }
+    frame=requestAnimationFrame(tick);
+};
+hull.onclick=()=>{
+    const url=new URL(location.href);
+    url.searchParams.set('ship',shipId==='wayfarer'?'dealer':'starter');
+    history.replaceState(null,'',url);
+    show();
+};
+for(const button of document.querySelectorAll('button[data-port],button[data-helix],button[data-room]'))button.onclick=()=>{
     const url=new URL(location.href);
     const [key,value]=Object.entries(button.dataset)[0];
+    if(key==='port')url.searchParams.delete('helix');
     url.searchParams.set(key,value);
     history.replaceState(null,'',url);
     show();

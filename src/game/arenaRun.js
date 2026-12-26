@@ -5,7 +5,7 @@ import {equipmentBaseId,equipmentRating,RARITY_ORDER,NAMED_EQUIPMENT} from './eq
 import {DRONE_TYPES,createDroneUnit} from './droneData.js';
 import {createEquipmentRecord,rollAffixes,registerInventoryDefinitions,normalizeEquipmentInventory} from './equipmentInventory.js';
 import {createNewSave,hydrateSave} from './save.js';
-import {HULL_HARDPOINTS,OUTFIT_ITEMS,canonicalOutfitId,LOADOUT_KEYS,loadoutFor,createOutfittingState,itemFitsMount,validateLoadout,projectLegacyEquipment,projectLegacyWeaponId} from './outfitting.js';
+import {HULL_HARDPOINTS,OUTFIT_ITEMS,UNIQUE_OUTFIT_IDS,canonicalOutfitId,LOADOUT_KEYS,loadoutFor,createOutfittingState,itemFitsMount,validateLoadout,projectLegacyEquipment,projectLegacyWeaponId} from './outfitting.js';
 import {getEffectiveShipStats} from './shipStats.js';
 import {launcherMagazineEntries,normalizeLauncherMagazines,fillLauncherMagazines,weaponForOutfit} from './weapons.js';
 import {proceduralCallsign,seededRandom} from './random.js';
@@ -325,7 +325,7 @@ export const runScore=r=>Math.max(0,Math.round(r.cleared*1000+(r.phase==='won'?2
 // deterministic eq-arena records with rolled affixes (and, at the top, a
 // legendary trait) from the shared equipment catalog.
 export const RUN_EQUIPMENT_RARITY=Object.freeze({
- 'fire-control':'uncommon','armor-mk2':'uncommon',countermeasures:'rare',
+ 'flight-computer':'uncommon','fire-control':'uncommon','armor-mk2':'uncommon',countermeasures:'rare',
  'pulse-cannon':'common','beam-emitter':'common','ripper':'common','seeker-launcher':'common','pdc':'common',
  'gauss-cannon':'uncommon','ion-blaster':'uncommon','mortar':'uncommon','tracking-turret':'uncommon',
  'engine-mk2':'uncommon','thrusters-mk2':'uncommon','capacitor-bank':'uncommon','sustained-reactor':'uncommon','shield-mk2':'uncommon','shield-seeker-launcher':'uncommon',
@@ -334,9 +334,9 @@ export const RUN_EQUIPMENT_RARITY=Object.freeze({
 const rewardPools={
  offense:['pulse-cannon','ripper','gauss-cannon','ion-blaster','mortar','pulse-cannon-t2','pulse-cannon-t3','shield-seeker-launcher','swarm-launcher','shield-swarm-launcher','torpedo-launcher'],
  survival:['armor-mk2','countermeasures','pdc','tracking-turret','shield-mk2','recovery-shield','pdc-drone','repair-drone'],
- handling:['fire-control','engine-mk2','thrusters-mk2','capacitor-bank','sustained-reactor'],
+ handling:['fire-control','flight-computer','engine-mk2','thrusters-mk2','capacitor-bank','sustained-reactor'],
 };
-const rewardWave={'fire-control':2,countermeasures:3,'pulse-cannon-t2':3,'pulse-cannon-t3':8,'swarm-launcher':3,'torpedo-launcher':5,'mortar':2,'gauss-cannon':2};
+const rewardWave={'flight-computer':2,'fire-control':2,countermeasures:3,'pulse-cannon-t2':3,'pulse-cannon-t3':8,'swarm-launcher':3,'torpedo-launcher':5,'mortar':2,'gauss-cannon':2};
 const REWARD_GRADES=RARITY_ORDER;
 function runRewardItem(save,id){
  const item=OUTFIT_ITEMS[id];if(!item||item.category==='drone')return id;
@@ -414,6 +414,7 @@ export function runOffers(save){
  for(const [key,ids] of Object.entries(rewardPools)){
   const pool=candidates[key]=[];
   for(const base of ids){
+   if(base==='flight-computer' && (!save.settings.targetTracking || r.wave===0))continue;
    if(r.wave===0 ? base==='fire-control'||base==='countermeasures' : r.wave<(rewardWave[base]??1))continue;
    const id=runRewardItem(save,base),plan=runRewardPlan(save,id,fit);
    if(plan&&!enoughRunEquipment(save,id,owned))pool.push({id,score:rewardFitScore(save,id,plan,needs),sort:rng()});
@@ -470,6 +471,12 @@ export function runRewardPlan(save,id,currentFit){
  const fit=currentFit??loadoutFor(p),key=item.category==='gun'?'guns':item.category==='launcher'?'launchers':item.category==='turret'?'turrets':'utility';if(!key)return null;
  let indices=spec[key].map((m,i)=>itemFitsMount(item,m)?i:-1).filter(i=>i>=0);
  if(!indices.length)return null;
+ // Upgrade a unique module in place, even if another bay is free.
+ const base=equipmentBaseId(id);
+ if(UNIQUE_OUTFIT_IDS.includes(base)){
+  const existing=indices.find(i=>equipmentBaseId(fit[key][i])===base);
+  if(existing!==undefined)indices=[existing];
+ }
  const free=indices.filter(i=>!fit[key][i]);
  const paired=(key==='guns' && equipmentBaseId(id)!=='ion-blaster') || (key==='launchers' && free.length>0);
  const maxChanges=paired?2:1;

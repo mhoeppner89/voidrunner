@@ -3,8 +3,10 @@
 import * as THREE from 'three';
 import {porterTrip,samplePerson,progress} from './helixMotion.js';
 import {Build,Glows,Mirror,finishBuild,K,A,paint,tint,random,smooth,contacts} from './opusHelixKit.js';
-import {P,lettering,span,bottle,tumbler,lantern,pendant,stool,pipe,gauge,seal,longhorn,crate} from './opusHelixProps.js';
-import {Figure,SIT,PERCH,LEAN} from './opusHelixPeople.js';
+import {P,lettering,span,bottle,tumbler,lantern,pendant,stool,pipe,gauge,seal,longhorn,crate,filterBank} from './opusHelixProps.js';
+import {barFigure,barRoster} from './barCustomers.js';
+import {SIT,PERCH,LEAN} from './opusHelixPeople.js';
+import {orbitSky,crown,sighted,cream,sage} from './stationOrbit.js';
 
 const {sin,cos,PI,abs,min,max}=Math,TAU=PI*2;
 const CARDS=[-1.5,3.05],SEATS=[[-2.42,2.72,1.25],[-1.02,2.12,-.42],[-1.2,3.98,2.85]];
@@ -100,12 +102,16 @@ function chair(b,x,z,yaw,p=P.walnut){
 }
 function counter(b){
     const x0=-1.9,x1=4.3,mid=(x0+x1)/2,len=x1-x0;
-    // Boarded front with brass-framed panels, kick plate and a warm strip.
-    b.box(mid,.54,-.74,len,1.0,.56,P.ebony,.01);b.box(mid,.075,-.44,len,.15,.06,P.iron,.01);b.box(mid,.955,-.435,len,.05,.05,P.brass,.012);
+    // The oak cap sits over insulated cold lockers with recessed handles.
+    b.box(mid,.54,-.74,len,1.0,.56,P.hullDark,.01);b.box(mid,.075,-.44,len,.15,.06,P.iron,.01);b.box(mid,.955,-.435,len,.05,.05,P.brass,.012);
     b.box(mid,.985,-.40,len,.014,.018,P.lamp,.002);
     for(let i=0;i<8;i++){
-        const x=x0+.4+i*.775;b.box(x,.54,-.45,.66,.7,.04,P.walnut,.012);b.box(x,.54,-.428,.5,.54,.03,tint(P.walnut,.62),.02);
-        for(let k=-2;k<=2;k++)b.box(x+k*.092,.54,-.408,.066,.44,.02,P.oak,.012);
+        const x=x0+.4+i*.775;b.box(x,.54,-.45,.7,.77,.053,P.hullLight,.024);
+        b.box(x,.54,-.418,.56,.63,.03,P.hull,.027);
+        b.box(x,.73,-.395,.27,.078,.023,P.black);
+        b.box(x,.75,-.379,.24,.023,.02,P.steel);
+        b.box(x+.2,.74,-.39,.048,.029,.02,i===2?P.lamp:P.teal);
+        for(let k=-2;k<=2;k++)b.box(x,.33+k*.032,-.395,.39,.014,.02,P.black);
         b.box(x+.387,.54,-.432,.075,.82,.055,P.ebony,.014);b.box(x+.387,.9,-.4,.05,.05,.02,P.brass,.012);b.box(x+.387,.2,-.4,.05,.05,.02,P.brass,.012);
     }
     // Thick top with a rolled brass nosing and worn boards.
@@ -119,13 +125,15 @@ function backBar(b,g){
     const x0=-.35;
     b.box(1.85,.46,-3.0,4.5,.92,.55,P.ebony,.012);b.box(1.85,.94,-2.99,4.56,.05,.62,P.walnut,.014);
     for(let i=0;i<7;i++){const x=-.05+i*.62;b.box(x,.47,-2.72,.54,.72,.03,P.walnut,.012);b.box(x,.47,-2.705,.4,.56,.02,tint(P.walnut,.6),.012);b.ball(x+.2,.6,-2.69,.016,.016,.016,P.brass,8);}
-    // Three arched bays, glowing from behind the bottles.
+    // Bottle cages bolt to a common header under the station duct.
+    filterBank(b,1.89,3.21,-2.12,4.66,6,P.hullLight,P.ice);
     for(let k=0;k<3;k++){
         const x=x0+.74+k*1.42;
         b.sheet(8,30,(u,v)=>{const y=v*1.7,f=.10+.62*Math.exp(-(y%.4)*(y%.4)*22)*(y<1.25?1:.3)*(1-.5*abs(u-.5));return [x-.65+u*1.3,1.0+y,-3.25,paint(0xd8782c,K.glow,.6,max(.06,f))];},P.ebony);
         for(const y of [1.02,1.42,1.82])b.box(x,y+.33,-3.24,1.24,.02,.02,P.lampSoft,.002);
-        const arch=[];for(let i=0;i<=16;i++){const a=-PI/2+PI*i/16;arch.push([sin(a)*.62,2.12+cos(a)*.42]);}
-        b.prism([[-.72,2.72],[-.72,2.1],...arch,[.72,2.1],[.72,2.72]].reverse(),.14,P.ebony,x,0,-3.0);
+        const arch=[[-.62,2.1],[-.62,2.26],[-.47,2.39],[.47,2.39],[.62,2.26],[.62,2.1]];
+        for(const y of [1.09,1.5,1.9])b.box(x,y,-2.9,1.31,.026,.031,P.steel);
+        b.prism([[-.72,2.72],[-.72,2.1],...arch,[.72,2.1],[.72,2.72]].reverse(),.14,P.hullDark,x,0,-3.0);
         b.tube(arch.map(([u,v])=>[x+u,v,-2.92]),.014,7,P.brass);b.lathe(x,2.5,-2.925,[[0,-.01],[.05,-.01],[.05,.01],[0,.01]],10,P.brass);
         for(const y of [1.36,1.76,2.16]){b.box(x,y,-3.08,1.28,.022,.3,paint(0x8fb2b0,K.glass,.95,.3),.004);b.box(x,y-.008,-2.925,1.28,.014,.012,P.lamp,.002);}
         for(const [row,y] of [.965,1.373,1.773].entries())for(let i=0;i<11;i++)bottle(b,x-.56+i*.112+sin(i*9+row)*.012,y,-3.05+.05*sin(i*5+k*3+row),.24+.09*abs(sin(i*2.7+row*1.3+k)),i+row*3+k*4);
@@ -172,9 +180,11 @@ function booth(b){
     });
 }
 function neon(b){
-    // Open lettering hung against the panorama.
-    b.at(-4.35,2.5,-.95,()=>{
+    // The route identifier is mounted in a steel sign box.
+    b.at(-4.97,2.5,-.37,()=>{
         const w=span('HELIX',.4),x=-w/2;
+        b.box(0,.19,-.085,w+.33,.72,.13,P.hull,.046);
+        b.box(0,.19,-.014,w+.22,.6,.01,P.black);
         for(const y of [.47,-.22])b.rod([x-.12,y,-.06],[-x+.12,y,-.06],.013,P.iron,6);for(const k of [-1,1]){b.rod([k*(w/2+.1),-.22,-.06],[k*(w/2+.1),1.0,-.06],.012,P.iron,6);}
         lettering(b,'HELIX',x,0,0,.4,paint(0xff6a28,K.glow,.5,3.4,A.neon),.021,.3,.06);
         for(const [o,c] of [[0,0x1fd9c0],[PI,0xffa23c]])b.tube(Array.from({length:57},(_,i)=>{const t=i/56;return [x-.04+t*(w+.08),-.115+sin(t*TAU*2.5+o)*.062,cos(t*TAU*2.5+o)*.035];}),.0105,6,paint(c,K.glow,.5,2.8,A.neon));
@@ -211,16 +221,15 @@ function glassRack(b){
 function outside(b,r){
     // Freeport spindle and the Shattered Crown, lit only by Helios.
     b.at(-46,3,-12,()=>{
-        b.lathe(0,-26,0,[[1.2,0],[1.2,12],[3.4,14],[3.8,17],[3.8,21],[2.2,23],[2.0,34],[4.8,36],[5.2,38],[4.8,40],[1.4,43],[1,56],[.2,60]],18,P.bone);
+        b.lathe(0,-26,0,[[1.2,0],[1.2,12],[3.4,14],[3.8,17],[3.8,21],[2.2,23],[2.0,34],[4.8,36],[5.2,38],[4.8,40],[1.4,43],[1,56],[.2,60]],18,cream);
         for(let k=0;k<5;k++)for(let i=0;i<18;i++){if(r()<.35)continue;const a=i*TAU/18,R=[3.85,3.85,2.05,5.1,5.1][k],y=-26+[15.5,18.5,28,36.8,38.8][k];b.at(sin(a)*R,y,cos(a)*R,()=>b.box(0,0,0,.5,.34,.1,r()<.25?P.ice:P.lamp,0),a);}
-        for(const [y,l] of [[-6,15],[9.5,11]])for(let i=0;i<4;i++){const a=i*TAU/4+.5;b.rod([0,y,0],[sin(a)*l,y,cos(a)*l],.42,P.hullLight,6);b.at(sin(a)*l,y,cos(a)*l,()=>{b.box(0,0,0,3.2,1.8,2.2,P.bone,.2);b.box(0,.1,1.12,2.4,.3,.05,P.lamp,0);b.ball(0,1.3,0,.22,.22,.22,P.red,6);},a);}
+        for(const [y,l] of [[-6,15],[9.5,11]])for(let i=0;i<4;i++){const a=i*TAU/4+.5;b.rod([0,y,0],[sin(a)*l,y,cos(a)*l],.42,sage,6);b.at(sin(a)*l,y,cos(a)*l,()=>{b.box(0,0,0,3.2,1.8,2.2,cream,.2);b.box(0,-.62,1.05,3,.24,.14,P.amberPaint,0);b.box(0,.1,1.12,2.4,.3,.05,P.lamp,0);b.ball(0,1.3,0,.22,.22,.22,P.red,6);},a);}
     },0,0,.12);
-    const rock=paint(0x7d695a,K.rock,.1);
-    for(let i=0;i<46;i++){const a=r(-1.3,1.1),R=150+r(-20,20),s=r(.5,1)**3*r(1.2,8.5),y=r(-1,1)*4+(a+.3)*17-2;b.at(-cos(a)*R,y,-sin(a)*R-8,()=>{const q=random(i+5),k=Array.from({length:6},()=>q(.6,1.25));b.lathe(0,-1,0,[[0,0],[.62*k[0],.22],[.98*k[1],.7],[1.02*k[2],1.15],[.6*k[3],1.72],[0,1.95]],7,rock);},r(0,6),r(0,6),r(0,6),[s*r(.7,1.4),s,s*r(.7,1.3)]);}
+    crown(b,...sighted([4.05,2.45,7.5],-51,-.2,220),17,.89);
 }
 
 export function buildBar(params){return finishBuild(buildBarSteps(params));}
-export function* buildBarSteps({scene,camera,people,look}){
+export function* buildBarSteps({scene,camera,people,look,seats=barRoster('helix',people,0,2)}){
     const b=new Build(21),glow=new Glows(),r=random(4);
     shell(b,glow);counter(b);
     yield;
@@ -231,12 +240,14 @@ export function* buildBarSteps({scene,camera,people,look}){
     glow.add(CARDS[0],2.0,CARDS[1],.62,0xffa050,.42).add(CARDS[0],2.01,CARDS[1],.17,0xffd9a0,.8).add(CARDS[0],1.5,CARDS[1],.5,0xff9440,.09,0,1.4).add(1.62,.84,2.7,.42,0xff9538,.62,A.flame);
     clock(b);
     // The occupied stool sinks on its piston to meet the seated hips.
-    const patronX=people.includes('lane-patron')?2.55:1.95;
+    const patronX=people.includes('lane-patron')?2.55:seats.counter?1.95:null;
     for(const [x,z] of [[-1.49,.18],[.62,.2],[1.95,.18],[1.25,.22],[2.55,.2]])stool(b,x,z,x===patronX?.64:.76);
     yield;
     // A card game under its own lamp, and a table somebody just left.
     roundTable(b,...CARDS,.74,.56);pendant(b,CARDS[0],1.98,CARDS[1],CEIL);
-    b.at(CARDS[0],.742,CARDS[1],()=>{b.lathe(0,0,0,[[0,0],[.5,0],[.5,.004],[0,.004]],28,paint(0x1c4a3a,K.cloth,.06));for(let i=0;i<5;i++)b.at(-.16+i*.075,.006,.02+.01*sin(i*3),()=>playingCard(b,i),.09*sin(i*5),PI/2);
+    b.at(CARDS[0],.742,CARDS[1],()=>{b.lathe(0,0,0,[[0,0],[.5,0],[.5,.004],[0,.004]],28,paint(0x1c4a3a,K.cloth,.06));
+        if(!seats.dealer)return;
+        for(let i=0;i<5;i++)b.at(-.16+i*.075,.006,.02+.01*sin(i*3),()=>playingCard(b,i),.09*sin(i*5),PI/2);
         for(const [u,v,n] of [[.12,-.16,5],[.17,-.13,3],[-.34,.005,4],[.26,.14,6],[.31,.12,2],[-.27,.12,5]])for(let i=0;i<n;i++)b.lathe(u,.005+i*.008,v,[[0,0],[.02,0],[.02,.007],[0,.007]],8,i%2?P.brass:paint(0x93301f,K.cloth,.3));
         tumbler(b,.38,.004,-.2);tumbler(b,-.36,.004,.24);bottle(b,-.107,.004,-.427,.3,1);});
     for(const s of SEATS)chair(b,...s);
@@ -255,11 +266,10 @@ export function* buildBarSteps({scene,camera,people,look}){
     b.ghost(()=>outside(b,r));
     yield;
     const set=b.mesh(look.surface,scene);set.name='architecture';set.frustumCulled=false;
-    const sky=new Build(2);for(const [x,z,w,ry] of [[-240,0,900,PI/2],[0,-240,900,0]])sky.at(x,0,z,()=>sky.quad([-w/2,-300,0],[w/2,-300,0],[w/2,300,0],[-w/2,300,0],paint(0,K.sky)),ry);
-    sky.mesh(look.surface,scene).frustumCulled=false;
+    orbitSky(look,scene,'helix','bar',[[-240,0,0,900,PI/2],[0,0,-240,900,0]]);
     // Deck, inlaid with worn guide lines, polished enough to hold the lamps.
     const deck=new Build(3);deck.quad([-6.7,0,9],[6,0,9],[6,0,-3.4],[-6.7,0,-3.4],paint(0x2a303b,K.deck,.8,0,0,.4));
-    const floor=deck.mesh(look.surface,scene),mirror=new Mirror(look,floor,{scale:look.lowPower?.34:.5,wet:1.73});
+    const floor=deck.mesh(look.surface,scene),mirror=new Mirror(look,floor,{scale:look.lowPower?.34:.5,wet:1.02});
     const trim=new Build(8);trim.ghost(()=>{
         for(const [x,z,w,d,ry] of [[-1.2,.98,7.4,.06,0],[-1.2,1.12,7.4,.018,0],[-4.85,-.9,.06,3.7,0]])trim.at(x,.002,z,()=>trim.box(0,0,0,w,.004,d,tint(P.amberPaint,.8),.001),ry);
         for(let i=0;i<11;i++)trim.at(-3.9+i*.42,.002,2.0,()=>trim.box(0,0,0,.1,.004,.5,tint(P.amberPaint,.7),.001),.6);
@@ -277,7 +287,7 @@ export function* buildBarSteps({scene,camera,people,look}){
     ];
     yield* look.lightSteps({min:[-6.75,0,-3.5],max:[4.6,3.5,7.4],cell:look.lowPower?.24:.2},b.solids,lights,{bounce:.34,ambient:[.008,.03]});
     look.accent(0,[-4.3,2.6,-.85],2.6,.8,.17,.05);look.accent(1,[-4.35,1.0,-2.45],2.0,.08,.55,.5);look.accent(2,[-1.02,1.74,-.56],1.7,.04,.36,.91);
-    look.uniforms.uSun.value.set(-.874,.098,-.478).normalize();look.uniforms.uHaze.value=.0038;look.uniforms.uGain.value=.51;
+    look.uniforms.uHaze.value=.0038;look.uniforms.uGain.value=.51;
 
     // Halos and air.
     glow.add(-4.33,2.68,-.92,1.5,0xff4a14,.5,A.neon,.5).add(-4.33,2.38,-.92,1.1,0x15a08c,.3,A.neon,.35).add(-.93,1.5,-2.6,.75,0xff8a2c,.22,0,2).add(-4.35,.95,-2.55,.9,0xff8030,.24,A.pulse,1.1).add(.09,1.27,-.5,.3,0x35c8ff,.28);
@@ -290,12 +300,13 @@ export function* buildBarSteps({scene,camera,people,look}){
 
     // Moving parts.
     const fan=new Build(5);fan.ghost(()=>{fan.lathe(0,-.09,0,[[0,0],[.05,0],[.1,.03],[.1,.1],[.04,.13]],14,P.brass);fan.lathe(0,-.17,0,[[0,0],[.045,.02],[.055,.06],[.03,.08]],12,P.lamp);for(let i=0;i<5;i++)fan.at(0,-.02,0,()=>{fan.box(.17,0,0,.16,.012,.035,P.brass,.004);fan.box(.52,0,0,.6,.014,.14,P.walnut,.006);},i*TAU/5,0,0);});
-    const fans=[[-2.75,3.02,-1.15],[-4.9,3.05,.4]].map(p=>{const m=fan.mesh(look.surface,scene);m.position.set(...p);return m;});
-    const rods=new Build(6);for(const [x,y,z] of [[-2.75,3.02,-1.15],[-4.9,3.05,.4]])rods.rod([x,y,z],[x,CEIL,z],.016,P.brass,8);rods.mesh(look.surface,scene);
+    const mounts=[[-2.75,2.74,-1.15],[-4.19,2.74,1.10]];
+    const fans=mounts.map(p=>{const m=fan.mesh(look.surface,scene);m.position.set(...p);return m;});
+    const rods=new Build(6);for(const [x,y,z] of mounts)rods.rod([x,y,z],[x,CEIL,z],.016,P.brass,8);rods.mesh(look.surface,scene);
     const porter=servant(look,scene);scene.add(porter.root);
 
     const anchors={},cast=[],put=(id,x,z,yaw,options,y=0)=>{
-        const f=new Figure(look,id,options);f.root.position.set(x,y,z);f.root.rotation.y=yaw;scene.add(f.root);cast.push(f);return f;
+        const f=barFigure(look,id,options);f.root.position.set(x,y,z);f.root.rotation.y=yaw;scene.add(f.root);cast.push(f);return f;
     };
     yield;
     const has=id=>people.includes(id);
@@ -427,10 +438,10 @@ export function* buildBarSteps({scene,camera,people,look}){
     yield;
     // Swivel the end stool towards the card table. The near forearm
     // cradles a mug while the far hand braces against the brass rail.
-    {
+    if(patronX!==null){
         const guest=has('lane-patron');
         let mug;
-        const f=put('lane-patron',patronX,.2,-1.89,{
+        const f=put(guest?'lane-patron':seats.counter,patronX,.2,-1.89,{
             legs:PERCH,spine:{slouch:.235,tilt:.095,twist:.14},lean:[.048,.09,-.03],
             gaze:{yaw:.41,pitch:.08,meet:1.2},hands:[.24,1.04],
             attention(g,t){
@@ -449,93 +460,95 @@ export function* buildBarSteps({scene,camera,people,look}){
         mug=f.hold(q=>tumbler(q,0,-.045,0,1.08,0xa54a26),look.surface);
         if(guest)anchors['lane-patron']=f.mark;
     }
-    // The drifter slides his stake forward. Let the bet stay there. One
-    // opponent looks at the chips, the other watches him for a tell.
-    const chips=new Build(213);
-    for(let i=0;i<4;i++)chips.lathe(0,.009*i,0,
-        [[0,0],[.022,0],[.022,.008],[0,.008]],10,i===2?P.bone:cardRed);
-    const bet=chips.mesh(look.surface,scene);
-    const seated=(id,i,o)=>{
-        const [x,z,yaw]=SEATS[i];
-        const player=put(id,x,z,yaw,{legs:SIT,...o},-.4);
-        const cards=player.hold(q=>{
-            for(let j=0;j<4;j++)q.at((j-1.5)*.021,.043,j*.0026,()=>playingCard(q,j),0,0,(1.5-j)*.24);
-        },look.surface);
-        const side=i===1?1:-1;
-        const grip=side===1?player.left:player.right;
-        const offset=fanOffset(side),axis=new THREE.Vector3(),turn=new THREE.Quaternion();
-        const rotation=new THREE.Euler(0,0,0,'YXZ'),up=[],back=[];
-        // Parent the fan to the wrist so even a reach limited by arm
-        // length keeps both sides of the pinch in contact.
-        grip.hand.add(cards);
-        cards.name='held-cards';
-        cards.position.copy(offset);
-        cards.scale.setScalar(1/grip.hand.scale.x);
-        return (x,y,z,angle)=>{
-            turn.setFromEuler(rotation.set(angle,-side*.22,side*.12));
-            axis.set(0,1,0).applyQuaternion(turn).toArray(up);
-            axis.set(0,0,1).applyQuaternion(turn).toArray(back);
-            axis.copy(offset).multiply(grip.hand.scale).applyQuaternion(turn);
-            grip.reach(x-axis.x,y-axis.y,z-axis.z,up,back);
+    if(seats.dealer){
+        // The dealer slides the stake forward. Let the bet stay there. One
+        // opponent looks at the chips, the other watches him for a tell.
+        const chips=new Build(213);
+        for(let i=0;i<4;i++)chips.lathe(0,.009*i,0,
+            [[0,0],[.022,0],[.022,.008],[0,.008]],10,i===2?P.bone:cardRed);
+        const bet=chips.mesh(look.surface,scene);
+        const seated=(id,i,o)=>{
+            const [x,z,yaw]=SEATS[i];
+            const player=put(id,x,z,yaw,{legs:SIT,...o},-.4);
+            const cards=player.hold(q=>{
+                for(let j=0;j<4;j++)q.at((j-1.5)*.021,.043,j*.0026,()=>playingCard(q,j),0,0,(1.5-j)*.24);
+            },look.surface);
+            const side=i===1?1:-1;
+            const grip=side===1?player.left:player.right;
+            const offset=fanOffset(side),axis=new THREE.Vector3(),turn=new THREE.Quaternion();
+            const rotation=new THREE.Euler(0,0,0,'YXZ'),up=[],back=[];
+            // Parent the fan to the wrist so even a reach limited by arm
+            // length keeps both sides of the pinch in contact.
+            grip.hand.add(cards);
+            cards.name='held-cards';
+            cards.position.copy(offset);
+            cards.scale.setScalar(1/grip.hand.scale.x);
+            return (x,y,z,angle)=>{
+                turn.setFromEuler(rotation.set(angle,-side*.22,side*.12));
+                axis.set(0,1,0).applyQuaternion(turn).toArray(up);
+                axis.set(0,0,1).applyQuaternion(turn).toArray(back);
+                axis.copy(offset).multiply(grip.hand.scale).applyQuaternion(turn);
+                grip.reach(x-axis.x,y-axis.y,z-axis.z,up,back);
+            };
         };
-    };
-    yield;
-    const hat=seated('drifter',0,{
-        phase:3,spine:{slouch:.25,twist:.11,tilt:.045},lean:[.05,0,0],hands:[cardGrip,.20],
-        attention(g,t,p){
-            const decide=beat(t,.55,1.08,1.84,2.44),challenge=beat(t,3.54,4.14,7.36,8.52);
-            g.pitch+=.14+.15*decide-.17*challenge;
-            g.yaw+=.34*decide-.33*challenge;
-            g.smile=.82*challenge;g.brow+=decide*.54;
-            g.torso.rotation.x+=.056*beat(t,2.2,2.92,3.53,4.32);
-            g.check=decide+.44*smooth(.58,.93,sin(p*.69)*cos(p*.15));
-        },
-        move(g,t){
-            const push=smooth(2.42,3.16,t),reach=push*(1-smooth(3.35,4.15,t));
-            hat(-.094+.04*g.check,1.288+.086*g.check,.375,-.24-.24*g.check);
-            g.restHand(g.left,.164-.088*reach,1.214+.010*reach,.445+.068*reach,[-.37,-.08,.91],[0,-1,.1]);
-            bet.position.set(-1.796+.054*push,.746,2.876+.106*push);
+        yield;
+        const hat=seated(seats.dealer,0,{
+            phase:3,spine:{slouch:.25,twist:.11,tilt:.045},lean:[.05,0,0],hands:[cardGrip,.20],
+            attention(g,t,p){
+                const decide=beat(t,.55,1.08,1.84,2.44),challenge=beat(t,3.54,4.14,7.36,8.52);
+                g.pitch+=.14+.15*decide-.17*challenge;
+                g.yaw+=.34*decide-.33*challenge;
+                g.smile=.82*challenge;g.brow+=decide*.54;
+                g.torso.rotation.x+=.056*beat(t,2.2,2.92,3.53,4.32);
+                g.check=decide+.44*smooth(.58,.93,sin(p*.69)*cos(p*.15));
+            },
+            move(g,t){
+                const push=smooth(2.42,3.16,t),reach=push*(1-smooth(3.35,4.15,t));
+                hat(-.094+.04*g.check,1.288+.086*g.check,.375,-.24-.24*g.check);
+                g.restHand(g.left,.164-.088*reach,1.214+.010*reach,.445+.068*reach,[-.37,-.08,.91],[0,-1,.1]);
+                bet.position.set(-1.796+.054*push,.746,2.876+.106*push);
+            }
+        });
+        yield;
+        const mechanic=seated(seats.opponent,1,{
+            phase:7,spine:{slouch:.14,tilt:.08,twist:-.14},lean:[.025,0,-.018],hands:[.22,cardGrip],
+            attention(g,t,p){
+                const bet=beat(t,2.91,3.35,4.3,4.94);
+                const read=beat(t,5.02,5.61,7.3,8.74)+.68*smooth(.67,.96,sin(p*.51)*sin(p*.16));
+                g.check=min(1,read);
+                g.yaw+=-.23+.45*g.check;
+                g.pitch+=.056+.32*bet+.26*g.check;g.tilt-=.13*g.check;
+                g.brow+=.83*bet;
+            },
+            move(g){
+                mechanic(.144-.074*g.check,1.28+.095*g.check,.382,-.27-.18*g.check);
+                g.restHand(g.right,-.17,1.211,.484,[.37,-.08,.91],[0,-1,.1]);
+            }
+        });
+        yield;
+        if(seats.third){
+            const pilot=seated(seats.third,2,{
+                phase:11,spine:{slouch:.30,tilt:-.05,twist:.08},lean:[.05,0,.02],hands:[cardGrip,.22],
+                attention(g,t,p){
+                    const watch=beat(t,1.68,2.21,4.54,5.08);
+                    g.pitch+=.20-.16*watch;g.yaw+=.34*watch-.27*beat(t,5.24,5.81,8.9,9.43);
+                    g.check=beat(t,7.5,8,9,10)+.32*smooth(.54,.91,sin(p*.57)*cos(p*.31));
+                },
+                move(g){
+                    pilot(-.086,1.29+.047*g.check,.376,-.38-.12*g.check);
+                    g.restHand(g.left,.16,1.211,.484,[-.37,-.08,.91],[0,-1,.1]);
+                }
+            });
+            yield;
         }
-    });
-    yield;
-    const mechanic=seated('docker',1,{
-        phase:7,spine:{slouch:.14,tilt:.08,twist:-.14},lean:[.025,0,-.018],hands:[.22,cardGrip],
-        dress:{bare:true,roll:.60,glove:undefined,skin:paint(0x6f4430,K.skin,.24),coat:paint(0xa89a78,K.cloth,.15),sleeve:0xa89a78,vest:paint(0x5a6238,K.cloth,.18),pant:paint(0x4a4438,K.cloth,.16)},
-        attention(g,t,p){
-            const bet=beat(t,2.91,3.35,4.3,4.94);
-            const read=beat(t,5.02,5.61,7.3,8.74)+.68*smooth(.67,.96,sin(p*.51)*sin(p*.16));
-            g.check=min(1,read);
-            g.yaw+=-.23+.45*g.check;
-            g.pitch+=.056+.32*bet+.26*g.check;g.tilt-=.13*g.check;
-            g.brow+=.83*bet;
-        },
-        move(g){
-            mechanic(.144-.074*g.check,1.28+.095*g.check,.382,-.27-.18*g.check);
-            g.restHand(g.right,-.17,1.211,.484,[.37,-.08,.91],[0,-1,.1]);
-        }
-    });
-    yield;
-    const pilot=seated('stock-traffic',2,{
-        phase:11,spine:{slouch:.30,tilt:-.05,twist:.08},lean:[.05,0,.02],hands:[cardGrip,.22],
-        dress:{masked:true,coat:paint(0x6b3a2c,K.leather,.32,0,0,.7),sleeve:0x63372b},
-        attention(g,t,p){
-            const watch=beat(t,1.68,2.21,4.54,5.08);
-            g.pitch+=.20-.16*watch;g.yaw+=.34*watch-.27*beat(t,5.24,5.81,8.9,9.43);
-            g.check=beat(t,7.5,8,9,10)+.32*smooth(.54,.91,sin(p*.57)*cos(p*.31));
-        },
-        move(g){
-            pilot(-.086,1.29+.047*g.check,.376,-.38-.12*g.check);
-            g.restHand(g.left,.16,1.211,.484,[-.37,-.08,.91],[0,-1,.1]);
-        }
-    });
-    yield;
+    }
     const spots=cast.map(f=>{const q=f.root.position;return [q.x+sin(f.root.rotation.y)*.05,0,q.z+cos(f.root.rotation.y)*.05,.34,.34,.72];});
     for(const [x,z] of [[-1.49,.18],[.62,.2],[1.95,.18],[1.25,.22],[2.55,.2],[-4.35,-1.3],[-5.42,-2.05],[-4.35,1.3]])spots.push([x,0,z,.3,.3,.7]);
     for(const [x,z] of [CARDS,[1.55,2.75],[-3.75,.52],[-4.95,-1.72],[-4.9,1.7]])spots.push([x,0,z,.55,.55,.72]);for(const [x,z] of [[.72,2.5],[1.95,3.6],[2.35,2.15]])spots.push([x,0,z,.32,.32,.6]);
     spots.push([1.2,0,-.36,3.4,.22,.55]);
     // Anchor the bottle, glasses and chip stacks to the felt, in the
     // same instanced pass as the soft shadows on the deck.
-    for(const [x,z,r] of [[-.107,-.427,.105],[.38,-.2,.10],[-.36,.24,.1],[.14,-.145,.09],[-.34,.005,.066],[.28,.13,.083],[-.27,.12,.064]]){
+    if(seats.dealer)for(const [x,z,r] of [[-.107,-.427,.105],[.38,-.2,.10],[-.36,.24,.1],[.14,-.145,.09],[-.34,.005,.066],[.28,.13,.083],[-.27,.12,.064]]){
         spots.push([CARDS[0]+x,.736,CARDS[1]+z,r,r,.62]);
     }
     if(has('rin-vek'))spots.push([-.36,TOP-.010,-.414,.122,.16,.51,-.87]);

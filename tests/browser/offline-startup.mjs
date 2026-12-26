@@ -32,7 +32,7 @@ for(const [name,engine,device] of profiles){
   const context=await browser.newContext({...device,serviceWorkers:'allow'}),page=await context.newPage();page.setDefaultTimeout(60000);const errors=[],failedRequests=[];let phase='online startup';
   page.on('pageerror',e=>errors.push({phase,message:e.message}));
   page.on('requestfailed',request=>{const entry={phase,url:request.url(),error:request.failure()?.errorText};failedRequests.push(entry);console.error(name,'request failed',JSON.stringify(entry));});
-  await page.addInitScript(()=>{localStorage.setItem('void-privateer-settings-v1',JSON.stringify({music:0,effects:0}));const C=window.AudioContext??window.webkitAudioContext;if(C)C.prototype.resume=async function(){await this.suspend();};});
+  await page.addInitScript(()=>{performance.setResourceTimingBufferSize(2000);localStorage.setItem('void-privateer-settings-v1',JSON.stringify({music:0,effects:0}));const C=window.AudioContext??window.webkitAudioContext;if(C)C.prototype.resume=async function(){await this.suspend();};});
   await page.goto(`${origin.url}/game.html`);await page.waitForFunction(()=>window.__VOID_PRIVATEER__?.newGame);
   async function checkTitle(resumable) {
     const title = page.locator('#title-screen');
@@ -48,8 +48,12 @@ for(const [name,engine,device] of profiles){
   const packed=await page.evaluate(()=>document.documentElement.hasAttribute('data-packed-models'));
   const modelAssets=packed?sourceModelAssets.map(file=>file+'.gz'):sourceModelAssets;
   const cockpitAssets=packed?sourceCockpitAssets.map(file=>file.replace(/\.png$/,'.webp')):sourceCockpitAssets;
-  await page.waitForFunction(()=>navigator.serviceWorker.controller);
-  await page.reload();await page.waitForFunction(()=>window.__VOID_PRIVATEER__?.newGame);
+  // The starter ship launches directly on a first visit. Also exercise the
+  // installed page for pilots who change ships before disconnecting.
+  if(hull!=='wayfarer'){
+   await page.waitForFunction(()=>navigator.serviceWorker.controller?.state==='activated');
+   await page.reload();await page.waitForFunction(()=>window.__VOID_PRIVATEER__?.newGame);
+  }
   await page.locator('[data-ui-command="new"]').click();await page.locator('[data-ui-command="confirm-new-career"]').click();
   // The opening card is shown only after the flight scene is prepared. A cold
   // proxied/software-rendered startup can exceed the normal click timeout.
@@ -74,7 +78,17 @@ for(const [name,engine,device] of profiles){
    const portrait=page.locator('#story-panel img');await portrait.evaluate(async image=>{await image.decode();if(!image.naturalWidth)throw Error('Story portrait did not decode');});
    await page.locator('[data-ui-command="close-story"]').click();
    await page.waitForFunction(()=>{const i=document.querySelector('#dock-screen .dock-backdrop img'),ship=__VOID_PRIVATEER__.getRuntime()?.ui.concourseShip;return i?.complete&&i.naturalWidth>0&&document.querySelector('.concourse-model-stage.has-model')&&ship?.model&&!__VOID_PRIVATEER__.getRuntime().ui.concourseArrivalPending;});
-   assert.ok(await page.evaluate(()=>{const ship=__VOID_PRIVATEER__.getRuntime().ui.concourseShip;let textures=0;ship.model.traverse(o=>{if(o.material?.map?.image?.width>0)textures++;});return textures>0&&ship.renderCount>0;}),'Docked GLB and embedded textures render online and offline');
+   // The live concourse draws a clone on its own canvas. The legacy
+   // composite can remain parked for the whole visit, including offline.
+   const docked=await page.evaluate(()=>{
+    const {concourseShip:ship,helixRoom:room}=__VOID_PRIVATEER__.getRuntime().ui;
+    const live=room?.scene?.isConnected && !room.canvas.hidden;
+    const model=live?room.hull:ship.model;
+    let textures=0;
+    model?.traverse(o=>{if(o.material?.map?.image?.width>0)textures++;});
+    return {live,textures,draws:live?room.renderer.info.render.calls:ship.renderCount,visible:model?.visible};
+   });
+   assert.ok(docked.textures>0&&docked.draws>0&&docked.visible,'Docked GLB and embedded textures render online and offline '+JSON.stringify(docked));
    await page.evaluate(()=>document.fonts.ready);
    const warmed=await page.evaluate(async()=>{const ui=__VOID_PRIVATEER__.getRuntime().ui,urls=[...ui.warmImageSlots.get('flight-core')];await Promise.all(urls.map(url=>ui.warmImageRecords.get(url).promise));return urls.map(url=>{const r=ui.warmImageRecords.get(url);return{ready:r.ready,original:r.image.src===new URL(url,document.baseURI).href,src:r.image.src};});});
    assert.ok(warmed.every(image=>image.ready&&image.original),'Original flight sprites must decode before launch: '+JSON.stringify(warmed));
@@ -90,12 +104,29 @@ for(const [name,engine,device] of profiles){
   assert.equal(await page.evaluate(()=>__VOID_PRIVATEER__.getRuntime().save.player.shipId),hull);await page.screenshot({path:`${out}/${name}-online-helix.png`});
   // A request that never finishes must still use this release's cached flight
   // module, rather than holding a mobile career on its loading screen forever.
-  await page.waitForFunction(async()=>Boolean(await(await caches.open((await caches.keys()).find(n=>n.startsWith('voidrunner-')))).match(new URL('src/game/game.js',document.baseURI))));
+  const flightModule=await page.evaluate(()=>performance.getEntriesByType('resource')
+   .map(entry=>entry.name).find(url=>/\/src\/game\/game(?:-[A-Z0-9]{8})?\.js$/.test(url)));
+  assert.ok(flightModule,'Flight entry was requested');
+  await page.waitForFunction(async ({name,url})=>Boolean(await (await caches.open(name)).match(url)),{name:currentCache,url:flightModule});
   origin.stallGameModule(true);
-  const recovered=await page.evaluate(async()=>{const start=performance.now(),response=await fetch('src/game/game.js');return{ok:response.ok,elapsed:performance.now()-start,module:/\bimport\s*[{*\w'"]/u.test(await response.text())};});
+  const recovered=await page.evaluate(async url=>{const start=performance.now(),response=await fetch(url);return{ok:response.ok,elapsed:performance.now()-start,module:/\bimport\s*[{*\w'"]/u.test(await response.text())};},flightModule);
   origin.stallGameModule(false);assert.ok(recovered.ok&&recovered.elapsed<10000&&recovered.module,JSON.stringify(recovered));
   const chapterCount=await page.evaluate(()=>__VOID_PRIVATEER__.getRuntime().tutorialSummary().chapterCount);assert.equal(chapterCount,6);
-  await page.waitForFunction(async ({name,modelAssets,cockpitAssets})=>{if(!(await caches.keys()).includes(name))return false;const c=await caches.open(name);return(await Promise.all(['assets/station-lod/helios-verge.bin.gz','art/locations/simplified/helix-hd-v1.webp','art/portraits/simplified/rin-vek-hd-v1.webp',...modelAssets,'assets/fonts/void-vga-text.ttf',...cockpitAssets,'src/game/cockpitArtwork.js','src/game/cockpitDefinitions.js','src/game/retroDisplay.js','src/game/pixelResolve.js','src/game/illustratedLighting.js'].map(p=>c.match(new URL(p,document.baseURI))))).every(Boolean);},{name:currentCache,modelAssets,cockpitAssets});
+  const scripts=packed ? await page.evaluate(()=>performance.getEntriesByType('resource')
+   .map(entry=>entry.name).filter(url=>/\/src\/game\/[\w-]+-[A-Z0-9]{8}\.js$/.test(url))) :
+   ['src/game/cockpitArtwork.js','src/game/cockpitDefinitions.js','src/game/retroDisplay.js','src/game/pixelResolve.js','src/game/illustratedLighting.js'];
+  if(packed) assert.ok(scripts.some(url=>url.includes('/render-')),'Shipped renderer was requested');
+  const required=['assets/station-lod/helios-verge.bin.gz','art/locations/simplified/helix-hd-v1.webp','art/portraits/simplified/rin-vek-hd-v1.webp',
+   ...modelAssets,'assets/fonts/void-vga-text.ttf',...cockpitAssets,...scripts];
+  await page.waitForFunction(async ({name,required})=>{
+   const c=await caches.open(name);
+   const media=(await caches.keys()).find(id=>id.startsWith('wws-media-v1:'));
+   const retained=media && await caches.open(media);
+   return (await Promise.all(required.map(async p=>{
+    const url=new URL(p,document.baseURI);
+    return await c.match(url) || retained && await retained.match(url,{ignoreSearch:true});
+   }))).every(Boolean);
+  },{name:currentCache,required});
   // Cache a real report, then prove an unvisited report is not the game.
   phase='report navigation';await page.goto(origin.url+reportPath);await page.locator('h1').filter({hasText:'Cached QA report'}).waitFor();
   await page.waitForFunction(async name=>Boolean(await(await caches.open(name)).match(location.href)),currentCache);

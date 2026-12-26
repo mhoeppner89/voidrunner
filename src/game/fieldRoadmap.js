@@ -30,7 +30,10 @@ import { DRYDOCK, dockPortals } from './locations/drydockLayout.js';
 //   terrain allows.
 //
 // The build is sliced (advanceFieldRoadmap, a few ms per simulation step) and
-// one roadmap is kept per session, centred on the fight. Arena staging
+// centred on the fight. A battle wider than one cube keeps up to MAX_ROADMAPS
+// of them: with a single slot, pilots at either end threw away each other's
+// build every second and neither ever got a route. session.fieldRoadmap is
+// the one in use, and its `siblings` list holds the others. Arena staging
 // requests it at the site start, so it is complete during the countdown;
 // career fights request it on the first blocked pursuit and fall back to the
 // local controller until it is ready.
@@ -47,6 +50,13 @@ const WING_OFFSETS = Array.from({length: 8}, (_, i) => [
 ]);
 const MAX_EXPANSIONS = 2500;
 const NODES_PER_BATCH = 16, EDGE_NODES_PER_BATCH = 4;
+const MAX_ROADMAPS = 4;
+// A waiting roadmap keeps building while somebody still asks for it. Blocked
+// pilots ask once a second.
+const ROADMAP_DEMAND = 3;
+// A failed search can expand thousands of nodes. In a large battle the blocked
+// pilots retry together, so later ones wait for the next steps.
+const SEARCHES_PER_STEP = 2;
 // The 13 forward lattice neighbours (the other 13 are their reverses).
 const HALF_NEIGHBOURS = (() => {
     const list = [];
@@ -89,9 +99,32 @@ function portalPoints(instanceId) {
 
 export function fieldRoadmapState(session) { return session.fieldRoadmap; }
 
+// Keep a graph while the target has a full cell of neighbours. Opponents at
+// opposite ends of one tunnel are then both inside its lattice.
+function covers(map, center) {
+    const interior = (map.n - 3) * map.spacing / 2;
+    return Math.max(Math.abs(map.center[0] - center[0]), Math.abs(map.center[1] - center[1]),
+        Math.abs(map.center[2] - center[2])) <= interior;
+}
+
+// The kept roadmap for this request: the current one even while it builds,
+// then another ready one, then whichever is still building.
+function keptRoadmap(current, center) {
+    if (covers(current, center)) return current;
+    let building;
+    for (const map of current.siblings) {
+        if (map === current || !covers(map, center)) continue;
+        if (map.ready) return map;
+        building ??= map;
+    }
+    return building;
+}
+
 // Ask for a roadmap around `center` in the active field. Keeps the current
-// one when it is for the same field and close enough; otherwise starts a new
-// build. Returns the roadmap (possibly still building) or undefined.
+// one when it is for the same field and close enough, or switches to another
+// kept one; otherwise starts a new build. Returns the roadmap (possibly still
+// building), undefined outside a field, or null while pilots elsewhere in the
+// battle still need every kept one.
 export function requestFieldRoadmap(session, center, recenter = false) {
     const instanceId = session.activeInstanceId;
     // A gate can obstruct a pursuit before the player enters its zone.
@@ -110,17 +143,22 @@ export function requestFieldRoadmap(session, center, recenter = false) {
         const origin=LOCATIONS[instanceId].position;
         if(Math.max(Math.abs(center[0]-origin[0]),Math.abs(center[1]-origin[1]),Math.abs(center[2]-origin[2]))<=RADIUS)center=origin;
     }
-    const current = session.fieldRoadmap;
-    if (!recenter && current && current.instanceId === instanceId) {
-        // Keep the graph while the target has a full cell of neighbours.
-        // Opponents at opposite ends of one tunnel otherwise discard each
-        // other's in-progress build despite both being inside its lattice.
-        const interior = (current.n - 3) * current.spacing / 2;
-        if (Math.max(Math.abs(current.center[0] - center[0]), Math.abs(current.center[1] - center[1]),
-            Math.abs(current.center[2] - center[2])) <= interior) return current;
-    }
+    const current = session.fieldRoadmap?.instanceId === instanceId ? session.fieldRoadmap : undefined;
+    const now = session.save?.world?.time ?? 0;
     const spacing = SPACING[instanceId] ?? DEFAULT_SPACING, n = Math.floor(RADIUS * 2 / spacing) + 1;
     const snap = (v) => Math.round(v / spacing) * spacing;
+    const kept = !recenter && current && keptRoadmap(current, center);
+    if (kept) {
+        kept.askedAt = now;
+        return session.fieldRoadmap = kept;
+    }
+    const siblings = current?.siblings ?? [];
+    if (siblings.length >= MAX_ROADMAPS) {
+        let oldest = 0;
+        for (let i = 1; i < siblings.length; i++) if (siblings[i].askedAt < siblings[oldest].askedAt) oldest = i;
+        if (!recenter && now - siblings[oldest].askedAt <= ROADMAP_DEMAND) return null;
+        siblings.splice(oldest, 1);
+    }
     const portals = portalPoints(instanceId);
     if (nearGate) {
         // The lattice spacing can skip the entire bore. The usual hull
@@ -137,21 +175,37 @@ export function requestFieldRoadmap(session, center, recenter = false) {
         nominalBatchesLeft: Math.ceil(n ** 3 / NODES_PER_BATCH) + 1 + Math.ceil(n ** 3 / EDGE_NODES_PER_BATCH) + Math.max(1, portalLinks),
         lattice: new Int32Array(n * n * n).fill(-1), positions: [], edgeA: [], edgeB: [],
         meshFallback: instanceId === 'mourning-line', obstacles: session.activeFieldObstacles(instanceId).filter(o=>!o.cover),
-        ready: false, buildMs: 0,
+        ready: false, buildMs: 0, askedAt: now, siblings,
+        searches: current?.searches ?? { at: -1, count: 0 },
     };
+    siblings.push(session.fieldRoadmap);
     return session.fieldRoadmap;
 }
 
-// Advance the build for up to `budgetMs`. Cheap once the roadmap is ready.
+// Advance one build for up to `budgetMs`: the current roadmap, or else another
+// one that is still in demand. Cheap once they are ready.
 export function advanceFieldRoadmap(session, budgetMs = 4, maxBatches = Infinity) {
-    const map = session.fieldRoadmap;
-    if (!map || map.ready) return map;
-    if (map.instanceId !== session.activeInstanceId) { session.fieldRoadmap = undefined; return undefined; }
+    const current = session.fieldRoadmap;
+    if (!current || current.ready && current.siblings.length === 1) return current;
+    if (current.instanceId !== session.activeInstanceId) {
+        if (current.ready) return current;
+        session.fieldRoadmap = undefined;
+        return undefined;
+    }
+    let map = current;
+    if (current.ready) {
+        const now = session.save?.world?.time ?? 0;
+        map = undefined;
+        for (const other of current.siblings)
+            if (!other.ready && Math.abs(now - other.askedAt) <= ROADMAP_DEMAND && !(map?.askedAt >= other.askedAt)) map = other;
+        if (!map) return current;
+    }
     if (Number.isFinite(maxBatches) && budgetMs > 0) map.nominalBatchesLeft = Math.max(0, map.nominalBatchesLeft - maxBatches);
     // The cached graph outlives drifting wreck cover: build it against the
     // field alone. Live route checks (entry legs, string-pulling) still see large cover.
     session.ignoreCover = true;
-    try { return buildFieldRoadmap(session, map, budgetMs, maxBatches); } finally { session.ignoreCover = false; }
+    try { buildFieldRoadmap(session, map, budgetMs, maxBatches); } finally { session.ignoreCover = false; }
+    return current;
 }
 function buildFieldRoadmap(session, map, budgetMs, maxBatches) {
     const started = performance.now(), deadline = started + budgetMs;
@@ -304,7 +358,11 @@ function finishRoadmap(map) {
     const count = map.positions.length / 3, degree = new Int32Array(count + 1);
     for (let e = 0; e < map.edgeA.length; e += 1) { degree[map.edgeA[e] + 1] += 1; degree[map.edgeB[e] + 1] += 1; }
     for (let i = 0; i < count; i += 1) degree[i + 1] += degree[i];
-    const offsets = degree.slice(), fill = degree.slice(0, count), neighbours = new Int32Array(map.edgeA.length * 2);
+    // Endpoints are node IDs, while offsets index the much longer edge
+    // list. Retain the prefix sum and use the smallest safe endpoint type.
+    const offsets = degree, fill = degree.slice(0, count);
+    const NodeId = count <= 65536 ? Uint16Array : Uint32Array;
+    const neighbours = new NodeId(map.edgeA.length * 2);
     for (let e = 0; e < map.edgeA.length; e += 1) {
         const a = map.edgeA[e], b = map.edgeB[e];
         neighbours[fill[a]++] = b; neighbours[fill[b]++] = a;
@@ -312,7 +370,8 @@ function finishRoadmap(map) {
     map.positionsArray = Float64Array.from(map.positions);
     map.offsets = offsets; map.neighbours = neighbours; map.nodeCount = count; map.edgeCount = map.edgeA.length;
     // Query scratch, reused across plans (a stamp avoids refilling).
-    map.cost = new Float64Array(count); map.parent = new Int32Array(count); map.stamp = new Uint32Array(count); map.closed = new Uint32Array(count); map.query = 0;
+    const ParentId = count <= 32768 ? Int16Array : Int32Array; // includes the -1 sentinel
+    map.cost = new Float64Array(count); map.parent = new ParentId(count); map.stamp = new Uint32Array(count); map.closed = new Uint32Array(count); map.query = 0;
     map.positions = map.edgeA = map.edgeB = map.obstacles = undefined;
     map.scratch.layer = map.scratch.reaches = map.scratch.row = undefined;
     map.phase = 'ready'; map.ready = true;
@@ -366,15 +425,30 @@ export function planCombatRoute(session, ship, start, target, engage, tactic, pr
         if (Math.abs(p[i * 3] - start.x) < spacing * 2 && Math.abs(p[i * 3 + 1] - start.y) < spacing * 2 && Math.abs(p[i * 3 + 2] - start.z) < spacing * 2) enter(i);
     if (!entries) {
         if (tactic) return undefined;
-        // A target can be inside a shared graph while its hunter cannot reach
-        // even one entry. Build around this pair once, retaining ordinary
-        // shared graphs (including a graph with entries but no route).
+        // A target can be inside a shared graph while its hunter is beyond
+        // the edge and cannot reach even one entry. Use another kept graph
+        // that holds the pair, or build around it once. Every graph samples
+        // the same lattice, so a hunter deep inside this one gains nothing.
         const center = [start.x + target.x, start.y + target.y, start.z + target.z]
             .map(sum => Math.round(sum / (2 * spacing)) * spacing);
-        const fits = (point, radius) => Math.max(Math.abs(point.x-center[0]),
-            Math.abs(point.y-center[1]), Math.abs(point.z-center[2])) <= radius;
-        if (center.some((value, axis) => value !== map.center[axis]) &&
-            fits(start, half*spacing) && fits(target, (half-1)*spacing))
+        const fits = (point, middle, radius) => Math.max(Math.abs(point.x-middle[0]),
+            Math.abs(point.y-middle[1]), Math.abs(point.z-middle[2])) <= radius;
+        // Far enough inside for all of its entry cells to exist.
+        const inside = middle => fits(start, middle, (half-2.5)*spacing);
+        if (inside(map.center)) return undefined;
+        const recentred = middle => middle.every((value, axis) => value === center[axis]);
+        const now = session.save.world.time;
+        let building = false;
+        for (const other of map.siblings) {
+            if (other !== map && fits(target, other.center, (half-1)*spacing) && (inside(other.center) || recentred(other.center))) {
+                other.askedAt = now;
+                if (!other.ready) return undefined;
+                session.fieldRoadmap = other;
+                return planCombatRoute(session, ship, start, target, engage, tactic, pressureAxis, maxLength);
+            }
+            building ||= !other.ready;
+        }
+        if (!building && !recentred(map.center) && fits(start, center, half*spacing) && fits(target, center, (half-1)*spacing))
             requestFieldRoadmap(session, center, true);
         return undefined;
     }
@@ -436,7 +510,7 @@ export function combatRouteWaypoint(session, ship, position, target, engage, out
         r.checkAt = now + 0.2;
         r.blocked = npcPathBlocked(session, position, target, ship.id);
         // Corner-cutting: the next waypoint is in sight, so this one is done.
-        if (r.active && r.waypoints && r.index + 1 < r.waypoints.length && session.fieldRoadmap?.scratch && corridorClear(session,position,r.scratch.fromArray(r.waypoints[r.index + 1]),session.fieldRoadmap.scratch)) r.index += 1;
+        if (r.active && r.waypoints && r.index + 1 < r.waypoints.length && session.fieldRoadmap && corridorClear(session,position,r.scratch.fromArray(r.waypoints[r.index + 1]))) r.index += 1;
     }
     if (!r.blocked) {
         r.blockedSince = undefined;
@@ -446,15 +520,19 @@ export function combatRouteWaypoint(session, ship, position, target, engage, out
     r.blockedSince ??= now;
     if (now - r.blockedSince < ROUTE_BLOCKED_DELAY) return undefined;
     const moved = Math.hypot(r.target[0] - target.x, r.target[1] - target.y, r.target[2] - target.z);
-    if ((!r.waypoints || r.index >= r.waypoints.length || now - r.plannedAt > ROUTE_REPLAN || moved > ROUTE_TARGET_MOVED) && now >= r.failedUntil) {
+    const searches = session.fieldRoadmap?.searches;
+    if (searches && searches.at !== now) { searches.at = now; searches.count = 0; }
+    if ((!r.waypoints || r.index >= r.waypoints.length || now - r.plannedAt > ROUTE_REPLAN || moved > ROUTE_TARGET_MOVED) && now >= r.failedUntil
+        && !(searches?.count >= SEARCHES_PER_STEP)) {
+        if (searches) searches.count++;
         target.toArray(r.target);
-        requestFieldRoadmap(session, r.target);
-        const plan = planCombatRoute(session, ship, position, target, engage);
+        const plan = requestFieldRoadmap(session, r.target) === null ? undefined
+            : planCombatRoute(session, ship, position, target, engage);
         r.plannedAt = now;
         if (plan?.length) { r.waypoints = plan; r.index = 0; }
         else { r.waypoints = null; r.failedUntil = now + 1; }
     }
-    if (!r.waypoints) { r.active = false; return undefined; }
+    if (!r.waypoints || r.index >= r.waypoints.length) { r.active = false; return undefined; }
     // The checked corner cut above is the only handoff. Proximity alone
     // cannot authorize a shortcut across a wall.
     const waypoint = r.scratch.fromArray(r.waypoints[r.index]);

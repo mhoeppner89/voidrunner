@@ -390,11 +390,21 @@ export const syncLauncherMissileTotal = (player) => {
 // fallback list remains solely for old tests/imported saves at the boundary.
 export const STANDARD_ISSUE = ['pulse', 'gauss'];
 
-// Keep the existing cone and equipment cap. Only a close aim gains the
-// extra 16 percentage points, tapering to normal by 4.5 degrees.
+// Keep a steady correction for small tracking errors, then ease out to
+// zero at the cone edge. Narrow weapons always have room for the falloff.
+function aimWeight(angle, cone) {
+    if (angle >= cone) return 0;
+    const inner = Math.min(.045, cone * .5);
+    if (angle <= inner) return 1;
+    const t = (cone - angle) / (cone - inner);
+    return t * t * (3 - 2 * t);
+}
+
 export function projectileConvergence(angle, cone, assist, enhanced) {
     if (angle >= cone) return 0;
-    const t = enhanced ? Math.max(0, 1 - angle / Math.min(.08, cone)) : 0;
-    return Math.min(.9, .34 * assist + .16 * t * t * (3 - 2 * t));
+    const standard = .65 + .30 * (assist - 1);
+    // Let the touch bonus fade before PrecisionAim drops its eight-degree track.
+    const bonus = enhanced ? .17 * aimWeight(angle, Math.min(.14, cone)) : 0;
+    return Math.min(.9, standard * aimWeight(angle, cone) + bonus);
 }
 export const weaponAssistCone = weapon => 0.18 * (weapon?.assist ?? 1);

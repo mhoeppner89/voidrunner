@@ -44,3 +44,42 @@ test('without a session the review pages and the offline mix load at once', asyn
     await audio.trackBytes('score/audition.mp3');
     assert.deepEqual(fetched, ['audition.mp3']);
 });
+
+test('abandoned score streams abort mid-transfer, skip decoding and hold speculative prefetches', async (t) => {
+    const fetch = globalThis.fetch, caches = globalThis.caches;
+    const signals = new Map(), resolvers = new Map(), fetched = [];
+    let decoded = 0;
+    globalThis.caches = undefined;
+    globalThis.fetch = async (url, init) => {
+        const name = String(url).split('/').pop();
+        fetched.push(name);
+        signals.set(name, init?.signal);
+        return {
+            ok: true,
+            arrayBuffer: () => new Promise((resolve, reject) => {
+                init?.signal?.addEventListener('abort', () => reject(new Error('aborted')), { once: true });
+                resolvers.set(name, () => resolve(new ArrayBuffer(8)));
+            }),
+        };
+    };
+    t.after(() => { globalThis.fetch = fetch; globalThis.caches = caches; });
+    const wanted = new Set(['score/calm.mp3', 'score/fight.mp3']);
+    const audio = Object.assign(Object.create(AudioManager.prototype), {
+        context: {},
+        networkHold: () => false,
+        networkQuiet: () => true,
+        music: { wants: (file) => wanted.has(file) },
+        bank: { decode: async () => { decoded += 1; return { duration: 10 }; } },
+    });
+    const calm = audio.loadTrack('score/calm.mp3', true);
+    audio.prefetchTrack('score/fight.mp3');
+    await tick(60);
+    assert.deepEqual(fetched, ['calm.mp3'], 'speculative combat prefetch waits while an active track is downloading');
+    wanted.delete('score/calm.mp3');
+    wanted.delete('score/fight.mp3');
+    audio.pruneTracks();
+    assert.equal(signals.get('calm.mp3')?.aborted, true, 'docking or switching aborts the in-flight MP3 stream');
+    await assert.rejects(calm);
+    assert.equal(decoded, 0, 'abandoned tracks are never decoded');
+    assert.deepEqual(fetched, ['calm.mp3'], 'cancelled speculative prefetch never starts');
+});

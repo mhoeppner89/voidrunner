@@ -487,3 +487,91 @@ test('a different departure replaces queued dock traffic',async t=>{
     await Promise.resolve();t.mock.timers.tick(5000);
     assert.deepEqual(loads,['lancer']);
 });
+
+test('quiet flight only primes nearby ports and wrecks, cancelling a transfer on departure', async t=>{
+    const {LOCATIONS}=await import('../../src/game/data.js');
+    const requests=[];
+    let port;
+    const serviceWorker={controller:{postMessage(message,ports){requests.push(message.file);port=ports[0];}}};
+    const previous=Object.getOwnPropertyDescriptor(globalThis,'navigator');
+    Object.defineProperty(globalThis,'navigator',{configurable:true,value:{onLine:true,serviceWorker}});
+    t.after(()=>{
+        if(previous)Object.defineProperty(globalThis,'navigator',previous);
+        else delete globalThis.navigator;
+        port?.close();
+        r.wreckCachePort?.close();
+    });
+    const eye=new THREE.Vector3(...LOCATIONS.helix.position);
+    const r=Object.assign(Object.create(SpaceRenderer.prototype),{
+        systemId:'helios-verge',camera:{position:eye},stationColliders:new Map([['helix',{}]]),
+        ensureStationModels:async (system,id)=>{requests.push(id); r.stationColliders.set(id,{});}
+    });
+    for(const now of [0,5000,35000,120000])r.updateWreckCache(now,true);
+    assert.deepEqual(requests,[],'no unvisited station or wreck while loitering at Helix');
+    eye.fromArray(LOCATIONS.rook.position);
+    r.updateWreckCache(130000,true);
+    await r.backgroundStationLoad;
+    assert.deepEqual(requests,['rook']);
+    eye.fromArray(LOCATIONS['mourning-line'].position);
+    eye.x+=50000;
+    r.updateWreckCache(140000,true);
+    assert.match(requests[1],/models\/wrecks\//);
+    const cancelled=new Promise(resolve=>{port.onmessage=event=>resolve(event.data);});
+    r.systemId='acheron';
+    r.updateWreckCache(140001,true);
+    assert.equal(await cancelled,'cancel');
+});
+
+test('simulator berths wait for the correct system and a plausible approach, career berths load at once',async()=>{
+    const {LOCATIONS}=await import('../../src/game/data.js');
+    const azure=LOCATIONS.azure, group=new THREE.Group(), requested=[];
+    const renderer=Object.assign(Object.create(SpaceRenderer.prototype),{
+        arenaFlight:true,systemId:azure.systemId,camera:{position:new THREE.Vector3()},
+        locationMeshes:new Map([[azure.id,group]]),
+        attachFreightDepot:(root,location)=>requested.push([root===group,location.id])
+    });
+    renderer.registerFreightDepot(group,azure);
+    renderer.approachFreightDepots();
+    renderer.systemId='acheron';
+    renderer.camera.position.fromArray(azure.position);
+    renderer.approachFreightDepots();
+    assert.deepEqual(requested,[]);
+    renderer.systemId=azure.systemId;
+    renderer.camera.position.x+=azure.radius+25000;
+    renderer.approachFreightDepots();
+    renderer.approachFreightDepots();
+    assert.deepEqual(requested,[[true,'azure']]);
+    renderer.arenaFlight=false;
+    renderer.registerFreightDepot(group,LOCATIONS.vesper);
+    assert.deepEqual(requested.at(-1),[true,'vesper']);
+});
+
+test('a slow model read defers 4K predictions but visible and targeted hulls start immediately',async t=>{
+    const {fetchModelBytes,limitModelPrefetch}=await import('../../src/game/modelDelivery.js');
+    t.mock.timers.enable({apis:['setTimeout']});
+    let now=1;
+    t.mock.method(performance,'now',()=>now);
+    t.mock.method(globalThis,'fetch',async()=>{now+=4000;return new Response(new Uint8Array(256*1024));});
+    await fetchModelBytes('https://example.invalid/large-ship.glb');
+    assert.equal(limitModelPrefetch(),true);
+    const r=Object.create(SpaceRenderer.prototype),loads=[];
+    r.glbShipModels=new Map();
+    r.glbShipLoading=new Map();
+    r.ensureGlbShipModel=id=>loads.push(id);
+    r.preloadGlbShips(['torsas','lancer'],{departure:true});
+    r.preloadDockedAtlases();
+    t.mock.timers.tick(5000);
+    r.camera={position:new THREE.Vector3()};
+    r.tmpPosition=new THREE.Vector3();
+    const trader={id:'lane',position:[3500,0,0]};
+    r.queueTrafficHull(trader,'lancer',true);
+    assert.deepEqual(loads,[]);
+    r.targetId=trader.id;
+    r.queueTrafficHull(trader,'lancer',true);
+    r.targetId=null;
+    trader.position[0]=800;
+    r.queueTrafficHull(trader,'torsas',true);
+    assert.deepEqual(loads,['lancer','torsas']);
+    now+=120001;
+    assert.equal(limitModelPrefetch(),false);
+});

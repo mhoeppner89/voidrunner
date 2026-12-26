@@ -556,3 +556,34 @@ test('retired radio slots never enter runtime pools and surviving recordings ret
         }
     }
 });
+
+test('startup hold cancels unused concourse voice warmups on immediate launch and decodes speech at 24 kHz',async t=>{
+    const {VoiceChannel}=await import('../../src/game/voiceChannel.js');
+    const fetch=globalThis.fetch;
+    let fetches=0,manifestLoads=0,decodedRates=[];
+    globalThis.fetch=async()=>{fetches+=1;return {ok:true,arrayBuffer:async()=>new ArrayBuffer(8)};};
+    t.after(()=>{globalThis.fetch=fetch;});
+    let hold=true;
+    const audio={
+        context:{state:'running'},voiceVolume:1,stationMode:true,
+        networkHold:()=>hold,networkQuiet:()=>false,
+        bank:{decode:async(_,rate)=>{decodedRates.push(rate);return {length:24000,sampleRate:rate};}},
+    };
+    const channel=new VoiceChannel(audio);
+    t.after(()=>channel.dispose());
+    const realManifest=channel.manifest.bind(channel);
+    channel.manifest=async()=>{manifestLoads+=1;return realManifest();};
+    const concourse=channel.station([{person:'mara-vek',text:'Willkommen'}]);
+    channel.pilot('announcer-b');
+    channel.pilot('concord-b');
+    await new Promise(resolve=>setTimeout(resolve,50));
+    assert.equal(manifestLoads,0,'startup veil holds voice manifest imports');
+    audio.stationMode=false;
+    hold=false;
+    await concourse;
+    assert.equal(manifestLoads,0,'launching from the concourse skips station voice manifest and greeting downloads');
+    assert.equal(fetches,0);
+    const buf=await channel.buffer({file:'assets/audio/voice/de/mara/test.mp3'});
+    assert.deepEqual(decodedRates,[24000]);
+    assert.equal(buf.sampleRate,24000);
+});

@@ -1,6 +1,6 @@
 import { watchSave, saveFailed } from './game/saveStatus.js';
 import { PROBE_LANGUAGE_KEY } from './game/storageKeys.js';
-import {fetchModelBytes} from './game/modelDelivery.js';
+import {primeModelBytes,flightSkyBlob} from './game/modelDelivery.js';
 import { normalizeControllerBindings } from './game/controllerBindings.js';
 import {arenaSite} from './game/arenaSites.js';
 import {RUN_WAVES,newArenaRun,readArenaRun,writeArenaRun,arenaRecord} from './game/arenaRun.js';
@@ -23,6 +23,7 @@ const ui = new GameUI(host);
 let session;
 let sessionStarting;
 let gameSessionModulePromise;
+let firstWorkerClaim;
 let multiplayer;
 let multiplayerLoading;
 let retiredCareer = false;
@@ -105,44 +106,6 @@ const facingNegativeZ = (x, y, z) => {
     return [qx, qy, qz, qw];
 };
 const ownedModelURL = shipId => `./assets/models/ships/${Object.hasOwn(SHIPS, shipId) ? shipId : 'wayfarer'}.glb`;
-const warmedBinaries = new Map();
-const warmBinary = (url, priority = 'low') => {
-    let pending = warmedBinaries.get(url);
-    if (!pending) {
-        // Drop the response body when the predictive read has finished.
-        pending = fetchModelBytes(url, priority).then(() => undefined);
-        pending.catch(() => warmedBinaries.delete(url));
-        warmedBinaries.set(url, pending);
-    }
-    return pending;
-};
-const warmLikelyFlightAssets = async () => {
-    const connection = navigator.connection ?? navigator.mozConnection ?? navigator.webkitConnection;
-    if (sessionStarting || session?.renderer || connection?.saveData || /(^|-)2g$/.test(connection?.effectiveType ?? '') || document.visibilityState !== 'visible')
-        return;
-    const warmSave = cachedSave ?? { player: { shipId: 'wayfarer', dockedAt: 'helix', navTargetId: 'shardbelt' } };
-    // Warm only what the next screen can display. Importing the flight runtime
-    // here also parses the multi-megabyte graveyard collision profile while
-    // the player is still on the title screen.
-    await Promise.allSettled([
-        warmBinary(ownedModelURL(warmSave.player?.shipId)),
-        ui.preloadSessionAssets(warmSave, { priority: 'low' }),
-    ]);
-};
-const scheduleLikelyFlightWarmup = () => {
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-        // Give the title and its controls the network for their first half
-        // second, then use an idle slice for the larger station-art bundle.
-        // A human still gets predictive loading almost immediately, while a
-        // quick reload or immediate Start cannot strand dozens of image reads.
-        window.setTimeout(() => {
-            if (typeof requestIdleCallback === 'function')
-                requestIdleCallback(() => void warmLikelyFlightAssets(), { timeout: 750 });
-            else
-                void warmLikelyFlightAssets();
-        }, 600);
-    }));
-};
 const beginSession = (mode, arena, tutorial = true, playtest) => {
     if (sessionStarting)
         return sessionStarting;
@@ -159,12 +122,23 @@ const beginSession = (mode, arena, tutorial = true, playtest) => {
     audioManager.setVolumes(titleSettings.music, titleSettings.effects, titleSettings.voices);
     ui.setLoading(true, t(mode === 'arena' ? 'PREPARING FLIGHT' : mode === 'observer' ? 'PREPARING OBSERVER' : 'LOADING CAREER'));
     const paint = nextPaint();
-    void audioManager.enable(() => paint).catch(error => console.warn('Audio startup was interrupted.', error));
+    // On the very first tap let the worker claim early flight imports. WebKit
+    // can partition the page and worker HTTP caches. Bound the wait in case
+    // registration is blocked and always resume audio in the input gesture.
+    const ready = firstWorkerClaim
+        ? Promise.all([paint, Promise.race([firstWorkerClaim, new Promise(done => setTimeout(done, 1500))])])
+        : paint;
+    firstWorkerClaim = undefined;
+    // Start the large flight graph only on play intent. Its collision archives
+    // can load while the mixer and save prepare, after the veil has painted.
+    // The awaited load below owns any errors.
+    void ready.then(loadGameSession).catch(() => {});
+    void audioManager.enable(() => ready).catch(error => console.warn('Audio startup was interrupted.', error));
     let nextSession;
     const starting = (async () => {
         // The generated audio buffers consume random numbers. Finish the mix
         // before generating the same seeded career/arena as synchronous boot.
-        await Promise.allSettled([paint, audioManager.mixReady]);
+        await Promise.allSettled([ready, audioManager.mixReady]);
         await yieldStartup();
         const save = playtest ? playtest.save : arena?.run ? (arena.resume?readArenaRun():newArenaRun(Boolean(arena.hard&&arenaRecord().unlockedHard),arena.seed))
             : LANDING_PREVIEW_ID && mode !== 'arena' && mode !== 'observer' ? createNewSave(undefined, { tutorial: false })
@@ -284,20 +258,29 @@ const beginSession = (mode, arena, tutorial = true, playtest) => {
         // iOS Safari can leave an explicit image decode pending, and a slow
         // GLB/image request must never keep the loading veil on screen.
         void Promise.allSettled([
-            warmBinary(ownedModelURL(save.player.shipId), 'high'),
+            primeModelBytes(ownedModelURL(save.player.shipId)),
+            flightSkyBlob(true),
             ui.preloadSessionAssets(save, { priority: 'high', includeLocation: mode !== 'arena' && mode !== 'observer' }),
         ]);
         const gameModule = await loadGameSession();
         const {prepareAsteroidTerrain, approachingAsteroidTerrain, SHARDBELT_COLLISION_WARMUP} = await import('./game/asteroidTerrain.js');
-        // The run stages at its authored site, not at the career spawn.
-        // Later Shardbelt rounds start the terrain job in the prior ready room.
-        const needsBelt = arena?.run ? arenaSite(RUN_WAVES[save.arenaRun.wave].site).instanceId === 'shardbelt'
-            : arena || approachingAsteroidTerrain(save.player.systemId, save.player.position);
+        // Construct the renderer at the actual start. A disposable Arena
+        // save may still name the career port or the previous wave's system.
+        const firstSite = arena?.run ? arenaSite(RUN_WAVES[save.arenaRun.wave].site)
+            : arena?.site ? arenaSite(arena.site) : undefined;
+        if (firstSite) save.player.systemId = firstSite.systemId;
+        // The observer can switch maps immediately. A regular sortie only
+        // needs the belt for its own starting field.
+        const needsBelt = firstSite ? firstSite.instanceId === 'shardbelt'
+            : arena ? arena.observer || arena.environment === 'asteroid-field'
+            : approachingAsteroidTerrain(save.player.systemId, save.player.position);
         if (needsBelt)
             await prepareAsteroidTerrain(8, Boolean(arena) || approachingAsteroidTerrain(save.player.systemId,save.player.position,undefined,SHARDBELT_COLLISION_WARMUP));
-        const {prepareAzureRingImage,preparePlanetSurfaceTextures} = await import('./game/render.js');
-        if (save.player.systemId === LOCATIONS.azure.systemId) prepareAzureRingImage();
-        await preparePlanetSurfaceTextures();
+        if (save.player.systemId === LOCATIONS.azure.systemId) {
+            const {prepareAzureRingImage,preparePlanetSurfaceTextures} = await import('./game/render.js');
+            prepareAzureRingImage();
+            await preparePlanetSurfaceTextures();
+        }
         const { GameSession } = gameModule;
         nextSession = new GameSession(save, ui, () => {
             session = undefined;
@@ -421,7 +404,7 @@ const assignSetting = (settings, key, value) => {
         settings.steering = 'stick';
     }
     else if (key === 'aimAssist') settings.aimAssist = aimAssistMode(value);
-    else if (key === 'tiltInvertPitch' || key === 'tiltInvertYaw' || key === 'flightAssist' || key === 'vibration' || key === 'reducedDamageEffects' || key === 'easyMode' || key === 'fullscreenOnStart') {
+    else if (key === 'tiltInvertPitch' || key === 'tiltInvertYaw' || key === 'flightAssist' || key === 'targetTracking' || key === 'vibration' || key === 'reducedDamageEffects' || key === 'easyMode' || key === 'fullscreenOnStart') {
         settings[key] = Boolean(value);
     }
     else if (key === 'quality' && (value === 'auto' || value === 'low' || value === 'high')) {
@@ -610,7 +593,6 @@ ui.setActions(actions);
 ui.controller = new ControllerUI(ui, () => session, () => session?.save.settings ?? titleSave().settings);
 showTitleScreen();
 if (/^#(?:room|invite)=/.test(location.hash)) void openMultiplayer(true);
-scheduleLikelyFlightWarmup();
 window.addEventListener('pagehide', () => {
     multiplayer?.closeLink();
     if (session)
@@ -655,13 +637,32 @@ const isProductionBuild = import.meta.env?.PROD ?? location.protocol !== 'file:'
 // fresh profile. Do not let a background first-install cache race those page
 // loads; ordinary development and production URLs still register normally.
 if ('serviceWorker' in navigator && !window.VoidrunnerNative && isProductionBuild && !startupProbe && !document.documentElement.dataset.testBuild) {
-    const registerWorker = () => { void registerGameWorker().catch(() => undefined); };
+    let releaseFirstClaim;
+    const registerWorker = () => { void registerGameWorker().catch(() => releaseFirstClaim?.()); };
     // A worker replacing an earlier one means a new release finished
     // installing. Offer a restart on the title instead of reloading.
     let controlled = !!navigator.serviceWorker.controller;
+    if (!controlled)
+        firstWorkerClaim = new Promise(resolve => { releaseFirstClaim = resolve; });
     navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (controlled && !ui.fullscreen?.checkingUpdate) ui.fullscreen?.updateReady();
-        controlled = !!navigator.serviceWorker.controller;
+        const worker = navigator.serviceWorker.controller;
+        if (!controlled && worker) {
+            releaseFirstClaim?.();
+            firstWorkerClaim = undefined;
+            // A fast click can start flight while the first worker is still
+            // installing. Those requests bypass its fetch handler. Hand off
+            // only completed reads from that short window, without blocking play.
+            const claimed = performance.now();
+            Promise.resolve(sessionStarting).then(() => {
+                if (worker !== navigator.serviceWorker.controller) return;
+                const urls = performance.getEntriesByType('resource')
+                    .filter(entry => entry.startTime <= claimed && entry.name.startsWith(location.origin + '/'))
+                    .map(entry => entry.name);
+                worker.postMessage({type:'retain-startup', urls});
+            }).catch(() => {});
+        }
+        controlled = !!worker;
     });
     // Module evaluation can resume after the load event when booting a language pack.
     if (document.readyState === 'complete') registerWorker();

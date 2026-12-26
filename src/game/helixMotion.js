@@ -9,7 +9,7 @@ export function progress(t,start,duration){
 
 // Travel to a particular spot, brake, then turn to face the desk or person.
 // Only give a route a departure when there's somewhere else to go.
-function visit(x,z,endX,endZ,speed,start,face,y=0){
+export function visit(x,z,endX,endZ,speed,start,face,y=0){
     const dx=endX-x,dz=endZ-z,length=hypot(dx,dz);
     const ramp=min(.72,length/speed*.4),travel=length/speed+ramp;
     const yaw=atan2(dx,dz);
@@ -17,7 +17,7 @@ function visit(x,z,endX,endZ,speed,start,face,y=0){
 }
 
 // Begin a second leg from the last stop. Turn towards it before moving.
-function onward(person,next){
+export function onward(person,next){
     const r=person.route;
     const facing=person.yaw+r.turn,delta=next.yaw-facing;
     person.next=next;
@@ -101,7 +101,7 @@ export function marketPeople(){
         {x:7.25,y:4.26,z:-10.82,yaw:-1.73},
         {x:-4.7,z:-9.46,yaw:2.1},{x:-3.86,z:-9.8,yaw:-1.3},
         {x:2.93,z:-4.3,yaw:-1.9},{x:-2.94,z:-4.7,yaw:-1.5},
-        {x:8.1,z:-5.32,yaw:.8},{x:8.78,z:-4.46,yaw:-2.7}
+        {x:8.51,z:-5.82,yaw:.71},{x:9.19,z:-4.89,yaw:-2.5}
     ];
 }
 

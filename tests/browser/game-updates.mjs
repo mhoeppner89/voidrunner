@@ -10,11 +10,20 @@ const base = process.env.VR_BASE_URL ?? 'http://127.0.0.1:4192';
 const source = await (await fetch(base+'/sw.js')).text();
 const initial = source.match(/^const CACHE = '([^']+)';/m)[1];
 const next = initial+'-hotfix';
+const media = JSON.parse(source.match(/^const MEDIA_REVISIONS = (.*);/m)?.[1] ?? '{}');
+const [kept, changed] = Object.keys(media).filter(path=>path.startsWith('assets/models/ships/'));
+const mediaReads = new Map();
 let deployed = initial, offline = false, failInstall = false;
 const server = createServer(async (req,res) => {
     const url = new URL(req.url,'http://test');
     const path = url.pathname.replace(/^\/voidrunner\//,'/');
     if (offline) return res.destroy();
+    if (path === '/'+kept || path === '/'+changed) {
+        mediaReads.set(path,(mediaReads.get(path) ?? 0)+1);
+        res.writeHead(200,{'content-type':'application/octet-stream','cache-control':'no-store'});
+        res.end(path === '/'+changed ? deployed : initial);
+        return;
+    }
     if (failInstall && path==='/src/game/gameUpdates.js' && url.searchParams.has('release')) {
         res.writeHead(503);res.end();return;
     }
@@ -23,7 +32,10 @@ const server = createServer(async (req,res) => {
         res.writeHead(response.status, {'Content-Type':response.headers.get('content-type') ?? 'application/octet-stream'});
         if (path==='/sw.js' || path==='/src/game/gameUpdates.js') {
             const fresh = url.searchParams.has('check') || url.searchParams.has('release');
-            res.end((await response.text()).replace(initial, fresh ? deployed : initial));
+            let body = (await response.text()).replace(initial, fresh ? deployed : initial);
+            if (path==='/sw.js' && fresh && deployed===next && changed)
+                body = body.replace(JSON.stringify(changed)+':'+JSON.stringify(media[changed]),JSON.stringify(changed)+':"updated"');
+            res.end(body);
         } else res.end(Buffer.from(await response.arrayBuffer()));
     } catch { res.destroy(); }
 });
@@ -49,6 +61,11 @@ try {
     await page.goto(origin);
     await page.waitForFunction(()=>navigator.serviceWorker.controller?.state==='activated');
     const version = await page.locator('.title-version').textContent();
+    const readMedia = file=>page.evaluate(async path=>(await fetch(path)).text(),file);
+    if (changed) {
+        assert.equal(await readMedia(kept),initial);
+        assert.equal(await readMedia(changed),initial);
+    }
     await page.evaluate(()=>localStorage.setItem('update-test','keep'));
     await mkdir('output/update-check',{recursive:true});
     await page.screenshot({path:'output/update-check/'+(apple?'iphone':'android')+'.png'});
@@ -65,12 +82,19 @@ try {
     assert.equal(await restart.isVisible(),false);
     assert.ok(await page.evaluate(id=>caches.has(id),initial));
     assert.equal(await page.evaluate(id=>caches.has(id),next),false,'Failed installs leave no partial cache');
+    if (changed) assert.equal(await readMedia(changed),initial,'a failed update leaves media intact');
     failInstall=false;
     await check.click();
     await restart.waitFor({timeout:60000});
     assert.equal(await page.evaluate(()=>navigator.serviceWorker.controller.state),'activated');
     assert.equal(await page.evaluate(id=>caches.has(id),initial),false);
     assert.ok(await page.evaluate(async id=>!!await (await caches.open(id)).match(location.href),next));
+    if (changed) {
+        assert.equal(await readMedia(changed),next,'the modified hull is refreshed');
+        assert.equal(mediaReads.get('/'+changed),2);
+        assert.equal(await readMedia(kept),initial);
+        assert.equal(mediaReads.get('/'+kept),1,'an unchanged hull survives the update without another transfer');
+    }
     offline=true;
     await Promise.all([page.waitForNavigation(),restart.click()]);
     await check.waitFor();

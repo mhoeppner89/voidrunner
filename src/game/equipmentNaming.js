@@ -95,6 +95,7 @@ export const EQUIPMENT_NAMING = {
       "en": "Cargo Expansion",
       "de": "Frachterweiterung"
     },
+    "flight-computer": {"en":"Combat Flight Computer","de":"Kampfflugrechner"},
     "fire-control": {"en":"Fire Control","de":"Zielhilfe"},
     "countermeasures": {"en":"Countermeasures","de":"Täuschkörper"},
     "loot-collector": {"en": "Tractor Beam", "de": "Traktorstrahl"},

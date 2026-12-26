@@ -40,6 +40,7 @@
     "test:browser:graveyard": "node tests/browser/graveyard-exploration.mjs",
     "test:browser:asteroid-racing": "node tools/playtest/asteroid-review.mjs && node tools/playtest/race-session.mjs && node tests/browser/asteroid-racing.mjs && node tests/browser/asteroid-race-session.mjs",
     "test:browser:racing": "node tests/browser/graveyard-racing.mjs",
+    "test:browser:verge-rooms": "node tests/browser/verge-rooms.mjs",
     "test:browser:concourse": "node tests/browser/concourse-ships.mjs",
     "test:browser:locations": "node tests/browser/location-buttons.mjs",
     "test:browser:helios-march": "node tests/browser/helios-march.mjs",

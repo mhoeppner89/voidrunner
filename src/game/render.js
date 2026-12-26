@@ -1,7 +1,8 @@
 import { advanceAsteroids, advancePaleRocks, advanceDebris } from './fieldMotion.js';
 import {batchStaticShipPrimitives} from './shipGeometry.js';
 import {finishStartupWork, runStartupWork, yieldStartup} from './startupWork.js';
-import { CIVILIAN_FLIGHT_MODELS } from './civilianFlightModels.js';
+import { GLB_SHIP_CONFIG } from './shipModels.js';
+export { GLB_SHIP_CONFIG };
 import { shieldBypassFor } from './weaponDamage.js';
 import {systemStarProfile,companionSunPosition,SPACE_EXPOSURE,applySpaceLighting,createSpaceEnvironment} from './spaceLighting.js';
 import {finishHull,HullFlashes} from './flightArt.js';
@@ -82,7 +83,7 @@ import { LOCATIONS, SUN_POSITION, JUMP_POINT_ACTIVATION_RADIUS, sunPositionForSy
 import { createVoxelShipModel, paletteForFaction, shipVariantForRole } from './voxelModels.js';
 import { clamp, seededRandom } from './random.js';
 import { GRAVEYARD_MODEL_COLLIDERS, GRAVEYARD_MODEL_WRECKS, getAsteroidBaseMeshes, getGraveyardGeometry, getWreckNodeGeometry, getDamagedWreckNodeGeometry, salvageImpactFace, salvageShape, recorderMount, wreckNodeVisualScale } from './worldData.js';
-import {fieldModelURL,fetchModelBytes,modelNetworkBusy} from './modelDelivery.js';
+import {fieldModelURL,fetchModelBytes,modelNetworkBusy,limitModelPrefetch,flightSkyBlob,WRECK_DEPENDENCIES} from './modelDelivery.js';
 import { decodeModelImage,loadGlb,loadModelAtlas,modelLoaderBusy } from './glbLoader.js';
 import { paintShipMaterial, shipPaintFrames } from './shipLivery.js';
 import { addStationAssemblyShip, addStationOccupants, STATION_OCCUPANTS } from './stationOccupants.js';
@@ -121,6 +122,10 @@ const FIELD_CULL_RANGE_SQ = SHARDBELT_VISIBILITY_RANGE ** 2;
 export const WRECK_RENDER_DISTANCE = 40000;
 const WRECK_RENDER_DISTANCE_SQ = WRECK_RENDER_DISTANCE * WRECK_RENDER_DISTANCE;
 const MOURNING_ROOT_VISIBILITY_RANGE = WRECK_RENDER_DISTANCE + 6000;
+// Keep a long approach window for manual flight. Selected ports, drive
+// destinations and arena starts already request their own assets directly.
+const WRECK_PREFETCH_RANGE_SQ = (MOURNING_ROOT_VISIBILITY_RANGE + 12000) ** 2;
+const STATION_PREFETCH_RANGE_SQ = 12000 ** 2;
 const wreckRevealClock = () => performance.now() / 1000;
 const MOURNING_ROOT_VISIBILITY_RANGE_SQ = MOURNING_ROOT_VISIBILITY_RANGE * MOURNING_ROOT_VISIBILITY_RANGE;
 const planetSurfaceCanvases=new Map(), preparedPlanetTextures=new Map();
@@ -190,100 +195,6 @@ const factionColor = (faction) => {
             return 0xcf4d3c;
     }
 };
-// GLB hulls (assets/models/ships/, converted from glb_models/ by
-// .workbench/convert-glb.mjs). One config per voxel variant: the file to
-// load, the yaw that points the model's nose at -Z (the game's forward), the
-// scale that matches the voxel ship's length, engine ports in model-local
-// units (the models are ~±1 per axis). Yaw/port values are tuned against
-// the reference renders.
-// Exported so the shipyard's buy-ship preview (shipPreview.js) loads the same
-// hulls with the same orientation and world scale.
-export const GLB_SHIP_CONFIG = {
-    ...Object.fromEntries(Object.entries(CIVILIAN_FLIGHT_MODELS).map(([id, hull]) => [id, {
-        file: id + '.glb', scale: 1, baseScale: 1, yaw: 0, enginePorts: hull.enginePorts,
-        preload: false, preserveColor: true, authoredPaint: true, flightScale: 1,
-        placeholderVariant: 'atlas-freighter', placeholderScale: hull.length / 28,
-        flareSize: Math.min(3, hull.length * .024),
-    }])),
-    lighter: {
-        file:'lighter.glb', scale:1, baseScale:1, yaw:0, flightScale:1,
-        enginePorts:[[-4.11,0,9],[4.11,0,9]], flareSize:.65, preload:false,
-        preserveColor:true, authoredPaint:true, placeholderVariant:'mule', placeholderScale:.83,
-    },
-    blade: {file:'blade.glb',preload:false,yaw:Math.PI,scale:7,preserveColor:true,enginePorts:[[.4,.014,-.853],[-.4,.014,-.853],[.615,-.096,-.828],[-.615,-.096,-.828]]},
-    speedster: {"file":"speedster.glb","preload":false,"yaw":-1.5707963267948966,"scale":5.5,"preserveColor":true,"enginePorts":[[1.0001183,0.03203719975870786,-0.2366122063879456],[1.0001183,-0.1416319903051757,-0.2366122063879456],[1.0001183,0.03203719975870786,0.2366060063879455],[1.0001183,-0.1416319903051757,0.2366060063879455]],"baseScale":1},
-    legionary: {"file":"legionary.glb","preload":false,"yaw":3.141592653589793,"scale":6.2,"preserveColor":true,"enginePorts":[[-0.22998502814076316,0.09499940654455041,-0.9942740614435436],[0.23022086814076315,0.09499940654455041,-0.9942740614435436]],"baseScale":1},
-    andromeda: {"file":"andromeda.glb","preload":false,"yaw":3.141592653589793,"scale":7.8,"preserveColor":true,"enginePorts":[[-0.737764712970642,0.17231140209561419,-1.0000058],[-0.39315525525100903,0.1924181090281994,-1.0000058],[0.3945235052510089,0.1924181090281994,-1.0000058],[0.7391329629706419,0.17231140209561419,-1.0000058]],"baseScale":1.02},
-    torsas: {"file":"torsas.glb","largeAtlas":true,"preload":false,"yaw":3.141592653589793,"scale":8,"preserveColor":true,"enginePorts":[[-0.15821532570958222,0.15638847918536986,-0.5108093776],[-0.26014211857273023,0.0025420379585170405,-0.9997417],[0.15755787570958213,0.15638847918536986,-0.5108093776],[0.2594846685727301,0.0025420379585170405,-0.9997417]],"baseScale":1},
-    astra: {"file":"astra.glb","preload":false,"yaw":3.141592653589793,"scale":6.4,"preserveColor":true,"enginePorts":[[-0.1989281777886161,0.33521115527140183,-0.9999958],[0.2011804477886162,0.33521115527140183,-0.9999958],[-0.569028656447556,-0.04264054431568204,-0.9999958],[0.571280926447556,-0.04264054431568204,-0.9999958],[-0.569028656447556,-0.29794574673938723,-0.9999958],[0.571280926447556,-0.29794574673938723,-0.9999958],[-0.18892546214918532,-0.3183701629332837,-0.9999958],[0.19117773214918532,-0.3183701629332837,-0.9999958]],"baseScale":1},
-    kestrel: {"file":"wayfarer.glb","yaw":1.5707963267948966,"scale":6.1,"enginePorts":[[-1.001,0.133,0.085],[-1.001,0.133,-0.085],[-1.001,-0.224,0.085],[-1.001,-0.224,-0.085]],"preserveColor":true,"baseScale":1},
-    warden: {"file":"vanguard.glb","yaw":1.5707963267948966,"scale":5.9,"enginePorts":[[-0.995,-0.285,0.34],[-0.995,0.105,0.34],[-0.995,-0.285,-0.34],[-0.995,0.105,-0.34]],"preserveColor":true,"baseScale":1,"engineColor":16747300,"turretPaintVariant":"concord-frigate"},
-    demon: {file:'demon.glb',preload:false,yaw:Math.PI,scale:5.5,preserveColor:true,baseScale:1,enginePorts:[[-0.29970022419864606, -0.042723221321174176, -1.0006376673489266], [0.29970022419864606, -0.042723221321174176, -1.0006376673489266]],flareSize:1.2},
-    mule: {file:'mule.glb',preload:false,yaw:Math.PI,scale:10.4,preserveColor:true,baseScale:1,enginePorts:[[-0.25681445152655075, -0.040394084538264555, -1.0009852216810482], [0, 0.06403941365283917, -1.0009852216810482], [0.25681445152655075, -0.040394084538264555, -1.0009852216810482]],flareSize:2.6},
-    scrapper: {file:'scrapper.glb',yaw:Math.PI,scale:6.5,preserveColor:true,enginePorts:[[-.181,-.016,-.813],[.181,-.016,-.813]]},
-    iris: FLEET_EQUIPMENT.iris.config,
-    talon: {"file":"talon.glb","yaw":1.5707963267948966,"scale":5.65,"enginePorts":[[-0.917,-0.148,0.221],[-0.919,-0.026,0.183],[-0.917,-0.148,-0.221],[-0.919,-0.026,-0.183]],"preserveColor":true,"baseScale":1},
-    prospector: {"file":"prospector.glb","yaw":1.5707963267948966,"scale":6.7,"enginePorts":[[-0.9579181385095029,-0.27000001072883606,0.27900001406669617],[-0.9579181385095029,-0.27000001072883606,0],[-0.9579181385095029,-0.27000001072883606,-0.27900001406669617],[-0.9579181385095029,0.09399999678134918,0.27900001406669617],[-0.9579181385095029,0.09399999678134918,0],[-0.9579181385095029,0.09399999678134918,-0.27900001406669617]],"preserveColor":true,"baseScale":1.04},
-    lancer: {"file":"lancer.glb","largeAtlas":true,"yaw":1.5707963267948966,"scale":6.65,"enginePorts":[[-0.967,0.016,0.235],[-0.537,-0.075,0.444],[-0.967,0.016,-0.235],[-0.537,-0.075,-0.444]],"preserveColor":true,"baseScale":1.02},
-    'atlas-freighter': {"file":"atlas.glb","yaw":1.5707963267948966,"scale":13.4,"enginePorts":[[-0.962998153751814,-0.1940000057220459,0.20100000500679016],[-0.962998153751814,-0.1940000057220459,-0.20100000500679016],[-0.962998153751814,-0.014000000432133675,0.20100000500679016],[-0.962998153751814,-0.014000000432133675,-0.20100000500679016],[-0.962998153751814,0.16599999368190765,0.20100000500679016],[-0.962998153751814,0.16599999368190765,-0.20100000500679016]],"preserveColor":true,"baseScale":0.92},
-    // Capital hulls preserve their authored Concord paint and load only when
-    // one actually enters the scene. Carrier and cruiser were normalized to a
-    // two-unit longitudinal axis during export; their scales are measured from
-    // the shipped battleship bounds for exact 0.8x and 0.5x visible lengths.
-    ...Object.fromEntries(['caravan','rookery','skidbladnir'].map(variant => [variant, {
-        path: 'assets/models/capital/'+variant+'.glb', yaw: -Math.PI / 2, scale: 26, baseScale: 1,
-        enginePorts: [], preload: false, preserveColor: true, authoredPaint: true,
-        collisionSource: 'authoring/models/'+variant+'/support/collision.json',
-        broadsidePath: variant==='rookery' ? 'assets/models/turrets/ironjaw-broadside.glb' : undefined,
-        placeholderVariant: 'atlas-freighter', placeholderScale: 3,
-    }])),
-    drover: {
-        path: 'assets/models/capital/drover.glb', yaw: -Math.PI / 2, scale: 14, baseScale: 1,
-        enginePorts: [], preload: false, preserveColor: true, authoredPaint: true,
-        collisionSource: 'authoring/models/drover/support/collision.json',
-        placeholderVariant: 'atlas-freighter', placeholderScale: 2,
-    },
-    ironjaw: {
-        path: 'assets/models/capital/ironjaw.glb', broadsidePath:'assets/models/turrets/ironjaw-broadside.glb', yaw: -Math.PI / 2, scale: 14, baseScale: 1,
-        enginePorts: [], preload: false, preserveColor: true, authoredPaint: true,
-        collisionSource: 'authoring/models/ironjaw/support/collision.json',
-        placeholderVariant: 'atlas-freighter', placeholderScale: 2,
-    },
-    ...Object.fromEntries(['siege','picket'].map(variant => [variant, {
-        path: 'assets/models/capital/'+variant+'.glb', yaw: -Math.PI/2, scale: variant==='siege'?16:12, baseScale: 1,
-        enginePorts: [], preload: false, preserveColor: true, authoredPaint: true,
-        collisionSource: 'authoring/models/'+variant+'/support/collision.json',
-        placeholderVariant:'atlas-freighter', placeholderScale:2,
-    }])),
-    barge: {
-        path: 'assets/models/capital/barge.glb', yaw: -Math.PI / 2, scale: 14, baseScale: 1,
-        enginePorts: [], preload: false, preserveColor: true, authoredPaint: true,
-        collisionSource: 'authoring/models/barge/support/collision.json',
-        placeholderVariant: 'atlas-freighter', placeholderScale: 2,
-    },
-    'concord-frigate': {
-        path: 'assets/models/capital/concord-frigate.glb', yaw: -Math.PI / 2, scale: 56.5,
-        enginePorts: [[0.9975, -0.164375, -0.216875], [0.9975, -0.089375, 0], [0.9975, -0.164375, 0.216875]],
-        preload: false, preserveColor: true, placeholderVariant: 'warden', placeholderScale: 10,
-        flareSize: 3.4, flareOpacity: 0.2,
-    },
-    'concord-battleship': {"path":"assets/models/capital/concord-battleship.glb","armamentPaintPath":"assets/models/capital/concord-battleship-armament.glb","yaw":-1.5707963267948966,"scale":565,"enginePorts":[[0.9186068738625113,-0.05027645453810692,0.14330829679965973],[0.9186068738625113,-0.2333288937807083,0.14330829679965973],[0.9186068738625113,-0.05027645453810692,-0.14330829679965973],[0.9186068738625113,-0.2333288937807083,-0.14330829679965973]],"preload":false,"preserveColor":true,"placeholderVariant":"warden","placeholderScale":100,"flareSize":76.76229269594602,"flareOpacity":0.18,"baseScale":1},
-    'concord-carrier': {"path":"assets/models/capital/concord-carrier.glb","yaw":-1.5707963267948966,"scale":451.2754,"enginePorts":[[0.926,-0.089,0.171],[0.926,-0.089,-0.171],[0.926,-0.182,0]],"preload":false,"preserveColor":true,"placeholderVariant":"warden","placeholderScale":80,"baseScale":1},
-    'concord-cruiser': {
-        path: 'assets/models/capital/concord-cruiser.glb', yaw: -Math.PI / 2, scale: 282.0471,
-        enginePorts: [[.994,-.173,.176],[.994,.173,.176],[.994,-.173,-.176],[.994,.173,-.176]],
-        preload: false, preserveColor: true, placeholderVariant: 'warden', placeholderScale: 50,
-        flareSize: 8, flareOpacity: 0.19,
-    },
-    jackal: {file:'jackal.glb', yaw:Math.PI, scale:1, baseScale:1, flightScale:1.6, preload:false, preserveColor:true, enginePorts:[[-1.647699,0.1378167,-5.4094543],[1.647699,0.1378167,-5.4094543]]},
-    maul: {file:'maul.glb', yaw:Math.PI, scale:1, baseScale:1, flightScale:1.6, preload:false, preserveColor:true, enginePorts:[[-1.6487666,-0.7908718,-5.9699755],[-1.6487666,0.5763981,-6.1040215],[1.6487666,-0.7908718,-5.9699755],[1.6487666,0.5763981,-6.1040215]]},
-    reaver: {file:'reaver.glb', dorsal:'reaver-dorsal', yaw:Math.PI, scale:1, baseScale:1, flightScale:1.6, preload:false, preserveColor:true, enginePorts:[[-2.0182359,-0.6541868,-6.4372983],[-2.0182359,0.5706736,-6.7156754],[2.0182359,-0.6541868,-6.4372983],[2.0182359,0.5706736,-6.7156754]]},
-    longshot: {file:'longshot.glb', offsetCanopy:true, yaw:Math.PI, scale:1, baseScale:1, flightScale:1.6, preload:false, preserveColor:true, authoredPaint:true, enginePorts:[[0.7992415,0,-8.5518818],[-0.1737482,-0.6949926,-7.5788927],[-0.1737482,0.6949926,-7.5788927]]},
-};
-for(const [id,hull] of Object.entries(FLEET_EQUIPMENT)) {
- const key=hull.variant;const config=GLB_SHIP_CONFIG[key];
- if(config)Object.assign(config,{enginePorts:hull.config.enginePorts,baseScale:hull.config.baseScale??1});
-}
 // In-flight hull scaling stays separate from the source GLB calibration so
 // shipyard previews retain their framing. Combat fighters are 80% of the first
 // enlarged pass (1.6x legacy); civilian traffic, Concord frigates/capitals, and
@@ -368,6 +279,13 @@ function exhaustSprite(shader){
         `);
 }
 // Project the hull's local aft axis into the camera plane once per ship.
+function engineFlare(map, opacity) {
+    const material = new THREE.SpriteMaterial({
+        map, opacity, transparent:true, blending:THREE.AdditiveBlending, depthWrite:false,
+    });
+    material.onBeforeCompile = exhaustSprite;
+    return new THREE.Sprite(material);
+}
 // Stretch the existing port sprites aft. A stern view keeps round nozzles.
 function stretchExhaust(mesh,camera,drive){
     const q=mesh.quaternion, m=camera.matrixWorldInverse.elements;
@@ -628,18 +546,17 @@ export class SpaceRenderer {
         yield;
         if (this.nebulaMaterials.length) yield* prepareNebulaPaints(this.renderer);
         yield* prepareRockSurface();
-        yield* this.createLocations();
+        // The Verge includes two custom worlds and a ring. Do not construct
+        // their hidden meshes or request their freight depots on remote starts.
+        if (systemId === 'helios-verge') yield* this.createLocations();
         this.createLandingGuide();
         skipHiddenWorldMatrices(this.landingGuideRoot);
-        // Other systems stay resident for fast jumps, but contribute no pixels.
-        for (const root of this.locationMeshes.values()) { root.updateMatrix(); root.matrixAutoUpdate=false; skipHiddenWorldMatrices(root); }
+        this.freezeLocationRoots();
         yield;
         this.createAsteroids();
         yield;
         this.createGraveyard();
-        this.cargoProps = new CargoProps(this.renderer);
-        this.dropInstances = new CargoInstances(this.scene,this.cargoProps);
-        this.pickupInstances = new CargoInstances(this.dynamicRoot,this.cargoProps);
+        if (!this.arenaFlight) this.ensureCargoProps();
         this.createWreckNodes();
         yield;
         this.createHyperdriveFx();
@@ -865,10 +782,7 @@ export class SpaceRenderer {
         // without a dark trough or an additive grey wash. The outer 16 rows
         // taper to zero with smoothstep; authoring/sky retains the original.
         const texture = new THREE.Texture();
-        this.galacticBandReady = fetch('./art/sky/milky-way-wide-alpha-v3.webp').then(response=>{
-            if (!response.ok) throw Error('Galactic band HTTP '+response.status);
-            return response.blob();
-        }).then(blob=>{
+        this.galacticBandReady = flightSkyBlob().then(blob=>{
             // A GPU restart can invalidate a transferred iOS bitmap without
             // changing its dimensions. Keep only the compressed recovery copy.
             if (this.isIOS) this.galacticBandBlob = blob;
@@ -1448,6 +1362,14 @@ export class SpaceRenderer {
             child.userData.targetId = id;
         });
     }
+    freezeLocationRoots() {
+        for (const root of this.locationMeshes.values()) {
+            if (!root.matrixAutoUpdate) continue;
+            root.updateMatrix();
+            root.matrixAutoUpdate=false;
+            skipHiddenWorldMatrices(root);
+        }
+    }
     *createLocations() {
         this.createPlanet('vesper', 0xa85f36, 0x281611, 0xd78a54, false);
         // Azure is a space-age water world: deep blue ocean, a few small
@@ -1583,10 +1505,30 @@ export class SpaceRenderer {
             group.add(far);
             group.stationLod={far,farReady:false,coverage,radius:stationVisualSurfaceRadius(id),center:group.position.clone().add(far.position)};
         }
-        if (location.kind==='planet' && location.berthClasses) this.attachFreightDepot(group,location);
+        if (location.kind==='planet' && location.berthClasses) this.registerFreightDepot(group,location);
         this.tagTargetable(group, 'location', id);
         this.locationRoot.add(group);
         this.locationMeshes.set(id, group);
+    }
+    registerFreightDepot(group,location) {
+        // Career traffic needs the physical berths. In a simulator the
+        // player may be hundreds of thousands of km from either planet.
+        if (!this.arenaFlight) return this.attachFreightDepot(group,location);
+        (this.pendingDepots ??= new Set()).add(location.id);
+    }
+    approachFreightDepots() {
+        const eye = this.camera.position;
+        for (const id of this.pendingDepots) {
+            const location = LOCATIONS[id];
+            if (location.systemId !== this.systemId) continue;
+            const p = location.position;
+            // Prepare well beyond the first visible lights, even from the
+            // far side of the largest planetary ring.
+            const range = location.radius * 3 + 30000;
+            if ((eye.x-p[0])**2 + (eye.y-p[1])**2 + (eye.z-p[2])**2 > range*range) continue;
+            this.pendingDepots.delete(id);
+            void this.attachFreightDepot(this.locationMeshes.get(id),location);
+        }
     }
     async attachFreightDepot(group,location) {
         const {id}=location;
@@ -2147,7 +2089,7 @@ export class SpaceRenderer {
         // solid surface may be picked; the shells are render-only.
         halo.traverse((object) => { object.raycast = () => undefined; });
         haze.traverse((object) => { object.raycast = () => undefined; });
-        if(location.berthClasses)this.attachFreightDepot(group,location);
+        if(location.berthClasses)this.registerFreightDepot(group,location);
         this.tagTargetable(surface, 'location', id);
         this.locationRoot.add(group);
         this.locationMeshes.set(id, group);
@@ -2491,6 +2433,10 @@ export class SpaceRenderer {
     prepareDestination(position, gate) {
         this.queuedStationGate = gate;
         this.warmGatePortraits(gate?.destinationSystemId);
+        if (gate?.destinationSystemId === 'helios-verge' && !this.locationMeshes.has('azure')) {
+            prepareAzureRingImage();
+            void preparePlanetSurfaceTextures();
+        }
         if (gate) void this.warmQuarrySystem(gate.destinationSystemId);
         if (gate && this.gateSkies) this.gateSkies.queue(gate);
         if(this.systemId!=='helios-verge'||!position)return;
@@ -2655,7 +2601,15 @@ export class SpaceRenderer {
     updateWreckCache(now, calm) {
         if (this.stationLodRetryAt && now >= this.stationLodRetryAt && globalThis.navigator?.onLine)
             this.ensureStationLods(this.systemId);
-        if (!this.queuedStationGate && this.wreckCacheDone && this.backgroundStationsReady === this.systemId) return;
+        const center = LOCATIONS['mourning-line'].position;
+        const eye = this.camera.position;
+        const nearWrecks = this.systemId === 'helios-verge' && !this.wreckCacheDone &&
+            (eye.x-center[0])**2 + (eye.y-center[1])**2 + (eye.z-center[2])**2 <= WRECK_PREFETCH_RANGE_SQ;
+        if (!nearWrecks && this.wreckCachePort && !this.wreckCacheCancelling) {
+            this.wreckCacheCancelling = true;
+            this.wreckCachePort.postMessage('cancel');
+        }
+        if (!this.queuedStationGate && !nearWrecks && this.backgroundStationsReady === this.systemId) return;
         const connection = globalThis.navigator?.connection;
         const idle = calm && !(now < this.departureQuietUntil) && !this.disposed && !modelLoaderBusy() && !modelNetworkBusy() && !this.graveyardStreaming &&
             navigator.onLine && navigator.serviceWorker?.controller && !connection?.saveData &&
@@ -2693,17 +2647,18 @@ export class SpaceRenderer {
                 const squared = (x-camera.x)**2 + (y-camera.y)**2 + (z-camera.z)**2;
                 if (squared < distance) { nearest = id; distance = squared; }
             }
-            if (localReady && nearest) {
+            if (localReady && nearest && distance <= STATION_PREFETCH_RANGE_SQ) {
                 this.backgroundStationLoad = this.ensureStationModels(this.systemId, nearest).finally(() => {
                     this.backgroundStationLoad = undefined;
                     this.wreckCacheAfter = performance.now() + (this.stationColliders.has(nearest) ? 5000 : 30000);
                 });
                 return;
             }
-            if (localReady) this.backgroundStationsReady = this.systemId;
+            if (localReady && !nearest) this.backgroundStationsReady = this.systemId;
+            else this.wreckCacheAfter = now + 5000;
         }
-        if (this.wreckCacheDone) return;
-        this.wreckCacheQueue ??= [...new Set(GRAVEYARD_MODEL_WRECKS.map(w => fieldModelURL(w.file)))];
+        if (!nearWrecks || this.graveyardModelLoading) return;
+        this.wreckCacheQueue ??= [...WRECK_DEPENDENCIES, ...new Set(GRAVEYARD_MODEL_WRECKS.map(w => fieldModelURL(w.file)))];
         const channel = new MessageChannel();
         this.wreckCacheCancelling = false;
         this.wreckCachePort = channel.port1;
@@ -2823,15 +2778,22 @@ export class SpaceRenderer {
             if(!damaged)entries.forEach((entry) => this.wreckNodeMeshes.set(entry.node.id, mesh));
           }
         });
-        this.cargoProps?.ready.then(() => {
+        this.updateWreckNodeInstances();
+    }
+    ensureCargoProps() {
+        if (this.cargoProps) return;
+        this.cargoProps = new CargoProps(this.renderer);
+        this.dropInstances = new CargoInstances(this.scene,this.cargoProps);
+        this.pickupInstances = new CargoInstances(this.dynamicRoot,this.cargoProps);
+        this.cargoProps.ready.then(() => {
             if (this.disposed) return;
             for (const batch of this.wreckBatches) {
                 if (!batch.damaged || batch.mesh.count) this.cargoProps.fitWreck(batch);
             }
         });
-        this.updateWreckNodeInstances();
     }
     addCombatLootNode(node) {
+        if (this.arenaFlight && !this.cargoProps) this.ensureCargoProps();
         this.combatLootMeshes??=new Map();if(this.combatLootMeshes.has(node.id))return;
         let mesh;
         if (node.flightRecorder) {
@@ -3095,14 +3057,7 @@ export class SpaceRenderer {
         const flares = [];
         // Per-port near-field flare (small bright sprite at the engine).
         for (const port of model.enginePorts) {
-            const flare = new THREE.Sprite(new THREE.SpriteMaterial({
-                map: engineFlareTexture,
-                transparent: true,
-                opacity: variant === 'atlas-freighter' ? ENGINE_FLARE_OPACITY_ATLAS : ENGINE_FLARE_OPACITY,
-                blending: THREE.AdditiveBlending,
-                depthWrite: false,
-            }));
-            flare.material.onBeforeCompile=exhaustSprite;
+            const flare = engineFlare(engineFlareTexture, variant === 'atlas-freighter' ? ENGINE_FLARE_OPACITY_ATLAS : ENGINE_FLARE_OPACITY);
             flare.position.copy(port).add(new THREE.Vector3(0, 0, 0.18));
             const flareSize = (config?.flareSize ?? (variant === 'atlas-freighter' ? ENGINE_FLARE_SIZE_ATLAS : ENGINE_FLARE_SIZE)) / placeholderScale;
             flare.scale.setScalar(flareSize);
@@ -3200,7 +3155,7 @@ export class SpaceRenderer {
         // A 4K hull can cost several frames even when its images decode on a
         // worker. Don't unpack two together or start one over a room change.
         const load=()=>{
-            if(this.disposed || forecast!==this.forecastVariants)return;
+            if(this.disposed || forecast!==this.forecastVariants || limitModelPrefetch())return;
             const remaining=this.forecastQuietUntil()-performance.now();
             if(remaining>0){
                 this.dockAtlasTimer=setTimeout(load,remaining);
@@ -3476,14 +3431,7 @@ export class SpaceRenderer {
         for (const port of (variant==='concord-cruiser'||variant==='concord-frigate'||variant==='concord-battleship'||variant==='concord-carrier'?[]:config.enginePorts)) {
             const flareOpacity = config.flareOpacity ?? (variant === 'atlas-freighter' ? ENGINE_FLARE_OPACITY_ATLAS : ENGINE_FLARE_OPACITY);
             const flareWorldSize = config.flareSize ?? (variant === 'atlas-freighter' ? ENGINE_FLARE_SIZE_ATLAS : ENGINE_FLARE_SIZE);
-            const flare = new THREE.Sprite(new THREE.SpriteMaterial({
-                map: engineFlareTexture,
-                transparent: true,
-                opacity: flareOpacity,
-                blending: THREE.AdditiveBlending,
-                depthWrite: false,
-            }));
-            flare.material.onBeforeCompile=exhaustSprite;
+            const flare = engineFlare(engineFlareTexture, flareOpacity);
             flare.position.set(port[0], port[1], port[2]);
             flare.scale.setScalar(flareWorldSize / config.scale);
             flare.userData.baseSize = flareWorldSize / config.scale;
@@ -3723,7 +3671,7 @@ export class SpaceRenderer {
                 const approach = 1000 + speed * 2;
                 if (distanceSq > approach**2 &&
                     (distanceSq > reach**2 || !this.hullWithinView(this.tmpPosition.fromArray(p), 2))) {
-                    if (allowDistantPrefetch && distanceSq <= LARGE_HULL_PREFETCH_RANGE**2)
+                    if (allowDistantPrefetch && distanceSq <= LARGE_HULL_PREFETCH_RANGE**2 && !limitModelPrefetch())
                         this.ensureGlbShipModel(variant, true);
                     return;
                 }
@@ -4452,6 +4400,7 @@ export class SpaceRenderer {
         this.recentSideBeacon=undefined;
     }
     syncPickups(pickups, store, alpha = 0) {
+        if (pickups.length && this.arenaFlight && !this.cargoProps) this.ensureCargoProps();
         const recent=this.recentSideBeacon;
         if(recent && (recent.userData.fadeUntil<=this.skyTime || recent.position.distanceToSquared(this.camera.position)>1500**2))
             this.clearSideBeacon();
@@ -5356,7 +5305,10 @@ export class SpaceRenderer {
 
         // Keep the active charted system and its most recent neighbour warm.
         // A long tour must not keep every station, planet and asteroid batch.
-        if (SYSTEMS[this.systemId]?.stellar && this.systemId!=='helios-verge') {
+        if (this.systemId==='helios-verge' && !this.locationMeshes.has('azure')) {
+            finishStartupWork(this.createLocations());
+            this.freezeLocationRoots();
+        } else if (SYSTEMS[this.systemId]?.stellar && this.systemId!=='helios-verge') {
             this.recentSystems ??= new Set();
             this.recentSystems.delete(this.systemId);
             this.recentSystems.add(this.systemId);
@@ -5427,6 +5379,7 @@ export class SpaceRenderer {
             this.stationModelLoads?.delete(id);
             this.stationColliders?.delete(id);
             this.depotColliders?.delete(id);
+            this.pendingDepots?.delete(id);
             this.stationDockObstacles?.delete(id);
             root.removeFromParent();
             this.disposeObject(root);
@@ -5567,9 +5520,13 @@ export class SpaceRenderer {
             if(shadows){this.renderer.shadowMap.needsUpdate=true;this.sunLight.shadow.needsUpdate=true;this.asteroidShadowRefreshAt=0;}
         }
         this.updateDistantInstanceVisibility();
-        if (id === 'mourning-line' || id===CRUCIBLE) this.updateWreckNodeInstances();
+        if (id === 'mourning-line' || id===CRUCIBLE) {
+            if (this.arenaFlight) this.ensureCargoProps();
+            this.updateWreckNodeInstances();
+        }
     }
     updateDistantInstanceVisibility() {
+        if (this.pendingDepots?.size) this.approachFreightDepots();
         for (const id of ['shardbelt', 'mourning-line']) {
             const root = this.instanceRoots.get(id);
             if (!root)
@@ -5594,8 +5551,10 @@ export class SpaceRenderer {
             const visible = dx * dx + dy * dy + dz * dz <= visibilityRangeSq;
             if (id === 'shardbelt' && visible) activateAsteroidTerrain(this.asteroidTerrain);
             root.visible = visible;
-            if (id === 'mourning-line' && root.visible)
+            if (id === 'mourning-line' && root.visible) {
+                if (this.arenaFlight && !this.cargoProps) this.ensureCargoProps();
                 void this.ensureGraveyardModels();
+            }
         }
         this.updateGraveyardModelVisibility();
     }
@@ -6773,6 +6732,12 @@ export class SpaceRenderer {
         // Visible to compileAsync, outside every gameplay camera's frustum.
         // Retain the small representatives so their programs stay resident.
         root.position.set(1e9, 1e9, 1e9);
+        // A hull arriving after the countdown can be the first object with
+        // a stretched exhaust sprite. Link and draw its actual shader up front.
+        const color = cssHex(paletteForFaction('independents').engine);
+        const flare = engineFlare(this.radialTexture(color,color), ENGINE_FLARE_OPACITY);
+        flare.userData.borrowedWarmupTextures = true;
+        root.add(flare);
         createDriveLeak(root);
         root.add(new THREE.InstancedMesh(new THREE.BoxGeometry(),new THREE.MeshStandardMaterial(),1));
         const pickupFx=this.preparePickupFx();

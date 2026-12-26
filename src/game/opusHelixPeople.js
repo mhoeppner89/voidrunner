@@ -364,8 +364,8 @@ const FACE={
     drifter:{jaw:.057,chin:.036,natural:true,wide:1.04,bridge:.0112,nose:1.25,brow:[.0030,.0112,-.001],eye:[.0322,.0160,-.0012],iris:0x6b8494,lips:[0x6a3830,0x98584a],mouth:[.0255,.0014,.0006],age:1,beard:.034},
     docker:{jaw:.0585,chin:.037,fade:true,wide:1.05,bridge:.0106,nose:1.12,brow:[.0042,.0104,0],eye:[.0322,.0168,.0004],iris:0x4a3326,lips:[0x633630,0x945648],mouth:[.0268,.0024,.0012],age:.45,stubble:.42,moustache:true}
 };
-export function buildFace(b,id,skin,hair,brim=0){
-    const traits=FACE[id],{jaw,chin:tip=.032,wide=1,age=0,full=1}=traits;
+export function buildFace(b,id,skin,hair,brim=0,features){
+    const traits=features?{...FACE[id],...features}:FACE[id],{jaw,chin:tip=.032,wide=1,age=0,full=1}=traits;
     // Height, half width, front and back depths. The first rings turn back
     // under the chin, leaving room for the neck at the jaw hinge.
     const rings=[
@@ -636,8 +636,8 @@ const BUILDERS={
         for(let i=0;i<4;i++)lock(b,[[-.004-i*.010,.112,.100],[-.034-i*.008,.090,.108],[-.056-i*.006,.052,.102-i*.005],[-.062-i*.007,.020-r(0,.012),.092-i*.007]],.0050,i%2?glint:hair,.6,.2);
         return lids;
     },
-    crew(b){
-        const cream=paint(0xd2c6a4,K.metal,.34,0,0,.7),olive=paint(0x62683f,K.metal,.3,0,0,.7),mask=cloth(0x928e81,.12),hair=paint(0x8c3216,K.hair,.5),hair2=paint(0xe4692f,K.hair,.55),rimp=hide(0x33342a);
+    crew(b,skin,{headgear=0x62683f}={}){
+        const cream=paint(0xd2c6a4,K.metal,.34,0,0,.7),olive=paint(headgear,K.metal,.3,0,0,.7),mask=cloth(0x928e81,.12),hair=paint(0x8c3216,K.hair,.5),hair2=paint(0xe4692f,K.hair,.55),rimp=hide(0x33342a);
         headMesh(b,([x,y,z])=>tint(mask,1-.16*gauss(y+.055,.006)*smooth(.0,.05,z)-.22*smooth(-.07,-.11,y)),{jaw:.02},.045,-1,.4);
         // Close-fitting flight helmet: cream stripe over olive, cut high behind the jaw.
         const shell=(a,e,l)=>{const c=cos(e*PI/2),q=skull(sin(a)*c,sin(e*PI/2),cos(a)*c);return [q[0]*l*1.05,q[1]*(l-.045)+.004,q[2]*l*.99-.006];};
@@ -660,8 +660,8 @@ const BUILDERS={
         }
         b.ball(-.106,-.425,.172,.015,.013,.015,dark,8);for(let i=0;i<5;i++)lock(b,[[-.106,-.43,.172],[-.110+i*.004,-.46,.177],[-.116+i*.006,-.505-i%2*.014,.176]],.0095,i%2?hair:hair2,.8);
     },
-    'stock-traffic'(b,skin,{masked}={}){
-        const cap=hide(masked?0x6a4b30:0x553522,.35,.7),mask=cloth(0x646a48,.2),metal=paint(0x8b8d88,K.brass,.5,0,0,.6),hair=paint(0x5e3219,K.hair,.4),fair=paint(0x8a4a24,K.hair,.45),seam=hide(0x8e6c49);
+    'stock-traffic'(b,skin,{masked,headgear}={}){
+        const cap=hide(headgear??(masked?0x6a4b30:0x553522),.35,.7),mask=cloth(0x646a48,.2),metal=paint(0x8b8d88,K.brass,.5,0,0,.6),hair=paint(0x5e3219,K.hair,.4),fair=paint(0x8a4a24,K.hair,.45),seam=hide(0x8e6c49);
         const lids=masked?undefined:buildFace(b,'stock-traffic',skin,hair,.26);
         if(masked)headMesh(b,()=>hide(0x3a2d22,.3),{jaw:.018},.02,-1,.5);
         // Leather flying cap with ear flaps, cut back from the face.
@@ -695,8 +695,8 @@ const BUILDERS={
         }
         return lids;
     },
-    'lane-patron'(b){
-        const hood=cloth(0x73744a,.14),mask=cloth(0x35343c,.12),grey=paint(0xbdbcb6,K.hair,.4),r=random(9);
+    'lane-patron'(b,skin,{headgear=0x73744a}={}){
+        const hood=cloth(headgear,.14),mask=cloth(0x35343c,.12),grey=paint(0xbdbcb6,K.hair,.4),r=random(9);
         headMesh(b,([x,y,z])=>tint(mask,1+.18*pleat(y*90+abs(x)*30)*smooth(.02,.06,z)),{jaw:.016},.03,-1,.35);headMesh(b,()=>paint(0x9a6446,K.skin,.25),{},0,-.2,.6);
         // The hood stands off the brow, comes to a soft point behind and slumps on the neck.
         const g=(u,v,l=0)=>{const a=mix(.80,TAU-.80,u),e=mix(-1.25,1,v),c=cos(max(-.75,e)*PI/2),s=sin(e*PI/2),drop=smooth(-.35,-1.25,e),bk=max(0,-cos(a)),fold=pleat(a*3.1+v*5)*.0055*(.4+drop+bk);
@@ -709,8 +709,8 @@ const BUILDERS={
         for(let i=0;i<9;i++)lock(b,[[.02+r(0,.045),.07,.09],[.045+r(0,.03),.05,.112],[.06+r(0,.03),.016+r(-.02,.02),.104+r(-.01,.01)]],.0065,grey,.5);
         b.lathe(0,-.21,-.004,[[.105,0],[.098,.03],[.086,.05],[.09,.07],[.074,.1],[.07,.13]],20,mask);
     },
-    drifter(b,skin){
-        const felt=hide(0x6b4a30,.28,.6),hair=paint(0x8d857a,K.hair,.3),lids=buildFace(b,'drifter',skin,hair,.46);
+    drifter(b,skin,{headgear=0x6b4a30}={}){
+        const felt=hide(headgear,.28,.6),hair=paint(0x8d857a,K.hair,.3),lids=buildFace(b,'drifter',skin,hair,.46);
         // Grey hair pressed flat by the hat, loose again over the collar.
         for(const k of [-1,1])mane(b,[
             [[.071,.052,.030],[.089,.018,.018],[.091,-.024,.010],[.084,-.070,.002]],
@@ -726,9 +726,9 @@ const BUILDERS={
         },0,-.085);
         return lids;
     },
-    docker(b,skin,{bare}={}){
+    docker(b,skin,{bare,headgear=0xe2922c}={}){
         const hair=paint(bare?0x17151a:0x3a261b,K.hair,.24),lids=buildFace(b,'docker',skin,hair,bare?0:.34);
-        const shell=paint(0xe2922c,K.metal,.4,0,0,.5),seal=hide(0x1d2634,.24);
+        const shell=paint(headgear,K.metal,.4,0,0,.5),seal=hide(0x1d2634,.24);
         const cups=()=>{for(const k of [-1,1]){
             b.box(k*.090,-.003,-.006,.034,.078,.058,seal,.012);
             b.box(k*.107,-.006,-.006,.017,.056,.046,bare?steel:shell,.008);
@@ -763,8 +763,84 @@ const LOOKS={
     drifter:{skin:paint(0xa8674a,K.skin,.3),pant:cloth(0x3c465c),boot:hide(0x6a4226),coat:hide(0x7c5230,.35,.7),frame:{wide:1.06,belly:.042},sleeve:0x77502f,skirt:{hem:.34,open:.75,flare:1.1},at:.188,bulk:1.05,hands:1.06,girth:1.06},
     docker:{skin:paint(0xaa6c49,K.skin,.3),pant:cloth(0x3f506a),boot:hide(0x6b4e30),coat:cloth(0x46597a,.15),vest:cloth(0xd9731c,.2),frame:{wide:1.04,belly:.014},sleeve:0x46597a,glove:hide(0x9a7038),at:.186,bulk:1.02,hands:1.04,pocket:true,pad:hide(0x2f3340)}
 };
+// Alternate outer layers use the same torso surface as the animated rig.
+// Keep packs, shoulder pieces and collars above the seated hip crease.
+function visitorJacket(b,f,l){
+    const {outfit,coat,vest:trim}=l;
+    const flap=hide(0x46342a),piping=tint(trim,1.22);
+    if(outfit==='officer'){
+        jacket(b,f,{body:coat,hem:.88,open:()=>.005,trim:null,collar:{h:.075,flare:.023,gap:.4,paint:trim}});
+        epaulet(b,coat,gilt,4);
+        for(const s of [-1,1]){
+            for(let j=0;j<4;j++)b.ball(...f(s*.42,1.09+j*.072,.03),.011,.011,.011,gilt,7);
+            b.tube(Array.from({length:15},(_,j)=>f(Math.PI+s*.51,1.01+j*.029,.028)),.006,5,trim);
+        }
+        for(const y of [1.315,1.339])band(b,f,y,y+.015,.031,piping,.18,.74,8);
+        band(b,f,.96,1.03,.034,flap);
+        buckle(b,f,0,.993,.089,.059,gilt);
+    }else if(outfit==='flight'){
+        jacket(b,f,{body:coat,yoke:trim,open:()=>.03,trim:dark,hem:.93});
+        // Pressure collar and the three locks for a detachable helmet.
+        for(const [y,r,p] of [[1.425,.029,dark],[1.452,.022,steel],[1.469,.012,trim]])
+            b.tube(Array.from({length:29},(_,i)=>[.133*sin(i*TAU/28),y-.017*cos(i*TAU/28),.122*cos(i*TAU/28)]),r,7,p);
+        for(const a of [0,2.1,-2.1])b.at(.144*sin(a),1.438-.017*cos(a),.133*cos(a),()=>{
+            b.box(0,0,0,.056,.055,.024,dark,.004);
+            b.box(0,.006,.014,.032,.018,.009,piping);
+        },a);
+        for(const k of [-1,1]){
+            b.at(...f(k*.65,1.237,.035),()=>{
+                b.cyl(0,-.013,0,.046,.023,steel);
+                b.cyl(0,.01,0,.033,.011,dark);
+                b.cyl(0,.021,0,.016,.005,trim);
+            },k*.46,PI/2);
+            b.box(k*.073,1.24,-.151,.103,.25,.082,trim,.017);
+            b.box(k*.073,1.25,-.195,.078,.147,.009,dark,.004);
+        }
+        band(b,f,1.018,1.073,.03,trim);
+    }else if(outfit==='bomber'){
+        jacket(b,f,{body:coat,hem:.935,yoke:tint(coat,1.35),open:y=>.08+.58*smooth(1.13,1.45,y),
+            lapel:.46,lapelPaint:trim,trim:flap,belt:flap});
+        const collar=Array.from({length:29},(_,i)=>{
+            const a=.75+i*(TAU-1.5)/28;
+            return [.139*sin(a),1.432-.052*cos(a),.123*cos(a)];
+        });
+        b.tube(collar,.042,10,trim);
+        for(let i=0;i<collar.length;i+=2)b.ball(...collar[i],.044,.045,.04,tint(trim,.93+.07*sin(i)),8);
+        for(const k of [-1,1])b.at(...f(k*.63,1.107,.03),()=>{
+            b.box(0,0,0,.096,.102,.018,tint(coat,.85),.006);
+            b.box(0,.04,.013,.105,.032,.01,flap,.003);
+            b.ball(0,.04,.021,.006,.006,.006,gilt,6);
+        },k*.5);
+    }else if(outfit==='wrap'){
+        jacket(b,f,{body:coat,hem:.88,trim:null});
+        // Woven wrap with a diagonal hem across the back and a folded shoulder.
+        b.sheet(54,24,(u,v)=>{
+            const a=u*TAU,c=cos(a),s=sin(a),fold=.012*pleat(8*a+v*1.6);
+            const w=.083+.177*Math.pow(v,.64)+fold*v;
+            const y=1.49-(.185+.08*s+.09*c*c)*v;
+            const p=v>.94||v>.76&&v<.84?coat:trim;
+            return [w*s,y,c*(.092+.091*Math.pow(v,.53)+fold*v),tint(p,1+fold*17-.14*v)];
+        },trim,true,3);
+        b.tube(Array.from({length:33},(_,i)=>[.104*sin(i*TAU/32),1.46+.012*sin(i*TAU/16),.097*cos(i*TAU/32)]),.034,8,trim);
+        b.ball(-.122,1.39,.109,.029,.03,.017,gilt,12);
+    }else{
+        jacket(b,f,{body:coat,hem:.95,open:()=>.04,trim:null,lift:.008});
+        harness(b,f,trim,.68);
+        band(b,f,1.03,1.077,.026,trim);
+        for(const k of [-1,1]){
+            strap(b,Array.from({length:16},(_,i)=>out(f,PI+k*(i/15-.5)*1.6,1.05+i*.024,.022)),.041,.006,trim);
+            b.box(k*.132,1.014,.089,.072,.118,.049,flap,.006);
+            b.box(k*.132,1.047,.118,.076,.029,.016,gilt,.003);
+        }
+        b.at(...f(.12,1.24,.035),()=>{
+            b.box(0,0,0,.084,.093,.028,dark,.008);
+            for(let i=0;i<3;i++)b.box(0,.024-i*.02,.016,.06,.008,.004,i?steel:paint(0x88e9f4,K.glow,.5,1.4));
+        });
+    }
+}
+
 function dress(b,id,l,sit){
-    const f=chest(l.frame),webbing=cloth(0x6a7048,.15),leather=hide(0x6a4428,.45),bare=id==='mara-vek'||id==='rin-vek'||id==='drifter'||id==='docker'||id==='stock-traffic'&&!l.masked;
+    const f=chest(l.frame),webbing=cloth(0x6a7048,.15),leather=hide(0x6a4428,.45),bare=!!l.portrait||id==='mara-vek'||id==='rin-vek'||id==='drifter'||id==='docker'||id==='stock-traffic'&&!l.masked;
     const shirt={'mara-vek':cloth(0x2a2d38),'rin-vek':cloth(0x3b4250),crew:cloth(0x6e7446),drifter:cloth(0x46505f),'stock-traffic':cloth(0x8b8466),docker:cloth(0x2b313d)}[id]??l.coat;
     // A continuous surface from the neckline to the jaw. Splitting
     // triangles between two materials left a jagged line under the chin.
@@ -786,6 +862,7 @@ function dress(b,id,l,sit){
         return q;
     },bare?l.skin:black,false);
     band(b,f,.955,1.0,.022,leather);buckle(b,f,0,.978,.062,.042,id==='crew'||id==='stock-traffic'?steel:gilt);
+    if(l.outfit)return visitorJacket(b,f,l);
     if(id==='mara-vek'){
         jacket(b,f,{body:l.coat,yoke:tint(l.coat,1.22),open:y=>.035+.50*smooth(1.27,1.45,y),hem:.86,collar:{h:.069,flare:.045,gap:.70,paint:cloth(0x434a5f,.22)},lapel:.36,lapelPaint:cloth(0x49516a,.22)});
         epaulet(b,hide(0x4a5166,.4),gilt);harness(b,f,hide(0x24242c,.45),.72,gilt);
@@ -887,7 +964,7 @@ function dress(b,id,l,sit){
 // construction and upload only the changed expression vertices.
 export const createVekHead=createHead;
 function createHead(parent,material,id,{skin=LOOKS[id].skin,detail=1,...o}={}){
-    const head=new Build(id.length+9,detail),lids=BUILDERS[id](head,skin,o);
+    const head=new Build(id.length+9,detail),lids=(o.portrait??BUILDERS[id])(head,skin,o);
     const mesh=head.mesh(material,parent);
     mesh.name=id+'-head';
     if(id==='mara-vek')amberLenses(mesh);
@@ -933,7 +1010,7 @@ export class Figure {
         const body=new Build(id.length+5,fine);dress(body,id,l,sit);
         this.neck=new THREE.Group();warp(this.neck.position.set(0,1.5,-.004));this.inner.add(this.neck);
         const scale=o.head??(trim?1.065:1.04);
-        const {mesh,updateLids}=createHead(this.neck,m,id,{skin:l.skin,detail:trim?1:min(1,fine*1.25),masked:l.masked,bare:l.bare});
+        const {mesh,updateLids}=createHead(this.neck,m,id,{skin:l.skin,detail:trim?1:min(1,fine*1.25),masked:l.masked,bare:l.bare,headgear:l.headgear,portrait:l.portrait});
         this.head=mesh;this.updateLids=updateLids;
         this.head.position.set(0,.106*scale,.022);this.head.scale.setScalar(scale);
         const sleeve=cloth(l.sleeve,.2),leather=id==='stock-traffic'||id==='drifter'?hide(l.sleeve,.3,.7):sleeve;

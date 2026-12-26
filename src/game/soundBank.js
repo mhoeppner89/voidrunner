@@ -42,9 +42,58 @@ const RECORDED = {
 // their own low rate to keep memory small.
 const SAMPLED = Object.fromEntries(Object.entries(INSTRUMENTS).map(([name, instrument]) =>
     [`i-${name}`, { files: instrument.notes.map((note) => note.file), group: `inst-${name}`, rate: INSTRUMENT_RATE }]));
-export const SOUNDS = { ...RECORDED, ...FORGED_SOUNDS, ...SAMPLED };
-// Load order inside a group: what the first seconds of play need comes first.
-const PRIORITY = ['ui-click', 'engine-idle', 'engine-thrust', 'engine-afterburner', 'loop-engine-sub', 'lock-warble', 'laser', 'hit', 'shield', 'explosion'];
+// The dock's recorded ambience already includes these room details.
+const FORGED = Object.fromEntries(Object.entries(FORGED_SOUNDS).map(([id, sound]) =>
+    [id, id.startsWith('room-') ? { ...sound, group: 'dock' } : sound]));
+export const SOUNDS = { ...RECORDED, ...FORGED, ...SAMPLED };
+// Load order inside a group: every continuous engine layer and primary cockpit
+// feedback comes first so the drive and weapons are audible immediately.
+const PRIORITY = [
+    'ui-click', 'ui-tab', 'ui-hover',
+    'engine-idle', 'engine-thrust', 'engine-afterburner',
+    'loop-engine-sub', 'loop-engine-whine', 'loop-ab-roar',
+    'lock-warble', 'missile-alert', 'break-cue', 'countdown', 'race-go',
+    'laser', 'laser-snap', 'energy-tail', 'thump',
+    'hit', 'hull-thud', 'shield', 'shield-zap', 'explosion',
+];
+// Specialized Arena hazards, capital-only ordnance, work loops and regional
+// scatter load when their mode, fight or event enters play (or via samplesReady).
+const DEFERRED_FLIGHT = new Set([
+    'storm-crackle', 'thunderclap', 'ion-charge', 'ion-arc', 'mine-arm',
+    'crane-alarm', 'drill-klaxon', 'drill-bore',
+    'lance-whine', 'lance-shot', 'lance-lock', 'ecm-loop', 'ecm-die', 'jam-static',
+    'flak-launch', 'flak-burst', 'flak-shrapnel', 'shell-pass', 'rocket-pass',
+    'capitalExplosion', 'capital-groan', 'mining', 'repair',
+    'rock-knock', 'metal-groan', 'void-whisper',
+]);
+const COMBAT_FLIGHT_IDS = [
+    'lance-whine', 'lance-lock', 'lance-shot', 'ecm-loop', 'ecm-die', 'jam-static',
+    'flak-launch', 'flak-burst', 'flak-shrapnel', 'shell-pass', 'rocket-pass',
+    'capitalExplosion', 'capital-groan',
+];
+const MUSIC_STINGER_IDS = ['m-taiko', 'm-rev-cym', 'm-impact', 'm-sub-drop'];
+// Start the hazard sounds on entry, before the first warning can fire. Some
+// career instances have different identifiers from their Arena counterparts.
+const HAZARDS = {
+    'the-veil': ['ion-charge', 'ion-arc'],
+    'thunderhead-deck': ['storm-crackle', 'thunderclap'],
+    'wardline-minefield': ['mine-arm', 'flak-burst'],
+    'twinlift-drydock': ['crane-alarm'],
+    crucible: ['drill-klaxon', 'drill-bore'],
+    shardbelt: ['mining'],
+};
+const SITE_ALIASES = {
+    'coppercut:crucible': 'crucible',
+    'keelworks:battleship-berth': 'twinlift-drydock',
+    'sidereal:the-veil': 'the-veil',
+};
+const rankOf = (id) => { const idx = PRIORITY.indexOf(id); return idx >= 0 ? idx : 999; };
+export const ESSENTIAL_FLIGHT_IDS = Object.keys(SOUNDS)
+    .filter(id => SOUNDS[id].group === 'flight' && !DEFERRED_FLIGHT.has(id))
+    .sort((a,b) => rankOf(a) - rankOf(b));
+// The build combines small clips requested together. Development still uses
+// the original individual recordings, as do alternate takes and rare effects.
+const PACKED_CLIPS = {};
 const CONCURRENCY = 6;
 
 export class SoundBank {
@@ -53,39 +102,112 @@ export class SoundBank {
         this.buffers = new Map();
         this.last = new Map();
         this.groups = new Map();
-        this.failed = new Set();
+        this.inflight = new Map();
+        this.packs = new Map();
+        this.variantsWarmed = new Set();
+        this.failed = new Map();
         this.tokens = new Map();
         this.decoders = {};
+    }
+    async readClip(file) {
+        const part = PACKED_CLIPS[file];
+        const read = async path => {
+            const response = await fetch(new URL(`../../assets/audio/${path}`, import.meta.url));
+            if (!response.ok) throw new Error(`${response.status}`);
+            return response.arrayBuffer();
+        };
+        if (!part) return read(file);
+        const [pack, start, end, count] = part;
+        let job = this.packs.get(pack);
+        if (!job) {
+            job = {bytes:read(pack), remaining:count};
+            this.packs.set(pack, job);
+            job.bytes.catch(() => this.packs.delete(pack));
+        }
+        const bytes = await job.bytes;
+        if (--job.remaining === 0) this.packs.delete(pack);
+        if (bytes.byteLength < end) throw new Error('Incomplete clip pack: '+pack);
+        // decodeAudioData may detach its input. Hand each decoder a private slice.
+        return bytes.slice(start, end);
+    }
+    loadSlot(id, index, group, token) {
+        if (this.closed || (token && this.tokens.get(group) !== token)) return Promise.resolve();
+        const sound = SOUNDS[id], file = sound?.files[index];
+        if (!file || this.buffers.get(id)?.[index] || (this.failed.has(file) && this.failed.get(file) > Date.now())) return;
+        const key = `${id}:${index}`;
+        if (this.inflight.has(key)) return this.inflight.get(key);
+        const job = (async () => {
+            try {
+                const bytes = await this.readClip(file);
+                if (this.closed || (token && this.tokens.get(group) !== token)) return;
+                const buffer = await this.decode(bytes, sound.rate);
+                if (this.closed || (token && this.tokens.get(group) !== token)) return;
+                let slots = this.buffers.get(id);
+                if (!slots) this.buffers.set(id, slots = []);
+                slots[index] = buffer;
+            }
+            catch (error) {
+                if (!this.closed && !this.failed.has(file)) console.warn('Could not load sound', file, error);
+                // A missing working loop or offline effect can be requested
+                // every tick. Back off without losing it after reconnection.
+                this.failed.set(file, Date.now() + 30000);
+            }
+        })().finally(() => {
+            if (this.inflight.get(key) === job) this.inflight.delete(key);
+        });
+        this.inflight.set(key, job);
+        return job;
+    }
+    runQueue(queue, concurrency, group, token) {
+        const count = Math.min(concurrency, Math.max(1, queue.length));
+        const worker = async () => {
+            for (let job = queue.shift(); job; job = queue.shift()) {
+                if (this.closed || (token && this.tokens.get(group) !== token)) return;
+                await this.loadSlot(job.id, job.index, group, token);
+            }
+        };
+        return Promise.all(Array.from({ length: count }, worker)).then(() => undefined);
     }
     // Idempotent: a second call for the same group returns the first promise.
     load(group) {
         if (this.groups.has(group)) return this.groups.get(group);
         const ids = Object.keys(SOUNDS).filter((id) => SOUNDS[id].group === group)
-            .sort((a, b) => (PRIORITY.indexOf(a) + 1 || 99) - (PRIORITY.indexOf(b) + 1 || 99));
-        const queue = ids.flatMap((id) => SOUNDS[id].files.map((file, index) => ({ id, file, index })));
+            .sort((a, b) => rankOf(a) - rankOf(b));
+        const queue = ids.flatMap((id) => SOUNDS[id].files.map((_, index) => ({ id, index })));
         const token = {};
         this.tokens.set(group, token);
-        const worker = async () => {
-            for (let job = queue.shift(); job; job = queue.shift()) {
-                if (this.closed || this.tokens.get(group) !== token) return;
-                try {
-                    const response = await fetch(new URL(`../../assets/audio/${job.file}`, import.meta.url));
-                    if (!response.ok) throw new Error(`${response.status}`);
-                    const buffer = await this.decode(await response.arrayBuffer(), SOUNDS[job.id].rate);
-                    if (this.tokens.get(group) !== token) return;
-                    let slots = this.buffers.get(job.id);
-                    if (!slots) this.buffers.set(job.id, slots = []);
-                    slots[job.index] = buffer;
-                }
-                catch (error) {
-                    if (!this.closed && !this.failed.has(job.file)) console.warn('Could not load sound', job.file, error);
-                    this.failed.add(job.file);
-                }
-            }
-        };
-        const ready = Promise.all(Array.from({ length: CONCURRENCY }, worker)).then(() => undefined);
+        const ready = this.runQueue(queue, CONCURRENCY, group, token);
         this.groups.set(group, ready);
         return ready;
+    }
+    // Loads the first take of core flight layers so engines, HUD and weapons
+    // work immediately without downloading every variant or rare boss/site asset.
+    loadEssentialFlight() {
+        if (this.essentialFlight) return this.essentialFlight;
+        const queue = ESSENTIAL_FLIGHT_IDS.filter((id) => !this.buffers.get(id)?.[0]).map((id) => ({ id, index: 0 }));
+        return this.essentialFlight = this.runQueue(queue, 4);
+    }
+    loadCombat() {
+        return this.combat ??= this.loadIds(COMBAT_FLIGHT_IDS, { firstOnly: true, concurrency: 2 });
+    }
+    loadStingers() {
+        return this.stingers ??= this.loadIds(MUSIC_STINGER_IDS, { concurrency: 2 });
+    }
+    loadSite(site) {
+        const ids = HAZARDS[SITE_ALIASES[site] ?? site];
+        if (ids) return this.loadIds(ids, { firstOnly: true, concurrency: 2 });
+    }
+    loadIds(ids, { firstOnly = false, concurrency = 3 } = {}) {
+        const queue = [];
+        for (const id of ids) {
+            const sound = SOUNDS[id];
+            if (!sound) continue;
+            const limit = firstOnly ? Math.min(1, sound.files.length) : sound.files.length;
+            for (let index = 0; index < limit; index += 1) {
+                if (!this.buffers.get(id)?.[index]) queue.push({ id, index });
+            }
+        }
+        return queue.length ? this.runQueue(queue, concurrency) : Promise.resolve();
     }
     has(id) {
         return this.buffers.has(id);
@@ -100,12 +222,17 @@ export class SoundBank {
     release(group) {
         this.tokens.delete(group);
         this.groups.delete(group);
-        for (const id of Object.keys(SOUNDS)) if (SOUNDS[id].group === group) this.buffers.delete(id);
+        for (const [id, sound] of Object.entries(SOUNDS)) if (sound.group === group) {
+            this.buffers.delete(id);
+            // A new piece can request the same instrument before its old
+            // fetch settles. Don't let it join a superseded generation.
+            for (let i = 0; i < sound.files.length; i++) this.inflight.delete(`${id}:${i}`);
+        }
     }
-    // Decodes at `rate` when given: an AudioBuffer from an offline context
-    // plays in the live one, so a low-rate instrument stays small in memory.
-    // Browsers without a low-rate offline context decode at the live rate.
-    async decode(data, rate) {
+    // Score and effect masters top out at 44.1 kHz. Avoid expanding the
+    // whole library to a device's 48 or 96 kHz output rate. Instruments,
+    // speech and room beds specify their lower native rate explicitly.
+    async decode(data, rate = this.context.sampleRate > 44100 ? 44100 : undefined) {
         if (rate && rate !== this.context.sampleRate && this.decoders[rate] !== false && typeof OfflineAudioContext === 'function') {
             try { return await (this.decoders[rate] ??= new OfflineAudioContext(1, 1, rate)).decodeAudioData(data.slice(0)); }
             catch { this.decoders[rate] = false; }
@@ -117,6 +244,14 @@ export class SoundBank {
     buffer(id) {
         const slots = this.buffers.get(id);
         if (!slots) return undefined;
+        const sound = SOUNDS[id];
+        if (sound && sound.group === 'flight' && sound.files.length > 1 && !this.variantsWarmed.has(id)) {
+            const net = globalThis.navigator?.connection;
+            if (!net?.saveData && !/(^|-)2g$/.test(net?.effectiveType ?? '')) {
+                this.variantsWarmed.add(id);
+                void this.loadIds([id], { concurrency: 2 });
+            }
+        }
         const loaded = slots.length === 1 ? slots : slots.filter(Boolean);
         if (loaded.length <= 1) return loaded[0];
         const previous = this.last.get(id);
@@ -147,5 +282,7 @@ export class SoundBank {
     close() {
         this.closed = true;
         this.buffers.clear();
+        this.packs.clear();
+        this.inflight.clear();
     }
 }

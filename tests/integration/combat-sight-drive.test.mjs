@@ -5,6 +5,7 @@ import {session} from '../helpers/session.mjs';
 import {tutorialFixture} from '../helpers/tutorial.mjs';
 import {createEnemyLoadout} from '../../src/game/enemyLoadouts.js';
 import {SpaceRenderer} from '../../src/game/render.js';
+import {PrecisionAim} from '../../src/game/precisionAim.js';
 import {WEAPONS,LAUNCHERS} from '../../src/game/weapons.js';
 import {BASE_OUTFIT_ITEMS,HULL_HARDPOINTS} from '../../src/game/outfitting.js';
 import {setLanguage} from '../../src/game/i18n.js';
@@ -35,6 +36,41 @@ test('sight projects the slowest selected round from the rendered pose into reus
  fit.fireGroups.activeGroup='A';assert.equal(s.leadSolution(),undefined);
  fit.fireGroups.activeGroup='B';assert.ok(s.leadSolution());
 });
+test('gun reach follows active mounts, including beams, independently of firing readiness',()=>{
+ const {s,p,ship,fit}=sight(),mounts=HULL_HARDPOINTS[p.shipId].guns;
+ p.position=[0,0,0];ship.velocity=p.velocity=[0,0,0];
+ fit.guns=['pulse-cannon','beam-emitter'];
+ fit.fireGroups.assignments[mounts[0].id]='A';fit.fireGroups.assignments[mounts[1].id]='B';
+ const range=d=>s.gunRangeState([0,0,-d],ship,d);
+ assert.equal(range(451),undefined);
+ assert.equal(range(450),'partial');
+ assert.equal(range(350),'full');
+ p.energy=0;s.gunCooldown=2;
+ fit.fireGroups.activeGroup='B';assert.equal(range(351),undefined);assert.equal(range(350),'full');
+ fit.fireGroups.activeGroup='A';assert.equal(range(400),'full');
+ fit.guns[0]=null;assert.equal(range(100),undefined);
+ fit.fireGroups.activeGroup='ALL';assert.equal(range(100),'full');
+ ship.surrendered=true;assert.equal(range(100),undefined);
+ ship.surrendered=false;p.mode='salvage';assert.equal(range(100),undefined);
+});
+test('range marks use relative motion, the selected aim point and upgraded lifetime',()=>{
+ const {s,p,ship,fit}=sight();
+ p.position=[0,0,0];p.velocity=[0,0,-100];ship.velocity=[0,0,-200];
+ ship.position=[0,0,-900];
+ const range=d=>s.gunRangeState([0,0,-d],ship,d);
+ assert.equal(range(400),'partial');
+ ship.velocity=[0,0,-100];assert.equal(range(400),'full');
+ ship.velocity=[0,0,0];assert.equal(range(510),'full');
+ ship.velocity=[1400,0,0];assert.equal(range(100),undefined);
+ fit.guns=['beam-emitter','pulse-cannon'];assert.equal(range(300),'partial');
+ const base=BASE_OUTFIT_ITEMS['pulse-cannon'];
+ const upgraded=resolveEquipmentDefinition(base,{id:'eq-test-extended-pulse',baseId:base.id,tier:2,rarity:'rare',affixes:['longRange'],rolls:[.94]});
+ registerEquipmentDefinition(upgraded.id,upgraded);
+ try{
+  ship.velocity=p.velocity;fit.guns=['pulse-cannon',upgraded.id];
+  assert.equal(range(460),'partial');assert.equal(range(450),'full');
+ }finally{forgetEquipmentDefinition(upgraded.id);}
+});
 test('fire control scales with hardware, widens the assist cone, and works with assistance off',()=>{
  const {s,p,ship}=sight(),out=V(),nose=V(0,0,-1);ship.position=[45,0,-200];ship.velocity=[0,0,0];
  const target={kind:'ship',id:ship.id};s.renderer.shipMeshes.get(ship.id).position.fromArray(ship.position);
@@ -57,10 +93,46 @@ test('a fitted rare computer resolves its utility affixes and only the best comp
  try {
   fit.utility=['fire-control'];const common=s.playerStats();
   fit.utility=['fire-control',rare.id];const combined=s.playerStats();
+  assert.equal(common.fireControlTier,1);
+  assert.equal(combined.fireControlTier,2);
   assert.ok(combined.assistMultiplier>1.63);
   assert.equal(combined.assistMultiplier,rare.effects.assistMultiplier);
   assert.ok(combined.shield>common.shield);
  } finally {forgetEquipmentDefinition(rare.id);}
+});
+test('a fitted computer leads a turning fighter through the sight and an actual ballistic shot',()=>{
+ const def=resolveEquipmentDefinition(BASE_OUTFIT_ITEMS['fire-control'],{tier:2,id:'eq-test-turn',baseId:'fire-control',rarity:'common'});
+ registerEquipmentDefinition(def.id,def);
+ try{
+  for(const reverse of [false,true]){
+   const {s,p,ship,fit}=sight();
+   fit.utility=[def.id];fit.guns=['pulse-cannon',null];s.save.settings.aimAssist='off';
+   ship.hullId=ship.variant='scrapper';ship.rotation=[0,0,0,1];
+   const omega=1.7,radius=100/omega,flight=300/WEAPONS.pulse.speed;
+   const x0=-radius*Math.sin(omega*flight),y0=-radius*(1-Math.cos(omega*flight));
+   function pose(time){
+    const sign=reverse&&time>0?-1:1;
+    ship.position=[x0+radius*Math.sin(omega*time),y0+sign*radius*(1-Math.cos(omega*time)),-300];
+    ship.velocity=[100*Math.cos(omega*time),sign*100*Math.sin(omega*time),0];
+   }
+   s.getTargetRef=()=>({kind:'ship',id:ship.id});
+   for(let i=-30;i<=0;i++){
+    pose(i/60);s.save.world.time=1+i/60;s.updateFireControl();
+   }
+   s.renderer.shipMeshes.get(ship.id).position.fromArray(ship.position);
+   const lead=s.leadSolution();
+   assert.ok(Math.abs(lead.x-640)<1&&Math.abs(lead.y-360)<1);
+   assert.equal(lead.solution,true);
+   let hit=false;s.damageShip=()=>{hit=true;};s.renderer.spawnMuzzleFlash=()=>{};s.renderer.weaponImpact=()=>{};
+   s.fireMountedPlayerGuns();
+   const shot=s.projectiles[0],initial=s.projStore.getVel(shot.slot,V());
+   for(let i=1;shot.life>0&&!hit;i++){
+    pose(i/60);s.save.world.time+=1/60;s.updateFireControl();s.updateProjectiles(1/60);
+   }
+   assert.deepEqual(s.projStore.getVel(shot.slot,V()),initial);
+   assert.equal(hit,!reverse);
+  }
+ }finally{forgetEquipmentDefinition(def.id);}
 });
 function battle(arena){
  const {session:s}=tutorialFixture();s.save.player.dockedAt=undefined;s.save.settings.reducedDamageEffects=false;
@@ -109,6 +181,40 @@ test('gold predicts a live mounted pulse hit with manual, assisted and computer 
    if(x===0||x===35)assert.equal(hit,x===0);
   }
  }
+});
+test('the gold diamond agrees with assisted shots at a crossing fighter',()=>{
+ function shot(gun,angle,mode,computer=false,touch=false){
+  const {s,p,ship,fit}=sight();
+  const radians=angle*Math.PI/180, depth=300, speed=50;
+  // Place the intercept (not the current hull) at the requested aim error.
+  const flight=depth/(WEAPONS[gun].speed*Math.cos(radians));
+  ship.position=[depth*Math.tan(radians)-speed*flight,0,-depth];
+  ship.hullId=ship.variant='scrapper';ship.rotation=[0,0,0,1];ship.velocity=[speed,0,0];ship.hostile=true;
+  fit.guns=[gun==='pulse'?'pulse-cannon':'gauss-cannon',null];
+  fit.utility=[computer?'fire-control':null];
+  s.save.settings.aimAssist=mode;s.getTargetRef=()=>({kind:'ship',id:ship.id});
+  s.renderer.shipMeshes.get(ship.id).position.fromArray(ship.position);
+  s.precisionAim=new PrecisionAim();
+  s.precisionAim.update(s,{touchAim:touch,yaw:0,pitch:0,fire:true},1/60);
+  const gold=s.leadSolution().solution;
+  s.renderer.spawnRailPlume=()=>{};
+  let hit=false;s.damageShip=()=>{hit=true;};s.renderer.spawnMuzzleFlash=()=>{};s.renderer.weaponImpact=()=>{};
+  s.fireMountedPlayerGuns();
+  const round=s.projectiles[0];
+  while(round.life>0&&!hit){ship.position[0]+=speed/60;s.updateProjectiles(1/60);}
+  assert.equal(gold,hit,gun+' '+angle+'° '+mode);
+  return hit;
+ }
+ for(const gun of ['pulse','gauss']){
+  assert.equal(shot(gun,2,'off'),false);
+  assert.equal(shot(gun,2,'standard'),true);
+  assert.equal(shot(gun,3,'enhanced',false,true),true);
+  assert.equal(shot(gun,3,'off',true),true);
+  assert.equal(shot(gun,9,'enhanced',true,true),false);
+ }
+ assert.equal(shot('gauss',3,'enhanced',false,false),false);
+ assert.equal(shot('pulse',5,'enhanced',false,true),false);
+ assert.equal(shot('pulse',5,'enhanced',true,true),true);
 });
 test('equal-speed mounts share the longest reach, but gold requires a ready barrel',()=>{
  for(const pair of [['ripper','pulse-cannon'],['pulse-cannon','ripper']]){

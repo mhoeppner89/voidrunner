@@ -4,7 +4,8 @@ import { npcShotDirection, npcTriggerReady, recordNpcShot } from '../npcGunnery.
 import { seededRandom } from '../random.js';
 import { SHIP_MOUNT_ANCHORS } from '../shipMounts.js';
 import { disruptionFactor } from '../weaponDamage.js';
-import { rackLockProgress, relativeIntercept, torpedoMobilityFactor } from '../weaponFlight.js';
+import { gunIntercept, observeFireControl } from '../fireControl.js';
+import { rackLockProgress, torpedoMobilityFactor } from '../weaponFlight.js';
 import { mountedGunEntries, mountedLauncherEntries, projectileConvergence, weaponAssistCone, weaponForSlot } from '../weapons.js';
 import { stepPilotRecovery } from './combatDamage.js';
 import { fireMatchBeam, fireMatchRound, hullExtents, resolveMatchFire } from './matchProjectiles.js';
@@ -68,7 +69,7 @@ function updateSelection(actor, life, actions) {
     return true;
 }
 
-function aimedDirection(combat, actor, target, weapon, enhanced) {
+function aimedDirection(combat, actor, target, weapon, enhanced, track) {
     direction.copy(nose);
     const assist = actor.stats.assistMultiplier ?? 1;
     if (!target || !combat.aimAssist || (!actor.aimAssist && assist <= 1)) return;
@@ -79,7 +80,7 @@ function aimedDirection(combat, actor, target, weapon, enhanced) {
             direction.fromArray(target.position).sub(muzzle).normalize();
         return;
     }
-    const time = relativeIntercept(center, target.position, actor.velocity, target.velocity, weapon.speed, lead);
+    const time = gunIntercept(track, target, center, target.position, actor.velocity, weapon.speed, lead);
     if (!Number.isFinite(time) || time > weapon.life) return;
     const distance = lead.length();
     lead.normalize();
@@ -152,7 +153,7 @@ function fireGuns(combat, actor, life, target, factor, input) {
                     && (!actor.team || actor.team !== target.team)
                     && !combat.terrainHit?.(center, bearing.fromArray(target.position));
             }
-            aimedDirection(combat, actor, target, weapon, enhanced);
+            aimedDirection(combat, actor, target, weapon, enhanced, life.fireControlTrack);
         }
         if (!spendEnergy(actor, weapon.energyCost * factor)) { life.nextGun = index; break; }
         fireGun(combat, actor, target, entry, life);
@@ -259,6 +260,9 @@ export function stepMatchCombat(combat, actors, actions, time, dt) {
         const target = actors.find(other => other.id === actor.targetId && other !== actor
             && other.hull > 0 && (!actor.receiver || actor.receiver.tracks.has(other.id)) && combat.canHit(actor, other));
         if (!target) actor.targetId = null;
+        if (combat.aimAssist && actor.stats.fireControlTier && !combat.isBot(actor.id)) {
+            observeFireControl(life, target, actor.stats.fireControlTier, time);
+        }
         center.fromArray(actor.position);
         rotation.fromArray(actor.rotation);
         nose.set(0, 0, -1).applyQuaternion(rotation);

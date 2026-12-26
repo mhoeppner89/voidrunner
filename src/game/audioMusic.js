@@ -324,12 +324,22 @@ export class MusicDirector {
         if (manager.musicVolume <= 0.01) {
             if (this.group) this.retire(this.group, 0.3);
             this.group = null; this.piece = null; this.current = null; this.slot = '';
+            this.nextCombat = undefined;
+            manager.pruneTracks?.();
             return;
         }
         this.sweep(now);
         if (now < (this.holdUntil ?? 0)) return;
         if (place) { this.systemId = place.systemId; this.regionId = place.regionId; this.dockId = place.dockId; }
         this.combatCue = place?.combatCue;
+        // Replace an unstarted skirmish guess when sensors identify a specific threat.
+        if (context !== 'combat' && context !== 'station' && context !== 'race' && this.nextCombat &&
+            this.combatCue && this.combatCue !== 'skirmish' && this.nextCombat.cue &&
+            this.nextCombat.cue !== this.combatCue && !manager.hasTrack?.(this.nextCombat.track)) {
+            this.nextCombat = undefined;
+            this.prefetchCombat();
+            manager.pruneTracks?.();
+        }
         // A sustained low-shield burn is a deliberate break, not a short
         // strafing pass. Allow one change per fight, never on a single tap.
         if (context === 'combat' && this.current === 'combat' && this.combatCue === 'escape' && !this.audition) {
@@ -406,7 +416,9 @@ export class MusicDirector {
         this.group = null;
         this.current = context; this.slot = slot;
         this.piece = null;
+        if (context === 'station') this.nextCombat = undefined;
         this.begin(selection ?? this.choose(context), now, previous, outgoing, handover);
+        this.manager.pruneTracks?.();
     }
 
     // Which piece plays here. Weighted by system/region, never the same
@@ -659,6 +671,7 @@ export class MusicDirector {
     loadInstruments(piece, group, now) {
         group.instruments = piece.instruments ?? [];
         const loads = group.instruments.map((name) => this.manager.bank.load?.(`inst-${name}`));
+        if (!piece.track) loads.push(this.manager.bank.load?.('music'));
         if (!loads.some((load) => typeof load?.then === 'function')) return;
         group.loadUntil = now + LOAD_WAIT;
         Promise.all(loads).then(() => { group.loadUntil = 0; }, () => { group.loadUntil = 0; });
@@ -744,6 +757,7 @@ export class MusicDirector {
         this.turning = true;
         this.begin(next, now, 'turn', null, { fadeOut: 3, delay: 0, swell: 0 });
         this.turning = false;
+        this.manager.pruneTracks?.();
         return true;
     }
     // Where the recording stood when its group faded (for a resumed fight).
@@ -1049,6 +1063,7 @@ export class MusicDirector {
     // the outgoing combat piece's home key.
     resolveCombat(now, outgoing) {
         if (outgoing?.resolution) { outgoing.resolution(this, now + 0.05, this.sting); return; }
+        void this.manager.bank?.loadIds?.(['m-taiko']);
         const chord = outgoing?.resolve ?? [40, 47, 52, 56, 59];
         this.drum(now + 0.05, 'm-taiko', 0.4, { rate: 0.85, wet: 0.8 }, this.sting);
         chord.forEach((midi, voice) => this.pad(now + 0.1 + voice * 0.05, midi, 2.2, 0.03, { cutoff: 1500, attack: 0.5, release: 2.4, pan: [-0.4, 0.4, -0.2, 0.2, 0][voice] ?? 0, wet: 0.8 }, this.sting));
@@ -1086,5 +1101,7 @@ export class MusicDirector {
         for (const synth of this.group?.synths ?? []) synth.stop(now);
         for (const lfo of this.lfos) { try { lfo.stop(); } catch { /* already stopped */ } }
         this.group = null; this.piece = null; this.current = null; this.slot = '';
+        this.nextCombat = undefined;
+        this.manager.pruneTracks?.();
     }
 }

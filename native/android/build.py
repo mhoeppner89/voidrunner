@@ -36,7 +36,8 @@ def build():
     # check that the APK will actually contain that release.
     ui = Path("src/game/ui.js")
     version = re.search(r"""const GAME_VERSION = ['"]([^'"]+)['"]""", (ROOT / ui).read_text())[1]
-    if not re.search(rf"""['"]{re.escape(version)}['"]""", (RUNTIME / ui).read_text()):
+    if not any(re.search(rf"""['"]{re.escape(version)}['"]""", path.read_text())
+               for path in (RUNTIME / "src/game").glob("main-*.js")):
         raise SystemExit("Run npm run build to update dist/ to " + version + ".")
     out_apk = OUT / "Voidrunner-debug.apk"
     OUT.mkdir(parents=True, exist_ok=True)

@@ -25,8 +25,9 @@ try {
         await page.evaluate(launchHostScene);
         assert.ok(page.workers().some(w=>new URL(w.url()).pathname.endsWith('/matchHostWorker.js')));
         const cached = await page.evaluate(async () => {
-            const cache = await caches.open((await caches.keys()).find(key => key.startsWith('voidrunner-v')));
-            return (await cache.keys()).map(request=>new URL(request.url).pathname);
+            const cache = await caches.open((await caches.keys()).find(key => key.startsWith('wws-media-v1:')));
+            return (await cache.keys()).map(request=>new URL(request.url))
+                .filter(url=>url.searchParams.has('asset')).map(url=>url.pathname);
         });
         assert.ok(cached.some(path=>path.endsWith('/collision/wrecks.bin.gz')));
         assert.ok(cached.some(path=>path.endsWith('/collision/fleet.bin.gz')));

@@ -18,7 +18,7 @@ GUNS=('beam-emitter','pulse-cannon','gauss-cannon','ripper','ion-blaster','morta
 RACKS=('seeker-launcher','snare-launcher','swarm-launcher','shield-seeker-launcher',
        'shield-swarm-launcher','torpedo-launcher')
 SYSTEMS=('capacitor-bank','sustained-reactor','recovery-shield','engine-mk2','thrusters-mk2',
-         'shield-mk2','armor-mk2','radar-mk2','cargo-pods','fire-control','countermeasures',
+         'shield-mk2','armor-mk2','radar-mk2','cargo-pods','fire-control','flight-computer','countermeasures',
          'loot-collector','salvage-mk2','capital-shield-generator')
 ALL=GUNS+RACKS+DRONES+SYSTEMS
 

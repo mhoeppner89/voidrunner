@@ -10,7 +10,7 @@ await writeFile(`${out}/fixture.html`,`<!doctype html><link rel="icon" href="dat
 <script type="importmap">{"imports":{"three":"/vendor/three.module.min.js"}}</script>
 <script type="module">
 import * as T from 'three';import {SpaceRenderer} from '/src/game/render.js';
-import {setCoverage} from '/src/game/hullPresentation.js';import {prepareRenderScene} from '/src/game/renderWork.js';import {applyIndependentPaint} from '/src/game/independentPaints.js';import {stabilizeMaterialNormals} from '/src/game/materialNormals.js';
+import {setCoverage} from '/src/game/hullPresentation.js';import {prepareRenderScene} from '/src/game/renderWork.js';import {applyIndependentPaint} from '/src/game/independentPaints.js';import {finishHull,HullFlashes} from '/src/game/flightArt.js';
 const renderer=new T.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});renderer.setSize(48,48);renderer.outputColorSpace=T.SRGBColorSpace;
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(45,1,.1,100);camera.position.z=5;
 scene.add(new T.HemisphereLight(0xffffff,0x404040,.7),new T.DirectionalLight(0xffffff,1.5));
@@ -19,7 +19,7 @@ const normals=new T.DataTexture(new Uint8Array([128,128,255,255]),1,1);normals.n
 const material=new T.MeshStandardMaterial({map:texture,normalMap:normals});material.name='Hull plating';
 const geometry=new T.BoxGeometry();geometry.computeTangents();const template=new T.Group();template.add(new T.Mesh(geometry,material));
 const root=new T.Group();root.position.set(1e9,1e9,1e9);scene.add(root);
-const owner=Object.create(SpaceRenderer.prototype);owner.glbShipModels=new Map([['demon',template]]);owner.prepareTrafficWarmup(root);
+const owner=Object.create(SpaceRenderer.prototype);owner.hullFlashes=new HullFlashes();owner.glbShipModels=new Map([['demon',template]]);owner.prepareTrafficWarmup(root);
 Object.assign(owner,{renderer,scene,camera});const target=owner.flightWarmupTarget();
 const ready=await prepareRenderScene(renderer,root,camera,target,{lightingScene:scene,timeoutMs:30000});
 const prepared=new Set(renderer.info.programs.map(p=>p.cacheKey));scene.remove(root);
@@ -40,7 +40,7 @@ gl.bufferData=bufferData;scene.remove(bystander);
 const uploaded=arrays.has(geometry.attributes.position.array)&&arrays.has(geometry.index.array);
 const uploadTriangles=renderer.info.render.triangles;
 const isolated=!arrays.has(bystander.geometry.attributes.position.array)&&renderer.info.programs.length===prepared.size;
-const live=new T.Group(),ship=new T.Mesh(geometry,material);live.add(ship);applyIndependentPaint(live,'independent-surveyor','demon');stabilizeMaterialNormals(ship.material);scene.add(live);
+const live=new T.Group(),ship=new T.Mesh(geometry,material);live.add(ship);applyIndependentPaint(live,'independent-surveyor','demon');finishHull(ship.material,owner.hullFlashes);scene.add(live);
 renderer.setRenderTarget(target);renderer.render(scene,camera);
 const program=renderer.properties.get(ship.material).currentProgram;
 setCoverage(live,.5);renderer.render(scene,camera);

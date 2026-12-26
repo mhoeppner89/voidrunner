@@ -19,6 +19,26 @@ export async function readGzipResponse(response, magic) {
 }
 export const modelNetworkBusy = () => pending.size > 0;
 
+// Safari does not expose the Network Information API. A recent slow model
+// transfer is also enough reason to hold off on speculative multi-MB reads.
+// The pilot's own ship, visible traffic and active encounters never wait.
+const slowUntilKey = 'wws-model-prefetch-after';
+let busyLinkUntil;
+export function limitModelPrefetch() {
+    if (busyLinkUntil === undefined) {
+        // A reload can be an offline resume. Don't immediately retry a
+        // prediction we just skipped in this tab, even on a fast cache hit.
+        busyLinkUntil = 0;
+        try {
+            const remaining = Number(globalThis.sessionStorage?.getItem(slowUntilKey)) - Date.now();
+            if (remaining > 0) busyLinkUntil = performance.now() + Math.min(remaining, 120000);
+        } catch { /* Private browsing may disable storage. */ }
+    }
+    const link = globalThis.navigator?.connection;
+    return globalThis.navigator?.onLine === false || link?.saveData || /^(?:slow-)?[23]g$/.test(link?.effectiveType) ||
+        (link?.downlink > 0 && link.downlink < 2) || (busyLinkUntil > 0 && performance.now() < busyLinkUntil);
+}
+
 function modelKey(url) {
     // Wrecks already select their delivery URL at the streaming queue. Keep
     // unpackaged reviews, external models and shared texture URLs as supplied.
@@ -35,18 +55,55 @@ function modelKey(url) {
 }
 
 async function readModel(key, priority) {
-    const packed = /\.glb\.gz(?:[?#]|$)/.test(key);
+    const magic = /\.glb\.gz(?:[?#]|$)/.test(key) ? 0x46546c67
+        : /\/shared\/[a-f0-9]{64}\.bin\.gz(?:[?#]|$)/.test(key) ? 0x31475256 : 0; // VRG1
+    const start = performance.now();
     const response = await fetch(key, {priority, cache:downloaded.has(key) ? 'force-cache' : 'default'});
     if (!response.ok) throw new Error(`GLB ${key}: HTTP ${response.status}`);
-    const bytes = packed ? await readGzipResponse(response, 0x46546c67) : await response.arrayBuffer();
-    if (packed && (bytes.byteLength < 12 || new DataView(bytes).getUint32(0, true) !== 0x46546c67))
+    const bytes = magic ? await readGzipResponse(response, magic) : await response.arrayBuffer();
+    if (magic && (bytes.byteLength < 12 || new DataView(bytes).getUint32(0, true) !== magic))
         throw new Error(`Invalid packed GLB ${key}`);
+    const end = performance.now();
+    if (end-start > 3500 && bytes.byteLength >= 128*1024 && !globalThis.document?.hidden) {
+        busyLinkUntil = end + 120000;
+        try { globalThis.sessionStorage?.setItem(slowUntilKey, String(Date.now()+120000)); } catch {}
+    }
     downloaded.add(key);
     return bytes;
 }
 
+// Keep at most one primed player hull until the first real consumer
+// takes it. The startup read inflates the GLB and never builds a second scene.
+let primedModel;
+export function primeModelBytes(url) {
+    const key = modelKey(url);
+    if (primedModel?.key === key) return primedModel.promise;
+    const promise = fetchModelBytes(url, 'high');
+    primedModel = {key, promise};
+    promise.catch(() => { if (primedModel?.promise === promise) primedModel = undefined; });
+    return promise;
+}
+
+// The cockpit used to decode this large panorama into a hidden Image as
+// well as the flight renderer's bitmap. Only the renderer needs decoded pixels.
+let primedSky;
+export function flightSkyBlob(prime = false) {
+    const promise = primedSky ?? fetch('./art/sky/milky-way-wide-alpha-v3.webp').then(response => {
+        if (!response.ok) throw Error('Galactic band HTTP '+response.status);
+        return response.blob();
+    });
+    primedSky = prime ? promise : undefined;
+    if (prime) promise.catch(() => { if (primedSky === promise) primedSky = undefined; });
+    return promise;
+}
+
 export function fetchModelBytes(url, priority = 'auto') {
     const key = modelKey(url);
+    if (primedModel?.key === key) {
+        const {promise} = primedModel;
+        primedModel = undefined;
+        return promise;
+    }
     const active = pending.get(key);
     if (active) return active;
     const promise = readModel(key, priority).finally(() => pending.delete(key));
@@ -54,6 +111,8 @@ export function fetchModelBytes(url, priority = 'auto') {
     return promise;
 }
 
+// The packager lists the exact shared maps needed to use cached wrecks offline.
+export const WRECK_DEPENDENCIES = [];
 export function fieldModelURL(file) {
     return globalThis.document?.documentElement?.hasAttribute('data-packed-models')
         ? file + '.gz' : file;

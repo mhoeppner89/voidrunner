@@ -5,7 +5,7 @@ import * as THREE from 'three';
 // Minimal GLB loader for the static ship hulls in assets/models/. It supports
 // the node, mesh, transform, embedded-texture, and PBR material features used
 // by both the original player ships and the adapted Concord capital hulls.
-// No animations, skins, morphs, or external buffers are shipped, so the full
+// No animations, skins or morphs are shipped, so the full
 // GLTFLoader addon would be dead weight. Geometry construction is deliberately
 // synchronous after the embedded textures finish decoding.
 const COMPONENT_SIZE = { 5120: 1, 5121: 1, 5122: 2, 5123: 2, 5125: 4, 5126: 4 };
@@ -151,12 +151,17 @@ export async function loadModelAtlas(path, template) {
     return texture;
 }
 
-// Each caller owns its sampler and lifetime. Equal baked pixels share a Source.
+// The build can point a detail map at a byte-identical image already shipped
+// with a hull. Each material still owns its sampler and lifetime.
+const SHARED_STATION_TEXTURES = {};
 export async function loadStationDetailTexture({file, wrapS, wrapT}) {
-    const url = new URL('../../assets/textures/station-detail/' + file, import.meta.url);
-    const bytes = new Uint8Array(await fetchModelBytes(url, 'low'));
+    const digest = SHARED_STATION_TEXTURES[file];
+    const url = new URL(digest ? '../../assets/models/shared/' + digest + '.webp'
+        : '../../assets/textures/station-detail/' + file, import.meta.url);
+    const read = async () => decodeImageSource(new Uint8Array(await fetchModelBytes(url, 'low')),
+        'image/webp', undefined, !digest);
     const texture = new THREE.Texture();
-    texture.source = await decodeImageSource(bytes, 'image/webp', undefined, true);
+    texture.source = digest ? await sharedImageSource(null, 'image/webp', read, digest) : await read();
     texture.name = file;
     texture.wrapS = wrapS;
     texture.wrapT = wrapT;
@@ -251,14 +256,26 @@ export async function buildGlbScene(arrayBuffer, imageBatch, { omitDetailMaps = 
     const { json, bin } = parseContainer(arrayBuffer);
     const views = (json.bufferViews ?? []).map(view => bin.subarray(view.byteOffset ?? 0, (view.byteOffset ?? 0) + view.byteLength));
     if (json.extensionsRequired?.includes('EXT_meshopt_compression')) {
-        const {MeshoptDecoder} = await import('../../vendor/meshoptimizer-0.24.0/meshopt_decoder.module.js');
+        // Paint variants can share one immutable meshopt buffer. Keep
+        // decoded geometry independent so a damaged hull cannot affect another.
+        const sources = [bin];
+        const [{MeshoptDecoder}] = await Promise.all([
+            import('../../vendor/meshoptimizer-0.24.0/meshopt_decoder.module.js'),
+            ...json.buffers.map(async (buffer, i) => {
+                if (!buffer.uri) return;
+                const path = new URL(buffer.uri,new URL(modelURL,document.baseURI));
+                const bytes = await fetchModelBytes(path);
+                if (bytes.byteLength !== buffer.byteLength) throw Error('Incomplete geometry for '+modelURL);
+                sources[i] = new Uint8Array(bytes);
+            }),
+        ]);
         await MeshoptDecoder.ready;
         for (const [index, view] of json.bufferViews.entries()) {
             const ext = view.extensions?.EXT_meshopt_compression;
             if (!ext) continue;
             const bytes = new Uint8Array(view.byteLength);
             MeshoptDecoder.decodeGltfBuffer(bytes, ext.count, ext.byteStride,
-                bin.subarray(ext.byteOffset, ext.byteOffset + ext.byteLength), ext.mode, ext.filter);
+                sources[ext.buffer].subarray(ext.byteOffset, ext.byteOffset + ext.byteLength), ext.mode, ext.filter);
             views[index] = bytes;
         }
     }
@@ -282,9 +299,17 @@ export async function buildGlbScene(arrayBuffer, imageBatch, { omitDetailMaps = 
     try {
         for (const [index, image] of (json.images ?? []).entries()) {
             if (requiredImages && !requiredImages.has(index)) continue;
-            const bytes = image.uri
-                ? new Uint8Array(await fetchModelBytes(new URL(image.uri, new URL(modelURL, document.baseURI))))
-                : views[image.bufferView];
+            // A content-addressed image can join the live decode before even
+            // asking the browser cache for the same compressed bytes again.
+            const digest = image.uri?.match(/^\.\.\/shared\/([0-9a-f]{64})\.(?:png|webp|jpg)$/)?.[1];
+            const mime = image.mimeType ?? 'image/png';
+            const readImage = async () => new Uint8Array(await fetchModelBytes(new URL(image.uri, new URL(modelURL, document.baseURI))));
+            if (digest && reuseImages) {
+                sources[index] = await sharedImageSource(null, mime,
+                    async () => decodeImageSource(await readImage(), mime, undefined, false), digest);
+                continue;
+            }
+            const bytes = image.uri ? await readImage() : views[image.bufferView];
             if (image.mimeType === 'image/ktx2') {
                 if (!ktx) {
                     const {KTX2Loader} = await import('../../vendor/three-ktx2/loaders/KTX2Loader.js');
@@ -292,8 +317,7 @@ export async function buildGlbScene(arrayBuffer, imageBatch, { omitDetailMaps = 
                         .setWorkerLimit(1).detectSupport(renderer ?? {extensions:{has:()=>false}});
                 }
                 sources[index] = await new Promise((resolve,reject) => ktx.parse(bytes.slice().buffer,resolve,reject));
-            } else sources[index] = await decodeImageSource(bytes, image.mimeType ?? 'image/png', imageBatch, reuseImages,
-                image.uri?.match(/^\.\.\/shared\/([0-9a-f]{64})\.(?:png|webp|jpg)$/)?.[1]);
+            } else sources[index] = await decodeImageSource(bytes, mime, imageBatch, reuseImages);
         }
     } finally { ktx?.dispose(); }
     await beforeBuild?.();

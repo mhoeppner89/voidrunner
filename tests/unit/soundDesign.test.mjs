@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {existsSync,readFileSync,readdirSync,statSync} from 'node:fs';
-import {SOUNDS} from '../../src/game/soundBank.js';
+import {SOUNDS,SoundBank} from '../../src/game/soundBank.js';
 import {FORGED_SOUNDS} from '../../src/game/soundBankManifest.js';
 import {SOUND_EVENTS,FALLBACK_EVENT} from '../../src/game/soundEvents.js';
 import {AudioManager} from '../../src/game/audio.js';
@@ -76,4 +76,20 @@ test('the recorded instruments match their files and load per instrument',async(
   for(const note of instrument.notes)assert.ok(Math.abs(note.tune)<=60,`${name} ${note.midi} tune`);
  }
  const bytes=files.reduce((total,file)=>total+statSync(new URL(file,directory)).size,0);assert.ok(bytes<1.5*1048576,`instruments are ${(bytes/1048576).toFixed(2)} MB`);
+});
+
+test('room fallback clips stay out of the UI bank and essential flight deduplicates with full bank loads',async t=>{
+ for(const id of Object.keys(SOUNDS))if(id.startsWith('room-'))assert.equal(SOUNDS[id].group,'dock',id);
+ const fetch=globalThis.fetch,fetched=[];
+ globalThis.fetch=async url=>{fetched.push(String(url).split('assets/audio/')[1]);return {ok:true,arrayBuffer:async()=>new ArrayBuffer(4)};};
+ t.after(()=>{globalThis.fetch=fetch;});
+ const bank=new SoundBank({sampleRate:48000,decodeAudioData:async()=>({duration:.25})});
+ await bank.loadEssentialFlight();
+ const essentialCount=fetched.length;
+ assert.ok(essentialCount<100,`essential flight loads ${essentialCount} slot-0 files`);
+ for(const engine of ['engine-idle','engine-thrust','engine-afterburner','loop-engine-sub','loop-engine-whine','loop-ab-roar'])
+  assert.ok(bank.has(engine),engine);
+ assert.equal(bank.has('capitalExplosion'),false,'boss and site assets stay deferred until needed');
+ await bank.load('flight');
+ assert.equal(fetched.length,new Set(fetched).size,'full flight load never re-fetches already decoded slots');
 });

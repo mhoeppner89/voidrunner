@@ -37,14 +37,15 @@ test('an interrupted model read can retry without using an incomplete response',
     assert.deepEqual(modes,['default','default']);
 });
 
-test('the nine on-demand wreck payloads inflate to the exact sources within 18 MB',async t=>{
+test('nine wrecks keep every geometry and image byte within 13 MB including shared maps',async t=>{
     const {writeFile,unlink}=await import('node:fs/promises');
     const {gzipSync}=await import('node:zlib');
     const {packWrecks,verifyWrecks}=await import('../../tools/assets/pack-graveyard-models.mjs');
     const destination=await deliveryDirectory(t);
     await packWrecks(destination);
-    const total=await verifyWrecks(destination);
-    assert.ok(total<=18_000_000,`packed fleet: ${total} bytes`);
+    const dependencies=new Set(),total=await verifyWrecks(destination,dependencies);
+    assert.ok(total<=13_000_000,`packed fleet: ${total} bytes`);
+    assert.equal([...dependencies].filter(file=>file.endsWith('.png')).length,2);
     const file=destination+'/assets/models/wrecks/wayfarer-wreck.glb.gz';
     await writeFile(file,gzipSync('wrong model'));
     await assert.rejects(verifyWrecks(destination),/Wreck delivery mismatch/);
@@ -114,4 +115,96 @@ test('older WebKit can read the shipping wreck without native gzip streams',asyn
     } finally {
         Object.defineProperty(globalThis,'DecompressionStream',descriptor);
     }
+});
+
+test('flight priming hands the inflated hull and compressed sky to their actual consumers once',async t=>{
+    const {primeModelBytes,flightSkyBlob}=await import('../../src/game/modelDelivery.js');
+    const {gzipSync}=await import('node:zlib');
+    const model='https://example.invalid/primed.glb.gz';
+    let requests=0;
+    t.mock.method(globalThis,'fetch',async url=>{
+        requests++;
+        return new Response(url===model?gzipSync('glTF01234567'):'sky');
+    });
+    const primed=await primeModelBytes(model);
+    const sky=await flightSkyBlob(true);
+    assert.equal(await fetchModelBytes(model),primed);
+    assert.equal(await flightSkyBlob(),sky);
+    assert.equal(requests,2);
+    await fetchModelBytes(model);
+    assert.equal(requests,3,'consumed models should not remain pinned in memory');
+});
+
+test('each Scrapper paint uses the same lossless external geometry with independent material data',async t=>{
+    const {copyFile,readFile}=await import('node:fs/promises');
+    const {gunzipSync}=await import('node:zlib');
+    const {dirname,join,resolve}=await import('node:path');
+    const {pathToFileURL}=await import('node:url');
+    const {MeshoptDecoder}=await import('meshoptimizer');
+    const {packModelDelivery}=await import('../../tools/assets/pack-model-delivery.mjs');
+    const root=await deliveryDirectory(t);
+    // Use the original masters without the production contact-shadow pass.
+    const out=join(root,'assets/models/variants');
+    const files=['scrapper.glb',...['concord','alliance','independents'].map(id=>'liveries/scrapper-'+id+'.glb')];
+    await mkdir(join(out,'liveries'),{recursive:true});
+    for(const file of files)await copyFile('assets/models/ships/'+file,join(out,file));
+    await packModelDelivery(root);
+    const shared=new Set(),paints=new Set();
+    function parse(data){
+        const end=20+data.readUInt32LE(12);
+        return {json:JSON.parse(data.toString('utf8',20,end)),bin:data.subarray(end+8)};
+    }
+    t.mock.method(globalThis,'fetch',async url=>new Response(await readFile(new URL(url))));
+    for(const file of files){
+        const original=parse(await readFile('assets/models/ships/'+file));
+        const path=join(out,file+'.gz');
+        const {json,bin}=parse(gunzipSync(await readFile(path)));
+        const buffer=json.buffers.find(b=>b.uri);
+        const external=resolve(dirname(path),buffer.uri);
+        shared.add(external);
+        const data=new Uint8Array(await fetchModelBytes(pathToFileURL(external)));
+        assert.equal(data.byteLength,buffer.byteLength);
+        for(const [i,view] of json.bufferViews.entries()){
+            const ext=view.extensions?.EXT_meshopt_compression;
+            if(!ext)continue;
+            assert.equal(json.buffers[ext.buffer],buffer);
+            const bytes=Buffer.alloc(view.byteLength);
+            MeshoptDecoder.decodeGltfBuffer(bytes,ext.count,ext.byteStride,
+                data.subarray(ext.byteOffset,ext.byteOffset+ext.byteLength),ext.mode);
+            const src=original.json.bufferViews[i],offset=src.byteOffset??0;
+            assert.deepEqual(bytes,original.bin.subarray(offset,offset+src.byteLength));
+        }
+        const paint=json.images.find(i=>i.bufferView!==undefined);
+        const view=json.bufferViews[paint.bufferView];
+        paints.add(bin.subarray(view.byteOffset,view.byteOffset+view.byteLength).toString('base64'));
+    }
+    assert.equal(shared.size,1);
+    assert.equal(paints.size,4);
+});
+
+test('station and ordnance textures only use shared URLs for byte-identical images',async t=>{
+    const {linkSharedTextures}=await import('../../tools/assets/pack-model-delivery.mjs');
+    const {createHash}=await import('node:crypto');
+    const {access,copyFile,readFile,writeFile}=await import('node:fs/promises');
+    const root=await deliveryDirectory(t);
+    const shared=root+'/assets/models/shared',details=root+'/assets/textures/station-detail';
+    const ordnance='assets/models/ordnance/ordnance-atlas.png';
+    for(const dir of [shared,details,root+'/assets/models/ordnance',root+'/src/game'])await mkdir(dir,{recursive:true});
+    for(const module of ['glbLoader.js','ordnanceModels.js'])await copyFile('src/game/'+module,root+'/src/game/'+module);
+    const empty='non-matching.webp';
+    await writeFile(details+'/'+empty,'standalone map');
+    const copies=['assets/textures/station-detail/demon-1.webp',ordnance];
+    const keys=[];
+    for(const path of copies){
+        const bytes=await readFile(path);
+        const key=createHash('sha256').update(bytes).digest('hex');
+        keys.push(key);
+        await writeFile(root+'/'+path,bytes);
+        await writeFile(shared+'/'+key+path.slice(path.lastIndexOf('.')),bytes);
+    }
+    await linkSharedTextures(root);
+    for(const path of copies)await assert.rejects(access(root+'/'+path),{code:'ENOENT'});
+    assert.equal(await readFile(details+'/'+empty,'utf8'),'standalone map');
+    assert.ok((await readFile(root+'/src/game/glbLoader.js','utf8')).includes(keys[0]));
+    assert.ok((await readFile(root+'/src/game/ordnanceModels.js','utf8')).includes(keys[1]+'.png'));
 });

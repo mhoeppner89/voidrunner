@@ -2,10 +2,11 @@
 // bonded stores are behind the counters, leaving the public aisle clear.
 import * as T from 'three';
 import {Build,Glows,Mirror,finishBuild,K,A,paint,contacts,smooth} from './opusHelixKit.js';
-import {P,lettering,span,pipe,crate} from './opusHelixProps.js';
+import {P,lettering,span,pipe,crate,guardRail,serviceBridge} from './opusHelixProps.js';
 import {Figure} from './opusHelixPeople.js';
 import {marketPeople} from './helixMotion.js';
-import {Crowd,beyond,unload} from './opusHelixPort.js';
+import {Crowd,unload} from './dockCrowd.js';
+import {orbitSky,crown,sighted} from './stationOrbit.js';
 
 const {sin,cos,PI}=Math,TAU=2*PI;
 const orange=paint(0xbd4a21,K.metal,.3,0,0,.8),blue=paint(0x235478,K.metal,.4);
@@ -77,7 +78,7 @@ function hall(b){
         for(let i=0;i<3;i++)pipe(b,[[-9,7.61+i*.25,1.3],[8.6,7.61+i*.25,1.3]],.105,i?P.iron:P.copper,2);
     };
     b.at(7.7,0,-13,wall);
-    b.at(12,0,-1.4,wall,-PI/2);
+    b.at(14.86,0,-1.4,wall,-PI/2);
     b.at(-13,0,-.8,wall,PI/2);
     // A pressure riser separates the observation glass from the shops.
     for(const x of [-.85,9.1]){
@@ -95,7 +96,7 @@ function hall(b){
             b.box(x+1.53*d,2.5,-11.43,.07,.63,.03,P.lamp);
         }
     }
-    for(const d of [-1,1])b.at(d>0?8.93:-9.93,0,-1.3,()=>{
+    for(const d of [-1,1])b.at(d>0?11.82:-9.93,0,-1.3,()=>{
         for(const z of [-4.6,.7,5.9]){
             b.box(0,4.92,z,.54,9.84,.49,P.hullDark,.06);
             for(const h of [1,3.62,4.35,7.89,8.75])b.box(0,h,z,.69,.34,.64,P.hullLight,.03);
@@ -203,11 +204,13 @@ function impeller(scene,look){
     for(let i=0;i<16;i++)b.at(0,0,0,()=>b.at(.435,0,0,()=>b.box(0,0,0,.49,.18,.063,P.steel,.012),0,.65,.25),0,0,i*TAU/16);
     b.at(0,0,0,()=>b.lathe(0,-.1,0,[[0,0],[.31,0],[.27,.25],[.13,.35],[0,.35]],16,P.copper),0,PI/2);
     const rotor=b.mesh(look.surface,scene);
+    rotor.scale.set(.87,.87,1);
     rotor.position.set(0,2.23,.16-5);
     return rotor;
 }
+const liftHeight=.86;
 function showroom(b){
-    b.at(5.76,0,-1.65,()=>{
+    b.at(6.34,0,-2.36,()=>{
         b.lathe(0,0,0,[[0,0],[2.43,0],[2.43,.16],[2.21,.34],[2.17,.54],[1.94,.57],[1.69,.67],[0,.67]],32,P.hull);
         b.lathe(0,.43,0,[[2.21,0],[2.21,.07]],32,P.ice);
         for(let i=0;i<16;i++)b.at(0,0,0,()=>{
@@ -216,9 +219,25 @@ function showroom(b){
             b.box(0,.68,1.52,.12,.02,.4,P.ice);
         },TAU*i/16);
         b.cyl(0,.68,0,.68,.18,P.black,24);
+        // Telescoping pads support the belly above the sales terminal.
         b.cyl(0,.865,0,.64,.04,frost,24);
-    });
-    b.at(4.35,0,.72,()=>{
+        for(const k of [-1,1]){
+            b.cyl(0,.67,k*1.05,.44,.78,P.iron,12);
+            b.cyl(0,1.34,k*1.05,.34,.57,P.steel,12);
+            b.box(0,1.96,k*1.05,2.38,.22,.71,P.hullDark,.06);
+            for(const side of [-1,1])b.box(side*1.09,1.99,k*1.05,.09,.13,.75,frost);
+        }
+        b.box(0,2.09,0,1.5,.18,4.8,P.hull,.04);
+        for(const [z,h] of [[-1,2.571],[1,2.617]]){
+            b.cyl(0,2.18,z,.28,h-2.26,P.steel,12);
+            b.box(0,h-.055,z,.93,.11,.5,P.black,.025);
+        }
+    },-.93,0,0,[1,liftHeight,1]);
+    b.at(6.34,0,-2.36,()=>{
+        for(const k of [-1,1])for(let i=-3;i<=3;i++)
+            b.box(k*2.7,.014,i*1.08,.12,.02,.66,P.amberPaint,0);
+    },-.93);
+    b.at(2.29,0,3.55,()=>{
         b.box(0,.52,0,.71,1.04,.49,P.hull,.08);
         b.box(0,.52,.25,.32,.82,.04,blue);
         b.at(0,1.12,0,()=>panel(b,0,0,0,.88,.49),0,-.8);
@@ -302,22 +321,24 @@ function* staff(scene,look){
     yield;
     place('crew',-4.994,-.868,-2.35,2,{slouch:.14,tilt:-.065,twist:.08});
     yield;
-    place('lane-patron',3.75,1.14,2.18,4,{slouch:.22,twist:.06});
+    place('lane-patron',1.69,3.97,2.18,4,{slouch:.22,twist:.06});
     return workers;
 }
 export function buildMarket(params){return finishBuild(buildMarketSteps(params));}
 export function* buildMarketSteps({scene,camera,look}){
     const b=new Build(170,look.lowPower ? .78 : 1);
     hall(b);
-    b.ghost(()=>b.at(-126,8,0,()=>beyond(b)));
+    crown(b,...sighted([0,3.84,12],-11.5,.3,250),20,.2);
     yield;
     freight(b);
     yield;
     workshop(b);
     yield;
     showroom(b);
+    serviceBridge(b,7.37,-2.16,7.24,6.12,P.amberPaint,P.ice);
+    guardRail(b,5.55,1.64,4.87);
     cargo(b,-4.9,3.8,.46,1);
-    cargo(b,5.46,3.98,-.4,0);
+    cargo(b,8.6,4.7,-.4,0);
     cargo(b,-7.2,2.68,.46,0);
     for(let i=0;i<4;i++)cargo(b,-11+i*2.35,-8,.05,i%2);
     for(let i=0;i<3;i++)cargo(b,4+i*2.24,-7,-.08,i%2);
@@ -335,20 +356,18 @@ export function* buildMarketSteps({scene,camera,look}){
     });
     yield;
     b.mesh(look.surface,scene).name='architecture';
-    const sky=new Build(12);
-    sky.quad([-700,-400,-420],[700,-400,-420],[700,400,-420],[-700,400,-420],paint(0,K.sky));
-    sky.mesh(look.surface,scene);
+    orbitSky(look,scene,'helix','market');
     const deck=new Build(13);
     deck.quad([-20,0,18],[20,0,18],[20,0,-16],[-20,0,-16],paint(0x303c4d,K.deck,.81,0,0,.72));
-    const mirror=new Mirror(look,deck.mesh(look.surface,scene),{scale:look.lowPower ? .32 : .48,wet:1.38});
+    const mirror=new Mirror(look,deck.mesh(look.surface,scene),{scale:look.lowPower ? .32 : .48,wet:.81});
     const lights=[
         {p:[-7,6,-13],i:95,r:21,cool:1,soft:3},
         {p:[-5.8,2.48,-2.2],i:5,r:6,soft:.72},
         {p:[-5,4,1],i:13,r:8,soft:1.3},
         {p:[0,3,-4.1],i:6,r:6,soft:.82,cool:1},
         {p:[0,4,.2],i:12,r:8,soft:1.6},
-        {p:[5.7,2,-1.6],i:7,r:7,soft:1,cool:1},
-        {p:[6.5,6,2.4],i:34,r:12,soft:1.5},
+        {p:[6.34,2.24,-2.36],i:7,r:7,soft:1,cool:1},
+        {p:[6.5,6,-1.4],i:34,r:12,soft:1.5},
         {p:[0,7,5],i:21,r:12,soft:1.5,cool:1},
         ...[1,5,8].flatMap(x=>[2.95,6.2].map(y=>({p:[x,y,-10.9],i:6,r:8,soft:.8}))),
         ...[-6,0,4].map(z=>({p:[9.6,3.35,z],i:6,r:8,soft:.9}))
@@ -356,13 +375,13 @@ export function* buildMarketSteps({scene,camera,look}){
     yield* look.lightSteps({min:[-15,0,-17],max:[15,12,10],cell:look.lowPower ? .76 : .59},b.solids,lights,{bounce:.42,ambient:[.014,.042]});
     const u=look.uniforms;
     u.uOpen.value=0;u.uHaze.value=.003;u.uFar.value=3.2;
-    u.uFog.value.setRGB(.028,.066,.135);u.uGain.value=.68;u.uSun.value.set(-.33,.174,-1).normalize();
+    u.uFog.value.setRGB(.028,.066,.135);u.uGain.value=.68;
     look.accent(0,[0,2.23,-4.5],3,.02,.7,.54);
-    look.accent(1,[5.76,.95,-1.65],4,.08,.38,1);
+    look.accent(1,[6.34,2.11,-2.36],4,.08,.38,1);
     look.accent(2,[4,6.4,-9.6],5,.1,.35,.76);
     const glow=new Glows();
     glow.add(4,6.4,-9.55,5,0x296ad4,.36,0,.38).add(-6,2.76,-2.77,3,0xff9632,.33,0,.3);
-    glow.add(0,2.23,-4.38,2.56,0x28ebd0,.27).add(5.76,1,-1.65,4,0x3f83ff,.37,A.pulse,.47);
+    glow.add(0,2.23,-4.38,2.56,0x28ebd0,.27).add(6.34,2.11,-2.36,4,0x3f83ff,.37,A.pulse,.47);
     for(const x of [1.3,4.9,8.5])glow.add(x,3.49,-10.5,2,0xffa744,.36);
     glow.mesh(look,scene);
     const crane=hoist(scene,look),rotor=impeller(scene,look);
@@ -375,15 +394,15 @@ export function* buildMarketSteps({scene,camera,look}){
         ...crowd.shades.map(()=>[0,0,0,.37,.37,.68]),
         ...figures.map(f=>[f.root.position.x,0,f.root.position.z,.44,.44,.78]),
         [-6.07,1.09,-2.14,.115,.14,.58,.46],[-6.19,1.09,-2.03,.235,.18,.64,.34],
-        [-5.95,0,-1.6,3.8,1.45,.88,.46],[0,0,-5,3.4,1.72,.92],[5.76,0,-1.65,3.4,3.4,.85],
-        [-4.9,0,3.8,1.8,1.4,.85,.46],[5.46,0,3.98,1.8,1.4,.85,-.4]
+        [-5.95,0,-1.6,3.8,1.45,.88,.46],[0,0,-5,3.4,1.72,.92],[6.34,0,-2.36,2.64,5.6,.89,-.93],
+        [-4.9,0,3.8,1.8,1.4,.85,.46],[8.6,0,4.7,1.8,1.4,.85,-.4]
     ]);
     const key=new T.DirectionalLight(0xffdfb3,3.25),rim=new T.DirectionalLight(0x76adff,3);
     key.position.set(-5,9,7);rim.position.set(3,5,-8);
     scene.add(key,rim,new T.HemisphereLight(0xa6caff,0x483925,1.5));
     const display=new T.Object3D();
     const anchors={};
-    for(const [id,x,y,z] of [['commodities',-5.93,3.54,-1.9],['equipment',0,4.49,-5],['shipyard',5.76,3.65,-1.65],['den',6.9,5.17,-10.65]]){
+    for(const [id,x,y,z] of [['commodities',-5.93,3.54,-1.9],['equipment',0,4.49,-5],['shipyard',5.65,4.56,-1.47],['den',6.9,5.17,-10.65]]){
         const marker=new T.Object3D();
         marker.position.set(x,y,z);scene.add(marker);anchors[id]=marker;
     }
@@ -398,8 +417,8 @@ export function* buildMarketSteps({scene,camera,look}){
             camera.lookAt(0,2.43,-4);
             crane(t);
             rotor.rotation.z=-t*.73;
-            display.position.set(5.76,1.98+sin(t*1.1)*.056,-1.65);
-            display.rotation.set(-.088,2.45+t*.19,-.32,'YXZ');
+            display.position.set(6.34,2.36*liftHeight,-2.36);
+            display.rotation.y=PI-.93;
             crowd.update(t);
             for(let i=0;i<crowd.shades.length;i++){
                 const p=crowd.shades[i];

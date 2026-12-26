@@ -39,9 +39,8 @@ for(const [name,type,device] of [['desktop',chromium,{viewport:{width:1440,heigh
         });
         await page.waitForFunction(()=>__VOID_PRIVATEER__.getRuntime().voice.current?.file?.includes('mara.nodes.welcome'));
         if(name==='desktop')await page.waitForFunction(async()=>{
-            const cacheName=(await caches.keys()).find(k=>k.startsWith('voidrunner-v'));
             const file=__VOID_PRIVATEER__.getRuntime().voice.current?.file;
-            return cacheName && file && Boolean(await (await caches.open(cacheName)).match(new URL(file,document.baseURI)));
+            return file && Boolean(await caches.match(new URL(file,document.baseURI),{ignoreSearch:true}));
         });
         const clean=await read();assert.equal(clean.radio,false);assert.match(clean.text,/Da bist du/);
         await page.screenshot({path:out+'/'+name+'-mara.png'});

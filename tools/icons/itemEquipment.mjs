@@ -62,6 +62,7 @@ export const EQUIPMENT_PARTS={
  // Cargo Expansion: a ribbed container pod with a status light.
  'cargo-pods':[['hull',-14,14,-7,7],['trim',-14,14,-7,-5.5],['dark',-8,-6.5,-7,7],['dark',0,1.5,-7,7],['dark',8,9.5,-7,7],['glow',-12,-10,3,5]],
  // Fire Control: a targeting computer with an optic barrel and a lens.
+ 'flight-computer':[['metal',-12,12,-7,7],['dark',-9,9,-6,6],['trim',-7,7,-5,5],['dark',-6,6,-4,4],['glow',-5,-2,-1,1],['glow',2,5,-1,1],['glow',-1,1,-2,1],['metal',-8,8,7,9],['hull',-8,8,-9,-7]],
  'fire-control':[['hull',-14,3,-6,6],['dark',-12,-3,-3.5,-.5],['glow',-11,-8,1.5,3.5],['metal',3,11,-3.5,3.5],['trim',6,8,-4,4],['hull',11,13,-4.5,4.5],['glow',13,15,-3,3],['metal',-9,-3,-8,-6]],
  // Tractor Beam: an emitter with two rings and a glowing beam aperture.
  'loot-collector':[['hull',-14,-3,-5,5],['metal',-3,10,-2.5,2.5],['trim',0,2,-6,6],['trim',5,7,-6,6],['hull',10,13,-4,4],['glow',13,15.5,-3,3,{taper:[-1.5,1.5]}],['glow',-12,-8,1,3]],
@@ -88,6 +89,7 @@ export const TIER_EQUIPMENT_PARTS={
  'armor-mk2':[[['trim',-1,1,-5,5]],[['hull',-6,6,-10,-8],['hull',-6,6,8,10]]],
  'radar-mk2':[[['trim',-13,-12,-5,5]],[['metal',-9,-5,-5,-2]]],
  'cargo-pods':[[['trim',-14,14,5.5,7]],[['hull',-10,10,7,9]]],
+ 'flight-computer':[[['trim',-14,-12,-6,6],['trim',12,14,-6,6]],[['glow',-11,-9,-4,4],['glow',9,11,-4,4],['metal',-6,6,-11,-9]]],
  'fire-control':[[['trim',-14,-11.5,-6,6]],[['hull',-12,-2,6,8],['glow',-1,1,-8,-6]]],
  'loot-collector':[[['trim',8,10,-6,6]],[['hull',-12,-5,-7.5,-5]]],
  'salvage-mk2':[[['trim',-8,-6,-5.5,5.5]],[['hull',-12,-6,5,7.5],['trim',4,6,-3,3]]],

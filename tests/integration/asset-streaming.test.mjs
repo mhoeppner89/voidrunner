@@ -217,7 +217,8 @@ test('encounter preloading includes large atlases and the whole announced distre
 });
 
 test('collision header distinguishes transport decoding and double gzip with gzip-like coordinates', async () => {
-    const payload = Buffer.from([0x56,0x52,0x43,0x32,0x1f,0x8b,0x08,0]);
+    const payload = Buffer.from([0,0,0,0,0x1f,0x8b,0x08,0]);
+    payload.writeUInt32LE(COLLISION_MAGIC);
     for (const [body,headers] of [[payload,{'content-encoding':'gzip'}],[gzipSync(payload),{'content-encoding':'gzip'}],[gzipSync(payload),{}]]) {
         assert.deepEqual(Buffer.from(await readGzipResponse(new Response(body,{headers}),COLLISION_MAGIC)),payload);
     }

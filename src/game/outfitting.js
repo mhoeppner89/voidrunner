@@ -1,7 +1,7 @@
 import {shipModel} from './shipInstances.js';
 import {careerEquipmentTier} from './careerDanger.js';
 import {seededRandom} from './random.js';
-import {TIER_CURVE,equipmentRecord, equipmentBaseId,registerEquipmentDefinition,resolveEquipmentDefinition} from './equipmentCatalog.js';
+import {TRACKING_LIMITS,TIER_CURVE,equipmentRecord, equipmentBaseId,registerEquipmentDefinition,resolveEquipmentDefinition} from './equipmentCatalog.js';
 import { TURRET_LAYOUTS } from './turretLayouts.js';
 import { createDefaultDroneBays, droneBayLayoutFor, normalizeDroneBays, validateDroneBays, DRONE_TYPES } from './droneData.js';
 /*
@@ -211,9 +211,16 @@ const itemRecords = [
         requiredGuild: 'merchant', requiredRank: 1, art: './art/outfitting/cargo-pods.webp',
     },
     {
+        id: 'flight-computer', name: 'Combat Flight Computer', category: 'utility',
+        price: 12000, mass: 2,
+        description: 'Helps turn your ship to follow a selected enemy. Enable Target tracking in Flight settings. Steer to take over.',
+        stat: 'Wider tracking cone and stronger steering', effects: TRACKING_LIMITS[1],
+        availability: ['helix','rook','vesper'], art: './art/outfitting/radar-mk2.webp',
+    },
+    {
         id: 'fire-control', name: 'Fire Control', category: 'utility',
         price: 10000, mass: 2,
-        description: 'Steers gunfire toward the lead diamond, even with aim assistance off. Only the strongest fitted unit counts.',
+        description: 'Leads shots when the target speeds up or brakes. Works with aim assistance off. Only the strongest unit counts.',
         stat: '+45% aim cone · stronger convergence', effects: { assistMultiplier: 1.45 },
         availability: ['helix','rook','vesper'], art: './art/outfitting/radar-mk2.webp',
     },
@@ -323,7 +330,7 @@ export function sharedWeaponEntries(shipId, slots) {
         .map(([key,id]) => [Number(key.slice(prefix.length)),id]);
 }
 export const HARDPOINT_SPECS = HULL_HARDPOINTS;
-export const UNIQUE_OUTFIT_IDS = freeze(['radar-mk2', 'salvage-mk2']);
+export const UNIQUE_OUTFIT_IDS = freeze(['radar-mk2', 'salvage-mk2', 'flight-computer']);
 const FACTORY_BASELINE_IDS = freeze(['pulse-cannon', 'gauss-cannon', 'seeker-launcher']);
 
 const canonicalId = (id) => LEGACY_OUTFIT_ID_MAP[id] ?? id;

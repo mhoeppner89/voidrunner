@@ -604,10 +604,12 @@ export function finishBuild(steps){
 }
 
 export class Look {
-    constructor({lowPower=false,roomLights,lightKey}={}){
+    constructor({lowPower=false,roomLights,roomTextures,lightKey}={}){
         this.roomLights=roomLights;
         this.lightKey=lightKey;
-        this.lowPower=lowPower;this.grit=gritTexture();this.materials=[];
+        this.roomTextures=roomTextures??new Map();
+        this.ownTextures=!roomTextures;
+        this.lowPower=lowPower;this.grit=this.texture('grit',gritTexture);this.materials=[];
         const blank=new THREE.Data3DTexture(new Uint16Array(4),1,1,1);blank.type=THREE.HalfFloatType;blank.format=THREE.RGBAFormat;blank.needsUpdate=true;this.blank=blank;
         this.uniforms={
             tWarm:{value:blank},tCool:{value:blank},tGrit:{value:this.grit},uLo:{value:new THREE.Vector3()},uInv:{value:new THREE.Vector3(1,1,1)},uCell:{value:.2},
@@ -616,6 +618,12 @@ export class Look {
             uAccP:{value:[0,1,2,3].map(()=>new THREE.Vector4())},uAccC:{value:[0,1,2,3].map(()=>new THREE.Color(0))},uSun:{value:new THREE.Vector3(0,0,1)},
         };
         this.surface=this.material();
+    }
+    // Room geometry can be replaced while the player is still docked.
+    // Keep immutable surfaces with the visit, including partial warmups.
+    texture(key,create){
+        if(!this.roomTextures.has(key))this.roomTextures.set(key,create());
+        return this.roomTextures.get(key);
     }
     material(defines={},extra={}){
         const m=new THREE.ShaderMaterial({vertexShader:VERT,fragmentShader:FRAG,defines:{STEPS:this.lowPower?4:7,...defines},uniforms:{...this.uniforms,...extra}});
@@ -633,8 +641,36 @@ export class Look {
     }
     accent(i,p,range,r,g,b){this.uniforms.uAccP.value[i].set(...p,range);this.uniforms.uAccC.value[i].setRGB(r,g,b);}
     dispose(){
-        this.grit.dispose();this.blank.dispose();if(!this.roomLights){this.volume?.warm.dispose();this.volume?.cool.dispose();}for(const m of this.materials)m.dispose();
+        if(this.ownTextures){
+            for(const texture of this.roomTextures.values())texture.dispose();
+            this.roomTextures.clear();
+        }
+        this.blank.dispose();
+        if(!this.roomLights){this.volume?.warm.dispose();this.volume?.cool.dispose();}
+        for(const m of this.materials)m.dispose();
     }
+}
+
+// The polished deck samples only the rows below its far edge. Keep the
+// original projection and texel grid so ripples don't shift with the camera.
+const mirrorBox=new THREE.Box3();
+function reflectedRows(deck,camera,height){
+    const m=camera.matrixWorld.elements,p=camera.projectionMatrix.elements;
+    if(!camera.isPerspectiveCamera||m[5]<=0||p[0]<=0||p[5]<=0)return height;
+    if(!deck.geometry.boundingBox)deck.geometry.computeBoundingBox();
+    mirrorBox.copy(deck.geometry.boundingBox).applyMatrix4(deck.matrixWorld);
+    const top=mirrorBox.max.y-m[13];
+    if(top>=0)return height;
+    const depth=-mirrorBox.applyMatrix4(camera.matrixWorldInverse).min.z;
+    if(depth<=0)return height;
+    // At depth d the world Y offset of a projected point is
+    // d * (right.y * viewX + up.y * viewY - back.y). Bound the entire
+    // visible width, including camera roll and off-centre projections.
+    const tilt=(1+abs(p[8]))*abs(m[1]/p[0]);
+    const ndc=p[5]*(top/depth+m[9]+tilt)/m[5]-p[9];
+    // MIRROR taps extend by .03125 UV plus .0075 of surface distortion.
+    // Include a texel for linear filtering and another for raster rounding.
+    return min(height,max(1,Math.ceil(((ndc+1)*.5+.039)*height)+2));
 }
 
 // The polished deck draws the room again from below at reduced size.
@@ -658,6 +694,9 @@ export class Mirror {
             busy=true;
             const w=max(32,Math.round(this.size.x*scale)),h=max(32,Math.round(this.size.y*scale));
             if(this.target.width!==w||this.target.height!==h)this.target.setSize(w,h);
+            const rows=reflectedRows(mesh,camera,h);
+            this.target.scissor.set(0,0,w,rows);
+            this.target.scissorTest=rows<h;
             const c=this.camera;camera.matrixWorld.extractBasis(x,y,z);o.setFromMatrixPosition(camera.matrixWorld);
             // Mirror in y=0, then flip x so the triangle winding stays intact.
             x.set(-x.x,x.y,-x.z);y.y*=-1;z.y*=-1;o.y*=-1;
@@ -666,7 +705,9 @@ export class Mirror {
             const e=c.projectionMatrix.elements;q.set((Math.sign(clip.x)+e[8])/e[0],(Math.sign(clip.y)+e[9])/e[5],-1,(1+e[10])/e[14]);
             clip.multiplyScalar(2/clip.dot(q));e[2]=clip.x;e[6]=clip.y;e[10]=clip.z+1;e[14]=clip.w;
             c.projectionMatrixInverse.copy(c.projectionMatrix).invert();
-            const shown=this.hidden.filter(m=>m.visible);for(const m of shown)m.visible=false;mesh.visible=false;
+            const shown=this.shown??=[];
+            for(const m of this.hidden)if(m.visible){shown.push(m);m.visible=false;}
+            mesh.visible=false;
             const auto=renderer.shadowMap.autoUpdate,clear=renderer.autoClear;renderer.shadowMap.autoUpdate=false;renderer.autoClear=true;u.uLite.value=1;
             const matrices=scene.matrixWorldAutoUpdate;
             scene.matrixWorldAutoUpdate=false;
@@ -678,6 +719,7 @@ export class Mirror {
                 scene.matrixWorldAutoUpdate=matrices;
                 u.uLite.value=0;renderer.autoClear=clear;renderer.shadowMap.autoUpdate=auto;
                 mesh.visible=true;for(const m of shown)m.visible=true;
+                shown.length=0;
                 busy=false;
             }
         };

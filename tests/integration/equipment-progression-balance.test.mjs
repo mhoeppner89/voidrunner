@@ -31,6 +31,13 @@ test('shipyard prices reflect the combat ladder and the value of specialist hull
 });
 test('each non-drone model gains a real primary benefit with tier and rarity',()=>{
  for(const base of Object.values(BASE_OUTFIT_ITEMS).filter(x=>x.category!=='drone')){
+  if(base.id==='flight-computer'){
+   for(const tier of [1,2,3])for(const rarity of ['common','uncommon','rare','epic']){
+    const {trackingCone,trackingAuthority}=def(base,tier,rarity).effects;
+    assert.deepEqual([trackingCone,trackingAuthority],[[20,35],[35,50],[50,65]][tier-1]);
+   }
+   continue;
+  }
   if(base.id==='countermeasures'){
    for(const tier of [1,2,3])for(const rarity of ['common','uncommon','rare','epic']){
     assert.equal(def(base,tier,rarity).effects.decoyChance,60+10*tier);
@@ -219,4 +226,25 @@ test('the fitted Mercury returns 70 percent of dealer gear and only 10 percent o
  const resale=recovered=>parts.reduce((sum,item)=>sum+equipmentSaleValue({}, {...item,recovered}),0);
  assert.equal(resale(false),142800);
  assert.equal(resale(true),20400);
+});
+
+test('tracking uses one unique utility slot and stacks independently with Fire Control', async()=>{
+ const {validateLoadout}=await import('../../src/game/outfitting.js');
+ const {stockMultiplayerFit}=await import('../../src/game/multiplayer/matchShop.js');
+ const player={shipId:'vanguard',outfitting:stockMultiplayerFit('vanguard')};
+ const fit=player.outfitting.loadouts.vanguard;
+ fit.utility.fill(null);
+ const basic=getEffectiveShipStats(player);
+ assert.deepEqual([basic.trackingCone,basic.trackingAuthority],[10,20]);
+ fit.utility[0]='pvp-flight-computer-t3';
+ const tracking=getEffectiveShipStats(player);
+ assert.deepEqual([tracking.trackingCone,tracking.trackingAuthority],[50,65]);
+ assert.equal(tracking.assistMultiplier,basic.assistMultiplier);
+ fit.utility[1]='pvp-fire-control-t3';
+ assert.ok(validateLoadout(player,player.shipId,fit).ok);
+ const both=getEffectiveShipStats(player);
+ assert.ok(both.assistMultiplier>tracking.assistMultiplier);
+ assert.equal(both.trackingCone,tracking.trackingCone);
+ fit.utility[1]='flight-computer';
+ assert.equal(validateLoadout(player,player.shipId,fit).code,'duplicate-unique-module');
 });

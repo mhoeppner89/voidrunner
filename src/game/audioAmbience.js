@@ -77,12 +77,17 @@ export class AmbienceAudio {
         manager.setEngineTarget(this.planet.gain, planetside ? (recorded ? room === 'concourse' ? .28 : .06 : 1) : 0, now, 0.5);
         manager.setEngineTarget(this.region.gain, docked ? 0 : REGION_PRESENCE[context] ?? 0, now, 1.2);
         const place = docked ? (room === 'bar' || room === 'market' ? room : planetside ? 'planetDock' : 'station') : context;
-        const details = recorded || flight?.dockTalking ? undefined : DETAILS[place];
+        const roomPending = docked && flight?.dockLocation && !this.rooms.current?.failed;
+        const details = recorded || roomPending || flight?.dockTalking || manager.networkHold?.() ? undefined : DETAILS[place];
         if (place !== this.place || details !== this.details) {
             this.details = details;
             this.place = place;
             this.detailTimes.length = 0;
             this.nextDetail = Infinity;
+            if (details) {
+                if (docked) void manager.bank?.load?.('dock');
+                else for (const [event] of details) manager.warmEvent?.(event);
+            }
             for (let i = 0; details && i < details.length; i++) {
                 const [, min, max] = details[i];
                 const at = now + min * 0.4 + Math.random() * (max - min);

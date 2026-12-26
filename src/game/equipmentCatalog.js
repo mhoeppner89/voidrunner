@@ -1,6 +1,14 @@
 import {t} from './i18n.js';
 // Resolved item definitions are cached on inventory changes, never rolled or
 // allocated in flight. The fixed shop catalogue remains independently iterable.
+// Capture is always close to the nose. Hardware increases the angle at
+// which the pilot can keep tracking and the share of steering it can use.
+export const TRACKING_LIMITS = [
+ {trackingCone:10, trackingAuthority:20},
+ {trackingCone:20, trackingAuthority:35},
+ {trackingCone:35, trackingAuthority:50},
+ {trackingCone:50, trackingAuthority:65},
+];
 const resolved = new Map();
 export const equipmentRecord = id => resolved.get(id);
 export const registerEquipmentDefinition = (id, definition) => resolved.set(id, definition);
@@ -129,6 +137,7 @@ export function resolveEquipmentDefinition(base, record) {
   else if(CAPACITY_KEYS.includes(key))effects[key]=value*modifiers.effect;
  }
  // Collection distance is a fixed technology specification, never an affix roll.
+ if(base.id==='flight-computer')Object.assign(effects,TRACKING_LIMITS[tier]);
  if(base.id==='countermeasures')effects.decoyChance=[70,80,90][tier-1];
  if(base.id==='loot-collector')effects.lootRange=[150,200,250][tier-1]*(1+rarityRank(rarityId)*.05);
  for(const [key,value] of bonuses)addEffect(effects,key,value);
@@ -139,6 +148,9 @@ export function resolveEquipmentDefinition(base, record) {
   name:`${name} · ${['I','II','III'][tier-1]}`,effects,modifiers,
   energyCost:(base.energyCost??0)*modifiers.energy,mass:(base.mass??(base.category==='gun'?2:base.category==='launcher'?3:1))*modifiers.mass,
   price:Math.round(base.price*TIER_CURVE.price[extra]*rarity.value),factoryFit:base.factoryFit};
+ if(base.id==='fire-control' && tier>1)definition.description=tier===2
+  ? 'Accounts for acceleration and sustained turns. Works with aim assistance off. Only the strongest unit counts.'
+  : 'Tracks acceleration and turns, adapting the lead as the target changes course. Works with aim assistance off. Only the strongest unit counts.';
  definition.signature=equipmentSignature(definition);
  return definition;
 }

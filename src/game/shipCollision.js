@@ -232,7 +232,44 @@ function triangleContact(j){const b=currentProfile.boxes;
         }record();
     }
 }
-function queryTriangle(){for(let a=0;a<3;a++){bounds[a]=Math.min(triangle[a],triangle[a+3],triangle[a+6]);bounds[a+3]=Math.max(triangle[a],triangle[a+3],triangle[a+6]);}visits(triangleContact);}
+// A rock or station facet is usually much larger than the hull, so its bounding
+// box covers every fitted cell while its plane passes the hull by. Reject whole
+// branches against that plane. The exact cell test begins with the same axis and
+// has a tighter tolerance, so a skipped cell could never have been a contact.
+// Surviving cells keep their order.
+function queryTriangle(){
+    const t=triangle,ax=t[0],ay=t[1],az=t[2];
+    const ux=t[3]-ax,uy=t[4]-ay,uz=t[5]-az,vx=t[6]-ax,vy=t[7]-ay,vz=t[8]-az;
+    const nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;
+    const loX=Math.min(ax,t[3],t[6]),loY=Math.min(ay,t[4],t[7]),loZ=Math.min(az,t[5],t[8]);
+    const hiX=Math.max(ax,t[3],t[6]),hiY=Math.max(ay,t[4],t[7]),hiZ=Math.max(az,t[5],t[8]);
+    const px=Math.abs(nx)/2,py=Math.abs(ny)/2,pz=Math.abs(nz)/2;
+    const nodes=currentProfile.nodes,order=currentProfile.order,b=currentProfile.boxes,root=nodes[0];
+    if(!root)return;
+    // Offsets compare centre sums with full extents. The slack is far above the
+    // rounding of either test, including the normal of a long thin sliver.
+    const offset=nx*ax+ny*ay+nz*az;
+    const reach=Math.max(Math.abs(loX),Math.abs(hiX),Math.abs(loY),Math.abs(hiY),Math.abs(loZ),Math.abs(hiZ))
+        +Math.max(root.maxX-root.minX,root.maxY-root.minY,root.maxZ-root.minZ);
+    const slack=2e-9+1e-9*(px+py+pz)*reach+1e-14*reach*reach*(hiX-loX+hiY-loY+hiZ-loZ);
+    for(let at=0;at<nodes.length;){
+        const n=nodes[at];
+        if(queryStats)queryStats.boundsTests=(queryStats.boundsTests??0)+1;
+        if(n.maxX<loX||n.minX>hiX||n.maxY<loY||n.minY>hiY||n.maxZ<loZ||n.minZ>hiZ
+            ||Math.abs(offset-(nx*(n.minX+n.maxX)+ny*(n.minY+n.maxY)+nz*(n.minZ+n.maxZ))/2)
+                >px*(n.maxX-n.minX)+py*(n.maxY-n.minY)+pz*(n.maxZ-n.minZ)+slack){at=n.skip;continue;}
+        at++;
+        if(!n.leaf)continue;
+        for(let i=n.first;i<n.end;i++){
+            const j=order[i];
+            if(b[j+3]<loX||b[j]>hiX||b[j+4]<loY||b[j+1]>hiY||b[j+5]<loZ||b[j+2]>hiZ
+                ||Math.abs(offset-(nx*(b[j]+b[j+3])+ny*(b[j+1]+b[j+4])+nz*(b[j+2]+b[j+5]))/2)
+                    >px*(b[j+3]-b[j])+py*(b[j+4]-b[j+1])+pz*(b[j+5]-b[j+2])+slack)continue;
+            if(queryStats)queryStats.partTests=(queryStats.partTests??0)+1;
+            triangleContact(j);
+        }
+    }
+}
 export function shipVsStation(position,q,variant,scale,collider,out,stats){
     if(!collider?.nodes.length)return false;begin(position,q,variant,scale,out,stats);
     const x=position.x-collider.origin[0],y=position.y-collider.origin[1],z=position.z-collider.origin[2],reach=currentProfile.radius*scale;

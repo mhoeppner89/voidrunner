@@ -8,19 +8,27 @@ export function titleMusic(settings, onTitle) {
     function volume() {
         if (gain) gain.gain.setTargetAtTime(settings.music * theme.trim, context.currentTime, .04);
     }
-    function start() {
-        if (!theme || !onTitle() || document.hidden || !settings.music || context) return;
+    const busyPrompt = () => Boolean(document.querySelector('#new-career-panel:not(.is-hidden)'));
+    function start(event) {
+        if (event?.target?.closest?.('[data-ui-command="new"],[data-ui-command="resume"],[data-ui-command="skip-new-career"],[data-ui-command="confirm-new-career"]')) return;
+        if (!theme || !onTitle() || busyPrompt() || document.hidden || !settings.music || context) return;
         try {
             const mixer = context = new AudioContext({sampleRate: 24000});
             void mixer.resume().catch(() => { if (context === mixer) stop(); });
             timer = setTimeout(async () => {
-                if (!onTitle() || document.hidden || !settings.music) return stop();
+                if (!onTitle() || busyPrompt() || document.hidden || !settings.music) return stop();
                 request = new AbortController();
                 try {
                     const url = new URL('../../assets/audio/' + theme.track, import.meta.url);
-                    const response = await fetch(url, {signal: request.signal, priority: 'low'});
-                    const buffer = await mixer.decodeAudioData(await response.arrayBuffer());
-                    if (context !== mixer) return;
+                    const cached = await Promise.resolve(globalThis.caches?.match(url.href, {ignoreSearch:true})).catch(() => undefined);
+                    const net = globalThis.navigator?.connection;
+                    if (!cached && (net?.saveData || /(^|-)2g$/.test(net?.effectiveType ?? ''))) return stop();
+                    const response = cached ?? await fetch(url, {signal: request.signal, priority: 'low'});
+                    if (!response.ok) return stop();
+                    const bytes = await response.arrayBuffer();
+                    if (context !== mixer || !onTitle()) return;
+                    const buffer = await mixer.decodeAudioData(bytes);
+                    if (context !== mixer || !onTitle()) return;
                     const source = mixer.createBufferSource();
                     source.buffer = buffer;
                     gain = mixer.createGain();

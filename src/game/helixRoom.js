@@ -1,11 +1,19 @@
-// One renderer for all Helix rooms. Keep the existing DOM controls and project
+// One renderer for the three rooms of the active port. Keep the existing DOM controls and project
 // their hit areas from the same world transforms that draw the set.
 import * as T from 'three';
 import {flightRenderSize,isAppleTouchDevice} from './render.js';
 import {createPixelSceneTarget,createPixelResolveMaterial,bindPixelResolve,pixelTargetSamples} from './pixelResolve.js';
-import {configureShaderDiagnostics,prepareRenderScene} from './renderWork.js';
+import {configureShaderDiagnostics,DockRendererSlot,prepareRenderScene} from './renderWork.js';
 import {SPACE_EXPOSURE} from './spaceLighting.js';
 import {HelixTraffic,displayHull} from './helixTraffic.js';
+import {loadPortBuilder} from './portRooms.js';
+import {limitModelPrefetch} from './modelDelivery.js';
+
+async function loadSets(port){
+    if(port==='helix')return import('./opusHelix.js');
+    const [{buildRoom},buildSetSteps]=await Promise.all([import('./dockRoom.js'),loadPortBuilder(port)]);
+    return {roomSteps:params=>buildRoom(params,buildSetSteps)};
+}
 
 const selectors={
     commodities:'.market-pointer-commodities',equipment:'.market-pointer-equipment',shipyard:'.market-pointer-shipyard',
@@ -14,9 +22,14 @@ const selectors={
     message:'[data-ui-command="bar-message"],.bar-memory'
 };
 const clamp=T.MathUtils.clamp;
+const roomRenderer=new DockRendererSlot();
 export class HelixRoom {
-    constructor(){
-        this.renderer=new T.WebGLRenderer({antialias:false,powerPreference:'low-power',stencil:false});
+    constructor(port='helix',visit=0,barLevel,worldSeed){
+        this.worldSeed=worldSeed;
+        this.visit=visit;
+        this.barLevel=barLevel;
+        this.port=port;
+        this.renderer=roomRenderer.acquire(()=>new T.WebGLRenderer({antialias:false,powerPreference:'low-power',stencil:false}));
         configureShaderDiagnostics(this.renderer);
         this.renderer.info.autoReset=false;
         this.traffic=new HelixTraffic();
@@ -26,6 +39,7 @@ export class HelixRoom {
         this.pending=new Map();
         this.roomTimes=new Map();
         this.roomLights=new Map();
+        this.roomTextures=new Map();
         this.canvas=this.renderer.domElement;
         this.canvas.className='helix-stage';
         this.canvas.setAttribute('aria-hidden','true');
@@ -70,10 +84,12 @@ export class HelixRoom {
             length=Math.max(size.x,size.y,size.z);
             origin=hull.position.clone();
         }
-        const params={scene:stage,camera,room:key,marketSteps:market?.buildMarketSteps,
-            people,ship,THREE:T,roomLights:this.roomLights};
+        const params={port:this.port,scene:stage,camera,room:key,marketSteps:market?.buildMarketSteps,
+            people,ship,THREE:T,roomLights:this.roomLights,roomTextures:this.roomTextures,
+            visit:this.visit,barLevel:this.barLevel,worldSeed:this.worldSeed};
         const room=opus?yield* sets.roomSteps(params):sets.createHelix(params);
-        const lane=opus?this.traffic.createLane(stage,key==='bar',key==='market'):null;
+        const lane=opus&&(this.port==='helix'||room.traffic)
+            ?this.traffic.createLane(stage,key==='bar',key==='market',room.traffic,this.port):null;
         const entry={stage,camera,room,model,ship,hull,origin,length,lane,opus,people:people.join(',')};
         this.rooms.set(key,entry);
         return entry;
@@ -92,7 +108,8 @@ export class HelixRoom {
         queue('bar',guests());
         const connection=navigator.connection;
         if(!connection?.saveData&&!['slow-2g','2g'].includes(connection?.effectiveType)){
-            import('./opusHelixMarket.js').then(m=>queue('market',[],m),()=>{});
+            if(this.port==='helix')import('./opusHelixMarket.js').then(m=>queue('market',[],m),()=>{});
+            else queue('market',[]);
         }
     }
     inTransit(){
@@ -106,6 +123,11 @@ export class HelixRoom {
         if(shouldCancel())return;
         if(entry.lane){
             this.traffic.populateFromActiveLane(entry.lane);
+            // Keep the room ready, but do not spend a metered connection
+            // on a sale hull until its market actually opens.
+            if (!limitModelPrefetch())
+                await this.traffic.prepareDisplay(entry.lane,this.renderer);
+            if(shouldCancel())return;
             this.traffic.update(0,key==='bar',entry.room.display,entry.lane);
         }
         // Submit textures and wait for links away from the first tap. The
@@ -175,7 +197,7 @@ export class HelixRoom {
         const isBar=scene.classList.contains('bar-scene');
         const people=[...scene.querySelectorAll('[data-person-id]')].map(e=>e.dataset.personId);
         const isMarket=scene.classList.contains('market-scene');
-        const opus=isMarket||new URLSearchParams(location.search).get('helix')!=='astra';
+        const opus=this.port!=='helix'||isMarket||new URLSearchParams(location.search).get('helix')!=='astra';
         const key=isBar?'bar':isMarket?'market':'concourse';
         const model=key==='concourse'?view?.model:null;
         let entry=this.rooms.get(key);
@@ -191,8 +213,8 @@ export class HelixRoom {
             if(!steps){
                 this.loading=key;
                 const [sets,market]=await Promise.all([
-                    opus?import('./opusHelix.js'):import('./helixSets.js'),
-                    isMarket?import('./opusHelixMarket.js'):null
+                    opus?loadSets(this.port):import('./helixSets.js'),
+                    isMarket&&this.port==='helix'?import('./opusHelixMarket.js'):null
                 ]);
                 if(this.scene!==scene || !scene.isConnected)return;
                 if(opus)this.builders=sets;
@@ -202,11 +224,12 @@ export class HelixRoom {
             do {result=steps.next();} while(!result.done);
             entry=result.value;
         }
+        if(entry.lane){
+            await this.traffic.activate(entry.lane,this.renderer);
+            if(this.scene!==scene||!scene.isConnected)return;
+        }
         this.stage=entry.stage;this.camera=entry.camera;this.room=entry.room;
         this.ship=entry.ship;this.hull=entry.hull;this.origin=entry.origin;this.length=entry.length;
-        if(entry.lane)this.traffic.activate(entry.lane,this.renderer,()=>{
-            if(this.motion.matches)this.redraw();
-        });
         if(model)this.view=view;
         this.roomKey=key;
         this.elapsed=this.roomTimes.get(key)??0;
@@ -223,7 +246,7 @@ export class HelixRoom {
             this.resolveCamera=new T.OrthographicCamera(-1,1,1,-1,0,1);
         }
         this.controls=[];
-        if(!isBar&&!isMarket)this.room.anchors.den??=this.room.anchors.market;
+        if(!isBar)this.room.anchors.den??=isMarket?this.room.anchors.equipment:this.room.anchors.market;
         for(const [id,anchor] of Object.entries(this.room.anchors)){
             const person=people.includes(id);
             const selector=person?'[data-person-id="'+id+'"]':selectors[id];
@@ -303,7 +326,7 @@ export class HelixRoom {
             point.setFromMatrixPosition(c.anchor.matrixWorld).project(camera);
             c.left=c.projectedX=Math.round((point.x+1)*w*.5);
             c.head=Math.round((1-point.y)*h*.5);
-            c.top=Math.round(clamp(c.id==='den'&&!this.market ? .81*h : c.head,
+            c.top=Math.round(clamp(c.id==='den' ? .81*h : c.head,
                 c.height*(c.person?1:.5)+4,h-c.height*.5-4));
             if(c.below)c.top=Math.min(h-c.height-5,c.head+Math.round(.28*h));
         }
@@ -399,7 +422,7 @@ export class HelixRoom {
             const f=this.motion.matches?0:waitingArrival?1:phase==='landing'?1-Math.min(1,elapsed/2600):
                 departure?(phase==='takeoff'?Math.min(1,elapsed/1650):1):0;
             this.hull.position.copy(this.origin);
-            if(this.room.flight)this.room.flight(f);
+            if(this.room.flight)this.room.flight(f,waitingArrival||phase==='landing');
             else{
                 this.hull.position.y+=this.length*(.48*Math.sin(f*1.57)+f*f);
                 this.hull.visible=f<.98;
@@ -407,7 +430,12 @@ export class HelixRoom {
         }
         this.renderer.info.reset();
         if(this.opus){
-            this.traffic.update(this.elapsed,this.bar,this.room.display);
+            if(this.traffic.lane){
+                const loading=document.getElementById('loading-screen');
+                this.traffic.admitTraffic(this.camera,this.view?.waitingArrival||
+                    (loading&&!loading.classList.contains('is-hidden')));
+                this.traffic.update(this.elapsed,this.bar,this.room.display);
+            }
             this.renderer.setRenderTarget(this.target);
         }
         this.renderer.render(this.stage,this.camera);
@@ -419,7 +447,7 @@ export class HelixRoom {
         // preparing another room behind the scenes or wrapping a flight path.
         if(this.opus&&!this.bar&&this.traffic.lane){
             for(const craft of this.traffic.lane.children){
-                if(!craft.children.length||craft.name==='speedster')continue;
+                if(!craft.visible||!craft.children.length||craft===this.traffic.lane.showroom)continue;
                 const point=this.soundPoint.setFromMatrixPosition(craft.matrixWorld).project(this.camera);
                 const x=point.x, last=craft.userData.screenX;
                 if(Math.abs(x)<.1&&Math.abs(point.y)<1&&Math.abs(point.z)<1&&last*x<=0&&Math.abs(last-x)<.12)
@@ -447,6 +475,7 @@ export class HelixRoom {
         this.elapsed=this.last=this.pan=this.aim=0;
     }
     dispose(){
+        if(this.disposed)return;
         this.disposed=true;
         this.cancelBuild?.();
         this.pending.clear();
@@ -461,10 +490,11 @@ export class HelixRoom {
             volume.warm.dispose();volume.cool.dispose();
         }
         this.roomLights.clear();
+        for(const texture of this.roomTextures.values())texture.dispose();
+        this.roomTextures.clear();
         this.target?.dispose();
         this.resolve?.geometry.dispose();
         this.resolve?.material.dispose();
-        this.renderer.dispose();
-        this.renderer.forceContextLoss();
+        roomRenderer.release(this.renderer);
     }
 }

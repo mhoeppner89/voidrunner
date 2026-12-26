@@ -5,7 +5,7 @@ import {WebGLPrograms} from 'three/src/renderers/webgl/WebGLPrograms.js';
 import {SpaceRenderer} from '../../src/game/render.js';
 import {applyFleetPaint} from '../../src/game/fleetPaint.js';
 import {setCoverage} from '../../src/game/hullPresentation.js';
-import {stabilizeMaterialNormals} from '../../src/game/materialNormals.js';
+import {finishHull,HullFlashes} from '../../src/game/flightArt.js';
 
 test('traffic submits the full Three program key for both coverages of each painted UV layout',async()=>{
     const r=Object.create(SpaceRenderer.prototype),template=new THREE.Group(),stage=new THREE.Group();
@@ -24,13 +24,14 @@ test('traffic submits the full Three program key for both coverages of each pain
         state:{buffers:{depth:{getReversed:()=>true}}},shadowMap:{enabled:true,type:THREE.PCFSoftShadowMap}};
     const maps={get:v=>v},programs=WebGLPrograms(renderer,maps,maps,{has:()=>false},{precision:'highp',vertexTextures:true},{},{numPlanes:0,numIntersection:0});
     const key=mesh=>programs.getProgramCacheKey(programs.getParameters(mesh.material,lights,[{}],scene,mesh));
+    r.hullFlashes=new HullFlashes();
     r.prepareTrafficWarmup(stage,[['demon',template]]);
     const submitted=new Set();
     r.renderer={render(){}};
     r.uploadPreparedMeshes=async meshes=>{for(const mesh of meshes)submitted.add(key(mesh));};
     await r.prepareTrafficBuffers(stage);
     const live=template.clone(true);applyFleetPaint(live,'demon',{id:'hull',faction:'independents'});
-    live.traverse(node=>stabilizeMaterialNormals(node.material));
+    live.traverse(node=>finishHull(node.material,r.hullFlashes));
     const actual=new Set();
     for(const coverage of [.5,1]){
         setCoverage(live,coverage);

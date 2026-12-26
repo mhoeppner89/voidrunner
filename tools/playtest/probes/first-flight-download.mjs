@@ -12,6 +12,8 @@ const root = resolve(process.env.VR_DIST ?? 'dist');
 const out = process.env.VR_OUTPUT_DIR ?? 'output/optimize/budget';
 const rate = Number(process.env.MBIT ?? 9);
 const budget = Number(process.env.BUDGET_BYTES ?? 18_000_000);
+const offlineReplay = process.env.OFFLINE_REPLAY === '1';
+const repeat = Boolean(process.env.FULL_REPORT) || offlineReplay;
 const contentTypes = {'.js':'text/javascript','.html':'text/html','.css':'text/css','.json':'application/json',
     '.webmanifest':'application/manifest+json','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml',
     '.woff2':'font/woff2','.mp3':'audio/mpeg'};
@@ -115,11 +117,18 @@ try {
         return {heap:(await cdp.send('Runtime.getHeapUsage')).usedSize,gpu:await page.evaluate(()=>textureBytes())};
     };
     const url='http://127.0.0.1:'+server.address().port+'/game.html', report={rate,angle:process.env.VR_ANGLE??'swiftshader'};
-    for(const phase of process.env.FULL_REPORT?['cold','warm']:['cold']){
+    for(const phase of repeat?['cold','warm']:['cold']){
+        if (phase==='warm' && offlineReplay) {
+            // Clicked Play before the first worker claimed this tab. The
+            // offline copy must work even after ordinary HTTP cache eviction.
+            await cdp.send('Network.clearBrowserCache');
+            await context.setOffline(true);
+            report.offlineReplay = true;
+        }
         const began=Date.now(),bytes=total,offset=transfers.length;
         await page.goto(url,{waitUntil:'domcontentloaded',timeout:180000});
         await page.waitForFunction(()=>window.__VOID_PRIVATEER__?.newGame);
-        const titleMs=Date.now()-began;
+        const titleMs=Date.now()-began,titleBytes=total-bytes,titleRequests=transfers.length-offset;
         let failures=0;
         const onConsole=message=>{if(message.text().startsWith('Session startup failed.')) failures++;};
         page.on('console',onConsole);
@@ -151,7 +160,7 @@ try {
         const requests=transfers.slice(offset).map(entry=>({...entry}));
         // A cold page can leave a large cache write running across navigation.
         // Separate that traffic from requests made by the returning page.
-        report[phase]={titleMs,ms:elapsed,bytes:total-bytes,requestBytes:requests.reduce((sum,r)=>sum+r.bytes,0),
+        report[phase]={titleMs,titleBytes,titleRequests,ms:elapsed,bytes:total-bytes,requests:requests.length,requestBytes:requests.reduce((sum,r)=>sum+r.bytes,0),
             failures,...await memory()};
         console.log(phase,report[phase]);
         await writeFile(join(out,phase+'-requests.json'),JSON.stringify(requests,null,2));
@@ -160,8 +169,8 @@ try {
             assert.ok(requests.some(entry => entry.pathname === '/sw.js'), 'Cold flight must include service worker installation');
             assert.ok(report.cold.bytes <= budget, 'Cold first flight exceeds '+budget+' body bytes');
         }
-        if (process.env.FULL_REPORT && phase==='cold') {
-            await page.waitForFunction(()=>navigator.serviceWorker.controller);
+        if (repeat && phase==='cold') {
+            await page.waitForFunction(()=>navigator.serviceWorker.controller,null,{timeout:120000});
             await page.evaluate(async()=>{
                 const r=__VOID_PRIVATEER__.getRuntime();
                 cancelAnimationFrame(r.frameId);
@@ -174,9 +183,19 @@ try {
                 await new Promise(done=>setTimeout(done,250));
                 idle=pending.length?0:idle+1;
             }
+            // Include the tail of slow downloads, even when the game was
+            // already flyable before the network went idle.
+            report.cold.settledBytes=total-bytes;
+            report.cold.settledRequests=transfers.length-offset;
+            console.log('Settled first flight',report.cold.settledBytes,'bytes in',report.cold.settledRequests,'requests');
+            await writeFile(join(out,'settled-requests.json'),JSON.stringify(transfers.slice(offset),null,2));
+            await writeFile(join(out,'report.json'),JSON.stringify(report,null,2));
         }
     }
-    if(process.env.FULL_REPORT){
+    if(offlineReplay) {
+        assert.equal(report.warm.failures,0,'Offline replay must not require a retry');
+        assert.equal(report.warm.bytes,0,'Unexpected transfer during offline replay');
+    }else if(process.env.FULL_REPORT){
         await page.evaluate(async()=>{seedNextCareer();await __VOID_PRIVATEER__.startArena('open','1v1','rookie');});
         report.arena=await memory();
         await writeFile(join(out,'report.json'),JSON.stringify(report,null,2));

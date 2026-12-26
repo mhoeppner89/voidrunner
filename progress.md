@@ -3175,3 +3175,85 @@ Dock ambience · 0.8.2uz local review
 - All 89 ports select from six port styles, 16 stereo room and outdoor recordings and 18 mono spot effects (9,502,554 bytes in total). The military mix uses terminal and mess hall recordings with boots, radio and pressure doors. Audio follows the effects slider, ducks in conversations and loads just the current room. Existing synthesized ambience covers missing recordings offline.
 - The Helix bar follows the players' hands and Rin's sip. Concourse and market cues follow the scene clock and visible ship movement. The review page at /tools/playtest/sound-review/rooms.html compares rooms and ports using the live mixer without music.
 - Verified all decoded MP3 lengths, levels and loop boundaries. The room and sound design unit checks passed. Chromium and mobile WebKit passed the listening page checks. Chromium also checked scene actions, room changes, muting, restoring sound and launching in a career. The Helix bar, concourse and market effects measured between −37 and −36.5 LUFS. The cold first flight test measured 15,744,998 bytes with zero failures.
+
+Helios Verge interiors · local review
+- Added a live concourse, social venue and market to Rookhaven, Cairn, Azure and Vesper. Visit /tools/playtest/helix-review/index.html?port=azure to tour the rooms with the Hestia without opening a career.
+- The active port shares Helix's renderer, projection, flight paint and room preparation. The shipyard displays an actual local hull. Cairn has a salvage counter and race desk. Azure caches the harbour lighting and projects the moving ship onto the pad separately.
+- Movement checks sample one minute against the actual architecture, pedestrians and Azure cart. Browser checks cover five ports on desktop Chrome, emulated Android Chrome and iPhone WebKit, including busy bars, the unlocked den, takeoff transforms, returning to the same berth and the painted fallback at Haven. The build passed with a 2,589,745-byte install and 15,768,540-byte cold first flight. The new port modules stayed off the first flight request list. Physical phone performance is still unmeasured.
+
+Helios Verge interiors · flight continuity revision
+- Compared the five ports against flight and descent views. Rookhaven has its tall armoured exit, Cairn looks out toward Azure and the Mourning Line, and Helix frames the Shattered Crown. Azure uses the orbital ring bands. Vesper's pit now ends outside the glazed exchange.
+- Landed and dealer hulls use the same fitting code and actual flight geometry. Rebuilt the supports for the Loki, Mercury and Balor. Player hulls above the dock limit still fit within 11.9 m. Passing ships face the tangent of their route. The pilot turns before departure and comes in nose first. The repair arms clear the pad.
+- Review with /tools/playtest/helix-review/index.html?port=helix&room=concourse&ship=dealer and use Fly out & back or switch to Market. Cairn has no dealer.
+- The packaged runtime passed 60 room checks on desktop Chromium, emulated Android Chrome and iPhone WebKit, including scale and heading checks. Helix also passed the desktop career launch test. The clearance tests passed. The cold first flight transferred 15,751,074 bytes with zero failures. Physical devices were not benchmarked in this pass.
+
+Helios Verge interiors · hangar scale and window traffic
+- Moved the Helix, Azure, Rookhaven and Vesper dealer stands into the foreground. The landed and display hulls still share their scale. The stern can extend past the right edge. Cairn has no dealer.
+- Matched Rookhaven's armoured opening, illuminated centreline, landing circles and gallery decks to the flight hangar. Sampled a Balor through departure and return.
+- Azure's bar now looks onto staggered Atlas and Loki passes. The existing light batch draws short trails from the flight models' engine sockets. The room test checks their direction in camera space and checks visible hull width, scale and control placement.
+- Checked the four markets on desktop Chrome and emulated Android Chrome and iPhone WebKit. The movement checks cover customers reaching the kiosks and pedestrians clearing the revised furniture.
+
+Helios Verge interiors · working ports
+- Set all four dealer hulls 4.2 to 5.4 metres farther back, keeping the flight model at its landed scale. Lowered the cradles, fitted the individual keel pads and added bridge hoists and public safety rails. Cairn's salvage desk now has a conveyor and shutter.
+- Helix, Rookhaven and Cairn have atmospheric shields. The launch lane stays open and hull crossings send a ripple across the field. Changes to the bars and colonies include retained bottles, air returns, sealed dispensers, dust separation, rooftop cooling, offshore turbines and a filtered reef tank.
+- The room browser check samples each jack against the actual hull, checks shield crossings in both directions and still checks heading on return. Preview any port at /tools/playtest/helix-review/index.html?port=rook and use Fly out & back to watch the shield. The full-screen button also works inside portrait-locked phone browsers.
+
+Helios Verge interiors · bar customers
+- Added 15 recurring customers across the five 3D bars. The career seed, port and flight time select the group on landing. A return from another room or a reload at the same berth keeps that group. Campaign, trade and hiring contacts have priority.
+- The active bar exposes room.customers with persistent IDs, names, occupied positions and head anchors. A regular listed in barPeople can use their existing seat and anchor. The ambient cast has no new dialogue, nameplates or input targets.
+- The review page at /tools/playtest/helix-review/index.html?port=helix&room=bar starts busy. The shift control cycles through crowds with different casts. Use &shift=1 for a quiet room and &shift=2 for a regular shift.
+- Checked roster variation, grips, contact access, visits via the market and shield crossings. Packaged room tests passed in Android Chrome and iPhone WebKit emulation. Desktop Chrome covered the Helix dialogue path.
+
+Bar cast and stock station interiors
+- Expanded the regulars from 15 to 35. Head shapes, hair, headgear, faces and work clothes share the seated and standing animation rigs. The cast viewer at /tools/playtest/helix-review/cast.html supports portrait and landscape. No dialogue was added.
+- All 66 generic stations now use modular 3D concourses, local bars (17) or mission desks (49), and markets. The 6 shipyards display a hull for sale. The station template, layout, paint, local sky and services determine the fittings. Shared animation and room caching remain in use.
+- Start at /tools/playtest/helix-review/index.html?port=march-crosswind-exchange. Use the arrows to switch families, the station name for another base in the family and Verge to return to the original five.
+- VR_ALL_BASES=1 covered all 198 rooms in the stock-rooms integration test. Checked the bar cast, hands and pedestrian routes. The packaged game passed verge-rooms on Android Chrome and iPhone WebKit emulation at six stock bases and the five starting ports. Inspected all 12 families in landscape and adjusted sign clearance at the armoured, industrial and planted galleries.
+
+Stock bases · family architecture
+- Gave the 12 stock families distinct hangar openings, work bays, bar and desk fittings, market wings, lighting and views. Ports with an orbital host frame that world. Belt sites have distant fragments, and freight depots vary their racks by local commodity prices. Static fittings share the room mesh.
+- Added a test of departure clearance through the merged concourse geometry for the full 11.9 m fitted width. Inset the truss over the alternate enclosed bays to clear that corridor. All 66 departure corridors and all 198 rooms passed. Tested pedestrian routes, the packaged build and one base per family on Android Chrome and iPhone WebKit emulation.
+- Preview contrasting approaches with ?port=ember-drift-ember-quarry, ?port=verdant-verdant-reserve, ?port=march-horizon-terraces or ?port=march-breakwater-bastion&room=bar on the Helix review page.
+
+Launch and landing clearance
+- Moved refuelling equipment, risers, the open service bays, the Cairn hoist and the Vesper terrace clear of the turning wings. Lift before banking. Routed outbound station traffic beyond the player's visible flight path. Ship scales are unchanged.
+- The room tests now sample bow and wing sweeps in both directions. The browser check covers a full crossing traffic cycle at the orbital docks. In the review page, append &ship=blade to a port query to try the widest turn.
+- Sampled points from 20 game hulls against the architecture across 36 stock layouts. Ran the full 66-base room checks, Verge walking tests and Android browser room checks at nine ports. Reviewed the launch and return with Blade at Harrow and Vesper in landscape.
+
+Spaceflight gun range
+- The selected ship or repair drone bracket shows a short dash for partial gun reach and a continuous bottom edge for full reach. Both match the corner colour and have a dark outline. Includes beams, upgraded guns and relative motion. Firing readiness and missile lock stay independent.
+- Passed 13 combat sight and drive tests and the gun-range browser check on Android Chrome, iPhone WebKit and desktop Chrome profiles. Phone comparison in output/gun-range/index.html.
+
+Projectile aim assistance
+- Player projectiles correct 65% of small lead errors on Standard. Fire Control adds strength and cone width. Enhanced touch adds up to 17 percentage points against eligible AI. Total correction caps at 90% and tapers toward each weapon's cone edge. Beam tracking, spread and NPC firing are unchanged.
+- Verified moving-target shots and gold sight feedback, cone falloff, host controls, multiplayer bot restrictions and weapon behaviour. 48 focused tests passed after stubbing the magrail plume in the headless test. Reviewed the local duel launcher and a 3° magrail shot in the Android Chrome profile. The optional trial at output/aim-check/index.html disables the turret for the first duel.
+
+Predictive Fire Control
+- Track the selected ship’s observed velocity per pilot. Tier I estimates acceleration, II integrates sustained turns, and III adapts to changing curvature and drops the old prediction on a jink. Share the intercept between the lead, reach, touch steering, firing and multiplayer host. Projectiles stay ballistic.
+- Tested scripted acceleration, braking, turns, reversals, loss of lock, equipment selection, host controls and a live mounted shot. The legacy outfitting fixture also exposed a missing side-story record dereference, now guarded. Outfitting, frontier stories and the runtime build passed. Checked Tier III in an Android Chrome profile.
+- Local comparison duel at output/fire-control/index.html uses a veteran and disables the automatic turret. Reload to switch tiers.
+
+Target tracking
+- Added an opt-in flight setting with 10° acquisition on a visible selected enemy. Basic and computer tiers I–III hold within 10/20/35/50° and use at most 20/35/50/65% steering. Pilot input takes priority. The controller acts on pitch and yaw before local simulation and multiplayer prediction. It uses the gun lead and any fitted Fire Control prediction, including during unassisted drift.
+- Added a unique Combat Flight Computer utility, equipment graphics and bilingual settings. Arena rewards respect the preference and upgrade the installed computer in place. The multiplayer shop carries all three tiers.
+- Verified drift and control limits, cover, save preferences, fittings, Arena rewards and the packaged runtime. Played the local duel through desktop Chrome, Pixel Chrome and iPhone WebKit profiles. The local comparison at output/tracking/index.html preselects a veteran and disables the automatic turret. Reload to switch setups.
+
+Port interiors
+- All 89 market destinations now use live 3D rooms. Added 11 stations and seven planetary ports. The 66 standard bases share 12 architectural families with variations in docking bays, public rooms, shops and ship displays. The five Helios Verge locations remain accessible in the same viewer.
+- Reused the flight hulls and ring data. Batched static ship parts and shared grain and reflection textures between rooms until departure. Added checks for ship clearance, walking routes, seated and standing guests, hotspots and disposal.
+- The runtime build and 85 focused tests passed. Checked all 89 ports in an Android Chrome profile and 12 in iPhone WebKit. The review at tools/playtest/helix-review/index.html?port=shepherd&room=concourse supports touch, landscape and portrait. The offline gallery at output/ports/Port-Review.html contains 356 verified game captures and stays out of the build.
+- Saved the proposed equipment and phone controls for a later pass in [Equipment and two-thumb flight](docs/PHONE_EQUIPMENT_PLAN.md).
+
+Port motion review
+- Checked all 89 ports and 267 room layouts. Sampled 20 player hulls on approach and departure, checked the 18 display ships against the room meshes, and tested traffic wraps at four camera widths. Fixed wing, rail and crane contacts, seating and hand placement, support heights and visible resets. Late traffic now waits for an off-camera entry. The review viewer separates the two interior shots with a fade.
+- The WebKit phone profile lost its flight context at the 15th consecutive destination. On iOS the room and turntable now each reuse one renderer, releasing the room contents and reducing idle canvases to one pixel. All 18 consecutive visits then passed.
+- Passed 98 room and motion tests, 36 render and framing tests, the runtime build, 356 Android Chrome views across 89 ports and 72 iPhone WebKit views across 18 ports. These are browser profiles. The offline gallery is output/ports/Port-Review.html and the silent motion reel is output/audit/port-motion.mp4.
+
+Performance and downloads (0.8.2va)
+- Split the production module graph and held career models and cockpit art until play. The title and multiplayer lobby probes now show no downloads of 3D ship models, cockpit art or collision archives. A first visit claims the page before warming the offline shell. Updates still stage the new release first and reuse unchanged media by digest.
+- The model pack fell from 112.33 MB to 91.28 MB. The build compares geometry, texture bytes and collider data. The sound delivery test checks lossless clip packing. Flight loads the first takes and requests alternates as needed. Muted browser tests covered the room ambience, German speech and all 168 sound effects.
+- On the same Chrome Pixel 7 landscape profile with a shared 9 Mbit/s connection, first flight took 15.39 s, down from 19.77 s. The launch transferred 13.57 MB. Counting transfers that finished after launch gave 15.43 MB in 200 requests, down from 20.24 MB in 766. The second launch took 3.83 s with zero transferred bytes. See output/lean/reference/report.json and output/lean/final9/report.json. The separate SwiftShader run passed the 18 MB budget at 17.55 MB including the first song.
+- At 1.6 Mbit/s both Chrome and WebKit launched, then reopened offline. Checked both Wayfarer and Scrapper in both mobile browser profiles, interrupted and successful updates, a fresh offline multiplayer host worker, two-player reconnects and a mixed 2v2 rematch. These are local Mac browser profiles, not measurements on physical phones.
+- The simulation skips distant hull cells and keeps up to four local route maps. The 4-pilot plus 3-bot host used 0.148 ms per step, down from 0.342 ms. Ten 20-ship battle seeds averaged 2.06 ms per step, down from 2.92 ms. See output/opus-perf/simulation-report.md. The four maps in the memory fixture now use 981,942 bytes of typed buffers. The combat probes covered all 25 Arena levels, NPC routes and the cliff duel.
+- Checked the reflection limit across 21 rooms. Forcing distant freight depots on and off produced no changed pixels in the open, asteroid and debris test views. The Mac Metal probe recorded 16.7 ms at the 90th percentile in all three views.
+- In the wider baseline comparison seven existing failures remain outside the performance work (flight message, Arena reward card, German labels, stock fits, two map checks, bar recording job). The Heimdall escort case also failed intermittently on both builds. Updated the stale warmup material fixture and verified program keys in Chrome and WebKit.

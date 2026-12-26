@@ -45,13 +45,18 @@ function packProfiles(profiles) {
             const bits = new Uint32Array(bytes.buffer, bytes.byteOffset, bytes.length / 4);
             const axes = [];
             for (let axis = 0; axis < stride; axis++) {
+                // Box coordinates cluster along planes. Sort those bit
+                // patterns, but keep vertex dictionaries in traversal order.
                 const dictionary = new Map(), references = [];
-                for (let i = axis; i < bits.length; i += stride) {
+                for (let i = axis; i < bits.length; i += stride)
                     if (!dictionary.has(bits[i])) dictionary.set(bits[i], dictionary.size);
-                    references.push(dictionary.get(bits[i]));
+                const values = Uint32Array.from(dictionary.keys());
+                if (key === 'boxes') {
+                    values.sort();
+                    values.forEach((value,i) => dictionary.set(value,i));
                 }
-                axes.push([append(Buffer.from(Uint32Array.from(dictionary.keys()).buffer)), dictionary.size,
-                    packReferences(references)]);
+                for (let i = axis; i < bits.length; i += stride) references.push(dictionary.get(bits[i]));
+                axes.push([packReferences(values), values.length, packReferences(references)]);
             }
             result[key] = [axes, bits.length / stride];
         }

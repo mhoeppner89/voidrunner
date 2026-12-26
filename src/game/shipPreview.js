@@ -7,8 +7,9 @@ import {SHIP_MOUNT_ANCHORS} from './shipMounts.js';
 import * as THREE from 'three';
 import {t} from './i18n.js';
 import { loadGlb,loadModelAtlas } from './glbLoader.js';
-import { GLB_SHIP_CONFIG } from './render.js';
+import { GLB_SHIP_CONFIG } from './shipModels.js';
 import { FrameBudget } from './frameBudget.js';
+import { DockRendererSlot } from './renderWork.js';
 import { TURRET_LAYOUTS } from './turretLayouts.js';
 import { createTurretModel, paintFrigateTurret } from './turretModels.js';
 import {pixelRenderSize} from './retroDisplay.js';
@@ -22,6 +23,8 @@ export const previewCameraDistance = (radius, fov, aspect) => {
     const horizontalHalf = Math.atan(Math.tan(verticalHalf) * Math.max(aspect, .0001));
     return Math.max(radius, .01) * 1.08 / Math.sin(Math.min(verticalHalf, horizontalHalf));
 };
+
+const previewRenderer = new DockRendererSlot();
 
 // A lightweight turntable renderer for the selected showroom hull. The old
 // card grid created several small WebGL contexts; the broker now keeps one
@@ -39,13 +42,13 @@ export class ShipPreview {
         const touchDevice = this.touchDevice = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
         this.motionQuery=matchMedia('(prefers-reduced-motion: reduce)');
         this.turntable=!this.paintPreview||container.hasAttribute('data-repaint-preview');
-        this.renderer = new THREE.WebGLRenderer({
+        this.renderer = previewRenderer.acquire(() => new THREE.WebGLRenderer({
             antialias: false,
             alpha: true,
             powerPreference: touchDevice ? 'low-power' : 'default',
             depth: false,
             stencil: false,
-        });
+        }));
         this.renderer.outputColorSpace = THREE.SRGBColorSpace;
         this.renderer.toneMapping = THREE.NeutralToneMapping;
         this.renderer.toneMappingExposure = 1.18;
@@ -311,11 +314,8 @@ export class ShipPreview {
         this.pixelTarget.dispose();this.pixelFinish.dispose();this.pixelQuad.geometry.dispose();
         const canvas=this.renderer.domElement;
         canvas.onpointerdown=canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=canvas.onpointermove=null;
-        this.renderer.dispose();
-        // Mobile browsers limit live WebGL contexts. Releasing a discarded
-        // preview immediately protects the long-lived concourse/flight views.
-        this.renderer.forceContextLoss?.();
-        this.renderer.domElement.remove();
+        canvas.remove();
+        previewRenderer.release(this.renderer);
         this.status?.remove();
     }
 }

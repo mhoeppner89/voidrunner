@@ -29,6 +29,31 @@ export const isAppleTouchDevice = (platform = typeof navigator !== 'undefined' ?
         || (platform.platform === 'MacIntel' && Number(platform.maxTouchPoints) > 1);
 };
 
+// WebKit can evict the flight canvas after a long run of port visits,
+// even when each retired canvas calls loseContext. Keep one empty renderer
+// per configuration on iOS. The caller still releases every scene resource.
+export class DockRendererSlot {
+    acquire(create) {
+        const renderer = this.idle;
+        this.idle = null;
+        if (renderer && !renderer.getContext().isContextLost()) return renderer;
+        renderer?.dispose();
+        return create();
+    }
+    release(renderer) {
+        if (isAppleTouchDevice() && !this.idle && !renderer.getContext().isContextLost()) {
+            renderer.setRenderTarget(null);
+            renderer.renderLists.dispose();
+            renderer.setSize(1, 1, false);
+            renderer.domElement.hidden = false;
+            this.idle = renderer;
+            return;
+        }
+        renderer.dispose();
+        renderer.forceContextLoss?.();
+    }
+}
+
 const yieldRenderSetup = () => globalThis.scheduler?.yield?.() ?? new Promise(resolve => setTimeout(resolve, 0));
 
 // Static local transforms need no recomposition. World matrices still update

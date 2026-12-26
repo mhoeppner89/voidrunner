@@ -45,6 +45,24 @@ function mixer(){
  return {rooms,manager,started};
 }
 
+test('launching straight through the initial concourse does not fetch its bed',async()=>{
+ const {rooms,manager,started}=mixer();
+ manager.networkHold=()=>false;
+ rooms.update(LOCATIONS.helix,'concourse');
+ manager.context.currentTime=.1;
+ rooms.update(undefined);
+ assert.equal(rooms.current,undefined);
+ assert.deepEqual(started,[]);
+ rooms.update(LOCATIONS.helix,'concourse');
+ manager.context.currentTime=.4;
+ rooms.update(LOCATIONS.helix,'concourse');
+ await rooms.current.ready;
+ assert.deepEqual(started,['concourse']);
+ rooms.update(LOCATIONS.helix,'bar');
+ await rooms.current.ready;
+ assert.deepEqual(started,['concourse','bar']);
+});
+
 test('late downloads are discarded, and the next room fades out when launching',async()=>{
  const {rooms,started}=mixer();
  let finish;
@@ -90,4 +108,27 @@ test('dialogue suppresses details, motion cues follow visible frames and never r
  assert.deepEqual(started,['bar','chips','glass']);
  scene.motion.matches=true;frame(0);frame(.6);frame(1);
  assert.equal(started.length,3);
+});
+
+test('switching rooms while docked reuses decoded beds and shared detail clips, and undocking releases them',async t=>{
+ const fetch=globalThis.fetch,fetched=[],decoded=[];
+ globalThis.fetch=async url=>{fetched.push(String(url).split('/').pop());return {ok:true,arrayBuffer:async()=>new ArrayBuffer(8)};};
+ t.after(()=>{globalThis.fetch=fetch;});
+ const context={currentTime:0,createGain:()=>({gain:{setTargetAtTime(v){this.value=v;}},connect(){},disconnect(){}}),
+  createBufferSource:()=>({connect(){},start(){},stop(){},playbackRate:{}})};
+ const manager={context,effectsVolume:1,stationMode:true,setEngineTarget(param,value){param.value=value;},
+  bank:{decode:async(_,rate)=>{decoded.push(rate);return {duration:40,sampleRate:rate};}}};
+ const rooms=new RoomAudio(manager);
+ rooms.update(LOCATIONS.helix,'bar');await rooms.current.ready;
+ const firstFetches=fetched.length,firstDecodes=decoded.length;
+ assert.ok(firstFetches>1&&firstDecodes===firstFetches);
+ rooms.update(LOCATIONS.helix,'guild');await rooms.current.ready;
+ const afterGuild=fetched.length;
+ rooms.update(LOCATIONS.helix,'bar');await rooms.current.ready;
+ assert.equal(fetched.length,afterGuild,'returning to the bar reuses the cached bed and detail clips');
+ assert.equal(decoded.length,afterGuild,'returning to the bar skips redundant MP3 decodes');
+ manager.stationMode=false;
+ rooms.leave();
+ assert.equal(rooms.bedCache.size,0);
+ assert.equal(rooms.clipCache.size,0);
 });

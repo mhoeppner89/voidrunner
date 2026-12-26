@@ -91,9 +91,12 @@ class PinkNoise {
 // Seconds the combat score holds after the last hostile leaves range.
 const COMBAT_HOLD_SECONDS = 15;
 // An uncached recording starts after the link has been quiet this long (as
-// for wreck caching), and waits at most MUSIC_NETWORK_WAIT for it.
+// for wreck caching), and waits at most MUSIC_NETWORK_WAIT for it. Speculative
+// combat prefetches wait longer and never force-download over a busy link.
 const MUSIC_QUIET_SECONDS = 5;
+const MUSIC_PREFETCH_QUIET_SECONDS = 15;
 const MUSIC_NETWORK_WAIT = 20;
+let softClipTable;
 
 // Calibrated against the voiced dogfight and Helix scenes in audio:mix.
 const SPEECH_TRIM = .85;
@@ -222,13 +225,14 @@ export class AudioManager {
     // Linear up to half scale, then a tanh knee. Defined over ±2 so hot
     // sums are rounded rather than squared off.
     static softClipCurve() {
+        if (softClipTable) return softClipTable;
         const size = 2049, curve = new Float32Array(size), knee = 0.5;
         for (let i = 0; i < size; i += 1) {
             const x = (i / (size - 1)) * 4 - 2, magnitude = Math.abs(x);
             const y = magnitude <= knee ? magnitude : knee + (1 - knee) * Math.tanh((magnitude - knee) / (1 - knee));
             curve[i] = Math.sign(x) * y;
         }
-        return curve;
+        return softClipTable = curve;
     }
 
     // Decaying noise that darkens as it fades, like air and structure
@@ -252,16 +256,27 @@ export class AudioManager {
         return impulse;
     }
 
+    get samplesReady() {
+        if (!this.bank) return undefined;
+        return this._allSamplesReady ??= Promise.all([this.bank.load('ui'), this.bank.load('flight')]).then(() => undefined);
+    }
+
     loadAudibleBanks() {
-        if (!this.bank) return;
-        if (this.musicVolume > 0.01) void this.bank.load('music');
-        if (this.effectsVolume <= 0) return;
-        const ui = this.bank.load('ui');
-        if (this.stationMode) {
-            void this.bank.load('dock');
-        } else {
-            this.samplesReady ??= ui.then(() => this.bank?.load('flight'));
-        }
+        if (!this.bank || this.effectsVolume <= 0) return;
+        void this.bank.load('ui');
+        if (!this.stationMode) this.prepareFlightAudio();
+    }
+
+    prepareFlightAudio(site) {
+        if (!this.bank || this.effectsVolume <= 0) return;
+        void this.bank.loadEssentialFlight?.();
+        if (site) void this.bank.loadSite?.(site);
+    }
+
+    warmEvent(effect) {
+        if (!this.bank || !this.enabled || this.effectsVolume <= 0.001) return;
+        const event = SOUND_EVENTS[effect];
+        if (event) void this.bank.loadIds?.(event.layers.map(([id]) => id), { firstOnly: true, concurrency: 2 });
     }
 
     setVolumes(music, effects, voices = this.voiceVolume) {
@@ -371,6 +386,8 @@ export class AudioManager {
         // sequencer voices) so session switches never leak a graph.
         setTimeout(() => void context.close().catch(() => {}), 80);
         this.context = undefined;
+        this.pruneTracks();
+        this.trackCache?.clear();
     }
 
     // Per-frame mix state. `flight` is an optional, caller-owned scratch
@@ -400,6 +417,17 @@ export class AudioManager {
         const fighting = this.dangerLevel > 0.2 || now < (this.combatHoldUntil ?? 0);
         // Sneaking past patrols that are not attacking keeps the stealth theme.
         this.currentContext = this.stationMode ? 'station' : this.musicContext === 'stealth' && nearbyEnemies === 0 ? 'stealth' : fighting ? 'combat' : this.musicContext;
+        if (flying && this.bank) {
+            if (this.effectsVolume > 0) {
+                if (fighting && !this.bank.combat) void this.bank.loadCombat?.();
+                if (this.soundSite !== flight?.soundSite) {
+                    this.soundSite = flight?.soundSite;
+                    if (this.soundSite) void this.bank.loadSite?.(this.soundSite);
+                }
+            }
+            if (this.musicVolume > .01 && !this.bank.stingers && !this.networkHold?.() &&
+                (!this.networkQuiet || this.networkQuiet())) void this.bank.loadStingers?.();
+        }
         this.music.update(dt, this.currentContext, this.dangerLevel, flight);
         this.ambience.update(dt, this.currentContext, flight);
         if (flying) this.updateCockpit(dt, afterburner, damage, flight);
@@ -542,54 +570,116 @@ export class AudioManager {
     // starts at once; any other waits until the flight's own downloads are
     // done and the link has been quiet for MUSIC_QUIET_SECONDS (`networkQuiet`,
     // set by the session), for at most MUSIC_NETWORK_WAIT.
-    trackBytes(file, urgent = false) {
-        const cache = (this.trackCache ??= new Map()), needed = (this.trackUrgent ??= new Set());
-        if (urgent) needed.add(file);
-        if (!cache.has(file)) {
-            const url = new URL(`../../assets/audio/${file}`, import.meta.url).href;
-            const cached = Promise.resolve(globalThis.caches?.match(url)).catch(() => undefined);
-            const bytes = cached.then((hit) => hit ?? this.quietLink(file).then(() => fetch(url)))
-                .then((response) => { if (!response.ok) throw new Error(`${response.status}`); return response.arrayBuffer(); });
-            bytes.catch(() => cache.delete(file)).finally(() => needed.delete(file));
-            cache.set(file, bytes);
-            while (cache.size > 2) cache.delete(cache.keys().next().value);
+    hasTrack(file) {
+        return Boolean(this.trackCache?.has(file));
+    }
+    // Cancel queued or streaming score downloads that the director has moved past.
+    pruneTracks() {
+        if (!this.trackPending?.size) return;
+        for (const [file, state] of this.trackPending) {
+            if (this.context && (!this.networkQuiet || !this.music?.wants || this.music.wants(file))) continue;
+            this.trackPending.delete(file);
+            state.controller?.abort();
+            state.wake?.();
         }
-        return cache.get(file);
+    }
+    trackBytes(file, urgent = false, prefetch = false) {
+        const cache = (this.trackCache ??= new Map());
+        const pending = (this.trackPending ??= new Map());
+        if (cache.has(file)) {
+            const bytes = cache.get(file);
+            cache.delete(file);
+            cache.set(file, bytes);
+            return Promise.resolve(bytes);
+        }
+        const previous = pending.get(file);
+        if (previous) {
+            if (urgent) { previous.urgent = true; previous.wake?.(); }
+            return previous.promise;
+        }
+        const url = new URL(`../../assets/audio/${file}`, import.meta.url).href;
+        const state = { urgent, prefetch };
+        pending.set(file, state);
+        const stillWanted = () => {
+            if (pending.get(file) !== state) throw new Error('Music no longer needed');
+        };
+        state.promise = (async () => {
+            let response;
+            // The worker removes superseded media revisions before claiming clients.
+            try { response = await globalThis.caches?.match(url, {ignoreSearch:true}); } catch { /* Storage is optional. */ }
+            stillWanted();
+            if (!response) {
+                await this.quietLink(file, state);
+                stillWanted();
+                state.controller = typeof AbortController === 'function' ? new AbortController() : undefined;
+                state.downloading = true;
+                this.trackDownloads = (this.trackDownloads ?? 0) + 1;
+                response = await fetch(url, { signal: state.controller?.signal });
+            }
+            if (!response.ok) throw new Error(`${response.status}`);
+            const data = await response.arrayBuffer();
+            stillWanted();
+            cache.set(file, data);
+            if (cache.size > 2) cache.delete(cache.keys().next().value);
+            return data;
+        })().finally(() => {
+            if (state.downloading) this.trackDownloads--;
+            // A quick return to the same song may already have a new request.
+            if (pending.get(file) === state) pending.delete(file);
+            for (const other of pending.values()) other.wake?.();
+        });
+        return state.promise;
     }
     // Resolves once the link has been quiet long enough (after
-    // MUSIC_NETWORK_WAIT of flight at most), or as soon as a fight needs the file.
-    quietLink(file) {
-        let began = performance.now(), quietSince = Infinity;
+    // MUSIC_NETWORK_WAIT of flight at most for the active piece), or as soon
+    // as a fight needs the file. Speculative prefetches wait for active track
+    // downloads to finish first and never force-download on a busy link.
+    quietLink(file, state) {
+        let began = performance.now(), quietSince = Infinity, timer;
+        const { prefetch } = state;
         return new Promise((done, fail) => {
             const check = () => {
+                clearTimeout(timer);
+                if (this.trackPending.get(file) !== state) { fail(new Error('Music no longer needed')); return; }
                 const now = performance.now(), quiet = this.networkQuiet;
-                // Startup and launch hold the music without a time limit.
-                if (this.networkHold?.() && !this.trackUrgent.has(file)) { began = now; quietSince = Infinity; setTimeout(check, 250); return; }
-                quietSince = quiet && !quiet() ? Infinity : Math.min(quietSince, now);
                 // Without a session (review pages, the offline mix) nothing waits.
-                if (!quiet) done();
+                if (!quiet) { done(); return; }
                 // A piece that ended while it waited is never fetched.
-                else if (this.music?.wants && !this.music.wants(file)) fail(new Error('Music no longer needed'));
-                else if (this.trackUrgent.has(file) || now - quietSince >= MUSIC_QUIET_SECONDS * 1000 || now - began >= MUSIC_NETWORK_WAIT * 1000) done();
-                else setTimeout(check, 250);
+                if (this.music?.wants && !this.music.wants(file)) { fail(new Error('Music no longer needed')); return; }
+                if (state.urgent) { done(); return; }
+                // Startup, launch and an active score transfer hold background music.
+                if (this.networkHold?.() || (prefetch && (this.trackDownloads ?? 0) > 0)) {
+                    began = now; quietSince = Infinity; timer = setTimeout(check, 250); return;
+                }
+                quietSince = !quiet() ? Infinity : Math.min(quietSince, now);
+                const requiredQuiet = (prefetch ? MUSIC_PREFETCH_QUIET_SECONDS : MUSIC_QUIET_SECONDS) * 1000;
+                if (now - quietSince >= requiredQuiet || (!prefetch && now - began >= MUSIC_NETWORK_WAIT * 1000)) done();
+                else timer = setTimeout(check, 250);
             };
+            state.wake = check;
             check();
-        });
+        }).finally(() => { state.wake = undefined; });
     }
-    // The next fight's recording is a guess: never on Save-Data or 2G.
+    // The next fight's recording is a guess: skip on Save-Data and slow links.
     prefetchTrack(file) {
         const connection = globalThis.navigator?.connection;
-        if (!this.context || connection?.saveData || /(^|-)2g$/.test(connection?.effectiveType ?? '')) return;
-        this.trackBytes(file).catch(() => {});
+        if (!this.context || connection?.saveData || /(^|-)(2g|3g)$/.test(connection?.effectiveType ?? '') ||
+            (connection?.downlink > 0 && connection.downlink < 2)) return;
+        this.trackBytes(file, false, true).catch(() => {});
     }
     // A fight's recording is needed now; calm and docked music can wait.
     loadTrack(file, urgent = false) {
         if (!this.context) return undefined;
-        return this.trackBytes(file, urgent).then((bytes) => this.bank.decode(bytes.slice(0)));
+        return this.trackBytes(file, urgent).then((bytes) => {
+            if (!this.context || (this.networkQuiet && this.music?.wants && !this.music.wants(file))) return undefined;
+            return this.bank.decode(bytes.slice(0));
+        });
     }
     // Music-side accent for story beats ('threat', 'kill', 'death').
     stinger(name) {
-        if (this.context && this.enabled) this.music?.stinger(name);
+        if (!this.context || !this.enabled) return;
+        if (this.musicVolume > 0.01) void this.bank?.loadStingers?.();
+        this.music?.stinger(name);
     }
 
     playCockpit(effect, intensity = 1, pan = 0) {
@@ -691,7 +781,10 @@ export class AudioManager {
                 if (options.chance && Math.random() > options.chance) continue;
             }
             const buffer = this.bank.buffer(id);
-            if (!buffer) continue;
+            if (!buffer) {
+                void this.bank.loadIds?.([id], { firstOnly: true, concurrency: 2 });
+                continue;
+            }
             const source = context.createBufferSource();
             source.buffer = buffer;
             const playbackRate = rate * (options?.rate ?? 1) * (options?.vary ? 1 + (Math.random() * 2 - 1) * options.vary : 1);
@@ -739,7 +832,10 @@ export class AudioManager {
         let voice = this.work.get(id);
         if (!voice) {
             const buffer = this.bank.buffer(id);
-            if (!buffer) return;
+            if (!buffer) {
+                void this.bank.loadIds?.([id], { firstOnly: true });
+                return;
+            }
             const context = this.context, source = context.createBufferSource(), gain = context.createGain(), panner = context.createStereoPanner();
             source.buffer = buffer; source.loop = true;
             // Stay within the steady working part of the recordings.

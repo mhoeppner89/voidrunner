@@ -1,6 +1,6 @@
 # Wild Wild Space
 
-A browser spaceflight game with career missions, equipment loot, Arena Run and spectator battles. The current release is **0.8.2uz**.
+A browser spaceflight game with career missions, equipment loot, Arena Run and spectator battles. The current release is **0.8.2va**.
 
 Select **Check for updates** beside the version number on the main menu. When the download finishes, choose **Restart** to load the new build. Saved careers and settings stay on the device.
 
@@ -304,6 +304,10 @@ Shardbelt now resembles a fractured parent asteroid: ten large rock sections, co
 ## Verify changes
 
 The build and model-delivery tests use Python 3.10 or later and Pillow with WebP support. Install the pinned encoder with `python3 -m pip install -r tools/assets/requirements.txt` in your Python environment. The build packs the approved hulls and wrecks into `dist` and verifies their geometry, pixels and compressed contents.
+
+For download measurements, run `npm run build` and then `FULL_REPORT=1 npm run test:downloads`. This measures a new career through launch on a shared 9 Mbit/s connection, counts transfers that finish after launch and repeats the visit with the service worker installed. Use `MBIT=1.6` for the slower connection. Run `OFFLINE_REPLAY=1 npm run test:downloads` to clear the browser's HTTP cache and repeat the flight offline. The request lists and report are in `output/optimize/budget`.
+
+The production build groups code by when the game needs it, reuses identical model parts and textures, and verifies that the collision coordinates survive packing exactly. The sound delivery test compares each packed effect with its original recording. Updates keep unchanged large assets for offline play. Open a new location or mode online once to download its assets.
 
 ```sh
 npm test

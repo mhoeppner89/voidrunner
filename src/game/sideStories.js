@@ -232,7 +232,7 @@ export function restoreSideStories(raw,now,system){
     for(const kind of Object.values(evidenceJobs)){
         const item=raw?.[kind];
         if(['saved','lost'].includes(item))state[kind]=item;
-        else if(item?.system===system && item.until>now && item.until<=now+145 &&
+        else if(item && item.system===system && item.until>now && item.until<=now+145 &&
             Array.isArray(item.point)&&item.point.length===3&&item.point.every(Number.isFinite))
             state[kind]={system,point:[...item.point],until:item.until};
         else if(item)state[kind]='lost';

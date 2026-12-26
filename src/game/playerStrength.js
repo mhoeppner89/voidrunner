@@ -27,7 +27,7 @@ const READINESS_BASE = {
     'ion-blaster': 6500, mortar: 10000, 'seeker-launcher': 1800, 'swarm-launcher': 4000,
     'shield-seeker-launcher': 3200, 'shield-swarm-launcher': 4500, 'torpedo-launcher': 9800,
     'engine-mk2': 8400, 'thrusters-mk2': 7200, 'shield-mk2': 8000, 'armor-mk2': 6500,
-    'radar-mk2': 5400, 'cargo-pods': 4800, 'fire-control': 5600, countermeasures: 6000,
+    'radar-mk2': 5400, 'cargo-pods': 4800, 'flight-computer': 5600, 'fire-control': 5600, countermeasures: 6000,
     'loot-collector': 4000, 'salvage-mk2': 8100,
 };
 function readinessPrice(item, record) {

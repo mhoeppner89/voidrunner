@@ -1,5 +1,5 @@
 import {shipModel} from './shipInstances.js';
-import {equipmentBaseId} from './equipmentCatalog.js';
+import {equipmentBaseId, TRACKING_LIMITS} from './equipmentCatalog.js';
 import { PLAYER_RADAR_RANGE } from './combatTravel.js';
 import { EQUIPMENT, SHIPS } from './data.js';
 import { quoteDroneService } from './droneService.js';
@@ -42,7 +42,14 @@ export const getEffectiveShipStats = (player) => {
     const missileCapacity = missileCapacityForPlayer(player);
     const salvageRate = has('salvage-mk2') ? effect('salvage-mk2', 'salvageRate', 1.7) : 1;
     const salvageRange = has('salvage-mk2') ? effect('salvage-mk2', 'salvageRange', 170) : 100;
+    // A single computer supplies both convergence and the motion model.
+    let computer;
+    for (const id of installed) {
+        const item = OUTFIT_ITEMS[id];
+        if ((item?.effects?.assistMultiplier ?? 1) > (computer?.effects.assistMultiplier ?? 1)) computer = item;
+    }
     const selectedEffects=installed.map(id=>OUTFIT_ITEMS[id]?.effects??{});
+    const tracker = selectedEffects.find(e=>e.trackingCone) ?? TRACKING_LIMITS[0];
     const product=key=>stackedMultiplier(selectedEffects.flatMap(e=>e[key]==null?[]:[e[key]]));
     const capacity=key=>stackedBonus(selectedEffects.map(e=>e[key]??0));
     const equipmentMass=installed.reduce((n,id)=>n+(OUTFIT_ITEMS[id]?.mass??0),0);
@@ -92,7 +99,10 @@ export const getEffectiveShipStats = (player) => {
         miningRange: 100,
         salvageRate,
         salvageRange,
-        assistMultiplier: selectedEffects.reduce((best,e)=>Math.max(best,e.assistMultiplier??1),1),
+        assistMultiplier: computer?.effects.assistMultiplier ?? 1,
+        trackingCone: tracker.trackingCone,
+        trackingAuthority: tracker.trackingAuthority,
+        fireControlTier: computer ? (computer.tier ?? 1) : 0,
         decoyChance: selectedEffects.reduce((best,e)=>Math.max(best,e.decoyChance??0),0),
         lootRange: selectedEffects.reduce((range,e)=>Math.max(range,e.lootRange??0),0),
     };

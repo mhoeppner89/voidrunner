@@ -1,42 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {Box3,Matrix4,PerspectiveCamera,Scene,Triangle,Vector3} from 'three';
+import {Matrix4,PerspectiveCamera,Scene,Vector3} from 'three';
 import {Look} from '../../src/game/opusHelixKit.js';
 import {buildPort} from '../../src/game/opusHelixPort.js';
 import {buildMarket} from '../../src/game/opusHelixMarket.js';
+import {barRoster} from '../../src/game/barCustomers.js';
 import {buildBar} from '../../src/game/opusHelixBar.js';
 import {portPeople,marketPeople,porterTrip,samplePerson,legPose,tugX,TUG_Z} from '../../src/game/helixMotion.js';
-
-// Check the actual merged room triangles, including thin guard rails that
-// don't contribute to the lighting volume. Bucket them by square metre.
-function clearance(geometry){
-    const tri=new Triangle(),bounds=new Box3(),grid=new Map();
-    const positions=geometry.attributes.position,indices=geometry.index.array;
-    function read(i){
-        tri.setFromAttributeAndIndices(positions,indices[i],indices[i+1],indices[i+2]);
-    }
-    for(let i=0;i<indices.length;i+=3){
-        read(i);
-        bounds.setFromPoints([tri.a,tri.b,tri.c]);
-        if(bounds.min.y>27||bounds.max.y<.04)continue;
-        for(let z=Math.floor(bounds.min.z);z<=bounds.max.z;z++)
-            for(let x=Math.floor(bounds.min.x);x<=bounds.max.x;x++){
-                const key=x+z*1000;
-                if(!grid.has(key))grid.set(key,[]);
-                grid.get(key).push(i);
-            }
-    }
-    return (x,y,z,rx,height,rz,label)=>{
-        bounds.min.set(x-rx,y,z-rz);
-        bounds.max.set(x+rx,y+height,z+rz);
-        for(let a=Math.floor(x-rx);a<=x+rx;a++)
-            for(let b=Math.floor(z-rz);b<=z+rz;b++)
-                for(const i of grid.get(a+b*1000)??[]){
-                    read(i);
-                    if(bounds.intersectsTriangle(tri))assert.fail(`${label} intersects scenery at ${x},${y},${z}`);
-                }
-    };
-}
+import {clearance} from '../helpers/room-clearance.mjs';
 
 for(const [name,build,people] of [
     ['concourse',buildPort,portPeople()],['market',buildMarket,marketPeople()],['bar',buildBar,[porterTrip]]
@@ -120,15 +91,17 @@ test('Helix boots stay planted during the support phase',()=>{
     assert.ok(lift>.1);
 });
 
-test('Helix bar hands stay on the furniture and the glass reaches Rin’s lips',()=>{
+// Exercise both dealers, both opponents and all four third-seat rigs.
+for(const visit of [0,3,7,9])test('Helix card grips, palms and Rin’s glass on visit '+visit,()=>{
     const scene=new Scene(),look=new Look();
-    const room=buildBar({scene,camera:new PerspectiveCamera(),look,people:['mara-vek','rin-vek','crew']});
+    const people=['mara-vek','rin-vek'];
+    const room=buildBar({scene,camera:new PerspectiveCamera(),look,people,seats:barRoster('helix',people,visit,2)});
     const head=scene.getObjectByName('rin-vek-head'),cup=scene.getObjectByName('rin-glass');
     const lip=new Vector3(),rim=new Vector3(),v=new Vector3();
     const actors=scene.children.filter(o=>o.name==='helix-actor');
     const patrons=actors.filter(o=>o.position.y===-.4);
     assert.equal(patrons.length,3);
-    const hands=patrons.map(o=>o.getObjectByName(o.getObjectByName('docker-head')?'right-hand':'left-hand'));
+    const hands=patrons.map(o=>o.getObjectByName(o.getObjectByName('held-cards').parent.name==='left-hand'?'right-hand':'left-hand'));
     const rin=actors.find(o=>o.getObjectByName('rin-vek-head'));
     const support=rin.getObjectByName('left-hand');
     const sleeve=rin.getObjectByName('right-sleeve').geometry.attributes.position;
@@ -189,7 +162,7 @@ test('Helix shoppers tap the glass and clear both angled screens',()=>{
     const panels=[
         new Matrix4().makeRotationY(.46).setPosition(-5.95,0,-1.6)
             .multiply(new Matrix4().makeRotationX(-.56).setPosition(.72,1.28,.29)),
-        new Matrix4().makeRotationY(-.65).setPosition(4.35,1.12,.72)
+        new Matrix4().makeRotationY(-.65).setPosition(2.29,1.12,3.55)
             .multiply(new Matrix4().makeRotationX(-.8))
     ];
     const point=new Vector3(),transform=new Matrix4();

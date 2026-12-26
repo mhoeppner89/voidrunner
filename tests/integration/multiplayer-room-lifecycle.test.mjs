@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { startWithConfirmedLoadouts } from '../helpers/multiplayer.mjs';
 import test from 'node:test';
 import { createMultiplayerMatch } from '../../src/game/multiplayer/matchRules.js';
+import { MatchFlight } from '../../src/game/multiplayer/matchFlight.js';
 import { MatchHost } from '../../src/game/multiplayer/matchHost.js';
 import { Multiplayer, PROTOCOL } from '../../src/game/multiplayer/multiplayer.js';
 
@@ -9,7 +10,7 @@ function host(ids) {
     const match = createMultiplayerMatch({ hostId: 'host' });
     for (const id of ids) assert.ok(match.addPlayer(id, id).ok);
     const room = Object.assign(Object.create(Multiplayer.prototype), {
-        host: true, localId: 'host', match, screen: 'lobby', state: match.snapshot(),
+        Flight: MatchFlight, host: true, localId: 'host', match, screen: 'lobby', state: match.snapshot(),
         link: { peerIds: [...ids], send() {}, broadcast() {} },
         render() {}, view: { panel: { classList: { contains: () => true } } },
     });
@@ -210,4 +211,28 @@ test('pasted room links survive a reconnect and partial numeric codes stay local
     room.joinCode = room.rejoinRoom;
     await room.joinRoom();
     assert.deepEqual(joined, [token, token]);
+});
+
+test('cold reconnect ignores duplicate snapshots and a late flight import after the round ends', async () => {
+    const room = host(['a']);
+    startWithConfirmedLoadouts(room.match);
+    const state = room.match.snapshot();
+    room.Flight = undefined;
+    let finish, starts = 0, imports = 0;
+    room.loadFlightClass = () => new Promise(resolve => {
+        imports++;
+        finish = () => { room.Flight = MatchFlight; resolve(); };
+    });
+    room.startFlight = () => { starts++; };
+    room.applyState(state);
+    room.applyState(room.match.snapshot());
+    assert.equal(room.screen, 'preparing');
+    assert.equal(imports, 1);
+    room.match.finish('players-left');
+    room.applyState(room.match.snapshot());
+    finish();
+    await Promise.resolve();
+    assert.equal(starts, 0);
+    assert.equal(room.flight, undefined);
+    assert.equal(room.screen, 'ended');
 });

@@ -124,6 +124,7 @@ import { hashString, hashUnsignedDecimal, mulberrySample, clamp, damp, formatCre
 import { EntityStore } from './entityStore.js';
 import {spawnCover,advanceCover,retireWreck,bumpCover,queueCapitalSections,advanceCapitalSections,WRECK_IMPACT} from './wreckCover.js';
 import { NPC_FIGHTER_SCALE, SpaceRenderer, npcShipScaleForVariant } from './render.js';
+import { gunIntercept, observeFireControl } from './fireControl.js';
 import { PrecisionAim } from './precisionAim.js';
 import { aimAssistMode, saveGame } from './save.js';
 import { beginSortie, finishSortie, markSortieDocked, recordSortieCredit, recordSortieEncounter, recordSortieUpgrade } from './careerMetrics.js';
@@ -1429,6 +1430,7 @@ export class GameSession extends FieldCollision {
         const pirateVariant = match ? undefined : shipVariantForRole('pirate');
         const renderer = new SpaceRenderer(this.ui.viewport, this.save.world.seed, this.asteroids, this.graveyard, this.wreckNodes, this.save.settings.quality, this.save.player.systemId, this.regionalFields, match ? [] : [initialVariant, pirateVariant], true);
         renderer.canPickLocation = id => locationTargetable(LOCATIONS[id], this.save);
+        renderer.arenaFlight = Boolean(this.arena);
         renderer.preparingArenaRun = Boolean(this.arena?.run || match);
         renderer.firstCombatVariant = pirateVariant;
         yield* renderer.scenePreparation;
@@ -1505,6 +1507,10 @@ export class GameSession extends FieldCollision {
     async prepareFlightScene() {
         if (!this.renderer)
             return;
+        if (this.arena || !this.save.player.dockedAt) {
+            this.audio?.prepareFlightAudio?.(this.arenaStage?.siteId ?? this.arena?.site ?? this.activeInstanceId);
+            this.voice?.prepareRadio?.();
+        }
         const departures=this.departureTrafficHulls?.(LOCATIONS[this.save.player.dockedAt])??[];
         const forecast = departures.map(npcFlightVariant);
         if(!this.arena)for(const pilot of this.save.wing?.pilots??[]){
@@ -3302,6 +3308,7 @@ export class GameSession extends FieldCollision {
         else flight.lastThreat = undefined;
         flight.systemId = this.save.player.systemId;
         flight.regionId = musicRegion;
+        flight.soundSite = this.arenaStage?.siteId ?? this.arena?.site ?? this.activeInstanceId ?? musicRegion;
         updateMissileWarning(flight, flying ? this.projectiles : null, this.projStore, this.save.player, flying ? this.audio?.outputLatency?.() ?? 0 : 0);
         // A destroyed ship hears no warning: the explosion owns the moment.
         if (this.save.player.hull <= 0 || this.deathTimer > 0) { flight.missileThreat = 0; flight.missileBreak = false; }
@@ -3473,7 +3480,7 @@ export class GameSession extends FieldCollision {
     updateSimulation(dt, actions) {
         if (this.sectionJobs?.length) advanceCapitalSections(this);
         // The combat roadmap builds in slices, also during an Arena countdown.
-        if (this.fieldRoadmap && !this.fieldRoadmap.ready) {
+        if (this.fieldRoadmap) {
             // Staging finishes on a fixed tick. During combat a slower device
             // can yield before completing its sixteen batches.
             const staging=this.arena?.run && this.save.arenaRun.countdown>0;
@@ -3645,6 +3652,7 @@ export class GameSession extends FieldCollision {
         // Ship-to-ship contacts resolve last, once every hull has settled its
         // position for the frame against the environment.
         this.resolveShipContacts();
+        this.updateFireControl();
         this.updatePlayerWeapons(dt, actions);
         if(this.tutorialFleet)advanceSurveyFleet(this);
         this.updatePdcDrones(dt);
@@ -5240,10 +5248,21 @@ export class GameSession extends FieldCollision {
             .addScaledVector(up, Math.sin(angle) * radius)
             .normalize();
     }
+    updateFireControl() {
+        const p = this.save.player;
+        const tier = p.currentTargetId && p.mode === 'combat' ? this.playerStats().fireControlTier : 0;
+        let target;
+        if (tier) {
+            for (const ship of this.ships) {
+                if (ship.id === p.currentTargetId) { target = ship; break; }
+            }
+        }
+        observeFireControl(this, target, tier, this.save.world.time);
+    }
     firePlayerGuns() {
         return this.fireMountedPlayerGuns();
     }
-    weaponAimDirection(position, velocity, weapon, target, baseDirection, out, muzzle = position, lockedShip) {
+    weaponAimDirection(position, velocity, weapon, target, baseDirection, out, muzzle = position, lockedShip, relativeMotion) {
         out.copy(baseDirection);
         const assist = this.playerStats().assistMultiplier ?? 1;
         if ((aimAssistMode(this.save.settings.aimAssist) === 'off' && assist <= 1) || target?.kind !== 'ship')
@@ -5261,8 +5280,11 @@ export class GameSession extends FieldCollision {
             return out;
         }
         const predicted=this.tmpP0;
-        const time=relativeIntercept(position,aimPoint,velocity,ship.velocity,weapon.speed,predicted);
+        const time=gunIntercept(this.fireControlTrack,ship,position,aimPoint,velocity,weapon.speed,predicted);
         if(!Number.isFinite(time)||time>weapon.life)return out;
+        // The gold sight checks a shot in the target frame. Use the same
+        // predicted displacement as the gun, averaged over the flight time.
+        if(relativeMotion && time>0)relativeMotion.subVectors(r,predicted).multiplyScalar(1/time);
         const length=predicted.length();predicted.normalize();
         const correction = projectileConvergence(out.angleTo(predicted), weaponAssistCone(weapon)*assist,
             assist, this.precisionAim?.projectileTarget === ship.id);
@@ -15880,6 +15902,8 @@ export class GameSession extends FieldCollision {
         if (tutorialBlock) { this.ui.showLaunchBlocked(t(tutorialBlock)); return false; }
         this.launchPreparing = true;
         try {
+            this.audio?.prepareFlightAudio?.();
+            this.voice?.prepareRadio?.();
             if (!this.flightPrepared && !await this.prepareDockedFlightRuntime({ showLoading: false })) {
                 return false;
             }
@@ -16972,7 +16996,7 @@ export class GameSession extends FieldCollision {
             this.input.configureTilt({ [key]: this.save.settings[key] });
         }
         else if (key === 'aimAssist') this.save.settings.aimAssist = aimAssistMode(value);
-        else if (key === 'flightAssist' || key === 'vibration' || key === 'reducedDamageEffects' || key === 'easyMode' || key === 'fullscreenOnStart') {
+        else if (key === 'flightAssist' || key === 'targetTracking' || key === 'vibration' || key === 'reducedDamageEffects' || key === 'easyMode' || key === 'fullscreenOnStart') {
             this.save.settings[key] = Boolean(value);
             if (key === 'vibration') {
                 this.input.configureGamepad(this.save.settings);
@@ -17081,7 +17105,8 @@ export class GameSession extends FieldCollision {
             if(gun.kind!=='beam')counter+=pellets;
             if(gun.kind==='beam'||gun.speed!==speed)continue;
             const muzzle=this.mountedGunAnchor(p,i,orientation,position,this.tmpP5);
-            const aim=this.weaponAimDirection(position,p.velocity,gun,aimTarget,nose,this.tmpP6,muzzle,ship);
+            const relativeMotion=this.tmpH.fromArray(p.velocity).sub(this.tmpG.fromArray(ship.velocity));
+            const aim=this.weaponAimDirection(position,p.velocity,gun,aimTarget,nose,this.tmpP6,muzzle,ship,relativeMotion);
             const scatter=gun.kind==='ripper'||gun.kind==='pdc';
             const rng=scatter?this.mountedScatterRandom(firstShot,mount.id):null;
             // In the target's translating frame, the hull is stationary and
@@ -17091,8 +17116,7 @@ export class GameSession extends FieldCollision {
                     this.tmpE.copy(UP).applyQuaternion(orientation),gun.spreadRad??0,rng,this.tmpP0):aim;
                 const start=this.tmpF.copy(muzzle);
                 if(scatter)start.addScaledVector(dir,.35);
-                const end=this.tmpG.copy(dir).multiplyScalar(gun.speed).add(this.tmpH.fromArray(p.velocity))
-                    .sub(this.tmpH.fromArray(ship.velocity)).multiplyScalar(gun.life).add(start);
+                const end=this.tmpG.copy(dir).multiplyScalar(gun.speed).add(relativeMotion).multiplyScalar(gun.life).add(start);
                 if(segmentShipHullHit(start,end,ship,.12)!==undefined)return true;
             }
         }
@@ -17115,6 +17139,33 @@ export class GameSession extends FieldCollision {
                 weapon.speed===gun.speed && weapon.life>gun.life)) gun = weapon;
         }
         return gun ?? (includeBeam ? beam : undefined);
+    }
+    // Reach is independent of aim, energy and cooldown. Use the same relative
+    // motion as the lead diamond, including the firing ship's inherited speed.
+    gunRangeState(point, unit, distance) {
+        const p=this.save.player;
+        if(p.mode!=='combat'||unit.hull<=0||unit.surrendered||unit.derelict||this.combatSightBlocked())return;
+        const fit=p.outfitting?.loadouts?.[p.shipId],mounts=HULL_HARDPOINTS[p.shipId]?.guns;
+        if(!fit?.guns||!mounts)return;
+        const group=this.activeFireGroup(),v=unit.velocity;
+        const x=point[0]-p.position[0],y=point[1]-p.position[1],z=point[2]-p.position[2];
+        const vx=(v?.[0]??0)-p.velocity[0],vy=(v?.[1]??0)-p.velocity[1],vz=(v?.[2]??0)-p.velocity[2];
+        let reachable=false,short=false,lastSpeed,time;
+        for(let i=0;i<mounts.length;i++){
+            if(group!=='ALL'&&(fit.fireGroups?.assignments?.[mounts[i].id]??'A')!==group)continue;
+            const gun=weaponForOutfit(fit.guns[i]);
+            if(!gun)continue;
+            if(gun.kind!=='beam'&&gun.speed!==lastSpeed){
+                lastSpeed=gun.speed;
+                time=this.fireControlTrack?.target===unit
+                    ? gunIntercept(this.fireControlTrack,unit,this.tmpP1.fromArray(p.position),point,p.velocity,lastSpeed,this.tmpP0)
+                    : interceptTime(x,y,z,vx,vy,vz,lastSpeed);
+            }
+            if(gun.kind==='beam'?distance<=weaponRange(gun):time<=gun.life)reachable=true;
+            else short=true;
+            if(reachable&&short)return 'partial';
+        }
+        return reachable?'full':undefined;
     }
     leadSolution() {
         const p = this.save.player;
@@ -17146,7 +17197,7 @@ export class GameSession extends FieldCollision {
         }
         const range = weaponRange(gun), distance = point.distanceTo(origin);
         if (distance > 1.5 * range || !this.visibleLeadPoint(this.renderer.projectToScreen(point, this.leadTargetScreen))) return;
-        const time = relativeIntercept(origin, point.toArray(this.leadTuple), p.velocity, ship.velocity, gun.speed, point);
+        const time = gunIntercept(this.fireControlTrack, ship, origin, point.toArray(this.leadTuple), p.velocity, gun.speed, point);
         if (!Number.isFinite(time)) return;
         const screen = this.renderer.projectToScreen(point.add(origin), this.leadScreen);
         if (!this.visibleLeadPoint(screen)) return;
@@ -17343,6 +17394,7 @@ export class GameSession extends FieldCollision {
                 const identified = Boolean(ship.identifiedByPlayer || ship.scanned || missionShip(this,ship));
                 hudTarget = {
                     kind: 'ship',
+                    gunRange: onScreen ? this.gunRangeState(target.position,ship,distance) : undefined,
                     name: identified ? ship.name : t('UNRESOLVED CONTACT'),
                     capitalClass: ship.capitalClass,
                     capitalSubtarget: !!ship.capitalMountHull,
@@ -17399,6 +17451,7 @@ export class GameSession extends FieldCollision {
             else if (target.kind === 'drone') {
                 const unit = this.npcDroneUnits[target.id], owner = this.ships.find(ship => ship.id === unit.ownerId);
                 hudTarget = {kind:'drone', name:target.name, subtitle:owner?.name, hostile:owner?.hostile,
+                    gunRange:onScreen ? this.gunRangeState(target.position,unit,distance) : undefined,
                     relation:owner && this.shipRelation(owner), hull:unit.hull, maxHull:DRONE_TYPES.repair.maxHull,
                     readout:lockJammed(this,this.save.player,unit)?t('JAMMED'):owner?.name, distance, ...screen};
             }
