@@ -25,6 +25,19 @@ import {EQUIPMENT_NAMING} from './equipmentNaming.js';
 // Player address is informal "du" throughout, matching the frontier voice of
 // the English lines. Values are plain text — never HTML.
 export const DE_CATALOG = {
+    'Classic': 'Klassisch',
+    'Deathmatch': 'Deathmatch',
+    'Brawler': 'Nahkämpfer',
+    'Light pulse': 'Leichter Puls',
+    'Pick a role': 'Rolle wählen',
+    'Marksman': 'Scharfschütze',
+    'Fast passes': 'Schnelle Vorstöße',
+    'Get in close': 'Geh auf Tuchfühlung',
+    'Keep your distance': 'Bleib auf Distanz',
+    'Pick a Tier II role to ready up.': 'Wähle deine Rolle auf Stufe II, um dich bereit zu melden.',
+    '{points} points per kill · Same ship back in {seconds} s': '{points} Punkte pro Abschuss · Neustart im selben Schiff nach {seconds} s',
+    'RELAUNCH IN {seconds} S': 'NEUSTART IN {seconds} S',
+    'RELAUNCHING': 'NEUSTART',
     'Signature':'Signatur',
     'Your ship':'Dein Schiff',
     'Formation':'Formation',

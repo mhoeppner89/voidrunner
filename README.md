@@ -1,6 +1,6 @@
 # Wild Wild Space
 
-A browser spaceflight game with career missions, equipment loot, Arena Run and spectator battles. The current release is **0.8.2vc**.
+A browser spaceflight game with career missions, equipment loot, Arena Run and spectator battles. The current release is **0.8.2vd**.
 
 Select **Check for updates** beside the version number on the main menu. When the download finishes, choose **Restart** to load the new build. Saved careers and settings stay on the device.
 
@@ -228,6 +228,8 @@ The raid report lists cargo, its value, the ship and any fitted upgrades you kep
 
 ### Multiplayer
 
+**Deathmatch and Team deathmatch.** Choose **Host room** or **Play vs bots**, then select a mode above the roster. Tap a Tier II ship to ready up. Pick Mercury for fast passes with pulse lasers, Morrigan for close-range scattergun fire or Tyr for long-range rail shots. Every pilot gets fire control and four seeker missiles. Each kill earns 100 points. After three seconds you return with the same kit and fresh ammo. Deathmatch takes two to four pilots. Team deathmatch is 2v2 with friendly fire off. The host can fill open seats with bots.
+
 **Nearby rooms in a browser.** With the local helper or a configured Pages build, open **Multiplayer** on every device. On the Mac, enter a pilot name, leave **List my room nearby** on and choose **Host room**. Keep the host tab visible. On each phone, tap the host’s room. Choose **Approve** or **Decline** on the Mac. The host can turn listing off before creating a room and share its four-digit code, link or QR instead. Enter a code under **Join**. The host still approves each guest.
 
 On [GitHub Pages](https://mhoeppner89.github.io/voidrunner/), discovery compares the public IPv4 address or IPv6 /64 seen by the room service. A shared connection can show people outside your Wi-Fi. A VPN, mixed IPv4 and IPv6, or a privacy relay can hide friends. Approve only pilots you expect. Use the four-digit code when a room is missing. The Pages service requires [one-time setup](tools/multiplayer/rooms/README.md). If no directory is configured, use private invitations or the local helper below.
@@ -236,7 +238,7 @@ On [GitHub Pages](https://mhoeppner89.github.io/voidrunner/), discovery compares
 
 Online rooms and internet invitations use Google STUN and exchange network addresses to make a direct WebRTC connection. Some networks block direct play. The Mac runs the match. Each phone loads the game assets independently. The directory handles connection setup and never carries the flight data.
 
-**Local play.** Connect everyone to the same Wi-Fi. Choose **Multiplayer → Host room** and keep the host's game in the foreground during the match. The host taps the arena picture to choose a battleground. Tap the mode to cycle between Free-for-all, Team deathmatch and Black Box. Both team modes offer friendly fire. Deathmatches last five or ten minutes. Tap a bot’s name below the roster to add it, then use its row to change difficulty or team. Hyperdrive is disabled.
+**Local play.** Connect everyone to the same Wi-Fi. Choose **Multiplayer → Host room** and keep the host's game in the foreground during the match. The host taps the arena picture to choose a battleground. Under **Classic**, tap the mode to cycle between Free-for-all, Team deathmatch and Black Box. Both Classic team modes offer friendly fire. Deathmatches last five or ten minutes. Tap a bot’s name below the roster to add it, then use its row to change difficulty or team. Hyperdrive is disabled.
 
 An app host can play with up to three guests in any mix of apps and browsers. Guests with the app use **Multiplayer → Find rooms**. For each browser guest, follow these steps.
 
@@ -248,11 +250,11 @@ The app runs the match. The codes set up a direct WebRTC connection with each br
 
 Choose **Hull paint** in the lobby, during fitting or before a Drift raid. Drag the ship to inspect it, pick a palette and pattern, then choose **Apply paint**. The finish is free and follows you across ships and matches on this device. **Factory finish** restores the original colours. Career paint and credits stay separate. In team matches, red and blue lights mark the ships’ wingtips.
 
-Tap **Ready up** in your row to fly the current ship. Tap it again to withdraw. To pick another Tier 1 ship, swap the first gun or add a utility module, open **Choose loadout**. The screen shows the fit's points per kill. The host can start once everyone confirms. Launches and relaunches use clear positions based on nearby opponents, cover and teammates.
+In **Classic**, tap **Ready up** in your row to fly the current ship. Tap it again to withdraw. To pick another Tier 1 ship, swap the first gun or add a utility module, open **Choose loadout**. The screen shows the fit's points per kill. The host can start once everyone confirms. Launches and relaunches use clear positions based on nearby opponents, cover and teammates.
 
-For a private round, choose **Multiplayer → Play vs bots → Start round** and confirm your loadout. Choose Novice, Veteran, or Ace for each bot. A solo free-for-all needs one opponent. For 2v2, choose **Fill teams with bots**. Brick moves from Hestia to Tyr to Bellona and buys defensive gear. Latch moves from Balor to Freya to Victoria, favoring reactor and weapon upgrades. Wisp moves from Loki to Mercury to Artemis, favoring speed and precision. Bots earn the same death payout, buy gear for their current hull, and save for their next hull. Rematches reset upgrades and keep the bot roster and difficulty.
+For a private Classic round, choose **Multiplayer → Play vs bots → Start round** and confirm your loadout. Choose Novice, Veteran, or Ace for each bot. A solo free-for-all needs one opponent. For 2v2, choose **Fill teams with bots**. Brick moves from Hestia to Tyr to Bellona and buys defensive gear. Latch moves from Balor to Freya to Victoria, favoring reactor and weapon upgrades. Wisp moves from Loki to Mercury to Artemis, favoring speed and precision. Bots earn the same death payout, buy gear for their current hull, and save for their next hull. Rematches reset upgrades and keep the bot roster and difficulty.
 
-Browsers can also host other browsers. On the static site, open **Invite with codes → Create invite code** and use the same exchange. Free-for-all takes two to four pilots. The two team modes require two pilots on each side.
+Browsers can also host other browsers. On the static site, open **Invite with codes → Create invite code** and use the same exchange. Free-for-all takes two to four pilots. Team modes require two pilots on each side.
 
 **Black Box** ends when a team makes three deliveries. Shoot the case, fly close to the loose recorder to scoop it up, then fly through the projected gate in your team's colour. Carrying the recorder disables boost. If the carrier dies, either team can recover it. The cockpit points you to the case, the carrier or your extraction gate.
 

@@ -3101,3 +3101,48 @@
   .match-directory { padding:18px 9px 9px; max-height:145px; }
   .match-directory button { min-height:40px; }
 }
+
+/* Ready with a single tap, including on short landscape screens. */
+.match-formats, .match-roles {
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin-bottom:10px;
+}
+#multiplayer-panel :is(.match-formats,.match-roles) button {
+  min-width:0; border-radius:0; border:1px solid #34516e; box-shadow:none; background:#0d2036;
+  color:#bed1e4; opacity:1; text-transform:none; letter-spacing:normal; padding:6px 4px;
+  min-height:40px; font:600 17px/1.1 var(--ui-text-font);
+}
+.match-formats small { color:#78d5ed; font:400 12px/1 var(--pixel-font); margin-left:3px; }
+#multiplayer-panel .match-formats button[aria-pressed=true] {
+  color:#ffda80; border-color:#c39b54; background:#282938; box-shadow:inset 0 -3px #ffd071;
+}
+#multiplayer-panel .match-roles button {
+  display:grid; align-items:center; grid-template-columns:44% 1fr; text-align:left; gap:4px;
+  background:radial-gradient(ellipse at 18% 55%,#204060,transparent 58%),linear-gradient(155deg,#11273f,#040f21);
+}
+.match-roles .match-ship { grid-column:1; width:100%; height:110px; object-fit:contain; image-rendering:pixelated; }
+.match-roles span { display:grid; grid-column:2; gap:5px; }
+.match-roles b { color:#fff5da; font:400 18px/1.15 var(--pixel-font); }
+.match-roles small { color:#a4b9d1; font-size:14px; }
+.match-roles small:first-child { color:#67e1ec; text-transform:uppercase; letter-spacing:1px; }
+.match-roles em { font:500 16px/1.1 var(--ui-text-font); color:#e4ebfa; }
+#multiplayer-panel .match-roles button[aria-pressed=true] {
+  border-color:#78e6b5; box-shadow:inset 0 -3px #78e6b5; background:radial-gradient(ellipse at 20% 65%,#165965,#072434 80%);
+}
+.match-roles [aria-pressed=true] small:first-child { color:#78e6b5; }
+#multiplayer-panel :is(.match-roles,.match-formats) button:enabled:is(:hover,:focus-visible) { border-color:#ffe1a3; }
+#multiplayer-panel .match-settings:not(:has([data-match-setting=mode])) .match-dial { grid-column:1/-1; }
+@media (max-width:950px), (max-height:540px) {
+  .match-roles,.match-formats { gap:4px; margin-bottom:5px; }
+  #multiplayer-panel .match-formats button { font-size:15px; min-height:36px; }
+  #multiplayer-panel .match-roles button { grid-template-columns:37% 1fr; gap:2px; padding:5px 3px 7px; }
+  .match-roles .match-ship { height:70px; }
+  .match-roles span { gap:3px; }
+  .match-roles b { font-size:14px; }
+  .match-roles small { font-size:12px; }
+  .match-roles em { font-size:14px; }
+}
+@media (max-width:700px) {
+  #multiplayer-panel .match-roles button { grid-template-columns:30% 1fr; }
+  .match-roles b { font-size:12px; }
+  .match-roles em { font-size:12px; }
+}

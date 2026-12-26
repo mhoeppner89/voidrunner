@@ -1,3 +1,4 @@
+import { defaultRole, isFreeForAll, isQuickMode, MATCH_ROLES, QUICK_KILL_POINTS, roleFit } from './matchRoles.js';
 import { validPaint } from './matchPaint.js';
 import { newToken } from './peerSignal.js';
 import { ARENA_SITE_IDS } from '../arenaSites.js';
@@ -10,7 +11,7 @@ import {
 } from './matchShop.js';
 
 export { MULTIPLAYER_DEATH_CREDITS, MULTIPLAYER_STARTER_IDS };
-export const MULTIPLAYER_MODES = Object.freeze(['ffa', 'teams', 'blackbox', 'drift']);
+export const MULTIPLAYER_MODES = Object.freeze(['ffa', 'teams', 'blackbox', 'drift', 'quick-dm', 'quick-tdm']);
 export const MULTIPLAYER_TEAMS = Object.freeze(['red', 'blue']);
 export const MULTIPLAYER_DURATIONS = Object.freeze([5, 10]);
 export const DEFAULT_MULTIPLAYER_SETTINGS = Object.freeze({
@@ -31,12 +32,13 @@ const legalSettings = settings => MULTIPLAYER_MODES.includes(settings.mode)
 function settingsWithPatch(settings, patch) {
     const next = { ...settings };
     for (const key of Object.keys(next)) if (Object.hasOwn(patch, key)) next[key] = patch[key];
+    if (isQuickMode(next.mode)) next.friendlyFire = false;
     return legalSettings(next) ? Object.freeze(next) : null;
 }
 
 function clearPilotRound(pilot) {
-    pilot.shipId = pilot.starterShipId;
-    pilot.outfitting = starterMultiplayerFit(pilot.shipId, pilot.starterGear);
+    pilot.shipId = MATCH_ROLES[pilot.roleId]?.shipId ?? pilot.starterShipId;
+    pilot.outfitting = pilot.roleId ? roleFit(pilot.roleId) : starterMultiplayerFit(pilot.shipId, pilot.starterGear);
     pilot.starterReady = Boolean(pilot.bot);
     pilot.ownedFits = new Map([[pilot.shipId, pilot.outfitting]]);
     pilot.spareEquipment = new Map();
@@ -57,10 +59,16 @@ function clearPilotRound(pilot) {
     pilot.alive = false;
 }
 
+function killValue(pilot) {
+    return pilot.roleId ? QUICK_KILL_POINTS : multiplayerKillPoints(pilot.shipId, pilot.outfitting);
+}
+
 function spawnPilot(pilot) {
+    // The cockpit can cycle fire groups during a life. Restore the preset on relaunch.
+    if (pilot.roleId) pilot.outfitting.loadouts[pilot.shipId].fireGroups.activeGroup = 'ALL';
     const fitting = createPilotFitting(pilot.shipId, pilot.outfitting);
     pilot.life += 1;
-    pilot.pointsByLife[pilot.life] = multiplayerKillPoints(pilot.shipId, pilot.outfitting);
+    pilot.pointsByLife[pilot.life] = killValue(pilot);
     pilot.actor = {
         ...fitting.player, stats: fitting.stats, id: pilot.id, team: pilot.team, life: pilot.life,
         position: [0, 0, 0], velocity: [0, 0, 0], rotation: [0, 0, 0, 1], angularVelocity: [0, 0, 0],
@@ -72,13 +80,14 @@ function spawnPilot(pilot) {
 
 function pilotSnapshot(pilot) {
     const { id, name, slot, team, starterShipId, shipId, credits, score, kills, deaths, connected, alive, life } = pilot;
-    const points = alive ? pilot.pointsByLife[life] : multiplayerKillPoints(shipId, pilot.outfitting);
+    const points = alive ? pilot.pointsByLife[life] : killValue(pilot);
     return {
-        id, name, slot, team, starterShipId, shipId, credits, score, kills, deaths, connected, alive, life,
+        id, name, slot, team, shipId, credits, score, kills, deaths, connected, alive, life,
         paint: pilot.paint ?? 0,
         sortie: pilot.sortie && { outcome:pilot.sortie.outcome, cargo:[...pilot.sortie.cargo] },
         again:pilot.again, assists:pilot.assists, saves:pilot.saves, deliveries:pilot.deliveries, loss:pilot.loss, away:pilot.away,
-        starterGear: { ...pilot.starterGear }, starterReady: pilot.starterReady,
+        ...(pilot.roleId ? { roleId: pilot.roleId, starterShipId: shipId } : { starterShipId, starterGear: { ...pilot.starterGear } }),
+        starterReady: pilot.starterReady,
         ...(pilot.bot ? { bot: { ...pilot.bot } } : {}),
         ...multiplayerScorePreview(points),
     };
@@ -102,6 +111,7 @@ class MultiplayerMatch {
         this.addPlayer(hostId, hostName);
     }
 
+    get quick() { return isQuickMode(this.settings.mode); }
     get drift() { return this.settings.mode === 'drift'; }
 
     // Wardens have ordinary combat actors but no network seat or hangar.
@@ -146,9 +156,10 @@ class MultiplayerMatch {
         const used = new Set(Array.from(this.players.values(), pilot => pilot.slot));
         const slot = slots.find(value => !used.has(value));
         if (slot === undefined) return fail('lobby-full');
-        const team = this.drift ? (this.settings.friendlyFire ? null : 'crew') : this.settings.mode !== 'ffa' ? this.availableTeam() : null;
+        const team = this.drift ? (this.settings.friendlyFire ? null : 'crew') : !isFreeForAll(this.settings.mode) ? this.availableTeam() : null;
         const character = bot && BOT_CHARACTERS[bot.characterId];
         const pilot = { id, name: pilotName(name, slot), slot, team, connected: true, bot,
+            roleId: this.quick ? defaultRole(bot?.characterId) : undefined,
             starterShipId: character?.starterShipId ?? MULTIPLAYER_STARTER_IDS[0],
             starterGear: { guns: null, utility: null, ...character?.starterGear } };
         clearPilotRound(pilot);
@@ -208,7 +219,7 @@ class MultiplayerMatch {
             else if (this.phase === 'playing') {
                 const connected = this.connectedPlayers();
                 const teams = new Set(connected.map(member => member.team));
-                if (connected.length < 2 || (this.settings.mode !== 'ffa' && teams.size < 2))
+                if (connected.length < 2 || (!isFreeForAll(this.settings.mode) && teams.size < 2))
                     this.finish('players-left');
             }
         }
@@ -250,8 +261,14 @@ class MultiplayerMatch {
             }
         }
         if (next.mode !== this.settings.mode) {
-            for (const [index, pilot] of this.connectedPlayers().entries())
-                pilot.team = next.mode !== 'ffa' ? MULTIPLAYER_TEAMS[index % MULTIPLAYER_TEAMS.length] : null;
+            for (const [index, pilot] of this.connectedPlayers().entries()) {
+                pilot.team = isFreeForAll(next.mode) ? null : MULTIPLAYER_TEAMS[index % MULTIPLAYER_TEAMS.length];
+                if (this.quick || isQuickMode(next.mode)) {
+                    // Preserve the classic starter and gear when trying a role.
+                    pilot.roleId = isQuickMode(next.mode) ? pilot.roleId ?? defaultRole(pilot.bot?.characterId) : undefined;
+                    clearPilotRound(pilot);
+                }
+            }
         }
         this.settings = next;
         return pass();
@@ -266,7 +283,19 @@ class MultiplayerMatch {
         return pass();
     }
 
+    selectRole(id, roleId) {
+        if (this.phase !== 'lobby') return fail('lobby-closed');
+        const pilot = this.players.get(id);
+        if (!pilot?.connected || pilot.bot) return fail('unknown-player');
+        if (!this.quick || typeof roleId !== 'string' || !Object.hasOwn(MATCH_ROLES, roleId)) return fail('invalid-starter');
+        pilot.roleId = roleId;
+        clearPilotRound(pilot);
+        pilot.starterReady = true;
+        return pass();
+    }
+
     selectStarter(id, shipId) {
+        if (this.quick) return fail('invalid-starter');
         if (this.phase !== 'lobby') return fail('lobby-closed');
         const pilot = this.players.get(id);
         if (!pilot?.connected) return fail('unknown-player');
@@ -278,6 +307,7 @@ class MultiplayerMatch {
     }
 
     selectStarterGear(id, slot, itemId) {
+        if (this.quick) return fail('invalid-starter-gear');
         if (this.phase !== 'lobby') return fail('lobby-closed');
         const pilot = this.players.get(id);
         if (!pilot?.connected) return fail('unknown-player');
@@ -300,7 +330,7 @@ class MultiplayerMatch {
 
     setTeam(id, team) {
         if (this.phase !== 'lobby') return fail('lobby-closed');
-        if (this.settings.mode === 'ffa') return fail('not-team-mode');
+        if (isFreeForAll(this.settings.mode)) return fail('not-team-mode');
         const pilot = this.players.get(id);
         if (!pilot?.connected) return fail('unknown-player');
         if (team !== null && !MULTIPLAYER_TEAMS.includes(team)) return fail('unknown-team');
@@ -313,7 +343,7 @@ class MultiplayerMatch {
     hasEnoughPilots() {
         const members = this.connectedPlayers();
         if (this.drift) return this.connectedHumans().length>0;
-        if (this.settings.mode === 'ffa') return members.length >= 2;
+        if (isFreeForAll(this.settings.mode)) return members.length >= 2;
         return MULTIPLAYER_TEAMS.every(team => members.filter(pilot => pilot.team === team).length === 2);
     }
 
@@ -351,7 +381,7 @@ class MultiplayerMatch {
     }
 
     teamStandings() {
-        if (this.drift || this.settings.mode === 'ffa') return [];
+        if (this.drift || isFreeForAll(this.settings.mode)) return [];
         return MULTIPLAYER_TEAMS.map(id => {
             const standings = { id, score: 0, kills: 0, deaths: 0 };
             for (const pilot of this.players.values()) {
@@ -375,7 +405,7 @@ class MultiplayerMatch {
         const teams = this.teamStandings().filter(team => pilots.some(pilot => pilot.team === team.id));
         this.result = {
             reason,
-            winnerIds: this.settings.mode === 'ffa' ? scoreLeaders(pilots) : [],
+            winnerIds: isFreeForAll(this.settings.mode) ? scoreLeaders(pilots) : [],
             winnerTeams: scoreLeaders(teams),
         };
         this.phase = 'ended';
@@ -386,7 +416,7 @@ class MultiplayerMatch {
         const source = this.players.get(sourceId);
         const target = this.players.get(targetId);
         return Boolean(source?.connected && target?.connected && target.alive
-            && (this.drift ? !source.team || source.team!==target.team : this.settings.mode === 'ffa' || this.settings.friendlyFire || source.team !== target.team));
+            && (this.drift ? !source.team || source.team!==target.team : isFreeForAll(this.settings.mode) || this.settings.friendlyFire || source.team !== target.team));
     }
 
     recordDeath(victimId, killerId, { victimLife, killerLife, round } = {}) {
@@ -396,7 +426,7 @@ class MultiplayerMatch {
             || (round !== undefined && this.round !== round)) return fail('stale-life');
         const killer = this.players.get(killerId);
         const eligible = killer?.connected && killer.id !== victimId
-            && (this.drift && !killer.team || this.settings.mode === 'ffa' || killer.team !== victim.team);
+            && (this.drift && !killer.team || isFreeForAll(this.settings.mode) || killer.team !== victim.team);
         const sourceLife = killerLife ?? killer?.life;
         const points = eligible && Number.isSafeInteger(sourceLife) ? killer.pointsByLife[sourceLife] ?? 0 : 0;
         if (points) {
@@ -409,17 +439,21 @@ class MultiplayerMatch {
         victim.deaths += 1;
         // Insurance covers combat losses, never a self-inflicted crash.
         if(this.drift && victim.sortie)victim.sortie.outcome='destroyed';
-        if(!this.drift && killer && killer!==victim)victim.credits += MULTIPLAYER_DEATH_CREDITS;
+        if(!this.quick && !this.drift && killer && killer!==victim)victim.credits += MULTIPLAYER_DEATH_CREDITS;
         return pass({ actor, victimId, killerId: points ? killerId : null, points, credits: victim.credits });
     }
 
     canRefit(pilot) {
+        return !this.quick && this.canRespawn(pilot);
+    }
+
+    canRespawn(pilot) {
         return !this.drift && this.phase === 'playing' && pilot?.connected && !pilot.alive;
     }
 
     respawn(id) {
         const pilot = this.players.get(id);
-        if (!this.canRefit(pilot)) return fail('respawn-unavailable');
+        if (!this.canRespawn(pilot)) return fail('respawn-unavailable');
         return pass({ actor: spawnPilot(pilot) });
     }
 

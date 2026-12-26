@@ -7,11 +7,13 @@ import { createMultiplayerServer } from '../../tools/multiplayer/serve.mjs';
 const profile = process.env.VR_PROFILES ?? 'desktop';
 assert.ok(['desktop', 'android', 'iphone'].includes(profile));
 const webkitPhone = profile === 'iphone';
-const teams = process.env.VR_BOT_MODE ? process.env.VR_BOT_MODE === 'teams' : webkitPhone;
+const mode = process.env.VR_BOT_MODE;
+const roles = mode === 'quick-dm' || mode === 'quick-tdm';
+const teams = mode ? mode === 'teams' || mode === 'quick-tdm' : webkitPhone;
 const publicRoom = process.env.VR_BOT_ROOM === 'public';
 const nativeBridge = process.env.VR_BOT_NATIVE === '1';
 const hiddenStartup = process.env.VR_BOT_HIDDEN === '1';
-const output = `output/solo-start-qa/${profile}-${teams ? 'teams' : 'ffa'}${publicRoom ? '-public' : ''}${nativeBridge ? '-native' : ''}${hiddenStartup ? '-hidden' : ''}`;
+const output = `output/solo-start-qa/${profile}-${roles ? mode : teams ? 'teams' : 'ffa'}${publicRoom ? '-public' : ''}${nativeBridge ? '-native' : ''}${hiddenStartup ? '-hidden' : ''}`;
 await mkdir(output, { recursive: true });
 let base = process.env.VR_BASE_URL;
 let server;
@@ -33,9 +35,9 @@ try {
         if (/Session startup failed|Multiplayer (startup failed|host:)/.test(message.text())) errors.push(message.text());
     });
     page.on('pageerror', error => errors.push(error.message));
-    await page.addInitScript(({ publicRoom, nativeBridge, hiddenStartup }) => {
-        localStorage.setItem('voidrunner-lang', 'en');
-        localStorage.setItem('void-privateer-settings-v1', JSON.stringify({ language: 'en', music: 0, effects: 0 }));
+    await page.addInitScript(({ publicRoom, nativeBridge, hiddenStartup, language }) => {
+        localStorage.setItem('voidrunner-lang', language);
+        localStorage.setItem('void-privateer-settings-v1', JSON.stringify({ language, music: 0, effects: 0 }));
         window.setupTraffic = [];
         if (!publicRoom) Object.defineProperty(window, 'RTCPeerConnection', { value: undefined });
         if (nativeBridge) window.VoidrunnerNative = { postMessage: raw => setupTraffic.push(JSON.parse(raw).type) };
@@ -49,7 +51,7 @@ try {
         }
         const Audio = window.AudioContext ?? window.webkitAudioContext;
         if (Audio) Audio.prototype.resume = async function () { await this.suspend(); };
-    }, { publicRoom, nativeBridge, hiddenStartup });
+    }, { publicRoom, nativeBridge, hiddenStartup, language: roles && webkitPhone ? 'de' : 'en' });
     let roomRequests = 0;
     page.on('request', request => { if (new URL(request.url()).pathname === '/multiplayer' && request.postDataJSON()?.action !== 'list') roomRequests++; });
     const action = name => page.locator(`[data-match-action="${name}"]`);
@@ -75,25 +77,46 @@ try {
     await brick.click();
     await brick.and(page.locator('[value="ace"]')).waitFor();
     assert.equal(await brick.getAttribute('value'), 'ace');
+    if (roles) {
+        await action('format').and(page.locator(`[data-match-id="${mode}"]`)).click();
+        await action('role').first().waitFor();
+        assert.equal(await action('role').count(), 3);
+        assert.equal(await action('open-loadout').count(), 0);
+        if (teams) assert.ok(await page.locator('footer [data-match-action="fill-bots"]').isVisible());
+        else assert.ok(await action('start').isDisabled());
+        for (const id of ['interceptor', 'brawler', 'marksman']) {
+            const card = action('role').and(page.locator(`[data-match-id="${id}"]`));
+            await card.click();
+            await card.and(page.locator('[aria-pressed=true]')).waitFor();
+        }
+        assert.ok(await page.locator('.match-roles').evaluate(row => row.scrollWidth <= row.clientWidth));
+        await page.screenshot({ path: `${output}/${profile}-roles.png`, scale: 'css' });
+    }
     if (teams) {
-        await setting('mode').click();
-        assert.ok(await action('start').isDisabled(), '2v2 requires filled teams');
+        if (roles) assert.equal(await action('start').count(), 0);
+        else {
+            await setting('mode').click();
+            assert.ok(await action('start').isDisabled(), '2v2 requires filled teams');
+        }
         await action('fill-bots').click();
+        await setting('bot-team').nth(2).waitFor();
         assert.equal(await setting('bot-team').count(), 3);
     }
     await page.screenshot({ path: `${output}/${profile}-bot-lobby.png` });
     assert.ok(await action('start').isEnabled(), 'a solo pilot can start from the lobby');
     await action('start').click();
-    await screen('loadout').waitFor();
-    await action('loadout-equipment').click();
-    assert.match(await action('confirm-loadout').innerText(), /launch round/i);
-    if (hiddenStartup) await page.evaluate(() => {
-        document.querySelector('[data-match-action="confirm-loadout"]').addEventListener('click', () => {
-            window.testHidden = true;
-            document.dispatchEvent(new Event('visibilitychange'));
-        }, { capture: true, once: true });
-    });
-    await action('confirm-loadout').click();
+    if (!roles) {
+        await screen('loadout').waitFor();
+        await action('loadout-equipment').click();
+        assert.match(await action('confirm-loadout').innerText(), /launch round/i);
+        if (hiddenStartup) await page.evaluate(() => {
+            document.querySelector('[data-match-action="confirm-loadout"]').addEventListener('click', () => {
+                window.testHidden = true;
+                document.dispatchEvent(new Event('visibilitychange'));
+            }, { capture: true, once: true });
+        });
+        await action('confirm-loadout').click();
+    }
     try {
         await page.waitForFunction(() => {
             const state = JSON.parse(render_game_to_text());
@@ -117,42 +140,61 @@ try {
     });
     assert.equal(launch.length, teams ? 4 : 2);
     assert.deepEqual(launch.find(([name]) => name === 'Brick'), ['Brick', 'ace']);
-    const play = await worker.evaluate(() => {
-        const {world} = matchAuthority;
-        clearInterval(matchAuthority.clock);
-        const bot = world.match.players.get('bot:brick');
-        const host = world.match.players.get('host');
-        // Bring the pilot and Brick into each other's firing lanes to shorten
-        // the run-up. All aiming, damage and purchases still occur in the sim.
-        const { x, y, z } = world.center;
-        host.actor.position.splice(0, 3, x, y, z);
-        bot.actor.position.splice(0, 3, x, y, z + 230);
-        bot.actor.rotation.splice(0, 4, 0, 0, 0, 1);
-        let botHit = false;
-        for (let i = 0; i < 2640 && !botHit; i++) {
-            world.step();
-            botHit = world.events.some(event => event.type === 'hit' && event.ownerId?.startsWith('bot:') && event.targetId !== event.ownerId);
+    if (roles) {
+        await worker.evaluate(() => {
+            const {world} = matchAuthority;
+            world.recordDeath('host', 'bot:brick', 1);
             world.flushEvents();
-        }
-        matchAuthority.publishWorld(true);
-        const actor = bot.actor;
-        if (!actor) throw Error('Brick died before the refit check');
-        world.recordDeath(bot.id, host.id, actor.life);
-        const payout = bot.credits;
-        for (let i = 0; i < 181; i++) world.advance(1 / 60);
-        matchAuthority.publishWorld(true);
-        return { botHit, payout, life: bot.life, boughtGear: bot.paidMounts.size > 0, finite: bot.actor?.position.every(Number.isFinite) };
-    });
-    assert.ok(play.botHit, 'a bot lands a real weapon hit');
-    assert.ok(play.payout >= 1000 && play.life > 1 && play.boughtGear && play.finite, JSON.stringify(play));
+            matchAuthority.publishWorld(true);
+        });
+        await page.waitForFunction(() => {
+            const flight = __VOID_PRIVATEER__.getRuntime().arena.multiplayer;
+            return flight.controller.localPilot().life === 2 && flight.fittingLife === 2 && flight.me?.shipId === 'legionary';
+        }, null, {timeout: 15000});
+        assert.equal(await page.locator('#multiplayer-panel.is-hidden').count(), 1);
+    } else {
+        const play = await worker.evaluate(() => {
+            const {world} = matchAuthority;
+            clearInterval(matchAuthority.clock);
+            const bot = world.match.players.get('bot:brick');
+            const host = world.match.players.get('host');
+            // Bring the pilot and Brick into each other's firing lanes to shorten
+            // the run-up. All aiming, damage and purchases still occur in the sim.
+            const { x, y, z } = world.center;
+            host.actor.position.splice(0, 3, x, y, z);
+            bot.actor.position.splice(0, 3, x, y, z + 230);
+            bot.actor.rotation.splice(0, 4, 0, 0, 0, 1);
+            let botHit = false;
+            for (let i = 0; i < 2640 && !botHit; i++) {
+                world.step();
+                botHit = world.events.some(event => event.type === 'hit' && event.ownerId?.startsWith('bot:') && event.targetId !== event.ownerId);
+                world.flushEvents();
+            }
+            matchAuthority.publishWorld(true);
+            const actor = bot.actor;
+            if (!actor) throw Error('Brick died before the refit check');
+            world.recordDeath(bot.id, host.id, actor.life);
+            const payout = bot.credits;
+            for (let i = 0; i < 181; i++) world.advance(1 / 60);
+            matchAuthority.publishWorld(true);
+            return { botHit, payout, life: bot.life, boughtGear: bot.paidMounts.size > 0, finite: bot.actor?.position.every(Number.isFinite) };
+        });
+        assert.ok(play.botHit, 'a bot lands a real weapon hit');
+        assert.ok(play.payout >= 1000 && play.life > 1 && play.boughtGear && play.finite, JSON.stringify(play));
+    }
     await page.screenshot({ path: `${output}/${profile}-bot-flight.png` });
     await page.evaluate(() => window.advanceTime(300_000));
     await screen('ended').waitFor();
-    await screen('ended').getByText('Brick', { exact: true }).waitFor();
+    await screen('ended').locator('.match-table').getByText('Brick', { exact: true }).waitFor();
     await page.screenshot({ path: `${output}/${profile}-bot-result.png` });
     await action('rematch').click();
     await screen('lobby').waitFor();
     assert.equal(await brick.getAttribute('value'), 'ace');
+    if (roles) {
+        assert.ok(await action('start').isDisabled());
+        await action('format').and(page.locator('[data-match-id="ffa"]')).click();
+        await action('open-loadout').waitFor();
+    }
     assert.ok(await action('start').isEnabled(), 'the solo rematch opens its loadout from Start');
     await action('start').click();
     await screen('loadout').waitFor();
@@ -163,7 +205,7 @@ try {
         assert.deepEqual(await page.evaluate(() => window.setupTraffic), [], 'solo play never asks the native network bridge');
     }
     assert.deepEqual(errors, []);
-    console.log(`${profile}: one human completed ${teams ? '2v2 with three bots' : 'free-for-all with one bot'}. Bot fire, refit, relaunch and rematch passed.`);
+    console.log(roles ? `${profile}: ${mode} roles, relaunch and return to Classic passed.` : `${profile}: one human completed ${teams ? '2v2 with three bots' : 'free-for-all with one bot'}. Bot fire, refit, relaunch and rematch passed.`);
 } finally {
     await browser?.close();
     if (server) await new Promise(resolve => server.close(resolve));

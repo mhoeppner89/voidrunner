@@ -1,3 +1,8 @@
+## 0.8.2vd — Pick a role
+
+- Deathmatch and 2v2 Team deathmatch offer three fixed Tier II roles. Tap a ship to ready up. Every kill scores 100 points and pilots return after three seconds with a fresh supply of missiles.
+- Classic keeps its starter loadouts, refits and Black Box matches. The Drift keeps its separate hangar.
+
 ## 0.8.2vc — Nearby rooms
 
 - Browser hosts can list a room for nearby players or keep it private. Guests can also use the four-digit code or room link. Hosts approve requests before browsers exchange connection details.

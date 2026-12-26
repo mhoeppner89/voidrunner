@@ -1,3 +1,4 @@
+import { QUICK_RESPAWN_SECONDS } from './matchRoles.js';
 import {confirmImpact, recordImpact, shieldCollapse} from '../combatFeedback.js';
 import { matchPaint } from './matchPaint.js';
 import { DriftFlight } from './driftFlight.js';
@@ -572,7 +573,12 @@ export class MatchFlight {
         const site = arenaSite(controller.state.settings.siteId);
         const player = session.save.player;
         model.multiplayer = true;
-        const team=controller.localPilot()?.team;
+        const pilot = controller.localPilot();
+        if (pilot?.roleId && !pilot.alive) {
+            const seconds = Math.ceil(QUICK_RESPAWN_SECONDS - (performance.now() - controller.lossAt) / 1000);
+            model.ownMonitorStatus = seconds > 0 ? t('RELAUNCH IN {seconds} S', { seconds }) : t('RELAUNCHING');
+        }
+        const team=pilot?.team;
         const box=this.signals.box;
         if(this.signals.drift)this.signals.drift.hud(model,matchClock(controller.remainingSeconds));
         else if(team){

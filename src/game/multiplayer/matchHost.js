@@ -54,7 +54,7 @@ export class MatchHost {
             return;
         }
         if (type === 'prepare' && round === match.round && match.phase === 'playing' && !this.world) {
-            this.world = new MatchWorld(match, new MatchField(message.field), events => this.events(events), force => this.publishWorld(force));
+            this.world = new MatchWorld(match, new MatchField(message.field), events => this.events(events), force => this.publishWorld(force), id => this.fit(id));
             if(match.settings.mode==='blackbox' && !this.world.box)return this.emit({type:'failure',reason:'spawn'});
             for (const actor of this.world.actors()) {
                 if (!this.world.spawn(actor)) return this.emit({type:'failure', reason:'spawn'});
@@ -94,6 +94,7 @@ export class MatchHost {
             case 'paint': result = match.selectPaint(id, args.paint); break;
             case 'drift-ready': result=match.driftReady(id,args); break;
             case 'configure': result = match.configure(id, args.patch); break;
+            case 'role': result = match.selectRole(id, args.roleId); break;
             case 'starter': result = match.selectStarter(id, args.shipId); break;
             case 'starter-gear': result = match.selectStarterGear(id, args.slot, args.itemId); break;
             case 'unready': result = match.confirmStarter(id, false); break;

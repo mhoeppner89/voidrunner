@@ -1,3 +1,4 @@
+import { isQuickMode, roleFit } from './matchRoles.js';
 import { loadMatchPaint, saveMatchPaint, validPaint, matchPaint } from './matchPaint.js';
 import { t } from '../i18n.js';
 import { arenaSite } from '../arenaSites.js';
@@ -12,7 +13,7 @@ import { MultiplayerView, matchClock } from './multiplayerView.js';
 import { MotionReader, MotionWriter } from './motion.js';
 import { internetOffer, inviteLink, newToken, roomEndpoint, onlineRooms, roomRequest } from './peerSignal.js';
 import { abandonDrift, driftLoadout, driftTrade, launchDrift, loadDriftHangar, saveDriftHangar, settleDrift } from './driftHangar.js';
-export const PROTOCOL = 6;
+export const PROTOCOL = 7;
 const HOST = 'host';
 const COMMAND_ERRORS = {
     'not-enough-pilots': 'More pilots are needed to start.',
@@ -40,7 +41,8 @@ export class Multiplayer {
         this.remainingSeconds = 0;
         this.native = nativeBridgeAvailable();
         this.nativeRooms = [];
-        this.discovery = !this.native && !!roomEndpoint && typeof RTCPeerConnection==='function';
+        this.roomEndpoint = roomEndpoint;
+        this.discovery = !this.native && !!this.roomEndpoint && typeof RTCPeerConnection==='function';
         this.onlineRooms = onlineRooms;
         this.listed = true;
         this.requests = [];
@@ -73,7 +75,7 @@ export class Multiplayer {
         const refresh = async () => {
             let rooms;
             try {
-                rooms = (await roomRequest(roomEndpoint,{action:'list'},controller.signal)).rooms;
+                rooms = (await roomRequest(this.roomEndpoint,{action:'list'},controller.signal)).rooms;
             } catch { rooms = null; }
             if (controller.signal.aborted) return;
             if (JSON.stringify(this.rooms)!==JSON.stringify(rooms)) {
@@ -96,7 +98,7 @@ export class Multiplayer {
     }
 
     soloReady() {
-        return this.host && this.state?.hasEnoughPilots && this.state.players.every(pilot => !pilot.connected || pilot.bot || pilot.id === HOST);
+        return this.host && this.state?.hasEnoughPilots && !isQuickMode(this.state.settings.mode) && this.state.players.every(pilot => !pilot.connected || pilot.bot || pilot.id === HOST);
     }
 
     openLoadout(launchAfterLoadout = false) {
@@ -239,7 +241,10 @@ export class Multiplayer {
         }
         if (action === 'toggle-ready' && this.screen === 'lobby' && this.state.settings.mode !== 'drift')
             return this.command(this.localPilot().starterReady ? 'unready' : 'confirm-loadout');
-        if (action === 'open-loadout' && this.screen === 'lobby') return this.openLoadout();
+        if (action === 'format' && this.host && this.screen === 'lobby')
+            return this.command('configure', { patch: { mode: args.matchId } });
+        if (action === 'role' && this.screen === 'lobby') return this.command('role', { roleId: args.matchId });
+        if (action === 'open-loadout' && this.screen === 'lobby' && !isQuickMode(this.state.settings.mode)) return this.openLoadout();
         if (this.screen === 'loadout') {
             if (action === 'loadout-equipment' || action === 'loadout-hull') {
                 this.loadoutStage = action === 'loadout-equipment' ? 'equipment' : 'hull';
@@ -451,7 +456,7 @@ export class Multiplayer {
     }
 
     openRoomLink(link) {
-        if (!roomEndpoint) {
+        if (!this.roomEndpoint) {
             this.status=t('Invite a friend with a private link or a pair of codes.');
             return this.render();
         }
@@ -473,7 +478,7 @@ export class Multiplayer {
         const room = this.roomToken ?? roomCodeFrom(value) ?? roomTokenFromUrl(value);
         if (!room && !value) throw new Error(t('Enter the room code, a room link or an invite code.'));
         if (!room && /^[0-9\s]+$/.test(value)) throw new Error(t('Room codes have four digits.'));
-        if (room && !roomEndpoint) throw Error('This site uses invite and reply codes.');
+        if (room && !this.roomEndpoint) throw Error('This site uses invite and reply codes.');
         const link = this.makeLink('guest');
         this.host = false;
         this.waiting = !!room && this.screen==='join';
@@ -743,7 +748,7 @@ export class Multiplayer {
             // A reconnect may go straight to play and await it in prepareRound.
             if (previous?.phase !== 'lobby') void this.loadFlightClass().catch(() => {});
             if (previous?.phase !== 'lobby' && this.flight) this.clearFlight();
-            if (previous?.phase !== 'lobby' || !['loadout','drift-shop'].includes(this.screen)) this.screen = 'lobby';
+            if (isQuickMode(state.settings.mode) || previous?.phase !== 'lobby' || !['loadout','drift-shop'].includes(this.screen)) this.screen = 'lobby';
             if (!this.native && this.host && this.link && previous?.phase === 'ended' && !this.roomUrl) void this.openRoomLink(this.link);
         } else if (state.phase === 'ended') {
             this.live = false;
@@ -752,7 +757,7 @@ export class Multiplayer {
         } else if (state.phase === 'playing') {
             if (!this.flight) void this.prepareRound(state);
             else if (this.localPilot().sortie?.outcome) this.screen='drift-result';
-            else if (!this.localPilot().alive) {
+            else if (!this.localPilot().alive && !isQuickMode(state.settings.mode)) {
                 const remaining=(this.lossAt??-2000)+1050-performance.now();
                 if(remaining>0 && this.screen==='flight'){
                     clearTimeout(this.refitTimer);
@@ -792,8 +797,8 @@ export class Multiplayer {
             if (this.pendingRound !== state) return;
             this.pendingRound = undefined;
         }
-        const { starterShipId, starterGear } = this.localPilot();
-        const fit = createPilotFitting(starterShipId, starterMultiplayerFit(starterShipId, starterGear));
+        const { starterShipId, starterGear, roleId } = this.localPilot();
+        const fit = createPilotFitting(starterShipId, roleId ? roleFit(roleId) : starterMultiplayerFit(starterShipId, starterGear));
         fit.player.shipPaints = { [starterShipId]: matchPaint(this.localPilot().paint) };
         this.pilotWriters=undefined;
         this.motionReader=new MotionReader();

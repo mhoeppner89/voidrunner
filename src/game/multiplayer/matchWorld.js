@@ -1,3 +1,4 @@
+import { QUICK_RESPAWN_SECONDS } from './matchRoles.js';
 import {resetReceiver,stepReceivers,shotEmission} from './matchSensors.js';
 import { Drift } from './drift.js';
 import { BlackBox, extractionRoute } from './blackBox.js';
@@ -33,17 +34,18 @@ function contactRadius(actor) {
 }
 
 export class MatchWorld {
-    constructor(match, session, onEvents, publish) {
+    constructor(match, session, onEvents, publish, onRelaunch) {
         this.match = match;
         this.session = session;
         this.onEvents = onEvents;
+        this.onRelaunch = onRelaunch;
         this.publish = publish;
         this.tick = 0;
         this.accumulator = 0;
         this.inputs = new Map();
         this.absent=new Map();
         this.bots = new Map();
-        this.botRespawns = new Map();
+        this.pendingRespawns = new Map();
         this.rosterDirty = false;
         this.site = arenaSite(match.settings.siteId);
         this.center = new Vector3().fromArray(session.save.player.position);
@@ -206,7 +208,7 @@ export class MatchWorld {
                 this.inputs.set(id,createPilotInput());
                 this.bots.delete(id);
             }
-            this.botRespawns.delete(id);
+            if (!this.match.quick) this.pendingRespawns.delete(id);
         }
         this.rosterDirty=true;
     }
@@ -250,7 +252,7 @@ export class MatchWorld {
             this.rosterDirty=true;
             if(this.match.phase!=='playing')return;
         }
-        if (this.botRespawns.size) this.relaunchBots(time);
+        if (this.pendingRespawns.size) this.relaunchPilots(time);
         // The spawn point reserves space during deployment. Its pilot only
         // joins the targeting, hit tests and movement once the jump ends.
         const actors = this._stepActors;
@@ -361,9 +363,11 @@ export class MatchWorld {
         this.box?.drop(result.actor);
         this.drift?.destroyed(victim,result.actor);
         this.inputs.delete(victimId);
-        if (this.bots.delete(victimId)) {
-            interruptFieldTactic(this.botEnvironment, result.actor);
-            if (!this.drift) this.botRespawns.set(victimId, { due: this.tick * MATCH_STEP + BOT_REFIT_SECONDS });
+        const automated = this.bots.delete(victimId);
+        if (automated) interruptFieldTactic(this.botEnvironment, result.actor);
+        if (this.match.quick || (automated && !this.drift)) {
+            const delay = this.match.quick ? QUICK_RESPAWN_SECONDS : BOT_REFIT_SECONDS;
+            this.pendingRespawns.set(victimId, { due: this.tick * MATCH_STEP + delay });
         }
         this.lastDeath.set(victimId, new Vector3().fromArray(result.actor.position));
         this.events.push({
@@ -373,15 +377,15 @@ export class MatchWorld {
         });
     }
 
-    relaunchBots(time) {
-        for (const [id, respawn] of this.botRespawns) {
+    relaunchPilots(time) {
+        for (const [id, respawn] of this.pendingRespawns) {
             if (time < respawn.due) continue;
             const pilot = this.match.players.get(id);
-            if (!(pilot?.bot || pilot?.away) || !this.match.canRefit(pilot)) {
-                this.botRespawns.delete(id);
+            if (!(this.match.quick || pilot?.bot || pilot?.away) || !this.match.canRespawn(pilot)) {
+                this.pendingRespawns.delete(id);
                 continue;
             }
-            if (!respawn.refitted) {
+            if (!this.match.quick && !respawn.refitted) {
                 if(pilot.bot)refitMatchBot(this.match, pilot);
                 respawn.refitted = true;
             }
@@ -391,7 +395,8 @@ export class MatchWorld {
                 continue;
             }
             this.spawn(this.match.respawn(id).actor, point);
-            this.botRespawns.delete(id);
+            if (!pilot.bot) this.onRelaunch?.(id);
+            this.pendingRespawns.delete(id);
             this.rosterDirty = true;
         }
     }

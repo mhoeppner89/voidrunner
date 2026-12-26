@@ -201,7 +201,7 @@ test('pasted room links survive a reconnect and partial numeric codes stay local
     const joined = [];
     const token = 'a'.repeat(32);
     const room = Object.assign(Object.create(Multiplayer.prototype), {
-        render() {}, joinCode:'12 3',
+        render() {}, joinCode:'12 3', roomEndpoint:'./multiplayer',
         makeLink() { return this.link = { joinRoom(value) { joined.push(value); }, close() {} }; },
     });
     await assert.rejects(room.joinRoom(), /four digits|vier Ziffern/);

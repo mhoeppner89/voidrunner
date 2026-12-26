@@ -1,3 +1,4 @@
+import { defaultRole, isFreeForAll, isQuickMode, MATCH_ROLES, QUICK_KILL_POINTS, QUICK_RESPAWN_SECONDS } from './matchRoles.js';
 import {internetOffer,roomCodeFrom,roomTokenFromUrl} from './peerSignal.js';
 import {lossReport} from '../combatFeedback.js';
 import { paintedPortrait, paintEntry, paintView, syncPaintPreview } from './matchPaintView.js';
@@ -56,7 +57,7 @@ const hardware = (item, cls) => (globalThis.navigator?.onLine === false ? equipm
 function roster(model, score = false) {
     const { state, localId, host } = model;
     const rows = score ? state.standings.players : state.players;
-    const teams = state.settings.mode !== 'ffa';
+    const teams = !isFreeForAll(state.settings.mode);
     const extraction = state.settings.mode === 'blackbox';
     const header = score
         ? ['Kills', 'Deaths', ...(teams ? ['Assists / Saves'] : []), extraction ? 'Deliveries' : 'Points']
@@ -88,6 +89,7 @@ function roster(model, score = false) {
             <td class="match-stat"><strong>${html(extraction ? pilot.deliveries : pilot.score)}</strong></td></tr>`;
         const controls = editBot ? dial('bot-difficulty', t('{name} difficulty', {name:pilot.name}), pilot.bot.difficulty,
             BOT_DIFFICULTIES.map(v => [v, t(BOT_DIFFICULTY_LABELS[v])]), {id:pilot.id,compact:true})
+            : pilot.id === localId && pilot.roleId && !pilot.starterReady ? literal('Pick a role')
             : pilot.id === localId ? `<button class="match-ready-toggle" data-match-action="toggle-ready" aria-pressed="${pilot.starterReady}">${pilot.starterReady ? '✓ ' : ''}${literal(pilot.starterReady ? 'Ready' : 'Ready up')}</button>`
             : literal(pilot.starterReady ? 'Ready' : 'Unconfirmed');
         const remove = editBot ? `<button type="button" class="match-remove" data-match-action="remove-bot" data-match-id="${html(pilot.id)}" aria-label="${html(t('Remove {name}', {name:pilot.name}))}">×</button>` : '';
@@ -113,15 +115,36 @@ function siteChart(model) {
     };
 }
 
+function formats(model) {
+    const { mode } = model.state.settings;
+    const active = isQuickMode(mode) ? mode : 'ffa';
+    const choices = [['ffa', 'Classic'], ['quick-dm', 'Deathmatch'], ['quick-tdm', 'Team deathmatch']];
+    return `<div class="match-formats" role="group" aria-label="${literal('Mode')}">${choices.map(([id, name]) =>
+        `<button type="button" data-match-action="format" data-match-id="${id}" aria-pressed="${active === id}"
+            ${unavailable(!model.host || active === id)}>${literal(name)}${isQuickMode(id) ? ' <small>II</small>' : ''}</button>`).join('')}</div>`;
+}
+
+function roleCards({ pilot }) {
+    return `<div class="match-roles">${Object.entries(MATCH_ROLES).map(([id, role]) => {
+        const selected = pilot.roleId === id && pilot.starterReady;
+        const range = WEAPONS[OUTFIT_ITEMS[role.gun].weaponId].range;
+        return `<button type="button" data-match-action="role" data-match-id="${id}" aria-pressed="${selected}">
+            ${hullArt(role.shipId, pilot.paint)}
+            <span><small>${selected ? '✓ ' : ''}${html(SHIPS[role.shipId].name)} · II</small>
+            <b>${literal(role.name)}</b><em>${literal(role.hint)}</em>
+            <small>${literal(role.weapon)} · ${range} km</small></span></button>`;
+    }).join('')}</div>`;
+}
+
 function settings(model) {
     const { mode, siteId, durationMinutes, friendlyFire } = model.state.settings;
     const lock = { disabled: !model.host };
     return `<div class="match-settings">
         ${sitePlate(siteId, `data-match-setting="siteId" value="${html(siteId)}" aria-label="${literal('Choose an arena')} · ${literal(ARENA_SITES[siteId].name)}"${unavailable(!model.host)}`)}
-        ${dial('mode', t('Mode'), mode, [['ffa',t('Free-for-all')],['teams',t('Team deathmatch')],['blackbox',t('Black Box')]],lock)}
+        ${isQuickMode(mode) ? '' : dial('mode', t('Mode'), mode, [['ffa',t('Free-for-all')],['teams',t('Team deathmatch')],['blackbox',t('Black Box')]],lock)}
         ${mode==='blackbox'?'<strong class="box-goal">'+literal('First to 3')+'</strong>':dial('durationMinutes', t('Round length'), durationMinutes, [5,10].map(minutes => [minutes,t('{minutes} min',{minutes})]),lock)}
         ${mode==='blackbox'?'<p class="box-brief">'+literal('Shoot the case. Scoop the recorder. Fly through your team’s gate without boost.')+'</p>':''}
-        ${mode !== 'ffa' ? dial('friendlyFire', t('Friendly fire'), friendlyFire, [[false,t('Off')],[true,t('On')]],lock) : ''}
+        ${!isQuickMode(mode) && !isFreeForAll(mode) ? dial('friendlyFire', t('Friendly fire'), friendlyFire, [[false,t('Off')],[true,t('On')]],lock) : ''}
     </div>`;
 }
 
@@ -163,14 +186,14 @@ function invitation(model) {
     </section>`;
 }
 
-function botControls(model, teamMode) {
+function botControls(model, showFill) {
     const { players } = model.state;
     if (!model.host || players.length >= 4) return '';
     const available = Object.entries(BOT_CHARACTERS).filter(([id]) => !players.some(p => p.bot?.characterId === id));
-    const fill = teamMode ? button('fill-bots', t('Fill teams with bots'), { disabled: model.busy }) : '';
+    const fill = showFill ? button('fill-bots', t('Fill teams with bots'), { disabled: model.busy }) : '';
     const add = available.map(([id, profile]) => `<button type="button" data-match-action="add-bot" data-match-id="${id}"
         aria-label="${literal('Add bot')} · ${html(profile.name)} · ${literal(profile.style)}"${unavailable(model.busy)}>
-        ${hullArt(profile.starterShipId)}<span>+ ${html(profile.name)}<small>${literal(profile.style)}</small></span></button>`).join('');
+        ${hullArt(isQuickMode(model.state.settings.mode) ? MATCH_ROLES[defaultRole(id)].shipId : profile.starterShipId)}<span>+ ${html(profile.name)}<small>${literal(profile.style)}</small></span></button>`).join('');
     return `<section class="match-bots" aria-label="${literal('Add bot')}">${add}${fill}</section>`;
 }
 
@@ -184,17 +207,23 @@ function lobby(model) {
     const ready = model.state.canStart || model.soloReady;
     const { players, hostId, hasEnoughPilots } = model.state;
     const pending = players.filter(p => !p.starterReady);
-    const teamMode = model.state.settings.mode !== 'ffa';
-    const loadout = button('open-loadout', t(model.pilot.starterReady ? 'Review loadout' : 'Choose loadout'), { primary: !ready && !model.pilot.starterReady });
-    const start = button('start', t('Start round'), { primary: ready, disabled: !ready || model.busy });
+    const teamMode = !isFreeForAll(model.state.settings.mode);
+    const quick = isQuickMode(model.state.settings.mode);
+    const loadout = quick ? '' : button('open-loadout', t(model.pilot.starterReady ? 'Review loadout' : 'Choose loadout'), { primary: !ready && !model.pilot.starterReady });
+    const start = quick && teamMode && players.length < 4
+        ? button('fill-bots', t('Fill teams with bots'), { primary: model.pilot.starterReady, disabled: model.busy })
+        : button('start', t('Start round'), { primary: ready, disabled: !ready || model.busy });
     return {
         title: t(model.localOnly ? 'Play vs bots' : 'Multiplayer lobby'),
         meter: readyMeter(players, 'starterReady'),
         body: `${model.native ? invitation(model) : roomCode(model)}
-            <div class="battle-board">${settings(model)}<div class="match-roster">${roster(model)}${botControls(model, teamMode)}</div></div>
+            ${formats(model)}${quick ? roleCards(model) : ''}
+            <div class="battle-board">${settings(model)}<div class="match-roster">${roster(model)}${botControls(model, teamMode && !quick)}</div></div>
             ${model.native ? '' : invitation(model)}`,
         footer: `${back(t('Leave room'))}${loadout}${model.host ? start : ''}`,
-        hint: ready ? (model.host ? '' : t('Waiting for {name} to launch.', { name: players.find(p => p.id === hostId)?.name }))
+        hint: quick && !model.pilot.starterReady ? t('Pick a Tier II role to ready up.')
+            : ready && quick && model.host ? t('{points} points per kill · Same ship back in {seconds} s', { points: QUICK_KILL_POINTS, seconds: QUICK_RESPAWN_SECONDS })
+            : ready ? (model.host ? '' : t('Waiting for {name} to launch.', { name: players.find(p => p.id === hostId)?.name }))
             : !hasEnoughPilots && teamMode ? t('Two pilots per team are needed to start.')
             : !hasEnoughPilots ? t('Add a bot or invite a pilot to start.')
             : !model.pilot.starterReady ? t('Ready up with your current ship or change your loadout.')
@@ -553,7 +582,7 @@ export class MultiplayerView {
         const field = previous === screen && this.panel.contains(focus) && focus.dataset.matchField;
         const keepControl = this.panel.contains(focus) && (
             screen === 'loadout' && focus.matches('[data-match-action="starter"], [data-match-action="starter-gear"]')
-            || screen === 'lobby' && focus.matches('[data-match-setting], [data-match-action=toggle-ready]')) ? focus.dataset : undefined;
+            || screen === 'lobby' && focus.matches('[data-match-setting], [data-match-action=toggle-ready], [data-match-action=role]')) ? focus.dataset : undefined;
         const selection = field ? [focus.selectionStart, focus.selectionEnd, focus.selectionDirection] : undefined;
         this.panel.dataset.screen = screen;
         this.panel.dataset.loadoutStage = screen === 'loadout' ? model.loadoutStage : '';
