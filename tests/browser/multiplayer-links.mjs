@@ -63,12 +63,12 @@ try {
     const room = await host.evaluate(() => link.openRoom());
     const code = await host.evaluate(() => link.roomCode);
     assert.match(code, /^[0-9]{4}$/);
-    const guests = await Promise.all([pilot('guest', desktop), pilot('guest', desktop)]);
+    const guests = await Promise.all(Array.from({length:6}, () => pilot('guest', desktop)));
     const wrong = String((Number(code) + 1) % 10_000).padStart(4, '0');
     await assert.rejects(guests[1].evaluate(value => link.joinRoom(value), wrong), /No open room has this code/);
-    await Promise.all([guests[0].evaluate(url => link.joinRoom(url), room), guests[1].evaluate(value => link.joinRoom(value), code)]);
-    await host.waitForFunction(() => link.peerIds.length === 3);
-    await assert.rejects(host.evaluate(() => link.createInvite()), /three guest seats/);
+    await Promise.all(guests.map((page, i) => page.evaluate(value => link.joinRoom(value), i % 2 ? code : room)));
+    await host.waitForFunction(() => link.peerIds.length === 7);
+    await assert.rejects(host.evaluate(() => link.createInvite()), /guest seats/);
     const allGuests = [guestA, ...guests];
     for (const [index, page] of allGuests.entries()) {
         await page.waitForFunction(() => link.peerIds.includes('host'));
@@ -78,10 +78,10 @@ try {
             return true;
         }, index), true);
     }
-    await host.waitForFunction(() => messages.length === 12);
+    await host.waitForFunction(() => messages.length === 28);
     const packets = await host.evaluate(() => messages);
-    assert.equal(new Set(packets.map(([id]) => id)).size, 3);
-    for (let index = 0; index < 3; index++) {
+    assert.equal(new Set(packets.map(([id]) => id)).size, 7);
+    for (let index = 0; index < 7; index++) {
         const received = packets.filter(([, x]) => x.index === index);
         assert.deepEqual(received.map(([, x]) => x.sequence), [0,1,2,3]);
         assert.equal(new Set(received.map(([id]) => id)).size, 1);
@@ -95,14 +95,14 @@ try {
         assert.deepEqual(await page.evaluate(() => messages.find(([,x]) => x.positions)[1]), denseSnapshot);
     }
     const denied = await pilot('guest', desktop);
-    await assert.rejects(denied.evaluate(url => link.joinRoom(url), room), /three guest seats/);
+    await assert.rejects(denied.evaluate(url => link.joinRoom(url), room), /guest seats/);
     await guestA.evaluate(() => link.close());
-    await host.waitForFunction(() => link.peerIds.length === 2);
+    await host.waitForFunction(() => link.peerIds.length === 6);
     await denied.evaluate(url => link.joinRoom(url), room);
-    await host.waitForFunction(() => link.peerIds.length === 3);
+    await host.waitForFunction(() => link.peerIds.length === 7);
     await host.evaluate(() => link.close());
     await Promise.all([...guests, denied].map(page => page.waitForFunction(() => !link.peerIds.length)));
-    console.log('Room link and four-digit room code connected three guest seats. A wrong code was refused. Ordered inputs, broadcast snapshot, full room, disconnect and seat reuse passed.');
+    console.log('Room link and four-digit room code connected seven guest seats. A wrong code was refused. Ordered inputs, broadcast snapshot, full room, disconnect and seat reuse passed.');
 } finally {
     await Promise.all(browsers.map(browser => browser.close()));
     await new Promise(resolve => server.close(resolve));

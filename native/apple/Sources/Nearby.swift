@@ -159,7 +159,7 @@ final class Nearby {
             }
             server.newConnectionHandler = { [weak self, weak server] connection in
                 guard let self, let server, self.listener === server, self.visible,
-                      self.peers.count < 3 else { connection.cancel(); return }
+                      self.peers.count < 7 else { connection.cancel(); return }
                 self.addPeer(UUID().uuidString, connection: connection)
             }
             server.start(queue: .main)

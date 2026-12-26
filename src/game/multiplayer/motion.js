@@ -9,6 +9,40 @@ function compact(p) {
         ? [Math.round(p[0] * 1000) / 1000, Math.round(p[1] * 1000) / 1000, Math.round(p[2] * 1000) / 1000]
         : p.map(rounded);
 }
+// A scattergun can launch 28 pellets in one tick. Send the shared weapon
+// data once per burst while retaining every individual trajectory. Guided
+// missiles still have a live pose in each disposable snapshot.
+function serial(id) {
+    if (typeof id !== 'string' || !id.startsWith('p-')) return id;
+    const n = Number(id.slice(2));
+    return Number.isSafeInteger(n) && 'p-' + n === id ? n : id;
+}
+const boltId = value => typeof value === 'number' ? 'p-' + value : value;
+
+export function packBolts(shots, shared) {
+    // All continuing pilots usually get the same shot objects. A reconnect
+    // may need older shots as well, so compare the entries before reusing.
+    if (shared?.shots?.length === shots.length && shots.every((shot, i) => shot === shared.shots[i]))
+        return shared.bursts;
+    const bursts = [];
+    let last, burst;
+    for (const shot of shots) {
+        if (!last || last.ownerId !== shot.ownerId || last.targetId !== shot.targetId ||
+            last.kind !== shot.kind || last.weaponId !== shot.weaponId || last.tint !== shot.tint ||
+            last.tick !== shot.tick || last.life !== shot.life) {
+            burst = [shot.ownerId, shot.targetId, shot.kind, shot.weaponId, shot.tint, shot.tick, shot.life];
+            bursts.push(burst);
+            last = shot;
+        }
+        burst.push(serial(shot.id), shot.position, shot.velocity);
+    }
+    if (shared) {
+        shared.shots = shots;
+        shared.bursts = bursts;
+    }
+    return bursts;
+}
+
 export class MotionWriter {
     bolts = new Set();
     _boltStamp = new Map();
@@ -97,7 +131,13 @@ export class MotionWriter {
                 angularVelocity: vecs.angularVelocity,
             };
         }
-        return { fresh, motion: { ...rest, tick, actors: packedActors, projectiles: guided, ids } };
+        // Keep the full set in every sample so a lost frame never leaves
+        // stale projectiles behind. The prefix is implicit on the wire.
+        if (shared && shared.sourceIds !== ids) {
+            shared.sourceIds = ids;
+            shared.serials = ids.map(serial);
+        }
+        return { fresh, motion: { ...rest, tick, actors: packedActors, projectiles: guided, ids: shared ? shared.serials : ids.map(serial) } };
     }
 }
 
@@ -105,12 +145,21 @@ export class MotionReader {
     bolts = new Map();
     _records = new Map();
     _stamp = 0;
-    receive(shots) {
-        for (let i = 0; i < shots.length; i++) {
-            const shot = shots[i];
-            this.bolts.set(shot.id, shot);
-            this._records.set(shot.id, { id: shot.id, shot, seen: 0, out: null });
+    receiveBursts(bursts) {
+        for (const burst of bursts) {
+            const [ownerId, targetId, kind, weaponId, tint, tick, life] = burst;
+            for (let i = 7; i + 2 < burst.length; i += 3) {
+                this.addBolt({ id: boltId(burst[i]), ownerId, targetId: targetId ?? undefined, kind, weaponId,
+                    tint: tint ?? undefined, tick, life, position: burst[i + 1], velocity: burst[i + 2] });
+            }
         }
+    }
+    addBolt(shot) {
+        this.bolts.set(shot.id, shot);
+        this._records.set(shot.id, { id: shot.id, shot, seen: 0, out: null });
+    }
+    receive(shots) {
+        for (const shot of shots) this.addBolt(shot);
     }
     decode(snapshot, reuse = false) {
         if (!this._records.size) return snapshot;
@@ -118,7 +167,7 @@ export class MotionReader {
         const stamp = ++this._stamp;
         const records = this._records;
         for (let i = 0; i < ids.length; i++) {
-            const rec = records.get(ids[i]);
+            const rec = records.get(boltId(ids[i]));
             if (rec) rec.seen = stamp;
         }
         for (const rec of records.values()) {

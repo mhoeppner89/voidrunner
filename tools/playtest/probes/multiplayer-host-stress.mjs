@@ -1,5 +1,4 @@
-// The extra three human actors exist only in this probe. The public lobby
-// and the worker wire protocol still enforce four seats.
+// Keep the historical four-human, three-bot workload for comparisons.
 export async function stressRound({field, root, seconds}) {
     const module = file => new URL('src/game/multiplayer/'+file,root).href;
     const [{MatchHost}, {createMultiplayerMatch}] = await Promise.all([
@@ -9,11 +8,9 @@ export async function stressRound({field, root, seconds}) {
     const seed = 718, siteId = 'shardbelt-heart', id = 'host';
     const match = host.match = createMultiplayerMatch({hostId:id, seed, settings:{siteId}});
     for (let i=1; i<4; i++) match.addPlayer('pilot-'+i);
-    const extras = createMultiplayerMatch({hostId:'fixture',seed});
-    extras.fillBotSeats('fixture');
-    for (const pilot of extras.players.values()) if (pilot.bot) {
-        match.players.set(pilot.id,pilot);
-        match.setBotDifficulty(id,pilot.id,'ace');
+    for (const seat of ['brick','latch','wisp']) {
+        match.addBot(id, seat);
+        match.setBotDifficulty(id, 'bot:' + seat, 'ace');
     }
     const humans = match.connectedHumans();
     for (const pilot of humans) match.confirmStarter(pilot.id);

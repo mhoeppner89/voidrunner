@@ -21,3 +21,14 @@ export const BOT_CHARACTERS = Object.freeze({
         range: 320, temperament: 'flamboyant',
     },
 });
+
+// Additional seats reuse flight styles, with distinct callsigns and pilot IDs.
+export const BOT_SEATS = Object.freeze({
+    brick: { characterId: 'brick', name: 'Brick' },
+    latch: { characterId: 'latch', name: 'Latch' },
+    wisp: { characterId: 'wisp', name: 'Wisp' },
+    flint: { characterId: 'brick', name: 'Flint' },
+    quill: { characterId: 'latch', name: 'Quill' },
+    comet: { characterId: 'wisp', name: 'Comet' },
+    rivet: { characterId: 'brick', name: 'Rivet' },
+});

@@ -97,7 +97,7 @@ try {
     await action(phone,'join-nearby').click();
     await action(host,'approve').click();
     await lobby(phone);
-    await action(pixel,'join-nearby').filter({hasText:'2/4'}).waitFor();
+    await action(pixel,'join-nearby').filter({hasText:'6 open'}).waitFor();
     await action(pixel,'show-join').click();
     await pixel.locator('[data-match-field=invite]').fill(code);
     await action(pixel,'join-code').click();

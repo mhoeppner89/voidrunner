@@ -1,3 +1,4 @@
+import { pilotLimit } from './matchCapacity.js';
 import { isQuickMode, roleFit } from './matchRoles.js';
 import { loadMatchPaint, saveMatchPaint, validPaint, matchPaint } from './matchPaint.js';
 import { t } from '../i18n.js';
@@ -10,17 +11,17 @@ import { PeerLink, roomCodeFrom, roomTokenFromUrl } from './peerLink.js';
 import { NativeLink, nativeBridgeAvailable } from './nativeLink.js';
 import { MultiplayerView, matchClock } from './multiplayerView.js';
 
-import { MotionReader, MotionWriter } from './motion.js';
+import { MotionReader, MotionWriter, packBolts } from './motion.js';
 import { internetOffer, inviteLink, newToken, roomEndpoint, onlineRooms, roomRequest } from './peerSignal.js';
 import { abandonDrift, driftLoadout, driftTrade, launchDrift, loadDriftHangar, saveDriftHangar, settleDrift } from './driftHangar.js';
-export const PROTOCOL = 7;
+export const PROTOCOL = 8;
 const HOST = 'host';
 const COMMAND_ERRORS = {
     'not-enough-pilots': 'More pilots are needed to start.',
     'loadouts-not-ready': 'Waiting for every pilot to confirm their loadout.',
-    'team-full': 'That team already has two pilots.',
+    'team-full': 'That team is full.',
     'lobby-closed': 'This round has already started.',
-    'lobby-full': 'All four pilot seats are booked.',
+    'lobby-full': 'This room is full.',
     'unknown-bot': 'That bot or difficulty is unavailable.',
     'insufficient-credits': 'You need more credits for this upgrade.',
     'shop-closed': 'The shop opens after your ship is lost.',
@@ -333,7 +334,7 @@ export class Multiplayer {
             if (key === 'bot-difficulty') return this.command('bot-difficulty', { id, difficulty: value });
             if (key === 'bot-team') return this.command('bot-team', { id, team: value || null });
             if (key === 'siteId') this.pickingSite = false;
-            const typed = key === 'durationMinutes' ? Number(value) : key === 'friendlyFire' ? value === 'true' : value;
+            const typed = key === 'durationMinutes' || key === 'teamSize' ? Number(value) : key === 'friendlyFire' ? value === 'true' : value;
             return this.command('configure', { patch: { [key]: typed } });
         }
         if (action === 'add-bot' && this.screen === 'lobby') {
@@ -360,7 +361,7 @@ export class Multiplayer {
                 this.render();
                 const invite = await this.link.createInvite(internet);
                 if (this.busy !== task) return;
-                if ((this.state.phase === 'lobby' && this.state.players.length < 4) || this.state.players.some(p=>p.away)) {
+                if ((this.state.phase === 'lobby' && this.state.players.length < pilotLimit(this.state.settings)) || this.state.players.some(p=>p.away)) {
                     this.status = '';
                     this.invite = invite;
                     this.inviteUrl = internet ? inviteLink(invite) : '';
@@ -612,7 +613,7 @@ export class Multiplayer {
             this.applyState(message.state, message.shop);
         } else if (this.state?.round === message.round && this.flight) {
             if (message.type === 'fit') this.flight.setFitting(message.fit);
-            if(message.type==='bolts')this.motionReader?.receive(message.shots);
+            if(message.type==='bolts')this.motionReader?.receiveBursts(message.bursts);
             if(message.type==='world' && message.snapshot.tick>this.flight.matchTick)
                 this.applyWorld(message.snapshot.ids ? this.motionReader.decode(message.snapshot,true) : message.snapshot);
             if (message.type === 'events') this.flight.presentEvents(message.events);
@@ -652,7 +653,7 @@ export class Multiplayer {
         }
         if (type === 'state') {
             const {state, shops} = message;
-            const accepting = (state.phase==='lobby' && state.players.length<4) || state.players.some(p=>p.away);
+            const accepting = (state.phase==='lobby' && state.players.length < pilotLimit(state.settings)) || state.players.some(p=>p.away);
             if (!accepting && this.invite) {
                 void this.link?.cancelInvite(this.invite);
                 this.invite = this.inviteUrl = this.reply = '';
@@ -662,7 +663,7 @@ export class Multiplayer {
                 this.link.setVisibility(accepting);
             }
             if (this.discovery && this.link) {
-                const seats=state.phase==='lobby' ? Math.max(0,4-state.players.length) : 0;
+                const seats=state.phase==='lobby' ? Math.max(0, pilotLimit(state.settings) - state.players.length) : 0;
                 this.link.setListing(seats,this.listed,state.players.some(p=>p.away));
                 if (!seats) this.requests=[];
             }
@@ -701,12 +702,12 @@ export class Multiplayer {
                     let writer=writers.get(view.id);
                     if(!writer)writers.set(view.id,writer=new MotionWriter());
                     const {fresh,motion}=writer.encode(view.snapshot,shared);
-                    if(fresh.length)this.send(view.id,{type:'bolts',round,shots:fresh});
+                    if(fresh.length)this.send(view.id,{type:'bolts',round,bursts:packBolts(fresh,shared)});
                     this.send(view.id,{type,round,snapshot:motion},!message.force);
                 }
             }else if(this.link && message.snapshot.actors){
                 const {fresh,motion}=(this.motionWriter??=new MotionWriter()).encode(message.snapshot);
-                if(fresh.length)this.broadcast({type:'bolts',round,shots:fresh});
+                if(fresh.length)this.broadcast({type:'bolts',round,bursts:packBolts(fresh)});
                 this.broadcast({type,round,snapshot:motion},!message.force);
             }else if(this.link)this.broadcast({type,round,snapshot:message.snapshot},!message.force);
             this.applyWorld(message.snapshot);

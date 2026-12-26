@@ -1,8 +1,8 @@
+import { MAX_GUESTS } from './matchCapacity.js';
 // Installed apps supply the socket and Bonjour bridge before the game starts.
 // A host can also invite browsers directly, without running a room service.
 const MAX_MESSAGE = 256 * 1024;
 const MAX_ROOMS = 64;
-const MAX_GUESTS = 3;
 
 export function nativeBridgeAvailable(target = globalThis.window) {
     return typeof target?.VoidrunnerNative?.postMessage === 'function';

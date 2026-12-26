@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {MotionClock,MotionReader,MotionTrack,MotionWriter} from '../../src/game/multiplayer/motion.js';
+import {MotionClock,MotionReader,MotionTrack,MotionWriter,packBolts} from '../../src/game/multiplayer/motion.js';
 import {encodeMotion,expandMotion} from '../../src/game/multiplayer/peerPacket.js';
 import {PeerLink} from '../../src/game/multiplayer/peerLink.js';
 import {MatchFlight} from '../../src/game/multiplayer/matchFlight.js';
@@ -401,4 +401,39 @@ test('MatchFlight reuses ship and projectile entries in place, pools tracks and 
     assert.notEqual(session.ships[0],hostShip1);
     assert.equal(session.ships[0].life,2);
     assert.equal(session.ships[0].rack,undefined);
+});
+
+test('eight scattergun volleys keep their trajectories and survive dropped motion updates', () => {
+    const shots = Array.from({length:224}, (_,i)=>({
+        id:'p-'+(i+1), ownerId:'pilot-'+Math.floor(i/28), targetId:i<28?'host':undefined,
+        weaponId:'ripper', kind:'ripper', tint:i<56?0:undefined, life:1.75,
+        position:[i,2,3], velocity:[60,i,0],
+    }));
+    const cache = {}, writer = new MotionWriter(), reader = new MotionReader();
+    const snapshot = {tick:120,actors:[],projectiles:shots};
+    const first = writer.encode(snapshot,cache);
+    const bursts = packBolts(first.fresh,cache);
+    const wire = JSON.stringify(bursts);
+    assert.ok(wire.length < JSON.stringify(first.fresh).length * .5);
+    assert.equal(bursts.length,8);
+    assert.equal(packBolts(new MotionWriter().encode(snapshot, cache).fresh,cache),bursts);
+    reader.receiveBursts(JSON.parse(wire));
+    const survivors = shots.slice(19);
+    const view = {tick:129, actors:[], projectiles:survivors.map(p => ({
+        ...p, life:1.6, position:[p.position[0]+9, 2+p.velocity[1]*.15, 3],
+    }))};
+    const frame = {}, next = writer.encode(view,frame);
+    assert.equal(next.fresh.length,0);
+    const cold = new MotionWriter().encode(view,frame);
+    const rejoin = new MotionReader();
+    rejoin.receiveBursts(JSON.parse(JSON.stringify(packBolts(cold.fresh,frame))));
+    const decoded = reader.decode(JSON.parse(JSON.stringify(next.motion))).projectiles;
+    const rejoined = rejoin.decode(JSON.parse(JSON.stringify(cold.motion))).projectiles;
+    assert.equal(rejoined.length, survivors.length);
+    assert.equal(decoded.length,survivors.length);
+    for(const [i,p] of decoded.entries()){
+        const source = survivors[i];
+        assert.deepEqual(rejoined[i], {...view.projectiles[i],tick:129,position:p.position.map(x=>Math.round(x*1000)/1000)});
+        assert.deepEqual(p,{...source, tick:120, life:1.6, position:[source.position[0]+9,2+source.velocity[1]*.15,3]});
+    }
 });

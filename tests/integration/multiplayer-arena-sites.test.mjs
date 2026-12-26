@@ -11,7 +11,8 @@ import { fieldWorld } from '../helpers/field-world.mjs';
 const ids = ['host', 'guest-a', 'guest-b', 'guest-c'];
 const noop = () => {};
 
-test('all multiplayer Arena sites admit four pilots and respawns and enforce their flight boundary', () => {
+test('all multiplayer Arena sites admit eight pilots and respawns and enforce their flight boundary', () => {
+    const ids = ['host','a','b','c','d','e','f','g'];
     const seed = 718;
     const session = fieldWorld(seed,{arena:true});
     session.renderer.updateWorld = noop;
@@ -24,10 +25,10 @@ test('all multiplayer Arena sites admit four pilots and respawns and enforce the
         assert.ok(startWithConfirmedLoadouts(match).ok);
         const world = new MatchWorld(match, session, noop, noop);
         const obstacles = site.instanceId ? session.activeFieldObstacles(site.instanceId) : [];
-        for (const actor of world.actors()) world.spawn(actor);
+        for (const actor of world.actors()) assert.ok(world.spawn(actor), siteId);
         const checkFleet = () => {
             const fleet = world.actors();
-            assert.equal(fleet.length, 4);
+            assert.equal(fleet.length, 8);
             for (const actor of fleet) {
                 const point = new Vector3().fromArray(actor.position);
                 const rotation = new Quaternion().fromArray(actor.rotation);

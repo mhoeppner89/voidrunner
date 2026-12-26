@@ -1,9 +1,10 @@
-import { defaultRole, isFreeForAll, isQuickMode, MATCH_ROLES, QUICK_KILL_POINTS, roleFit } from './matchRoles.js';
+import { isFreeForAll, MAX_PILOTS, pilotLimit, TEAM_SIZES } from './matchCapacity.js';
+import { defaultRole, isQuickMode, MATCH_ROLES, QUICK_KILL_POINTS, roleFit } from './matchRoles.js';
 import { validPaint } from './matchPaint.js';
 import { newToken } from './peerSignal.js';
 import { ARENA_SITE_IDS } from '../arenaSites.js';
 import { SHIPS } from '../data.js';
-import { BOT_CHARACTERS, BOT_DIFFICULTIES } from './botProfiles.js';
+import { BOT_CHARACTERS, BOT_DIFFICULTIES, BOT_SEATS } from './botProfiles.js';
 import { createPilotFitting, MULTIPLAYER_STARTER_IDS } from './pilotFitting.js';
 import {
     MULTIPLAYER_DEATH_CREDITS, multiplayerKillPoints, multiplayerScorePreview, multiplayerShopFor,
@@ -15,16 +16,17 @@ export const MULTIPLAYER_MODES = Object.freeze(['ffa', 'teams', 'blackbox', 'dri
 export const MULTIPLAYER_TEAMS = Object.freeze(['red', 'blue']);
 export const MULTIPLAYER_DURATIONS = Object.freeze([5, 10]);
 export const DEFAULT_MULTIPLAYER_SETTINGS = Object.freeze({
-    mode: 'ffa', durationMinutes: 5, friendlyFire: false, siteId: 'verge-lanes',
+    mode: 'ffa', teamSize: 2, durationMinutes: 5, friendlyFire: false, siteId: 'verge-lanes',
 });
 
-const slots = [0, 1, 2, 3];
+const slots = Array.from({ length: MAX_PILOTS }, (_, i) => i);
 const fail = code => ({ ok: false, code });
 const pass = fields => ({ ok: true, code: 'ok', ...fields });
 const validPlayerId = id => typeof id === 'string' && id.length > 0 && id.length <= 64;
 const pilotName = (name, slot) => (typeof name === 'string' && name.replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 24))
     || `Pilot ${slot + 1}`;
 const legalSettings = settings => MULTIPLAYER_MODES.includes(settings.mode)
+    && TEAM_SIZES.includes(settings.teamSize)
     && MULTIPLAYER_DURATIONS.includes(settings.durationMinutes)
     && typeof settings.friendlyFire === 'boolean'
     && ARENA_SITE_IDS.includes(settings.siteId);
@@ -153,6 +155,7 @@ class MultiplayerMatch {
     addPilot(id, name, bot) {
         if (this.phase !== 'lobby') return fail('lobby-closed');
         if (this.players.has(id)) return fail('already-joined');
+        if (this.players.size >= pilotLimit(this.settings)) return fail('lobby-full');
         const used = new Set(Array.from(this.players.values(), pilot => pilot.slot));
         const slot = slots.find(value => !used.has(value));
         if (slot === undefined) return fail('lobby-full');
@@ -167,18 +170,19 @@ class MultiplayerMatch {
         return pass();
     }
 
-    addBot(hostId, characterId) {
+    addBot(hostId, seatId) {
         if (hostId !== this.hostId) return fail('host-only');
-        if (typeof characterId !== 'string' || !Object.hasOwn(BOT_CHARACTERS, characterId)) return fail('unknown-bot');
-        return this.addPilot(`bot:${characterId}`, BOT_CHARACTERS[characterId].name, { characterId, difficulty: 'veteran' });
+        if (this.drift || typeof seatId !== 'string' || !Object.hasOwn(BOT_SEATS, seatId)) return fail('unknown-bot');
+        const { characterId, name } = BOT_SEATS[seatId];
+        return this.addPilot('bot:' + seatId, name, { characterId, difficulty: 'veteran' });
     }
 
     fillBotSeats(hostId) {
         if (hostId !== this.hostId) return fail('host-only');
-        if (this.phase !== 'lobby') return fail('lobby-closed');
-        for (const characterId of Object.keys(BOT_CHARACTERS)) {
-            if (this.players.size === slots.length) break;
-            if (!this.players.has(`bot:${characterId}`)) this.addBot(hostId, characterId);
+        if (this.phase !== 'lobby' || this.drift) return fail('lobby-closed');
+        for (const seatId of Object.keys(BOT_SEATS)) {
+            if (this.players.size >= pilotLimit(this.settings)) break;
+            if (!this.players.has('bot:' + seatId)) this.addBot(hostId, seatId);
         }
         return pass();
     }
@@ -251,13 +255,24 @@ class MultiplayerMatch {
         if (id !== this.hostId) return fail('host-only');
         if (this.phase !== 'lobby') return fail('lobby-closed');
         if (!patch || typeof patch !== 'object' || Array.isArray(patch)) return fail('invalid-settings');
+        // Switching a large free-for-all to teams must keep every occupied seat.
+        const minSide = Math.ceil(this.players.size / 2);
+        if (patch.mode && !isFreeForAll(patch.mode) && !Object.hasOwn(patch, 'teamSize') && minSide > this.settings.teamSize)
+            patch = { ...patch, teamSize: minSide };
         const next = settingsWithPatch(this.settings, patch);
+        if (next && this.players.size > pilotLimit(next)) return fail('lobby-full');
         if (!next || next.mode==='drift' && !this.drift) return fail('invalid-settings');
         if (this.drift) {
             if (Object.keys(patch).some(key=>key!=='friendlyFire')) return fail('invalid-settings');
             for (const pilot of this.connectedHumans()) {
                 pilot.team=next.friendlyFire ? null : 'crew';
                 pilot.starterReady=false;
+            }
+        }
+        if (next.mode === this.settings.mode && next.teamSize < this.settings.teamSize && !isFreeForAll(next.mode)) {
+            for (const team of MULTIPLAYER_TEAMS) {
+                const side = this.connectedPlayers().filter(p => p.team === team);
+                for (const extra of side.slice(next.teamSize)) extra.team = this.availableTeam();
             }
         }
         if (next.mode !== this.settings.mode) {
@@ -334,7 +349,7 @@ class MultiplayerMatch {
         const pilot = this.players.get(id);
         if (!pilot?.connected) return fail('unknown-player');
         if (team !== null && !MULTIPLAYER_TEAMS.includes(team)) return fail('unknown-team');
-        if (team !== null && this.connectedPlayers().filter(member => member.id !== id && member.team === team).length >= 2)
+        if (team !== null && this.connectedPlayers().filter(member => member.id !== id && member.team === team).length >= this.settings.teamSize)
             return fail('team-full');
         pilot.team = team;
         return pass();
@@ -344,7 +359,7 @@ class MultiplayerMatch {
         const members = this.connectedPlayers();
         if (this.drift) return this.connectedHumans().length>0;
         if (isFreeForAll(this.settings.mode)) return members.length >= 2;
-        return MULTIPLAYER_TEAMS.every(team => members.filter(pilot => pilot.team === team).length === 2);
+        return MULTIPLAYER_TEAMS.every(team => members.filter(pilot => pilot.team === team).length === this.settings.teamSize);
     }
 
     canStart() {

@@ -32,7 +32,8 @@ test('only the host configures the lobby and each pilot can select a stock Tier 
     assert.equal(match.configure(HOST, { durationMinutes: 10 }).ok, true);
     assert.equal(match.addPlayer('guest-2').ok, true);
     assert.equal(match.addPlayer('guest-3').ok, true);
-    assert.equal(match.addPlayer('guest-4').code, 'lobby-full');
+    for (let i=4; i<8; i++) assert.ok(match.addPlayer('guest-'+i).ok);
+    assert.equal(match.addPlayer('guest-8').code, 'lobby-full');
     assert.equal(match.selectStarter(GUEST, 'talon').code, 'invalid-starter');
     const hestiaPoints = match.snapshot().players.find(pilot => pilot.id === GUEST).pointsPerKill;
     match.selectStarter(GUEST, 'scrapper');
@@ -42,7 +43,7 @@ test('only the host configures the lobby and each pilot can select a stock Tier 
     assert.equal(match.start(GUEST).code, 'host-only');
     const { actors } = startWithConfirmedLoadouts(match);
     const actor = actors.find(actor => actor.id === GUEST);
-    assert.equal(actors.length, 4);
+    assert.equal(actors.length, 8);
     assert.equal(actor.shipId, 'speedster');
     assert.deepEqual(actor.outfitting, createOutfittingState(['speedster']));
     assert.equal(actor.hull, SHIPS.speedster.hull);
@@ -331,4 +332,42 @@ test('all multiplayer finishes are cosmetic, bounded and stable across rematches
     match.finish('time');
     assert.ok(match.returnToLobby(HOST).ok);
     assert.deepEqual(match.snapshot().players.map(p => p.paint), [0, 20]);
+});
+
+test('each team mode supports 2v2 through 4v4 with unique bots and full-size rematches', () => {
+    for (const mode of ['teams','quick-tdm','blackbox']) for (const teamSize of [2,3,4]) {
+        const match = twoPilotMatch({ mode, teamSize });
+        match.fillBotSeats(HOST);
+        const members = match.connectedPlayers();
+        assert.equal(new Set(members.map(p=>p.id)).size, 2*teamSize);
+        assert.equal(new Set(members.map(p=>p.name)).size, 2*teamSize);
+        assert.equal(match.addPlayer('extra').code, 'lobby-full');
+        assert.equal(match.configure(GUEST,{teamSize:3}).code, 'host-only');
+        assert.equal(match.setTeam(GUEST,'red').code, 'team-full');
+        if (teamSize > 2) assert.equal(match.configure(HOST,{teamSize:2}).ok,false);
+        assert.ok(startWithConfirmedLoadouts(match).ok);
+        assert.ok(match.canDamage(HOST, GUEST));
+        assert.equal(match.canDamage(HOST, members[2].id),false);
+        match.finish('time');
+        assert.ok(match.returnToLobby(HOST).ok);
+        assert.equal(startWithConfirmedLoadouts(match).actors.length,2*teamSize);
+    }
+});
+
+test('large rooms keep all pilots through format changes and Drift has four human seats', () => {
+    for (const mode of ['ffa','quick-dm','drift']) {
+        const match = twoPilotMatch({mode});
+        const limit = mode === 'drift' ? 4 : 8;
+        for(let i=2;i<limit;i++) assert.ok(match.addPlayer('pilot'+i).ok);
+        assert.equal(match.addPlayer('extra').code,'lobby-full');
+        if (mode === 'drift') continue;
+        assert.ok(match.configure(HOST,{mode:'quick-tdm'}).ok);
+        assert.equal(match.settings.teamSize,4);
+        assert.equal(match.configure(HOST,{teamSize:5}).ok,false);
+        assert.equal(match.hasEnoughPilots(),true);
+        match.removePlayer('pilot7');
+        assert.equal(match.hasEnoughPilots(),false);
+        assert.ok(match.addPlayer('new').ok);
+        assert.equal(match.hasEnoughPilots(),true);
+    }
 });

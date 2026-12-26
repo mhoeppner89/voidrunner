@@ -1,4 +1,5 @@
-import { defaultRole, isFreeForAll, isQuickMode, MATCH_ROLES, QUICK_KILL_POINTS, QUICK_RESPAWN_SECONDS } from './matchRoles.js';
+import { isFreeForAll, pilotLimit, TEAM_SIZES } from './matchCapacity.js';
+import { defaultRole, isQuickMode, MATCH_ROLES, QUICK_KILL_POINTS, QUICK_RESPAWN_SECONDS } from './matchRoles.js';
 import {internetOffer,roomCodeFrom,roomTokenFromUrl} from './peerSignal.js';
 import {lossReport} from '../combatFeedback.js';
 import { paintedPortrait, paintEntry, paintView, syncPaintPreview } from './matchPaintView.js';
@@ -14,7 +15,7 @@ import { getLanguage, t } from '../i18n.js';
 import { equipmentIcon, dockEquipmentIcon } from '../itemIcons.js';
 import { OUTFIT_ITEMS } from '../outfitting.js';
 import { formatCredits } from '../random.js';
-import { BOT_CHARACTERS, BOT_DIFFICULTIES, BOT_DIFFICULTY_LABELS } from './botProfiles.js';
+import { BOT_CHARACTERS, BOT_SEATS, BOT_DIFFICULTIES, BOT_DIFFICULTY_LABELS } from './botProfiles.js';
 import { multiplayerKillPoints, starterMultiplayerFit, STARTER_GEAR } from './matchShop.js';
 import { MULTIPLAYER_STARTER_IDS } from './pilotFitting.js';
 
@@ -76,7 +77,7 @@ function roster(model, score = false) {
         let team = '';
         if (teams) {
             const canAssign = !score && (editBot || pilot.id === localId);
-            const choices = ['red', 'blue'].filter(color => pilot.team === color || rows.filter(p => p.connected && p.team === color).length < 2);
+            const choices = ['red', 'blue'].filter(color => pilot.team === color || rows.filter(p => p.connected && p.team === color).length < state.settings.teamSize);
             const teamKey = canAssign && choices.length ? dial(editBot ? 'bot-team' : 'team', t('{name} team', { name: pilot.name }),
                 pilot.team ?? '', [...choices.map(color => [color, teamLabel(color)]), ['', t('Choose team')]], { id: pilot.id, compact: true })
                 : pilot.team ? html(teamLabel(pilot.team)) : '—';
@@ -116,12 +117,16 @@ function siteChart(model) {
 }
 
 function formats(model) {
-    const { mode } = model.state.settings;
+    const { mode, teamSize } = model.state.settings;
     const active = isQuickMode(mode) ? mode : 'ffa';
     const choices = [['ffa', 'Classic'], ['quick-dm', 'Deathmatch'], ['quick-tdm', 'Team deathmatch']];
+    const sizes = isFreeForAll(mode) ? '' : `<div class="match-sizes" role="group" aria-label="${literal('Team size')}">
+        ${TEAM_SIZES.map(n => `<button type="button" data-match-setting="teamSize" data-setting-next="${n}" value="${n}"
+            aria-pressed="${teamSize === n}"${unavailable(!model.host || n === teamSize || n * 2 < model.state.players.length)}>${n}v${n}</button>`).join('')}
+        </div>`;
     return `<div class="match-formats" role="group" aria-label="${literal('Mode')}">${choices.map(([id, name]) =>
         `<button type="button" data-match-action="format" data-match-id="${id}" aria-pressed="${active === id}"
-            ${unavailable(!model.host || active === id)}>${literal(name)}${isQuickMode(id) ? ' <small>II</small>' : ''}</button>`).join('')}</div>`;
+            ${unavailable(!model.host || active === id)}>${literal(name)}${isQuickMode(id) ? ' <small>II</small>' : ''}</button>`).join('')}${sizes}</div>`;
 }
 
 function roleCards({ pilot }) {
@@ -152,13 +157,13 @@ const output = (key, label, value) => `<label class="match-field">${literal(labe
 
 // The code leads the lobby so a phone host sees it without scrolling.
 function roomCode(model) {
-    if (!model.host || model.native || model.localOnly || !model.roomCode || model.state.players.length >= 4) return '';
+    if (!model.host || model.native || model.localOnly || !model.roomCode || model.state.players.length >= pilotLimit(model.state.settings)) return '';
     return `<div class="match-room-code"><span>${literal('Room code')}</span><b data-match-room-code>${html(model.roomCode)}</b>
         <p>${literal(model.listed ? 'Nearby pilots can request a seat. Others can enter the code under Join.' : 'Hidden from nearby pilots. Share the code with friends.')}</p></div>`;
 }
 
 function invitation(model) {
-    const hasSeat = model.state.players.length < 4;
+    const hasSeat = model.state.players.length < pilotLimit(model.state.settings);
     if (!model.host || (!hasSeat && !model.state.players.some(p=>p.away)) || model.localOnly) return '';
     const codes = model.invite ? `<div class="match-code-row">${output('invite', model.inviteUrl?'Internet invite':'Invite code', model.inviteUrl || model.invite)}</div>
         <label class="match-field">${literal('Reply code')}<textarea data-match-field="reply" rows="2" autocapitalize="off" autocorrect="off" spellcheck="false">${html(model.reply)}</textarea></label>
@@ -188,12 +193,22 @@ function invitation(model) {
 
 function botControls(model, showFill) {
     const { players } = model.state;
-    if (!model.host || players.length >= 4) return '';
-    const available = Object.entries(BOT_CHARACTERS).filter(([id]) => !players.some(p => p.bot?.characterId === id));
-    const fill = showFill ? button('fill-bots', t('Fill teams with bots'), { disabled: model.busy }) : '';
-    const add = available.map(([id, profile]) => `<button type="button" data-match-action="add-bot" data-match-id="${id}"
-        aria-label="${literal('Add bot')} · ${html(profile.name)} · ${literal(profile.style)}"${unavailable(model.busy)}>
-        ${hullArt(isQuickMode(model.state.settings.mode) ? MATCH_ROLES[defaultRole(id)].shipId : profile.starterShipId)}<span>+ ${html(profile.name)}<small>${literal(profile.style)}</small></span></button>`).join('');
+    if (!model.host || players.length >= pilotLimit(model.state.settings)) return '';
+    // Show one available callsign per flying style, even with seven bot seats.
+    const available = new Map();
+    for (const [id, seat] of Object.entries(BOT_SEATS)) {
+        if (players.some(p => p.id === 'bot:' + id) || available.has(seat.characterId)) continue;
+        available.set(seat.characterId, { id, ...seat });
+    }
+    const free = isFreeForAll(model.state.settings.mode);
+    const fill = showFill || free ? button('fill-bots', t(free ? 'Fill with bots' : 'Fill teams with bots'), { disabled: model.busy }) : '';
+    const add = [...available.values()].map(({ id, name, characterId }) => {
+        const profile = BOT_CHARACTERS[characterId];
+        const shipId = isQuickMode(model.state.settings.mode) ? MATCH_ROLES[defaultRole(characterId)].shipId : profile.starterShipId;
+        return `<button type="button" data-match-action="add-bot" data-match-id="${id}"
+            aria-label="${literal('Add bot')} · ${html(name)} · ${literal(profile.style)}"${unavailable(model.busy)}>
+            ${hullArt(shipId)}<span>+ ${html(name)}<small>${literal(profile.style)}</small></span></button>`;
+    }).join('');
     return `<section class="match-bots" aria-label="${literal('Add bot')}">${add}${fill}</section>`;
 }
 
@@ -210,7 +225,7 @@ function lobby(model) {
     const teamMode = !isFreeForAll(model.state.settings.mode);
     const quick = isQuickMode(model.state.settings.mode);
     const loadout = quick ? '' : button('open-loadout', t(model.pilot.starterReady ? 'Review loadout' : 'Choose loadout'), { primary: !ready && !model.pilot.starterReady });
-    const start = quick && teamMode && players.length < 4
+    const start = quick && teamMode && players.length < pilotLimit(model.state.settings)
         ? button('fill-bots', t('Fill teams with bots'), { primary: model.pilot.starterReady, disabled: model.busy })
         : button('start', t('Start round'), { primary: ready, disabled: !ready || model.busy });
     return {
@@ -224,7 +239,7 @@ function lobby(model) {
         hint: quick && !model.pilot.starterReady ? t('Pick a Tier II role to ready up.')
             : ready && quick && model.host ? t('{points} points per kill · Same ship back in {seconds} s', { points: QUICK_KILL_POINTS, seconds: QUICK_RESPAWN_SECONDS })
             : ready ? (model.host ? '' : t('Waiting for {name} to launch.', { name: players.find(p => p.id === hostId)?.name }))
-            : !hasEnoughPilots && teamMode ? t('Two pilots per team are needed to start.')
+            : !hasEnoughPilots && teamMode ? t('Each team needs {count} pilots.', {count: model.state.settings.teamSize})
             : !hasEnoughPilots ? t('Add a bot or invite a pilot to start.')
             : !model.pilot.starterReady ? t('Ready up with your current ship or change your loadout.')
             : t('Waiting for {names}', { names: pending.map(p => p.name).join(', ') }),
@@ -397,7 +412,7 @@ function browserRooms(model) {
         : 'No rooms nearby. Have a code? Choose Join.';
     return `<strong>${literal('Nearby rooms')}</strong>${rooms?.length ? rooms.map(room =>
         `<button data-match-action="join-nearby" data-match-id="${html(room.id)}"><bdi>${html(room.name)}</bdi>
-            <span>${4-room.seats}/4</span><b>${literal('Join')} ›</b></button>`).join('') : `<span>${literal(hint)}</span>`}`;
+            <span>${html(t('{count} open', {count:room.seats}))}</span><b>${literal('Join')} ›</b></button>`).join('') : `<span>${literal(hint)}</span>`}`;
 }
 
 function admissions(model) {
@@ -537,7 +552,7 @@ export class MultiplayerView {
             view = {
                 title: t('Multiplayer'),
                 body: `<div class="match-welcome"><div class="match-window"><div class="sortie-scene" aria-hidden="true">${hullArt('blade')}${hullArt('talon')}</div>
-                    ${model.discovery ? `<section class="match-directory" aria-live="polite">${browserRooms(model)}</section>` : ''}</div><div><p>${literal(model.discovery ? model.onlineRooms ? 'Nearby rooms share a public network address. Joining uses Google STUN.' : 'Choose a nearby room or host a game for up to four pilots.' : model.native?'Play against bots or with up to three friends on the same Wi-Fi.':'Fly against bots or invite up to three friends over Wi-Fi or the internet.')}</p>
+                    ${model.discovery ? `<section class="match-directory" aria-live="polite">${browserRooms(model)}</section>` : ''}</div><div><p>${literal(model.discovery ? model.onlineRooms ? 'Nearby rooms share a public network address. Joining uses Google STUN.' : 'Choose a nearby room or host a game for up to eight pilots.' : model.native?'Play against bots or with up to seven friends on the same Wi-Fi.':'Fly against bots or invite up to seven friends over Wi-Fi or the internet.')}</p>
                     <label class="match-field">${literal('Pilot name')}<input data-match-field="name" maxlength="24" autocomplete="nickname" value="${html(model.name)}"></label>
                     ${model.discovery ? `<button class="match-visibility" data-match-action="visibility" aria-pressed="${model.listed}">${literal('List my room nearby')}</button>` : ''}
                     <button class="drift-entry" data-match-action="drift"><strong>${literal('The Drift')}</strong><span>${literal('Salvage raid · 1–4 pilots')} ›</span></button>

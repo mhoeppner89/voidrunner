@@ -2,7 +2,6 @@ import { equipmentRecord, registerEquipmentDefinition } from '../equipmentCatalo
 import { stockMultiplayerFit } from './matchShop.js';
 
 export const isQuickMode = mode => mode === 'quick-dm' || mode === 'quick-tdm';
-export const isFreeForAll = mode => mode === 'ffa' || mode === 'quick-dm';
 export const QUICK_KILL_POINTS = 100;
 export const QUICK_RESPAWN_SECONDS = 3;
 

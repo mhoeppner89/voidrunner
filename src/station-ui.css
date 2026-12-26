@@ -3146,3 +3146,18 @@
   .match-roles b { font-size:12px; }
   .match-roles em { font-size:12px; }
 }
+
+.match-formats:has(.match-sizes) { grid-template-columns: 1fr 1.15fr 1.45fr 1.65fr; }
+.match-sizes { display:grid; grid-template-columns:repeat(3, 1fr); gap:2px; margin-left:6px; }
+#multiplayer-panel .match-sizes button { font:400 15px/1 var(--pixel-font); padding-inline:1px; }
+#multiplayer-panel .match-sizes button[aria-pressed=true] { color:#8cf3ee; background:#10343f; border-color:#57c7cc; box-shadow:inset 0 -3px #57c7cc; }
+#multiplayer-panel .match-sizes button:disabled[aria-pressed=false] { color:#8496ad; background:#0b192c; }
+@media (max-width:760px) {
+  #multiplayer-panel .match-sizes button { font-size:12px; }
+  .match-sizes { margin-left:0; }
+  #multiplayer-panel .match-formats:has(.match-sizes) button { padding-inline:1px; }
+}
+@media (max-width:565px) {
+  .match-formats:has(.match-sizes) { grid-template-columns:repeat(3,1fr); }
+  .match-sizes { grid-column:1/-1; }
+}

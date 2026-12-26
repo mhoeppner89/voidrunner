@@ -6,7 +6,7 @@ const nameOf = value => typeof value === 'string'
     ? value.replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g, '').trim().slice(0,24) : '';
 const signal = value => typeof value === 'string' && /^VR1\.[A-Za-z0-9_-]{1,24000}$/.test(value);
 const validKey = value => typeof value === 'string' && /^[a-f0-9]{32}$/.test(value);
-const full = 'All three guest seats are reserved.';
+const full = 'All guest seats are reserved.';
 const closed = 'This room has expired or closed.';
 const denied = 'The host declined your request.';
 const inactive = 'Guest connection has closed.';
@@ -51,7 +51,7 @@ export class Directory {
             return {rooms:sql(`SELECT id,name,seats FROM rooms WHERE network=? AND listed=1
                 AND seats>0 AND seen>? ORDER BY id LIMIT 12`,network,now-20000)};
         }
-        const seats = Number.isInteger(body.seats) && body.seats >= 0 && body.seats <= 3 ? body.seats : 0;
+        const seats = Number.isInteger(body.seats) && body.seats >= 0 && body.seats <= 7 ? body.seats : 0;
         if (action === 'create') {
             this.prune(now);
             if (sql('SELECT count(*) n FROM rooms')[0].n >= 256 ||
@@ -85,7 +85,7 @@ export class Directory {
             // A rejoin ticket is separate from the game's private seat token.
             const resume = validKey(body.resume) ? body.resume : null;
             if (!resume && (!room.seats || room.seen<=now-20000)) fail(409,room.seats ? closed : full);
-            if (sql("SELECT count(*) n FROM guests WHERE room=? AND status IN ('pending','approved','offered') AND expires>?",room.id,now)[0].n >= 5) fail(409,full);
+            if (sql("SELECT count(*) n FROM guests WHERE room=? AND status IN ('pending','approved','offered') AND expires>?",room.id,now)[0].n >= 9) fail(409,full);
             const guest=token(), secret=token();
             sql('INSERT INTO guests VALUES(?,?,?,?,?,?,NULL,NULL,?)',guest,room.id,secret,nameOf(body.name)||'Pilot',
                 resume,'pending',now+60000);

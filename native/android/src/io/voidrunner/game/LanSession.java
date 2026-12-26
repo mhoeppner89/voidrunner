@@ -30,6 +30,7 @@ import java.util.concurrent.CountDownLatch;
 
 final class LanSession {
     private static final String TYPE = "_voidrunner._tcp";
+    private static final int MAX_GUESTS = 7;
     private static final Runnable DELIVERED = () -> {};
     interface Events { void emit(JSONObject event, Runnable done); }
     private final Handler ui = new Handler(Looper.getMainLooper());
@@ -229,7 +230,7 @@ final class LanSession {
         Network route = network;
         new Thread(() -> {
             try {
-                ServerSocket listener = new ServerSocket(0, 4);
+                ServerSocket listener = new ServerSocket(0, MAX_GUESTS);
                 ui.post(() -> {
                     if (!session.equals(token) || server != null) { WirePeer.quietlyClose(listener); return; }
                     server = listener;
@@ -246,7 +247,7 @@ final class LanSession {
                         if (!local) { WirePeer.quietlyClose(socket); continue; }
                         ui.post(() -> {
                             try {
-                                if (server != listener || !visible || !foreground || peers.size() >= 3) WirePeer.quietlyClose(socket);
+                                if (server != listener || !visible || !foreground || peers.size() >= MAX_GUESTS) WirePeer.quietlyClose(socket);
                                 else attach(token, UUID.randomUUID().toString(), socket);
                             } finally { accepted.countDown(); }
                         });

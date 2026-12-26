@@ -1,3 +1,9 @@
+## 0.8.2ve — Eight-pilot rooms
+
+- Deathmatch and Classic free-for-all take up to eight pilots. Team deathmatch, Classic teams and Black Box offer 2v2, 3v3 and 4v4. The Drift keeps its four seats.
+- Hosts can fill open seats with bots. Nearby listings show the number of open seats. Switching formats keeps every pilot in the room.
+- Scattergun pellets share flight data to reduce network traffic. All pilots need the same multiplayer version.
+
 ## 0.8.2vd — Pick a role
 
 - Deathmatch and 2v2 Team deathmatch offer three fixed Tier II roles. Tap a ship to ready up. Every kill scores 100 points and pilots return after three seconds with a fresh supply of missiles.

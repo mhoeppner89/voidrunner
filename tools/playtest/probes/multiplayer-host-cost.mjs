@@ -9,6 +9,7 @@ import { fieldWorld } from '../../../tests/helpers/field-world.mjs';
 import { ARENA_SITE_IDS } from '../../../src/game/arenaSites.js';
 import { startWithConfirmedLoadouts, finishMatchDeployment } from '../../../tests/helpers/multiplayer.mjs';
 import { createMultiplayerMatch } from '../../../src/game/multiplayer/matchRules.js';
+import { BOT_SEATS } from '../../../src/game/multiplayer/botProfiles.js';
 import { MatchWorld, MATCH_STEP } from '../../../src/game/multiplayer/matchWorld.js';
 import { SpaceRenderer } from '../../../src/game/render.js';
 
@@ -30,14 +31,8 @@ function nodeCase(siteId, humans, bots) {
         instanceRoots: new Map([[session.activeInstanceId, {visible:true}]]), asteroids:session.asteroids, graveyard:session.graveyard });
     const match = createMultiplayerMatch({hostId: 'host', seed, settings:{siteId}});
     for (let i=1; i<humans; i++) assert.ok(match.addPlayer('pilot-'+i).ok);
-    // Bots use ordinary seats. Assemble the oversized stress roster from two
-    // legal lobbies, preserving each pilot's ordinary fittings and actor.
-    if (bots && humans === 1) match.fillBotSeats('host');
-    if (bots && humans > 1) {
-        const extras = createMultiplayerMatch({hostId:'fixture', seed});
-        extras.fillBotSeats('fixture');
-        for (const pilot of extras.players.values()) if (pilot.bot) match.players.set(pilot.id, pilot);
-    }
+    for (const id of Object.keys(BOT_SEATS).slice(0, bots)) assert.ok(match.addBot('host', id).ok);
+    assert.equal(match.players.size, humans + bots);
     for (const pilot of match.players.values()) if (pilot.bot) match.setBotDifficulty('host', pilot.id, 'ace');
     assert.ok(startWithConfirmedLoadouts(match).ok);
     const world = new MatchWorld(match, session, () => {}, () => world.snapshot());
@@ -200,7 +195,7 @@ if (!process.env.PART || process.env.PART === 'node') {
     const rows = [];
     const sites = (process.env.SITES ?? 'verge-lanes,shardbelt-heart').split(',').map(id => id.trim());
     for (const id of sites) assert.ok(ARENA_SITE_IDS.includes(id), 'Unknown Arena site ' + id);
-    for (const site of sites) for (const [humans,bots] of [[2,0],[4,0],[1,3],[2,3],[4,3]])
+    for (const site of sites) for (const [humans,bots] of [[2,0],[4,0],[1,3],[2,3],[4,3],[8,0],[1,7]])
         rows.push(nodeCase(site,humans,bots));
     await writeFile(output+'/'+label+'-node.json',JSON.stringify(rows,null,2));
     console.table(rows.map(({siteId,humans,bots,stepMs,cpuMsPerSimSecond:s})=>({siteId,humans,bots,...stepMs,secondMean:s.mean,secondP95:s.p95,secondMax:s.max})));

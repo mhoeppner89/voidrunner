@@ -1,8 +1,8 @@
+import { MAX_GUESTS } from './matchCapacity.js';
 import {roomEndpoint, onlineRooms, newToken, packSignal, unpackSignal, roomRequest, roomCodeFrom, roomTokenFromUrl, TOKEN_PATTERN} from './peerSignal.js';
 import {sendPacket, receivePacket, encodeMotion, expandMotion} from './peerPacket.js';
 export {roomCodeFrom, roomTokenFromUrl} from './peerSignal.js';
 
-const MAX_GUESTS = 3;
 const SIGNAL_TTL = 300_000;
 const POLL_MS = 700;
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -46,7 +46,7 @@ export class PeerLink {
         this.peers = new Map();
         this.life = new AbortController();
         this.room = null;
-        this.listing = {seats:3, listed:true};
+        this.listing = {seats:MAX_GUESTS, listed:true};
     }
 
     get peerIds() {
@@ -62,7 +62,7 @@ export class PeerLink {
         if (this.life.signal.aborted) throw Error('This lobby has closed.');
         if (this.peers.has(id)) throw Error('This connection already exists.');
         if (this.peers.size >= (this.role === 'host' ? MAX_GUESTS : 1))
-            throw Error(this.role === 'host' ? 'All three guest seats are reserved.' : 'Leave the current connection before joining another.');
+            throw Error(this.role === 'host' ? 'All guest seats are reserved.' : 'Leave the current connection before joining another.');
         // Local helper and native sessions stay on the LAN.
         const config = internet ? {...this.rtcConfig, iceServers:[{urls:'stun:stun.l.google.com:19302'}]} : this.rtcConfig;
         const pc = new RTCPeerConnection(config);

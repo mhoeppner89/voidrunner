@@ -10,10 +10,12 @@ const webkitPhone = profile === 'iphone';
 const mode = process.env.VR_BOT_MODE;
 const roles = mode === 'quick-dm' || mode === 'quick-tdm';
 const teams = mode ? mode === 'teams' || mode === 'quick-tdm' : webkitPhone;
+const teamSize = Number(process.env.VR_TEAM_SIZE || 2);
+assert.ok([2,3,4].includes(teamSize));
 const publicRoom = process.env.VR_BOT_ROOM === 'public';
 const nativeBridge = process.env.VR_BOT_NATIVE === '1';
 const hiddenStartup = process.env.VR_BOT_HIDDEN === '1';
-const output = `output/solo-start-qa/${profile}-${roles ? mode : teams ? 'teams' : 'ffa'}${publicRoom ? '-public' : ''}${nativeBridge ? '-native' : ''}${hiddenStartup ? '-hidden' : ''}`;
+const output = `output/solo-start-qa/${profile}-${roles ? mode : teams ? 'teams' : 'ffa'}${teams && teamSize > 2 ? '-'+teamSize+'v'+teamSize : ''}${publicRoom ? '-public' : ''}${nativeBridge ? '-native' : ''}${hiddenStartup ? '-hidden' : ''}`;
 await mkdir(output, { recursive: true });
 let base = process.env.VR_BASE_URL;
 let server;
@@ -98,9 +100,16 @@ try {
             await setting('mode').click();
             assert.ok(await action('start').isDisabled(), '2v2 requires filled teams');
         }
+        if (teamSize !== 2) {
+            const size = setting('teamSize').and(page.locator(`[value="${teamSize}"]`));
+            await size.click();
+            await size.and(page.locator('[aria-pressed=true]')).waitFor();
+        }
         await action('fill-bots').click();
-        await setting('bot-team').nth(2).waitFor();
-        assert.equal(await setting('bot-team').count(), 3);
+        await setting('bot-team').nth(2 * teamSize - 2).waitFor();
+        assert.equal(await setting('bot-team').count(), 2 * teamSize - 1);
+        assert.ok(await page.locator('.match-scroll').evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+        await page.locator('.match-scroll').evaluate(el => el.scrollTop = 0);
     }
     await page.screenshot({ path: `${output}/${profile}-bot-lobby.png` });
     assert.ok(await action('start').isEnabled(), 'a solo pilot can start from the lobby');
@@ -138,7 +147,7 @@ try {
         const { controller } = __VOID_PRIVATEER__.getRuntime().arena.multiplayer;
         return controller.state.players.map(pilot => [pilot.name, pilot.bot?.difficulty]);
     });
-    assert.equal(launch.length, teams ? 4 : 2);
+    assert.equal(launch.length, teams ? teamSize * 2 : 2);
     assert.deepEqual(launch.find(([name]) => name === 'Brick'), ['Brick', 'ace']);
     if (roles) {
         await worker.evaluate(() => {
@@ -205,7 +214,7 @@ try {
         assert.deepEqual(await page.evaluate(() => window.setupTraffic), [], 'solo play never asks the native network bridge');
     }
     assert.deepEqual(errors, []);
-    console.log(roles ? `${profile}: ${mode} roles, relaunch and return to Classic passed.` : `${profile}: one human completed ${teams ? '2v2 with three bots' : 'free-for-all with one bot'}. Bot fire, refit, relaunch and rematch passed.`);
+    console.log(roles ? `${profile}: ${mode} roles, relaunch and return to Classic passed.` : `${profile}: one human completed ${teams ? `${teamSize}v${teamSize} with bots` : 'free-for-all with one bot'}. Bot fire, refit, relaunch and rematch passed.`);
 } finally {
     await browser?.close();
     if (server) await new Promise(resolve => server.close(resolve));

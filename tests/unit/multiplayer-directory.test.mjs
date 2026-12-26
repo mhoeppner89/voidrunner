@@ -88,3 +88,15 @@ test('two approvals cannot reserve the same final seat and starting closes it',t
     for (const guest of [a,b]) assert.match(run('read',guest).error,/reserved/);
     assert.throws(()=>run('offer',{...a,offer:'VR1.test'}),{status:403});
 });
+
+test('a host can approve seven simultaneous requests and reserve the last seat only once', t => {
+    const { run, host } = fixture(t);
+    const open = { ...host, seats:7 };
+    run('poll',open);
+    assert.equal(run('list').rooms[0].seats,7);
+    const requests = Array.from({length:8}, () => run('join',{code:host.code}));
+    for (const guest of requests.slice(0,7)) run('approve',{...host,id:guest.id});
+    assert.throws(() => run('approve',{...host,id:requests[7].id}), {status:409});
+    run('poll',{...host,seats:0});
+    assert.deepEqual(run('list').rooms,[]);
+});
