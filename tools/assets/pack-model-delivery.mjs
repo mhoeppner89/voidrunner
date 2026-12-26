@@ -53,11 +53,11 @@ function smallerOnWire(encoded, raw) {
     if (encoded.length + 128 >= raw.length) return false;
     return deflateRawSync(encoded).length + 32 < deflateRawSync(raw).length;
 }
-function geometryLayout(view, accessor) {
+function geometryLayout(view, accessor, isIndex) {
     if (!accessor) return;
     const stride = view.byteStride ?? tupleSize[accessor.type] * componentSize[accessor.componentType];
-    const mode = view.target === 34963 ? 'INDICES' : 'ATTRIBUTES';
-    if (!stride || view.byteLength % stride || (mode === 'ATTRIBUTES' && stride % 4)) return;
+    const mode = isIndex || view.target === 34963 ? 'INDICES' : 'ATTRIBUTES';
+    if (!stride || view.byteLength % stride || (mode === 'INDICES' ? stride !== 2 && stride !== 4 : stride % 4)) return;
     return {mode, byteStride:stride, count:view.byteLength / stride};
 }
 export async function packModelDelivery(root, {quantize = false, selection} = {}) {
@@ -67,6 +67,7 @@ export async function packModelDelivery(root, {quantize = false, selection} = {}
     const models = join(root,'assets/models');
     const shared = join(models,'shared');
     await mkdir(shared,{recursive:true});
+    const berthMips = new Set((await readdir(shared)).filter(file => file.startsWith('berth-')));
     const usedImages = new Map(), owners = new Map();
     const files = selection ?? (await readdir(models,{recursive:true})).filter(name=>name.endsWith('.glb') && !name.startsWith('wrecks/'));
     // Count identical images and geometry without retaining the source buffers.
@@ -75,17 +76,24 @@ export async function packModelDelivery(root, {quantize = false, selection} = {}
         const end = 20 + data.readUInt32LE(12);
         const scene = JSON.parse(data.toString('utf8',20,end));
         const views = scene.bufferViews.map(v => data.subarray(end+8+(v.byteOffset??0),end+8+(v.byteOffset??0)+v.byteLength));
-        return {scene, views, data};
+        // glTF allows bufferView.target to be omitted. The wreck exporters
+        // use that form, so identify index streams from the primitives too.
+        // INDICES keeps the exact index sequence, even within each triangle.
+        const indexViews = new Set();
+        for (const mesh of scene.meshes ?? []) for (const p of mesh.primitives) {
+            if (p.indices != null) indexViews.add(scene.accessors[p.indices].bufferView);
+        }
+        return {scene, views, data, indexViews};
     }
     const digest = bytes=>createHash('sha256').update(bytes).digest('hex');
     function meshKey(bytes,layout) {
         return layout.mode + '/' + layout.byteStride + '/' + digest(bytes);
     }
     for (const name of files) {
-        const {scene,views} = await read(name);
+        const {scene,views,indexViews} = await read(name);
         if (!quantize && name !== 'ships/wayfarer.glb') {
             for (const [i,view] of scene.bufferViews.entries()) {
-                const layout = geometryLayout(view,scene.accessors.find(a=>a.bufferView===i));
+                const layout = geometryLayout(view,scene.accessors.find(a=>a.bufferView===i),indexViews.has(i));
                 if (!layout) continue;
                 const key = meshKey(views[i],layout);
                 if (!owners.has(key)) owners.set(key,new Set());
@@ -98,7 +106,7 @@ export async function packModelDelivery(root, {quantize = false, selection} = {}
         }
     }
     for (const name of files) {
-        const {scene, views, data} = await read(name);
+        const {scene, views, data, indexViews} = await read(name);
         if (/^(ships|stations|capital)\/[^/]+\.glb$/.test(name)) {
             const file = join(models, name.replace(/\.glb$/, '.ao'));
             const bake = await readFile(file);
@@ -120,8 +128,10 @@ export async function packModelDelivery(root, {quantize = false, selection} = {}
         for (const [i,view] of scene.bufferViews.entries()) {
             let bytes = views[i];
             const image = images.get(i);
-            const layout = geometryLayout(view, scene.accessors.find(a=>a.bufferView===i));
-            if (image && bytes.length >= 4096 && name !== 'ships/wayfarer.glb' && usedImages.get(digest(bytes)) > 1) {
+            const layout = geometryLayout(view, scene.accessors.find(a=>a.bufferView===i),indexViews.has(i));
+            const mip = image && bytes.length >= 512*1024 && `berth-${digest(bytes)}.webp`;
+            if (berthMips.has(mip)) (image.extras ??= {}).berthMip = '../shared/'+mip;
+            if (image && bytes.length >= 4096 && name !== 'ships/wayfarer.glb' && (image.extras?.berthMip || usedImages.get(digest(bytes)) > 1)) {
                 const file = join(shared,digest(bytes)+'.'+({'image/png':'png','image/webp':'webp','image/jpeg':'jpg','image/ktx2':'ktx2'}[image.mimeType]));
                 await writeFile(file, bytes);
                 image.uri = relative(dirname(join(models,name)),file).split('\\').join('/');

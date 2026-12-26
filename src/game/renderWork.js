@@ -224,7 +224,7 @@ export function prepareSceneTextures(renderer, scene, shouldCancel = () => false
 // Prepare the exact render-target/lighting variant before its animation clock
 // starts. Restore the target before awaiting the driver, so cancellation or a
 // concurrently visible view cannot inherit a temporary framebuffer.
-export async function prepareRenderScene(renderer, scene, camera, target, {timeoutMs = 2500, shouldCancel = () => false, lightingScene = scene, appleDriver = isAppleTouchDevice(), fieldShadowLight, uploads, holdUploads} = {}) {
+export async function prepareRenderScene(renderer, scene, camera, target, {timeoutMs = 2500, shouldCancel = () => false, lightingScene = scene, appleDriver = isAppleTouchDevice(), fieldShadowLight, uploads, holdUploads, retryLink = false} = {}) {
     const interrupted=()=>shouldCancel()||Boolean(globalThis.document?.hidden);
     if (interrupted()) return false;
     const uploaded = prepareSceneTextures(renderer, scene, interrupted, uploads, holdUploads);
@@ -243,7 +243,13 @@ export async function prepareRenderScene(renderer, scene, camera, target, {timeo
             fieldShadowLight.castShadow = cast;
         }
     }
-    return prepareLinkedPrograms(renderer, programs, {timeoutMs, shouldCancel, appleDriver});
+    const options={timeoutMs,shouldCancel,appleDriver};
+    const ready=await prepareLinkedPrograms(renderer,programs,options);
+    if(ready || !retryLink || interrupted())return ready;
+    // A cold GPU queue can outlast the first deadline. A visible stand-in
+    // buys one more wait on the same links, without reloading the model,
+    // re-submitting its textures or blocking a launch or a jump.
+    return prepareLinkedPrograms(renderer,programs,options);
 }
 
 export function compileScenePrograms(renderer, scene, camera, target, lightingScene) {

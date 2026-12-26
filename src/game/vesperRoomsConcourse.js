@@ -473,7 +473,7 @@ export function* buildVesperConcourseSteps({scene,camera,people=[],ship=null,loo
         const k=Math.floor(i/3),f=[0,.33,.67][i%3],a=(k+.5)*TAU/8,c=(k+1.5)*TAU/8;
         glow.add(PAD[0]+(sin(a)+(sin(c)-sin(a))*f)*8.85,.32,PAD[1]+(cos(a)+(cos(c)-cos(a))*f)*8.85,.65,0xff9c3e,.46);
     }
-    glow.add(PAD[0],.65,PAD[1],3.4,0x3ca4f2,.2,A.pulse,.48);
+    glow.add(PAD[0],.65,PAD[1],3.4,0x3ca4f2,.2,A.still,.48);
     glow.add(-11.4,20.8,-12.2,1.4,0xff4422,.6,A.beacon);
     glow.add(-15.8,20.1,-7.8,1.2,0xff4422,.5,A.beacon);
     glow.add(-22,19,-68,2.8,0x4ec8ff,.55);

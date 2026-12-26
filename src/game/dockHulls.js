@@ -22,7 +22,9 @@ export function fitDockHull(model){
     mount.add(model);
     mount.scale.setScalar(scale);
     mount.position.y=size.y*scale/2;
-    return {mount,tall:size.y*scale,long:size.z*scale};
+    const fit={tall:size.y*scale,long:size.z*scale};
+    Object.assign(mount.userData,fit);
+    return {mount,...fit};
 }
 
 // Flight hulls face local -Z. Derive pitch and yaw from the lane tangent,

@@ -425,17 +425,24 @@ export const TutorialRuntimeMethods={
         this.renderer?.setRecorderNode?.(node);
         this.obstacleGridBuiltAt = -Infinity;
     },
+    // Both the drive preview and the actual drop need the same wreck. Only
+    // the latter may repair old saves, move the recorder or change a lock.
+    tutorialSalvageNode(flags){
+        const nodes = this.wreckNodes;
+        return (flags.blackBoxDropId ? nodes.find(n => n.id === flags.blackBoxDropId && n.remaining > 0) : undefined)
+            ?? nodes.find(n => n.id === flags.blackBoxTargetId)
+            ?? nodes.find(n => n.zone === 'frigate-alpha' && !n.insideWreckId && n.remaining > 0)
+            ?? nodes.find(n => n.zone === 'frigate-alpha');
+    },
     ensureTutorialFieldTarget(){
         const q=getTutorialQuest(this.save);if(!isTutorialActive(this.save)||!this.renderer||this.save.player.systemId!=='helios-verge')return;
         if(q.stepId==='mine-shardbelt'){
             const node=this.asteroids.find(n=>n.id===q.flags.oreTargetId);if(node){if(node.remaining<tutorialMiningQuantity(this.save)-(q.flags.oreRecovered??0)){node.remaining=tutorialMiningQuantity(this.save)-(q.flags.oreRecovered??0);this.save.world.depletedAsteroids[node.id]=node.remaining;}this.selectTarget('asteroid',node.id,'tutorial');}return node;
         }
         if(q.stepId==='salvage-black-box'){
-            const drop=q.flags.blackBoxDropId&&this.wreckNodes.find(n=>n.id===q.flags.blackBoxDropId&&n.remaining>0);
-            if(drop){this.selectTarget('wreck',drop.id,'tutorial');return drop;}
+            const node=this.tutorialSalvageNode(q.flags);
+            if(node && node.id===q.flags.blackBoxDropId && node.remaining>0){this.selectTarget('wreck',node.id,'tutorial');return node;}
             if(q.flags.blackBoxDropId&&!this.save.world.combatWrecks?.[q.flags.blackBoxDropId])delete q.flags.blackBoxDropId;
-            let node=this.wreckNodes.find(n=>n.id===q.flags.blackBoxTargetId);
-            node??=this.wreckNodes.find(n=>n.zone==='frigate-alpha'&&!n.insideWreckId&&n.remaining>0)??this.wreckNodes.find(n=>n.zone==='frigate-alpha');
             if(node){this.setTutorialRecorder(node);q.flags.blackBoxTargetId=node.id;if(node.remaining<=0){node.remaining=1;this.save.world.depletedWrecks[node.id]=1;}this.selectTarget('wreck',node.id,'tutorial');}return node;
         }
         const marker=this.tutorialFieldTarget();if(marker){if(this.tutorialMaySelectTarget())this.applyTarget(marker);this.renderer.setMissionMarker?.(marker);}return marker;

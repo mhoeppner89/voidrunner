@@ -4,6 +4,7 @@ import {colonies,lampMap} from './settlementLights.js';
 import * as THREE from 'three';
 import {seededRandom} from './random.js';
 import {loadStationDetailTexture} from './glbLoader.js';
+import {FrameTextureUploads} from './renderWork.js';
 
 // A shared, mipmapped single-channel map keeps distant settlement clusters
 // stable. Offsets and the local land colour distinguish inhabited worlds.
@@ -454,6 +455,8 @@ function neutralTexture(normal) {
 
 function bindDetail(entry, texture) {
     for (const [material, slot] of entry.slots) {
+        if (slot === 'roughnessMap' && material.aoMap && material.aoMap === material.roughnessMap)
+            material.aoMap = texture;
         material[slot] = texture;
         if (slot === 'roughnessMap') material.metalnessMap = texture;
     }
@@ -472,8 +475,9 @@ export class StationSurfaceDetail {
                     const key = [spec.file, spec.wrapS, spec.wrapT, slot].join('/');
                     let entry = this.entries.get(key);
                     if (!entry) {
-                        if (!this.neutral.has(slot)) this.neutral.set(slot, neutralTexture(slot === 'normalMap'));
-                        entry = {spec, slots: new Map(), box: new THREE.Box3(), neutral: this.neutral.get(slot)};
+                        if (!spec.original && !this.neutral.has(slot)) this.neutral.set(slot, neutralTexture(slot === 'normalMap'));
+                        entry = {spec, slots: new Map(), box: new THREE.Box3(),
+                            neutral: spec.original ? material[slot] : this.neutral.get(slot)};
                         this.entries.set(key, entry);
                     }
                     entry.slots.set(material, slot);
@@ -492,13 +496,20 @@ export class StationSurfaceDetail {
     update(camera, focalHeight, owner) {
         for (const entry of this.entries.values()) {
             const pixels = entry.radius * focalHeight / Math.max(1, entry.box.distanceToPoint(camera));
-            if (pixels < 48 && entry.token) this.release(entry);
-            if (pixels < 80 || entry.token || performance.now() < (entry.retryAt ?? 0)) continue;
+            // Start the large colour maps before the fighter fills its berth.
+            // Retain the matching mip on retreat or if a transfer is interrupted.
+            const parked = entry.spec.original;
+            if (pixels < (parked ? 5 : 48) && entry.token) this.release(entry);
+            if (pixels < (parked ? 12 : 80) || entry.token || performance.now() < (entry.retryAt ?? 0)) continue;
             const token = entry.token = {};
             const cancel = () => entry.token !== token || owner.disposed || owner.contextLost;
             entry.pending = loadStationDetailTexture(entry.spec).then(async texture => {
                 try {
-                    if (!cancel()) await owner.textureUploads.enqueue(() => owner.renderer.initTexture(texture), cancel);
+                    if (parked) texture.anisotropy = entry.neutral.anisotropy;
+                    // Mobile shares a frame budget across the whole scene.
+                    // Desktop only needs a queue during this berth's close pass.
+                    const uploads = owner.textureUploads ?? (this.uploads ??= new FrameTextureUploads());
+                    if (!cancel()) await uploads.enqueue(() => owner.renderer.initTexture(texture), cancel);
                     if (!cancel()) { entry.texture = texture; bindDetail(entry, texture); }
                 } finally {
                     if (entry.texture !== texture) texture.dispose();
@@ -521,6 +532,7 @@ export class StationSurfaceDetail {
     retire() { for (const entry of this.entries.values()) this.release(entry); }
     dispose() {
         this.retire();
+        this.uploads?.clear();
         for (const texture of this.neutral.values()) texture.dispose();
         this.entries.clear();
     }

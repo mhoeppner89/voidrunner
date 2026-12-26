@@ -154,14 +154,15 @@ export async function loadModelAtlas(path, template) {
 // The build can point a detail map at a byte-identical image already shipped
 // with a hull. Each material still owns its sampler and lifetime.
 const SHARED_STATION_TEXTURES = {};
-export async function loadStationDetailTexture({file, wrapS, wrapT}) {
-    const digest = SHARED_STATION_TEXTURES[file];
-    const url = new URL(digest ? '../../assets/models/shared/' + digest + '.webp'
+export async function loadStationDetailTexture({file, wrapS, wrapT, original, mime = 'image/webp', colorSpace}) {
+    const digest = original ? file.split('.')[0] : SHARED_STATION_TEXTURES[file];
+    const url = original ?? new URL(digest ? '../../assets/models/shared/' + digest + '.webp'
         : '../../assets/textures/station-detail/' + file, import.meta.url);
     const read = async () => decodeImageSource(new Uint8Array(await fetchModelBytes(url, 'low')),
-        'image/webp', undefined, !digest);
+        mime, undefined, !digest);
     const texture = new THREE.Texture();
-    texture.source = digest ? await sharedImageSource(null, 'image/webp', read, digest) : await read();
+    texture.source = digest ? await sharedImageSource(null, mime, read, digest) : await read();
+    if (colorSpace) texture.colorSpace = colorSpace;
     texture.name = file;
     texture.wrapS = wrapS;
     texture.wrapT = wrapT;
@@ -252,7 +253,7 @@ export async function loadGlb(url, imageBatch, options) {
     } finally { activeLoads--; }
 }
 
-export async function buildGlbScene(arrayBuffer, imageBatch, { omitDetailMaps = false, reuseImages = false, modelURL, renderer, beforeBuild, exactPositions = false, contact } = {}) {
+export async function buildGlbScene(arrayBuffer, imageBatch, { omitDetailMaps = false, reuseImages = false, modelURL, renderer, beforeBuild, exactPositions = false, contact, stationBerth = false, transferPriority } = {}) {
     const { json, bin } = parseContainer(arrayBuffer);
     const views = (json.bufferViews ?? []).map(view => bin.subarray(view.byteOffset ?? 0, (view.byteOffset ?? 0) + view.byteLength));
     if (json.extensionsRequired?.includes('EXT_meshopt_compression')) {
@@ -294,16 +295,42 @@ export async function buildGlbScene(arrayBuffer, imageBatch, { omitDetailMaps = 
             }
         }
     }
+    // On the two largest parked fighters, use the actual lower mip of each
+    // oversized map until a close pass. Flight and dealer models always read
+    // the originals. Never put a smaller source under the full image's key.
     const sources = [];
+    let berthMaps;
+    for (const [index, image] of (json.images ?? []).entries()) {
+        if (!image.extras?.berthMip || (requiredImages && !requiredImages.has(index))) continue;
+        const base = new URL(modelURL, document.baseURI);
+        const original = new URL(image.uri, base).href;
+        const file = image.uri.split('/').pop(), mime = image.mimeType;
+        const live = liveImageSources.get(mime + ':' + file.split('.')[0])?.ref?.deref();
+        if (live) { sources[index] = live; continue; }
+        const url = stationBerth ? new URL(image.extras.berthMip, base) : original;
+        const pending = fetchModelBytes(url, transferPriority);
+        pending.catch(() => {}); // Awaited below after the other maps start.
+        (berthMaps ??= new Map()).set(index, {file, mime, original, pending});
+    }
     let ktx;
     try {
         for (const [index, image] of (json.images ?? []).entries()) {
-            if (requiredImages && !requiredImages.has(index)) continue;
+            if (sources[index] || (requiredImages && !requiredImages.has(index))) continue;
+            const berth = berthMaps?.get(index);
+            if (stationBerth && berth) {
+                try {
+                    sources[index] = await decodeImageSource(new Uint8Array(await berth.pending), 'image/webp', imageBatch, reuseImages);
+                    continue;
+                } catch {
+                    berthMaps.delete(index); // Offline with only the original cached.
+                }
+            }
             // A content-addressed image can join the live decode before even
             // asking the browser cache for the same compressed bytes again.
             const digest = image.uri?.match(/^\.\.\/shared\/([0-9a-f]{64})\.(?:png|webp|jpg)$/)?.[1];
             const mime = image.mimeType ?? 'image/png';
-            const readImage = async () => new Uint8Array(await fetchModelBytes(new URL(image.uri, new URL(modelURL, document.baseURI))));
+            const readImage = async () => new Uint8Array(await (berthMaps?.get(index)?.pending ??
+                fetchModelBytes(new URL(image.uri, new URL(modelURL, document.baseURI)))));
             if (digest && reuseImages) {
                 sources[index] = await sharedImageSource(null, mime,
                     async () => decodeImageSource(await readImage(), mime, undefined, false), digest);
@@ -413,6 +440,17 @@ export async function buildGlbScene(arrayBuffer, imageBatch, { omitDetailMaps = 
             if (material.normalMap) material.normalMap.colorSpace = THREE.NoColorSpace;
             const scale = definition.normalTexture.scale ?? 1;
             material.normalScale.set(scale, scale);
+        }
+        if (stationBerth && berthMaps) {
+            for (const [slot, ref] of [['map', pbr.baseColorTexture], ['roughnessMap', pbr.metallicRoughnessTexture]]) {
+                if (!ref) continue;
+                const spec = berthMaps.get(imageIndex(textureDefs[ref.index], ref.index));
+                if (!spec) continue;
+                const {wrapS, wrapT, colorSpace} = material[slot];
+                (material.userData.stationDetail ??= {})[slot] = {
+                    file:spec.file, original:spec.original, mime:spec.mime, wrapS, wrapT, colorSpace,
+                };
+            }
         }
         if (omitDetailMaps && modelURL) {
             const hull = new URL(modelURL, document.baseURI).pathname.split('/').pop().replace(/\.glb$/, '');

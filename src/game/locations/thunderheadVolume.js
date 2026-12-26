@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {volumeNoise} from '../volumeNoise.js';
+import {drawVolumeLayers,volumeNoise} from '../volumeNoise.js';
 import {clouds,cells,lifts} from './thunderheadLayout.js';
 
 // Thunderhead's sky as one volume. Every bank, tower and horizon storm is
@@ -114,19 +114,7 @@ function make3D(size) {
     return target;
 }
 
-function runLayers(renderer, target, material) {
-    const quad = new T.Mesh(new T.PlaneGeometry(2, 2), material);
-    quad.frustumCulled = false;
-    const camera = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-    for (let z = 0; z < target.depth; z++) {
-        material.uniforms.layer.value = z;
-        renderer.setRenderTarget(target, z);
-        renderer.render(quad, camera);
-    }
-    quad.geometry.dispose();
-}
-
-function bakeField(renderer, list, sun, phone) {
+function* bakeField(renderer, list, sun, phone) {
     const size = phone ? [128, 64, 128] : [192, 96, 192];
     const data = new Float32Array(list.length * 8);
     list.forEach(({c, r, density, base}, i) => data.set([c[0], c[1], c[2], density, r[0], r[1], r[2], base], i * 8));
@@ -202,13 +190,17 @@ function bakeField(renderer, list, sun, phone) {
         }`,
         depthTest: false, depthWrite: false,
     });
-    const previous = renderer.getRenderTarget();
-    runLayers(renderer, density, densityMaterial);
-    runLayers(renderer, light, lightMaterial);
-    runLayers(renderer, field, blurMaterial);
-    renderer.setRenderTarget(previous);
-    for (const item of [densityMaterial, lightMaterial, blurMaterial, shapesTexture, density, light]) item.dispose();
-    return field;
+    let complete = false;
+    try {
+        yield* drawVolumeLayers(renderer, density, densityMaterial);
+        yield* drawVolumeLayers(renderer, light, lightMaterial);
+        yield* drawVolumeLayers(renderer, field, blurMaterial);
+        complete = true;
+        return field;
+    } finally {
+        for (const item of [densityMaterial, lightMaterial, blurMaterial, shapesTexture, density, light]) item.dispose();
+        if (!complete) field.dispose();
+    }
 }
 
 const MARCH_GLSL = `
@@ -405,12 +397,12 @@ export function createThunderheadVolume({sun, phone, seed}) {
             SUN_POWER: '12.', HAZE_RANGE: '15000.'},
         glsl: `uniform vec3 uSize3;${MARCH_GLSL}`,
         origin: new T.Vector3(),
-        prepare(renderer) {
+        *prepareSteps(renderer) {
             if (provider.ready) return;
-            const noise = volumeNoise(renderer);
+            const noise = yield* volumeNoise(renderer);
             uniforms.uShape.value = noise.shape;
             uniforms.uDetail.value = noise.detail;
-            provider.field = bakeField(renderer, list, sun, phone);
+            provider.field = yield* bakeField(renderer, list, sun, phone);
             uniforms.uField.value = provider.field.texture;
             provider.ready = true;
         },
@@ -427,7 +419,7 @@ export function createThunderheadVolume({sun, phone, seed}) {
                 cellB[i].set(cells[i][2] * .8, cells[i][3] * .8, i, 1);
             }
         },
-        dispose() { provider.field?.dispose(); },
+        dispose() { provider.bake?.return(); provider.field?.dispose(); provider.material?.dispose(); },
     };
     return provider;
 }

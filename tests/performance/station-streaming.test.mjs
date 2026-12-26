@@ -5,7 +5,7 @@ import {SpaceRenderer} from '../../src/game/render.js';
 import {prepareRenderScene,configureShaderDiagnostics} from '../../src/game/renderWork.js';
 import {addStationActivity,updateStationActivity} from '../../src/game/stationActivity.js';
 import {applyIndependentPaint} from '../../src/game/independentPaints.js';
-import {finishHull} from '../../src/game/flightArt.js';
+import {finishFlightHull as finishHull} from '../../src/game/battleScars.js';
 
 test('station film warmup uses the actual target, uploads shared textures once and restores state while awaiting',async()=>{
  const texture=new THREE.Texture(),scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera();
@@ -136,7 +136,7 @@ test('traffic warmup retains voxel fallbacks and one paint representative per ma
  assert.equal(paint.length,6,'hull variants share three paints in authored-tangent and derivative forms');assert.ok(paint.some(m=>m.geometry.attributes.tangent)&&paint.some(m=>!m.geometry.attributes.tangent));assert.ok(root.getObjectByName('voxel-hull'));assert.ok(root.getObjectByName('voxel-glow'));assert.ok(root.getObjectByName('hull-rim'));
  const live=new THREE.Group(),liveMesh=new THREE.Mesh(geometry,material);live.add(liveMesh);
  applyIndependentPaint(live,'independent-surveyor','demon');finishHull(liveMesh.material,r.hullFlashes);
- assert.match(liveMesh.material.customProgramCacheKey(),/-stable-normal-v1:flight-hull$/);
+ assert.match(liveMesh.material.customProgramCacheKey(),/-stable-normal-v1:flight-hull:battle-scars-v1$/);
  assert.ok(paint.some(m=>m.material.customProgramCacheKey()===liveMesh.material.customProgramCacheKey()),'warmup includes the normal-stabilized shader used by a real painted hull');
  if(liveMesh.material!==material)liveMesh.material.dispose();
  const count=root.children.length;r.prepareTrafficWarmup(root);assert.equal(root.children.length,count,'repeat preparation is bounded');
@@ -398,6 +398,80 @@ test('disposal during alternate paint decoding releases each scrapper model and 
  assert.equal(r.glbShipModels.size,0);assert.equal(r.glbShipPaintModels?.size??0,0);
 });
 
+test('a committed gate overlaps its station and a single berth, cancelling the rest on course change', async t=>{
+ const {readFile}=await import('node:fs/promises');
+ const bitmap=Object.getOwnPropertyDescriptor(globalThis,'createImageBitmap');
+ globalThis.createImageBitmap=async()=>({width:1,height:1});
+ t.after(()=>bitmap?Object.defineProperty(globalThis,'createImageBitmap',bitmap):delete globalThis.createImageBitmap);
+ const requests=[],release=Promise.withResolvers();
+ t.mock.method(globalThis,'fetch',async (url,options)=>{
+  const file=new URL(url,new URL('../../',import.meta.url));
+  requests.push([file.pathname.split('/').pop(),options.priority]);
+  await release.promise;
+  return new Response(await readFile(file));
+ });
+ const root=new THREE.Group(),id='shepherd';
+ root.stationLod={};
+ const r=Object.assign(Object.create(SpaceRenderer.prototype),{
+  arrivalStation:{id,root},locationMeshes:new Map(),ensureStationLods(){},disposeObject(){},
+ });
+ const pending=r.ensureStationModels('pale-ring',id);
+ assert.deepEqual(requests,[['shepherd.glb','high'],['wayfarer.glb','high']]);
+ r.discardArrivalStation();
+ release.resolve();
+ await pending;
+ const {modelLoaderBusy}=await import('../../src/game/glbLoader.js');
+ while(modelLoaderBusy())await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(requests.length,2,'no second berth for an abandoned route');
+ assert.equal(root.children.length,0);
+ assert.equal(r.stationColliders.size,0);
+ assert.equal(r.stationModelLoads.size,0);
+});
+
+test('a passage out of the wreck field prepares the exit first and leaves the rest for a return trip',async()=>{
+ const {GRAVEYARD_MODEL_WRECKS:configs}=await import('../../src/game/graveyardLayout.js');
+ const {LOCATIONS}=await import('../../src/game/data.js');
+ const exit='rivet-yard',calls=[];
+ let ready,release;
+ const station=new Promise(resolve=>{ready=resolve;}),reading=new Promise(resolve=>{release=resolve;});
+ const r=Object.assign(Object.create(SpaceRenderer.prototype),{
+  systemId:'helios-verge',gateStationId:exit,stationModelLoads:new Map([[exit,station]]),
+  camera:new THREE.PerspectiveCamera(),instanceRoots:new Map([['mourning-line',new THREE.Group()]]),
+  graveyardPlating:{},graveyardModelMeshes:configs.map(()=>({userData:{collisionWreck:true}})),
+  async publishWreckSource(root,center,file,rows){
+   calls.push(file);
+   await reading;
+   for(const row of rows)this.graveyardModelMeshes[configs.indexOf(row)].userData.collisionWreck=false;
+  },
+ });
+ const approach=r.ensureGraveyardModels(LOCATIONS['helios-verge--keelward-point'].position);
+ await Promise.resolve();
+ assert.equal(calls.length,0);
+ ready();
+ await Promise.resolve();
+ assert.equal(calls.length,2,'two streams resume after the exit model');
+ r.systemId='keelward';r.discardArrivalStation();
+ release();
+ await approach;
+ assert.equal(calls.length,2,'no new downloads in the next system');
+ assert.equal(r.graveyardModelLoading,null);
+ assert.equal(r.graveyardRetryAt,0);
+ const cairn=Promise.withResolvers();
+ r.gateStationId='cairn';
+ r.stationModelLoads.set('cairn',cairn.promise);
+ const returning=r.ensureGraveyardModels(LOCATIONS['helios-verge--keelward-point'].position);
+ await Promise.resolve();
+ assert.equal(calls.length,2,'a previously visited exit also gets the link first');
+ r.discardArrivalStation();
+ cairn.resolve();
+ await returning;
+ assert.equal(calls.length,2,'a cancelled return trip releases the waiting queue');
+ r.systemId='helios-verge';
+ await r.ensureGraveyardModels(LOCATIONS['mourning-line'].position);
+ assert.equal(calls.length,new Set(configs.map(w=>w.file)).size);
+ assert.equal(new Set(calls).size,calls.length);
+});
+
 test('interrupted station and graveyard links keep the visible fallback and its collision state', async t=>{
  const {readFile}=await import('node:fs/promises');
  const {LOCATIONS}=await import('../../src/game/data.js');
@@ -474,6 +548,28 @@ test('room changes delay speculative atlases, and the next hull waits for the fi
     changed=now;advance(250);assert.deepEqual(loads,['lancer']);
     advance(1550);assert.deepEqual(loads,['lancer','torsas']);
     finish();
+});
+
+test('a committed drive drops unused port traffic without blocking actual encounters',async t=>{
+    t.mock.timers.enable({apis:['setTimeout']});
+    const r=Object.create(SpaceRenderer.prototype),loads=[];
+    r.glbShipLoading=new Map();
+    r.ensureGlbShipModel=id=>{loads.push(id);r.glbShipLoading.set(id,Promise.resolve());};
+    r.preloadGlbShips(['lancer','torsas'],{departure:true});
+    r.preloadDockedAtlases();
+    t.mock.timers.tick(4000);
+    r.prepareDestination([1,2,3]);
+    r.setHyperdriveFx('active');
+    await Promise.resolve();
+    t.mock.timers.tick(6000);
+    assert.deepEqual(loads,['lancer'],'no second transfer after leaving the port');
+    assert.equal(r.forecastHeld('lancer'),true);
+    r.glbShipModels=new Map();
+    r.queueTrafficHull({id:'lead',role:'pirate',hostile:true},'lancer',false);
+    assert.equal(r.forecastHeld('lancer'),false,'a live hostile promotes the pending model');
+    assert.deepEqual(loads,['lancer']);
+    r.setHyperdriveFx('none');
+    assert.equal(r.forecastHeld('torsas'),false);
 });
 
 test('a different departure replaces queued dock traffic',async t=>{

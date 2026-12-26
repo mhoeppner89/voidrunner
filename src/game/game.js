@@ -131,6 +131,7 @@ import { beginSortie, finishSortie, markSortieDocked, recordSortieCredit, record
 import { getQuest, setFlag, setStep, startQuest } from './quests.js';
 import { advanceTutorialCampaign, getTutorialQuest, isTutorialActive, skipTutorialCampaign, tutorialCampaignSummary, tutorialLaunchBlock, tutorialContentUnlocked, tutorialPeople, isTutorialGuided, tutorialGateOpen, TUTORIAL_FLIGHT_LESSONS, TUTORIAL_REQUIRED_SUPPLIES, TUTORIAL_MINING_CONTRACT_ID } from './tutorialCampaign.js';
 import { TutorialRuntimeMethods, SURVEY_JUMP_MIN_DISTANCE } from './tutorialRuntime.js';
+import { MOURNING_LANDMARK } from './graveyardLayout.js';
 import { TRAVEL_RADIO } from './tutorialRadio.js';
 import { playerStrengthValue } from './playerStrength.js';
 import { getEffectiveShipStats, dockServiceQuote, repaintCost } from './shipStats.js';
@@ -276,7 +277,6 @@ const OBSERVER_MAX_PAN = 4200;
 // 320 km collision-safe point is found. The conservative authored clearance
 // sphere bounds the search without forcing the old multi-thousand-kilometre
 // perimeter dropout.
-const MOURNING_ARRIVAL_WRECK_ID = 'concord-battleship-wreck';
 const MOURNING_ARRIVAL_STEP = 80;
 const MOURNING_ARRIVAL_STEPS = 24;
 // The widest rendered field obstacle (a scaled monolith ≈ 130u × 1.6) exceeds
@@ -318,6 +318,18 @@ const HYPERDRIVE_DISPLAY_SPEED = 1000;
 const HYPERDRIVE_FX_DURATION = 0.6;
 const HYPERDRIVE_INTERRUPT_DURATION = 1.1;
 const PASSAGE_SECONDS = 0.52;
+// A manual approach can reach a passage without arming a gate or using
+// hyperdrive. Only predict a locked crossing on the pilot's actual course.
+function approachingJump(player,gate) {
+    if (!gate?.destinationLocationId || gate.systemId !== player.systemId || player.currentTargetId !== gate.id)
+        return false;
+    const [vx,vy,vz]=player.velocity;
+    const dx=gate.position[0]-player.position[0],dy=gate.position[1]-player.position[1],dz=gate.position[2]-player.position[2];
+    const closing=dx*vx+dy*vy+dz*vz;
+    if (closing<=0) return false;
+    const t=Math.min(10,closing/(vx*vx+vy*vy+vz*vz));
+    return (dx-vx*t)**2+(dy-vy*t)**2+(dz-vz*t)**2 <= JUMP_POINT_ACTIVATION_RADIUS**2;
+}
 // After Rin jumps ahead, Mara's "she never called" transmission waits this
 // long so the earn-and-equip stretch is really played before the story calls.
 // Give the player a short calm window after an intercept is resolved so a long
@@ -2930,14 +2942,26 @@ export class GameSession extends FieldCollision {
         if (!force && this.save.world.time < this.nextAssetWarmupAt)
             return;
         this.nextAssetWarmupAt = this.save.world.time + 0.8;
-        warmAsteroidTerrain(this.save.player.systemId, this.save.player.position, this.autopilot ? this.hyperdriveDestination()?.position : undefined);
-        const planned = this.save.world.plannedDestinationId;
-        const nav = this.save.player.navTargetId;
-        let candidate = DOCK_LOCATION_IDS.includes(planned)
-            ? planned
-            : DOCK_LOCATION_IDS.includes(nav)
-                ? nav
-                : undefined;
+        // Autopilot also holds the controls during the short exit coast.
+        const drive=this.autopilot && !this.galaxyJump ? this.hyperdriveDestination() : undefined;
+        warmAsteroidTerrain(this.save.player.systemId, this.save.player.position, drive?.position);
+        // A gate assigns a default lock, sometimes hundreds of thousands
+        // of kilometres away. Only predict a room along a real approach.
+        const player=this.save.player, planned=this.save.world.plannedDestinationId;
+        const gate=LOCATIONS[player.navTargetId];
+        const approaching=!this.autopilot && !this.galaxyJump && !this.armedJumpPointId &&
+            approachingJump(player,gate) && gate.id!==this.save.world.arrivalGateId && tutorialGateOpen(this.save) &&
+            !globalThis.navigator?.connection?.saveData && globalThis.navigator?.onLine!==false;
+        if (approaching && this.predictedGateId!==gate.id)
+            this.renderer?.prepareGateArrival?.(gate,planned);
+        this.predictedGateId=approaching?gate.id:undefined;
+        const localPort=id=>DOCK_LOCATION_IDS.includes(id) && LOCATIONS[id].systemId===player.systemId;
+        const destination=drive?.id;
+        let candidate=localPort(destination)?destination:localPort(planned)?planned:
+            localPort(player.navTargetId)?player.navTargetId:undefined;
+        if(candidate && candidate!==destination &&
+            tupleDistanceSq(player.position,LOCATIONS[candidate].position)>DOCK_ASSET_PRELOAD_RADIUS**2)
+            candidate=undefined;
         if (!candidate) {
             const pp = this.save.player.position;
             let nearestSq = DOCK_ASSET_PRELOAD_RADIUS * DOCK_ASSET_PRELOAD_RADIUS;
@@ -7433,6 +7457,11 @@ export class GameSession extends FieldCollision {
         }), 'success', 5200, t('ROUTE SET'));
         return true;
     }
+    primeChartCourse() {
+        const player = this.save.player;
+        if (!player.dockedAt && !this.arena && !this.autopilot)
+            this.renderer?.primeChartCourse?.(LOCATIONS[player.navTargetId]);
+    }
     selectTarget(kind, id, source) {
         if (source === 'automatic' && this.lostTargetId) return;
         if (source === 'tutorial' && !this.tutorialMaySelectTarget()) return;
@@ -7452,7 +7481,10 @@ export class GameSession extends FieldCollision {
         }
         if (kind === 'system') {
             const selected = this.plotSystemRoute(id);
-            if (selected && source === 'map') this.handleTutorialEvent('map-selected',{kind,id});
+            if (selected && source === 'map') {
+                this.primeChartCourse();
+                this.handleTutorialEvent('map-selected',{kind,id});
+            }
             return selected;
         }
         if (kind === 'location') {
@@ -7462,7 +7494,7 @@ export class GameSession extends FieldCollision {
             const location = LOCATIONS[locationId];
             if (!locationTargetable(location, this.save)) return;
             if (location.systemId !== this.save.player.systemId) {
-                this.plotSystemRoute(location.systemId, locationId);
+                if (this.plotSystemRoute(location.systemId, locationId) && source === 'map') this.primeChartCourse();
                 return;
             }
             this.save.world.plannedSystemId = null;
@@ -7531,6 +7563,7 @@ export class GameSession extends FieldCollision {
             return;
         }
         this.applyTarget(target);
+        if (source === 'map' && kind === 'location') this.primeChartCourse();
         if (source === 'map') this.handleTutorialEvent('map-selected',{kind,id});
         // Locked contacts resolve automatically on the next sim step via
         // autoScanTarget, so selection needs no manual scan gate here.
@@ -7763,7 +7796,7 @@ export class GameSession extends FieldCollision {
         this.enteredGateSphere = false;
         this.armedJumpPointId = jumpPoint.id;
         this.armedJumpPointSide = playerPosition.sub(vec(jumpPoint.position)).dot(normal);
-        this.renderer.setArmedJumpPoint?.(jumpPoint.id);
+        this.renderer.setArmedJumpPoint?.(jumpPoint.id,this.save.world.plannedDestinationId);
         this.gateSwellPlayed = false;
         this.setHyperdriveStatus(t('GATE LIVE · FLY THROUGH THE APERTURE'), 360000, t('GATE READY'));
         this.audio.play('gateArm');
@@ -7795,7 +7828,11 @@ export class GameSession extends FieldCollision {
         this.armedJumpPointSide = 0;
         this.renderer.setArmedJumpPoint?.();
         this.recallMiningDrones('system-jump');
-        this.renderer.prefetchStationSystem?.(jump.toSystemId);
+        // Free-flight passages have no arming step. A pilot can enter one
+        // without ever engaging the drive, leaving just the transit to warm it.
+        if(route.kind==='ungated' && this.renderer.prepareGateArrival)
+            this.renderer.prepareGateArrival(jumpPoint,this.save.world.plannedDestinationId);
+        else this.renderer.prefetchStationSystem?.(jump.toSystemId);
         warmAsteroidTerrain(jump.toSystemId, LOCATIONS[jump.toLocationId]?.position);
         this.galaxyJump = jump;
         this.save.world.pendingJump = { ...jump };
@@ -8264,7 +8301,25 @@ export class GameSession extends FieldCollision {
         this.hyperdriveEntrySteering=Math.max(Math.abs(pitch),Math.abs(yaw),Math.abs(roll))>0.35?{pitch,yaw,roll}:undefined;
         this.hyperdriveWaypoint=nav.kind==='waypoint'?nav:undefined;
         warmAsteroidTerrain(this.save.player.systemId, this.save.player.position, nav.position);
-        this.renderer?.prepareDestination?.(nav.position, nav.destinationSystemId ? nav : undefined);
+        const wreckWaypoint = nav.kind === 'waypoint' && (nav.destinationId ?? nav.anchorId ?? nav.id) === WRECKS;
+        if ((nav.id === WRECKS || wreckWaypoint) && this.renderer?.prepareDestination) {
+            // The navigation marker is between the wrecks. Forecast the
+            // actual drop instead, without moving the pilot or the recorder.
+            const eye = new THREE.Vector3().fromArray(nav.position);
+            const outward = player.clone().sub(eye).normalize();
+            const facing = new THREE.Quaternion().setFromUnitVectors(FORWARD, outward.clone().negate());
+            if (wreckWaypoint) {
+                // Paul's signal and survey fixes have their own approach
+                // spheres, even when they share the field's location ID.
+                eye.addScaledVector(outward, hyperdriveArrivalRadius(nav) + 8);
+                this.ensurePlayerEntryClearance(eye, WRECKS, outward);
+            } else {
+                this.setMourningEntryPosition(eye, outward, facing, true);
+            }
+            this.renderer.prepareDestination(eye.toArray(), undefined, this.save.world.plannedDestinationId, facing);
+        } else {
+            this.renderer?.prepareDestination?.(nav.position, nav.destinationSystemId ? nav : undefined, this.save.world.plannedDestinationId);
+        }
         this.recallMiningDrones('hyperdrive');
         this.laneJob = this.laneDrop = undefined;
         this.autopilot = true;
@@ -15386,11 +15441,11 @@ export class GameSession extends FieldCollision {
         }
         return true;
     }
-    setMourningEntryPosition(position, preferredDirection = FORWARD, orientation) {
-        if (this.setTutorialSalvageEntryPosition(position, preferredDirection))
+    setMourningEntryPosition(position, preferredDirection = FORWARD, orientation, preview = false) {
+        if (this.setTutorialSalvageEntryPosition(position, preferredDirection, preview ? orientation : undefined))
             return true;
         const location = LOCATIONS['mourning-line'];
-        const landmark = GRAVEYARD_MODEL_WRECKS.find((wreck) => wreck.id === MOURNING_ARRIVAL_WRECK_ID);
+        const landmark = MOURNING_LANDMARK;
         if (!location || !landmark)
             return this.setFieldArenaPosition(position, 'mourning-line');
         const outward = this.tmpEntryPreferredDirection.copy(preferredDirection ?? FORWARD);
@@ -15419,10 +15474,10 @@ export class GameSession extends FieldCollision {
         // central protected pocket as a deterministic last resort.
         return this.setFieldArenaPosition(position, 'mourning-line');
     }
-    setTutorialSalvageEntryPosition(position, preferredDirection) {
+    setTutorialSalvageEntryPosition(position, preferredDirection, previewFacing) {
         if (!isTutorialActive(this.save) || getTutorialQuest(this.save)?.stepId !== 'salvage-black-box')
             return false;
-        const selected = this.ensureTutorialFieldTarget();
+        const selected = previewFacing ? this.tutorialSalvageNode(getTutorialQuest(this.save).flags) : this.ensureTutorialFieldTarget();
         const obstacles = this.activeFieldObstacles('mourning-line');
         // Preserve a saved target when reachable. Older saves can point inside
         // a hull; use a nearby loose carrier fragment if that approach is blocked.
@@ -15445,6 +15500,10 @@ export class GameSession extends FieldCollision {
                     }
                     if (!clear) continue;
                     position.fromArray(node.position).addScaledVector(direction, distance);
+                    if (previewFacing) {
+                        previewFacing.setFromUnitVectors(FORWARD, point.fromArray(node.position).sub(position).normalize());
+                        return true;
+                    }
                     setFlag(this.save, getTutorialQuest(this.save).id, 'blackBoxTargetId', node.id);
                     this.setTutorialRecorder(node);
                     this.selectTarget('wreck', node.id, 'tutorial');

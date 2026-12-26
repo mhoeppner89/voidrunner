@@ -287,6 +287,8 @@ export function* buildBarSteps({scene,camera,people,look,seats=barRoster('helix'
     ];
     yield* look.lightSteps({min:[-6.75,0,-3.5],max:[4.6,3.5,7.4],cell:look.lowPower?.24:.2},b.solids,lights,{bounce:.34,ambient:[.008,.03]});
     look.accent(0,[-4.3,2.6,-.85],2.6,.8,.17,.05);look.accent(1,[-4.35,1.0,-2.45],2.0,.08,.55,.5);look.accent(2,[-1.02,1.74,-.56],1.7,.04,.36,.91);
+    // Traffic crosses behind the long window beside the booths.
+    look.opening={at:[LEFT,.75,2.2],n:[1,0],w:11.1,h:2.25,panes:[6,1],bar:.14};
     look.uniforms.uHaze.value=.0038;look.uniforms.uGain.value=.51;
 
     // Halos and air.

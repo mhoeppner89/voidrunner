@@ -69,6 +69,22 @@ for(const [name,engine,device] of [['desktop',chromium,{viewport:{width:1440,hei
    r.save.player.raceReturn={};u.updateWeaponButtons(undefined,'combat',drones);check(fire.querySelector('[data-icon="brake"]')&&!fire.querySelector('[data-icon="brake"]').classList.contains('is-hidden'),'race brake');
    delete r.save.player.raceReturn;u.updateWeaponButtons(undefined,'combat',drones);check(!fire.querySelector('[data-icon="fire"]').classList.contains('is-hidden'),'normal fire restored');
    u.weaponButtonState=undefined;reads=0;u.updateWeaponButtons({kind:'asteroid'});check(reads===1,'direct selection still reads current drone status');
+   // Changing readouts must keep their text nodes. A child-list change makes
+   // the page's :has() rules restyle the whole cockpit on every HUD update.
+   const width=Object.getOwnPropertyDescriptor(window,'innerWidth');let widthReads=0;
+   if(width?.configurable&&width.get)Object.defineProperty(window,'innerWidth',{...width,get(){widthReads++;return width.get.call(window);}});
+   const target={kind:'ship',variant:'kestrel',name:'Test contact',shield:1,maxShield:1,hull:1,maxHull:1,distance:700};
+   model.target=target;u.updateHud(model);
+   const speed=u.el('#screen-own-speed'),distance=u.el('#screen-target-distance'),nodes=[speed.firstChild,distance.firstChild];
+   const replaced=new MutationObserver(()=>{});replaced.observe(u.root,{subtree:true,childList:true});
+   widthReads=0;model.speed=(model.speed??0)+7;target.distance=701;u.updateHud(model);
+   const childChanges=replaced.takeRecords().length;replaced.disconnect();
+   if(width?.configurable&&width.get)Object.defineProperty(window,'innerWidth',width);
+   check(speed.textContent===String(Math.round(model.speed))&&distance.textContent.startsWith('701'),'changed readouts are shown');
+   check(childChanges===0&&speed.firstChild===nodes[0]&&distance.firstChild===nodes[1],'readouts keep their text nodes');
+   check(widthReads===0,'a steady HUD update must not force layout through innerWidth');
+   u.hudWidth=1;window.dispatchEvent(new Event('resize'));check(u.hudViewportWidth()===innerWidth,'a resize refreshes the HUD width');
+   model.target=undefined;
    u.actions.miningDrones=action;r.ui.updateHud(r.buildHudModel());r.renderer.render();
    return{before,after,controls:'mining, recall, salvage, prize, launcher, racing, direct selection'};
   });

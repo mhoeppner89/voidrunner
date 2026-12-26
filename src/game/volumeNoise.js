@@ -54,7 +54,31 @@ float spread(float v,float a,float b){return clamp((v-a)/(b-a),0.,1.);}
 
 const vertexShader = 'void main(){gl_Position=vec4(position.xy,0.,1.);}';
 
-function bake(renderer, size, body) {
+// The same generator runs to completion on an immediate entry. During a
+// normal approach it returns the quad for shader warmup, then yields with
+// the previous render target restored every eight layers.
+export function* drawVolumeLayers(renderer, target, material) {
+    const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material);
+    quad.frustumCulled = false;
+    const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    try {
+        yield {quad, camera, target};
+        for (let z = 0; z < target.depth;) {
+            const previous = renderer.getRenderTarget();
+            try {
+                const end = Math.min(z + 8, target.depth);
+                while (z < end) {
+                    material.uniforms.layer.value = z;
+                    renderer.setRenderTarget(target, z++);
+                    renderer.render(quad, camera);
+                }
+            } finally { renderer.setRenderTarget(previous); }
+            if (z < target.depth) yield;
+        }
+    } finally { quad.geometry.dispose(); }
+}
+
+function* bake(renderer, size, body) {
     const target = new THREE.WebGL3DRenderTarget(size, size, size, {depthBuffer: false, stencilBuffer: false});
     const texture = target.texture;
     texture.format = THREE.RGBAFormat;
@@ -74,35 +98,46 @@ function bake(renderer, size, body) {
         }`,
         depthTest: false, depthWrite: false,
     });
-    const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material);
-    quad.frustumCulled = false;
-    const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-    const previous = renderer.getRenderTarget();
-    for (let z = 0; z < size; z++) {
-        material.uniforms.layer.value = z;
-        renderer.setRenderTarget(target, z);
-        renderer.render(quad, camera);
-    }
-    renderer.setRenderTarget(previous);
-    material.dispose();
-    quad.geometry.dispose();
-    return target;
+    try {
+        yield* drawVolumeLayers(renderer, target, material);
+        return target;
+    } catch (error) {
+        target.dispose();
+        throw error;
+    } finally { material.dispose(); }
 }
 
+// Both storm and nebula share one bake. Either can finish in-flight work
+// immediately, without restarting it or publishing incomplete textures.
 const cache = new WeakMap();
-export function volumeNoise(renderer) {
-    let noise = cache.get(renderer);
-    if (noise) return noise;
-    const shape = bake(renderer, 64, `
+export function* volumeNoise(renderer) {
+    let entry = cache.get(renderer);
+    if (!entry) {
+        entry = {work: bakeNoise(renderer)};
+        cache.set(renderer, entry);
+    }
+    while (!entry.noise) {
+        let step;
+        try { step = entry.work.next(); }
+        catch (error) { cache.delete(renderer); throw error; }
+        if (!step.done) yield step.value;
+        else {
+            entry.noise = step.value;
+            entry.work = null;
+        }
+    }
+    return entry.noise;
+}
+
+function* bakeNoise(renderer) {
+    const shape = yield* bake(renderer, 64, `
      float w=worleyFbm(p,4,11u);
      float pf=perlinFbm(p,4,3u);
      // Billowy Perlin-Worley: Perlin dilated by inverted Worley cells.
      float pw=clamp(remapNoise(pf,w-1.,1.,0.,1.),0.,1.);
      gl_FragColor=vec4(spread(pw,.55,.78),spread(w,.22,.76),spread(worleyFbm(p,8,21u),.22,.76),spread(worleyFbm(p,16,31u),.22,.76));`);
-    const detail = bake(renderer, 32, `
+    const detail = yield* bake(renderer, 32, `
      float ridge=1.-abs(gradient(p,4,41u)*2.+gradient(p,8,42u));
      gl_FragColor=vec4(spread(worleyFbm(p,2,51u),.22,.74),spread(worleyFbm(p,4,61u),.22,.74),spread(worleyFbm(p,8,71u),.22,.74),clamp(ridge,0.,1.));`);
-    noise = {shape: shape.texture, detail: detail.texture, targets: [shape, detail]};
-    cache.set(renderer, noise);
-    return noise;
+    return {shape: shape.texture, detail: detail.texture, targets: [shape, detail]};
 }

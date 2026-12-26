@@ -247,6 +247,26 @@ test('off-scene postprocess and planetary ring passes are prepared before flight
 
 });
 
+test('a late streamed model waits once more on the original shader links, unless cancelled',async t=>{
+    let time=0;
+    t.mock.method(performance,'now',()=>time);
+    for(const mode of ['late','cancel','stall']){
+        let flushed=0,compiled=0;
+        const program={isReady:()=>true};
+        const renderer={
+            info:{programs:[program]},getRenderTarget(){},setRenderTarget(){},
+            compile(){compiled++;},extensions:{has:()=>true},
+            getContext:()=>({flush(){if(!flushed++ || mode==='stall')time+=9000;}}),
+        };
+        const ready=await prepareRenderScene(renderer,{traverse(){}},{},{},{
+            retryLink:true,appleDriver:false,shouldCancel:()=>mode==='cancel' && flushed>0,
+        });
+        assert.equal(ready,mode==='late');
+        assert.equal(flushed,mode==='cancel'?1:2);
+        assert.equal(compiled,1);
+    }
+});
+
 test('a later Apple submission pushes the quiet period past the first deadline',async()=>{
 const flush=[],queries=[];let current;
 const renderer={getRenderTarget(){},setRenderTarget(){},getContext:()=>({flush(){flush.push(performance.now());}}),compile(){},extensions:{has:()=>true},get info(){return {programs:[current]};}};

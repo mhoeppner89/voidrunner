@@ -18,6 +18,7 @@ import * as THREE from 'three';
 import { createOrdnanceModel } from './ordnanceModels.js';
 import { createStreakBurst, createShockRing, createArcBurst, coneDirections } from './impactFx.js';
 import { recordDamageSite } from './shipDamageFx.js';
+import { scarHull } from './battleScars.js';
 
 const cssHex = (value) => `#${value.toString(16).padStart(6, '0')}`;
 
@@ -541,7 +542,12 @@ export class LaserFx {
             return;
         }
         // The hull remembers where it was hit; damage smoke streams from there.
-        if (attach && !noScorch) recordDamageSite(attach, position, out);
+        if (attach && !noScorch) {
+            recordDamageSite(attach, position, out);
+            // Painted hulls cool the hit in their own material. Only visuals
+            // without a flight finish still need the glow sprite.
+            this.noScorch = scarHull(attach, position, out, dir, kind);
+        }
         switch (kind) {
         case 'gauss':
             // A slug punches through: pinpoint flash, spall thrown out of the

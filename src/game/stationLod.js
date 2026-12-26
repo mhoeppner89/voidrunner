@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import {screenCoverage} from './screenCoverage.js';
+import {fillStationHorizon} from './stationHorizon.js';
 import {stationFinishIndex} from './stationDressing.js';
 import {stationVisualSurfaceRadius, stationModelOffsetZ} from './stationTraffic.js';
 import {stationRotatePoint, stationYaw} from './stationOrientation.js';
@@ -79,55 +81,45 @@ export function attachStationLod(state, data, location, seed) {
     geometry.computeBoundingSphere();
     state.archive=data;
     state.farReady=true;
-    state.far.visible=!state.wasEmpty && state.coverage.value<1;
+    state.far.visible=(state.resolved?.value??1)>state.coverage.value;
 }
 
-// Complementary screen pixels retain opaque depth and keep both hulls solid
-// across the handover, even where their painted surfaces coincide.
-export function stationCoverage(material, coverage, distant) {
-    const compile=material.onBeforeCompile, key=material.customProgramCacheKey();
-    material.onBeforeCompile=function(shader,renderer){
-        compile.call(this,shader,renderer);
-        shader.uniforms.stationDetail=coverage;
-        shader.fragmentShader='uniform float stationDetail;\n'+shader.fragmentShader.replace('void main() {',`void main() {
-            if (stationDetail ${distant?'> 0.0':'< 1.0'}) {
-                vec2 p = mod(floor(gl_FragCoord.xy), 4.0);
-                vec2 q = mod(p, 2.0);
-                float low = 2.0 * mod(q.x + q.y, 2.0) + q.y;
-                vec2 hi = floor(p * 0.5);
-                float rank = 4.0 * low + 2.0 * mod(hi.x + hi.y, 2.0) + hi.y;
-                if ((rank + 0.5) / 16.0 ${distant?'<':'>='} stationDetail) discard;
-            }`);
-    };
-    material.customProgramCacheKey=()=>key+(distant?'/station-far':'/station-detail');
+// The three meshes share one ordered screen mask. Each pixel goes to exactly
+// one level even if the full GLB arrives before the intermediate archive.
+export function createStationView(group,location,seed){
+    const far=createStationLod(location),horizon=createStationLod(location);
+    horizon.name='horizon-'+location.id;
+    fillStationHorizon(horizon.geometry,location,seed);
+    horizon.visible=true;
+    const coverage={value:0},resolved={value:0};
+    screenCoverage(horizon.material,resolved);
+    screenCoverage(far.material,coverage,resolved);
+    group.add(horizon,far);
+    group.stationLod={id:location.id,far,horizon,farReady:false,coverage,resolved,radius:stationVisualSurfaceRadius(location.id),
+        center:group.position.clone().add(far.position),accent:location.accent??'#b4d6e8'};
 }
 
-export function updateStationLod(state, depth, focalHeight, elapsed) {
+export function coverStationDetail(material,state){
+    screenCoverage(material,undefined,state.coverage);
+}
+
+export function updateStationLod(state, depth, focalHeight, elapsed, inDrive=false) {
     const previous=state.lastDraw;
     state.lastDraw=elapsed;
-    if(!state.full && !state.farReady){
-        state.wasEmpty=true;
-        return;
-    }
-    // When both reads are late, reveal the first mesh completely before
-    // handing any pixels to the second. Its arrival cannot fill a screenful
-    // of previously empty pixels in one frame.
-    if(state.wasEmpty){
-        state.revealing=state.farReady?'far':'full';
-        state.coverage.value=state.farReady?1:0;
-        state.wasEmpty=false;
-    }
-    if(!state.full && !state.revealing && state.coverage.value===0)return;
     const pixels=state.radius*focalHeight/Math.max(1,Math.abs(depth)-state.radius);
-    let desired=THREE.MathUtils.smoothstep(pixels,20,42);
-    if(!state.full || state.revealing==='far')desired=0;
-    else if(!state.farReady || state.revealing==='full')desired=1;
-    const step=previous===undefined?1:Math.min(.2,Math.max(0,elapsed-previous))/.65;
-    const blend=THREE.MathUtils.clamp(desired,state.coverage.value-step,state.coverage.value+step);
-    state.coverage.value=blend;
-    state.far.visible=Boolean(state.farReady) && state.revealing!=='full' && blend<1;
-    if(state.full)state.full.visible=state.revealing!=='far' && blend>0;
-    if(blend===desired)state.revealing=undefined;
+    const small=THREE.MathUtils.smoothstep(pixels,6,14);
+    const detail=state.full ? (state.farReady?THREE.MathUtils.smoothstep(pixels,20,42):small) : 0;
+    // During a drive the final 30,000 km take less than a second. Follow
+    // projected size directly for resident models, but always soften late IO.
+    const delta=previous===undefined?1:Math.min(.2,Math.max(0,elapsed-previous))/.65;
+    const step=inDrive?Math.max(delta,.25):delta;
+    const full=state.coverage,ready=state.resolved;
+    const target=state.farReady?small:detail;
+    ready.value=THREE.MathUtils.clamp(target,ready.value-step,ready.value+step);
+    full.value=state.farReady?Math.min(ready.value,THREE.MathUtils.clamp(detail,full.value-step,full.value+step)):ready.value;
+    state.horizon.visible=ready.value<1;
+    state.far.visible=state.farReady && ready.value>full.value;
+    if(state.full)state.full.visible=full.value>0;
 }
 
 // Production packing restores exact station positions and preserves index

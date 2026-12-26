@@ -7,7 +7,7 @@ import {SYSTEMS} from '../../src/game/galaxy.js';
 import {LOCATIONS} from '../../src/game/data.js';
 import {buildGlbScene} from '../../src/game/glbLoader.js';
 import {loadStationSystem} from '../../src/game/stationArchives.js';
-import {createStationLod,attachStationLod,updateStationLod,prepareStationSides,installStationDrawRanges} from '../../src/game/stationLod.js';
+import {createStationLod,createStationView,attachStationLod,updateStationLod,prepareStationSides,installStationDrawRanges} from '../../src/game/stationLod.js';
 import {stationVisualSurfaceRadius,stationModelOffsetZ} from '../../src/game/stationTraffic.js';
 import {stationYaw,stationRotatePoint} from '../../src/game/stationOrientation.js';
 import {closedStationSolids} from '../../tools/assets/station-closed-solids.mjs';
@@ -125,42 +125,121 @@ test('a quiet gate prefetch respects Save-Data and drops an abandoned approach',
     assert.deepEqual(requests,[[gate.destinationSystemId,'low']]);
 });
 
-test('a late first mesh fades from empty space, then hands over without a coverage jump',()=>{
-    for(const first of ['full','far']){
-        const state={far:{visible:false},coverage:{value:0},radius:100};
-        const depth=first==='far'?150:30000;
-        const frame=t=>updateStationLod(state,depth,720,t);
-        frame(1);
-        assert.equal(state.far.visible,false);
-        if(first==='far')state.farReady=true;
-        else state.full={};
-        frame(1.1);
-        const firstCoverage=()=>first==='far'?1-state.coverage.value:state.coverage.value;
-        assert.ok(firstCoverage()>0 && firstCoverage()<.2);
-        if(first==='full')assert.equal(state.far.visible,false);
-        state.farReady=true;
-        state.full??={};
-        frame(1.2);
-        assert.ok(firstCoverage()<.4);
-        assert.equal(state[first==='far'?'full':'far'].visible,false);
-        for(let i=3;i<=18;i++)frame(1+i*.1);
-        assert.equal(state.full.visible,first==='far');
-        assert.equal(state.far.visible,first==='full');
+test('every station has a visible model before IO and the same frame and silhouette scale after IO',async()=>{
+    for(const port of Object.values(LOCATIONS).filter(p=>p.kind==='station')){
+        for(const seed of [0,1]){
+            const root=new THREE.Group();
+            root.position.fromArray(port.position);
+            createStationView(root,port,seed);
+            const state=root.stationLod,{horizon,far}=state;
+            updateStationLod(state,100,720,1);
+            assert.ok(horizon.visible && !far.visible && !state.farReady,port.id);
+            assert.deepEqual(horizon.matrix.elements,far.matrix.elements,port.id);
+            const geo=horizon.geometry;
+            assert.equal(geo.attributes.color.count,geo.attributes.position.count);
+            assert.ok(geo.index.array.every(v=>v<geo.attributes.position.count));
+            assert.ok(geo.boundingSphere.radius>0);
+            attachStationLod(state,await loadStationSystem(port.systemId),port,seed);
+            assert.ok(geo.index.count>0 && geo.index.count<far.geometry.index.count*.25,port.id);
+            assert.ok(geo.boundingSphere.radius>far.geometry.boundingSphere.radius*.67,port.id);
+            assert.ok(geo.boundingSphere.radius<far.geometry.boundingSphere.radius*1.12,port.id);
+            geo.dispose();far.geometry.dispose();horizon.material.dispose();far.material.dispose();
+        }
     }
 });
 
-test('a late stream and a reversed approach keep coverage continuous',()=>{
-    const state={farReady:true,far:{visible:true},coverage:{value:0},radius:100};
-    updateStationLod(state,150,720,1);
+test('each screen rank belongs to one mesh in either download order, including a failed archive',()=>{
+    for(const first of ['full','far']){
+        const root=new THREE.Group();
+        createStationView(root,LOCATIONS.helix,42);
+        const state=root.stationLod;
+        const frame=t=>{
+            updateStationLod(state,1200,720,t);
+            const detail=state.coverage.value,ready=state.resolved.value;
+            for(let i=0;i<16;i++){
+                const rank=(i+.5)/16;
+                assert.equal(Number(!!state.full?.visible && rank<detail)+Number(state.far.visible && rank>=detail && rank<ready)
+                    +Number(state.horizon.visible && rank>=ready),1);
+            }
+        };
+        frame(1);
+        assert.equal(state.horizon.visible,true);
+        if(first==='far')state.farReady=true;
+        else state.full={};
+        frame(1.1);
+        assert.ok(state.resolved.value>0 && state.resolved.value<.2);
+        if(first==='full')assert.equal(state.far.visible,false);
+        for(let i=2;i<=10;i++)frame(1+i*.1);
+        assert.equal(state.horizon.visible,false);
+        assert.equal(state[first].visible,true);
+        state.farReady=true;
+        state.full??={};
+        for(let i=1;i<=9;i++)frame(2+i*.1);
+        assert.equal(state.full.visible,true);
+        assert.equal(state.far.visible,false);
+        assert.equal(state.horizon.visible,false);
+    }
+});
+
+test('a late stream, drive approach and reversal never leave a coverage gap',()=>{
+    const root=new THREE.Group();
+    createStationView(root,LOCATIONS.helix,42);
+    const state=root.stationLod;
+    state.farReady=true;
+    updateStationLod(state,1500,720,1);
     state.full={};
-    updateStationLod(state,150,720,1.1);
+    updateStationLod(state,1500,720,1.1);
     assert.ok(state.far.visible && state.full.visible && state.coverage.value<.2);
-    for(let i=1;i<=8;i++)updateStationLod(state,150,720,1.1+i*.1);
+    for(let i=1;i<=8;i++)updateStationLod(state,1500,720,1.1+i*.1);
     assert.equal(state.coverage.value,1);assert.equal(state.far.visible,false);
-    updateStationLod(state,30000,720,2);
-    assert.ok(state.full.visible && state.far.visible && state.coverage.value>.8);
-    for(let i=1;i<=8;i++)updateStationLod(state,30000,720,2+i*.1);
-    assert.equal(state.coverage.value,0);assert.equal(state.full.visible,false);assert.equal(state.far.visible,true);
+    updateStationLod(state,300000,720,2);
+    assert.ok(state.horizon.visible && state.full.visible && state.coverage.value>.8);
+    for(let i=1;i<=8;i++)updateStationLod(state,300000,720,2+i*.1);
+    assert.equal(state.coverage.value,0);assert.equal(state.horizon.visible,true);
+    for(let i=1;i<=60;i++)updateStationLod(state,101000-i*50000/30,440,3+i/30,true);
+    assert.equal(state.coverage.value,1,'real hull is completely established at drive drop');
+    assert.ok(state.full.visible && !state.far.visible && !state.horizon.visible);
+});
+
+test('only the committed exit stages a close port and its collider stays detached until arrival',async()=>{
+    const {SpaceRenderer,approachStation}=await import('../../src/game/render.js');
+    const gate=LOCATIONS['helios-verge--keelward-point'],exit=LOCATIONS[gate.destinationLocationId];
+    const id=approachStation(exit.systemId,exit.position);
+    assert.equal(id,'rivet-yard');
+    assert.equal(approachStation('helios-verge',gate.position),'cairn');
+    assert.equal(approachStation('helios-verge',LOCATIONS.vesper.position),undefined);
+    const loads=[],archives=[];
+    const r=Object.assign(Object.create(SpaceRenderer.prototype),{
+        renderer:{},locationMeshes:new Map(),locationRoot:new THREE.Group(),instanceRoots:new Map(),
+        stationColliders:new Map(),stationDockObstacles:new Map(),stationModelLoads:new Map(),
+        prefetchStationSystem:system=>archives.push(system),
+        ensureStationModels:(system,id)=>{loads.push([system,id]);r.stationModelLoads.set(id,Promise.resolve());},
+    });
+    r.prepareGateArrival(gate);
+    assert.deepEqual(archives,[exit.systemId]);
+    assert.deepEqual(loads,[[exit.systemId,id]]);
+    assert.equal(r.locationMeshes.size,0);
+    assert.equal(r.locationRoot.children.length,0);
+    const first=r.arrivalStation.root;
+    r.prepareGateArrival(LOCATIONS['helios-verge--crosswind-point']);
+    assert.ok(r.arrivalStation?.id!==id);
+    assert.ok(!r.stationModelLoads.has(id),'abandoned preview releases its slot');
+    r.prepareGateArrival(gate);
+    const current=r.arrivalStation;
+    assert.notEqual(current.root,first);
+    current.collider={};current.obstacles=[];
+    assert.equal(r.stationColliders.size,0);
+    r.createGenericLocation(id);
+    assert.equal(r.locationMeshes.get(id),current.root);
+    assert.equal(r.stationColliders.get(id),current.collider);
+    assert.equal(r.stationDockObstacles.get(id),current.obstacles);
+    assert.equal(r.arrivalStation,undefined);
+    r.discardArrivalStation();
+    assert.equal(r.gateStationId,undefined);
+    r.prepareGateArrival(gate);
+    assert.equal(r.gateStationId,id,'a retained station still gets arrival priority');
+    assert.equal(r.arrivalStation,undefined,'never allocate a duplicate root');
+    assert.equal(r.locationMeshes.get(id),current.root);
 });
 
 test('only the station camera uses the compact draw indices and preserves the exact source order',async t=>{

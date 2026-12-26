@@ -6,10 +6,10 @@ import {SHIPS} from '/src/game/data.js';
 // renderers. Only its art plate is replaced by the proposed code-built frame.
 export function mountInstruments(host,definition,shell,toggleTransponder){
     const template=document.createElement('template');
-    template.innerHTML=GameUI.prototype.shellMarkup.call({});
+    const ui=Object.create(GameUI.prototype);
+    template.innerHTML=ui.shellMarkup();
     const root=document.createElement('div');root.id='game-shell';root.className='steering-stick';
     const hud=template.content.querySelector('#hud');hud.classList.remove('is-hidden');root.append(hud);host.append(root);
-    const ui=Object.create(GameUI.prototype);
     Object.assign(ui,{root,elementCache:new Map(),preloadImageSet:()=>Promise.resolve(),radarContext:root.querySelector('#radar').getContext('2d'),ownHullCanvas:root.querySelector('#own-hull-outline'),targetHullCanvas:root.querySelector('#target-hull-outline'),targetLayout:root.querySelector('.screen-target-layout'),targetScreen:root.querySelector('.cockpit-screen-target'),save:{player:{shipId:definition.id}}});
     const artwork=new PaintedCockpit(root,{touch:()=>host.dataset.touchPlay==='true',toggleTransponder});
     root.dataset.damageStage='0';

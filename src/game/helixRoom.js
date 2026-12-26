@@ -72,6 +72,8 @@ export class HelixRoom {
         this.aim=clamp(2*(event.clientX-r.left)/r.width-1,-1,1);
     };
     rest=()=>{this.aim=0;};
+    // Seek the active lane, for the light that must know where a route ends.
+    passTraffic=t=>this.traffic.update(t,this.bar,this.room.display);
     // One resident set per destination, sharing the renderer and HDR target.
     // Keep no detached UI or input listeners in these entries.
     *createRoom(key,aspect,people,model,opus,sets,market){
@@ -436,6 +438,7 @@ export class HelixRoom {
                     (loading&&!loading.classList.contains('is-hidden')));
                 this.traffic.update(this.elapsed,this.bar,this.room.display);
             }
+            this.room.wash?.(this.traffic.lane,this.passTraffic);
             this.renderer.setRenderTarget(this.target);
         }
         this.renderer.render(this.stage,this.camera);
@@ -486,8 +489,8 @@ export class HelixRoom {
         for(const entry of this.rooms.values())this.releaseRoom(entry);
         this.rooms.clear();
         this.traffic.dispose();
-        for(const volume of this.roomLights.values()){
-            volume.warm.dispose();volume.cool.dispose();
+        for(const {warm,cool,opening} of this.roomLights.values()){
+            warm.dispose();cool.dispose();opening?.texture?.dispose();
         }
         this.roomLights.clear();
         for(const texture of this.roomTextures.values())texture.dispose();

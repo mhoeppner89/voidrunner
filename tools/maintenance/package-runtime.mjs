@@ -128,14 +128,6 @@ async function packageRuntime(output) {
     for (const path of [...files,'src','vendor','assets','art'])
         await cp(path,join(output,path),{recursive:true,filter:includeRuntimeAsset});
     await Promise.all([...scoreFiles].map(key => access(join(output, key))));
-    for (const name of ['game.html','index.html']) {
-        const path = join(output,name);
-        const html = await readFile(path,'utf8');
-        // Start the selected language while the browser discovers the title
-        // graph. Both entry points share one evaluated i18n module.
-        await writeFile(path,html.replace(/<html\b/,'<html data-packed-models')
-            .replace('</script>', '</script>\n    <script type="module" async src="./src/game/i18n.js"></script>'));
-    }
     await packWrecks(output);
     const sharedWreckAssets = new Set();
     await verifyWrecks(output, sharedWreckAssets);
@@ -157,6 +149,7 @@ async function packageRuntime(output) {
         await cp(join(upstream,'LICENSE'), join(kit,'LICENSE'));
         await cp('tools/assets/licenses/basis-universal.txt', join(kit,'libs/basis/LICENSE'));
     }
+    execFileSync('python3',['tools/assets/pack-berth-mips.py',join(output,'assets/models')],{stdio:'inherit'});
     const geometryReport = await packModelDelivery(output, {quantize:process.env.VR_QUANTIZE_GEOMETRY === '1'});
     await linkSharedTextures(output);
     if (geometryReport.length) {
@@ -191,6 +184,15 @@ async function packageRuntime(output) {
     }
     await packSoundEffects(output);
     const entries = await minifyRuntime(output);
+    for (const name of ['game.html','index.html']) {
+        const path = join(output,name);
+        const html = await readFile(path,'utf8');
+        // Discover the actual title bundle early. A second async script
+        // evaluating the same language module can race its top-level await
+        // on WebKit, leaving the cockpit without a translation function.
+        await writeFile(path,html.replace(/<html\b/,'<html data-packed-models')
+            .replace('</script>', `</script>\n    <link rel="modulepreload" href="./${entries.get('src/main.js')}" />`));
+    }
     await stampLargeMedia(output);
     await verifyOfflineShell(output,entries);
     await verifyStationArchives(output);

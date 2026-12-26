@@ -44,13 +44,21 @@ export function iceBodyGeometry(variant, detail) {
     return geometry;
 }
 
-let bergMeshes;
-export function getPaleBergMeshes() {
+const bergMeshes=[];
+export function* preparePaleBergMeshes() {
     // The ridge uses three detailed silhouettes. Ordinary bergs share four
-    // cheaper meshes, including the drifting fragments.
-    return bergMeshes ??= Array.from({length:7}, (_, variant) => {
+    // cheaper meshes, including the drifting fragments. A crossing or a
+    // physics query may finish the same array between two warmup slices.
+    while(bergMeshes.length<7){
+        const variant=bergMeshes.length;
         const geometry = variant < 4 ? iceBodyGeometry(variant, 2) : iceBodyGeometry(variant*2 - 4, 6);
         geometry.userData.shared = true;
-        return {geometry, positions:geometry.attributes.position.array, indices:geometry.index.array};
-    });
+        bergMeshes.push({geometry, positions:geometry.attributes.position.array, indices:geometry.index.array});
+        yield;
+    }
+    return bergMeshes;
+}
+export function getPaleBergMeshes() {
+    if(bergMeshes.length<7)for(const _ of preparePaleBergMeshes()){ /* finish synchronously */ }
+    return bergMeshes;
 }

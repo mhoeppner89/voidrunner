@@ -8,6 +8,8 @@ const {createNewSave}=await import('../../src/game/save.js');
 const {getEffectiveShipStats}=await import('../../src/game/shipStats.js');
 const {LOCATIONS,hyperdriveArrivalRadius}=await import('../../src/game/data.js');
 import {flight} from '../helpers/hyperdrive-flight.mjs';
+import {tutorialFixture} from '../helpers/tutorial.mjs';
+import {SpaceRenderer} from '../../src/game/render.js';
 import {t} from '../../src/game/i18n.js';
 const axes={pitch:0,yaw:0,roll:0,throttleDelta:0};
 
@@ -169,4 +171,89 @@ test('fixed steps drive charge, travel and the 0.6 second collapse once per leg'
  advance(19);
  assert.equal(s.hyperdriveFxState().fx,'none');
  assert.deepEqual(sounds.filter(id=>id.startsWith('hyper')),['hyperSpool','hyperActive','hyperDrop']);
+});
+
+test('entering a passage by hand starts full destination preparation before the 0.52 second transfer',()=>{
+    const s=flight(),gate=LOCATIONS['helios-verge--keelward-point'],calls=[];
+    s.save.player.position=[...gate.position];
+    s.save.world.discoveredRouteIds=[gate.discoveryRouteId];
+    s.save.world.plannedDestinationId='rivet-yard';
+    s.renderer.prepareGateArrival=(...args)=>calls.push(args);
+    s.recallMiningDrones=()=>{};
+    s.updateHyperdriveDroneRecovery=()=>{};
+    s.persistSave=()=>{};
+    assert.equal(s.startGalaxyJump(gate),true);
+    assert.deepEqual(calls,[[gate,'rivet-yard']]);
+    assert.equal(s.save.player.systemId,gate.systemId);
+    assert.ok(Math.abs(s.galaxyJump.completeAt-s.galaxyJump.startedAt-.52)<.00001);
+});
+
+test('a Mourning Line jump prepares the actual arrival view before the battleship fills the screen',()=>{
+    const s=flight(),p=s.save.player,nav=LOCATIONS['mourning-line'];
+    const start=[30000,-8000,-212000],marker=new THREE.Vector3(...nav.position);
+    const outward=new THREE.Vector3(...start).sub(marker).normalize();
+    p.position=start.slice();
+    p.rotation=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,-1),outward.clone().negate()).toArray();
+    p.navTargetId=p.currentTargetId=nav.id;
+    for (const key of ['tmpEntryPreferredDirection','tmpEntryAnchor','tmpEntryCandidate']) s[key]=new THREE.Vector3();
+    s.activeFieldObstacles=()=>[];
+    let preview;
+    s.renderer.prepareDestination=(eye,gate,plannedId,facing)=>{preview={eye,facing};};
+    s.toggleHyperdrive();
+    assert.ok(s.autopilot);
+    assert.deepEqual(p.position,start);
+    const drop=marker.clone();
+    s.setMourningEntryPosition(drop,outward,new THREE.Quaternion());
+    assert.ok(drop.distanceTo(marker)>100);
+    assert.deepEqual(preview.eye,drop.toArray());
+    const r=Object.create(SpaceRenderer.prototype);
+    r.camera=new THREE.PerspectiveCamera(60,2,1,1e6);
+    const files=r.orderedWreckFiles(preview.eye,preview.facing);
+    assert.match(files[0],/battleship/);
+    assert.ok(files.slice(0,4).every(f=>/battleship|carrier|cruiser/.test(f)),files.join(', '));
+    assert.equal(new Set(files).size,files.length);
+});
+
+test('a course to Paul forecasts the signal approach rather than the field entry',()=>{
+    const s=flight(),p=s.save.player;
+    p.currentTargetId=p.navTargetId='mourning-line';
+    s.save.story.ch1.step=6;
+    const nav=s.hyperdriveDestination();
+    assert.equal(nav.kind,'waypoint');
+    assert.equal(nav.id,'mourning-line');
+    const signal=new THREE.Vector3(...nav.position);
+    p.position=signal.clone().add(new THREE.Vector3(0,0,50000)).toArray();
+    let eye;
+    s.renderer.prepareDestination=position=>{eye=position;};
+    s.toggleHyperdrive();
+    assert.ok(s.autopilot);
+    assert.deepEqual(eye,signal.clone().add(new THREE.Vector3(0,0,hyperdriveArrivalRadius(nav)+8)).toArray());
+    for(let i=0;i<240 && s.autopilot;i++){
+        s.save.world.time+=1/60;
+        s.updatePlayer(1/60,axes);
+    }
+    assert.ok(!s.autopilot);
+    assert.deepEqual(p.position,eye);
+});
+
+test('previewing salvage uses the saved recorder without repairing, moving or selecting it',()=>{
+    const {session:s,save,quest}=tutorialFixture('salvage-black-box');
+    const node=s.wreckNodes.filter(n=>!n.insideWreckId && n.zone==='frigate-alpha').at(-1);
+    node.remaining=0;
+    quest.flags.blackBoxTargetId=node.id;
+    quest.flags.blackBoxDropId='old-missing-drop';
+    const before=JSON.stringify(save);
+    const position=new THREE.Vector3(),outward=new THREE.Vector3(0,0,1),facing=new THREE.Quaternion();
+    assert.ok(s.setMourningEntryPosition(position,outward,facing,true));
+    assert.equal(JSON.stringify(save),before);
+    assert.equal(node.remaining,0);
+    assert.ok(!s.tutorialRecorder);
+    const target=new THREE.Vector3(...node.position).sub(position);
+    assert.ok(Math.abs(target.length()-220)<1e-6);
+    assert.ok(new THREE.Vector3(0,0,-1).applyQuaternion(facing).dot(target.normalize())>.9999);
+    const actual=new THREE.Vector3();
+    s.setMourningEntryPosition(actual,outward,new THREE.Quaternion());
+    assert.deepEqual(actual.toArray(),position.toArray());
+    assert.equal(s.tutorialRecorder,node);
+    assert.equal(node.remaining,1);
 });

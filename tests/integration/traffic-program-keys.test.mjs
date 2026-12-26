@@ -5,7 +5,8 @@ import {WebGLPrograms} from 'three/src/renderers/webgl/WebGLPrograms.js';
 import {SpaceRenderer} from '../../src/game/render.js';
 import {applyFleetPaint} from '../../src/game/fleetPaint.js';
 import {setCoverage} from '../../src/game/hullPresentation.js';
-import {finishHull,HullFlashes} from '../../src/game/flightArt.js';
+import {HullFlashes} from '../../src/game/flightArt.js';
+import {finishFlightHull as finishHull} from '../../src/game/battleScars.js';
 
 test('traffic submits the full Three program key for both coverages of each painted UV layout',async()=>{
     const r=Object.create(SpaceRenderer.prototype),template=new THREE.Group(),stage=new THREE.Group();
@@ -38,6 +39,17 @@ test('traffic submits the full Three program key for both coverages of each pain
         for(const mesh of live.children){actual.add(key(mesh));assert.ok(submitted.has(key(mesh)));}
     }
     assert.equal(actual.size,4);
+    // Shared fixtures link with the initial scene, outside per-hull uploads.
+    const shared=new Set(),turret=r.createMountedTurret('pdc','S');
+    stage.traverse(mesh=>{
+        if(mesh.isMesh && mesh.material?.isMeshStandardMaterial && !mesh.userData.borrowedWarmupGeometry)shared.add(key(mesh));
+    });
+    for (const coverage of [.5,1]) {
+        setCoverage(turret,coverage);
+        turret.traverse(part=>{
+            if(part.isMesh)assert.ok(shared.has(key(part)),'missing point defence program at '+coverage);
+        });
+    }
 });
 
 test('a linked Arena batch lets incoming hulls submit before its first native draw',async()=>{

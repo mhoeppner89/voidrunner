@@ -37,14 +37,14 @@ test('an interrupted model read can retry without using an incomplete response',
     assert.deepEqual(modes,['default','default']);
 });
 
-test('nine wrecks keep every geometry and image byte within 13 MB including shared maps',async t=>{
+test('nine wrecks keep every geometry and image byte within 10.5 MB including shared maps',async t=>{
     const {writeFile,unlink}=await import('node:fs/promises');
     const {gzipSync}=await import('node:zlib');
     const {packWrecks,verifyWrecks}=await import('../../tools/assets/pack-graveyard-models.mjs');
     const destination=await deliveryDirectory(t);
     await packWrecks(destination);
     const dependencies=new Set(),total=await verifyWrecks(destination,dependencies);
-    assert.ok(total<=13_000_000,`packed fleet: ${total} bytes`);
+    assert.ok(total<=10_500_000,`packed fleet: ${total} bytes`);
     assert.equal([...dependencies].filter(file=>file.endsWith('.png')).length,2);
     const file=destination+'/assets/models/wrecks/wayfarer-wreck.glb.gz';
     await writeFile(file,gzipSync('wrong model'));
@@ -102,6 +102,69 @@ test('full-resolution shipping hulls stay within their transfer budgets and keep
             }else assert.deepEqual(input,output);
         });
     }
+    await t.test('parked fighters defer the heavy maps and restore the exact originals up close',async t=>{
+        const {copyFile}=await import('node:fs/promises');
+        const {gunzipSync}=await import('node:zlib');
+        const {packModelDelivery}=await import('../../tools/assets/pack-model-delivery.mjs');
+        const {buildGlbScene}=await import('../../src/game/glbLoader.js');
+        const {StationSurfaceDetail}=await import('../../src/game/environmentDetail.js');
+        const {Vector3}=await import('three');
+        const models=destination+'/assets/models';
+        await mkdir(models+'/ships',{recursive:true});
+        for(const id of ['vanguard','lancer']){
+            await copyFile(destination+'/'+id+'.glb',models+'/ships/'+id+'.glb');
+            await copyFile('assets/models/ships/'+id+'.ao',models+'/ships/'+id+'.ao');
+        }
+        execFileSync('python3',['tools/assets/pack-berth-mips.py',models]);
+        await packModelDelivery(destination);
+        const path=new URL('../../'+models+'/ships/lancer.glb',import.meta.url);
+        const transfer=await readFile(new URL(path+'.gz'));
+        const data=gunzipSync(transfer);
+        const buffer=data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength);
+        const calls=[];
+        for(const [key,value] of Object.entries({
+            document:{baseURI:path.href},requestAnimationFrame:setImmediate,
+            createImageBitmap:async blob=>({size:blob.size}),
+        })){
+            const old=Object.getOwnPropertyDescriptor(globalThis,key);
+            Object.defineProperty(globalThis,key,{configurable:true,value});
+            t.after(()=>old?Object.defineProperty(globalThis,key,old):delete globalThis[key]);
+        }
+        t.mock.method(globalThis,'fetch',async url=>{
+            const bytes=await readFile(new URL(url));
+            calls.push([String(url),bytes.length]);
+            return new Response(bytes);
+        });
+        const model=await buildGlbScene(buffer,null,{stationBerth:true,reuseImages:true,modelURL:path});
+        assert.equal(calls.length,2);
+        assert.ok(calls.every(([url])=>url.includes('/berth-')));
+        assert.ok(transfer.length+calls.reduce((sum,c)=>sum+c[1],0)<450000);
+        const detail=new StationSurfaceDetail();
+        assert.equal(detail.collect(model,new Vector3()),2);
+        const material=model.getObjectByProperty('isMesh',true).material;
+        const mip=material.map;
+        const uploads=[];
+        detail.update(new Vector3(),900,{renderer:{initTexture:t=>uploads.push(t)}});
+        await Promise.all([...detail.entries.values()].map(e=>e.pending));
+        assert.equal(uploads.length,2);
+        assert.equal(calls.length,4);
+        const original=await read(destination+'/lancer.glb');
+        for(const [url] of calls.slice(2)){
+            const exact=createHash('sha256').update(await readFile(new URL(url))).digest('hex');
+            assert.ok(original.scene.images.some(i=>createHash('sha256').update(original.view(i.bufferView)).digest('hex')===exact));
+        }
+        assert.equal(material.map.colorSpace,'srgb');
+        assert.notEqual(material.map,mip);
+        assert.equal(material.metalnessMap,material.aoMap);
+        assert.equal(material.roughnessMap,material.aoMap);
+        const flight=await buildGlbScene(buffer,null,{reuseImages:true,modelURL:path});
+        assert.equal(flight.getObjectByProperty('isMesh',true).material.map.source,material.map.source);
+        assert.equal(calls.length,4,'a flying fighter reuses the full paint');
+        detail.retire();
+        assert.equal(material.map,mip);
+        assert.equal(material.roughnessMap,material.aoMap);
+        detail.dispose();
+    });
 });
 
 test('older WebKit can read the shipping wreck without native gzip streams',async t=>{

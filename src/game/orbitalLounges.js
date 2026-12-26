@@ -540,6 +540,7 @@ function* lowLight(set){
     const {b,interior:d,lights,glow,shadows}=set;
     set.eye=[1.43,1.66,7.53];set.target=[.1,1.62,-1.23];
     const x=-2.61,z=-4.05,y=2.14;
+    set.look.opening={at:[x,y-1.94,z],w:3.88,h:3.88,round:true};
     b.box(0,4.76,0,20,.62,14,d.shell);
     b.box(4.29,2.24,z,9.34,4.73,.79,d.shell);
     b.box(-7.12,2.36,z,4.51,4.81,.83,d.shell);

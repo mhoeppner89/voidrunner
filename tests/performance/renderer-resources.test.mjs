@@ -94,6 +94,17 @@ test('salvage batches draw and pick only the current hull and breach plate for e
     const intact = r.wreckBatches.find(batch => !batch.damaged);
     assert.equal(intact.mesh.count, 2);
     const [target, neighbor, distant] = r.wreckNodes;
+    r.updateWreckNodeInstances(1/60,frustum(r.camera));
+    assert.deepEqual(intact.mesh.userData.nodeIndices,[0]);
+    assert.ok(neighbor.rotation[0]>0,'off-camera salvage keeps tumbling');
+    r.camera.lookAt(...neighbor.position);
+    r.updateWreckNodeInstances(0,frustum(r.camera));
+    assert.deepEqual(intact.mesh.userData.nodeIndices,[1]);
+    assert.deepEqual(r.pickTarget(50,50),{kind:'wreck',id:neighbor.id});
+    r.selectedWreckId=target.id;
+    r.updateWreckNodeInstances(0,frustum(r.camera));
+    assert.deepEqual(intact.mesh.userData.nodeIndices,[0,1]);
+    r.selectedWreckId=undefined;
     target.remaining = 0;
     for (let face = 0; face < 6; face++) {
         target.salvageImpactLocal = [0, 0, 0];
@@ -421,10 +432,52 @@ test('capital charge resources retire with their ship and on effect reset',()=>{
     }
 });
 
-test('interleaved gas keeps odd-sized history and switches back to the full Thunderhead march', () => {
-    const pass = new VolumetricPass({initRenderTarget() {}});
+test('storm preparation yields with the flight target bound and an early entry finishes only missing layers',async()=>{
+    const {createThunderheadVolume}=await import('../../src/game/locations/thunderheadVolume.js');
+    const {createVeilVolume}=await import('../../src/game/locations/veilVolume.js');
+    const {seededRandom}=await import('../../src/game/random.js');
+    const flight={},layers=new Map();
+    let bound=flight,slice,draws=0;
+    const renderer={
+        getRenderTarget:()=>bound,
+        setRenderTarget(target,z){bound=target;slice=z;},
+        render(quad){
+            assert.equal(quad.material.uniforms.layer.value,slice);
+            assert.equal(layers.get(bound)??0,slice);
+            layers.set(bound,slice+1);draws++;
+        },
+    };
+    const pass=new VolumetricPass(renderer);
+    const storm=createThunderheadVolume({sun:new THREE.Vector3(1,0,0),phone:true,seed:seededRandom('Bellows towers')});
+    storm.bake=storm.prepareSteps(renderer);
+    while(draws<160) {
+        const before=draws;
+        assert.equal(storm.bake.next().done,false);
+        assert.ok(draws-before<=8);
+        assert.equal(bound,flight);
+        assert.equal(storm.ready,false);
+    }
+    pass.setProvider(storm);
+    assert.equal(bound,flight);
+    assert.equal(storm.ready,true);
+    assert.deepEqual([...layers.values()],[64,32,128,128,128]);
+    const veil=createVeilVolume({phone:true});
+    pass.setProvider(veil);
+    assert.equal(veil.uniforms.uDetail.value,storm.uniforms.uDetail.value);
+    assert.equal(draws,480,'visiting the Veil reuses existing noise');
+    storm.dispose();veil.dispose();pass.dispose();
+});
+
+test('interleaved gas keeps the opaque depth binding and odd-sized history across resizes and provider changes', () => {
+    const scene = {};
+    let bound = scene;
+    const pass = new VolumetricPass({
+        getRenderTarget: () => bound, initRenderTarget() { bound = null; },
+        setRenderTarget(target) { bound = target; },
+    });
     pass.provider = {interleaved: true};
     pass.ensureTargets(869, 328, THREE.UnsignedIntType);
+    assert.equal(bound,scene);
     const packed = pass.gasTarget;
     assert.deepEqual([packed.width, packed.height], [218, 82]);
     assert.deepEqual(pass.history.map(t => [t.width, t.height]), [[435, 164], [435, 164]]);
@@ -434,6 +487,7 @@ test('interleaved gas keeps odd-sized history and switches back to the full Thun
     assert.ok(pass.historyValid);
     // 436 resolved columns still need the same 218 packed columns.
     pass.ensureTargets(872, 328, THREE.UnsignedIntType);
+    assert.equal(bound,scene);
     assert.equal(pass.history[0].width, 436);
     assert.equal(pass.historyValid, false);
     pass.provider = {};

@@ -179,6 +179,11 @@ export class PaintedCockpit {
         ctx.drawImage(this.frame,0,0,mask.width,mask.height);
         const image=ctx.getImageData(0,0,mask.width,mask.height),p=image.data;
         for(let i=0;i<p.length;i+=4){
+            // Amber and cyan telltales are lamps, even in a planetary shadow.
+            if(p[i+1]>105 && (p[i]>175 && p[i]>1.6*p[i+2] || p[i+2]>175 && p[i+2]>1.7*p[i])){
+                p[i+3]=0;
+                continue;
+            }
             const luma=(p[i]+2*p[i+1]+p[i+2])/1020;
             p[i+3]*=Math.min(1,.17+1.65*luma);
         }
@@ -189,20 +194,41 @@ export class PaintedCockpit {
         }
         this.sunWash.getContext('2d').clearRect(0,0,this.sunWash.width,this.sunWash.height);
         this.sunWash.style.opacity='1';
-        this.sunLevel=0;
+        this.sunLevel=undefined;
+        this.localWashes=[{},{},{}];
         this.lightReady=true;
     }
-    paintWash(layer,x,y,radius,color,opacity=1){
-        const ctx=layer.getContext('2d'),w=layer.width,h=layer.height;
+    washGradient(ctx,x,y,radius,color,opacity){
+        const {width:w,height:h}=ctx.canvas;
         const gradient=ctx.createRadialGradient(x*w,y*h,0,x*w,y*h,radius*w);
         gradient.addColorStop(0,color);
         gradient.addColorStop(1,'transparent');
-        ctx.globalCompositeOperation='copy';
         ctx.globalAlpha=opacity;
-        ctx.fillStyle=gradient;ctx.fillRect(0,0,w,h);
+        ctx.fillStyle=gradient;
+        ctx.fillRect(0,0,w,h);
         ctx.globalAlpha=1;
+    }
+    maskWash(ctx){
         ctx.globalCompositeOperation='destination-in';
         ctx.drawImage(this.lightMask,0,0);
+    }
+    paintWash(layer,x,y,radius,color,opacity=1){
+        const ctx=layer.getContext('2d');
+        ctx.globalCompositeOperation='copy';
+        this.washGradient(ctx,x,y,radius,color,opacity);
+        this.maskWash(ctx);
+    }
+    updateWash(slot,source){
+        const state=this.localWashes[slot],level=source?.level??0;
+        if(level===state.level && (!level ||
+            (state.x===source.x && state.y===source.y && state.color===source.color)))return false;
+        state.level=level;
+        if(level){
+            state.x=source.x;
+            state.y=source.y;
+            state.color=source.color;
+        }
+        return true;
     }
     flashLight(kind,x=0,y=0,strength=1){
         if(!this.active||!this.lightReady||this.root.dataset.reducedDamage==='true')return;
@@ -220,18 +246,37 @@ export class PaintedCockpit {
         if(!this.active||!this.lightReady)return;
         const dir=view.sunDirection,m=view.camera?.matrixWorldInverse?.elements;
         const facing=enabled&&m&&dir ? -(m[2]*dir.x+m[6]*dir.y+m[10]*dir.z) : 0;
-        const level=Math.round(clamp((facing-.54)*2.2,0,1)*12);
-        const changed=this.sunLevel!==level;
-        this.sunLevel=level;
-        if(!level){
-            if(changed)this.sunWash.getContext('2d').clearRect(0,0,this.sunWash.width,this.sunWash.height);
-            return;
-        }
-        const x=Math.round((m[0]*dir.x+m[4]*dir.y+m[8]*dir.z)*9);
-        const y=Math.round((m[1]*dir.x+m[5]*dir.y+m[9]*dir.z)*9);
-        if(!changed&&this.sunX===x&&this.sunY===y&&this.sunSystem===view.systemId)return;
+        const local=view.flightLighting && !view.reducedHyperdriveMotion && this.root.dataset.reducedDamage!=='true'
+            ? view.flightLighting.sampleCockpit(view):undefined;
+        const day=local?.daylight??1;
+        const level=Math.round(clamp((facing-.54)*2.2,0,1)*12*day);
+        const shade=Math.round((1-day)*16);
+        const x=level?Math.round((m[0]*dir.x+m[4]*dir.y+m[8]*dir.z)*9):0;
+        const y=level?Math.round((m[1]*dir.x+m[5]*dir.y+m[9]*dir.z)*9):0;
+        let changed=this.updateWash(0,local?.bounce);
+        changed=this.updateWash(1,local?.traffic)||changed;
+        changed=this.updateWash(2,local?.blast)||changed;
+        if(!changed && level===this.sunLevel && shade===this.shade && this.sunX===x && this.sunY===y && this.sunSystem===view.systemId)return;
         this.sunX=x;this.sunY=y;this.sunSystem=view.systemId;
-        this.paintWash(this.sunWash,.5+x*.067,.21-y*.065,.56,view.sunLight.color.getStyle(),level*.028);
+        this.sunLevel=level;this.shade=shade;
+        // A single composite and the existing metal mask keep glass, HUD
+        // text and instrument apertures clear, even under several sources.
+        const layer=this.sunWash,ctx=layer.getContext('2d');
+        ctx.clearRect(0,0,layer.width,layer.height);
+        ctx.globalCompositeOperation='source-over';
+        if(shade){
+            ctx.fillStyle='#020b24';
+            ctx.globalAlpha=shade*.047;
+            ctx.fillRect(0,0,layer.width,layer.height);
+            ctx.globalAlpha=1;
+        }
+        if(level)this.washGradient(ctx,.5+x*.067,.21-y*.065,.56,view.sunLight.color.getStyle(),level*.028);
+        for(let i=0;i<3;i++){
+            const light=this.localWashes[i];
+            if(light.level)this.washGradient(ctx,.5+light.x*.0625,.53-light.y*.059,
+                i===0?.73:.51,light.color,light.level*(i===0?.036:.047));
+        }
+        if(shade||level||this.localWashes.some(light=>light.level))this.maskWash(ctx);
     }
     alphaResource(path,width,height){
         const key=`${path}:${width}:${height}`;

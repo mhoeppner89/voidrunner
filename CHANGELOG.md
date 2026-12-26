@@ -1,3 +1,12 @@
+## 0.8.2vb — On the horizon
+
+- Stations, the Shattered Crown and the Mourning Line keep their shapes at a distance. Hyperdrive and gates prepare the destination while you travel.
+- Planets and moons cast shadows across passing ships and cockpit frames. Ships and nearby ports reflect light onto the cockpit.
+- Tracked fighters catch sunlight as they bank. Their exhaust helps you tell which way they are flying.
+- Impacts cool into scorched armour. Heavy damage exposes machinery and knocks out sections of hull lighting.
+- Traffic lights up hangars, landing pads and observation windows as it passes.
+- Cockpit displays update with less layout work. Offscreen wreckage takes less work to draw.
+
 ## 0.8.2va — Smaller downloads and smoother battles
 
 - Opening the title or multiplayer lobby no longer starts loading a career. Arena loads the selected battlefield first.

@@ -110,8 +110,15 @@ const setHudBar = (element, value) => {
         element.hudBarPercent = percent;
     }
 };
+// Write into the text node already on screen. Replacing it is a child-list
+// change, and the page's :has() rules then restyle the whole cockpit.
 const setHudText = (element, value) => {
-    if (element && element.textContent !== value) element.textContent = value;
+    if (!element) return;
+    const text = element.firstChild;
+    if (value && typeof value === 'string' && text?.nodeType === 3 && text.data && !text.nextSibling) {
+        if (text.data !== value) text.data = value;
+    }
+    else if (element.textContent !== value) element.textContent = value;
 };
 const setHudAttribute = (element, name, value) => {
     if (element && element.getAttribute(name) !== value) element.setAttribute(name, value);
@@ -1311,7 +1318,7 @@ const radarWarpFraction = (fraction, combat, scan, scanDisplay = 0.7, combatDisp
 };
 
 const livePort=id=>!!LOCATIONS[id]?.services?.market;
-const GAME_VERSION = '0.8.2va';
+const GAME_VERSION = '0.8.2vb';
 const shipRoleLabel = role => ({allrounder:'All-rounder',industrial:'Industrial freighter',interceptor:'Interceptor',fighter:'Fighter',bomber:'Bomber',transport:'Transport'}[role] ?? role);
 // Local art review flags. `dev-dock` opens any concourse directly and
 // `dev-ship` selects the initial hull, so visual checks do not require a
@@ -1890,6 +1897,7 @@ export class GameUI {
         this.updateOrientationNotice();
         window.addEventListener('resize', () => {
             this.monitorRatio = monitorRasterRatio();
+            this.hudWidth = undefined;
             this.radarLayoutDirty = true;
             this.cockpitVisibilityDirty = true;
             this.cockpitArtwork?.invalidate();
@@ -6371,6 +6379,11 @@ export class GameUI {
             if(panel.receiptMarkup!==receipt.markup){panel.innerHTML=receipt.markup;panel.receiptMarkup=receipt.markup;panel.title=`+${receipt.quantity} ${receipt.name}`;panel.setAttribute('aria-label',panel.title);panel.style?.setProperty('--item-color',EQUIPMENT_RARITIES[receipt.item?.rarity??'common']?.color??'currentColor');if(panel.dataset)panel.dataset.rarity=receipt.rank>=2?receipt.item.rarity:'';}
         }
     }
+    // Reading innerWidth forces style and layout on mobile viewports. The HUD
+    // needs it on every update, so keep it until the next resize.
+    hudViewportWidth() {
+        return this.hudWidth ??= globalThis.innerWidth;
+    }
     updateHud(model) {
         this.lastHud = model;
         this.root.classList.toggle('is-multiplayer', Boolean(model.multiplayer));
@@ -6453,7 +6466,7 @@ export class GameUI {
             weaponReadout.classList.toggle('is-visible', Boolean(weapon));
             setHudAttribute(weaponReadout, 'data-venting', weapon?.venting ? 'true' : 'false');
             if (weapon) {
-                const groupPrefix = weapon.group ? `${weapon.group==='ALL'?t(globalThis.innerWidth<=900?'All':'FIRE ALL'):weapon.group} · ` : '';
+                const groupPrefix = weapon.group ? `${weapon.group==='ALL'?t(this.hudViewportWidth()<=900?'All':'FIRE ALL'):weapon.group} · ` : '';
                 const displayName = `${groupPrefix}${weapon.name}`;
                 setText('#screen-own-weapon-name', displayName);
                 setText('#screen-own-weapon-ammo', weapon.ammo
@@ -6797,10 +6810,7 @@ export class GameUI {
             || (!model.target && (drones.phase === 'running' || drones.phase === 'recalling')));
         this.el('.cockpit-screen-target')?.classList.toggle('has-drone-telemetry', visible);
         this.el('#screen-drone-telemetry')?.classList.toggle('is-hidden', !visible);
-        const setText = (selector, text) => {
-            const el = this.el(selector);
-            if (el && el.textContent !== text) el.textContent = text;
-        };
+        const setText = (selector, text) => setHudText(this.el(selector), text);
         if (visible) {
             setText('#screen-drone-bays', t('{count} DRONES · +{inbound} ORE', { count: drones.operational ?? 0, inbound: drones.inboundCargo ?? 0 }));
             setText('#screen-drone-state', drones.phase === 'idle' && !drones.action?.ok ? drones.action?.label || t('READY TO MINE') : t(drones.phase === 'running' ? 'MINING' : drones.phase === 'recalling' ? 'RETURNING TO BAY' : 'READY TO MINE'));
@@ -6921,11 +6931,7 @@ export class GameUI {
                         : t('No launcher installed.'));
     }
     setTargetScreenValue(target) {
-        const setText = (selector, value) => {
-            const element = this.el(selector);
-            if (element && element.textContent !== value)
-                element.textContent = value;
-        };
+        const setText = (selector, value) => setHudText(this.el(selector), value);
         const setBar = (selector, value) => setHudBar(this.el(selector), value);
         const clearHull = () => {
             const canvas = this.targetHullCanvas;
@@ -6948,7 +6954,7 @@ export class GameUI {
             clearHull();
             return;
         }
-        setText('#screen-target-name', (target.signalMark ? target.signalMark + ' ' : '') + (globalThis.innerWidth<=740&&target.shortName?target.shortName:target.name).toUpperCase());
+        setText('#screen-target-name', (target.signalMark ? target.signalMark + ' ' : '') + (this.hudViewportWidth()<=740&&target.shortName?target.shortName:target.name).toUpperCase());
         setHudTitle(this.el('#screen-target-name'), target.description ?? target.name);
         setBar('#screen-target-shield', percent(target.shield ?? 0, target.maxShield ?? 0));
         setBar('#screen-target-hull', Number.isInteger(target.capitalMount)

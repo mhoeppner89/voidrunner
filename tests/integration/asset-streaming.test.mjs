@@ -174,7 +174,7 @@ test('the first flight draw and in-view combat hull replacements share the 0.4 s
         mesh.userData.variant = 'torsas';
         return mesh;
     };
-    for (const flags of [{hostile:true},{distressEventId:'signal'},{frigateEncounterId:'convoy'},{missionId:'contract'},{campaignCombat:true},{id:'locked'}]) {
+    for (const flags of [{hostile:true},{distressEventId:'signal'},{frigateEncounterId:'convoy'},{missionId:'contract'},{campaignCombat:true},{id:'locked'},{position:[0,0,-960]}]) {
         const ship = {id:'traffic',variant:'torsas',role:'trader',hull:50,maxHull:50,
             position:[0,0,-1500],rotation:[0,0,0,1],...flags};
         const voxel = createHull(), glb = createHull();
@@ -248,4 +248,99 @@ test('foreground demand shares the same ordinary fetch through inflation', async
         assert.deepEqual(Buffer.from(await background),model);
         assert.deepEqual(calls,[{url:path,options:{priority:'low',cache:'default'}}]);
     } finally {globalThis.fetch = original;}
+});
+
+test('only an explicit in-flight chart course primes its destination',()=>{
+    const s=session(),courses=[];
+    s.arena=undefined;
+    s.save.player.systemId='helios-verge';
+    s.renderer={setTarget(){},primeChartCourse:nav=>courses.push(nav.id)};
+    s.save.player.dockedAt='helix';
+    s.selectTarget('location','rook','map');
+    s.save.player.dockedAt=undefined;
+    s.selectTarget('location','rook','automatic');
+    s.selectTarget('location','helix');
+    s.selectTarget('location','no-such-port','map');
+    assert.deepEqual(courses,[]);
+    s.selectTarget('location','mourning-line','map');
+    assert.deepEqual(courses,['mourning-line']);
+});
+
+test('course priming hands one hull to the drive, respects Data Saver and releases abandoned bytes',async t=>{
+    const {fetchModelBytes}=await import('../../src/game/modelDelivery.js');
+    const r=Object.create(SpaceRenderer.prototype),calls=[];
+    t.mock.timers.enable({apis:['setTimeout']});
+    const connection={saveData:true};
+    const previous=Object.getOwnPropertyDescriptor(navigator,'connection');
+    Object.defineProperty(navigator,'connection',{configurable:true,value:connection});
+    t.after(()=>previous?Object.defineProperty(navigator,'connection',previous):delete navigator.connection);
+    t.mock.method(globalThis,'fetch',async (url,options)=>{
+        calls.push({url,priority:options.priority});
+        return new Response(new Uint8Array([1,2,3]));
+    });
+    const nav=LOCATIONS['mourning-line'];
+    assert.equal(r.primeChartCourse(nav),undefined);
+    connection.saveData=false;
+    const primed=r.primeChartCourse(nav);
+    assert.equal(r.primeChartCourse(nav),primed);
+    assert.equal(r.primeChartCourse(LOCATIONS.cairn),undefined,'no second transfer while the first one runs');
+    assert.equal(calls.length,1);
+    assert.match(calls[0].url,/battleship-wreck/);
+    assert.equal(calls[0].priority,'low');
+    assert.equal(await fetchModelBytes(calls[0].url),await primed);
+    assert.equal(calls.length,1);
+    const returning=r.primeChartCourse(LOCATIONS['keelward--helios-verge-point']);
+    assert.equal(r.primeChartCourse(LOCATIONS.cairn),returning);
+    await returning;
+    assert.match(calls[1].url,/cairn\.glb/,'the return passage primes its exit port before the wreck field');
+    t.mock.timers.tick(15001);
+    await fetchModelBytes(calls[1].url);
+    assert.equal(calls.length,3,'abandoned bytes are no longer pinned');
+});
+
+test('a manually flown passage warms only on a locked intercept and leaves arming to the pilot',t=>{
+    const s=session(),player=s.save.player,calls=[];
+    s.arena=undefined;
+    const gate=LOCATIONS['keelward--helios-verge-point'];
+    const link={saveData:false};
+    const previous=Object.getOwnPropertyDescriptor(navigator,'connection');
+    Object.defineProperty(navigator,'connection',{configurable:true,value:link});
+    t.after(()=>previous?Object.defineProperty(navigator,'connection',previous):delete navigator.connection);
+    s.renderer.prepareGateArrival=(point,id)=>calls.push([point.id,id]);
+    player.systemId=gate.systemId;
+    player.currentTargetId=player.navTargetId=gate.id;
+    s.save.world.plannedDestinationId='helix';
+    const at=distance=>player.position=[gate.position[0]-distance,gate.position[1],gate.position[2]];
+    const check=()=>s.updateAssetWarmup(true);
+    at(4500);player.velocity=[180,0,0];check();
+    at(2300);player.velocity=[-180,0,0];check();
+    player.velocity=[180,160,0];check();
+    player.velocity=[180,0,0];player.currentTargetId=null;check();
+    player.currentTargetId=gate.id;link.saveData=true;check();
+    assert.deepEqual(calls,[]);
+    link.saveData=false;check();check();
+    assert.deepEqual(calls,[[gate.id,'helix']]);
+    assert.ok(!s.galaxyJump && !s.armedJumpPointId);
+});
+
+test('the automatic gate coast does not preload a distant port, but a drive loads it immediately',()=>{
+    const s=session(),player=s.save.player,rooms=[];
+    s.arena=undefined;
+    player.systemId='pale-ring';
+    player.dockedAt=undefined;
+    player.position=[...LOCATIONS['pale-verge-point'].position];
+    player.navTargetId='nacre';
+    s.autopilot=true;
+    s.galaxyJump={emerging:{}};
+    s.hyperdriveDestination=()=>LOCATIONS.nacre;
+    s.ui.predictLocationAssets=id=>rooms.push(id);
+    s.updateAssetWarmup(true);
+    assert.deepEqual(rooms,['shepherd']);
+    s.galaxyJump=undefined;
+    s.autopilot=false;
+    s.updateAssetWarmup(true);
+    assert.deepEqual(rooms,['shepherd']);
+    s.autopilot=true;
+    s.updateAssetWarmup(true);
+    assert.deepEqual(rooms,['shepherd','nacre']);
 });

@@ -604,6 +604,9 @@ export async function addStationOccupants(station, id, load = loadGlb, shipScale
         for(let i=0;i<parts.length;i++)mesh.setMatrixAt(i,matrix.compose(position.fromArray(parts[i].position),rotation,scale.fromArray(parts[i].size)));
         mesh.computeBoundingBox();mesh.computeBoundingSphere();group.add(mesh);
     }
-    group.updateMatrixWorld(true);station.add(group);
+    // On a committed approach the berth can be built while the station
+    // itself is still in transit. It joins the hull after collider baking.
+    group.updateMatrixWorld(true);
+    station?.add(group);
     return group;
 }

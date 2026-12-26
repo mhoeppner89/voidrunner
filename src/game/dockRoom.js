@@ -2,6 +2,7 @@
 import {prepareRoomViews} from './helixVisibility.js';
 import {barRoster} from './barCustomers.js';
 import {Look} from './opusHelixKit.js';
+import {CraftLight} from './roomCraftLight.js';
 
 export function* buildRoom({scene,camera,room,people=[],ship=null,roomLights,roomTextures,port,visit,barLevel,worldSeed},steps){
     const lowPower=typeof matchMedia==='function'&&matchMedia('(pointer: coarse)').matches;
@@ -17,9 +18,13 @@ export function* buildRoom({scene,camera,room,people=[],ship=null,roomLights,roo
     yield;
     const set=yield* steps(params);
     yield;
+    const craft=new CraftLight(look,scene,{room,ship,display:set.display});
+    const flight=set.flight&&((f,landing)=>{set.flight(f,landing);craft.flight(f,landing);});
     const resize=aspect=>{set.resize(aspect);};
     resize(camera.aspect||16/9);set.update(0,undefined);
     prepareRoomViews(scene,camera,set.mirror,room==='bar'?.37:room==='market'?.69:1.06);
     for(const c of customers)set.anchors[c.id]=c.anchor;
-    return {customers,traffic:set.traffic,anchors:set.anchors,rin:set.rin,display:set.display,resize,update:set.update,...(set.flight?{flight:set.flight}:{}),dispose(){set.dispose?.();set.mirror?.dispose();look.dispose();}};
+    return {customers,traffic:set.traffic,anchors:set.anchors,rin:set.rin,display:set.display,resize,update:set.update,...(flight?{flight}:{}),
+        // Light from the ships in their current poses, once a frame.
+        wash:(lane,route,off)=>craft.update(lane,route,off),dispose(){craft.dispose();set.dispose?.();set.mirror?.dispose();look.dispose();}};
 }

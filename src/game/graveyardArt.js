@@ -371,6 +371,8 @@ export function installWreckDrawRanges(renderer, flightCamera) {
     const draw = renderer.renderBufferDirect;
     const range = {start:0, count:Infinity};
     renderer.renderBufferDirect = function(camera, scene, geometry, material, mesh, group) {
+        const paint=mesh.wreckFinish;
+        if(paint && material===paint.base && paint.upper.value!==paint.shared.value)material=paint.finish;
         const clip = mesh.userData.graveyardDrawRange;
         if (!clip || camera !== flightCamera || group)
             return draw.call(this, camera, scene, geometry, material, mesh, group);

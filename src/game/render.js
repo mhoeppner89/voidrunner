@@ -5,12 +5,17 @@ import { GLB_SHIP_CONFIG } from './shipModels.js';
 export { GLB_SHIP_CONFIG };
 import { shieldBypassFor } from './weaponDamage.js';
 import {systemStarProfile,companionSunPosition,SPACE_EXPOSURE,applySpaceLighting,createSpaceEnvironment} from './spaceLighting.js';
-import {finishHull,HullFlashes} from './flightArt.js';
+import {HullFlashes,lightHullPaint} from './flightArt.js';
+import {FlightLighting,fighterLight} from './flightLighting.js';
+import {finishFlightHull as finishHull,carryScars} from './battleScars.js';
 import {createFlightRenderer, createFlightEffectMaterial} from './flightDepth.js';
 import {createPixelResolveMaterial,createPixelSceneTarget,pixelTargetSamples,bindPixelResolve,FINITE_COLOUR_GLSL} from './pixelResolve.js';
 import {blurCanvas} from './canvasBlur.js';
 import {pixelRenderSize} from './retroDisplay.js';
 import {prepareRockSurface,rockSurfaceMaps} from './asteroidSurface.js';
+import {FieldHorizon} from './fieldHorizon.js';
+import {StationLights} from './stationHorizon.js';
+import {createHullSilhouette,hullLightRadius} from './shipHorizon.js';
 import {createAsteroidTerrain, activateAsteroidTerrain, SHARDBELT_VISIBILITY_RANGE} from './asteroidTerrain.js';
 import {createRockMaterial,createAsteroidFragmentMaterials, ASTEROID_FINISH_PALETTES,configureAsteroidShadows} from './asteroidMaterials.js';
 import {PickupFx,createEscapePod,posePod} from './pickupFx.js';
@@ -50,7 +55,7 @@ import {createDetachedPod} from './shipWreckFx.js';
 import {createFlareFx} from './flareFx.js';
 import {FLARE_LIFE} from './countermeasures.js';
 import * as THREE from 'three';
-import {getPaleBergMeshes} from './paleIceGeometry.js';
+import {getPaleBergMeshes, preparePaleBergMeshes} from './paleIceGeometry.js';
 import {approachCoverage, cloudTransmission, setCoverage} from './hullPresentation.js';
 import {createVeil} from './locations/veilScenery.js';
 import {createMinefieldArt} from './locations/minefieldArt.js';
@@ -83,7 +88,8 @@ import { LOCATIONS, SUN_POSITION, JUMP_POINT_ACTIVATION_RADIUS, sunPositionForSy
 import { createVoxelShipModel, paletteForFaction, shipVariantForRole } from './voxelModels.js';
 import { clamp, seededRandom } from './random.js';
 import { GRAVEYARD_MODEL_COLLIDERS, GRAVEYARD_MODEL_WRECKS, getAsteroidBaseMeshes, getGraveyardGeometry, getWreckNodeGeometry, getDamagedWreckNodeGeometry, salvageImpactFace, salvageShape, recorderMount, wreckNodeVisualScale } from './worldData.js';
-import {fieldModelURL,fetchModelBytes,modelNetworkBusy,limitModelPrefetch,flightSkyBlob,WRECK_DEPENDENCIES} from './modelDelivery.js';
+import {fieldModelURL,modelNetworkBusy,limitModelPrefetch,flightSkyBlob,primeModelBytes,WRECK_DEPENDENCIES} from './modelDelivery.js';
+import {MOURNING_LANDMARK} from './graveyardLayout.js';
 import { decodeModelImage,loadGlb,loadModelAtlas,modelLoaderBusy } from './glbLoader.js';
 import { paintShipMaterial, shipPaintFrames } from './shipLivery.js';
 import { addStationAssemblyShip, addStationOccupants, STATION_OCCUPANTS } from './stationOccupants.js';
@@ -92,7 +98,7 @@ import {updateAzureStorm,updateStormFlash} from './planetWeather.js';
 import {lightWorld, lightRogueWorld, prepareCloudDeck, WorldSurface, StationSurfaceDetail, castRingShadow, cloudDriftAt} from './environmentDetail.js';
 import { stationModelId, stationModelPath } from './stationTemplates.js';
 import {loadStationSystem} from './stationArchives.js';
-import {createStationLod,attachStationLod,prepareStationGeometry,placeStation,installStationDrawRanges,prepareStationSides,stationCoverage,updateStationLod} from './stationLod.js';
+import {createStationView,attachStationLod,prepareStationGeometry,placeStation,installStationDrawRanges,prepareStationSides,coverStationDetail,updateStationLod} from './stationLod.js';
 import { addStationActivity, updateStationActivity } from './stationActivity.js';
 import { playerBerth } from './playerDocking.js';
 import { buildStationColliderAsync } from './stationCollision.js';
@@ -122,8 +128,8 @@ const FIELD_CULL_RANGE_SQ = SHARDBELT_VISIBILITY_RANGE ** 2;
 export const WRECK_RENDER_DISTANCE = 40000;
 const WRECK_RENDER_DISTANCE_SQ = WRECK_RENDER_DISTANCE * WRECK_RENDER_DISTANCE;
 const MOURNING_ROOT_VISIBILITY_RANGE = WRECK_RENDER_DISTANCE + 6000;
-// Keep a long approach window for manual flight. Selected ports, drive
-// destinations and arena starts already request their own assets directly.
+// A drive or an arena requests its destination directly. Manual flight
+// starts loading well outside the last part of the docking approach.
 const WRECK_PREFETCH_RANGE_SQ = (MOURNING_ROOT_VISIBILITY_RANGE + 12000) ** 2;
 const STATION_PREFETCH_RANGE_SQ = 12000 ** 2;
 const wreckRevealClock = () => performance.now() / 1000;
@@ -293,10 +299,29 @@ function stretchExhaust(mesh,camera,drive){
     const dx=m[0]*x+m[4]*y+m[8]*z, dy=m[1]*x+m[5]*y+m[9]*z;
     mesh.userData.jetAngle=Math.atan2(dy,dx);
     mesh.userData.jetLength=Math.sqrt(dx*dx+dy*dy)*drive*drive*3.2;
+    mesh.userData.jetFacing=m[2]*x+m[6]*y+m[10]*z;
 }
 // Distance from the camera at which an NPC's hull model starts downloading.
 const STATION_ASSET_IDS = Object.values(LOCATIONS).filter(location => location.kind === 'station').map(location => location.id);
 const STATION_SYSTEMS = new Set(STATION_ASSET_IDS.map(id => LOCATIONS[id].systemId));
+// Pick by apparent size at the point of arrival. A tiny station half a
+// system away needs just the local archive, even on an ultrawide display.
+export function approachStation(system,position){
+    let best,angle=.022;
+    for(const id of SYSTEMS[system]?.locations??[]){
+        const site=LOCATIONS[id];
+        if(site?.kind!=='station')continue;
+        const p=site.position;
+        const size=stationVisualSurfaceRadius(id)/Math.max(1,Math.hypot(position[0]-p[0],position[1]-p[1],position[2]-p[2]));
+        if(size>angle){angle=size;best=id;}
+    }
+    return best;
+}
+function nearGraveyard(system,position){
+    if(system!=='helios-verge'||!position)return false;
+    const c=LOCATIONS['mourning-line'].position;
+    return Math.hypot(position[0]-c[0],position[1]-c[1],position[2]-c[2])<=MOURNING_ROOT_VISIBILITY_RANGE;
+}
 const GLB_FETCH_FIGHTER = 2500, GLB_FETCH_CAPITAL = 6000;
 const LARGE_HULL_PREFETCH_RANGE = 4000;
 // Model coordinates already include the flight yaw and scale. Find the
@@ -556,6 +581,9 @@ export class SpaceRenderer {
         this.createAsteroids();
         yield;
         this.createGraveyard();
+        this.fieldHorizon=new FieldHorizon(this.asteroidTerrain,this.asteroidMeshes);
+        this.stationLights=new StationLights(STATION_ASSET_IDS.length);
+        this.scene.add(this.fieldHorizon.root,this.stationLights);
         if (!this.arenaFlight) this.ensureCargoProps();
         this.createWreckNodes();
         yield;
@@ -714,7 +742,7 @@ export class SpaceRenderer {
             if (!sprite)
                 return;
             sprite.material.map = this.starTexture(inner, outer, limb, fall);
-            sprite.material.opacity = opacity;
+            sprite.userData.clearOpacity=sprite.material.opacity=opacity;
             sprite.scale.setScalar(size);
         });
         applySpaceLighting({hemi:this.hemisphereLight,fill:this.fillLight,key:this.sunLight,rim:this.rimLight},systemId);
@@ -1370,17 +1398,16 @@ export class SpaceRenderer {
             skipHiddenWorldMatrices(root);
         }
     }
+    createLocation(id) {
+        if(id==='vesper')this.createPlanet(id, 0xa85f36, 0x281611, 0xd78a54, false);
+        else if(id==='azure')this.createPlanet(id, 0x1e5d8f, 0x081e33, 0x79c8ea, true);
+        else this.createGenericLocation(id);
+    }
     *createLocations() {
-        this.createPlanet('vesper', 0xa85f36, 0x281611, 0xd78a54, false);
-        // Azure is a space-age water world: deep blue ocean, a few small
-        // archipelagos, white storm clouds — not the teal gas-giant look it
-        // previously read as from space.
-        yield;
-        this.createPlanet('azure', 0x1e5d8f, 0x081e33, 0x79c8ea, true);
-        yield;
-        this.createGenericLocation('helix');
-        yield;
-        this.createGenericLocation('rook');
+        for(const id of ['vesper','azure','helix','rook']){
+            if(!this.locationMeshes.has(id))this.createLocation(id);
+            yield;
+        }
         for (const id of Object.keys(LOCATIONS)) {
             if (this.locationMeshes.has(id) || id === 'shardbelt' || id === 'mourning-line' ||
                 (LOCATIONS[id].systemId !== 'helios-verge' && SYSTEMS[LOCATIONS[id].systemId]?.stellar))
@@ -1388,6 +1415,7 @@ export class SpaceRenderer {
             yield;
             this.createGenericLocation(id);
         }
+        this.homeLocationsComplete=true;
     }
     beaconModel(kind, location, owner) {
         this.beacons ??= new BeaconModels(this.renderer);
@@ -1397,7 +1425,15 @@ export class SpaceRenderer {
         const location = LOCATIONS[id];
         if (!location)
             return;
-        const group = new THREE.Group();
+        const staged=this.arrivalStation?.id===id?this.arrivalStation:undefined;
+        const group=staged?.root??new THREE.Group();
+        if(staged){
+            this.arrivalStation=undefined;
+            if(staged.collider){
+                this.stationColliders.set(id,staged.collider);
+                this.stationDockObstacles.set(id,staged.obstacles);
+            }
+        }
         group.name = `generic-location-${id}`;
         group.position.set(...location.position);
         const accent = new THREE.Color(location.accent ?? '#80bad0');
@@ -1415,7 +1451,7 @@ export class SpaceRenderer {
         else if (location.kind === 'waypoint') {
             if(id==='sidereal:the-veil'){
                 this.veil=createVeil(this.touchDevice);
-                group.add(this.veil.userData.beacon,this.veil);
+                group.add(this.veil.userData.beacon,this.veil.userData.lamp,this.veil);
             }else{
                 const beacon=this.beaconModel(beaconKind(id), location, group);
                 group.add(beacon);
@@ -1499,12 +1535,7 @@ export class SpaceRenderer {
             this.applyWorldSurface(moon.material, 'blackglass');
             group.add(moon);
         }
-        if (location.kind==='station') {
-            const far=createStationLod(location),coverage={value:0};
-            stationCoverage(far.material,coverage,true);
-            group.add(far);
-            group.stationLod={far,farReady:false,coverage,radius:stationVisualSurfaceRadius(id),center:group.position.clone().add(far.position)};
-        }
+        if (location.kind==='station' && !group.stationLod) createStationView(group,location,this.worldSeed);
         if (location.kind==='planet' && location.berthClasses) this.registerFreightDepot(group,location);
         this.tagTargetable(group, 'location', id);
         this.locationRoot.add(group);
@@ -1546,6 +1577,165 @@ export class SpaceRenderer {
         group.add(depot);
         this.renderRevision=(this.renderRevision??0)+1;
     }
+    // Build at most one close port for the selected exit. Keep it detached
+    // until the physical crossing so neither picking nor collision can see
+    // a port from the wrong system. An unused preview owns no scene roots.
+    discardArrivalStation() {
+        this.gateStationId=undefined;
+        const staged=this.arrivalStation;
+        if(!staged)return;
+        this.arrivalStation=undefined;
+        this.stationModelLoads?.delete(staged.id);
+        staged.root.stationLod.surfaceDetail?.dispose();
+        this.disposeObject(staged.root);
+    }
+    prepareGateArrival(gate,plannedId) {
+        const exit=LOCATIONS[gate?.destinationLocationId];
+        if(!exit || this.disposed)return;
+        this.stopDockForecast();
+        const system=exit.systemId;
+        this.warmGatePortraits(system);
+        if(!this.renderer)return;
+        if(this.stationPrefetchId!==system || this.prefetchedStationArchive?.system!==system)
+            this.prefetchStationSystem(system,'high');
+        const id=approachStation(system,exit.position) ?? (!limitModelPrefetch() &&
+            LOCATIONS[plannedId]?.systemId===system && LOCATIONS[plannedId].kind==='station' ? plannedId : undefined);
+        if(this.arrivalStation?.id!==id)this.discardArrivalStation();
+        // A return trip can reuse a hidden station root even when it still
+        // has only its horizon mesh. Its hull needs the same head start.
+        this.gateStationId=id;
+        if(id){
+            if(!this.locationMeshes.has(id) && !this.arrivalStation){
+                const root=new THREE.Group(),site=LOCATIONS[id];
+                root.position.fromArray(site.position);
+                createStationView(root,site,this.worldSeed);
+                this.arrivalStation={id,root};
+                if(this.prefetchedStationArchive?.system===system)this.prepareStagedStation(this.prefetchedStationArchive);
+            }
+            void this.ensureStationModels(system,id);
+        }
+        // The Keelward return gate opens inside the Mourning Line. Build the
+        // real close wrecks on the way in, with the same priority as local drive.
+        if(nearGraveyard(system,exit.position) && this.instanceRoots.get('mourning-line'))
+            void this.ensureGraveyardModels(exit.position);
+        this.prepareGateScenery(system,exit.position);
+    }
+    retainNeighbour(system) {
+        if(system==='helios-verge' || !SYSTEMS[system]?.stellar)return;
+        const recent=this.recentSystems??=new Set();
+        recent.delete(system);
+        recent.add(system);
+        if(recent.size>2){
+            const oldest=[...recent].find(id=>id!==this.systemId && id!==system);
+            recent.delete(oldest);
+            this.retireSystemLocations(oldest);
+        }
+    }
+    discardGateScenery() {
+        const batch=this.gateScenery;
+        if(!batch)return;
+        this.gateScenery=undefined;
+        if(batch.system!==this.systemId){
+            for(const [id,surface] of this.authoredSurfaces??[])
+                if(LOCATIONS[id].systemId===batch.system)surface.release();
+            batch.environment?.dispose();
+        }else if(batch.environment){
+            this.scene.environment?.dispose();
+            this.scene.environment=batch.environment;
+        }
+    }
+    warmArrivalVolume(system,position,stale,lighting=this.scene) {
+        const provider=system==='torchline'?this.thunderhead?.volume:
+            system==='sidereal'?this.veil?.userData.volume:undefined;
+        if(!provider || provider.ready || provider.bake || !position || !this.volumetrics)return;
+        const p=provider.origin;
+        // Include the offset from a gate or the end of a drive, but skip a
+        // visit to the far side of the system that never shows the volume.
+        const radius=(system==='torchline'?32000:35000)+JUMP_POINT_ACTIVATION_RADIUS;
+        if((position[0]-p.x)**2+(position[1]-p.y)**2+(position[2]-p.z)**2>radius*radius)return;
+        this.volumetrics.warmProvider(provider,this.flightWarmupTarget(),stale,lighting).catch(error=>{
+            if(!stale())console.warn('Cloud preparation interrupted',error);
+        });
+    }
+    prepareGateScenery(system,position) {
+        if(!this.renderer?.compile || !this.scene || !SYSTEMS[system] || system===this.systemId ||
+            this.gateScenery?.system===system)return;
+        this.discardGateScenery();
+        // The storm and the relay each have one local lamp. Match the
+        // destination's light count even when the flash is at zero.
+        const lights=new THREE.Scene();
+        this.scene.traverseVisible(node=>{if(node.isLight && !node.isPointLight)lights.children.push(node);});
+        if(system==='torchline' || system==='sidereal')
+            lights.add(new THREE.PointLight(0,0));
+        lights.fog=this.scene.fog;
+        lights.environment=this.scene.environment;
+        const batch=this.gateScenery={system,position,lights};
+        if(system==='sidereal')this.updateSiderealNebula(true);
+        const stale=()=>this.disposed || this.contextLost || this.gateScenery!==batch;
+        // A selected gate gets one hidden neighbour. Keep its roots out of
+        // the sky captures and its station out of the active collider map.
+        // On an early crossing setSystem can finish any missing roots at once.
+        this.buildGateScenery(batch,stale).catch(error=>{
+            if(!stale())console.warn('Gate scenery preparation interrupted',error);
+        });
+    }
+    async buildGateScenery(batch,stale) {
+        const {system}=batch;
+        await yieldStartup();
+        if(stale())return;
+        this.retainNeighbour(system);
+        if(system==='pale-ring')await runStartupWork(preparePaleBergMeshes(),1.5);
+        if(stale())return;
+        // Borrow the roots without reparenting them. A batch lets WebKit
+        // link these programs together instead of waiting for a separate
+        // driver round trip for each rock, beacon and gate.
+        const scenery=new THREE.Group(),worlds=new THREE.Group(),pending=[];
+        for(const id of SYSTEMS[system].locations){
+            const location=LOCATIONS[id];
+            if(location.kind==='station' || id==='shardbelt' || id==='mourning-line')continue;
+            if(stale())return;
+            let root=this.locationMeshes.get(id);
+            if(!root){
+                this.createLocation(id);
+                root=this.locationMeshes.get(id);
+                if(!root)continue;
+                root.visible=false;
+                root.updateMatrix();
+                root.matrixAutoUpdate=false;
+                skipHiddenWorldMatrices(root);
+            }
+            const material=this.worldSurfaceMaterials?.get(id);
+            if(material && !location.bodyKind)pending.push(this.applyWorldSurface(material,id));
+            if(root.children.length)(material?worlds:scenery).children.push(root);
+            await yieldStartup();
+        }
+        if(stale())return;
+        // Compile against the next reflection map without changing a single
+        // light, shadow setting or environment of the live flight.
+        const {lights}=batch;
+        lights.environment=batch.environment=createSpaceEnvironment(system);
+        this.warmArrivalVolume(system,batch.position,stale,lights);
+        const port=this.arrivalStation?.root??this.locationMeshes.get(this.gateStationId);
+        if(port?.stationLod)scenery.children.unshift(port);
+        const warm=async root=>{
+            if(stale() || !root.children.length)return;
+            const linked=await prepareRenderScene(this.renderer,root,this.camera,this.flightWarmupTarget(),{
+                lightingScene:lights,shouldCancel:stale,uploads:this.textureUploads,timeoutMs:SHADER_WARMUP_TIMEOUT_MS,
+            });
+            if(!linked || stale())return;
+            const meshes=[];
+            root.traverse(node=>{if(node.isMesh && node.geometry.attributes.position && node.material.visible!==false)meshes.push(node);});
+            await this.uploadPreparedMeshes(meshes,{lights:lights.children,fog:lights.fog,environment:lights.environment,
+                enabled:false,type:this.renderer.shadowMap.type,cast:false},stale);
+        };
+        // Planets can be painting their maps while the gates and rocks link.
+        const maps=Promise.all([...pending,this.chartedSurfacesReady]).then(()=>{
+            if(system==='sidereal' && this.siderealNebula?.material.uniforms.paint.value.image)
+                worlds.children.push(this.siderealNebula);
+            return warm(worlds);
+        });
+        await Promise.all([warm(scenery),maps]);
+    }
     prefetchStationSystem(id, priority = 'auto') {
         if (!STATION_SYSTEMS.has(id)) return;
         this.stationPrefetchId = id;
@@ -1553,7 +1743,17 @@ export class SpaceRenderer {
             if (this.disposed || this.stationPrefetchId !== id) return;
             for (const port of Object.keys(data.ports)) prepareStationGeometry(data, port, this.worldSeed);
             this.prefetchedStationArchive = data;
+            this.prepareStagedStation(data);
         }).catch(() => {}); // Entry retries a failed speculative read.
+    }
+    prepareStagedStation(data) {
+        const staged=this.arrivalStation;
+        if(!staged || !data.ports[staged.id] || staged.root.stationLod.farReady)return;
+        // The archive also contains face masks. Decode them after building
+        // collision, while there is still flight time before the jump.
+        const state=staged.root.stationLod, location=LOCATIONS[staged.id];
+        attachStationLod(state,data,location,this.worldSeed);
+        if(state.full)prepareStationSides(state.full,stationModelId(location),data);
     }
     attachStationSystem(data) {
         for (const id of Object.keys(data.ports)) {
@@ -1595,12 +1795,28 @@ export class SpaceRenderer {
         for (const id of STATION_ASSET_IDS) {
             if ((stationId && stationId !== id) || LOCATIONS[id].systemId !== systemId) continue;
             if (this.stationModelLoads.has(id) || this.stationRetryAt?.get(id) > performance.now()) continue;
-            const root = this.locationMeshes.get(id);
+            const staged=this.arrivalStation?.id===id?this.arrivalStation:undefined;
+            const root = staged?.root??this.locationMeshes.get(id);
             if (!root) continue;
-            const stale = () => this.disposed || this.locationMeshes.get(id) !== root;
-            const loadStationAsset = url => loadGlb(url, undefined, { omitDetailMaps: this.isIOS, renderer:this.renderer, exactPositions:true });
+            const stale = () => this.disposed || (this.locationMeshes.get(id)!==root && this.arrivalStation?.root!==root);
+            const committed = () => staged || this.gateStationId === id || this.driveStationId === id;
+            const loadStationAsset = (url, stationBerth = false) => loadGlb(url, undefined, {omitDetailMaps:this.isIOS,renderer:this.renderer,stationBerth,
+                exactPositions:true,transferPriority:committed()?'high':'auto'});
             const location = LOCATIONS[id];
-            const pending = loadStationAsset(stationModelPath(location)).then(async model => {
+            const hull = loadStationAsset(stationModelPath(location));
+            const port = stationModelId(location);
+            const loadBerths = () => addStationOccupants(null, port, url => {
+                if (stale()) throw Error('Station approach cancelled');
+                return loadStationAsset(url, true);
+            }, variant => stationOccupantScale(id, variant)).catch(error => {
+                if (!stale()) console.warn(`Station ${id} dock occupants unavailable.`, error);
+            });
+            // Overlap one stream of parked ships with the primary hull only on
+            // committed routes. Sequential berth reads keep the link bounded.
+            const hasBerths = !location.stationTemplate && STATION_OCCUPANTS[port];
+            const earlyBerths = hasBerths && committed() ? loadBerths() : null;
+            let attached = false;
+            const pending = hull.then(async model => {
                 if (stale()) { this.disposeObject(model); return; }
                 if (location.stationTemplate) {
                     const finish = stationFinishIndex(id, this.worldSeed);
@@ -1627,8 +1843,10 @@ export class SpaceRenderer {
                 if (!collider) { this.disposeObject(model); return; }
                 const archive = root.stationLod?.archive;
                 if (archive) prepareStationSides(model,stationModelId(location),archive);
-                try { if (!location.stationTemplate) await addStationOccupants(model, stationModelId(location), loadStationAsset, hull => stationOccupantScale(id,hull)); }
-                catch (error) { console.warn(`Station ${id} dock occupants unavailable.`, error); }
+                if (hasBerths) {
+                    const berths = await (earlyBerths ?? loadBerths());
+                    if (berths) { model.add(berths); attached = true; }
+                }
                 if (stale()) { this.disposeObject(model); return; }
                 finishStation(model, systemId);
                 addStationPanes(model);
@@ -1657,7 +1875,7 @@ export class SpaceRenderer {
                     for (const material of materials) {
                         if (stationMaterials.has(material)) continue;
                         stationMaterials.add(material);
-                        if(root.stationLod)stationCoverage(material,root.stationLod.coverage,false);
+                        if(root.stationLod)coverStationDetail(material,root.stationLod);
                         material.fog = false;
                         material.envMapIntensity = 0.3;
                         if (material.map) {
@@ -1667,7 +1885,7 @@ export class SpaceRenderer {
                     }
                 });
                 let detail;
-                if (this.isIOS) {
+                if (this.isIOS || hasBerths) {
                     const surfaces = new StationSurfaceDetail();
                     if (surfaces.collect(model, root.position)) detail = surfaces;
                 }
@@ -1676,10 +1894,12 @@ export class SpaceRenderer {
                 // frame that reveals the new station.
                 this.flightWarmupTarget();
                 const linked=await prepareRenderScene(this.renderer, model, this.camera, this.stationWarmupTarget, {
-                    lightingScene: this.scene, timeoutMs: SHADER_WARMUP_TIMEOUT_MS, shouldCancel: () => stale() || this.contextLost,
+                    retryLink:true,
+                    lightingScene: this.gateScenery?.system===systemId?this.gateScenery.lights:this.scene,
+                    timeoutMs: SHADER_WARMUP_TIMEOUT_MS, shouldCancel: () => stale() || this.contextLost,
                     fieldShadowLight: location.systemId === 'helios-verge' ? this.sunLight : undefined,
                     uploads: this.textureUploads,
-                    holdUploads: () => this.departurePort !== id && this.activeInstanceId !== id &&
+                    holdUploads: () => !committed() && this.departurePort !== id && this.activeInstanceId !== id &&
                         this.selectedLocationId !== id && performance.now() < this.departureQuietUntil,
                 });
                 if (stale()) { detail?.dispose(); this.disposeObject(model); return; }
@@ -1701,8 +1921,13 @@ export class SpaceRenderer {
                     skipHiddenWorldMatrices(model);
                 }
                 root.add(model);
-                this.stationColliders.set(id, collider);
-                this.stationDockObstacles.set(id,dockObstacles);
+                if(staged && this.arrivalStation===staged){
+                    staged.collider=collider;
+                    staged.obstacles=dockObstacles;
+                }else{
+                    this.stationColliders.set(id,collider);
+                    this.stationDockObstacles.set(id,dockObstacles);
+                }
                 this.tagTargetable(root, 'location', id);
                 this.renderRevision = (this.renderRevision ?? 0) + 1;
             }).catch(error => {
@@ -1710,6 +1935,8 @@ export class SpaceRenderer {
                 console.warn(`Station ${id} model unavailable; retaining fallback.`, error);
                 (this.stationRetryAt ??= new Map()).set(id, performance.now() + 15000);
                 this.stationModelLoads.delete(id);
+            }).finally(() => {
+                if (earlyBerths && !attached) earlyBerths.then(group => { if (group) this.disposeObject(group); });
             });
             this.stationModelLoads.set(id, pending);
         }
@@ -1955,7 +2182,8 @@ export class SpaceRenderer {
             surface = new WorldSurface(material, id, this);
             this.authoredSurfaces.set(id, surface);
         }
-        if (LOCATIONS[id].systemId !== this.systemId || surface.pending) return surface.pending;
+        const system=LOCATIONS[id].systemId;
+        if ((system!==this.systemId && system!==this.gateScenery?.system) || surface.pending) return surface.pending;
         const pending = surface.activate();
         (this.worldTextureLoads ??= []).push(pending);
         pending.finally(() => {
@@ -2428,9 +2656,21 @@ export class SpaceRenderer {
             }
         });
     }
-    // The field streams on approach, or during preparation for a visible
-    // field. Multiple casualties share each decoded source.
-    prepareDestination(position, gate) {
+    primeChartCourse(nav) {
+        // The player explicitly plotted a route. Use the time spent turning
+        // to fetch one main hull. Automatic locks and target cycling skip it.
+        if (!nav || this.disposed || modelLoaderBusy()) return;
+        const arrival = LOCATIONS[nav.destinationLocationId] ?? nav;
+        const id = approachStation(arrival.systemId,arrival.position);
+        if (arrival.kind !== 'station' && !(id && nav.destinationLocationId) && nearGraveyard(arrival.systemId,arrival.position) &&
+            !this.graveyardModelLoading && MOURNING_LANDMARK) {
+            return primeModelBytes(fieldModelURL(MOURNING_LANDMARK.file),true);
+        }
+        if (id && !this.stationModelLoads?.has(id))
+            return primeModelBytes(stationModelPath(LOCATIONS[id]),true);
+    }
+    prepareDestination(position, gate, plannedId, facing) {
+        this.stopDockForecast();
         this.queuedStationGate = gate;
         this.warmGatePortraits(gate?.destinationSystemId);
         if (gate?.destinationSystemId === 'helios-verge' && !this.locationMeshes.has('azure')) {
@@ -2439,21 +2679,26 @@ export class SpaceRenderer {
         }
         if (gate) void this.warmQuarrySystem(gate.destinationSystemId);
         if (gate && this.gateSkies) this.gateSkies.queue(gate);
-        if(this.systemId!=='helios-verge'||!position)return;
-        const center=LOCATIONS['mourning-line'].position;
-        if (Math.hypot(...position.map((n,i) => n-center[i])) > MOURNING_ROOT_VISIBILITY_RANGE) return;
-        if (this.graveyardModelLoading) return this.graveyardModelLoading;
-        if (this.instanceRoots.get('mourning-line')?.visible) return this.ensureGraveyardModels(position);
-        // Only prime the two most relevant transfers. Decode and GPU preparation
-        // start once the field is visible. Successful reads enter the HTTP/SW cache.
-        return Promise.all(this.orderedWreckFiles(position).slice(0,2).map(file =>
-            fetchModelBytes(fieldModelURL(file), 'low').catch(() => undefined)));
+        if(!position || !this.renderer)return;
+        if(this.systemId==='torchline' || this.systemId==='sidereal'){
+            const system=this.systemId;
+            this.warmArrivalVolume(system,position,()=>this.disposed || this.contextLost || this.systemId!==system);
+        }
+        if(gate && !globalThis.navigator?.connection?.saveData)this.prepareGateArrival(gate,plannedId);
+        else {
+            this.discardArrivalStation();
+            this.discardGateScenery();
+        }
+        this.driveStationId=approachStation(this.systemId,position);
+        if(this.driveStationId)void this.ensureStationModels(this.systemId,this.driveStationId);
+        if(nearGraveyard(this.systemId,position))return this.ensureGraveyardModels(position,facing);
     }
-    orderedWreckFiles(position) {
+    orderedWreckFiles(position,facing) {
         const origin = LOCATIONS['mourning-line'].position;
         const eye = new THREE.Vector3().fromArray(position);
         const camera = this.camera.clone();
         camera.position.copy(eye);
+        if (facing) camera.quaternion.copy(facing);
         camera.updateMatrixWorld();
         const frustum = new THREE.Frustum().setFromProjectionMatrix(
             new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse),camera.coordinateSystem,this.camera.reversedDepth);
@@ -2461,12 +2706,16 @@ export class SpaceRenderer {
         for (const wreck of GRAVEYARD_MODEL_WRECKS) {
             const point = new THREE.Vector3(...wreck.local).add(new THREE.Vector3(...origin));
             const visible = frustum.intersectsSphere(new THREE.Sphere(point, wreck.clearanceRadius));
-            const score = point.distanceTo(eye) + (visible ? 0 : 1e7);
+            // Rank by angular size, allowing for the first turn after a
+            // drop. A distant fighter cannot outrank the battleship astern.
+            const score = point.distanceTo(eye) / wreck.clearanceRadius * (visible ? 1 : 4);
             scores.set(wreck.file,Math.min(scores.get(wreck.file) ?? Infinity,score));
         }
         return [...scores.keys()].sort((a,b) => scores.get(a)-scores.get(b));
     }
-    ensureGraveyardModels(position) {
+    // The field streams on approach, or during preparation for a visible
+    // field. Multiple casualties share each decoded source.
+    ensureGraveyardModels(position,facing) {
         if (this.graveyardModelLoading) return this.graveyardModelLoading;
         if (this.graveyardRetryAt && (globalThis.navigator?.onLine === false || performance.now() < this.graveyardRetryAt)) return;
         const root = this.instanceRoots.get('mourning-line');
@@ -2482,6 +2731,7 @@ export class SpaceRenderer {
                 // The first stand-in replaces nothing. It must already stand
                 // in the field when an Arena fly-in or a jump arrives there.
                 wreck.userData.revealAt=-Infinity;
+                this.fieldHorizon?.bind(wreck,true);
                 root.add(freezeStaticTransforms(wreck));
                 this.graveyardModelMeshes.push(wreck);
             }
@@ -2491,10 +2741,20 @@ export class SpaceRenderer {
         // On an instant arrival the camera can still be at the last dock.
         const cameraAtField = this.camera.position.distanceTo(new THREE.Vector3(...center)) <= MOURNING_ROOT_VISIBILITY_RANGE;
         const arrival = position ?? (cameraAtField ? this.camera.position.toArray() : center);
-        const files = this.orderedWreckFiles(arrival).filter(file => pending.some(w => w.file === file));
+        const files = this.orderedWreckFiles(arrival,facing).filter(file => pending.some(w => w.file === file));
         const images = new Map();
+        // The Keelward passage sits among these wrecks. Approaching it can
+        // start both ports, both sets of berths and two large wrecks at
+        // once. Give the exit port first use of the link. The local hulls
+        // already have their collision models, even on an offline approach.
+        const fromHome = this.systemId === 'helios-verge' && !this.arenaFlight;
+        const exit = !this.arenaFlight && this.activeInstanceId !== 'mourning-line' && this.gateStationId;
+        const priority = exit && this.stationModelLoads?.get(exit);
+        const inbound = !fromHome && LOCATIONS[exit]?.systemId === 'helios-verge';
         const worker = async () => {
+            if (priority) await priority;
             while (files.length && !this.disposed) {
+                if (this.systemId !== 'helios-verge' && (fromHome || (inbound && this.gateStationId !== exit))) return;
                 const file = files.shift();
                 try {
                     await this.publishWreckSource(root, center, file, pending.filter(w => w.file === file), images);
@@ -2505,7 +2765,9 @@ export class SpaceRenderer {
         this.graveyardModelLoading = Promise.all([worker(), worker()]).then(() => this.graveyardModelMeshes).finally(() => {
             this.graveyardStreaming = false;
             if (!this.disposed && this.graveyardModelMeshes.some(w => w.userData.collisionWreck)) {
-                this.graveyardRetryAt = performance.now() + 10000;
+                // Leaving the system pauses the queue. A pilot who turns
+                // back can resume it immediately, without a network backoff.
+                this.graveyardRetryAt = files.length ? 0 : performance.now() + 10000;
                 this.graveyardModelLoading = null;
             }
         });
@@ -2521,13 +2783,6 @@ export class SpaceRenderer {
             let wreck = batches.get(variant);
             if (wreck) {
                 wreck = wreck.clone(true);
-                wreck.traverse(child=>{
-                    if(!child.isMesh)return;
-                    const source=child.material, owned=source.clone();
-                    owned.onBeforeCompile=source.onBeforeCompile;
-                    owned.customProgramCacheKey=source.customProgramCacheKey;
-                    child.material=owned;
-                });
                 wreck.name = config.id;
                 wreck.rotation.set(...config.rotation);
                 wreck.scale.setScalar(config.scale);
@@ -2540,9 +2795,12 @@ export class SpaceRenderer {
             wreck.updateMatrix();
             stage.add(freezeStaticTransforms(wreck));
         }
+        // Bind after cloning. Sister hulls own different screen shares.
+        for(const wreck of stage.children)this.fieldHorizon?.bind(wreck,false);
         this.flightWarmupTarget();
         try {
             const linked=await prepareRenderScene(this.renderer,stage,this.camera,this.stationWarmupTarget,{
+                retryLink:true,
                 lightingScene:this.scene, timeoutMs:SHADER_WARMUP_TIMEOUT_MS, shouldCancel:()=>this.disposed || this.contextLost,
             });
             // The collision wreck stays visible. The field loader retries while
@@ -2562,11 +2820,10 @@ export class SpaceRenderer {
             if(root.visible && fallback.visible){
                 // Crossfade on the presentation clock. The world clock stops
                 // during an Arena countdown while the camera flies in.
-                const start=fallback.userData.coverage ?? 1, duration=.65, from=wreckRevealClock();
-                wreck.userData.revealAt=from;
-                this.effects.push({object:fallback,life:duration,maxLife:duration,update:()=>{
-                    setCoverage(fallback,start*Math.max(0,1-(wreckRevealClock()-from)/duration));
-                },dispose:()=>{fallback.removeFromParent();this.disposeObject(fallback);}});
+                const duration=.65;
+                wreck.userData.revealAt=wreckRevealClock();
+                this.effects.push({object:fallback,life:duration,maxLife:duration,
+                    dispose:()=>{wreck.userData.revealAt=-Infinity;fallback.removeFromParent();this.disposeObject(fallback);}});
             } else {
                 wreck.userData.revealAt=-Infinity;
                 fallback.removeFromParent();this.disposeObject(fallback);
@@ -2676,15 +2933,15 @@ export class SpaceRenderer {
         const rootVisible = Boolean(root?.visible && this.systemId === 'helios-verge');
         const cam = this.camera.position;
         wreckTime.value = this.skyTime % 7200;
+        const now=wreckRevealClock(),focal=(this.bloomSceneTarget?.height??this.pixelSceneTarget?.height??this.viewportHeight)*this.camera.projectionMatrix.elements[5];
         for (const wreck of this.graveyardModelMeshes) {
             const dx = wreck.position.x - cam.x;
             const dy = wreck.position.y - cam.y;
             const dz = wreck.position.z - cam.z;
             const distanceSq=dx*dx+dy*dy+dz*dz;
-            const coverage=rootVisible ? (1-THREE.MathUtils.smoothstep(distanceSq,34000**2,WRECK_RENDER_DISTANCE_SQ))
-                * Math.min(1,(wreckRevealClock()-(wreck.userData.revealAt ?? -Infinity))/.65) : 0;
-            wreck.visible=coverage>0;
-            if(wreck.visible)setCoverage(wreck,coverage);
+            const close=rootVisible?1-THREE.MathUtils.smoothstep(distanceSq,34000**2,WRECK_RENDER_DISTANCE_SQ):0;
+            const reveal=Math.min(1,(now-(wreck.userData.revealAt??-Infinity))/.65);
+            this.fieldHorizon.approachWreck(wreck,distanceSq,focal,close,reveal);
         }
     }
     updateGraveyardInstances(frustum) {
@@ -2878,7 +3135,7 @@ export class SpaceRenderer {
         }
         this.updateWreckNodeInstances();
     }
-    updateWreckNodeInstances(dt = 0) {
+    updateWreckNodeInstances(dt = 0, frustum) {
         const cam = this.camera.position;
         for (const batch of this.wreckBatches) {
             batch.nextCount = 0;
@@ -2896,6 +3153,24 @@ export class SpaceRenderer {
             const batch = entry.variants[damaged ? 1 + salvageImpactFace(node) : 0];
             if (this.cargoProps?.paint && batch.mesh.material !== this.cargoProps.paint)
                 this.cargoProps.fitWreck(batch);
+            // Tumble on the original clock even when the cargo is off camera.
+            // Test a rotation-independent sphere around the placement origin.
+            // Include loose plating and always retain recorder/selection poses.
+            if (dt > 0) {
+                entry.rotation[0] += dt * .22;
+                entry.rotation[1] -= dt * .17;
+            }
+            if(frustum && !mounted && node.id!==this.selectedWreckId){
+                const geometry=batch.mesh.geometry;
+                if(batch.boundsGeometry!==geometry){
+                    if(!geometry.boundingSphere)geometry.computeBoundingSphere();
+                    batch.boundsGeometry=geometry;
+                    batch.cullRadius=geometry.boundingSphere.radius+geometry.boundingSphere.center.length();
+                }
+                this.viewSphere.center.fromArray(node.position);
+                this.viewSphere.radius=1+Math.max(entry.scale*batch.cullRadius,damaged?node.radius*4.8+2:0);
+                if(!frustum.intersectsSphere(this.viewSphere))continue;
+            }
             const index = batch.nextCount++;
             const reassigned = batch.entries[index] !== entry;
             if (reassigned) {
@@ -2911,12 +3186,9 @@ export class SpaceRenderer {
                 batch.colorStart = Math.min(batch.colorStart, index * 3);
                 batch.colorEnd = (index + 1) * 3;
             }
-            if (dt > 0) {
-                entry.rotation[0] += dt * .22;
-                entry.rotation[1] -= dt * .17;
-            } else if (!colorChanged && !mounted) continue;
-
             const scale = entry.scale*(1-THREE.MathUtils.smoothstep(dx*dx+dy*dy+dz*dz,34000**2,WRECK_RENDER_DISTANCE_SQ));
+            if(!dt && !colorChanged && !mounted && entry.lastScale===scale)continue;
+            entry.lastScale=scale;
             this.tmpPosition.fromArray(node.position);
             this.tmpEuler.set(...entry.rotation);
             this.tmpQuaternion.setFromEuler(this.tmpEuler);
@@ -2952,7 +3224,7 @@ export class SpaceRenderer {
         for (const batch of this.wreckBatches) {
             const { mesh, plate, nextCount, matrixStart, matrixEnd, colorStart, colorEnd } = batch;
             if (matrixEnd > matrixStart || mesh.count !== nextCount) mesh.boundingSphere = null;
-            mesh.count = batch.entries.length = nextCount;
+            mesh.count = batch.entries.length = mesh.userData.nodeIndices.length = nextCount;
             mesh.visible = nextCount > 0;
             markAttributeSpan(mesh.instanceMatrix, matrixStart, matrixEnd);
             markAttributeSpan(mesh.instanceColor, colorStart, colorEnd);
@@ -3038,19 +3310,14 @@ export class SpaceRenderer {
     createShipMesh(entity) {
         const variant = shipVariantForEntity(entity);
         const config = GLB_SHIP_CONFIG[variant];
-        // Keep the jump cue and transform alive while an atlas set loads.
-        // A differently painted voxel hull would flash before the first frame.
-        if(FIGHTER_PAINTS[variant]){
-            const shell=new THREE.Group();
-            Object.assign(shell.userData,{variant,engineFlares:[],pendingAtlas:true});
-            return shell;
-        }
-        const voxelVariant = config?.placeholderVariant ?? variant;
         const palette = paletteForEntity(entity);
-        const model = createVoxelShipModel(voxelVariant, palette);
+        const silhouette=createHullSilhouette(variant,config,palette);
+        // The procedural model still covers civilian hulls whose contact
+        // geometry travels separately and has yet to reach the simulation.
+        const model=silhouette??createVoxelShipModel(config?.placeholderVariant??variant,palette);
         finishHull(model.hullMaterial,this.hullFlashes);
         const group = model.group;
-        const placeholderScale = config?.placeholderScale ?? 1;
+        const placeholderScale = silhouette?1:config?.placeholderScale??1;
         const baseScale = (config?.baseScale ?? (variant === 'atlas-freighter' ? 0.92 : entity.role === 'miner' ? 1.04 : entity.role === 'bounty' ? 1.02 : 1)) * placeholderScale * npcShipScaleForVariant(variant);
         const engineColor = palette.engine;
         const engineFlareTexture = this.radialTexture(cssHex(engineColor), cssHex(engineColor));
@@ -3058,7 +3325,8 @@ export class SpaceRenderer {
         // Per-port near-field flare (small bright sprite at the engine).
         for (const port of model.enginePorts) {
             const flare = engineFlare(engineFlareTexture, variant === 'atlas-freighter' ? ENGINE_FLARE_OPACITY_ATLAS : ENGINE_FLARE_OPACITY);
-            flare.position.copy(port).add(new THREE.Vector3(0, 0, 0.18));
+            flare.position.copy(port);
+            if(!silhouette)flare.position.z+=.18;
             const flareSize = (config?.flareSize ?? (variant === 'atlas-freighter' ? ENGINE_FLARE_SIZE_ATLAS : ENGINE_FLARE_SIZE)) / placeholderScale;
             flare.scale.setScalar(flareSize);
             flare.userData.baseSize = flareSize;
@@ -3072,6 +3340,7 @@ export class SpaceRenderer {
         group.userData.hullMaterial = model.hullMaterial;
         group.userData.rimMaterial = model.rimMaterial;
         group.userData.variant = variant;
+        group.userData.lightRadius=hullLightRadius(variant,npcShipScaleForVariant(variant));
         group.userData.engineFlares = flares;
         // Cache the emissive hull materials once so the per-frame sync does not
         // walk the whole ship graph looking for them.
@@ -3146,6 +3415,13 @@ export class SpaceRenderer {
         // Recheck before decoding and before each queued GPU upload as well.
         return Math.max(this.departureQuietUntil??0,(this.dockAtlasChange?.()??-Infinity)+1800);
     }
+    stopDockForecast() {
+        // A confirmed trip supersedes the *departure port's* traffic list.
+        // Keep in-flight reads reusable by actual ships. Do not start the
+        // next speculative 4K atlas in the middle of an approach.
+        clearTimeout(this.dockAtlasTimer);
+        this.dockAtlasTimer = undefined;
+    }
     preloadDockedAtlases(lastChange) {
         clearTimeout(this.dockAtlasTimer);
         const forecast=this.forecastVariants;
@@ -3165,7 +3441,7 @@ export class SpaceRenderer {
             if(forecast.has(variant))this.ensureGlbShipModel(variant,true);
             if(pending.length){
                 const next=()=>{
-                    if(!this.disposed && forecast===this.forecastVariants)
+                    if(!this.disposed && this.dockAtlasTimer!==undefined && forecast===this.forecastVariants)
                         this.dockAtlasTimer=setTimeout(load,250);
                 };
                 Promise.resolve(this.glbShipLoading.get(variant)).then(next,next);
@@ -3177,7 +3453,8 @@ export class SpaceRenderer {
     }
     forecastHeld(variant) {
         return !this.disposed && !this.combatHullPriority && this.forecastVariants?.has(variant) &&
-            performance.now() < this.forecastQuietUntil();
+            (this.hyperdriveFxState === 'spooling' || this.hyperdriveFxState === 'active' ||
+             this.hyperdriveFxState === 'gate' || performance.now() < this.forecastQuietUntil());
     }
     async waitForForecast(variant) {
         // Promotion keeps the network request and wakes the same decoded
@@ -3459,6 +3736,7 @@ export class SpaceRenderer {
         this.tagTargetable(wrapper, 'ship', entity.id);
         wrapper.userData.baseScale = baseScale;
         wrapper.userData.variant = variant;
+        wrapper.userData.lightRadius=hullLightRadius(variant,npcShipScaleForVariant(variant));
         wrapper.userData.fractureBounds=fractureBounds(variant,npcShipScaleForVariant(variant)/baseScale);
         wrapper.userData.engineFlares = flares;
         if (entity.matchPilot && (entity.team === 'red' || entity.team === 'blue')) {
@@ -3523,8 +3801,13 @@ export class SpaceRenderer {
         if(!entity.race&&model.prepareCombatWreck){model.prepareCombatWreck();return;}
         const resolvedVariant = variant ?? shipVariantForEntity(entity);
         if (GLB_SHIP_CONFIG[resolvedVariant]?.largeAtlas && voxelMesh.userData.presented && voxelMesh.visible && !this.priorityTrafficHull(entity)) {
-            if (this.hullWithinView(voxelMesh.position, 1.3) ||
-                this.hullWithinView(this.tmpPosition.fromArray(entity.position), 1.3)) return;
+            // A pilot following a trader can keep it in sight indefinitely.
+            // Start the handover while it is still small, allowing for the
+            // distance the camera will cover during the 0.4 s crossfade.
+            const reach=1000+(this.hullCameraSpeed??0)*.4;
+            if (voxelMesh.position.distanceToSquared(this.camera.position)>reach*reach &&
+                (this.hullWithinView(voxelMesh.position, 1.3) ||
+                 this.hullWithinView(this.tmpPosition.fromArray(entity.position), 1.3))) return;
         }
         const glbMesh = this.createGlbShipMesh(entity, model, GLB_SHIP_CONFIG[resolvedVariant], resolvedVariant);
         glbMesh.position.copy(voxelMesh.position);
@@ -3537,9 +3820,9 @@ export class SpaceRenderer {
         data.cloudCoverage = old.cloudCoverage;
         data.entryCoverage = old.entryCoverage;
         glbMesh.presentationActor = entity;
+        carryScars(voxelMesh, glbMesh);
         this.dynamicRoot.remove(voxelMesh);
-        if(old.pendingAtlas){data.swapCoverage=0;setCoverage(glbMesh,0);}
-        if (old.presented && voxelMesh.visible && this.scene && !old.pendingAtlas) {
+        if (old.presented && voxelMesh.visible && this.scene) {
             data.swapCoverage = 0;
             setCoverage(glbMesh, 0);
             this.retireHull(voxelMesh, 'model', glbMesh);
@@ -3813,6 +4096,11 @@ export class SpaceRenderer {
             mesh.visible = hullCoverage > .01;
             setCoverage(mesh, hullCoverage);
             const drive=engineOutput(data,entity,dt);
+            const day=this.flightLighting?.lightAt(mesh.position)??1;
+            const fighter=NPC_FIGHTER_VARIANTS.has(variant) || variant==='blade' || Boolean(FIGHTER_PAINTS[variant]);
+            if(fighter && this.flightLighting)
+                fighterLight(mesh,entity,this.camera.position,this.flightLighting,dt,!this.reducedHyperdriveMotion && !this.reducedDamageEffects);
+            const clarity=data.readability??0;
             if(data.capitalExhaust)updateCapitalEngineExhaust(data.capitalExhaust,entity,exhaustTime,coverage,drive);
             if(damageFx&&damageFx.syncShip(mesh,entity,coverage)&&mesh.visible)this.driveBlowout(mesh,entity);
             const emissiveIntensity = entity.race ? 0.24 + damage * 0.12 : entity.hostile ? 0.18 + damage * 0.28 : damage * 0.12;
@@ -3821,8 +4109,10 @@ export class SpaceRenderer {
                 if (data.glb) balanceShipPaint(mesh, emissiveMaterials, this.systemId);
                 // An abandoned or shut-down hull has no power for its lamps.
                 const lit = !entity.poweredDown && !entity.derelict;
-                for (const material of emissiveMaterials)
+                for (const material of emissiveMaterials) {
+                    lightHullPaint(material,day,clarity,data.glint??0);
                     material.emissiveIntensity = Math.max(lit ? material.userData.minimumEmissiveIntensity ?? 0 : 0, entity.capitalClass==='cruiser'&&material.emissiveMap?Math.max(.7,emissiveIntensity):emissiveIntensity);
+                }
             }
             const rotor=mesh.userData.rotor;
             if(rotor&&entity.rotorAngle!==undefined){
@@ -3862,6 +4152,9 @@ export class SpaceRenderer {
             const flares = mesh.userData.engineFlares;
             if (flares?.length) {
                 stretchExhaust(mesh,this.camera,drive);
+                const aft=THREE.MathUtils.smoothstep(data.jetFacing,-.24,.78);
+                const portLight=1+clarity*(aft*.65-.23);
+                data.jetLength*=1+.34*clarity;
                 const variant = mesh.userData.variant;
                 const glow = ENGINE_GLOW_TUNING[variant];
                 const boost=entity.race?1.65:entity.hostile&&entity.targetId?ENGINE_FLARE_HOSTILE_BOOST:1;
@@ -3874,9 +4167,9 @@ export class SpaceRenderer {
                     const engine=entity.capitalClass==='cruiser'?capitalHull(entity).engines[flareIndex]:undefined;
                     const output=entity.capitalClass==='frigate'?frigateEngineFraction(entity,flareIndex):engine?(entity.capitalMountHull?.[engine.index]??engine.hull)/engine.hull:1;
                     flare.material.opacity = entity.stationDock?.phase === "docked" ? 0 : baseOpacity * boost * intensity * output * (entity.crippled ? .24+.22*Math.sin(exhaustTime*31+flareIndex) : data.driveWearLevel > 0 ? driveStutter(data.driveWearLevel, exhaustTime, flareIndex) : 1);
-                    flare.material.opacity *= coverage;
+                    flare.material.opacity *= coverage*portLight;
                     flare.material.visible = flare.material.opacity !== 0;
-                    const size=baseSize*(.76+.54*drive);
+                    const size=baseSize*(.76+.54*drive)*(1+.24*clarity*aft);
                     flare.material.color.setRGB(.62+1.65*hot,.77+.69*drive,1+.35*hot);
                     flare.material.rotation=data.jetAngle;
                     flare.center.x=.5/(1+data.jetLength);
@@ -3904,7 +4197,7 @@ export class SpaceRenderer {
         for(const mesh of this.turretMeshes?.values()??[]){
             const a=mesh.userData.attachment;if(!a)continue;
             const hull=this.shipMeshes.get(a.ownerId);
-            if(!hull||!hull.visible||hull.userData.pendingAtlas){mesh.visible=false;continue;}
+            if(!hull||!hull.visible){mesh.visible=false;continue;}
             mesh.position.copy(a.position).applyQuaternion(hull.quaternion).add(hull.position);
             mesh.quaternion.copy(hull.quaternion);
             if(a.surfaceRotation)mesh.quaternion.multiply(a.surfaceRotation);
@@ -4855,7 +5148,11 @@ export class SpaceRenderer {
         this.targetId = targetId;
         this.selectedAsteroidId = asteroidId;
         this.selectedWreckId = wreckId;
-        if (LOCATIONS[locationId]?.kind === 'station' && this.selectedLocationId !== locationId)
+        // The default lock after a jump may be on the far side of the
+        // system. A remote lock needs the silhouette, not the docking atlas.
+        const port=LOCATIONS[locationId];
+        if (port?.kind==='station' && this.selectedLocationId!==locationId &&
+            (!this.camera || this.camera.position.distanceToSquared(this.tmpPosition.fromArray(port.position))<=STATION_PREFETCH_RANGE_SQ))
             void this.ensureStationModels(this.systemId, locationId);
         this.selectedLocationId = locationId;
         this.selectedPickupId = pickupId;
@@ -4863,12 +5160,12 @@ export class SpaceRenderer {
         if (this.activeInstanceId === 'mourning-line' || this.activeInstanceId===CRUCIBLE)
             this.updateWreckNodeInstances();
     }
-    setArmedJumpPoint(id) {
+    setArmedJumpPoint(id,plannedId) {
         this.armedJumpPointId = id;
         this.gateEnteredAt = undefined;
         this.queuedStationGate = LOCATIONS[id];
         if (id) {
-            this.warmGatePortraits(LOCATIONS[id]?.destinationSystemId);
+            this.prepareGateArrival(LOCATIONS[id],plannedId);
             void this.warmQuarrySystem(LOCATIONS[id]?.destinationSystemId);
         }
         if (id && this.gateSkies) this.gateSkies.prepare(LOCATIONS[id]);
@@ -5305,18 +5602,11 @@ export class SpaceRenderer {
 
         // Keep the active charted system and its most recent neighbour warm.
         // A long tour must not keep every station, planet and asteroid batch.
-        if (this.systemId==='helios-verge' && !this.locationMeshes.has('azure')) {
+        if (this.systemId==='helios-verge' && !this.homeLocationsComplete) {
             finishStartupWork(this.createLocations());
             this.freezeLocationRoots();
         } else if (SYSTEMS[this.systemId]?.stellar && this.systemId!=='helios-verge') {
-            this.recentSystems ??= new Set();
-            this.recentSystems.delete(this.systemId);
-            this.recentSystems.add(this.systemId);
-            if (this.recentSystems.size > 2) {
-                const oldest = this.recentSystems.values().next().value;
-                this.recentSystems.delete(oldest);
-                this.retireSystemLocations(oldest);
-            }
+            this.retainNeighbour(this.systemId);
             for (const id of SYSTEMS[this.systemId].locations) {
                 if (this.locationMeshes.has(id)) continue;
                 this.createGenericLocation(id);
@@ -5324,6 +5614,9 @@ export class SpaceRenderer {
                 if (root) {root.updateMatrix();root.matrixAutoUpdate=false;skipHiddenWorldMatrices(root);}
             }
         }
+        this.discardArrivalStation();
+        this.discardGateScenery();
+        this.driveStationId=undefined;
         // The new bodies now own the selected maps, including unfinished ones.
         this.gatePortraits=undefined;
         for (const [id, material] of this.worldSurfaceMaterials ?? []) if (!LOCATIONS[id].bodyKind) this.applyWorldSurface(material, id);
@@ -5335,6 +5628,7 @@ export class SpaceRenderer {
         if (this.skyGeometries) this.skyGeometries.active = this.systemId;
         for (const layer of this.skyLayers) dressSkyLayer(layer, this.systemId, this.skyGeometries);
         this.applySystemStarProfile(this.systemId);
+        this.flightLighting=new FlightLighting(this.systemId);
         this.createEnvironmentMap(this.systemId);
         const blackHoleSystem=this.systemId==='acheron';
         if(!this.blackHole){this.blackHole=createBlackHole(sunPositionForSystem('acheron'),this.touchDevice);this.scene.add(this.blackHole);}
@@ -5353,8 +5647,12 @@ export class SpaceRenderer {
         for (const [id, mesh] of this.locationMeshes){
             mesh.visible=LOCATIONS[id]?.systemId===this.systemId;
             if(mesh.visible && mesh.orbitalRing)this.orbitalRing=mesh.orbitalRing;
-            if(mesh.visible && mesh.stationLod)this.activeStationLods.push(mesh.stationLod);
+            if(mesh.visible && mesh.stationLod){
+                mesh.stationLod.lastDraw=undefined;
+                this.activeStationLods.push(mesh.stationLod);
+            }
         }
+        this.stationLights?.setPorts(this.activeStationLods);
         this.queuedStationGate = undefined;
         this.ensureStationLods(this.systemId);
         if (this.selectedLocationId && LOCATIONS[this.selectedLocationId]?.systemId !== this.systemId)
@@ -5364,7 +5662,10 @@ export class SpaceRenderer {
     retireSystemLocations(systemId) {
         if (this.arenaScenery?.systemId === systemId) this.setArenaLandscape();
         if(systemId==='coppercut')this.crucibleView=undefined;
-        if(systemId==='sidereal')this.veil=undefined;
+        if(systemId==='sidereal'){
+            this.veil?.userData.volume?.dispose();
+            this.veil=undefined;
+        }
         if(systemId==='wardline')this.minefieldArt=undefined;
         if(systemId==='torchline')this.thunderhead=undefined;
         if(systemId==='pale-ring')this.paleDrifters=undefined;
@@ -5374,7 +5675,13 @@ export class SpaceRenderer {
             retired.add(id);
             this.locationMeshes.delete(id);
             this.worldSurfaceMaterials?.delete(id);
+            this.authoredSurfaces?.get(id)?.release();
             this.authoredSurfaces?.delete(id);
+            if(this.atmosphereShells?.length){
+                const removed=new Set();
+                root.traverse(node=>{if(node.material?.uniforms?.uCamDist)removed.add(node.material);});
+                if(removed.size)this.atmosphereShells=this.atmosphereShells.filter(shell=>!removed.has(shell.material));
+            }
             root.stationLod?.surfaceDetail?.dispose();
             this.stationModelLoads?.delete(id);
             this.stationColliders?.delete(id);
@@ -5526,6 +5833,7 @@ export class SpaceRenderer {
         }
     }
     updateDistantInstanceVisibility() {
+        if(this.fieldHorizon)this.fieldHorizon.root.visible=this.systemId==='helios-verge';
         if (this.pendingDepots?.size) this.approachFreightDepots();
         for (const id of ['shardbelt', 'mourning-line']) {
             const root = this.instanceRoots.get(id);
@@ -5536,7 +5844,10 @@ export class SpaceRenderer {
                 continue;
             }
             if (this.activeInstanceId === id) {
-                if (id === 'shardbelt') activateAsteroidTerrain(this.asteroidTerrain);
+                if (id === 'shardbelt'){
+                    this.fieldHorizon?.approachCrown(0);
+                    activateAsteroidTerrain(this.asteroidTerrain);
+                }
                 root.visible = true;
                 if (id === 'mourning-line') void this.ensureGraveyardModels();
                 continue;
@@ -5548,8 +5859,12 @@ export class SpaceRenderer {
             const visibilityRangeSq = id === 'mourning-line'
                 ? MOURNING_ROOT_VISIBILITY_RANGE_SQ
                 : FIELD_CULL_RANGE_SQ;
-            const visible = dx * dx + dy * dy + dz * dz <= visibilityRangeSq;
-            if (id === 'shardbelt' && visible) activateAsteroidTerrain(this.asteroidTerrain);
+            const distanceSq=dx*dx+dy*dy+dz*dz;
+            const visible=distanceSq<=visibilityRangeSq;
+            if(id==='shardbelt'){
+                this.fieldHorizon?.approachCrown(distanceSq);
+                if(visible)activateAsteroidTerrain(this.asteroidTerrain);
+            }
             root.visible = visible;
             if (id === 'mourning-line' && root.visible) {
                 if (this.arenaFlight && !this.cargoProps) this.ensureCargoProps();
@@ -5617,6 +5932,7 @@ export class SpaceRenderer {
         if (this.cockpit) this.cockpit.visible = !!visible;
     }
     setDamageWarning(level, reduced = false) {
+        this.reducedDamageEffects=reduced;
         const normalized = clamp(level, 0, 1);
         this.setShellStyle('--damage-warning', normalized.toFixed(3));
         if(this.shell){
@@ -6558,7 +6874,7 @@ export class SpaceRenderer {
                 this.azureSurface.rotation.y += dt * 0.009;
         }
         if (mourningVisible || this.activeInstanceId===CRUCIBLE)
-            this.updateWreckNodeInstances(dt);
+            this.wreckDelta=(this.wreckDelta??0)+dt;
         for (const field of this.shieldFields?.values() ?? [])
             if (field.visible) this.updateShieldField(field, dt);
         this.updateEffects(dt);
@@ -6842,6 +7158,12 @@ export class SpaceRenderer {
             const fading = createVoxelShipModel('kestrel', paletteForFaction('independents')).group;
             setCoverage(fading, .5);
             root.add(fading);
+            for(const opacity of [1,.5]){
+                const proxy=createHullSilhouette('kestrel',GLB_SHIP_CONFIG.kestrel,paletteForFaction('independents'));
+                finishHull(proxy.hullMaterial,this.hullFlashes);
+                setCoverage(proxy.group,opacity);
+                root.add(proxy.group);
+            }
             root.userData.voxelWarmup = true;
         }
         if(!root.userData.wreckWarmup){
@@ -6860,7 +7182,13 @@ export class SpaceRenderer {
             broken.geometry.setAttribute('wreckSourcePosition',position);
             broken.geometry.setAttribute('wreckSourceNormal',broken.geometry.attributes.normal);
             const interior=new THREE.Mesh(new THREE.BoxGeometry(),wreckInteriorMaterial(tex));
-            root.add(broken,new THREE.Mesh(new THREE.BoxGeometry(),hardware),shards,interior,
+            // Before the carrier's paint arrives its guns use bare metal.
+            // A gun that follows a fading hull needs the alpha-hashed variant
+            // too, even if all other hulls already have their final paint.
+            const fitting = new THREE.Mesh(new THREE.BoxGeometry(),hardware);
+            const entering = new THREE.Mesh(fitting.geometry,hardware.clone());
+            setCoverage(entering,.5);
+            root.add(broken,fitting,entering,shards,interior,
                 new THREE.Mesh(new THREE.BoxGeometry(),wreckStructureMaterial()));
             root.userData.wreckWarmup=true;
         }
@@ -7163,8 +7491,8 @@ export class SpaceRenderer {
     async uploadPreparedMeshes(hulls,lighting,shouldCancel) {
         // Only these geometries need an upload. Rendering the entire world here
         // can demand a still-linking program belonging to a different arrival.
-        const lights = [];
-        this.scene.traverseVisible(object => { if (object.isLight) lights.push(object); });
+        const lights = lighting?.lights ?? [];
+        if (!lighting?.lights) this.scene.traverseVisible(object => { if (object.isLight) lights.push(object); });
         for (let start = 0; start < hulls.length; start += 16) {
             if (start) await yieldStartup();
             if (shouldCancel()) return;
@@ -7798,6 +8126,7 @@ export class SpaceRenderer {
             return;
         if (this.resizePending) this.applyResize();
         this.updateWorldVisuals();
+        this.flightLighting?.updateView(this);
         if(this.combatLootResources)pulseLootHalos(this.combatLootResources,this.skyTime??0,this.viewportHeight);
         if(this.gateSkies) updateWormholes(this,this.gateJump,this.arrivalGateId);
         // Keep the atmosphere shells' camera-distance uniform fresh so the
@@ -7818,11 +8147,13 @@ export class SpaceRenderer {
         this.camera.updateWorldMatrix(true, false);
         this.hullFlashes.update(this.camera.matrixWorldInverse);
         const view=this.camera.matrixWorldInverse.elements,focalHeight=this.viewportHeight*this.camera.projectionMatrix.elements[5];
+        if(this.stationLights)this.stationLights.material.uniforms.drawHeight.value=
+            this.bloomSceneTarget?.height??this.pixelSceneTarget?.height??this.viewportHeight;
         const elapsed=performance.now()/1000;
-        if (this.isIOS && elapsed >= (this.nextSurfaceCheck ?? 0)) {
+        if (elapsed >= (this.nextSurfaceCheck ?? 0)) {
             this.nextSurfaceCheck = elapsed + .2;
-            for (const [id, surface] of this.authoredSurfaces ?? []) {
-                if (!surface.maps.has('orbit')) continue;
+            if (this.isIOS) for (const [id, surface] of this.authoredSurfaces ?? []) {
+                if (LOCATIONS[id].systemId!==this.systemId || !surface.maps.has('orbit')) continue;
                 const location = LOCATIONS[id];
                 const distance = cam.distanceTo(this.tmpPosition.fromArray(location.position));
                 surface.approach(location.radius * focalHeight / Math.max(1, distance - location.radius));
@@ -7831,10 +8162,17 @@ export class SpaceRenderer {
         }
         for(let i=0;i<(this.activeStationLods?.length??0);i++){
             const lod=this.activeStationLods[i],c=lod.center;
-            updateStationLod(lod,c.x*view[2]+c.y*view[6]+c.z*view[10]+view[14],focalHeight,elapsed);
+            if(!lod.full && !this.arenaFlight && cam.distanceToSquared(c)<=STATION_PREFETCH_RANGE_SQ &&
+                !this.stationModelLoads?.has(lod.id) && !(this.stationRetryAt?.get(lod.id)>elapsed*1000))
+                void this.ensureStationModels(this.systemId,lod.id);
+            updateStationLod(lod,c.x*view[2]+c.y*view[6]+c.z*view[10]+view[14],focalHeight,elapsed,this.hyperdriveFxState==='active');
         }
         this.viewProjection.multiplyMatrices(this.camera.projectionMatrix, this.camera.matrixWorldInverse);
         this.viewFrustum.setFromProjectionMatrix(this.viewProjection,this.camera.coordinateSystem,this.camera.reversedDepth);
+        if(this.instanceRoots.get('mourning-line')?.visible || this.activeInstanceId===CRUCIBLE)
+            this.updateWreckNodeInstances(this.wreckDelta??0,this.viewFrustum);
+        this.wreckDelta=0;
+        if(this.fieldHorizon?.root.visible)this.fieldHorizon.field.draw(this.viewFrustum);
         if(this.orbitalRing?.parent.visible) {
             this.orbitalRing.userData.update(cam,this.skyTime,this.qualityMode,this.lastQualityScale,this.viewFrustum);
         }
@@ -8170,6 +8508,10 @@ export class SpaceRenderer {
         }
     }
     disposeResources() {
+        this.discardGateScenery();
+        this.discardArrivalStation();
+        this.veil?.userData.volume?.dispose();
+        this.volumetrics?.dispose();
         this.gatePortraits=undefined;
         this.clearEffects();
         this.beacons?.dispose();

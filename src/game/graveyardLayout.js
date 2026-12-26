@@ -137,6 +137,8 @@ export const GRAVEYARD_MODEL_WRECKS = Object.freeze([
 ]);
 
 
+export const MOURNING_LANDMARK = GRAVEYARD_MODEL_WRECKS.find(wreck => wreck.id === 'concord-battleship-wreck');
+
 // Convert a source-model landmark to field coordinates. Kept scalar so the
 // mission board can share race layouts without loading the rendering engine.
 export const graveyardModelPoint = (id, point) => {

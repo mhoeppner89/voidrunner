@@ -12,7 +12,9 @@ export function createVeil(phone){
     // One local light slot serves the relay's lamps and the brightest nearby
     // discharge. The volume lights its gas from the same position.
     const light=new T.PointLight(0xffbf79,8,95,2);
-    root.add(light);
+    // Keep the lamp on the relay's parent so crossing the gas boundary
+    // doesn't force every visible hull and planet to link a new shader.
+    root.userData.lamp=light;
     root.traverse(node=>{node.raycast=()=>{};});
     root.userData.beacon=beacon.root;root.userData.ready=curtains.ready;root.userData.volume=volume;
     const eye=new T.Vector3(),point=new T.Vector3(),origin=new T.Vector3(...center),seen=new T.Vector3(),world=new T.Vector3();
@@ -29,7 +31,7 @@ export function createVeil(phone){
         eye.subVectors(cam,origin);const r=eye.length();
         fog.color.setHex(style.fog);fog.density=style.density;
         root.visible=r<35000;
-        if(!root.visible)return;
+        if(!root.visible){light.intensity=0;return;}
         const blink=beacon.blink(time),strength=curtains.update(time,states,eye,point);
         volume.setLights(time,strength,point,blink);
         if(strength>.002){

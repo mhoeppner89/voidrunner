@@ -225,9 +225,9 @@ export function createVeilVolume({phone}) {
         defines: {STEPS: phone ? 64 : 128},
         glsl: MARCH_GLSL,
         origin: new T.Vector3(),
-        prepare(renderer) {
+        *prepareSteps(renderer) {
             if (provider.ready) return;
-            const noise = volumeNoise(renderer);
+            const noise = yield* volumeNoise(renderer);
             uniforms.uShape.value = noise.shape;
             uniforms.uDetail.value = noise.detail;
             provider.ready = true;
@@ -245,7 +245,7 @@ export function createVeilVolume({phone}) {
             uniforms.uFlashPos.value.copy(flashPosition);
             uniforms.uBeacon.value = beacon;
         },
-        dispose() {},
+        dispose() { provider.bake?.return(); provider.material?.dispose(); },
     };
     return provider;
 }

@@ -91,13 +91,14 @@ export function* concourse(params){
         pad:{at:PAD,park:-2.35,leave:[0,1.4,-60],lift:2.6,squat:.2,first:.36,wash:0xb08468,power:.34,shield:{x:DOOR,z:DZ+.4,w:20.4,h:11.4}}});
 }
 export function* bar(params){
-    const s=new Stage(params,6301,{sun:[.16,.27,-.95],power:1.9,shade:.24}),{b,t,deck,glow,r}=s,R=4.5,CY=2.0;
+    const s=new Stage(params,6301,{sun:[.16,.27,-.95],power:1.9,shade:.24}),{look,b,t,deck,glow,r}=s,R=4.5,CY=2.0;
     // Looking down the drum: hoops, bolted staves, and a round end window.
     b.box(0,-.4,1.5,9,.7,15,C.coal,.02);deck.quad([-4.05,0,8.4],[4.05,0,8.4],[4.05,0,-5.6],[-4.05,0,-5.6],paint(0x6a5148,K.deck,.72,0,0,.3));
     b.sheet(26,13,(u,v)=>{const a=mix(-2.05,2.05,u);return [sin(a)*R,CY+cos(a)*R,8.4-14*v,floor(u*26)%2?C.bone:M(0xc9b9a6,.32,.55)];},C.bone,true);for(let j=0;j<7;j++)for(const a of [-1.9,-1.3,-.7,0,.7,1.3,1.9])b.solid(sin(a)*(R+.4),CY+cos(a)*(R+.4),7.4-j*2,.9,.9,1);
     for(let j=0;j<6;j++){const z=6.6-j*2.4;b.ghost(()=>{b.tube(Array.from({length:23},(_,i)=>{const a=mix(-2.1,2.1,i/22);return [sin(a)*(R-.1),CY+cos(a)*(R-.1),z];}),.15,5,C.dust);for(let i=0;i<17;i++){const a=mix(-1.9,1.9,i/16);b.ball(sin(a)*(R-.26),CY+cos(a)*(R-.26),z,.045,.045,.045,C.steel,5);}});}
     const Z=-5.6,q=1.95,wy=2.25;
     b.at(0,wy,Z,()=>{b.at(0,0,0,()=>{b.lathe(0,-.3,0,[[q,0],[R+.4,0],[R+.4,.3],[q+.6,.3],[q+.5,.62],[q,.62],[q,0]],40,C.bone);b.lathe(0,.33,0,[[q+.08,0],[q+.45,.06],[q+.45,.18],[q+.08,.22]],36,C.dust);},0,PI/2);b.ghost(()=>{for(let i=0;i<18;i++){const a=i*TAU/18;b.ball(sin(a)*(q+.75),cos(a)*(q+.75),.06,.08,.08,.07,C.steel,6);}for(const k of [-1,1]){b.box(k*q*.36,0,.1,.08,q*1.88,.1,C.coal,0);b.box(0,k*q*.36,.1,q*1.88,.08,.1,C.coal,0);}});});
+    look.opening={at:[0,wy-q,Z],w:2*q,h:2*q,round:true,panes:[3,3]};
     s.pane.at(0,wy,Z+.1,()=>s.pane.at(0,0,0,()=>s.pane.lathe(0,0,0,[[q,0],[0,.02]],28,P.black),0,PI/2));yield;
     // One long table does for meals, rosters and arguments.
     b.at(.1,0,-.55,()=>{b.box(0,.74,0,1.08,.09,5.0,{...P.oak},.03);b.box(0,.67,0,.92,.08,4.7,C.dark,.02);for(const e of [-1.8,0,1.8]){b.box(0,.34,e,.16,.66,.5,C.coal,.02);b.box(0,.05,e,.95,.09,.55,C.coal,.02);}

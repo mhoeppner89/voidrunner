@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import {createFlightEffectMaterial} from './flightDepth.js';
 import {createStreakBurst, createShockRing, coneDirections} from './impactFx.js';
 import {capitalHull} from './capitalHulls.js';
+import {syncScars} from './battleScars.js';
 
 export const DRIVE_CRIPPLE_WEAR = .18; // weaponFlight.js wearFighterDrive
 // Hull fraction below which each damage stage starts.
@@ -103,7 +104,7 @@ void main(){
     vec3 p=birth.xyz+motion.xyz*(1.-exp(-k*age))/k;
     if(!spark)p+=vec3(sin(seed*37.+age*1.3),cos(seed*53.+age*1.1),sin(seed*71.+age*.9))*age*.55*scale;
     float grow=sqrt(t);
-    float size=kind<.5?mix(2.6,6.4,grow):kind<1.5?mix(2.4,8.4,grow):kind<2.5?mix(2.8,4.2,sqrt(t)):!spark?mix(1.5,4.8,grow):.09;
+    float size=kind<.5?mix(2.6,6.4,grow):kind<1.5?mix(2.4,8.4,grow):kind<2.5?mix(1.5,3.,sqrt(t)):!spark?mix(1.5,4.8,grow):.09;
     size*=scale;
     vec4 view=modelViewMatrix*vec4(p,1.);
     vec2 offset;
@@ -369,6 +370,8 @@ export class ShipDamageFx {
         if (!(dt > 0) || !this.camera || move.lengthSq() > 400 * 400) move.set(0, 0, 0);
         const fraction = entity.hull / Math.max(1, entity.maxHull);
         const stage = entity.capitalClass ? 0 : hullDamageStage(fraction);
+        // Marks cool and lamps fail even while the smoke is out of range.
+        if (mesh.visible) syncScars(mesh, entity, dt, hullDamageStage(fraction), this.phone);
         const emitting = mesh.visible && coverage > .05 && entity.stationDock?.phase !== 'docked' && !entity.surrendered && (!entity.dark || entity.gunWear && !entity.poweredDown);
         if (!(dt > 0) || !emitting || !this.camera) return blowout;
         if (!stage && !wear && !entity.gunWear && !entity.gunsDamaged && !entity.capitalClass && !blowout) return false;

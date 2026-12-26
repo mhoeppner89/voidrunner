@@ -2,6 +2,7 @@
 // builder, a baked light volume, one painterly surface shader, a floor mirror
 // and instanced glow cards. Metres, Y up, +Z toward the viewer.
 import * as THREE from 'three';
+import {CRAFT_UNIFORMS,GUIDE_GLSL,CRAFT_GLSL,CRAFT_SURFACE,CRAFT_WASH,CRAFT_AIR,CRAFT_SLOTS,openingMask} from './roomCraftLight.js';
 
 const TAU=Math.PI*2, {sin,cos,min,max,abs,hypot,floor,sqrt}=Math;
 export const smooth=(a,b,x)=>{const t=min(1,max(0,(x-a)/(b-a)));return t*t*(3-2*t);};
@@ -54,8 +55,8 @@ export class Build {
     }
     face(a,b,c,d){this.tri(a,b,c);this.tri(a,c,d);}
     next(){this.seed=this.rand();}
-    solid(x,y,z,hx,hy,hz,round=false){
-        if(this.occlude)this.solids.push({m:this.m.clone(),x,y,z,hx,hy,hz,round});
+    solid(x,y,z,hx,hy,hz,round=false,pane=false){
+        if(this.occlude)this.solids.push({m:this.m.clone(),x,y,z,hx,hy,hz,round,pane});
     }
     // A box whose bevels borrow the face normals, so edges read as rounded and
     // catch a highlight for 24 vertices.
@@ -90,7 +91,7 @@ export class Build {
             }
         }
         const dims=[w,h,d].sort((a,b)=>b-a);
-        if(dims[1]>.11)this.solid(x,y,z,...H);
+        if(dims[1]>.11)this.solid(x,y,z,...H,false,p.k===K.glass);
         return this;
     }
     quad(a,b,c,d,p,flip=false,us=1,vs=1){
@@ -390,18 +391,21 @@ uniform sampler3D tWarm,tCool; uniform sampler2D tGrit;
 uniform vec3 uLo,uInv,uWarm,uCool,uFog; uniform float uCell,uTime,uLite,uHaze,uGain,uOpen,uFar; uniform vec2 uRes;
 uniform vec4 uAccP[4]; uniform vec3 uAccC[4]; uniform vec3 uSun;
 varying vec3 vP,vN,vU; varying vec4 vC; flat varying vec4 vM;
+${CRAFT_UNIFORMS}
+${GUIDE_GLSL}
 #ifdef MIRROR
 uniform sampler2D tMirror; uniform float uWet;
 #endif
 vec3 lin(vec3 c){return c*(c*(c*.305306+.682171)+.012523);}
 float hash(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
+${CRAFT_GLSL}
 float lamp(float a,float seed){
-    if(a<.5)return 1.;
+    if(a<.5)return padLamp(vP);
     if(a<1.5)return .86+.09*sin(uTime*9.+seed*40.)+.07*sin(uTime*23.7+seed*90.);
     if(a<2.5){float t=floor(uTime*14.);return hash(vec2(t,floor(seed*9.)))>.988?.35:.94+.06*sin(uTime*47.);}
     if(a<3.5)return .12+.88*smoothstep(.75,.95,sin(uTime*2.1+seed*6.28));
-    if(a<4.5)return .22+.78*smoothstep(.5,1.,fract(uTime*.55-seed));
+    if(a<4.5)return guideLamp(vP);
     if(a<5.5)return 1.;
     if(a<6.5)return .7+.3*sin(uTime*1.6+seed*6.28);
     return step(.5,fract(uTime*.8+seed));
@@ -496,7 +500,7 @@ void main(){
             vec3 l=uAccP[i].xyz-vP;float d=length(l),r=uAccP[i].w;if(d>r||r<=0.)continue;
             float f=1.-d/r;f*=f;l/=d;diff+=uAccC[i]*f*max(0.,(dot(N,l)+.25)/1.25);spec+=uAccC[i]*f*pow(max(0.,dot(N,normalize(l+V))),sharp)*gloss*2.;
             env+=uAccC[i]*f*1.4*smoothstep(.1,.95,dot(R,l));
-        }
+        }${CRAFT_SURFACE}
         vec3 tintSpec=mix(vec3(1.),base*2.6,metal>.9?1.:.0);
         if(k==7||k==11){
             // Bottles and lenses: bright core from the light behind, dark walls, crisp glints.
@@ -559,7 +563,7 @@ void main(){
                 c=base*light*(.27+.66*min(diff,vec3(1.5)))+satin;
                 c+=edge*bounce*(.22+base*2.)*(.46+min(1.45,cl+C.a*2.));
             }
-            #endif
+            #endif${CRAFT_WASH}
             if(emit>0.)c+=base*emit;
         }
         #ifdef MIRROR
@@ -591,6 +595,7 @@ void main(){
     for(int i=0;i<STEPS;i++){vec3 q=(cameraPosition+rd*L*(float(i)+j)/float(STEPS)-uLo)*uInv;h+=vec2(texture(tWarm,q).a,texture(tCool,q).a);}
     h*=L/float(STEPS)*uHaze*(k==13?.045:.28);
     c=c*exp(-L*uHaze*.55)+uWarm*h.x+uCool*h.y+uFog*(1.-exp(-D*uHaze*uFar*.24))*(k==13||k==16||k==12||wear>.99&&k!=8?0.:1.);
+${CRAFT_AIR}
     vec2 s=gl_FragCoord.xy/uRes-.5;c*=uGain*(1.-dot(s,s)*.95);
     // Linear radiance. Flight's shared resolve handles exposure, ink and sRGB.
     gl_FragColor=vec4(max(c*1.42,vec3(0.)),1.);
@@ -603,6 +608,10 @@ export function finishBuild(steps){
     return result.value;
 }
 
+const slots=()=>Array.from({length:CRAFT_SLOTS},()=>new THREE.Vector4());
+export function disposeVolume(volume){
+    volume?.warm.dispose();volume?.cool.dispose();volume?.opening?.texture?.dispose();
+}
 export class Look {
     constructor({lowPower=false,roomLights,roomTextures,lightKey}={}){
         this.roomLights=roomLights;
@@ -616,6 +625,10 @@ export class Look {
             uWarm:{value:new THREE.Color().setRGB(1,.56,.25)},uCool:{value:new THREE.Color().setRGB(.24,.5,1)},uFog:{value:new THREE.Color().setRGB(.004,.01,.022)},
             uTime:{value:0},uLite:{value:0},uHaze:{value:.035},uGain:{value:1},uOpen:{value:1},uFar:{value:.4},uRes:{value:new THREE.Vector2(1280,720)},
             uAccP:{value:[0,1,2,3].map(()=>new THREE.Vector4())},uAccC:{value:[0,1,2,3].map(()=>new THREE.Color(0))},uSun:{value:new THREE.Vector3(0,0,1)},
+            // Ships at the berth and outside. The room's craft light owns these.
+            uCraftN:{value:0},uCraftP:{value:slots()},uCraftD:{value:slots()},uCraftC:{value:Array.from({length:CRAFT_SLOTS},()=>new THREE.Color(0))},
+            tGate:{value:this.grit},uGate:{value:new THREE.Vector4()},uGateN:{value:new THREE.Vector3(0,1,-1e5)},
+            uGuide:{value:new THREE.Vector4(0,1,0,0)},uPad:{value:new THREE.Vector3()},
         };
         this.surface=this.material();
     }
@@ -626,7 +639,7 @@ export class Look {
         return this.roomTextures.get(key);
     }
     material(defines={},extra={}){
-        const m=new THREE.ShaderMaterial({vertexShader:VERT,fragmentShader:FRAG,defines:{STEPS:this.lowPower?4:7,...defines},uniforms:{...this.uniforms,...extra}});
+        const m=new THREE.ShaderMaterial({vertexShader:VERT,fragmentShader:FRAG,defines:{STEPS:this.lowPower?4:7,...(this.lowPower?{}:{CRAFT_AIR:1}),...defines},uniforms:{...this.uniforms,...extra}});
         this.materials.push(m);return m;
     }
     light(...args){finishBuild(this.lightSteps(...args));}
@@ -634,6 +647,7 @@ export class Look {
         let volume=this.roomLights?.get(this.lightKey);
         if(!volume){
             volume=yield* bakeLightSteps(bounds,solids,lamps,options);
+            volume.opening=openingMask(solids,bounds.min,bounds.max);
             this.roomLights?.set(this.lightKey,volume);
         }
         const u=this.uniforms;this.volume=volume;u.tWarm.value=volume.warm;u.tCool.value=volume.cool;u.uLo.value.copy(volume.min);
@@ -646,7 +660,7 @@ export class Look {
             this.roomTextures.clear();
         }
         this.blank.dispose();
-        if(!this.roomLights){this.volume?.warm.dispose();this.volume?.cool.dispose();}
+        if(!this.roomLights)disposeVolume(this.volume);
         for(const m of this.materials)m.dispose();
     }
 }
@@ -739,10 +753,10 @@ export class Glows {
         this.items.forEach((i,k)=>{a.set(i.slice(0,4),k*4);col.setHex(i[4],THREE.LinearSRGBColorSpace);b.set([col.r,col.g,col.b,i[5]],k*4);c.set([i[6],i[7],i[8]?1+r():0,i[8]?i[9]:r()],k*4);});
         g.setAttribute('iA',new THREE.InstancedBufferAttribute(a,4));g.setAttribute('iB',new THREE.InstancedBufferAttribute(b,4));g.setAttribute('iC',new THREE.InstancedBufferAttribute(c,4));g.instanceCount=n;
         const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:look.uniforms,
-            vertexShader:`attribute vec4 iA,iB,iC;uniform float uTime;varying vec2 vQ;varying vec4 vB;varying float vS;
+            vertexShader:`attribute vec4 iA,iB,iC;uniform float uTime;${GUIDE_GLSL}varying vec2 vQ;varying vec4 vB;varying float vS;
             void main(){vQ=position.xy;vec3 p=iA.xyz;float f=1.,s=iA.w;vec2 k=vec2(1.);vS=0.;
             if(iC.z>.5){float seed=iC.z-1.;float t=fract(uTime*iC.x/iC.y+seed);p.y+=t*iC.y;p.x+=sin(uTime*.35+seed*40.)*iC.w+sin(uTime*.9+seed*70.)*iC.w*.3;p.z+=cos(uTime*.3+seed*50.)*iC.w;f=smoothstep(0.,.15,t)*smoothstep(1.,.55,t);if(s>.08){s*=.5+t;vS=1.;}else f*=.55+.45*sin(uTime*1.7+seed*90.);}
-            else{k.y=iC.y;float a=iC.x,seed=iC.w;if(a>.5&&a<1.5)f=.86+.1*sin(uTime*9.+seed*40.)+.06*sin(uTime*23.7+seed*90.);else if(a>1.5&&a<2.5)f=.95+.05*sin(uTime*47.);else if(a>2.5&&a<3.5)f=.06+.94*smoothstep(.75,.95,sin(uTime*2.1+seed*6.28));else if(a>5.5&&a<6.5)f=.75+.25*sin(uTime*1.6+seed*6.28);}
+            else{k.y=iC.y;float a=iC.x,seed=iC.w;if(a>.5&&a<1.5)f=.86+.1*sin(uTime*9.+seed*40.)+.06*sin(uTime*23.7+seed*90.);else if(a>1.5&&a<2.5)f=.95+.05*sin(uTime*47.);else if(a>2.5&&a<3.5)f=.06+.94*smoothstep(.75,.95,sin(uTime*2.1+seed*6.28));else if(a>3.5&&a<4.5)f=guideLamp(p);else if(a>5.5&&a<6.5)f=.75+.25*sin(uTime*1.6+seed*6.28);if(a<.5)f=padLamp(p);}
             vB=vec4(iB.rgb,iB.a*f);vec4 v=viewMatrix*vec4(p,1.);v.z+=min(.25,-v.z*.05)*step(iC.z,.5);v.xy+=position.xy*s*k;gl_Position=projectionMatrix*v;}`,
             fragmentShader:`uniform float uLite;varying vec2 vQ;varying vec4 vB;varying float vS;void main(){float r=length(vQ);if(r>1.)discard;float e=1.-r;float a=mix(e*e*e*.8+pow(e,9.)*1.2,e*e*.7,vS);vec3 c=vB.rgb*a*vB.a;if(uLite>.5)gl_FragColor=vec4(c*.5,1.);else{gl_FragColor=vec4(pow(c,vec3(2.2)),1.);\n#include <colorspace_fragment>\n}}`});
         look.materials.push(m);const mesh=new THREE.Mesh(g,m);mesh.frustumCulled=false;mesh.renderOrder=20;parent.add(mesh);return mesh;

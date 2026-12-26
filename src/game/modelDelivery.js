@@ -72,15 +72,23 @@ async function readModel(key, priority) {
     return bytes;
 }
 
-// Keep at most one primed player hull until the first real consumer
-// takes it. The startup read inflates the GLB and never builds a second scene.
-let primedModel;
-export function primeModelBytes(url) {
+// A confirmed chart course can reuse the player hull's single staging slot
+// after launch. Do not retain the inflated model if the pilot changes course.
+let primedModel, courseExpiry;
+function clearPrime() {
+    clearTimeout(courseExpiry);
+    courseExpiry = undefined;
+    primedModel = undefined;
+}
+export function primeModelBytes(url, course = false) {
     const key = modelKey(url);
     if (primedModel?.key === key) return primedModel.promise;
-    const promise = fetchModelBytes(url, 'high');
+    if (course && ((primedModel && !courseExpiry) || downloaded.has(key) || modelNetworkBusy() || limitModelPrefetch())) return;
+    clearPrime();
+    const promise = fetchModelBytes(url, course ? 'low' : 'high');
     primedModel = {key, promise};
-    promise.catch(() => { if (primedModel?.promise === promise) primedModel = undefined; });
+    if (course) courseExpiry = setTimeout(clearPrime, 15000);
+    promise.catch(() => { if (primedModel?.promise === promise) clearPrime(); });
     return promise;
 }
 
@@ -101,7 +109,7 @@ export function fetchModelBytes(url, priority = 'auto') {
     const key = modelKey(url);
     if (primedModel?.key === key) {
         const {promise} = primedModel;
-        primedModel = undefined;
+        clearPrime();
         return promise;
     }
     const active = pending.get(key);

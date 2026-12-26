@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import {compileScenePrograms,prepareLinkedPrograms} from './renderWork.js';
+import {finishStartupWork} from './startupWork.js';
 
 // Participating media (storm clouds, the Veil nebula) are ray-marched in one
 // full-screen pass at reduced resolution and blended into the scene between
@@ -164,6 +166,37 @@ export class VolumetricPass {
             depthTest: false, depthWrite: false, toneMapped: false, blending: THREE.NoBlending,
         });
     }
+    // Warm without changing the visible provider, its history or its depth.
+    // An early crossing can drain the same generator synchronously.
+    async warmProvider(provider,target,stale,lighting) {
+        if (provider.ready || provider.bake || stale()) return;
+        const work = provider.bake = provider.prepareSteps(this.renderer);
+        const stopped = () => stale() || provider.bake !== work;
+        try {
+            provider.material ??= this.marchMaterial(provider);
+            const stage = new THREE.Scene();
+            for (const material of [provider.material, this.resolve])
+                stage.add(new THREE.Mesh(this.quad.geometry, material));
+            const programs = compileScenePrograms(this.renderer, stage, this.camera, target, stage);
+            programs.push(...compileScenePrograms(this.renderer, this.sentinel, this.camera, target, lighting));
+            await prepareLinkedPrograms(this.renderer, programs, {shouldCancel: stopped});
+            while (!stopped()) {
+                const {done, value} = work.next();
+                if (done) break;
+                if (value) {
+                    const {quad, camera, target} = value;
+                    const links = compileScenePrograms(this.renderer, quad, camera, target, stage);
+                    await prepareLinkedPrograms(this.renderer, links, {shouldCancel: stopped});
+                }
+                await new Promise(requestAnimationFrame);
+            }
+        } finally {
+            if (provider.bake === work) {
+                work.return();
+                provider.bake = null;
+            }
+        }
+    }
     // The active volume, or null. Materials are built once per provider.
     setProvider(provider) {
         if (provider === this.provider) return;
@@ -172,7 +205,10 @@ export class VolumetricPass {
         this.sentinel.visible = Boolean(provider);
         if (!provider) return;
         // Bakes happen here, outside any scene render.
-        provider.prepare?.(this.renderer);
+        if (provider.prepareSteps && !provider.ready) {
+            finishStartupWork(provider.bake ?? provider.prepareSteps(this.renderer));
+            provider.bake = null;
+        }
         provider.material ??= this.marchMaterial(provider);
     }
     marchMaterial(provider) {
@@ -242,7 +278,12 @@ export class VolumetricPass {
                 depthTexture: new THREE.DepthTexture(width, height, depthType),
             });
             this.depthCopy.depthTexture.minFilter = this.depthCopy.depthTexture.magFilter = THREE.NearestFilter;
+            // Three unbinds the framebuffer when allocating a depth texture.
+            // Restore the actual scene (also its MSAA attachment) before the
+            // first depth copy, including the first draw after a resize.
+            const scene = this.renderer.getRenderTarget();
             this.renderer.initRenderTarget(this.depthCopy);
+            this.renderer.setRenderTarget(scene);
         }
         const scale = this.provider?.marchScale ?? this.scale;
         const w = Math.max(2, Math.round(width * scale)), h = Math.max(2, Math.round(height * scale));
@@ -327,6 +368,8 @@ export class VolumetricPass {
         for (const target of this.history) target.dispose();
         this.resolve.dispose();
         this.composite.dispose();
+        this.sentinel.removeFromParent();
         this.sentinel.geometry.dispose();
+        this.quad.geometry.dispose();
     }
 }

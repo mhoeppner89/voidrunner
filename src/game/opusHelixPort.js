@@ -302,7 +302,7 @@ export function buildPort({scene,camera,people,ship,look}){
     for(let i=0;i<24;i++){const k=Math.floor(i/3),f=[0,.33,.67][i%3],a=(k+.5)*TAU/8,c=(k+1.5)*TAU/8;glow.add(PAD[0]+(sin(a)+(sin(c)-sin(a))*f)*8.3,.26,PAD[1]+(cos(a)+(cos(c)-cos(a))*f)*8.3,.7,0xff9a40,.45);}
     for(let i=1;i<6;i++)for(const x of [-14,-6,2,10,18])if(i<4)glow.add(x,14.8,6-i*8,1.8,0xffa050,.26);
     for(let k=0;k<6;k++)glow.add(SPINE[0],5.1+k*4,SPINE[1]+3.6,5,k%2?0xff9238:0x3f9cff,.2);
-    glow.add(SPINE[0],13,-37,22,0x1f5cb0,.2,0,1.2);glow.add(...bay(0,5.4,-.4),4,0xff9a44,.25);glow.add(PAD[0],.6,PAD[1],3.4,0x2f8fe0,.22,A.pulse,.5);
+    glow.add(SPINE[0],13,-37,22,0x1f5cb0,.2,0,1.2);glow.add(...bay(0,5.4,-.4),4,0xff9a44,.25);glow.add(PAD[0],.6,PAD[1],3.4,0x2f8fe0,.22,A.still,.5);
     glow.add(-.5,12.2,8,2,0xffd9a8,.4).add(11,12.7,3.2,2,0xffd9a8,.35);
     for(let i=0;i<60;i++)glow.drift(r(-12,14),r(.5,4),r(-16,10),r(.018,.034),i%3?0x9fc8ff:0xffc890,.5,r(.05,.14),r(2,5),.5);
     for(const [x,z] of [[-6.9,-20],[1.0,-6.9],[12.6,1.8]])for(let i=0;i<8;i++)glow.drift(x+r(-.15,.15),.05,z,r(.5,.8),0x3c4c62,.17,r(.55,.8),3.4,.22);
