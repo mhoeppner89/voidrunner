@@ -28,7 +28,7 @@ function surface(body){
 // User bug (0.8.2qc): pilots flew through fighter debris because only box volume
 // 1,000+ sections were solid. Every visible chunk of 50+ is solid now.
 test('device-independent cover counts make every visible chunk solid, including lost pods',()=>{
-    for(const [id,kind,count] of [['andromeda',null,6],['speedster',null,5],['talon',null,3],['legionary',null,5],['drover','corvette',7],['barge','corvette',7],['caravan','frigate',7],['concord-cruiser','cruiser',7]]){
+    for(const [id,kind,count] of [['andromeda',null,7],['speedster',null,5],['talon',null,3],['legionary',null,5],['drover','corvette',7],['barge','corvette',7],['caravan','frigate',7],['concord-cruiser','cruiser',7]]){
         const s=world();s.renderer.qualityMode='low';s.renderer.touchDevice=true;
         assert.equal(wreck(s,id,kind).length,count,id);
     }
@@ -184,7 +184,9 @@ test('a fighter keeps cruise speed until contact, shoves fresh wreckage and take
     const s=world();
     s.save.world.seed=718;
     const ship=pursuer(s), hull=ship.hull, target=new T.Vector3(...s.save.player.position), velocity=new T.Vector3();
-    const victim=s.spawnShip('patrol',[0,0,-45],undefined,undefined,undefined,{hullId:'scrapper'});
+    // Centre the crossing on the torn section. The current hull has a gap
+    // directly on the pursuit line at the time the fighter reaches the wreck.
+    const victim=s.spawnShip('patrol',[1,0,-45],undefined,undefined,undefined,{hullId:'scrapper'});
     victim.id='victim-718';
     victim.velocity=[6,0,0];
     s.hyperdriveInterceptIds=new Set();

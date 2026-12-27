@@ -723,7 +723,7 @@ export class ShipWreckFactory {
             const key=this.urgent?.values().next().value??this.jobs.keys().next().value;
             const job=this.jobs.get(key);
             if(job){
-                const until=performance.now()+4;
+                const until=performance.now()+(this.urgentTask?4:this.budget?.sliceMs??4);
                 do{
                     if(this.step(key,job)){
                         const completed=this.cache.get(key);
@@ -838,6 +838,19 @@ export class ShipWreckFactory {
             for(const material of materials.values())material.dispose();
             interior.dispose();structureMaterial.dispose();for(const geometry of ownedHardware)geometry.dispose();
         };
+        // A cover body can outlive the cosmetic wreck. Its exposed ribs
+        // finish cooling even if the remaining fragments retire early.
+        let lastHeat=-1;
+        const cool=seconds=>{
+            const heat=Math.max(0,1-seconds/(ship.capitalClass?19:10));
+            if(heat>=lastHeat && lastHeat>=0)return;
+            lastHeat=heat;
+            interior.emissiveIntensity=heat**3*1.65;
+            for(const [m,color]of colors){
+                m.color.copy(color).multiplyScalar(.51+.31*heat*heat);
+                m.emissiveIntensity=Math.min(m.emissiveIntensity,.46*heat);
+            }
+        };
         const effect={releaseSection(key,origin,scale=1,body){
             const i=parts.findIndex(p=>p.key===key);if(i<0)return;
             const [part]=parts.splice(i,1),mesh=new THREE.Group();
@@ -866,12 +879,11 @@ export class ShipWreckFactory {
                 temporary.material=structureMaterial;temporary.visible=true;
             }
             owners++;
-            return {mesh,dispose:release};
+            return {mesh,dispose:release,cool};
         },object:root,combatWreck:true,life:180,maxLife:180,sections:parts,update(dt){
             age+=dt;root.position.addScaledVector(drift,dt);const elapsed=eased(Math.max(0,age-hold));
             for(const p of parts){p.group.position.copy(p.origin).addScaledVector(p.velocity,elapsed);q.setFromAxisAngle(p.spinAxis,p.spinRate*elapsed);p.group.quaternion.copy(q);p.group.scale.setScalar(Math.min(1,Math.max(0,(180-age)/8)));}
-            const cooling=Math.exp(-age*.65);interior.emissiveIntensity=Math.exp(-age*1.5)*.25;
-            for(const [m,color]of colors)m.color.copy(color).multiplyScalar(.64+cooling*.18);
+            cool(age);
         },dispose(){
             if(disposed)return;disposed=true;release();
         }};

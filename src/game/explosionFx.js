@@ -23,6 +23,50 @@ export function blastHeft(size, reference, power) {
 }
 // Fighter explosions run at scale 1.6 (NPC_FIGHTER_SCALE).
 const FIGHTER_BLAST = 1.6, FIGHTER_SHARDS = FIGHTER_BLAST * .65;
+// Hits are supplied in world coordinates. Project onto the real hull axes,
+// with +Z aft in flight. Splash damage without a point keeps a generic blast.
+export function destructionPattern(ship,hit,extent,scale=1){
+    if(ship.capitalClass)return 'chain';
+    if(ship.crippled)return 'breakup';
+    if(!hit || hit===ship.position || !extent || !ship.rotation)return 'fireball';
+    const local=new THREE.Vector3().fromArray(hit).sub(new THREE.Vector3().fromArray(ship.position))
+        .applyQuaternion(new THREE.Quaternion().fromArray(ship.rotation).invert());
+    if(local.z>.47*extent[2]*scale)return 'breakup';
+    if(Math.abs(local.z)<.34*extent[2]*scale && Math.abs(local.x)<.45*extent[0]*scale)return 'breach';
+    return 'fireball';
+}
+
+// Only idle effects are retained. The renderer owns this pool across waves.
+// A repeated launch can never steal geometry from a still-burning ship.
+export class BlastPool {
+    idle=[];
+    acquire(position,scale,options){
+        const {variant,capital=0,velocity,rotation,length}=options;
+        const i=this.idle.findIndex(b=>b.variant===variant && b.scale===scale && b.capital===capital);
+        let b;
+        if(i>=0)b=this.idle.splice(i,1)[0];
+        else{
+            b=createShipExplosion(position,scale,options);
+            b.scale=scale;b.capital=capital;
+            const destroy=b.dispose;
+            b.dispose=()=>{
+                b.object.removeFromParent();
+                b.followObject=undefined;
+                if(this.disposed||this.idle.length>=8)destroy();
+                else this.idle.push(b);
+            };
+            b.destroy=destroy;
+        }
+        b.reset(position,velocity,rotation,length);
+        return b;
+    }
+    dispose(){
+        this.disposed=true;
+        for(const b of this.idle)b.destroy();
+        this.idle.length=0;
+    }
+}
+
 export function createShipExplosion(position, scale = 1, { velocity, variant, seed, capital: capitalPace = 0 } = {}) {
     const random = seededRandom(seed ?? position.join(':') + ':blast');
     const flak = variant === 'flak';
@@ -36,13 +80,18 @@ export function createShipExplosion(position, scale = 1, { velocity, variant, se
     // Big ships pass their own pace (corvette .5, frigate .75, larger 1).
     const capital = flak ? 0 : Math.max(capitalPace, Math.min(1, (scale - 3) / 9), 0);
     const pace = { value: 1 + capital * 1.8 };
-    const delay = capital * 3;
+    const delay = capital * .68;
     // Blast centres: [x, y, z, start]. Secondaries scale with the hull.
     const axis = new THREE.Vector3(random() * 2 - 1, (random() * 2 - 1) * .4, random() * 2 - 1).normalize();
     const centres = [[0, 0, 0, 0]];
     if (kind === 'chain') {
         const count = 2 + Math.round(capital * 3);
         for (let i = 0; i < count; i++) {
+            if(capital){
+                // Port and starboard magazines burst successively along the keel.
+                centres.push([i%2?1.12:-1.12,(random()-.5)*1.25,3*(2*i/(count-1)-1),.29+i*(.29+capital*.54)]);
+                continue;
+            }
             const z = random() * 2 - 1, a = random() * Math.PI * 2, r = Math.sqrt(1 - z * z), reach = 1.6 + random() * 1.6;
             centres.push([Math.cos(a) * r * reach, z * reach * .6, Math.sin(a) * r * reach, .2 + i * (.2 + random() * .14) + capital * i * .4]);
         }
@@ -62,7 +111,7 @@ export function createShipExplosion(position, scale = 1, { velocity, variant, se
             drift.set([Math.cos(a) * r, Math.sin(a) * r, z], index * 3);
             offsets.set([cx, cy, cz], index * 3);
             // params: spread (0 marks the centre's flash), noise seed, start time.
-            params.set(i === 0 ? [0, size, start + delay * (secondary ? 1 : 0)] : [(1.8 + random() * 2) * size, random() * 19, start + random() * (.14 + delay)], index * 3);
+            params.set(i === 0 ? [0, size, start] : [(1.8 + random() * 2) * size, random() * 19, start + random() * (.14 + delay)], index * 3);
         }
     }
     geometry.setAttribute('drift', new THREE.InstancedBufferAttribute(drift, 3));
@@ -75,17 +124,20 @@ export function createShipExplosion(position, scale = 1, { velocity, variant, se
     const material = createFlightEffectMaterial({
         uniforms: { time, pace, heat, soot, flashTint, flak: {value:Number(flak)} }, transparent: true, depthWrite: false,
         vertexShader: `
-            attribute vec3 drift; attribute vec3 params; attribute vec3 offset; uniform float time; uniform float pace; uniform float flak;
+            attribute vec3 drift; attribute vec3 params; attribute vec3 offset; uniform float soot; uniform float time; uniform float pace; uniform float flak;
             varying vec2 blastUv; varying float age; varying float seed; varying float flash; varying float visibility;
             void main() {
                 blastUv=position.xy; age=max(0.,(time-params.z)/pace); seed=params.y;
                 flash=1.-step(.1,params.x);
                 if(flash>.5) age=max(0.,time-params.z);
-                float started=step(params.z,time);
+                // The old zero-alpha flash kept growing behind the smoke.
+                if(time<params.z || age>(flash>.5?mix(.22,.1,flak):mix(2.5,4.,flak)*soot)){
+                    gl_Position=vec4(2.,2.,2.,1.);return;
+                }
                 float spread=1.-exp(-age*2.2);
                 vec3 centre=offset+drift*params.x*spread*2.2;
                 vec4 view=modelViewMatrix*vec4(centre,1.);
-                float radius=mix((.65+spread*2.8)*(0.85+params.x*.12), (2.+age*32.)*params.y, flash)*started;
+                float radius=mix((.65+spread*2.8)*(0.85+params.x*.12), (2.+age*32.)*params.y, flash);
                 float worldScale=length(modelMatrix[0].xyz);
                 visibility=1.;
                 if(flak>.5){
@@ -105,7 +157,7 @@ export function createShipExplosion(position, scale = 1, { velocity, variant, se
                         float driftRadius=(.28+.07*params.x)*extent*bloom;
                         view=origin;
                         view.xyz+=mat3(modelViewMatrix)*drift*(driftRadius*shrink/worldScale);
-                        radius=extent*(.20+.25*bloom)*shrink*started;
+                        radius=extent*(.20+.25*bloom)*shrink;
                         visibility=smoothstep(15.,60.,depth);
                     }
                 }else radius*=worldScale;
@@ -143,6 +195,10 @@ export function createShipExplosion(position, scale = 1, { velocity, variant, se
                 color=mix(color,vec3(1.48,.24,.011),smoothstep(.36,.6,flame));
                 color=mix(color,vec3(1.85,.88,.12),smoothstep(.64,.81,flame));
                 color=mix(color,vec3(2.2,1.88,.94),smoothstep(.84,1.,flame));
+                // The reactor plasma burns white-blue before the orange
+                // propellant fire takes over. A fuel tank never gets this core.
+                float core=step(.2,heat)*(1.-smoothstep(.24,.86,age))*smoothstep(.23,.89,flame);
+                color=mix(color,mix(vec3(.055,.38,1.8),vec3(2.1,2.7,3.8),flame*flame),core);
                 density=paintBand(smoothstep(.13,.86,density),4.);
                 if(flak>.5){
                     vec3 charcoal=vec3(.015,.010,.007)*(.6+n);
@@ -169,20 +225,41 @@ export function createShipExplosion(position, scale = 1, { velocity, variant, se
     if(!flak)parts.push(
         createStreakBurst({ count: kind === 'breakup' ? 12 : 8, direction: kind === 'breakup' ? (i, out, rnd) => out.copy(axis).multiplyScalar(i % 2 ? 1 : -1).add(new THREE.Vector3(rnd() - .5, rnd() - .5, rnd() - .5).multiplyScalar(.9)) : undefined,
             speedMin: 8 * heft, speedMax: 20 * heft, drag: .5, lifeMin: 1.6 * pace.value, lifeMax: 2.6 * pace.value, width: .34, lag: .35, hot: 0xffd27a, cool: 0xc02a08, random }),
-        createShockRing({ radius: kind === 'breach' ? 9 : 4.5, life: kind === 'breach' ? .55 : .32, hex: kind === 'breach' ? 0xbfe2ff : 0xffd9a0, opacity: kind === 'breach' ? .8 : .45, thickness: kind === 'breach' ? .12 : .22,
+        createShockRing({ radius: kind === 'breach' ? 13 : 4.5, life: kind === 'breach' ? .69 : .32, hex: kind === 'breach' ? 0xbfe2ff : 0xffd9a0, opacity: kind === 'breach' ? .8 : .45, thickness: kind === 'breach' ? .12 : .22,
             normal: kind === 'breach' ? [axis.x, axis.y + .6, axis.z] : undefined }),
     );
     for (const part of parts) root.add(part.object);
     const duration = Math.max((flak ? 4.1 : 2.65) * pace.value + delay + Math.max(...centres.map((c) => c[3])), ...parts.map((part) => part.life));
     // The blast keeps the dying ship's momentum and slowly sheds it.
-    const momentum = velocity ? new THREE.Vector3().fromArray(velocity) : undefined;
+    const momentum = new THREE.Vector3().fromArray(velocity??[0,0,0]);
     return {
         object: root, life: duration, maxLife: duration, variant: kind, blastPace: pace.value,
+        centres,
+        reset(point,v,rotation,length){
+            if(time.value)this.update(-time.value);
+            root.position.fromArray(point);
+            root.quaternion.identity();
+            if(rotation)root.quaternion.fromArray(rotation);
+            momentum.fromArray(v??[0,0,0]);
+            this.presented=false;
+            this.life=duration;
+            if(capital && kind==='chain' && length){
+                const half=length*.76/scale;
+                for(let i=1;i<centres.length;i++){
+                    const z=centres[i][2]=half*(2*(i-1)/(centres.length-2)-1);
+                    for(let j=0;j<perCentre;j++)offsets[(i*perCentre+j)*3+2]=z;
+                }
+                geometry.attributes.offset.needsUpdate=true;
+            }
+        },
         update(dt) {
             time.value += dt;
-            for (const part of parts) part.update(dt);
+            for (const part of parts) {
+                part.update(dt);
+                part.object.visible=time.value>=0 && time.value<=part.life;
+            }
             // A followed wreck already carries the momentum (renderer followObject).
-            if (momentum && !this.followObject) { root.position.addScaledVector(momentum, dt); momentum.multiplyScalar(Math.exp(-.45 * dt)); }
+            if (dt>0 && !this.followObject) { root.position.addScaledVector(momentum, dt); momentum.multiplyScalar(Math.exp(-.45 * dt)); }
         },
         dispose() { root.removeFromParent(); geometry.dispose(); material.dispose(); for (const part of parts) part.dispose(); },
     };

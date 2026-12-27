@@ -17,7 +17,8 @@ export const wreckLampPhase = index => [.05, .93, .55, .12, .38][index];
 export const WRECK_LAMP_GLSL = `
 float wreckLamp(float time,float phase){
     float swell=.5+.5*sin(time*.42+phase*6.2832),charge=.5+.5*sin(time*.17+phase*11.);
-    return smoothstep(.22,.86,swell)*(.35+.65*charge);
+    float relay=smoothstep(-.96,-.73,sin(time*.89+phase*37.));
+    return smoothstep(.22,.86,swell)*(.35+.65*charge)*relay;
 }
 const vec3 WRECK_AMBER=vec3(1.,.36,.055);`;
 
@@ -88,6 +89,28 @@ function ruptureGeometry() {
     }
     for (const [z, x, w, turn] of [[-.42,-.28,.42,.06],[-.05,.3,.5,-.05],[.36,-.2,.46,.1]]) box([x, .12, z], [w, .035, .035], turn, steel);
     for (const [x, z] of [[-.34,.12],[.22,-.24]]) box([x, .17, z], [.055, .13, .055], .5, paint);
+    // Pipe insulation and a pair of torn looms bridging the open frames.
+    // Two crossed strips keep each cable legible from either side on a flyby.
+    const copper=[.51,.19,.052], tubing=[.085,.11,.14];
+    for(const [x,z] of [[-.34,.12],[.22,-.24]]){
+        quad([x-.056,.303,z-.056],[x-.056,.303,z+.056],[x+.056,.303,z+.056],[x+.056,.303,z-.056],copper);
+        quad([x-.035,.306,z-.035],[x-.035,.306,z+.035],[x+.035,.306,z+.035],[x+.035,.306,z-.035],burnt);
+    }
+    const cable=(path,tone)=>{
+        for(let i=1;i<path.length;i++){
+            const a=path[i-1],b=path[i],color=i===path.length-1?copper:tone;
+            for(const dim of [0,1]){
+                const side=(p,n)=>{const v=p.slice();v[dim]+=n*.016;return v;};
+                quad(side(a,-1),side(a,1),side(b,1),side(b,-1),color);
+            }
+        }
+    };
+    cable([[-.34,.28,.12],[-.44,.37,.03],[-.46,.4,-.14],[-.4,.31,-.34],[-.33,.14,-.42]],tubing);
+    cable([[.22,.28,-.24],[.33,.42,-.15],[.4,.46,.08],[.36,.34,.23],[.21,.16,.32]],copper);
+    for(let i=0;i<5;i++){
+        const x=-.54+i*.112,z=-.405-i*.007;
+        quad([x-.033,.158,z-.021],[x-.033,.158,z+.021],[x+.033,.158,z+.021],[x+.033,.158,z-.021],char);
+    }
     box([1.36, .02, 0], [.19, .1, .31], 0, paint);
     for (const z of [-.29, .29]) box([1.36, .18, z], [.15, .07, .025], 0, steel);
     box([1.36, .17, 0], [.12, .07, .25], 0, [.2, .12, .05], 1);
@@ -109,11 +132,24 @@ function createRuptures(placements) {
             shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvLens=lens;vPhase=phase;vRupture=position;');
         shader.fragmentShader = `uniform float wreckTime;varying float vLens;varying float vPhase;varying vec3 vRupture;${WRECK_LAMP_GLSL}\n` +
             shader.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+                // Recessed cooling banks and exposed deck ends behind the
+                // torn ribs. Fade the fine grid before it can sparkle.
+                vec2 deck=vRupture.xz+vec2(.45,.11)*vPhase;
+                float scale=max(length(dFdx(deck)),length(dFdy(deck)));
+                float detail=1.-smoothstep(.015,.05,scale);
+                vec2 rack=fract(deck*vec2(2.6,4.2));
+                float grille=step(.24,fract(deck.x*28.))*step(.23,rack.y)*step(.12,rack.x);
+                float behind=1.-step(.095,vRupture.y);
+                vec3 rib=mix(vec3(.021,.028,.034),vec3(.11,.14,.17),step(.88,rack.y));
+                diffuseColor.rgb+=behind*detail*rib*(1.-grille*.86);
                 vec3 toLamp=vRupture-vec3(${LAMP.map(v => v.toFixed(2)).join(',')});
                 float lampLevel=wreckLamp(wreckTime,vPhase);
-                totalEmissiveRadiance+=WRECK_AMBER*lampLevel*(vLens*6.+diffuseColor.rgb*1.6*exp(-dot(toLamp,toLamp)*1.3));`);
+                float bus=step(.82,rack.x)*step(.63,rack.y)*step(.4,fract(deck.x*24.));
+                totalEmissiveRadiance+=behind*detail*(bus*lampLevel*vec3(.84,.14,.02)+rib*(1.-grille)*.22);
+                float slats=mix(1.,.28+.72*step(.22,fract(vRupture.z*14.)),detail);
+                totalEmissiveRadiance+=WRECK_AMBER*lampLevel*(vLens*slats*5.+diffuseColor.rgb*1.6*exp(-dot(toLamp,toLamp)*1.3));`);
     };
-    material.customProgramCacheKey = () => 'graveyard-rupture-1';
+    material.customProgramCacheKey = () => 'graveyard-rupture-2';
     const mesh = new THREE.InstancedMesh(geometry, material, placements.length);
     placements.forEach((p, i) => mesh.setMatrixAt(i, p.matrix));
     mesh.name = 'Mourning Line ruptured bulkheads';

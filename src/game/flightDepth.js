@@ -83,3 +83,17 @@ void main() {
 }`,
     });
 }
+
+export function cockpitDepthMaterial(){
+    // Clip-space near depth, independent of flight FOV and logarithmic
+    // world depth. No colour, no shadows, never in the captured skies.
+    return new THREE.ShaderMaterial({colorWrite:false,
+        vertexShader:`void main(){
+            gl_Position=vec4(position.xy,0.,1.);
+            #ifdef USE_REVERSEDEPTHBUF
+                gl_Position.z=1.;
+            #else
+                gl_Position.z=-1.;
+            #endif
+        }`,fragmentShader:'void main(){gl_FragColor=vec4(0.);}'});
+}

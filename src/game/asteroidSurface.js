@@ -91,9 +91,13 @@ function* rockDetail(size = ROCK_DETAIL_SIZE) {
         const run = 3 * u + v + warp * .22 + bend * .12 + rough * .025, line = Math.abs(run - Math.round(run));
         const split = (1 - smooth(.008, .03, line)) * smooth(-.15, .4, b);
         const open = Math.max(split, seam);
-        height[at] = (bigTilt * .3 + chip.tilt * .42 * broken) * ROCK_DETAIL_TILE + bigStep * .7 + chip.step * .35 * broken
+        // Two asymmetric, partly collapsed impact rims. Bake the lip and
+        // bowl into the existing slopes so they catch the actual sunlight.
+        const radius=Math.min(Math.hypot(u-.26,v-.72)*9,Math.hypot(u-.67,v-.27)*17)+rough*.1+warp*.13;
+        const lip=1-smooth(.015,.25,Math.abs(radius-.9)),bowl=1-smooth(.28,.92,radius);
+        height[at] = lip*.93-bowl*2.7+(bigTilt * .3 + chip.tilt * .42 * broken) * ROCK_DETAIL_TILE + bigStep * .7 + chip.step * .35 * broken
             - open * 2.2 - hair * .8 + stones * .85 + fine * .42 + dust * .12;
-        tone[at] = bigStep * .06 + chip.step * .06 * broken + patch * .05 + stones * .08 + fine * .1 + dust * .09;
+        tone[at] = lip*.125-bowl*.105+bigStep * .06 + chip.step * .06 * broken + patch * .05 + stones * .08 + fine * .1 + dust * .09;
         crack[at] = Math.min(1, open + hair * .5);
         mean += tone[at];
     }
@@ -211,6 +215,10 @@ int rockMiddle=3-rockMajor-rockMinor;
 float rockSecond=max(min(rockFacing.x,rockFacing.y),min(max(rockFacing.x,rockFacing.y),rockFacing.z));
 float rockLead=max(rockFacing.x,max(rockFacing.y,rockFacing.z))-rockSecond;
 vec3 rockCoord=vRockPosition*${(1 / ROCK_DETAIL_TILE).toFixed(8)},rockDx=dFdx(rockCoord),rockDy=dFdy(rockCoord);
+// Oblique, low-frequency faults cross multiple repetitions of the fine map.
+vec2 fold=abs(fract(vec2(dot(rockCoord,vec3(.21,-.055,.16)),dot(rockCoord,vec3(.12,.27,-.11))))-.5)*2.;
+float fault=fold.x*.63+fold.y*.37;
+rockCoord+=vec3(.34,-.16,.19)*(fault-.5);
 vec4 rockDetail=textureGrad(rockDetailMap,rockPlane(rockCoord,rockMajor),rockPlane(rockDx,rockMajor),rockPlane(rockDy,rockMajor));
 vec3 rockGradient=rockSlope(rockDetail.yz-.5,rockMajor);
 float rockBlend=.5-.5*smoothstep(0.0,.15,rockLead);
@@ -229,10 +237,15 @@ rockDetail.x+=(rockGrain.x-.484-rockGrain.w*.2)*rockNear*1.1;
 }
 vec4 rockStrata=texture2D(rockStrataMap,vec2(dot(vRockPosition,vec3(.78,.05,.62))*${(1 / ROCK_STRATA_TILE[0]).toFixed(8)},dot(vRockPosition,rockBed)*${(1 / ROCK_STRATA_TILE[1]).toFixed(8)}));
 float rockWear=smoothstep(.25,.75,rockStrata.z);
+float plate=smoothstep(.24,.81,fault*.71+rockStrata.z*.29);
+float shelf=1.-smoothstep(.0,.046,abs(fault-.52+(rockStrata.z-.5)*.16));
+rockGradient+=rockBed*shelf*(rockDetail.x-.5);
 rockGradient=(rockGradient*mix(.65,1.15,rockWear)+rockBed*(rockStrata.y-.5)*mix(1.0,.45,rockWear))*${(2 * ROCK_SLOPE_RANGE).toFixed(1)};
 // The 1.08 returns the light that fractures and relief take away.
 diffuseColor.rgb*=(1.08+(rockDetail.x-.5)*1.5+(rockStrata.x-.5)*mix(.95,.45,rockWear))*(1.0-rockDetail.w*mix(.35,.6,rockWear));
-diffuseColor.rgb+=rockStrata.w*(1.0-rockDetail.w)*vec3(.026,.019,.009);`)
+float geode=rockStrata.w*(1.0-rockDetail.w)*smoothstep(.38,.62,rockDetail.x);
+diffuseColor.rgb*=mix(vec3(.71,.74,.85),vec3(1.37,1.14,.91),plate)*(1.-shelf*.28);
+diffuseColor.rgb+=geode*mix(vec3(.055,.078,.096),vec3(.18,.091,.022),plate);`)
         .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 rockNormal=normalize(rockNormal-(rockGradient-rockNormal*dot(rockNormal,rockGradient)));
 normal=normalize((viewMatrix*vec4(rockNormal,0.0)).xyz);`);

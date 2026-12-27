@@ -63,6 +63,7 @@ import { nearestPlayerBerth, playerBerth, playerBerths, setPlayerBerthResolver, 
 import {fittedPlayerBerths,fitSessionPlayerBerths} from './shipLanding.js';
 setPlayerBerthResolver(fitSessionPlayerBerths);
 import { stationApproach, reserveStationDock, stationTrafficBerthCount, stationVisualSurfaceRadius, stationSurfaceDistance, STATION_LANDING_CLEARANCE_RANGE } from './stationTraffic.js';
+import {destructionPattern} from './explosionFx.js';
 import { capitalCollisionVariant, MARCH_HULL_EXTENTS, SHIP_COLLIDER_EXTENTS, SHIP_COLLIDERS, prepareFlightColliders, PLAYER_CONTACT_SCALE, segmentShipColliderHit, shipVsStation, shipVsSphere, shipVsObstacle, shipVsShip } from './shipCollision.js';
 import {createMiningContacts,updateMiningContacts} from './miningSurface.js';
 import { DRONE_PORTS } from './droneFlight.js';
@@ -13116,7 +13117,7 @@ export class GameSession extends FieldCollision {
             if (ship.brokenUp || attackerId!=='player') return;
             ship.hull=0;
             ship.brokenUp=true;
-            this.explodeShip(ship);
+            this.explodeShip(ship,position);
             this.addCareerWreck(ship,{blast:true});
             if (this.save.player.currentTargetId===ship.id) this.clearTarget();
             this.persistSave();
@@ -13124,16 +13125,19 @@ export class GameSession extends FieldCollision {
         }
         this.defeatShip(ship,attackerId,position,false);
     }
-    explodeShip(ship) {
+    explodeShip(ship,hit) {
         const explosionScale = (CAPITAL_SHIP_STATS[ship.capitalClass]?.explosionScale ?? (ship.role === 'trader' ? 1.5 : 1)) * npcShipScaleForVariant(npcFlightVariant(ship));
         // Big ships burn slower (user: capital deaths read too sudden). Arena
         // holds the field until the blast has played out (capitalBlastUntil).
         const blastPace = ship.capitalClass ? (ship.capitalClass === 'corvette' ? .5 : ship.capitalClass === 'frigate' ? .75 : 1) : 0;
         if (ship.capitalClass) this.capitalBlastUntil = Math.max(this.capitalBlastUntil ?? 0, this.save.world.time + (ship.capitalClass === 'corvette' ? CAPITAL_BLAST_HOLD.corvette : CAPITAL_BLAST_HOLD.large));
         this.cockpitFlash('blast',ship.position,explosionScale);
-        const explosion = this.renderer.spawnExplosion(ship.position, ship.hostile, explosionScale, ship.velocity, {capital: blastPace});
-        const variant=npcFlightVariant(ship);
-        const sections=spawnCover(this,ship,variant,npcShipScaleForVariant(variant));
+        const variant=npcFlightVariant(ship),scale=npcShipScaleForVariant(variant),extent=SHIP_COLLIDER_EXTENTS[variant];
+        const pattern=destructionPattern(ship,hit,extent,scale);
+        const explosion = this.renderer.spawnExplosion(ship.position,ship.hostile,explosionScale,ship.velocity,{
+            capital:blastPace,variant:pattern,rotation:ship.rotation,length:extent?.[2]*scale,
+        });
+        const sections=spawnCover(this,ship,variant,scale,pattern);
         const wreckAnchor = this.renderer.spawnShipWreck?.(ship,variant,explosionScale,sections);
         if (explosion && wreckAnchor)
             explosion.followObject = wreckAnchor;
@@ -13182,7 +13186,7 @@ export class GameSession extends FieldCollision {
             if (killer) this.tacticalBark(killer, 'kill');
         }
         this.resolveHyperdriveIntercept(ship);
-        if (!ejected) this.explodeShip(ship);
+        if (!ejected) this.explodeShip(ship,position);
         if(ship.storyWing || ship.storyDocking)return this.loseStoryWing(ship);
         if(ship.crewPilot) {
             if(this.save.player.currentTargetId===ship.id)this.clearTarget();
@@ -17313,6 +17317,7 @@ export class GameSession extends FieldCollision {
         const progress = this.galaxyJump?.entrySign && dt > 0
             ? Math.max(0, fxState.progress - (1 - alpha) * SIM_STEP / GATE_SETTLE_SECONDS) : fxState.progress;
         this.renderer.setHyperdriveFx(fxState.fx, progress, dt, this.galaxyJump, this.save.world.arrivalGateId);
+        this.renderer.flightLighting?.local?.update(this,dt,speed,fxState.fx);
         if(!this.save.settings.reducedDamageEffects && this.shakeStrength>0){
             const age=this.save.world.time-this.shakeAt, fade=Math.max(0,1-age/.24);
             if(fade>0 && age>=0){
@@ -17342,7 +17347,7 @@ export class GameSession extends FieldCollision {
         this.renderer.syncPickups(this.pickups, this.pickupStore, alpha);
         this.renderDroneFleet??={unitsById:{}};this.renderDroneFleet.unitsById=droneUnits(this);
         this.renderer.syncDrones?.(this.renderDroneFleet, this.miningDroneContext, alpha, this.save.player, dt);
-        this.renderer.render();
+        this.renderer.render(this);
         const view=this.renderer;
         if(view.cockpitDesign && this.ui.cockpitArtwork?.shipId && view.interiorHull!==this.ui.cockpitArtwork.shipId)
             void view.prepareInterior(this.ui.cockpitArtwork,this.save.player.shipPaints?.[this.ui.cockpitArtwork.shipId]);

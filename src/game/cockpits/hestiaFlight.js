@@ -1,3 +1,4 @@
+import {cockpitDepthMaterial} from '../flightDepth.js';
 import * as T from 'three';
 import { controls } from './hestiaControls.js';
 import { deckFinish } from './deckPaint.js';
@@ -337,6 +338,7 @@ export class HestiaFlight {
             const mask=this.mask=new Uint8Array(371*170);
             for(let y=0;y<170;y++)for(let x=0;x<371;x++)mask[y*371+x]=pixels[((169-y)*371+x)*4+3];
             this.art?.damage.setAlpha(mask);
+            this.fitBlocker(mask);
         };
         renderer.setRenderTarget(target);
         renderer.setClearColor(0,0);
@@ -354,6 +356,32 @@ export class HestiaFlight {
             renderer.setClearColor(old,alpha);
             renderer.setRenderTarget(null);
         }
+    }
+    // The three monitors are opaque and fixed in the seat projection. Trim
+    // to the current hull's alpha, leaving a margin for bloom and pixel resolve.
+    // Arms and side controls are outside this rectangle.
+    fitBlocker(mask){
+        const view=this.view;
+        let y=169;
+        outer: for(;y>=115;y--)for(let x=85;x<=285;x++)if(mask[y*371+x]<254)break outer;
+        this.coverMask=y<155?mask:null;
+        if(!this.coverMask)return;
+        if(!view.cockpitBlocker){
+            const mesh=view.cockpitBlocker=new T.Mesh(new T.PlaneGeometry(1,1),cockpitDepthMaterial());
+            mesh.renderOrder=-1e8;
+            mesh.frustumCulled=mesh.visible=false;
+            mesh.raycast=()=>undefined;
+            view.scene.add(mesh);
+        }
+        const top=1-(y+7)/85,geometry=view.cockpitBlocker.geometry;
+        const pos=geometry.attributes.position;
+        for(let i=0;i<4;i++)pos.setXY(i,i%2?.51:-.51,i<2?top:-1);
+        pos.needsUpdate=true;
+    }
+    canCover(session){
+        const art=session.ui.cockpitArtwork;
+        return !!(this.coverMask && this.coverMask===this.mask && this.current && this.art===art &&
+            art?.active && art.shipId===this.hull && !session.save.player.dockedAt && this.view.cockpit.visible);
     }
     draw(session,dt){
         const v=this.view,art=session.ui.cockpitArtwork,p=session.save.player;
@@ -400,6 +428,11 @@ export class HestiaFlight {
     dispose(){
         this.disposed=true;
         this.paintState=undefined;
+        const mesh=this.view.cockpitBlocker;
+        if(mesh){
+            mesh.removeFromParent();mesh.geometry.dispose();mesh.material.dispose();
+            this.view.cockpitBlocker=undefined;
+        }
         this.hide();
         for(const shell of this.shells.values())release(shell);
         this.shells.clear();

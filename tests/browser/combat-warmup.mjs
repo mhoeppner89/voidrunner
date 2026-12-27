@@ -23,7 +23,17 @@ function auditCombatDraws() {
     renderer.renderBufferDirect=function(camera,scene,geometry,material,object,...rest) {
         const result=draw.call(this,camera,scene,geometry,material,object,...rest);
         if(camera===view.camera && scene===view.scene && renderer.getRenderTarget()?.width!==1){
-            if(!actors.fighter && object.name.startsWith('Scrapper')) actors.fighter=true;
+            // The redesigned Scrapper GLB uses its display name (Balor).
+            // Verify a live model draw, independent of exported node names.
+            if(!actors.fighter && object.isMesh){
+                for(let parent=object.parent;parent;parent=parent.parent){
+                    const ship=parent.presentationActor;
+                    if(ship?.role==='pirate' && parent.userData.glb && view.shipMeshes.get(ship.id)===parent){
+                        actors.fighter=true;
+                        break;
+                    }
+                }
+            }
             if(object.name==='ordnance-seeker') actors.seeker=true;
             const program=renderer.properties.get(material).currentProgram;
             if(program && !drawn.has(program)) drawn.set(program,{name:object.name,material:material.type,prepared:prepared.has(program),key:program.cacheKey});

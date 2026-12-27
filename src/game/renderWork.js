@@ -147,6 +147,15 @@ export class FrameTextureUploads {
     jobs = [];
     frame = null;
     constructor(frame = callback => requestAnimationFrame(callback)) { this.requestFrame = frame; }
+    // Sample actual presented intervals. Brief queuing spikes decay quickly,
+    // a sustained slowdown backs off speculative work. Never starve an arrival.
+    pressure=0;
+    observe(dt){
+        if(!(dt>0 && dt<.25))return;
+        const slow=dt>.041;
+        this.pressure+=((slow?1:0)-this.pressure)*(1-Math.exp(-dt*(slow?3:.65)));
+    }
+    get sliceMs(){return 2.5-this.pressure*1.9;}
     enqueue(upload, cancel, held) {
         return new Promise((resolve,reject) => {
             this.jobs.push({upload,cancel,held,resolve,reject});
@@ -161,7 +170,8 @@ export class FrameTextureUploads {
         if (this.frame !== null || !this.jobs.length) return;
         this.frame = this.requestFrame(() => {
             this.frame = null;
-            let submitted = false;
+            let submitted = this.rest>0;
+            if(submitted)this.rest--;
             for (let i=0; i<this.jobs.length;) {
                 const job = this.jobs[i];
                 if (job.cancel()) {
@@ -174,6 +184,7 @@ export class FrameTextureUploads {
                     try { job.upload(); job.resolve(true); }
                     catch (error) { job.reject(error); }
                     submitted = true;
+                    this.rest=this.pressure>.62?2:this.pressure>.28?1:0;
                 }
             }
             this.schedule();
@@ -203,7 +214,7 @@ export function prepareSceneTextures(renderer, scene, shouldCancel = () => false
         return true;
     }
     function upload() {
-        const deadline = performance.now() + 3;
+        const deadline = performance.now() + (uploads?.sliceMs??3);
         for (const texture of pending) {
             if (shouldCancel()) return false;
             const image = texture.image;

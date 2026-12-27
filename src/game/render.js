@@ -7,9 +7,10 @@ import { shieldBypassFor } from './weaponDamage.js';
 import {systemStarProfile,companionSunPosition,SPACE_EXPOSURE,applySpaceLighting,createSpaceEnvironment} from './spaceLighting.js';
 import {HullFlashes,lightHullPaint} from './flightArt.js';
 import {vacateCanopy} from './canopyInterior.js';
+import {LocalFlight} from './localFlight.js';
 import {FlightLighting,fighterLight} from './flightLighting.js';
 import {finishFlightHull as finishHull,carryScars} from './battleScars.js';
-import {createFlightRenderer, createFlightEffectMaterial} from './flightDepth.js';
+import {createFlightRenderer, createFlightEffectMaterial, cockpitDepthMaterial} from './flightDepth.js';
 import {createPixelResolveMaterial,createPixelSceneTarget,pixelTargetSamples,bindPixelResolve,FINITE_COLOUR_GLSL} from './pixelResolve.js';
 import {blurCanvas} from './canvasBlur.js';
 import {pixelRenderSize} from './retroDisplay.js';
@@ -38,7 +39,7 @@ import {createBattleshipArmament} from './battleshipModels.js';
 import {bindCarrierArmament} from './carrierModels.js';
 import {CRUISER_MOUNTS} from './cruiserModelData.js';
 import {createCruiserTurret,createCruiserPdc,createCruiserEngineDamage,updateCruiserEngineDamage} from './cruiserModels.js';
-import { createShipExplosion,createHullDebris } from './explosionFx.js';
+import { BlastPool,createShipExplosion,createHullDebris } from './explosionFx.js';
 import {derelictSurfaceObstacles,createDerelictVents,createDriveLeak} from './derelictFx.js';
 import {ShipDamageFx,driveStutter,driveBlowout,createShipDamageWarmup} from './shipDamageFx.js';
 import {fractureBounds} from './wreckCover.js';
@@ -216,6 +217,10 @@ const NPC_FIGHTER_VARIANTS = new Set(['speedster','legionary','andromeda','astra
     'lancer',
     'warden',
 ]);
+// Ordnance has a shared physical casing and plume across factions. Laser
+// bolt materials, by contrast, are painted at creation and retain their tint.
+const projectilePoolKey=p=>p.kind==='missile'?'missile|'+p.launcherId:
+    `${p.kind}|${p.faction??''}|${p.launcherId??''}|${p.tint??''}`;
 export const npcShipScaleForVariant = (variant) => GLB_SHIP_CONFIG[variant]?.flightScale ?? (NPC_FIGHTER_VARIANTS.has(variant) ? NPC_FIGHTER_SCALE : NPC_CAPITAL_SCALE);
 // One scale contract for parked hulls in flight, the station workshop and films.
 export function stationOccupantScale(id,hull) {
@@ -416,6 +421,7 @@ export class SpaceRenderer {
     wreckNodeMeshes = new Map();
     effects = [];
     hullFlashes = new HullFlashes();
+    blasts = new BlastPool();
     cockpit = new THREE.Group();
     cockpitWarning;
     hyperdriveFxState = 'none';
@@ -1898,9 +1904,10 @@ export class SpaceRenderer {
                 // fallback. The pilot never pays their first-use cost in the
                 // frame that reveals the new station.
                 this.flightWarmupTarget();
+                const lights=this.gateScenery?.system===systemId?this.gateScenery.lights:undefined;
                 const linked=await prepareRenderScene(this.renderer, model, this.camera, this.stationWarmupTarget, {
                     retryLink:true,
-                    lightingScene: this.gateScenery?.system===systemId?this.gateScenery.lights:this.scene,
+                    lightingScene: lights??this.scene,
                     timeoutMs: SHADER_WARMUP_TIMEOUT_MS, shouldCancel: () => stale() || this.contextLost,
                     fieldShadowLight: location.systemId === 'helios-verge' ? this.sunLight : undefined,
                     uploads: this.textureUploads,
@@ -1914,6 +1921,18 @@ export class SpaceRenderer {
                     this.stationModelLoads.delete(id);
                     (this.stationRetryAt??=new Map()).set(id,performance.now()+1000);
                     return;
+                }
+                // Compiling the shaders leaves vertex transfers and VAOs for
+                // the first draw. Warm the real buffers while the LOD is up.
+                if(this.renderer.render && !this.contextLost){
+                    const parts=[];
+                    model.traverse(o=>{
+                        if(o.isMesh && o.geometry?.attributes.position && o.material?.visible!==false)parts.push(o);
+                    });
+                    const stop=()=>stale() || this.contextLost;
+                    await this.uploadPreparedMeshes(parts,lights?{lights:lights.children,fog:lights.fog,
+                        environment:lights.environment,enabled:false,type:this.renderer.shadowMap.type,cast:false}:undefined,stop);
+                    if(stale()){detail?.dispose();this.disposeObject(model);return;}
                 }
                 const lod=root.stationLod;
                 if(lod){
@@ -4065,11 +4084,14 @@ export class SpaceRenderer {
         this.ensureGlbShipModel(variant);
     }
     syncShips(entities, alpha = 0, arrivalTime, dt = 0, weather, allowDistantPrefetch = false, flyby) {
+        this.textureUploads?.observe(dt);
+        if(this.wreckFactory)this.wreckFactory.budget=this.textureUploads;
         const revision = ++this.shipSyncRevision,exhaustTime=performance.now()*.001;
         let liveCount = 0;
         // Damage smoke advances only on presented frames, so a pause freezes it.
         const damageFx = dt > 0 && this.scene ? (this.shipDamageFx ??= new ShipDamageFx(this.scene, {phone:this.touchDevice || this.isIOS})) : undefined;
         damageFx?.begin(dt, this.camera, this.sunDirection);
+        if(damageFx)this.flightLighting?.local?.emit(damageFx);
         const syncShip = (entity) => {
             if (entity.hull <= 0 || entity.jumpPursuit) return;
             let mesh = this.shipMeshes.get(entity.id);
@@ -4205,7 +4227,8 @@ export class SpaceRenderer {
             mesh.visible = hullCoverage > .01;
             setCoverage(mesh, hullCoverage);
             const drive=engineOutput(data,entity,dt);
-            const day=this.flightLighting?.lightAt(mesh.position)??1;
+            const field=this.flightLighting;
+            const day=(field?.lightAt(mesh.position)??1)*(field?.local?.atHull(mesh,dt)??1);
             const fighter=NPC_FIGHTER_VARIANTS.has(variant) || variant==='blade' || Boolean(FIGHTER_PAINTS[variant]);
             if(fighter && this.flightLighting)
                 fighterLight(mesh,entity,this.camera.position,this.flightLighting,dt,!this.reducedHyperdriveMotion && !this.reducedDamageEffects);
@@ -4267,7 +4290,7 @@ export class SpaceRenderer {
                 stretchExhaust(mesh,this.camera,drive);
                 const aft=THREE.MathUtils.smoothstep(data.jetFacing,-.24,.78);
                 const portLight=1+clarity*(aft*.65-.23);
-                data.jetLength*=1+.34*clarity;
+                data.jetLength*=1+.34*clarity+.58*(data.turnThrust??0);
                 const variant = mesh.userData.variant;
                 const glow = ENGINE_GLOW_TUNING[variant];
                 const boost=entity.race?1.65:entity.hostile&&entity.targetId?ENGINE_FLARE_HOSTILE_BOOST:1;
@@ -4635,7 +4658,7 @@ export class SpaceRenderer {
         this.pooledProjectileCount = 0;
     }
     takeProjectileMesh(projectile) {
-        const key = `${projectile.kind}|${projectile.faction ?? ''}|${projectile.launcherId ?? ''}|${projectile.tint ?? ''}`;
+        const key=projectilePoolKey(projectile);
         const mesh = this.projectilePools?.get(key)?.pop();
         if (mesh) {
             this.pooledProjectileCount--;
@@ -4716,7 +4739,7 @@ export class SpaceRenderer {
                 mesh.userData.projectileFaction = projectile.faction;
                 mesh.userData.projectileLauncher = projectile.launcherId;
                 mesh.userData.projectileTint = projectile.tint;
-                mesh.userData.projectilePoolKey = `${projectile.kind}|${projectile.faction ?? ''}|${projectile.launcherId ?? ''}|${projectile.tint ?? ''}`;
+                mesh.userData.projectilePoolKey=projectilePoolKey(projectile);
                 this.projectileMeshes.set(projectile.slot, mesh);
             }
             const i = projectile.slot * 3;
@@ -5742,6 +5765,8 @@ export class SpaceRenderer {
         for (const layer of this.skyLayers) dressSkyLayer(layer, this.systemId, this.skyGeometries);
         this.applySystemStarProfile(this.systemId);
         this.flightLighting=new FlightLighting(this.systemId);
+        this.flightLighting.local=new LocalFlight(this.flightLighting,npcShipScaleForVariant);
+        this.camera.rockFlashes=this.hullFlashes.uniform;
         this.createEnvironmentMap(this.systemId);
         const blackHoleSystem=this.systemId==='acheron';
         if(!this.blackHole){this.blackHole=createBlackHole(sunPositionForSystem('acheron'),this.touchDevice);this.scene.add(this.blackHole);}
@@ -6095,6 +6120,8 @@ export class SpaceRenderer {
         this.arrivalGateId = arrivalGateId;
     }
     updateObserverCamera(center, zoom, dt = 0) {
+        const local=this.flightLighting?.local;
+        if(local){local.active=false;local.sunlight=1;local.clock=0;}
         const x = center?.isVector3 ? center.x : Number(center?.[0] ?? 0);
         const y = center?.isVector3 ? center.y : Number(center?.[1] ?? 0);
         const z = center?.isVector3 ? center.z : Number(center?.[2] ?? 0);
@@ -6216,10 +6243,11 @@ export class SpaceRenderer {
         burst.object.position.copy(point);
         this.scene.add(burst.object);
     }
-    spawnExplosion(position, hostile = true, scale = 1, velocity, { capital } = {}) {
-        const effect = createShipExplosion(position, scale, { velocity, capital });
+    spawnExplosion(position, hostile = true, scale = 1, velocity, options = {}) {
+        const effect = options.variant ? this.blasts.acquire(position,scale,{...options,velocity}) :
+            createShipExplosion(position,scale,{velocity,capital:options.capital});
         // Intercepted ordnance must not occupy the slots for ship losses.
-        if(scale>=1.3)this.hullFlashes.add(effect);
+        if(scale>=1.3 && !this.reducedDamageEffects)this.hullFlashes.add(effect);
         this.scene.add(effect.object);
         this.effects.push(effect);
         return effect;
@@ -6284,13 +6312,14 @@ export class SpaceRenderer {
             }
             mesh.name=body.id;mesh.position.copy(body.position);mesh.quaternion.copy(body.rotation);
             this.scene.add(mesh);
-            (this.coverVisuals??=new Map()).set(body,{mesh,fade:1,dispose:visual?.dispose??(()=>this.disposeObject(mesh))});
+            (this.coverVisuals??=new Map()).set(body,{mesh,fade:1,cool:visual?.cool,dispose:visual?.dispose??(()=>this.disposeObject(mesh))});
         }
         return effect?.object??fragments.object;
     }
     syncCover(alpha,dt){
         for(const [body,view] of this.coverVisuals){
             const mesh=view.mesh;
+            view.cool?.(body.age);
             mesh.position.lerpVectors(body.prevPosition,body.position,alpha);
             mesh.quaternion.slerpQuaternions(body.prevRotation,body.rotation,alpha);
             if(body.retired){
@@ -7111,11 +7140,14 @@ export class SpaceRenderer {
         // frame geometry and ordnance on their usual depth-tested path.
         const hideSky=this.gateCoversSky && this.skyRoot.visible;
         if(hideSky)this.skyRoot.visible=false;
+        const blocker=this.cockpitBlocker;
+        if(blocker)blocker.visible=!!this.coverFlight && !(this.warpLens?.uniforms.warp.value.x>0);
         try {
             if (!this.turretMeshes?.size) return this.renderer.render(this.scene, this.camera);
             this.turretBatches ??= new TurretBatches();
             this.turretBatches.draw(this.renderer, this.scene, this.camera, this.turretMeshes, this.viewFrustum);
         } finally {
+            if(blocker)blocker.visible=false;
             if(hideSky)this.skyRoot.visible=true;
         }
     }
@@ -7220,7 +7252,7 @@ export class SpaceRenderer {
                 const mesh=this.createProjectileMesh({kind, faction:'player', launcherId}, kind === 'pdc');
                 root.add(mesh);
                 if (kind==='missile') {
-                    mesh.userData.projectilePoolKey='missile|player|'+launcherId+'|';
+                    mesh.userData.projectilePoolKey='missile|'+launcherId;
                     (this.warmMissiles??=[]).push(mesh);
                 }
             }
@@ -7237,8 +7269,13 @@ export class SpaceRenderer {
         for (const effect of this.effects.splice(first)) root.add(effect.object);
         this.flareMesh??=createFlareFx();
         root.add(this.flareMesh);
-        root.add(createShipExplosion([0,0,0],1,{variant:'breach'}).object,
-            createShipExplosion([0,0,0],6,{variant:'breakup',capital:.75}).object);
+        if(this.cockpitDesign)root.add(new THREE.Mesh(new THREE.PlaneGeometry(1,1),cockpitDepthMaterial()));
+        this.warmBlasts=['breach','breakup','fireball','chain'].map(variant=>{
+            const capital=variant==='chain'?.5:0;
+            const burst=this.blasts.acquire([0,0,0],capital?1.5*npcShipScaleForVariant('ironjaw'):NPC_FIGHTER_SCALE,{variant,capital});
+            root.add(burst.object);
+            return burst;
+        });
         this.prepareFlakBursts();
         const actor = {id:'combat-warmup',position:[0,0,0],rotation:[0,0,0,1],hull:1,shield:1};
         this.flashShield(actor,[1,1,1],.25,false,[0,0,1],[0,0,10]);
@@ -7606,10 +7643,13 @@ export class SpaceRenderer {
         // can demand a still-linking program belonging to a different arrival.
         const lights = lighting?.lights ?? [];
         if (!lighting?.lights) this.scene.traverseVisible(object => { if (object.isLight) lights.push(object); });
-        for (let start = 0; start < hulls.length; start += 16) {
+        for (let start = 0; start < hulls.length;) {
             if (start) await yieldStartup();
             if (shouldCancel()) return;
-            const meshes = hulls.slice(start, start + 16);
+            const pressure=this.textureUploads?.pressure??0;
+            const count=pressure>.6?4:pressure>.24?8:16;
+            const meshes = hulls.slice(start, start + count);
+            start+=count;
             this.uploadTrafficBufferSlice(meshes, lights, lighting);
         }
     }
@@ -7789,6 +7829,7 @@ export class SpaceRenderer {
         // per task and fence each upload so the driver queue cannot accumulate.
         for (const section of template.sections) for (const {geometry} of section.parts) {
             await yieldStartup();
+            if(this.textureUploads?.pressure>.38)await new Promise(resolve=>requestAnimationFrame(resolve));
             if (stopped() || !factory.geometries.has(geometry)) return;
             try {
                 mesh.geometry=geometry;
@@ -7838,11 +7879,33 @@ export class SpaceRenderer {
         return batch.ready;
     }
     poolPreparedMissiles() {
+        for(const burst of this.warmBlasts??[])burst.dispose();
+        if(this.cockpitDesign)root.add(new THREE.Mesh(new THREE.PlaneGeometry(1,1),cockpitDepthMaterial()));
+        this.warmBlasts=undefined;
         for(const mesh of this.warmMissiles??[]){
             mesh.removeFromParent();
             this.retireProjectileMesh(mesh);
         }
+        if(this.warmMissiles)void this.stockSalvo().catch(error=>{
+            if(!this.disposed)console.warn('Ordnance warmup interrupted',error);
+        });
         this.warmMissiles=undefined;
+    }
+    async stockSalvo(){
+        // Compile one of each in the loading pass. Spread additional launch
+        // meshes across idle slices, ready for a full swarm or a Barrage.
+        const generation=this.contextGeneration;
+        for(const [launcherId,count] of [['swarm',4],['flak',6],['seeker',2]]){
+            const key='missile|'+launcherId;
+            for(let i=1;i<count;i++){
+                await yieldStartup();
+                if(this.disposed || this.contextLost || generation!==this.contextGeneration)return;
+                if((this.projectilePools?.get(key)?.length??0)>=count || this.pooledProjectileCount>=96)break;
+                const mesh=this.createProjectileMesh({kind:'missile',launcherId});
+                mesh.userData.projectilePoolKey=key;
+                this.retireProjectileMesh(mesh);
+            }
+        }
     }
     finishArenaFrame() {
         return waitForRenderWork(this.renderer,{timeoutMs:350,shouldCancel:()=>this.disposed||this.contextLost||globalThis.document?.hidden});
@@ -8237,7 +8300,8 @@ export class SpaceRenderer {
             for (const [root, value] of wrecks) root.visible = value;
         }
     }
-    render() {
+    render(flightSession) {
+        this.coverFlight=flightSession && this.interior?.canCover?.(flightSession);
         this.startTrafficLinks?.();
         this.updateCombatLootNodes();
         if (this.contextLost)
@@ -8615,6 +8679,7 @@ export class SpaceRenderer {
         if (this.disposed) return;
         this.interior?.dispose();
         this.disposed = true;
+        this.blasts?.dispose();
         this.textureUploads?.clear();
         this.startTrafficLinks?.();
         // Hide and detach immediately, but do not invalidate materials that

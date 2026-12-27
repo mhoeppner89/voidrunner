@@ -63,17 +63,40 @@ reflectedLight.directDiffuse *= rockRim;
 reflectedLight.directSpecular *= rockRim;`);
 }
 
+// Feed the two existing flight flashes to the rock vertices. Other cameras
+// (maps, arena cards and sky captures) see an unlit pair.
+const quiet=[new THREE.Vector4(0,0,0,0),new THREE.Vector4(0,0,0,0)];
+function bindRockFlash(shader,lights){
+    shader.uniforms.rockLights=lights;
+    shader.vertexShader=`uniform vec4 rockLights[2];
+varying float rockBounce;
+float rockBurst(vec4 light, vec3 point, vec3 n){
+    if(light.w<=0.)return 0.;
+    vec3 toSource=light.xyz-point;
+    float d=length(toSource);
+    return light.w*(1.-smoothstep(8.,128.,d))*smoothstep(-.18,.66,dot(n,toSource)/max(.01,d));
+}
+`+shader.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
+rockBounce=rockBurst(rockLights[0],mvPosition.xyz,transformedNormal)+rockBurst(rockLights[1],mvPosition.xyz,transformedNormal);`);
+    shader.fragmentShader='varying float rockBounce;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+outgoingLight+=diffuseColor.rgb*vec3(2.4,.86,.21)*rockBounce;
+#include <opaque_fragment>`);
+}
+
 // Shardbelt uses vertex paint. The other belts supply their own instance
 // tints, so their mineral colours are applied exactly once. Both use the
 // same two resident maps, even after visiting several different systems.
 export function createRockMaterial({color=0xffffff, metalness=.025, vertexColors=false, fog=true, ore}={}) {
     const material=new THREE.MeshStandardMaterial({color, vertexColors, roughness:1, metalness, fog});
     const surface=rockSurfaceMaps();
+    const lights={value:quiet};
+    material.onBeforeRender=(_renderer,_scene,camera)=>{lights.value=camera.rockFlashes?.value??quiet;};
     material.rockDetailMap=surface.detail;
     material.rockStrataMap=surface.strata;
     material.onBeforeCompile=shader=>{
         applyAsteroidLightResponse(shader);
         applyRockSurface(shader,surface);
+        bindRockFlash(shader,lights);
         // Reuse the two sampled mineral masks. Broken veins glow through
         // oxidised iron, with copper catching the backlight on Redwake.
         if(ore) {

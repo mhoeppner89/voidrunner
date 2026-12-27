@@ -1,3 +1,10 @@
+## 0.8.2vh — Flight lighting and wreckage
+
+- Rocks, wrecks and capital ships cast shadows across the cockpit and nearby hulls. Hangar lights spill into the cockpit on approach.
+- The final hit shapes how a ship breaks apart. A failed engine can send wreckage spinning, a reactor breach flashes blue-white and explosions travel along a capital ship’s hull.
+- Fast passes stir up dust and rattle the airframe. Look for mineral seams and craters in the Shardbelt and exposed conduits along the Mourning Line.
+- Phones spread graphics uploads across frames. The renderer reuses explosions and skips drawing scenery hidden behind the 3D cockpit.
+
 ## 0.8.2vg — Fleet overhaul
 
 - Balor, Loki, Victoria, Freya, Odin, Thor, Tyr and Artemis have new hulls, cockpits and weapon fittings. Their shipyard previews and paint patterns follow the new shapes.

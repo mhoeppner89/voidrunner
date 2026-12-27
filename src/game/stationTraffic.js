@@ -127,6 +127,22 @@ export function stationPlayerBerths(id, height = 2) {
         label: `PAD ${String(padIndex + 1).padStart(2, '0')}`,
     }));
 }
+// Exterior pads have no atmospheric curtain. For fitted hangars use the
+// authored bay lip, not the approach gate hundreds of kilometres outside.
+export function hangarApertures(id){
+    const bays=templateFor(id)?.bays,spec=stationDockSpec(id);
+    if(!bays && (!spec || ['haven','cinder','torchwell'].includes(stationModelId(LOCATIONS[id]))))return [];
+    const radius=stationVisualSurfaceRadius(id),scale=radius/(bays?100:spec.radius);
+    return stationPlayerBerths(id).map((b,i)=>{
+        const lane=(spec?.playerPads??spec?.lanes)?.[i];
+        const from=new THREE.Vector3().fromArray(b.throat??b.pad);
+        const axis=new THREE.Vector3().fromArray(b.gate).sub(from).normalize();
+        const width=b.width??(spec.sharedEntry?.width??lane[3])*scale;
+        const lip=bays?bays[0].depth*.57*scale:b.throat?(spec.sharedEntry.innerY-spec.sharedEntry.frontY)*scale:lane[4]*.7*scale;
+        return {center:from.addScaledVector(axis,lip),axis,span:Math.max(14,width*.66)};
+    });
+}
+
 // Arrivals hold above the gate while departing traffic clears it horizontally.
 const HOLDING_HEIGHT = 160;
 const DEPARTURE_CLEARANCE = 170;

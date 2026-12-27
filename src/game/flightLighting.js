@@ -55,7 +55,7 @@ export class FlightLighting {
     // Only the primary's scattered glare changes. Never tint the sky, the
     // bright side of the planet, or its secondary star with the pilot's shade.
     updateView(view){
-        this.daylight=this.lightAt(view.camera.position);
+        this.daylight=this.lightAt(view.camera.position)*(this.local?.sunlight??1);
         for(const halo of view.starCoronas)
             halo.material.opacity=halo.userData.clearOpacity*(.04+.96*this.daylight);
     }
@@ -72,6 +72,7 @@ export class FlightLighting {
             const strength=(1-smoothstep(d/r,port?.6:1,port?3.4:4.3))*phase;
             reflect(bounce,m,dx/d,dy/d,dz/d,strength,site.accent);
         }
+        this.local?.shieldWash(eye,bounce);
         for(const mesh of view.shipMeshes.values()){
             const ship=mesh.presentationActor;
             if(!ship || !mesh.visible || (!ship.capitalClass && ship.role!=='trader' && ship.variant!=='atlas-freighter') ||
@@ -91,7 +92,7 @@ export class FlightLighting {
             const level=Math.round(12*v.w*(1-smoothstep(range,28,220)));
             if(level<=blast.level)continue;
             blast.level=level;blast.x=Math.round(v.x/range*8);blast.y=Math.round(v.y/range*8);
-            blast.color='#ff9c40';
+            blast.color=view.hullFlashes.sources?.[view.hullFlashes.uniform.value.indexOf(v)]?.variant==='breach'?'#86cbff':'#ff9c40';
         }
         return this;
     }

@@ -14,7 +14,7 @@ export const DRIVE_CRIPPLE_WEAR = .18; // weaponFlight.js wearFighterDrive
 export const DAMAGE_STAGE_LIMITS = Object.freeze([.65, .4, .2]);
 export const DAMAGE_POOL = Object.freeze({desktop:1024, phone:384});
 export const DAMAGE_EMIT_RANGE = 1800;
-export const KIND = Object.freeze({light:0, dark:1, fire:2, spark:3, puff:4, arc:5, coldGas:6});
+export const KIND = Object.freeze({light:0, dark:1, fire:2, spark:3, puff:4, arc:5, coldGas:6, dust:7});
 const SITES = 3;
 const gunNormal = new THREE.Vector3(0, .3, -1).normalize();
 
@@ -129,6 +129,11 @@ void main(){
     float r=length(vUv);
     if(r>1.)discard;
     vec3 rgb;float alpha;vec3 glow=vec3(0.);
+    if(vKind>6.5){
+        float dust=(1.-smoothstep(.0,.95,r))*smoothstep(.0,.09,vT)*(1.-smoothstep(.21,1.,vT));
+        gl_FragColor=vec4(mix(vec3(.24,.18,.12),vec3(.94,.82,.59),vSeed)*dust*.43,dust*.34);
+        return;
+    }
     if(vKind>2.5&&vKind<3.5||vKind>4.5&&vKind<5.5){
         float shape=(1.-abs(vUv.y))*(1.-vUv.x*vUv.x);
         vec3 hot=vKind>4.5?mix(vec3(.45,.75,1.),vec3(.95,1.,1.),shape):mix(vec3(1.,.42,.1),vec3(1.,.93,.7),shape);
@@ -245,6 +250,10 @@ export class ShipDamageFx {
         this.frustum.setFromProjectionMatrix(this.matrix);
         if (this.sunDirection) this.lightDir.value.copy(this.sunDirection).transformDirection(camera.matrixWorldInverse);
         this.viewReady = true;
+    }
+    emitDust(position, velocity, offset, scale, light) {
+        this.emit(KIND.dust,position,velocity,offset,scale*.32);
+        if(light>.54 && this.random()<.22)this.emit(KIND.spark,position,velocity,offset,.72);
     }
     emit(kind, position, velocity, birthOffset = 0, scale = 1) {
         const i = this.head, t = this.time.value - birthOffset;
@@ -407,9 +416,12 @@ export class ShipDamageFx {
                 this.burst(mesh, KIND.arc, 5 + Math.floor(this.random() * 4), site.position, site.normal, velocity, 16);
             }
         }
-        const nozzle = (wear > 0 || blowout) && this.nozzle(mesh);
+        const vent = !entity.capitalClass && !entity.dark && !entity.derelict && fraction<.65 &&
+            Math.sin(this.time.value*3.1+mesh.id)>.76;
+        const nozzle = (wear > 0 || blowout || vent) && this.nozzle(mesh);
         if (nozzle) {
             const back = this.back;
+            if (vent) this.stream(mesh,data,15,(this.phone?7:13)*thin,KIND.coldGas,nozzle,back,velocity,4,grow*.72);
             if (rates.puff) this.stream(mesh, data, 12, rates.puff * thin, KIND.puff, nozzle, back, velocity, 1.3, grow * (.7 + .5 * wear));
             if (rates.nozzleSpark) this.stream(mesh, data, 13, rates.nozzleSpark, KIND.spark, nozzle, back, velocity, 26, 1);
             if (blowout) {

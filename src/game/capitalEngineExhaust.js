@@ -73,6 +73,12 @@ export function engineOutput(state,ship,dt){
  state.engineInterval=(state.engineInterval??0)+dt;
  if(state.engineInterval>=.05){
   state.engineChange=(speed-state.engineSpeed)/(state.engineInterval*cruise);
+  if(v){
+   const dv2=(v[0]-(state.engineX??v[0]))**2+(v[1]-(state.engineY??v[1]))**2+(v[2]-(state.engineZ??v[2]))**2;
+   // A change of heading can demand full thrust even at constant speed.
+   state.turnLoad=Math.min(1,Math.sqrt(Math.max(0,dv2-(speed-state.engineSpeed)**2))/(cruise*state.engineInterval));
+   state.engineX=v[0];state.engineY=v[1];state.engineZ=v[2];
+  }
   state.engineSpeed=speed;
   state.engineInterval=0;
  }
@@ -83,7 +89,9 @@ export function engineOutput(state,ship,dt){
      change>.08?.74:.18+.26*Math.min(1,speed/cruise);
  const prior=state.enginePower;
  const gain=1-Math.exp(-Math.max(0,dt)*(heavy?3.5:12));
- return state.enginePower=off||prior===undefined?target:prior+(target-prior)*gain;
+ state.turnThrust=off||heavy?0:(state.turnThrust??0)+((state.turnLoad??0)-(state.turnThrust??0))*gain;
+ const power=Math.min(1,target+.26*state.turnThrust);
+ return state.enginePower=off||prior===undefined?power:prior+(power-prior)*gain;
 }
 
 export function updateCapitalEngineExhaust(root,ship,time=0,coverage=1,drive){

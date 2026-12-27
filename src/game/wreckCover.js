@@ -96,7 +96,7 @@ function retire(session,index){
     session.coverSections.splice(index,1);
     session.coverGridDirty=true;
 }
-export function spawnCover(session,ship,variant,scale){
+export function spawnCover(session,ship,variant,scale,pattern){
     if(!SHIP_COLLIDERS[variant])return [];
     const shapes=sectionProfiles(variant,ship.collisionVariant??variant,scale,session.sectionJobs);
     const limit=PER_SHIP;
@@ -121,6 +121,12 @@ export function spawnCover(session,ship,variant,scale){
             angularVelocity:new T.Vector3(),blast,spin,hold:.16+.5*settle,ramp:1.4*settle,age:0,
             radius:shape.radius,losRadius:shape.radius,collisionRadius:shape.radius,maxReach:shape.radius,
             box:{hx:shape.half[0],hy:shape.half[1],hz:shape.half[2]},contacts:new Map()};
+        // A drive rupture rolls the still-connected fighter for the brief
+        // hold before separation. The physical sections carry that same spin.
+        if(pattern==='breakup' && !ship.capitalClass){
+            body.angularVelocity.set(.18,.44,1.9).applyQuaternion(q).multiplyScalar(heft);
+            body.velocity.add(axis.copy(shape.origin).applyQuaternion(q).cross(body.angularVelocity).negate());
+        }
         syncBox(body);active.push(body);added.push(body);
     }
     if(added.length)session.coverGridDirty=true;

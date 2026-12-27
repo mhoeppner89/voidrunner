@@ -29,14 +29,27 @@ export class HullFlashes {
             const burst=this.sources[i];
             if(!burst)continue;
             const point=this.uniform.value[i];
-            const age=(burst.maxLife-burst.life)/burst.blastPace;
+            // The strongest recent magazine is the new light source. Move the
+            // existing light slot along the wreck instead of spawning lights.
+            let elapsed=burst.maxLife-burst.life,source;
+            if(burst.variant==='chain' && burst.centres){
+                for(let j=burst.centres.length-1;j>0;j--){
+                    const c=burst.centres[j];
+                    if(c[3]<=elapsed){source=c;elapsed-=c[3];break;}
+                }
+            }
+            const age=elapsed/(source?1:burst.blastPace);
             if(age>=1.35||burst.life<=0||!burst.object.parent){
                 point.w=0;
                 this.sources[i]=null;
                 continue;
             }
             const p=burst.object.position;
-            point.set(p.x,p.y,p.z,1).applyMatrix4(view);
+            if(source){
+                const flash=(this.offset??=new THREE.Vector3()).fromArray(source).multiply(burst.object.scale)
+                    .applyQuaternion(burst.object.quaternion).add(p);
+                point.set(flash.x,flash.y,flash.z,1).applyMatrix4(view);
+            }else point.set(p.x,p.y,p.z,1).applyMatrix4(view);
             point.w=1-THREE.MathUtils.smoothstep(age,.65,1.35);
         }
     }
