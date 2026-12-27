@@ -59,6 +59,12 @@ export const getCockpitDefinition=(id,{review=false}={})=>{
     return cockpit&&(review||cockpit.status==='approved')?cockpit:undefined;
 };
 export const hasPaintedCockpit=id=>Boolean(getCockpitDefinition(id));
+// The UI warms assets before the renderer exists. Both use the fleet deck
+// on normal launches. ?cockpit=paint keeps the original artwork accessible.
+export function cockpitDesignFor(shipId='wayfarer', design=new URLSearchParams(globalThis.location?.search).get('cockpit')){
+    if(!design||design==='3d'||design==='opus')return 'opus';
+    if(shipId==='wayfarer'&&(design==='astra'||design==='carbon'))return design;
+}
 export const paintedCockpitAssets=id=>{
     const c=getCockpitDefinition(id);
     return c?[c.shell,c.hand,c.stickBase.path,...(c.forwardHull?[c.forwardHull]:[])]:[];

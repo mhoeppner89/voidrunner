@@ -70,11 +70,12 @@ function createCockpitElement(tagName) {
     };
 }
 
-function mockCockpitBrowser(t) {
-    const names = ['document', 'requestAnimationFrame', 'cancelAnimationFrame'];
+function mockCockpitBrowser(t, search = '') {
+    const names = ['location', 'document', 'requestAnimationFrame', 'cancelAnimationFrame'];
     const previous = names.map(name => Object.getOwnPropertyDescriptor(globalThis, name));
     const frames = new Map();
     let nextFrame = 0;
+    globalThis.location = { search };
     globalThis.document = { baseURI: 'https://voidrunner.test/', createElement: createCockpitElement };
     globalThis.requestAnimationFrame = callback => { frames.set(++nextFrame, callback); return nextFrame; };
     globalThis.cancelAnimationFrame = id => frames.delete(id);
@@ -207,10 +208,33 @@ test('fixed cockpit avoids per-frame inherited motion style updates while other 
     SpaceRenderer.prototype.setShellStyle.call(renderer,'--cockpit-roll','1deg');assert.equal(writes.length,2);
 });
 
-test('cockpit images are preloaded on ship changes, not every HUD update', t => {
+test('default flight activates each 3D cockpit once and defers the painted assets', async t => {
+    const {SHIPS} = await import('../../src/game/data.js');
+    const flushFrames = mockCockpitBrowser(t);
+    const {nodes} = cockpitNodeMocks(), ui = Object.create(GameUI.prototype);
+    ui.root = {dataset:{}};
+    ui.el = selector => nodes[selector];
+    ui.warmImageSlots = new Map();
+    const activated = [];
+    ui.cockpitArtwork = {activate(id,{deferPaint}) {
+        assert.equal(deferPaint,true,id);
+        activated.push(id);
+    }};
+    ui.preloadImageSet = (_slot,urls) => assert.deepEqual(urls,[]);
+    const hulls = Object.keys(SHIPS).filter(id => !SHIPS[id].npcOnly);
+    for (const shipId of hulls) {
+        ui.setCockpitShip(shipId);
+        ui.setCockpitShip(shipId);
+        await ui.preloadSessionAssets({player:{shipId}},{includeLocation:false});
+    }
+    assert.deepEqual(activated,hulls);
+    flushFrames();
+});
+
+test('painted fallback images are preloaded on ship changes, not every HUD update', t => {
     const ui = Object.create(GameUI.prototype);
     const { nodes, instruments } = cockpitNodeMocks();
-    const flushFrames = mockCockpitBrowser(t);
+    const flushFrames = mockCockpitBrowser(t,'?cockpit=paint');
     ui.root = { dataset: {} }; ui.el = (selector) => nodes[selector];
     let preloads = 0; ui.preloadImageSet = () => { preloads++; };
     ui.setCockpitShip('vanguard');
@@ -223,7 +247,7 @@ test('cockpit images are preloaded on ship changes, not every HUD update', t => 
     flushFrames();
 });
 
-test('every player hull selects and warms its approved full frame and shared pilot assets', async t => {
+test('the painted fallback warms the approved full frame and pilot assets for each hull', async t => {
     const {readFile}=await import('node:fs/promises');
     const {SHIPS}=await import('../../src/game/data.js');
     const {getCockpitDefinition,paintedCockpitAssets}=await import('../../src/game/cockpitDefinitions.js');
@@ -231,7 +255,7 @@ test('every player hull selects and warms its approved full frame and shared pil
     ui.root={dataset:{}};ui.el=selector=>nodes[selector];
     const kitCalls=[],preloaded=[];ui.cockpitArtwork={activate:id=>kitCalls.push(id),deactivate:()=>{throw Error('Player hull unexpectedly left the approved cockpit renderer');}};
     ui.preloadImageSet=(_set,urls)=>preloaded.push(...urls);
-    const flushFrames=mockCockpitBrowser(t),frames=new Set();
+    const flushFrames=mockCockpitBrowser(t,'?cockpit=paint'),frames=new Set();
     for(const id of Object.keys(SHIPS).filter(id=>!SHIPS[id].npcOnly)){
         const definition=getCockpitDefinition(id);assert.ok(definition,`${id} has an approved cockpit`);
         preloaded.length=0;ui.setCockpitShip(id);

@@ -1,6 +1,6 @@
 # Wild Wild Space
 
-A browser spaceflight game with career missions, equipment loot, Arena Run and spectator battles. The current release is **0.8.2ve**.
+A browser spaceflight game with career missions, equipment loot, Arena Run and spectator battles. The current release is **0.8.2vf**.
 
 Select **Check for updates** beside the version number on the main menu. When the download finishes, choose **Restart** to load the new build. Saved careers and settings stay on the device.
 
@@ -14,7 +14,7 @@ Flight, hangar views and menu portraits share the same stepped hull lighting. Ar
 
 At Helix, Azure and Rookhaven, check the bar for personal calls. Some callers leave things out until you ask. On the board, look for the story title in gold. A lead in flight can open another choice later. Visit the bar again to find out what happened.
 
-The twin-engine ship on the title screen is the **Iris TX-4S Ring Scout**. Buy it at Meridian Prime or Nacre Station for 210,000 cr. It shares Mercury’s cockpit and trades a gun and some armour for speed and cargo space.
+The twin-engine ship on the title screen is the **Iris TX-4S Ring Scout**. Buy it at Meridian Prime or Nacre Station for 210,000 cr. Its cockpit follows the octagonal canopy. Compared with Mercury, it trades a gun and some armour for speed and cargo space.
 
 In combat, cyan hits confirm shield damage and gold hits confirm hull damage. Watch the target monitor for the Barrage’s flak countdown and Heimdall’s lance countdown. A **BREAK** cue tells you when to turn. After an emergency tow, an Arena defeat or a multiplayer loss, check the last few seconds of damage and the suggested evasive manoeuvre.
 
@@ -40,7 +40,9 @@ Controller support covers flight, combat, cockpit menus, career dialogue and Are
 
 For designing a new default button layout, open `tools/playtest/controller-layout.html` on the local server. This standalone editor shows live button/stick feedback, learns assignments, highlights conflicts and exports `voidrunner-controller-layout.json`; it does not change the live game.
 
-The starter Wayfarer now uses the approved cockpit in live flight: the complete navy/ivory frame, original live monitor contents, and a navy/white left glove animated around a fixed, separately painted joystick-base sprite. Mobile controls retain the approved arrangement, larger invisible boost/launcher targets and a narrow throttle; touching the stick starts neutral. Desktop/controller flight retains the moving hand. The live glass underlaps the measured frame apertures, and readouts stay stationary while steering. Small monitor canvases retain their actual display aspect ratio; the hand repaints only its own small region. Mercury now uses its approved cockpit too, with code-fitted glass inside the original painted bezels and its anchored stick mounted fully on the left console. Loki now uses its approved angular interceptor cockpit in live flight, with measured display openings and the same separate hand, fixed base and controls. Balor now uses its approved charcoal/red raider cockpit in live flight, preserving its reviewed monitor fit, anchored hand and fixed base, and original controls. All seven tier-II cockpits are active: Mercury, Gaia, Morrigan, Argo, Tyr, Thor and Freya. Morrigan adds its approved separate exterior armor sprite at 13% forward / 18% outward, with cached target-marker and canopy-damage masking. All five tier-III cockpits are active too: Bellona, Artemis, Atlas Hauler, Victoria and Odin. Their distinct approved frames retain fixed monitor/control positions and the shared anchored hand/base. Bellona uses charcoal molded impact protection, with no leather upholstery. Review the game locally at `game.html?revision=0.8.2ps`. The authoring review uses the same renderer and definitions as live flight. Build it with `npm run review:cockpit` and open `/output/cockpit-layout/index.html?hull=talon` for Mercury’s generated artwork, or `?hull=wayfarer` for the approved starter. Phone/desktop presets have real viewport dimensions. Loki’s approved composition is available at `?hull=speedster`; Balor’s approved live composition is available at `?hull=scrapper`. Mercury’s approved artwork is active in live flight; see [cockpit review](tools/playtest/cockpit-layout/README.md) and [assets/prompts](assets/cockpits/README.md).
+All 16 flyable ships use 3D cockpits by default in Career, Arena and Multiplayer. The canopy and instrument housings follow each hull. Your paint scheme carries into the cockpit, the pilot’s hands move with the controls, and light from nearby stars and combat falls across the panels. Heavy damage can crack the canopy and send smoke up from the console.
+
+If the 3D cockpit cannot load, the game switches to the painted version. To select it yourself, open [the painted cockpit version](https://mhoeppner89.github.io/voidrunner/?cockpit=paint). Opening the normal game link restores 3D.
 
 Combat pilots choose brief breaks, rolling escapes, climbing turns, flanking approaches, drift passes and boosted reversals according to incoming fire, closure, formation and hull handling. Player and NPC equipment shares the same damage, energy, range and projectile specifications. Projectile guns reward landed hits more strongly: pulse +30%, gauss +65%, scatter +40%, ion +20% and direct plasma +43%. The beam retains its damage, cadence, energy, range and aim assistance. Projectile NPC dispersion is tuned by skill; there are no owner-specific damage penalties. Pilot accuracy and tracking distinguish NPC skill levels; there are no owner or Arena damage multipliers. Combat shield recovery preserves useful progress. Groups attacking a lone player stagger supporting firing passes, and crossing their aim makes them reacquire; missile defense stays active. Player flight controls and weapon cadence are unchanged.
 
@@ -386,6 +388,6 @@ Fitting equipment above the hull tier draws heavily on energy regeneration: each
 
 See [repository cleanup](docs/REPOSITORY_CLEANUP.md) for the latest audit and [test guide](tests/README.md) for current checks. The illustrated shader review is `npm run review:finish`; rejected palette and whole-screen grid prototypes have been retired.
 
-All seven tier-II cockpits (Mercury, Gaia, Morrigan, Argo, Tyr, Thor and Freya) are approved and active in live flight. Their original frames and reviewed layout use the shared navy/white hand and fixed joystick base. The sound overhaul is included. Compare the collection at `/output/cockpit-layout/tier-2.html` after `npm run review:cockpit`.
+To inspect the painted fallback artwork, run `npm run review:cockpit` and open `/output/cockpit-layout/index.html?hull=wayfarer`. The [cockpit review guide](tools/playtest/cockpit-layout/README.md) covers the phone and desktop layouts.
 
 Weapon sounds can be auditioned at `/tools/playtest/sound-review/weapons.html`: single shots, three-second firing patterns, cockpit/nearby/distant perspectives and exportable notes. Shared sound families are labelled; weapon stats and audio levels are unchanged. Enemy missile-lock acquisition now uses the monitor warning without a ringing tone; the incoming-missile alert remains.

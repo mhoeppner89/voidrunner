@@ -1523,6 +1523,8 @@ export class GameSession extends FieldCollision {
             this.audio?.prepareFlightAudio?.(this.arenaStage?.siteId ?? this.arena?.site ?? this.activeInstanceId);
             this.voice?.prepareRadio?.();
         }
+        const interior=!this.arena?.observer && this.renderer.cockpitDesign && this.ui.cockpitArtwork?.shipId
+            ? this.renderer.prepareInterior(this.ui.cockpitArtwork,this.save.player.shipPaints?.[this.ui.cockpitArtwork.shipId]) : undefined;
         const departures=this.departureTrafficHulls?.(LOCATIONS[this.save.player.dockedAt])??[];
         const forecast = departures.map(npcFlightVariant);
         if(!this.arena)for(const pilot of this.save.wing?.pilots??[]){
@@ -1573,6 +1575,7 @@ export class GameSession extends FieldCollision {
                 this.renderer.startTrafficLinks?.();
                 ready=await this.renderer.prepareArenaWave(this.preloadRunWaveModels(),this.arenaStage.siteId,false,true);
             }else ready=await this.renderer.prepareActiveScene?.({docked:Boolean(dock),departureStation:dock});
+            if(interior)await interior;
             const interrupted = ready === false || generation !== this.renderer.contextGeneration;
             const pendingHulls = dock && this.renderer.glbShipLoading && [...this.renderer.glbShipLoading.keys()]
                 .some(variant => !this.renderer.glbShipModels.has(variant));
@@ -16872,6 +16875,8 @@ export class GameSession extends FieldCollision {
         // The next session preloads the active hull, including baked liveries.
         // Start those same dependencies now so a bought ship can resume offline.
         this.renderer?.preloadGlbShips?.([playerShipVariant(shipId)]);
+        if(this.renderer?.cockpitDesign && this.ui.cockpitArtwork?.active)
+            void this.renderer.prepareInterior(this.ui.cockpitArtwork,this.save.player.shipPaints?.[shipId]);
         if (!quote.switching) this.initializeCommissionedShipState(this.playerStats());
         else normalizeLauncherMagazines(this.save.player);
         this.syncWeaponProjection();
@@ -17018,7 +17023,7 @@ export class GameSession extends FieldCollision {
         const custom=normalizePaintDesign(paint,player.shipId);
         if (!custom&&!FLEET_PAINTS[player.shipId]?.paints.some(p => p.id === paint)) return false;
         paint=custom??paint;
-        if (samePaint(player.shipPaints?.[player.shipId],paint)) return false;
+        if (samePaint(player.shipPaints?.[player.shipId],paint,player.shipId)) return false;
         const cost = repaintCost(player);
         if (player.credits < cost) return false;
         if (!player.shipPaints || typeof player.shipPaints !== 'object' || Array.isArray(player.shipPaints)) player.shipPaints = {};
@@ -17330,6 +17335,10 @@ export class GameSession extends FieldCollision {
         this.renderDroneFleet??={unitsById:{}};this.renderDroneFleet.unitsById=droneUnits(this);
         this.renderer.syncDrones?.(this.renderDroneFleet, this.miningDroneContext, alpha, this.save.player, dt);
         this.renderer.render();
+        const view=this.renderer;
+        if(view.cockpitDesign && this.ui.cockpitArtwork?.shipId && view.interiorHull!==this.ui.cockpitArtwork.shipId)
+            void view.prepareInterior(this.ui.cockpitArtwork,this.save.player.shipPaints?.[this.ui.cockpitArtwork.shipId]);
+        view.interior?.draw(this,dt);
         this.renderFrameCount = (this.renderFrameCount ?? 0) + 1;
         if(this.combatSightBlocked())this.hitTickUntil=0;
         this.ui.updateSight?.(this.leadSolution(),this.save.world.time < this.hitTickUntil ? this.hitTick : undefined, this.hitStyle);

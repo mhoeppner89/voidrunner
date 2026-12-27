@@ -102,12 +102,12 @@ async function choosePaint(page, palette, pattern, expected) {
 async function flight(page, shipId, opponent) {
     await page.waitForFunction(([ship, opponent]) => {
         const runtime = window.__VOID_PRIVATEER__?.getRuntime();
-        const frame = document.querySelector('.painted-cockpit-frame');
+        const deck = runtime?.ui.cockpitArtwork?.interior;
         return runtime?.arena?.multiplayer && runtime.save.player.shipId === ship && runtime.save.player.hull > 0 &&
             runtime.arena.multiplayer.me?.deployTicks === 0 &&
             runtime.ships.some(s => s.matchPilot && s.name === opponent) &&
             document.querySelector('#game-shell')?.dataset.cockpitPaint === ship &&
-            frame?.complete && frame.naturalWidth > 0 &&
+            deck?.id === 'opus' && deck.hull === ship && !!deck.mask &&
             !document.querySelector('#hud')?.classList.contains('is-hidden') &&
             document.querySelector('#hyperdrive-card')?.disabled === !runtime.arena.multiplayer.me.team &&
             /\d+:\d{2}/.test(document.querySelector('#screen-event-ticker .ticker-line')?.title);

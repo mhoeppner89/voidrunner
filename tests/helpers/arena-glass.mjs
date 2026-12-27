@@ -1,26 +1,35 @@
-// Compare the live DOM with the apertures measured on the hull painting.
-// This runs in the browser. Reading the boxes must never trigger a kit update.
+// Check the projected edges of the model's three display openings. Reading
+// these values must never trigger a cockpit layout update.
 export function assertArenaGlass() {
     const session = __VOID_PRIVATEER__.getRuntime();
-    const kit = session.ui.cockpitArtwork;
-    if (!kit.layout || kit.shipId !== session.save.player.shipId) throw Error('Cockpit layout missing for ' + session.save.player.shipId);
-    const frame = kit.frame.getBoundingClientRect(), hull = kit.definition;
-    const sx = frame.width / hull.width, sy = frame.height / hull.height;
-    const bleed = Math.max(1.5, (hull.glassUnderlap ?? 3) * Math.max(sx, sy));
-    for (const id of ['own', 'target']) {
-        const aperture = hull.monitors[id];
+    const kit = session.ui.cockpitArtwork, deck = kit.interior;
+    if (!kit.layout || kit.shipId !== session.save.player.shipId || deck?.id !== 'opus' || deck.hull !== kit.shipId)
+        throw Error('3D cockpit missing for ' + session.save.player.shipId);
+    const hud = document.querySelector('#hud'), frame = hud.getBoundingClientRect();
+    const width = hud.clientWidth, height = hud.clientHeight;
+    const sx = width / 1851, sy = height / 850, bleed = Math.max(1.5, 3 * Math.max(sx, sy));
+    const {screens} = deck.current.userData.layoutHardware(width, height);
+    const glass = {own:[416,625,734,809], radar:[800,627,1070,809], target:[1135,625,1439,809]};
+    for (const [id, [x0,y0,x1,y1]] of Object.entries(glass)) {
         const screen = document.querySelector('.cockpit-screen-' + id);
         const box = screen.getBoundingClientRect(), style = getComputedStyle(screen);
-        const left = frame.left + aperture.x * sx, top = frame.top + aperture.y * sy;
-        const right = left + aperture.width * sx, bottom = top + aperture.height * sy;
-        // The backing underlaps the bezel. Its content starts inside the glass.
-        const underlap = [left - box.left, top - box.top, box.right - right, box.bottom - bottom];
-        if (underlap.some(v => Math.abs(v - bleed) > 1) || style.overflow !== 'hidden'
-            || box.left + parseFloat(style.paddingLeft) < left - 1 || box.right - parseFloat(style.paddingRight) > right + 1
-            || box.top + parseFloat(style.paddingTop) < top - 1 || box.bottom - parseFloat(style.paddingBottom) > bottom + 1) {
-            throw Error(`${kit.shipId} ${id} glass misplaced at level ${session.save.arenaRun.wave + 1}: ${underlap}`);
+        const plane = new DOMMatrix(screens[id]);
+        const cx = (x0 + x1) * sx / 2, cy = (y0 + y1) * sy / 2;
+        const xs = [], ys = [];
+        for (const x of [x0 * sx - bleed, x1 * sx + bleed]) {
+            for (const y of [y0 * sy - bleed, y1 * sy + bleed]) {
+                const p = plane.transformPoint({x:x-cx, y:y-cy});
+                xs.push(frame.left + (cx + p.x / p.w) * frame.width / width);
+                ys.push(frame.top + (cy + p.y / p.w) * frame.height / height);
+            }
         }
-        if (Number(getComputedStyle(kit.frame).zIndex) <= Number(style.zIndex)) throw Error('Bezel must cover the glass underlap');
+        const drift = [box.left - Math.min(...xs), box.top - Math.min(...ys),
+            box.right - Math.max(...xs), box.bottom - Math.max(...ys)];
+        const padding = [style.paddingLeft, style.paddingTop, style.paddingRight, style.paddingBottom];
+        if (drift.some(v => !Number.isFinite(v) || Math.abs(v) > 1) || style.overflow !== 'hidden'
+            || padding.some(value => parseFloat(value) < bleed - 1)) {
+            throw Error(`${kit.shipId} ${id} glass misplaced at level ${session.save.arenaRun.wave + 1}: ${drift}, padding ${padding}`);
+        }
     }
     return kit.shipId;
 }
@@ -52,7 +61,7 @@ export async function checkArenaTransitions(page) {
         await page.evaluate(async () => {
             const s = __VOID_PRIVATEER__.getRuntime();
             await s.arenaWavePreparation;
-            await s.ui.cockpitArtwork.ready;
+            await s.renderer.interiorLoading;
             await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
         });
         const id = await page.evaluate(assertArenaGlass);

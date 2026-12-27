@@ -2,7 +2,7 @@ import {FLEET_EQUIPMENT,equipmentHullId,droneDock} from './fleetEquipmentData.js
 import {applyFleetPaint,paintFighterAtlas} from './fleetPaint.js';
 import {FIGHTER_PAINTS,fleetPaintPath,resolveFleetPaint} from './fleetPaintCatalog.js';
 import {warmCustomPaint} from './customShipPaint.js';
-import {normalizePaintDesign} from './paintDesign.js';
+import {pilotPaintDesign} from './paintDesign.js';
 import {SHIP_MOUNT_ANCHORS} from './shipMounts.js';
 import * as THREE from 'three';
 import {t} from './i18n.js';
@@ -256,9 +256,10 @@ export class ShipPreview {
     async setPaint(paint){
         this.options.paint=paint;
         const own=++this.paintGeneration;
-        if(normalizePaintDesign(paint,equipmentHullId(this.variant)))await warmCustomPaint(equipmentHullId(this.variant));
+        const hull=equipmentHullId(this.variant);
+        if(pilotPaintDesign(paint,hull))await warmCustomPaint(hull);
         if(this.disposed||own!==this.paintGeneration||!this.model?.paintSources)return;
-        applyFleetPaint(this.model,equipmentHullId(this.variant),{id:'player',faction:'player',livery:paint});
+        applyFleetPaint(this.model,hull,{id:'player',faction:'player',livery:paint});
         this.model.traverse(n=>{if(n.isMesh)for(const m of Array.isArray(n.material)?n.material:[n.material])finishHull(m);});
         this.dirty=true;
     }
@@ -328,7 +329,7 @@ export const loadPreviewGlb = async (variant,options={},renderer) => {
  const entity={id:'player',faction:'player',livery:options.paint??'original'};
  const paint=resolveFleetPaint(hullId,entity);
  try {
-  if(paint==='custom'||options.paintPreview)await warmCustomPaint(hullId);
+  if(options.paintPreview||pilotPaintDesign(entity.livery,hullId))await warmCustomPaint(hullId);
   const alternate=FIGHTER_PAINTS[hullId]?null:fleetPaintPath(hullId,paint);
   const model=await loadGlb(alternate??config.path??`assets/models/ships/${config.file}`,undefined,{renderer});
   if(FIGHTER_PAINTS[hullId]){

@@ -10,14 +10,15 @@ const title = 'src/main.js', language = 'src/game/i18n.js';
 const host = 'src/game/multiplayer/matchHostWorker.js';
 const updates = 'src/game/gameUpdates.js';
 const imageWorker = 'src/game/modelImageWorker.js';
+const gloveWorker = 'src/game/cockpits/hestiaGloveWorker.js';
 // Preserve stable URLs used by the native bridge and release smoke checks.
 // These are re-exports, so a probe always sees the actual running instances.
 const publicModules = ['multiplayer/nativeLink','multiplayer/peerLink','data','shipLanding','shipCollision','weapons',
     'stationTraffic','arenaRun','outfitting','shipPool','siegeLance','capitalCombat','cockpitDefinitions',
-    'soundBank','soundEvents','shipVoices'];
+    'soundBank','soundEvents','shipVoices','paintDesign'];
 export async function bundleRuntime(root) {
     const src = join(root,'src'), outdir = join(src,'game');
-    const entries = [title,language,host,...publicModules.map(name => 'src/game/'+name+'.js')];
+    const entries = [title,language,host,gloveWorker,...publicModules.map(name => 'src/game/'+name+'.js')];
     const {metafile,outputFiles} = await build({
         absWorkingDir:root, entryPoints:entries, outdir, write:false, metafile:true,
         format:'esm', target:'es2022', charset:'utf8', bundle:true, splitting:true,
@@ -59,7 +60,7 @@ export async function bundleRuntime(root) {
     for(const entry of entries){
         const file=join(root,entry),path=slash(relative(dirname(file),join(root,entryFor.get(entry))));
         await mkdir(dirname(file),{recursive:true});
-        await writeFile(file,(entry===title||entry===host?'import ':'export * from ')+JSON.stringify('./'+path)+';\n');
+        await writeFile(file,(entry===title||entry===host||entry===gloveWorker?'import ':'export * from ')+JSON.stringify('./'+path)+';\n');
     }
     const shell=new Set([title,language,updates,host,imageWorker]);
     function include(file){

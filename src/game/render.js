@@ -24,8 +24,8 @@ import {POD_BURN} from './pickupLaunch.js';
 import {CargoProps,CargoInstances,SALVAGE_MODELS,mineralVein,oreModel} from './cargoProps.js';
 import {poseLoot,pickupContainer,createLootVisualResources,createLootVisual,setLootVisualRarity,disposeLootVisualResources,pulseLootHalos,tumbleObject} from './lootVisuals.js';
 import {FLEET_EQUIPMENT,equipmentHullId,droneDock} from './fleetEquipmentData.js';
-import {applyCustomShipPaint,hasCustomPaintSurface} from './customShipPaint.js';
-import {editablePaint} from './paintDesign.js';
+import {applyCustomShipPaint,hasCustomPaintSurface,warmCustomPaint} from './customShipPaint.js';
+import {editablePaint,pilotPaintDesign} from './paintDesign.js';
 import {applyAuthoredAlliancePalette} from './shipLivery.js';
 import {applyFleetPaint,lampFloor,paintFighterAtlas} from './fleetPaint.js';
 import {applyIndependentPaint} from './independentPaints.js';
@@ -45,6 +45,7 @@ import {ShipWreckFactory,prepareFighterWreckSurfaces,wreckHullMaterial,wreckInte
 import { FrameTextureUploads, SHADER_WARMUP_TIMEOUT_MS, isAppleTouchDevice, skipHiddenWorldMatrices, markAttributeSpan, configureShaderDiagnostics, prepareSceneTextures, drawWarmupBuffers, finishSubmittedPrograms, compileScenePrograms, prepareLinkedPrograms, prepareRenderScene, freezeStaticTransforms, waitForRenderWork } from './renderWork.js';
 import { DRONE_PORTS } from './droneFlight.js';
 import {cockpitDamageStage} from './cockpitDamage.js';
+import {cockpitDesignFor} from './cockpitDefinitions.js';
 import {createGraveyardPlating,prepareGraveyardModel,arrangeGraveyardModel,batchGraveyardModelAsync,clipWreckSections,createCollisionWreck,installWreckDrawRanges,finishGraveyardMachinery} from './graveyardArt.js';
 import {createWreckDressing,wreckTime} from './wreckDressing.js';
 import {picketDishTilt} from './picketField.js';
@@ -511,7 +512,10 @@ export class SpaceRenderer {
         this.shell = this.container.closest('#game-shell');
         this.graveyard = graveyard;
         this.wreckNodes = wreckNodes;
-        this.renderer = createFlightRenderer(this.touchDevice && !this.isIOS ? 'low-power' : 'high-performance');
+        // The 3D cockpit draws over the resolved flight scene with its own
+        // depth range. The painted option can skip the output depth buffer.
+        this.cockpitDesign=cockpitDesignFor();
+        this.renderer = createFlightRenderer(this.touchDevice && !this.isIOS ? 'low-power' : 'high-performance', {depth:!!this.cockpitDesign});
         if (this.renderer.capabilities.reversedDepthBuffer) {
             this.camera._reversedDepth = true; // Set before the first CPU frustum query.
             this.camera.updateProjectionMatrix();
@@ -3251,12 +3255,50 @@ export class SpaceRenderer {
             crossing: Boolean(this.gateJump?.entrySign),
         };
     }
+    prepareInterior(art,paint) {
+        const shipId=art.shipId;
+        // A painted bow can enter view before the first ship model in the
+        // world. Start its two small masks alongside the rest of the seat.
+        if(this.cockpitDesign==='opus'&&(shipId==='wayfarer'||shipId==='demon')&&pilotPaintDesign(paint,shipId))
+            void warmCustomPaint(shipId).catch(()=>{}); // The hull material handles a missing mask.
+        if(this.interiorHull===shipId)return this.interiorLoading;
+        this.interiorHull=shipId;
+        // The two comparison designs were only built for the starter ship.
+        // Fall back to the approved painting if the optional module fails.
+        const design=cockpitDesignFor(shipId,this.cockpitDesign)??'paint';
+        if(design==='paint'&&!this.interior)return;
+        // Start the two visible foredecks alongside the gloves. Don't stall
+        // flight on a missing traffic asset when the player is offline.
+        if(design!=='paint'&&(shipId==='wayfarer'||shipId==='demon'))
+            this.ensureGlbShipModel(shipId==='wayfarer'?'kestrel':'demon');
+        this.interiorReady??=import('./cockpits/hestiaFlight.js').then(async ({HestiaFlight,prepareControls,loadShellModule})=>{
+            // Selection joins the same import and owns the painted fallback.
+            void loadShellModule(design,shipId).catch(()=>{});
+            const deck=new HestiaFlight(this,await prepareControls(this.touchDevice||this.isIOS));
+            if(this.disposed){deck.dispose();return;}
+            return this.interior=deck;
+        });
+        return this.interiorLoading=this.interiorReady.then(async deck=>{
+            if(!deck||this.disposed||shipId!==this.interiorHull)return;
+            await deck.select(design,shipId);
+            const shell=deck.current, generation=this.contextGeneration;
+            if(!shell||this.disposed||shipId!==this.interiorHull||this.contextLost)return;
+            // Compile in parallel with the flight scene. Unlike world geometry,
+            // this pass targets the screen after HDR resolve, including on iOS.
+            await prepareRenderScene(this.renderer,deck.scene,deck.eye,null,{
+                timeoutMs:1000, shouldCancel:()=>this.disposed||this.contextLost||generation!==this.contextGeneration||
+                    deck.current!==shell||shipId!==this.interiorHull,
+            }).catch(error=>console.warn('Flight deck warmup skipped',error));
+        }).catch(error=>{
+            if(this.disposed||this.interiorHull!==shipId||art.shipId!==shipId)return;
+            console.warn('Flight deck unavailable',error);
+            // An offline miss must still give the pilot a complete cockpit.
+            return art.ensurePainting();
+        });
+    }
     createCockpit() {
-        // Scrapped: every 3D cockpit mesh (frame rails, console boxes,
-        // screen planes, instrument lamps, fasteners, canopy rails, vents,
-        // bolts) is gone. The cockpit HUD is now delivered entirely by the
-        // cockpit-frame.webp CSS overlay. The only thing we keep here is the
-        // grime plane so the canopy still carries faint dirt specks.
+        // The grime plane shares the exterior camera. The cockpit review
+        // draws a second, short-range camera after the HDR resolve.
         const grimeMaterial = new THREE.MeshBasicMaterial({
             map: this.createGrimeTexture('wayfarer-canopy'),
             transparent: true,
@@ -7851,7 +7893,11 @@ export class SpaceRenderer {
                 }));
             }
             for(const actor of actors)work.push((async()=>{
-                await Promise.all([this.glbShipLoading.get(actor.variant),layouts]);
+                // Load the pilot's coating alongside the model. Otherwise the
+                // first frame can show the factory hull in its pirate colours.
+                const paint=actor.matchPilot&&actor.livery&&pilotPaintDesign(actor.livery,actor.hullId);
+                const masks=paint?warmCustomPaint(actor.hullId).catch(()=>{}):undefined;
+                await Promise.all([this.glbShipLoading.get(actor.variant),layouts,masks]);
                 if(stopped())return false;
                 const model=this.glbShipModels.get(actor.variant);
                 const hull=model?this.createGlbShipMesh(actor,model,GLB_SHIP_CONFIG[actor.variant],actor.variant):this.createShipMesh(actor);
@@ -8495,6 +8541,7 @@ export class SpaceRenderer {
     dispose() {
         this.wreckCachePort?.postMessage('cancel');
         if (this.disposed) return;
+        this.interior?.dispose();
         this.disposed = true;
         this.textureUploads?.clear();
         this.startTrafficLinks?.();

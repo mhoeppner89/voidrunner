@@ -5,7 +5,8 @@ import * as THREE from 'three';
 import {customPaintFrames} from '../../src/game/customShipPaint.js';
 import {applyFleetPaint} from '../../src/game/fleetPaint.js';
 import {SHIPS} from '../../src/game/data.js';
-import {PAINT_LAYOUTS,PAINT_PATTERNS,paintPatternsForHull,normalizePaintDesign,samePaint} from '../../src/game/paintDesign.js';
+import {PAINT_LAYOUTS,PAINT_PATTERNS,paintPatternsForHull,normalizePaintDesign,samePaint,editablePaint,pilotPaintDesign,piratePortrait} from '../../src/game/paintDesign.js';
+import {paintEntry} from '../../src/game/multiplayer/matchPaintView.js';
 import {SHIP_PAINT_MASKS} from '../../src/game/shipPaintMaskCatalog.js';
 import {resolveFleetPaint,fleetPaintPath} from '../../src/game/fleetPaintCatalog.js';
 const design={pattern:'stripes',colors:['#FF2211','#121aBC','#abcdef']};
@@ -44,6 +45,51 @@ test('custom paint preserves source geometry, glass and PBR maps and restores th
  applyFleetPaint(root,'wayfarer',{id:'player',livery:{pattern:'blocks',colors:['#222222','#bbbbbb','#ff8800']}});assert.equal(body.material,painted);
  applyFleetPaint(root,'wayfarer',{id:'player',livery:'original'});assert.equal(body.material,source);assert.equal(glass.material,originalGlass);assert.equal(root.userData.livery,'original');
  geometry.dispose();source.dispose();originalGlass.dispose();map.dispose();normalMap.dispose();
+});
+
+test('Morrigan and Balor factory finishes are civilian for pilots and keep pirate markings on NPCs',()=>{
+ for(const [hull,colors] of [['demon',['#e4dfcd','#246970','#f3ac4b']],['scrapper',['#52657c','#c7cfca','#fa8136']]]){
+  const factory={pattern:'panels',colors};
+  const draft=editablePaint('original',hull);
+  assert.deepEqual(draft,factory);
+  assert.ok(samePaint(undefined,draft,hull),'matching the factory swatches is free');
+  draft.colors[0]='#000000';
+  assert.ok(!samePaint('original',draft,hull));
+  assert.deepEqual(pilotPaintDesign(undefined,hull),factory,'editing cannot mutate factory colors');
+  const root=new THREE.Group(),source=new THREE.MeshStandardMaterial({map:new THREE.Texture()});
+  source.name=Object.keys(SHIP_PAINT_MASKS[hull].surfaces)[0];
+  const body=new THREE.Mesh(new THREE.BoxGeometry(2,1,4),source);
+  root.add(body);
+  const player={id:'player',faction:'player'},rival={id:'rival',matchPilot:true,faction:'pirates',livery:'original'};
+  for(const pilot of [player,rival]){
+   assert.equal(applyFleetPaint(root,hull,pilot),'original');
+   assert.deepEqual(root.userData.paintDesign,factory);
+   const painted=body.material;
+   assert.notEqual(painted,source);
+   applyFleetPaint(root,hull,{...pilot,livery:draft});
+   assert.deepEqual(root.userData.paintDesign,draft);
+   applyFleetPaint(root,hull,{...pilot,livery:'original'});
+   assert.equal(body.material,painted,'same shader and maps when switching back');
+   assert.deepEqual(root.userData.paintDesign,factory);
+  }
+  for(const npc of [{id:'pirate',faction:'pirates',livery:'original'},{...rival,livery:undefined},{...rival,matchBot:true}]){
+   applyFleetPaint(root,hull,npc);
+   assert.equal(root.userData.paintDesign,undefined);
+   assert.equal(body.material,source);
+  }
+  body.geometry.dispose();source.map.dispose();source.dispose();
+ }
+});
+
+test('the lobby shows the installed finish and hostile contacts keep separate portraits',()=>{
+ for(const hull of ['demon','scrapper']){
+  const swatch=paintEntry(0,hull);
+  for(const color of pilotPaintDesign('original',hull).colors)assert.ok(swatch.includes(color));
+  assert.ok(paintEntry(3,hull).includes('#a53532'),'the selected Ember paint wins');
+  const icon=id=>fs.readFileSync('art/dock/hulls/'+id+'.webp');
+  assert.notDeepEqual(icon(hull),icon(piratePortrait(hull)));
+ }
+ assert.equal(piratePortrait('wayfarer'),'wayfarer');
 });
 
 test('all four original pattern IDs remain valid on every hull with colors intact',()=>{

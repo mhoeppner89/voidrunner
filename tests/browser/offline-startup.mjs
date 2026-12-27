@@ -3,7 +3,6 @@ import {existsSync} from 'node:fs';
 import {mkdir,writeFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import {createOfflineTestOrigin} from '../helpers/offline-origin.mjs';
-import {paintedCockpitAssets} from '../../src/game/cockpitDefinitions.js';
 import {isolateBrowserProfiles,isolateBrowserHulls} from '../helpers/browser-profiles.mjs';
 await isolateBrowserProfiles(import.meta.url,['desktop','android','iphone']);
 await isolateBrowserHulls(import.meta.url);
@@ -16,7 +15,6 @@ const currentCache=(await worker.text()).match(/const CACHE = '([^']+)'/)?.[1];
 assert.ok(currentCache, 'The served worker must declare a release cache');
 const hulls=(process.env.VR_COCKPIT_HULLS??process.env.VR_COCKPIT_HULL??'wayfarer').split(',');
 for(const hull of hulls){
-const sourceCockpitAssets=paintedCockpitAssets(hull).map(url=>'assets/'+new URL(url).pathname.split('/assets/').at(-1));
 const sourceModelAssets=[`assets/models/ships/${hull}.glb`,...(hull==='scrapper'?['concord','alliance','independents'].map(paint=>fleetPaintPath(hull,paint)):[])];
 const out=`output/offline-startup/${hull}`;await mkdir(out,{recursive:true});
 const reportPath=`/${out}/report-fixture.html`;
@@ -47,7 +45,6 @@ for(const [name,engine,device] of profiles){
   await checkTitle(false);
   const packed=await page.evaluate(()=>document.documentElement.hasAttribute('data-packed-models'));
   const modelAssets=packed?sourceModelAssets.map(file=>file+'.gz'):sourceModelAssets;
-  const cockpitAssets=packed?sourceCockpitAssets.map(file=>file.replace(/\.png$/,'.webp')):sourceCockpitAssets;
   // The starter ship launches directly on a first visit. Also exercise the
   // installed page for pilots who change ships before disconnecting.
   if(hull!=='wayfarer'){
@@ -90,9 +87,19 @@ for(const [name,engine,device] of profiles){
    });
    assert.ok(docked.textures>0&&docked.draws>0&&docked.visible,'Docked GLB and embedded textures render online and offline '+JSON.stringify(docked));
    await page.evaluate(()=>document.fonts.ready);
-   const warmed=await page.evaluate(async()=>{const ui=__VOID_PRIVATEER__.getRuntime().ui,urls=[...ui.warmImageSlots.get('flight-core')];await Promise.all(urls.map(url=>ui.warmImageRecords.get(url).promise));return urls.map(url=>{const r=ui.warmImageRecords.get(url);return{ready:r.ready,original:r.image.src===new URL(url,document.baseURI).href,src:r.image.src};});});
-   assert.ok(warmed.every(image=>image.ready&&image.original),'Original flight sprites must decode before launch: '+JSON.stringify(warmed));
-   assert.ok(cockpitAssets.every(path=>warmed.some(image=>new URL(image.src).pathname.endsWith('/'+path))),'Selected approved frame, hand and fixed base must be warmed online and offline');
+   const cockpit=await page.evaluate(async()=>{
+    const r=__VOID_PRIVATEER__.getRuntime();
+    await r.renderer.interiorLoading;
+    const d=r.renderer.interior;
+    let vertices=0;
+    d?.current?.traverse(o=>{vertices+=o.geometry?.attributes.position?.count??0;});
+    const hands=['Left glove','Right glove'].every(name=>d?.rigs.root.getObjectByName(name)?.geometry.attributes.position.count>0);
+    return {hull:d?.hull,id:d?.id,mounted:d?.current?.parent===d?.scene,vertices,hands,warmed:r.ui.warmImageSlots.get('flight-core')?.size??0};
+   });
+   assert.equal(cockpit.hull,hull);
+   assert.equal(cockpit.id,'opus');
+   assert.ok(cockpit.mounted&&cockpit.vertices>0&&cockpit.hands,'The selected 3D cockpit and both hands must be ready before launch '+JSON.stringify(cockpit));
+   assert.equal(cockpit.warmed,0,'A working 3D cockpit skips the painted fallback downloads');
    await page.waitForFunction(()=>['helix','rook'].every(id=>{
     const mesh=__VOID_PRIVATEER__.getRuntime().renderer.locationMeshes.get(id)?.stationLod?.far;
     return mesh?.geometry.index?.count>0 && mesh.geometry.attributes.position.count>0;
@@ -112,12 +119,14 @@ for(const [name,engine,device] of profiles){
   const recovered=await page.evaluate(async url=>{const start=performance.now(),response=await fetch(url);return{ok:response.ok,elapsed:performance.now()-start,module:/\bimport\s*[{*\w'"]/u.test(await response.text())};},flightModule);
   origin.stallGameModule(false);assert.ok(recovered.ok&&recovered.elapsed<10000&&recovered.module,JSON.stringify(recovered));
   const chapterCount=await page.evaluate(()=>__VOID_PRIVATEER__.getRuntime().tutorialSummary().chapterCount);assert.equal(chapterCount,6);
+  const deckModules=['hestiaFlight',hull==='wayfarer'?'hestiaOpus':'fleetDecks'];
   const scripts=packed ? await page.evaluate(()=>performance.getEntriesByType('resource')
    .map(entry=>entry.name).filter(url=>/\/src\/game\/[\w-]+-[A-Z0-9]{8}\.js$/.test(url))) :
-   ['src/game/cockpitArtwork.js','src/game/cockpitDefinitions.js','src/game/retroDisplay.js','src/game/pixelResolve.js','src/game/illustratedLighting.js'];
+   [...deckModules.map(name=>'src/game/cockpits/'+name+'.js'),'src/game/cockpitArtwork.js','src/game/cockpitDefinitions.js','src/game/retroDisplay.js','src/game/pixelResolve.js','src/game/illustratedLighting.js'];
   if(packed) assert.ok(scripts.some(url=>url.includes('/render-')),'Shipped renderer was requested');
+  if(packed)for(const name of deckModules)assert.ok(scripts.some(url=>url.includes('/'+name+'-')),name+' was requested');
   const required=['assets/station-lod/helios-verge.bin.gz','art/locations/simplified/helix-hd-v1.webp','art/portraits/simplified/rin-vek-hd-v1.webp',
-   ...modelAssets,'assets/fonts/void-vga-text.ttf',...cockpitAssets,...scripts];
+   ...modelAssets,'assets/fonts/void-vga-text.ttf',...scripts];
   await page.waitForFunction(async ({name,required})=>{
    const c=await caches.open(name);
    const media=(await caches.keys()).find(id=>id.startsWith('wws-media-v1:'));

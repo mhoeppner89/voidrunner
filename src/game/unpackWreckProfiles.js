@@ -2,7 +2,7 @@
 // Coordinates were authored to six decimal places. Keep them as doubles until
 // after applying each wreck's scale, just as with the original numeric literals.
 function unpack(encoded, target, start, stride, divisor, buffer) {
-    const bytes = buffer ? new Uint8Array(buffer, ...encoded) : atob(encoded);
+    const bytes = buffer ? buffer.subarray(encoded[0], encoded[0] + encoded[1]) : atob(encoded);
     let previous = 0, offset = 0;
     for (let i = start; i < target.length; i += stride) {
         let word = 0, shift = 0, byte;
@@ -17,6 +17,7 @@ function unpack(encoded, target, start, stride, divisor, buffer) {
 }
 
 export function unpackWreckProfiles(profiles, buffer) {
+    if (buffer instanceof ArrayBuffer) buffer = new Uint8Array(buffer);
     for (const sections of Object.values(profiles)) {
         for (let i = 0; i < sections.length; i++) {
             const {vertexCount, indexCount, axes, order, ...metadata} = sections[i];

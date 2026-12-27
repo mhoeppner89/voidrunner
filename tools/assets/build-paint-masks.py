@@ -70,6 +70,11 @@ for hull in chosen:
     cell=labels==label
     if cell.any():ref[cell]=max(.001,float(np.percentile(lum[cell],65)))
   mask=np.zeros((h,w,4),dtype=np.uint8);mask[:,:,0]=(np.sqrt(ref).clip(0,1)*255).round();mask[:,:,1]=covered*255;mask[:,:,3]=255
+  if hull=='scrapper':
+   # The skull is a decal on the wing, not metal wear. Cover its footprint
+   # in blue, fading into the chipped plate over the surrounding 6 texels.
+   border=np.maximum(abs(xx-197)-30,abs(yy-329)-26)
+   mask[:,:,2]=(255*np.clip(1-border/6,0,1)).round()
   filename=f'{hull}-surface-{len(surfaces)}.png';Image.fromarray(mask).save(OUT/filename,optimize=True);surfaces[name]=filename
  # Each pattern has a dorsal/ventral plan and two explicitly authored side
  # profiles. Rasterize the shared vector artwork with antialiasing; thumbnails

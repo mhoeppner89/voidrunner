@@ -508,7 +508,7 @@ export class MatchFlight {
                 const victim = local ? this.me : session.ships.find(ship => ship.id === event.targetId);
                 const pilot = this.controller.state.players.find(entry => entry.id === event.targetId);
                 const ship = {
-                    id: event.targetId, livery: this.liveries.get(event.targetId), variant: event.variant ?? victim?.variant,
+                    id: event.targetId, matchPilot: true, livery: this.liveries.get(event.targetId), variant: event.variant ?? victim?.variant,
                     faction: local ? 'player' : factionFor(pilot, this.controller.localPilot()?.team),
                     position: event.position, rotation: event.rotation ?? victim?.rotation,
                     velocity: event.velocity ?? victim?.velocity,

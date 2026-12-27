@@ -1,3 +1,4 @@
+import {APPROVED_COCKPIT_LAYOUT} from './cockpitDefinitions.js';
 // Hull damage drawn into the painted cockpit itself. Glass cracks grow from
 // the hull's own frame: they are traced in the cached frame alpha, stop at its
 // struts and sit beneath the painting, so every canopy breaks along its own
@@ -51,8 +52,7 @@ export function inSightZone(u, v, stage) {
 
 // Glass grid cells close to the frame, sorted into canopy sides once per
 // painting. Monitor openings are glass in the alpha map but not canopy.
-export function crackAnchors(alpha, monitors, width) {
-    const blocked = monitorCells(monitors, width);
+export function crackAnchors(alpha, monitors, width, blocked = monitorCells(monitors, width)) {
     const anchors = {left: [], right: [], top: []};
     for (let y = 2; y < ALPHA_HEIGHT - 2; y++) for (let x = 2; x < ALPHA_WIDTH - 2; x++) {
         const i = y * ALPHA_WIDTH + x;
@@ -85,20 +85,41 @@ function monitorCells(monitors, width) {
 // (the first, quiet stage) stress cracks running off the frame. Paths are in
 // alpha-grid cells; each segment carries its width and its share of the
 // growth, so a new crack can spread outward over a few frames.
-export function growFracture({alpha, blocked, x, y, kind, stage, random}) {
+export function growFracture({alpha, blocked, x, y, kind, stage, random, project}) {
+    // All branching decisions are made in the pane's tangent frame.
+    // Only the visibility test and the final cached paths use screen space.
+    const projected=[0,0];
     const glass = (px, py) => {
+        if (project) {
+            project(px-x, py-y, projected);
+            px=projected[0]; py=projected[1];
+        }
         const gx = Math.floor(px), gy = Math.floor(py);
         if (gx < 1 || gy < 1 || gx >= ALPHA_WIDTH - 1 || gy >= ALPHA_HEIGHT - 1) return false;
         const i = gy * ALPHA_WIDTH + gx;
         return alpha[i] < 110 && !blocked[i] && !inSightZone(px / ALPHA_WIDTH, py / ALPHA_HEIGHT, stage);
     };
+    const paths = [], rings = [];
+    function finish(core) {
+        const site={x,y,kind,paths,rings,core};
+        if(!project)return site;
+        for(const points of [...paths.map(p=>p.points),...rings]){
+            for(let i=0;i<points.length;i+=2){
+                project(points[i]-x,points[i+1]-y,projected);
+                points[i]=projected[0]; points[i+1]=projected[1];
+            }
+        }
+        // Tangents also foreshorten the crushed centre and its light spill.
+        const u=project(1,0,[]),v=project(0,1,[]);
+        site.basis=[u[0]-x,u[1]-y,v[0]-x,v[1]-y];
+        return site;
+    }
     // Away from the frame: the mean direction to nearby glass.
     let ax = 0, ay = 0;
     for (let dy = -6; dy <= 6; dy++) for (let dx = -6; dx <= 6; dx++) {
         if ((dx || dy) && glass(x + dx, y + dy)) { ax += dx; ay += dy; }
     }
     const away = Math.atan2(ay, ax || 1e-6);
-    const paths = [], rings = [];
     const branching = kind === 'stress' ? .05 : .022, maxDepth = kind === 'stress' ? 2 : 1;
     const walk = (sx, sy, angle, length, width, start, depth) => {
         const path = [sx, sy];
@@ -110,7 +131,8 @@ export function growFracture({alpha, blocked, x, y, kind, stage, random}) {
             const nx = px + Math.cos(heading) * step, ny = py + Math.sin(heading) * step;
             if (!glass(nx, ny)) {
                 // Run the last fraction into the frame; the painting covers it.
-                path.push(px + Math.cos(heading) * step * 2, py + Math.sin(heading) * step * 2);
+                if (project) path.push(px,py);
+                else path.push(px + Math.cos(heading) * step * 2, py + Math.sin(heading) * step * 2);
                 break;
             }
             px = nx; py = ny;
@@ -125,8 +147,8 @@ export function growFracture({alpha, blocked, x, y, kind, stage, random}) {
     };
     if (kind === 'stress') {
         const count = 2 + Math.floor(random() * 2);
-        for (let k = 0; k < count; k++) walk(x, y, away + (random() - .5) * 1.4, 22 + random() * 30, .75 + random() * .3, 0, 0);
-        return {x, y, kind, paths, rings, core: 0};
+        for (let k = 0; k < count; k++) walk(x, y, away + (random() - .5) * 1.4, (22 + random() * 30)*(project?1.6:1), (.75 + random() * .3)*(project?1.6:1), 0, 0);
+        return finish(0);
     }
     const rays = 7 + Math.floor(random() * 5), reach = (stage >= 4 ? 40 : stage >= 3 ? 30 : 22) + random() * 16;
     const spokes = [];
@@ -135,7 +157,8 @@ export function growFracture({alpha, blocked, x, y, kind, stage, random}) {
         const angle = offset + k / rays * Math.PI * 2 + (random() - .5) * .5;
         // Rays heading into the frame stay short; the open glass takes the rest.
         const into = Math.cos(angle - away) < -.2;
-        spokes.push(walk(x, y, angle, (into ? .3 : 1) * reach * (.55 + random() * .6), 1 + random() * .45, 0, 0));
+        const stretch=project?(k%3===0?2.15:1.28):1;
+        spokes.push(walk(x, y, angle, (into ? .3 : 1) * reach * (.55 + random() * .6)*stretch, (1 + random() * .45)*(project?1.3:1), 0, 0));
     }
     // Spider-web rings join neighbouring spokes at two radii.
     for (const radius of [3.5 + random() * 1.5, 7.5 + random() * 3, 13 + random() * 4]) {
@@ -148,10 +171,12 @@ export function growFracture({alpha, blocked, x, y, kind, stage, random}) {
             const a = marks[k], b = marks[(k + 1) % marks.length];
             if (!a || !b || random() < .25) continue;
             const bow = 1 + (random() - .3) * .35;
-            rings.push([a[0], a[1], x + ((a[0] + b[0]) / 2 - x) * bow, y + ((a[1] + b[1]) / 2 - y) * bow, b[0], b[1]]);
+            const mx=x+((a[0]+b[0])/2-x)*bow,my=y+((a[1]+b[1])/2-y)*bow;
+            if(project && !glass(mx,my))continue;
+            rings.push([a[0], a[1], mx, my, b[0], b[1]]);
         }
     }
-    return {x, y, kind, paths, rings, core: 2 + random() * 1.6};
+    return finish(2 + random() * 1.6);
 }
 
 export class CockpitDamageView {
@@ -178,8 +203,9 @@ export class CockpitDamageView {
     reset() {
         this.sites = []; this.pendingSides = []; this.stage = 0; this.drawnStage = -1; this.growing = 0;
         this.ambientAt = 0; this.size = null;
-        this.fx.querySelectorAll('.cockpit-lamp-fault,.cockpit-smoke').forEach(el => el.remove());
+        this.fx.querySelectorAll('.cockpit-lamp-fault,.cockpit-smoke,.cable-ember').forEach(el => el.remove());
         this.lamps = []; this.smoke = [];
+        this.model?.smoke?.setLevel(0);
         for (const canvas of [this.glass, this.metal, this.alert]) { canvas.width = canvas.height = 0; canvas.hidden = true; }
         this.fx.hidden = true;
     }
@@ -193,10 +219,21 @@ export class CockpitDamageView {
         this.lampFate = this.marks.lamps.map(() => random());
         this.brokenSeam = this.marks.seams.length ? Math.floor(random() * this.marks.seams.length) : -1;
     }
+    // A model supplies its own lamps, scorch and exposed cable ends. Only
+    // use painted fault decals on shells with the matching artwork.
+    setModel(model) {
+        if(this.model===model)return;
+        this.model?.smoke?.clear();
+        this.model=model;
+        this.alpha=undefined;
+        this.reset();
+    }
     setAlpha(alpha) {
         this.alpha = alpha;
-        this.blocked = monitorCells(this.definition.monitors, this.definition.width);
-        this.anchors = crackAnchors(alpha, this.definition.monitors, this.definition.width);
+        const {monitors,width}=this.model?APPROVED_COCKPIT_LAYOUT:this.definition;
+        const excluded=this.model ? [...Object.values(monitors),...this.model.clearance] : monitors;
+        this.blocked = monitorCells(excluded, width);
+        this.anchors = crackAnchors(alpha, monitors, width, this.blocked);
         this.drawnStage = -1;
     }
     deactivate() { this.reset(); this.definition = undefined; }
@@ -210,15 +247,17 @@ export class CockpitDamageView {
     // Called every flight frame; work happens only on change.
     update(stage, reduced, width, height, now) {
         if (!this.definition) return;
+        const modeChanged=this.reduced!==reduced || this.smokeMotion?.matches!==this.smokeReduced;
         this.reduced = reduced;
         if (stage !== this.stage) this.setStage(stage);
+        else if(this.model && modeChanged && stage)this.updateSmoke();
         if (!this.alpha || this.stage === 0) return;
         if (!this.size || this.size.width !== width || this.size.height !== height) { this.size = {width, height}; this.drawnStage = -1; }
         if (this.drawnStage !== this.stage || this.growing > 0) this.draw(now);
-        if (this.stage >= 3 && !reduced && now >= this.ambientAt && this.brokenSeam >= 0) {
+        if (this.stage >= 3 && !reduced && now >= this.ambientAt && (this.model || this.brokenSeam >= 0)) {
             const random = Math.random;
             this.ambientAt = now + (this.stage >= 4 ? 900 : 1700) + random() * 2600;
-            this.spark(null, this.stage >= 4 ? .75 : .45, this.brokenSeam);
+            this.spark(null, this.stage >= 4 ? .75 : .45, this.model ? undefined : this.brokenSeam);
         }
     }
     setStage(stage) {
@@ -228,7 +267,7 @@ export class CockpitDamageView {
         if (stage < previous) this.sites.length = Math.min(this.sites.length, CRACK_SITES[stage]);
         this.drawnStage = -1;
         this.fx.hidden = false;
-        this.updateLamps();
+        if (!this.model) this.updateLamps();
         this.updateSmoke();
         this.fx.dataset.stage = String(stage);
     }
@@ -245,17 +284,31 @@ export class CockpitDamageView {
             for (let attempt = 0; attempt < 24; attempt++) {
                 const k = Math.floor(random() * pool.length / 2) * 2;
                 x = pool[k]; y = pool[k + 1];
+                if(this.model && attempt<20 && y<22)continue;
                 if (this.sites.every(site => Math.hypot(site.x - x, site.y - y) > 22)) break;
             }
-            // The first crack is a quiet stress line; the rest are strikes.
-            const kind = index === 0 ? 'stress' : 'impact';
+            // Alternate edge tension and impact sites on the 3D shell.
+            const kind = index === 0 || (this.model && index%3===0) ? 'stress' : 'impact';
             // Strikes land a little off the frame, into the open glass.
             if (kind === 'impact') {
                 const site = growFracture({alpha: this.alpha, blocked: this.blocked, x, y, kind: 'stress', stage: this.stage, random: mulberry(this.seed + index)});
                 const lead = site.paths[0]?.points;
                 if (lead && lead.length >= 6) { const i = Math.min(lead.length - 2, 6 + Math.floor(random() * 3) * 2); x = lead[i]; y = lead[i + 1]; }
             }
-            const fracture = growFracture({alpha: this.alpha, blocked: this.blocked, x, y, kind, stage: this.stage, random});
+            const project=this.model?.paneProjection(x,y,ALPHA_WIDTH,ALPHA_HEIGHT);
+            const fracture = growFracture({alpha: this.alpha, blocked: this.blocked, x, y, kind, stage: this.stage, random, project});
+            if(project && kind==='stress'){
+                // Join the fault to its actual gasket, a few cells away
+                // from the seed. The underlying glass is above WebGL.
+                let best=Infinity,edgeX=x,edgeY=y;
+                for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){
+                    const dist=dx*dx+dy*dy;
+                    if(dist<best && this.alpha[(y+dy)*ALPHA_WIDTH+x+dx]>200){
+                        best=dist;edgeX=x+dx;edgeY=y+dy;
+                    }
+                }
+                fracture.paths.push({points:[edgeX,edgeY,x,y],width:1.55,start:0});
+            }
             fracture.born = now; fracture.side = side;
             this.sites.push(fracture);
             added = true;
@@ -282,7 +335,7 @@ export class CockpitDamageView {
             drawFracture(ctx, site, sx, sy, ratio, grown, this.stage);
         }
         this.growing = growing ? 1 : 0;
-        if (!growing || this.drawnStage !== this.stage) this.drawMetal();
+        if (!this.model && (!growing || this.drawnStage !== this.stage)) this.drawMetal();
         this.drawnStage = this.stage;
     }
     drawMetal() {
@@ -387,6 +440,25 @@ export class CockpitDamageView {
     updateSmoke() {
         for (const el of this.smoke) el.remove();
         this.smoke = [];
+        if (this.model) {
+            // The leaks are part of the 3D interior. Here they only follow
+            // the hull stage, with a small ember seated in each tear.
+            this.smokeMotion??=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
+            this.smokeReduced=this.smokeMotion?.matches;
+            if(this.reduced||this.smokeReduced)this.model.smoke.clear();
+            else this.model.smoke.setLevel(this.stage);
+            this.fx.hidden=this.reduced || this.stage<2;
+            if(this.fx.hidden)return;
+            for(const {x,y,stage} of this.model.vents){
+                if(stage>this.stage)continue;
+                const duration=4.8-.4*this.stage+x;
+                const ember=document.createElement('i');
+                ember.className='cable-ember';
+                Object.assign(ember.style,{left:x*100+'%',top:y*100+'%',animationDelay:-duration+'s'});
+                this.fx.append(ember);this.smoke.push(ember);
+            }
+            return;
+        }
         if (this.stage < 3) return;
         this.marks.vents.forEach(([x, y], index) => {
             if (this.stage < 4 && index % 2) return;
@@ -403,9 +475,11 @@ export class CockpitDamageView {
     }
     // A short spray from a seam on the struck side, pointing into the glass.
     spark(side, strength, seamIndex) {
-        const seams = this.marks.seams;
+        if (this.model && this.stage < 3) return;
+        const seams = this.model?.seams ?? this.marks.seams;
         if (!seams.length || this.reduced || !this.definition) return;
-        let seam = seams[seamIndex];
+        let seam = this.model && this.stage === 3 ? seams[0] : seams[seamIndex];
+        if (!seam && this.model && !side) seam = seams[Math.floor(Math.random() * seams.length)];
         if (!seam) {
             const pick = seams.filter(([x, y]) => side === 'top' ? y < .62 : side === 'left' ? x < .5 : x >= .5);
             const pool = pick.length ? pick : seams;
@@ -433,12 +507,22 @@ export class CockpitDamageView {
 
 function drawFracture(ctx, site, sx, sy, ratio, grown, stage) {
     const line = Math.max(1, ratio * 1.05);
+    function localGlass() {
+        ctx.save();
+        if (!site.basis)return;
+        const [ux,uy,vx,vy]=site.basis,cx=site.x*sx,cy=site.y*sy;
+        ctx.translate(cx,cy);
+        ctx.transform(ux,uy*sy/sx,vx*sx/sy,vy,0,0);
+        ctx.translate(-cx,-cy);
+    }
     // Milky delamination around strikes once the canopy is failing.
     if (site.kind === 'impact') {
+        localGlass();
         const cx = site.x * sx, cy = site.y * sy, haze = (stage >= 4 ? 30 : stage >= 3 ? 18 : 11) * sx * grown;
         const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, haze);
         g.addColorStop(0, `rgba(205,222,228,${stage >= 3 ? .2 : .13})`); g.addColorStop(1, 'rgba(205,222,228,0)');
         ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, haze, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
     }
     const trace = (points, start) => {
         const span = Math.max(0, Math.min(1, (grown - start) / Math.max(.05, 1 - start)));
@@ -449,6 +533,22 @@ function drawFracture(ctx, site, sx, sy, ratio, grown, stage) {
         return true;
     };
     ctx.lineJoin = 'miter'; ctx.lineCap = 'round';
+    // Slivers of separated laminate alternate between reflecting the sky
+    // and showing the dark interlayer along the long faults.
+    if(site.basis && grown>.45)for(const [i,path] of site.paths.entries()){
+        const p=path.points;
+        if(p.length<12 || i%3===2 || path.start>grown)continue;
+        const end=Math.min(p.length-2,2*Math.floor(4+grown*6));
+        const dx=p[end]-p[0],dy=p[end+1]-p[1],size=Math.hypot(dx,dy);
+        if(size<2)continue;
+        const scale=(i%2?1:-1)*Math.min(1.7,size*.16)/size;
+        ctx.beginPath();
+        for(let j=0;j<=end;j+=2)ctx.lineTo(p[j]*sx,p[j+1]*sy);
+        ctx.lineTo((p[4]-dy*scale)*sx,(p[5]+dx*scale)*sy);
+        ctx.closePath();
+        ctx.fillStyle=i%2?'rgba(181,226,240,.29)':'rgba(6,23,36,.48)';
+        ctx.fill();
+    }
     // The broken planes catch light in a soft band either side of a crack.
     for (const path of site.paths) {
         if (!trace(path.points, path.start)) continue;
@@ -479,6 +579,7 @@ function drawFracture(ctx, site, sx, sy, ratio, grown, stage) {
     });
     // The crushed core of a strike.
     if (site.core) {
+        localGlass();
         const cx = site.x * sx, cy = site.y * sy, r = site.core * sx;
         const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r * 1.4);
         g.addColorStop(0, 'rgba(236,246,248,.85)'); g.addColorStop(.45, 'rgba(206,226,232,.5)'); g.addColorStop(1, 'rgba(206,226,232,0)');
@@ -491,5 +592,6 @@ function drawFracture(ctx, site, sx, sy, ratio, grown, stage) {
             if (k) ctx.lineTo(px, py); else ctx.moveTo(px, py);
         }
         ctx.closePath(); ctx.stroke();
+        ctx.restore();
     }
 }

@@ -711,10 +711,10 @@ export const SHIPS = {
         shieldRegen: 7,
     },
     scrapper: {
-        id: 'scrapper', name: 'Balor', className: 'Four-gun Pirate Fighter', variant: 'scrapper',
+        id: 'scrapper', name: 'Balor', className: 'Four-gun Fighter', variant: 'scrapper',
         role: 'fighter', tier: 1, price: 35000, progressesTo: ['legionary'],
         personality: 'Split-wing pirate raider',
-        description: 'A patched charcoal-and-red fighter with four wingtip cannons and twin engine booms.',
+        description: 'A rugged fighter with four wingtip cannons and twin engine booms.',
         maxSpeed: 60, afterburnSpeed: 95, acceleration: 30,
         angularAcceleration: 3.5, angularDamping: 3.1, lateralMultiplier: 1.1,
         shield: 180, hull: 180, reactorOutput: 15, energyCapacity: 60, cargo: 10, gunDamage: 10,

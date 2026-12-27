@@ -1,5 +1,5 @@
 // Shared, static cockpit frame and anchored three-pose pilot rig.
-import {getCockpitDefinition,cockpitLayout,cockpitApertureClip} from './cockpitDefinitions.js';
+import {STARTER_COCKPIT,getCockpitDefinition,cockpitLayout,cockpitApertureClip} from './cockpitDefinitions.js';
 export {STARTER_COCKPIT,hasPaintedCockpit,paintedCockpitAssets} from './cockpitDefinitions.js';
 import {getLanguage, t} from './i18n.js';
 import {CockpitDamageView} from './cockpitDamageView.js';
@@ -59,7 +59,8 @@ export class PaintedCockpit {
         clip.append(this.aperturePath);definitions.append(clip);instruments.prepend(definitions);
         this.handLayer=document.createElement('div');this.handLayer.className='painted-hand-layer';instruments.append(this.handLayer);
         this.mount=svg('svg',{class:'painted-stick-mount','aria-hidden':'true',preserveAspectRatio:'none'});this.handLayer.append(this.mount);
-        this.mountImage=svg('image',{href:this.definition.stickBase.path,preserveAspectRatio:'none'});this.mount.append(this.mountImage);
+        // WebKit fetches even hidden SVG images. Set both URLs in ensurePainting.
+        this.mountImage=svg('image',{preserveAspectRatio:'none'});this.mount.append(this.mountImage);
         this.hand=svg('svg',{class:'painted-pilot-hand',viewBox:'0 0 320 240','aria-hidden':'true'});this.handLayer.append(this.hand);
         this.rig=svg('g',{class:'painted-hand-rig'});this.hand.append(this.rig);
         this.poseLayer=svg('g',{class:'painted-hand-pose'});this.rig.append(this.poseLayer);
@@ -144,7 +145,11 @@ export class PaintedCockpit {
         if (this.switch.disabled !== disabled) this.switch.disabled = disabled;
         if (disabled) this.endHold();
     }
-    loadAssets(shell){
+    ensurePainting(){
+        const shell=this.pendingPainting;
+        if(!shell||!this.active)return this.ready;
+        this.pendingPainting=undefined;
+        this.root.querySelector('.canopy-art-mask')?.setAttribute('href',shell);
         this.frame.src=shell;
         const hull=this.definition.forwardHull;this.forwardHull.hidden=!hull;
         if(hull){this.forwardHull.src=hull;this.damageHullMask.setAttribute('href',hull);this.damageHullMask.style.display='';}
@@ -166,9 +171,10 @@ export class PaintedCockpit {
             if(hullAlpha){this.alpha=new Uint8Array(frameAlpha.length);for(let i=0;i<this.alpha.length;i++)this.alpha[i]=Math.max(frameAlpha[i],hullAlpha[i]);}
             this.handAlpha=handAlpha;this.baseAlpha=baseAlpha;this.dirty=true;
             // Cracks stop at the frame and at any exterior armour layer.
-            this.damage.setAlpha(this.alpha);
+            if(!this.interior?.current?.userData.damageModel)this.damage.setAlpha(this.interior?.mask??this.alpha);
             this.prepareLightMask();
         }).catch(error=>{if(generation!==this.assetGeneration)return;this.loadError=String(error);console.error('Cockpit artwork could not load',error);});
+        return this.ready;
     }
     // Cache the metal highlights once per painting. The original, full-size
     // alpha cuts out the canopy and glass even on thin diagonal supports.
@@ -231,6 +237,7 @@ export class PaintedCockpit {
         return true;
     }
     flashLight(kind,x=0,y=0,strength=1){
+        if(this.interior)return this.interior.flash(kind,x,y,strength);
         if(!this.active||!this.lightReady||this.root.dataset.reducedDamage==='true')return;
         const blast=kind==='blast',jump=kind==='jump';
         const cx=jump?.5:.5+.37*x,cy=jump?.12:blast?.72-.2*y:.47-.32*y;
@@ -243,6 +250,7 @@ export class PaintedCockpit {
     // Changing CSS opacity on the masked canvas stalls mobile WebKit. Keep
     // the layer stable and paint intensity into the same gradient as bearing.
     sunlight(view,enabled){
+        if(this.interior)return;
         if(!this.active||!this.lightReady)return;
         const dir=view.sunDirection,m=view.camera?.matrixWorldInverse?.elements;
         const facing=enabled&&m&&dir ? -(m[2]*dir.x+m[6]*dir.y+m[10]*dir.z) : 0;
@@ -292,7 +300,7 @@ export class PaintedCockpit {
         }).catch(error=>{this.alphaResources.delete(key);throw error;});
         this.alphaResources.set(key,pending);return pending;
     }
-    activate(shipId,{review=false,shell}={}){
+    activate(shipId,{review=false,shell,deferPaint=false}={}){
         if(this.active&&this.shipId===shipId)return;
         const definition=getCockpitDefinition(shipId,{review});
         if(!definition||!(shell??definition.shell))throw new Error(`Cockpit is not approved for flight: ${shipId}`);
@@ -301,16 +309,29 @@ export class PaintedCockpit {
         this.ensureDom();this.assetGeneration??=0;this.loadError=undefined;this.alpha=this.handAlpha=this.baseAlpha=this.hullAlpha=undefined;
         this.aperturePath.setAttribute('d',cockpitApertureClip(definition));
         this.frame.style.clipPath=definition.apertureClip?`url(#${this.clipId})`:'none';
-        this.loadAssets(shell??definition.shell);
+        this.pendingPainting=shell??definition.shell;
+        if(deferPaint){
+            // The mesh supplies the canopy mask, lighting and hands. Keep
+            // their painted equivalents cold until an actual fallback.
+            this.ready=undefined;
+            this.frame.removeAttribute('src');
+            this.forwardHull.removeAttribute('src');
+            this.mountImage.removeAttribute('href');
+            this.handImage.removeAttribute('href');
+            this.damageHullMask.removeAttribute('href');
+            this.root.querySelector('.canopy-art-mask')?.removeAttribute('href');
+            for(const layer of [this.sunWash,this.flashWash])layer.style.maskImage='';
+        }else this.ensurePainting();
         this.style(this.root,{'--cockpit-shift-x':'0px','--cockpit-shift-y':'0px','--cockpit-roll':'0deg','--cockpit-zoom':'1'});
         this.root.querySelector('.canopy-aperture')?.setAttribute('points','0,0 1000,0 1000,1000 0,1000');
-        this.root.querySelector('.canopy-art-mask')?.setAttribute('href',shell??definition.shell);
         const stick=this.root.querySelector('[data-touch-stick]');this.oldOrigin=stick.dataset.origin;stick.dataset.origin='touch';
         this.damage.activate(definition.id,definition);
         this.frameIndex=-1;this.angle=NaN;this.pose.x=this.pose.y=0;this.invalidate();
     }
     deactivate(){
-        if(!this.active)return;this.endHold();this.active=false;delete this.root.dataset.cockpitPaint;delete this.root.dataset.cockpitTouch;
+        if(!this.active)return;this.interior?.hide();this.endHold();this.active=false;delete this.root.dataset.cockpitPaint;delete this.root.dataset.cockpitTouch;
+        this.assetGeneration++;
+        this.pendingPainting=undefined;
         for(const [el,values]of this.placed)for(const [key,[value,priority]]of values){if(value)el.style.setProperty(key,value,priority);else el.style.removeProperty(key);}this.placed.clear();
         const stick=this.root.querySelector('[data-touch-stick]');if(this.oldOrigin===undefined)delete stick.dataset.origin;else stick.dataset.origin=this.oldOrigin;
         for(const el of this.root.querySelectorAll('.touch-right,[data-touch-throttle]'))el.inert=false;
@@ -330,24 +351,38 @@ export class PaintedCockpit {
         const stick=this.root.querySelector('[data-touch-stick]');this.remember(stick,['width','height','translate']);
         for(const k of ['width','height','translate'])stick.style.removeProperty(k);
         const baseline=rect('[data-touch-stick]'),throttle=rect('[data-touch-throttle]'),corners=rect('.hud-corner-buttons');
-        const {monitors,hardware,hyper,stickSize,stickTranslate,bleed}=cockpitLayout(this.definition,W,H,{jumpHeight:rect('#hyperdrive-card').height,baseline,throttle,corners});
+        // All modelled display cassettes share the same manufactured glass.
+        // Painted frames keep their individually measured cut-outs.
+        const layout=this.interior?STARTER_COCKPIT:this.definition;
+        const {monitors,hardware:paintedHardware,hyper,stickSize,stickTranslate,bleed}=cockpitLayout(layout,W,H,{jumpHeight:rect('#hyperdrive-card').height,baseline,throttle,corners});
+        const hardware=this.interior?.current?.userData.layoutHardware?.(W,H)??paintedHardware;
+        // On short viewports the bottom of the sight can land on the drive
+        // legend. Limit both sides equally without moving the firing centre.
+        this.style(this.root,{'--sight-clearance':Math.max(44,2*hyper.y-H-12)+'px'});
         const place = (el, r) => this.style(el, {left:r.x+'px', top:r.y+'px', width:r.width+'px', height:r.height+'px'});
         if (this.hold && (W !== this.layout?.width || H !== this.layout?.height
             || origin.left !== this.layout?.left || origin.top !== this.layout?.top)) this.cancelHold();
         place(this.lamp, hardware.lock);
+        this.style(this.lamp, {transform:hardware.lock.transform??''});
         place(this.switch, hardware.hit);
         this.style(this.switch.firstElementChild, {left:(hardware.xpdr.x-hardware.hit.x)+'px',
+            bottom:(hardware.hit.y+hardware.hit.height-hardware.xpdr.y-hardware.xpdr.height)+'px',
+            transform:hardware.xpdr.transform??'',
             width:hardware.xpdr.width+'px', height:hardware.xpdr.height+'px'});
         for(const [id,q]of Object.entries(monitors)){
-            const inset=this.definition.screenInsets?.[id],px=(inset?.x??0)/this.definition.width*W,py=(inset?.y??0)/this.definition.height*H;
-            const bottom=(inset?.bottom??inset?.y??0)/this.definition.height*H;
+            const inset=layout.screenInsets?.[id],px=(inset?.x??0)/layout.width*W,py=(inset?.y??0)/layout.height*H;
+            const bottom=(inset?.bottom??inset?.y??0)/layout.height*H;
             // Compact content can opt into its physical monitor's query units,
             // rather than inheriting viewport-sized cargo text on phones.
+            if(this.definition.screenInsets?.[id]?.container && !inset?.container){
+                this.style(this.root.querySelector(SCREENS[id]),{'container-type':''});
+                if(id==='target')this.style(this.root.querySelector('#screen-target-readout'),{'font-size':''});
+            }
             if(inset?.container){
                 this.style(this.root.querySelector(SCREENS[id]),{'container-type':'size'});
                 if(id==='target')this.style(this.root.querySelector('#screen-target-readout'),{'font-size':'clamp(9px, 7cqw, 14px)'});
             }
-            this.style(this.root.querySelector(SCREENS[id]),{left:`${q.x-bleed}px`,top:`${q.y-bleed}px`,width:`${q.width+bleed*2}px`,height:`${q.height+bleed*2}px`,padding:`${bleed+py}px ${bleed+px}px ${bleed+bottom}px`,'min-height':'0','min-width':'0'});
+            this.style(this.root.querySelector(SCREENS[id]),{transform:hardware.screens?.[id]??'',left:`${q.x-bleed}px`,top:`${q.y-bleed}px`,width:`${q.width+bleed*2}px`,height:`${q.height+bleed*2}px`,padding:`${bleed+py}px ${bleed+px}px ${bleed+bottom}px`,'min-height':'0','min-width':'0'});
         }
         this.style(this.root.querySelector('#hyperdrive-card'),{left:`${hyper.x}px`,top:`${hyper.y}px`,bottom:'auto',width:`${hyper.width}px`,transform:'none',translate:'none'});
         this.style(stick,{width:`${stickSize}px`,height:`${stickSize}px`,translate:`${stickTranslate}px 0`});
@@ -379,8 +414,17 @@ export class PaintedCockpit {
     }
     update(dt,actions={}){
         if(!this.active)return;if(this.dirty&&!this.relayout())return;
-        const a=1-Math.exp(-16*clamp(dt||0,0,.1));this.pose.x+=((actions.yaw||0)-this.pose.x)*a;this.pose.y+=((actions.pitch||0)-this.pose.y)*a;
-        this.showPose(this.pose.x,this.pose.y);
+        const yaw=actions.yaw||0,pitch=actions.pitch||0;
+        if(this.interior){
+            // The physical stick already eases towards the pilot's input.
+            // A second pass here made the glove trail the player's thumb.
+            if(dt>0){this.pose.x=yaw;this.pose.y=pitch;this.triggerHeld=!!actions.fire;}
+        }else{
+            const a=1-Math.exp(-16*clamp(dt||0,0,.1));
+            this.pose.x+=(yaw-this.pose.x)*a;
+            this.pose.y+=(pitch-this.pose.y)*a;
+            this.showPose(this.pose.x,this.pose.y);
+        }
         this.setEngaged('#touch-fire',Boolean(actions.fire));this.setEngaged('.touch-boost-right',Boolean(actions.afterburner));
         // The renderer publishes the hull stage on the shell; the damage view
         // only draws when that stage, its cracks or the layout change.
@@ -393,6 +437,7 @@ export class PaintedCockpit {
         const L=this.layout;if(!L)return true;x-=L.left;y-=L.top;
         if(x<0||y<0||x>=L.width||y>=L.height)return true;
         for(const b of L.blockers)if(x>=b.x&&x<=b.x+b.width&&y>=b.y&&y<=b.y+b.height)return false;
+        if(this.interior?.mask)return this.interior.mask[Math.floor(y/L.height*170)*371+Math.floor(x/L.width*371)]<40;
         const m=L.mount;
         if(this.baseAlpha&&x>=m.x&&x<m.x+m.width&&y>=m.y&&y<m.y+m.height){
             const b=this.definition.stickBase.bounds,bx=(x-m.x)/m.scale+b.x,by=(y-m.y)/m.scale+b.y;

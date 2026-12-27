@@ -109,7 +109,7 @@ try {
         const A = window.AudioContext ?? window.webkitAudioContext;
         if (A) A.prototype.resume = async function () { await this.suspend(); };
     });
-    await page.goto(base + '/game.html?startup-probe=1');
+    await page.goto(base + '/game.html?startup-probe=1&cockpit=paint');
     await page.waitForFunction(() => window.__VOID_PRIVATEER__?.newGame);
     await page.evaluate(() => __VOID_PRIVATEER__.newGame());
     await page.evaluate(async () => {

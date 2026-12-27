@@ -39,6 +39,7 @@ function fixture({ stride = 12, offset = 4, indexType = 5123, texture, clearcoat
     if (texture) {
         json.bufferViews.push({ buffer: 0, byteOffset: 112, byteLength: 16 });
         json.images = [{ bufferView: 2, mimeType: 'image/png' }];
+        if (texture.digest) json.images[0].extras = {imageDigest:texture.digest};
         json.textures = [{ source: 0 }];
         if (texture.sampler !== undefined) {
             json.samplers = [texture.sampler];
@@ -232,6 +233,20 @@ test('concurrent models reuse live immutable pixels while owning independent tex
     first.anisotropy=1;
     assert.equal(second.anisotropy,8);
     first.dispose();assert.equal((await load()).source,second.source);
+});
+
+test('packed atlas keys reuse the live decode without another device-side digest',async t=>{
+    const image=globalThis.createImageBitmap;
+    t.after(()=>{if(image)globalThis.createImageBitmap=image;else delete globalThis.createImageBitmap;});
+    let decodes=0;
+    globalThis.createImageBitmap=async()=>{decodes++;return {width:2,height:2};};
+    const digest=t.mock.method(crypto.subtle,'digest');
+    const buffer=fixture({texture:{digest:'7'.repeat(64)}}).buffer;
+    const load=()=>buildGlbScene(buffer,undefined,{reuseImages:true});
+    const [a,b]=await Promise.all([load(),load()]);
+    assert.equal(digest.mock.callCount(),0);
+    assert.equal(decodes,1);
+    assert.equal(a.children[0].children[0].material.map.source,b.children[0].children[0].material.map.source);
 });
 
 for (const colors of [false, true]) test('packed shadows respect vertex order and paint, existing colour = '+colors, async () => {

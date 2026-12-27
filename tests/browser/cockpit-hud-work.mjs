@@ -13,7 +13,7 @@ for(const [name,engine,device] of [['desktop',chromium,{viewport:{width:1440,hei
   const page=await browser.newPage({...device,serviceWorkers:'block'}),errors=[];page.setDefaultTimeout(120000);
   page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
   await page.addInitScript(()=>{localStorage.setItem('void-privateer-settings-v1',JSON.stringify({music:0,effects:0}));const A=window.AudioContext??window.webkitAudioContext;if(A)A.prototype.resume=async function(){await this.suspend();};});
-  await page.goto(`${process.env.VR_BASE_URL??'http://127.0.0.1:4192'}/game.html?startup-probe=1`);await page.waitForFunction(()=>window.__VOID_PRIVATEER__?.startArena);
+  await page.goto(`${process.env.VR_BASE_URL??'http://127.0.0.1:4192'}/game.html?startup-probe=1&cockpit=paint`);await page.waitForFunction(()=>window.__VOID_PRIVATEER__?.startArena);
   await page.evaluate(()=>__VOID_PRIVATEER__.startArena('open','1v1','rookie'));
   await page.waitForFunction(()=>__VOID_PRIVATEER__.getRuntime()?.flightPrepared);
   const result=await page.evaluate(async()=>{

@@ -12,7 +12,7 @@ const device=desktop?{viewport:{width:1440,height:900}}:devices[profile==='iphon
 const chrome=process.env.VR_CHROME??'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const out='output/arena-progression',base=process.env.VR_BASE_URL??'http://127.0.0.1:4173';
 await mkdir(out,{recursive:true});
-const browser=await engine.launch(engine===webkit?{}:{executablePath:existsSync(chrome)?chrome:undefined,args:['--no-sandbox','--disable-gpu-sandbox','--mute-audio','--use-gl=angle','--use-angle=swiftshader']});
+const browser=await engine.launch(engine===webkit?{}:{executablePath:existsSync(chrome)?chrome:undefined,args:['--no-sandbox','--disable-gpu-sandbox','--mute-audio','--use-gl=angle','--use-angle='+(process.env.VR_ANGLE??'swiftshader')]});
 try{
  const page=await browser.newPage({...device,serviceWorkers:'block'}),reports=[],errors=[];page.setDefaultTimeout(120000);
  page.on('pageerror',e=>{errors.push(e.message);console.error(profile,e.message);});
@@ -25,7 +25,7 @@ try{
   const s=__VOID_PRIVATEER__.getRuntime();cancelAnimationFrame(s.frameId);s.audio.setVolumes(0,0);
   const T=await import('three'),{createOutfittingState}=await import('/src/game/outfitting.js'),{wingmanFitFor}=await import('/src/game/shipPool.js');
   const p=s.save.player,r=s.save.arenaRun,review=window.arenaReview={s,p,r,T,time:performance.now()};
-  review.draw=()=>{s.snapshotInterpolationState();s.lastHudUpdate=0;for(let i=0;i<3;i++){review.time+=100;s.syncRender(.016,review.time);}s.renderer.render();};
+  review.draw=()=>{s.snapshotInterpolationState();s.lastHudUpdate=0;for(let i=0;i<3;i++){review.time+=100;s.syncRender(.016,review.time);}};
   review.start=async level=>{
    s.clearTransientSpace();s.ui.clearComms?.();s.ui.recentEvents.length=0;
    const id=level<5?'wayfarer':level<17?'talon':'blade',wing=level<13?'scrapper':level<21?'talon':'blade';
@@ -33,10 +33,10 @@ try{
    s._statsDirty=true;const stats=s.playerStats();Object.assign(p,{hull:stats.hull,shield:stats.shield,energy:stats.energyCapacity});
    Object.assign(r,{phase:'prepare',wave:level-1,rewardChosen:true,hullChosen:true,decisions:{[level-1]:true},wingmen:Array.from({length:level===25?2:level>=9?1:0},(_,i)=>({id:'wing'+i,name:'Wing '+(i+1),order:'aggressive',hullId:wing,fit:wingmanFitFor(wing),alive:true}))});
    s.ui.setCockpitShip(id);await s.startRunWave();s.tickArenaRun(3);s.nextChatterAt=0;
-   s.ui.showRunCountdown?.(0,'','');await s.ui.cockpitArtwork?.ready;
+   s.ui.showRunCountdown?.(0,'','');await s.renderer.prepareInterior(s.ui.cockpitArtwork,p.shipPaints?.[id]);
    await Promise.allSettled([...s.renderer.glbShipLoading.values()]);
    // The capture pauses requestAnimationFrame. Run the same first flight
-   // frame as a real launch so the painted apertures are placed before drawing.
+   // frame as a real launch so the instruments are placed before drawing.
    s.frameBody(s.lastFrame);review.draw();
   };
   review.watch=(target,offset,point=target.position,up)=>{
@@ -156,10 +156,10 @@ try{
   const state=await page.evaluate(()=>{
    const {s,r,torpedo,draw}=arenaReview;draw();
    return {wave:r.wave+1,group:s.runBattle.group,inbound:Boolean(document.querySelector('#run-inbound:not(.is-hidden)')),
-    ticker:arenaReview.objectiveTicker??document.querySelector('#screen-event-ticker').textContent,paint:s.ui.cockpitArtwork?.active&&s.ui.cockpitArtwork?.frame?.naturalWidth>0,
+    ticker:arenaReview.objectiveTicker??document.querySelector('#screen-event-ticker').textContent,cockpit:s.ui.cockpitArtwork.interior?.id==='opus'&&s.ui.cockpitArtwork.interior.hull===s.save.player.shipId&&!!s.ui.cockpitArtwork.interior.mask,
     torpedo:r.wave===12?torpedo:undefined};
   });
-  assert.ok(state.paint,JSON.stringify(state));if(level===2)assert.ok(state.inbound);
+  assert.ok(state.cockpit,JSON.stringify(state));if(level===2)assert.ok(state.inbound);
   await page.evaluate(assertArenaGlass);
   if(level===8)assert.match(state.ticker,/Njord|engines/i);
   if(desktop)await page.screenshot({path:out+'/'+name+'.png'});
@@ -198,19 +198,23 @@ try{
    for(const hull of hulls){
     const geometry=await page.evaluate(async hull=>{
      const {s}=arenaReview,ui=s.ui;
-     ui.setCockpitShip(hull);await ui.cockpitArtwork.ready;ui.cockpitArtwork.relayout();
+     ui.setCockpitShip(hull);
+     await s.renderer.prepareInterior(ui.cockpitArtwork,s.save.player.shipPaints?.[hull]);
+     s.renderer.render();
+     s.renderer.interior.draw(s,0);
      ui.showRangeCue('WAVE 2/3','INBOUND 5 S');
      const card=document.querySelector('#range-cue'),animation=card.getAnimations()[0];
      animation.pause();animation.currentTime=600;
-     const glass=ui.cockpitArtwork.layout.monitors.own;
-     const band=card.firstElementChild,box=band.getBoundingClientRect(),monitor=card.getBoundingClientRect();
+     const band=card.firstElementChild,monitor=card.getBoundingClientRect();
      const style=getComputedStyle(band);
-     const framed=style.borderTopWidth==='2px'&&style.borderBottomWidth==='2px'&&Math.abs(box.width-monitor.width)<1
-      &&Math.abs((box.top+box.bottom-monitor.top-monitor.bottom)/2)<1;
+     // Perspective makes the edges of a canted screen different heights.
+     // Check the band in its monitor's local coordinates, then the projected text.
+     const framed=style.borderTopWidth==='2px'&&style.borderBottomWidth==='2px'&&band.offsetWidth===card.clientWidth
+      &&Math.abs(band.offsetTop+(band.offsetHeight-card.clientHeight)/2)<=1;
      const [title,detail]=band.children;
      return {framed,largeTitle:parseFloat(getComputedStyle(title).fontSize)>parseFloat(getComputedStyle(detail).fontSize),
       visible:getComputedStyle(card).opacity==='1',fits:[...band.children].every(child=>{
-      const r=child.getBoundingClientRect();return r.width>0&&r.left>=glass.x&&r.right<=glass.x+glass.width&&r.top>=glass.y&&r.bottom<=glass.y+glass.height;
+      const r=child.getBoundingClientRect();return r.width>0&&r.left>=monitor.left&&r.right<=monitor.right&&r.top>=monitor.top&&r.bottom<=monitor.bottom;
      })};
     },hull);
     assert.deepEqual(geometry,{framed:true,largeTitle:true,visible:true,fits:true},profile+' '+hull);

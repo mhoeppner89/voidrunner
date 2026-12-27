@@ -1,3 +1,11 @@
+## 0.8.2vf — 3D cockpits
+
+- All 16 flyable ships now open in 3D by default. Each has a canopy and instruments shaped for its hull. Both hands follow your controls.
+- Your ship’s paint carries into the cockpit. The Morrigan and Balor now leave the shipyard in civilian colours. Pirates keep their own markings.
+- Light from stars and weapons moves over the cockpit. Cracks follow the glass, and damaged panels can vent smoke.
+- The game prepares the selected cockpit before flight and when buying a ship. It skips downloading unused painted frames. Open `?cockpit=paint` to use the painted version, which also takes over if the 3D cockpit fails to load.
+- Smaller model and voice data downloads and shared cockpit geometry reduce loading and memory use.
+
 ## 0.8.2ve — Eight-pilot rooms
 
 - Deathmatch and Classic free-for-all take up to eight pilots. Team deathmatch, Classic teams and Black Box offer 2v2, 3v3 and 4v4. The Drift keeps its four seats.

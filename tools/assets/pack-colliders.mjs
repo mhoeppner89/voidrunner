@@ -3,7 +3,8 @@
 // their individual payloads so a traffic roll only downloads that hull.
 import {mkdir, readdir, writeFile} from 'node:fs/promises';
 import {join, relative, dirname} from 'node:path';
-import {gzipSync, gunzipSync} from 'node:zlib';
+import {gunzipSync} from 'node:zlib';
+import {gzipDelivery} from './gzip-delivery.mjs';
 import {deepStrictEqual} from 'node:assert';
 import {SHIP_COLLISION_DATA} from '../../src/game/shipCollisionData.js';
 import {GRAVEYARD_COLLISION_PROFILES} from '../../src/game/graveyardCollisionProfiles.js';
@@ -13,7 +14,7 @@ import {COLLISION_MAGIC, unpackShipColliders} from '../../src/game/packedCollide
 function compressArchive(chunks) {
     const header = Buffer.alloc(4);
     header.writeUInt32LE(COLLISION_MAGIC);
-    return gzipSync(Buffer.concat([header, ...chunks]), {level:9});
+    return gzipDelivery(Buffer.concat([header, ...chunks]));
 }
 
 function packProfiles(profiles) {
@@ -70,7 +71,7 @@ function packProfiles(profiles) {
     const metadata = Object.fromEntries(Object.entries(profiles).map(([id, profile]) => [id, pack(profile)]));
     const compressed = compressArchive(chunks);
     const raw = gunzipSync(compressed).subarray(4);
-    const decoded = unpackShipColliders(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength), structuredClone(metadata));
+    const decoded = unpackShipColliders(raw, structuredClone(metadata));
     function compare(original, restored) {
         for (const key of ['vertices', 'indices', 'boxes']) {
             const view = restored[key];
@@ -113,8 +114,7 @@ async function packWreckProfiles(game, dir) {
     }
     const compressed = compressArchive(chunks);
     const raw = gunzipSync(compressed).subarray(4);
-    deepStrictEqual(unpackWreckProfiles(structuredClone(metadata),
-        raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength)), GRAVEYARD_COLLISION_PROFILES);
+    deepStrictEqual(unpackWreckProfiles(structuredClone(metadata), raw), GRAVEYARD_COLLISION_PROFILES);
     await writeFile(join(dir, 'wrecks.bin.gz'), compressed);
     await writeFile(join(game, 'graveyardCollisionProfiles.js'),
         `import {loadCollisionBuffer} from './packedColliders.js';\n` +

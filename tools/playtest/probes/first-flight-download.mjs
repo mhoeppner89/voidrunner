@@ -13,6 +13,7 @@ const out = process.env.VR_OUTPUT_DIR ?? 'output/optimize/budget';
 const rate = Number(process.env.MBIT ?? 9);
 const budget = Number(process.env.BUDGET_BYTES ?? 18_000_000);
 const offlineReplay = process.env.OFFLINE_REPLAY === '1';
+const modelled = process.env.VR_COCKPIT !== 'paint';
 const repeat = Boolean(process.env.FULL_REPORT) || offlineReplay;
 const contentTypes = {'.js':'text/javascript','.html':'text/html','.css':'text/css','.json':'application/json',
     '.webmanifest':'application/manifest+json','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml',
@@ -75,6 +76,12 @@ const server = createServer(async (req,res) => {
     } catch { res.writeHead(404);res.end(); }
 });
 await new Promise(done=>server.listen(Number(process.env.VR_HTTP_PORT ?? 0),'127.0.0.1',done));
+async function disconnect() {
+    if (!server.listening) return;
+    const stopped = new Promise(done=>server.close(done));
+    server.closeAllConnections();
+    await stopped;
+}
 const chrome = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const browser = await chromium.launch({executablePath:existsSync(chrome)?chrome:undefined,
     args:['--mute-audio','--no-sandbox','--disable-gpu-sandbox','--use-angle='+(process.env.VR_ANGLE??'swiftshader')]});
@@ -116,13 +123,17 @@ try {
         await cdp.send('HeapProfiler.collectGarbage');
         return {heap:(await cdp.send('Runtime.getHeapUsage')).usedSize,gpu:await page.evaluate(()=>textureBytes())};
     };
-    const url='http://127.0.0.1:'+server.address().port+'/game.html', report={rate,angle:process.env.VR_ANGLE??'swiftshader'};
+    const url='http://127.0.0.1:'+server.address().port+'/game.html'+(modelled?'':'?cockpit=paint');
+    const report={rate,angle:process.env.VR_ANGLE??'swiftshader',cockpit:modelled?'3d':'paint'};
     for(const phase of repeat?['cold','warm']:['cold']){
         if (phase==='warm' && offlineReplay) {
             // Clicked Play before the first worker claimed this tab. The
             // offline copy must work even after ordinary HTTP cache eviction.
             await cdp.send('Network.clearBrowserCache');
             await context.setOffline(true);
+            // Chrome can still check sw.js outside the emulated page network.
+            // Disconnect the origin too, so no worker can rescue a cache miss.
+            await disconnect();
             report.offlineReplay = true;
         }
         const began=Date.now(),bytes=total,offset=transfers.length;
@@ -152,10 +163,18 @@ try {
             const r=__VOID_PRIVATEER__.getRuntime();
             await r.launch();
             await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
-            return {docked:r.save.player.dockedAt,seed:r.save.world.seed};
+            return {docked:r.save.player.dockedAt,seed:r.save.world.seed,deck:r.renderer.interior?.id};
         });
         assert.equal(state.seed,4242);
         assert.ok(!state.docked);
+        if(modelled)assert.equal(state.deck,'opus','The requested 3D deck must be active');
+        if (phase==='warm' && offlineReplay) {
+            await page.waitForFunction(modelled=>{
+                const r=__VOID_PRIVATEER__.getRuntime(), art=r.ui.cockpitArtwork;
+                return navigator.serviceWorker.controller && art.active && !art.loadError &&
+                    (modelled ? art.interior?.mask && !!art.interior?.bow : art.alpha && art.handAlpha && art.baseAlpha && art.lightReady);
+            }, modelled, {timeout:10000});
+        }
         const elapsed=Date.now()-began;
         const requests=transfers.slice(offset).map(entry=>({...entry}));
         // A cold page can leave a large cache write running across navigation.
@@ -203,7 +222,6 @@ try {
 } finally {
     clearInterval(interval);
     // End throttled responses before asking Chrome to close its worker.
-    server.closeAllConnections();
-    server.close();
+    await disconnect();
     await browser.close();
 }

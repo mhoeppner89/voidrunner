@@ -1486,6 +1486,8 @@ export const DE_CATALOG = {
     'Strong local presence':'Stark vor Ort vertreten', 'Local presence':'Vor Ort vertreten', 'Preferred ships':'Bevorzugte Schiffe',
 
     'Transport': 'Transporter',
+    'Four-gun Fighter': 'Jäger mit vier Kanonen',
+    'A rugged fighter with four wingtip cannons and twin engine booms.': 'Ein robuster Jäger mit vier Kanonen an den Flügelspitzen und zwei Triebwerksauslegern.',
     'Twin-hull Interceptor': 'Doppelrumpf-Abfangjäger',
     'Armored Medium Freighter': 'Gepanzerter mittlerer Frachter',
     'Fast close-range interceptor': 'Schneller Abfangjäger für den Nahkampf',

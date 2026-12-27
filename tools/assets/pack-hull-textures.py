@@ -46,6 +46,14 @@ def pack(name, source, output):
                     encoded = BytesIO()
                     rgba.save(encoded, 'WEBP', lossless=True, method=5, exact=True)
                     candidate = encoded.getvalue()
+                    # Exhaustive lossless prediction is worthwhile on the
+                    # multi-megabyte atlases. It is cached per source GLB and
+                    # encoder version. Keep the smaller verified encoding.
+                    if len(candidate) >= 2 * 1024 * 1024:
+                        dense = BytesIO()
+                        rgba.save(dense, 'WEBP', lossless=True, quality=100, method=6, exact=True)
+                        if dense.tell() < len(candidate):
+                            candidate = dense.getvalue()
                     if len(candidate) < len(data):
                         with Image.open(BytesIO(candidate)) as decoded:
                             if decoded.convert('RGBA').tobytes() != rgba.tobytes():

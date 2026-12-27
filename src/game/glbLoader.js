@@ -344,7 +344,7 @@ export async function buildGlbScene(arrayBuffer, imageBatch, { omitDetailMaps = 
                         .setWorkerLimit(1).detectSupport(renderer ?? {extensions:{has:()=>false}});
                 }
                 sources[index] = await new Promise((resolve,reject) => ktx.parse(bytes.slice().buffer,resolve,reject));
-            } else sources[index] = await decodeImageSource(bytes, mime, imageBatch, reuseImages);
+            } else sources[index] = await decodeImageSource(bytes, mime, imageBatch, reuseImages, image.extras?.imageDigest);
         }
     } finally { ktx?.dispose(); }
     await beforeBuild?.();

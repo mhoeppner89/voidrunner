@@ -25,7 +25,7 @@ for(const [name,engine,device]of profiles){
    const A=window.AudioContext??window.webkitAudioContext;if(A)A.prototype.resume=async function(){await this.suspend();};
    window.testPad={index:0,id:'Cockpit test controller',mapping:'standard',connected:true,axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))};Object.defineProperty(navigator,'getGamepads',{value:()=>[testPad]});
   });
-  await page.goto(`${base}/game.html?startup-probe=1`);await page.waitForFunction(()=>window.__VOID_PRIVATEER__?.newGame);
+  await page.goto(`${base}/game.html?startup-probe=1&cockpit=paint`);await page.waitForFunction(()=>window.__VOID_PRIVATEER__?.newGame);
   await page.evaluate(()=>__VOID_PRIVATEER__.newGame());
   await page.evaluate(async hull=>{const r=__VOID_PRIVATEER__.getRuntime();r.audio.setVolumes(0,0);r.skipTutorial();if(hull!=='wayfarer'){
    r.save.player.credits=10000000;const {LOCATIONS,SHIPS}=await import('/src/game/data.js'),home=r.save.player.dockedAt;

@@ -134,6 +134,13 @@ export const PAINT_LAYOUTS = {
 };
 export const paintPatternsForHull = hull => PAINT_LAYOUTS[paintHullId(hull)]?.patterns??[];
 export const paintHullId = id => ({kestrel:'wayfarer',warden:'vanguard','atlas-freighter':'atlas'}[id]??id);
+// These two source models wear Red Talon paint. Keep "original" as the
+// save / match value, and use the civilian trim only on pilots' own hulls.
+const civilianFinishes = {
+ demon:{pattern:'panels',colors:['#e4dfcd','#246970','#f3ac4b']},
+ scrapper:{pattern:'panels',colors:['#52657c','#c7cfca','#fa8136']},
+};
+export const piratePortrait = id => Object.hasOwn(civilianFinishes,id) ? id+'-pirates' : id;
 export function normalizePaintDesign(value,hull){
  const layout=PAINT_LAYOUTS[paintHullId(hull)];
  if(!layout||!value||typeof value!=='object'||Array.isArray(value))return null;
@@ -144,9 +151,13 @@ export function normalizePaintDesign(value,hull){
  return{pattern,colors:value.colors.map(c=>c.toLowerCase())};
 }
 export const paintDesignKey = value => typeof value==='string'?value:JSON.stringify(value);
-export const samePaint = (a,b) => paintDesignKey(a??'original')===paintDesignKey(b??'original');
+function installedPaint(value,hull){
+ return (value??'original')==='original' ? civilianFinishes[paintHullId(hull)]??'original' : value;
+}
+export const pilotPaintDesign = (value,hull) => normalizePaintDesign(installedPaint(value,hull),hull);
+export const samePaint = (a,b,hull) => paintDesignKey(installedPaint(a,hull))===paintDesignKey(installedPaint(b,hull));
 export function editablePaint(value,hull){
- const custom=normalizePaintDesign(value,hull);if(custom)return custom;
- const palette=String(value).includes('courier')?PAINT_PALETTES[4]:String(value).includes('independent')||value==='neutral'?PAINT_PALETTES[1]:value==='original'&&['demon','scrapper'].includes(paintHullId(hull))?PAINT_PALETTES[2]:PAINT_PALETTES[0];
+ const custom=pilotPaintDesign(value,hull);if(custom)return custom;
+ const palette=String(value).includes('courier')?PAINT_PALETTES[4]:String(value).includes('independent')||value==='neutral'?PAINT_PALETTES[1]:PAINT_PALETTES[0];
  return{pattern:'panels',colors:[...palette.colors]};
 }

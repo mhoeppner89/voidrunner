@@ -1,4 +1,5 @@
 import { SHIPS } from '../data.js';
+import { pilotPaintDesign } from '../paintDesign.js';
 import { t } from '../i18n.js';
 import { finishes, patterns, paletteIndex, patternIndex, paintIndex, matchPaint, validPaint } from './matchPaint.js';
 
@@ -15,8 +16,8 @@ export function paintedPortrait(shipId, id) {
 const swatch = palette => `<span class="match-swatch" aria-hidden="true">${palette.colors.map(color =>
     `<i style="background:${color}"></i>`).join('')}</span>`;
 
-export function paintEntry(id) {
-    const palette = finishes[paletteIndex(id)] ?? finishes[0];
+export function paintEntry(id,shipId) {
+    const palette = finishes[paletteIndex(id)] ?? pilotPaintDesign('original',shipId) ?? finishes[0];
     return `<button class="match-paint-entry" data-match-action="paint-open">
         ${swatch(palette)}${t('Hull paint')} <span>›</span></button>`;
 }

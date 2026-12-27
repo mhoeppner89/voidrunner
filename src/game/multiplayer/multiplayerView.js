@@ -3,6 +3,7 @@ import { defaultRole, isQuickMode, MATCH_ROLES, QUICK_KILL_POINTS, QUICK_RESPAWN
 import {internetOffer,roomCodeFrom,roomTokenFromUrl} from './peerSignal.js';
 import {lossReport} from '../combatFeedback.js';
 import { paintedPortrait, paintEntry, paintView, syncPaintPreview } from './matchPaintView.js';
+import { piratePortrait } from '../paintDesign.js';
 import { driftShopView } from './driftShopView.js';
 import { DRIFT_CARGO } from './driftHangar.js';
 import { cargoValue } from './drift.js';
@@ -51,8 +52,8 @@ function dial(key, label, value, options, { id, disabled = false, compact = fals
         ${compact ? '' : `<small>${html(label)}</small>`}<b>${html(current)}</b></button>`;
 }
 
-const hullArt = (id, paint) => paintedPortrait(id, paint) || (Object.hasOwn(SHIPS, id) && globalThis.navigator?.onLine !== false
-    ? `<img class="match-ship" src="./art/dock/hulls/${html(id)}.webp" alt="">` : '');
+const hullArt = (id, paint, pirate = false) => paintedPortrait(id, paint) || (Object.hasOwn(SHIPS, id) && globalThis.navigator?.onLine !== false
+    ? `<img class="match-ship" src="./art/dock/hulls/${html(pirate ? piratePortrait(id) : id)}.webp" alt="">` : '');
 const hardware = (item, cls) => (globalThis.navigator?.onLine === false ? equipmentIcon : dockEquipmentIcon)(item, cls);
 
 function roster(model, score = false) {
@@ -83,7 +84,8 @@ function roster(model, score = false) {
                 : pilot.team ? html(teamLabel(pilot.team)) : '—';
             team = `<td class="match-team ${html(pilot.team)}">${teamKey}</td>`;
         }
-        const hull = `<td class="match-pilot-hull">${hullArt(pilot.shipId, pilot.paint)}<span>${html(SHIPS[pilot.shipId]?.name)}</span></td>`;
+        const pirate = pilot.bot && (!model.pilot?.team || pilot.team !== model.pilot.team);
+        const hull = `<td class="match-pilot-hull">${hullArt(pilot.shipId, pilot.paint, pirate)}<span>${html(SHIPS[pilot.shipId]?.name)}</span></td>`;
         const row = `<tr class="${pilot.id === localId ? 'is-self' : ''}">${name}${team}${hull}`;
         if (score) return `${row}<td class="match-stat">${html(pilot.kills)}</td><td class="match-stat">${html(pilot.deaths)}</td>
             ${teams ? `<td class="match-stat">${html(pilot.assists)} / ${html(pilot.saves)}</td>` : ''}
@@ -614,7 +616,9 @@ export class MultiplayerView {
             this.footer = undefined;
         }
         const [header, body, status, footer] = this.card.children;
-        header.innerHTML = `<h2 id="multiplayer-heading" tabindex="-1">${html(view.title)}</h2>${showPaint ? paintEntry(model.pilot?.paint ?? model.paint) : ''}${view.meter ?? ''}`;
+        const paintShip = screen === 'drift' || screen === 'drift-shop' || model.state?.settings.mode === 'drift'
+            ? model.hangar?.shipId : model.pilot?.starterShipId;
+        header.innerHTML = `<h2 id="multiplayer-heading" tabindex="-1">${html(view.title)}</h2>${showPaint ? paintEntry(model.pilot?.paint ?? model.paint,paintShip) : ''}${view.meter ?? ''}`;
         body.innerHTML = view.body;
         status.textContent = model.status || (model.storageWarning && model.hangar && t('Hangar storage unavailable. Changes last only this session.')) || view.hint || '';
         if (this.footer !== view.footer) {

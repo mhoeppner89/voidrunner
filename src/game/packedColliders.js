@@ -5,8 +5,7 @@ export const COLLISION_MAGIC = 0x33435256;
 
 // The build writes exact Float32 bit patterns once per distinct coordinate in
 // each axis. A reference selects the original bits, including signed zero.
-function decodeReferences(buffer, offset, target, axis=0, stride=1, dictionary) {
-    const bytes = new Uint8Array(buffer);
+function decodeReferences(bytes, offset, target, axis=0, stride=1, dictionary) {
     let previous = 0;
     for (let i=axis;i<target.length;i+=stride) {
         let word=0, shift=0, byte;
@@ -32,6 +31,7 @@ function expandAxes(buffer, axes, count) {
 }
 
 export function unpackShipColliders(buffer, profiles) {
+    if (buffer instanceof ArrayBuffer) buffer = new Uint8Array(buffer);
     function restore(profile) {
         for (const key of ['vertices', 'boxes']) {
             const [axes, count] = profile[key];
@@ -60,16 +60,17 @@ export async function loadCollisionBuffer(url) {
     if (url.protocol === 'file:' && globalThis.process?.versions?.node) {
         const {readFile} = await import('node:fs/promises');
         const {gunzipSync} = await import('node:zlib');
-        const raw = gunzipSync(await readFile(url));
-        bytes = raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength);
+        bytes = gunzipSync(await readFile(url));
     } else {
         const response = await fetch(url);
         if (!response.ok) throw Error('Could not load collision data: ' + response.status);
-        bytes = await readGzipResponse(response, COLLISION_MAGIC);
+        bytes = new Uint8Array(await readGzipResponse(response, COLLISION_MAGIC));
     }
-    if (bytes.byteLength < 4 || new DataView(bytes).getUint32(0, true) !== COLLISION_MAGIC)
+    if (bytes.byteLength < 4 || new DataView(bytes.buffer, bytes.byteOffset, 4).getUint32(0, true) !== COLLISION_MAGIC)
         throw Error('Invalid collision archive');
-    return bytes.slice(4);
+    // Keep the inflated backing store. Dropping the four-byte header does
+    // not require a second copy of the complete fleet or wreck archive.
+    return bytes.subarray(4);
 }
 
 export async function loadShipColliders(url, profiles) {

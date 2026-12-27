@@ -1,7 +1,8 @@
 // Repack existing accessor layouts without moving vertices or changing triangle order.
 import {readFile, writeFile, readdir, mkdir, unlink} from 'node:fs/promises';
 import {dirname, join, relative} from 'node:path';
-import {deflateRawSync, gzipSync, gunzipSync} from 'node:zlib';
+import {deflateRawSync, gunzipSync} from 'node:zlib';
+import {gzipDelivery} from './gzip-delivery.mjs';
 import {createHash} from 'node:crypto';
 import {MeshoptEncoder, MeshoptDecoder} from 'meshoptimizer';
 
@@ -138,6 +139,11 @@ export async function packModelDelivery(root, {quantize = false, selection} = {}
                 delete image.bufferView;
                 bytes = Buffer.alloc(4); // keep subsequent accessor indices stable
                 view.byteLength = 4;
+            } else if (image && bytes.length >= 65536 && !name.startsWith('wrecks/')) {
+                // The live decode cache also serves embedded atlases. Give it
+                // the same identity as a shared URL without hashing megabytes
+                // again on the pilot's device. No extra network dependency.
+                (image.extras ??= {}).imageDigest = digest(bytes);
             }
             view.byteOffset = length;
             const filter = trial?.filters.get(i);
@@ -199,7 +205,7 @@ export async function packModelDelivery(root, {quantize = false, selection} = {}
                 data.write('VRG1');
                 const file = join(shared,digest(data)+'.bin.gz');
                 const uri = relative(dirname(join(models,name)),file).split('\\').join('/');
-                const packed = gzipSync(data,{level:9});
+                const packed = gzipDelivery(data);
                 if (!gunzipSync(packed).equals(data)) throw Error('Shared geometry mismatch: '+name);
                 await writeFile(file,packed);
                 scene.buffers.push({byteLength:data.length,uri});
@@ -213,7 +219,7 @@ export async function packModelDelivery(root, {quantize = false, selection} = {}
         header.writeUInt32LE(jsonLength,12);header.write('JSON',16);
         const binHeader = Buffer.alloc(8);binHeader.writeUInt32LE(length);binHeader.write('BIN',4);
         const glb = Buffer.concat([header,json,Buffer.alloc(jsonLength-json.length,32),binHeader,...chunks]);
-        const packed = gzipSync(glb, {level:9});
+        const packed = gzipDelivery(glb);
         if (!gunzipSync(packed).equals(glb)) throw Error('Packed GLB mismatch: '+name);
         await writeFile(join(models,name + '.gz'),packed);
         await unlink(join(models,name));

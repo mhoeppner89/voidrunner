@@ -105,6 +105,9 @@ export function applyCustomShipPaint(root,hull,value,{loadMasks=true}={}){
      vec3 pigment=weights.r*cpMain+weights.g*cpSecond+weights.b*cpAccent;
      float sourceLum=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));
      float detail=clamp(sourceLum/max(coat.r*coat.r,.0004),.03,1.35);
+     // Keep a painted-over insignia at the surrounding plate's brightness.
+     // Dividing out the old pigment alone leaves its outline in mipmaps.
+     detail=mix(detail,.46,coat.b);
      diffuseColor.rgb=mix(diffuseColor.rgb,pigment*detail,coat.g)*paintTint;
     `);
    };

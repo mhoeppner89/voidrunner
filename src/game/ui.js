@@ -10,7 +10,7 @@ import {marketReport, marketLine} from './marketEvents.js';
 import {barStory} from './worldDeeds.js';
 import { passageRumour, signalDetails, sitesByRoute } from './passageDiscovery.js';
 import {CAPITAL_MARKER_COUNT, ORDNANCE_MARKER_LIMIT} from './capitalMarkerCount.js';
-import {getCockpitDefinition} from './cockpitDefinitions.js';
+import {cockpitDesignFor,getCockpitDefinition} from './cockpitDefinitions.js';
 import { CONTROLLER_ACTIONS, CONTROLLER_BUTTON_LABELS, defaultControllerBindings, normalizeControllerBindings, rebindController, requiredMenuBinding } from './controllerBindings.js';
 import {UI_TERMS,socialVenueKey,missionBoardKey} from './interfaceTerms.js';
 import {explorationDialogue,explorationJournal,explorationText} from './explorationData.js';
@@ -22,7 +22,7 @@ import {equipmentInstallMount, inventoryMounts, normalizeEquipmentInventory} fro
 import {renderEquipmentInventory,bindEquipmentInventory,renderJunkKey,handleJunkSale} from './equipmentUi.js';
 import {renderArenaRun} from './arenaRunView.js';
 import {FLEET_PAINTS,fleetHullId} from './fleetPaintCatalog.js';
-import {PAINT_LAYOUTS,paintPatternsForHull,PAINT_PALETTES,editablePaint,normalizePaintDesign,samePaint} from './paintDesign.js';
+import {PAINT_LAYOUTS,paintPatternsForHull,PAINT_PALETTES,editablePaint,normalizePaintDesign,samePaint,piratePortrait} from './paintDesign.js';
 import {SHIP_PAINT_MASKS} from './shipPaintMaskCatalog.js';
 import {GUILD_SHIP_PREFERENCES,HOSTILE_REPUTATION,ALLIED_REPUTATION,factionStanding} from './factions.js';
 import { CanvasSizeCache } from './canvasSizeCache.js';
@@ -1318,7 +1318,7 @@ const radarWarpFraction = (fraction, combat, scan, scanDisplay = 0.7, combatDisp
 };
 
 const livePort=id=>!!LOCATIONS[id]?.services?.market;
-const GAME_VERSION = '0.8.2ve';
+const GAME_VERSION = '0.8.2vf';
 const shipRoleLabel = role => ({allrounder:'All-rounder',industrial:'Industrial freighter',interceptor:'Interceptor',fighter:'Fighter',bomber:'Bomber',transport:'Transport'}[role] ?? role);
 // Local art review flags. `dev-dock` opens any concourse directly and
 // `dev-ship` selects the initial hull, so visual checks do not require a
@@ -1928,9 +1928,11 @@ export class GameUI {
             return;
         // The approved starter frame and hand replace its legacy cockpit plate.
         const kit = Boolean(getCockpitDefinition(nextId,{review}));
-        void this.preloadImageSet('flight-core', kit ? paintedCockpitAssets(nextId) : [COCKPIT_ART_BY_SHIP[nextId]], { priority: 'high' });
+        const deferPaint = kit && !review && !shell && !!cockpitDesignFor(nextId);
+        if (deferPaint) this.clearWarmImageSlot('flight-core');
+        else void this.preloadImageSet('flight-core', kit ? paintedCockpitAssets(nextId) : [COCKPIT_ART_BY_SHIP[nextId]], { priority: 'high' });
         this.cockpitShipId = nextId;
-        if (kit) this.cockpitArtwork?.activate(nextId,{review,shell});
+        if (kit) this.cockpitArtwork?.activate(nextId,{review,shell,deferPaint});
         else this.cockpitArtwork?.deactivate();
         this.radarLayoutDirty = true;
         this.cockpitVisibilityDirty = true;
@@ -2153,7 +2155,7 @@ export class GameUI {
     preloadSessionAssets(save, { priority = 'high', includeLocation = true } = {}) {
         const owned = save?.player?.shipId;
         const shipId = hasPaintedCockpit(owned) || COCKPIT_ART_BY_SHIP[owned] ? owned : 'wayfarer';
-        const cockpitArt = hasPaintedCockpit(shipId) ? paintedCockpitAssets(shipId) : [COCKPIT_ART_BY_SHIP[shipId]];
+        const cockpitArt = hasPaintedCockpit(shipId) ? (cockpitDesignFor(shipId) ? [] : paintedCockpitAssets(shipId)) : [COCKPIT_ART_BY_SHIP[shipId]];
         const jobs = [this.preloadImageSet('flight-core', cockpitArt, { priority })];
         if (!includeLocation) {
             this.clearWarmImageSlot('location-current');
@@ -5354,7 +5356,7 @@ export class GameUI {
             : ['delivery', 'transport', 'smuggle'].includes(mission.kind) ? contractRegionDanger(mission.origin, mission.destination, this.save.world) : undefined;
         const share=crewShare(this.save,mission.reward,mission,true);
         const plate=mission.kind==='bounty'&&SHIPS[mission.hullId]
-            ? `./art/dock/hulls/${mission.hullId}.webp`
+            ? `./art/dock/hulls/${piratePortrait(mission.hullId)}.webp`
             : destinationArt(LOCATIONS[route.targetId])||'./art/dock/arenas/verge-lanes.webp';
         return `<article class="mission-dossier sx-panel ${mission.kind} risk-${risk.tone}" style="--accent:${look.color}">
           <header class="mission-dossier-header"><img class="mission-destination" alt="" src="${plate}"><div class="mission-dossier-title"><span class="mission-kind">${this.missionBadge(mission)} · ${risk.label}</span>${look.pips}<h3>${escapeHtml(missionTitle(mission))}</h3><p>${escapeHtml(t(mission.issuer ?? ''))}</p></div><div class="mission-reward"><span class="sx-label">${t(share?'Net pay':'Reward')}</span><strong>${formatCredits(mission.reward-share)}</strong>${share?`<small>${t('Crew')} −${formatCredits(share)}</small>`:''}${complication && !complicationLost ? `<small>+${formatCredits(complication.bonus)} ${t('bonus')}</small>` : ''}</div></header><div class="mission-dossier-scroll">
@@ -5635,7 +5637,7 @@ export class GameUI {
     }
     syncPaintControls(){
         const workshop=this.root.querySelector('.paint-workshop');if(!workshop)return;
-        const player=this.save.player,design=editablePaint(this.paintDraft,player.shipId),same=samePaint(this.paintDraft,player.shipPaints?.[player.shipId]);
+        const player=this.save.player,design=editablePaint(this.paintDraft,player.shipId),same=samePaint(this.paintDraft,player.shipPaints?.[player.shipId],player.shipId);
         design.colors.forEach((c,i)=>{workshop.style.setProperty(`--paint-${i}`,c);workshop.querySelector(`[data-paint-color="${i}"]`).value=c;});
         for(const b of workshop.querySelectorAll('[data-pattern]'))b.setAttribute('aria-pressed',typeof this.paintDraft==='object'&&this.paintDraft.pattern===b.dataset.pattern);
         workshop.querySelector('.paint-current-pattern').textContent=t(paintPatternsForHull(player.shipId).find(p=>p.id===this.paintDraft?.pattern)?.name??(this.paintDraft==='original'?'Factory finish':'Current paint'));
@@ -7338,12 +7340,13 @@ export class GameUI {
             const r = Math.hypot(x, y);
             return r > 0 ? warp(r) / r : 1;
         };
+        const graduated=this.cockpitArtwork?.interior?.id==='opus';
         let dial = this.radarDial;
-        const changed = !dial || dial.width !== width || dial.height !== height || dial.ratio !== ratio
+        const changed = !dial || dial.graduated !== graduated || dial.width !== width || dial.height !== height || dial.ratio !== ratio
             || dial.combat !== combat || dial.inner !== ringFractions[0] || dial.scan !== scanFraction
             || dial.outer !== ringFractions[2];
         if (changed) {
-            dial = this.radarDial = {width, height, ratio, combat,
+            dial = this.radarDial = {width, height, ratio, combat, graduated,
                 inner: ringFractions[0], scan: scanFraction, outer: ringFractions[2],
                 paths: typeof Path2D === 'function' ? {} : undefined,
                 font: `${Math.max(10, Math.floor(10.5 * ratio))}px "Courier New", monospace`};
@@ -7355,6 +7358,27 @@ export class GameUI {
         ctx.clearRect(0, 0, width, height);
         ctx.save();
         ctx.translate(cx, cy);
+        // The scale sits outside the playable disc. It is built once per
+        // dial size and leaves all range rings and contact positions intact.
+        if (graduated && dial.paths) {
+            if (!dial.paths.ticks) {
+                const ticks = dial.paths.ticks = new Path2D();
+                for (let i=0;i<48;i++) {
+                    const a=i*Math.PI/24,x=Math.sin(a),y=Math.cos(a);
+                    const r=radius*(i%12===0?1.12:i%3===0?1.083:1.047);
+                    ticks.moveTo(x*radius*1.013,y*radius*1.013);
+                    ticks.lineTo(x*r,y*r);
+                }
+                for(let i=0;i<4;i++){
+                    const a=i*Math.PI/2;
+                    ticks.moveTo(radius*Math.cos(a+.045),radius*Math.sin(a+.045));
+                    ticks.arc(0,0,radius,a+.045,a+Math.PI/2-.045);
+                }
+            }
+            ctx.strokeStyle='rgba(102,231,211,.58)';
+            ctx.lineWidth=Math.max(1,ratio*.85);
+            ctx.stroke(dial.paths.ticks);
+        }
         this.drawRadarDial(ctx, radius, ratio, ringFractions, combat, dial.paths);
         const now = performance.now();
         if(pulseRemaining>0 || this.radarPress){
@@ -8799,7 +8823,7 @@ export class GameUI {
             <div class="arena-mode-actions">${savedRun?`<button class="primary" data-ui-command="resume-arena-run">${t('Resume saved run')}</button>`:''}<div class="arena-mode-secondary"><button class="${savedRun?'':'primary'}" data-ui-command="new-arena-run">${t(savedRun?'New run — replace saved run':'New run')}</button>${record.unlockedHard?`<button data-ui-command="hard-arena-run">${t('Hard Run')}</button>`:''}</div></div>
           </section>
           <section class="arena-mode-card arena-observer-mode" aria-labelledby="arena-spectator-title">
-            <div class="sortie-scene" aria-hidden="true"><span style="background-image:url('./art/dock/hulls/scrapper.webp')"></span><span style="background-image:url('./art/dock/hulls/speedster.webp')"></span></div>
+            <div class="sortie-scene" aria-hidden="true"><span style="background-image:url('./art/dock/hulls/scrapper-pirates.webp')"></span><span style="background-image:url('./art/dock/hulls/speedster.webp')"></span></div>
             <div class="arena-mode-copy"><h3 id="arena-spectator-title">${t('Spectator')}</h3><p>${t('Build two fleets and watch them fight.')}</p></div>
             <div class="arena-mode-actions"><button class="primary" data-ui-command="observer-start">${t('OPEN OBSERVER')}</button></div>
           </section>

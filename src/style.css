@@ -9893,3 +9893,110 @@ dealer's tabs, or its two-column showroom) used to stretch the whole dock to
 }
 .match-rejoin b {color:#ffd478; margin-right:12px; font-variant-numeric:tabular-nums}
 .match-join:has(.internet-note:not([hidden])) .room-note {display:none}
+
+/* 3D flight deck. All instrument content and original touch targets stay
+   in the HUD. The physical bezels, windscreen and controls are in WebGL. */
+#game-shell[data-interior][data-cockpit-paint] :is(.painted-cockpit-frame,.painted-cockpit-forward-hull:not([hidden]),.painted-hand-layer,.cockpit-wash,.cockpit-scorch-layer,.cockpit-alert-layer){display:none}
+#game-shell[data-interior] .comms-bar::before{color:#b3d2e7;text-shadow:0 1px 2px #020508,0 0 3px #020508;background:#06111cc9;padding:2px 6px}
+/* The Opus annunciators already have a machined lip and recess in the model. */
+#game-shell[data-interior="opus"] .reticle {
+  max-width:var(--sight-clearance); max-height:var(--sight-clearance);
+}
+#game-shell[data-interior="opus"] .reticle span { max-width:22%; max-height:22% }
+#game-shell[data-interior="opus"] .dash-face {
+  border:0; border-radius:1px; box-shadow:inset 0 1px 2px #000b;
+}
+#game-shell[data-interior="opus"] .painted-xpdr[aria-pressed="true"] b { color:#ffd483 }
+#game-shell[data-interior="opus"] .painted-lock[data-state="off"] { --legend:#ae6450 }
+@media (max-width:950px) {
+  #game-shell[data-interior="opus"] #hyperdrive-card::before { content:none }
+  #game-shell[data-interior="opus"] #hyperdrive-card b { letter-spacing:.04em }
+}
+
+/* Hestia's recessed phosphor displays. Static glass stays inside the three
+   apertures and never receives input or covers the targeting view. */
+#game-shell[data-interior="opus"] .cockpit-instruments .cockpit-screen {
+  /* The projected glass plane pivots about the centre of its opening. */
+  transform-origin:center;
+  --scope:69 220 222;
+  background:radial-gradient(ellipse at 48% 47%,rgb(var(--scope)/.088),transparent 82%),#020a13;
+  box-shadow:inset 0 2px 6px #000b,inset 0 -1px rgb(var(--scope)/.32);
+  text-shadow:0 0 4px rgb(var(--scope)/.26);
+}
+#game-shell[data-interior="opus"] .cockpit-instruments .cockpit-screen-target { --scope:104 175 232 }
+#game-shell[data-interior="opus"] .cockpit-instruments .cockpit-screen-radar {
+  --scope:66 255 198;
+  background:radial-gradient(ellipse closest-side,#0c3236 0%,#072329 76%,#041820 99%,#04131e 110%,#020d17 148%);
+}
+#game-shell[data-interior="opus"] .cockpit-instruments .cockpit-screen::after {
+  content:"";display:block;position:absolute;inset:0;pointer-events:none;z-index:3;
+  background:linear-gradient(114deg,transparent 58%,#b5edff09 58.5%,#b5edff04 71%,transparent 71.5%),
+    linear-gradient(167deg,#b2edff10,transparent 18%,transparent 88%,#83ceff09),
+    repeating-linear-gradient(transparent 0 2px,#01071018 2px 3px);
+  box-shadow:inset 1px 1px 0 #91c8d437,inset -1px -1px 0 #5cabc22b,inset 0 0 5px #020508a8;
+  opacity:1;transform:none;animation:none;
+}
+#game-shell[data-interior="opus"] .screen-bars i b {
+  background-image:repeating-linear-gradient(90deg,transparent 0 calc(var(--bar-step,8px) - 1px),#00121e91 0 var(--bar-step,8px)),
+    linear-gradient(#ffffff54 0 1px,transparent 1px 70%,#00122033 70%);
+}
+#game-shell[data-interior="opus"] .cockpit-screen .screen-flight b,
+#game-shell[data-interior="opus"] .cockpit-screen .screen-target-distance {
+  font-family:"Void VGA Text",monospace;font-variant-numeric:tabular-nums;
+  text-shadow:0 0 4px #ffc8524a;
+}
+@media(min-height:521px) {
+  #game-shell[data-interior="opus"] .cockpit-screen :is(.screen-heading b,.screen-bars span,.screen-flight span,.screen-own-weapon span) {
+    font-family:"Void VGA Text",monospace;letter-spacing:.025em;
+  }
+}
+#game-shell[data-interior="opus"] .comms-channel:not(:has(.active)) {
+  top:0;width:clamp(92px,10.6vw,200px);
+}
+#game-shell[data-interior="opus"] .comms-channel #comms-bar:not(.active) {
+  padding:0;min-height:max(44px,7.6dvh);align-items:flex-start;justify-content:center;
+}
+#game-shell[data-interior="opus"] #comms-bar:not(.active)::before {
+  position:absolute;top:3.72dvh;transform:translateY(-50%);padding:0;
+  background:transparent;font:400 clamp(9px,1.15vw,18px)/1 "Void VGA Text",monospace;
+  letter-spacing:.08em;color:#9ff4e6;text-shadow:0 0 4px #4bd1dd99;
+}
+#game-shell[data-interior="opus"] .comms-channel:has(#comms-bar.active) {
+  top:max(var(--painted-top,0px),10.4dvh);
+}
+#game-shell[data-interior="opus"] #comms-bar.active {
+  border-color:#497684;border-top-color:#95d8de;box-shadow:0 0 0 2px #071220,inset 0 0 9px #0f435b85;
+  background:linear-gradient(#0b2734f7,#04101cf5);
+}
+@media(max-height:520px) {
+  #game-shell[data-interior="opus"] .cockpit-instruments .cockpit-screen::after { opacity:.62 }
+  #game-shell[data-interior="opus"] .screen-bars i b {--bar-step:5px}
+}
+
+/* Hestia's glass fractures stay at the edges of the instruments. The
+   warning lamps carry the alarm, leaving the readouts at full power. */
+#game-shell[data-interior="opus"] .cockpit-screen .monitor-damage {
+  inset:0; pointer-events:none; background:none;
+}
+#game-shell[data-interior="opus"] .cockpit-screen .monitor-damage::after { display:none }
+#game-shell[data-interior="opus"] .cockpit-screen .monitor-damage::before {
+  animation:none; clip-path:none; opacity:0;
+  background:bottom left / 36% 46% no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 95 78' preserveAspectRatio='none'%3E%3Cpath fill='%23c9efff' opacity='.18' d='M0 78L8 52 15 62 37 58 22 70ZM8 52L11 38 14 56Z'/%3E%3Cg stroke='%23011019' stroke-width='2.6'%3E%3Cpath id='f' fill='none' d='M0 78L15 62 8 52 11 38 6 27 9 23 5 0M15 62L37 58 47 62 69 57 77 60 95 56M8 52L0 48M15 62L22 70 20 78M14 63L33 41 35 32 46 21M33 41L29 37 30 31M37 58L51 48 59 47M0 68L11 66 8 52 21 55 37 58 25 68 22 70 7 73 0 63M8 52L17 44 14 29'/%3E%3C/g%3E%3Cuse href='%23f' transform='translate(.6 -.9)' style='stroke:%23cdeaff;stroke-width:1.15'/%3E%3C/svg%3E");
+}
+#game-shell[data-interior="opus"][data-damage-stage]:not([data-damage-stage="0"]) .cockpit-screen-own .monitor-damage::before { opacity:calc(.3 + var(--fault-strength) * .55) }
+#game-shell[data-interior="opus"]:is([data-damage-stage="2"],[data-damage-stage="3"],[data-damage-stage="4"]) .cockpit-screen-target .monitor-damage::before {
+  opacity:var(--fault-strength); transform:scaleX(-1); background-size:27% 38%;
+}
+#game-shell[data-interior="opus"][data-damage-stage="4"] .cockpit-screen-radar .monitor-damage::before {
+  opacity:.75; transform:scale(-1); background-size:23% 29%;
+}
+/* The exposed cable ends keep glowing. Their smoke is part of the 3D interior. */
+.cockpit-damage-fx .cable-ember {
+  position:absolute; width:6%; aspect-ratio:1; transform:translate(-50%,-50%);
+  background:radial-gradient(ellipse,#ffe2a1 0 2%,#ff7b32b3 6%,#ff501b62 21%,#fa340900 67%);
+  animation:cable-ember 2.45s ease-in-out infinite;
+}
+@keyframes cable-ember {0%,100%{opacity:.52}35%{opacity:.9}64%{opacity:.64}79%{opacity:.86}}
+@media (prefers-reduced-motion:reduce) {
+  .cockpit-damage-fx .cable-ember {animation:none}
+}

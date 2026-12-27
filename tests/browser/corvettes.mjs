@@ -24,7 +24,7 @@ try{
   const r=__VOID_PRIVATEER__.getRuntime();r.skipTutorial();await r.launch();
  });
  await page.waitForFunction(()=>__VOID_PRIVATEER__.getRuntime()?.ui.cockpitArtwork?.layout);
- await page.evaluate(async()=>{const r=__VOID_PRIVATEER__.getRuntime();await r.ui.cockpitArtwork.ready;r.ui.cockpitArtwork.invalidate();});
+ await page.evaluate(async()=>{const r=__VOID_PRIVATEER__.getRuntime();await r.renderer.interiorLoading;r.ui.cockpitArtwork.invalidate();});
  await page.waitForTimeout(150);
  await page.evaluate(async()=>{
   const r=__VOID_PRIVATEER__.getRuntime();
@@ -58,13 +58,14 @@ try{
    const {r,ship}=review,els=[...document.querySelector('#capital-markers').children];
    const canvas=document.querySelector('#target-hull-outline'),bounds=canvas.getBoundingClientRect();
    const schematic=bounds.width>0&&bounds.height>0&&canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data.some((v,i)=>i%4===3&&v>0);
-   const paint=r.ui.cockpitArtwork.active&&r.ui.cockpitArtwork.frame.complete&&r.ui.cockpitArtwork.frame.naturalWidth>0;
-   return {paint,schematic,target:r.save.player.currentTargetId,variant:ship.variant,markers:els.filter(e=>!e.hidden).length,
+   const deck=r.ui.cockpitArtwork.interior;
+   const cockpit=deck?.id==='opus'&&deck.hull===r.save.player.shipId&&!!deck.mask;
+   return {cockpit,schematic,target:r.save.player.currentTargetId,variant:ship.variant,markers:els.filter(e=>!e.hidden).length,
     dots:els.filter(e=>!e.hidden&&!e.classList.contains('diamond')).length,diamonds:els.filter(e=>!e.hidden&&e.classList.contains('diamond')).length,
     readout:document.querySelector('#screen-target-readout').textContent,selected:r.capitalSubtarget?.index,
     parts:r.renderer.shipMeshes.get(ship.id)?.userData.glb,pickups:r.pickups.length};
   });
-  if(markers)assert.ok(state.markers>0&&state.schematic&&state.paint,JSON.stringify(state));
+  if(markers)assert.ok(state.markers>0&&state.schematic&&state.cockpit,JSON.stringify(state));
   if(desktop||profile==='android')await page.screenshot({path:out+'/'+(desktop?'':profile+'-')+name+'.png'});
   reports.push({name,...state});
  }

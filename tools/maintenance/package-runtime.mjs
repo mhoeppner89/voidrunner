@@ -6,6 +6,7 @@ import {fileURLToPath} from 'node:url';
 import {gunzipSync,gzipSync} from 'node:zlib';
 import {GAME_BUILD} from '../../src/game/gameUpdates.js';
 import {MUSIC_PIECES, isApproved} from '../../src/game/musicScore.js';
+import {INSTRUMENT_RATE} from '../../src/game/musicInstruments.js';
 import {LOCATIONS} from '../../src/game/data.js';
 import {SYSTEMS} from '../../src/game/galaxy.js';
 import {unpackStationSystem} from '../../src/game/stationArchives.js';
@@ -16,11 +17,14 @@ import {packColliders} from '../assets/pack-colliders.mjs';
 import {packModelDelivery, linkSharedTextures} from '../assets/pack-model-delivery.mjs';
 import {packSoundEffects} from '../assets/pack-sound-effects.mjs';
 
-const scoreFiles = new Set(MUSIC_PIECES.filter(piece => piece.track && isApproved(piece)).map(piece => 'assets/audio/' + piece.track));
+const liveScore = MUSIC_PIECES.filter(isApproved);
+const scoreFiles = new Set(liveScore.filter(piece => piece.track).map(piece => 'assets/audio/' + piece.track));
+const recordingsOnly = liveScore.every(piece => piece.track && !piece.instruments?.length);
 const cockpitFiles = new Set(Object.keys(COCKPITS).flatMap(id => paintedCockpitAssets(id)).map(url => fileURLToPath(url)));
 function includeRuntimeAsset(path) {
     const key = relative(process.cwd(), resolve(path)).split(sep).join('/');
     if (key.startsWith('assets/audio/score/')) return scoreFiles.has(key);
+    if (recordingsOnly && key === 'assets/audio/music') return false;
     if (basename(path) === '.DS_Store' || key === 'art/title-cockpit.webp') return false;
     if (/^art\/(locations|portraits)\/v\d+(\/|$)/.test(key)) return false;
     if (/^art\/portraits\/[^/]+\.webp$/.test(key) || /^art\/outfitting\/v2(\/|$)/.test(key)) return false;
@@ -99,6 +103,7 @@ async function verifyOfflineShell(output,entries) {
     const hostWorker = 'src/game/multiplayer/matchHostWorker.js';
     if (!core.has(hostWorker)) throw Error('Host worker missing from offline shell');
     await checkWorker(join(output,hostWorker));
+    await checkWorker(join(output,'src/game/cockpits/hestiaGloveWorker.js'));
 }
 
 // The shell and code live in the release cache. The worker activates an
@@ -128,6 +133,14 @@ async function packageRuntime(output) {
     for (const path of [...files,'src','vendor','assets','art'])
         await cp(path,join(output,path),{recursive:true,filter:includeRuntimeAsset});
     await Promise.all([...scoreFiles].map(key => access(join(output, key))));
+    // Review pages run from the checkout. Leave their sheet music and sampled
+    // notes there, and automatically bring them back if approved for live play.
+    for (const name of ['musicSpace','musicFlight','musicDocked','musicRecorded']) {
+        const {default: pieces} = await import('../../src/game/'+name+'.js');
+        if (!pieces.some(isApproved)) await writeFile(join(output,'src/game',name+'.js'), 'export default [];\n');
+    }
+    if (recordingsOnly) await writeFile(join(output,'src/game/musicInstruments.js'),
+        `export const INSTRUMENTS = {}, INSTRUMENT_RATE = ${INSTRUMENT_RATE};\n`);
     await packWrecks(output);
     const sharedWreckAssets = new Set();
     await verifyWrecks(output, sharedWreckAssets);
