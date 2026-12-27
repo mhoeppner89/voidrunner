@@ -45,7 +45,11 @@ test('Arena rewards show capacity/output, every replacement trade-off and distin
  Object.assign(s.arenaRun,{wave:13,phase:'prepare',hullChosen:true,decisions:{13:true},rewardChosen:false,offers:['shield-swarm-launcher','capacitor-bank','swarm-launcher']});
  const node={innerHTML:'',classList:{remove(){}}},ui=Object.create(GameUI.prototype);ui.root={querySelector:()=>node};ui.updateOrientationNotice=()=>{};ui.showArenaRun(s);
  const markup=node.innerHTML;for(const key of ['energyCapacity','maxSpeed','acceleration'])assert.match(markup,new RegExp(`data-stat="${key}"`));
- assert.match(markup,/>Energy capacity</);assert.doesNotMatch(markup,/>Capacitor<|<img/);
+ assert.match(markup,/>Energy capacity</);assert.doesNotMatch(markup,/>Capacitor</);
+ // The site panorama and HD part renders are intentional. Never fall back
+ // to the old equipment thumbnails on a reward card.
+ for(const [tag] of markup.matchAll(/<img [^>]+>/g))assert.match(tag,/src="\.\/art\/dock\/(arenas|equipment)\//);
+ assert.match(markup,/data-icon="capacitor-bank"[^>]+capacitor-bank-1\.webp/);
  for(const [id,shield,hull] of [['swarm-launcher',15,30],['shield-swarm-launcher',30,15]]){
   const card=markup.split(`data-run-value="${id}"`)[1].split('</button>')[0];
   assert.equal(card.match(/class="run-stat"/g).length,4);

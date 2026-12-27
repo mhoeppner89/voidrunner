@@ -48,7 +48,7 @@ function compact(k,s,side,x,y,depth,angle=0){
             const key=left?q<0?'xpdr':'drive':q<0?'armed':'threat';
             const name=left?q<0?'XPDR':'DRIVE':q<0?'ARM':'ALERT';
             const cx=q*36;
-            k.print(k.sheet.legend(name),cx,8,2.4,.91);
+            k.legend(name,cx,8,2.4,.91);
             if(key==='threat'){
                 indicator(k,key,cx,-11,32,5,0xff4124,2.2);
             }else{
@@ -56,12 +56,10 @@ function compact(k,s,side,x,y,depth,angle=0){
                 // Short toggles leave the label clear throughout their throw.
                 k.move(cx-15,-11,2.4,()=>{
                     k.cylinder(5,4,0,2.5,8,STEEL_DARK,{top:BLACK});
-                    k.move(0,0,2.5,()=>{
-                        const metal=k.parts.metal,start=metal.position.length;
+                    k.move(0,0,2.5,()=>k.lever(key,()=>{
                         k.cylinder(1.7,1.6,0,5,6,STEEL);
                         k.plate(box(6,4,1),3,{z:4,kind:'metal',color:IVORY,bevel:.65,shadow:0,line:0});
-                        k.levers.push({key,start,pivot:k.matrix.clone(),position:metal.position.slice(start),normal:metal.normal.slice(start)});
-                    });
+                    }));
                 });
             }
             k.bolt(q*79,0,1.3,2.8);

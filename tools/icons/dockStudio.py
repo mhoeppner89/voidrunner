@@ -27,8 +27,9 @@ def linear(color):
 
 @lru_cache(None)
 def material(key):
-    glow=key.startswith('+')
-    c=linear(key.lstrip('+'))
+    # '+' burns out to a white-hot core; '~' keeps its hue as a lit surface.
+    glow=key[0] in '+~'
+    c=linear(key.lstrip('+~'))
     m=bpy.data.materials.new(name=key)
     m.use_nodes=True
     nodes=m.node_tree.nodes
@@ -38,7 +39,7 @@ def material(key):
     surface.inputs['Roughness'].default_value=.32 if key!=rubber else .62
     if glow:
         surface.inputs['Emission Color'].default_value=(*c,1)
-        surface.inputs['Emission Strength'].default_value=5
+        surface.inputs['Emission Strength'].default_value=5 if key[0]=='+' else .42
     return m
 
 

@@ -1,3 +1,10 @@
+## 0.8.2vj — Bar regulars and flight equipment
+
+- Meet six regulars in the bars of Helios Verge. Play cards at Helix, trade favours and find out who will fly with you when the Marigold needs an escort.
+- Fit a radar decoy or emergency shield capacitor. Carry extra missiles or torpedoes, drop proximity charges and use vector thrusters to recover from a skid.
+- Arena rewards now offer more variety when one weapon type would fill the shortlist.
+- The four overhead switch labels stay sharp in all 16 cockpits. Cockpits and Argo turrets take less work to draw, and the turrets now turn to follow their targets.
+
 ## 0.8.2vi — Squadron coordination and cockpit lettering
 
 - Press **J** or tap above the radar to call for cover or mark an enemy. Your squad picks an available wingmate and shows who is responding. Two pairs can work independently.

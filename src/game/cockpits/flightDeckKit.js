@@ -143,15 +143,21 @@ function edgeTexture(base) {
 const FONT = {A: '25755', B: '65656', C: '34443', D: '65556', E: '74647', F: '74644', G: '34553', H: '55755', I: '72227', J: '11152', K: '55655', L: '44447', M: '57755', N: '65555', O: '25552', P: '65644', Q: '25563', R: '65655', S: '34216', T: '72222', U: '55557', V: '55552', W: '55775', X: '55255', Y: '55222', Z: '71247',
     0: '75557', 1: '26227', 2: '71747', 3: '71717', 4: '55711', 5: '74717', 6: '74757', 7: '71122', 8: '75757', 9: '75717', '-': '00700', '.': '00002', '/': '11244', '+': '02720', '!': '22202', ' ': '00000'};
 
-// Five-bit rows for the four overhead legends. Open counters and a wider
-// gap between letters keep the strokes separate on an angled switch box.
+// Engraved switch type. Draw each outline once at display resolution, in
+// the same fixed seat projection as the metal behind it. The holes in A, P,
+// D and R stay open even when the flight buffer runs at half resolution.
 const LEGEND = {
-    A:[14,17,17,31,17,17,17], D:[28,18,17,17,17,18,28],
-    E:[31,16,16,30,16,16,31], I:[14,4,4,4,4,4,14],
-    L:[16,16,16,16,16,16,31], M:[17,27,21,21,17,17,17],
-    P:[30,17,17,30,16,16,16], R:[30,17,17,30,20,18,17],
-    T:[31,4,4,4,4,4,4], V:[17,17,17,17,10,10,4],
-    X:[17,17,10,4,10,17,17],
+    A:'M0 7V1L1 0H4L5 1V7H3.9V4.4H1.1V7ZM1.1 3.3H3.9V1.4L3.6 1.1H1.4L1.1 1.4Z',
+    D:'M0 0H3.5L5 1.5V5.5L3.5 7H0ZM1.15 1.1V5.9H3.1L3.85 5.15V1.85L3.1 1.1Z',
+    E:'M0 0H5V1.1H1.15V2.9H4.2V4H1.15V5.9H5V7H0Z',
+    I:'M.5 0H4.5V1.1H3.1V5.9H4.5V7H.5V5.9H1.9V1.1H.5Z',
+    L:'M0 0H1.2V5.9H5V7H0Z',
+    M:'M0 7V0H1.2L2.5 2.8L3.8 0H5V7H3.9V2.5L2.8 4.8H2.2L1.1 2.5V7Z',
+    P:'M0 7V0H4L5 1V3.3L4 4.3H1.15V7ZM1.15 1.1V3.2H3.55L3.85 2.9V1.4L3.55 1.1Z',
+    R:'M0 7V0H4L5 1V3.2L4 4.2H3.4L5.2 7H3.8L2.1 4.2H1.15V7ZM1.15 1.1V3.1H3.55L3.85 2.8V1.4L3.55 1.1Z',
+    T:'M0 0H5V1.1H3.1V7H1.9V1.1H0Z',
+    V:'M0 0H1.2V2.3L2.5 5.5L3.8 2.3V0H5V2.5L3.1 7H1.9L0 2.5Z',
+    X:'M0 0H1.35L2.5 2.4L3.75 0H5L3.2 3.45L5.1 7H3.75L2.5 4.5L1.2 7H-.1L1.8 3.45Z',
 };
 
 /** Printed plates, dial faces and paper, packed on one opaque sheet. */
@@ -179,21 +185,6 @@ class PrintSheet {
             }
         };
         return cell;
-    }
-    legend(text) {
-        const c = this.cell(14 * text.length + 3, 21);
-        c.fill(0x050c14);
-        // Two texels per grid step, three per stroke. At phone resolutions
-        // this keeps a downsampled stem from disappearing between pixels.
-        for (let i = 0; i < text.length; i++) {
-            LEGEND[text[i]].forEach((bits, y) => {
-                for (let x = 0; x < 5; x++) if (bits & (16 >> x)) {
-                    for (let dy = 0; dy < 3; dy++) for (let dx = 0; dx < 3; dx++)
-                        c.put(3 + 14*i + 2*x + dx, 3 + 2*y + dy, 0xf6e8c9);
-                }
-            });
-        }
-        return c;
     }
     label(text, ink = 0xe9dcb8, back = 0x10141d, rim = 0x3b4456) {
         const key = `${text}|${ink}|${back}`;
@@ -282,6 +273,17 @@ const cut = (x0, y0, x1, y1, c = 3) => {
 };
 const box = (w, h, c = 2) => cut(-w / 2, -h / 2, w / 2, h / 2, c);
 
+// The pilot's eye never moves relative to the frame. Only reject a whole
+// face beyond a common edge. A long strut may span the entire viewport.
+function outsideSeat(points,count){
+    let edges=15;
+    for(let i=0;i<count && edges;i++){
+        const {x,y,z}=points[i],w=-(CX+1)*z,h=-(CY+1)*z;
+        edges&=(x*FOCAL>w?1:x*FOCAL< -w?2:0)|(y*FOCAL>h?4:y*FOCAL< -h?8:0);
+    }
+    return edges!==0;
+}
+
 class Deck {
     constructor() {
         this.parts = Object.fromEntries(['paint', 'edge', 'metal', 'print', 'light', 'veil'].map(k => [
@@ -293,8 +295,10 @@ class Deck {
         this.finishes = {paint: [], edge: [], metal: []};
         this.finish = 'frame';
         this.sheet = new PrintSheet();
+        this.legends = [];
         this.random = rng(417);
         this.matrix = new THREE.Matrix4();
+        this.moving = false;
         this.levers = []; this.indicators = []; this.glints = [];
         this.offset = [0, 0];
     }
@@ -310,6 +314,13 @@ class Deck {
     }
     tilt(x, y, z, angle, build) {
         this.within(new THREE.Matrix4().makeRotationX(angle).setPosition(x, y, z), build);
+    }
+    lever(key,build){
+        const metal=this.parts.metal,start=metal.position.length;
+        this.moving=true;
+        build();
+        this.moving=false;
+        this.levers.push({key,start,pivot:this.matrix.clone(),position:metal.position.slice(start),normal:metal.normal.slice(start)});
     }
     /** One flat facet from local corners. Faces turned well away are dropped. */
     facet(kind, corners, colors, uvs) {
@@ -328,7 +339,18 @@ class Deck {
         if (size < 1e-4) return;
         n.x /= size; n.y /= size; n.z /= size;
         const mx = p[0].x + p[2].x, my = p[0].y + p[2].y, mz = p[0].z + p[2].z;
-        if (-(n.x * mx + n.y * my + n.z * mz) < -.14 * Math.hypot(mx, my, mz)) return;
+        const facing=n.x*mx+n.y*my+n.z*mz;
+        if(facing>0 && facing>.14*Math.hypot(mx,my,mz))return;
+        // Cull the fixed metal fittings only. The paint and edge batches
+        // retain the authored port/starboard colour runs on every hull.
+        if(kind==='metal' && !this.moving){
+            // A twisted quad can still show its second triangle. Check the
+            // actual winding of both halves before dropping it.
+            if(facing>.1 && (count===3 || (count===4 &&
+                edge.crossVectors(p[1],p[2]).dot(p[0])>0 &&
+                edge.crossVectors(p[2],p[3]).dot(p[0])>0)))return;
+            if(outsideSeat(p,count))return;
+        }
         const part = this.parts[kind], ax = Math.abs(n.x), ay = Math.abs(n.y), az = Math.abs(n.z);
         // Keep contiguous factory colour runs, without adding GPU attributes
         // or splitting the six batches. Give each visible face a single side.
@@ -422,6 +444,24 @@ class Deck {
         });
     }
     /** Printed plate. The cell is in texels, so all lettering shares one size. */
+    legend(text,x,y,z,scale) {
+        const w=(14*text.length+3)*scale, h=21*scale;
+        this.move(x,y,z,()=>{
+            this.loft('metal',lift(box(w+2,h+2,1),.6),lift(box(w,h,1),1),BLACK);
+            this.facet('light',[[-w/2,-h/2,1.2],[w/2,-h/2,1.2],[w/2,h/2,1.2],[-w/2,h/2,1.2]],[rgb(0x050c14)]);
+            // Project the centre and axes of this small rigid face once.
+            // No camera readback or per-frame DOM position updates.
+            const project=(x,y)=>{
+                const p=V(x,y,1.2).applyMatrix4(this.matrix);
+                return [CX-FOCAL*p.x/p.z,CY+FOCAL*p.y/p.z];
+            };
+            const [cx,cy]=project(0,0),[right,ry]=project(2*scale,0),[bx,bottom]=project(0,-1.92*scale);
+            const matrix=[right-cx,ry-cy,bx-cx,bottom-cy,cx,cy].map(n=>n.toFixed(4));
+            const advance=6.7, left=-((text.length-1)*advance+5)/2;
+            const transform='matrix('+matrix.join(' ')+') translate('+left+' -3.5)';
+            this.legends.push({text,transform,advance,letters:[...text].map(letter=>LEGEND[letter])});
+        });
+    }
     print(cell, x, y, z = 0, scale = 1.15, turn = 0) {
         const w = cell.w * scale / 2, h = cell.h * scale / 2;
         this.move(x, y, z, () => {
@@ -640,7 +680,7 @@ function indicator(k,key,x,y,w,h,tint,z=1){
     k.indicators.push({key,lens,glow,lit:light.slice(lens),halo:veil.slice(glow)});
 }
 function rocker(k,x,label,key,tint){
-    k.print(k.sheet.legend(label),x,9,1,.84);
+    k.legend(label,x,9,1,.84);
     indicator(k,key,x+12,-12,24,6,tint);
     k.move(x-18,-13,1,()=>{
         k.cylinder(9,8,.6,3,8,STEEL_DARK,{top:BLACK});
@@ -650,13 +690,11 @@ function rocker(k,x,label,key,tint){
             k.plate(boxAt(s*10,0,3,21),7,{kind:'metal',color:STEEL_DARK,bevel:.9,shadow:2});
             k.cap('metal',lift(boxAt(s*10,2*s,1.5,7),7.2),STEEL);
         }
-        k.move(0,0,5,()=>{
-            const metal=k.parts.metal,start=metal.position.length;
+        k.move(0,0,5,()=>k.lever(key,()=>{
             k.cylinder(2.1,2.1,0,9,8,STEEL);
             k.plate(box(10,6,1),6,{z:8,kind:'metal',color:IVORY,bevel:1,shadow:0,line:0});
             k.cap('metal',lift(box(7,1,.25),14.2),OCHRE);
-            k.levers.push({key,start,pivot:k.matrix.clone(),position:metal.position.slice(start),normal:metal.normal.slice(start)});
-        });
+        }));
     });
 }
 
@@ -678,7 +716,7 @@ function switchPanel(k,side,{offset=349,y=39,depth=603,corner=7,tray=0x5c697d,ti
             rocker(k,38,'DRIVE','drive',AMBER);
         }else{
             rocker(k,-38,'ARM','armed',AMBER);
-            k.print(k.sheet.legend('ALERT'),38,9,1,.84);
+            k.legend('ALERT',38,9,1,.84);
             for(const sign of [-1,1])indicator(k,'threat',38+sign*12,-12,17,8,0xff391e);
         }
     });

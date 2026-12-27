@@ -136,9 +136,16 @@ export function resolveEquipmentDefinition(base, record) {
   if(key.endsWith('Multiplier'))effects[key]=1+(value-1)*modifiers.effect;
   else if(CAPACITY_KEYS.includes(key))effects[key]=value*modifiers.effect;
  }
- // Collection distance is a fixed technology specification, never an affix roll.
+ // Fixed hardware specifications ignore generic effect rolls. Continuous
+ // boosts use their own tier curves and still benefit from tuning.
+ const tuned=modifiers.effect/TIER_CURVE.effect[extra];
  if(base.id==='flight-computer')Object.assign(effects,TRACKING_LIMITS[tier]);
  if(base.id==='countermeasures')effects.decoyChance=[70,80,90][tier-1];
+ if(base.id==='missile-magazine')effects.missileSlots=tier+1;
+ if(base.id==='torpedo-magazine')effects.torpedoSlots=tier;
+ if(base.id==='vector-thrusters')effects.vectorThrust=Math.round([45,65,85][tier-1]*tuned);
+ if(base.id==='shield-capacitor')effects.shieldPulse=Math.round([30,42,54][tier-1]*tuned);
+ if(base.id==='radar-decoy')effects.decoySeconds=5+tier;
  if(base.id==='loot-collector')effects.lootRange=[150,200,250][tier-1]*(1+rarityRank(rarityId)*.05);
  for(const [key,value] of bonuses)addEffect(effects,key,value);
  for(const [key,value] of Object.entries(named?.effects??{}))addEffect(effects,key,value);

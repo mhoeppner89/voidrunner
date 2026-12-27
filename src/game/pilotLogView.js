@@ -8,6 +8,8 @@ import {RACE_COURSES, raceRankLabel} from './racing.js';
 import {formatCredits} from './random.js';
 import {communityMemories, keepsake} from './sideStories.js';
 import {independentFlight, localThanks} from './pilotLog.js';
+import {NAMES} from './barRegulars.js';
+import {regularNotes} from './barTales.js';
 
 export function guildBenefit(id, rank) {
     if (!(rank>0)) return '';
@@ -87,6 +89,7 @@ export function renderPilotLog(save,escape) {
     const hull=shipModel(player.shipId);
     const notes=world.pilotLog ?? [];
     const letters=communityMemories(save);
+    const people=regularNotes(save);
     const courses=Object.values(RACE_COURSES).filter(course=>world.raceRecords?.[course.id]?.bestTime>0);
     const totals=[[t('Contracts'),player.stats.contracts],[t('Kills'),player.stats.kills],
         [t('Passages'),world.discoveredRouteIds?.length ?? 0],[t('Courses won'),courses.filter(c=>world.raceRecords[c.id].bestRank===1).length]];
@@ -98,6 +101,8 @@ export function renderPilotLog(save,escape) {
             const [label,what,where]=describe(entry);
             return `<div class="pilot-entry"><small style="color:${EQUIPMENT_RARITIES[entry.level]?.color ?? '#70e0ed'}">${escape(label)}</small><b>${escape(what)}</b><span>${escape(where)}</span></div>`;
         }).join('')}</details>` : ''}
+        ${people.length ? `<details><summary>${t('People')}<span>${people.length}</span></summary>
+        ${people.map(p=>`<div class="pilot-entry"><small>${escape(LOCATIONS[p.place].shortName)}</small><b>${escape(NAMES[p.key])}</b><span>${escape(p.text)}</span></div>`).join('')}</details>` : ''}
         ${courses.length ? `<details><summary>${t('Personal bests')}<span>${courses.length} / ${Object.keys(RACE_COURSES).length}</span></summary>
         ${courses.map(c=>{
             const record=world.raceRecords[c.id];

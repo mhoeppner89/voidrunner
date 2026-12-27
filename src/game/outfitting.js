@@ -211,6 +211,42 @@ const itemRecords = [
         requiredGuild: 'merchant', requiredRank: 1, art: './art/outfitting/cargo-pods.webp',
     },
     {
+        id:'missile-magazine', affixPool:['light','warded','reinforced','overclocked'], name:'Extended Missile Rack', category:'utility', price:6500, mass:3,
+        description:'Adds space to each missile rack. One swarm canister takes one space. Buy the extra rounds at the ordnance desk.',
+        stat:'Extra rounds per missile rack', effects:{missileSlots:2}, availability:['helix','rook','azure','vesper'],
+        art:'./art/outfitting/seeker-launcher.webp',
+    },
+    {
+        id:'torpedo-magazine', affixPool:['light','warded','reinforced','overclocked'], name:'Torpedo Magazine', category:'utility', price:9500, mass:4,
+        description:'Extends each torpedo tube. Pay for the additional torpedoes when you rearm.',
+        stat:'Extra torpedoes per tube', effects:{torpedoSlots:1}, availability:['rook','azure','vesper'],
+        art:'./art/outfitting/torpedo-launcher.webp',
+    },
+    {
+        id:'vector-thrusters', name:'Vector Thrusters', category:'drive', price:12500, mass:3,
+        description:'With flight assist on, boost through a hard turn to cut sideways drift. The thrusters draw extra energy while correcting your course.',
+        stat:'Tighter turns under boost', effects:{vectorThrust:45}, availability:['helix','rook','azure','vesper'],
+        art:'./art/outfitting/engine-mk2.webp',
+    },
+    {
+        id:'shield-capacitor', name:'Emergency Shield Capacitor', category:'utility', price:10500, mass:2,
+        description:'Tap to divert weapon energy into damaged shields. Only the energy needed is spent. Shares the active slot with the radar decoy.',
+        stat:'Emergency shield boost', effects:{shieldPulse:30}, activeDevice:true, availability:['helix','rook','azure','vesper'],
+        art:'./art/outfitting/shield-mk2.webp',
+    },
+    {
+        id:'radar-decoy', affixPool:['light','warded','reinforced','overclocked'], name:'Radar Decoy', category:'utility', price:14000, mass:2,
+        description:'Launch a false contact, then break away and hold fire. A close pursuer can see through it. Shares the active slot with the shield capacitor.',
+        stat:'False radar contact', effects:{decoySeconds:6}, activeDevice:true, availability:['helix','rook','vesper'],
+        art:'./art/outfitting/radar-mk2.webp',
+    },
+    {
+        id:'prox-launcher', affixPool:['light','rapid','overcharged'], name:'Proximity Charges', category:'launcher', weaponId:'prox', price:13500, mass:3,
+        description:'Select PROX and drop a charge behind you. It arms after one second. Up to three can be live at once. Stay clear of the blast.',
+        stat:'Aft deployment · no lock', effects:{weaponId:'prox',ammoId:'missiles'}, availability:['helix','rook','azure'],
+        art:'./art/outfitting/swarm-launcher.webp',
+    },
+    {
         id: 'flight-computer', name: 'Combat Flight Computer', category: 'utility',
         price: 12000, mass: 2,
         description: 'Helps turn your ship to follow a selected enemy. Enable Target tracking in Flight settings. Steer to take over.',
@@ -330,7 +366,15 @@ export function sharedWeaponEntries(shipId, slots) {
         .map(([key,id]) => [Number(key.slice(prefix.length)),id]);
 }
 export const HARDPOINT_SPECS = HULL_HARDPOINTS;
-export const UNIQUE_OUTFIT_IDS = freeze(['radar-mk2', 'salvage-mk2', 'flight-computer']);
+export const UNIQUE_OUTFIT_IDS = freeze(['radar-mk2', 'salvage-mk2', 'flight-computer',
+    'missile-magazine','torpedo-magazine','vector-thrusters','shield-capacitor','radar-decoy']);
+// A manual device uses the same trigger on every input device. Its only
+// legal replacement is in the socket that already owns that trigger.
+export function exclusiveUtilityIndex(fit, item) {
+    if (!item || !UNIQUE_OUTFIT_IDS.includes(item.baseId??equipmentBaseId(item.id))) return -1;
+    return fit.utility.findIndex(id => id && (item.activeDevice
+        ? OUTFIT_ITEMS[id]?.activeDevice : equipmentBaseId(id) === (item.baseId??equipmentBaseId(item.id))));
+}
 const FACTORY_BASELINE_IDS = freeze(['pulse-cannon', 'gauss-cannon', 'seeker-launcher']);
 
 const canonicalId = (id) => LEGACY_OUTFIT_ID_MAP[id] ?? id;
@@ -1093,6 +1137,8 @@ export const validateLoadout = (player = {}, shipId = player.shipId, draft = {},
     if (Number.isFinite(Number(cargoMassValue)) && Number(cargoMassValue) > usage.cargoCapacity)
         addError(errors, 'cargo-over-capacity', { cargoMass: Number(cargoMassValue), capacity: usage.cargoCapacity });
     const counts = itemCount(allItemsInLoadout(normalized).map(equipmentBaseId));
+    if (normalized.utility.filter(id=>OUTFIT_ITEMS[id]?.activeDevice).length>1)
+        addError(errors,'active-device-limit');
     for (const id of UNIQUE_OUTFIT_IDS)
         if ((counts[id] ?? 0) > 1)
             addError(errors, 'duplicate-unique-module', { itemId: id, count: counts[id] });

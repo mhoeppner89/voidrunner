@@ -371,11 +371,14 @@ export function sleeve(scale,side,seam,length=250){
         return new T.Vector3((w+r)*Math.cos(q),side*((h+r)*Math.sin(q)-.0009*z*z),z);
     };
     const normals=[],p=new T.Vector3(),n=new T.Vector3();
+    const rings=new Float32Array(rows.length*2);
     rows.forEach((row,i)=>{
         const before=rows[Math.max(0,i-1)],after=rows[Math.min(rows.length-1,i+1)];
+        let radiusSquared=0;
         for(let k=0;k<=around;k++){
             const q=k/around*Math.PI*2;
             p.copy(at(row,q));
+            radiusSquared=Math.max(radiusSquared,p.x*p.x+p.y*p.y);
             n.crossVectors(at(row,q+.06).sub(at(row,q-.06)),at(after,q).sub(at(before,q))).multiplyScalar(side).normalize();
             points.push(p.x*scale,p.y*scale,p.z*scale);normals.push(n.x,n.y,n.z);
             // A sewn seam runs down the visible side of the arm.
@@ -387,12 +390,30 @@ export function sleeve(scale,side,seam,length=250){
                 if(side>0)index.push(u-1,u,o,u-1,o,o-1);else index.push(u-1,o,u,u-1,o-1,o);
             }
         }
+        rings[i*2]=row[0]*scale;
+        rings[i*2+1]=Math.sqrt(radiusSquared)*scale;
     });
     const g=new T.BufferGeometry();
     for(const [name,data,size] of [['position',points,3],['normal',normals,3],['open',open,1],['trim',trim,2]])g.setAttribute(name,new T.Float32BufferAttribute(data,size));
     tones(g,paint.length,i=>paint[i]);
     g.setIndex(index);
+    g.userData.sleeveBounds={rings,indicesPerBand:around*6};
     return g;
+}
+
+// Only the first part of the forearm normally reaches the windscreen. The
+// parent frame is uniformly scaled about the eye, so the lower frustum
+// plane can be tested directly in the wrist basis. Keep the entire band
+// crossing the edge, including its out-of-view ring and original normals.
+export function fitSleeve(geometry,position,basis){
+    const {rings,indicesPerBand}=geometry.userData.sleeveBounds;
+    const slope=425/900, e=basis.elements;
+    const start=position.y-slope*position.z;
+    const radial=Math.hypot(e[1]-slope*e[2],e[5]-slope*e[6]);
+    const along=e[9]-slope*e[10];
+    let last=rings.length-2;
+    while(last>=0 && start+along*rings[last]+radial*rings[last+1]<-1)last-=2;
+    geometry.setDrawRange(0,Math.min(geometry.index.count,(last/2+1)*indicesPerBand));
 }
 
 // Two finishes in one draw: matt woven cloth and polished leather, both with a

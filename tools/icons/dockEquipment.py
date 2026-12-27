@@ -430,3 +430,318 @@ def system(name):
         panel(name)
     else:
         sensor(name)
+
+
+def ball(x,y,z,r,c,rot=(0,0,0),flat=1):
+    shape=bmesh.new()
+    bmesh.ops.create_icosphere(shape,subdivisions=2,radius=r)
+    data=bpy.data.meshes.new('ball')
+    shape.to_mesh(data)
+    shape.free()
+    ob=put(data,(x,y,z),c,rot)
+    ob.scale.z=flat
+    return ob
+
+
+def ring(x,y,z,r,tube,c,rot=(0,0,0),n=28,m=8):
+    points,faces=[],[]
+    for i in range(n):
+        a=tau*i/n
+        for j in range(m):
+            b=tau*j/m
+            points.append(((r+tube*cos(b))*cos(a),(r+tube*cos(b))*sin(a),tube*sin(b)))
+            faces.append((i*m+j,(i+1)%n*m+j,(i+1)%n*m+(j+1)%m,i*m+(j+1)%m))
+    ob=mesh(points,faces,(x,y,z),c,rot,0)
+    for f in ob.data.polygons:f.use_smooth=True
+    return ob
+
+
+def swing(build,pivot,angles):
+    """Build around the pivot at rest, then turn the finished assembly on it."""
+    before=set(scene.collection.objects)
+    build()
+    pivot=Vector(pivot)
+    turn=Matrix.Translation(pivot)
+    for angle,axis in zip(angles,'XYZ'):turn=turn@Matrix.Rotation(angle,4,axis)
+    turn=turn@Matrix.Translation(-pivot)
+    for ob in set(scene.collection.objects)-before:ob.matrix_basis=turn@ob.matrix_basis
+
+
+def missile_magazine():
+    # Open loading cradle: capped canisters on two stepped shelves, one feed rail.
+    n=1+tier
+    pitch=.94
+    half=n*pitch/2
+    box(0,.32,.3,2*half+.62,3.1,.3,edge,.07,clip=.2)
+    box(0,.32,.49,2*half+.3,2.8,.1,trim,.03,clip=.15)
+    box(0,1.02,1.12,2*half+.12,1.66,1.05,edge,.05)
+    box(0,.17,1.12,2*half-.1,.06,.8,case,.02)
+    for shelf,(y,z) in enumerate(((0,.98),(.92,2.08))):
+        for i in range(n):
+            x=(i-(n-1)/2)*pitch
+            drum(x,y+.1,z,.405,2.16,cream,Y,16)
+            for dy,c in ((-.62,red),(-.42,red),(.92,iron)):drum(x,y+dy,z,.418,.1,c,Y,16)
+            drum(x,y-1.02,z,.436,.2,trim,Y,12)
+            cone(x,y-1.33,z,.345,.075,.46,red)
+            drum(x,y-1.59,z,.07,.1,ember,Y,12)
+        # Shared clamp bar with one latch per canister.
+        box(0,y+.12,z+.41,2*half+.06,.27,.13,case,.03)
+        for i in range(n):
+            x=(i-(n-1)/2)*pitch
+            box(x,y+.12,z+.5,.34,.36,.1,orange,.03)
+    for s in (-1,1):
+        x=s*(half+.15)
+        extrusion([(-1.02,.45),(1.86,.45),(1.86,2.72),(.62,2.72),(.3,1.62),(-1.02,1.62)],.17,(x,0,0),case,(pi/2,0,pi/2),.04)
+        for y,z in ((-.8,.66),(1.6,.66),(1.6,2.48),(.86,2.48),(-.8,1.4)):drum(x+s*.1,y,z,.075,.07,iron,X,6)
+        for k in range(3):box(x+s*.1,.62+.26*k,1.02,.05,.13,.62,red,.01,(.25,0,0))
+    if tier>=2:
+        for s in (-1,1):
+            hose([(s*(half+.24),1.55,.6),(s*(half+.43),.7,.72),(s*(half+.36),-.35,.62),(s*(half+.1),-1.02,.5)],.075,copper)
+    if tier==3:
+        for s in (-1,1):barrel(s*(half+.27),.95,2.55,.115,1.9,brass,ember)
+
+
+def torpedo_magazine():
+    # Revolver cradle. The fat, blunt rounds keep the torpedo launcher's colours.
+    count=(3,4,5)[tier-1]
+    z,reach,r=1.66,(.72,.83,.93)[tier-1],(.6,.565,.525)[tier-1]
+    shell=reach+r+.13
+    for y in (-.05,1.5):
+        box(0,y,.27,2.7,.5,.3,edge,.07,clip=.12)
+        for s in (-1,1):
+            beam((s*1.15,y,.35),(s*shell*.86,y,z-.52),.3,case,d=.42)
+            drum(s*1.12,y-.27,.36,.09,.07,iron,Y,6)
+    for s in (-1,1):box(s*1.1,.72,.29,.34,1.9,.2,iron,.04)
+    drum(0,.95,z,shell-.02,1.42,edge,Y,20)
+    for y,w,c in ((1.62,.2,trim),(.95,.24,orange),(.22,.24,trim)):drum(0,y,z,shell+.06,w,c,Y,20)
+    for k in range(10):
+        a=tau*k/10
+        box((shell+.015)*cos(a),.6,z+(shell+.015)*sin(a),.13,.46,.34,case,.03,(0,-a,0))
+        drum((shell-.1)*cos(a),.08,z+(shell-.1)*sin(a),.05,.05,iron,Y,6)
+    drum(0,.08,z,shell-.17,.05,black,Y,20)
+    for k in range(count):
+        a=pi/2+tau*k/count
+        x,h=reach*cos(a),z+reach*sin(a)
+        drum(x,.03,h,r*1.05,.12,trim,Y,16)
+        drum(x,-.5,h,r*.93,1.1,cream,Y,20)
+        for y in (-.36,-.56):drum(x,y,h,r*.95,.1,orange,Y,20)
+        drum(x,-.98,h,r*.96,.24,orange,Y,16)
+        cone(x,-1.27,h,r*.9,r*.52,.38,iron)
+        drum(x,-1.48,h,r*.46,.07,trim,Y,16)
+        drum(x,-1.52,h,r*.29,.07,ember,Y,16)
+    drum(0,-.2,z,.2,.65,brass,Y,8)
+    drum(0,-.55,z,.12,.1,ember,Y,8)
+    if tier>=2:
+        box(0,.95,z+shell+.17,.62,1.24,.27,case,.05,clip=.12)
+        for k in range(tier):box(0,.62+.3*k,z+shell+.33,.4,.13,.06,orange,.01)
+    if tier==3:
+        for s in (-1,1):barrel(s*(shell+.12),.62,z+.2,.13,1.9,brass,ember)
+
+
+cyan='~00b8ea'
+
+
+def shield_reserve():
+    # Charge columns in a break-glass frame, their terminals joined by an arc.
+    layout={1:[(-.86,0),(.86,0)],2:[(-1.12,.32),(1.12,.32),(0,-.52)],
+            3:[(-1.2,.7),(1.2,.7),(-.92,-.62),(.92,-.62)]}[tier]
+    box(0,.05,.3,3.75,2.75,.38,edge,.08,clip=.45)
+    box(0,.05,.53,3.4,2.4,.12,trim,.03,clip=.4)
+    box(0,.05,.61,3.16,2.16,.08,rubber,.02,clip=.36)
+    for k in range(7):box((k-3)*.42,-1.34,.3,.13,.05,.3,yellow,.01,(0,.5,0))
+    high=2.62
+    for x,y in layout:
+        drum(x,y,.75,.62,.24,case,n=12)
+        drum(x,y,.9,.5,.1,trim,n=12)
+        drum(x,y,1.66,.27,1.6,navy,n=12)
+        for k in range(5):
+            ring(x,y,1.07+k*.27,.41,.135 if k%2==0 else .085,cyan if k%2==0 else trim)
+        drum(x,y,high-.17,.47,.16,case,n=12)
+        drum(x,y,high-.04,.32,.12,trim,n=12)
+        ball(x,y,high+.23,.29,'~22c0ff')
+    # Lightning between the charged terminals.
+    pairs=[(0,1)] if tier==1 else [(0,2),(2,1)] if tier==2 else [(0,1),(2,3),(0,3)]
+    for a,b in pairs:
+        p,q=Vector((*layout[a],high+.23)),Vector((*layout[b],high+.23))
+        path=[p.lerp(q,t)+Vector((0,0,d)) for t,d in ((0,0),(.24,.25),(.42,-.03),(.6,.3),(.77,.04),(1,0))]
+        for u,v in zip(path,path[1:]):beam(u,v,.1,'~3fd8ff',True)
+    # The emergency release.
+    x=0 if tier==1 else 1.32 if tier==2 else 0
+    y=-.86 if tier!=3 else -1.0
+    box(x,y,.82,.54,.42,.4,red,.05,clip=.07)
+    box(x,y-.22,.86,.3,.05,.18,white,.01)
+    if tier>=2:
+        for s in (-1,1):hose([(s*1.55,-.7,.62),(s*1.79,-.2,.86),(s*1.79,.5,.92),(s*1.5,.95,.66)],.085,copper)
+    if tier==3:
+        for s in (-1,1):
+            for y in (-1.02,1.12):
+                drum(s*1.62,y,1.5,.085,1.9,brass,n=8)
+                drum(s*1.62,y,2.48,.12,.12,cyan,n=8)
+
+
+def vector_nozzle():
+    # A gimballed bell caught mid-deflection: yoke, ball joint, rams and petals.
+    z=1.62
+    box(0,1.72,z,2.5,.4,2.5,edge,.1,(0,0,0))
+    drum(0,1.44,z,1.13,.22,trim,Y,16)
+    drum(0,1.2,z,.98,.34,case,Y,16)
+    for k in range(8):
+        a=tau*(k+.5)/8
+        drum(1.02*cos(a),1.32,z+1.02*sin(a),.09,.1,iron,Y,6)
+    for x in (-1,1):
+        for h in (-1,1):
+            drum(x*1.03,1.49,z+h*1.03,.13,.1,brass,Y,6)
+    drum(0,.93,z,.62,.32,rubber,Y,16)
+    ball(0,.52,z,.72,silver)
+    pivot=(0,.52,z)
+    turn=(.3,0,-.5)
+
+    def bell():
+        ring(0,.4,z,.83,.13,orange,Y,24)
+        drum(0,.12,z,.66,.42,edge,Y,16)
+        drum(0,-.1,z,.78,.16,trim,Y,16)
+        cone(0,-.74,z,.62,1.0,1.2,iron)
+        for k in range(12):
+            # Overlapping petals follow the bell's flare.
+            a=tau*k/12
+            u=Vector((cos(a),0,sin(a)))
+            p=Vector((0,-.16,z))+u*.72
+            q=Vector((0,-1.4,z))+u*1.1
+            mid=(p+q)/2
+            data=box(0,0,0,.46,.13,(q-p).length,case if k%2 else (steel,silver,'474b66')[tier-1],.035)
+            along=(p-q).normalized()
+            side=along.cross(u).normalized()
+            out=side.cross(along)
+            m=Matrix((side,out,along)).transposed().to_4x4()
+            m.translation=mid
+            data.matrix_basis=m
+        ring(0,-1.42,z,1.08,.115,trim,Y,24)
+        for y,r,c in ((-1.33,.99,black),(-1.36,.8,blue),(-1.39,.62,'+22b4ff'),(-1.42,.38,'+bdf4ff')):
+            drum(0,y,z,r,.05,c,Y,20)
+        for k in range(tier-1):ring(0,-.44-.38*k,z,.9+.12*k,.075,orange if tier==2 else brass,Y,24)
+    swing(bell,pivot,turn)
+    m=Matrix.Translation(pivot)@Matrix.Rotation(turn[0],4,'X')@Matrix.Rotation(turn[2],4,'Z')@Matrix.Translation(-Vector(pivot))
+    # Hydraulic rams: each stroke really ends on the deflected collar.
+    mounts=[pi*.25,pi*.75,pi*1.25,pi*1.75]
+    for a in mounts:
+        root=Vector((1.22*cos(a),1.36,z+1.22*sin(a)))
+        head=m@Vector((.95*cos(a),-.22,z+.95*sin(a)))
+        joint=root.lerp(head,.56)
+        beam(root,joint,.27,orange,True)
+        beam(joint,head,.13,'dfe9ee',True)
+        ball(*root,.17,iron)
+        ball(*head,.15,iron)
+    if tier>=2:
+        for s in (-1,1):hose([(s*.75,1.4,z+1.1),(s*.95,.9,z+1.42),(s*.6,.3,z+1.2),(s*.3,.1,z+.66)],.075,copper)
+    if tier==3:
+        for s in (-1,1):
+            barrel(s*1.42,1.12,z,.27,1.05,brass,ice)
+            box(s*1.3,1.68,z,.45,.3,.7,case,.04)
+
+
+amber='~ffa400'
+
+
+def ship_outline(x,y,z,k,w,full):
+    """An amber wireframe fighter, nose along -Y: the return the radar sees."""
+    def at(a,b,c):return (x+a*k,y+b*k,z+c*k)
+    nose,tail,top=at(0,-1.55,0),at(0,.95,.05),at(0,.2,.46)
+    lines=[]
+    for s in (-1,1):
+        shoulder,tip,back,hip=at(s*.33,-.2,0),at(s*1.5,.82,-.06),at(s*1.28,1.12,-.06),at(s*.36,.72,0)
+        lines+=[(nose,shoulder),(shoulder,tip),(tip,back),(back,hip),(hip,tail),(shoulder,top),(hip,top)]
+        if full:lines+=[(shoulder,hip),(at(s*.9,.31,-.03),at(s*.8,.92,-.03))]
+    lines+=[(nose,top),(top,tail)]
+    for a,b in lines:beam(a,b,w,amber,True)
+    for p in (nose,at(1.5,.82,-.06),at(-1.5,.82,-.06),top):ball(*p,w*1.05,'~ffd24a')
+
+
+def decoy():
+    # Pop-out projector with folding reflector petals; a false ship above it.
+    drum(0,0,.3,1.22,.34,edge,n=8)
+    drum(0,0,.5,1.08,.1,trim,n=8)
+    drum(0,0,.74,.86,.4,case,n=8)
+    for k in range(8):
+        a=tau*(k+.5)/8
+        box(.83*cos(a),.83*sin(a),.74,.06,.3,.2,'e8860f' if k%2 else rubber,.01,(0,0,a))
+    drum(0,0,.99,.7,.12,edge,n=16)
+    ring(0,0,1.06,.54,.075,amber)
+    drum(0,0,1.06,.42,.06,black,n=16)
+    drum(0,0,1.12,.23,.14,trim,n=12)
+    ball(0,0,1.22,.19,'+ffcf73')
+    # Faceted radar reflectors fold out like a flower.
+    petals=(4,6,8)[tier-1]
+    for k in range(petals):
+        a=tau*(k+.5)/petals
+        u,v=Vector((cos(a),sin(a),0)),Vector((-sin(a),cos(a),0))
+        w=(.5,.42,.35)[tier-1]
+        base,mid,tip=u*.95+Vector((0,0,.55)),u*1.42+Vector((0,0,.94)),u*1.78+Vector((0,0,1.42))
+        ridge=mid-u*.12+Vector((0,0,.12))
+        points=[base-v*w*.55,base+v*w*.55,mid+v*w,tip,mid-v*w,ridge]
+        blade=mesh(points,[(0,1,5),(1,2,5),(2,3,5),(3,4,5),(4,0,5)],(0,0,0),silver if tier==1 else case,(0,0,0),0)
+        blade.data.materials.append(material(white if tier<3 else brass))
+        for f in blade.data.polygons:f.material_index=f.index%2
+        blade.modifiers.new('foil','SOLIDIFY').thickness=.055
+        beam(u*.86+Vector((0,0,.45)),mid-Vector((0,0,.05)),.09,copper,True)
+    # Three thin projection rays lead the eye from the lens to the return.
+    lift=2.72
+    for a in (.5,.5+tau/3,.5+tau*2/3):
+        beam((.3*cos(a),.3*sin(a),1.2),(.72*cos(a),.72*sin(a),lift-.28),.034,'~c98200',True)
+    ship_outline(0,.12,lift,(1.04,1.14,1.2)[tier-1],.1,tier>=2)
+    if tier==3:
+        for s in (-1,1):ship_outline(s*1.62,.95,lift+.55,.42,.07,False)
+
+
+def charge(x,y,z,r,lit='~ff2814'):
+    ball(x,y,z,r,iron if tier!=2 else '3c4a63')
+    ring(x,y,z,r*.99,r*.13,yellow)
+    for u in [(1,0,0),(-1,0,0),(0,-1,0),(0,1,0),(0,0,1)]+[(a*.58,b*.58,c*.58) for a in (-1,1) for b in (-1,1) for c in (-1,1)]:
+        u=Vector(u)
+        p=Vector((x,y,z))
+        beam(p+u*r*.9,p+u*r*1.24,r*.25,silver if tier<3 else brass,True)
+        ball(*(p+u*r*1.27),r*.15,lit)
+
+
+def trap_dispenser():
+    # Tail chute: charges roll down a railed ramp out of an armoured hopper.
+    slope=.38
+    box(0,1.28,1.72,2.5,1.5,1.9,case,.1,clip=.26)
+    box(0,1.28,2.74,2.1,1.2,.2,edge,.05,clip=.2)
+    box(0,.51,1.62,1.92,.12,1.5,black,.03)
+    for s in (-1,1):
+        box(s*1.06,.5,1.62,.22,.22,1.72,trim,.03)
+        for k in range(5):box(s*1.06,.38,.95+.34*k,.23,.03,.16,black if k%2 else yellow,.005)
+        box(s*1.28,1.28,1.72,.1,1.0,1.2,edge,.03)
+        for k in range(3):box(s*1.35,1.02+.24*k,1.72,.05,.12,.7,yellow,.01,(.3,0,0))
+    box(0,.46,2.5,2.32,.2,.24,trim,.03)
+    for k in range(6):box((k-2.5)*.37,.35,2.5,.2,.03,.17,black if k%2 else yellow,.005,(0,.35,0))
+    box(0,1.28,.62,2.2,1.4,.3,iron,.06)
+
+    def ramp():
+        box(0,-.62,.8,1.98,2.7,.17,edge,.04)
+        for s in (-1,1):
+            box(s*.98,-.62,1.0,.16,2.76,.42,case,.04)
+            box(s*.98,-.62,1.23,.2,2.76,.08,yellow if tier<3 else brass,.02)
+            box(s*.36,-.62,.92,.12,2.6,.1,silver,.02)
+        for k in range(5):box(0,.35-.46*k,.9,.42,.1,.05,signal if k<1+tier else rubber,.01)
+    swing(ramp,(0,.7,.8),(slope,0,0))
+    lead=[(0,-1.32,.89),(0,.02,1.42)]
+    if tier==1:
+        charge(0,-1.12,1.04,.66)
+    elif tier==2:
+        charge(0,-1.36,.94,.62)
+        charge(0,.1,1.54,.62)
+    else:
+        for x,y,z in ((-.49,-1.46,.79),(.49,-1.46,.79),(-.49,-.26,1.27),(.49,-.26,1.27)):charge(x,y,z,.46)
+    for s in (-1,1):beam((s*.72,-1.1,.18),(s*.72,-.9,.72),.17,iron)
+    box(0,-1.1,.17,1.9,.42,.14,edge,.03)
+    if tier>=2:
+        for s in (-1,1):drum(s*.8,1.28,2.93,.14,.24,'~ff2814',n=8)
+    if tier==3:
+        for s in (-1,1):barrel(s*1.42,1.0,2.42,.13,1.7,brass,signal)
+
+
+def addon(name):
+    {'missile-magazine':missile_magazine,'torpedo-magazine':torpedo_magazine,
+     'shield-capacitor':shield_reserve,'vector-thrusters':vector_nozzle,
+     'radar-decoy':decoy,'prox-launcher':trap_dispenser}[name]()

@@ -57,6 +57,7 @@ import {capitalHull} from './capitalHulls.js';
 import {createDetachedPod} from './shipWreckFx.js';
 import {createFlareFx} from './flareFx.js';
 import {FLARE_LIFE} from './countermeasures.js';
+import {TacticalDeviceFx} from './tacticalDeviceFx.js';
 import * as THREE from 'three';
 import {getPaleBergMeshes, preparePaleBergMeshes} from './paleIceGeometry.js';
 import {approachCoverage, cloudTransmission, setCoverage} from './hullPresentation.js';
@@ -3736,6 +3737,17 @@ export class SpaceRenderer {
             const components=capitalHull({variant}).mounts.filter(m=>m.kind===kind);
             batchStaticShipPrimitives(model,new Set(components.map(m=>model.getObjectByName(m.node))));
         }
+        if(variant==='mule'){
+            // Each gun has 14 separately authored pieces. Only the base,
+            // azimuth and elevation frames need independent draw calls.
+            const joints=new Set();
+            for(const {embedded} of FLEET_EQUIPMENT.mule.turrets){
+                for(const part of ['Root','Yaw','Pitch']){
+                    joints.add(model.getObjectByName(embedded.replace('.Root','.'+part)));
+                }
+            }
+            batchStaticShipPrimitives(model,joints);
+        }
         return model;
     }
     // A GLB ship with per-ship material tints (faction livery), engine flares
@@ -3852,7 +3864,16 @@ export class SpaceRenderer {
             Object.assign(seat.userData,{yaw,pitch,positiveZ:true,inverse:new THREE.Quaternion(),local:new THREE.Vector3()});
             wrapper.userData.embeddedTurrets=[seat];
         }
-        if(variant==='mule')wrapper.userData.embeddedTurrets=FLEET_EQUIPMENT.mule.turrets.map(t=>{const gun=group.getObjectByName(t.embedded);gun.userData.yaw=group.getObjectByName(t.embedded.replace('.Root','.Yaw'));gun.userData.pitch=group.getObjectByName(t.embedded.replace('.Root','.Pitch'));gun.userData.inverse=new THREE.Quaternion();gun.userData.local=new THREE.Vector3();return gun;});
+        if(variant==='mule')wrapper.userData.embeddedTurrets=FLEET_EQUIPMENT.mule.turrets.map(({embedded})=>{
+            const gun=group.getObjectByName(embedded);
+            const yaw=gun.getObjectByName(embedded.replace('.Root','.Yaw'));
+            const pitch=yaw.getObjectByName(embedded.replace('.Root','.Pitch'));
+            // The GLB loader freezes imported joints. Re-enable just these
+            // two on the live clone so showTurret's rotations reach the mesh.
+            yaw.matrixAutoUpdate=pitch.matrixAutoUpdate=true;
+            Object.assign(gun.userData,{yaw,pitch,inverse:new THREE.Quaternion(),local:new THREE.Vector3()});
+            return gun;
+        });
         if(entity.schedule?.berth?.facing)addMooringShoes(wrapper,variant,entity.schedule.berth.type);
         this.tagTargetable(wrapper, 'ship', entity.id);
         wrapper.userData.baseScale = baseScale;
@@ -6225,6 +6246,15 @@ export class SpaceRenderer {
         this.activeFlares=salvo;
         this.scene.add(mesh);
     }
+    syncTacticalDevices(state,alpha=0) {
+        if(!state?.live){
+            if(this.tacticalFx?.root.parent===this.scene)this.tacticalFx.root.removeFromParent();
+            return;
+        }
+        const fx=this.tacticalFx??=new TacticalDeviceFx();
+        if(fx.root.parent!==this.scene)this.scene.add(fx.root);
+        fx.sync(state,alpha);
+    }
     prepareFlakBursts() {
         if(this.flakBursts)return;
         this.flakBursts=Array.from({length:12},(_,i)=>{
@@ -7269,6 +7299,8 @@ export class SpaceRenderer {
         for (const effect of this.effects.splice(first)) root.add(effect.object);
         this.flareMesh??=createFlareFx();
         root.add(this.flareMesh);
+        this.tacticalFx??=new TacticalDeviceFx();
+        root.add(this.tacticalFx.root);
         if(this.cockpitDesign)root.add(new THREE.Mesh(new THREE.PlaneGeometry(1,1),cockpitDepthMaterial()));
         this.warmBlasts=['breach','breakup','fireball','chain'].map(variant=>{
             const capital=variant==='chain'?.5:0;
@@ -8709,6 +8741,7 @@ export class SpaceRenderer {
         }
         this.shipDamageFx?.dispose();this.shipDamageFx=undefined;
         if(this.flareMesh){this.flareMesh.removeFromParent();this.disposeObject(this.flareMesh);}
+        this.tacticalFx?.dispose();this.tacticalFx=undefined;
         if(this.flakBursts)for(const burst of this.flakBursts)burst.dispose();
         this.turretBatches?.dispose();
         if(this.broadsideModel)this.disposeObject(this.broadsideModel);

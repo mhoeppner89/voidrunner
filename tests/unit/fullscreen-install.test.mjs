@@ -4,7 +4,7 @@ import {displayMode, installIphoneViewport} from '../../src/game/displayMode.js'
 import {describeCareerImport, exportCareerFile, parseCareerFile, restoreCareerFile} from '../../src/game/careerFile.js';
 import {SAVE_KEY, SETTINGS_KEY, DRONE_MIGRATION_BACKUP_KEY, INVENTORY_MIGRATION_BACKUP_KEY, createNewSave} from '../../src/game/save.js';
 import {ARENA_RECORD_KEY, ARENA_RUN_KEY} from '../../src/game/arenaRun.js';
-import {LANGUAGE_KEY, INSTALL_REMINDER_KEY, landingPreviewKey, TURRET_TEST_KEY, DRONE_TEST_KEY} from '../../src/game/storageKeys.js';
+import {LANGUAGE_KEY, INSTALL_REMINDER_KEY, landingPreviewKey, TURRET_TEST_KEY, DRONE_TEST_KEY, REGULARS_TEST_KEY} from '../../src/game/storageKeys.js';
 
 function device(platform, points, display = 'browser') {
     return {
@@ -98,7 +98,7 @@ test('career file round trip includes owned slots, raw language and nested contr
     const pairs = [[SAVE_KEY, career], [SETTINGS_KEY, '{"controllerBindings":{"flight":{"fire":17}}}'],
         [LANGUAGE_KEY, 'en'], [ARENA_RECORD_KEY, '{"best":405}'], [ARENA_RUN_KEY, '{"phase":"ready"}'],
         [DRONE_MIGRATION_BACKUP_KEY, career], [INVENTORY_MIGRATION_BACKUP_KEY, career], [INSTALL_REMINDER_KEY, '321'],
-        [TURRET_TEST_KEY, career], [DRONE_TEST_KEY, career], [landingPreviewKey('helix'), career]];
+        [TURRET_TEST_KEY, career], [DRONE_TEST_KEY, career], [REGULARS_TEST_KEY, career], [landingPreviewKey('helix'), career]];
     const input = localStore([...pairs, ['other-app', 'do not copy']]);
     const entries = parseCareerFile(exportCareerFile(input));
     assert.deepEqual(new Map(entries), new Map(pairs));

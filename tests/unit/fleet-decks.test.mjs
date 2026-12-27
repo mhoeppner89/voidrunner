@@ -132,6 +132,14 @@ test('each flyable hull uses its own frame, switches and mounted damage with a s
     for(const {id} of ships){
         await deck.select('opus',id);
         const shell=deck.current,{stickPivot,damageModel,triangles,updatePanel}=shell.userData;
+        const {legends}=shell.userData.layoutHardware(1851,850);
+        assert.deepEqual(legends.map(l=>l.text).sort(),['ALERT','ARM','DRIVE','XPDR'],id);
+        assert.equal(shell.userData.layoutHardware(812,375).legends,legends,'reuse seat projection when resizing');
+        for(const {text,letters,transform} of legends){
+            assert.equal(letters.length,text.length);
+            assert.ok(letters.every(d=>d?.startsWith('M')&&d.endsWith('Z')),id+' '+text);
+            assert.doesNotMatch(transform,/NaN|Infinity/);
+        }
         assert.equal(deck.shells.size,1,id);
         assert.equal(shell.children.length,6,id);
         assert.equal(retired,frames.size*6,id+' releases previous hull buffers');

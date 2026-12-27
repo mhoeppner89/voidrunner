@@ -599,7 +599,7 @@ export function createShell(style) {
     const group = new THREE.Group();
     group.name = (style?.id ?? 'hestia') + '-cockpit-opus';
     group.userData.stickPivot = k.stickPivot;
-    const planes=k.screens;
+    const planes=k.screens,legends=k.legends;
     group.userData.layoutHardware = (width, height) => {
         const sx=width/WIDTH, sy=height/HEIGHT;
         const xpdr=transponder(sx,sy), lock=warning(sx,sy);
@@ -609,7 +609,7 @@ export function createShell(style) {
         const hit={x:xpdr.x+(xpdr.width-w)/2, y:Math.min(xpdr.y+(xpdr.height-h)/2,584*sy-h), width:w, height:h};
         const screens={};
         for(const [id,panel] of Object.entries(planes))screens[id]=panel.transform(sx,sy);
-        return {xpdr,lock,hit,screens};
+        return {xpdr,lock,hit,screens,legends};
     };
     const {ends,seams,vents}=damagedHarness(k,canopyData?.mounts);
     // Cracks are composited above WebGL. Reserve the full travel of

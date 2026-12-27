@@ -11,6 +11,7 @@ import {tutorialFixture} from '../helpers/tutorial.mjs';
 
 test('a lost seeker coasts even when the target crosses its nose again',()=>{
  for(const rack of Object.values(LAUNCHERS)){
+  if(rack.id==='prox')continue; // Stationary charges have no seeker.
   const shot={...rack},velocity=new Vector3(0,0,-rack.speed);
   const outside=(rack.seekerCone+1)*Math.PI/180;
   shot.lostTrack=!guideMissile(velocity,new Vector3(Math.sin(outside),0,-Math.cos(outside)),shot,1/60);

@@ -360,6 +360,9 @@ button.compact {
 #ordnance-markers i.torpedo::before { left:-7px; top:-7px; width:14px; height:14px; border:2px solid #ff5340; transform:rotate(45deg); box-shadow:0 0 0 1px rgba(4,8,16,.7), inset 0 0 0 1px rgba(4,8,16,.7); }
 #ordnance-markers i.missile::before { left:-8px; top:-8px; width:16px; height:16px; border:2px solid #ff8a4a; border-radius:50%; box-shadow:0 0 0 1px rgba(4,8,16,.7), inset 0 0 0 1px rgba(4,8,16,.7); }
 #ordnance-markers i.lance::before { left:-11px; top:-11px; width:22px; height:22px; border:2px dashed #ffbb62; border-radius:50%; }
+#ordnance-markers i.charge::before { left:-6px; top:-6px; width:12px; height:12px; border:2px solid var(--void-gold); box-shadow:0 0 0 1px rgba(4,8,16,.7), inset 0 0 0 1px rgba(4,8,16,.7); }
+#ordnance-markers i.arming::before { border-style:dotted; opacity:.75; }
+#ordnance-markers i.decoy::before { left:-9px; top:-9px; width:18px; height:18px; border:2px dashed #86ecff; border-radius:50%; }
 #ordnance-markers i.edge { filter:drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000); }
 #ordnance-markers i.edge::before { left:-12px; top:-14px; width:24px; height:20px; background:#ff6a3a; clip-path:polygon(50% 0,100% 100%,50% 68%,0 100%); }
 #ordnance-markers i.inbound::before { animation:ordnance-inbound .5s steps(2,jump-none) infinite alternate; }
@@ -9615,6 +9618,34 @@ dealer's tabs, or its two-column showroom) used to stretch the whole dock to
     right:max(0px, calc(env(safe-area-inset-right, 0px) - 3px));
   }
 }
+/* The pilot has one manual device. Keep it alongside boost so fitting one
+   never displaces FIRE or the rack selector. Only its perimeter counts down. */
+#game-shell .touch-right .touch-device {
+  position:absolute;top:0;right:calc(var(--weapon-key,56px) + 10px + max(0px, env(safe-area-inset-right,0px) - 3px));
+  width:var(--weapon-key,54px);height:var(--weapon-key,54px);transform:translateY(-4px);
+  display:grid;place-items:center;isolation:isolate;touch-action:none;pointer-events:auto;
+  padding:0;border:1px solid currentColor;border-radius:6px;--device-ink:#79eaff;
+}
+#game-shell .touch-device[data-device=decoy] {--device-ink:#ffbf55}
+#game-shell .touch-device[hidden],#game-shell .touch-device[data-device=shield] svg:nth-child(2),
+#game-shell .touch-device[data-device=decoy] svg:first-child {display:none}
+#game-shell[data-cockpit-paint] .touch-right:has(.touch-device:not([hidden])) .touch-boost-right::before {left:0}
+#game-shell .touch-device::after {
+  content:"";position:absolute;inset:1px;border-radius:4px;padding:2px;pointer-events:none;
+  background:conic-gradient(var(--device-ink) var(--ready-angle,360deg),#09141f88 0);
+  mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;
+}
+#game-shell .touch-device svg {color:var(--device-ink);width:59%;height:59%;grid-area:1/1}
+#game-shell .touch-device[data-ready=false] svg {opacity:.33}
+#game-shell .touch-device span {grid-area:1/1;font:16px/1 "Void VGA Text",monospace;text-shadow:1px 1px 1px #000}
+#game-shell .touch-missile[data-touch-action=dropCharge] svg {color:#ffd05c}
+#screen-device {grid-area:outline;align-self:start;justify-self:center;z-index:1;background:#04101f;color:#89edff;white-space:nowrap;font:clamp(10px,1vw,15px)/1 "Void VGA Text",monospace}
+#game-shell[data-cockpit-touch=true] #screen-device {display:none}
+@media (prefers-reduced-motion:no-preference) {
+  #touch-device:not([hidden]), #screen-device:not([hidden]) { animation:device-lit 1.15s ease-out }
+  #screen-own-shield.shield-surge { animation:device-lit .7s ease-out }
+  @keyframes device-lit { 0%,20% { filter:brightness(1.7);box-shadow:0 0 11px var(--device-ink,#7effff) } }
+}
 /* Landscape Chrome with the address bar open can leave only 247px.
    Keep the top of the lever reachable beside Pause and Fullscreen.
    Reserve the stick's 118px maximum and its 8px gap below the lever. */
@@ -9901,6 +9932,11 @@ dealer's tabs, or its two-column showroom) used to stretch the whole dock to
 /* 3D flight deck. All instrument content and original touch targets stay
    in the HUD. The physical bezels, windscreen and controls are in WebGL. */
 #game-shell[data-interior][data-cockpit-paint] :is(.painted-cockpit-frame,.painted-cockpit-forward-hull:not([hidden]),.painted-hand-layer,.cockpit-wash,.cockpit-scorch-layer,.cockpit-alert-layer){display:none}
+.roof-print { display:none }
+#game-shell[data-interior="opus"][data-cockpit-paint] .roof-print {
+  display:block;position:absolute;left:0;top:0;width:100%;height:25%;z-index:2;
+  fill:#f2e7cb;pointer-events:none;
+}
 #game-shell[data-interior] .comms-bar::before{color:#b3d2e7;text-shadow:0 1px 2px #020508,0 0 3px #020508;background:#06111cc9;padding:2px 6px}
 /* The Opus annunciators already have a machined lip and recess in the model. */
 #game-shell[data-interior="opus"] .reticle {

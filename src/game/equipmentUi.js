@@ -3,7 +3,7 @@ import {crewHull} from './careerCrew.js';
 import {shipModel,shipNumber,localFits} from './shipInstances.js';
 import {PDC_TURRET,TRACKING_LASER,weaponForOutfit,launcherForOutfit} from './weapons.js';
 import {modifiedWeapon,equipmentName,EQUIPMENT_RARITIES,resolveEquipmentDefinition,registerEquipmentDefinition,equipmentRating,equipmentAffixLines} from './equipmentCatalog.js';
-import {OUTFIT_ITEMS,BASE_OUTFIT_ITEMS,shopEquipmentStock,shopItemTiers} from './outfitting.js';
+import {OUTFIT_ITEMS,BASE_OUTFIT_ITEMS,shopEquipmentStock,shopItemTiers,exclusiveUtilityIndex} from './outfitting.js';
 import {junkQuote,inventoryMounts,mountItemId,normalizeEquipmentInventory,specialEquipmentOffers,equipmentFitsMount,equipmentInstallMount,equipmentSaleEligibility,equipmentSaleValue} from './equipmentInventory.js';
 import {getEffectiveShipStats,higherTierLoadFraction} from './shipStats.js';
 import {cargoMass} from './economy.js';
@@ -124,7 +124,7 @@ function fittingChanges(player,slot,installed,part){
  const a=flight(installed),b=flight(part);
  if(b)return [
   ['Damage',a?.damageFlat??a?.damage,b.damageFlat??b.damage],
-  ['Range (km)',a?.range??a?.lockRange,b.range??b.lockRange],
+  b.id==='prox'?['Blast radius (km)',a?.splashRadius,b.splashRadius]:['Range (km)',a?.range??a?.lockRange,b.range??b.lockRange],
   ['Energy',a?.energyCost,b.energyCost,true]
  ].map(([label,before,after,lower])=>({label,before,after,improved:lower?after<before:after>before}));
  if(slot.key==='droneBays'){
@@ -166,7 +166,9 @@ function fittingSelection(ui,player,fit,mounts,owned,shop){
  }).join('');
  let actions='',info='';
  if(part){
-  const mount=`data-mount-id="${slot.mount.id}"`;
+  const exclusive=exclusiveUtilityIndex(fit,part);
+  const replace=exclusive>=0?mounts.find(s=>s.key==='utility'&&s.index===exclusive):slot;
+  const mount=`data-mount-id="${replace.mount.id}"`;
   if(picked.shop){
    const cost=dealerPrice(player,part.price);
    const attrs=`${mount} data-base-id="${picked.baseId}" data-tier="${picked.tier}" ${picked.offerId?`data-offer-id="${html(picked.offerId)}"`:''}`;
@@ -177,11 +179,12 @@ function fittingSelection(ui,player,fit,mounts,owned,shop){
    if(!picked.keep&&equipmentSaleEligibility(player,picked).ok)
     actions+=button('sell',t('Sell')+' · '+formatCredits(equipmentSaleValue(player,picked)),key,false,'sx-btn sx-btn-secondary');
   }
-  const changes=fittingChanges(player,slot,installed,part).filter(c=>Number.isFinite(c.after)&&c.before!==c.after).slice(0,2);
+  const previous=OUTFIT_ITEMS[mountItemId(fit,replace)];
+  const changes=fittingChanges(player,replace,previous,part).filter(c=>Number.isFinite(c.after)&&c.before!==c.after).slice(0,2);
   if(changes.length)info=`<div class="fit-deltas">${changes.map(c=>
    `<span>${html(t(c.label))}<b class="${c.before==null?'':c.improved?'is-better':'is-worse'}">${c.before==null?'':'<s>'+number(c.before)+'</s> → '}${number(c.after)}</b></span>`
   ).join('')}</div>`;
-  if(installed)info+=`<small>${html(itemLabel(installed))} → ${t(slot.key==='droneBays'?'CARGO':'STORAGE')}</small>`;
+  if(previous)info+=`<small>${replace!==slot?mountLabel(replace)+' · ':''}${html(itemLabel(previous))} → ${t(slot.key==='droneBays'?'CARGO':'STORAGE')}</small>`;
  }else if(installed){
   const stored=local.find(r=>r.id===ui.fittingReceipt);
   info=stored?`<small role="status">${html(itemLabel(OUTFIT_ITEMS[stored.id]))} → ${t(stored.location.kind==='cargo'?'CARGO':'STORAGE')}</small>`
@@ -192,6 +195,19 @@ function fittingSelection(ui,player,fit,mounts,owned,shop){
  const stockHtml=`${installed?`<button class="sx-row fitted-row" data-inventory-action="inspect" data-item-id="${html(installedId)}" aria-pressed="${!picked}">${dockEquipmentIcon(installed)}<span>${html(itemLabel(installed))}</span><b>${t('Fitted')}</b></button>`:''}
     ${rows||`<p class="sx-hint">${t('No compatible items.')}</p>`}`;
  const showing=part||installed;
+ if(showing?.activeDevice){
+  const shield=showing.effects.shieldPulse>0;
+  const touch=globalThis.matchMedia?.('(pointer:coarse)').matches;
+  info+=`<small class="fit-trigger">${uiIcon(shield?'shieldPulse':'radarDecoy',16)} ${touch?t(shield?'Tap to divert energy to shields':'Tap to launch a decoy, then turn away'):t(shield?'U · Divert energy to shields':'U · Launch decoy and turn away')}</small>`;
+ }else if(showing?.weaponId==='prox'){
+  info+=`<small class="fit-trigger">${uiIcon('proxCharge',16)} ${t('PROX · Drop behind you')}</small>`;
+ }else if(showing?.effects.vectorThrust){
+  info+=`<small>${t('Boost through a turn with flight assist on.')}</small>`;
+ }else if(showing?.effects.missileSlots||showing?.effects.torpedoSlots){
+  const tubes=Boolean(showing.effects.torpedoSlots);
+  const matches=fit.launchers.some(id=>{const rack=launcherForOutfit(id);return rack&&rack.id!=='prox'&&(rack.id==='torpedo')===tubes;});
+  info+=`<small>${t(!matches?'No matching launcher fitted.':'Rearm to fill the extra space.')}</small>`;
+ }
  const inspection=showing?`<div class="fit-inspection" ${rarityStyle(showing)}>
     ${dockEquipmentIcon(showing,'fit-part')}
     <div class="fit-summary"><strong>${html(itemLabel(showing))}</strong>${info}</div>
@@ -349,6 +365,8 @@ export function renderEquipmentInventory(ui,{embedded=false}={}){
    if(item.droneType==='mining')values+=stat('Yield per trip',undefined,d.payloadUnits)+stat('Mining time',undefined,d.cutSecondsPerUnit);
    if(item.droneType==='repair')values+=stat('Repair per second',undefined,d.repairRate);
    if(selectedMount&&fit.droneBays[selectedMount.index]?.pendingInventoryDrone)values+=`<p role="status">${t('Drones are returning automatically.')}</p>`;
+  }else if(w?.id==='prox'){
+   values=stat('Damage',undefined,w.damageFlat)+stat('Blast radius (km)',undefined,w.splashRadius)+stat('Lifetime (s)',undefined,w.life);
   }else if(item.category==='launcher'&&w){
    values=['shield','hull'].map(surface=>`<div class="inventory-stat"><span>${t(surface==='shield'?'Shield damage':'Hull damage')}</span><b>${magazineLabel(w,surface)}</b></div>`).join('')
     +stat('Lock time (s)',before?.lockTime,w.lockTime,2,true)
@@ -662,6 +680,7 @@ export function bindEquipmentInventory(ui){
     ui.inventoryItemId=fitting?undefined:result.id;
     ui.inventoryFitExplicit=false;
     const displaced=ui.save.player.inventory.items[result.displacedId];
+    if(fitting)ui.inventoryMountId=b.dataset.mountId;
     if(fitting&&displaced)ui.fittingReceipt=displaced.id;
    }
    redraw();return;
@@ -674,6 +693,7 @@ export function bindEquipmentInventory(ui){
   const result=ui.actions.inventoryCommand(action,{fitShip:ui.fitShip,id:b.dataset.itemId,baseId:b.dataset.baseId,tier:b.dataset.tier,offerId:b.dataset.offerId,mountId:b.dataset.mountId,wreckId:b.dataset.wreckId,group:b.dataset.group});
   // Success is already visible in the updated cards. Keep only failures as text.
   ui.inventoryNotice=result?.ok?undefined:result?.code==='cargo-full'?'Cargo hold is full.':result?.code;
+  if(result?.ok&&fitting&&action==='install')ui.inventoryMountId=b.dataset.mountId;
   if(result?.ok&&result.id)ui.inventoryItemId=fitting?undefined:result.id;
   if(result?.ok&&!fitting&&['buy','install','remove','store','carry'].includes(action)){
    const record=ui.save.player.inventory.items[result.id??b.dataset.itemId];

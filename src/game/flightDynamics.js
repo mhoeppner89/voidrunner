@@ -37,6 +37,14 @@ export function steerFlightTurn(orientation, angularVelocity, desired, stats, as
     integrateFlightTurn(orientation, angularVelocity, axes.x, axes.y, axes.z, stats.angularAcceleration, stats.angularDamping, assisted, burning, dt);
 }
 
+// Canting the nozzles arrests a skid, without changing how fast the nose
+// can turn. Scale with the actual slip so a straight burn costs no extra.
+export function vectorCorrection(stats,velocity,forward,assisted,burning,energy) {
+    if (!stats.vectorThrust || !assisted || !burning || !(energy>0)) return 0;
+    const along=velocity.dot(forward);
+    const slip=Math.sqrt(Math.max(0,velocity.lengthSq()-along*along))/stats.maxSpeed;
+    return stats.vectorThrust*.01*Math.min(1,Math.max(0,(slip-.08)/.42));
+}
 export function integrateFlightVelocity(velocity, forward, targetSpeed, speedCeiling, acceleration, assisted, burning, throttle, dt, lateralMultiplier=1) {
     const forwardSpeed = velocity.dot(forward);
     let lx=velocity.x-forward.x*forwardSpeed, ly=velocity.y-forward.y*forwardSpeed, lz=velocity.z-forward.z*forwardSpeed;

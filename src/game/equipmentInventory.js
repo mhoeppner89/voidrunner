@@ -1,5 +1,5 @@
 import {shipModel} from './shipInstances.js';
-import {dealerPeriod, shopEquipmentStock, shopItemTiers} from './outfitting.js';
+import {dealerPeriod, shopEquipmentStock, shopItemTiers, exclusiveUtilityIndex} from './outfitting.js';
 export {shopEquipmentTiers} from './outfitting.js';
 import {recoveredEquipment,resaleValue,BASE_OUTFIT_ITEMS,OUTFIT_ITEMS,HULL_HARDPOINTS,LOADOUT_KEYS,normalizeOutfitting,normalizeLoadout,projectLegacyEquipment,projectLegacyWeaponId,itemFitsMount,itemAvailable} from './outfitting.js';
 import {equipmentRating,resolveEquipmentDefinition,migratePulseRecord,runtimeEquipmentId,registerEquipmentDefinition,equipmentBaseId,forgetEquipmentDefinition,EQUIPMENT_RARITIES,EQUIPMENT_AFFIXES,NAMED_EQUIPMENT,RARITY_ORDER} from './equipmentCatalog.js';
@@ -130,6 +130,8 @@ export const mountItemId=(fit,mount)=>!mount?undefined:mount.key==='droneBays'?(
 export const equipmentFitsMount=(item,slot)=>Boolean(slot && itemFitsMount(item,slot.mount));
 export function equipmentInstallMount(player,item,requestedId){
  const slots=inventoryMounts(player.shipId).filter(slot=>equipmentFitsMount(item,slot)),fit=player.outfitting.loadouts[player.shipId];
+ const existing=exclusiveUtilityIndex(fit,item);
+ if(existing>=0)return slots.find(slot=>slot.key==='utility'&&slot.index===existing);
  return slots.find(slot=>slot.mount.id===requestedId)??slots.find(slot=>!mountItemId(fit,slot));
 }
 const specialChance = {hub:.7, port:.5, outpost:.3};
@@ -258,6 +260,9 @@ export function equipmentAction(player,action,{id,baseId,tier=1,mountId,stationI
   const slot=inventoryMounts(draft.shipId).find(s=>s.mount.id===mountId);if(!slot)return {ok:false,code:'Select a mount.'};
   const definition=OUTFIT_ITEMS[id],valid=equipmentFitsMount(definition,slot);
   if(!valid)return {ok:false,code:'This equipment does not fit this mount.'};
+  const existing=exclusiveUtilityIndex(fit,definition);
+  if(existing>=0 && existing!==slot.index && fit.utility[existing]!==id)
+   return {ok:false,code:definition.activeDevice?'Replace the fitted active device.':'This utility can only be fitted once.'};
   for(const key of LOADOUT_KEYS)for(let i=0;i<fit[key].length;i++)if(fit[key][i]===id){fit[key][i]=null;draft.outfitting.factory[draft.shipId][key][i]=false;}
   const displaced=mountItemId(fit,slot);if(displaced&&inventory.items[displaced])inventory.items[displaced].location={kind:'station',stationId};
   const key=slot.key;
@@ -275,7 +280,23 @@ export function equipmentAction(player,action,{id,baseId,tier=1,mountId,stationI
  }
  refreshInventoryProjection(draft);
  if(['carry','install','remove'].includes(action)&&cargoMass(draft)>getEffectiveShipStats(holdShip?{...draft,shipId:holdShip}:draft).cargo+1e-6)return {ok:false,code:'Cargo hold is full.'};
- const magazines={};for(const entry of mountedLauncherEntries(draft)){const item=inventory.items[entry.itemId];magazines[entry.mount.id]={launcherId:entry.launcherId,rounds:item?.rounds??0};}draft.launcherMagazines=magazines;
+ // An extension adds empty space. On removal keep excess paid ordnance
+ // with its physical rack, sealed until the capacity grows again.
+ const magazines={};
+ for(const entry of mountedLauncherEntries(draft)){
+  const rack=inventory.items[entry.itemId],capacity=entry.launcher.capacity;
+  let rounds=rack?.rounds??0;
+  if(rack && (rounds>capacity || rack.reserve)){
+   const previous=rack.reserveCapacity??capacity;
+   const returned=Math.min(rack.reserve??0,Math.max(0,capacity-previous));
+   const spare=(rack.reserve??0)-returned+Math.max(0,rounds-capacity);
+   rounds=rack.rounds=Math.min(capacity,rounds+returned);
+   if(spare>0){rack.reserve=spare;rack.reserveCapacity=capacity;}
+   else {delete rack.reserve;delete rack.reserveCapacity;}
+  }
+  magazines[entry.mount.id]={launcherId:entry.launcherId,rounds};
+ }
+ draft.launcherMagazines=magazines;
  normalizeLauncherMagazines(draft);const prevPosition=player.prevPosition,prevRotation=player.prevRotation;Object.assign(player,draft);if(prevPosition)player.prevPosition=prevPosition;if(prevRotation)player.prevRotation=prevRotation;
  if(action==='sell')forgetEquipmentDefinition(id);
  return {ok:true,id,credit,code:action==='buy'?'Purchased into station storage.':'Equipment updated.'};

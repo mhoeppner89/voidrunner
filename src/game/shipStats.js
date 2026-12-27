@@ -49,6 +49,7 @@ export const getEffectiveShipStats = (player) => {
         if ((item?.effects?.assistMultiplier ?? 1) > (computer?.effects.assistMultiplier ?? 1)) computer = item;
     }
     const selectedEffects=installed.map(id=>OUTFIT_ITEMS[id]?.effects??{});
+    const activeDevice=OUTFIT_ITEMS[installed.find(id=>OUTFIT_ITEMS[id]?.activeDevice)];
     const tracker = selectedEffects.find(e=>e.trackingCone) ?? TRACKING_LIMITS[0];
     const product=key=>stackedMultiplier(selectedEffects.flatMap(e=>e[key]==null?[]:[e[key]]));
     const capacity=key=>stackedBonus(selectedEffects.map(e=>e[key]??0));
@@ -90,6 +91,9 @@ export const getEffectiveShipStats = (player) => {
         // silently buffing every other active mount.
         gunDamage: base.gunDamage,
         equipmentMass,
+        vectorThrust:has('vector-thrusters')?effect('vector-thrusters','vectorThrust'):0,
+        shieldPulse:activeDevice?.effects.shieldPulse??0,
+        decoySeconds:activeDevice?.effects.decoySeconds??0,
         missileCapacity,
         // Radar (sensor) range decides what appears as a selectable target. A
         // locked ship, asteroid, or wreck resolves automatically within the

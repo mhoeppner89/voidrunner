@@ -166,6 +166,12 @@ export const LAUNCHERS = {
         splashMin: 60,
         audioKey: 'missile',
     },
+    prox: {
+        id:'prox', nameKey:'PROXIMITY CHARGES', category:'launcher', shortCode:'PROX',
+        ordnanceId:'proximity-charge', ordnanceNameKey:'PROXIMITY CHARGE',
+        damage:160, damageFlat:160, splashRadius:70, cooldown:1.2, life:25,
+        capacity:4, unitCost:240, energyCost:8, volley:1, speed:0, lockRange:0, lockTime:0,
+    },
 };
 for (const launcher of Object.values(LAUNCHERS)) {
     if(launcher.trackRate){
@@ -177,7 +183,7 @@ for (const launcher of Object.values(LAUNCHERS)) {
     if (launcher.splashMin != null) launcher.splashMin *= WEAPON_DAMAGE_SCALE;
 }
 export const WEAPON_ORDER = ['pulse', 'gauss', 'pdc', 'ripper', 'ion', 'mortar', 'beam'];
-export const LAUNCHER_ORDER = ['seeker', 'shield-seeker', 'swarm', 'shield-swarm', 'torpedo', 'snare'];
+export const LAUNCHER_ORDER = ['seeker', 'shield-seeker', 'swarm', 'shield-swarm', 'torpedo', 'snare', 'prox'];
 // Ammo pool capacities keyed by ammoId (null-ammo weapons are energy-pooled
 // or heat-gated and never run dry — pressure comes from cadence/heat).
 export const AMMO_CAPACITY = Object.freeze({});
@@ -275,8 +281,15 @@ export const mountedLauncherEntries = (player, shipId = player?.shipId) => {
     for (const [index, mount] of spec.launchers.entries()) {
         const itemId = loadout.launchers?.[index];
         const launcherId = launcherIdForOutfit(itemId);
-        if (launcherId && LAUNCHERS[launcherId])
-            result.push({ index, mount, itemId, launcherId, launcher: launcherForOutfit(itemId) });
+        if (!launcherId || !LAUNCHERS[launcherId]) continue;
+        const rack = launcherForOutfit(itemId);
+        const key = launcherId === 'torpedo' ? 'torpedoSlots' : 'missileSlots';
+        let bonus = 0;
+        if (launcherId !== 'prox') for (const id of loadout.utility ?? [])
+            bonus = Math.max(bonus, OUTFIT_ITEMS[id]?.effects[key] ?? 0);
+        // Never mutate a cached launcher shared by two pilots or mounts.
+        const launcher = bonus ? {...rack, capacity:rack.capacity + bonus} : rack;
+        result.push({index, mount, itemId, launcherId, launcher});
     }
     return result;
 };

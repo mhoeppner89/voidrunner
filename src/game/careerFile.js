@@ -1,7 +1,7 @@
 import { DOCK_LOCATION_IDS, LOCATIONS } from './data.js';
 import {
     CAREER_KEY, SETTINGS_KEY, ARENA_RUN_KEY, ARENA_RECORD_KEY, LANGUAGE_KEY, INSTALL_REMINDER_KEY,
-    PROBE_LANGUAGE_KEY, TURRET_TEST_KEY, DRONE_TEST_KEY, landingPreviewKey, inventoryBackupKey, droneBackupKey,
+    PROBE_LANGUAGE_KEY, TURRET_TEST_KEY, DRONE_TEST_KEY, REGULARS_TEST_KEY, landingPreviewKey, inventoryBackupKey, droneBackupKey,
 } from './storageKeys.js';
 
 export const CAREER_FILENAME = 'voidrunner-career.json';
@@ -11,7 +11,7 @@ const slots = new Map([
     [ARENA_RECORD_KEY, 'Arena records'], [LANGUAGE_KEY, 'Language'], [INSTALL_REMINDER_KEY, 'Install reminder'],
     [PROBE_LANGUAGE_KEY, 'Preview language'],
 ]);
-const previewKeys = [TURRET_TEST_KEY, DRONE_TEST_KEY,
+const previewKeys = [TURRET_TEST_KEY, DRONE_TEST_KEY, REGULARS_TEST_KEY,
     ...DOCK_LOCATION_IDS.filter(id => LOCATIONS[id].kind === 'station').map(landingPreviewKey)];
 for (const key of [CAREER_KEY, ...previewKeys]) {
     slots.set(key, key === CAREER_KEY ? 'Career save' : 'Preview saves');

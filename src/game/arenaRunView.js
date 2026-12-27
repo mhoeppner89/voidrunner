@@ -82,6 +82,7 @@ export function renderArenaRun(ui,save){
   const d=item(id),w=flight(id);
   if(w){
    const old=replaced&&item(replaced)?.category===d.category?flight(replaced):undefined,diff=(a,b)=>old&&a!=null&&b!=null?a-b:undefined;
+   if(w.id==='prox')return `<span class="run-stats run-launcher-stats">${tile('Damage',w.damageFlat)}${tile('Blast radius (km)',w.splashRadius)}${tile('Lifetime (s)',w.life)}${tile('Energy per shot',w.energyCost)}</span>`;
    if(d.category==='launcher')return `<span class="run-stats run-launcher-stats">${tile('Shield damage',magazineLabel(w,'shield'))}${tile('Hull damage',magazineLabel(w,'hull'))}${tile('Lock time',w.lockTime,' s',diff(w.lockTime,old?.lockTime),true)}${tile('Range',w.lockRange,' km',diff(w.lockRange,old?.lockRange))}</span>`;
    const dps=sustainedDps(w);
    return `<span class="run-stats">${tile('Damage per second',dps,'',diff(dps,sustainedDps(old)))}${tile('Energy per shot',w.energyCost??0,'',diff(w.energyCost,old?.energyCost),true)}${tile('Range',w.range??0,' km',diff(w.range,old?.range))}</span>`;

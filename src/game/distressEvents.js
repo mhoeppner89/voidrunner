@@ -211,6 +211,7 @@ export const DistressMethods = {
     // Is there room for a new call right now? Autopilot is deliberately absent:
     // calls are picked up mid-hyperdrive, so the drive must not disqualify them.
     distressSectorBusy({cruiseIntercept=false}={}) {
+        if (this.regularFight?.()) return true;
         if (this.raidReserve || this.waveOwner || this.warrantVisit?.() || !this.distressEligible() || this.activeFrigateEncounterNearby?.()) return true;
         if (this.ui?.adventure || this.ui?.isModalOpen) return true;
         // A scheduled intercept can be hundreds of thousands of units from

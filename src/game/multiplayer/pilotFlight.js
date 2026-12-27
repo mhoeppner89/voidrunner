@@ -1,5 +1,5 @@
 import { Quaternion, Vector3 } from '../../../vendor/three.module.min.js';
-import { integrateFlightTurn, integrateFlightVelocity } from '../flightDynamics.js';
+import { integrateFlightTurn, integrateFlightVelocity, vectorCorrection } from '../flightDynamics.js';
 
 const orientation = new Quaternion();
 const angularVelocity = new Vector3();
@@ -28,12 +28,13 @@ export function stepPilotFlight(actor, stats, input, dt) {
     // and the ship must already be travelling at 90% of its cruise speed.
     const canBoostSpeed = actor.afterburning && actor.energy > 0 && velocity.length() >= 0.9 * stats.maxSpeed;
     const ceiling = canBoostSpeed ? stats.afterburnSpeed : stats.maxSpeed;
+    const correction=vectorCorrection(stats,velocity,forward,assisted,actor.afterburning,actor.energy);
     integrateFlightVelocity(velocity, forward, actor.throttle * ceiling, ceiling, stats.acceleration,
-        assisted, actor.afterburning, actor.throttle, dt, stats.lateralMultiplier ?? 1);
+        assisted, actor.afterburning, actor.throttle, dt, (stats.lateralMultiplier ?? 1)*(1+correction));
     velocity.toArray(actor.velocity);
     actor.position[0] += velocity.x * dt;
     actor.position[1] += velocity.y * dt;
     actor.position[2] += velocity.z * dt;
 
-    if (actor.afterburning) actor.energy = Math.max(0, actor.energy - dt * (stats.burnEnergy ?? 0));
+    if (actor.afterburning) actor.energy = Math.max(0, actor.energy - dt * ((stats.burnEnergy ?? 0)+8*correction));
 }

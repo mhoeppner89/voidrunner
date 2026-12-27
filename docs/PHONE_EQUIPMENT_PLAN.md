@@ -1,6 +1,21 @@
 # Equipment and two-thumb flight
 
-Design checkpoint, 25 December 2026. Ideas from the pilot, Astra, Opus 5.6 and Gemini Carbon. Deferred for playtesting. The equipment and control changes below are proposals. Existing saves and controls stay as they are until a pass is approved.
+## Playable in Pass C
+
+Extended Missile Rack and Torpedo Magazine each use one utility slot. The rack adds 2, 3 or 4 rounds per compatible launcher at tiers I, II and III. One swarm canister counts as one round. The magazine adds 1, 2 or 3 torpedoes per tube. In career, pay for extra ammunition in Services. Removing the extension leaves any overflow with the physical launcher. Refit an extension to use it.
+
+Fit one manually activated utility. Tap the icon beside Boost, press U or assign **Activate fitted device** in controller settings. Swapping the part does not reset its timer.
+
+- Emergency Shield Capacitor diverts 1.5 energy per shield point. Common grades restore up to 30, 42 or 54 points, limited by available energy and shield damage. Recovery takes 20 seconds.
+- Radar Decoy costs 35 energy and takes 35 seconds to recharge. Break away and hold fire while the beacon continues on your old course. A close pilot can see through the trick. Capital ships ignore it.
+- Vector Thrusters use no extra button. With flight assist on, boost through a turn to correct sideways drift. The extra energy draw falls away as your velocity aligns with the nose.
+- Proximity Charges occupy a launcher mount. Select PROX and tap the mine icon or press M in combat. A charge arms after a second, once clear of your ship. You can have three live charges. The blast can catch you. Mining controls still take precedence over a selected asteroid.
+
+Career and Arena Run support all six. Custom multiplayer shops carry the magazines and Vector Thrusters. Quick Deathmatch and Team Deathmatch keep their fixed Tier II roles. Slide from Fire into Boost to hold both, then slide back to keep firing without boost.
+
+## Original design notes
+
+The pilot, Astra, Opus and Gemini Carbon discussed these options on 25 December 2026. The notes below include alternatives and future work.
 
 ## What should change in a fight
 

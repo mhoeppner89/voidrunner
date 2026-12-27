@@ -342,6 +342,22 @@ export class PaintedCockpit {
         this.sunWash.style.opacity='0';
         this.layout=undefined;this.dirty=true;
     }
+    setRoofLegends(legends){
+        if(this.roofLegends===legends)return;
+        this.roofLegends=legends;
+        this.roofPrint?.remove();
+        if(!legends?.length)return;
+        // All the mounts fit in the upper quarter of the fixed cockpit.
+        // Let the browser rasterize the ink at the device pixel density.
+        const sheet=this.roofPrint=svg('svg',{class:'roof-print',viewBox:'0 0 1851 212.5',
+            preserveAspectRatio:'none','aria-hidden':'true','fill-rule':'evenodd'});
+        for(const {text,transform,advance,letters} of legends){
+            const plate=svg('g',{transform,'data-legend':text});
+            letters.forEach((d,i)=>plate.append(svg('path',{d,transform:'translate('+i*advance+' 0)'})));
+            sheet.append(plate);
+        }
+        this.frame.after(sheet);
+    }
     invalidate(){this.dirty=true;}
     relayout(){
         if(!this.active)return false;
@@ -356,6 +372,7 @@ export class PaintedCockpit {
         const layout=this.interior?STARTER_COCKPIT:this.definition;
         const {monitors,hardware:paintedHardware,hyper,stickSize,stickTranslate,bleed}=cockpitLayout(layout,W,H,{jumpHeight:rect('#hyperdrive-card').height,baseline,throttle,corners});
         const hardware=this.interior?.current?.userData.layoutHardware?.(W,H)??paintedHardware;
+        this.setRoofLegends(hardware.legends);
         // On short viewports the bottom of the sight can land on the drive
         // legend. Limit both sides equally without moving the firing centre.
         this.style(this.root,{'--sight-clearance':Math.max(44,2*hyper.y-H-12)+'px'});
@@ -402,7 +419,7 @@ export class PaintedCockpit {
         this.mount.setAttribute('viewBox',`0 ${handTop} ${handWidth} ${handHeight}`);
         for(const [key,value]of Object.entries({x:cx-base.socket[0]*baseScale,y:cy-base.socket[1]*baseScale,width:base.width*baseScale,height:base.height*baseScale}))this.mountImage.setAttribute(key,value);
         const blockers=[...Object.values(monitors).map(q=>({x:q.x-bleed,y:q.y-bleed,width:q.width+bleed*2,height:q.height+bleed*2})),hyper];
-        if(touch)for(const sel of ['#touch-fire','#touch-missile','#touch-launcher-cycle','.touch-boost-right'])blockers.push(rect(sel));
+        if(touch)for(const sel of ['#touch-fire','#touch-missile','#touch-launcher-cycle','.touch-boost-right','#touch-device'])blockers.push(rect(sel));
         this.layout={width:W,height:H,left:origin.left,top:origin.top,monitors,hardware,hyper,hand,mount,stick:area,touch,blockers};
         this.dirty=false;return true;
     }

@@ -104,6 +104,7 @@ export class InputManager {
         this.gamepadButtons.clear();
         this.cancelStick?.();
         this.cancelTargetHold?.();
+        this.cancelFireSlide?.();
         this.keys.clear();
         this.pressed.clear();
         this.touchHeld.clear();
@@ -340,6 +341,7 @@ export class InputManager {
             this.addTouchListener(throttle, 'pointercancel', release);
             this.addTouchListener(throttle, 'lostpointercapture', release);
         }
+        const boost=this.root.querySelector('.touch-boost-right');
         this.root.querySelectorAll('[data-touch-action]').forEach((button) => {
             // Commit a target tap on release so a hold never cycles first.
             let targetPointer, targetTimer;
@@ -354,7 +356,26 @@ export class InputManager {
                     if(event.pointerId===targetPointer)cancelTarget();
                 });
             }
+            // Only a gesture that began on FIRE can slide into boost.
+            // Measure once at contact, ignoring the larger invisible hit
+            // area. A separate finger can still hold the real boost key.
+            let firePointer, boostBox;
+            if(button.dataset.touchAction==='fire'){
+                this.cancelFireSlide=()=>{
+                    this.slideBoost=false;
+                    firePointer=boostBox=undefined;
+                    delete button._activeTouchAction;
+                    button.classList.remove('is-active');
+                };
+                this.addTouchListener(button,'pointermove',event=>{
+                    if(event.pointerId!==firePointer || !boostBox || !this.touchHeld.has('fire'))return;
+                    const {left,right,top,bottom}=boostBox, margin=this.slideBoost?-3:10;
+                    this.slideBoost=event.clientX>=left+margin && event.clientX<=right-margin &&
+                        event.clientY>=top+margin && event.clientY<=bottom-margin;
+                });
+            }
             const press = (event) => {
+                if(firePointer!==undefined)return;
                 if(event.target?.closest?.('#capital-subtarget')||targetPointer!==undefined)return;
                 event.preventDefault();
                 const action = button.dataset.touchAction;
@@ -374,6 +395,8 @@ export class InputManager {
                 } else if (HOLD_ACTIONS.has(action)) {
                     this.touchHeld.add(action);
                     if (action === 'fire') {
+                        firePointer=event.pointerId;
+                        boostBox=boost?.getBoundingClientRect?.();
                         this.touchFire = event.pointerType === 'touch' || event.pointerType === 'pen';
                         this.touchEdges.add(action);
                     }
@@ -385,6 +408,7 @@ export class InputManager {
                     navigator.vibrate(8);
             };
             const release = (event) => {
+                if(firePointer!==undefined && firePointer!==event.pointerId)return;
                 event.preventDefault();
                 if(targetPointer!==undefined){
                     if(targetPointer!==event.pointerId)return;
@@ -393,7 +417,10 @@ export class InputManager {
                 }
                 const action = button._activeTouchAction ?? button.dataset.touchAction;
                 button.classList.remove('is-active');
-                if (button._activeTouchAction === 'fire' && event.type !== 'pointerup') this.touchEdges.delete('fire');
+                if (button._activeTouchAction === 'fire') {
+                    if(event.type!=='pointerup')this.touchEdges.delete('fire');
+                    this.cancelFireSlide?.();
+                }
                 if (action)
                     this.touchHeld.delete(action);
                 delete button._activeTouchAction;
@@ -401,6 +428,9 @@ export class InputManager {
             this.addTouchListener(button, 'pointerdown', press);
             this.addTouchListener(button, 'pointerup', release);
             this.addTouchListener(button, 'pointercancel', release);
+            this.addTouchListener(button, 'lostpointercapture', event=>{
+                if(button._activeTouchAction)release(event);
+            });
             this.addTouchListener(button, 'pointerleave', (event) => {
                 if (event.buttons === 0)
                     release(event);
@@ -504,7 +534,13 @@ export class InputManager {
     setGamepadBlocked(blocked) {
         if (blocked !== this.gamepadBlocked) {
             this.gamepadNeedsNeutral = true;
-            if (blocked) this.haptics?.stop();
+            if (blocked) {
+                this.haptics?.stop();
+                this.cancelFireSlide?.();
+                this.touchHeld.clear();
+                this.touchEdges.clear();
+                this.touchFire=false;
+            }
         }
         this.gamepadBlocked = blocked;
     }
@@ -549,6 +585,7 @@ export class InputManager {
             throttleDelta: -axis(3) * 0.42,
             fire: held('fire'),
             missile: edge('secondary'),
+            device: edge('device'),
             weaponCycle: edge('weaponCycle'),
             launcherCycle: edge('launcherCycle'),
             wingOrder: edge('wingOrder'),
@@ -584,6 +621,8 @@ export class InputManager {
         // edges even while held so a release never produces a second shot.
         const fireKey = this.pressed.delete('Space');
         const fireTouch = this.touchEdges.delete('fire');
+        const touchMissile = this.touchEdges.delete('missile');
+        const touchDevice = this.touchEdges.delete('device');
         const gamepad = this.readGamepad();
         const yawKeyboard = this.keyAxis(['KeyD', 'ArrowRight'], ['KeyA', 'ArrowLeft']);
         const pitchKeyboard = this.keyAxis(['KeyS', 'ArrowDown'], ['KeyW', 'ArrowUp']);
@@ -614,12 +653,15 @@ export class InputManager {
             weaponCycle: this.consumePressed('KeyX') || this.consumeTouch('weaponCycle') || Boolean(gamepad.weaponCycle),
             launcherCycle: this.consumePressed('KeyL') || this.consumeTouch('launcherCycle') || Boolean(gamepad.launcherCycle),
             wingOrder: this.consumePressed('KeyY', 'KeyZ') || this.consumeTouch('wingOrder') || Boolean(gamepad.wingOrder),
-            missile: this.consumePressed('KeyM') || this.consumeTouch('missile') || Boolean(gamepad.missile),
+            missile: this.consumePressed('KeyM') || touchMissile || Boolean(gamepad.missile),
+            touchMissile,
+            dropCharge:this.consumeTouch('dropCharge'),
+            device:this.consumePressed('KeyU') || touchDevice || Boolean(gamepad.device),
             radarPulse: this.consumePressed('KeyC') || this.consumeTouch('radarPulse') || Boolean(gamepad.radarPulse),
             scan: this.consumeTouch('scan'),
             miningDrones: this.consumeTouch('miningDrones'),
             utility: this.keys.has('KeyM') || this.touchHeld.has('utility') || Boolean(gamepad.utility),
-            afterburner: this.keys.has('ShiftLeft') || this.keys.has('ShiftRight') || this.touchHeld.has('afterburner') || Boolean(gamepad.afterburner),
+            afterburner: this.keys.has('ShiftLeft') || this.keys.has('ShiftRight') || this.touchHeld.has('afterburner') || Boolean(this.slideBoost || gamepad.afterburner),
             capitalSubtarget: this.consumePressed('KeyV') || Boolean(gamepad.capitalSubtarget),
             targetNext: this.consumePressed('KeyT', 'Tab') || this.consumeTouch('targetNext') || Boolean(gamepad.targetNext),
             targetNearestHostile: this.consumePressed('KeyH') || this.consumeTouch('targetNearestHostile') || Boolean(gamepad.targetNearestHostile),

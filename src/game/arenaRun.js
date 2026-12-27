@@ -5,7 +5,7 @@ import {equipmentBaseId,equipmentRating,RARITY_ORDER,NAMED_EQUIPMENT} from './eq
 import {DRONE_TYPES,createDroneUnit} from './droneData.js';
 import {createEquipmentRecord,rollAffixes,registerInventoryDefinitions,normalizeEquipmentInventory} from './equipmentInventory.js';
 import {createNewSave,hydrateSave} from './save.js';
-import {HULL_HARDPOINTS,OUTFIT_ITEMS,UNIQUE_OUTFIT_IDS,canonicalOutfitId,LOADOUT_KEYS,loadoutFor,createOutfittingState,itemFitsMount,validateLoadout,projectLegacyEquipment,projectLegacyWeaponId} from './outfitting.js';
+import {HULL_HARDPOINTS,OUTFIT_ITEMS,exclusiveUtilityIndex,canonicalOutfitId,LOADOUT_KEYS,loadoutFor,createOutfittingState,itemFitsMount,validateLoadout,projectLegacyEquipment,projectLegacyWeaponId} from './outfitting.js';
 import {getEffectiveShipStats} from './shipStats.js';
 import {launcherMagazineEntries,normalizeLauncherMagazines,fillLauncherMagazines,weaponForOutfit} from './weapons.js';
 import {proceduralCallsign,seededRandom} from './random.js';
@@ -325,6 +325,8 @@ export const runScore=r=>Math.max(0,Math.round(r.cleared*1000+(r.phase==='won'?2
 // deterministic eq-arena records with rolled affixes (and, at the top, a
 // legendary trait) from the shared equipment catalog.
 export const RUN_EQUIPMENT_RARITY=Object.freeze({
+ 'vector-thrusters':'uncommon','shield-capacitor':'rare','radar-decoy':'rare','prox-launcher':'rare',
+ 'missile-magazine':'uncommon','torpedo-magazine':'uncommon',
  'flight-computer':'uncommon','fire-control':'uncommon','armor-mk2':'uncommon',countermeasures:'rare',
  'pulse-cannon':'common','beam-emitter':'common','ripper':'common','seeker-launcher':'common','pdc':'common',
  'gauss-cannon':'uncommon','ion-blaster':'uncommon','mortar':'uncommon','tracking-turret':'uncommon',
@@ -332,11 +334,12 @@ export const RUN_EQUIPMENT_RARITY=Object.freeze({
  'pulse-cannon-t2':'uncommon','pulse-cannon-t3':'rare','swarm-launcher':'rare','shield-swarm-launcher':'rare','torpedo-launcher':'rare','recovery-shield':'rare',
 });
 const rewardPools={
- offense:['pulse-cannon','ripper','gauss-cannon','ion-blaster','mortar','pulse-cannon-t2','pulse-cannon-t3','shield-seeker-launcher','swarm-launcher','shield-swarm-launcher','torpedo-launcher'],
- survival:['armor-mk2','countermeasures','pdc','tracking-turret','shield-mk2','recovery-shield','pdc-drone','repair-drone'],
- handling:['fire-control','flight-computer','engine-mk2','thrusters-mk2','capacitor-bank','sustained-reactor'],
+ offense:['pulse-cannon','ripper','gauss-cannon','ion-blaster','mortar','pulse-cannon-t2','pulse-cannon-t3','shield-seeker-launcher','swarm-launcher','shield-swarm-launcher','torpedo-launcher','prox-launcher'],
+ survival:['armor-mk2','countermeasures','pdc','tracking-turret','shield-mk2','recovery-shield','pdc-drone','repair-drone','shield-capacitor','radar-decoy'],
+ handling:['fire-control','flight-computer','engine-mk2','thrusters-mk2','capacitor-bank','sustained-reactor','missile-magazine','torpedo-magazine','vector-thrusters'],
 };
-const rewardWave={'flight-computer':2,'fire-control':2,countermeasures:3,'pulse-cannon-t2':3,'pulse-cannon-t3':8,'swarm-launcher':3,'torpedo-launcher':5,'mortar':2,'gauss-cannon':2};
+const TACTICAL_REWARDS={'shield-capacitor':2,'vector-thrusters':2,'prox-launcher':3,'missile-magazine':2,'torpedo-magazine':5,'radar-decoy':3};
+const rewardWave={...TACTICAL_REWARDS,'flight-computer':2,'fire-control':2,countermeasures:3,'pulse-cannon-t2':3,'pulse-cannon-t3':8,'swarm-launcher':3,'torpedo-launcher':5,'mortar':2,'gauss-cannon':2};
 const REWARD_GRADES=RARITY_ORDER;
 function runRewardItem(save,id){
  const item=OUTFIT_ITEMS[id];if(!item||item.category==='drone')return id;
@@ -395,10 +398,17 @@ export function rewardFitScore(save,id,plan=runRewardPlan(save,id),needs){
 }
 // The best few rewards of a pool, then a weighted draw among them so runs
 // still vary. Downgrades only appear when nothing better fits.
-function pickForFit(candidates,rng){
+function pickForFit(candidates,rng,offense=false){
  const scored=candidates.filter(x=>x.score>0).sort((a,b)=>b.score-a.score);
- const useful=scored.filter(x=>x.score>=1),pool=(useful.length?useful:scored).slice(0,3);
+ const useful=scored.filter(x=>x.score>=1),ranked=useful.length?useful:scored,pool=ranked.slice(0,3);
  if(!pool.length)return;
+ // A fourth launcher can crowd every gun out of the shortlist, or vice versa.
+ // Keep the best alternative eligible without offering a downgrade.
+ if(offense && ranked.length>pool.length){
+  const category=OUTFIT_ITEMS[pool[0].id].category;
+  const alternative=ranked.find(x=>OUTFIT_ITEMS[x.id].category!==category);
+  if(alternative && !pool.includes(alternative))pool[pool.length-1]=alternative;
+ }
  let roll=rng()*pool.reduce((sum,x)=>sum+x.score,0);
  for(const x of pool)if((roll-=x.score)<=0)return x.id;
  return pool.at(-1).id;
@@ -414,6 +424,10 @@ export function runOffers(save){
  for(const [key,ids] of Object.entries(rewardPools)){
   const pool=candidates[key]=[];
   for(const base of ids){
+   if(r.wave===0 && TACTICAL_REWARDS[base])continue;
+   if(base==='torpedo-magazine' && !fit.launchers.some(id=>OUTFIT_ITEMS[id]?.weaponId==='torpedo'))continue;
+   if(base==='missile-magazine' && !fit.launchers.some(id=>id && !['torpedo','prox'].includes(OUTFIT_ITEMS[id]?.weaponId)))continue;
+   if(base==='vector-thrusters' && !save.settings.flightAssist)continue;
    if(base==='flight-computer' && (!save.settings.targetTracking || r.wave===0))continue;
    if(r.wave===0 ? base==='fire-control'||base==='countermeasures' : r.wave<(rewardWave[base]??1))continue;
    const id=runRewardItem(save,base),plan=runRewardPlan(save,id,fit);
@@ -427,7 +441,11 @@ export function runOffers(save){
   const counters=['torpedo-launcher','mortar'];
   if(!owned.some(id=>counters.includes(equipmentBaseId(id)))){const counter=counters.map(id=>runRewardItem(save,id)).find(id=>runRewardPlan(save,id,fit));if(counter)offers.push(counter);}
  }
- for(const key of ['offense','survival','handling']){if(key==='offense'&&offers.length)continue;const id=pickForFit(candidates[key].filter(card=>!offers.includes(card.id)),rng);if(id)offers.push(id);}
+ for(const key of ['offense','survival','handling']){
+  if(key==='offense'&&offers.length)continue;
+  const id=pickForFit(candidates[key].filter(card=>!offers.includes(card.id)),rng,key==='offense');
+  if(id)offers.push(id);
+ }
  while(offers.length<3){const id=pickForFit(Object.values(candidates).flat().filter(card=>!offers.includes(card.id)),rng);if(!id)break;offers.push(id);}
  // Draws hold equipment only (owner): Skip draw always repairs half the hull,
  // reloads every launcher and raises the next rarity, so the old repair and
@@ -472,13 +490,10 @@ export function runRewardPlan(save,id,currentFit){
  let indices=spec[key].map((m,i)=>itemFitsMount(item,m)?i:-1).filter(i=>i>=0);
  if(!indices.length)return null;
  // Upgrade a unique module in place, even if another bay is free.
- const base=equipmentBaseId(id);
- if(UNIQUE_OUTFIT_IDS.includes(base)){
-  const existing=indices.find(i=>equipmentBaseId(fit[key][i])===base);
-  if(existing!==undefined)indices=[existing];
- }
+ const existing=exclusiveUtilityIndex(fit,item);
+ if(existing>=0)indices=[existing];
  const free=indices.filter(i=>!fit[key][i]);
- const paired=(key==='guns' && equipmentBaseId(id)!=='ion-blaster') || (key==='launchers' && free.length>0);
+ const paired=(key==='guns' && equipmentBaseId(id)!=='ion-blaster') || (key==='launchers' && item.weaponId!=='prox' && free.length>0);
  const maxChanges=paired?2:1;
  indices=(free.length?free:indices.filter(i=>fit[key][i]!==id)
   .sort((a,b)=>equipmentRating(OUTFIT_ITEMS[fit[key][a]])-equipmentRating(OUTFIT_ITEMS[fit[key][b]]))).slice(0,maxChanges);

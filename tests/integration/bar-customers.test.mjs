@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {barRoster,regulars} from '../../src/game/barCustomers.js';
+import {regularKey} from '../../src/game/barRegulars.js';
 
 for(const port of ['helix','azure','vesper','rook','cairn']){
     test(port+' keeps its regulars during a visit and varies the group across landings',()=>{
@@ -49,6 +50,11 @@ test('every regular has a distinct look and can appear on a shift',()=>{
         for(let visit=0;visit<80;visit++){
             for(const guest of Object.values(barRoster(port,[],visit)))seen.add(guest.id);
         }
+    }
+    // The six with their own rounds come only when the port expects them.
+    for(const {id} of regulars)if(regularKey(id)){
+        assert.ok(!seen.has(id));
+        seen.add(Object.values(barRoster('cairn',[id],0)).find(guest=>guest.id===id)?.id);
     }
     assert.deepEqual(seen,ids);
 });

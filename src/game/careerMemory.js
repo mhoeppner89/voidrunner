@@ -34,7 +34,7 @@ const political = faction => faction === 'concord' || faction === 'alliance';
 const atWar = ship => ship.hostile && ship.hull > 0 && !ship.surrendered && !ship.captured && !ship.holdFire;
 const distanceSq = (a,b) => (a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2;
 const inRace = s => s.activeRace || s.save.player.raceReturn;
-const quietSpace = s => !s.arena && !inRace(s) && !s.save.player.dockedAt && tutorialGateOpen(s.save);
+const quietSpace = s => !s.arena && !s.regularRun?.run && !inRace(s) && !s.save.player.dockedAt && tutorialGateOpen(s.save);
 const shipName = s => t(SHIPS[s.save.player.shipId]?.name ?? s.save.player.shipId);
 const pickLine = (s,ship, kind, params) => {
     const pool=MEMORY_LINES[kind];

@@ -3,6 +3,12 @@ export const EQUIPMENT_NAMING = {
   "schema": "voidrunner-equipment-names-v1",
   "revision": "0.8.2fx",
   "equipment": {
+    "missile-magazine": {"en":"Extended Missile Rack","de":"Raketenmagazin"},
+    "torpedo-magazine": {"en":"Torpedo Magazine","de":"Torpedomagazin"},
+    "vector-thrusters": {"en":"Vector Thrusters","de":"Schubvektordüsen"},
+    "shield-capacitor": {"en":"Emergency Shield Capacitor","de":"Notschildkondensator"},
+    "radar-decoy": {"en":"Radar Decoy","de":"Radarköder"},
+    "prox-launcher": {"en":"Proximity Charges","de":"Annäherungsminen"},
     "tracking-turret": {
       "en": "Laser Turret",
       "de": "Laserturm"

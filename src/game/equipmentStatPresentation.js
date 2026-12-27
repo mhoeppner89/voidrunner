@@ -1,5 +1,5 @@
 import {getLanguage,t} from './i18n.js';
-import {PDC_TURRET,TRACKING_LASER,weaponForOutfit,launcherForOutfit} from './weapons.js';
+import {PDC_TURRET,TRACKING_LASER,weaponForOutfit,mountedLauncherEntries} from './weapons.js';
 import {modifiedWeapon} from './equipmentCatalog.js';
 import {getEffectiveShipStats} from './shipStats.js';
 import {loadoutFor,OUTFIT_ITEMS} from './outfitting.js';
@@ -8,6 +8,10 @@ import {displaySpeed} from './data.js';
 // Shared concrete labels/conversions for comparisons. Values come from the
 // actual staged ship stats, including losses caused by replaced equipment.
 export const EQUIPMENT_STAT_FIELDS=[
+ {key:'missileCapacity',label:'Ordnance capacity',effects:['missileSlots','torpedoSlots']},
+ {key:'shieldPulse',label:'Shield boost',effects:['shieldPulse']},
+ {key:'decoySeconds',label:'Decoy duration',unit:' s',effects:['decoySeconds']},
+ {key:'vectorThrust',label:'Boost drift correction',unit:'%',effects:['vectorThrust']},
  {key:'energyCapacity',label:'Energy capacity',effects:['capacityMultiplier']},
  {key:'reactorOutput',label:'Energy regeneration',unit:'/s',effects:['outputMultiplier']},
  {key:'shield',label:'Shield capacity',effects:['shieldCapacity','shieldMultiplier']},
@@ -44,7 +48,8 @@ export function equipmentEffectStats(item){
   if(!effect)return [];
   const ratio=effect.endsWith('Multiplier')||effect==='salvageRate';
   const value=ratio?(item.effects[effect]-1)*100:item.effects[effect];
-  return [{key:field.key,label:field.label,value,unit:ratio?'%':field.unit==='km'?' km':field.unit??'',...(field.lowerBetter?{lowerBetter:true}:{})}];
+  const label=effect==='missileSlots'?'Extra rounds per missile rack':effect==='torpedoSlots'?'Extra torpedoes per tube':field.label;
+  return [{key:field.key,label,value,unit:ratio?'%':field.unit==='km'?' km':field.unit??'',...(field.lowerBetter?{lowerBetter:true}:{})}];
  });
 }
 
@@ -82,10 +87,8 @@ export function runShipTotals(player, outfitting = player.outfitting) {
         const weapon = item.turretKind === 'pdc' ? PDC_TURRET : TRACKING_LASER;
         turret += sustainedDps(modifiedWeapon(weapon, item)) ?? 0;
     }
-    for (const id of fit.launchers) {
-        const rack = id && launcherForOutfit(id);
-        if (rack) missile += (rack.damage ?? 0) * (rack.volley ?? 1) * (rack.capacity ?? 1);
-    }
+    for (const {launcher:rack} of mountedLauncherEntries(ship))
+        missile += rack.damage * rack.volley * rack.capacity;
     const regen = stats.reactorOutput ?? 0;
     return {
         firepower, sustained: draw > 0 ? firepower * Math.min(1, regen / draw) : firepower, draw, regen, turret, missile,

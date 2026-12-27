@@ -36,6 +36,9 @@ const MATCH_PRICES = {
     'flight-computer': [800, 1300, 1900],
     'fire-control': [700, 1100, 1700],
     'countermeasures': [800, 1200, 1800],
+    'missile-magazine': [600, 900, 1400],
+    'torpedo-magazine': [700, 1100, 1600],
+    'vector-thrusters': [800, 1300, 1900],
 };
 const STARTER_COMBAT_SCORE = 1200;
 const KILL_POINTS_SCALE = 2500;
@@ -46,7 +49,8 @@ const shopItems = new Map();
 const itemsByTier = [[], [], [], []];
 for (const base of Object.values(BASE_OUTFIT_ITEMS)) {
     // Cargo, salvage and physical drone services have no role in a dogfight.
-    if (base.lootOnly || base.category === 'drone' || base.requiredGuild || base.id === 'loot-collector') continue;
+    if (base.lootOnly || base.category === 'drone' || base.requiredGuild || base.id === 'loot-collector' ||
+        base.activeDevice || base.id==='prox-launcher') continue;
     for (const tier of [1, 2, 3]) {
         const id = tier === 1 ? base.id : `pvp-${base.id}-t${tier}`;
         const item = tier === 1 ? base : resolveEquipmentDefinition(base, {

@@ -703,6 +703,13 @@ window.__VOID_PRIVATEER__ = {
     getState: () => session?.save ?? cachedSave,
     spawnFrigate: variant => ['caravan','rookery','skidbladnir'].includes(variant) ? session?.spawnTrafficCapital(variant,undefined,true)?.id : undefined,
     spawnCorvette: variant => session?.spawnCorvette(variant)?.id,
+    // Playtest: place a device without its equipment, energy or ammunition.
+    // tacticalDevice('decoy', 1..3) or tacticalDevice('charge', {damageFlat, splashRadius, life}).
+    tacticalDevice: async (kind, setup) => {
+        const { deployDecoy, dropProximityCharge } = await import('./game/tacticalDevices.js');
+        return kind === 'decoy' ? deployDecoy(session, setup)
+            : dropProximityCharge(session, { id: 'prox', damageFlat: 160, splashRadius: 70, life: 25, ...setup });
+    },
     getRuntime: () => session,
     pinFlightPerformance: async (settings) => {
         const { pinFlightPerformance } = await import('./game/flightPerformancePin.js');
@@ -960,6 +967,11 @@ else if (devPreviewParams.get('test') === 'combat') {
         const runtime = await beginSession('combat', undefined, false, playtest);
         if (runtime) window.__COMBAT_TEST_READY__ = true;
     }
+}
+else if (devPreviewParams.get('test') === 'regulars') {
+    const {regularsPlaytest} = await import('./game/regularsPlaytest.js');
+    const playtest = regularsPlaytest(devPreviewParams);
+    if (playtest && await beginSession('regulars', undefined, false, playtest)) window.__REGULARS_TEST_READY__ = true;
 }
 else if (devPreviewParams.get('test') === 'chapter1') {
     const {chapterPlaytest} = await import('./game/chapterPlaytest.js');

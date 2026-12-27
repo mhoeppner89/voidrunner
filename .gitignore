@@ -33,6 +33,7 @@ obj_models/
 !art/locations/v4/*.webp
 !art/portraits/v2/*.webp
 !art/portraits/v3/*.webp
+!art/portraits/regulars/*.webp
 !art/sky/*.webp
 !art/commodities/simplified/
 !art/commodities/simplified/*.webp

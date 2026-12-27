@@ -143,7 +143,14 @@ test('both wrists carry on into the sleeves through full travel on Opus',async t
             const neutral=!x&&!y&&throttle===.4;
             for(const [side,[a,u,v]] of Object.entries(palms)){
                 const hand=rigs.root.getObjectByName(side+' glove').matrixWorld.clone().invert();
-                arm.set(0,0,1).transformDirection(rigs.root.getObjectByName(side+' sleeve').matrixWorld).transformDirection(hand);
+                const sleeve=rigs.root.getObjectByName(side+' sleeve');
+                const {attributes,index,drawRange}=sleeve.geometry;
+                if(neutral)assert.ok(drawRange.count<index.count,'skip offscreen folds at rest');
+                for(let i=drawRange.count;i<index.count;i++){
+                    arm.fromBufferAttribute(attributes.position,index.getX(i)).applyMatrix4(sleeve.matrixWorld).project(deck.eye);
+                    if(arm.y>=-1)assert.fail(side+' sleeve clipped inside view');
+                }
+                arm.set(0,0,1).transformDirection(sleeve.matrixWorld).transformDirection(hand);
                 const bend=(Math.atan2(arm.y,-arm.z)-Math.atan2(u,-v))*180/Math.PI;
                 const sideways=(Math.atan2(arm.x,-arm.z)-Math.atan2(a,-v))*180/Math.PI;
                 const where=side+' at '+[x,y,throttle]+(touchDevice?' on phones':'')+': '+[bend,sideways].map(Math.round);

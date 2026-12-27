@@ -237,7 +237,7 @@ test('only delivered lines count, with three distinct tellers at most and no mis
     const response = ui.dialogueResponse(person, 'greeting');
     assert.equal(response.text, t('So that pirate is finally dead. I kept expecting you to come home on a tow.'));
     assert.equal(deed.heard.family, undefined);
-    const panel = {style:{},classList:{remove(){}},setAttribute(){},querySelector(){}};
+    const panel = {style:{},classList:{remove(){},toggle(){}},setAttribute(){},querySelector(){}};
     ui.root = {querySelector:() => panel};
     ui.portraitImage = () => '';
     ui.adventure = {person,node:response,nodeId:'@greeting',transcript:[],asked:new Set()};

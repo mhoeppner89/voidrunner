@@ -1,6 +1,6 @@
 # Wild Wild Space
 
-A browser spaceflight game with career missions, equipment loot, Arena Run and spectator battles. The current release is **0.8.2vi**.
+A browser spaceflight game with career missions, equipment loot, Arena Run and spectator battles. The current release is **0.8.2vj**.
 
 Select **Check for updates** beside the version number on the main menu. When the download finishes, choose **Restart** to load the new build. Saved careers and settings stay on the device.
 
@@ -189,6 +189,14 @@ Hired wingmen follow your transponder setting. They stop boosting to catch up fi
 Press **C**, click the left stick, or hold the radar for 0.45 seconds and release to send a pulse. A quick tap still opens the map. A pulse doubles detection range up to 2,000 km with standard radar or 3,000 km with Mk II. Cyan squares mark where ships were when you swept. They fade after four seconds and cannot guide missiles. An orange arc shows the direction of another ship's pulse.
 
 Other ships can hear your pulse from 8,000 km away, or 12,000 km if you transmit with Mk II. Cover can block either signal. Each pulse has a ten-second cooldown and uses no capacitor energy.
+
+## Bar regulars and flight equipment
+
+After finishing or skipping the tutorial, try the card table at Helix. Gage Okoro deals three-card and Cass Ward knows a thing or two about engines. At the start, Suki Ahn is at Azure, Amos Pike at Rookhaven, and Pearl Rowan and Kit Sayer at Vesper. They move as flight time passes. Ask about someone you have met or check the pilot log. Choices can change who flies with you, who sells you information, and what happens to the freighter Marigold.
+
+In fitting, choose between an emergency shield capacitor and a radar decoy. Press **U**, tap the icon beside Boost, or bind **Activate fitted device** on a controller. With **PROX** selected, use **M** or the mine icon to drop a charge behind you. Missile and torpedo magazines extend matching racks. Vector thrusters help arrest a skid when you boost with flight assist on. See the [equipment and phone controls guide](docs/PHONE_EQUIPMENT_PLAN.md) for costs, cooldowns and multiplayer availability.
+
+For a quick playtest, open [The regulars](game.html?test=regulars) on a running copy of the game. These starts use a separate save. Try the two Marigold flights to see the effect of earlier favours.
 
 ## Hired wingmen
 

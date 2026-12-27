@@ -74,6 +74,39 @@ export function equipmentIcon(item,className='',dock=false){
  }
  return svg('equipment',tiered??'fallback',attrs,extra,accent);
 }
+// A failed illustration (offline, evicted cache, dropped connection) falls back
+// to the bundled sprite in the same element. Reconnecting asks for it again.
+const spriteUrl=(key,tier,box,color)=>'data:image/svg+xml,'+encodeURIComponent(
+ `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}" color="${html(color)}" shape-rendering="crispEdges">${equipmentIcon({id:key,tier})}</svg>`
+  .replace('<svg class=','<svg width="32" height="32" class='));
+const ART_ATTRIBUTES=['src','href','x','y','width','height'];
+const missingArt=new Map();
+export function showSpriteFallback(target){
+ const strip=target?.localName==='image',icon=strip?target.closest?.('.item-icon'):target;
+ if(!strip&&target?.localName!=='img'||!icon?.matches?.('.item-icon[data-icon]')||missingArt.has(target))return false;
+ const {icon:key,tier}=icon.dataset;
+ if(!Object.hasOwn(ITEM_SPRITES.equipment,key)||!(target.getAttribute(strip?'href':'src')??'').includes('art/dock/equipment/'))return false;
+ for(const image of missingArt.keys())if(!image.isConnected)missingArt.delete(image);
+ missingArt.set(target,ART_ATTRIBUTES.map(name=>[name,target.getAttribute(name)]));
+ const color=globalThis.getComputedStyle?.(icon).color||'#f1f4f7';
+ // The illustration is 376 by 276. Centre the square sprite in that frame.
+ if(strip)for(const [name,value] of [['x',0],['y',0],['width',32],['height',32],['href',spriteUrl(key,+tier,'0 0 32 32',color)]])target.setAttribute(name,value);
+ else target.setAttribute('src',spriteUrl(key,+tier,'-5.8 0 43.6 32',color));
+ target.dataset.artFallback='';
+ return true;
+}
+export function retryMissingArt(){
+ const pending=[...missingArt];missingArt.clear();
+ for(const [image,attributes] of pending){
+  if(!image.isConnected)continue;
+  delete image.dataset.artFallback;
+  for(const [name,value] of attributes)if(value===null)image.removeAttribute(name);else image.setAttribute(name,value);
+ }
+}
+if(globalThis.document?.addEventListener&&globalThis.window?.addEventListener){
+ document.addEventListener('error',event=>showSpriteFallback(event.target),true);
+ window.addEventListener('online',retryMissingArt);
+}
 export function commodityIcon(commodity,className=''){
  const id=typeof commodity==='string'?commodity:commodity?.id;
  const key=ITEM_SPRITES.commodity[id]&&id!=='fallback'?id:'fallback';

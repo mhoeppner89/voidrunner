@@ -4,6 +4,7 @@ import {seededRandom} from './random.js';
 import {K,paint} from './opusHelixKit.js';
 import {customerPortrait} from './barPortraits.js';
 import {Figure} from './opusHelixPeople.js';
+import {castSeats,regularKey} from './barRegulars.js';
 
 // Rig controls the grip and posture. Outfit and hairstyle are independent.
 // A null style retains the original sculpt for that part of the costume.
@@ -51,12 +52,24 @@ export const regulars=[
 // Reserve service and campaign positions first. Paired activities are
 // indivisible and no empty seat instantiates a rig or an animated prop.
 export function barRoster(port,contacts,visit,level){
+    // The six with their own stories appear only when they are really in port.
+    const cast=regulars.filter(person=>regularKey(person.id)&&contacts.includes(person.id));
     // Promoting someone already here to a speaking role cannot displace them.
     contacts=contacts.filter(id=>!regulars.some(person=>person.id===id));
     const roll=seededRandom(port+':bar:'+visit);
-    const busy=level??Math.floor(roll()*3);
-    const seats={},pool=regulars.slice();
+    const held=castSeats(port,contacts,cast,person=>person.rig);
+    const tables={third:2,listener:2,dealer:1,opponent:1,storyteller:1,sheller:1,bettor:1};
+    const busy=Math.max(level??Math.floor(roll()*3),...Object.keys(held).map(slot=>tables[slot]??0));
+    const seats={},others=regulars.filter(person=>!regularKey(person.id));
+    const pool=others.filter(person=>!cast.some(guest=>guest.rig===person.rig));
     function fill(slot,rigs,drinking=false){
+        if(held[slot]){
+            seats[slot]={...held[slot],slot};
+            return;
+        }
+        // Two of the cast can leave a table without an unused silhouette.
+        if(!pool.some(p=>rigs.includes(p.rig)&&(!drinking||!p.masked)))
+            pool.push(...others.filter(p=>rigs.includes(p.rig)&&!Object.values(seats).some(g=>g.id===p.id)));
         const available=pool.filter(p=>rigs.includes(p.rig)&&(!drinking||!p.masked));
         const distinct=available.filter(p=>!contacts.includes(p.rig));
         const candidates=distinct.length?distinct:available;
@@ -76,24 +89,24 @@ export function barRoster(port,contacts,visit,level){
             fill('opponent',['docker','crew']);
             if(busy===2)fill('third',table);
         }
-        if(!contacts.includes('lane-patron')&&busy!==1)fill('counter',all);
+        if(held.counter||!contacts.includes('lane-patron')&&busy!==1)fill('counter',all);
     }else if(port==='azure'){
         if(busy){
             fill('storyteller',['docker','drifter','stock-traffic']);
             fill('sheller',['crew']);
             if(busy===2)fill('listener',['drifter','stock-traffic','docker'],true);
         }
-        if(!contacts.includes('stock-traffic')&&busy!==1)fill('counter',['docker','drifter','stock-traffic'],true);
+        if(held.counter||!contacts.includes('stock-traffic')&&busy!==1)fill('counter',['docker','drifter','stock-traffic'],true);
         if(!contacts.includes('lane-patron'))fill('rail',all);
     }else if(port==='vesper'){
         if(busy){
             fill('bettor',table);
             fill('opponent',table);
         }
-        if(!contacts.includes('lane-patron')&&busy!==1)fill('counter',all);
+        if(held.counter||!contacts.includes('lane-patron')&&busy!==1)fill('counter',all);
     }else{
         // The small lounges share four positions with the visiting contacts.
-        const count=Math.min(4-contacts.length,busy+(contacts.length<2?1:0));
+        const count=Math.min(4-contacts.length,Math.max(cast.length,busy+(contacts.length<2?1:0)));
         for(let i=0;i<count;i++)fill('lounge'+(i+contacts.length),all);
     }
     return seats;

@@ -2,7 +2,7 @@
 // and any future code-split modules enter this cache when the app requests
 // them, instead of blocking the first service-worker install on every asset
 // in the game.
-const CACHE = 'voidrunner-v861-squadron';
+const CACHE = 'voidrunner-v862-regulars';
 // The build fingerprints large optional media. Retain only the exact published
 // bytes between releases, without copying a player's library on every update.
 const MEDIA_REVISIONS = {};
@@ -150,6 +150,9 @@ const CORE_ASSETS = [
   './src/game/i18n.js',
   './src/game/localContracts.js',
   './src/game/sideStories.js',
+  './src/game/barRegulars.js',
+  './src/game/barTales.js',
+  './src/game/barWager.js',
   './src/game/missionWorldData.js',
   './src/game/asteroidFieldLayout.js',
   './src/game/asteroidRoutes.js',

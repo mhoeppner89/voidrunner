@@ -7,13 +7,14 @@ import {restoreWarrant,validBattle} from './warrantPlan.js';
 import {shipModel} from './shipInstances.js';
 import {normalizeWing, emptyWing} from './careerCrew.js';
 import {restoreFrontier} from './frontier.js';
-import { CAREER_KEY, SETTINGS_KEY, TURRET_TEST_KEY, DRONE_TEST_KEY, landingPreviewKey, inventoryBackupKey, droneBackupKey } from './storageKeys.js';
+import { CAREER_KEY, SETTINGS_KEY, TURRET_TEST_KEY, DRONE_TEST_KEY, REGULARS_TEST_KEY, landingPreviewKey, inventoryBackupKey, droneBackupKey } from './storageKeys.js';
 export { SETTINGS_KEY } from './storageKeys.js';
 import { defaultControllerBindings, normalizeControllerBindings } from './controllerBindings.js';
 import {normalizeExploration} from './explorationData.js';
 import {normalizeDistress} from './distressData.js';
 import {createMarketEvents, restoreMarketEvents} from './marketEvents.js';
 import {restoreSideStories} from './sideStories.js';
+import {normalizeRegulars} from './barRegulars.js';
 import {normalizeDeeds} from './worldDeeds.js';
 import {normalizeCareerLoot} from './careerLoot.js';
 import {normalizePaintDesign} from './paintDesign.js';
@@ -71,16 +72,18 @@ export function normalizeRival(raw) {
             affixes:Array.isArray(g.affixes)?g.affixes.filter(a=>typeof a==='string').slice(0,4):[],
             rolls:Array.isArray(g.rolls)?g.rolls.map(n=>Math.min(1,positive(n))).slice(0,4):[]}};
 }
-export const DRONE_TEST_MODE = typeof location !== 'undefined' && new URLSearchParams(location.search).get('drone-test') === '1';
-export const TURRET_TEST_MODE = typeof location !== 'undefined' && new URLSearchParams(location.search).get('turret-test') === '1';
-const landingPreviewParam = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('dev-landing') : undefined;
+const previewParams = new URLSearchParams(typeof location !== 'undefined' ? location.search : '');
+export const DRONE_TEST_MODE = previewParams.get('drone-test') === '1';
+export const TURRET_TEST_MODE = previewParams.get('turret-test') === '1';
+const landingPreviewParam = previewParams.get('dev-landing');
 export const LANDING_PREVIEW_ID = DOCK_LOCATION_IDS.includes(landingPreviewParam) && LOCATIONS[landingPreviewParam]?.kind === 'station'
     ? landingPreviewParam
     : undefined;
-export const SAVE_KEY = TURRET_TEST_MODE ? TURRET_TEST_KEY
+export const SAVE_KEY = previewParams.get('test') === 'regulars' ? REGULARS_TEST_KEY
+    : TURRET_TEST_MODE ? TURRET_TEST_KEY
     : DRONE_TEST_MODE ? DRONE_TEST_KEY
-        : LANDING_PREVIEW_ID ? landingPreviewKey(LANDING_PREVIEW_ID)
-            : CAREER_KEY;
+    : LANDING_PREVIEW_ID ? landingPreviewKey(LANDING_PREVIEW_ID)
+    : CAREER_KEY;
 export const INVENTORY_MIGRATION_BACKUP_KEY = inventoryBackupKey(SAVE_KEY);
 export const DRONE_MIGRATION_BACKUP_KEY = droneBackupKey(SAVE_KEY);
 export const SAVE_VERSION = 23;
@@ -263,7 +266,7 @@ export const createNewSave = (seed = (Date.now() ^ Math.floor(Math.random() * 0x
             // Highest completed stage in each authored local contract chain.
             // Active work remains in activeMissions; this only unlocks the
             // next posting when a stage settles.
-            localContractProgress: {}, sideStories: {},
+            localContractProgress: {}, sideStories: {}, regulars: normalizeRegulars(),
             // Pilots who surrendered to the player, callsign → 'captured' (they
             // powered down in place) or 'fled' (they ran after surrendering): a
             // later spawn of the same name recognizes the player — captured
@@ -878,6 +881,7 @@ export const hydrateSave = (candidate, {arenaRun = false} = {}) => {
             sortie: normalizeActiveSortie(candidate.world?.sortie),
             sortieHistory: normalizeSortieHistory(candidate.world?.sortieHistory),
             localContractProgress: normalizeLocalContractProgress(candidate.world?.localContractProgress),
+            regulars: normalizeRegulars(candidate.world?.regulars, positive(candidate.world?.time)),
             sideStories:restoreSideStories(candidate.world?.sideStories,candidate.world?.time,candidate.player?.systemId),
             // Upgrade legacy rank/time entries into the persistent PB/split
             // shape and deliberately discard any old replay/ghost payloads.

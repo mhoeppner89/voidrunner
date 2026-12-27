@@ -68,6 +68,7 @@ test('fighter missiles catch a sprint-engine Talon; slow torpedoes remain evadab
  const s=session(),p=s.save.player;p.shipId='talon';p.ownedShips=['talon'];const fit=loadoutFor(p);fit.drive=['engine-mk2'];p.outfitting.loadouts.talon=fit;
  const targetSpeed=s.playerStats().afterburnSpeed;assert.ok(targetSpeed>114);
  for(const m of Object.values(LAUNCHERS)){
+  if(m.id==='prox'){assert.equal(m.speed,0);assert.equal(m.lockRange,0);continue;}
   assert.equal(m.homingSpeed>targetSpeed,m.id!=='torpedo');
   const target=V(0,0,-300),position=V(),velocity=V(0,0,-m.speed);let caught=false;
   for(let time=0;time<m.life;time+=1/120){target.z-=targetSpeed/120;guideMissile(velocity,target.clone().sub(position),m,1/120);position.addScaledVector(velocity,1/120);if(position.distanceTo(target)<4){caught=true;break;}}

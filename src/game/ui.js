@@ -2,6 +2,8 @@ import {independentFlight} from './pilotLog.js';
 import {renderPilotLog, dockReaction, guildBenefit, settlementDetail, missedBonus, raceClock} from './pilotLogView.js';
 import {capitalWarning, lossReport} from './combatFeedback.js';
 import {communityStory,endingText,storyDecision,keepsake} from './sideStories.js';
+import {CAST,castAt,regularId,regularKey,NAMES,ROLES} from './barRegulars.js';
+import {chooseRegular,meetRegular,regularConversation} from './barTales.js';
 import {frontierReports} from './frontierReports.js';
 import {isSurfaceHost, locationCharted, locationTargetable} from './locationTargets.js';
 import {warrantRisk} from './warrantPlan.js';
@@ -40,7 +42,7 @@ import {crewAvailable, crewShare, crewOffers, wingSeats, eligibleHulls, deductib
 import { TIER_LABELS, TEMPERAMENT_LABELS } from './pilots.js';
 import {equipmentIcon, dockEquipmentIcon, commodityIcon} from './itemIcons.js';
 import {FullscreenUI, installStripMarkup, updateStripMarkup, careerFileKeys} from './fullscreenUi.js';
-import {uiIcon} from './uiIcons.js';
+import {uiIcon,hiddenTouchIcon} from './uiIcons.js';
 import {magazineLabel,equipmentStatChanges} from './equipmentStatPresentation.js';
 import { shipTopDownProfile, shipProfilePath } from './shipTopDownProfile.js';
 import { aimAssistMode, defaultSettings, saveGame } from './save.js';
@@ -997,6 +999,7 @@ const ORIGINAL_NPC_PORTRAIT_BY_ID = Object.freeze({
     'halden-ree': './art/portraits/v3/halden-ree-hd-v1.webp',
 });
 const ACTIVE_NPC_PORTRAIT_BY_ID = Object.freeze({
+    ...Object.fromEntries(CAST.map(key=>[regularId(key),`./art/portraits/regulars/${regularId(key)}.webp`])),
     ...Object.fromEntries(Object.entries(ORIGINAL_NPC_PORTRAIT_BY_ID).map(([personId, path]) => [
         personId,
         `./art/portraits/${portraitDirectory}/${path.split('/').at(-1).replace(/\.(png|webp)$/i, '.webp')}`,
@@ -1007,6 +1010,10 @@ const ACTIVE_NPC_PORTRAIT_BY_ID = Object.freeze({
     'cinderfall-factor': `./art/portraits/${portraitDirectory}/cinderfall-factor-portrait.webp`,
 });
 const NPC_PORTRAIT_BY_ID = ACTIVE_NPC_PORTRAIT_BY_ID;
+const COMMS_PORTRAIT_IDS = new Map([
+    ['Rin Vek','rin-vek'],['Mara Vek','mara-vek'],['Paul','paul'],
+    ...CAST.map(key=>[NAMES[key],regularId(key)]),
+]);
 const ENCOUNTER_PORTRAITS_BY_FACTION = Object.freeze(Object.fromEntries(
     ['concord', 'alliance', 'independents', 'pirates'].map((faction) => [
         faction,
@@ -1318,7 +1325,7 @@ const radarWarpFraction = (fraction, combat, scan, scanDisplay = 0.7, combatDisp
 };
 
 const livePort=id=>!!LOCATIONS[id]?.services?.market;
-const GAME_VERSION = '0.8.2vi';
+const GAME_VERSION = '0.8.2vj';
 const shipRoleLabel = role => ({allrounder:'All-rounder',industrial:'Industrial freighter',interceptor:'Interceptor',fighter:'Fighter',bomber:'Bomber',transport:'Transport'}[role] ?? role);
 // Local art review flags. `dev-dock` opens any concourse directly and
 // `dev-ship` selects the initial hull, so visual checks do not require a
@@ -2220,7 +2227,7 @@ export class GameUI {
           <div class="cockpit-screen cockpit-screen-own" role="button" tabindex="0" aria-label="${t('Own ship status display; tap to open ship menu')}">
             <div class="monitor-damage" aria-hidden="true"></div><div id="range-cue" class="screen-range" aria-hidden="true"><div class="range-band"><b></b><span></span></div></div><div id="break-cue" class="screen-break" aria-hidden="true"><b>${t('BREAK')}</b></div><div class="screen-standoff" id="screen-standoff" data-tone="danger"><span>${t('STANDOFF')}</span><b id="screen-standoff-demand"></b><em id="screen-standoff-timer">9</em></div>
             <div class="screen-race-strip" id="screen-race-strip"><span id="screen-race-label"></span><b id="screen-race-value"></b></div>
-            <div class="screen-ship-layout"><div class="screen-flight"><div><span data-short="SPD">${t('SPD')}</span><b id="screen-own-speed">0</b><small id="screen-own-max-speed">/100</small></div><div><span id="screen-own-drive-label" data-short="THR">${t('THR')}</span><b id="screen-own-drive">0</b><small>%</small></div></div><div class="screen-own-weapon" id="screen-own-weapon" data-touch-action="weaponCycle" data-venting="false" role="button" tabindex="0" title="${t('Switch fire group — press X or tap')}"><span id="screen-own-weapon-name"></span><em id="screen-own-weapon-ammo">∞</em><small id="screen-own-launcher"></small><small id="screen-own-drone-pdc" class="is-hidden"></small></div><span id="screen-cm" hidden></span><canvas class="hull-outline" id="own-hull-outline" aria-hidden="true"></canvas><div class="screen-bars"><div><span data-short="S">${t('SHIELDS')}</span><i><b id="screen-own-shield"></b></i></div><div><span data-short="E">${t('ENERGY')}</span><i><b id="screen-own-energy"></b></i></div><div><span data-short="H">${t('HULL')}</span><i><b id="screen-own-hull"></b></i></div></div><div class="screen-ticker screen-event-ticker" id="screen-event-ticker" data-tone="info"></div></div>
+            <div class="screen-ship-layout"><div class="screen-flight"><div><span data-short="SPD">${t('SPD')}</span><b id="screen-own-speed">0</b><small id="screen-own-max-speed">/100</small></div><div><span id="screen-own-drive-label" data-short="THR">${t('THR')}</span><b id="screen-own-drive">0</b><small>%</small></div></div><div class="screen-own-weapon" id="screen-own-weapon" data-touch-action="weaponCycle" data-venting="false" role="button" tabindex="0" title="${t('Switch fire group — press X or tap')}"><span id="screen-own-weapon-name"></span><em id="screen-own-weapon-ammo">∞</em><small id="screen-own-launcher"></small><small id="screen-own-drone-pdc" class="is-hidden"></small></div><span id="screen-cm" hidden></span><span id="screen-device" hidden></span><canvas class="hull-outline" id="own-hull-outline" aria-hidden="true"></canvas><div class="screen-bars"><div><span data-short="S">${t('SHIELDS')}</span><i><b id="screen-own-shield"></b></i></div><div><span data-short="E">${t('ENERGY')}</span><i><b id="screen-own-energy"></b></i></div><div><span data-short="H">${t('HULL')}</span><i><b id="screen-own-hull"></b></i></div></div><div class="screen-ticker screen-event-ticker" id="screen-event-ticker" data-tone="info"></div></div>
           </div>
           <div class="cockpit-screen cockpit-screen-radar" aria-label="${t('Radar display; tap to open navigation map')}">
             <div class="monitor-damage" aria-hidden="true"></div><div class="radar-screen-wrap"><canvas id="radar" title="${t('Tap for map · Hold for radar pulse (C)')}" width="220" height="220" role="button" tabindex="0" aria-label="${t('Tap for map · Hold for radar pulse (C)')}"></canvas></div>
@@ -2258,9 +2265,12 @@ export class GameUI {
               <button class="touch-boost touch-boost-left" data-touch-action="afterburner" aria-label="${t('Afterburner — hold')}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" fill-rule="evenodd"><path d="M12 2.2C7.9 7.5 5.4 10.3 5.4 14a6.6 6.6 0 0 0 13.2 0c0-3.7-2.5-6.5-6.6-11.8Zm0 7c-2 2.6-2.8 3.8-2.8 5.3a2.8 2.8 0 0 0 5.6 0c0-1.5-.8-2.7-2.8-5.3Z"/></svg></button>
             </div>
             <div class="touch-right">
+              <button type="button" class="touch-device" id="touch-device" data-touch-action="device" hidden>
+                ${uiIcon('shieldPulse',26)}${uiIcon('radarDecoy',26)}<span></span>
+              </button>
               <button class="touch-boost touch-boost-right" data-touch-action="afterburner" aria-label="${t('Afterburner — hold')}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" fill-rule="evenodd"><path d="M12 2.2C7.9 7.5 5.4 10.3 5.4 14a6.6 6.6 0 0 0 13.2 0c0-3.7-2.5-6.5-6.6-11.8Zm0 7c-2 2.6-2.8 3.8-2.8 5.3a2.8 2.8 0 0 0 5.6 0c0-1.5-.8-2.7-2.8-5.3Z"/></svg></button>
               <button id="touch-fire" class="touch-fire" data-touch-action="fire" aria-label="${t('Fire — hold')}"><svg data-icon="fire" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.6"/><path d="M12 3v3.2M12 17.8V21M3 12h3.2M17.8 12H21"/></svg><svg data-icon="brake" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="is-hidden" aria-hidden="true"><path d="M3 6l5 6-5 6M21 6l-5 6 5 6M10 5v14M14 5v14"/></svg><svg data-icon="mine" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="is-hidden"><path d="M20.9 3.4 17.3 7.4 13.8 11.9"/><path d="M13.8 11.9 5.6 20.4"/></svg><svg data-icon="salvage" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="is-hidden"><path d="M17.4 3.2a5 5 0 0 1 0 10"/><path d="M17.4 3.2l-2.7 2.7"/><path d="M17.4 13.2l-2.7-2.7"/><path d="M14.7 10.5 6.2 19"/></svg><svg data-icon="scan" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="is-hidden"><circle cx="12" cy="12" r="6.2"/><path d="M12 5.8V12l4.2 2.4M4.8 4.8 3.4 3.4M19.2 4.8l1.4-1.4M4.8 19.2l-1.4 1.4M19.2 19.2l1.4 1.4"/></svg><span id="touch-drone-label" class="is-hidden"></span></button>
-              <div class="touch-secondary-row"><button type="button" id="touch-launcher-cycle" class="touch-launcher-cycle" data-touch-action="launcherCycle" aria-label="${t('Cycle launcher — press L or tap')}"><span id="touch-launcher-code">SKR</span><b id="touch-missile-count">0</b></button><button id="touch-missile" class="touch-missile" data-touch-action="missile" aria-label="${t('Missile')}"><svg data-icon="missile" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2.4 9.3 8.8h5.4Z"/><path d="M9.3 8.8h5.4v6.4H9.3Z"/><path d="M9.3 15.2 6.8 21M14.7 15.2l2.5 5.8"/></svg><svg data-icon="scan" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="is-hidden"><circle cx="12" cy="12" r="6.2"/><path d="M12 5.8V12l4.2 2.4"/><path d="M4.8 4.8 3.4 3.4M19.2 4.8l1.4-1.4M4.8 19.2l-1.4 1.4M19.2 19.2l1.4 1.4"/></svg><svg data-icon="mine" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="is-hidden"><path d="M20.9 3.4 17.3 7.4 13.8 11.9"/><path d="M13.8 11.9 5.6 20.4"/></svg><svg data-icon="salvage" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="is-hidden"><path d="M17.4 3.2a5 5 0 0 1 0 10"/><path d="M17.4 3.2l-2.7 2.7"/><path d="M17.4 13.2l-2.7-2.7"/><path d="M14.7 10.5 6.2 19"/></svg></button></div>
+              <div class="touch-secondary-row"><button type="button" id="touch-launcher-cycle" class="touch-launcher-cycle" data-touch-action="launcherCycle" aria-label="${t('Cycle launcher — press L or tap')}"><span id="touch-launcher-code">SKR</span><b id="touch-missile-count">0</b></button><button id="touch-missile" class="touch-missile" data-touch-action="missile" aria-label="${t('Missile')}">${hiddenTouchIcon('proxCharge',26)}<svg data-icon="missile" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2.4 9.3 8.8h5.4Z"/><path d="M9.3 8.8h5.4v6.4H9.3Z"/><path d="M9.3 15.2 6.8 21M14.7 15.2l2.5 5.8"/></svg><svg data-icon="scan" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="is-hidden"><circle cx="12" cy="12" r="6.2"/><path d="M12 5.8V12l4.2 2.4"/><path d="M4.8 4.8 3.4 3.4M19.2 4.8l1.4-1.4M4.8 19.2l-1.4 1.4M19.2 19.2l1.4 1.4"/></svg><svg data-icon="mine" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="is-hidden"><path d="M20.9 3.4 17.3 7.4 13.8 11.9"/><path d="M13.8 11.9 5.6 20.4"/></svg><svg data-icon="salvage" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="is-hidden"><path d="M17.4 3.2a5 5 0 0 1 0 10"/><path d="M17.4 3.2l-2.7 2.7"/><path d="M17.4 13.2l-2.7-2.7"/><path d="M14.7 10.5 6.2 19"/></svg></button></div>
             </div>
           </div>
           <div class="hud-corner-buttons">
@@ -3393,7 +3403,7 @@ export class GameUI {
         this.dockLocation = locationId;
         // The concourse only needs the opening line of each available conversation.
         // Keep the guided tutorial scenes ready for rapid dialogue choices.
-        if(this.voice?.available())this.voice.station(this.barPeople(locationId).map(p=>{
+        if(this.voice?.available())this.voice.station(this.barPeople(locationId).filter(p=>!regularKey(p.id)).map(p=>{
             const chapter=storyConversation(save,p.id,locationId);
             if(chapter){
                 const first=chapter.nodes[chapter.start];
@@ -4233,7 +4243,11 @@ export class GameUI {
         const report = locationId === this.save.player.dockedAt && this.barMarketEvent();
         if (report) people.push({id:'stock-traffic', name:t('Freighter pilot'), role:'TRADE TIP',
             portraitFaction:'independents', portraitIndex:0, report});
-        return people.filter((person,index)=>people.findIndex(p=>p.id===person.id)===index&&this.contactInPort(person,locationId));
+        const contacts=people.filter((person,index)=>people.findIndex(p=>p.id===person.id)===index&&this.contactInPort(person,locationId));
+        if(locationId===this.save.player.dockedAt)
+            for(const key of castAt(this.save,locationId,contacts.map(p=>p.id)))
+                contacts.push({id:regularId(key),name:NAMES[key],role:ROLES[key],relationship:ROLES[key],portraitFaction:'independents'});
+        return contacts;
     }
     openBarMessage(id) {
         if (this.adventure) return;
@@ -4313,6 +4327,14 @@ export class GameUI {
         this.barPersonId = undefined;
         this.dialogueTopic = 'greeting';
         this.renderDock();
+        const regular=regularKey(person.id);
+        if(regular){
+            const script=regularConversation(this.save,regular,this.dockLocation);
+            meetRegular(this.save,regular,script.greeting);
+            this.startAdventure(person,script);
+            this.adventure.greetingPending=false;
+            return;
+        }
         const chapter=storyConversation(this.save,person.id,this.dockLocation);
         if(chapter){
             this.startAdventure(person,chapter);
@@ -4580,7 +4602,7 @@ export class GameUI {
         const scripted = state.script.nodes[state.nodeId];
         const node = state.noPrologue && scripted.noPrologue ? { ...scripted, ...scripted.noPrologue } : scripted;
         const choices = (node.returnTo ? state.script.nodes[node.returnTo].choices : node.choices)
-            ?.filter(choice => (!choice.requires || state.asked.has(choice.requires)) && (!choice.next || !state.asked.has(choice.next)))
+            ?.filter(choice => (!choice.requires || state.asked.has(choice.requires)) && (choice.back || !choice.next || !state.asked.has(choice.next)))
             ?.map(choice => state.noPrologue && choice.noPrologueLabel ? { ...choice, label: choice.noPrologueLabel } : choice);
         return choices ? { ...node, choices } : node;
     }
@@ -4632,6 +4654,16 @@ export class GameUI {
             this.missionSelectedId = choice.job;
             this.missionMobileDetail = true;
             this.switchToTerminal('bar', 'missions');
+            return;
+        }
+        if(choice.regular){
+            // The facts have changed, so the rest of the evening follows them.
+            const result=chooseRegular(this.save,choice.regular,this.dockLocation);
+            if(result.market)this.rememberMarketTip({marketEvent:result.market});
+            state.script=regularConversation(this.save,state.script.regular,this.dockLocation,result.result);
+            state.nodeId=result.next??choice.next;
+            saveGame(this.save);
+            this.renderAdventure();
             return;
         }
         if(choice.explorationChoice){
@@ -4729,12 +4761,15 @@ export class GameUI {
             const id=scene ? [actor,'adventuredialogues',scene,'nodes',state.nodeId,...(state.noPrologue&&source?.noPrologue?.text?['noprologue']:[]),'text'].join('.') : undefined;
             if (node.deed) node.deed.heard[node.channel] = this.save.world.time;
             if(state.lastRendered==='hold' && state.script?.chapterStep===1)this.actions?.recordingEnd?.();
-            state.voice=node.silent ? undefined : this.voice?.play(speaker,text,{id,radio:Boolean(state.space||node.radio),story:true});
+            state.voice=node.silent || state.script?.regular ? undefined : this.voice?.play(speaker,text,{id,radio:Boolean(state.space||node.radio),story:true});
             state.transcript.push({speaker:label,text});
             state.lastRendered = identity;
         }
         const choices = node.choices ?? [{label:this.adventureLabel('Weiter','Continue'),next:node.next ?? '@end'}];
-        const art = !state.space ? ACTIVE_DOCK_ART_BY_LOCATION[LOCATIONS[this.dockLocation]?.serviceArt ?? dockArtId(this.dockLocation)]?.bar : undefined;
+        // Keep the room behind its regulars. Avoid fetching an unrelated
+        // painted bar or changing their face when the encounter seed changes.
+        panel.classList.toggle('is-regular',!!state.script?.regular);
+        const art = !state.space && !state.script?.regular ? ACTIVE_DOCK_ART_BY_LOCATION[LOCATIONS[this.dockLocation]?.serviceArt ?? dockArtId(this.dockLocation)]?.bar : undefined;
         panel.style.backgroundImage = art ? `linear-gradient(90deg,rgba(2,8,16,.35),rgba(2,8,16,.90)),url("${art}")` : '';
         panel.classList.remove('is-hidden');
         panel.setAttribute('aria-label',label);
@@ -4751,6 +4786,7 @@ export class GameUI {
                   <h3>${escapeHtml(node.mission.title)}</h3>
                   <dl>${node.mission.rows.map(row=>`<div><dt>${escapeHtml(row.label)}</dt><dd>${escapeHtml(row.value)}</dd></div>`).join('')}</dl>
                 </section>` : ''}
+                ${node.cards ? `<div class="adventure-cards">${[[this.adventureLabel('Deine Karten','Your cards'),node.cards.mine],[person.name.split(' ')[0],node.cards.his]].filter(row=>row[1]).map(([name,cards])=>`<div><small>${escapeHtml(name)}</small><span>${cards.map(card=>`<b>${card}</b>`).join('')}</span></div>`).join('')}</div>` : ''}
                 <p class="adventure-speech" aria-live="polite">${escapeHtml(text)}</p>
                 <nav class="adventure-choices" aria-label="${this.adventureLabel('Deine Antwort','Your reply')}">
                   ${choices.map((choice,index)=>`<button data-ui-command="adventure-choice" data-choice-id="${index}" class="${state.asked.has(choice.topic ?? choice.next) ? 'is-visited' : ''}${choice.primary ? ' is-primary' : ''}">${escapeHtml(dialogueText(choice.label,getLanguage()))}</button>`).join('')}
@@ -6027,7 +6063,9 @@ export class GameUI {
                 } else {body+=`<p>${escapeHtml(t(item.stat))}</p>`;}
             } else if(item.category==='launcher'){
                 const launcher=launcherForOutfit(item),previous=launcherForOutfit(old);
-                body+=metric('Shield damage',magazineLabel(previous,'shield'),magazineLabel(launcher,'shield'))+metric('Hull damage',magazineLabel(previous,'hull'),magazineLabel(launcher,'hull'))+metric('Lock time (s)',previous?.lockTime,launcher.lockTime)+metric('Seeker cone (°)',previous?.seekerCone,launcher.seekerCone)+metric('Range (km)',previous?.lockRange,launcher.lockRange);
+                if(launcher.id==='prox')
+                    body+=metric('Damage',previous?.damage,launcher.damage)+metric('Blast radius (km)',previous?.splashRadius,launcher.splashRadius)+metric('Lifetime (s)',previous?.life,launcher.life);
+                else body+=metric('Shield damage',magazineLabel(previous,'shield'),magazineLabel(launcher,'shield'))+metric('Hull damage',magazineLabel(previous,'hull'),magazineLabel(launcher,'hull'))+metric('Lock time (s)',previous?.lockTime,launcher.lockTime)+metric('Seeker cone (°)',previous?.seekerCone,launcher.seekerCone)+metric('Range (km)',previous?.lockRange,launcher.lockRange);
             } else {
                 for(const row of equipmentStatChanges(stats,after,item))
                     body+=metric(row.label,row.before+(row.unit?' '+row.unit:''),row.after+(row.unit?' '+row.unit:''));
@@ -6539,6 +6577,7 @@ export class GameUI {
         setText('#hud-mode', model.mode.toUpperCase());
         const speed = Math.round(model.speed);
         const maxSpeed = Math.round(model.maxSpeed);
+        this.updateDevice(model.device);
         const cm=this.el('#screen-cm');
         if(cm && this.lastCmStatus!==model.cmStatus){
             this.lastCmStatus=model.cmStatus;
@@ -6843,6 +6882,32 @@ export class GameUI {
             this.el('#screen-own-weapon')?.classList.add('is-visible');
         }
     }
+    updateDevice(device) {
+        const button=this.el('#touch-device');
+        if(!button)return;
+        const kind=!device?'':device.shield?'shield':'decoy';
+        if(button.dataset.device!==kind){
+            button.dataset.device=kind;
+            button.hidden=!kind;
+            this.el('#screen-device').hidden=!kind;
+            if(kind)button.setAttribute('aria-label',device.shield?t('Emergency Shield Capacitor'):t('Radar Decoy'));
+            this.cockpitArtwork?.invalidate();
+        }
+        const pulsing=!!device?.surge;
+        if(button.dataset.pulsing!==String(pulsing)){
+            button.dataset.pulsing=String(pulsing);
+            this.el('#screen-own-shield')?.classList.toggle('shield-surge',pulsing);
+        }
+        if(!device)return;
+        if(button.dataset.step!==String(device.steps)){
+            button.dataset.step=device.steps;
+            button.style.setProperty('--ready-angle',((48-device.steps)*7.5)+'deg');
+        }
+        const seconds=device.seconds?device.seconds+'s':'';
+        setHudText(button.querySelector('span'),seconds);
+        if(button.dataset.ready!==String(device.ready))button.dataset.ready=String(device.ready);
+        setHudText(this.el('#screen-device'),'U · '+(seconds || (device.shield?t('SHIELD'):t('DECOY'))));
+    }
     updateWeaponButtons(target, mode = this.lastHud?.mode ?? 'combat', hudDrones) {
         const fire = this.el('#touch-fire');
         const missile = this.el('#touch-missile');
@@ -6886,7 +6951,8 @@ export class GameUI {
         missile.classList.toggle('is-recalling', droneMining && drones.phase === 'recalling');
         missile.classList.toggle('is-empty', missileAction && missileCurrent <= 0);
         fire.dataset.touchAction = 'fire';
-        missile.dataset.touchAction = droneMining ? 'miningDrones' : 'missile';
+        const charge=launcher?.id==='prox' && !utility;
+        missile.dataset.touchAction = droneMining ? 'miningDrones' : charge?'dropCharge':'missile';
         fire.disabled = false;
         fire.title = '';
         missile.disabled = droneMining ? droneAction?.ok !== true : false;
@@ -6895,7 +6961,7 @@ export class GameUI {
                 icon.classList.toggle('is-hidden', icon.dataset.icon !== name);
         };
         showIcon(fire, salvage ? 'salvage' : 'fire');
-        showIcon(missile, droneMining ? 'none' : 'missile');
+        showIcon(missile, droneMining ? 'none' : charge?'proxCharge':'missile');
         const fireText = this.el('#touch-drone-label');
         if (fireText) { fireText.classList.remove('is-hidden'); fireText.textContent = salvage ? t('SALVAGE') : t('FIRE'); }
         let utilityText = missile.querySelector('.touch-utility-label');
@@ -6931,7 +6997,7 @@ export class GameUI {
             showIcon(fire,'brake');if(fireText)fireText.textContent=t('BRAKE');fire.setAttribute('aria-label',t('Brake — hold'));return;
         }
         fire.setAttribute('aria-label', salvage ? t('Salvage — hold') : t('Fire — hold'));
-        missile.setAttribute('aria-label', droneMining ? droneAction?.label ?? droneLabel
+        missile.setAttribute('aria-label', charge?t('Drop proximity charge'):droneMining ? droneAction?.label ?? droneLabel
                     : launcher
                         ? `${t('Missile')} · ${launcher.name} · ${missileCurrent}/${missileCapacity}`
                         : t('No launcher installed.'));
@@ -7753,7 +7819,7 @@ export class GameUI {
         return portraits[index];
     }
     commsPortrait(identity,faction,portraitIndex) {
-        const id={'Rin Vek':'rin-vek','Mara Vek':'mara-vek',Paul:'paul'}[String(identity).split(' · ')[0]];
+        const id=COMMS_PORTRAIT_IDS.get(String(identity).split(' · ')[0]);
         return NPC_PORTRAIT_BY_ID[id]??this.encounterPortraitSource(faction,identity,portraitIndex);
     }
     renderCommsMessage(bar,callsign,line,story=false,faction,portraitIndex,portraitIdentity=callsign) {
@@ -8543,7 +8609,8 @@ export class GameUI {
         const bindings = [
             ['W/S · ↑/↓', 'Pitch'], ['A/D · ←/→', 'Yaw'], ['Q/E', 'Roll'], ['R/F · =/− · Num +/−', 'Throttle'],
             ['Shift', 'Boost / afterburner'], ['Space', 'Primary fire'], ['1–6', 'Select gun group'], ['X', 'Cycle fire group'],
-            ['L', 'Cycle launcher'], ['M', 'Missile / mining drones'], ['T / Tab', 'Cycle target'], ['H', 'Nearest hostile'],
+            ['L', 'Cycle launcher'], ['M', 'Missile / charge / mining drones'], ['U', 'Activate fitted device'],
+            ['T / Tab', 'Cycle target'], ['H', 'Nearest hostile'],
             ['V', 'Cycle capital subsystem'], ['Y / Z', 'Cycle wing order'], ['N', 'Cycle navigation destination'],
             ['J', 'Hyperdrive'], ['K', 'Navigation map'], ['C', 'Radar pulse'], ['B', 'Toggle transponder'], ['G', 'Drop cargo'], ['Esc / P', 'Pause'],
         ];

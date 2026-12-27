@@ -327,6 +327,35 @@ test('simultaneous painted stick and throttle drags measure once, then follow a 
     input.dispose();
 });
 
+test('sliding fire onto boost holds both, never the active device, and clears on interruption', () => {
+    gamepads = [];
+    const {fire,root} = makeTouchRoot();
+    const boost = new FakeElement({dataset:{touchAction:'afterburner'},rect:{left:60,top:10,right:114,bottom:64}});
+    const device = new FakeElement({dataset:{touchAction:'device'}});
+    root.elements.set('.touch-boost-right',boost);
+    root.touchButtons.push(boost,device);
+    const input=createInput(root);
+    const drag=(type,x=80)=>fire.emit(type,event({pointerId:8,pointerType:'touch',clientX:x,clientY:38}));
+    drag('pointerdown');drag('pointermove',63);
+    assert.equal(input.getActions().afterburner,false);
+    drag('pointermove');
+    let actions=input.getActions();
+    assert.ok(actions.fire && actions.afterburner && !actions.device);
+    drag('pointermove',22);
+    actions=input.getActions();
+    assert.ok(actions.fire && !actions.afterburner && !actions.device);
+    drag('pointermove');drag('lostpointercapture');
+    actions=input.getActions();
+    assert.ok(!actions.fire && !actions.afterburner);
+    device.emit('pointerdown',event({pointerId:9,pointerType:'touch'}));
+    device.emit('pointerup',event({pointerId:9,pointerType:'touch'}));
+    assert.equal(input.getActions().device,true);
+    assert.equal(input.getActions().device,false);
+    drag('pointerdown');drag('pointermove');input.onBlur();
+    assert.equal(input.getActions().afterburner,false);
+    input.dispose();
+});
+
 test('joystick axes honor the pitch and yaw inversion options', () => {
     gamepads = [];
     const controls = makeTouchRoot();

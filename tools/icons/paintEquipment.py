@@ -20,7 +20,10 @@ RACKS=('seeker-launcher','snare-launcher','swarm-launcher','shield-seeker-launch
 SYSTEMS=('capacitor-bank','sustained-reactor','recovery-shield','engine-mk2','thrusters-mk2',
          'shield-mk2','armor-mk2','radar-mk2','cargo-pods','fire-control','flight-computer','countermeasures',
          'loot-collector','salvage-mk2','capital-shield-generator')
-ALL=GUNS+RACKS+DRONES+SYSTEMS
+# Magazines share the launchers' camera, so their rounds point the same way.
+STORES=('missile-magazine','torpedo-magazine')
+ADDONS=STORES+('shield-capacitor','vector-thrusters','radar-decoy','prox-launcher')
+ALL=GUNS+RACKS+DRONES+SYSTEMS+ADDONS
 
 
 def tiers(name):
@@ -41,9 +44,11 @@ def render_parts(names):
                 art.rack(name)
             elif name in DRONES:
                 art.drone(name)
+            elif name in ADDONS:
+                art.addon(name)
             else:
                 art.system(name)
-            camera((8,-6,5.75) if name in GUNS+RACKS else (5,-9,5.5),(0,0,1.23),6.6)
+            camera((8,-6,5.75) if name in GUNS+RACKS+STORES else (5,-9,5.5),(0,0,1.23),6.6)
             lamp((-2.5,-4,6),(0,0,1),525,4,'fff1d2')
             lamp((1,3,4),(0,0,1),670,3,'7fdfff')
             lamp((5,-.5,2.4),(0,0,1),249,2,'ffc583')

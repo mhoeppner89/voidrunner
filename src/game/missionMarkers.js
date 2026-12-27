@@ -6,6 +6,7 @@ import {capitalMountPosition,courierBay} from './capitalHulls.js';
 import {PICKET_LOCKER} from './locations/minefieldSalvage.js';
 import {distressLabel,distressText} from './distressData.js';
 import {getTutorialQuest,isTutorialActive} from './tutorialCampaign.js';
+import {regularDestination} from './barRegulars.js';
 import {t} from './i18n.js';
 
 // Keep the small chevrons outside the target, ordnance and reinforcement arrows.
@@ -14,7 +15,7 @@ const EDGE_INSET=32;
 export function missionShip(s,ship){
     if(ship.hull<=0 || ship.derelict || ship.jumpPursuit || ship.arenaJumped)return false;
     if(ship.hostile)return !!courierBay(ship);
-    return ship.arenaFriendlyObjective || ship.storyWing || ship.tutorialCompanion ||
+    return ship.arenaFriendlyObjective || ship.storyWing || ship.regularShip==='marigold' || ship.tutorialCompanion ||
         (ship.distressNeutral && ship.distressEventId && ship.distressEventId===s.save.world.distress?.active?.id);
 }
 
@@ -65,6 +66,8 @@ export function missionGoals(s){
     const paul=story===WRECKS && save.story.ch1.step===6 && (s.storyPaul || goals.some(g=>
         g.kind==='wreck' && save.world.combatWrecks[g.id]?.contents.some(e=>e.commodity===SURVEY)));
     if(!courier && !paul)site(story);
+    // The Marigold replaces the marker of the place where she waits.
+    if(!s.regularRun)site(regularDestination(save));
     for(const m of save.activeMissions){
         const id=missionTargetId(save,m);
         if(m.kind==='salvage' && m.targetNodeId===PICKET_LOCKER && (m.salvaged??0)<m.quantity){

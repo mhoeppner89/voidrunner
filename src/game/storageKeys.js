@@ -8,6 +8,7 @@ export const INSTALL_REMINDER_KEY = 'voidrunner-install-reminder';
 export const PROBE_LANGUAGE_KEY = '__VOID_PRIVATEER_PROBE_LANG__';
 export const TURRET_TEST_KEY = 'voidrunner-turret-test-v1';
 export const DRONE_TEST_KEY = 'voidrunner-drone-test-v16';
+export const REGULARS_TEST_KEY = 'voidrunner-regulars-test-v1';
 export const landingPreviewKey = id => `voidrunner-landing-preview-v1-${id}`;
 export const inventoryBackupKey = key => `${key}-pre-inventory`;
 export const droneBackupKey = key => `${key}-pre-drones`;

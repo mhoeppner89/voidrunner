@@ -3367,3 +3367,19 @@ Eight-pilot multiplayer (0.8.2ve)
 - Redrew the XPDR, DRIVE, ARM and ALERT lettering on the shared cockpit print sheet. The two switch housings now give the type larger counters and clear space above moving controls. The 3D comms display has slightly larger text and less glow. No extra texture, geometry batches or per-frame updates.
 - Desktop and WebKit captures exposed a duplicate reference to an out-of-scope warmup group during missile cleanup. Removed it. Added a test that the warmed effects and missiles return once and the salvo finishes stocking with the 3D cockpit enabled.
 - All 16 cockpits rendered in Chrome. Checked angled and straight panels in WebKit and the German radio label in Chromium at landscape phone sizes. The warmup warning cleared. Captures under `output/overhead/`. The 53 focused control, cockpit, radio and renderer checks passed.
+
+## 2026-12-27 · Pass C · Bar regulars and flight equipment
+
+- Six recurring people travel between the bars of Helios Verge after the tutorial. EN and DE conversations track favours, wagers, a signed statement, a shipment and the fate of Suki's freighter. Portraits use the 3D customers. These lines have no new voice recordings.
+- The Marigold escort and Pearl's ambush carry the consequences into flight. The active escort keeps the objective visible near the gate. Advance work can provide a pump, Cass and a patrol. A pilot who earned all that help may get through the fight without firing.
+- The eight starts at game.html?test=regulars use a separate save. A muted Chromium probe opened the card table and the Marigold with friends and verified the original career byte for byte. First meetings and a full hand were also checked on desktop Chrome, emulated Android Chrome and iPhone WebKit. No physical phone run this pass.
+- Added matching missile and torpedo reserves, vector thrusters, an emergency shield capacitor, a radar decoy and proximity charges. U activates the device, L selects the launcher and M drops a charge. Phone controls use the fitted icon and the launcher control. The passive items are available in custom matches. Fixed Tier II roles stay unchanged.
+- Arena rewards keep a useful alternative in the offensive shortlist when one weapon category would otherwise take all three places. A draw across 500 seeds confirmed the pulse gun problem and its correction. The 56 Arena and equipment cases passed.
+- The bar and device checks, preview save round trip, production build and cold flight probe passed. The wider test suites have existing failures, including the Chapter One evade path at story-chapter-one.test.mjs line 497, reproduced on b88be51b. Review and logs are under output/pass-c/, including regulars-review.html and safe.log.
+
+### 2026-12-27 — Overhead switch labels and Marigold flight performance
+
+- Replaced the tiny baked XPDR, DRIVE, ARM and ALERT lettering with custom vector letters projected from each 3D panel. The browser draws them at screen resolution on cockpit changes. The switches and lamps stay in 3D.
+- Merged matching Argo turret meshes separately for each moving joint and restored live yaw and pitch. Skipped hidden static cockpit metal and offscreen sleeve bands. Kept painted geometry intact after the Iris split-paint regression check. Reused the active escort roster and reduced timer formatting in flight.
+- Checked all 16 desktop layouts and six each in emulated iPhone WebKit and Pixel Chromium. In matched desktop Chrome runs of Marigold (594 frames per version per scene), draw calls fell from 83 to 61 at the gate and from 76 to 54 in combat. Both stayed near 60 fps. Physical phone performance was not measured.
+- 61 focused tests passed including the corrected paint case. Production build and cold download check passed with zero failed requests. Captures, traces and comparison are in output/panel/ including review.html and summary.json.

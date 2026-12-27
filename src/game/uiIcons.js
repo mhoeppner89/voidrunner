@@ -1,9 +1,12 @@
 // Line icons for the station and ship menus. Each is a 24-unit square drawn
 // with currentColor, so it takes the colour of the control it sits in; square
 // caps and crisp edges keep them in the pixel language of the item sprites.
-const icon = (d, size = 20) => `<svg class="ui-icon" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" shape-rendering="crispEdges" aria-hidden="true" focusable="false">${d}</svg>`;
+const icon = (d, size = 20, touchName) => `<svg ${touchName ? `data-icon="${touchName}" class="is-hidden"` : 'class="ui-icon"'} width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" shape-rendering="crispEdges" aria-hidden="true" focusable="false">${d}</svg>`;
 
 const PATHS = Object.freeze({
+    shieldPulse: '<path d="M12 2 3 6v5q1 7 9 11 8-4 9-11V6Z"/><path d="m13 5-5 8h4l-1 5 5-8h-4z" fill="currentColor" stroke="none"/>',
+    radarDecoy: '<path d="m4 10 5 5-5 5-3-5zM14 4l5 5-5 5-5-5zM10 19q8-1 11-7M3 6l3-3"/>',
+    proxCharge: '<circle cx="12" cy="12" r="6.5"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/>',
     share: '<path d="M5 10v11h14V10M12 15V3m-4 4 4-4 4 4"/>',
     addHome: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 7v10M7 12h10"/>',
     home: '<path d="m3 11 9-8 9 8M6 9v12h12V9M10 21v-7h4v7"/>',
@@ -42,4 +45,5 @@ const PATHS = Object.freeze({
 });
 
 export const uiIcon = (name, size) => icon(PATHS[name] ?? PATHS.info, size);
+export const hiddenTouchIcon = (name, size) => icon(PATHS[name], size, name);
 export const UI_ICON_NAMES = Object.freeze(Object.keys(PATHS));

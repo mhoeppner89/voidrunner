@@ -1,6 +1,6 @@
 import { BufferAttribute, Group, MathUtils, Matrix4, Mesh, Quaternion, Vector3 } from 'three';
 import { Parts, at, V, enamel, iron, alloy, rim, ochre } from './hestiaKit.js';
-import { STICK_WRIST, WRIST, gloveMaterial, leftGlove, rightGlove, sleeve } from './hestiaGloves.js';
+import { STICK_WRIST, WRIST, gloveMaterial, leftGlove, rightGlove, sleeve, fitSleeve } from './hestiaGloves.js';
 
 // The controls are laid out in the perspective of the side consoles: about
 // 1.2 units to the millimetre, mounted in the console sockets 800 units out
@@ -186,6 +186,7 @@ export function controls(touch,makeGlove){
             y.crossVectors(z,x).normalize();
             x.crossVectors(y,z);
             cuff.quaternion.setFromRotationMatrix(turn.makeBasis(x,y,z));
+            fitSleeve(cuff.geometry,cuff.position,turn);
         }
     }
     stickFrame.add(stick);

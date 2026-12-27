@@ -96,6 +96,18 @@ test('each death grants credits once and weighted kill points stay banked when a
     assert.equal(match.players.get(HOST).credits, purchase.credits);
 });
 
+test('custom matches use extended magazines on respawn and offer only the passive upgrades', () => {
+    const match=twoPilotMatch();
+    startWithConfirmedLoadouts(match);
+    match.recordDeath(HOST,GUEST);
+    const ids=match.shopFor(HOST).equipment.map(item=>item.id);
+    for(const id of ['missile-magazine','torpedo-magazine','vector-thrusters'])assert.ok(ids.includes(id),id);
+    for(const id of ['shield-capacitor','radar-decoy','prox-launcher'])assert.ok(!ids.includes(id),id);
+    assert.ok(match.buyEquipment(HOST,'missile-magazine','utility',0).ok);
+    const {actor}=match.respawn(HOST);
+    assert.equal(Object.values(actor.launcherMagazines)[0].rounds,6);
+});
+
 test('the kill preview follows fitted combat strength independently of shop price', () => {
     const match = twoPilotMatch();
     const baseline = match.snapshot().players[0].pointsPerKill;

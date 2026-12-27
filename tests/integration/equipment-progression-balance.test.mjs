@@ -38,6 +38,13 @@ test('each non-drone model gains a real primary benefit with tier and rarity',()
    }
    continue;
   }
+  // Magazine wells and decoy lifetimes are fixed hardware specifications.
+  const fixed={'missile-magazine':['missileSlots',2],'torpedo-magazine':['torpedoSlots',1],'radar-decoy':['decoySeconds',6]}[base.id];
+  if(fixed){
+   for(const tier of [1,2,3])for(const rarity of ['common','uncommon','rare','epic'])
+    assert.equal(def(base,tier,rarity).effects[fixed[0]],fixed[1]+tier-1);
+   continue;
+  }
   if(base.id==='countermeasures'){
    for(const tier of [1,2,3])for(const rarity of ['common','uncommon','rare','epic']){
     assert.equal(def(base,tier,rarity).effects.decoyChance,60+10*tier);
@@ -48,7 +55,7 @@ test('each non-drone model gains a real primary benefit with tier and rarity',()
    if(['gun','launcher','turret'].includes(base.category))return x.modifiers.damage;
    if(base.id==='loot-collector')return x.effects.lootRange;
    // The model's own primary effect, not a bonus a legendary trait adds.
-   const key=Object.keys(base.effects).find(k=>typeof base.effects[k]==='number'&&(k.endsWith('Multiplier')&&base.effects[k]>1||['shieldCapacity','hullCapacity','cargoCapacity','salvageRange','salvageRate'].includes(k)));
+   const key=Object.keys(base.effects).find(k=>typeof base.effects[k]==='number'&&(k.endsWith('Multiplier')&&base.effects[k]>1||['shieldCapacity','hullCapacity','cargoCapacity','salvageRange','salvageRate','vectorThrust','shieldPulse'].includes(k)));
    assert.ok(key,base.id);return x.effects[key];
   };
   const common=def(base,tier),green=def(base,tier,'uncommon'),blue=def(base,tier,'rare'),purple=def(base,tier,'epic');
@@ -189,7 +196,7 @@ test('special dealer offers are expensive, fixed within a rotation, bought once 
 test('a torpedo magazine carries triple the base missile damage at the same refill cost',async()=>{
  const {LAUNCHERS}=await import('../../src/game/weapons.js');
  for(const rack of Object.values(LAUNCHERS)){
-  assert.equal(rack.damage*rack.volley*rack.capacity,rack.id==='torpedo'?720:rack.id==='snare'?10:240,rack.id);
+  assert.equal(rack.damage*rack.volley*rack.capacity,rack.id==='torpedo'?720:rack.id==='snare'?10:rack.id==='prox'?640:240,rack.id);
   assert.equal(rack.unitCost*rack.capacity,960,rack.id);
  }
 });

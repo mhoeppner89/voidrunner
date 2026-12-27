@@ -8,6 +8,7 @@ import {relativeIntercept} from './weaponFlight.js';
 import {ORDNANCE_MARKER_LIMIT} from './capitalMarkerCount.js';
 export {ORDNANCE_MARKER_LIMIT};
 export const TORPEDO_MARKER_RANGE = 2000;
+export const CHARGE_MARKER_RANGE = 700;
 
 export class OrdnanceMarkers {
     constructor() {
@@ -64,6 +65,16 @@ export class OrdnanceMarkers {
             }
             count++;
         }
+        // The pilot's own devices, on screen only: a small square on each charge
+        // (pulsing once tripped) and a dashed ring on the decoy.
+        const devices = session.tacticalDevices;
+        if (devices?.live) {
+            for (const charge of devices.charges) if (count < ORDNANCE_MARKER_LIMIT && charge.live
+                && charge.point.distanceToSquared(origin) < CHARGE_MARKER_RANGE ** 2)
+                count += this.device(session, this.entries[count], charge.armed ? 'charge' : 'charge arming', charge);
+            if (count < ORDNANCE_MARKER_LIMIT && devices.decoy.live)
+                count += this.device(session, this.entries[count], 'decoy', devices.decoy);
+        }
         for(const ship of session.ships){
             if(count===ORDNANCE_MARKER_LIMIT)break;
             if(!ship.lance?.active||ship.lance.target!=='player'||ship.hull<=0)continue;
@@ -74,5 +85,12 @@ export class OrdnanceMarkers {
         }
         this.count = count;
         return count;
+    }
+    device(session, entry, kind, device) {
+        const screen = session.renderer.projectToScreen(this.point.copy(device.point), entry.screen);
+        if (!session.markerPointVisible(screen)) return 0;
+        entry.kind = kind; entry.inbound = device.fuse >= 0; entry.lead = entry.edge = false;
+        entry.x = screen.x; entry.y = screen.y; entry.angle = 0;
+        return 1;
     }
 }

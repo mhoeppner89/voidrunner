@@ -41,6 +41,40 @@ test('static plating batches preserve independent component visibility and origi
     assert.equal(visibleTriangles, 4);
 });
 
+test('Mule defence guns batch per joint and track independently without losing fracture surfaces', async () => {
+    const { readFile } = await import('node:fs/promises');
+    const bytes = await readFile(new URL('../../assets/models/ships/mule.glb', import.meta.url));
+    const previous = globalThis.createImageBitmap;
+    globalThis.createImageBitmap = async () => ({width:1024,height:1024});
+    let root;
+    try { root = await buildGlbScene(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength)); }
+    finally { globalThis.createImageBitmap = previous; }
+    const renderer=Object.create(SpaceRenderer.prototype),config=GLB_SHIP_CONFIG.mule;
+    const pieces=[];
+    root.traverse(m=>{if(m.isMesh && m.name.includes('PDC'))pieces.push(m);});
+    const original=pieces.map(m=>m.geometry.index.count);
+    renderer.prepareGlbShip(root,config,'mule');
+    const visible=pieces.filter(m=>m.layers.mask);
+    assert.equal(visible.length,6);
+    assert.equal(visible.reduce((n,m)=>n+m.geometry.index.count,0),original.reduce((a,b)=>a+b,0));
+    assert.deepEqual(pieces.map(m=>fractureGeometry(m).index.count),original);
+    renderer.radialTexture=()=>new THREE.Texture();
+    renderer.wreckFactory={schedule(){}};
+    const actor={id:'marigold',variant:'mule',faction:'independents',livery:'original'};
+    const ship=renderer.createGlbShipMesh(actor,root,config,'mule');
+    renderer.shipMeshes=new Map([[actor.id,ship]]);
+    const [a,b]=ship.userData.embeddedTurrets;
+    const pose=joint=>joint.matrixWorld.clone();
+    ship.updateMatrixWorld(true);
+    const before=[a,a.userData.yaw,a.userData.pitch,b.userData.pitch].map(pose);
+    renderer.showTurret('marigold-0',actor.position,new THREE.Vector3(1,.4,-.7).normalize(),'S','pdc',null,1,0,1,1,actor,0);
+    ship.updateMatrixWorld(true);
+    assert.deepEqual(pose(a),before[0]);
+    assert.notDeepEqual(pose(a.userData.yaw),before[1]);
+    assert.notDeepEqual(pose(a.userData.pitch),before[2]);
+    assert.deepEqual(pose(b.userData.pitch),before[3]);
+});
+
 function cockpitNodeMocks() {
     const bezels = new Map();
     const instruments = {

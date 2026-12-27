@@ -29,7 +29,7 @@ test('bars keep the story cast and add the hiring contact at the current port af
     q.stepId='mining-contract';assert.deepEqual(ui.barPeople('vesper').map(p=>p.id),['rin-vek']);
     q.stepId='rin-cairn';assert.deepEqual(ui.barPeople('cairn').map(p=>p.id),['rin-vek','paul']);
     q.stepId='complete';q.completedAt=10;assert.deepEqual(ui.barPeople('vesper'),[]);assert.deepEqual(ui.barPeople('cairn'),[]);
-    assert.deepEqual(ui.barPeople('helix').map(p=>p.id),['mara-vek','crew']);
+    assert.deepEqual(ui.barPeople('helix').map(p=>p.id),['mara-vek','crew','regular-gage','regular-cass']);
 });
 test('remaining contacts do not offer arbitrary news or advice topics',async()=>{
     const {LOCATIONS}=await import('../../src/game/data.js');
@@ -151,7 +151,7 @@ test('generic answers expose remaining questions directly and acknowledge each o
 
 test('rendering answers and reviewing history never replays the topic introduction',()=>{
     const {ui}=fixture(ADVENTURE_DIALOGUES.mara);
-    const panel={classList:{add(){},remove(){}},style:{},setAttribute(){},querySelector(){return null;}};
+    const panel={classList:{add(){},remove(){},toggle(){}},style:{},setAttribute(){},querySelector(){return null;}};
     ui.root={querySelector:()=>panel};ui.portraitImage=()=>'';
     ui.renderAdventure=GameUI.prototype.renderAdventure;
     ui.renderAdventure();
@@ -169,7 +169,7 @@ test('random encounter dialogue shows the assigned faction portrait',()=>{
     const previousDocument=globalThis.document;
     globalThis.document={activeElement:null};
     try{
-        const panel={dataset:{},style:{},classList:{remove(){}},setAttribute(){},querySelector(){return null;},querySelectorAll(){return [];}};
+        const panel={dataset:{},style:{},classList:{remove(){},toggle(){}},setAttribute(){},querySelector(){return null;},querySelectorAll(){return [];}};
         const shell={classList:{add(){}}};
         const ui=Object.create(GameUI.prototype),portraitCalls=[];
         ui.root={querySelector:selector=>selector==='#adventure-panel'?panel:shell};
