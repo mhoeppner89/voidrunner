@@ -407,6 +407,10 @@ button.compact {
   content:''; position:absolute; box-sizing:border-box; top:-6px; left:-6px; width:12px; height:12px;
   border:2px solid currentColor; transform:rotate(45deg);
 }
+#mission-markers i[data-callsign]::after {
+  content:attr(data-callsign); position:absolute; bottom:11px; left:0; transform:translateX(-50%);
+  white-space:nowrap; font:400 clamp(10px,1.2vw,14px)/1.1 var(--pixel-font);
+}
 #mission-markers .edge::after {
   border-width:2px 0 0 2px;
   transform:rotate(var(--bearing)) translateY(-13px) rotate(45deg);
@@ -9958,8 +9962,8 @@ dealer's tabs, or its two-column showroom) used to stretch the whole dock to
 }
 #game-shell[data-interior="opus"] #comms-bar:not(.active)::before {
   position:absolute;top:3.72dvh;transform:translateY(-50%);padding:0;
-  background:transparent;font:400 clamp(9px,1.15vw,18px)/1 "Void VGA Text",monospace;
-  letter-spacing:.08em;color:#9ff4e6;text-shadow:0 0 4px #4bd1dd99;
+  background:transparent;font:400 clamp(10px,1.31vw,22px)/1 "Void VGA Text",monospace;
+  letter-spacing:.045em;color:#c5fff3;text-shadow:0 1px 1px #010811,0 0 3px #4bd1dd66;
 }
 #game-shell[data-interior="opus"] .comms-channel:has(#comms-bar.active) {
   top:max(var(--painted-top,0px),10.4dvh);

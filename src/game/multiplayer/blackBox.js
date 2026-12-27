@@ -1,3 +1,4 @@
+import { MATCH_STEP } from './matchTiming.js';
 import { Vector3 } from '../../../vendor/three.module.min.js';
 
 const PICKUP = 46;
@@ -115,7 +116,9 @@ export class BlackBox {
         }
         if(state.carrier)return;
         const pos=out.fromArray(state.position);
-        const runner=ships.find(p=>p.team===actor.team && p.hull>0);
+        // A bot already covering a pilot cannot collect the loose case.
+        const time=this.world.tick*MATCH_STEP;
+        const runner=ships.find(p=>p.team===actor.team && p.hull>0 && !(p.markUntil>time));
         if(actor===runner || !this.world.bots.has(runner?.id))return pos;
     }
 }

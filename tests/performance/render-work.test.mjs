@@ -513,6 +513,17 @@ test('a dock with successful shader warmup finishes outstanding nearby hull uplo
     assert.ok(session.flightPrepared);
 });
 
+test('a 3D cockpit finishes missile preparation and returns the warmup effects to their pools',()=>{
+    const r=Object.create(SpaceRenderer.prototype),stage=new THREE.Group(),missile=new THREE.Mesh(),events=[];
+    stage.add(missile);
+    Object.assign(r,{cockpitDesign:'opus',warmBlasts:[{dispose(){events.push('blast');}}],warmMissiles:[missile],
+        retireProjectileMesh(mesh){assert.equal(mesh,missile);assert.equal(mesh.parent,null);events.push('missile');},
+        async stockSalvo(){events.push('salvo');}});
+    r.poolPreparedMissiles();
+    r.poolPreparedMissiles();
+    assert.deepEqual(events,['blast','missile','salvo']);
+});
+
 test('a cold dock presents the streamed station while its remaining traffic is still preparing',async()=>{
     const r=Object.create(SpaceRenderer.prototype),events=[];
     let finishTraffic;

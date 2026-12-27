@@ -23,6 +23,15 @@ function round() {
     return world;
 }
 
+test('a committed escort leaves the loose recorder to the next bot', () => {
+    const world = round(), ships = world.actors(), [lead,,wing] = ships;
+    world.bots.set(lead.id, {});
+    world.bots.set(wing.id, {});
+    assert.equal(world.box.goal(wing, ships, new Vector3()), undefined);
+    lead.markUntil = world.tick * MATCH_STEP + 5;
+    assert.deepEqual(world.box.goal(wing, ships, new Vector3()).toArray(), world.box.state.position);
+});
+
 test('the first team to fly three recorders through its own gate wins', () => {
     const world = round();
     const {box, match} = world;

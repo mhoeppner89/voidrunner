@@ -3352,3 +3352,18 @@ Eight-pilot multiplayer (0.8.2ve)
 - Focused unit, integration and performance checks passed after corrections. Three Chrome combat tests used prepared shaders. The first Brigid probe had one unexplained 279.8 ms submission interval. It did not repeat in the isolated comparison (22.2 ms here, 26.4 ms on HEAD). Package build and first flight passed with 12,024,956 cold bytes, no request failures.
 - Chrome and WebKit phone layouts passed the approach, shadow, dust and shield checks. WebKit lost a context on the initial run and completed a clean standalone retry. A 54,000-step effects exercise at 30 Hz reused five explosions across 1,800 activations. It does not measure phone thermals. The iPhone and Pixel were unavailable for physical testing.
 - Local gallery, captures and logs are in `output/flight-depth/`. Review `flight-review.html` for the portable version. Approved for release as 0.8.2vh.
+
+## 2026-12-27 · Multiplayer Pass B
+
+- Team matches now pair each cover call or marked target with an available pilot. The host checks travel time, heading, obstacles and hull damage. Unanswered offers move on. An assigned pilot can answer or break off with J or the existing radar control. Two pairs can operate independently.
+- Friendly diamonds show one nearby callsign in the sights. A named bearing replaces duplicate markers. Marked targets already under lock use the target monitor. Team radio and marks respect sensors. Bots cover the caller, leave a loose recorder to an available runner and keep a route back into the fight when a wreck blocks their path.
+- Each guest adapts separately to loss and stalls. Distant snapshots keep every position update and exact shield and hull values. A returning phone waits for a fresh ordered frame, current fitting and active rounds before resuming input.
+- Checked multiplayer unit and integration suites, bot navigation across 25 Arena sites, desktop Chrome and simulated phone layouts in Chromium and WebKit. A staged 4v4 run checked radio in both cockpits, loss on just one link and a simulated background and return. A separate WebRTC rejoin kept the pilot and kill count. No physical phone measurements in this pass.
+- A matched 4v4 replay of 580 updates measured 3,450 bytes per full motion packet and 2,441 bytes at the most compact setting, a 29.2% reduction excluding events and transport overhead. Build and cold download checks passed with zero failed requests.
+- Local review at `output/squadron-review/review.html`. Captures, replay and browser logs under `output/pass-b/`. Approved for release as 0.8.2vi.
+
+## 2026-12-27 · 0.8.2vi cockpit lettering
+
+- Redrew the XPDR, DRIVE, ARM and ALERT lettering on the shared cockpit print sheet. The two switch housings now give the type larger counters and clear space above moving controls. The 3D comms display has slightly larger text and less glow. No extra texture, geometry batches or per-frame updates.
+- Desktop and WebKit captures exposed a duplicate reference to an out-of-scope warmup group during missile cleanup. Removed it. Added a test that the warmed effects and missiles return once and the salvo finishes stocking with the 3D cockpit enabled.
+- All 16 cockpits rendered in Chrome. Checked angled and straight panels in WebKit and the German radio label in Chromium at landscape phone sizes. The warmup warning cleared. Captures under `output/overhead/`. The 53 focused control, cockpit, radio and renderer checks passed.

@@ -137,23 +137,31 @@ export class MatchBot {
     acquireTarget(env, time) {
         const { actor, position, end } = this;
         const current = this.target;
-        let target = null, best = Infinity;
+        const covering = actor.coverId && actor.markUntil > time && env.ships.find(a => a.id === actor.coverId);
+        let target = null, best = Infinity, assigned = false;
         for (const other of env.ships) {
             if (actor.receiver && !botSenses(actor,other))continue;
             if (other === actor || other.faction === actor.faction || other.hull <= 0) continue;
             end.fromArray(other.position);
             const distance = position.distanceTo(end);
             if (env.world.drift && distance>550 && other!==current && other.id!==actor.combatThreatId) continue;
-            const priority=env.world.box?.state.carrier===other.id || (actor.markUntil>time && actor.markId===other.id);
+            // Defend against a visible pursuer or a recent attacker from this life.
+            // A radio order never bypasses the bot's own sight and sensor checks.
+            const hit = covering && covering.damageLog.get(other.id);
+            const requested = actor.markUntil > time && (actor.markId === other.id ||
+                covering && (other.targetId === covering.id || hit?.life === other.life && env.world.tick - hit.tick < 240));
+            const priority = requested || env.world.box?.state.carrier === other.id;
             const cost = distance - (priority?3000:0) - (other === current ? 150 : 0) - (other.id === actor.combatThreatId && time < actor.combatThreatUntil ? 100 : 0);
             if (cost >= best || dockConceals(env,end,position) || env.lineBlocked(position, end, actor.id)) continue;
             target = other;
+            assigned = !!requested;
             best = cost;
         }
         actor.targetId = target?.id ?? current?.id ?? null;
+        this.onAssignment = assigned;
         actor.patrolMemoryActive = !target;
         if (target) {
-            selectCombatFocus(env, actor);
+            if (!assigned) selectCombatFocus(env, actor);
             const focus = env.ships.find(other => other.id === actor.targetId && other.hull > 0);
             this.target = focus && (!actor.receiver || botSenses(actor,focus)) && (focus === target || !dockConceals(env,focus.position,actor.position) && !env.lineBlocked(position, end.fromArray(focus.position), actor.id)) ? focus : target;
             actor.targetId = this.target.id;
@@ -161,7 +169,8 @@ export class MatchBot {
             this.lastSeen.fromArray(this.target.position);
             this.seenAt = time;
         } else if (!current || current.hull <= 0 || !env.ships.includes(current) || time - this.seenAt >= SEARCH_SECONDS) {
-            this.clearTactic(env);
+            // Repeated empty scans must not reset a regroup or cover route.
+            if (current) this.clearTactic(env);
             this.target = null;
             actor.targetId = null;
         }
@@ -205,9 +214,10 @@ export class MatchBot {
         let move, nav;
         actor.botTravelGoal = null;
         const box=env.world.box;
-        let objective=box?.goal(actor,env.ships,goal);
+        const assigned = actor.markUntil > time && box?.state.carrier !== actor.id;
+        let objective = !assigned && box?.goal(actor,env.ships,goal);
         if(env.world.drift)objective=env.world.drift.goal(actor,goal,target);
-        if(actor.coverId && actor.markUntil>time && !objective){
+        if (assigned && actor.coverId && !(this.onAssignment && visible)) {
             const friend=env.ships.find(a=>a.id===actor.coverId);
             if(friend && position.distanceToSquared(end.fromArray(friend.position))>380**2)objective=goal.copy(end);
         }
@@ -218,7 +228,7 @@ export class MatchBot {
             if(route){goal.copy(route);heading.copy(goal).sub(position).normalize();}
             speed=Math.min(stats.maxSpeed,Math.max(35,Math.sqrt(stats.acceleration*distance)));
             burn=!route && distance>450 && heading.dot(nose)>.91;
-            if(!route && box?.state.sealed && distance<500 && nose.dot(heading)>.996){
+            if(!assigned && !route && box?.state.sealed && distance<500 && nose.dot(heading)>.996){
                 command.fire=true;
                 command.targetId=null;
                 command.gunAim=null;
@@ -365,7 +375,11 @@ export class MatchBot {
             goal.copy(position).addScaledVector(heading,800);
             speed *= .7;
         } else {
+            // The centre can be on the other side of a carrier or canyon.
+            // Regroup along a hull-clear route without revealing any enemies.
             goal.copy(env.world.center);
+            const route=env.activeInstanceId && combatRouteWaypoint(env,actor,position,goal,180,this.navHeading);
+            if (route) goal.copy(route);
             heading.copy(goal).sub(position).normalize();
             speed *= .7;
         }

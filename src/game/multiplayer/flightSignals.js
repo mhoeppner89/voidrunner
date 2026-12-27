@@ -112,18 +112,51 @@ export class FlightSignals {
             if(event.assist && event.wingId===controller.localId)s.setOwnMonitorStatus(t('ASSIST'),1800);
             if(event.save && event.ownerId===controller.localId)s.setOwnMonitorStatus(t('WINGMAN SAVED'),1800);
         }else if(event.type==='radio' && event.team===controller.localPilot()?.team){
-            const sender=controller.state.players.find(p=>p.id===event.ownerId);
-            if(event.ownerId===controller.localId){s.setOwnMonitorStatus(t(calls[event.call]),1200);return;}
-            if(event.call==='help')this.request=s.save.world.time+5;
-            if(event.targetId!==controller.localId)this.mark={id:event.targetId,call:event.call,until:s.save.world.time+5};
-            const line=event.bot && event.call==='cover'?'Watching your six.':calls[event.call];
+            const pilots=controller.state.players;
+            const sender=pilots.find(p=>p.id===event.ownerId);
             if (!sender) return;
-            const target = controller.state.players.find(p=>p.id===event.targetId);
-            const message = (event.call==='mark' || event.call==='engage') && target
-                ? t(event.call==='mark'?'Focus fire on {pilot}.':'Engaging {pilot}.',{pilot:target.name}) : t(line);
+            const focus=event.call==='mark' || event.call==='engage';
+            const identified=!focus || s.ships.some(a=>a.id===event.targetId && a.identifiedByPlayer);
+            const target=identified && pilots.find(p=>p.id===event.targetId);
+            const helper=pilots.find(p=>p.id===event.helperId);
+            const local=controller.localId;
+            const self=event.ownerId===local;
+            const pilot=target?.name;
+            let message=t(calls[event.call]);
+            if (event.call==='cover' && target) {
+                message=event.targetId===local ? t('Watching your six.') : t('Covering {pilot}.',{pilot});
+            } else if (event.call==='help' && helper) {
+                message=t('{pilot}, watch my six!',{pilot:helper.name});
+            } else if (focus && target) {
+                message=t(event.call==='mark'?'Focus fire on {pilot}.':'Engaging {pilot}.',{pilot});
+            }
+            if (self) {
+                s.setOwnMonitorStatus(t(calls[event.call]),1200);
+                return;
+            }
+            // Keep two simultaneous conversations out of each other's way.
+            const involved=[event.targetId,event.helperId,event.requesterId].includes(local);
+            if (!involved && (this.assignment || !focus && (event.helperId || event.requesterId))) {
+                s.ui.logCommsLine(sender.name,message,'ally');
+                return;
+            }
             s.ui.showPilotLine(sender.name,message,'ally',2300,false,'concord',sender.slot,sender.name,undefined,true,event.bot?'stock-wing':undefined);
             s.audio.playComms?.('steady');
         }
+    }
+    updateCalls(calls, me) {
+        this.assignment = me && calls?.find(c=>c.to===me.id || c.from===me.id);
+        this.teamMark = calls?.find(c=>c.target);
+    }
+    button(me,target) {
+        const c = this.assignment;
+        if (!c) return t(target?.hostile ? 'MARK' : 'ON ME');
+        if (c.from===me.id || c.accepted) return t('BREAK OFF');
+        return t(c.target ? 'ENGAGE' : 'COVER');
+    }
+    reply(me) {
+        const c = this.assignment;
+        return c && {from:c.from, at:c.at, cancel:c.from===me.id || c.accepted};
     }
     update(box,tick){
         this.box=box;
@@ -136,7 +169,7 @@ export class FlightSignals {
         cage.visible=box.sealed;
         pod.scale.setScalar(box.sealed?4:3);
     }
-    point(i,position,label,color){
+    point(i,position,label,color,radio=false){
         const s=this.session,r=s.renderer,p=r.projectToScreen(position,SCREEN,true);
         let marker=this.markers[i];
         if(!marker){
@@ -151,18 +184,22 @@ export class FlightSignals {
         if(p.behind){x=-x;y=-y;if(Math.abs(x)+Math.abs(y)<1)y=-1;}
         // The Drift always points to an exit. Keep rear and low bearings
         // inside the windscreen, above the dashboard and clear of touch keys.
-        const scale=this.drift
+        const scale=this.drift || radio
             ? Math.max(Math.abs(x)/(w*.345),Math.abs(y)/(h*(y>0 ? .065 : .23)),.001)
             : Math.max(Math.abs(x)/(w*.39),Math.abs(y)/(h*.29),.001);
         const edge=p.behind||scale>1;
         const invScale = edge ? scale : 1;
-        if (this.drift) {
+        marker.signalX=x/invScale;
+        marker.signalY=y/invScale;
+        if (!radio && marker.labelOffset!=null) {
+            marker.labelOffset=marker._labelTop=undefined;
+            marker.lastChild.style.left=marker.lastChild.style.top='';
+        }
+        if (this.drift || radio) {
             // Reserve the short strip above the drive key. Stack only the
             // most useful bearing when two signals fall on the same sightline.
-            const px=x/invScale, py=y/invScale;
-            marker.signalX=px;
-            marker.signalY=py;
-            const labelTop=py>h*.01?'-22px':'26px';
+            const px=marker.signalX, py=marker.signalY;
+            const labelTop=py>h*.01?(radio?'-24px':'-22px'):'26px';
             if (marker._labelTop!==labelTop) {
                 marker._labelTop=labelTop;
                 marker.lastChild.style.top=labelTop;
@@ -200,14 +237,63 @@ export class FlightSignals {
             marker.firstChild.style.transform=rot;
         }
         const distance=Math.round(r.camera.position.distanceTo(POINT.fromArray(position)));
-        const caption=label+' · '+distance;
+        const caption=label+' · '+distance+(radio?' km':'');
+        if (radio) {
+            // Keep the text beside the sight and inside the touch controls.
+            // Use font metrics rather than forcing a layout read during flight.
+            const half=7+caption.length*Math.max(10,Math.min(15,w*.013))*.33;
+            const limit=Math.max(0,w*.5-half-(r.touchDevice?88:28));
+            const offset=Math.min(limit,Math.max(half+54,Math.abs(marker.signalX)));
+            // Keep a side while crossing the centre so small changes of aim
+            // don't repeatedly flip the label across the gunsight.
+            if (!marker.labelSide || Math.abs(marker.signalX)>36)
+                marker.labelSide=marker.signalX<0?-1:1;
+            const dx=Math.round(marker.labelSide*offset-marker.signalX);
+            if (marker.labelOffset!==dx) {
+                marker.labelOffset=dx;
+                marker.lastChild.style.left='calc(50% + '+dx+'px)';
+            }
+        }
         if(marker._caption!==caption){
             marker._caption=caption;
             marker.lastChild.textContent=caption;
         }
     }
+    bearing(me) {
+        const c = this.assignment ?? this.teamMark;
+        return c && (c.target ?? (c.from===me.id ? c.to : c.from));
+    }
+    // Reuse the standard friendly diamond. Only one callsign follows the
+    // gunsight and a named radio bearing replaces its ordinary markers.
+    decorateWing(model,me,ships) {
+        const s=this.session, r=s.renderer, id=this.bearing(me);
+        if (model.speaker && (model.speaker.id===id || model.speaker.id===this.teamMark?.from))
+            model.speaker=undefined;
+        const markers=model.missionMarkers;
+        if (!markers) return;
+        let nearest=(r.viewportHeight*.19)**2, named;
+        for (let i=markers.length-1;i>=0;i--) {
+            const m=markers[i];
+            if (m.id===id || m.id===this.box?.carrier) {
+                markers.splice(i,1);
+                continue;
+            }
+            if (m.angle!=null || m.id===model.speaker?.id) continue;
+            const ship=ships.get(m.id);
+            if (!ship || ship.team!==me.team) continue;
+            const d=(m.x-r.viewportWidth*.5)**2+(m.y-r.viewportHeight*.5)**2;
+            if (d>=nearest) continue;
+            const time=s.save.world.time;
+            if (s.activeInstanceId && !(ship.sightUntil>time)) {
+                ship.wingHidden=s.lineBlocked(r.camera.position,POINT.fromArray(ship.position),ship.id);
+                ship.sightUntil=time+.12;
+            }
+            if (!ship.wingHidden) { nearest=d; named=m; }
+        }
+        if (named) named.callsign=shortName(ships.get(named.id).name);
+    }
     display(me,shown){
-        const {box,session:s,mark}=this;
+        const {box,session:s}=this;
         let n=shown && this.drift ? this.drift.display(this) : 0;
         if(shown && this.unlocked && me){
             const ally=box.route[me.team],carrying=me.id===box.carrier;
@@ -216,11 +302,22 @@ export class FlightSignals {
             const label=carrying?'EXTRACT':carrier?(carrier.team===me.team?'ESCORT':'INTERCEPT'):box.sealed?'SHOOT':'SCOOP';
             this.point(n++,pos,t(label),carrying?(me.team==='red'?'#ff8a66':'#62dcff'):'#ffda66');
         }
-        if(shown && mark?.until>s.save.world.time){
-            const ship=s.ships.find(a=>a.id===mark.id);
-            if(ship && ship.id!==box?.carrier) {
-                const intent = mark.call==='help' ? 'COVER ME' : mark.call==='cover' ? 'COVERING' : mark.call==='engage' ? 'ENGAGING' : 'FOCUS FIRE';
-                this.point(n++,ship.position,t(intent),'#57ffcf');
+        const call = this.assignment ?? this.teamMark;
+
+        if (shown && me && call) {
+            const own=call.from===me.id;
+            const helper=call.to===me.id;
+            const id=this.bearing(me);
+            const ship=s.ships.find(a=>a.id===id);
+            // The target bracket and monitor already point at a locked mark.
+            if (ship && id!==box?.carrier && !(call.target && call.target===me.targetId)) {
+                const name=ship.identifiedByPlayer && ship.name ? shortName(ship.name) : '';
+                const intent=call.target ? (helper && call.accepted ? 'ENGAGING' : 'FOCUS FIRE')
+                    : own ? (call.accepted ? 'INBOUND' : 'CALLING')
+                    : call.accepted ? 'COVERING' : 'COVER ME';
+                const label=intent==='COVERING' && name ? t('COVERING {pilot}',{pilot:name})
+                    : name ? name+' · '+t(intent) : t(intent);
+                this.point(n++,ship.position,label,call.target?'#ffb16b':'#57ffcf',true);
             }
         }
         for(;n<this.markers.length;n++)if(!this.markers[n].hidden)this.markers[n].hidden=true;
@@ -234,5 +331,6 @@ export class FlightSignals {
         }
     }
 }
+const shortName=name=>name.length>11 ? name.slice(0,10)+'…' : name;
 const POINT=new Vector3();
 const SCREEN={};

@@ -117,5 +117,6 @@ export function receiverView(world,snapshot,id){
         });
     const sensor={readyAt:rx.readyAt,echoes:rx.echoes,warning:rx.warning,returns:rx.returns,
         exposure:signature(a)};
-    return {...snapshot,actors,sensor};
+    const calls=world.squadron?.view(a);
+    return calls ? {...snapshot,actors,sensor,calls} : {...snapshot,actors,sensor};
 }

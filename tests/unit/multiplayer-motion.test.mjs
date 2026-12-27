@@ -437,3 +437,45 @@ test('eight scattergun volleys keep their trajectories and survive dropped motio
         assert.deepEqual(p,{...source, tick:120, life:1.6, position:[source.position[0]+9,2+source.velocity[1]*.15,3]});
     }
 });
+
+test('two Wi-Fi stalls increase the reserve, steady delivery restores it and the host stays unchanged',()=>{
+    const guest=new MotionClock(), host=new MotionClock(true);
+    for(const c of [guest,host]){
+        c.receive(0,0);
+        c.receive(6,105);
+        assert.equal(c.pressure,0);
+        c.receive(9,150);
+        c.receive(18,300);
+        assert.equal(c.pressure,c.host?0:2);
+        assert.equal(c.reserve,c.host?0:4.5);
+        for(let i=7;i<=140;i++)c.receive(i*3,i*50);
+        assert.equal(c.pressure,0);
+        assert.equal(c.reserve,0);
+    }
+});
+
+test('each guest keeps full combat detail while distant samples remain independently decodable',()=>{
+    const pilot=(id,z)=>({id,life:1,variant:'wayfarer',shipId:'wayfarer',ack:81,energy:37,cm:0,
+        team:'blue',name:'Pilot '+id,position:[0,0,z],velocity:[0,2.73345,0],angularVelocity:[.1,.2,.3],
+        rotation:[.71311233,0,.70099201,0],throttle:.43117,shield:100,hull:38.2,weaponId:'pulse',
+        targetId:null,lockProgress:0,identifiedByPlayer:true,scanned:false,rack:{mountId:'rack',rounds:3}});
+    const frame={tick:42,actors:Array.from({length:8},(_,i)=>pilot('p'+i,120*i)),projectiles:[]};
+    frame.actors[0].targetId='p5';
+    frame.actors[6].targetId='p0';
+    frame.actors[6].lockProgress=.98;
+    const shared={},writer=new MotionWriter();
+    writer.pressure=2;
+    const reduced=writer.encode(frame,shared,'p0').motion;
+    const normal=new MotionWriter().encode(frame,shared,'p0').motion;
+    const wire=encodeMotion({snapshot:reduced});
+    assert.ok(wire.length<encodeMotion({snapshot:normal}).length);
+    const actors=expandMotion(JSON.parse(wire)).snapshot.actors;
+    assert.deepEqual(actors.slice(0,7),normal.actors.slice(0,7));
+    assert.equal(actors[7].energy,undefined);
+    assert.equal(normal.actors[7].energy,37);
+    assert.equal(actors[7].velocity[1],2.73);
+    assert.equal(actors[7].life,1);
+    frame.actors.pop();
+    frame.tick+=9;
+    assert.equal(writer.encode(frame,null,'p0').motion.actors.length,7);
+});

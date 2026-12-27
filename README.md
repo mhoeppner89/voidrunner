@@ -1,6 +1,6 @@
 # Wild Wild Space
 
-A browser spaceflight game with career missions, equipment loot, Arena Run and spectator battles. The current release is **0.8.2vh**.
+A browser spaceflight game with career missions, equipment loot, Arena Run and spectator battles. The current release is **0.8.2vi**.
 
 Select **Check for updates** beside the version number on the main menu. When the download finishes, choose **Restart** to load the new build. Saved careers and settings stay on the device.
 
@@ -264,7 +264,11 @@ Browsers can also host other browsers. On the static site, open **Invite with co
 
 **Black Box** ends when a team makes three deliveries. Shoot the case, fly close to the loose recorder to scoop it up, then fly through the projected gate in your team's colour. Carrying the recorder disables boost. If the carrier dies, either team can recover it. The cockpit points you to the case, the carrier or your extraction gate.
 
-In team matches, press **J** or tap the control above the radar. Mark a selected enemy, call for help with no target or answer a wingmate’s request for cover. The cockpit shows your team’s score first. Press **Esc** or tap pause for the team totals, assists and saves. The match continues while the scoreboard is open.
+In team matches, press **J** or tap the control above the radar. **On me** requests cover. With an enemy selected, **Mark** asks for help attacking that ship. The host picks an available wingmate using distance, heading, obstacles and hull damage. Each call reserves one responder, so two pairs can work independently. If the first pilot misses the call, another can take it.
+
+When someone calls you, press **J** or tap **Cover** or **Engage** to answer. **Break off** ends your part in the call. A green diamond identifies a wingmate. Look toward one to see their callsign. An amber radio marker points to a marked enemy while your sensors track it.
+
+The cockpit shows your team’s score first. Press **Esc** or tap pause for the team totals, assists and saves. The match continues while the scoreboard is open.
 
 **Local browser helper.** To use nearby rooms independently of GitHub Pages and Cloudflare, run these commands on a computer on the network.
 

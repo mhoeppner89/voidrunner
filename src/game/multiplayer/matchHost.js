@@ -10,7 +10,7 @@ const HOST = 'host';
 // ordering: assignment precedes roster, fittings precede the opening world,
 // and reliable death events precede shop state.
 export class MatchHost {
-    constructor(emit) { this.emit = emit; }
+    constructor(emit) { this.emit = emit; this.wakes = new Map(); }
 
     receive(message) {
         const {type, id, round} = message;
@@ -35,7 +35,9 @@ export class MatchHost {
         if(type==='handoff' && this.live && match.phase==='playing' && id!==HOST && round===match.round){
             const pilot=match.players.get(id);
             if(!pilot?.connected || pilot.bot)return;
-            this.world.handoff(id,message.away);
+            this.world.handoff(id,message.away,message.lastSequence);
+            if (!message.away && Number.isSafeInteger(message.wake)) this.wakes.set(id,message.wake);
+            else this.wakes.delete(id);
             this.publishState();
             if(!message.away && pilot.actor)this.fit(id);
             return;
@@ -76,7 +78,7 @@ export class MatchHost {
         if (!match.players.get(id)?.connected || match.players.get(id).bot) return;
         if(match.players.get(id).away)return;
         if(type==='gate' && round===match.round && this.live)this.world.drift?.activate(id,message.gate,message.burn);
-        if(!match.drift && type==='radio' && round===match.round && this.live)this.world.radio(id);
+        if(!match.drift && type==='radio' && round===match.round && this.live)this.world.radio(id, message.reply);
         if (type === 'command') this.command(id, message.action, message.args ?? {});
         if (round !== match.round || match.phase !== 'playing') return;
         if (type === 'ready') {
@@ -180,17 +182,32 @@ export class MatchHost {
         if (force) this.publishState();
         const frame=this.world.snapshot();
         if(!frame.actors)return this.emit({type:'world',round:this.match.round,snapshot:frame,force});
-        const views=this.match.connectedHumans().filter(p=>p.id!==HOST)
-            .map(p=>({id:p.id,snapshot:receiverView(this.world,frame,p.id)}));
+        const views=this.match.connectedHumans().filter(p=>p.id!==HOST && !p.away)
+            .map(p=>({id:p.id,snapshot:receiverView(this.world,frame,p.id),wake:this.wakes.get(p.id)}));
+        this.wakes.clear();
         this.emit({type:'world',round:this.match.round,snapshot:receiverView(this.world,frame,HOST),views,force});
     }
 
     events(events) {
-        this.emit({type:'events', round:this.match.round, events});
+        const round=this.match.round;
+        // A radio event can name an opponent. Apply the same sensor boundary
+        // as the matching bearing, before the event reaches a guest.
+        if (events.some(e=>e.type==='radio')) {
+            for (const pilot of this.match.connectedHumans()) {
+                if (pilot.away) continue;
+                const heard=events.filter(e=>{
+                    if (e.type!=='radio') return true;
+                    if (e.team!==pilot.team || e.offer && e.helperId!==pilot.id) return false;
+                    return e.call!=='mark' && e.call!=='engage' || pilot.actor?.receiver.tracks.has(e.targetId);
+                });
+                if (heard.length) this.emit({type:'events',round,id:pilot.id,events:heard});
+            }
+        } else this.emit({type:'events',round,events});
         if (events.some(event => event.type === 'death')) this.publishState();
     }
 
     stop() {
+        this.wakes.clear();
         this.live = false;
         clearInterval(this.clock);
         this.clock = undefined;

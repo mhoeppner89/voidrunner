@@ -2835,9 +2835,9 @@
    canopy, with no pointer surface and no extra touch controls. */
 .wing-bearing {
   position:absolute; z-index:12; pointer-events:none; transform:translate(-50%,-50%);
-  filter:drop-shadow(0 1px 2px #030817); text-shadow:0 1px 2px black;
+  text-shadow:0 1px 2px black;
 }
-.wing-bearing i { display:block; width:17px; height:17px; border:2px solid currentColor; }
+.wing-bearing i { filter:drop-shadow(0 1px 2px #030817); display:block; width:17px; height:17px; border:2px solid currentColor; }
 .wing-bearing.edge i { border-left:0; border-bottom:0; width:14px; height:14px; }
 .wing-bearing b {
   position:absolute; left:50%; top:26px; transform:translateX(-50%); white-space:nowrap;

@@ -143,6 +143,17 @@ function edgeTexture(base) {
 const FONT = {A: '25755', B: '65656', C: '34443', D: '65556', E: '74647', F: '74644', G: '34553', H: '55755', I: '72227', J: '11152', K: '55655', L: '44447', M: '57755', N: '65555', O: '25552', P: '65644', Q: '25563', R: '65655', S: '34216', T: '72222', U: '55557', V: '55552', W: '55775', X: '55255', Y: '55222', Z: '71247',
     0: '75557', 1: '26227', 2: '71747', 3: '71717', 4: '55711', 5: '74717', 6: '74757', 7: '71122', 8: '75757', 9: '75717', '-': '00700', '.': '00002', '/': '11244', '+': '02720', '!': '22202', ' ': '00000'};
 
+// Five-bit rows for the four overhead legends. Open counters and a wider
+// gap between letters keep the strokes separate on an angled switch box.
+const LEGEND = {
+    A:[14,17,17,31,17,17,17], D:[28,18,17,17,17,18,28],
+    E:[31,16,16,30,16,16,31], I:[14,4,4,4,4,4,14],
+    L:[16,16,16,16,16,16,31], M:[17,27,21,21,17,17,17],
+    P:[30,17,17,30,16,16,16], R:[30,17,17,30,20,18,17],
+    T:[31,4,4,4,4,4,4], V:[17,17,17,17,10,10,4],
+    X:[17,17,10,4,10,17,17],
+};
+
 /** Printed plates, dial faces and paper, packed on one opaque sheet. */
 class PrintSheet {
     constructor() {
@@ -168,6 +179,21 @@ class PrintSheet {
             }
         };
         return cell;
+    }
+    legend(text) {
+        const c = this.cell(14 * text.length + 3, 21);
+        c.fill(0x050c14);
+        // Two texels per grid step, three per stroke. At phone resolutions
+        // this keeps a downsampled stem from disappearing between pixels.
+        for (let i = 0; i < text.length; i++) {
+            LEGEND[text[i]].forEach((bits, y) => {
+                for (let x = 0; x < 5; x++) if (bits & (16 >> x)) {
+                    for (let dy = 0; dy < 3; dy++) for (let dx = 0; dx < 3; dx++)
+                        c.put(3 + 14*i + 2*x + dx, 3 + 2*y + dy, 0xf6e8c9);
+                }
+            });
+        }
+        return c;
     }
     label(text, ink = 0xe9dcb8, back = 0x10141d, rim = 0x3b4456) {
         const key = `${text}|${ink}|${back}`;
@@ -614,9 +640,9 @@ function indicator(k,key,x,y,w,h,tint,z=1){
     k.indicators.push({key,lens,glow,lit:light.slice(lens),halo:veil.slice(glow)});
 }
 function rocker(k,x,label,key,tint){
-    k.print(k.sheet.label(label,0xffedb5),x+11,8,1,1.85);
-    indicator(k,key,x+11,-9,21,6,tint);
-    k.move(x-19,-4,1,()=>{
+    k.print(k.sheet.legend(label),x,9,1,.84);
+    indicator(k,key,x+12,-12,24,6,tint);
+    k.move(x-18,-13,1,()=>{
         k.cylinder(9,8,.6,3,8,STEEL_DARK,{top:BLACK});
         k.cylinder(6,5,3,5,8,STEEL);
         // Scuffed guard rails on either side of the lever.
@@ -643,17 +669,17 @@ function switchPanel(k,side,{offset=349,y=39,depth=603,corner=7,tray=0x5c697d,ti
     const mount=new THREE.Matrix4().makeRotationY(-side*.13)
         .multiply(new THREE.Matrix4().makeRotationX(.11)).setPosition(at(927+side*offset,y,depth));
     k.within(mount,()=>{
-        k.plate(box(179,55,corner),12,{z:-12,bevel:4,shadow:0});
-        k.tray(box(161,46,5),4,{floor:tray});
-        for(const x of [-84,84])k.bolt(x,-12,0,2.7);
-        for(const x of [-73,0,73])k.plate(cut(x-1,-17,x+1,17,.4),4,{kind:'metal',color:STEEL_DARK,bevel:.6,shadow:0});
+        k.plate(box(187,64,corner),12,{z:-12,bevel:4,shadow:0});
+        k.tray(box(168,55,5),4,{floor:tray});
+        for(const x of [-88,88])k.bolt(x,-12,0,2.7);
+        for(const x of [-76,0,76])k.plate(cut(x-1,-21,x+1,21,.4),4,{kind:'metal',color:STEEL_DARK,bevel:.6,shadow:0});
         if(side<0){
-            rocker(k,-36,'XPDR','xpdr',tint);
-            rocker(k,36,'DRIVE','drive',AMBER);
+            rocker(k,-38,'XPDR','xpdr',tint);
+            rocker(k,38,'DRIVE','drive',AMBER);
         }else{
-            rocker(k,-36,'ARM','armed',AMBER);
-            k.print(k.sheet.label('ALERT',0xffdaae),36,8,1,1.85);
-            for(const sign of [-1,1])indicator(k,'threat',36+sign*12,-8,17,8,0xff391e);
+            rocker(k,-38,'ARM','armed',AMBER);
+            k.print(k.sheet.legend('ALERT'),38,9,1,.84);
+            for(const sign of [-1,1])indicator(k,'threat',38+sign*12,-12,17,8,0xff391e);
         }
     });
 }

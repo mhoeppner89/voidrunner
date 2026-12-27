@@ -1318,7 +1318,7 @@ const radarWarpFraction = (fraction, combat, scan, scanDisplay = 0.7, combatDisp
 };
 
 const livePort=id=>!!LOCATIONS[id]?.services?.market;
-const GAME_VERSION = '0.8.2vh';
+const GAME_VERSION = '0.8.2vi';
 const shipRoleLabel = role => ({allrounder:'All-rounder',industrial:'Industrial freighter',interceptor:'Interceptor',fighter:'Fighter',bomber:'Bomber',transport:'Transport'}[role] ?? role);
 // Local art review flags. `dev-dock` opens any concourse directly and
 // `dev-ship` selects the initial hull, so visual checks do not require a
@@ -6617,6 +6617,10 @@ export class GameUI {
             if(element.hidden===Boolean(m))element.hidden=!m;
             if(!m)continue;
             element.classList.toggle('edge',m.angle!=null);
+            if (element.dataset.callsign!==m.callsign) {
+                if (m.callsign) element.dataset.callsign=m.callsign;
+                else delete element.dataset.callsign;
+            }
             element.style.transform=`translate(${Math.round(m.x)}px,${Math.round(m.y)}px)`;
             if(m.angle!=null)element.style.setProperty('--bearing',`${m.angle}deg`);
         }

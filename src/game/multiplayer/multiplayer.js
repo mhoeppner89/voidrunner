@@ -47,10 +47,27 @@ export class Multiplayer {
         this.onlineRooms = onlineRooms;
         this.listed = true;
         this.requests = [];
+        this.lastPressure=0;
         document.addEventListener('visibilitychange',()=>{
             this.watchRooms();
-            if(!this.host && this.live)this.send(HOST,{type:'presence',round:this.state.round,away:document.hidden});
+            this.presence(document.hidden);
         });
+    }
+
+    presence(away) {
+        if (this.host || !this.live || !this.flight || this.state?.phase!=='playing') return;
+        const message={type:'presence',round:this.state.round,away};
+        if (this.canWake) {
+            this.suspended=away;
+            this.flight.clearControls();
+            if (!away) {
+                this.wakeSequence=(this.wakeSequence ?? 0)+1;
+                this.waitingFrame=message.wake=this.wakeSequence;
+                message.lastSequence=this.flight.sequence-1;
+                this.motionReader=new MotionReader();
+            }
+        }
+        this.send(HOST,message);
     }
 
     open(fromInvite) {
@@ -561,19 +578,24 @@ export class Multiplayer {
                         return;
                     }
                     slot[1].peer=id;
-                    this.send(slot[0],{type:'assign',id:slot[0],seat:message.seat,resume:slot[1].resume,fastInput:true});
+                    this.send(slot[0],{type:'assign',id:slot[0],seat:message.seat,resume:slot[1].resume,fastInput:true,canWake:true});
                     this.pilotWriters?.delete(slot[0]);
                     this.motionWriter=undefined;
-                    this.authority.send({type:'handoff',id:slot[0],round:this.state.round,away:false});
+                    this.authority.send({type:'handoff',id:slot[0],round:this.state.round,away:false,wake:0});
                 }else this.authority.send({type:'join', id, name:this.link.approvedName?.(id) ?? message.name, paint:message.paint});
                 return;
             }
             if (this.seats && this.seats.get(this.pilotId(id))?.peer !== id) return;
             id=this.pilotId(id);
             if(message.type==='presence' && this.live && message.round===this.state.round)
-                this.authority.send({type:'handoff',id,round:message.round,away:!!message.away});
+                this.authority.send({type:'handoff',id,round:message.round,away:!!message.away,
+                    wake:message.wake,lastSequence:message.lastSequence});
+            if (message.type==='reception' && message.round===this.state?.round && [0,1,2].includes(message.level)) {
+                const writer=this.pilotWriters?.get(id);
+                if (writer) writer.pressure=message.level;
+            }
             if(message.type==='gate')this.authority.send({type:'gate',id,round:message.round,gate:message.gate,burn:message.burn});
-            if(message.type==='radio')this.authority.send({type:'radio',id,round:message.round});
+            if(message.type==='radio')this.authority.send({type:'radio',id,round:message.round,reply:message.reply});
             if (message.type === 'command') this.authority.send({type:'command', id, action:message.action, args:message.args});
             if (message.type === 'ready') this.authority.send({type:'ready', id, round:message.round});
             if(message.type==='leave'){
@@ -605,6 +627,13 @@ export class Multiplayer {
             this.resume=message.resume;
             // Hosts predating the input channel only listen on stream zero.
             this.fastInput=message.fastInput===true;
+            this.canWake=message.canWake===true;
+            if (this.flight && this.canWake) {
+                this.suspended=false;
+                this.waitingFrame=0;
+                this.flight.clearControls();
+                this.motionReader=new MotionReader();
+            }
             this.rejoinUntil=undefined;
             this.guestReply='';
             this.busy=undefined;
@@ -613,9 +642,15 @@ export class Multiplayer {
             this.applyState(message.state, message.shop);
         } else if (this.state?.round === message.round && this.flight) {
             if (message.type === 'fit') this.flight.setFitting(message.fit);
+            if (this.suspended || this.waitingFrame!=null && message.wake!==this.waitingFrame) return;
             if(message.type==='bolts')this.motionReader?.receiveBursts(message.bursts);
-            if(message.type==='world' && message.snapshot.tick>this.flight.matchTick)
+            if(message.type==='world' && message.snapshot.tick>this.flight.matchTick) {
+                if (this.waitingFrame!=null) {
+                    this.flight.resumeMotion();
+                    this.waitingFrame=undefined;
+                }
                 this.applyWorld(message.snapshot.ids ? this.motionReader.decode(message.snapshot,true) : message.snapshot);
+            }
             if (message.type === 'events') this.flight.presentEvents(message.events);
         }
     }
@@ -638,7 +673,7 @@ export class Multiplayer {
         if(type==='assign'){
             const seat=newToken(), resume=newToken();
             (this.seats??=new Map()).set(id,{peer:id,token:seat,resume});
-            return this.send(id,{type,id,seat,resume,fastInput:true});
+            return this.send(id,{type,id,seat,resume,fastInput:true,canWake:true});
         }
         if (type === 'error') {
             const text = t(COMMAND_ERRORS[message.code] ?? 'That action is unavailable.');
@@ -691,19 +726,32 @@ export class Multiplayer {
             if (id === HOST) this.flight.setFitting(message.fit);
             else this.send(id, {type, round, fit:message.fit});
         } else if (type === 'events') {
-            this.broadcast({type, round, events:message.events});
-            this.flight.presentEvents(message.events);
+            const events=message.events;
+            if (id && id!==HOST) return this.send(id,{type,round,events});
+            if (!id && this.link) {
+                if (this.state.players.some(p=>p.away)) {
+                    for (const p of this.state.players) {
+                        if (!p.bot && p.id!==HOST && p.connected && !p.away) this.send(p.id,{type,round,events});
+                    }
+                } else this.broadcast({type,round,events});
+            }
+            this.flight.presentEvents(events);
         } else if (type === 'world') {
             const opening = !this.live && this.state.phase === 'playing';
             if(this.link && message.views){
                 const writers=this.pilotWriters??=new Map();
                 const shared=message.views.length>1 ? {} : null;
                 for(const view of message.views){
+                    const wake=view.wake;
                     let writer=writers.get(view.id);
-                    if(!writer)writers.set(view.id,writer=new MotionWriter());
-                    const {fresh,motion}=writer.encode(view.snapshot,shared);
-                    if(fresh.length)this.send(view.id,{type:'bolts',round,bursts:packBolts(fresh,shared)});
-                    this.send(view.id,{type,round,snapshot:motion},!message.force);
+                    // Re-seed every surviving bolt, then send one ordered pose
+                    // after the returning guest's current fitting.
+                    if(!writer || wake!=null) writers.set(view.id,writer=new MotionWriter());
+                    const reliable=message.force || wake!=null;
+                    const {fresh,motion}=writer.encode(view.snapshot,shared,reliable ? undefined : view.id);
+                    if(fresh.length)this.send(view.id,{type:'bolts',round,wake,bursts:packBolts(fresh,shared)});
+                    if (!this.send(view.id,{type,round,wake,snapshot:motion},!reliable))
+                        writer.congestedUntil=motion.tick+120;
                 }
             }else if(this.link && message.snapshot.actors){
                 const {fresh,motion}=(this.motionWriter??=new MotionWriter()).encode(message.snapshot);
@@ -845,10 +893,17 @@ export class Multiplayer {
             if (pilot.shipId!==h.shipId || pilot.starterGear.guns!==h.gear.guns || pilot.starterGear.utility!==h.gear.utility) return this.leave();
             if (!pilot.sortie.outcome) this.saveHangar(launchDrift(h,{runId:this.state.runId,playerId:this.localId}));
         }
+        const wakingHidden=!this.live && !this.host && this.canWake && document.hidden;
         if (this.state.phase === 'playing') this.live = true;
         else if (!this.live && this.state.phase !== 'ended') return;
         const now = performance.now();
         const jumpChanged = this.flight.updateSnapshot(snapshot, now);
+        if (wakingHidden) this.presence(true);
+        if (!this.host && this.live && this.flight.clock && this.lastPressure!==this.flight.clock.pressure) {
+            // Ordered, on a level change only. A guest affects only its own writer.
+            this.lastPressure=this.flight.clock.pressure;
+            this.send(HOST,{type:'reception',round:this.state.round,level:this.lastPressure});
+        }
         if (this.screen === 'preparing' && this.live) {
             this.screen = 'flight';
             this.render();
@@ -871,8 +926,8 @@ export class Multiplayer {
         else this.send(HOST,message);
     }
 
-    radio(){
-        const message={type:'radio',round:this.state.round};
+    radio(reply){
+        const message={type:'radio',round:this.state.round,reply};
         if(this.host)this.authority.send({...message,id:HOST});
         else this.send(HOST,message);
     }
@@ -933,6 +988,9 @@ export class Multiplayer {
 
     clearFlight() {
         this.loss = this.lossAt = undefined;
+        this.suspended=false;
+        this.waitingFrame=undefined;
+        this.lastPressure=0;
         clearTimeout(this.loadTimeout);
         clearTimeout(this.refitTimer);
         this.flight?.signals?.dispose();

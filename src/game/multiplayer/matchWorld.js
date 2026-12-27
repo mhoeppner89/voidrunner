@@ -1,3 +1,4 @@
+import { Squadron } from './squadron.js';
 import { QUICK_RESPAWN_SECONDS } from './matchRoles.js';
 import {resetReceiver,stepReceivers,shotEmission} from './matchSensors.js';
 import { Drift } from './drift.js';
@@ -57,6 +58,7 @@ export class MatchWorld {
         this.normal = new Vector3();
         this.contact = {};
         this.events = [];
+        this.squadron = new Squadron(this);
         this._stepActions = new Map();
         this._stepActors = [];
         this._liveActors = [];
@@ -189,7 +191,7 @@ export class MatchWorld {
         return [...this.match.players.values()].filter(pilot => pilot.alive && pilot.actor).map(pilot => pilot.actor);
     }
 
-    handoff(id,away){
+    handoff(id,away,lastSequence){
         const pilot=this.match.players.get(id);
         if(!pilot?.connected || pilot.bot || pilot.away===away)return;
         pilot.away=away;
@@ -205,7 +207,12 @@ export class MatchWorld {
             this.absent.delete(id);
             if(actor){
                 interruptFieldTactic(this.botEnvironment,actor);
-                this.inputs.set(id,createPilotInput());
+                // Late unordered steering from before a phone went to sleep
+                // cannot retake the controls after the reliable handoff.
+                const input=createPilotInput();
+                input.sequence=Math.max(this.inputs.get(id)?.sequence ?? -1,
+                    Number.isSafeInteger(lastSequence) ? lastSequence : -1);
+                this.inputs.set(id,input);
                 this.bots.delete(id);
             }
             if (!this.match.quick) this.pendingRespawns.delete(id);
@@ -261,6 +268,7 @@ export class MatchWorld {
             const actor = pilot.alive && pilot.actor;
             if (actor && this.tick > actor.deployUntilTick) actors.push(actor);
         }
+        if (this.squadron.calls.size) this.squadron.step();
         if (this.bots.size) {
             this.botEnvironment.ships = actors;
             if (this.site.instanceId) advanceFieldRoadmap(this.session, 2);
@@ -315,24 +323,8 @@ export class MatchWorld {
         victim.damageLog.set(shooter.id,{tick:this.tick,life:event.ownerLife});
     }
 
-    radio(id){
-        const pilot=this.match.players.get(id),actor=pilot?.actor;
-        if(!actor?.team || actor.deployUntilTick>this.tick || pilot.away || this.tick<pilot.radioAt)return;
-        const wing=this.actors().find(a=>a.team===actor.team && a!==actor);
-        if(!wing)return;
-        const reply=actor.requestUntil>this.tick;
-        const mark=reply ? null : actor.targetId;
-        const call=reply?'cover':mark?'mark':'help';
-        pilot.radioAt=this.tick+180;
-        actor.requestUntil=0;
-        this.events.push({type:'radio',call,team:actor.team,ownerId:id,targetId:mark??id});
-        if(this.bots.has(wing.id)){
-            wing.markUntil=this.tick*MATCH_STEP+7;
-            wing.markId=mark??actor.combatThreatId??this.actors().find(a=>a.targetId===id && a.team!==actor.team)?.id;
-            wing.coverId=mark?null:id;
-            wing.nextScan=0;
-            this.events.push({type:'radio',call:mark?'engage':'cover',team:actor.team,ownerId:wing.id,targetId:mark??id,bot:true});
-        }else if(call==='help')wing.requestUntil=this.tick+300;
+    radio(id, reply) {
+        this.squadron.send(id, reply);
     }
 
     recordDeath(victimId, killerId, victimLife, killerLife,weaponId) {

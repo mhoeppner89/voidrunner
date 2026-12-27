@@ -41,19 +41,20 @@ function crown(k,style,offset,y=40,depth=608,corner=7){
 function compact(k,s,side,x,y,depth,angle=0){
     const p=point([x,y,depth],side);
     k.move(p.x,p.y,p.z,()=>{
-        k.plate(box(125,40,9),10,{z:-9,shadow:0,bevel:3});
-        k.tray(box(108,33,6),4,{floor:0x20232b,kind:'metal'});
+        k.plate(box(169,53,9),10,{z:-9,shadow:0,bevel:3});
+        k.tray(box(151,46,6),4,{floor:0x20232b,kind:'metal'});
         for(const q of [-1,1]){
             const left=side<0;
             const key=left?q<0?'xpdr':'drive':q<0?'armed':'threat';
             const name=left?q<0?'XPDR':'DRIVE':q<0?'ARM':'ALERT';
-            k.print(k.sheet.label(name,0xf2e5ce),q*25,7,2.4,1.47);
+            const cx=q*36;
+            k.print(k.sheet.legend(name),cx,8,2.4,.91);
             if(key==='threat'){
-                indicator(k,key,q*25,-6,26,4,0xff4124,2.2);
+                indicator(k,key,cx,-11,32,5,0xff4124,2.2);
             }else{
-                indicator(k,key,q*25+6,-6,18,4,key==='xpdr'?s.lamp:AMBER,2.2);
+                indicator(k,key,cx+8,-11,22,5,key==='xpdr'?s.lamp:AMBER,2.2);
                 // Short toggles leave the label clear throughout their throw.
-                k.move(q*25-12,-5,2.4,()=>{
+                k.move(cx-15,-11,2.4,()=>{
                     k.cylinder(5,4,0,2.5,8,STEEL_DARK,{top:BLACK});
                     k.move(0,0,2.5,()=>{
                         const metal=k.parts.metal,start=metal.position.length;
@@ -63,7 +64,7 @@ function compact(k,s,side,x,y,depth,angle=0){
                     });
                 });
             }
-            k.bolt(q*57,0,1.3,2.8);
+            k.bolt(q*79,0,1.3,2.8);
         }
     },-side*angle);
 }

@@ -7880,7 +7880,6 @@ export class SpaceRenderer {
     }
     poolPreparedMissiles() {
         for(const burst of this.warmBlasts??[])burst.dispose();
-        if(this.cockpitDesign)root.add(new THREE.Mesh(new THREE.PlaneGeometry(1,1),cockpitDepthMaterial()));
         this.warmBlasts=undefined;
         for(const mesh of this.warmMissiles??[]){
             mesh.removeFromParent();

@@ -43,11 +43,35 @@ export function packBolts(shots, shared) {
     return bursts;
 }
 
+// Keep each contact self-contained at 20 Hz. Outside the fight omit private
+// instrument readings and round positions to the nearest 0.01 km.
+// A lost packet cannot leave an invisible ship, a stale lock or a stuck pose.
+const coarse = n => Math.round(n * 100) / 100;
+const component = n => Math.round(n * 10000) / 10000;
+function distantPilot(a) {
+    return {
+        id:a.id, name:a.name, team:a.team, life:a.life, shipId:a.shipId, variant:a.variant, scale:a.scale,
+        position:a.position.map(coarse), velocity:a.velocity.map(coarse), rotation:a.rotation.map(component),
+        throttle:coarse(a.throttle), afterburning:a.afterburning, dark:a.dark,
+        shield:a.shield, maxShield:a.maxShield, hull:a.hull, maxHull:a.maxHull,
+        identifiedByPlayer:a.identifiedByPlayer, scanned:a.scanned,
+    };
+}
+function distant(a, viewer, frame, range) {
+    if (!viewer || a === viewer || a.justDeployed || a.deployTicks || a.scanned ||
+        a.id === viewer.targetId || a.targetId === viewer.id || a.id === frame.box?.carrier ||
+        frame.calls?.some(c=>c.from===a.id || c.to===a.id || c.target===a.id)) return false;
+    const p=a.position, v=viewer.position;
+    return (p[0]-v[0])**2 + (p[1]-v[1])**2 + (p[2]-v[2])**2 > range*range;
+}
+
 export class MotionWriter {
     bolts = new Set();
     _boltStamp = new Map();
     _stamp = 0;
-    encode(snapshot, shared) {
+    pressure = 0;
+    congestedUntil = 0;
+    encode(snapshot, shared, viewerId) {
         const { actors, projectiles, tick, ...rest } = snapshot;
         const fresh = [];
         const stamp = ++this._stamp;
@@ -111,9 +135,16 @@ export class MotionWriter {
             }
         }
         const actorVecs = shared ? (shared.actorVecs ??= new Map()) : null;
+        const viewer = viewerId && actors.find(a => a.id === viewerId);
+        const pressure = tick < this.congestedUntil ? 2 : this.pressure;
+        const range = pressure === 2 ? 500 : pressure === 1 ? 780 : 1150;
         const packedActors = new Array(actors.length);
         for (let i = 0; i < actors.length; i++) {
             const a = actors[i];
+            if (distant(a, viewer, snapshot, range)) {
+                packedActors[i] = distantPilot(a);
+                continue;
+            }
             let vecs = actorVecs?.get(a.id);
             if (!vecs || vecs.srcPos !== a.position) {
                 vecs = {
@@ -212,10 +243,30 @@ export class MotionClock {
         this.base = host ? 3.25 : 3.75;
         this.tick = -1;
         this.jitter = 0;
+        this.pressure = 0;
+        this.gaps = 0;
+        this.quietSince = -Infinity;
     }
     receive(tick, now) {
         const sample = tick - now * .06;
         const restart = this.tick < 0 || tick - this.tick > 12 || now - this.arrival > 250;
+        let missed = 0;
+        if (!this.host && this.tick >= 0) {
+            // The sender publishes once per three-step bucket. Count only
+            // missed buckets or real delivery stalls, not 2/4 tick pairs.
+            missed = Math.floor(tick/3) - Math.floor(this.tick/3) - 1;
+            const gap = now - this.arrival;
+            if (missed > 0 || gap >= 95) {
+                this.gaps = now-this.quietSince < 1800 ? this.gaps + 1 : 1;
+                this.quietSince = now;
+                if (this.gaps >= 2) this.pressure = Math.max(this.pressure,
+                    missed >= 2 || gap >= 140 || this.gaps >= 4 ? 2 : 1);
+            } else if (this.pressure && now - this.quietSince > 3000) {
+                this.pressure--;
+                this.quietSince = now;
+                this.gaps = 0;
+            }
+        }
         if (restart) {
             this.lastGap = -Infinity;
             this.reserve = 0;
@@ -229,11 +280,15 @@ export class MotionClock {
             // a single tick. Repeated gaps of about two packet intervals
             // need the same 40 ms cushion as actual packet loss.
             // Ease it out after a quiet second, independent of render rate.
-            if (!this.host && (tick - this.tick >= 6 || now - this.arrival >= 95)) {
-                if (now - this.lastGap <= 1800) this.reserve = 2.4;
+            if (!this.host && (missed > 0 || now - this.arrival >= 95)) {
+                if (now - this.lastGap <= 1800) {
+                    // A queued burst can look as bad as two misses. Add the
+                    // deeper cushion only when two whole poses are absent.
+                    this.reserve = Math.max(this.reserve, missed >= 2 ? 4.5 : 2.4);
+                }
                 this.lastGap = now;
             } else if (this.reserve && now - this.lastGap > 1000) {
-                this.reserve = Math.max(0, this.reserve - (now - this.arrival) * .0012);
+                this.reserve = Math.max(0, this.reserve - (now - this.arrival) * (this.reserve > 2.4 ? .003 : .0012));
             }
             // Clock drift is slow. A delayed packet should have little say
             // over the playhead, especially after a burst of queued packets.

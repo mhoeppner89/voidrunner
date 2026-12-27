@@ -1,3 +1,10 @@
+## 0.8.2vi — Squadron coordination and cockpit lettering
+
+- Press **J** or tap above the radar to call for cover or mark an enemy. Your squad picks an available wingmate and shows who is responding. Two pairs can work independently.
+- Each guest gets motion updates tailored to their connection. Distant ships use less bandwidth on uneven Wi-Fi. Returning to the game on a phone resynchronises the cockpit and controls with the host.
+- The overhead switches have larger, clearer lettering in all 16 cockpits. The comms display is easier to read on phones.
+- Fixed a 3D cockpit startup error that interrupted preparation of the first missile salvo.
+
 ## 0.8.2vh — Flight lighting and wreckage
 
 - Rocks, wrecks and capital ships cast shadows across the cockpit and nearby hulls. Hangar lights spill into the cockpit on approach.

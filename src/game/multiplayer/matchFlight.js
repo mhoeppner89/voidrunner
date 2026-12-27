@@ -86,6 +86,22 @@ export class MatchFlight {
         session.save.player.transponder = true;
     }
 
+    clearControls() {
+        this.session?.input?.onBlur?.();
+        this.pendingActions={};
+        this.firing=this.steering=this.boost=false;
+        this.lastEdge=-1;
+        this.nextInputAt=0;
+    }
+
+    resumeMotion() {
+        this.clearControls();
+        this.clock=new MotionClock();
+        this.turn=new LocalTurn();
+        this.predicted=undefined;
+        this.session.lastFrame=performance.now();
+    }
+
     setFitting(fit) {
         this.fit = fit;
     }
@@ -142,6 +158,7 @@ export class MatchFlight {
             session.formationExposure=sensor.exposure;
         }
         this.signals.update(snapshot.box,snapshot.tick);
+        this.signals.updateCalls(snapshot.calls,me);
         if (controller.state.sector) (this.signals.drift ??= new DriftFlight(session)).update(controller,snapshot.tick,me);
         if(me && this.fittingLife===me.life)this.turn.reconcile(me,session.playerStats(),time);
         const oldShips = this.oldShips ??= new Map();
@@ -183,6 +200,13 @@ export class MatchFlight {
                 livePrevious.targetId = actor.targetId;
                 livePrevious.rack = actor.rack;
                 livePrevious.ack = actor.ack;
+                livePrevious.angularVelocity = actor.angularVelocity;
+                livePrevious.cm = actor.cm;
+                livePrevious.energy = actor.energy;
+                livePrevious.missiles = actor.missiles;
+                livePrevious.weaponId = actor.weaponId;
+                livePrevious.group = actor.group;
+                livePrevious.lockProgress = actor.lockProgress ?? 0;
                 ship = livePrevious;
             } else {
                 const track = this.acquireTrack();
@@ -338,7 +362,7 @@ export class MatchFlight {
     }
 
     frame(session, now) {
-        if (this.session !== session) return;
+        if (this.session !== session || this.controller.suspended || this.controller.waitingFrame!=null) return;
         const workStart = performance.now();
         const dt = Math.max(0, Math.min(.1, (now - session.lastFrame) / 1000));
         session.lastFrame = now;
@@ -353,8 +377,7 @@ export class MatchFlight {
             session.ui.updateCockpitKit(dt, actions);
             if(actions.autopilot && this.signals.drift)this.signals.drift.press(this.controller);
             else if(actions.autopilot && this.me.team){
-                this.controller.radio();
-                this.signals.request=0;
+                this.controller.radio(this.signals.reply(this.me));
             }
             if(this.signals.box?.carrier===this.me.id)actions.afterburner=false;
             actions.flightAssist=session.save.settings.flightAssist;
@@ -582,7 +605,8 @@ export class MatchFlight {
         const box=this.signals.box;
         if(this.signals.drift)this.signals.drift.hud(model,matchClock(controller.remainingSeconds));
         else if(team){
-            model.wingCall=t(this.signals.request>session.save.world.time?'COVERING':player.currentTargetId?'MARK':'ON ME');
+            if (this.me) this.signals.decorateWing(model,this.me,this.shipsById);
+            model.wingCall=this.me && this.signals.button(this.me,this.shipsById.get(player.currentTargetId));
             const totals=controller.state.standings.teams;
             const score=team=>box?.scores[team]??totals.find(a=>a.id===team)?.score??0;
             const ours=score(team),theirs=score(team==='red'?'blue':'red');
@@ -601,6 +625,9 @@ export class MatchFlight {
                 model.target.readout = this.signals.drift ? t(target.team==='talons'?'Red Talons':target.team==='crew'?'Crew':'Rival') : target.team ? t(target.team === 'red' ? 'Red team' : 'Blue team').toUpperCase() : t('OPPONENT');
             }
         }
+        const mark=this.signals.assignment ?? this.signals.teamMark;
+        if (mark?.target && mark.target===player.currentTargetId && model.target?.kind==='ship')
+            model.target.readout=t('FOCUS FIRE');
         const pp = player.position, cc = this.center;
         const distance = Math.hypot(pp[0] - cc[0], pp[1] - cc[1], pp[2] - cc[2]);
         const time = matchClock(controller.remainingSeconds);
