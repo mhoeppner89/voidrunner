@@ -1,6 +1,6 @@
 # Wild Wild Space
 
-A browser spaceflight game with career missions, equipment loot, Arena Run and spectator battles. The current release is **0.8.2vf**.
+A browser spaceflight game with career missions, equipment loot, Arena Run and spectator battles. The current release is **0.8.2vg**.
 
 Select **Check for updates** beside the version number on the main menu. When the download finishes, choose **Restart** to load the new build. Saved careers and settings stay on the device.
 
@@ -29,6 +29,8 @@ While charting the Mourning Line with Paul, you can watch the fleet from Chapter
 Fight alongside local defenders in port raids, choose a side in Concord–Red Talon skirmishes, join allied fleets on Arena levels 14, 20 and 25, or watch ten ships a side in Spectator.
 
 In career and Arena, watch for the Badb interceptor, the Cethlenn pod bomber, the Tethra with its three turrets and the Lugh with its spinal magrail. Pirates and independents fly them in their own colours. These four ships are exclusive to NPC pilots.
+
+Look for the gold salvage claws on the teal Khepri, the red cutter booms on the Dvergr and the orange cranes on the blue Daedalus. The Hermod courier has orange wingtips. On a close pass by Juno, the stripes along its flanks mark the launch bays.
 
 A badly damaged career fighter may eject. You earn the bounty immediately. Fly into the blinking escape pod or use your loot collector within a minute for a 20% bonus. You can destroy the empty ship for salvage without a penalty. Traders may flee, drop cargo or offer credits. The Hestia is your starter ship and stays in storage when you buy your first fighter: the Balor and the 50,000 cr Loki in Helios Verge, or the Mercury at Rookhaven.
 

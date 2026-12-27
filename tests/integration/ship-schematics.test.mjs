@@ -29,6 +29,6 @@ test('schematic evidence refers to the exact installed GLBs',async()=>{
  for(const row of evidence){const hash=createHash('sha256').update(await readFile(row.path)).digest('hex');assert.equal(hash,row.sha256,`${row.variant}: rebake after a hull update`);assert.ok(row.contourVertices<400,'simplified rather than raw raster stair steps');}
 });
 test('similar broad hulls retain distinct structural identification cues',()=>{
- const cases={'atlas-freighter':'six cargo frames',prospector:'central service hatch',andromeda:'four long engine pods',astra:'inner and outer engine banks','concord-carrier':'three paired hangar rows','concord-frigate':'broadside battery rows',warden:'heavy twin drive housings',legionary:'diamond wing spars'};
+ const cases={'atlas-freighter':'six cargo frames',prospector:'central service hatch',andromeda:'four long engine pods',torsas:'high drive yoke',astra:'inner and outer engine banks','concord-carrier':'three paired hangar rows','concord-frigate':'broadside battery rows',warden:'heavy twin drive housings',legionary:'diamond wing spars'};
  for(const[v,feature]of Object.entries(cases))assert.ok(GLB_TOP_DOWN_PROFILES[v].features.includes(feature));
 });

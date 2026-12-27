@@ -9,10 +9,13 @@ test('frigate turret UVs reuse the hull maps without painting other ships or dam
  const {createTurretModel,paintFrigateTurret}=await import('../../src/game/turretModels.js');
  const {setFrigateComponentDamage}=await import('../../src/game/frigateComponents.js');
  const hull=new THREE.MeshStandardMaterial({map:new THREE.Texture(),normalMap:new THREE.Texture(),roughnessMap:new THREE.Texture(),metalnessMap:new THREE.Texture(),emissiveMap:new THREE.Texture(),emissive:0xffffff});
+ hull.vertexColors=true;
  let shared;
  for(const kind of ['laser','pdc']){
   const a=createTurretModel(kind,'M'),b=createTurretModel(kind,'M'),plain=createTurretModel(kind,'M');paintFrigateTurret(a,hull);paintFrigateTurret(b,hull);
   a.traverse(o=>{if(!o.isMesh)return;const m=o.material;shared??=m;assert.equal(m,shared);
+   assert.equal(m.vertexColors,false,'turret uses the hull map without its per-vertex shadows');
+   assert.equal(hull.vertexColors,true,'the hull keeps its own shadows');
    for(const slot of ['map','normalMap','roughnessMap','metalnessMap','emissiveMap'])assert.equal(m[slot],hull[slot]);
    const g=o.geometry;assert.equal(g.attributes.uv.count,g.attributes.position.count);assert.equal(g.attributes.tangent.itemSize,4);
    for(const i of g.index.array){for(const x of [g.attributes.uv.getX(i),g.attributes.uv.getY(i)])assert.ok(x>0&&x<1);assert.ok(Math.hypot(g.attributes.tangent.getX(i),g.attributes.tangent.getY(i),g.attributes.tangent.getZ(i))>.99,'used vertices have valid normal-map tangents');}

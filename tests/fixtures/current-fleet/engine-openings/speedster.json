@@ -1,18 +1,18 @@
 {
   "id": "speedster",
   "glbPath": "assets/models/ships/speedster.glb",
-  "glbSha256": "368d8996cfeb3d17ae8ea513a63643b9cde65c30b424f9ec24bdf54f451dcab4",
-  "descriptorSha256": "94411e59da5ad306577e9e0849b51d3830adc45a499d9d3ec5b08489898b6e17",
+  "glbSha256": "dfa2c20ae1c05cd86091985d80b30a68ff6a241d2b70a403cdebb5d6f004f9b7",
+  "descriptorSha256": "6656e17576d189dafa803f035699e83153f332716e8582eec8e7c417200dbf5d",
   "coordinateFrame": "Unscaled GLB space",
-  "epsilon": 0.0000021919670694393295,
-  "method": "Double-sided first-hit rays at center and eight angles on 35% and 65% aperture radii. The measured aperture plane is the aft lip, not the glow socket. Whole-base fit is also visually reviewed.",
+  "epsilon": 0.000001,
+  "method": "Rays through the aft lip at the centre and eight angles on 35% and 65% of its measured inner radius.",
   "mouths": [
     {
-      "name": "16 aft nozzle hardware (-1, 0.032)",
+      "name": "Loki starboard upper",
       "center": [
         1.0001182556152344,
-        0.032037199275302033,
-        -0.23643115056412561
+        0.032037198543548584,
+        -0.23642908781766891
       ],
       "outward": [
         1,
@@ -21,19 +21,19 @@
       ],
       "axisU": [
         0,
-        4.794770118540256e-8,
-        0.9999999999999989
+        0,
+        1
       ],
       "axisV": [
         0,
-        -0.9999999999999989,
-        4.794770118540256e-8
+        -1,
+        0
       ],
-      "radiusU": 0.062433392873831935,
-      "radiusV": 0.06088403218694051,
-      "minDepth": 0.013471859693527221,
-      "maxDepth": 0.046906198978424074,
-      "blindFloorDepth": 0.04490619897842407,
+      "radiusU": 0.0653090849518776,
+      "radiusV": 0.0653090849518776,
+      "minDepth": 0.03838545083999634,
+      "maxDepth": 0.03838545083999634,
+      "blindFloorDepth": 0.03838545083999634,
       "apertureSides": 14,
       "samplingBasis": {
         "outward": [
@@ -43,13 +43,13 @@
         ],
         "axisU": [
           0,
-          4.794770118540256e-8,
-          0.9999999999999989
+          0,
+          1
         ],
         "axisV": [
           0,
-          -0.9999999999999989,
-          4.794770118540256e-8
+          -1,
+          0
         ]
       },
       "samples": [
@@ -60,13 +60,13 @@
           ],
           "pointGLB": [
             1.0001182556152344,
-            0.032037199275302033,
-            -0.23643115056412561
+            0.032037198543548584,
+            -0.23642908781766891
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.0419124364852905,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.03838545083999634,
+          "inwardHitMaterial": "Loki plated hull",
           "recessed": true
         },
         {
@@ -76,13 +76,13 @@
           ],
           "pointGLB": [
             1.0001182556152344,
-            0.032037200323040214,
-            -0.21457946305828446
+            0.032037198543548584,
+            -0.21357090808451176
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.0419124364852905,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.03838545083999634,
+          "inwardHitMaterial": "Loki plated hull",
           "recessed": true
         },
         {
@@ -92,13 +92,13 @@
           ],
           "pointGLB": [
             1.0001182556152344,
-            0.016969170807286847,
-            -0.22097967342589864
+            0.015874024648652254,
+            -0.2202659139227726
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.0419124364852905,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.03838545083999634,
+          "inwardHitMaterial": "Loki plated hull",
           "recessed": true
         },
         {
@@ -108,13 +108,13 @@
           ],
           "pointGLB": [
             1.0001182556152344,
-            0.010727788009872882,
-            -0.23643114954238834
+            0.009179018810391428,
+            -0.23642908781766891
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.0419124364852905,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.03838545083999634,
+          "inwardHitMaterial": "Loki plated hull",
           "recessed": true
         },
         {
@@ -124,13 +124,13 @@
           ],
           "pointGLB": [
             1.0001182556152344,
-            0.016969169325561296,
-            -0.2518826262573979
+            0.01587402464865225,
+            -0.25259226171256527
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.0419124364852905,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.03838545083999634,
+          "inwardHitMaterial": "Loki plated hull",
           "recessed": true
         },
         {
@@ -140,13 +140,13 @@
           ],
           "pointGLB": [
             1.0001182556152344,
-            0.03203719822756385,
-            -0.25828283806996677
+            0.032037198543548584,
+            -0.2592872675508261
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.0419124364852905,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.03838545083999634,
+          "inwardHitMaterial": "Loki plated hull",
           "recessed": true
         },
         {
@@ -156,13 +156,13 @@
           ],
           "pointGLB": [
             1.0001182556152344,
-            0.04710522774331722,
-            -0.2518826277023526
+            0.04820037243844491,
+            -0.25259226171256527
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.0419124364852905,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.03838545083999634,
+          "inwardHitMaterial": "Loki plated hull",
           "recessed": true
         },
         {
@@ -172,13 +172,13 @@
           ],
           "pointGLB": [
             1.0001182556152344,
-            0.053346610540731185,
-            -0.2364311515858629
+            0.054895378276705736,
+            -0.23642908781766891
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.0419124364852905,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.03838545083999634,
+          "inwardHitMaterial": "Loki plated hull",
           "recessed": true
         },
         {
@@ -188,13 +188,13 @@
           ],
           "pointGLB": [
             1.0001182556152344,
-            0.047105229225042775,
-            -0.22097967487085335
+            0.048200372438444924,
+            -0.2202659139227726
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.0419124364852905,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.03838545083999634,
+          "inwardHitMaterial": "Loki plated hull",
           "recessed": true
         },
         {
@@ -204,13 +204,13 @@
           ],
           "pointGLB": [
             1.0001182556152344,
-            0.03203720122110151,
-            -0.1958494451961349
+            0.032037198543548584,
+            -0.19397818259894847
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.019459367845930133,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.03838545083999634,
+          "inwardHitMaterial": "Loki plated hull",
           "recessed": true
         },
         {
@@ -220,13 +220,13 @@
           ],
           "pointGLB": [
             1.0001182556152344,
-            0.004053717834702396,
-            -0.2077355501645612
+            0.0020198755958839645,
+            -0.2064117648700043
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.044906198978424045,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.03838545083999634,
+          "inwardHitMaterial": "Loki plated hull",
           "recessed": true
         },
         {
@@ -236,13 +236,13 @@
           ],
           "pointGLB": [
             1.0001182556152344,
-            -0.007537421646209255,
-            -0.23643114866661352
+            -0.01041370667517185,
+            -0.23642908781766891
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.044906198978424045,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.03838545083999634,
+          "inwardHitMaterial": "Loki plated hull",
           "recessed": true
         },
         {
@@ -252,13 +252,13 @@
           ],
           "pointGLB": [
             1.0001182556152344,
-            0.004053715082926377,
-            -0.2651267482802027
+            0.002019875595883961,
+            -0.26644641076533354
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.044906198978424045,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.03838545083999634,
+          "inwardHitMaterial": "Loki plated hull",
           "recessed": true
         },
         {
@@ -268,13 +268,13 @@
           ],
           "pointGLB": [
             1.0001182556152344,
-            0.03203719732950255,
-            -0.27701285593211633
+            0.03203719854354858,
+            -0.27887999303638933
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.01945937173675646,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.03838545083999634,
+          "inwardHitMaterial": "Loki plated hull",
           "recessed": true
         },
         {
@@ -284,13 +284,13 @@
           ],
           "pointGLB": [
             1.0001182556152344,
-            0.06002068071590167,
-            -0.26512675096369004
+            0.0620545214912132,
+            -0.26644641076533354
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.044906198978424045,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.03838545083999634,
+          "inwardHitMaterial": "Loki plated hull",
           "recessed": true
         },
         {
@@ -300,13 +300,13 @@
           ],
           "pointGLB": [
             1.0001182556152344,
-            0.07161182019681332,
-            -0.2364311524616377
+            0.07448810376226903,
+            -0.23642908781766891
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.044906198978424045,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.03838545083999634,
+          "inwardHitMaterial": "Loki plated hull",
           "recessed": true
         },
         {
@@ -316,13 +316,13 @@
           ],
           "pointGLB": [
             1.0001182556152344,
-            0.06002068346767769,
-            -0.20773555284804854
+            0.06205452149121321,
+            -0.2064117648700043
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.044906198978424045,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.03838545083999634,
+          "inwardHitMaterial": "Loki plated hull",
           "recessed": true
         }
       ],
@@ -330,11 +330,11 @@
       "recessVisible": true
     },
     {
-      "name": "16 aft nozzle hardware (-1, -0.142)",
+      "name": "Loki starboard lower",
       "center": [
         1.0001182556152344,
-        -0.1416319885424205,
-        -0.23643115056412561
+        -0.14163197949528694,
+        -0.23642908781766891
       ],
       "outward": [
         1,
@@ -343,19 +343,19 @@
       ],
       "axisU": [
         0,
-        -3.409614323312124e-8,
-        0.9999999999999994
+        0,
+        1
       ],
       "axisV": [
         0,
-        -0.9999999999999994,
-        -3.409614323312124e-8
+        -1,
+        0
       ],
-      "radiusU": 0.062433392873832046,
-      "radiusV": 0.06088403345756513,
-      "minDepth": 0.013471859693527221,
-      "maxDepth": 0.046906198978424074,
-      "blindFloorDepth": 0.04490619897842407,
+      "radiusU": 0.0653090849518777,
+      "radiusV": 0.0653090849518777,
+      "minDepth": 0.03838545083999634,
+      "maxDepth": 0.03838545083999634,
+      "blindFloorDepth": 0.03838545083999634,
       "apertureSides": 14,
       "samplingBasis": {
         "outward": [
@@ -365,13 +365,13 @@
         ],
         "axisU": [
           0,
-          -3.409614323312124e-8,
-          0.9999999999999994
+          0,
+          1
         ],
         "axisV": [
           0,
-          -0.9999999999999994,
-          -3.409614323312124e-8
+          -1,
+          0
         ]
       },
       "samples": [
@@ -382,13 +382,13 @@
           ],
           "pointGLB": [
             1.0001182556152344,
-            -0.1416319885424205,
-            -0.23643115056412561
+            -0.14163197949528694,
+            -0.23642908781766891
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.0419124364852905,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.03838545083999634,
+          "inwardHitMaterial": "Loki plated hull",
           "recessed": true
         },
         {
@@ -398,13 +398,13 @@
           ],
           "pointGLB": [
             1.0001182556152344,
-            -0.14163198928747878,
-            -0.2145794630582844
+            -0.14163197949528694,
+            -0.21357090808451173
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.0419124364852905,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.03838545083999634,
+          "inwardHitMaterial": "Loki plated hull",
           "recessed": true
         },
         {
@@ -414,13 +414,13 @@
           ],
           "pointGLB": [
             1.0001182556152344,
-            -0.15670001859259777,
-            -0.22097967466213764
+            -0.1577951533901833,
+            -0.22026591392277256
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.0419124364852905,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.03838545083999634,
+          "inwardHitMaterial": "Loki plated hull",
           "recessed": true
         },
         {
@@ -430,13 +430,13 @@
           ],
           "pointGLB": [
             1.0001182556152344,
-            -0.16294140025256829,
-            -0.23643115129069436
+            -0.16449015922844412,
+            -0.23642908781766891
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.0419124364852905,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.03838545083999634,
+          "inwardHitMaterial": "Loki plated hull",
           "recessed": true
         },
         {
@@ -446,13 +446,13 @@
           ],
           "pointGLB": [
             1.0001182556152344,
-            -0.1567000175389263,
-            -0.251882627493637
+            -0.1577951533901833,
+            -0.25259226171256527
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.0419124364852905,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.03838545083999634,
+          "inwardHitMaterial": "Loki plated hull",
           "recessed": true
         },
         {
@@ -462,13 +462,13 @@
           ],
           "pointGLB": [
             1.0001182556152344,
-            -0.14163198779736225,
-            -0.2582828380699668
+            -0.14163197949528694,
+            -0.2592872675508261
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.0419124364852905,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.03838545083999634,
+          "inwardHitMaterial": "Loki plated hull",
           "recessed": true
         },
         {
@@ -478,13 +478,13 @@
           ],
           "pointGLB": [
             1.0001182556152344,
-            -0.12656395849224325,
-            -0.2518826264661136
+            -0.1254688056003906,
+            -0.25259226171256527
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.0419124364852905,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.03838545083999634,
+          "inwardHitMaterial": "Loki plated hull",
           "recessed": true
         },
         {
@@ -494,13 +494,13 @@
           ],
           "pointGLB": [
             1.0001182556152344,
-            -0.12032257683227272,
-            -0.23643114983755686
+            -0.11877379976212975,
+            -0.23642908781766891
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.0419124364852905,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.03838545083999634,
+          "inwardHitMaterial": "Loki plated hull",
           "recessed": true
         },
         {
@@ -510,13 +510,13 @@
           ],
           "pointGLB": [
             1.0001182556152344,
-            -0.12656395954591473,
-            -0.22097967363461424
+            -0.1254688056003906,
+            -0.22026591392277256
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.0419124364852905,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.03838545083999634,
+          "inwardHitMaterial": "Loki plated hull",
           "recessed": true
         },
         {
@@ -526,13 +526,13 @@
           ],
           "pointGLB": [
             1.0001182556152344,
-            -0.14163198992610015,
-            -0.1958494451961348
+            -0.14163197949528694,
+            -0.1939781825989484
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.019459367543311647,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.03838545083999634,
+          "inwardHitMaterial": "Loki plated hull",
           "recessed": true
         },
         {
@@ -542,13 +542,13 @@
           ],
           "pointGLB": [
             1.0001182556152344,
-            -0.16961547292132115,
-            -0.20773555246043365
+            -0.17164930244295162,
+            -0.20641176487000423
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.044906198978424045,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.03838545083999634,
+          "inwardHitMaterial": "Loki plated hull",
           "recessed": true
         },
         {
@@ -558,13 +558,13 @@
           ],
           "pointGLB": [
             1.0001182556152344,
-            -0.1812066102898378,
-            -0.23643115191346759
+            -0.18408288471400747,
+            -0.23642908781766891
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.044906198978424045,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.03838545083999634,
+          "inwardHitMaterial": "Loki plated hull",
           "recessed": true
         },
         {
@@ -574,13 +574,13 @@
           ],
           "pointGLB": [
             1.0001182556152344,
-            -0.16961547096450266,
-            -0.26512675057607527
+            -0.17164930244295162,
+            -0.2664464107653336
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.044906198978424045,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.03838545083999634,
+          "inwardHitMaterial": "Loki plated hull",
           "recessed": true
         },
         {
@@ -590,13 +590,13 @@
           ],
           "pointGLB": [
             1.0001182556152344,
-            -0.14163198715874087,
-            -0.27701285593211644
+            -0.14163197949528694,
+            -0.27887999303638944
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.019459370310125648,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.03838545083999634,
+          "inwardHitMaterial": "Loki plated hull",
           "recessed": true
         },
         {
@@ -606,13 +606,13 @@
           ],
           "pointGLB": [
             1.0001182556152344,
-            -0.11364850416351988,
-            -0.2651267486678176
+            -0.11161465654762227,
+            -0.2664464107653336
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.044906198978424045,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.03838545083999634,
+          "inwardHitMaterial": "Loki plated hull",
           "recessed": true
         },
         {
@@ -622,13 +622,13 @@
           ],
           "pointGLB": [
             1.0001182556152344,
-            -0.1020573667950032,
-            -0.23643114921478364
+            -0.09918107427656643,
+            -0.23642908781766891
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.044906198978424045,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.03838545083999634,
+          "inwardHitMaterial": "Loki plated hull",
           "recessed": true
         },
         {
@@ -638,13 +638,13 @@
           ],
           "pointGLB": [
             1.0001182556152344,
-            -0.11364850612033835,
-            -0.20773555055217593
+            -0.11161465654762226,
+            -0.20641176487000426
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.044906198978424045,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.03838545083999634,
+          "inwardHitMaterial": "Loki plated hull",
           "recessed": true
         }
       ],
@@ -652,11 +652,11 @@
       "recessVisible": true
     },
     {
-      "name": "16 aft nozzle hardware (1, 0.032)",
+      "name": "Loki port upper",
       "center": [
         1.0001182556152344,
-        0.032037199275302033,
-        0.23642494955233165
+        0.032037198543548584,
+        0.23642908781766891
       ],
       "outward": [
         1,
@@ -665,19 +665,19 @@
       ],
       "axisU": [
         0,
-        4.7947709359562346e-8,
-        0.9999999999999988
+        0,
+        1
       ],
       "axisV": [
         0,
-        -0.9999999999999989,
-        4.794770935956235e-8
+        -1,
+        0
       ],
-      "radiusU": 0.06243337371519611,
-      "radiusV": 0.0608840321869404,
-      "minDepth": 0.013471859693527221,
-      "maxDepth": 0.046906198978424074,
-      "blindFloorDepth": 0.04490619897842407,
+      "radiusU": 0.0653090849518776,
+      "radiusV": 0.0653090849518776,
+      "minDepth": 0.03838545083999634,
+      "maxDepth": 0.03838545083999634,
+      "blindFloorDepth": 0.03838545083999634,
       "apertureSides": 14,
       "samplingBasis": {
         "outward": [
@@ -687,13 +687,13 @@
         ],
         "axisU": [
           0,
-          4.794770935956236e-8,
-          0.999999999999999
+          0,
+          1
         ],
         "axisV": [
           0,
-          -0.9999999999999989,
-          4.794770935956235e-8
+          -1,
+          0
         ]
       },
       "samples": [
@@ -704,13 +704,13 @@
           ],
           "pointGLB": [
             1.0001182556152344,
-            0.032037199275302033,
-            0.23642494955233165
+            0.032037198543548584,
+            0.23642908781766891
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.0419124364852905,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.03838545083999634,
+          "inwardHitMaterial": "Loki plated hull",
           "recessed": true
         },
         {
@@ -720,13 +720,13 @@
           ],
           "pointGLB": [
             1.0001182556152344,
-            0.032037200323040076,
-            0.25827663035265025
+            0.032037198543548584,
+            0.2592872675508261
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.0419124364852905,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.03838545083999634,
+          "inwardHitMaterial": "Loki plated hull",
           "recessed": true
         },
         {
@@ -736,13 +736,13 @@
           ],
           "pointGLB": [
             1.0001182556152344,
-            0.01696917080728677,
-            0.2518764219490383
+            0.015874024648652254,
+            0.25259226171256527
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.0419124364852905,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.03838545083999634,
+          "inwardHitMaterial": "Loki plated hull",
           "recessed": true
         },
         {
@@ -752,13 +752,13 @@
           ],
           "pointGLB": [
             1.0001182556152344,
-            0.01072778800987292,
-            0.2364249505740691
+            0.009179018810391428,
+            0.23642908781766891
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.0419124364852905,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.03838545083999634,
+          "inwardHitMaterial": "Loki plated hull",
           "recessed": true
         },
         {
@@ -768,13 +768,13 @@
           ],
           "pointGLB": [
             1.0001182556152344,
-            0.016969169325561428,
-            0.22097347860057998
+            0.01587402464865225,
+            0.2202659139227726
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.0419124364852905,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.03838545083999634,
+          "inwardHitMaterial": "Loki plated hull",
           "recessed": true
         },
         {
@@ -784,13 +784,13 @@
           ],
           "pointGLB": [
             1.0001182556152344,
-            0.03203719822756399,
-            0.21457326875201305
+            0.032037198543548584,
+            0.21357090808451176
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.0419124364852905,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.03838545083999634,
+          "inwardHitMaterial": "Loki plated hull",
           "recessed": true
         },
         {
@@ -800,13 +800,13 @@
           ],
           "pointGLB": [
             1.0001182556152344,
-            0.047105227743317296,
-            0.22097347715562496
+            0.04820037243844491,
+            0.2202659139227726
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.0419124364852905,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.03838545083999634,
+          "inwardHitMaterial": "Loki plated hull",
           "recessed": true
         },
         {
@@ -816,13 +816,13 @@
           ],
           "pointGLB": [
             1.0001182556152344,
-            0.05334661054073114,
-            0.2364249485305942
+            0.054895378276705736,
+            0.23642908781766891
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.0419124364852905,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.03838545083999634,
+          "inwardHitMaterial": "Loki plated hull",
           "recessed": true
         },
         {
@@ -832,13 +832,13 @@
           ],
           "pointGLB": [
             1.0001182556152344,
-            0.04710522922504264,
-            0.2518764205040834
+            0.048200372438444924,
+            0.25259226171256527
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.0419124364852905,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.03838545083999634,
+          "inwardHitMaterial": "Loki plated hull",
           "recessed": true
         },
         {
@@ -848,13 +848,13 @@
           ],
           "pointGLB": [
             1.0001182556152344,
-            0.03203720122110125,
-            0.2770066424672091
+            0.032037198543548584,
+            0.27887999303638933
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.019459367845930466,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.03838545083999634,
+          "inwardHitMaterial": "Loki plated hull",
           "recessed": true
         },
         {
@@ -864,13 +864,13 @@
           ],
           "pointGLB": [
             1.0001182556152344,
-            0.004053717834702257,
-            0.2651205411462154
+            0.0020198755958839645,
+            0.26644641076533354
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.044906198978424045,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.03838545083999634,
+          "inwardHitMaterial": "Loki plated hull",
           "recessed": true
         },
         {
@@ -880,13 +880,13 @@
           ],
           "pointGLB": [
             1.0001182556152344,
-            -0.007537421646209186,
-            0.23642495144984407
+            -0.01041370667517185,
+            0.23642908781766891
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.044906198978424045,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.03838545083999634,
+          "inwardHitMaterial": "Loki plated hull",
           "recessed": true
         },
         {
@@ -896,13 +896,13 @@
           ],
           "pointGLB": [
             1.0001182556152344,
-            0.004053715082926613,
-            0.20772936064193565
+            0.002019875595883961,
+            0.2064117648700043
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.044906198978424045,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.03838545083999634,
+          "inwardHitMaterial": "Loki plated hull",
           "recessed": true
         },
         {
@@ -912,13 +912,13 @@
           ],
           "pointGLB": [
             1.0001182556152344,
-            0.03203719732950281,
-            0.19584325663745422
+            0.03203719854354858,
+            0.19397818259894847
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.019459371736756128,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.03838545083999634,
+          "inwardHitMaterial": "Loki plated hull",
           "recessed": true
         },
         {
@@ -928,13 +928,13 @@
           ],
           "pointGLB": [
             1.0001182556152344,
-            0.06002068071590181,
-            0.20772935795844782
+            0.0620545214912132,
+            0.2064117648700043
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.044906198978424045,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.03838545083999634,
+          "inwardHitMaterial": "Loki plated hull",
           "recessed": true
         },
         {
@@ -944,13 +944,13 @@
           ],
           "pointGLB": [
             1.0001182556152344,
-            0.07161182019681325,
-            0.23642494765481922
+            0.07448810376226903,
+            0.23642908781766891
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.044906198978424045,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.03838545083999634,
+          "inwardHitMaterial": "Loki plated hull",
           "recessed": true
         },
         {
@@ -960,13 +960,13 @@
           ],
           "pointGLB": [
             1.0001182556152344,
-            0.06002068346767746,
-            0.26512053846272765
+            0.06205452149121321,
+            0.26644641076533354
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.044906198978424045,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.03838545083999634,
+          "inwardHitMaterial": "Loki plated hull",
           "recessed": true
         }
       ],
@@ -974,11 +974,11 @@
       "recessVisible": true
     },
     {
-      "name": "16 aft nozzle hardware (1, -0.142)",
+      "name": "Loki port lower",
       "center": [
         1.0001182556152344,
-        -0.1416319885424205,
-        0.23642494955233165
+        -0.14163197949528694,
+        0.23642908781766891
       ],
       "outward": [
         1,
@@ -987,19 +987,19 @@
       ],
       "axisU": [
         0,
-        -3.4096149045857114e-8,
-        0.9999999999999994
+        0,
+        1
       ],
       "axisV": [
         0,
-        -0.9999999999999994,
-        -3.4096149045857114e-8
+        -1,
+        0
       ],
-      "radiusU": 0.06243337371519623,
-      "radiusV": 0.060884033457565045,
-      "minDepth": 0.013471859693527221,
-      "maxDepth": 0.046906198978424074,
-      "blindFloorDepth": 0.04490619897842407,
+      "radiusU": 0.0653090849518777,
+      "radiusV": 0.0653090849518777,
+      "minDepth": 0.03838545083999634,
+      "maxDepth": 0.03838545083999634,
+      "blindFloorDepth": 0.03838545083999634,
       "apertureSides": 14,
       "samplingBasis": {
         "outward": [
@@ -1009,13 +1009,13 @@
         ],
         "axisU": [
           0,
-          -3.4096149045857114e-8,
-          0.9999999999999994
+          0,
+          1
         ],
         "axisV": [
           0,
-          -0.9999999999999994,
-          -3.4096149045857114e-8
+          -1,
+          0
         ]
       },
       "samples": [
@@ -1026,13 +1026,13 @@
           ],
           "pointGLB": [
             1.0001182556152344,
-            -0.1416319885424205,
-            0.23642494955233165
+            -0.14163197949528694,
+            0.23642908781766891
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.0419124364852905,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.03838545083999634,
+          "inwardHitMaterial": "Loki plated hull",
           "recessed": true
         },
         {
@@ -1042,13 +1042,13 @@
           ],
           "pointGLB": [
             1.0001182556152344,
-            -0.14163198928747867,
-            0.2582766303526503
+            -0.14163197949528694,
+            0.2592872675508261
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.0419124364852905,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.03838545083999634,
+          "inwardHitMaterial": "Loki plated hull",
           "recessed": true
         },
         {
@@ -1058,13 +1058,13 @@
           ],
           "pointGLB": [
             1.0001182556152344,
-            -0.1567000185925977,
-            0.2518764207127991
+            -0.1577951533901833,
+            0.25259226171256527
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.0419124364852905,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.03838545083999634,
+          "inwardHitMaterial": "Loki plated hull",
           "recessed": true
         },
         {
@@ -1074,13 +1074,13 @@
           ],
           "pointGLB": [
             1.0001182556152344,
-            -0.16294140025256826,
-            0.23642494882576276
+            -0.16449015922844412,
+            0.23642908781766891
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.0419124364852905,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.03838545083999634,
+          "inwardHitMaterial": "Loki plated hull",
           "recessed": true
         },
         {
@@ -1090,13 +1090,13 @@
           ],
           "pointGLB": [
             1.0001182556152344,
-            -0.15670001753892632,
-            0.22097347736434064
+            -0.1577951533901833,
+            0.22026591392277256
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.0419124364852905,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.03838545083999634,
+          "inwardHitMaterial": "Loki plated hull",
           "recessed": true
         },
         {
@@ -1106,13 +1106,13 @@
           ],
           "pointGLB": [
             1.0001182556152344,
-            -0.14163198779736236,
-            0.214573268752013
+            -0.14163197949528694,
+            0.21357090808451173
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.0419124364852905,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.03838545083999634,
+          "inwardHitMaterial": "Loki plated hull",
           "recessed": true
         },
         {
@@ -1122,13 +1122,13 @@
           ],
           "pointGLB": [
             1.0001182556152344,
-            -0.12656395849224333,
-            0.2209734783918642
+            -0.1254688056003906,
+            0.22026591392277256
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.0419124364852905,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.03838545083999634,
+          "inwardHitMaterial": "Loki plated hull",
           "recessed": true
         },
         {
@@ -1138,13 +1138,13 @@
           ],
           "pointGLB": [
             1.0001182556152344,
-            -0.12032257683227277,
-            0.23642495027890054
+            -0.11877379976212975,
+            0.23642908781766891
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.0419124364852905,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.03838545083999634,
+          "inwardHitMaterial": "Loki plated hull",
           "recessed": true
         },
         {
@@ -1154,13 +1154,13 @@
           ],
           "pointGLB": [
             1.0001182556152344,
-            -0.1265639595459147,
-            0.2518764217403226
+            -0.1254688056003906,
+            0.25259226171256527
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.0419124364852905,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.03838545083999634,
+          "inwardHitMaterial": "Loki plated hull",
           "recessed": true
         },
         {
@@ -1170,13 +1170,13 @@
           ],
           "pointGLB": [
             1.0001182556152344,
-            -0.14163198992609996,
-            0.2770066424672092
+            -0.14163197949528694,
+            0.27887999303638944
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.01945936754331187,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.03838545083999634,
+          "inwardHitMaterial": "Loki plated hull",
           "recessed": true
         },
         {
@@ -1186,13 +1186,13 @@
           ],
           "pointGLB": [
             1.0001182556152344,
-            -0.169615472921321,
-            0.2651205388503426
+            -0.17164930244295162,
+            0.2664464107653336
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.044906198978424045,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.03838545083999634,
+          "inwardHitMaterial": "Loki plated hull",
           "recessed": true
         },
         {
@@ -1202,13 +1202,13 @@
           ],
           "pointGLB": [
             1.0001182556152344,
-            -0.18120661028983776,
-            0.23642494820298945
+            -0.18408288471400747,
+            0.23642908781766891
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.044906198978424045,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.03838545083999634,
+          "inwardHitMaterial": "Loki plated hull",
           "recessed": true
         },
         {
@@ -1218,13 +1218,13 @@
           ],
           "pointGLB": [
             1.0001182556152344,
-            -0.16961547096450275,
-            0.20772935834606265
+            -0.17164930244295162,
+            0.20641176487000423
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.044906198978424045,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.03838545083999634,
+          "inwardHitMaterial": "Loki plated hull",
           "recessed": true
         },
         {
@@ -1234,13 +1234,13 @@
           ],
           "pointGLB": [
             1.0001182556152344,
-            -0.14163198715874106,
-            0.1958432566374541
+            -0.14163197949528694,
+            0.1939781825989484
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.019459370310125425,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.03838545083999634,
+          "inwardHitMaterial": "Loki plated hull",
           "recessed": true
         },
         {
@@ -1250,13 +1250,13 @@
           ],
           "pointGLB": [
             1.0001182556152344,
-            -0.11364850416352001,
-            0.2077293602543207
+            -0.11161465654762227,
+            0.20641176487000423
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.044906198978424045,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.03838545083999634,
+          "inwardHitMaterial": "Loki plated hull",
           "recessed": true
         },
         {
@@ -1266,13 +1266,13 @@
           ],
           "pointGLB": [
             1.0001182556152344,
-            -0.10205736679500325,
-            0.23642495090167384
+            -0.09918107427656643,
+            0.23642908781766891
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.044906198978424045,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.03838545083999634,
+          "inwardHitMaterial": "Loki plated hull",
           "recessed": true
         },
         {
@@ -1282,13 +1282,13 @@
           ],
           "pointGLB": [
             1.0001182556152344,
-            -0.11364850612033828,
-            0.2651205407586006
+            -0.11161465654762226,
+            0.2664464107653336
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.044906198978424045,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.03838545083999634,
+          "inwardHitMaterial": "Loki plated hull",
           "recessed": true
         }
       ],

@@ -17,7 +17,7 @@ import {missionGoals,missionMarkers,missionObjects,missionPickup,missionShip,mis
 import {FLAGSHIP_POSITION,storySite,setFlagshipEntry,StoryRuntimeMethods} from './storyRuntime.js';
 import {COPY,SCRIP,KEY,storyCargo,storyDestination,CLERK,WRECKS,HOME,MEETING,RELAY,READ_SECONDS,TAG_READ} from './storyCampaign.js';
 import {groupSize, groupCount} from './warrantPlan.js';
-import {formation, tickRaidReserve, cancelReserve, checkPortRaid, checkpointBattle, interruptedBattle, leaveBattle, resolveBattleSlot, startBattle, suspendBattle, tickBattle} from './careerWaves.js';
+import {contractPilot, formation, tickRaidReserve, cancelReserve, checkPortRaid, checkpointBattle, interruptedBattle, leaveBattle, resolveBattleSlot, startBattle, suspendBattle, tickBattle} from './careerWaves.js';
 import { VoiceChannel } from './voiceChannel.js';
 import { voiceFor, voicedIndex } from './shipVoices.js';
 import { FieldCollision, segmentSphereHit } from './fieldCollision.js';
@@ -1491,14 +1491,18 @@ export class GameSession extends FieldCollision {
     prepareWarrantFlight() {
         if (this.arena || !this.renderer?.prepareWarrantModels || !this.renderer.renderer) return;
         const variants = new Set();
+        const pilots = [];
         let graveyard = false;
         for (const job of this.save.activeMissions) {
             if (!job.plan) continue;
-            for (const slot of job.plan.slots) variants.add(slot.hullId);
+            for (const [i,slot] of job.plan.slots.entries()) {
+                variants.add(slot.hullId);
+                pilots.push(contractPilot(job,i));
+            }
             if (job.targetZone === 'mourning-line') graveyard = true;
         }
         if (!variants.size) return;
-        return Promise.all([prepareFlightColliders(variants), this.renderer.prepareWarrantModels(variants,graveyard)])
+        return Promise.all([prepareFlightColliders(variants), this.renderer.prepareWarrantModels(variants,graveyard,pilots)])
             .catch(error => console.warn('Warrant preparation interrupted.',error));
     }
     async waitForWarrantFlight(ready) {
@@ -1531,10 +1535,14 @@ export class GameSession extends FieldCollision {
             if(pilot.ship)forecast.push(playerShipVariant(shipModel(pilot.ship)));
         }
         this.renderer.preloadGlbShips?.(forecast,{encounter:true,departure:true});
+        for(const actor of departures)this.renderer.requestFighterPaint?.(npcFlightVariant(actor),actor);
         const warrants = this.prepareWarrantFlight?.();
         const matchActors = this.arena?.multiplayer?.warmupActors?.();
         if (matchActors) {
-            for (const actor of matchActors) this.renderer.ensureGlbShipModel(actor.variant);
+            for (const actor of matchActors) {
+                this.renderer.ensureGlbShipModel(actor.variant);
+                this.renderer.requestFighterPaint?.(actor.variant,actor);
+            }
             await prepareFlightColliders(matchActors.map(actor => actor.variant));
         } else {
             await prepareFlightColliders([...forecast,playerShipVariant(this.save.player.shipId), preferredNpcHull('pirates','pirate'), ...this.ships.map(npcFlightVariant)]);
@@ -5773,12 +5781,11 @@ export class GameSession extends FieldCollision {
                         .addScaledVector(up, Math.sin(angle)*launcher.spreadRad).normalize();
                 }
                 const slot = this.projStore.alloc();
-                const lane = volley > 1 ? Math.cos((micro+.5)*2*Math.PI/volley)*.65 : 0;
-                const vertical = volley > 1 ? Math.sin((micro+.5)*2*Math.PI/volley)*.4 : 0;
-                const up = this.tmpP3.copy(UP).applyQuaternion(orientation);
-                const muzzleX = anchorX + direction.x * .45 + right.x * lane + up.x * vertical;
-                const muzzleY = anchorY + direction.y * .45 + right.y * lane + up.y * vertical;
-                const muzzleZ = anchorZ + direction.z * .45 + right.z * lane + up.z * vertical;
+                // Swarm rounds fan out from the same tube. Translating their
+                // origins sideways put the upper pair inside the wing roots.
+                const muzzleX = anchorX + direction.x * .45;
+                const muzzleY = anchorY + direction.y * .45;
+                const muzzleZ = anchorZ + direction.z * .45;
                 this.projStore.setPos(slot, muzzleX, muzzleY, muzzleZ);
                 this.projStore.snapshot(slot);
                 const missileVelocity = this.tmpP4.copy(direction).multiplyScalar(launcher.speed).add(this.tmpP3.set(velocity[0], velocity[1], velocity[2]));
@@ -15864,6 +15871,7 @@ export class GameSession extends FieldCollision {
         if (this.renderer.preloadGlbShips) {
             const arrivals = this.departureTrafficHulls(LOCATIONS[locationId]);
             this.renderer.preloadGlbShips(arrivals.map(npcFlightVariant),{encounter:true,departure:true});
+            for(const actor of arrivals)this.renderer.requestFighterPaint?.(npcFlightVariant(actor),actor);
             this.renderer.preloadDockedAtlases?.(()=>this.ui?.dockChangedAt);
         }
         if(this.ui.afterDockArrival)this.ui.afterDockArrival(()=>{if(this.save.player.dockedAt===locationId)this.showTutorialDockBriefing();});

@@ -1,0 +1,1301 @@
+{
+  "id": "blade",
+  "glbPath": "assets/models/ships/blade.glb",
+  "glbSha256": "1ffc0ccae937c17cd53016177de261fe14f5a063699afdccae5441e88157a4f5",
+  "descriptorSha256": "90b57cb01eae6a9392e64ade0d5ad94a4715378ea3e83ff8a6fa5fc2702b6cea",
+  "coordinateFrame": "Unscaled GLB space",
+  "epsilon": 0.000001,
+  "method": "Rays through the aft lip at the centre and eight angles on 35% and 65% of its measured inner radius.",
+  "mouths": [
+    {
+      "name": "victoria 1",
+      "center": [
+        0.34142856299877167,
+        0.09371428797021508,
+        -0.5882856845855713
+      ],
+      "outward": [
+        0,
+        0,
+        -1
+      ],
+      "axisU": [
+        1,
+        0,
+        0
+      ],
+      "axisV": [
+        0,
+        -1,
+        0
+      ],
+      "radiusU": 0.07074285167258766,
+      "radiusV": 0.07074285167258766,
+      "minDepth": 0.03788566589355469,
+      "maxDepth": 0.03788566589355469,
+      "blindFloorDepth": 0.03788566589355469,
+      "apertureSides": 14,
+      "samplingBasis": {
+        "outward": [
+          0,
+          0,
+          -1
+        ],
+        "axisU": [
+          1,
+          0,
+          0
+        ],
+        "axisV": [
+          0,
+          -1,
+          0
+        ]
+      },
+      "samples": [
+        {
+          "apertureFraction": [
+            0,
+            0
+          ],
+          "pointGLB": [
+            0.34142856299877167,
+            0.09371428797021508,
+            -0.5882856845855713
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.03788566589355469,
+          "inwardHitMaterial": "Victoria plated hull",
+          "recessed": true
+        },
+        {
+          "apertureFraction": [
+            0.35,
+            0
+          ],
+          "pointGLB": [
+            0.36618856108417736,
+            0.09371428797021508,
+            -0.5882856845855713
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.03788566589355469,
+          "inwardHitMaterial": "Victoria plated hull",
+          "recessed": true
+        },
+        {
+          "apertureFraction": [
+            0.24748737341529164,
+            0.2474873734152916
+          ],
+          "pointGLB": [
+            0.35893652554712796,
+            0.07620632542185879,
+            -0.5882856845855713
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.03788566589355469,
+          "inwardHitMaterial": "Victoria plated hull",
+          "recessed": true
+        },
+        {
+          "apertureFraction": [
+            2.143131898507868e-17,
+            0.35
+          ],
+          "pointGLB": [
+            0.34142856299877167,
+            0.0689542898848094,
+            -0.5882856845855713
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.03788566589355469,
+          "inwardHitMaterial": "Victoria plated hull",
+          "recessed": true
+        },
+        {
+          "apertureFraction": [
+            -0.2474873734152916,
+            0.24748737341529164
+          ],
+          "pointGLB": [
+            0.3239206004504154,
+            0.07620632542185879,
+            -0.5882856845855713
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.03788566589355469,
+          "inwardHitMaterial": "Victoria plated hull",
+          "recessed": true
+        },
+        {
+          "apertureFraction": [
+            -0.35,
+            4.286263797015736e-17
+          ],
+          "pointGLB": [
+            0.316668564913366,
+            0.09371428797021508,
+            -0.5882856845855713
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.03788566589355469,
+          "inwardHitMaterial": "Victoria plated hull",
+          "recessed": true
+        },
+        {
+          "apertureFraction": [
+            -0.24748737341529167,
+            -0.2474873734152916
+          ],
+          "pointGLB": [
+            0.3239206004504154,
+            0.11122225051857138,
+            -0.5882856845855713
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.03788566589355469,
+          "inwardHitMaterial": "Victoria plated hull",
+          "recessed": true
+        },
+        {
+          "apertureFraction": [
+            -6.429395695523604e-17,
+            -0.35
+          ],
+          "pointGLB": [
+            0.34142856299877167,
+            0.11847428605562077,
+            -0.5882856845855713
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.03788566589355469,
+          "inwardHitMaterial": "Victoria plated hull",
+          "recessed": true
+        },
+        {
+          "apertureFraction": [
+            0.24748737341529156,
+            -0.24748737341529167
+          ],
+          "pointGLB": [
+            0.35893652554712796,
+            0.11122225051857138,
+            -0.5882856845855713
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.03788566589355469,
+          "inwardHitMaterial": "Victoria plated hull",
+          "recessed": true
+        },
+        {
+          "apertureFraction": [
+            0.65,
+            0
+          ],
+          "pointGLB": [
+            0.3874114165859536,
+            0.09371428797021508,
+            -0.5882856845855713
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.03788566589355469,
+          "inwardHitMaterial": "Victoria plated hull",
+          "recessed": true
+        },
+        {
+          "apertureFraction": [
+            0.45961940777125593,
+            0.4596194077712559
+          ],
+          "pointGLB": [
+            0.3739433505885762,
+            0.06119950038041054,
+            -0.5882856845855713
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.03788566589355469,
+          "inwardHitMaterial": "Victoria plated hull",
+          "recessed": true
+        },
+        {
+          "apertureFraction": [
+            3.9801020972288984e-17,
+            0.65
+          ],
+          "pointGLB": [
+            0.34142856299877167,
+            0.0477314343830331,
+            -0.5882856845855713
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.03788566589355469,
+          "inwardHitMaterial": "Victoria plated hull",
+          "recessed": true
+        },
+        {
+          "apertureFraction": [
+            -0.4596194077712559,
+            0.45961940777125593
+          ],
+          "pointGLB": [
+            0.30891377540896714,
+            0.06119950038041054,
+            -0.5882856845855713
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.03788566589355469,
+          "inwardHitMaterial": "Victoria plated hull",
+          "recessed": true
+        },
+        {
+          "apertureFraction": [
+            -0.65,
+            7.960204194457797e-17
+          ],
+          "pointGLB": [
+            0.2954457094115897,
+            0.09371428797021508,
+            -0.5882856845855713
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.03788566589355469,
+          "inwardHitMaterial": "Victoria plated hull",
+          "recessed": true
+        },
+        {
+          "apertureFraction": [
+            -0.459619407771256,
+            -0.4596194077712559
+          ],
+          "pointGLB": [
+            0.30891377540896714,
+            0.1262290755600196,
+            -0.5882856845855713
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.03788566589355469,
+          "inwardHitMaterial": "Victoria plated hull",
+          "recessed": true
+        },
+        {
+          "apertureFraction": [
+            -1.1940306291686693e-16,
+            -0.65
+          ],
+          "pointGLB": [
+            0.34142856299877167,
+            0.13969714155739707,
+            -0.5882856845855713
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.03788566589355469,
+          "inwardHitMaterial": "Victoria plated hull",
+          "recessed": true
+        },
+        {
+          "apertureFraction": [
+            0.4596194077712558,
+            -0.459619407771256
+          ],
+          "pointGLB": [
+            0.3739433505885762,
+            0.12622907556001964,
+            -0.5882856845855713
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.03788566589355469,
+          "inwardHitMaterial": "Victoria plated hull",
+          "recessed": true
+        }
+      ],
+      "outwardClear": true,
+      "recessVisible": true
+    },
+    {
+      "name": "victoria 2",
+      "center": [
+        0.5147143006324768,
+        0.016571426764130592,
+        -0.6465714573860168
+      ],
+      "outward": [
+        0,
+        0,
+        -1
+      ],
+      "axisU": [
+        1,
+        0,
+        0
+      ],
+      "axisV": [
+        0,
+        -1,
+        0
+      ],
+      "radiusU": 0.05611425638198855,
+      "radiusV": 0.05611425638198855,
+      "minDepth": 0.03788572549819946,
+      "maxDepth": 0.03788572549819946,
+      "blindFloorDepth": 0.03788572549819946,
+      "apertureSides": 14,
+      "samplingBasis": {
+        "outward": [
+          0,
+          0,
+          -1
+        ],
+        "axisU": [
+          1,
+          0,
+          0
+        ],
+        "axisV": [
+          0,
+          -1,
+          0
+        ]
+      },
+      "samples": [
+        {
+          "apertureFraction": [
+            0,
+            0
+          ],
+          "pointGLB": [
+            0.5147143006324768,
+            0.016571426764130592,
+            -0.6465714573860168
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.03788572549819946,
+          "inwardHitMaterial": "Victoria plated hull",
+          "recessed": true
+        },
+        {
+          "apertureFraction": [
+            0.35,
+            0
+          ],
+          "pointGLB": [
+            0.5343542903661728,
+            0.016571426764130592,
+            -0.6465714573860168
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.03788572549819946,
+          "inwardHitMaterial": "Victoria plated hull",
+          "recessed": true
+        },
+        {
+          "apertureFraction": [
+            0.24748737341529164,
+            0.2474873734152916
+          ],
+          "pointGLB": [
+            0.5286018705556074,
+            0.0026838568409999815,
+            -0.6465714573860168
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.03788572549819946,
+          "inwardHitMaterial": "Victoria plated hull",
+          "recessed": true
+        },
+        {
+          "apertureFraction": [
+            2.143131898507868e-17,
+            0.35
+          ],
+          "pointGLB": [
+            0.5147143006324768,
+            -0.0030685629695654006,
+            -0.6465714573860168
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.03788572549819946,
+          "inwardHitMaterial": "Victoria plated hull",
+          "recessed": true
+        },
+        {
+          "apertureFraction": [
+            -0.2474873734152916,
+            0.24748737341529164
+          ],
+          "pointGLB": [
+            0.5008267307093462,
+            0.00268385684099998,
+            -0.6465714573860168
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.03788572549819946,
+          "inwardHitMaterial": "Victoria plated hull",
+          "recessed": true
+        },
+        {
+          "apertureFraction": [
+            -0.35,
+            4.286263797015736e-17
+          ],
+          "pointGLB": [
+            0.4950743108987808,
+            0.01657142676413059,
+            -0.6465714573860168
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.03788572549819946,
+          "inwardHitMaterial": "Victoria plated hull",
+          "recessed": true
+        },
+        {
+          "apertureFraction": [
+            -0.24748737341529167,
+            -0.2474873734152916
+          ],
+          "pointGLB": [
+            0.5008267307093462,
+            0.0304589966872612,
+            -0.6465714573860168
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.03788572549819946,
+          "inwardHitMaterial": "Victoria plated hull",
+          "recessed": true
+        },
+        {
+          "apertureFraction": [
+            -6.429395695523604e-17,
+            -0.35
+          ],
+          "pointGLB": [
+            0.5147143006324768,
+            0.03621141649782658,
+            -0.6465714573860168
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.03788572549819946,
+          "inwardHitMaterial": "Victoria plated hull",
+          "recessed": true
+        },
+        {
+          "apertureFraction": [
+            0.24748737341529156,
+            -0.24748737341529167
+          ],
+          "pointGLB": [
+            0.5286018705556074,
+            0.03045899668726121,
+            -0.6465714573860168
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.03788572549819946,
+          "inwardHitMaterial": "Victoria plated hull",
+          "recessed": true
+        },
+        {
+          "apertureFraction": [
+            0.65,
+            0
+          ],
+          "pointGLB": [
+            0.5511885672807694,
+            0.016571426764130592,
+            -0.6465714573860168
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.03788572549819946,
+          "inwardHitMaterial": "Victoria plated hull",
+          "recessed": true
+        },
+        {
+          "apertureFraction": [
+            0.45961940777125593,
+            0.4596194077712559
+          ],
+          "pointGLB": [
+            0.5405055019182908,
+            -0.009219774521683401,
+            -0.6465714573860168
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.03788572549819946,
+          "inwardHitMaterial": "Victoria plated hull",
+          "recessed": true
+        },
+        {
+          "apertureFraction": [
+            3.9801020972288984e-17,
+            0.65
+          ],
+          "pointGLB": [
+            0.5147143006324768,
+            -0.01990283988416197,
+            -0.6465714573860168
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.03788572549819946,
+          "inwardHitMaterial": "Victoria plated hull",
+          "recessed": true
+        },
+        {
+          "apertureFraction": [
+            -0.4596194077712559,
+            0.45961940777125593
+          ],
+          "pointGLB": [
+            0.48892309934666284,
+            -0.009219774521683405,
+            -0.6465714573860168
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.03788572549819946,
+          "inwardHitMaterial": "Victoria plated hull",
+          "recessed": true
+        },
+        {
+          "apertureFraction": [
+            -0.65,
+            7.960204194457797e-17
+          ],
+          "pointGLB": [
+            0.47824003398418424,
+            0.01657142676413059,
+            -0.6465714573860168
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.03788572549819946,
+          "inwardHitMaterial": "Victoria plated hull",
+          "recessed": true
+        },
+        {
+          "apertureFraction": [
+            -0.459619407771256,
+            -0.4596194077712559
+          ],
+          "pointGLB": [
+            0.4889230993466628,
+            0.04236262804994459,
+            -0.6465714573860168
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.03788572549819946,
+          "inwardHitMaterial": "Victoria plated hull",
+          "recessed": true
+        },
+        {
+          "apertureFraction": [
+            -1.1940306291686693e-16,
+            -0.65
+          ],
+          "pointGLB": [
+            0.5147143006324768,
+            0.053045693412423156,
+            -0.6465714573860168
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.03788572549819946,
+          "inwardHitMaterial": "Victoria plated hull",
+          "recessed": true
+        },
+        {
+          "apertureFraction": [
+            0.4596194077712558,
+            -0.459619407771256
+          ],
+          "pointGLB": [
+            0.5405055019182908,
+            0.04236262804994459,
+            -0.6465714573860168
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.03788572549819946,
+          "inwardHitMaterial": "Victoria plated hull",
+          "recessed": true
+        }
+      ],
+      "outwardClear": true,
+      "recessVisible": true
+    },
+    {
+      "name": "victoria 3",
+      "center": [
+        -0.34142856299877167,
+        0.09371428797021508,
+        -0.5882856845855713
+      ],
+      "outward": [
+        0,
+        0,
+        -1
+      ],
+      "axisU": [
+        1,
+        0,
+        0
+      ],
+      "axisV": [
+        0,
+        -1,
+        0
+      ],
+      "radiusU": 0.07074285167258766,
+      "radiusV": 0.07074285167258766,
+      "minDepth": 0.03788566589355469,
+      "maxDepth": 0.03788566589355469,
+      "blindFloorDepth": 0.03788566589355469,
+      "apertureSides": 14,
+      "samplingBasis": {
+        "outward": [
+          0,
+          0,
+          -1
+        ],
+        "axisU": [
+          1,
+          0,
+          0
+        ],
+        "axisV": [
+          0,
+          -1,
+          0
+        ]
+      },
+      "samples": [
+        {
+          "apertureFraction": [
+            0,
+            0
+          ],
+          "pointGLB": [
+            -0.34142856299877167,
+            0.09371428797021508,
+            -0.5882856845855713
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.03788566589355469,
+          "inwardHitMaterial": "Victoria plated hull",
+          "recessed": true
+        },
+        {
+          "apertureFraction": [
+            0.35,
+            0
+          ],
+          "pointGLB": [
+            -0.316668564913366,
+            0.09371428797021508,
+            -0.5882856845855713
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.03788566589355469,
+          "inwardHitMaterial": "Victoria plated hull",
+          "recessed": true
+        },
+        {
+          "apertureFraction": [
+            0.24748737341529164,
+            0.2474873734152916
+          ],
+          "pointGLB": [
+            -0.3239206004504154,
+            0.07620632542185879,
+            -0.5882856845855713
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.03788566589355469,
+          "inwardHitMaterial": "Victoria plated hull",
+          "recessed": true
+        },
+        {
+          "apertureFraction": [
+            2.143131898507868e-17,
+            0.35
+          ],
+          "pointGLB": [
+            -0.34142856299877167,
+            0.0689542898848094,
+            -0.5882856845855713
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.03788566589355469,
+          "inwardHitMaterial": "Victoria plated hull",
+          "recessed": true
+        },
+        {
+          "apertureFraction": [
+            -0.2474873734152916,
+            0.24748737341529164
+          ],
+          "pointGLB": [
+            -0.35893652554712796,
+            0.07620632542185879,
+            -0.5882856845855713
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.03788566589355469,
+          "inwardHitMaterial": "Victoria plated hull",
+          "recessed": true
+        },
+        {
+          "apertureFraction": [
+            -0.35,
+            4.286263797015736e-17
+          ],
+          "pointGLB": [
+            -0.36618856108417736,
+            0.09371428797021508,
+            -0.5882856845855713
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.03788566589355469,
+          "inwardHitMaterial": "Victoria plated hull",
+          "recessed": true
+        },
+        {
+          "apertureFraction": [
+            -0.24748737341529167,
+            -0.2474873734152916
+          ],
+          "pointGLB": [
+            -0.35893652554712796,
+            0.11122225051857138,
+            -0.5882856845855713
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.03788566589355469,
+          "inwardHitMaterial": "Victoria plated hull",
+          "recessed": true
+        },
+        {
+          "apertureFraction": [
+            -6.429395695523604e-17,
+            -0.35
+          ],
+          "pointGLB": [
+            -0.34142856299877167,
+            0.11847428605562077,
+            -0.5882856845855713
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.03788566589355469,
+          "inwardHitMaterial": "Victoria plated hull",
+          "recessed": true
+        },
+        {
+          "apertureFraction": [
+            0.24748737341529156,
+            -0.24748737341529167
+          ],
+          "pointGLB": [
+            -0.3239206004504154,
+            0.11122225051857138,
+            -0.5882856845855713
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.03788566589355469,
+          "inwardHitMaterial": "Victoria plated hull",
+          "recessed": true
+        },
+        {
+          "apertureFraction": [
+            0.65,
+            0
+          ],
+          "pointGLB": [
+            -0.2954457094115897,
+            0.09371428797021508,
+            -0.5882856845855713
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.03788566589355469,
+          "inwardHitMaterial": "Victoria plated hull",
+          "recessed": true
+        },
+        {
+          "apertureFraction": [
+            0.45961940777125593,
+            0.4596194077712559
+          ],
+          "pointGLB": [
+            -0.30891377540896714,
+            0.06119950038041054,
+            -0.5882856845855713
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.03788566589355469,
+          "inwardHitMaterial": "Victoria plated hull",
+          "recessed": true
+        },
+        {
+          "apertureFraction": [
+            3.9801020972288984e-17,
+            0.65
+          ],
+          "pointGLB": [
+            -0.34142856299877167,
+            0.0477314343830331,
+            -0.5882856845855713
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.03788566589355469,
+          "inwardHitMaterial": "Victoria plated hull",
+          "recessed": true
+        },
+        {
+          "apertureFraction": [
+            -0.4596194077712559,
+            0.45961940777125593
+          ],
+          "pointGLB": [
+            -0.3739433505885762,
+            0.06119950038041054,
+            -0.5882856845855713
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.03788566589355469,
+          "inwardHitMaterial": "Victoria plated hull",
+          "recessed": true
+        },
+        {
+          "apertureFraction": [
+            -0.65,
+            7.960204194457797e-17
+          ],
+          "pointGLB": [
+            -0.3874114165859536,
+            0.09371428797021508,
+            -0.5882856845855713
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.03788566589355469,
+          "inwardHitMaterial": "Victoria plated hull",
+          "recessed": true
+        },
+        {
+          "apertureFraction": [
+            -0.459619407771256,
+            -0.4596194077712559
+          ],
+          "pointGLB": [
+            -0.3739433505885762,
+            0.1262290755600196,
+            -0.5882856845855713
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.03788566589355469,
+          "inwardHitMaterial": "Victoria plated hull",
+          "recessed": true
+        },
+        {
+          "apertureFraction": [
+            -1.1940306291686693e-16,
+            -0.65
+          ],
+          "pointGLB": [
+            -0.34142856299877167,
+            0.13969714155739707,
+            -0.5882856845855713
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.03788566589355469,
+          "inwardHitMaterial": "Victoria plated hull",
+          "recessed": true
+        },
+        {
+          "apertureFraction": [
+            0.4596194077712558,
+            -0.459619407771256
+          ],
+          "pointGLB": [
+            -0.30891377540896714,
+            0.12622907556001964,
+            -0.5882856845855713
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.03788566589355469,
+          "inwardHitMaterial": "Victoria plated hull",
+          "recessed": true
+        }
+      ],
+      "outwardClear": true,
+      "recessVisible": true
+    },
+    {
+      "name": "victoria 4",
+      "center": [
+        -0.5147143006324768,
+        0.016571426764130592,
+        -0.6465714573860168
+      ],
+      "outward": [
+        0,
+        0,
+        -1
+      ],
+      "axisU": [
+        1,
+        0,
+        0
+      ],
+      "axisV": [
+        0,
+        -1,
+        0
+      ],
+      "radiusU": 0.05611425638198855,
+      "radiusV": 0.05611425638198855,
+      "minDepth": 0.03788572549819946,
+      "maxDepth": 0.03788572549819946,
+      "blindFloorDepth": 0.03788572549819946,
+      "apertureSides": 14,
+      "samplingBasis": {
+        "outward": [
+          0,
+          0,
+          -1
+        ],
+        "axisU": [
+          1,
+          0,
+          0
+        ],
+        "axisV": [
+          0,
+          -1,
+          0
+        ]
+      },
+      "samples": [
+        {
+          "apertureFraction": [
+            0,
+            0
+          ],
+          "pointGLB": [
+            -0.5147143006324768,
+            0.016571426764130592,
+            -0.6465714573860168
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.03788572549819946,
+          "inwardHitMaterial": "Victoria plated hull",
+          "recessed": true
+        },
+        {
+          "apertureFraction": [
+            0.35,
+            0
+          ],
+          "pointGLB": [
+            -0.4950743108987808,
+            0.016571426764130592,
+            -0.6465714573860168
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.03788572549819946,
+          "inwardHitMaterial": "Victoria plated hull",
+          "recessed": true
+        },
+        {
+          "apertureFraction": [
+            0.24748737341529164,
+            0.2474873734152916
+          ],
+          "pointGLB": [
+            -0.5008267307093462,
+            0.0026838568409999815,
+            -0.6465714573860168
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.03788572549819946,
+          "inwardHitMaterial": "Victoria plated hull",
+          "recessed": true
+        },
+        {
+          "apertureFraction": [
+            2.143131898507868e-17,
+            0.35
+          ],
+          "pointGLB": [
+            -0.5147143006324768,
+            -0.0030685629695654006,
+            -0.6465714573860168
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.03788572549819946,
+          "inwardHitMaterial": "Victoria plated hull",
+          "recessed": true
+        },
+        {
+          "apertureFraction": [
+            -0.2474873734152916,
+            0.24748737341529164
+          ],
+          "pointGLB": [
+            -0.5286018705556074,
+            0.00268385684099998,
+            -0.6465714573860168
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.03788572549819946,
+          "inwardHitMaterial": "Victoria plated hull",
+          "recessed": true
+        },
+        {
+          "apertureFraction": [
+            -0.35,
+            4.286263797015736e-17
+          ],
+          "pointGLB": [
+            -0.5343542903661728,
+            0.01657142676413059,
+            -0.6465714573860168
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.03788572549819946,
+          "inwardHitMaterial": "Victoria plated hull",
+          "recessed": true
+        },
+        {
+          "apertureFraction": [
+            -0.24748737341529167,
+            -0.2474873734152916
+          ],
+          "pointGLB": [
+            -0.5286018705556074,
+            0.0304589966872612,
+            -0.6465714573860168
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.03788572549819946,
+          "inwardHitMaterial": "Victoria plated hull",
+          "recessed": true
+        },
+        {
+          "apertureFraction": [
+            -6.429395695523604e-17,
+            -0.35
+          ],
+          "pointGLB": [
+            -0.5147143006324768,
+            0.03621141649782658,
+            -0.6465714573860168
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.03788572549819946,
+          "inwardHitMaterial": "Victoria plated hull",
+          "recessed": true
+        },
+        {
+          "apertureFraction": [
+            0.24748737341529156,
+            -0.24748737341529167
+          ],
+          "pointGLB": [
+            -0.5008267307093462,
+            0.03045899668726121,
+            -0.6465714573860168
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.03788572549819946,
+          "inwardHitMaterial": "Victoria plated hull",
+          "recessed": true
+        },
+        {
+          "apertureFraction": [
+            0.65,
+            0
+          ],
+          "pointGLB": [
+            -0.47824003398418424,
+            0.016571426764130592,
+            -0.6465714573860168
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.03788572549819946,
+          "inwardHitMaterial": "Victoria plated hull",
+          "recessed": true
+        },
+        {
+          "apertureFraction": [
+            0.45961940777125593,
+            0.4596194077712559
+          ],
+          "pointGLB": [
+            -0.4889230993466628,
+            -0.009219774521683401,
+            -0.6465714573860168
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.03788572549819946,
+          "inwardHitMaterial": "Victoria plated hull",
+          "recessed": true
+        },
+        {
+          "apertureFraction": [
+            3.9801020972288984e-17,
+            0.65
+          ],
+          "pointGLB": [
+            -0.5147143006324768,
+            -0.01990283988416197,
+            -0.6465714573860168
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.03788572549819946,
+          "inwardHitMaterial": "Victoria plated hull",
+          "recessed": true
+        },
+        {
+          "apertureFraction": [
+            -0.4596194077712559,
+            0.45961940777125593
+          ],
+          "pointGLB": [
+            -0.5405055019182908,
+            -0.009219774521683405,
+            -0.6465714573860168
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.03788572549819946,
+          "inwardHitMaterial": "Victoria plated hull",
+          "recessed": true
+        },
+        {
+          "apertureFraction": [
+            -0.65,
+            7.960204194457797e-17
+          ],
+          "pointGLB": [
+            -0.5511885672807694,
+            0.01657142676413059,
+            -0.6465714573860168
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.03788572549819946,
+          "inwardHitMaterial": "Victoria plated hull",
+          "recessed": true
+        },
+        {
+          "apertureFraction": [
+            -0.459619407771256,
+            -0.4596194077712559
+          ],
+          "pointGLB": [
+            -0.5405055019182908,
+            0.04236262804994459,
+            -0.6465714573860168
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.03788572549819946,
+          "inwardHitMaterial": "Victoria plated hull",
+          "recessed": true
+        },
+        {
+          "apertureFraction": [
+            -1.1940306291686693e-16,
+            -0.65
+          ],
+          "pointGLB": [
+            -0.5147143006324768,
+            0.053045693412423156,
+            -0.6465714573860168
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.03788572549819946,
+          "inwardHitMaterial": "Victoria plated hull",
+          "recessed": true
+        },
+        {
+          "apertureFraction": [
+            0.4596194077712558,
+            -0.459619407771256
+          ],
+          "pointGLB": [
+            -0.48892309934666284,
+            0.04236262804994459,
+            -0.6465714573860168
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.03788572549819946,
+          "inwardHitMaterial": "Victoria plated hull",
+          "recessed": true
+        }
+      ],
+      "outwardClear": true,
+      "recessVisible": true
+    }
+  ],
+  "allOutwardClear": true,
+  "allRecessesVisible": true
+}

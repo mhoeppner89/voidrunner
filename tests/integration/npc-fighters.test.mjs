@@ -69,3 +69,44 @@ test('both pirate paints follow the ship id and independent pilots use their own
         }
     }
 });
+
+test('flight fetches just the selected raider paint, sharing hull and dorsal work across arrivals',async t=>{
+    const {SpaceRenderer}=await import('../../src/game/render.js');
+    const {readFile}=await import('node:fs/promises');
+    const r=Object.assign(Object.create(SpaceRenderer.prototype),{
+        glbShipLoading:new Map(),glbShipModels:new Map(),shipMeshes:new Map(),
+    });
+    const requests=[];
+    const bitmap=globalThis.createImageBitmap;
+    globalThis.createImageBitmap=async()=>({width:1,height:1});
+    t.after(()=>{if(bitmap)globalThis.createImageBitmap=bitmap;else delete globalThis.createImageBitmap;});
+    t.mock.method(globalThis,'fetch',async url=>{
+        const file=String(url).slice(String(url).indexOf('assets/models/'));
+        requests.push(file);
+        return new Response(await readFile(file));
+    });
+    r.ensureGlbShipModel('reaver');
+    const base=await r.glbShipLoading.get('reaver');
+    assert.ok(base);
+    assert.deepEqual(requests,['assets/models/ships/reaver.glb','assets/models/turrets/reaver-dorsal.glb']);
+    assert.equal(r.requestFighterPaint('reaver',{livery:'original'}),undefined);
+    const pilot={livery:'night-raider',faction:'pirates'};
+    const job=r.requestFighterPaint('reaver',pilot);
+    assert.ok(job);
+    assert.equal(r.requestFighterPaint('reaver',pilot),job);
+    await job;
+    assert.equal(r.requestFighterPaint('reaver',pilot),undefined);
+    const maps=['reaver','reaver-dorsal'].flatMap(id=>Object.values(fighterPaintMaps(id,'night-raider')));
+    assert.deepEqual(requests.slice(2).sort(),maps.sort());
+    const painted=r.glbShipPaintModels.get('reaver:night-raider');
+    assert.ok(painted);
+    const gun=painted.getObjectByName('mount_dorsal').children.at(-1);
+    const gunMap=gun.getObjectByProperty('isMesh',true).material.map.name;
+    assert.equal(gunMap,fighterPaintMaps('reaver-dorsal','night-raider').map);
+    const colourMaps=root=>new Set(root.getObjectsByProperty('isMesh',true).map(m=>m.material.map.name));
+    assert.deepEqual(colourMaps(painted),new Set([gunMap,fighterPaintMaps('reaver','night-raider').map]));
+    for(const name of colourMaps(base))assert.ok(!maps.includes(name));
+    await r.requestFighterPaint('reaver',{id:'hired',faction:'independents'});
+    assert.equal(requests.length,2+maps.length+2);
+    assert.ok(r.glbShipPaintModels.has('reaver:independent-mercenary'));
+});

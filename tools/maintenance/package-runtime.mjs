@@ -162,6 +162,7 @@ async function packageRuntime(output) {
         await cp(join(upstream,'LICENSE'), join(kit,'LICENSE'));
         await cp('tools/assets/licenses/basis-universal.txt', join(kit,'libs/basis/LICENSE'));
     }
+    execFileSync('python3',['tools/assets/compact-fleet-maps.py',join(output,'assets/models')],{stdio:'inherit'});
     execFileSync('python3',['tools/assets/pack-berth-mips.py',join(output,'assets/models')],{stdio:'inherit'});
     const geometryReport = await packModelDelivery(output, {quantize:process.env.VR_QUANTIZE_GEOMETRY === '1'});
     await linkSharedTextures(output);

@@ -3,6 +3,11 @@
   "status": "installed and verified locally",
   "outputDirectory": "/Users/mhoeppner/Desktop/Voidrunner/docs/ship-revisions/20261002/concord-carrier",
   "previewUrl": "http://127.0.0.1:4173/docs/ship-revisions/20261002/concord-carrier/preview.html",
+  "shippingFinish": {
+    "script": "tools/assets/finish-fleet.py",
+    "sha256": "3406c51cd9dcaecc2ceddf7dee5d0b9bbc5dbe51dd5a21c2a27f61d2550e70b0",
+    "bytes": 3280536
+  },
   "files": {
     "hull-only.glb": {
       "path": "/Users/mhoeppner/Desktop/Voidrunner/docs/ship-revisions/20261002/concord-carrier/hull-only.glb",

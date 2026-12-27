@@ -107,7 +107,7 @@ export function applyCustomShipPaint(root,hull,value,{loadMasks=true}={}){
      float detail=clamp(sourceLum/max(coat.r*coat.r,.0004),.03,1.35);
      // Keep a painted-over insignia at the surrounding plate's brightness.
      // Dividing out the old pigment alone leaves its outline in mipmaps.
-     detail=mix(detail,.46,coat.b);
+     detail=mix(detail,1.,coat.b);
      diffuseColor.rgb=mix(diffuseColor.rgb,pigment*detail,coat.g)*paintTint;
     `);
    };

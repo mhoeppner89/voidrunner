@@ -7,6 +7,7 @@ import {closestHullPoint} from '../../src/game/weaponFlight.js';
 import {weaponDamage} from '../../src/game/weaponDamage.js';
 import {loadoutFor} from '../../src/game/outfitting.js';
 import {ORDNANCE_MODEL_DATA} from '../../src/game/ordnanceModelData.js';
+import {SHIP_MOUNT_ANCHORS} from '../../src/game/shipMounts.js';
 import {createOrdnanceModel} from '../../src/game/ordnanceModels.js';
 import {SpaceRenderer} from '../../src/game/render.js';
 import {LaserFx} from '../../src/game/laserFx.js';
@@ -47,6 +48,16 @@ test('anti-shield racks fire their typed volleys and persist separate one-canist
   const enemy=s.spawnShip('pirate',[0,0,-100]);s.getTargetRef=()=>({kind:'ship',id:enemy.id});
   p.currentTargetId=enemy.id;s.updatePlayerRackLocks(3);
   s.fireMissile();assert.equal(s.projectiles.length,LAUNCHERS[id].volley);
+  const tube=new THREE.Vector3(...SHIP_MOUNT_ANCHORS.lancer.launchers[0])
+   .applyQuaternion(new THREE.Quaternion(...p.rotation)).add(new THREE.Vector3(...p.position));
+  const directions=new Set();
+  for(const missile of s.projectiles){
+   const direction=s.projStore.getVel(missile.slot,new THREE.Vector3()).sub(new THREE.Vector3(...p.velocity)).normalize();
+   const origin=s.projStore.getPos(missile.slot,new THREE.Vector3()).addScaledVector(direction,-.45);
+   assert.ok(origin.distanceTo(tube)<1e-5,'each missile emerges from the installed tube');
+   directions.add(direction.toArray().join(','));
+  }
+  assert.equal(directions.size,LAUNCHERS[id].volley,'each swarm missile has a distinct heading');
   assert.equal(launcherMagazineEntries(p)[0].rounds,before-1);
   assert.ok(s.projectiles.every(m=>m.launcherId===id&&m.damage===LAUNCHERS[id].damage));
  }

@@ -335,6 +335,13 @@ export function restoreShip(ship,state) {
     if (ship.surrendered) { ship.hostile = false; ship.targetId = undefined; }
 }
 
+// A contract pilot keeps this identity across the launch forecast and
+// subsequent waves. Paint selection uses the same ID as the live ship.
+export function contractPilot(job,i) {
+    return {id:'contract-'+job.id+'-'+i,variant:job.plan.slots[i].hullId,
+        faction:'pirates',livery:job.kind==='story'?'original':undefined};
+}
+
 function stage(s,job,slots,positions,restoring = false) {
     const group = [], b = job.battle;
     for (const [j,i] of slots.entries()) {
@@ -348,7 +355,7 @@ function stage(s,job,slots,positions,restoring = false) {
                 {...options,faction:'pirates',hullId:spec.hullId});
         Object.assign(ship,{encounterId:job.id, encounterSlot:i, scout:spec.scout,
             warrantMark:i === 0 && !job.factionPatrol && job.kind !== 'nest',
-            id:'contract-'+job.id+'-'+i, playerIdentified:true, mugCapable:false, dark:false, cargo:{}});
+            id:contractPilot(job,i).id, playerIdentified:true, mugCapable:false, dark:false, cargo:{}});
         if(story){
             ship.noSurrender=ship.unmarked=ship.dark=true;
             ship.name=ship.recognitionName=t('Unmarked raider')+' '+(i+1);
@@ -400,7 +407,10 @@ function stage(s,job,slots,positions,restoring = false) {
         if(job.kind==='story' && b.index===3)s.disableStoryWing();
     }
     const next = job.plan.groups[b.index];
-    if (next) s.renderer.preloadGlbShips?.(next.map(i => job.plan.slots[i].hullId),{encounter:true});
+    if (next) {
+        s.renderer.preloadGlbShips?.(next.map(i => job.plan.slots[i].hullId),{encounter:true});
+        for(const i of next)s.renderer.requestFighterPaint?.(job.plan.slots[i].hullId,contractPilot(job,i));
+    }
     s.waveBlocked = s.waveRetry = undefined;
     if (s.waveOwner && !restoring) checkpointBattle(s);
 }

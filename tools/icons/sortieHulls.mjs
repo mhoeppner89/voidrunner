@@ -17,7 +17,9 @@ try {
  await page.goto((process.env.VR_BASE_URL??'http://127.0.0.1:4180')+'/game.html?startup-probe=1&debug-shaders');
  const ids=await page.evaluate(async paint=>{
   const {SHIPS}=await import('./src/game/data.js');
-  return Object.keys(SHIPS).filter(id=>!paint || !SHIPS[id].npcOnly);
+  const {piratePortrait}=await import('./src/game/paintDesign.js');
+  return Object.keys(SHIPS).filter(id=>!paint || !SHIPS[id].npcOnly)
+   .flatMap(id=>!paint&&piratePortrait(id)!==id?[id,piratePortrait(id)]:[id]);
  },paint);
  for(const id of process.argv.length>2 ? process.argv.slice(2) : ids){
   const portrait=await page.evaluate(async ([id,paint])=>{
@@ -25,11 +27,17 @@ try {
    const stage=document.createElement('div');
    stage.style.cssText='position:fixed;inset:0 auto auto 0;width:1050px;height:720px';
    document.body.append(stage);
-   const preview=new ShipPreview(stage,SHIPS[id].variant,{hangar:true,paintPreview:paint});
+   const pirate=!paint&&id.endsWith('-pirates');
+   const variant=SHIPS[pirate?id.slice(0,-8):id].variant;
+   const preview=new ShipPreview(stage,variant,{hangar:true,paintPreview:paint});
    const start=performance.now();
    while(!preview.model){
     if(performance.now()-start>12000)throw Error('Missing model '+id);
     await new Promise(resolve=>setTimeout(resolve,30));
+   }
+   if(pirate){
+    const {applyFleetPaint}=await import('./src/game/fleetPaint.js');
+    applyFleetPaint(preview.model,variant,{id:'pirate',faction:'pirates',livery:'original'});
    }
    preview.pivot.rotation.set(-.19,-.25,-.13);
    preview.frameInspection();

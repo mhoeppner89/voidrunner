@@ -27,9 +27,9 @@ export const SHIP_PAINT_MASKS = {
   "lancer": {
     "patterns": "lancer-patterns-v3.png",
     "tileSize": 192,
-    "aspect": 1.0351603297129215,
+    "aspect": 1.034397199181031,
     "surfaces": {
-      "Lancer coherent Concord paint and exposed steel PBR": "lancer-surface-0.png"
+      "Artemis plated hull": "lancer-surface-0.png"
     }
   },
   "vanguard": {
@@ -63,9 +63,9 @@ export const SHIP_PAINT_MASKS = {
   "blade": {
     "patterns": "blade-patterns-v3.png",
     "tileSize": 192,
-    "aspect": 0.993632835487818,
+    "aspect": 0.9715821075452455,
     "surfaces": {
-      "Blade \u00b7 fitted Concord naval armor": "blade-surface-0.png"
+      "Victoria plated hull": "blade-surface-0.png"
     }
   },
   "mule": {
@@ -79,51 +79,49 @@ export const SHIP_PAINT_MASKS = {
   "speedster": {
     "patterns": "speedster-patterns-v3.png",
     "tileSize": 192,
-    "aspect": 0.3768942500238392,
+    "aspect": 0.729140169768465,
     "surfaces": {
-      "Alliance \u00b7 steel charcoal ochre PBR": "speedster-surface-0.png"
+      "Loki plated hull": "speedster-surface-0.png"
     }
   },
   "astra": {
     "patterns": "astra-patterns-v3.png",
     "tileSize": 192,
-    "aspect": 0.6676486730575563,
+    "aspect": 0.6779067233925439,
     "surfaces": {
-      "astra \u00b7 512 hull plating": "astra-surface-0.png",
-      "astra \u00b7 512 engines plating": "astra-surface-1.png"
+      "Odin plated hull": "astra-surface-0.png"
     }
   },
   "torsas": {
     "patterns": "torsas-patterns-v3.png",
     "tileSize": 192,
-    "aspect": 0.3620755817550627,
+    "aspect": 0.7433022350324227,
     "surfaces": {
-      "Alliance \u00b7 steel charcoal ochre PBR": "torsas-surface-0.png"
+      "Freya plated hull": "torsas-surface-0.png"
     }
   },
   "andromeda": {
     "patterns": "andromeda-patterns-v3.png",
     "tileSize": 192,
-    "aspect": 0.9035555989474835,
+    "aspect": 0.9439021711892233,
     "surfaces": {
-      "andromeda \u00b7 512 hull plating": "andromeda-surface-0.png",
-      "andromeda \u00b7 512 engines plating": "andromeda-surface-1.png"
+      "Thor plated hull": "andromeda-surface-0.png"
     }
   },
   "legionary": {
     "patterns": "legionary-patterns-v3.png",
     "tileSize": 192,
-    "aspect": 0.8089470635699196,
+    "aspect": 0.8118122983925943,
     "surfaces": {
-      "Alliance \u00b7 steel charcoal ochre PBR": "legionary-surface-0.png"
+      "Tyr plated hull": "legionary-surface-0.png"
     }
   },
   "scrapper": {
     "patterns": "scrapper-patterns-v3.png",
     "tileSize": 192,
-    "aspect": 1.1674365370554713,
+    "aspect": 1.077533997680621,
     "surfaces": {
-      "Scrapper \u00b7 Chipped brick red / charcoal armor.011": "scrapper-surface-0.png"
+      "Balor plated hull": "scrapper-surface-0.png"
     }
   },
   "iris": {

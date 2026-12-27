@@ -202,7 +202,8 @@ test('Apple station loader binds the resident ORM channels and skips detail-only
     globalThis.createImageBitmap = async () => ({ width: 2, height: 2, id: ++decodes });
     t.after(() => { globalThis.createImageBitmap = previous; });
     const { readFile } = await import('node:fs/promises');
-    for (const [hull, expected, keepsAO] of [['torsas', 1, false], ['lancer', 2, true]]) {
+    // The refitted ships carry colour and emission. Jackal retains a packed ORM map.
+    for (const [hull, expected, keepsAO] of [['torsas', 2, false], ['lancer', 2, false], ['jackal', 3, true]]) {
         const file = await readFile(new URL(`../../assets/models/ships/${hull}.glb`, import.meta.url));
         decodes = 0;
         const scene = await buildGlbScene(file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength),
@@ -214,8 +215,9 @@ test('Apple station loader binds the resident ORM channels and skips detail-only
         assert.equal([...materials].some(material => material.aoMap?.image), keepsAO);
         for (const material of materials) {
             assert.equal(material.normalMap, null);
-            assert.equal(material.roughnessMap, material.aoMap);
-            assert.equal(material.metalnessMap, material.aoMap);
+            // Separate glTF samplers may reference the same decoded image.
+            assert.equal(material.roughnessMap?.source, material.aoMap?.source);
+            assert.equal(material.metalnessMap, material.roughnessMap);
         }
     }
 });

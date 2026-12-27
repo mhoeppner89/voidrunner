@@ -3335,3 +3335,10 @@ Eight-pilot multiplayer (0.8.2ve)
 - Ship purchases prepare the new cockpit while docked. The first draw places instruments on the new glass immediately. Angled monitor faces now pivot about the same centre as their physical housings.
 - Updated the browser checks for the default cockpit, projection of the three glass panels, normal offline startup and a ship purchase. Tests dedicated to the painted artwork select it explicitly.
 - Verified by the production build and 155 focused automated tests. Browser checks covered the 16 hulls on desktop Chrome, emulated Android Chrome and emulated iPhone WebKit, all 25 Arena launches on desktop, a local desktop-hosted match with an emulated iPhone guest, and offline restart and reconnect in Hestia and Balor.
+
+### 2026-12-27 · 0.8.2vg · Fleet overhaul
+- Rebuilt Balor, Loki, Victoria, Freya, Odin, Thor, Tyr and Artemis. The hull generators and rebuild steps live in tools/assets/interceptors/. The new hardpoints, paint patterns, previews, colliders and schematics follow the hulls.
+- Swarm missiles fan out after leaving the launcher. Bellona and Tethra use hull-specific texture coordinates for their turrets.
+- The canopy shader places pilots behind the glass on ten more hulls and clears them after ejection. The civilian paint schemes, Juno's launch bays and Tacita's keel can be reproduced with tools/assets/finish-fleet.py.
+- The last visual pass reduced the combined transfer size of 57 base models from 18.92 to 18.46 MB, counting shared files once. The industrial paint sheet shared by three ships grew by about 60 kB. The 16 ships in this pass kept their draw and triangle counts in emulated mobile Chrome and WebKit. Tacita uses one more 256 × 256 texture.
+- 136 targeted tests passed. The local review covered all angles for the 16 ships in Chrome and WebKit.

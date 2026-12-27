@@ -9,6 +9,40 @@ const unpaintedTurrets=new WeakMap();
 // One mesh per pivot after a stock gun takes the hull atlas.
 const paintedTurrets=new WeakMap();
 const atlasGeometries=new Map();
+// These two hulls unwrap each plate separately. Map the stock gun's paint,
+// barrel, trim, base, signal and ivory tiles to unbroken areas on that skin.
+// Pixel rectangles start at the upper left of the GLB texture.
+const panelLayouts = new Map([
+    ['Vanguard concept navy ivory charcoal orange PBR', {size:1024,
+        1:[278,671,113,102], 3:[92,365,26,26], 4:[41,806,24,24],
+        5:[358,32,17,17], 6:[240,329,7,7], 7:[184,449,140,21]}],
+    ['reaver | flight armour', {size:1536,
+        1:[695,13,74,97], 3:[35,80,54,118], 4:[806,22,57,79],
+        5:[433,98,26,26], 6:[1151,45,24,24], 7:[47,1263,17,17]}],
+]);
+const gunSkins = new WeakMap();
+const stockLayout = new WeakMap();
+function panelGeometry(geometry, layout) {
+    const base = stockLayout.get(geometry) ?? geometry;
+    if (!layout) return base;
+    let skins = gunSkins.get(base);
+    if (!skins) gunSkins.set(base, skins = new Map());
+    if (skins.has(layout)) return skins.get(layout);
+    const skin = new THREE.BufferGeometry().setIndex(base.index);
+    skin.userData.shared = true;
+    for (const [name, attr] of Object.entries(base.attributes)) skin.setAttribute(name, attr);
+    const uv = base.attributes.uv.clone(), seat = base === supportGeometry;
+    for (let i=0; i<uv.count; i++) {
+        const u = uv.getX(i), v = uv.getY(i);
+        const row = seat ? 5 : Math.floor(8*(1-v));
+        const [x,y,w,h] = layout[row];
+        uv.setXY(i, (x+w*(seat ? u : 8*u%1))/layout.size, (y+h*(seat ? v : 8*v%1))/layout.size);
+    }
+    skin.setAttribute('uv', uv);
+    stockLayout.set(skin, base);
+    skins.set(layout, skin);
+    return skin;
+}
 // Each face uses a 56px panel inside the hull's existing 64px atlas tiles.
 function armorUV(part,kind,index,geometry){
     const p=geometry.attributes.position,uv=new Float32Array(p.count*2),min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];
@@ -37,7 +71,15 @@ export function paintFrigateTurret(root,hullMaterial,tint=hullMaterial?.color){
     let finishes=frigateMaterials.get(hullMaterial.map);
     if(!finishes)frigateMaterials.set(hullMaterial.map,finishes=[]);
     let material=finishes.find(finish=>finish.color.equals(tint));
-    if(!material){material=hullMaterial.clone();material.color.copy(tint);material.name='Concord turret armor · shared hull atlas';material.userData.shared=true;material.userData.borrowedTextures=true;stabilizeMaterialNormals(material);finishes.push(material);}
+    if(!material){
+        material=hullMaterial.clone();
+        // The hull bakes contact shadows into vertex colors. Turret meshes
+        // reuse the atlas but have no color attribute to multiply it by.
+        material.vertexColors=false;
+        material.color.copy(tint);material.name='Concord turret armor · shared hull atlas';
+        material.userData.shared=true;material.userData.borrowedTextures=true;
+        stabilizeMaterialNormals(material);finishes.push(material);
+    }
     root.traverse(o=>{if(!o.isMesh)return;if(o.userData.damageMaterial){o.userData.damageMaterial.dispose();delete o.userData.damageMaterial;}o.material=material;o.userData.healthyMaterial=material;});
     // With one hull atlas, pigment boundaries need no separate draws. The
     // connector remains independent because it has a different seat transform.
@@ -56,7 +98,15 @@ export function paintFrigateTurret(root,hullMaterial,tint=hullMaterial?.color){
             support: root.children.find(child => child.userData.turretSeatConnector)});
     }
     const painted = paintedTurrets.get(root);
-    if (painted) painted.finish = material;
+    if (painted) {
+        painted.finish = material;
+        const layout = panelLayouts.get(hullMaterial.name);
+        if (layout !== painted.layout) {
+            painted.layout = layout;
+            for (const mesh of painted.meshes) mesh.geometry = panelGeometry(mesh.geometry, layout);
+            if (painted.support) painted.support.geometry = panelGeometry(supportGeometry, layout);
+        }
+    }
     root.userData.armorAtlas=hullMaterial.map;root.userData.armorTint=material.color;delete root.userData.healthFraction;
 }
 function joinGeometries(parts) {

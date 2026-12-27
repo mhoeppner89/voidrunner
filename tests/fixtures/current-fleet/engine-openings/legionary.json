@@ -1,18 +1,18 @@
 {
   "id": "legionary",
   "glbPath": "assets/models/ships/legionary.glb",
-  "glbSha256": "769ee8c0f07798c5e8af6ab9e89820bff7ddcbe1974eff36a82a7a2e7238ac9d",
-  "descriptorSha256": "c3cec766fd12104e5df09dd3d068bac2a939ea40a61687948eb7b604aaa06aeb",
+  "glbSha256": "63ae6b5ef780d6d340e48767f3632692182e2c5e205d7492fbe73c68eede5845",
+  "descriptorSha256": "f9c99b391ee6e454f9bd8bde1480f5c7fdfb74f0ee3bcc6cc141c8ab715f7c1a",
   "coordinateFrame": "Unscaled GLB space",
-  "epsilon": 0.000002644791225544474,
-  "method": "Double-sided first-hit rays at center and eight angles on 35% and 65% aperture radii. The measured aperture plane is the aft lip, not the glow socket. Whole-base fit is also visually reviewed.",
+  "epsilon": 0.000001,
+  "method": "Rays through the aft lip at the centre and eight angles on 35% and 65% of its measured inner radius.",
   "mouths": [
     {
-      "name": "17 aft exhaust collar -1",
+      "name": "tyr 1",
       "center": [
-        -0.22998502744095667,
-        0.09499940675284181,
-        -0.9932760000228882
+        0.23000000417232513,
+        0.09499999834224582,
+        -0.9942741990089417
       ],
       "outward": [
         0,
@@ -20,20 +20,20 @@
         -1
       ],
       "axisU": [
-        0.9999999999999991,
-        -4.336518205064638e-8,
+        1,
+        0,
         0
       ],
       "axisV": [
-        -4.336518205064638e-8,
-        -0.9999999999999991,
+        0,
+        -1,
         0
       ],
-      "radiusU": 0.09204117847340457,
-      "radiusV": 0.08096016041564692,
-      "minDepth": 0.01347445249557495,
-      "maxDepth": 0.046914841651916506,
-      "blindFloorDepth": 0.044914841651916504,
+      "radiusU": 0.07948386267394605,
+      "radiusV": 0.07948386267394605,
+      "minDepth": 0.040258049964904785,
+      "maxDepth": 0.040258049964904785,
+      "blindFloorDepth": 0.040258049964904785,
       "apertureSides": 14,
       "samplingBasis": {
         "outward": [
@@ -42,13 +42,13 @@
           -1
         ],
         "axisU": [
-          0.9999999999999991,
-          -4.336518205064638e-8,
+          1,
+          0,
           0
         ],
         "axisV": [
-          -4.336518205064638e-8,
-          -0.9999999999999991,
+          0,
+          -1,
           0
         ]
       },
@@ -59,14 +59,14 @@
             0
           ],
           "pointGLB": [
-            -0.22998502744095667,
-            0.09499940675284181,
-            -0.9932760000228882
+            0.23000000417232513,
+            0.09499999834224582,
+            -0.9942741990089417
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.04291868209838871,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.040258049964904785,
+          "inwardHitMaterial": "Tyr plated hull",
           "recessed": true
         },
         {
@@ -75,14 +75,14 @@
             0
           ],
           "pointGLB": [
-            -0.1977706149752651,
-            0.09499940535585795,
-            -0.9932760000228882
+            0.2578193561082063,
+            0.09499999834224582,
+            -0.9942741990089417
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.04291868209838871,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.040258049964904785,
+          "inwardHitMaterial": "Tyr plated hull",
           "recessed": true
         },
         {
@@ -91,14 +91,14 @@
             0.2474873734152916
           ],
           "pointGLB": [
-            -0.20720599880341728,
-            0.07496278831247595,
-            -0.9932760000228882
+            0.24967125657440178,
+            0.07532874594016917,
+            -0.9942741990089417
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.04291868209838871,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.040258049964904785,
+          "inwardHitMaterial": "Tyr plated hull",
           "recessed": true
         },
         {
@@ -107,14 +107,14 @@
             0.35
           ],
           "pointGLB": [
-            -0.2299850286697549,
-            0.06666335060736542,
-            -0.9932760000228882
+            0.23000000417232513,
+            0.0671806464063647,
+            -0.9942741990089417
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.04291868209838871,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.040258049964904785,
+          "inwardHitMaterial": "Tyr plated hull",
           "recessed": true
         },
         {
@@ -123,14 +123,14 @@
             0.24748737341529164
           ],
           "pointGLB": [
-            -0.2527640578162792,
-            0.07496279028810947,
-            -0.9932760000228882
+            0.21032875177024848,
+            0.07532874594016917,
+            -0.9942741990089417
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.04291868209838871,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.040258049964904785,
+          "inwardHitMaterial": "Tyr plated hull",
           "recessed": true
         },
         {
@@ -139,14 +139,14 @@
             4.286263797015736e-17
           ],
           "pointGLB": [
-            -0.26219943990664824,
-            0.09499940814982567,
-            -0.9932760000228882
+            0.20218065223644402,
+            0.09499999834224582,
+            -0.9942741990089417
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.04291868209838871,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.040258049964904785,
+          "inwardHitMaterial": "Tyr plated hull",
           "recessed": true
         },
         {
@@ -155,14 +155,14 @@
             -0.2474873734152916
           ],
           "pointGLB": [
-            -0.25276405607849606,
-            0.11503602519320767,
-            -0.9932760000228882
+            0.21032875177024848,
+            0.11467125074432247,
+            -0.9942741990089417
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.04291868209838871,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.040258049964904785,
+          "inwardHitMaterial": "Tyr plated hull",
           "recessed": true
         },
         {
@@ -171,14 +171,14 @@
             -0.35
           ],
           "pointGLB": [
-            -0.22998502621215844,
-            0.1233354628983182,
-            -0.9932760000228882
+            0.23000000417232513,
+            0.12281935027812693,
+            -0.9942741990089417
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.04291868209838871,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.040258049964904785,
+          "inwardHitMaterial": "Tyr plated hull",
           "recessed": true
         },
         {
@@ -187,14 +187,14 @@
             -0.24748737341529167
           ],
           "pointGLB": [
-            -0.20720599706563414,
-            0.11503602321757417,
-            -0.9932760000228882
+            0.24967125657440178,
+            0.11467125074432247,
+            -0.9942741990089417
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.04291868209838871,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.040258049964904785,
+          "inwardHitMaterial": "Tyr plated hull",
           "recessed": true
         },
         {
@@ -203,14 +203,14 @@
             0
           ],
           "pointGLB": [
-            -0.17015826143324375,
-            0.09499940415844321,
-            -0.9932760000228882
+            0.2816645149103901,
+            0.09499999834224582,
+            -0.9942741990089417
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.01696783476441836,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.040258049964904785,
+          "inwardHitMaterial": "Tyr plated hull",
           "recessed": true
         },
         {
@@ -219,14 +219,14 @@
             0.4596194077712559
           ],
           "pointGLB": [
-            -0.1876811171140978,
-            0.05778854393501949,
-            -0.9932760000228882
+            0.26653233006189603,
+            0.0584676724526749,
+            -0.9942741990089417
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.04491484165191654,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.040258049964904785,
+          "inwardHitMaterial": "Tyr plated hull",
           "recessed": true
         },
         {
@@ -235,14 +235,14 @@
             0.65
           ],
           "pointGLB": [
-            -0.22998502972301052,
-            0.04237530248267136,
-            -0.9932760000228882
+            0.23000000417232513,
+            0.04333548760418088,
+            -0.9942741990089417
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.016985050104681248,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.040258049964904785,
+          "inwardHitMaterial": "Tyr plated hull",
           "recessed": true
         },
         {
@@ -251,14 +251,14 @@
             0.45961940777125593
           ],
           "pointGLB": [
-            -0.27228894099512707,
-            0.05778854760405317,
-            -0.9932760000228882
+            0.1934676782827542,
+            0.058467672452674896,
+            -0.9942741990089417
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.04491484165191654,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.040258049964904785,
+          "inwardHitMaterial": "Tyr plated hull",
           "recessed": true
         },
         {
@@ -267,14 +267,14 @@
             7.960204194457797e-17
           ],
           "pointGLB": [
-            -0.2898117934486696,
-            0.09499940934724041,
-            -0.9932760000228882
+            0.1783354934342602,
+            0.09499999834224582,
+            -0.9942741990089417
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.016967841161434277,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.040258049964904785,
+          "inwardHitMaterial": "Tyr plated hull",
           "recessed": true
         },
         {
@@ -283,14 +283,14 @@
             -0.4596194077712559
           ],
           "pointGLB": [
-            -0.27228893776781554,
-            0.13221026957066412,
-            -0.9932760000228882
+            0.1934676782827542,
+            0.13153232423181674,
+            -0.9942741990089417
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.04491484165191654,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.040258049964904785,
+          "inwardHitMaterial": "Tyr plated hull",
           "recessed": true
         },
         {
@@ -299,14 +299,14 @@
             -0.65
           ],
           "pointGLB": [
-            -0.22998502515890282,
-            0.14762351102301227,
-            -0.9932760000228882
+            0.23000000417232513,
+            0.14666450908031076,
+            -0.9942741990089417
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.016989396336378453,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.040258049964904785,
+          "inwardHitMaterial": "Tyr plated hull",
           "recessed": true
         },
         {
@@ -315,14 +315,14 @@
             -0.459619407771256
           ],
           "pointGLB": [
-            -0.18768111388678627,
-            0.13221026590163046,
-            -0.9932760000228882
+            0.26653233006189603,
+            0.13153232423181674,
+            -0.9942741990089417
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.04491484165191654,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.040258049964904785,
+          "inwardHitMaterial": "Tyr plated hull",
           "recessed": true
         }
       ],
@@ -330,11 +330,11 @@
       "recessVisible": true
     },
     {
-      "name": "17 aft exhaust collar 1",
+      "name": "tyr 2",
       "center": [
-        0.23022086492606572,
-        0.09499940675284181,
-        -0.9932760000228882
+        -0.23000000417232513,
+        0.09499999834224582,
+        -0.9942741990089417
       ],
       "outward": [
         0,
@@ -342,20 +342,20 @@
         -1
       ],
       "axisU": [
-        0.9999999999999991,
-        -4.336517954326118e-8,
+        1,
+        0,
         0
       ],
       "axisV": [
-        -4.336517954326118e-8,
-        -0.9999999999999991,
+        0,
+        -1,
         0
       ],
-      "radiusU": 0.09204118379524784,
-      "radiusV": 0.08096016041564442,
-      "minDepth": 0.01347445249557495,
-      "maxDepth": 0.046914841651916506,
-      "blindFloorDepth": 0.044914841651916504,
+      "radiusU": 0.07948386267394605,
+      "radiusV": 0.07948386267394605,
+      "minDepth": 0.040258049964904785,
+      "maxDepth": 0.040258049964904785,
+      "blindFloorDepth": 0.040258049964904785,
       "apertureSides": 14,
       "samplingBasis": {
         "outward": [
@@ -364,13 +364,13 @@
           -1
         ],
         "axisU": [
-          0.9999999999999991,
-          -4.336517954326118e-8,
+          1,
+          0,
           0
         ],
         "axisV": [
-          -4.336517954326118e-8,
-          -0.9999999999999991,
+          0,
+          -1,
           0
         ]
       },
@@ -381,14 +381,14 @@
             0
           ],
           "pointGLB": [
-            0.23022086492606572,
-            0.09499940675284181,
-            -0.9932760000228882
+            -0.23000000417232513,
+            0.09499999834224582,
+            -0.9942741990089417
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.04291868209838871,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.040258049964904785,
+          "inwardHitMaterial": "Tyr plated hull",
           "recessed": true
         },
         {
@@ -397,14 +397,14 @@
             0
           ],
           "pointGLB": [
-            0.26243527925440246,
-            0.09499940535585795,
-            -0.9932760000228882
+            -0.20218065223644402,
+            0.09499999834224582,
+            -0.9942741990089417
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.04291868209838871,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.040258049964904785,
+          "inwardHitMaterial": "Tyr plated hull",
           "recessed": true
         },
         {
@@ -413,14 +413,14 @@
             0.2474873734152916
           ],
           "pointGLB": [
-            0.2529998948806942,
-            0.07496278831247657,
-            -0.9932760000228882
+            -0.21032875177024848,
+            0.07532874594016917,
+            -0.9942741990089417
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.04291868209838871,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.040258049964904785,
+          "inwardHitMaterial": "Tyr plated hull",
           "recessed": true
         },
         {
@@ -429,14 +429,14 @@
             0.35
           ],
           "pointGLB": [
-            0.23022086369726755,
-            0.06666335060736629,
-            -0.9932760000228882
+            -0.23000000417232513,
+            0.0671806464063647,
+            -0.9942741990089417
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.04291868209838871,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.040258049964904785,
+          "inwardHitMaterial": "Tyr plated hull",
           "recessed": true
         },
         {
@@ -445,14 +445,14 @@
             0.24748737341529164
           ],
           "pointGLB": [
-            0.20744183323365423,
-            0.07496279028811008,
-            -0.9932760000228882
+            -0.24967125657440178,
+            0.07532874594016917,
+            -0.9942741990089417
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.04291868209838871,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.040258049964904785,
+          "inwardHitMaterial": "Tyr plated hull",
           "recessed": true
         },
         {
@@ -461,14 +461,14 @@
             4.286263797015736e-17
           ],
           "pointGLB": [
-            0.198006450597729,
-            0.09499940814982567,
-            -0.9932760000228882
+            -0.2578193561082063,
+            0.09499999834224582,
+            -0.9942741990089417
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.04291868209838871,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.040258049964904785,
+          "inwardHitMaterial": "Tyr plated hull",
           "recessed": true
         },
         {
@@ -477,14 +477,14 @@
             -0.2474873734152916
           ],
           "pointGLB": [
-            0.20744183497143726,
-            0.11503602519320705,
-            -0.9932760000228882
+            -0.24967125657440178,
+            0.11467125074432247,
+            -0.9942741990089417
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.04291868209838871,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.040258049964904785,
+          "inwardHitMaterial": "Tyr plated hull",
           "recessed": true
         },
         {
@@ -493,14 +493,14 @@
             -0.35
           ],
           "pointGLB": [
-            0.2302208661548639,
-            0.12333546289831733,
-            -0.9932760000228882
+            -0.23000000417232513,
+            0.12281935027812693,
+            -0.9942741990089417
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.04291868209838871,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.040258049964904785,
+          "inwardHitMaterial": "Tyr plated hull",
           "recessed": true
         },
         {
@@ -509,14 +509,14 @@
             -0.24748737341529167
           ],
           "pointGLB": [
-            0.2529998966184772,
-            0.11503602321757354,
-            -0.9932760000228882
+            -0.21032875177024848,
+            0.11467125074432247,
+            -0.9942741990089417
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.04291868209838871,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.040258049964904785,
+          "inwardHitMaterial": "Tyr plated hull",
           "recessed": true
         },
         {
@@ -525,14 +525,14 @@
             0
           ],
           "pointGLB": [
-            0.29004763439297676,
-            0.09499940415844321,
-            -0.9932760000228882
+            -0.1783354934342602,
+            0.09499999834224582,
+            -0.9942741990089417
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.01696783476441836,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.040258049964904785,
+          "inwardHitMaterial": "Tyr plated hull",
           "recessed": true
         },
         {
@@ -541,14 +541,14 @@
             0.4596194077712559
           ],
           "pointGLB": [
-            0.2725247776989472,
-            0.05778854393502064,
-            -0.9932760000228882
+            -0.1934676782827542,
+            0.0584676724526749,
+            -0.9942741990089417
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.04491484165191654,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.040258049964904785,
+          "inwardHitMaterial": "Tyr plated hull",
           "recessed": true
         },
         {
@@ -557,14 +557,14 @@
             0.65
           ],
           "pointGLB": [
-            0.23022086264401198,
-            0.04237530248267298,
-            -0.9932760000228882
+            -0.23000000417232513,
+            0.04333548760418088,
+            -0.9942741990089417
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.01698939155687577,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.040258049964904785,
+          "inwardHitMaterial": "Tyr plated hull",
           "recessed": true
         },
         {
@@ -573,14 +573,14 @@
             0.45961940777125593
           ],
           "pointGLB": [
-            0.18791694892587293,
-            0.05778854760405432,
-            -0.9932760000228882
+            -0.26653233006189603,
+            0.058467672452674896,
+            -0.9942741990089417
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.04491484165191654,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.040258049964904785,
+          "inwardHitMaterial": "Tyr plated hull",
           "recessed": true
         },
         {
@@ -589,14 +589,14 @@
             7.960204194457797e-17
           ],
           "pointGLB": [
-            0.17039409545915468,
-            0.09499940934724041,
-            -0.9932760000228882
+            -0.2816645149103901,
+            0.09499999834224582,
+            -0.9942741990089417
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.016967841161434277,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.040258049964904785,
+          "inwardHitMaterial": "Tyr plated hull",
           "recessed": true
         },
         {
@@ -605,14 +605,14 @@
             -0.4596194077712559
           ],
           "pointGLB": [
-            0.1879169521531843,
-            0.13221026957066298,
-            -0.9932760000228882
+            -0.26653233006189603,
+            0.13153232423181674,
+            -0.9942741990089417
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.04491484165191654,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.040258049964904785,
+          "inwardHitMaterial": "Tyr plated hull",
           "recessed": true
         },
         {
@@ -621,14 +621,14 @@
             -0.65
           ],
           "pointGLB": [
-            0.23022086720811946,
-            0.14762351102301063,
-            -0.9932760000228882
+            -0.23000000417232513,
+            0.14666450908031076,
+            -0.9942741990089417
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.016985046289728783,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.040258049964904785,
+          "inwardHitMaterial": "Tyr plated hull",
           "recessed": true
         },
         {
@@ -637,14 +637,14 @@
             -0.459619407771256
           ],
           "pointGLB": [
-            0.2725247809262585,
-            0.13221026590162932,
-            -0.9932760000228882
+            -0.1934676782827542,
+            0.13153232423181674,
+            -0.9942741990089417
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.04491484165191654,
-          "inwardHitMaterial": "Alliance · steel charcoal ochre PBR",
+          "visibleRecessDepth": 0.040258049964904785,
+          "inwardHitMaterial": "Tyr plated hull",
           "recessed": true
         }
       ],

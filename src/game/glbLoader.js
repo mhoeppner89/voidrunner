@@ -1,5 +1,6 @@
 import {isAppleTouchDevice} from './renderWork.js';
 import {fetchModelBytes} from './modelDelivery.js';
+import {expandVertexTable} from './vertexTable.js';
 import * as THREE from 'three';
 
 // Minimal GLB loader for the static ship hulls in assets/models/. It supports
@@ -142,13 +143,31 @@ function decodeImageSource(bytes, mime, batch, reuseImages, digestKey) {
 }
 
 // Atlas swaps keep the GLB sampler, UV channel and transfer function.
-export async function loadModelAtlas(path, template) {
+export async function readModelAtlas(path) {
     const bytes=new Uint8Array(await fetchModelBytes(new URL('../../'+path,import.meta.url)));
+    return decodeImageSource(bytes,'image/webp',undefined,true);
+}
+export async function loadModelAtlas(path, template, source) {
     const texture=template.clone();
-    texture.source=await decodeImageSource(bytes,'image/webp',undefined,true);
+    texture.source=source??await readModelAtlas(path);
     texture.name=path;
     texture.needsUpdate=true;
     return texture;
+}
+
+// A naval conversion changes a few plates of a shared map. Compose those
+// opaque pixels once, never paint on the shared image or add a draw call.
+async function patchedArmour(base, bytes) {
+    const overlay=await decodeModelImage(new Blob([bytes],{type:'image/webp'}));
+    try {
+        const canvas=document.createElement('canvas');
+        canvas.width=overlay.width;
+        canvas.height=overlay.height;
+        const ctx=canvas.getContext('2d',{alpha:false});
+        ctx.drawImage(base.data,0,0);
+        ctx.drawImage(overlay,0,0);
+        return new THREE.Source(canvas);
+    } finally { overlay.close?.(); }
 }
 
 // The build can point a detail map at a byte-identical image already shipped
@@ -272,6 +291,11 @@ export async function buildGlbScene(arrayBuffer, imageBatch, { omitDetailMaps = 
         ]);
         await MeshoptDecoder.ready;
         for (const [index, view] of json.bufferViews.entries()) {
+            const table=view.extensions?.VR_vertex_table;
+            if(table){
+                views[index]=expandVertexTable(bin,table,view.byteLength/table.byteStride,sources[table.buffer]);
+                continue;
+            }
             const ext = view.extensions?.EXT_meshopt_compression;
             if (!ext) continue;
             const bytes = new Uint8Array(view.byteLength);
@@ -331,6 +355,17 @@ export async function buildGlbScene(arrayBuffer, imageBatch, { omitDetailMaps = 
             const mime = image.mimeType ?? 'image/png';
             const readImage = async () => new Uint8Array(await (berthMaps?.get(index)?.pending ??
                 fetchModelBytes(new URL(image.uri, new URL(modelURL, document.baseURI)))));
+            const patch=image.extras?.armourPatch;
+            if (patch) {
+                const compose=async()=>{
+                    const base=digest ? await sharedImageSource(null,mime,async()=>
+                        decodeImageSource(await readImage(),mime,undefined,false),digest) :
+                        await decodeImageSource(views[image.bufferView],mime,imageBatch,reuseImages);
+                    return patchedArmour(base,views[patch.view]);
+                };
+                sources[index]=await sharedImageSource(null,mime,compose,patch.digest);
+                continue;
+            }
             if (digest && reuseImages) {
                 sources[index] = await sharedImageSource(null, mime,
                     async () => decodeImageSource(await readImage(), mime, undefined, false), digest);

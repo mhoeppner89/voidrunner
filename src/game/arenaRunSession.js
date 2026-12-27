@@ -134,10 +134,12 @@ export const ArenaRunMethods={
    this.prepareCapitalSections?.(actor);
    const paints=FIGHTER_PAINTS[actor.variant]?.paints;
    if(!paints)continue;
-   actor.livery='original';
-   for(const {id} of paints)if(id!=='original')
+   const choices=paints.filter(p=>p.id.startsWith('independent-')===(actor.faction==='independents'));
+   actor.livery=choices[0].id;
+   for(const {id} of choices.slice(1))
     actors.set(actor.id+id,{...actor,id:actor.id+id,livery:id});
   }
+  for(const actor of actors.values())this.renderer?.requestFighterPaint?.(actor.variant,actor);
   // The Mourning Line's wreck models load on first sight; fetch them while
   // the preparation screen is up so the hulls are there when the wave starts.
   if(arenaSite(wave.site).instanceId==='mourning-line')void this.renderer?.ensureGraveyardModels?.();

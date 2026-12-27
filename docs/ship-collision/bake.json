@@ -2,109 +2,109 @@
   {
     "variant": "blade",
     "path": "assets/models/ships/blade.glb",
-    "sha256": "4402a376db9474cb032403ae4b9391e55aa537ef325f8455d4135c1bd86badaf",
-    "triangles": 4878,
-    "vertices": 2720,
-    "boxes": 1318,
+    "sha256": "1ffc0ccae937c17cd53016177de261fe14f5a063699afdccae5441e88157a4f5",
+    "triangles": 7314,
+    "vertices": 3990,
+    "boxes": 1871,
     "grid": [
       128,
       48,
-      128
+      114
     ],
     "extent": [
-      6.940500140190125,
-      1.8479999899864197,
-      6.984974622726441
+      7.230999946594239,
+      3.32898285984993,
+      7.442500114440919
     ]
   },
   {
     "variant": "speedster",
     "path": "assets/models/ships/speedster.glb",
-    "sha256": "368d8996cfeb3d17ae8ea513a63643b9cde65c30b424f9ec24bdf54f451dcab4",
-    "triangles": 4992,
-    "vertices": 2664,
-    "boxes": 1021,
+    "sha256": "dfa2c20ae1c05cd86091985d80b30a68ff6a241d2b70a403cdebb5d6f004f9b7",
+    "triangles": 5044,
+    "vertices": 2766,
+    "boxes": 1016,
     "grid": [
-      49,
+      94,
       48,
       128
     ],
     "extent": [
-      2.073163509368898,
-      1.3948832750320435,
-      5.50065040588379
+      4.0109999775886545,
+      2.5488400161266327,
+      5.500999867916108
     ]
   },
   {
     "variant": "legionary",
     "path": "assets/models/ships/legionary.glb",
-    "sha256": "769ee8c0f07798c5e8af6ab9e89820bff7ddcbe1974eff36a82a7a2e7238ac9d",
-    "triangles": 4918,
-    "vertices": 2713,
-    "boxes": 1058,
+    "sha256": "63ae6b5ef780d6d340e48767f3632692182e2c5e205d7492fbe73c68eede5845",
+    "triangles": 3920,
+    "vertices": 2155,
+    "boxes": 1499,
     "grid": [
-      104,
+      105,
       48,
       128
     ],
     "extent": [
-      5.0001681804657,
-      2.039808475971222,
-      6.181082057952882
+      5.017000019550324,
+      2.0782897770404816,
+      6.180000019073487
     ]
   },
   {
     "variant": "andromeda",
     "path": "assets/models/ships/andromeda.glb",
-    "sha256": "0ff4f965b0c06f33f80cc029d27142787944a54e96da499f2195ac4a3c2591db",
-    "triangles": 4873,
-    "vertices": 2516,
-    "boxes": 2103,
+    "sha256": "bd93a42f0561c66378c2b6363cfb78a50e8e7f3bf055fb23b2c452aeb6a09f04",
+    "triangles": 7848,
+    "vertices": 4310,
+    "boxes": 2306,
     "grid": [
-      117,
-      51,
+      121,
+      59,
       128
     ],
     "extent": [
-      7.047774839401246,
-      3.0739824056625364,
-      7.800045561790467
+      7.3690440416336065,
+      4.050275802612305,
+      7.806999778747559
     ]
   },
   {
     "variant": "torsas",
     "path": "assets/models/ships/torsas.glb",
-    "sha256": "f79ff6399cbff4c12552c5c0e0681ae890f00858503f251b94401bf90cd60774",
-    "triangles": 4870,
-    "vertices": 2585,
-    "boxes": 842,
+    "sha256": "4b1b5c8a537f8492835f5eb93f4ab4d40d4013aabfceaa53cbabf43e737695bb",
+    "triangles": 7406,
+    "vertices": 4134,
+    "boxes": 1572,
     "grid": [
+      98,
       48,
-      50,
       128
     ],
     "extent": [
-      2.8965511322021493,
-      3.1280972957611084,
-      7.999852180480957
+      5.9650001525878915,
+      2.5035250186920166,
+      8.024999618530273
     ]
   },
   {
     "variant": "astra",
     "path": "assets/models/ships/astra.glb",
-    "sha256": "4c7ec4c5b2951eef9f5666ba63ade0dbaf1f94b21e7d741b3d8ed01989797dc2",
-    "triangles": 4316,
-    "vertices": 2230,
-    "boxes": 2012,
+    "sha256": "76313972eae591f750ff5e353dd26a8d21e705c27ee86bc6e56150e0b8693d8e",
+    "triangles": 8070,
+    "vertices": 4385,
+    "boxes": 1866,
     "grid": [
-      87,
-      58,
+      88,
+      55,
       128
     ],
     "extent": [
-      4.272951507568361,
-      3.064586448669434,
-      6.400000000000001
+      4.419951629638673,
+      2.760000038146973,
+      6.51999969482422
     ]
   },
   {
@@ -182,19 +182,19 @@
   {
     "variant": "scrapper",
     "path": "assets/models/ships/scrapper.glb",
-    "sha256": "aadffa9a082edf820ca053c261ec2700ff6a225d49dc470fffb1e0dce277f44e",
-    "triangles": 4604,
-    "vertices": 2592,
-    "boxes": 1117,
+    "sha256": "df7efc1cf0e2ba5c4e713c63732dde1e7ea4c92fd48e77b5174b2ef0f5f657fc",
+    "triangles": 6666,
+    "vertices": 3663,
+    "boxes": 1599,
     "grid": [
       128,
       48,
-      109
+      111
     ],
     "extent": [
-      6.57150024175644,
-      1.7452500015497208,
-      5.62899997830391
+      6.5805002450943,
+      1.842000037431717,
+      6.10700011253357
     ]
   },
   {
@@ -254,19 +254,19 @@
   {
     "variant": "lancer",
     "path": "assets/models/ships/lancer.glb",
-    "sha256": "02c1f282cb1d4f9fc971643f7924dd0d02210c2d2719ff57a179a9e29670eeec",
-    "triangles": 4912,
-    "vertices": 2608,
-    "boxes": 1193,
+    "sha256": "778e77426a2c42b1bed7ec2a2f0bbaf91743fe996a4cf4049fe4c6870595038b",
+    "triangles": 5336,
+    "vertices": 2883,
+    "boxes": 1296,
     "grid": [
       128,
       48,
       124
     ],
     "extent": [
-      6.7897833169698725,
-      2.0484659062027935,
-      6.559161051750183
+      6.789783316969873,
+      2.056184365153313,
+      6.564000098168852
     ]
   },
   {
@@ -398,7 +398,7 @@
   {
     "variant": "picket",
     "path": "assets/models/capital/picket.glb",
-    "sha256": "05bac37884ea801ab2298d7098095f93b6cb1ff94561545e1fcb1f63cad42e43",
+    "sha256": "04ca3bfe271e8e4fd789cd97ded4f0804195e9c384204ddc676c575a36b62ad0",
     "triangles": 8568,
     "vertices": 4756,
     "boxes": 1396,
@@ -470,7 +470,7 @@
   {
     "variant": "concord-carrier",
     "path": "assets/models/capital/concord-carrier.glb",
-    "sha256": "d215c83fa4cb5fac9fdcb525b0ff27e947d692a0cf1c6917751cf98e612a479f",
+    "sha256": "3406c51cd9dcaecc2ceddf7dee5d0b9bbc5dbe51dd5a21c2a27f61d2550e70b0",
     "triangles": 23978,
     "vertices": 13561,
     "boxes": 1182,

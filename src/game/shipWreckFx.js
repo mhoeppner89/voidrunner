@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import {hashString,seededRandom} from './random.js';
 import {fractureGeometry} from './shipGeometry.js';
 import {restoreAuthoredCoverage} from './hullPresentation.js';
+import {vacateCanopy} from './canopyInterior.js';
 import {finishStartupWork,yieldStartup} from './startupWork.js';
 import {blastHeft} from './explosionFx.js';
 // Hull diagonal (world units) up to which a break-up stays fighter-violent.
@@ -552,6 +553,7 @@ function prepareWreckPreviews(job, data) {
 
 export function wreckHullMaterial(original){
     const m=original.clone();
+    vacateCanopy(m);
     restoreAuthoredCoverage(m,original);
     m.userData.shared=false;
     m.roughness=Math.max(.82,m.roughness);

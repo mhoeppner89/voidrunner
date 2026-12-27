@@ -2,12 +2,41 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from '../../vendor/three.module.min.js';
 import {ShipPreview,previewCameraDistance} from '../../src/game/shipPreview.js';
+import {FLEET_EQUIPMENT} from '../../src/game/fleetEquipmentData.js';
 
 // The headless camera fixture skips the renderer constructor. Supply its
 // default showroom options so framing can distinguish the fitting bay.
 function showroomPreview(){
  return Object.assign(Object.create(ShipPreview.prototype),{options:{}});
 }
+
+test('fitting pins follow the turret pivots and drone sockets as the hull turns',()=>{
+ const preview=showroomPreview(),pin={dataset:{},style:{}};
+ preview.container={querySelector:()=>pin};
+ preview.camera=new THREE.PerspectiveCamera(38,1.8,.05,1000);
+ preview.camera.position.set(6,9,38);preview.camera.lookAt(0,0,0);preview.camera.updateMatrixWorld();
+ preview.model=new THREE.Group();preview.model.position.set(.4,-.23,-.52);
+ preview.pivot=new THREE.Group();preview.pivot.add(preview.model);
+ for(const id of ['blade','torsas','astra','andromeda']){
+  preview.variant=id;
+  const hull=FLEET_EQUIPMENT[id];
+  for(const [group,points] of [['turrets',hull.turrets.map(t=>t.position)],['droneBays',(hull.docks.pdc??[]).map(d=>d.point)]]){
+   pin.dataset.group=group;
+   for(const [index,point] of points.entries())for(const yaw of [-1,.6]){
+    pin.dataset.index=String(index);
+    preview.pivot.rotation.set(.3,yaw,0);preview.pivot.updateMatrixWorld(true);
+    preview.projectMount();
+    const p=preview.model.localToWorld(new THREE.Vector3(...point)).project(preview.camera);
+    assert.equal(pin.hidden,false);
+    assert.ok(Math.abs(parseFloat(pin.style.left)-(1+p.x)*50)<1e-6);
+    assert.ok(Math.abs(parseFloat(pin.style.top)-(1-p.y)*50)<1e-6);
+   }
+   pin.dataset.index=String(points.length);
+   preview.projectMount();
+   assert.equal(pin.hidden,true);
+  }
+ }
+});
 
 test('the rotating showroom hull fits the smaller view angle at phone and desktop sizes',()=>{
  for(const radius of [.5,14,120])for(const aspect of [.3,.75,1,2.5,6]){

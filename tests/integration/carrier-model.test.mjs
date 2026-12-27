@@ -16,8 +16,8 @@ globalThis.createImageBitmap=async blob=>{const b=Buffer.from(await blob.arrayBu
 const bytes=path=>readFileSync(new URL('../../'+path,import.meta.url));
 function renderer(){const r=Object.create(SpaceRenderer.prototype);r.glbShipModels=new Map();r.glbShipLoading=new Map();r.createDronePorts=()=>new THREE.Group();r.radialTexture=()=>new THREE.Texture();return r;}
 
-test('shipping carrier is exactly the approved export with metric PBR and no duplicate guns',async()=>{
- const b=bytes(config.path);assert.equal(createHash('sha256').update(b).digest('hex'),handoff.files['candidate.glb'].sha256);
+test('shipping carrier matches the finished export with metric PBR and no duplicate guns',async()=>{
+ const b=bytes(config.path);assert.equal(createHash('sha256').update(b).digest('hex'),handoff.shippingFinish.sha256);assert.equal(b.length,handoff.shippingFinish.bytes);
  const root=await buildGlbScene(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength));
  let triangles=0;root.traverse(o=>{if(!o.isMesh)return;triangles+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3;
   if(o.material.map)assert.ok(o.geometry.attributes.uv);

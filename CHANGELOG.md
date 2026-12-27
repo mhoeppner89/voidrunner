@@ -1,3 +1,11 @@
+## 0.8.2vg — Fleet overhaul
+
+- Balor, Loki, Victoria, Freya, Odin, Thor, Tyr and Artemis have new hulls, cockpits and weapon fittings. Their shipyard previews and paint patterns follow the new shapes.
+- Swarm missiles leave the launcher through the same tube before spreading out. Bellona and Tethra carry side guns painted to match their armour.
+- Look through the glass on ten ships to see the pilot and instruments. The seats empty and the panels go dark when pilots eject.
+- Khepri, Dvergr, Daedalus and Hermod have distinct paint schemes. Juno has striped launch bays and detailed deck plating. Tacita has new vents and panels along its keel.
+- Ships share more of their model and texture data. The game loads the fighter paint needed for each encounter.
+
 ## 0.8.2vf — 3D cockpits
 
 - All 16 flyable ships now open in 3D by default. Each has a canopy and instruments shaped for its hull. Both hands follow your controls.

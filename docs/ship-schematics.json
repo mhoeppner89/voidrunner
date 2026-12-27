@@ -2,50 +2,50 @@
   {
     "variant": "blade",
     "path": "assets/models/ships/blade.glb",
-    "sha256": "4402a376db9474cb032403ae4b9391e55aa537ef325f8455d4135c1bd86badaf",
-    "contourVertices": 56,
-    "glassContours": 10,
-    "aspect": 1
+    "sha256": "1ffc0ccae937c17cd53016177de261fe14f5a063699afdccae5441e88157a4f5",
+    "contourVertices": 98,
+    "glassContours": 22,
+    "aspect": 1.125
   },
   {
     "variant": "speedster",
     "path": "assets/models/ships/speedster.glb",
-    "sha256": "368d8996cfeb3d17ae8ea513a63643b9cde65c30b424f9ec24bdf54f451dcab4",
-    "contourVertices": 34,
-    "glassContours": 4,
-    "aspect": 0.375
+    "sha256": "dfa2c20ae1c05cd86091985d80b30a68ff6a241d2b70a403cdebb5d6f004f9b7",
+    "contourVertices": 40,
+    "glassContours": 10,
+    "aspect": 0.7368421052631579
   },
   {
     "variant": "legionary",
     "path": "assets/models/ships/legionary.glb",
-    "sha256": "769ee8c0f07798c5e8af6ab9e89820bff7ddcbe1974eff36a82a7a2e7238ac9d",
-    "contourVertices": 50,
-    "glassContours": 8,
+    "sha256": "63ae6b5ef780d6d340e48767f3632692182e2c5e205d7492fbe73c68eede5845",
+    "contourVertices": 76,
+    "glassContours": 12,
     "aspect": 0.8125
   },
   {
     "variant": "andromeda",
     "path": "assets/models/ships/andromeda.glb",
-    "sha256": "0ff4f965b0c06f33f80cc029d27142787944a54e96da499f2195ac4a3c2591db",
-    "contourVertices": 62,
-    "glassContours": 12,
-    "aspect": 0.9166666666666666
+    "sha256": "bd93a42f0561c66378c2b6363cfb78a50e8e7f3bf055fb23b2c452aeb6a09f04",
+    "contourVertices": 78,
+    "glassContours": 16,
+    "aspect": 0.9479190476190477
   },
   {
     "variant": "torsas",
     "path": "assets/models/ships/torsas.glb",
-    "sha256": "f79ff6399cbff4c12552c5c0e0681ae890f00858503f251b94401bf90cd60774",
-    "contourVertices": 30,
-    "glassContours": 12,
-    "aspect": 0.36458571428571435
+    "sha256": "4b1b5c8a537f8492835f5eb93f4ab4d40d4013aabfceaa53cbabf43e737695bb",
+    "contourVertices": 62,
+    "glassContours": 16,
+    "aspect": 0.7604190476190477
   },
   {
     "variant": "astra",
     "path": "assets/models/ships/astra.glb",
-    "sha256": "4c7ec4c5b2951eef9f5666ba63ade0dbaf1f94b21e7d741b3d8ed01989797dc2",
-    "contourVertices": 62,
-    "glassContours": 12,
-    "aspect": 0.6770857142857144
+    "sha256": "76313972eae591f750ff5e353dd26a8d21e705c27ee86bc6e56150e0b8693d8e",
+    "contourVertices": 66,
+    "glassContours": 16,
+    "aspect": 0.6875
   },
   {
     "variant": "kestrel",
@@ -82,10 +82,10 @@
   {
     "variant": "scrapper",
     "path": "assets/models/ships/scrapper.glb",
-    "sha256": "aadffa9a082edf820ca053c261ec2700ff6a225d49dc470fffb1e0dce277f44e",
-    "contourVertices": 88,
-    "glassContours": 6,
-    "aspect": 1.1770857142857143
+    "sha256": "df7efc1cf0e2ba5c4e713c63732dde1e7ea4c92fd48e77b5174b2ef0f5f657fc",
+    "contourVertices": 84,
+    "glassContours": 12,
+    "aspect": 1.156252380952381
   },
   {
     "variant": "iris",
@@ -114,10 +114,10 @@
   {
     "variant": "lancer",
     "path": "assets/models/ships/lancer.glb",
-    "sha256": "02c1f282cb1d4f9fc971643f7924dd0d02210c2d2719ff57a179a9e29670eeec",
-    "contourVertices": 70,
-    "glassContours": 8,
-    "aspect": 1.0416666666666667
+    "sha256": "778e77426a2c42b1bed7ec2a2f0bbaf91743fe996a4cf4049fe4c6870595038b",
+    "contourVertices": 72,
+    "glassContours": 6,
+    "aspect": 1.031252380952381
   },
   {
     "variant": "atlas-freighter",
@@ -178,7 +178,7 @@
   {
     "variant": "picket",
     "path": "assets/models/capital/picket.glb",
-    "sha256": "05bac37884ea801ab2298d7098095f93b6cb1ff94561545e1fcb1f63cad42e43",
+    "sha256": "04ca3bfe271e8e4fd789cd97ded4f0804195e9c384204ddc676c575a36b62ad0",
     "contourVertices": 35,
     "glassContours": 6,
     "aspect": 0.4166666666666667
@@ -210,7 +210,7 @@
   {
     "variant": "concord-carrier",
     "path": "assets/models/capital/concord-carrier.glb",
-    "sha256": "d215c83fa4cb5fac9fdcb525b0ff27e947d692a0cf1c6917751cf98e612a479f",
+    "sha256": "3406c51cd9dcaecc2ceddf7dee5d0b9bbc5dbe51dd5a21c2a27f61d2550e70b0",
     "contourVertices": 38,
     "glassContours": 10,
     "aspect": 0.4583333333333333

@@ -20,7 +20,7 @@
   {
     "variant": "dvergr",
     "path": "assets/models/ships/dvergr.glb",
-    "sha256": "a841ffde0bde96abfbe1be985ba0a02d271723ffe9efb5f59cbc39992da807bc",
+    "sha256": "ca8eacd9172411bfeb59e987069fb13dda24f2251967fd33047be72cda24442f",
     "triangles": 19180,
     "vertices": 10875,
     "boxes": 1572,
@@ -38,7 +38,7 @@
   {
     "variant": "hermod",
     "path": "assets/models/ships/hermod.glb",
-    "sha256": "77211aec77013eb34ccfbd141787cd1bf5b6e0c1c6051aa7487105f7b64bcd37",
+    "sha256": "8300297c7005ffd15debdbcbfef70fb2fceb09ddf1ebfcee62dbc2e96d385ace",
     "triangles": 5596,
     "vertices": 6052,
     "boxes": 986,
@@ -74,7 +74,7 @@
   {
     "variant": "khepri",
     "path": "assets/models/ships/khepri.glb",
-    "sha256": "8bd1712bdb59ede55b0ec5d86592fb2c88edead766c1c9e04c2abf538d2f8e19",
+    "sha256": "79c0ed9e519bfa1f8c3d8c1eb0f1271f2df4451cdc45dbe242514e74cf88d7ed",
     "triangles": 17784,
     "vertices": 10042,
     "boxes": 1942,
@@ -128,7 +128,7 @@
   {
     "variant": "daedalus",
     "path": "assets/models/ships/daedalus.glb",
-    "sha256": "145ebb1e8d0d3028793556bcb99bc0ac44cb3ab1ba16daded63361d566a271bb",
+    "sha256": "1fa361c8e341710c58344c41fdff02503d01bc092d2166bad62e7d722aa9270a",
     "triangles": 22100,
     "vertices": 12525,
     "boxes": 1404,

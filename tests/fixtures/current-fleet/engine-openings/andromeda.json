@@ -1,18 +1,18 @@
 {
   "id": "andromeda",
   "glbPath": "assets/models/ships/andromeda.glb",
-  "glbSha256": "0ff4f965b0c06f33f80cc029d27142787944a54e96da499f2195ac4a3c2591db",
-  "descriptorSha256": "c147c285a529d8da9ac7ef999185b344150844795f49e1a20c5fb5ae65d03c5d",
+  "glbSha256": "bd93a42f0561c66378c2b6363cfb78a50e8e7f3bf055fb23b2c452aeb6a09f04",
+  "descriptorSha256": "f9d059eef09e415403f9481aa299b397a4ba1c39055b2641648545e31a0875e5",
   "coordinateFrame": "Unscaled GLB space",
-  "epsilon": 0.000002793050774554297,
-  "method": "Double-sided first-hit rays at center and eight angles on 35% and 65% aperture radii. The measured aperture plane is the aft lip, not the glow socket. Whole-base fit is also visually reviewed.",
+  "epsilon": 0.000001,
+  "method": "Rays through the aft lip at the centre and eight angles on 35% and 65% of its measured inner radius.",
   "mouths": [
     {
-      "name": "27 aft exhaust hardware -0.75",
+      "name": "thor 1",
       "center": [
-        -0.7377647161483765,
-        0.17231139966419765,
-        -1.000005841255188
+        0.39384615421295166,
+        0.19243589788675308,
+        -1
       ],
       "outward": [
         0,
@@ -20,20 +20,20 @@
         -1
       ],
       "axisU": [
-        0.9999999999999956,
-        9.400153639612817e-8,
+        1,
+        0,
         0
       ],
       "axisV": [
-        9.400153639612817e-8,
-        -0.9999999999999956,
+        0,
+        -1,
         0
       ],
-      "radiusU": 0.11322885751724293,
-      "radiusV": 0.11561359342250524,
-      "minDepth": 0.013502025604248047,
-      "maxDepth": 0.04700675201416016,
-      "blindFloorDepth": 0.045006752014160156,
+      "radiusU": 0.09620511531829863,
+      "radiusV": 0.09620511531829863,
+      "minDepth": 0.049866676330566406,
+      "maxDepth": 0.049866676330566406,
+      "blindFloorDepth": 0.049866676330566406,
       "apertureSides": 14,
       "samplingBasis": {
         "outward": [
@@ -42,13 +42,13 @@
           -1
         ],
         "axisU": [
-          0.9999999999999956,
-          9.400153639612817e-8,
+          1,
+          0,
           0
         ],
         "axisV": [
-          9.400153639612817e-8,
-          -0.9999999999999956,
+          0,
+          -1,
           0
         ]
       },
@@ -59,14 +59,14 @@
             0
           ],
           "pointGLB": [
-            -0.7377647161483765,
-            0.17231139966419765,
-            -1.000005841255188
+            0.39384615421295166,
+            0.19243589788675308,
+            -1
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.01599997282028209,
-          "inwardHitMaterial": "andromeda · 512 engines plating",
+          "visibleRecessDepth": 0.049866676330566406,
+          "inwardHitMaterial": "Thor plated hull",
           "recessed": true
         },
         {
@@ -75,14 +75,14 @@
             0
           ],
           "pointGLB": [
-            -0.6981346160173416,
-            0.17231140338948794,
-            -1.000005841255188
+            0.42751794457435616,
+            0.19243589788675308,
+            -1
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.01599997282028209,
-          "inwardHitMaterial": "andromeda · 512 engines plating",
+          "visibleRecessDepth": 0.049866676330566406,
+          "inwardHitMaterial": "Thor plated hull",
           "recessed": true
         },
         {
@@ -91,14 +91,14 @@
             0.2474873734152916
           ],
           "pointGLB": [
-            -0.7097420009169629,
-            0.14369849773113658,
-            -1.000005841255188
+            0.4176557055121926,
+            0.16862634658751213,
+            -1
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.01599997282028209,
-          "inwardHitMaterial": "andromeda · 512 engines plating",
+          "visibleRecessDepth": 0.049866676330566406,
+          "inwardHitMaterial": "Thor plated hull",
           "recessed": true
         },
         {
@@ -107,14 +107,14 @@
             0.35
           ],
           "pointGLB": [
-            -0.737764712344627,
-            0.131846641966321,
-            -1.000005841255188
+            0.39384615421295166,
+            0.15876410752534856,
+            -1
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.01599997282028209,
-          "inwardHitMaterial": "andromeda · 512 engines plating",
+          "visibleRecessDepth": 0.049866676330566406,
+          "inwardHitMaterial": "Thor plated hull",
           "recessed": true
         },
         {
@@ -123,14 +123,14 @@
             0.24748737341529164
           ],
           "pointGLB": [
-            -0.7657874260004761,
-            0.14369849246278046,
-            -1.000005841255188
+            0.3700366029137107,
+            0.1686263465875121,
+            -1
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.01599997282028209,
-          "inwardHitMaterial": "andromeda · 512 engines plating",
+          "visibleRecessDepth": 0.049866676330566406,
+          "inwardHitMaterial": "Thor plated hull",
           "recessed": true
         },
         {
@@ -139,14 +139,14 @@
             4.286263797015736e-17
           ],
           "pointGLB": [
-            -0.7773948162794113,
-            0.17231139593890735,
-            -1.000005841255188
+            0.36017436385154716,
+            0.19243589788675308,
+            -1
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.01599997282028209,
-          "inwardHitMaterial": "andromeda · 512 engines plating",
+          "visibleRecessDepth": 0.049866676330566406,
+          "inwardHitMaterial": "Thor plated hull",
           "recessed": true
         },
         {
@@ -155,14 +155,14 @@
             -0.2474873734152916
           ],
           "pointGLB": [
-            -0.76578743137979,
-            0.20092430159725871,
-            -1.000005841255188
+            0.3700366029137107,
+            0.21624544918599403,
+            -1
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.01599997282028209,
-          "inwardHitMaterial": "andromeda · 512 engines plating",
+          "visibleRecessDepth": 0.049866676330566406,
+          "inwardHitMaterial": "Thor plated hull",
           "recessed": true
         },
         {
@@ -171,14 +171,14 @@
             -0.35
           ],
           "pointGLB": [
-            -0.7377647199521259,
-            0.21277615736207428,
-            -1.000005841255188
+            0.39384615421295166,
+            0.2261076882481576,
+            -1
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.01599997282028209,
-          "inwardHitMaterial": "andromeda · 512 engines plating",
+          "visibleRecessDepth": 0.049866676330566406,
+          "inwardHitMaterial": "Thor plated hull",
           "recessed": true
         },
         {
@@ -187,14 +187,14 @@
             -0.24748737341529167
           ],
           "pointGLB": [
-            -0.7097420062962768,
-            0.20092430686561483,
-            -1.000005841255188
+            0.4176557055121926,
+            0.21624544918599406,
+            -1
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.01599997282028209,
-          "inwardHitMaterial": "andromeda · 512 engines plating",
+          "visibleRecessDepth": 0.049866676330566406,
+          "inwardHitMaterial": "Thor plated hull",
           "recessed": true
         },
         {
@@ -203,14 +203,14 @@
             0
           ],
           "pointGLB": [
-            -0.6641659587621689,
-            0.17231140658259392,
-            -1.000005841255188
+            0.4563794791698458,
+            0.19243589788675308,
+            -1
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.01599997282028209,
-          "inwardHitMaterial": "andromeda · 512 engines plating",
+          "visibleRecessDepth": 0.049866676330566406,
+          "inwardHitMaterial": "Thor plated hull",
           "recessed": true
         },
         {
@@ -219,14 +219,14 @@
             0.4596194077712559
           ],
           "pointGLB": [
-            -0.6857225307186083,
-            0.11917315321708416,
-            -1.000005841255188
+            0.43806389234011345,
+            0.1482181597595913,
+            -1
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.01599997282028209,
-          "inwardHitMaterial": "andromeda · 512 engines plating",
+          "visibleRecessDepth": 0.049866676330566406,
+          "inwardHitMaterial": "Thor plated hull",
           "recessed": true
         },
         {
@@ -235,14 +235,14 @@
             0.65
           ],
           "pointGLB": [
-            -0.7377647090842705,
-            0.09716256393956957,
-            -1.000005841255188
+            0.39384615421295166,
+            0.12990257292985896,
+            -1
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.01599997282028209,
-          "inwardHitMaterial": "andromeda · 512 engines plating",
+          "visibleRecessDepth": 0.049866676330566406,
+          "inwardHitMaterial": "Thor plated hull",
           "recessed": true
         },
         {
@@ -251,14 +251,14 @@
             0.45961940777125593
           ],
           "pointGLB": [
-            -0.7898068915879901,
-            0.11917314343299434,
-            -1.000005841255188
+            0.3496284160857899,
+            0.1482181597595913,
+            -1
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.01599997282028209,
-          "inwardHitMaterial": "andromeda · 512 engines plating",
+          "visibleRecessDepth": 0.049866676330566406,
+          "inwardHitMaterial": "Thor plated hull",
           "recessed": true
         },
         {
@@ -267,14 +267,14 @@
             7.960204194457797e-17
           ],
           "pointGLB": [
-            -0.811363473534584,
-            0.17231139274580137,
-            -1.000005841255188
+            0.33131282925605754,
+            0.19243589788675308,
+            -1
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.01599997282028209,
-          "inwardHitMaterial": "andromeda · 512 engines plating",
+          "visibleRecessDepth": 0.049866676330566406,
+          "inwardHitMaterial": "Thor plated hull",
           "recessed": true
         },
         {
@@ -283,14 +283,14 @@
             -0.4596194077712559
           ],
           "pointGLB": [
-            -0.7898069015781446,
-            0.22544964611131113,
-            -1.000005841255188
+            0.3496284160857899,
+            0.23665363601391487,
+            -1
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.01599997282028209,
-          "inwardHitMaterial": "andromeda · 512 engines plating",
+          "visibleRecessDepth": 0.049866676330566406,
+          "inwardHitMaterial": "Thor plated hull",
           "recessed": true
         },
         {
@@ -299,14 +299,14 @@
             -0.65
           ],
           "pointGLB": [
-            -0.7377647232124824,
-            0.24746023538882572,
-            -1.000005841255188
+            0.39384615421295166,
+            0.2549692228436472,
+            -1
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.01599997282028209,
-          "inwardHitMaterial": "andromeda · 512 engines plating",
+          "visibleRecessDepth": 0.049866676330566406,
+          "inwardHitMaterial": "Thor plated hull",
           "recessed": true
         },
         {
@@ -315,14 +315,14 @@
             -0.459619407771256
           ],
           "pointGLB": [
-            -0.6857225407087628,
-            0.22544965589540095,
-            -1.000005841255188
+            0.43806389234011345,
+            0.23665363601391487,
+            -1
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.01599997282028209,
-          "inwardHitMaterial": "andromeda · 512 engines plating",
+          "visibleRecessDepth": 0.049866676330566406,
+          "inwardHitMaterial": "Thor plated hull",
           "recessed": true
         }
       ],
@@ -330,11 +330,11 @@
       "recessVisible": true
     },
     {
-      "name": "27 aft exhaust hardware -0.4",
+      "name": "thor 2",
       "center": [
-        -0.39315525548798697,
-        0.1924181090933936,
-        -1.000005841255188
+        0.7384615540504456,
+        0.17576922476291656,
+        -1
       ],
       "outward": [
         0,
@@ -342,20 +342,20 @@
         -1
       ],
       "axisU": [
-        0.9999999999999992,
-        3.7600621578458184e-8,
+        1,
+        0,
         0
       ],
       "axisV": [
-        3.760062157845819e-8,
-        -0.9999999999999993,
+        0,
+        -1,
         0
       ],
-      "radiusU": 0.11322883622986937,
-      "radiusV": 0.11561358061757535,
-      "minDepth": 0.013502025604248047,
-      "maxDepth": 0.04700675201416016,
-      "blindFloorDepth": 0.045006752014160156,
+      "radiusU": 0.09620509266663073,
+      "radiusV": 0.09620509266663073,
+      "minDepth": 0.049866676330566406,
+      "maxDepth": 0.049866676330566406,
+      "blindFloorDepth": 0.049866676330566406,
       "apertureSides": 14,
       "samplingBasis": {
         "outward": [
@@ -364,13 +364,13 @@
           -1
         ],
         "axisU": [
-          0.9999999999999994,
-          3.760062157845819e-8,
+          1,
+          0,
           0
         ],
         "axisV": [
-          3.7600621578458184e-8,
-          -0.9999999999999993,
+          0,
+          -1,
           0
         ]
       },
@@ -381,14 +381,14 @@
             0
           ],
           "pointGLB": [
-            -0.39315525548798697,
-            0.1924181090933936,
-            -1.000005841255188
+            0.7384615540504456,
+            0.17576922476291656,
+            -1
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.01599997282028209,
-          "inwardHitMaterial": "andromeda · 512 engines plating",
+          "visibleRecessDepth": 0.049866676330566406,
+          "inwardHitMaterial": "Thor plated hull",
           "recessed": true
         },
         {
@@ -397,14 +397,14 @@
             0
           ],
           "pointGLB": [
-            -0.3535251628075327,
-            0.19241811058350972,
-            -1.000005841255188
+            0.7721333364837664,
+            0.17576922476291656,
+            -1
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.01599997282028209,
-          "inwardHitMaterial": "andromeda · 512 engines plating",
+          "visibleRecessDepth": 0.049866676330566406,
+          "inwardHitMaterial": "Thor plated hull",
           "recessed": true
         },
         {
@@ -413,14 +413,14 @@
             0.2474873734152916
           ],
           "pointGLB": [
-            -0.3651325471387235,
-            0.16380520874888405,
-            -1.000005841255188
+            0.7622710997436848,
+            0.1519596790696774,
+            -1
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.01599997282028209,
-          "inwardHitMaterial": "andromeda · 512 engines plating",
+          "visibleRecessDepth": 0.049866676330566406,
+          "inwardHitMaterial": "Thor plated hull",
           "recessed": true
         },
         {
@@ -429,14 +429,14 @@
             0.35
           ],
           "pointGLB": [
-            -0.3931552539664871,
-            0.15195335587724226,
-            -1.000005841255188
+            0.7384615540504456,
+            0.1420974423295958,
+            -1
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.01599997282028209,
-          "inwardHitMaterial": "andromeda · 512 engines plating",
+          "visibleRecessDepth": 0.049866676330566406,
+          "inwardHitMaterial": "Thor plated hull",
           "recessed": true
         },
         {
@@ -445,14 +445,14 @@
             0.24748737341529164
           ],
           "pointGLB": [
-            -0.4211779616855246,
-            0.16380520664154163,
-            -1.000005841255188
+            0.7146520083572064,
+            0.1519596790696774,
+            -1
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.01599997282028209,
-          "inwardHitMaterial": "andromeda · 512 engines plating",
+          "visibleRecessDepth": 0.049866676330566406,
+          "inwardHitMaterial": "Thor plated hull",
           "recessed": true
         },
         {
@@ -461,14 +461,14 @@
             4.286263797015736e-17
           ],
           "pointGLB": [
-            -0.4327853481684412,
-            0.1924181076032775,
-            -1.000005841255188
+            0.7047897716171247,
+            0.17576922476291656,
+            -1
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.01599997282028209,
-          "inwardHitMaterial": "andromeda · 512 engines plating",
+          "visibleRecessDepth": 0.049866676330566406,
+          "inwardHitMaterial": "Thor plated hull",
           "recessed": true
         },
         {
@@ -477,14 +477,14 @@
             -0.2474873734152916
           ],
           "pointGLB": [
-            -0.4211779638372504,
-            0.22103100943790316,
-            -1.000005841255188
+            0.7146520083572063,
+            0.19957877045615574,
+            -1
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.01599997282028209,
-          "inwardHitMaterial": "andromeda · 512 engines plating",
+          "visibleRecessDepth": 0.049866676330566406,
+          "inwardHitMaterial": "Thor plated hull",
           "recessed": true
         },
         {
@@ -493,14 +493,14 @@
             -0.35
           ],
           "pointGLB": [
-            -0.39315525700948684,
-            0.23288286230954494,
-            -1.000005841255188
+            0.7384615540504456,
+            0.20944100719623732,
+            -1
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.01599997282028209,
-          "inwardHitMaterial": "andromeda · 512 engines plating",
+          "visibleRecessDepth": 0.049866676330566406,
+          "inwardHitMaterial": "Thor plated hull",
           "recessed": true
         },
         {
@@ -509,14 +509,14 @@
             -0.24748737341529167
           ],
           "pointGLB": [
-            -0.3651325492904493,
-            0.2210310115452456,
-            -1.000005841255188
+            0.7622710997436847,
+            0.19957877045615574,
+            -1
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.01599997282028209,
-          "inwardHitMaterial": "andromeda · 512 engines plating",
+          "visibleRecessDepth": 0.049866676330566406,
+          "inwardHitMaterial": "Thor plated hull",
           "recessed": true
         },
         {
@@ -525,14 +525,14 @@
             0
           ],
           "pointGLB": [
-            -0.31955651193857193,
-            0.1924181118607521,
-            -1.000005841255188
+            0.8009948642837555,
+            0.17576922476291656,
+            -1
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.01599997282028209,
-          "inwardHitMaterial": "andromeda · 512 engines plating",
+          "visibleRecessDepth": 0.049866676330566406,
+          "inwardHitMaterial": "Thor plated hull",
           "recessed": true
         },
         {
@@ -541,14 +541,14 @@
             0.4596194077712559
           ],
           "pointGLB": [
-            -0.3411130828393548,
-            0.13927986559644728,
-            -1.000005841255188
+            0.7826792817664612,
+            0.13155149704690094,
+            -1
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.01599997282028209,
-          "inwardHitMaterial": "andromeda · 512 engines plating",
+          "visibleRecessDepth": 0.049866676330566406,
+          "inwardHitMaterial": "Thor plated hull",
           "recessed": true
         },
         {
@@ -557,14 +557,14 @@
             0.65
           ],
           "pointGLB": [
-            -0.39315525266234436,
-            0.11726928169196968,
-            -1.000005841255188
+            0.7384615540504456,
+            0.11323591452960659,
+            -1
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.01599997282028209,
-          "inwardHitMaterial": "andromeda · 512 engines plating",
+          "visibleRecessDepth": 0.049866676330566406,
+          "inwardHitMaterial": "Thor plated hull",
           "recessed": true
         },
         {
@@ -573,14 +573,14 @@
             0.45961940777125593
           ],
           "pointGLB": [
-            -0.44519742414055696,
-            0.13927986168281134,
-            -1.000005841255188
+            0.6942438263344299,
+            0.13155149704690094,
+            -1
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.01599997282028209,
-          "inwardHitMaterial": "andromeda · 512 engines plating",
+          "visibleRecessDepth": 0.049866676330566406,
+          "inwardHitMaterial": "Thor plated hull",
           "recessed": true
         },
         {
@@ -589,14 +589,14 @@
             7.960204194457797e-17
           ],
           "pointGLB": [
-            -0.466753999037402,
-            0.1924181063260351,
-            -1.000005841255188
+            0.6759282438171356,
+            0.17576922476291656,
+            -1
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.01599997282028209,
-          "inwardHitMaterial": "andromeda · 512 engines plating",
+          "visibleRecessDepth": 0.049866676330566406,
+          "inwardHitMaterial": "Thor plated hull",
           "recessed": true
         },
         {
@@ -605,14 +605,14 @@
             -0.4596194077712559
           ],
           "pointGLB": [
-            -0.4451974281366191,
-            0.24555635259033992,
-            -1.000005841255188
+            0.6942438263344299,
+            0.21998695247893219,
+            -1
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.01599997282028209,
-          "inwardHitMaterial": "andromeda · 512 engines plating",
+          "visibleRecessDepth": 0.049866676330566406,
+          "inwardHitMaterial": "Thor plated hull",
           "recessed": true
         },
         {
@@ -621,14 +621,14 @@
             -0.65
           ],
           "pointGLB": [
-            -0.3931552583136296,
-            0.26756693649481755,
-            -1.000005841255188
+            0.7384615540504456,
+            0.23830253499622656,
+            -1
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.01599997282028209,
-          "inwardHitMaterial": "andromeda · 512 engines plating",
+          "visibleRecessDepth": 0.049866676330566406,
+          "inwardHitMaterial": "Thor plated hull",
           "recessed": true
         },
         {
@@ -637,14 +637,14 @@
             -0.459619407771256
           ],
           "pointGLB": [
-            -0.34111308683541697,
-            0.24555635650397586,
-            -1.000005841255188
+            0.7826792817664612,
+            0.21998695247893219,
+            -1
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.01599997282028209,
-          "inwardHitMaterial": "andromeda · 512 engines plating",
+          "visibleRecessDepth": 0.049866676330566406,
+          "inwardHitMaterial": "Thor plated hull",
           "recessed": true
         }
       ],
@@ -652,11 +652,11 @@
       "recessVisible": true
     },
     {
-      "name": "27 aft exhaust hardware 0.4",
+      "name": "thor 3",
       "center": [
-        0.39452350778239115,
-        0.1924181090933936,
-        -1.000005841255188
+        -0.39384615421295166,
+        0.19243589788675308,
+        -1
       ],
       "outward": [
         0,
@@ -664,20 +664,20 @@
         -1
       ],
       "axisU": [
-        0.9999999999999993,
-        3.7600636423434864e-8,
+        1,
+        0,
         0
       ],
       "axisV": [
-        3.7600636423434864e-8,
-        -0.9999999999999993,
+        0,
+        -1,
         0
       ],
-      "radiusU": 0.11322883410113176,
-      "radiusV": 0.11561358061757515,
-      "minDepth": 0.013502025604248047,
-      "maxDepth": 0.04700675201416016,
-      "blindFloorDepth": 0.045006752014160156,
+      "radiusU": 0.09620511531829863,
+      "radiusV": 0.09620511531829863,
+      "minDepth": 0.049866676330566406,
+      "maxDepth": 0.049866676330566406,
+      "blindFloorDepth": 0.049866676330566406,
       "apertureSides": 14,
       "samplingBasis": {
         "outward": [
@@ -686,13 +686,13 @@
           -1
         ],
         "axisU": [
-          0.9999999999999993,
-          3.7600636423434864e-8,
+          1,
+          0,
           0
         ],
         "axisV": [
-          3.7600636423434864e-8,
-          -0.9999999999999993,
+          0,
+          -1,
           0
         ]
       },
@@ -703,14 +703,14 @@
             0
           ],
           "pointGLB": [
-            0.39452350778239115,
-            0.1924181090933936,
-            -1.000005841255188
+            -0.39384615421295166,
+            0.19243589788675308,
+            -1
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.01599997282028209,
-          "inwardHitMaterial": "andromeda · 512 engines plating",
+          "visibleRecessDepth": 0.049866676330566406,
+          "inwardHitMaterial": "Thor plated hull",
           "recessed": true
         },
         {
@@ -719,14 +719,14 @@
             0
           ],
           "pointGLB": [
-            0.4341535997177872,
-            0.19241811058351027,
-            -1.000005841255188
+            -0.36017436385154716,
+            0.19243589788675308,
+            -1
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.01599997282028209,
-          "inwardHitMaterial": "andromeda · 512 engines plating",
+          "visibleRecessDepth": 0.049866676330566406,
+          "inwardHitMaterial": "Thor plated hull",
           "recessed": true
         },
         {
@@ -735,14 +735,14 @@
             0.2474873734152916
           ],
           "pointGLB": [
-            0.4225462156048193,
-            0.1638052087488845,
-            -1.000005841255188
+            -0.3700366029137107,
+            0.16862634658751213,
+            -1
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.01599997282028209,
-          "inwardHitMaterial": "andromeda · 512 engines plating",
+          "visibleRecessDepth": 0.049866676330566406,
+          "inwardHitMaterial": "Thor plated hull",
           "recessed": true
         },
         {
@@ -751,14 +751,14 @@
             0.35
           ],
           "pointGLB": [
-            0.39452350930389163,
-            0.15195335587724235,
-            -1.000005841255188
+            -0.39384615421295166,
+            0.15876410752534856,
+            -1
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.01599997282028209,
-          "inwardHitMaterial": "andromeda · 512 engines plating",
+          "visibleRecessDepth": 0.049866676330566406,
+          "inwardHitMaterial": "Thor plated hull",
           "recessed": true
         },
         {
@@ -767,14 +767,14 @@
             0.24748737341529164
           ],
           "pointGLB": [
-            0.36650080211168956,
-            0.16380520664154127,
-            -1.000005841255188
+            -0.4176557055121926,
+            0.1686263465875121,
+            -1
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.01599997282028209,
-          "inwardHitMaterial": "andromeda · 512 engines plating",
+          "visibleRecessDepth": 0.049866676330566406,
+          "inwardHitMaterial": "Thor plated hull",
           "recessed": true
         },
         {
@@ -783,14 +783,14 @@
             4.286263797015736e-17
           ],
           "pointGLB": [
-            0.3548934158469951,
-            0.19241810760327693,
-            -1.000005841255188
+            -0.42751794457435616,
+            0.19243589788675308,
+            -1
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.01599997282028209,
-          "inwardHitMaterial": "andromeda · 512 engines plating",
+          "visibleRecessDepth": 0.049866676330566406,
+          "inwardHitMaterial": "Thor plated hull",
           "recessed": true
         },
         {
@@ -799,14 +799,14 @@
             -0.2474873734152916
           ],
           "pointGLB": [
-            0.366500799959963,
-            0.22103100943790271,
-            -1.000005841255188
+            -0.4176557055121926,
+            0.21624544918599403,
+            -1
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.01599997282028209,
-          "inwardHitMaterial": "andromeda · 512 engines plating",
+          "visibleRecessDepth": 0.049866676330566406,
+          "inwardHitMaterial": "Thor plated hull",
           "recessed": true
         },
         {
@@ -815,14 +815,14 @@
             -0.35
           ],
           "pointGLB": [
-            0.39452350626089067,
-            0.23288286230954486,
-            -1.000005841255188
+            -0.39384615421295166,
+            0.2261076882481576,
+            -1
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.01599997282028209,
-          "inwardHitMaterial": "andromeda · 512 engines plating",
+          "visibleRecessDepth": 0.049866676330566406,
+          "inwardHitMaterial": "Thor plated hull",
           "recessed": true
         },
         {
@@ -831,14 +831,14 @@
             -0.24748737341529167
           ],
           "pointGLB": [
-            0.42254621345309273,
-            0.22103101154524593,
-            -1.000005841255188
+            -0.3700366029137107,
+            0.21624544918599406,
+            -1
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.01599997282028209,
-          "inwardHitMaterial": "andromeda · 512 engines plating",
+          "visibleRecessDepth": 0.049866676330566406,
+          "inwardHitMaterial": "Thor plated hull",
           "recessed": true
         },
         {
@@ -847,14 +847,14 @@
             0
           ],
           "pointGLB": [
-            0.46812224994812673,
-            0.19241811186075314,
-            -1.000005841255188
+            -0.33131282925605754,
+            0.19243589788675308,
+            -1
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.01599997282028209,
-          "inwardHitMaterial": "andromeda · 512 engines plating",
+          "visibleRecessDepth": 0.049866676330566406,
+          "inwardHitMaterial": "Thor plated hull",
           "recessed": true
         },
         {
@@ -863,14 +863,14 @@
             0.4596194077712559
           ],
           "pointGLB": [
-            0.44656567945261494,
-            0.13927986559644812,
-            -1.000005841255188
+            -0.3496284160857899,
+            0.1482181597595913,
+            -1
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.01599997282028209,
-          "inwardHitMaterial": "andromeda · 512 engines plating",
+          "visibleRecessDepth": 0.049866676330566406,
+          "inwardHitMaterial": "Thor plated hull",
           "recessed": true
         },
         {
@@ -879,14 +879,14 @@
             0.65
           ],
           "pointGLB": [
-            0.39452351060803487,
-            0.1172692816919698,
-            -1.000005841255188
+            -0.39384615421295166,
+            0.12990257292985896,
+            -1
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.01599997282028209,
-          "inwardHitMaterial": "andromeda · 512 engines plating",
+          "visibleRecessDepth": 0.049866676330566406,
+          "inwardHitMaterial": "Thor plated hull",
           "recessed": true
         },
         {
@@ -895,14 +895,14 @@
             0.45961940777125593
           ],
           "pointGLB": [
-            0.34248134010823106,
-            0.1392798616828107,
-            -1.000005841255188
+            -0.43806389234011345,
+            0.1482181597595913,
+            -1
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.01599997282028209,
-          "inwardHitMaterial": "andromeda · 512 engines plating",
+          "visibleRecessDepth": 0.049866676330566406,
+          "inwardHitMaterial": "Thor plated hull",
           "recessed": true
         },
         {
@@ -911,14 +911,14 @@
             7.960204194457797e-17
           ],
           "pointGLB": [
-            0.32092476561665556,
-            0.19241810632603407,
-            -1.000005841255188
+            -0.4563794791698458,
+            0.19243589788675308,
+            -1
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.01599997282028209,
-          "inwardHitMaterial": "andromeda · 512 engines plating",
+          "visibleRecessDepth": 0.049866676330566406,
+          "inwardHitMaterial": "Thor plated hull",
           "recessed": true
         },
         {
@@ -927,14 +927,14 @@
             -0.4596194077712559
           ],
           "pointGLB": [
-            0.34248133611216736,
-            0.2455563525903391,
-            -1.000005841255188
+            -0.43806389234011345,
+            0.23665363601391487,
+            -1
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.01599997282028209,
-          "inwardHitMaterial": "andromeda · 512 engines plating",
+          "visibleRecessDepth": 0.049866676330566406,
+          "inwardHitMaterial": "Thor plated hull",
           "recessed": true
         },
         {
@@ -943,14 +943,14 @@
             -0.65
           ],
           "pointGLB": [
-            0.39452350495674743,
-            0.2675669364948174,
-            -1.000005841255188
+            -0.39384615421295166,
+            0.2549692228436472,
+            -1
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.01599997282028209,
-          "inwardHitMaterial": "andromeda · 512 engines plating",
+          "visibleRecessDepth": 0.049866676330566406,
+          "inwardHitMaterial": "Thor plated hull",
           "recessed": true
         },
         {
@@ -959,14 +959,14 @@
             -0.459619407771256
           ],
           "pointGLB": [
-            0.44656567545655124,
-            0.24555635650397653,
-            -1.000005841255188
+            -0.3496284160857899,
+            0.23665363601391487,
+            -1
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.01599997282028209,
-          "inwardHitMaterial": "andromeda · 512 engines plating",
+          "visibleRecessDepth": 0.049866676330566406,
+          "inwardHitMaterial": "Thor plated hull",
           "recessed": true
         }
       ],
@@ -974,11 +974,11 @@
       "recessVisible": true
     },
     {
-      "name": "27 aft exhaust hardware 0.75",
+      "name": "thor 4",
       "center": [
-        0.7391329705715179,
-        0.17231139966419765,
-        -1.000005841255188
+        -0.7384615540504456,
+        0.17576922476291656,
+        -1
       ],
       "outward": [
         0,
@@ -986,20 +986,20 @@
         -1
       ],
       "axisU": [
-        0.9999999999999956,
-        9.400156113774344e-8,
+        1,
+        0,
         0
       ],
       "axisV": [
-        9.400156113774344e-8,
-        -0.9999999999999956,
+        0,
+        -1,
         0
       ],
-      "radiusU": 0.11322882771492054,
-      "radiusV": 0.11561359342251752,
-      "minDepth": 0.013502025604248047,
-      "maxDepth": 0.04700675201416016,
-      "blindFloorDepth": 0.045006752014160156,
+      "radiusU": 0.09620509266663073,
+      "radiusV": 0.09620509266663073,
+      "minDepth": 0.049866676330566406,
+      "maxDepth": 0.049866676330566406,
+      "blindFloorDepth": 0.049866676330566406,
       "apertureSides": 14,
       "samplingBasis": {
         "outward": [
@@ -1008,13 +1008,13 @@
           -1
         ],
         "axisU": [
-          0.9999999999999956,
-          9.400156113774344e-8,
+          1,
+          0,
           0
         ],
         "axisV": [
-          9.400156113774344e-8,
-          -0.9999999999999956,
+          0,
+          -1,
           0
         ]
       },
@@ -1025,14 +1025,14 @@
             0
           ],
           "pointGLB": [
-            0.7391329705715179,
-            0.17231139966419765,
-            -1.000005841255188
+            -0.7384615540504456,
+            0.17576922476291656,
+            -1
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.01599997282028209,
-          "inwardHitMaterial": "andromeda · 512 engines plating",
+          "visibleRecessDepth": 0.049866676330566406,
+          "inwardHitMaterial": "Thor plated hull",
           "recessed": true
         },
         {
@@ -1041,14 +1041,14 @@
             0
           ],
           "pointGLB": [
-            0.7787630602717399,
-            0.17231140338948794,
-            -1.000005841255188
+            -0.7047897716171247,
+            0.17576922476291656,
+            -1
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.01599997282028209,
-          "inwardHitMaterial": "andromeda · 512 engines plating",
+          "visibleRecessDepth": 0.049866676330566406,
+          "inwardHitMaterial": "Thor plated hull",
           "recessed": true
         },
         {
@@ -1057,14 +1057,14 @@
             0.2474873734152916
           ],
           "pointGLB": [
-            0.7671556784272338,
-            0.14369849773113352,
-            -1.000005841255188
+            -0.7146520083572063,
+            0.1519596790696774,
+            -1
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.01599997282028209,
-          "inwardHitMaterial": "andromeda · 512 engines plating",
+          "visibleRecessDepth": 0.049866676330566406,
+          "inwardHitMaterial": "Thor plated hull",
           "recessed": true
         },
         {
@@ -1073,14 +1073,14 @@
             0.35
           ],
           "pointGLB": [
-            0.7391329743752684,
-            0.13184664196631668,
-            -1.000005841255188
+            -0.7384615540504456,
+            0.1420974423295958,
+            -1
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.01599997282028209,
-          "inwardHitMaterial": "andromeda · 512 engines plating",
+          "visibleRecessDepth": 0.049866676330566406,
+          "inwardHitMaterial": "Thor plated hull",
           "recessed": true
         },
         {
@@ -1089,14 +1089,14 @@
             0.24748737341529164
           ],
           "pointGLB": [
-            0.7111102680951176,
-            0.14369849246277744,
-            -1.000005841255188
+            -0.7622710997436847,
+            0.1519596790696774,
+            -1
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.01599997282028209,
-          "inwardHitMaterial": "andromeda · 512 engines plating",
+          "visibleRecessDepth": 0.049866676330566406,
+          "inwardHitMaterial": "Thor plated hull",
           "recessed": true
         },
         {
@@ -1105,14 +1105,14 @@
             4.286263797015736e-17
           ],
           "pointGLB": [
-            0.699502880871296,
-            0.17231139593890735,
-            -1.000005841255188
+            -0.7721333364837664,
+            0.17576922476291656,
+            -1
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.01599997282028209,
-          "inwardHitMaterial": "andromeda · 512 engines plating",
+          "visibleRecessDepth": 0.049866676330566406,
+          "inwardHitMaterial": "Thor plated hull",
           "recessed": true
         },
         {
@@ -1121,14 +1121,14 @@
             -0.2474873734152916
           ],
           "pointGLB": [
-            0.7111102627158021,
-            0.20092430159726177,
-            -1.000005841255188
+            -0.7622710997436848,
+            0.19957877045615574,
+            -1
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.01599997282028209,
-          "inwardHitMaterial": "andromeda · 512 engines plating",
+          "visibleRecessDepth": 0.049866676330566406,
+          "inwardHitMaterial": "Thor plated hull",
           "recessed": true
         },
         {
@@ -1137,14 +1137,14 @@
             -0.35
           ],
           "pointGLB": [
-            0.7391329667677675,
-            0.2127761573620786,
-            -1.000005841255188
+            -0.7384615540504456,
+            0.20944100719623732,
+            -1
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.01599997282028209,
-          "inwardHitMaterial": "andromeda · 512 engines plating",
+          "visibleRecessDepth": 0.049866676330566406,
+          "inwardHitMaterial": "Thor plated hull",
           "recessed": true
         },
         {
@@ -1153,14 +1153,14 @@
             -0.24748737341529167
           ],
           "pointGLB": [
-            0.7671556730479183,
-            0.20092430686561785,
-            -1.000005841255188
+            -0.7146520083572064,
+            0.19957877045615574,
+            -1
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.01599997282028209,
-          "inwardHitMaterial": "andromeda · 512 engines plating",
+          "visibleRecessDepth": 0.049866676330566406,
+          "inwardHitMaterial": "Thor plated hull",
           "recessed": true
         },
         {
@@ -1169,14 +1169,14 @@
             0
           ],
           "pointGLB": [
-            0.812731708586216,
-            0.17231140658259392,
-            -1.000005841255188
+            -0.6759282438171356,
+            0.17576922476291656,
+            -1
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.01599997282028209,
-          "inwardHitMaterial": "andromeda · 512 engines plating",
+          "visibleRecessDepth": 0.049866676330566406,
+          "inwardHitMaterial": "Thor plated hull",
           "recessed": true
         },
         {
@@ -1185,14 +1185,14 @@
             0.4596194077712559
           ],
           "pointGLB": [
-            0.7911751423035617,
-            0.11917315321707853,
-            -1.000005841255188
+            -0.6942438263344299,
+            0.13155149704690094,
+            -1
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.01599997282028209,
-          "inwardHitMaterial": "andromeda · 512 engines plating",
+          "visibleRecessDepth": 0.049866676330566406,
+          "inwardHitMaterial": "Thor plated hull",
           "recessed": true
         },
         {
@@ -1201,14 +1201,14 @@
             0.65
           ],
           "pointGLB": [
-            0.7391329776356258,
-            0.09716256393956159,
-            -1.000005841255188
+            -0.7384615540504456,
+            0.11323591452960659,
+            -1
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.01599997282028209,
-          "inwardHitMaterial": "andromeda · 512 engines plating",
+          "visibleRecessDepth": 0.049866676330566406,
+          "inwardHitMaterial": "Thor plated hull",
           "recessed": true
         },
         {
@@ -1217,14 +1217,14 @@
             0.45961940777125593
           ],
           "pointGLB": [
-            0.6870908088296314,
-            0.11917314343298871,
-            -1.000005841255188
+            -0.7826792817664612,
+            0.13155149704690094,
+            -1
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.01599997282028209,
-          "inwardHitMaterial": "andromeda · 512 engines plating",
+          "visibleRecessDepth": 0.049866676330566406,
+          "inwardHitMaterial": "Thor plated hull",
           "recessed": true
         },
         {
@@ -1233,14 +1233,14 @@
             7.960204194457797e-17
           ],
           "pointGLB": [
-            0.6655342325568199,
-            0.17231139274580137,
-            -1.000005841255188
+            -0.8009948642837555,
+            0.17576922476291656,
+            -1
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.01599997282028209,
-          "inwardHitMaterial": "andromeda · 512 engines plating",
+          "visibleRecessDepth": 0.049866676330566406,
+          "inwardHitMaterial": "Thor plated hull",
           "recessed": true
         },
         {
@@ -1249,14 +1249,14 @@
             -0.4596194077712559
           ],
           "pointGLB": [
-            0.6870907988394742,
-            0.22544964611131676,
-            -1.000005841255188
+            -0.7826792817664612,
+            0.21998695247893219,
+            -1
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.01599997282028209,
-          "inwardHitMaterial": "andromeda · 512 engines plating",
+          "visibleRecessDepth": 0.049866676330566406,
+          "inwardHitMaterial": "Thor plated hull",
           "recessed": true
         },
         {
@@ -1265,14 +1265,14 @@
             -0.65
           ],
           "pointGLB": [
-            0.7391329635074101,
-            0.24746023538883372,
-            -1.000005841255188
+            -0.7384615540504456,
+            0.23830253499622656,
+            -1
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.01599997282028209,
-          "inwardHitMaterial": "andromeda · 512 engines plating",
+          "visibleRecessDepth": 0.049866676330566406,
+          "inwardHitMaterial": "Thor plated hull",
           "recessed": true
         },
         {
@@ -1281,14 +1281,14 @@
             -0.459619407771256
           ],
           "pointGLB": [
-            0.7911751323134045,
-            0.2254496558954066,
-            -1.000005841255188
+            -0.6942438263344299,
+            0.21998695247893219,
+            -1
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.01599997282028209,
-          "inwardHitMaterial": "andromeda · 512 engines plating",
+          "visibleRecessDepth": 0.049866676330566406,
+          "inwardHitMaterial": "Thor plated hull",
           "recessed": true
         }
       ],

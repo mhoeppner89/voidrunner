@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import {stabilizeMaterialNormals} from './materialNormals.js';
+import {canopySeat,fitCanopy} from './canopyInterior.js';
 
 // Round light in perceptual space. A short shoulder softens the transition
 // when a face rotates through a band. HDR values can still exceed one.
@@ -72,9 +73,11 @@ export function finishHull(material,flashes){
     stabilizeMaterialNormals(material);
     if(!material.isMeshStandardMaterial||material.transparent)return;
     const compile=material.onBeforeCompile,key=material.customProgramCacheKey();
-    material.customProgramCacheKey=()=>key+(flashes?':flight-hull':':display-hull');
+    const seat=canopySeat(material);
+    material.customProgramCacheKey=()=>key+(flashes?':flight-hull':':display-hull')+(seat?':cockpit':'');
     material.onBeforeCompile=function(shader,renderer){
         compile.call(this,shader,renderer);
+        if(seat)fitCanopy(shader,seat,this);
         if(flashes){
             shader.uniforms.hullFlash=flashes.uniform;
             shader.uniforms.hullLight=lightUniform(this);

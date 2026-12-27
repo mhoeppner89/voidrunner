@@ -17,6 +17,7 @@ manifest_path=ROOT/'src/game/shipPaintMaskCatalog.js'
 reports={}
 if manifest_path.exists():reports=json.loads(manifest_path.read_text().split(' = ',1)[1].strip().removesuffix(';'))
 def linear(a):return np.where(a<=.04045,a/12.92,((a+.055)/1.055)**2.4)
+yard={'blade','legionary','andromeda','astra','torsas','scrapper','speedster','lancer'}
 for hull in chosen:
  b=(ROOT/'assets/models/ships'/(hull+'.glb')).read_bytes();length=struct.unpack_from('<I',b,12)[0];g=json.loads(b[20:20+length]);binary=28+length
  surfaces={}
@@ -29,27 +30,26 @@ for hull in chosen:
   rgb=np.asarray(source.resize((512,512),Image.Resampling.BOX),dtype=float)/255
   h,w=rgb.shape[:2];yy,xx=np.mgrid[:h,:w];row=yy//64;col=xx//64
   covered=np.ones((h,w),dtype=bool)
-  tiled=hull in ['iris','wayfarer','talon','demon','mule','blade','speedster','legionary','prospector']and not 'detailed'in name
+  tiled=hull in yard or (hull in ['iris','wayfarer','talon','demon','mule','prospector'] and 'detailed' not in name)
   if hull=='wayfarer':covered=row<4
   elif hull=='iris':covered=row<3
   elif hull=='talon':covered=(row<4)|(row==6)
   elif hull=='demon':covered=(row==0)|(row==3)|((row==1)&np.isin(col,[0,1,2,5,7]))
   elif hull=='mule'and 'PDC'not in name:covered=row!=2
-  elif hull in ['speedster','legionary']:covered=(row==0)|(row==3)|((row==1)&np.isin(col,[0,1,2,5,7]))
-  elif hull=='blade':covered=np.isin(row,[0,1,6,7])|((row==3)&np.isin(col,[0,2,4,6]))|((row==4)&np.isin(col,[1,4]))
   elif hull=='prospector'and tiled:covered=row!=2
-  elif hull=='scrapper':
-   sr=yy//128;sc=xx//128
-   # Coated red/grey armor and wing markings; protect canopy, grille,
-   # dark spaceframe and machinery cells from the authored 4x4 atlas.
-   covered=((sr==0)&np.isin(sc,[1,2]))|((sr==1)&np.isin(sc,[1,2,3]))|(sr==2)|((sr==3)&np.isin(sc,[0,2]))
+  elif hull in yard:
+   # Interceptors use three paint rows, three equipment rows and four
+   # double-size wing tiles (see interceptors/finish.py).
+   covered=(row<3)|(row>=6)
+   # Freya's freight containers keep their own paint under the frame.
+   if hull=='torsas':covered&=~((row>=6)&(col<2))
   # In unwrapped color atlases, paint is ivory, navy, ochre or red. Exposed
   # charcoal/steel and black vents stay outside the coating. Emissive pixels
   # are explicitly protected using the authored emission atlas as well.
   mx=rgb.max(2);mn=rgb.min(2);chroma=mx-mn
-  if not tiled and hull in ['lancer','vanguard']:
+  if not tiled and hull=='vanguard':
    covered=(mx>.55)|((rgb[:,:,2]>rgb[:,:,0]*1.25)&(rgb[:,:,2]>.10))|((rgb[:,:,0]>rgb[:,:,2]*1.4)&(chroma>.13))
-  elif not tiled and hull in ['torsas','astra','atlas','andromeda']:
+  elif not tiled and hull=='atlas':
    covered=mx>.16
   e=material.get('emissiveTexture')
   if e:
@@ -69,11 +69,17 @@ for hull in chosen:
    for label in range(5):
     cell=labels==label
     if cell.any():ref[cell]=max(.001,float(np.percentile(lum[cell],65)))
+  if hull in yard:
+   # Each wing mixes pigments in one tile. Normalize the broad regions
+   # separately, preserving scratches without baking stripes into a new coat.
+   pigments=np.array([np.median(rgb[row==i],axis=0) for i in range(3)])
+   nearest=np.argmin(((rgb[row>=6,None,:]-pigments)**2).sum(axis=2),axis=1)
+   ref[row>=6]=(linear(pigments)@[.2126,.7152,.0722])[nearest]
   mask=np.zeros((h,w,4),dtype=np.uint8);mask[:,:,0]=(np.sqrt(ref).clip(0,1)*255).round();mask[:,:,1]=covered*255;mask[:,:,3]=255
   if hull=='scrapper':
    # The skull is a decal on the wing, not metal wear. Cover its footprint
    # in blue, fading into the chipped plate over the surrounding 6 texels.
-   border=np.maximum(abs(xx-197)-30,abs(yy-329)-26)
+   border=np.maximum(abs(xx-72)-26,abs(yy-448)-27)
    mask[:,:,2]=(255*np.clip(1-border/6,0,1)).round()
   filename=f'{hull}-surface-{len(surfaces)}.png';Image.fromarray(mask).save(OUT/filename,optimize=True);surfaces[name]=filename
  # Each pattern has a dorsal/ventral plan and two explicitly authored side

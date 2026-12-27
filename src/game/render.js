@@ -6,6 +6,7 @@ export { GLB_SHIP_CONFIG };
 import { shieldBypassFor } from './weaponDamage.js';
 import {systemStarProfile,companionSunPosition,SPACE_EXPOSURE,applySpaceLighting,createSpaceEnvironment} from './spaceLighting.js';
 import {HullFlashes,lightHullPaint} from './flightArt.js';
+import {vacateCanopy} from './canopyInterior.js';
 import {FlightLighting,fighterLight} from './flightLighting.js';
 import {finishFlightHull as finishHull,carryScars} from './battleScars.js';
 import {createFlightRenderer, createFlightEffectMaterial} from './flightDepth.js';
@@ -30,7 +31,7 @@ import {applyAuthoredAlliancePalette} from './shipLivery.js';
 import {applyFleetPaint,lampFloor,paintFighterAtlas} from './fleetPaint.js';
 import {applyIndependentPaint} from './independentPaints.js';
 import {applyWayfarerLivery,WAYFARER_INDEPENDENT_LIVERIES} from './wayfarerLiveries.js';
-import {FIGHTER_PAINTS,resolveFleetPaint,fleetPaintPath} from './fleetPaintCatalog.js';
+import {FIGHTER_PAINTS,resolveFleetPaint,fleetPaintPath,fighterPaintMaps} from './fleetPaintCatalog.js';
 import {TURRET_LAYOUTS} from './turretLayouts.js';
 import {createCapitalEngineExhaust,updateCapitalEngineExhaust,engineOutput} from './capitalEngineExhaust.js';
 import {createBattleshipArmament} from './battleshipModels.js';
@@ -91,7 +92,7 @@ import { clamp, seededRandom } from './random.js';
 import { GRAVEYARD_MODEL_COLLIDERS, GRAVEYARD_MODEL_WRECKS, getAsteroidBaseMeshes, getGraveyardGeometry, getWreckNodeGeometry, getDamagedWreckNodeGeometry, salvageImpactFace, salvageShape, recorderMount, wreckNodeVisualScale } from './worldData.js';
 import {fieldModelURL,modelNetworkBusy,limitModelPrefetch,flightSkyBlob,primeModelBytes,WRECK_DEPENDENCIES} from './modelDelivery.js';
 import {MOURNING_LANDMARK} from './graveyardLayout.js';
-import { decodeModelImage,loadGlb,loadModelAtlas,modelLoaderBusy } from './glbLoader.js';
+import { decodeModelImage,loadGlb,loadModelAtlas,readModelAtlas,modelLoaderBusy } from './glbLoader.js';
 import { paintShipMaterial, shipPaintFrames } from './shipLivery.js';
 import { addStationAssemblyShip, addStationOccupants, STATION_OCCUPANTS } from './stationOccupants.js';
 import { paintStation, stationFinish, addStationDressing, stationFinishIndex, finishStation, addStationPanes, balanceShipPaint, shipPaintBalance } from './stationDressing.js';
@@ -3413,7 +3414,7 @@ export class SpaceRenderer {
                 this.ensureGlbShipModel(variant);
         }
     }
-    async prepareWarrantModels(variants, graveyard) {
+    async prepareWarrantModels(variants, graveyard, pilots=[]) {
         if (this.disposed || this.contextLost || globalThis.document?.hidden) return;
         // A booked combat hull takes priority over a speculative atlas.
         for (const variant of variants) this.forecastVariants?.delete(variant);
@@ -3424,6 +3425,7 @@ export class SpaceRenderer {
             const model = this.glbShipModels.get(variant) ?? await this.glbShipLoading.get(variant);
             await model?.prepareCombatWreck?.();
         });
+        for(const pilot of pilots)work.push(this.requestFighterPaint(pilot.variant,pilot));
         if (graveyard) {
             const generation = this.contextGeneration;
             if (!this.warrantGraveyard || this.warrantGraveyard.generation !== generation || !this.graveyardModelLoading) {
@@ -3609,18 +3611,9 @@ export class SpaceRenderer {
                 paint.traverse(o=>{if(o.isMesh)o.raycast=()=>{};});
                 model.add(paint);
             }
-            if(FIGHTER_PAINTS[variant]){
-                const rig=config.dorsal && await loadGlb('assets/models/turrets/'+config.dorsal+'.glb',undefined,{renderer:this.renderer});
-                await Promise.all(FIGHTER_PAINTS[variant].paints.map(async ({id})=>{
-                    if(id==='original')return;
-                    const alternate=model.clone(true),gun=rig?.clone(true);
-                    await Promise.all([paintFighterAtlas(alternate,variant,id,loadModelAtlas),
-                        gun && paintFighterAtlas(gun,config.dorsal,id,loadModelAtlas)]);
-                    if(gun)alternate.getObjectByName('mount_dorsal').add(gun);
-                    alternate.userData.livery=id;
-                    asset.alternates.set(id,this.prepareGlbShip(alternate,config,variant));
-                }));
-                if(rig)model.getObjectByName('mount_dorsal').add(rig);
+            if(FIGHTER_PAINTS[variant] && config.dorsal){
+                const rig=await loadGlb('assets/models/turrets/'+config.dorsal+'.glb',undefined,{renderer:this.renderer});
+                model.getObjectByName('mount_dorsal').add(rig);
             }
             if(variant==='scrapper'){
                 for(const paint of ['concord','alliance','independents']){
@@ -3643,13 +3636,80 @@ export class SpaceRenderer {
         this.disposeObject(asset.model);
         for(const hull of asset.alternates.values())this.disposeObject(hull);
     }
+    // A paint job belongs to a specific arrival. Share one in-flight job across
+    // its escorts and the forecast, without blocking ships in the factory paint.
+    requestFighterPaint(variant,actor) {
+        if(!FIGHTER_PAINTS[variant] || this.disposed || this.contextLost)return;
+        const paint=resolveFleetPaint(variant,actor);
+        if(paint==='original')return;
+        const key=variant+':'+paint;
+        if(this.glbShipPaintModels?.has(key) || performance.now()<(this.paintRetryAt?.get(key)??0))return;
+        const jobs=this.paintJobs??=new Map();
+        if(jobs.has(key))return jobs.get(key);
+        const base=this.glbShipModels.get(variant)??this.glbShipLoading.get(variant);
+        if(!base)return;
+        // Start the selected maps alongside the GLB and its shader preparation.
+        // The hull's material supplies sampler settings once it is ready.
+        const {dorsal}=GLB_SHIP_CONFIG[variant];
+        const paths=Object.values(fighterPaintMaps(variant,paint));
+        if(dorsal)paths.push(...Object.values(fighterPaintMaps(dorsal,paint)));
+        const sources=new Map();
+        const maps=paths.map(async path=>sources.set(path,await readModelAtlas(path)));
+        const task=Promise.all([base,...maps]).then(async ([model])=>{
+            if(!model || this.disposed)return;
+            const alternate=await this.prepareFighterPaint(variant,model,paint,sources);
+            if(!alternate)return;
+            (this.glbShipPaintModels??=new Map()).set(key,alternate);
+            this.paintRetryAt?.delete(key);
+        }).catch(error=>{
+            // A missing cosmetic must leave the fully detailed original usable.
+            (this.paintRetryAt??=new Map()).set(key,performance.now()+10000);
+            console.warn('Could not prepare '+key,error);
+        }).finally(()=>jobs.delete(key));
+        jobs.set(key,task);
+        return task;
+    }
+    async prepareFighterPaint(variant,model,paint,sources) {
+        const config=GLB_SHIP_CONFIG[variant],generation=this.contextGeneration;
+        const alternate=model.clone(true);
+        const mount=config.dorsal && alternate.getObjectByName('mount_dorsal');
+        const gun=mount && mount.children.at(-1);
+        // The dorsal rig uses a separate UV layout. Detach it while painting
+        // the hull so its material never inherits the hull's atlas.
+        if(gun)mount.remove(gun);
+        const owned=new Set();
+        const load=async (path,template)=>{
+            const texture=await loadModelAtlas(path,template,sources.get(path));
+            owned.add(texture);
+            return texture;
+        };
+        const stopped=()=>this.disposed||this.contextLost||generation!==this.contextGeneration;
+        try {
+            await Promise.all([paintFighterAtlas(alternate,variant,paint,load),
+                gun && paintFighterAtlas(gun,config.dorsal,paint,load)]);
+            if(gun)mount.add(gun);
+            if(stopped())return;
+            alternate.userData.livery=paint;
+            const scale=config.baseScale??1;
+            const bounds=fractureBounds(variant,npcShipScaleForVariant(variant)/scale);
+            const covered=this.preparingArenaRun && (!this.arenaWarmup||this.arenaWarmup.pending);
+            const [linked]=await Promise.all([covered||this.prepareNewTrafficModel(variant,alternate),
+                prepareFighterWreckSurfaces(alternate,variant,bounds,scale,stopped)]);
+            if(stopped())return;
+            if(!linked)throw Error('Fighter paint warmup interrupted');
+            owned.clear();
+            return alternate;
+        } finally {
+            // Geometry, normals and the unmodified maps belong to the base.
+            for(const texture of owned)texture.dispose();
+        }
+    }
     // Bake the per-variant yaw + scale into the shared model so every clone
     // inherits the same flight orientation and world size.
     prepareGlbShip(model, config, variant) {
         model.userData.paintHullRoot=true;
         model.rotation.y = config.yaw;
         model.scale.setScalar(config.scale * npcShipScaleForVariant(variant));
-        if(variant==='lancer')batchStaticShipPrimitives(model);
         if(variant==='picket'||variant==='caravan'){
             // Stacks detach and nacelles darken independently. Join plating
             // within one mounted component so each keeps its damage state.
@@ -4028,12 +4088,14 @@ export class SpaceRenderer {
             // A ship that spawned while its hull's fetch was failing still
             // carries the voxel placeholder; once the retried load lands, put
             // the real hull on it instead of waiting for a respawn.
-            if (mesh && !mesh.userData.glb && this.glbShipModels.get(variant)) {
+            const painting=!mesh?.userData.glb && FIGHTER_PAINTS[variant] &&
+                (mesh?.userData.pendingPaint || this.requestFighterPaint(variant,entity));
+            if (mesh && !painting && !mesh.userData.glb && this.glbShipModels.get(variant)) {
                 this.swapShipMesh(entity, mesh, this.glbShipModels.get(variant), variant);
                 mesh = this.shipMeshes.get(entity.id);
             }
             if (!mesh) {
-                const ready = this.glbShipModels.get(variant);
+                const ready = !painting && this.glbShipModels.get(variant);
                 if (ready && (entity.race || !ready.prepareCombatWreck)) {
                     mesh = this.takeArenaFighter(entity, variant) ??
                         this.createGlbShipMesh(entity, ready, GLB_SHIP_CONFIG[variant], variant);
@@ -4045,7 +4107,7 @@ export class SpaceRenderer {
                         mesh=this.departurePlaceholders.splice(index,1)[0].mesh;
                         this.tagTargetable(mesh,'ship',entity.id);
                     } else mesh=this.createShipMesh(entity);
-                    const loading = this.glbShipLoading.get(variant);
+                    const loading = !painting && this.glbShipLoading.get(variant);
                     if (loading) {
                         const voxelMesh = mesh;
                         loading.then((loaded) => {
@@ -4056,6 +4118,11 @@ export class SpaceRenderer {
                 }
                 this.dynamicRoot.add(mesh);
                 this.shipMeshes.set(entity.id, mesh);
+                if(painting){
+                    const pending=mesh.userData;
+                    pending.pendingPaint=true;
+                    painting.then(()=>{delete pending.pendingPaint;});
+                }
             }
             if (mesh.userData.dronePorts === undefined)
                 mesh.userData.dronePorts = mesh.getObjectByName('drone-docking-ports') ?? null;
@@ -4151,6 +4218,10 @@ export class SpaceRenderer {
                 if (data.glb) balanceShipPaint(mesh, emissiveMaterials, this.systemId);
                 // An abandoned or shut-down hull has no power for its lamps.
                 const lit = !entity.poweredDown && !entity.derelict;
+                if (entity.derelict && !data.vacated) {
+                    for (const material of emissiveMaterials) vacateCanopy(material);
+                    data.vacated = true;
+                }
                 for (const material of emissiveMaterials) {
                     lightHullPaint(material,day,clarity,data.glint??0);
                     material.emissiveIntensity = Math.max(lit ? material.userData.minimumEmissiveIntensity ?? 0 : 0, entity.capitalClass==='cruiser'&&material.emissiveMap?Math.max(.7,emissiveIntensity):emissiveIntensity);
@@ -7897,7 +7968,8 @@ export class SpaceRenderer {
                 // first frame can show the factory hull in its pirate colours.
                 const paint=actor.matchPilot&&actor.livery&&pilotPaintDesign(actor.livery,actor.hullId);
                 const masks=paint?warmCustomPaint(actor.hullId).catch(()=>{}):undefined;
-                await Promise.all([this.glbShipLoading.get(actor.variant),layouts,masks]);
+                await Promise.all([this.glbShipLoading.get(actor.variant),layouts,masks,
+                    this.requestFighterPaint(actor.variant,actor)]);
                 if(stopped())return false;
                 const model=this.glbShipModels.get(actor.variant);
                 const hull=model?this.createGlbShipMesh(actor,model,GLB_SHIP_CONFIG[actor.variant],actor.variant):this.createShipMesh(actor);

@@ -29,7 +29,12 @@ for(const[name,engine,device]of [['desktop',chromium,{viewport:{width:1440,heigh
   assert.notEqual(await pin.getAttribute('style'),initialPin);
   assert.equal(await bay.locator('.fitted-row').getAttribute('data-item-id'),starter.lasers[1]);
   await bay.locator('[data-inventory-mount="wayfarer-drone-1"]').click();
-  assert.ok(await pin.isHidden());
+  assert.ok(await pin.isVisible());
+  const dockPin = await pin.getAttribute('style');
+  assert.notEqual(dockPin,initialPin);
+  await bay.locator('[data-inventory-mount="wayfarer-turret-0"]').click();
+  assert.ok(await pin.isVisible());
+  assert.notEqual(await pin.getAttribute('style'),dockPin);
   await bay.locator('[data-inventory-mount="wayfarer-gun-0"]').click();
   assert.ok(await pin.isVisible());
   assert.equal(await pin.getAttribute('style'),initialPin);

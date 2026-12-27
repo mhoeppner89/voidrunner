@@ -82,7 +82,7 @@ test('full-resolution shipping hulls stay within their transfer budgets and keep
     const {execFileSync}=await import('node:child_process');
     const destination=await deliveryDirectory(t);
     execFileSync('python3',['tools/assets/pack-hull-textures.py',destination]);
-    for(const [hull,maxBytes] of [['torsas',22_500_000],['lancer',6_900_000]]){
+    for(const [hull,maxBytes] of [['torsas',22_500_000],['lancer',500_000]]){
         const source=await read('assets/models/ships/'+hull+'.glb');
         const packed=await read(destination+'/'+hull+'.glb');
         assert.ok(packed.data.length<=maxBytes,hull);
@@ -117,7 +117,13 @@ test('full-resolution shipping hulls stay within their transfer budgets and keep
         }
         execFileSync('python3',['tools/assets/pack-berth-mips.py',models]);
         await packModelDelivery(destination);
-        const path=new URL('../../'+models+'/ships/lancer.glb',import.meta.url);
+        const path=new URL('../../'+models+'/ships/vanguard.glb',import.meta.url);
+        // Artemis now ships both maps with the hull, even on a cold approach.
+        const artemis=await readFile(models+'/ships/lancer.glb.gz');
+        const packed=gunzipSync(artemis);
+        const scene=JSON.parse(packed.subarray(20,20+packed.readUInt32LE(12)));
+        assert.ok(artemis.length<150000);
+        assert.ok(scene.images.every(image=>image.bufferView!=null&&!image.uri&&!image.extras?.berthMip));
         const transfer=await readFile(new URL(path+'.gz'));
         const data=gunzipSync(transfer);
         const buffer=data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength);
@@ -136,33 +142,33 @@ test('full-resolution shipping hulls stay within their transfer budgets and keep
             return new Response(bytes);
         });
         const model=await buildGlbScene(buffer,null,{stationBerth:true,reuseImages:true,modelURL:path});
-        assert.equal(calls.length,2);
+        assert.equal(calls.length,1);
         assert.ok(calls.every(([url])=>url.includes('/berth-')));
         assert.ok(transfer.length+calls.reduce((sum,c)=>sum+c[1],0)<450000);
         const detail=new StationSurfaceDetail();
-        assert.equal(detail.collect(model,new Vector3()),2);
+        assert.equal(detail.collect(model,new Vector3()),1);
         const material=model.getObjectByProperty('isMesh',true).material;
         const mip=material.map;
         const uploads=[];
         detail.update(new Vector3(),900,{renderer:{initTexture:t=>uploads.push(t)}});
         await Promise.all([...detail.entries.values()].map(e=>e.pending));
-        assert.equal(uploads.length,2);
-        assert.equal(calls.length,4);
-        const original=await read(destination+'/lancer.glb');
-        for(const [url] of calls.slice(2)){
+        assert.equal(uploads.length,1);
+        assert.equal(calls.length,2);
+        const original=await read(destination+'/vanguard.glb');
+        for(const [url] of calls.slice(1)){
             const exact=createHash('sha256').update(await readFile(new URL(url))).digest('hex');
             assert.ok(original.scene.images.some(i=>createHash('sha256').update(original.view(i.bufferView)).digest('hex')===exact));
         }
         assert.equal(material.map.colorSpace,'srgb');
         assert.notEqual(material.map,mip);
-        assert.equal(material.metalnessMap,material.aoMap);
-        assert.equal(material.roughnessMap,material.aoMap);
+        assert.ok(material.metalnessMap);
+        assert.equal(material.roughnessMap,material.metalnessMap);
         const flight=await buildGlbScene(buffer,null,{reuseImages:true,modelURL:path});
         assert.equal(flight.getObjectByProperty('isMesh',true).material.map.source,material.map.source);
-        assert.equal(calls.length,4,'a flying fighter reuses the full paint');
+        assert.equal(calls.length,2,'a flying fighter reuses the full paint');
         detail.retire();
         assert.equal(material.map,mip);
-        assert.equal(material.roughnessMap,material.aoMap);
+        assert.equal(material.roughnessMap,material.metalnessMap);
         detail.dispose();
     });
 });
@@ -270,4 +276,42 @@ test('station and ordnance textures only use shared URLs for byte-identical imag
     assert.equal(await readFile(details+'/'+empty,'utf8'),'standalone map');
     assert.ok((await readFile(root+'/src/game/glbLoader.js','utf8')).includes(keys[0]));
     assert.ok((await readFile(root+'/src/game/ordnanceModels.js','utf8')).includes(keys[1]+'.png'));
+});
+
+test('civilian variants share repeated directions and keep exact local seams and vertex order',async()=>{
+    const {CivilianTables,civilianStreams}=await import('../../tools/assets/civilian-vertex-tables.mjs');
+    const {expandVertexTable}=await import('../../src/game/vertexTable.js');
+    const {readFile}=await import('node:fs/promises');
+    const tables=new CivilianTables(),hulls=[];
+    for(const id of ['dvergr','dvergr-alpha','dvergr-beta','daedalus','khepri']){
+        const file='ships/'+id+'.glb',data=await readFile('assets/models/'+file);
+        const end=20+data.readUInt32LE(12);
+        const scene=JSON.parse(data.toString('utf8',20,end));
+        const views=scene.bufferViews.map(view=>{
+            const start=end+8+(view.byteOffset??0);
+            return data.subarray(start,start+view.byteLength);
+        });
+        const streams=civilianStreams(file,scene);
+        tables.count(streams,views);
+        hulls.push({streams,views});
+    }
+    const shared=tables.finish();
+    assert.ok(shared.length>4);
+    let common=0;
+    for(const {streams,views} of hulls){
+        for(const [index,spec] of streams){
+            const original=views[index],packed=tables.pack(spec,original,original);
+            if(!packed)continue;
+            const {encoded,table}=packed;
+            const wrapped=Buffer.concat([Buffer.alloc(16),encoded]);
+            table.byteOffset=16;
+            const restored=expandVertexTable(wrapped,table,spec.count,shared);
+            assert.ok(original.equals(restored));
+            if(table.commonCount){
+                common++;
+                assert.throws(()=>expandVertexTable(wrapped,table,spec.count,new Uint8Array(0)),/Truncated/);
+            }
+        }
+    }
+    assert.ok(common>=hulls.length);
 });

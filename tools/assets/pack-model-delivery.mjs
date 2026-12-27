@@ -1,10 +1,11 @@
 // Repack existing accessor layouts without moving vertices or changing triangle order.
 import {readFile, writeFile, readdir, mkdir, unlink} from 'node:fs/promises';
-import {dirname, join, relative} from 'node:path';
+import {basename, dirname, join, relative} from 'node:path';
 import {deflateRawSync, gunzipSync} from 'node:zlib';
 import {gzipDelivery} from './gzip-delivery.mjs';
 import {createHash} from 'node:crypto';
 import {MeshoptEncoder, MeshoptDecoder} from 'meshoptimizer';
+import {CivilianTables,civilianStreams} from './civilian-vertex-tables.mjs';
 
 const EXT = 'EXT_meshopt_compression';
 const padded = length => Math.ceil(length / 4) * 4;
@@ -90,8 +91,11 @@ export async function packModelDelivery(root, {quantize = false, selection} = {}
     function meshKey(bytes,layout) {
         return layout.mode + '/' + layout.byteStride + '/' + digest(bytes);
     }
+    const civilian=new CivilianTables();
     for (const name of files) {
         const {scene,views,indexViews} = await read(name);
+        const streams=civilianStreams(name,scene);
+        if(streams)civilian.count(streams,views);
         if (!quantize && name !== 'ships/wayfarer.glb') {
             for (const [i,view] of scene.bufferViews.entries()) {
                 const layout = geometryLayout(view,scene.accessors.find(a=>a.bufferView===i),indexViews.has(i));
@@ -106,8 +110,12 @@ export async function packModelDelivery(root, {quantize = false, selection} = {}
             usedImages.set(key,(usedImages.get(key)??0)+1);
         }
     }
+    const tableBytes=civilian.finish();
+    const tableFile=join(shared,digest(tableBytes)+'.bin.gz');
+    let tableSaved=false;
     for (const name of files) {
         const {scene, views, data, indexViews} = await read(name);
+        const streams=civilianStreams(name,scene),tables=[];
         if (/^(ships|stations|capital)\/[^/]+\.glb$/.test(name)) {
             const file = join(models, name.replace(/\.glb$/, '.ao'));
             const bake = await readFile(file);
@@ -152,7 +160,19 @@ export async function packModelDelivery(root, {quantize = false, selection} = {}
                 const key = owners.size && meshKey(bytes,layout);
                 const users = owners.get(key);
                 const repeated = users?.has(name) && users.size > 1;
-                if (filter || (repeated && encoded.length + 128 < bytes.length) || smallerOnWire(encoded, bytes)) {
+                const meshopt=filter || (repeated && encoded.length + 128 < bytes.length) || smallerOnWire(encoded, bytes);
+                const candidate=streams?.has(i) && !repeated &&
+                    civilian.pack(streams.get(i),bytes,meshopt?encoded:bytes);
+                if(candidate){
+                    const {table,encoded:packed}=candidate;
+                    table.byteOffset=length;
+                    (view.extensions??={}).VR_vertex_table=table;
+                    tables.push(table);
+                    view.buffer=1;
+                    view.byteOffset=virtualLength;
+                    virtualLength+=padded(bytes.length);
+                    bytes=packed;
+                }else if (meshopt) {
                     const decoded = Buffer.alloc(bytes.length);
                     MeshoptDecoder.decodeGltfBuffer(decoded,layout.count,layout.byteStride,encoded,layout.mode);
                     if (!bytes.equals(decoded)) throw Error('Geometry mismatch: '+name+' bufferView '+i);
@@ -178,7 +198,18 @@ export async function packModelDelivery(root, {quantize = false, selection} = {}
         }
         if (virtualLength) {
             scene.buffers.push({byteLength:virtualLength,extensions:{[EXT]:{fallback:true}}});
-            for (const key of ['extensionsUsed','extensionsRequired']) (scene[key]??=[]).push(EXT);
+            for (const key of ['extensionsUsed','extensionsRequired']) {
+                (scene[key]??=[]).push(EXT);
+                if(tables.length)scene[key].push('VR_vertex_table');
+            }
+        }
+        if(tables.some(t=>t.commonCount)){
+            if(!tableSaved){
+                await writeFile(tableFile,gzipDelivery(tableBytes));
+                tableSaved=true;
+            }
+            for(const table of tables)if(table.commonCount)table.buffer=scene.buffers.length;
+            scene.buffers.push({byteLength:tableBytes.length,uri:'../shared/'+basename(tableFile)});
         }
         for (const parts of groups.values()) {
             const keys = [...parts.keys()].sort();

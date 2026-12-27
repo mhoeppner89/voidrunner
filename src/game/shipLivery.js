@@ -85,6 +85,7 @@ export function paintShipMaterial(material, faction, frame=new THREE.Matrix4(), 
         shader.uniforms.paintTint={value:tint};
         shader.uniforms.vrPaintPattern={value:faction==='alliance'?1:faction==='pirates'?2:0};
         shader.uniforms.vrFrigateDetail={value:detailedFrigateRed};
+        shader.uniforms.vrArtemisAtlas={value:hullId==='lancer'&&material.name==='Artemis plated hull'};
         shader.uniforms.vrPaintMain={value:new THREE.Color(scheme.main)};
         shader.uniforms.vrPaintAccent={value:new THREE.Color(scheme.accent)};
         shader.uniforms.vrPaintNeutral={value:new THREE.Color(scheme.neutral)};
@@ -92,7 +93,7 @@ export function paintShipMaterial(material, faction, frame=new THREE.Matrix4(), 
         shader.uniforms.vrPaintLayout={value:new THREE.Vector3(...layout)};
         shader.vertexShader='uniform mat4 vrPaintFrame; varying vec3 vrPaintPosition; varying vec3 vrPaintNormal;\n'+shader.vertexShader;
         shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvrPaintPosition=(vrPaintFrame*vec4(position,1.0)).xyz; vrPaintNormal=normalize(mat3(vrPaintFrame)*normal);');
-        shader.fragmentShader=`uniform int vrPaintPattern;uniform bool vrFrigateDetail;uniform vec3 vrPaintMain,paintTint;
+        shader.fragmentShader=`uniform int vrPaintPattern;uniform bool vrFrigateDetail,vrArtemisAtlas;uniform vec3 vrPaintMain,paintTint;
             uniform vec3 vrPaintAccent;uniform vec3 vrPaintNeutral;uniform vec3 vrPaintLayout;
             varying vec3 vrPaintPosition;varying vec3 vrPaintNormal;
             float band(float value,float center,float width){float aa=max(fwidth(value),0.001);return 1.0-smoothstep(width-aa,width+aa,abs(value-center));}
@@ -118,6 +119,8 @@ export function paintShipMaterial(material, faction, frame=new THREE.Matrix4(), 
             vec3 finish=schemePaint*detail;
             diffuseColor.rgb=mix(vec3(paintLum),finish,coating*0.97);
             float exhaustFace=(1.0-smoothstep(-0.7,-0.58,z))*smoothstep(0.55,0.8,-normalize(vrPaintNormal).z);
+            // The three middle atlas rows are bare machinery, vents and pilot kit.
+            if(vrArtemisAtlas && vMapUv.y>=0.375 && vMapUv.y<0.75)exhaustFace=1.0;
             diffuseColor.rgb=mix(diffuseColor.rgb,originalPaint,exhaustFace)*paintTint;
         `);
     };

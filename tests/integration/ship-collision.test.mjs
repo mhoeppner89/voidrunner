@@ -59,8 +59,12 @@ test('NPCs are not pushed or slowed before their actual hulls touch',()=>{
 
 test('an actual NPC impact exchanges momentum without adding kinetic energy',()=>{
  const s=session();s.save.player.position=[1000,1000,1000];
- const a=s.spawnShip('bounty',[0,0,0],undefined,undefined,undefined,{hullId:'lancer'}),b=s.spawnShip('pirate',[-6,-3,0],undefined,undefined,undefined,{hullId:'lancer'});
- a.rotation=[0,0,0,1];b.rotation=[0,0,0,1];const speed=30/Math.sqrt(45);a.velocity=[-6*speed,-3*speed,0];b.velocity=[6*speed,3*speed,0];
+ // Put the drooped wing of one Artemis against the other's shoulder.
+ const offset=[-5,-2.5,0];
+ const a=s.spawnShip('bounty',[0,0,0],undefined,undefined,undefined,{hullId:'lancer'}),b=s.spawnShip('pirate',offset.slice(),undefined,undefined,undefined,{hullId:'lancer'});
+ a.rotation=[0,0,0,1];b.rotation=[0,0,0,1];
+ const speed=30/Math.hypot(...offset);
+ a.velocity=offset.map(v=>v*speed);b.velocity=a.velocity.map(v=>-v);
  const before=[...a.velocity];s.resolveShipContacts();
  assert.notDeepEqual(a.velocity,before,'contact applies recoil');
  for(let i=0;i<3;i++)assert.ok(Math.abs(a.velocity[i]+b.velocity[i])<1e-9,'equal hulls conserve momentum');

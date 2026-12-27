@@ -227,7 +227,11 @@ export class ShipPreview {
         const pin=this.container.querySelector('.fit-pin');
         if(!pin || !this.model)return;
         const {group,index}=pin.dataset;
-        const anchor=SHIP_MOUNT_ANCHORS[equipmentHullId(this.variant)]?.[group]?.[index];
+        const hullId=equipmentHullId(this.variant);
+        // Use the same positions as the equipped model, even for empty sockets.
+        const anchor=group==='turrets'?FLEET_EQUIPMENT[hullId]?.turrets[index]?.position:
+            group==='droneBays'?droneDock(hullId,'pdc',Number(index))?.point:
+            SHIP_MOUNT_ANCHORS[hullId]?.[group]?.[index];
         pin.hidden=!anchor;
         if(!anchor)return;
         const point=new THREE.Vector3(...anchor).add(this.model.position).applyMatrix4(this.pivot.matrixWorld).project(this.camera);

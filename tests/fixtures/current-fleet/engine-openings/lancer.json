@@ -1,320 +1,18 @@
 {
   "id": "lancer",
-  "glbSha256": "3f4d792ecd4a427e0a4f84362c36d6e80f1dbfa667153fc91a4922ca9a222ad7",
-  "descriptorSha256": "5a9abcd89a1fbc3361189b34d6de530f3fda72411df8c6de487691c0406cf3ee",
+  "glbPath": "assets/models/ships/lancer.glb",
+  "glbSha256": "778e77426a2c42b1bed7ec2a2f0bbaf91743fe996a4cf4049fe4c6870595038b",
+  "descriptorSha256": "ac1dd7579c22a63b1ae12295fb14c78ac007f2ab3d5b188098210be89a9eff4e",
   "coordinateFrame": "Unscaled GLB space",
-  "epsilon": 0.0000028317489892709507,
-  "method": "Double-sided first-hit rays at center and eight angles on 35% and 65% aperture radii. The measured aperture plane is the aft lip, not the glow socket. Whole-base fit is also visually reviewed.",
+  "epsilon": 0.000001,
+  "method": "Rays through the aft lip at the centre and eight angles on 35% and 65% of its measured inner radius.",
   "mouths": [
     {
-      "name": "Port auxiliary engine_exhaust",
-      "center": [
-        -0.5339999794960022,
-        -0.07499999925494194,
-        0.4440000057220459
-      ],
-      "outward": [
-        -1,
-        0,
-        0
-      ],
-      "axisU": [
-        0,
-        0,
-        1
-      ],
-      "axisV": [
-        0,
-        1,
-        0
-      ],
-      "radiusU": 0.0338519811630249,
-      "radiusV": 0.02893799915909767,
-      "minDepth": 0.038,
-      "maxDepth": 0.33399997651576996,
-      "samples": [
-        {
-          "apertureFraction": [
-            0,
-            0
-          ],
-          "pointGLB": [
-            -0.5339999794960022,
-            -0.07499999925494194,
-            0.4440000057220459
-          ],
-          "outwardClear": true,
-          "outwardFirstHit": null,
-          "visibleRecessDepth": 0.04099997878074649,
-          "inwardHitMaterial": "Lancer Concord authored PBR",
-          "recessed": true
-        },
-        {
-          "apertureFraction": [
-            0.35,
-            0
-          ],
-          "pointGLB": [
-            -0.5339999794960022,
-            -0.07499999925494194,
-            0.4558481991291046
-          ],
-          "outwardClear": true,
-          "outwardFirstHit": null,
-          "visibleRecessDepth": 0.04099997878074649,
-          "inwardHitMaterial": "Lancer Concord authored PBR",
-          "recessed": true
-        },
-        {
-          "apertureFraction": [
-            0.24748737341529164,
-            0.2474873734152916
-          ],
-          "pointGLB": [
-            -0.5339999794960022,
-            -0.06783820985116294,
-            0.45237794362498684
-          ],
-          "outwardClear": true,
-          "outwardFirstHit": null,
-          "visibleRecessDepth": 0.04099997878074649,
-          "inwardHitMaterial": "Lancer Concord authored PBR",
-          "recessed": true
-        },
-        {
-          "apertureFraction": [
-            2.143131898507868e-17,
-            0.35
-          ],
-          "pointGLB": [
-            -0.5339999794960022,
-            -0.06487169954925776,
-            0.4440000057220459
-          ],
-          "outwardClear": true,
-          "outwardFirstHit": null,
-          "visibleRecessDepth": 0.04099997878074649,
-          "inwardHitMaterial": "Lancer Concord authored PBR",
-          "recessed": true
-        },
-        {
-          "apertureFraction": [
-            -0.2474873734152916,
-            0.24748737341529164
-          ],
-          "pointGLB": [
-            -0.5339999794960022,
-            -0.06783820985116294,
-            0.43562206781910495
-          ],
-          "outwardClear": true,
-          "outwardFirstHit": null,
-          "visibleRecessDepth": 0.04099997878074649,
-          "inwardHitMaterial": "Lancer Concord authored PBR",
-          "recessed": true
-        },
-        {
-          "apertureFraction": [
-            -0.35,
-            4.286263797015736e-17
-          ],
-          "pointGLB": [
-            -0.5339999794960022,
-            -0.07499999925494194,
-            0.43215181231498717
-          ],
-          "outwardClear": true,
-          "outwardFirstHit": null,
-          "visibleRecessDepth": 0.04099997878074649,
-          "inwardHitMaterial": "Lancer Concord authored PBR",
-          "recessed": true
-        },
-        {
-          "apertureFraction": [
-            -0.24748737341529167,
-            -0.2474873734152916
-          ],
-          "pointGLB": [
-            -0.5339999794960022,
-            -0.08216178865872094,
-            0.43562206781910495
-          ],
-          "outwardClear": true,
-          "outwardFirstHit": null,
-          "visibleRecessDepth": 0.04099997878074649,
-          "inwardHitMaterial": "Lancer Concord authored PBR",
-          "recessed": true
-        },
-        {
-          "apertureFraction": [
-            -6.429395695523604e-17,
-            -0.35
-          ],
-          "pointGLB": [
-            -0.5339999794960022,
-            -0.08512829896062613,
-            0.4440000057220459
-          ],
-          "outwardClear": true,
-          "outwardFirstHit": null,
-          "visibleRecessDepth": 0.04099997878074649,
-          "inwardHitMaterial": "Lancer Concord authored PBR",
-          "recessed": true
-        },
-        {
-          "apertureFraction": [
-            0.24748737341529156,
-            -0.24748737341529167
-          ],
-          "pointGLB": [
-            -0.5339999794960022,
-            -0.08216178865872094,
-            0.45237794362498684
-          ],
-          "outwardClear": true,
-          "outwardFirstHit": null,
-          "visibleRecessDepth": 0.04099997878074649,
-          "inwardHitMaterial": "Lancer Concord authored PBR",
-          "recessed": true
-        },
-        {
-          "apertureFraction": [
-            0.65,
-            0
-          ],
-          "pointGLB": [
-            -0.5339999794960022,
-            -0.07499999925494194,
-            0.4660037934780121
-          ],
-          "outwardClear": true,
-          "outwardFirstHit": null,
-          "visibleRecessDepth": 0.04099997878074649,
-          "inwardHitMaterial": "Lancer Concord authored PBR",
-          "recessed": true
-        },
-        {
-          "apertureFraction": [
-            0.45961940777125593,
-            0.4596194077712559
-          ],
-          "pointGLB": [
-            -0.5339999794960022,
-            -0.06169953321935237,
-            0.4595590332560791
-          ],
-          "outwardClear": true,
-          "outwardFirstHit": null,
-          "visibleRecessDepth": 0.04099997878074649,
-          "inwardHitMaterial": "Lancer Concord authored PBR",
-          "recessed": true
-        },
-        {
-          "apertureFraction": [
-            3.9801020972288984e-17,
-            0.65
-          ],
-          "pointGLB": [
-            -0.5339999794960022,
-            -0.056190299801528454,
-            0.4440000057220459
-          ],
-          "outwardClear": true,
-          "outwardFirstHit": null,
-          "visibleRecessDepth": 0.04099997878074649,
-          "inwardHitMaterial": "Lancer Concord authored PBR",
-          "recessed": true
-        },
-        {
-          "apertureFraction": [
-            -0.4596194077712559,
-            0.45961940777125593
-          ],
-          "pointGLB": [
-            -0.5339999794960022,
-            -0.06169953321935237,
-            0.4284409781880127
-          ],
-          "outwardClear": true,
-          "outwardFirstHit": null,
-          "visibleRecessDepth": 0.04099997878074649,
-          "inwardHitMaterial": "Lancer Concord authored PBR",
-          "recessed": true
-        },
-        {
-          "apertureFraction": [
-            -0.65,
-            7.960204194457797e-17
-          ],
-          "pointGLB": [
-            -0.5339999794960022,
-            -0.07499999925494194,
-            0.4219962179660797
-          ],
-          "outwardClear": true,
-          "outwardFirstHit": null,
-          "visibleRecessDepth": 0.04099997878074649,
-          "inwardHitMaterial": "Lancer Concord authored PBR",
-          "recessed": true
-        },
-        {
-          "apertureFraction": [
-            -0.459619407771256,
-            -0.4596194077712559
-          ],
-          "pointGLB": [
-            -0.5339999794960022,
-            -0.08830046529053151,
-            0.4284409781880127
-          ],
-          "outwardClear": true,
-          "outwardFirstHit": null,
-          "visibleRecessDepth": 0.04099997878074649,
-          "inwardHitMaterial": "Lancer Concord authored PBR",
-          "recessed": true
-        },
-        {
-          "apertureFraction": [
-            -1.1940306291686693e-16,
-            -0.65
-          ],
-          "pointGLB": [
-            -0.5339999794960022,
-            -0.09380969870835543,
-            0.4440000057220459
-          ],
-          "outwardClear": true,
-          "outwardFirstHit": null,
-          "visibleRecessDepth": 0.04099997878074649,
-          "inwardHitMaterial": "Lancer Concord authored PBR",
-          "recessed": true
-        },
-        {
-          "apertureFraction": [
-            0.4596194077712558,
-            -0.459619407771256
-          ],
-          "pointGLB": [
-            -0.5339999794960022,
-            -0.08830046529053151,
-            0.4595590332560791
-          ],
-          "outwardClear": true,
-          "outwardFirstHit": null,
-          "visibleRecessDepth": 0.04099997878074649,
-          "inwardHitMaterial": "Lancer Concord authored PBR",
-          "recessed": true
-        }
-      ],
-      "outwardClear": true,
-      "recessVisible": true
-    },
-    {
-      "name": "Port main engine_exhaust",
+      "name": "artemis 1",
       "center": [
         -0.9639999866485596,
-        0.0030000023543834686,
-        0.23499999940395355
+        0.01600000075995922,
+        -0.23499999940395355
       ],
       "outward": [
         -1,
@@ -324,17 +22,36 @@
       "axisU": [
         0,
         0,
-        1
+        -1
       ],
       "axisV": [
         0,
-        1,
+        -1,
         0
       ],
-      "radiusU": 0.04840679466724396,
-      "radiusV": 0.06016920134425163,
-      "minDepth": 0.038,
-      "maxDepth": 0.6439999938011169,
+      "radiusU": 0.043638506341023564,
+      "radiusV": 0.043638506341023564,
+      "minDepth": 0.03066486120223999,
+      "maxDepth": 0.03066486120223999,
+      "blindFloorDepth": 0.03066486120223999,
+      "apertureSides": 14,
+      "samplingBasis": {
+        "outward": [
+          -1,
+          0,
+          0
+        ],
+        "axisU": [
+          0,
+          0,
+          -1
+        ],
+        "axisV": [
+          0,
+          -1,
+          0
+        ]
+      },
       "samples": [
         {
           "apertureFraction": [
@@ -343,13 +60,13 @@
           ],
           "pointGLB": [
             -0.9639999866485596,
-            0.0030000023543834686,
-            0.23499999940395355
+            0.01600000075995922,
+            -0.23499999940395355
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.041000008583068875,
-          "inwardHitMaterial": "Lancer Concord authored PBR",
+          "visibleRecessDepth": 0.03066486120223999,
+          "inwardHitMaterial": "Artemis plated hull",
           "recessed": true
         },
         {
@@ -359,13 +76,13 @@
           ],
           "pointGLB": [
             -0.9639999866485596,
-            0.0030000023543834686,
-            0.25194237753748894
+            0.01600000075995922,
+            -0.2502734766233118
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.041000008583068875,
-          "inwardHitMaterial": "Lancer Concord authored PBR",
+          "visibleRecessDepth": 0.03066486120223999,
+          "inwardHitMaterial": "Artemis plated hull",
           "recessed": true
         },
         {
@@ -375,13 +92,13 @@
           ],
           "pointGLB": [
             -0.9639999866485596,
-            0.017891119955568136,
-            0.2469800698716031
+            0.005200021445852751,
+            -0.24579997871806003
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.041000008583068875,
-          "inwardHitMaterial": "Lancer Concord authored PBR",
+          "visibleRecessDepth": 0.03066486120223999,
+          "inwardHitMaterial": "Artemis plated hull",
           "recessed": true
         },
         {
@@ -391,13 +108,13 @@
           ],
           "pointGLB": [
             -0.9639999866485596,
-            0.024059222824871537,
-            0.23499999940395355
+            0.0007265235406009752,
+            -0.23499999940395355
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.041000008583068875,
-          "inwardHitMaterial": "Lancer Concord authored PBR",
+          "visibleRecessDepth": 0.03066486120223999,
+          "inwardHitMaterial": "Artemis plated hull",
           "recessed": true
         },
         {
@@ -407,13 +124,13 @@
           ],
           "pointGLB": [
             -0.9639999866485596,
-            0.017891119955568142,
-            0.223019928936304
+            0.00520002144585275,
+            -0.22420002008984707
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.041000008583068875,
-          "inwardHitMaterial": "Lancer Concord authored PBR",
+          "visibleRecessDepth": 0.03066486120223999,
+          "inwardHitMaterial": "Artemis plated hull",
           "recessed": true
         },
         {
@@ -423,13 +140,13 @@
           ],
           "pointGLB": [
             -0.9639999866485596,
-            0.0030000023543834712,
-            0.21805762127041817
+            0.016000000759959217,
+            -0.21972652218459532
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.041000008583068875,
-          "inwardHitMaterial": "Lancer Concord authored PBR",
+          "visibleRecessDepth": 0.03066486120223999,
+          "inwardHitMaterial": "Artemis plated hull",
           "recessed": true
         },
         {
@@ -439,13 +156,13 @@
           ],
           "pointGLB": [
             -0.9639999866485596,
-            -0.0118911152468012,
-            0.22301992893630398
+            0.026799980074065692,
+            -0.22420002008984707
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.041000008583068875,
-          "inwardHitMaterial": "Lancer Concord authored PBR",
+          "visibleRecessDepth": 0.03066486120223999,
+          "inwardHitMaterial": "Artemis plated hull",
           "recessed": true
         },
         {
@@ -455,13 +172,13 @@
           ],
           "pointGLB": [
             -0.9639999866485596,
-            -0.0180592181161046,
-            0.23499999940395355
+            0.03127347797931747,
+            -0.23499999940395355
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.041000008583068875,
-          "inwardHitMaterial": "Lancer Concord authored PBR",
+          "visibleRecessDepth": 0.03066486120223999,
+          "inwardHitMaterial": "Artemis plated hull",
           "recessed": true
         },
         {
@@ -471,13 +188,13 @@
           ],
           "pointGLB": [
             -0.9639999866485596,
-            -0.011891115246801205,
-            0.2469800698716031
+            0.026799980074065692,
+            -0.24579997871806003
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.041000008583068875,
-          "inwardHitMaterial": "Lancer Concord authored PBR",
+          "visibleRecessDepth": 0.03066486120223999,
+          "inwardHitMaterial": "Artemis plated hull",
           "recessed": true
         },
         {
@@ -487,13 +204,13 @@
           ],
           "pointGLB": [
             -0.9639999866485596,
-            0.0030000023543834686,
-            0.2664644159376621
+            0.01600000075995922,
+            -0.2633650285256189
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.041000008583068875,
-          "inwardHitMaterial": "Lancer Concord authored PBR",
+          "visibleRecessDepth": 0.03066486120223999,
+          "inwardHitMaterial": "Artemis plated hull",
           "recessed": true
         },
         {
@@ -503,13 +220,13 @@
           ],
           "pointGLB": [
             -0.9639999866485596,
-            0.030654935042297857,
-            0.257248701701017
+            -0.004057103680524223,
+            -0.255057103844437
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.041000008583068875,
-          "inwardHitMaterial": "Lancer Concord authored PBR",
+          "visibleRecessDepth": 0.03066486120223999,
+          "inwardHitMaterial": "Artemis plated hull",
           "recessed": true
         },
         {
@@ -519,13 +236,13 @@
           ],
           "pointGLB": [
             -0.9639999866485596,
-            0.04210998322814703,
-            0.23499999940395355
+            -0.012365028361706096,
+            -0.23499999940395355
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.041000008583068875,
-          "inwardHitMaterial": "Lancer Concord authored PBR",
+          "visibleRecessDepth": 0.03066486120223999,
+          "inwardHitMaterial": "Artemis plated hull",
           "recessed": true
         },
         {
@@ -535,13 +252,13 @@
           ],
           "pointGLB": [
             -0.9639999866485596,
-            0.03065493504229786,
-            0.21275129710689009
+            -0.004057103680524227,
+            -0.2149428949634701
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.041000008583068875,
-          "inwardHitMaterial": "Lancer Concord authored PBR",
+          "visibleRecessDepth": 0.03066486120223999,
+          "inwardHitMaterial": "Artemis plated hull",
           "recessed": true
         },
         {
@@ -551,13 +268,13 @@
           ],
           "pointGLB": [
             -0.9639999866485596,
-            0.0030000023543834734,
-            0.20353558287024498
+            0.016000000759959217,
+            -0.20663497028228822
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.041000008583068875,
-          "inwardHitMaterial": "Lancer Concord authored PBR",
+          "visibleRecessDepth": 0.03066486120223999,
+          "inwardHitMaterial": "Artemis plated hull",
           "recessed": true
         },
         {
@@ -567,13 +284,13 @@
           ],
           "pointGLB": [
             -0.9639999866485596,
-            -0.02465493033353092,
-            0.21275129710689009
+            0.03605710520044267,
+            -0.2149428949634701
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.041000008583068875,
-          "inwardHitMaterial": "Lancer Concord authored PBR",
+          "visibleRecessDepth": 0.03066486120223999,
+          "inwardHitMaterial": "Artemis plated hull",
           "recessed": true
         },
         {
@@ -583,13 +300,13 @@
           ],
           "pointGLB": [
             -0.9639999866485596,
-            -0.036109978519380095,
-            0.23499999940395355
+            0.04436502988162454,
+            -0.23499999940395355
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.041000008583068875,
-          "inwardHitMaterial": "Lancer Concord authored PBR",
+          "visibleRecessDepth": 0.03066486120223999,
+          "inwardHitMaterial": "Artemis plated hull",
           "recessed": true
         },
         {
@@ -599,13 +316,13 @@
           ],
           "pointGLB": [
             -0.9639999866485596,
-            -0.024654930333530927,
-            0.257248701701017
+            0.03605710520044267,
+            -0.25505710384443697
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.041000008583068875,
-          "inwardHitMaterial": "Lancer Concord authored PBR",
+          "visibleRecessDepth": 0.03066486120223999,
+          "inwardHitMaterial": "Artemis plated hull",
           "recessed": true
         }
       ],
@@ -613,7 +330,7 @@
       "recessVisible": true
     },
     {
-      "name": "Starboard auxiliary engine_exhaust",
+      "name": "artemis 2",
       "center": [
         -0.5339999794960022,
         -0.07499999925494194,
@@ -627,17 +344,36 @@
       "axisU": [
         0,
         0,
-        1
+        -1
       ],
       "axisV": [
         0,
-        1,
+        -1,
         0
       ],
-      "radiusU": 0.0338519811630249,
-      "radiusV": 0.02893799915909767,
-      "minDepth": 0.038,
-      "maxDepth": 0.33399997651576996,
+      "radiusU": 0.029367518541227457,
+      "radiusV": 0.029367518541227457,
+      "minDepth": 0.0229986310005188,
+      "maxDepth": 0.0229986310005188,
+      "blindFloorDepth": 0.0229986310005188,
+      "apertureSides": 14,
+      "samplingBasis": {
+        "outward": [
+          -1,
+          0,
+          0
+        ],
+        "axisU": [
+          0,
+          0,
+          -1
+        ],
+        "axisV": [
+          0,
+          -1,
+          0
+        ]
+      },
       "samples": [
         {
           "apertureFraction": [
@@ -651,8 +387,8 @@
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.04099997878074649,
-          "inwardHitMaterial": "Lancer Concord authored PBR",
+          "visibleRecessDepth": 0.0229986310005188,
+          "inwardHitMaterial": "Artemis plated hull",
           "recessed": true
         },
         {
@@ -663,12 +399,12 @@
           "pointGLB": [
             -0.5339999794960022,
             -0.07499999925494194,
-            -0.43215181231498717
+            -0.4542786372114755
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.04099997878074649,
-          "inwardHitMaterial": "Lancer Concord authored PBR",
+          "visibleRecessDepth": 0.0229986310005188,
+          "inwardHitMaterial": "Artemis plated hull",
           "recessed": true
         },
         {
@@ -678,13 +414,13 @@
           ],
           "pointGLB": [
             -0.5339999794960022,
-            -0.06783820985116294,
-            -0.43562206781910495
+            -0.0822680892824352,
+            -0.45126809574953913
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.04099997878074649,
-          "inwardHitMaterial": "Lancer Concord authored PBR",
+          "visibleRecessDepth": 0.0229986310005188,
+          "inwardHitMaterial": "Artemis plated hull",
           "recessed": true
         },
         {
@@ -694,13 +430,13 @@
           ],
           "pointGLB": [
             -0.5339999794960022,
-            -0.06487169954925776,
+            -0.08527863074437154,
             -0.4440000057220459
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.04099997878074649,
-          "inwardHitMaterial": "Lancer Concord authored PBR",
+          "visibleRecessDepth": 0.0229986310005188,
+          "inwardHitMaterial": "Artemis plated hull",
           "recessed": true
         },
         {
@@ -710,13 +446,13 @@
           ],
           "pointGLB": [
             -0.5339999794960022,
-            -0.06783820985116294,
-            -0.45237794362498684
+            -0.0822680892824352,
+            -0.43673191569455266
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.04099997878074649,
-          "inwardHitMaterial": "Lancer Concord authored PBR",
+          "visibleRecessDepth": 0.0229986310005188,
+          "inwardHitMaterial": "Artemis plated hull",
           "recessed": true
         },
         {
@@ -727,12 +463,12 @@
           "pointGLB": [
             -0.5339999794960022,
             -0.07499999925494194,
-            -0.4558481991291046
+            -0.4337213742326163
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.04099997878074649,
-          "inwardHitMaterial": "Lancer Concord authored PBR",
+          "visibleRecessDepth": 0.0229986310005188,
+          "inwardHitMaterial": "Artemis plated hull",
           "recessed": true
         },
         {
@@ -742,13 +478,13 @@
           ],
           "pointGLB": [
             -0.5339999794960022,
-            -0.08216178865872094,
-            -0.45237794362498684
+            -0.06773190922744868,
+            -0.43673191569455266
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.04099997878074649,
-          "inwardHitMaterial": "Lancer Concord authored PBR",
+          "visibleRecessDepth": 0.0229986310005188,
+          "inwardHitMaterial": "Artemis plated hull",
           "recessed": true
         },
         {
@@ -758,13 +494,13 @@
           ],
           "pointGLB": [
             -0.5339999794960022,
-            -0.08512829896062613,
+            -0.06472136776551234,
             -0.4440000057220459
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.04099997878074649,
-          "inwardHitMaterial": "Lancer Concord authored PBR",
+          "visibleRecessDepth": 0.0229986310005188,
+          "inwardHitMaterial": "Artemis plated hull",
           "recessed": true
         },
         {
@@ -774,13 +510,13 @@
           ],
           "pointGLB": [
             -0.5339999794960022,
-            -0.08216178865872094,
-            -0.43562206781910495
+            -0.06773190922744868,
+            -0.45126809574953913
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.04099997878074649,
-          "inwardHitMaterial": "Lancer Concord authored PBR",
+          "visibleRecessDepth": 0.0229986310005188,
+          "inwardHitMaterial": "Artemis plated hull",
           "recessed": true
         },
         {
@@ -791,12 +527,12 @@
           "pointGLB": [
             -0.5339999794960022,
             -0.07499999925494194,
-            -0.4219962179660797
+            -0.46308889277384374
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.04099997878074649,
-          "inwardHitMaterial": "Lancer Concord authored PBR",
+          "visibleRecessDepth": 0.0229986310005188,
+          "inwardHitMaterial": "Artemis plated hull",
           "recessed": true
         },
         {
@@ -806,13 +542,13 @@
           ],
           "pointGLB": [
             -0.5339999794960022,
-            -0.06169953321935237,
-            -0.4284409781880127
+            -0.08849788073457228,
+            -0.4574978872016762
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.04099997878074649,
-          "inwardHitMaterial": "Lancer Concord authored PBR",
+          "visibleRecessDepth": 0.0229986310005188,
+          "inwardHitMaterial": "Artemis plated hull",
           "recessed": true
         },
         {
@@ -822,13 +558,13 @@
           ],
           "pointGLB": [
             -0.5339999794960022,
-            -0.056190299801528454,
+            -0.09408888630673978,
             -0.4440000057220459
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.04099997878074649,
-          "inwardHitMaterial": "Lancer Concord authored PBR",
+          "visibleRecessDepth": 0.0229986310005188,
+          "inwardHitMaterial": "Artemis plated hull",
           "recessed": true
         },
         {
@@ -838,13 +574,13 @@
           ],
           "pointGLB": [
             -0.5339999794960022,
-            -0.06169953321935237,
-            -0.4595590332560791
+            -0.08849788073457228,
+            -0.4305021242424156
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.04099997878074649,
-          "inwardHitMaterial": "Lancer Concord authored PBR",
+          "visibleRecessDepth": 0.0229986310005188,
+          "inwardHitMaterial": "Artemis plated hull",
           "recessed": true
         },
         {
@@ -855,12 +591,12 @@
           "pointGLB": [
             -0.5339999794960022,
             -0.07499999925494194,
-            -0.4660037934780121
+            -0.42491111867024806
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.04099997878074649,
-          "inwardHitMaterial": "Lancer Concord authored PBR",
+          "visibleRecessDepth": 0.0229986310005188,
+          "inwardHitMaterial": "Artemis plated hull",
           "recessed": true
         },
         {
@@ -870,13 +606,13 @@
           ],
           "pointGLB": [
             -0.5339999794960022,
-            -0.08830046529053151,
-            -0.4595590332560791
+            -0.0615021177753116,
+            -0.4305021242424156
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.04099997878074649,
-          "inwardHitMaterial": "Lancer Concord authored PBR",
+          "visibleRecessDepth": 0.0229986310005188,
+          "inwardHitMaterial": "Artemis plated hull",
           "recessed": true
         },
         {
@@ -886,13 +622,13 @@
           ],
           "pointGLB": [
             -0.5339999794960022,
-            -0.09380969870835543,
+            -0.05591111220314409,
             -0.4440000057220459
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.04099997878074649,
-          "inwardHitMaterial": "Lancer Concord authored PBR",
+          "visibleRecessDepth": 0.0229986310005188,
+          "inwardHitMaterial": "Artemis plated hull",
           "recessed": true
         },
         {
@@ -902,13 +638,13 @@
           ],
           "pointGLB": [
             -0.5339999794960022,
-            -0.08830046529053151,
-            -0.4284409781880127
+            -0.061502117775311595,
+            -0.4574978872016762
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.04099997878074649,
-          "inwardHitMaterial": "Lancer Concord authored PBR",
+          "visibleRecessDepth": 0.0229986310005188,
+          "inwardHitMaterial": "Artemis plated hull",
           "recessed": true
         }
       ],
@@ -916,11 +652,11 @@
       "recessVisible": true
     },
     {
-      "name": "Starboard main engine_exhaust",
+      "name": "artemis 3",
       "center": [
         -0.9639999866485596,
-        0.0030000023543834686,
-        -0.23499999940395355
+        0.01600000075995922,
+        0.23499999940395355
       ],
       "outward": [
         -1,
@@ -930,17 +666,36 @@
       "axisU": [
         0,
         0,
-        1
+        -1
       ],
       "axisV": [
         0,
-        1,
+        -1,
         0
       ],
-      "radiusU": 0.04840679466724396,
-      "radiusV": 0.06016920134425163,
-      "minDepth": 0.038,
-      "maxDepth": 0.6439999938011169,
+      "radiusU": 0.043638506341023564,
+      "radiusV": 0.043638506341023564,
+      "minDepth": 0.03066486120223999,
+      "maxDepth": 0.03066486120223999,
+      "blindFloorDepth": 0.03066486120223999,
+      "apertureSides": 14,
+      "samplingBasis": {
+        "outward": [
+          -1,
+          0,
+          0
+        ],
+        "axisU": [
+          0,
+          0,
+          -1
+        ],
+        "axisV": [
+          0,
+          -1,
+          0
+        ]
+      },
       "samples": [
         {
           "apertureFraction": [
@@ -949,13 +704,13 @@
           ],
           "pointGLB": [
             -0.9639999866485596,
-            0.0030000023543834686,
-            -0.23499999940395355
+            0.01600000075995922,
+            0.23499999940395355
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.041000008583068875,
-          "inwardHitMaterial": "Lancer Concord authored PBR",
+          "visibleRecessDepth": 0.03066486120223999,
+          "inwardHitMaterial": "Artemis plated hull",
           "recessed": true
         },
         {
@@ -965,13 +720,13 @@
           ],
           "pointGLB": [
             -0.9639999866485596,
-            0.0030000023543834686,
-            -0.21805762127041817
+            0.01600000075995922,
+            0.21972652218459532
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.041000008583068875,
-          "inwardHitMaterial": "Lancer Concord authored PBR",
+          "visibleRecessDepth": 0.03066486120223999,
+          "inwardHitMaterial": "Artemis plated hull",
           "recessed": true
         },
         {
@@ -981,13 +736,13 @@
           ],
           "pointGLB": [
             -0.9639999866485596,
-            0.017891119955568136,
-            -0.223019928936304
+            0.005200021445852751,
+            0.22420002008984707
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.041000008583068875,
-          "inwardHitMaterial": "Lancer Concord authored PBR",
+          "visibleRecessDepth": 0.03066486120223999,
+          "inwardHitMaterial": "Artemis plated hull",
           "recessed": true
         },
         {
@@ -997,13 +752,13 @@
           ],
           "pointGLB": [
             -0.9639999866485596,
-            0.024059222824871537,
-            -0.23499999940395355
+            0.0007265235406009752,
+            0.23499999940395355
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.041000008583068875,
-          "inwardHitMaterial": "Lancer Concord authored PBR",
+          "visibleRecessDepth": 0.03066486120223999,
+          "inwardHitMaterial": "Artemis plated hull",
           "recessed": true
         },
         {
@@ -1013,13 +768,13 @@
           ],
           "pointGLB": [
             -0.9639999866485596,
-            0.017891119955568142,
-            -0.2469800698716031
+            0.00520002144585275,
+            0.24579997871806003
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.041000008583068875,
-          "inwardHitMaterial": "Lancer Concord authored PBR",
+          "visibleRecessDepth": 0.03066486120223999,
+          "inwardHitMaterial": "Artemis plated hull",
           "recessed": true
         },
         {
@@ -1029,13 +784,13 @@
           ],
           "pointGLB": [
             -0.9639999866485596,
-            0.0030000023543834712,
-            -0.25194237753748894
+            0.016000000759959217,
+            0.2502734766233118
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.041000008583068875,
-          "inwardHitMaterial": "Lancer Concord authored PBR",
+          "visibleRecessDepth": 0.03066486120223999,
+          "inwardHitMaterial": "Artemis plated hull",
           "recessed": true
         },
         {
@@ -1045,13 +800,13 @@
           ],
           "pointGLB": [
             -0.9639999866485596,
-            -0.0118911152468012,
-            -0.24698006987160312
+            0.026799980074065692,
+            0.24579997871806003
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.041000008583068875,
-          "inwardHitMaterial": "Lancer Concord authored PBR",
+          "visibleRecessDepth": 0.03066486120223999,
+          "inwardHitMaterial": "Artemis plated hull",
           "recessed": true
         },
         {
@@ -1061,13 +816,13 @@
           ],
           "pointGLB": [
             -0.9639999866485596,
-            -0.0180592181161046,
-            -0.23499999940395355
+            0.03127347797931747,
+            0.23499999940395355
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.041000008583068875,
-          "inwardHitMaterial": "Lancer Concord authored PBR",
+          "visibleRecessDepth": 0.03066486120223999,
+          "inwardHitMaterial": "Artemis plated hull",
           "recessed": true
         },
         {
@@ -1077,13 +832,13 @@
           ],
           "pointGLB": [
             -0.9639999866485596,
-            -0.011891115246801205,
-            -0.223019928936304
+            0.026799980074065692,
+            0.22420002008984707
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.041000008583068875,
-          "inwardHitMaterial": "Lancer Concord authored PBR",
+          "visibleRecessDepth": 0.03066486120223999,
+          "inwardHitMaterial": "Artemis plated hull",
           "recessed": true
         },
         {
@@ -1093,13 +848,13 @@
           ],
           "pointGLB": [
             -0.9639999866485596,
-            0.0030000023543834686,
-            -0.20353558287024498
+            0.01600000075995922,
+            0.20663497028228822
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.041000008583068875,
-          "inwardHitMaterial": "Lancer Concord authored PBR",
+          "visibleRecessDepth": 0.03066486120223999,
+          "inwardHitMaterial": "Artemis plated hull",
           "recessed": true
         },
         {
@@ -1109,13 +864,13 @@
           ],
           "pointGLB": [
             -0.9639999866485596,
-            0.030654935042297857,
-            -0.21275129710689009
+            -0.004057103680524223,
+            0.2149428949634701
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.041000008583068875,
-          "inwardHitMaterial": "Lancer Concord authored PBR",
+          "visibleRecessDepth": 0.03066486120223999,
+          "inwardHitMaterial": "Artemis plated hull",
           "recessed": true
         },
         {
@@ -1125,13 +880,13 @@
           ],
           "pointGLB": [
             -0.9639999866485596,
-            0.04210998322814703,
-            -0.23499999940395355
+            -0.012365028361706096,
+            0.23499999940395355
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.041000008583068875,
-          "inwardHitMaterial": "Lancer Concord authored PBR",
+          "visibleRecessDepth": 0.03066486120223999,
+          "inwardHitMaterial": "Artemis plated hull",
           "recessed": true
         },
         {
@@ -1141,13 +896,13 @@
           ],
           "pointGLB": [
             -0.9639999866485596,
-            0.03065493504229786,
-            -0.257248701701017
+            -0.004057103680524227,
+            0.25505710384443697
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.041000008583068875,
-          "inwardHitMaterial": "Lancer Concord authored PBR",
+          "visibleRecessDepth": 0.03066486120223999,
+          "inwardHitMaterial": "Artemis plated hull",
           "recessed": true
         },
         {
@@ -1157,13 +912,13 @@
           ],
           "pointGLB": [
             -0.9639999866485596,
-            0.0030000023543834734,
-            -0.2664644159376621
+            0.016000000759959217,
+            0.2633650285256189
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.041000008583068875,
-          "inwardHitMaterial": "Lancer Concord authored PBR",
+          "visibleRecessDepth": 0.03066486120223999,
+          "inwardHitMaterial": "Artemis plated hull",
           "recessed": true
         },
         {
@@ -1173,13 +928,13 @@
           ],
           "pointGLB": [
             -0.9639999866485596,
-            -0.02465493033353092,
-            -0.257248701701017
+            0.03605710520044267,
+            0.255057103844437
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.041000008583068875,
-          "inwardHitMaterial": "Lancer Concord authored PBR",
+          "visibleRecessDepth": 0.03066486120223999,
+          "inwardHitMaterial": "Artemis plated hull",
           "recessed": true
         },
         {
@@ -1189,13 +944,13 @@
           ],
           "pointGLB": [
             -0.9639999866485596,
-            -0.036109978519380095,
-            -0.23499999940395355
+            0.04436502988162454,
+            0.23499999940395355
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.041000008583068875,
-          "inwardHitMaterial": "Lancer Concord authored PBR",
+          "visibleRecessDepth": 0.03066486120223999,
+          "inwardHitMaterial": "Artemis plated hull",
           "recessed": true
         },
         {
@@ -1205,13 +960,335 @@
           ],
           "pointGLB": [
             -0.9639999866485596,
-            -0.024654930333530927,
-            -0.2127512971068901
+            0.03605710520044267,
+            0.2149428949634701
           ],
           "outwardClear": true,
           "outwardFirstHit": null,
-          "visibleRecessDepth": 0.041000008583068875,
-          "inwardHitMaterial": "Lancer Concord authored PBR",
+          "visibleRecessDepth": 0.03066486120223999,
+          "inwardHitMaterial": "Artemis plated hull",
+          "recessed": true
+        }
+      ],
+      "outwardClear": true,
+      "recessVisible": true
+    },
+    {
+      "name": "artemis 4",
+      "center": [
+        -0.5339999794960022,
+        -0.07499999925494194,
+        0.4440000057220459
+      ],
+      "outward": [
+        -1,
+        0,
+        0
+      ],
+      "axisU": [
+        0,
+        0,
+        -1
+      ],
+      "axisV": [
+        0,
+        -1,
+        0
+      ],
+      "radiusU": 0.029367518541227457,
+      "radiusV": 0.029367518541227457,
+      "minDepth": 0.0229986310005188,
+      "maxDepth": 0.0229986310005188,
+      "blindFloorDepth": 0.0229986310005188,
+      "apertureSides": 14,
+      "samplingBasis": {
+        "outward": [
+          -1,
+          0,
+          0
+        ],
+        "axisU": [
+          0,
+          0,
+          -1
+        ],
+        "axisV": [
+          0,
+          -1,
+          0
+        ]
+      },
+      "samples": [
+        {
+          "apertureFraction": [
+            0,
+            0
+          ],
+          "pointGLB": [
+            -0.5339999794960022,
+            -0.07499999925494194,
+            0.4440000057220459
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.0229986310005188,
+          "inwardHitMaterial": "Artemis plated hull",
+          "recessed": true
+        },
+        {
+          "apertureFraction": [
+            0.35,
+            0
+          ],
+          "pointGLB": [
+            -0.5339999794960022,
+            -0.07499999925494194,
+            0.4337213742326163
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.0229986310005188,
+          "inwardHitMaterial": "Artemis plated hull",
+          "recessed": true
+        },
+        {
+          "apertureFraction": [
+            0.24748737341529164,
+            0.2474873734152916
+          ],
+          "pointGLB": [
+            -0.5339999794960022,
+            -0.0822680892824352,
+            0.43673191569455266
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.0229986310005188,
+          "inwardHitMaterial": "Artemis plated hull",
+          "recessed": true
+        },
+        {
+          "apertureFraction": [
+            2.143131898507868e-17,
+            0.35
+          ],
+          "pointGLB": [
+            -0.5339999794960022,
+            -0.08527863074437154,
+            0.4440000057220459
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.0229986310005188,
+          "inwardHitMaterial": "Artemis plated hull",
+          "recessed": true
+        },
+        {
+          "apertureFraction": [
+            -0.2474873734152916,
+            0.24748737341529164
+          ],
+          "pointGLB": [
+            -0.5339999794960022,
+            -0.0822680892824352,
+            0.45126809574953913
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.0229986310005188,
+          "inwardHitMaterial": "Artemis plated hull",
+          "recessed": true
+        },
+        {
+          "apertureFraction": [
+            -0.35,
+            4.286263797015736e-17
+          ],
+          "pointGLB": [
+            -0.5339999794960022,
+            -0.07499999925494194,
+            0.4542786372114755
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.0229986310005188,
+          "inwardHitMaterial": "Artemis plated hull",
+          "recessed": true
+        },
+        {
+          "apertureFraction": [
+            -0.24748737341529167,
+            -0.2474873734152916
+          ],
+          "pointGLB": [
+            -0.5339999794960022,
+            -0.06773190922744868,
+            0.45126809574953913
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.0229986310005188,
+          "inwardHitMaterial": "Artemis plated hull",
+          "recessed": true
+        },
+        {
+          "apertureFraction": [
+            -6.429395695523604e-17,
+            -0.35
+          ],
+          "pointGLB": [
+            -0.5339999794960022,
+            -0.06472136776551234,
+            0.4440000057220459
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.0229986310005188,
+          "inwardHitMaterial": "Artemis plated hull",
+          "recessed": true
+        },
+        {
+          "apertureFraction": [
+            0.24748737341529156,
+            -0.24748737341529167
+          ],
+          "pointGLB": [
+            -0.5339999794960022,
+            -0.06773190922744868,
+            0.43673191569455266
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.0229986310005188,
+          "inwardHitMaterial": "Artemis plated hull",
+          "recessed": true
+        },
+        {
+          "apertureFraction": [
+            0.65,
+            0
+          ],
+          "pointGLB": [
+            -0.5339999794960022,
+            -0.07499999925494194,
+            0.42491111867024806
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.0229986310005188,
+          "inwardHitMaterial": "Artemis plated hull",
+          "recessed": true
+        },
+        {
+          "apertureFraction": [
+            0.45961940777125593,
+            0.4596194077712559
+          ],
+          "pointGLB": [
+            -0.5339999794960022,
+            -0.08849788073457228,
+            0.4305021242424156
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.0229986310005188,
+          "inwardHitMaterial": "Artemis plated hull",
+          "recessed": true
+        },
+        {
+          "apertureFraction": [
+            3.9801020972288984e-17,
+            0.65
+          ],
+          "pointGLB": [
+            -0.5339999794960022,
+            -0.09408888630673978,
+            0.4440000057220459
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.0229986310005188,
+          "inwardHitMaterial": "Artemis plated hull",
+          "recessed": true
+        },
+        {
+          "apertureFraction": [
+            -0.4596194077712559,
+            0.45961940777125593
+          ],
+          "pointGLB": [
+            -0.5339999794960022,
+            -0.08849788073457228,
+            0.4574978872016762
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.0229986310005188,
+          "inwardHitMaterial": "Artemis plated hull",
+          "recessed": true
+        },
+        {
+          "apertureFraction": [
+            -0.65,
+            7.960204194457797e-17
+          ],
+          "pointGLB": [
+            -0.5339999794960022,
+            -0.07499999925494194,
+            0.46308889277384374
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.0229986310005188,
+          "inwardHitMaterial": "Artemis plated hull",
+          "recessed": true
+        },
+        {
+          "apertureFraction": [
+            -0.459619407771256,
+            -0.4596194077712559
+          ],
+          "pointGLB": [
+            -0.5339999794960022,
+            -0.0615021177753116,
+            0.4574978872016762
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.0229986310005188,
+          "inwardHitMaterial": "Artemis plated hull",
+          "recessed": true
+        },
+        {
+          "apertureFraction": [
+            -1.1940306291686693e-16,
+            -0.65
+          ],
+          "pointGLB": [
+            -0.5339999794960022,
+            -0.05591111220314409,
+            0.4440000057220459
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.0229986310005188,
+          "inwardHitMaterial": "Artemis plated hull",
+          "recessed": true
+        },
+        {
+          "apertureFraction": [
+            0.4596194077712558,
+            -0.459619407771256
+          ],
+          "pointGLB": [
+            -0.5339999794960022,
+            -0.061502117775311595,
+            0.4305021242424156
+          ],
+          "outwardClear": true,
+          "outwardFirstHit": null,
+          "visibleRecessDepth": 0.0229986310005188,
+          "inwardHitMaterial": "Artemis plated hull",
           "recessed": true
         }
       ],
