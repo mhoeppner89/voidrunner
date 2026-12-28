@@ -7,6 +7,25 @@ import {startBattle, tickBattle} from '../../src/game/careerWaves.js';
 import {warrantPlan} from '../../src/game/warrantPlan.js';
 import {startCrewSortie} from '../../src/game/careerCrew.js';
 import {spawnCrew} from '../../src/game/crewFlight.js';
+import {getTutorialQuest} from '../../src/game/tutorialCampaign.js';
+
+test('a tutorial tow only credits Rin if she is flying and able to help',()=>{
+    for(const stepId of ['survey-graveyard','paul-sos','rescue-paul','survey-carrier','hide-patrol','return-helix','mine-shardbelt','defeat-raider']){
+        const save=createNewSave(42,{tutorial:true}), q=getTutorialQuest(save);
+        q.stepId=stepId;
+        const s=career(save), messages=[];
+        s.ui.showToast=m=>messages.push(m);
+        delete save.player.dockedAt;
+        if(stepId==='mine-shardbelt'||stepId==='defeat-raider'){
+            const rin=s.spawnCampaignCompanion('rin',[0,0,500],{placed:true});
+            rin.poweredDown=stepId==='defeat-raider';
+        }
+        save.player.hull=0;
+        s.recoverPlayer();
+        assert.equal(messages.some(m=>/Rin/.test(m)),stepId==='mine-shardbelt',stepId);
+        if(stepId!=='mine-shardbelt')assert.ok(messages.some(m=>/tug|Schlepper/.test(m)),stepId);
+    }
+});
 
 const step = 1 / 60;
 function warrantFlight(type, withWing = false) {

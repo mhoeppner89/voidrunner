@@ -43,6 +43,7 @@ try {
     await page.locator('#map-panel [data-ui-command="close-map"]').click();
     await page.evaluate(async () => {
         const r = __VOID_PRIVATEER__.getRuntime(), save = r.save;
+        delete save.story.awaitingSurvey; // This route fixture uses an unrestricted career.
         const make = (id,kind,destination) => ({
             id,kind,destination,origin:'helix',status:'active',title:id,commodity:'food',quantity:1,reward:750,
             guild:'merchants',faction:'independents',guildRep:2,deadline:save.world.time+420,

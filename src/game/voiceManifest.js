@@ -16,6 +16,22 @@ export const voiceManifest = {
     "speaker": "ada-vek",
     "context": "radio"
   },
+  "announcer-b.adventuredialogues.helix-patrol.nodes.challenge.text": {
+    "file": "assets/audio/voice/de/announcer-b/adventuredialogues.helix-patrol.nodes.challenge.text.mp3",
+    "hash": "f03f6b8f688e8b77fa61242534103c3df8eb307740f6d5eb07ea7a941268d8f1",
+    "text": "Schiff ohne Kennung neben der Memento, hier ist die Helix-Patrouille. Halten Sie Ihre Position. Wir empfangen kein Transpondersignal.",
+    "duration": 7.053083,
+    "speaker": "announcer-b",
+    "context": "radio"
+  },
+  "announcer-b.adventuredialogues.helix-patrol.nodes.clearance.text": {
+    "file": "assets/audio/voice/de/announcer-b/adventuredialogues.helix-patrol.nodes.clearance.text.mp3",
+    "hash": "06ae3b17948037613daf51339f2c3bea9ec9e5e65015f44838cf5f57b2806126",
+    "text": "Verstanden, Paul. Bleiben Sie bis zum Dock bei der Wanderer. Sie können beide weiterfliegen.",
+    "duration": 4.729958,
+    "speaker": "announcer-b",
+    "context": "radio"
+  },
   "announcer-b.captainflight.arrival": {
     "file": "assets/audio/voice/de/announcer-b/captainflight.arrival.mp3",
     "hash": "b79b475c37c50f2ffcb9251aa29077a4d75704dc40c1ea8b47281e6c61c02a07",
@@ -2504,6 +2520,22 @@ export const voiceManifest = {
     "speaker": "ottil-veen",
     "context": "station"
   },
+  "paul.adventuredialogues.helix-patrol.nodes.cover.text": {
+    "file": "assets/audio/voice/de/paul/adventuredialogues.helix-patrol.nodes.cover.text.mp3",
+    "hash": "806f79aa8b482a13e845fc98343d172e96c68cf0887197bcbca778cf71e90365",
+    "text": "Hier ist Paul von der Memento. Das ist die Wanderer. Ihr Transponder ist uns draußen bei den Wracks ausgefallen. Ich bring sie zur Reparatur rein.",
+    "duration": 7.758375,
+    "speaker": "paul",
+    "context": "radio"
+  },
+  "paul.adventuredialogues.helix-patrol.nodes.warning.text": {
+    "file": "assets/audio/voice/de/paul/adventuredialogues.helix-patrol.nodes.warning.text.mp3",
+    "hash": "896a0fe0c49645cb6c9c907105e638af181d9b1608f99d8c62a026296a07fda8",
+    "text": "Die kennt mich seit Jahren. Meinst du, jede Patrouille kauft dir die Geschichte ab? Ich lüge kein zweites Mal für dich. Schalt den Transponder ein.",
+    "duration": 8.176333,
+    "speaker": "paul",
+    "context": "radio"
+  },
   "paul.adventuredialogues.paul-clear.nodes.identity.text": {
     "file": "assets/audio/voice/de/paul/adventuredialogues.paul-clear.nodes.identity.text.mp3",
     "hash": "566573c14d354efb6267e963980917334e93dd9484c12bf717cef5e97c92e7a7",
@@ -2973,6 +3005,30 @@ export const voiceManifest = {
     "hash": "5b785bc3d0428273a8171d372795dc2f5467513c38b37bd3104bbfcc444f9e73",
     "text": "Gut. Durch diese Hülle können ihre Sensoren uns nicht sehen.",
     "duration": 3.709417,
+    "speaker": "paul",
+    "context": "radio"
+  },
+  "paul.tutorialruntime.pauldrivewarning.showpilotline.0": {
+    "file": "assets/audio/voice/de/paul/tutorialruntime.pauldrivewarning.showpilotline.0.mp3",
+    "hash": "427ff8735ebbb0fbcdb412b25e9e3082cfb90eb4f4b16ecb237e527e9b2f057d",
+    "text": "Mach wie du denkst...",
+    "duration": 1.201958,
+    "speaker": "paul",
+    "context": "radio"
+  },
+  "paul.tutorialruntime.pauldrivewarning.showpilotline.1": {
+    "file": "assets/audio/voice/de/paul/tutorialruntime.pauldrivewarning.showpilotline.1.mp3",
+    "hash": "2c765ee31a40a81e7636d07a386f2ee1abdbd250f6fef7da4bbc38f2349bae83",
+    "text": "Warte. Schalt vor dem Sprung den Transponder aus. Ich will nicht schon wieder Piraten am Heck haben.",
+    "duration": 5.329958,
+    "speaker": "paul",
+    "context": "radio"
+  },
+  "paul.tutorialruntime.pauldrivewarning.showpilotline.2": {
+    "file": "assets/audio/voice/de/paul/tutorialruntime.pauldrivewarning.showpilotline.2.mp3",
+    "hash": "255aaae470dca382dfcd82c4d105d0b2269df931ba6b45574dfad19f2e0af97e",
+    "text": "Warte. Schalt deinen Transponder wieder ein. Ohne Kennung hält uns die Helix-Patrouille an.",
+    "duration": 4.963292,
     "speaker": "paul",
     "context": "radio"
   },
@@ -22533,6 +22589,14 @@ export const voiceManifest = {
     "hash": "99a2ad28647f6d415b5fa6b41a00b27e19e1a7217960e7b7af45cb07c73ce4e2",
     "text": "Gut geflogen. Der Auftrag ist ausbezahlt. Komm zu mir in die Bar; ich habe noch etwas für dich.",
     "duration": 5.198375,
+    "speaker": "rin",
+    "context": "station"
+  },
+  "rin.adventuredialogues.mining-return.nodes.launcher.text": {
+    "file": "assets/audio/voice/de/rin/adventuredialogues.mining-return.nodes.launcher.text.mp3",
+    "hash": "74b48409577be0a82b27c33b94e20ec6b0244309a4446fc97137ce9bf8fd93d3",
+    "text": "Den Raketenwerfer aus dem Wrack würde ich gleich einbauen. Du findest ihn unter Ausrüstung in deiner Fracht. Und kauf dir danach beim Service noch Raketen. Der Werfer ist leer.",
+    "duration": 9.430208,
     "speaker": "rin",
     "context": "station"
   },

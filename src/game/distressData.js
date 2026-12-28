@@ -994,6 +994,23 @@ export function createDistressRecord({counter, variant, setup, seed, position, s
 const call = active => active.caller || distressSetup(active.variant, active.setup)?.caller || 'Unknown';
 const clock = seconds => `${Math.floor(Math.max(0, seconds) / 60)}:${String(Math.floor(Math.max(0, seconds) % 60)).padStart(2, '0')}`;
 
+// The contents of the hold alone cannot prove a recovery. Ember's seals
+// are read only when the pilot collects the cases belonging to this call.
+export function recoveryCargo(active, save) {
+    const {containers} = distressSetup(active.variant, active.setup);
+    const total = containers.reduce((sum, entry) => sum + entry.quantity, 0);
+    let remaining = 0;
+    for (const wreck of Object.values(save?.world?.combatWrecks ?? {})) {
+        if (wreck.distressEventId !== active.id) continue;
+        for (const item of wreck.contents) remaining += item.quantity ?? 1;
+    }
+    if (situationOf(active) === 'relief-seals')
+        remaining = Math.max(remaining, total - (active.scene.cases ?? 0));
+    const complete = remaining === 0 && containers.every(entry =>
+        (save?.player?.cargo?.[entry.commodity] ?? 0) >= entry.quantity);
+    return {total, remaining, complete};
+}
+
 export function distressObjective(active, save) {
     if (!active) return ['', ''];
     // Until the pilot is on scene the call is just a bearing; naming the
@@ -1061,15 +1078,14 @@ export function distressObjective(active, save) {
             return ['Schiff durchs Trümmerfeld lotsen', 'Guide the ship through the debris'];
         }
         case 'jettison': {
-            const total = (data.containers ?? []).reduce((sum, entry) => sum + entry.quantity, 0);
-            const wreckCount = (save?.world?.combatWrecks ? Object.values(save.world.combatWrecks).filter(entry => entry.distressEventId === active.id && entry.contents.length) : []);
-            const remaining = wreckCount.reduce((sum, entry) => sum + entry.contents.reduce((n, item) => n + (item.quantity ?? 1), 0), 0);
+            const {total, remaining, complete} = recoveryCargo(active, save);
             if (active.phase === 'signal') return [`Container bergen · ${total} Einheiten draußen`, `Recover containers · ${total} units adrift`];
             if (remaining === 0) {
                 if (active.progress?.keep === true) return ['Fracht behalten · zurück zum Dock', 'Keep the cargo · return to dock'];
-                const holds = (data.containers ?? []).every(entry => (save?.player?.cargo?.[entry.commodity] ?? 0) >= entry.quantity);
-                if (holds && active.force && !active.progress.returnClear) return ['Fracht an Bord · Überfall', 'Cargo aboard · under attack'];
-                if (holds) return [`Übergabe ≤${DISTRESS_TRANSFER_RANGE} km · ${call(active)} anfunken`, `Return ≤${DISTRESS_TRANSFER_RANGE} km · hail ${call(active)}`];
+                if (!complete) return ['Fracht unvollständig · prüfe deinen Frachtraum', 'Cargo missing · check your hold'];
+                if (active.force && !active.progress.returnClear) return ['Fracht an Bord · Überfall', 'Cargo aboard · under attack'];
+                if (situationOf(active) === 'relief-seals') return ['Funke Ember an und entscheide über die Medikamente', 'Hail Ember to decide where the medicine goes'];
+                return [`Übergabe ≤${DISTRESS_TRANSFER_RANGE} km · ${call(active)} anfunken`, `Return ≤${DISTRESS_TRANSFER_RANGE} km · hail ${call(active)}`];
             }
             return [`Container bergen · ${Math.max(0, remaining)}/${total} übrig`, `Recover containers · ${Math.max(0, remaining)}/${total} left`];
         }
@@ -1307,6 +1323,7 @@ export function distressDialogue(conversationId, save) {
     const player = save.player;
     const charge = Math.floor(Number(player.energy) || 0);
     const cargo = player.cargo ?? {};
+    const recovery = active.variant === 'jettison' ? recoveryCargo(active, save) : undefined;
     // A pilot who followed the bearing on a hyperdrive leg has already read the
     // transmission; every "discovered" card below opens with the arrival beat
     // instead of the same mayday a second time. The comms log uses the same
@@ -1554,9 +1571,7 @@ export function distressDialogue(conversationId, save) {
             break;
         }
         case 'jettison': {
-            const wreckCount = Object.values(save.world.combatWrecks ?? {}).filter(entry => entry.distressEventId === active.id && entry.contents.length);
-            const remaining = wreckCount.reduce((sum, entry) => sum + entry.contents.reduce((n, item) => n + (item.quantity ?? 1), 0), 0);
-            const holds = data.containers.every(entry => (cargo[entry.commodity] ?? 0) >= entry.quantity);
+            const {remaining, complete: holds} = recovery;
             const free = Math.max(0, Math.floor(cargoFree(save.player)));
             if (active.phase === 'involved') {
                 node.text = [`${call(active)}: „${remaining > 0 ? 'Die Container treiben noch da draußen.' : holds ? 'Du hast alles beisammen. Bringst du es zurück?' : 'Da fehlt noch ein Teil. Wir warten.'}“`,
@@ -1674,7 +1689,7 @@ export function distressDialogue(conversationId, save) {
         }
     }
     if (!active.progress?.betrayed) situationCard(active, save, node, {nodes: script.nodes, transferRange: DISTRESS_TRANSFER_RANGE,
-        holds: (data.containers ?? []).every(entry => (cargo[entry.commodity] ?? 0) >= entry.quantity)});
+        recovery});
     return localize(script);
 }
 

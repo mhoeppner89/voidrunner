@@ -36,7 +36,11 @@ for(const [name,engine,device] of [['desktop',chromium,{viewport:{width:1440,hei
   }
   await page.evaluate(()=>{const r=__VOID_PRIVATEER__.getRuntime();r.save.quests.find(q=>q.id==='the-spare-key').stepId='mining-contract';r.ui.hideStory();});
   await page.evaluate(()=>__VOID_PRIVATEER__.getRuntime().quitToTitle());await page.locator('[data-ui-command="resume"]').click();await ready();assert.ok(await page.locator('#new-career-panel').isHidden());assert.equal(await page.locator('[data-tutorial-action="skip"],[data-tutorial-action="confirm-skip"]').count(),0);
-  await page.evaluate(()=>__VOID_PRIVATEER__.getRuntime().quitToTitle());await page.locator('[data-ui-command="new"]').click();assert.ok(await page.locator('#new-career-description').isVisible());await page.locator('[data-ui-command="skip-new-career"]').click();await ready();assert.equal(await page.evaluate(()=>__VOID_PRIVATEER__.getRuntime().save.quests.some(q=>q.id==='the-spare-key')),false);assert.equal(await page.locator('.dock-header [data-ui-command="story"]').count(),0);
+  await page.evaluate(()=>__VOID_PRIVATEER__.getRuntime().quitToTitle());await page.locator('[data-ui-command="new"]').click();assert.ok(await page.locator('#new-career-description').isVisible());await page.locator('[data-ui-command="skip-new-career"]').click();await ready();assert.equal(await page.evaluate(()=>__VOID_PRIVATEER__.getRuntime().save.quests.some(q=>q.id==='the-spare-key')),false);assert.ok(await page.locator('.dock-header [data-ui-command="story"]').isVisible());
+  assert.ok(await page.locator('#story-panel').isHidden());
+  await page.locator('[data-ui-command="story"]').click();
+  assert.match(await page.locator('.story-card').innerText(),/Gesamtvermögen.*25.000/i);
+  await page.locator('[data-ui-command="close-story"]').click();
   await page.evaluate(()=>__VOID_PRIVATEER__.getRuntime().quitToTitle());await page.locator('[data-ui-command="resume"]').click();await ready();assert.equal(await page.evaluate(()=>__VOID_PRIVATEER__.getRuntime().save.quests.some(q=>q.id==='the-spare-key')),false);assert.deepEqual(errors,[]);report.push({name,headers,card,errors});console.log(name,'tutorial choice, Story card, reactor install and resume/skip passed');
  }finally{await browser.close();}
 }

@@ -57,10 +57,10 @@ import { BAR_MESSAGES, CAIRN_LEAD, LOCAL_CONTRACT_CATALOG } from './localContrac
 import { ADVENTURE_DIALOGUES, dialogueText } from './adventureDialogues.js';
 import { HULL_TRADE_IN_RATE, quoteShipTrade } from './shipTrade.js';
 import { LOADOUT_KEYS, HARDPOINT_SPECS, OUTFIT_ITEMS, OUTFIT_ITEM_IDS, fittingBudget, resaleValue, itemAvailable, itemFitsMount, loadoutFor, quoteOutfitting } from './outfitting.js';
-import { playerStrengthValue, storyReadiness } from './playerStrength.js';
+import { careerNetWorth, playerStrengthValue, storyReadiness } from './playerStrength.js';
 import { dangerLabel, liveRegion } from './careerDanger.js';
 import { barMessagesAt, hearBarMessage, contractRegionDanger, guildJoinCost, guildWork, warrantFormation, missionAvailableThroughGate, missionBriefing, missionTargetId, missionTitle } from './missions.js';
-import { getTutorialQuest, isTutorialActive, tutorialCampaignSummary, tutorialCardContent, tutorialGuide, tutorialDialogue, tutorialPeople, tutorialConversation, tutorialContentUnlocked, tutorialGateOpen, tutorialTradePrice, tutorialLaunchBlock, TUTORIAL_MINING_CONTRACT_ID, TUTORIAL_MARA_CALL_MIN_COMBAT_VALUE } from './tutorialCampaign.js';
+import { getTutorialQuest, isTutorialActive, tutorialCampaignSummary, tutorialCardContent, tutorialGuide, tutorialDialogue, tutorialPeople, tutorialConversation, tutorialContentUnlocked, tutorialGateOpen, tutorialTradePrice, tutorialLaunchBlock, TUTORIAL_MINING_CONTRACT_ID, TUTORIAL_MARA_CALL_MIN_COMBAT_VALUE, SURVEY_MIN_NET_WORTH } from './tutorialCampaign.js';
 import { canMineWithHull, DRONE_BAY_CAPACITY, DRONE_TYPES, droneBayLayoutFor } from './droneData.js';
 function dockHullDamage(player) {
     const missing = getEffectiveShipStats(player).hull - player.hull;
@@ -1333,7 +1333,7 @@ const radarWarpFraction = (fraction, combat, scan, scanDisplay = 0.7, combatDisp
 };
 
 const livePort=id=>!!LOCATIONS[id]?.services?.market;
-const GAME_VERSION = '0.8.2vm';
+const GAME_VERSION = '0.8.2vn';
 const shipRoleLabel = role => ({allrounder:'All-rounder',industrial:'Industrial freighter',interceptor:'Interceptor',fighter:'Fighter',bomber:'Bomber',transport:'Transport'}[role] ?? role);
 // Local art review flags. `dev-dock` opens any concourse directly and
 // `dev-ship` selects the initial hull, so visual checks do not require a
@@ -2323,7 +2323,7 @@ export class GameUI {
         <section id="new-career-panel" class="new-career-panel is-hidden" role="alertdialog" aria-modal="true" aria-labelledby="new-career-heading" aria-describedby="new-career-description">
           <div class="new-career-card">
             <h2 id="new-career-heading">${t('Play the tutorial?')}</h2>
-            <p class="career-intro">${t('Fly with Rin to learn trade, navigation and combat. Skip the lessons to set your own course from Helix.')}</p>
+            <p class="career-intro">${t('Fly with Rin or explore Helios Verge on your own. If you skip the lessons, the story starts with Rin’s wreck survey at {goal} net worth.', {goal:formatCredits(SURVEY_MIN_NET_WORTH)})}</p>
             <p id="new-career-description">${t('Your current career autosave will be replaced. This cannot be undone.')}</p>
             <div class="new-career-actions">
               <button type="button" data-ui-command="cancel-new-career">${t('Back')}</button>
@@ -3741,7 +3741,7 @@ export class GameUI {
                 : 'concourse';
         const terminal = this.dockTerminal ? this.renderDockTab(this.dockTerminal) : '';
         const notices = this.renderDockNotice() + (this.dockTerminal==='concourse'?this.crewReceipt():'');
-        const story = this.save.story?.ch1.step ? this.save.story.ch1 : tutorialCampaignSummary(this.save);
+        const story = this.save.story?.ch1.step || this.save.story?.awaitingSurvey || tutorialCampaignSummary(this.save);
         // One bar names the place and the screen. The old three tiers (station
         // header, terminal tab row, in-panel title) said the same thing twice
         // and spent a phone's entire first screen before any content showed.
@@ -3872,6 +3872,13 @@ export class GameUI {
       </div>`;
     }
     renderTutorialNotice() {
+        if(this.save?.story?.awaitingSurvey){
+            const objective=t('Net worth: {current} / {goal}', {current:formatCredits(careerNetWorth(this.save.player)),goal:formatCredits(SURVEY_MIN_NET_WORTH)});
+            const detail=t('Trade, mine or take jobs in Helios Verge. Your credits, ships, equipment and cargo count toward Rin’s wreck survey.');
+            return `<aside class="tutorial-dock-notice"><div class="tutorial-notice-copy">
+                <p class="story-current-objective">${escapeHtml(objective)}</p>
+                <p class="story-objective-detail">${escapeHtml(detail)}</p></div></aside>`;
+        }
         if(this.save?.story?.ch1.step){
             const objective=storyObjective(this.save);
             return objective ? `<section class="ship-menu-missions"><h3>${t('The Last Call')}</h3><p class="story-current-objective">${escapeHtml(t(objective))}</p></section>` : '';
@@ -4303,7 +4310,7 @@ export class GameUI {
         const quest = getTutorialQuest(this.save);
         if (!quest || quest.flags?.skipped === true)
             return true;
-        if (quest.flags?.rinDeparted === true || quest.completedAt !== undefined)
+        if (quest.flags?.rinDeparted === true || quest.flags?.freeStart || quest.completedAt !== undefined)
             return false;
         return !['galaxy-map', 'cross-meridian-gate'].includes(quest.stepId);
     }
@@ -4663,7 +4670,7 @@ export class GameUI {
         if (this.adventure) return;
         if (space) this.storyDismissed = false;
         if (this.save) this.adventureHistory = this.save.world.dialogueHistory ?? [];
-        this.adventure = { person, script, space, voiceSpeaker, nodeId: script?.start, asked: new Set(), transcript: [], history: false,
+        this.adventure = { person, script, space, voiceSpeaker, nodeId: script?.startFor?.(this.save) ?? script?.start, asked: new Set(), transcript: [], history: false,
             noPrologue: this.prologueUnplayed(), greetingPending: !space, pendingTopic: undefined, previousFocus: document.activeElement };
         if (!script) {
             this.dialogueTopic = 'greeting';
@@ -4711,7 +4718,9 @@ export class GameUI {
         const state = this.adventure;
         if (!state.script) return state.node;
         const scripted = state.script.nodes[state.nodeId];
-        const node = state.noPrologue && scripted.noPrologue ? { ...scripted, ...scripted.noPrologue } : scripted;
+        const variant = state.noPrologue ? scripted.noPrologue
+            : scripted.freeStart && getTutorialQuest(this.save)?.flags.freeStart ? scripted.freeStart : undefined;
+        const node = variant ? { ...scripted, ...variant } : scripted;
         const choices = (node.returnTo ? state.script.nodes[node.returnTo].choices : node.choices)
             ?.filter(choice => (!choice.requires || state.asked.has(choice.requires)) && (choice.back || !choice.next || !state.asked.has(choice.next)))
             ?.map(choice => state.noPrologue && choice.noPrologueLabel ? { ...choice, label: choice.noPrologueLabel } : choice);
@@ -4889,7 +4898,8 @@ export class GameUI {
         if (!state || !panel) return;
         const node = this.adventureNode();
         const family=node.speaker==='mara'||node.speaker==='rin';
-        const person=family ? LOCATIONS.helix.people.find(p=>p.id===node.speaker+'-vek') : state.person;
+        const person=family ? LOCATIONS.helix.people.find(p=>p.id===node.speaker+'-vek')
+            : node.speaker==='paul' ? {id:'paul',name:'Paul'} : state.person;
         const label=node.radio ? node.speaker==='concord-flagship'?t('Flagship'):'Wanderer' : person.name;
         const signalOnly=node.radio || state.person.id==='exploration-signal'&&!state.person.portraitFaction;
         if (panel.dataset) panel.dataset.signalOnly=String(signalOnly);

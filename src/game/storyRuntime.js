@@ -524,7 +524,7 @@ export const StoryRuntimeMethods={
     },
     updateStory(dt){
         const {player,story,world}=this.save,c=story?.ch1;
-        if(!c || this.arena || player.dockedAt || player.hull<=0 || isTutorialActive(this.save))return;
+        if(!c || story.awaitingSurvey || this.arena || player.dockedAt || player.hull<=0 || isTutorialActive(this.save))return;
         if(!c.step)c.elapsed=Math.min(CALL_DELAY,c.elapsed+dt);
         if(this.activeRace || player.raceReturn || world.distress?.active || this.playerDocking || this.galaxyJump)return;
         if(!c.step && c.elapsed>=CALL_DELAY-1e-6 && player.systemId===HOME && !this.distressSectorBusy()){

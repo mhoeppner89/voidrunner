@@ -48,6 +48,52 @@
       }
     },
     {
+      "id": "announcer-b.adventuredialogues.helix-patrol.nodes.challenge.text",
+      "speaker": "announcer-b",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/adventureDialogues.js",
+        "key": "helix-patrol.nodes.challenge.text"
+      },
+      "text": {
+        "de": "Schiff ohne Kennung neben der Memento, hier ist die Helix-Patrouille. Halten Sie Ihre Position. Wir empfangen kein Transpondersignal.",
+        "en": "Unidentified ship alongside the Memento, this is Helix Patrol. Hold position. We’re getting no transponder signal."
+      },
+      "hash": {
+        "de": "f03f6b8f688e8b77fa61242534103c3df8eb307740f6d5eb07ea7a941268d8f1",
+        "en": "19f2c31394e2adc4cf65da94dfe547f9e686df667c8983de66a8e33d775cde33"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Schiff ohne Kennung neben der Memento, hier ist die Helix-Patrouille. Halten Sie Ihre Position. Wir empfangen kein Transpondersignal.",
+        "en": "Unidentified ship alongside the Memento, this is Helix Patrol. Hold position. We’re getting no transponder signal."
+      }
+    },
+    {
+      "id": "announcer-b.adventuredialogues.helix-patrol.nodes.clearance.text",
+      "speaker": "announcer-b",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/adventureDialogues.js",
+        "key": "helix-patrol.nodes.clearance.text"
+      },
+      "text": {
+        "de": "Verstanden, Paul. Bleiben Sie bis zum Dock bei der Wanderer. Sie können beide weiterfliegen.",
+        "en": "Copy, Paul. Stay with the Wanderer all the way to the dock. You’re both cleared to proceed."
+      },
+      "hash": {
+        "de": "06ae3b17948037613daf51339f2c3bea9ec9e5e65015f44838cf5f57b2806126",
+        "en": "188a537c1e8b40b4ce11fa9bb8a4a36bd6f6edf8a6071b9cc1fadeb1ff7f0df8"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Verstanden, Paul. Bleiben Sie bis zum Dock bei der Wanderer. Sie können beide weiterfliegen.",
+        "en": "Copy, Paul. Stay with the Wanderer all the way to the dock. You’re both cleared to proceed."
+      }
+    },
+    {
       "id": "announcer-b.captainflight.arrival",
       "speaker": "announcer-b",
       "context": "radio",
@@ -8248,6 +8294,52 @@
       }
     },
     {
+      "id": "paul.adventuredialogues.helix-patrol.nodes.cover.text",
+      "speaker": "paul",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/adventureDialogues.js",
+        "key": "helix-patrol.nodes.cover.text"
+      },
+      "text": {
+        "de": "Hier ist Paul von der Memento. Das ist die Wanderer. Ihr Transponder ist uns draußen bei den Wracks ausgefallen. Ich bring sie zur Reparatur rein.",
+        "en": "Patrol, Paul here on the Memento. That’s the Wanderer. Her transponder quit on us out by the wrecks. I’m bringing her in for repairs."
+      },
+      "hash": {
+        "de": "806f79aa8b482a13e845fc98343d172e96c68cf0887197bcbca778cf71e90365",
+        "en": "653ea48b5b513851e8727d1c19e10a896a53eb897b1a5e34ea39ad244e773c6c"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Hier ist Paul von der Memento. Das ist die Wanderer. Ihr Transponder ist uns draußen bei den Wracks ausgefallen. Ich bring sie zur Reparatur rein.",
+        "en": "Patrol, Paul here on the Memento. That’s the Wanderer. Her transponder quit on us out by the wrecks. I’m bringing her in for repairs."
+      }
+    },
+    {
+      "id": "paul.adventuredialogues.helix-patrol.nodes.warning.text",
+      "speaker": "paul",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/adventureDialogues.js",
+        "key": "helix-patrol.nodes.warning.text"
+      },
+      "text": {
+        "de": "Die kennt mich seit Jahren. Meinst du, jede Patrouille kauft dir die Geschichte ab? Ich lüge kein zweites Mal für dich. Schalt den Transponder ein.",
+        "en": "She’s known me for years. You think every patrol will buy that story? I’m not lying for you again. Turn your transponder on."
+      },
+      "hash": {
+        "de": "896a0fe0c49645cb6c9c907105e638af181d9b1608f99d8c62a026296a07fda8",
+        "en": "d6657ca467b1fd96e1eeb1af541d3b4a713f045e0cf2587c3a7088a7cd5c75be"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Die kennt mich seit Jahren. Meinst du, jede Patrouille kauft dir die Geschichte ab? Ich lüge kein zweites Mal für dich. Schalt den Transponder ein.",
+        "en": "She’s known me for years. You think every patrol will buy that story? I’m not lying for you again. Turn your transponder on."
+      }
+    },
+    {
       "id": "paul.adventuredialogues.paul-clear.nodes.identity.text",
       "speaker": "paul",
       "context": "radio",
@@ -9604,6 +9696,75 @@
       "spoken": {
         "de": "Gut. Durch diese Hülle können ihre Sensoren uns nicht sehen.",
         "en": "Good. Their sensors cannot see us through this hull."
+      }
+    },
+    {
+      "id": "paul.tutorialruntime.pauldrivewarning.showpilotline.0",
+      "speaker": "paul",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/tutorialRuntime.js",
+        "key": "paulDriveWarning.showPilotLine.0"
+      },
+      "text": {
+        "en": "Have it your way...",
+        "de": "Mach wie du denkst..."
+      },
+      "hash": {
+        "en": "1f7ce4b2b2d140d95c03e39b7e7390c87c315ba536b1eef48fa92257423d17df",
+        "de": "427ff8735ebbb0fbcdb412b25e9e3082cfb90eb4f4b16ecb237e527e9b2f057d"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Mach wie du denkst...",
+        "en": "Have it your way..."
+      }
+    },
+    {
+      "id": "paul.tutorialruntime.pauldrivewarning.showpilotline.1",
+      "speaker": "paul",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/tutorialRuntime.js",
+        "key": "paulDriveWarning.showPilotLine.1"
+      },
+      "text": {
+        "en": "Hold on. Switch off your transponder before we jump. I don’t want another pack of pirates on our tail.",
+        "de": "Warte. Schalt vor dem Sprung den Transponder aus. Ich will nicht schon wieder Piraten am Heck haben."
+      },
+      "hash": {
+        "en": "7187f1c636fe19fbcd51e0c0bd319f444e5713cbcad2272a65ba41547a56aef1",
+        "de": "2c765ee31a40a81e7636d07a386f2ee1abdbd250f6fef7da4bbc38f2349bae83"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Warte. Schalt vor dem Sprung den Transponder aus. Ich will nicht schon wieder Piraten am Heck haben.",
+        "en": "Hold on. Switch off your transponder before we jump. I don’t want another pack of pirates on our tail."
+      }
+    },
+    {
+      "id": "paul.tutorialruntime.pauldrivewarning.showpilotline.2",
+      "speaker": "paul",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/tutorialRuntime.js",
+        "key": "paulDriveWarning.showPilotLine.2"
+      },
+      "text": {
+        "en": "Wait. Turn your transponder back on. Helix patrol will stop us if we go in dark.",
+        "de": "Warte. Schalt deinen Transponder wieder ein. Ohne Kennung hält uns die Helix-Patrouille an."
+      },
+      "hash": {
+        "en": "76a86bf0f4411dd1f75f1204ca2cf03ba5b31f77665bc3c07e3a9aa680b2f1cc",
+        "de": "255aaae470dca382dfcd82c4d105d0b2269df931ba6b45574dfad19f2e0af97e"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Warte. Schalt deinen Transponder wieder ein. Ohne Kennung hält uns die Helix-Patrouille an.",
+        "en": "Wait. Turn your transponder back on. Helix patrol will stop us if we go in dark."
       }
     },
     {
@@ -94026,6 +94187,29 @@
       "spoken": {
         "de": "Gut geflogen. Der Auftrag ist ausbezahlt. Komm zu mir in die Bar; ich habe noch etwas für dich.",
         "en": "Good flying. The contract has paid out. Come meet me in the bar; I have something else for you."
+      }
+    },
+    {
+      "id": "rin.adventuredialogues.mining-return.nodes.launcher.text",
+      "speaker": "rin",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/adventureDialogues.js",
+        "key": "mining-return.nodes.launcher.text"
+      },
+      "text": {
+        "de": "Den Raketenwerfer aus dem Wrack würde ich gleich einbauen. Du findest ihn unter Ausrüstung in deiner Fracht. Und kauf dir danach beim Service noch Raketen. Der Werfer ist leer.",
+        "en": "I’d fit that missile launcher you salvaged. Open Equipment and select it from your cargo. Then stop by SERVICES and buy some missiles. The launcher’s empty."
+      },
+      "hash": {
+        "de": "74b48409577be0a82b27c33b94e20ec6b0244309a4446fc97137ce9bf8fd93d3",
+        "en": "c80d0224118226dd570ba919ac847f75fabdb2ec98ecc3528a6e0702d7d4c0c7"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Den Raketenwerfer aus dem Wrack würde ich gleich einbauen. Du findest ihn unter Ausrüstung in deiner Fracht. Und kauf dir danach beim Service noch Raketen. Der Werfer ist leer.",
+        "en": "I’d fit that missile launcher you salvaged. Open Equipment and select it from your cargo. Then stop by Services and buy some missiles. The launcher’s empty."
       }
     },
     {

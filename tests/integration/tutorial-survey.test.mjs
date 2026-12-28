@@ -5,6 +5,8 @@ import {KIND} from '../../src/game/shipDamageFx.js';
 import assert from 'node:assert/strict';
 import * as THREE from '../../vendor/three.module.min.js';
 import {tutorialFixture} from '../helpers/tutorial.mjs';
+import {hydrateSave} from '../../src/game/save.js';
+import {setLanguage} from '../../src/game/i18n.js';
 import {GameSession} from '../../src/game/game.js';
 import {SpaceRenderer} from '../../src/game/render.js';
 import {AudioManager} from '../../src/game/audio.js';
@@ -15,13 +17,109 @@ import {tutorialWreckPoint} from '../../src/game/tutorialRuntime.js';
 import {DE_CATALOG} from '../../src/game/i18n-de.js';
 import {ADVENTURE_DIALOGUES,dialogueText} from '../../src/game/adventureDialogues.js';
 const axes={pitch:0,yaw:0,roll:0,throttleDelta:0};
-function surveyFlight(range=3000){
- const f=tutorialFixture('survey-graveyard'),s=f.session,p=f.save.player;s.activeInstanceId='mourning-line';p.dockedAt=undefined;p.navTargetId='mourning-line';
+function surveyFlight(range=3000,step='survey-graveyard',existing){
+ const f=tutorialFixture(step,existing),s=f.session,p=f.save.player;s.activeInstanceId='mourning-line';p.dockedAt=undefined;p.navTargetId='mourning-line';
+ if(step==='paul-sos')f.quest.flags.surveyIndex=2;
+ if(step==='survey-carrier')f.quest.flags.surveyIndex=3;
  s.ensureTutorialFieldTarget();const marker=s.tutorialFieldTarget();p.position=marker.position.map((v,i)=>v+(i===2?range:0));p.rotation=[0,0,0,1];p.velocity.fill(0);p.angularVelocity.fill(0);p.throttle=.35;
  Object.assign(s,{hyperdriveEncounterAt:null,hyperdriveFx:'none',playerEmissionHeat:0,hyperdriveReturnThrottle:.35});
  Object.assign(s,{readyJumpPoint:()=>undefined,resolvePlayerCollisions(){},ensurePlayerEntryClearance(){},resetPlayerInterpolation(){},getAvoidanceVector:()=>s.tmpAvoidance.set(0,0,0),setHyperdriveStatus(message){s.hyperdriveStatus=message;},requestDroneDeparture:()=>true,recallMiningDrones(){},hyperdriveCooldownRemaining:()=>0});
  return {...f,marker};
 }
+function flyToDrop(s){
+ assert.equal(s.autopilot,true);
+ for(let i=0;i<600&&s.autopilot;i++){
+  s.save.world.time+=1/60;
+  s.updatePlayer(1/60,axes);
+  if(s.autopilot)assert.ok(!s.ships.some(h=>h.tutorialEncounter==='rescue'));
+ }
+ assert.equal(s.hyperdriveFx,'drop');
+}
+test('the first rescue flight jumps at the cruiser drop, with Paul already in place',()=>{
+ const {session:s,save,quest,marker}=surveyFlight(5000,'paul-sos');
+ quest.flags.paulCalled=true;
+ const paul=s.ensureTutorialCompanion(),position=[...paul.position];
+ s.toggleHyperdrive();
+ flyToDrop(s);
+ assert.ok(new THREE.Vector3(...save.player.position).distanceTo(new THREE.Vector3(...marker.position))>490);
+ assert.equal(quest.stepId,'rescue-paul');
+ assert.equal(quest.flags.surveyIndex,3);
+ assert.deepEqual(paul.position,position);
+ assert.equal(paul.awaitingRescue,false);
+ const incoming=s.ships.filter(h=>h.tutorialEncounter==='rescue');
+ assert.equal(incoming.length,3);
+ assert.ok(incoming.every(h=>h.jumpArrivalAt===save.world.time));
+ s.applyCampaignWingOrder=()=>({order:'form'});
+ let approached=false;s.updateTravelAI=()=>{approached=true;};
+ s.updateTutorialCompanion(paul,1/60);
+ assert.ok(approached);
+ assert.deepEqual(paul.position,position,'no formation teleport on the first flight step');
+ s.updateTutorialCampaignRuntime();
+ assert.equal(s.ships.length,4);
+});
+test('Paul stops a hot fourth jump only once, persists the warning and never blocks the carrier leg',()=>{
+ const {session:s,lines,save}=surveyFlight(5000,'survey-carrier');
+ const p=save.player;p.transponder=true;
+ p.rotation=[0,1,0,0];s.toggleHyperdrive();assert.equal(lines.length,0);
+ p.rotation=[0,0,0,1];assert.equal(s.hyperdriveBlockReason(),null);
+ s.toggleHyperdrive();assert.ok(!s.autopilot);assert.match(lines[0][1],/Switch off your transponder/);
+ const resumed=surveyFlight(5000,'survey-carrier',hydrateSave(JSON.parse(JSON.stringify(save))));
+ setLanguage('de');
+ try{
+  resumed.session.toggleHyperdrive();assert.equal(resumed.session.autopilot,true);
+  assert.equal(resumed.lines[0][1],'Mach wie du denkst...');
+  assert.equal(resumed.save.player.transponder,true);
+ }finally{setLanguage('en');}
+ p.transponder=false;s.toggleHyperdrive();assert.equal(s.autopilot,true);assert.equal(lines.length,1);
+ const next=surveyFlight(5000,'survey-carrier');next.quest.flags.surveyIndex=4;next.save.player.transponder=true;
+ assert.equal(next.session.paulDriveWarning(next.session.tutorialFieldTarget()),false);
+ assert.equal(next.lines.length,0);
+});
+function homeFlight(){
+ const f=surveyFlight(5000,'survey-carrier'),{session:s,quest,save}=f;
+ quest.stepId='return-helix';quest.flags['briefingRead-paul-clear']=quest.flags['briefingShown-paul-clear']=true;
+ quest.flags.paulWarnedCruiser=2;
+ s.activeInstanceId=undefined;
+ Object.assign(save.player,{navTargetId:'helix',currentTargetId:'helix',position:LOCATIONS.helix.position.map((n,i)=>n+(i===2?6000:0)),transponder:false});
+ s.playTutorialBriefing=GameSession.prototype.playTutorialBriefing;
+ const calls=[];s.ui.showStoryLine=(...args)=>calls.push(args);
+ return {...f,calls};
+}
+test('returning dark after a second command gets a peaceful Helix check, including a reload during the call',()=>{
+ const {session:s,save,quest,lines,calls}=homeFlight();
+ s.toggleHyperdrive();assert.ok(!s.autopilot);assert.match(lines[0][1],/back on/);
+ s.toggleHyperdrive();assert.equal(lines[1][1],'Have it your way...');
+ assert.equal(calls.length,0);
+ flyToDrop(s);
+ assert.deepEqual(calls.map(c=>c[3]),['tutorial-helix-patrol']);
+ assert.ok(quest.flags.helixPatrolPending);
+ assert.equal(save.player.transponder,false);
+ assert.equal(s.ships.some(h=>h.hostile),false);
+ const restored=tutorialFixture('return-helix',hydrateSave(JSON.parse(JSON.stringify(save))));
+ const r=restored.session;
+ r.playTutorialBriefing=GameSession.prototype.playTutorialBriefing;
+ r.ui.showStoryLine=(...args)=>calls.push(args);
+ r.restoreTutorialRuntime();
+ assert.equal(calls.length,2);
+ assert.equal(calls[1][3],'tutorial-helix-patrol');
+ r.finishTutorialBriefing('tutorial-helix-patrol',true);
+ assert.equal(restored.save.player.transponder,true);
+ assert.ok(!restored.quest.flags.helixPatrolPending);
+ assert.equal(restored.quest.stepId,'return-helix');
+ r.restoreTutorialRuntime();assert.equal(calls.length,2);
+ r.handleTutorialEvent('docked',{locationId:'helix'});assert.equal(restored.quest.stepId,'mara-debrief');
+});
+test('complying, cancelling a jump and other destinations do not provoke the Helix patrol',()=>{
+ const {session:s,save,calls,lines}=homeFlight();
+ assert.equal(s.paulDriveWarning(LOCATIONS.vesper),false);
+ s.toggleHyperdrive();s.toggleTransponder();s.toggleHyperdrive();flyToDrop(s);
+ assert.equal(lines.length,1);assert.equal(calls.length,0);
+ const cancelled=homeFlight();
+ cancelled.session.toggleHyperdrive();cancelled.session.toggleHyperdrive();cancelled.session.toggleHyperdrive();
+ assert.equal(cancelled.session.autopilot,false);assert.equal(cancelled.calls.length,0);
+ assert.ok(!cancelled.quest.flags.helixPatrolPending);
+ assert.equal(save.player.transponder,true);
+});
 test('survey jumps use normal charge, preserve real navigation and stop about 500 km away',()=>{
  const {session:s,save,marker,quest}=surveyFlight();const start=[...save.player.position];
  assert.equal(s.hyperdriveBlockReason(),null);assert.equal(hyperdriveArrivalRadius(s.tutorialLocalWaypoint()),500);s.toggleHyperdrive();assert.equal(s.hyperdriveFx,'spooling');

@@ -1,4 +1,5 @@
 import {paulAvailable} from './storyCampaign.js';
+import {careerNetWorth} from './playerStrength.js';
 import { completeQuest, getQuest, recordChoice, setStep, startQuest } from './quests.js';
 
 export const TUTORIAL_QUEST_ID = 'the-spare-key';
@@ -9,6 +10,7 @@ export const SURVEY_HIDE_SECONDS = 20;
 export const surveyEscapeSeconds = (flags,now) => flags?.fleetLostAt==null ? undefined
     : Math.max(0,Math.ceil(SURVEY_HIDE_SECONDS-(now-flags.fleetLostAt)));
 export const TUTORIAL_MARA_CALL_MIN_COMBAT_VALUE = 50000;
+export const SURVEY_MIN_NET_WORTH = 25000;
 export const TUTORIAL_MINING_CONTRACT_ID = 'tutorial-vesper-mining';
 export const TUTORIAL_MINING_QUANTITY = 6;
 export const TUTORIAL_MINING_REWARD = 3000;
@@ -33,7 +35,7 @@ const definitions = [
     ['salvage-briefing',4,'The Wrecks Remember','Talk to Rin in Vesper’s bar.','Rin has a survey job for you before she leaves to gather information.','vesper'],
     ['fit-pdc',4,'The Wrecks Remember','Switch your drone bay to PDC drones.','Open {ui.equipment}, select the PDC drone in cargo and install it in {ui.droneBay} 1.','vesper'],
     ['survey-graveyard',4,'The Wrecks Remember','Chart the major wrecks in Mourning Line.','Fly alone to Mourning Line. Fly within 100 km of each survey marker to chart it.','mourning-line'],
-    ['paul-sos',4,'The Wrecks Remember','Answer the distress call at the cruiser.','Use hyperdrive to reach the marked cruiser, then fly within 100 km of the signal.','mourning-line'],
+    ['paul-sos',4,'The Wrecks Remember','Answer the distress call at the cruiser.','Use hyperdrive to reach Paul or fly within 100 km of the signal.','mourning-line'],
     ['rescue-paul',4,'The Wrecks Remember','Help Paul fight off the Balors.','Paul’s Freya is under attack beside the cruiser. Destroy the pirate ships.','mourning-line'],
     ['talk-paul',4,'The Wrecks Remember','Answer Paul’s transmission.','Paul wants to thank you. Open his comms message.','mourning-line'],
     ['survey-carrier',4,'The Wrecks Remember','Chart the remaining wrecks with Paul.','Switch off your transponder and follow the survey markers to the carrier.','mourning-line'],
@@ -75,21 +77,40 @@ export const tutorialContentUnlocked = save => !isTutorialActive(save)||Boolean(
 // Chapter 5 is open play: after Mara's call the pilot may still finish board
 // work on the way to Cairn, so accepted warrants and lane jobs keep spawning.
 const OPEN_STEPS=new Set(['earn-standing','meet-cairn','rin-cairn']);
-export const isTutorialGuided = save => isTutorialActive(save)&&!OPEN_STEPS.has(getTutorialQuest(save)?.stepId);
-export const tutorialGateOpen = save => !isTutorialActive(save)||Boolean(getTutorialQuest(save)?.flags?.gateOpen);
+export const waitingForSurveyBriefing = q => q?.stepId==='salvage-briefing' && q.flags.freeStart;
+export const isTutorialGuided = save => {
+    if(!isTutorialActive(save))return false;
+    const q=getTutorialQuest(save);
+    return !OPEN_STEPS.has(q.stepId) && !waitingForSurveyBriefing(q);
+};
+export const tutorialGateOpen = save => !save?.story?.awaitingSurvey
+    && (!isTutorialActive(save)||Boolean(getTutorialQuest(save)?.flags?.gateOpen));
+// Skipping the flight lessons still leads into the same survey, rescue and
+// recorder recovery. Starting here must preserve the pilot's earnings and fit.
+export function beginCareerSurvey(save) {
+    if (!save.story?.awaitingSurvey || save.player.raceReturn || getTutorialQuest(save)
+        || careerNetWorth(save.player) < SURVEY_MIN_NET_WORTH) return false;
+    const q=startQuest(save,TUTORIAL_QUEST_ID,save.world.time);
+    q.flags={story:true,campaignVersion:2,freeStart:true,openWorld:true,wingOrders:true};
+    setStep(save,q.id,'salvage-briefing');
+    delete save.story.awaitingSurvey;
+    save.world.campaignUnlocked=true;
+    return true;
+}
 export const tutorialStep = save => TUTORIAL_STEPS[getTutorialQuest(save)?.stepId];
+const rinStillAtVesper = q => q.stepId==='survey-graveyard' && q.flags.freeStart && !q.flags.rinDeparted;
 export const tutorialPeople = (save,locationId) => {
     const q=getTutorialQuest(save);if(!q||q.flags?.skipped||q.completedAt!==undefined)return [];
     const rin = {id:'rin-vek',name:'Rin Vek',role:'Your sister',portrait:'rin-vek'};
     const paul = {id:'paul',name:'Paul',role:'Salvage pilot',portrait:'pilot-veteran'};
-    if(locationId==='vesper'&&['mining-contract','salvage-briefing','fit-pdc'].includes(q.stepId))return [rin];
+    if(locationId==='vesper'&&(['mining-contract','salvage-briefing','fit-pdc'].includes(q.stepId)||rinStillAtVesper(q)))return [rin];
     if(locationId==='cairn'&&['rin-cairn','launch-black-box'].includes(q.stepId))return paulAvailable(save)?[rin,paul]:[rin];
     return [];
 };
 export const tutorialConversation = (save,personId,locationId) => {
     const q=getTutorialQuest(save);if(!q||q.flags?.skipped||q.completedAt!==undefined)return undefined;
     if(locationId==='helix'&&q.stepId==='meet-family')return {'mara-vek':'mara','rin-vek':'rin'}[personId];
-    if(locationId==='vesper'&&personId==='rin-vek')return { 'mining-contract':q.flags.miningExplained?undefined:'mining','salvage-briefing':'salvage' }[q.stepId];
+    if(locationId==='vesper'&&personId==='rin-vek')return rinStillAtVesper(q)?'survey-ready':{ 'mining-contract':q.flags.miningExplained?undefined:'mining','salvage-briefing':'salvage' }[q.stepId];
     if(locationId==='helix'&&personId==='mara-vek')return {'mara-debrief':'debrief','decode-black-box':'delivery'}[q.stepId];
     if(locationId==='cairn'){
         if(personId==='rin-vek'&&q.stepId==='rin-cairn')return 'cairn';
@@ -129,7 +150,7 @@ export const startTutorialCampaign=(save,startedAt=save?.world?.time??0)=>{
     const q=startQuest(save,TUTORIAL_QUEST_ID,startedAt);q.stepId='meet-family';q.flags={story:true,campaignVersion:2,deliveryRequired:TUTORIAL_REQUIRED_SUPPLIES,suppliesBought:0,suppliesSold:0};q.choices={};
     save.player.credits=TUTORIAL_STARTING_CREDITS;save.player.navTargetId='helix';save.world.campaignUnlocked=false;return q;
 };
-export const skipTutorialCampaign=(save,at=save?.world?.time??0)=>{const q=getTutorialQuest(save);if(!isTutorialActive(save))return {changed:false,quest:q};q.flags.skipped=true;q.flags.gateOpen=true;q.flags.openWorld=true;const r=transition(save,q,'complete');completeQuest(save,TUTORIAL_QUEST_ID,at);save.world.campaignUnlocked=true;return {...r,completed:true,skipped:true};};
+export const skipTutorialCampaign=(save,at=save?.world?.time??0)=>{const q=getTutorialQuest(save);if(!isTutorialActive(save)||q.flags.freeStart)return {changed:false,quest:q};q.flags.skipped=true;q.flags.gateOpen=true;q.flags.openWorld=true;const r=transition(save,q,'complete');completeQuest(save,TUTORIAL_QUEST_ID,at);save.world.campaignUnlocked=true;return {...r,completed:true,skipped:true};};
 // Earlier saves taught recovery on Ash Moth. Honour a pod already in space.
 export function miningPodIndex(flags){
     if(!flags['defeated-mining-0'] && (flags.firstRaiderEjected || flags.firstRaiderSurrendered))return 0;
@@ -175,7 +196,15 @@ export const advanceTutorialCampaign=(save,event={})=>{
         return next('land-mining');
     }
     if(s==='land-mining'&&dock('vesper'))return next('salvage-briefing');
-    if(s==='salvage-briefing'&&talked('rin-vek','vesper'))return next('fit-pdc');
+    if(s==='salvage-briefing'&&talked('rin-vek','vesper')){
+        if(!f.freeStart)return next('fit-pdc');
+        return next('survey-graveyard');
+    }
+    // The pilot can still ask Rin about the wrecks before leaving Vesper.
+    if(rinStillAtVesper(q) && type==='launched' && event.fromLocationId==='vesper'){
+        f.rinDeparted=true;
+        return {changed:true,quest:q,fromStepId:s,stepId:s};
+    }
     if(s==='fit-pdc'&&type==='drone-configured'&&event.mode==='pdc'&&event.loaded&&event.locationId==='vesper'){f.rinDeparted=true;return next('survey-graveyard');}
     if(s==='survey-graveyard'&&type==='waypoint-reached'){
         f.surveyIndex=integer(f.surveyIndex)+1;
@@ -191,13 +220,13 @@ export const advanceTutorialCampaign=(save,event={})=>{
     if(s==='mara-debrief'&&talked('mara-vek','helix')){f.openWorld=true;save.world.campaignUnlocked=true;return next('earn-standing');}
     if(s==='earn-standing'&&type==='mara-call'){f.maraCallMade=true;return next('meet-cairn');}
     if(s==='meet-cairn'&&dock('cairn'))return next('rin-cairn');
-    if(s==='rin-cairn'&&talked('rin-vek','cairn')){f.gateOpen=true;return next('launch-black-box');}
+    if(s==='rin-cairn'&&talked('rin-vek','cairn')){if(!f.freeStart)f.gateOpen=true;return next('launch-black-box');}
     if(s==='launch-black-box'&&type==='choice'&&event.choiceId==='invite-paul'&&paulAvailable(save)){recordChoice(save,q.id,'paul','joined');f.paulInvited=true;return {changed:true,quest:q,fromStepId:s,stepId:s};}
     if(s==='launch-black-box'&&type==='launched'&&event.fromLocationId==='cairn')return next('salvage-black-box');
     if(s==='salvage-black-box'&&type==='extracted'&&event.source==='salvage'&&event.instanceId==='mourning-line'&&event.nodeId===f.blackBoxTargetId&&integer(event.amount)>0){f.blackBoxRecovered=true;return next('black-box-fight');}
     if(s==='black-box-fight'&&type==='encounter-cleared'&&event.encounter==='black-box')return next('deliver-black-box');
     if(s==='deliver-black-box'&&dock('helix'))return next('decode-black-box');
-    if(s==='decode-black-box'&&talked('mara-vek','helix')){f.blackBoxDelivered=true;f.openWorld=true;save.world.campaignUnlocked=true;const r=next('complete');completeQuest(save,q.id,save.world.time);return {...r,completed:true};}
+    if(s==='decode-black-box'&&talked('mara-vek','helix')){f.blackBoxDelivered=true;f.gateOpen=true;f.openWorld=true;save.world.campaignUnlocked=true;const r=next('complete');completeQuest(save,q.id,save.world.time);return {...r,completed:true};}
     return {changed:false,quest:q,fromStepId:s,stepId:s};
 };
 export const tutorialCampaignSummary=save=>{
@@ -288,6 +317,10 @@ export const tutorialCardContent = save => {
     let [objective, instruction] = CARD_COPY[campaign.stepId] ?? [campaign.objective, ''];
     const quest = getTutorialQuest(save);
     if (campaign.stepId === 'paul-sos') instruction = campaign.detail;
+    if (waitingForSurveyBriefing(quest)) {
+        objective = 'Meet Rin in the bar on Vesper.';
+        instruction = 'Rin needs your help charting the wrecks in Mourning Line.';
+    }
     if (campaign.stepId === 'mine-shardbelt') objective = `Mine ${tutorialMiningQuantity(save)} units of ore at the marked deposit.`;
     if (campaign.stepId === 'mining-contract' && quest.flags.miningExplained) objective = 'Accept the marked mining contract on the mission board.';
     if (campaign.stepId === 'defeat-raider' && (quest.flags['defeated-mining-0'] || miningPodIndex(quest.flags)!=null)) {

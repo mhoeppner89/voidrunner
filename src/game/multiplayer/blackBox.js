@@ -5,6 +5,28 @@ const PICKUP = 46;
 export const GATE_RADIUS = 115;
 const loose = new Vector3(), delta = new Vector3(), segment = new Vector3();
 
+// Keep one track per carrier/pilot. A tick ending on the plane needs a
+// subsequent step onto the other side, so touching the ring and turning back
+// never scores. Remember whether the aperture was open at the touch.
+export class GateCrossing {
+    previous = new Vector3();
+    side = 0;
+    touch = null;
+
+    sample(offset, side, open = true) {
+        if (Math.abs(side) < 1e-9) {
+            this.touch = (this.touch ?? true) && open && offset.lengthSq() <= GATE_RADIUS ** 2;
+            return false;
+        }
+        const crossed = open && this.side * side < 0 && (this.touch ??
+            (this.previous.lerp(offset, this.side / (this.side - side)).lengthSq() <= GATE_RADIUS ** 2));
+        this.previous.copy(offset);
+        this.side = side;
+        this.touch = null;
+        return crossed;
+    }
+}
+
 // The host chooses real, open positions in the staged field, including on
 // moons. Prefer a clear route to each gate and roughly opposite headings.
 export function extractionRoute(world) {
@@ -80,14 +102,13 @@ export class BlackBox {
             const axis=delta.fromArray(route.origin).sub(goal).normalize();
             const p=segment.fromArray(carrier.position).sub(goal);
             const side=p.dot(axis);
-            if(side*this.side<=0 && p.lengthSq()<=GATE_RADIUS**2){
+            if(this.crossing.sample(p,side)){
                 world.match.deliveries[carrier.team]++;
                 world.match.players.get(carrier.id).deliveries++;
                 this.announce('score',carrier);
                 this.reset(120);
                 if(world.match.deliveries[carrier.team]>=3)world.match.finish('extraction');
             }
-            this.side=side;
             return;
         }
         if(world.tick>=this.idleUntil){this.reset(0);this.announce('reset');return;}
@@ -102,8 +123,9 @@ export class BlackBox {
         }
         if(nearest){
             state.carrier=nearest.id;
-            this.side=segment.fromArray(nearest.position).sub(loose.fromArray(route[nearest.team]))
-                .dot(delta.fromArray(route.origin).sub(loose));
+            const p=segment.fromArray(nearest.position).sub(loose.fromArray(route[nearest.team]));
+            this.crossing=new GateCrossing();
+            this.crossing.sample(p,p.dot(delta.fromArray(route.origin).sub(loose).normalize()));
             this.announce('take',nearest);
         }
     }
@@ -112,7 +134,7 @@ export class BlackBox {
         const {state,route}=this;
         if(state.carrier===actor.id){
             const goal=out.fromArray(route[actor.team]);
-            return goal.addScaledVector(delta.copy(goal).sub(loose.fromArray(route.origin)).normalize(),this.side>0?65:-65);
+            return goal.addScaledVector(delta.copy(goal).sub(loose.fromArray(route.origin)).normalize(),this.crossing.side>0?65:-65);
         }
         if(state.carrier)return;
         const pos=out.fromArray(state.position);

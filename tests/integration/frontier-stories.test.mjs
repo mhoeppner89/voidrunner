@@ -6,11 +6,39 @@ import {createNewSave,hydrateSave} from '../../src/game/save.js';
 import {acceptMission,completeMissionsAtDock,hearBarMessage,refreshMissionOffers,missionBriefing} from '../../src/game/missions.js';
 import {frontierReports} from '../../src/game/frontierReports.js';
 import {startLead,resumeLead,updateLead,leadReadout} from '../../src/game/sideFlights.js';
-import {LOCAL_CONTRACT_CATALOG,localContractToMissionOffer} from '../../src/game/localContracts.js';
+import {LOCAL_CONTRACT_CATALOG,localContractToMissionOffer,retirePaulContracts} from '../../src/game/localContracts.js';
 import {setLanguage,getLanguage} from '../../src/game/i18n.js';
-import {communityStory,storyDecision,visitCommunity,sideHint,signStoryJob} from '../../src/game/sideStories.js';
+import {communityStory,endingText,storyDecision,visitCommunity,sideHint,signStoryJob} from '../../src/game/sideStories.js';
 import {startPractice,resumeEvidence} from '../../src/game/flightCases.js';
 import {getTutorialQuest} from '../../src/game/tutorialCampaign.js';
+
+test('Merrit takes over every signed Reverse Thrust plan on loss and on loading older saves',()=>{
+    for(const choice of ['guide','wake','call']){
+        const save=createNewSave(175,{tutorial:false});
+        save.world.localContractProgress['paul-tag']=1;
+        save.world.sideStories.leads={range:true};
+        refreshMissionOffers(save,true);
+        assert.ok(acceptMission(save,'cairn','paul-tag-2',choice).ok);
+        const job=save.activeMissions[0];
+        assert.equal(job.storyPath,choice);
+        const {deadline,deposit,reward}=job;
+        Object.assign(save.story.ch1,{step:7,paulDead:true});
+        const old=JSON.parse(JSON.stringify(save));
+        retirePaulContracts(save);
+        for(const state of [save,hydrateSave(old)]){
+            const m=state.activeMissions[0];
+            assert.equal(m.issuer,'Merrit Voss');
+            assert.equal(m.storyPath,undefined);
+            assert.match(missionBriefing(m),/Rookhaven/);
+            assert.doesNotMatch(missionBriefing(m),/Paul/);
+            assert.deepEqual([m.deadline,m.deposit,m.reward],[deadline,deposit,reward]);
+            assert.equal(completeMissionsAtDock(state,'rook').length,1);
+            assert.equal(state.world.missionSettlements.at(-1).issuer,'Merrit Voss');
+            assert.equal(endingText(state,m.id),undefined);
+            assert.equal(communityStory(state,'rook'),undefined);
+        }
+    }
+});
 
 function flight(){
     const s=session();

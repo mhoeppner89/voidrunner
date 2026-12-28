@@ -6,10 +6,11 @@ import {launchPod} from './careerEjection.js';
 import {placeWreck} from './lootSeparation.js';
 import {LOCATIONS, marketLocationIdsForSystem} from './data.js';
 import {recordSortieCredit} from './careerMetrics.js';
+import {marketPrice} from './economy.js';
 import {recordDeed} from './worldDeeds.js';
 import {clamp, formatCredits, seededRandom} from './random.js';
 import {t} from './i18n.js';
-import {DISTRESS_TRANSFER_SPEED, distressEnding, distressSetup, distressText} from './distressData.js';
+import {DISTRESS_TRANSFER_SPEED, distressEnding, distressSetup, distressText, recoveryCargo} from './distressData.js';
 import {forcePending} from './distressWaves.js';
 import {
     AIR_SECONDS, BULKHEAD_SECONDS, CORE_BLAST_DAMAGE, CORE_BLAST_RANGE, CORE_SECONDS, CORE_WARNING, CUT_RANGE,
@@ -237,8 +238,8 @@ export function chooseSituation(s, active, choice, now) {
         says(s, 'Rook Field', ['Unser Seil ist los. Beeil dich.', 'Our cable’s off. Hurry.']);
     } else if (id === 'relief-seals' && choice === 'relief') {
         const {containers} = distressSetup(active.variant, active.setup), {cargo} = player;
-        if (active.phase !== 'involved' || !scene.seen || active.progress.keep || raidersLeft(s, active)
-            || !containers.every(entry => (cargo[entry.commodity] ?? 0) >= entry.quantity)) return {ok: false};
+        if (active.phase !== 'involved' || active.progress.keep || raidersLeft(s, active)
+            || (active.force && !active.progress.returnClear) || !recoveryCargo(active, s.save).complete) return {ok: false};
         for (const entry of containers) {
             cargo[entry.commodity] -= entry.quantity;
             if (cargo[entry.commodity] <= 0) delete cargo[entry.commodity];
@@ -659,7 +660,10 @@ export function deliverRelief(s) {
     recordSortieCredit(s.save, RELIEF_REWARD, 'rescues');
     if (Number.isFinite(player.reputation?.[faction])) player.reputation[faction] = clamp(player.reputation[faction] + 3, -100, 100);
     const shelf = world.market?.[port]?.medicine;
-    if (Number.isFinite(shelf?.stock)) shelf.stock += units;
+    if (Number.isFinite(shelf?.supply)) {
+        shelf.supply += units;
+        shelf.lastPrice = marketPrice(port, 'medicine', shelf, world.seed, world.economyClock, world);
+    }
     s.ui?.pushEvent?.(distressText(withPay('relief-delivered', RELIEF_REWARD)), 'success', 5600, t('DISTRESS UPDATE'));
     s.audio?.play?.('reward');
     return {id: `distress-relief-${Math.floor(now)}`, variant: 'jettison', setup: 1, outcome: 'returned', at: now, reward: RELIEF_REWARD,

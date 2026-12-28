@@ -1,3 +1,11 @@
+## 0.8.2vn — The wreck survey
+
+- Skip the opening lessons and take local jobs across Helios Verge. At 25,000 credits of net worth, meet Rin on Vesper to start charting. On this path, delivering the flight recorder to Mara opens travel to other systems.
+- Pirates jump in as you reach the cruiser. Paul warns you about your transponder before the fourth waypoint and on the way home. If you arrive at Helix with it off, he talks you through the patrol check.
+- Rin explains how to fit the salvaged launcher and where to buy missiles. The new radio calls and conversations have English and German voice-over.
+- Crew assignments now reflect who is available. Distress deliveries track the actual cargo you recovered, and clinic deliveries replenish local supplies.
+- Black Box and The Drift judge close crossings where your ship passes through the ring. Multiplayer loss reports distinguish friendly fire from collisions.
+
 ## 0.8.2vm — Familiar faces on the frontier
 
 - Captains you rescue can return to help. Follow local news, hear your crew’s stories and look for keepsakes in port.

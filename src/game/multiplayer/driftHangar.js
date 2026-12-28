@@ -17,6 +17,15 @@ const equipment = Object.entries(STARTER_GEAR).flatMap(([slot, ids]) => ids.map(
 })));
 const salvage = new Map(equipment.map(item => [`${item.slot === 'guns' ? 'gun' : 'utility'}:${item.id}`, item]));
 
+export function driftGearDrops(actor) {
+    const fit = actor.outfitting.loadouts[actor.shipId];
+    const items = [];
+    for (const [key, {id, slot}] of salvage) {
+        if (fit[slot][0] === id && id !== stockGun[actor.shipId]) items.push(key);
+    }
+    return items;
+}
+
 export const DRIFT_CARGO = Object.freeze({
     cells: { name: 'Power Cells', price: 120, rarity: 'common' },
     circuits: { name: 'Avionics', price: 240, rarity: 'common' },

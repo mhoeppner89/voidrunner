@@ -457,6 +457,7 @@ const projection = (offers) => offers.map((offer) => ({
         clearedAt: 42,
     });
     assert.equal(save.player.guildRep.bounty, 20, 'ace bonus + kill rep + contract rep reaches Deputy');
+    assert.equal(save.world.missionSettlements.at(-1).repDelta, 20);
     assert.equal(save.player.guildRank.bounty, 1);
     assert.equal(save.player.reputation['pirates'], -14, 'award rep is followed by the kill penalty');
 }
@@ -498,7 +499,7 @@ const projection = (offers) => offers.map((offer) => ({
         bond: -offer.deposit,
         bonus: 0,
         total: 0,
-        repDelta: -10,
+        repDelta: 0,
         factionDelta: -3,
         at: save.world.time,
     }]);

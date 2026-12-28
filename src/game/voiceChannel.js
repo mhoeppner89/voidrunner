@@ -89,8 +89,10 @@ const stepCues={
         'tutorialflightguidance.search','tutorialruntime.praise'],
     'talk-paul':['adventuredialogues.paul-rescue.'],
     'black-box-fight':['tutorialruntime.praise'],
-    'survey-carrier':['updatetutorialcampaignruntime.showpilotline.0'],
-    'hide-patrol':['adventuredialogues.paul-hide.','hidingconversation.','warnsurveyfleet.','tutorialflightguidance.cover','tutorialflightguidance.escape'],'return-helix':['adventuredialogues.paul-clear.'],
+    'survey-carrier':['updatetutorialcampaignruntime.showpilotline.0','pauldrivewarning.showpilotline.0','pauldrivewarning.showpilotline.1'],
+    'hide-patrol':['adventuredialogues.paul-hide.','hidingconversation.','warnsurveyfleet.','tutorialflightguidance.cover','tutorialflightguidance.escape'],
+    'return-helix':['adventuredialogues.paul-clear.','pauldrivewarning.showpilotline.0','pauldrivewarning.showpilotline.2'],
+    'helix-patrol':['adventuredialogues.helix-patrol.'],
     'deliver-black-box':['adventuredialogues.paul-farewell.'],'meet-cairn':['adventuredialogues.mara-cairn.'],
     'complete':['applytutorialtransition.showpilotline.3'],
 };

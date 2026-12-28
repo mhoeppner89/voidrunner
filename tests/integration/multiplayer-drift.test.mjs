@@ -175,3 +175,16 @@ test('Drift cockpit withholds power and core burn behind cover until the host si
     }
     assert.deepEqual(requests,[['A',false],['A',true]]);
 });
+
+test('Latch drops his fitted recovery shield once, never a factory gun or stale lobby gear', () => {
+    const world=raid(), {match}=world, latch=match.players.get('bot:latch');
+    const {actor}=latch;
+    assert.equal(actor.shipId,'speedster');
+    assert.equal(actor.shipId,latch.starterShipId);
+    assert.equal(actor.outfitting.loadouts[actor.shipId].utility[0],'recovery-shield');
+    const start=match.sector.loot.length;
+    latch.starterGear={guns:'ripper',utility:'capacitor-bank'};
+    world.recordDeath(actor.id,'host',actor.life,1,'pulse');
+    world.recordDeath(actor.id,'host',actor.life,1,'pulse');
+    assert.deepEqual(match.sector.loot.slice(start).map(drop=>drop.item),['utility:recovery-shield']);
+});

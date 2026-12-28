@@ -804,6 +804,8 @@ test('jettisoned containers are persistent wrecks; handing them over consumes th
     const before = s.save.player.credits;
     assert.equal(s.chooseDistress('handover').ok,false);
     repel(s);
+    assert.equal(s.chooseDistress('handover').ok,false,'the original containers are still in space');
+    for (const wreck of wrecks) wreck.contents = [];
     assert.deepEqual(s.chooseDistress('handover'), {ok: true});
     assert.equal(s.save.player.cargo.electronics, undefined);
     assert.equal(s.save.player.credits - before, 1100);

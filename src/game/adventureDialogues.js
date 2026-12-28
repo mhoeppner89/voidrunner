@@ -1,4 +1,5 @@
 import {interfaceText} from './i18n.js';
+import {getTutorialQuest} from './tutorialCampaign.js';
 const pair=(de,en)=>({de,en});
 export const dialogueText=(value,language)=>interfaceText(typeof value==='string'?value:value?.[language]??value?.en??'',language);
 const end=(de='Alles klar.',en='All right.')=>({label:pair(de,en),complete:true});
@@ -22,7 +23,12 @@ export const ADVENTURE_DIALOGUES={
     'reactor-ready':{start:'bar',nodes:{
         bar:{text:pair("Der Reaktor läuft, gut gemacht. Komm zu mir in die Bar; ich habe einen Auftrag für uns.","The reactor is running. Well done. Come meet me in the bar; I have a job for us."),choices:[end('Bis gleich.','See you there.')]},
     }},
-    'mining-return':{start:'bar',nodes:{
+    'mining-return':{start:'launcher',startFor(save){
+        const items=Object.values(save.player.inventory?.items??{});
+        const launcher=items.find(item=>item.baseId==='seeker-launcher'&&item.recovered&&item.location?.kind==='cargo');
+        return launcher?'launcher':'bar';
+    },nodes:{
+        launcher:{text:pair("Den Raketenwerfer aus dem Wrack würde ich gleich einbauen. Du findest ihn unter {ui.equipment} in deiner Fracht. Und kauf dir danach beim Service noch Raketen. Der Werfer ist leer.","I’d fit that missile launcher you salvaged. Open {ui.equipment} and select it from your cargo. Then stop by {ui.services} and buy some missiles. The launcher’s empty."),next:'bar'},
         bar:{text:pair("Gut geflogen. Der Auftrag ist ausbezahlt. Komm zu mir in die Bar; ich habe noch etwas für dich.","Good flying. The contract has paid out. Come meet me in the bar; I have something else for you."),choices:[end("Alles klar, bis gleich.","All right, see you in a bit.")]},
     }},
     'mara-cairn':{start:'call',nodes:{
@@ -63,10 +69,12 @@ export const ADVENTURE_DIALOGUES={
         recover:{text:pair("Flieg direkt über die Beute, dann landet sie in deinem Frachtraum, sofern Platz ist. Ein Traktorstrahl-Upgrade könnte sie später automatisch aus der Entfernung einbeamen.","Fly directly over the loot and it will go into your hold, provided you have room. A tractor-beam upgrade could later beam it aboard automatically from a distance."),choices:[end('Ich sehe mir die Beute an.','I will take a look at the loot.')]},
     }},
     salvage:{start:'risk',nodes:{
-        risk:{text:pair("Ich habe eine Aufgabe für dich in der Mourning Line. Kartiere bitte die Wracks, das könnte uns auf die Spur unserer Eltern bringen. Aber Achtung! Zwischen den Wracks sind auch Piraten unterwegs. Hier, nimm eine meiner PDC-Drohnen. Sie wehrt anfliegende Geschosse automatisch ab.","I have a task for you in Mourning Line. Please chart the wrecks; it might help us find a lead on our parents. But be careful! Pirates roam among the wrecks too. Here, take one of my PDC drones: they automatically intercept incoming projectiles."),next:'fitting'},
+        risk:{text:pair("Ich habe eine Aufgabe für dich in der Mourning Line. Kartiere bitte die Wracks, das könnte uns auf die Spur unserer Eltern bringen. Aber Achtung! Zwischen den Wracks sind auch Piraten unterwegs. Hier, nimm eine meiner PDC-Drohnen. Sie wehrt anfliegende Geschosse automatisch ab.","I have a task for you in Mourning Line. Please chart the wrecks; it might help us find a lead on our parents. But be careful! Pirates roam among the wrecks too. Here, take one of my PDC drones: they automatically intercept incoming projectiles."),next:'fitting',freeStart:{choices:[
+            end('Ich kartiere die Wracks und bringe Mara die Scans.','I’ll chart the wrecks and take the scans to Mara.')
+        ]}},
         fitting:{text:pair("Öffne {ui.equipment} und wähle die PDC-Drohne in deiner Fracht. Baue sie in {ui.droneBay} 1 ein. Die Abbaudrohne bleibt in deinem Frachtraum; du kannst die Drohnen auch im Flug tauschen. Danach besprechen wir die Kartierung.","Open {ui.equipment} and select the PDC drone in your cargo. Install it in {ui.droneBay} 1. The mining drone stays in your hold; you can swap drones in flight too. Then we will go over the survey."),choices:[end("Gib mir einen Moment.","Give me a moment.")]},
     }},
-    'survey-ready':{start:'survey',nodes:{
+    'survey-ready':{start:'survey',startFor:save=>getTutorialQuest(save)?.flags.freeStart?'farewell':'survey',nodes:{
         survey:{text:pair("Alles eingebaut? Gut. Jetzt zur Kartierung: Flieg zur Mourning Line und flieg bis auf unter 100 km an jeden markierten Wegpunkt heran. Der Scan läuft dann automatisch. Wenn die Wracks weit auseinander sind, kannst du bei mehr als 2000 km Abstand auch deinen Hyperdrive nutzen.","Everything fitted? Good. Now for the survey: fly to Mourning Line and approach each marked waypoint within 100 km. The scan will run automatically. If the wrecks are far apart, you can also use your hyperdrive when they are more than 2,000 km away."),next:'farewell'},
         farewell:{text:pair("Die Wracks stammen von der verlorenen Concord-Flotte. Unsere Eltern verschwanden damals, aber ich gebe nicht auf und suche weiter nach ihnen. Diesmal fliegst du allein, also sei vorsichtig. Bring danach die Scans zu Mara auf Helix.","The wrecks are from the lost Concord fleet. Our parents disappeared back then, but I am not giving up; I will keep looking for them. This time you fly alone, so be careful. Take the scans to Mara on Helix afterwards."),choices:[
             {label:pair('Und wenn ich etwas aus einem Wrack bergen will?','What if I want to salvage something from a wreck?'),next:'salvage'},
@@ -95,6 +103,12 @@ export const ADVENTURE_DIALOGUES={
         identity:{text:pair("Puh, sie sind weg. Steht im Schiffsmonitor noch {ui.transponderOff}? Schalte den XPDR wieder ein. Wenn er grün leuchtet, sendest du wieder. Ohne Kennung halten Patrouillen dich eher an und scannen deine Fracht. Natürlich sehen sie dich auch erst später, solltest du mal etwas zu verbergen haben…","Phew, they are gone. Does the ship monitor still read {ui.transponderOff}? Switch the XPDR back on. When it lights up green, you’re broadcasting again. Without an identity signal, patrols are more likely to stop you and scan your cargo. Of course, it also takes them longer to spot you if you ever have something to hide..."),next:'ports'},
         ports:{text:pair("Landen kannst du an Stationen mit oder ohne Transponder. Manche verlangen ohne Kennung ein Schmierge… äh, eine zusätzliche Liegegebühr. Du musst auch nach Helix? Das passt ja.","You can land at stations with or without your transponder. Some ask for a bri... uh, an extra berth fee if you arrive without an identity signal. You need to go to Helix too? That works out."),choices:[end("Danke für die Tipps.","Thanks for the advice.")]},
     }},
+    'helix-patrol':{start:'challenge',nodes:{
+        challenge:{speaker:'announcer-b',text:pair("Schiff ohne Kennung neben der Memento, hier ist die Helix-Patrouille. Halten Sie Ihre Position. Wir empfangen kein Transpondersignal.","Unidentified ship alongside the Memento, this is Helix Patrol. Hold position. We’re getting no transponder signal."),next:'cover'},
+        cover:{speaker:'paul',text:pair("Hier ist Paul von der Memento. Das ist die Wanderer. Ihr Transponder ist uns draußen bei den Wracks ausgefallen. Ich bring sie zur Reparatur rein.","Patrol, Paul here on the Memento. That’s the Wanderer. Her transponder quit on us out by the wrecks. I’m bringing her in for repairs."),next:'clearance'},
+        clearance:{speaker:'announcer-b',text:pair("Verstanden, Paul. Bleiben Sie bis zum Dock bei der Wanderer. Sie können beide weiterfliegen.","Copy, Paul. Stay with the Wanderer all the way to the dock. You’re both cleared to proceed."),next:'warning'},
+        warning:{speaker:'paul',text:pair("Die kennt mich seit Jahren. Meinst du, jede Patrouille kauft dir die Geschichte ab? Ich lüge kein zweites Mal für dich. Schalt den Transponder ein.","She’s known me for years. You think every patrol will buy that story? I’m not lying for you again. Turn your transponder on."),choices:[end("Ich schalte ihn wieder ein.","Switching it back on.")]},
+    }},
     debrief:{start:'survey',nodes:{
         survey:{text:pair("Gute Arbeit. Die neuen Scans helfen sicher den Bergungsteams. Ich hab gesehen, dass du mit einem anderen Schiff angekommen bist. Pass lieber auf, wem du vertraust.","Good work. Those new scans will surely help the salvage crews. I saw you arrive with another ship? Be careful who you trust."),next:'freedom'},
         freedom:{text:pair("Rin ist noch unterwegs. Rüste inzwischen dein Schiff auf. Handel, Abbau, Aufträge – jetzt entscheidest du selbst. Nur das Sprungtor ist noch defekt.","Rin is still away. Gear up your ship meanwhile. Trade, mining, contracts — now you decide for yourself. Only the jump gate is still broken."),next:'call'},
@@ -106,7 +120,7 @@ export const ADVENTURE_DIALOGUES={
         company:{text:pair("Ich begleite dich wieder. Mara hat erzählt, dass es beim letzten Mal etwas brenzlig wurde. Wähle beim Fregattenwrack das {ui.blackbox}, nähere dich für den Scan und beschieße dann das markierte Wrackteil. Sammle den freigelegten Rekorder ein.","I will come with you again — Mara said things got a little dangerous last time? At the frigate wreck, select {ui.blackbox}, approach for the scan, then shoot the marked wreckage. Collect the released recorder."),choices:[
             {label:pair('Gibt es Neuigkeiten zum Sprungtor?','Any news about the jump gate?'),next:'gate-status'},
             end('Ich bereite den Start vor.','I will prepare to launch.')
-        ]},
+        ],freeStart:{choices:[end('Ich bereite den Start vor.','I will prepare to launch.')]}},
         'gate-status':{text:pair("Die Reparaturen sind wohl fertig. Das Tor ist wieder offen. Nach der Bergung können wir also unsere Suche auch in den Nachbarsystemen fortsetzen.","Apparently the repairs are done and the gate is open again. After the salvage, we can continue our search in the neighbouring systems too."),returnTo:'company'},
     }},
     'paul-reunion':{start:'hello',nodes:{

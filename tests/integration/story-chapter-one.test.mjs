@@ -683,6 +683,7 @@ for(const evade of [false,true])test('seed 4242 · skipped tutorial · '+(evade?
     assert.equal(s.save.story.ch1.cargo[KEY],evade?undefined:1);
     s.dockAt('helix',true);
     const closing=talk(s,'rin-vek',9);
+    assert.equal(closing.includes('trace'),evade);
     for(const key of ['lost','death'])assert.equal(closing.includes(key),evade);
     for(const key of ['scrip','ellida','deny','repair'])assert.equal(closing.includes(key),!evade);
     s=reload(s,10);
@@ -1067,6 +1068,39 @@ test('a version 2 interception moves from Helix to the frigate without repeating
     assert.ok(s.save.story.ch1.copySurrendered && !s.activeMug());
     assert.equal(s.save.story.ch1.cargo[COPY],undefined);
     assert.equal(s.waveOwner.battle.survivors.length,10);
+});
+
+test('Paul warns about friendly fire and survives it through rendezvous, raid and docking',async()=>{
+    for (const part of [undefined,'raid']) {
+        let s=rig(mercury(createNewSave(4242,{tutorial:false})));
+        await s.startStoryStep(6,{part});
+        tick(s);
+        const warnings=[];
+        s.ui.showStoryLine=(name,line)=>warnings.push([name,line]);
+        const paul=s.storyPaul;
+        s.damageShip(paul,1,'player',paul.position);
+        s.damageShip(paul,1e6,'player',paul.position);
+        assert.equal(paul.hull,1);
+        assert.equal(paul.hostile,false);
+        assert.equal(warnings.length,1);
+        assert.equal(warnings[0][0],'Paul');
+        assert.match(warnings[0][1],/Watch your line/);
+        s=reload(s,6);
+        assert.ok(!s.save.story.ch1.paulDead && s.storyPaul?.hull>0);
+        if(part==='raid'){
+            s.damageShip(s.storyPaul,1e6,'raider',s.storyPaul.position);
+            s=reload(s,6);
+            assert.ok(s.save.story.ch1.paulDead && !s.storyPaul);
+            assert.ok(missionGoals(s).some(g=>g.kind==='wreck' && g.id.includes('story-paul')));
+        }else{
+            const docking=s.storyPaul;
+            s.finishAmbush();
+            assert.ok(docking.storyDocking);
+            s.damageShip(docking,1e6,'player',docking.position);
+            assert.equal(docking.hull,1);
+            assert.ok(!s.save.story.ch1.paulDead);
+        }
+    }
 });
 
 test('recovering the log under fire keeps it through reload and leaves the remaining waves to fight',async()=>{

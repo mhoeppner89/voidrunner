@@ -35,7 +35,7 @@ import {
     DISTRESS_SIGNAL_TIMEOUT, DISTRESS_TYPE_COOLDOWN,
     DISTRESS_INTERCEPT_COUNT, DISTRESS_TRANSFER_RANGE, DISTRESS_TRANSFER_SPEED, DISTRESS_WORK_SECONDS, DISTRESS_VARIANTS, createDistressRecord,
     distressEnding, distressIntercept, distressLabel, distressObjective, distressOpenLine, distressPickupLine, distressRoster,
-    distressSetup, distressText, distressVariant, normalizeDistress,
+    distressSetup, distressText, distressVariant, normalizeDistress, recoveryCargo,
 } from './distressData.js';
 import {helpedCaptains, situationHail, situationOf} from './distressSituations.js';
 import {
@@ -1631,8 +1631,7 @@ export const DistressMethods = {
         const returning = active.variant === 'jettison' && active.phase === 'involved';
         if (returning) {
             if (active.progress.keep || !active.progress.returnClear || active.progress.returnHailed
-                || eventWrecks(this,active).some(w => w.contents.length)
-                || !distressSetup(active.variant,active.setup).containers.every(e => (this.save.player.cargo[e.commodity] ?? 0) >= e.quantity)) return;
+                || !recoveryCargo(active, this.save).complete) return;
         } else if (active.phase !== 'discovered' || active.progress?.method || active.progress?.briefedAt) return;
         if (this.ui?.adventure || this.missionCommsActive?.()) return;
         if (this.save.player.dockedAt || this.playerDocking || this.galaxyJump || this.autopilot) return;
@@ -1916,7 +1915,7 @@ export const DistressMethods = {
                     return {ok:false};
                 }
                 const cargo = this.save.player.cargo ?? {};
-                if (!setup.containers.every(entry => (cargo[entry.commodity] ?? 0) >= entry.quantity)) {
+                if (!recoveryCargo(active, this.save).complete) {
                     this.setMonitorStatus?.(distressText(['Dir fehlt ein Teil der Fracht.', 'You are missing part of the cargo.']), 4200);
                     return {ok: false};
                 }

@@ -331,6 +331,9 @@ export class MatchWorld {
         const victim=this.match.players.get(victimId);
         const log=victim?.actor?.damageLog;
         if(!log)return;
+        // The last enemy to land a hit may earn points for a crash. Keep the
+        // actual cause even when nobody earns points (e.g. friendly fire).
+        const source=this.match.players.get(killerId);
         if(!killerId){
             let recent=this.tick-300;
             for(const [id,hit] of log)if(hit.tick>=recent && this.match.players.get(id)?.connected){
@@ -341,7 +344,8 @@ export class MatchWorld {
         const result = this.match.recordDeath(victimId, killerId, { victimLife, killerLife, round: this.match.round });
         if (!result?.ok) return;
         const killer=this.match.players.get(result.killerId);
-        victim.loss={killer:killer?.name,weaponId,payout:killerId && killerId!==victimId?result.credits-beforeLoss:0};
+        victim.loss={killer:source?.name,weaponId,payout:result.credits-beforeLoss,
+            friendly:!!(source && source!==victim && source.team && source.team===victim.team)};
         if(killer?.team){
             for(const wing of this.match.connectedPlayers()){
                 if(wing===killer||wing.team!==killer.team)continue;

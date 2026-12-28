@@ -41,6 +41,12 @@ for(const [name,engine,device]of [['desktop',chromium,{viewport:{width:1440,heig
    if(name==='desktop'){await page.keyboard.press('b');await page.evaluate(()=>survey.frame());}
    else{await page.locator('.cockpit-screen-own .screen-bars').tap();await press(page.locator('[data-ship-section="flight"]'));await press(page.locator('[data-ui-command="transponder-toggle"]'));await press(page.locator('[data-ui-command="close-ship"]'));await page.evaluate(()=>survey.frame());}
   };
+  const engage=async()=>{if(name==='desktop')await page.keyboard.press('j');else await page.locator('#hyperdrive-card').tap();};
+  const expectWarning=async()=>{
+   await engage();
+   const warning=await page.evaluate(()=>{survey.frame();const r=__VOID_PRIVATEER__.getRuntime();return [!!r.autopilot,r.ui.commsMessage?.callsign];});
+   assert.deepEqual(warning,[false,'Paul']);
+  };
   await visit('survey-graveyard');
   for(const index of [1,2,3,4]){
    const setup=await page.evaluate(()=>{
@@ -53,10 +59,23 @@ for(const [name,engine,device]of [['desktop',chromium,{viewport:{width:1440,heig
     }if(chosen)break;}
     if(!chosen)throw Error('No clear departure vector');survey.aim(chosen.toArray(),m.position);survey.frame();return{index:r.save.quests.find(q=>q.id==='the-spare-key').flags.surveyIndex,distance:chosen.distanceTo(end),block:r.hyperdriveBlockReason(),nav:p.navTargetId};
    });assert.equal(setup.index,index);assert.ok(setup.distance>2000);assert.equal(setup.block,null);
-   if(name==='desktop')await page.keyboard.press('j');else await page.locator('#hyperdrive-card').tap();
-   const jump=await page.evaluate(()=>{const r=__VOID_PRIVATEER__.getRuntime();survey.frame();if(!r.autopilot)throw Error(`Jump refused: ${r.hyperdriveStatus}`);const marker=r.tutorialFieldTarget();survey.tick(8);return{distance:Math.hypot(...r.save.player.position.map((v,i)=>v-marker.position[i])),autopilot:r.autopilot,nav:r.save.player.navTargetId,index:r.save.quests.find(q=>q.id==='the-spare-key').flags.surveyIndex,error:r.frameErrorAt??null,status:r.hyperdriveStatus,death:r.deathTimer,events:r.ui.recentEvents.slice(-3).map(e=>e.message)};});
-   assert.equal(jump.autopilot,false);assert.ok(jump.distance>=490&&jump.distance<550,JSON.stringify(jump));assert.equal(jump.index,index);assert.equal(jump.nav,'mourning-line');assert.equal(jump.error,null);report.push({setup,jump});console.log(name,'jump',index,jump.distance);
-   await visit(['','paul-sos','rescue-paul','survey-carrier','carrier-wait'][index]);
+   if(index===3){
+    await expectWarning();
+    await page.screenshot({path:`${out}/${name}-paul-go-dark.png`});
+    await toggle();assert.equal(await page.evaluate(()=>__VOID_PRIVATEER__.getRuntime().save.player.transponder),false);
+   }
+   await engage();
+   const jump=await page.evaluate(()=>{const r=__VOID_PRIVATEER__.getRuntime();survey.frame();if(!r.autopilot)throw Error(`Jump refused: ${r.hyperdriveStatus}`);const marker=r.tutorialFieldTarget();
+    // Stop at the actual drop so combat has not advanced before the assertion.
+    if(marker.id==='tutorial-survey-2'){
+     for(let i=0;i<600&&r.autopilot;i++)r.updateSimulation(1/60,{pitch:0,yaw:0,roll:0,throttleDelta:0});
+     if(r.tutorialSummary().stepId!=='rescue-paul'||r.ships.filter(h=>h.tutorialEncounter==='rescue'&&h.jumpArrivalAt===r.save.world.time).length!==3)
+      throw Error('Expected the first rescue flight on the cruiser drop');
+     survey.frame();
+    }else survey.tick(8);
+    return{distance:Math.hypot(...r.save.player.position.map((v,i)=>v-marker.position[i])),autopilot:r.autopilot,nav:r.save.player.navTargetId,index:r.save.quests.find(q=>q.id==='the-spare-key').flags.surveyIndex,error:r.frameErrorAt??null,status:r.hyperdriveStatus,death:r.deathTimer,events:r.ui.recentEvents.slice(-3).map(e=>e.message)};});
+   assert.equal(jump.autopilot,false);assert.ok(jump.distance>=490&&jump.distance<550,JSON.stringify(jump));assert.equal(jump.index,index===2?3:index);assert.equal(jump.nav,'mourning-line');assert.equal(jump.error,null);report.push({setup,jump});console.log(name,'jump',index,jump.distance);
+   if(index!==2)await visit(['','paul-sos',null,'survey-carrier','carrier-wait'][index]);
    if(index===1){
     const sos=await page.evaluate(()=>{
      const r=__VOID_PRIVATEER__.getRuntime(),p=r.save.player,paul=r.ships.find(h=>h.storyPersonId==='paul');
@@ -106,19 +125,17 @@ for(const [name,engine,device]of [['desktop',chromium,{viewport:{width:1440,heig
     }
     while(await rescueChoice.isVisible())await press(rescueChoice);
     await page.evaluate(()=>{const r=__VOID_PRIVATEER__.getRuntime();r.refreshStoryLine();if(r.tutorialSummary().stepId!=='survey-carrier')throw Error('Paul rescue did not resume survey');if(r.save.player.currentTargetId!=='tutorial-survey-3')throw Error('Missing fourth survey fix');survey.frame();});
-    // Go dark on Paul's advice before entering the fleet's detection range.
-    await toggle();assert.equal(await page.evaluate(()=>__VOID_PRIVATEER__.getRuntime().save.player.transponder),false);
    }
   }
   await page.evaluate(()=>{const r=__VOID_PRIVATEER__.getRuntime();r.save.player.velocity.fill(0);r.save.player.throttle=0;survey.tick(12);});
   assert.equal(await page.evaluate(()=>__VOID_PRIVATEER__.getRuntime().tutorialSummary().stepId),'hide-patrol');
-  const lesson=async label=>{
+  const lesson=async (label,pages=2)=>{
    let count=0;
    while(await page.locator('#adventure-panel [data-ui-command="adventure-choice"]').last().isVisible()){
     const fits=await page.locator('#adventure-panel').evaluate(e=>{const b=e.getBoundingClientRect(),buttons=[...e.querySelectorAll('.adventure-choices button')].map(x=>x.getBoundingClientRect());return e.scrollWidth<=e.clientWidth+1&&buttons.every(x=>x.left>=0&&x.right<=innerWidth+1&&x.bottom<=innerHeight+1)&&b.top>=0;});assert.ok(fits,`${name}: ${label} clips`);
     await page.screenshot({path:`${out}/${name}-${label}-${count}.png`});await press(page.locator('#adventure-panel [data-ui-command="adventure-choice"]').last());assert.ok(++count<=4);
    }
-   assert.equal(count,2,`${label}: expected two concise pages`);await page.evaluate(()=>{__VOID_PRIVATEER__.getRuntime().refreshStoryLine();survey.frame();});
+   assert.equal(count,pages,`${label}: expected ${pages} pages`);await page.evaluate(()=>{__VOID_PRIVATEER__.getRuntime().refreshStoryLine();survey.frame();});
   };
   await lesson('paul-hide');
   const hiding=await page.evaluate(()=>{
@@ -153,7 +170,24 @@ for(const [name,engine,device]of [['desktop',chromium,{viewport:{width:1440,heig
   assert.deepEqual(crossing.capitals.map(c=>c.variant).sort(),['barge','ironjaw','rookery']);
   assert.ok(crossing.capitals.filter(c=>c.distance>500&&c.rendered&&c.clear).length>=2,JSON.stringify(crossing));
   await page.evaluate(()=>survey.tick(12.5));assert.equal(await page.evaluate(()=>__VOID_PRIVATEER__.getRuntime().tutorialSummary().stepId),'return-helix');await lesson('paul-clear');
-  await toggle();assert.equal(await page.evaluate(()=>__VOID_PRIVATEER__.getRuntime().save.player.transponder),true);
+  await page.evaluate(()=>{
+   const r=__VOID_PRIVATEER__.getRuntime(),helix=surveyData.LOCATIONS.helix;
+   // Start on a clear inbound course, outside the Helix arrival shell.
+   survey.aim(helix.position.map((v,i)=>v+(i===2?6500:0)),helix.position);
+   r.selectTarget('location','helix');survey.frame();
+   if(r.hyperdriveBlockReason())throw Error(r.hyperdriveBlockReason().message);
+  });
+  await expectWarning();
+  await page.screenshot({path:`${out}/${name}-paul-helix-warning.png`});
+  await engage();
+  await page.evaluate(()=>{
+   const r=__VOID_PRIVATEER__.getRuntime();survey.frame();
+   if(!r.autopilot||r.save.player.transponder!==false)throw Error('Expected dark return jump');
+   survey.tick(10);
+   if(r.ui.adventure?.conversationId!=='tutorial-helix-patrol')throw Error('No patrol on dark return');
+  });
+  await lesson('helix-patrol',4);
+  assert.equal(await page.evaluate(()=>__VOID_PRIVATEER__.getRuntime().save.player.transponder),true);
   const ending=await page.evaluate(()=>{const r=__VOID_PRIVATEER__.getRuntime(),q=r.save.quests.find(q=>q.id==='the-spare-key');return{step:q.stepId,chatter:[q.flags.hideRemark,q.flags.hideMemory,q.flags.hideDebt],context:r.tutorialMusicContext()??null,error:r.frameErrorAt??null};});assert.ok(ending.chatter.filter(Boolean).length>=2,'Paul should talk while the fleet passes, remaining lines stop once it clears');assert.equal(ending.error,null);assert.equal(ending.context,null);report.push(ending);assert.deepEqual(errors,[]);
   await writeFile(`${out}/${name}-report.json`,JSON.stringify(report,null,2));console.log(name,'survey jumps, fast visits, rescue, carrier stealth and transponder controls passed');
  }catch(e){if(page)await page.screenshot({path:`${out}/${name}-failure.png`});await writeFile(`${out}/${name}-failure.json`,JSON.stringify({error:String(e),errors,report},null,2));throw e;}finally{await browser.close();}

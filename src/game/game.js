@@ -139,7 +139,7 @@ import { PrecisionAim } from './precisionAim.js';
 import { aimAssistMode, saveGame } from './save.js';
 import { beginSortie, finishSortie, markSortieDocked, recordSortieCredit, recordSortieEncounter, recordSortieUpgrade } from './careerMetrics.js';
 import { getQuest, setFlag, setStep, startQuest } from './quests.js';
-import { advanceTutorialCampaign, getTutorialQuest, isTutorialActive, skipTutorialCampaign, surveyEscapeSeconds, tutorialCampaignSummary, tutorialLaunchBlock, tutorialContentUnlocked, tutorialPeople, isTutorialGuided, tutorialGateOpen, TUTORIAL_FLIGHT_LESSONS, TUTORIAL_REQUIRED_SUPPLIES, TUTORIAL_MINING_CONTRACT_ID } from './tutorialCampaign.js';
+import { advanceTutorialCampaign, beginCareerSurvey, SURVEY_MIN_NET_WORTH, tutorialStep, getTutorialQuest, isTutorialActive, skipTutorialCampaign, surveyEscapeSeconds, tutorialCampaignSummary, tutorialLaunchBlock, tutorialContentUnlocked, tutorialPeople, isTutorialGuided, tutorialGateOpen, TUTORIAL_FLIGHT_LESSONS, TUTORIAL_REQUIRED_SUPPLIES, TUTORIAL_MINING_CONTRACT_ID } from './tutorialCampaign.js';
 import { TutorialRuntimeMethods, SURVEY_JUMP_MIN_DISTANCE } from './tutorialRuntime.js';
 import { MOURNING_LANDMARK } from './graveyardLayout.js';
 import { TRAVEL_RADIO } from './tutorialRadio.js';
@@ -1699,12 +1699,20 @@ export class GameSession extends FieldCollision {
         this.ownMonitorStatus = '';
         this.ownMonitorStatusUntil = 0;
     }
+    checkCareerSurvey() {
+        if (this.activeRace || !beginCareerSurvey(this.save)) return false;
+        this.voice?.step('salvage-briefing');
+        this.ui.pushEvent(t('Meet Rin in the bar on Vesper.'), 'success', 9000, t('Wreck survey'));
+        return true;
+    }
     persistSave() {
         if (this.arena?.multiplayer || this.settlingEjection) return true;
         // Keep the last safe checkpoint until the short guided transfer finishes.
         if (this.playerDocking || this.galaxyJump?.emerging) return true;
         if(this.arena?.run)return this.save.arenaRun.phase==='combat'?true:writeArenaRun(this.save);
         if (!this.arena){
+            // Trades, outfitting, mission payouts and pickups can all cross the threshold.
+            if (this.save.story?.awaitingSurvey) this.checkCareerSurvey();
             for (const ship of this.ships ?? []) this.checkpointCorvette(ship);
             checkpointCrew(this);
             checkpointBattle(this);
@@ -1773,12 +1781,12 @@ export class GameSession extends FieldCollision {
     // Formation-keeping for the companion: a teleport when she is left far
     // behind (the player crossed a gate or cut away), a velocity blend once she
     // is already on station, and the ordinary travel AI in between.
-    flyTutorialWingTo(ship, goal, dt) {
+    flyTutorialWingTo(ship, goal, dt, allowCatchUp = true) {
         const dx = goal.x - ship.position[0];
         const dy = goal.y - ship.position[1];
         const dz = goal.z - ship.position[2];
         const distanceSq = dx * dx + dy * dy + dz * dz;
-        if (!ship.crewPilot && !ship.storyWing && (this.autopilot || distanceSq > 450 * 450)) {
+        if (!ship.crewPilot && !ship.storyWing && (this.autopilot || allowCatchUp && distanceSq > 450 * 450)) {
             tupleInto(ship.position, goal);
             ship.velocity[0] = this.save.player.velocity[0];
             ship.velocity[1] = this.save.player.velocity[1];
@@ -1850,6 +1858,12 @@ export class GameSession extends FieldCollision {
         if (!quest || quest.flags?.['briefingRead-' + id] || this.pendingTutorialBriefings?.has(id)) return;
         this.pendingTutorialBriefings ??= new Set();
         this.pendingTutorialBriefings.add(id);
+        if(id==='helix-patrol'){
+            // A scripted challenge from the approach patrol, never a random
+            // customs roll or a target the wing can engage.
+            this.playStoryLine(t('Helix Patrol'),t('Unidentified ship, hold position.'),'neutral',15000,'tutorial-helix-patrol',{faction:'independents',portraitIndex:2});
+            return;
+        }
         this.playStoryLine(id.startsWith('paul-')?'Paul':id.startsWith('mara-')?'Mara Vek':'Rin Vek', t(id.startsWith('paul-')?'Paul is calling.':id.startsWith('mara-')?'Mara is calling.':'Rin has something to discuss.'), 'ally', 15000, 'tutorial-' + id);
     }
     finishTutorialBriefing(conversationId, completed) {
@@ -1866,6 +1880,13 @@ export class GameSession extends FieldCollision {
         else if(id==='paul-rescue')this.paulRescueRetryAt=this.save.world.time+3;
         if (!this.pendingTutorialBriefings?.delete(id)) return;
         const quest = getTutorialQuest(this.save);
+        if(id==='helix-patrol' && quest?.flags.helixPatrolPending){
+            delete quest.flags.helixPatrolPending;
+            // The final player reply explicitly restores the signal. Closing
+            // the radio early leaves the switch under the pilot's control.
+            if(completed && this.save.player.transponder===false)this.toggleTransponder();
+            if(!completed)this.persistSave();
+        }
         if (completed && quest) {
             setFlag(this.save, quest.id, 'briefingRead-' + id, true);
             this.persistSave();
@@ -3595,7 +3616,11 @@ export class GameSession extends FieldCollision {
         if (!this.arena) {
             if (tickEconomy(this.save.world, dt) && !isTutorialGuided(this.save))
                 settleUnloadedMarchFreight(this);
-            if (Math.floor(this.save.world.time) !== priorSecond) tickMarketEvents(this.save);
+            if (Math.floor(this.save.world.time) !== priorSecond) {
+                tickMarketEvents(this.save);
+                // Some in-flight rewards are batched between checkpoints.
+                if (this.save.story?.awaitingSurvey && this.checkCareerSurvey()) this.persistSave();
+            }
             refreshMissionOffers(this.save);
         }
         this.gunCooldown -= dt;
@@ -4918,6 +4943,7 @@ export class GameSession extends FieldCollision {
         // that took us out of the protected sphere as a second crossing.
         if (this.armedJumpPointId && !(armedThisStep && (hyperdriveArrived || emergingFrom === this.armedJumpPointId)))
             this.checkArmedGalaxyGateCrossing(position);
+        if (hyperdriveArrived) this.tutorialDriveArrival(nav);
     }
     steerAutopilot(position, orientation, angularVelocity, dt) {
         const nav = this.hyperdriveDestination();
@@ -7487,6 +7513,13 @@ export class GameSession extends FieldCollision {
             remoteDestinationId: destination.id,
         };
     }
+    closedGateMessage() {
+        if (this.save.story?.awaitingSurvey)
+            return t('Stay in Helios Verge. Rin’s survey starts at {goal} net worth.', {goal:formatCredits(SURVEY_MIN_NET_WORTH)});
+        if (getTutorialQuest(this.save)?.flags.freeStart)
+            return t('Jump gate closed. {objective}', {objective:t(tutorialStep(this.save).objective)});
+        return t('JUMP GATE CLOSED · REPAIRS IN PROGRESS');
+    }
     plotSystemRoute(systemId, destinationId = null, { deferLock = false } = {}) {
         destinationId = resolveLocationId(destinationId, this.save);
         if (!hasSystem(systemId) || (destinationId && !locationTargetable(LOCATIONS[destinationId], this.save)))
@@ -7494,6 +7527,10 @@ export class GameSession extends FieldCollision {
         const plan = planRoute({systemId:this.save.player.systemId}, destinationId ?? {systemId}, {discoveredRouteIds:this.save.world.discoveredRouteIds});
         if (!plan?.ok)
             return false;
+        if (plan.hopCount && !tutorialGateOpen(this.save) && (this.save.story?.awaitingSurvey || getTutorialQuest(this.save)?.flags.freeStart)) {
+            this.ui.pushEvent(this.closedGateMessage(), 'info', 5000, t('GATE CLOSED'));
+            return false;
+        }
         this.save.world.plannedSystemId = systemId;
         this.save.world.plannedDestinationId = destinationId;
         if (plan.hopCount === 0) {
@@ -7856,7 +7893,7 @@ export class GameSession extends FieldCollision {
     }
     startGalaxyJump(jumpPoint) {
         if (this.galaxyJump || (jumpPoint.id === this.save.world.arrivalGateId && !this.releaseArrivalGate())) return false;
-        if(!tutorialGateOpen(this.save)){this.setHyperdriveStatus(t('JUMP GATE CLOSED · REPAIRS IN PROGRESS'),5000, t('GATE CLOSED'));return false;}
+        if(!tutorialGateOpen(this.save)){this.setHyperdriveStatus(this.closedGateMessage(),5000, t('GATE CLOSED'));return false;}
         const route = getRoute(jumpPoint.routeId);
         if (!route || !routeAvailable(route,this.save.world.discoveredRouteIds) || !jumpPoint.destinationSystemId || !LOCATIONS[jumpPoint.destinationLocationId])
             return false;
@@ -7878,7 +7915,7 @@ export class GameSession extends FieldCollision {
     }
     beginGalaxyGateTransition(jumpPoint, entrySign = 1, contact) {
         if (driveRecoveryRemaining(this) > 0) return false;
-        if(!tutorialGateOpen(this.save)){this.setHyperdriveStatus(t('JUMP GATE CLOSED · REPAIRS IN PROGRESS'),5000, t('GATE CLOSED'));return false;}
+        if(!tutorialGateOpen(this.save)){this.setHyperdriveStatus(this.closedGateMessage(),5000, t('GATE CLOSED'));return false;}
         const route = getRoute(jumpPoint.routeId);
         if (!route || !routeAvailable(route,this.save.world.discoveredRouteIds) || !jumpPoint.destinationSystemId || !LOCATIONS[jumpPoint.destinationLocationId])
             return false;
@@ -8374,6 +8411,7 @@ export class GameSession extends FieldCollision {
                 this.audio.play('deny');
             return;
         }
+        if (this.paulDriveWarning(nav)) return;
         const player = vec(this.save.player.position);
         if (!this.requestDroneDeparture('hyperdrive')) return;
         // A nearby return gate must give way to an explicitly selected leg.
@@ -9153,7 +9191,7 @@ export class GameSession extends FieldCollision {
         else if(portrait?.faction)relation=this.shipRelation({faction:portrait.faction});
         const urgent = conversationId === 'urgent' || duration <= 7000;
         const inSpace = !this.save.player.dockedAt;
-        if (!urgent && conversationId !== 'tutorial-combat' && conversationId !== 'tutorial-ejection' && conversationId !== 'tutorial-paul-hide' && conversationId !== 'tutorial-paul-clear' && inSpace
+        if (!urgent && conversationId !== 'tutorial-combat' && conversationId !== 'tutorial-ejection' && conversationId !== 'tutorial-paul-hide' && conversationId !== 'tutorial-paul-clear' && conversationId !== 'tutorial-helix-patrol' && inSpace
             && (this.save.world.time < (this.flightDialogueAfter ?? 0)
                 || this.hostilesVisibleNear(vec(this.save.player.position), HYPERDRIVE_THREAT_RADIUS))) {
             this.pendingStoryConversations ??= [];
@@ -12630,10 +12668,15 @@ export class GameSession extends FieldCollision {
             else if(ship.hull<=ship.maxHull*.25)withdrawCrew(this,ship);
             return;
         }
-        // Rin is a story companion, not a disposable traffic roll. Damage is
-        // real enough to drain shields and force the player to protect them,
-        // but cannot kill the only actor who carries the tutorial forward or
-        // turn an accidental burst into a broken campaign state.
+        // The chapter can lose Paul to the raiders, even after he has
+        // peeled off to dock. A friendly burst mustn't decide that ending.
+        if ((ship.tutorialCompanion || ship.storyWing || ship.storyDocking) && attackerId === 'player') {
+            ship.hull = Math.max(1, ship.hull);
+            if (this.save.world.time >= (ship.tutorialFireWarningAt ?? 0)) {
+                ship.tutorialFireWarningAt = this.save.world.time + 8;
+                this.playStoryLine(ship.storyPersonId==='paul'?'Paul':'Rin Vek', t('Watch your line. I am on your wing, remember?'), 'story-friend', 7000);
+            }
+        }
         if(ship.storyWing || ship.storyDocking){
             if(ship.hull<=0)this.destroyShip(ship,attackerId,position);
             return;
@@ -12642,10 +12685,6 @@ export class GameSession extends FieldCollision {
             ship.hull = Math.max(1, ship.hull);
             ship.hostile = false;
             ship.targetId = undefined;
-            if (attackerId === 'player' && this.save.world.time >= (ship.tutorialFireWarningAt ?? 0)) {
-                ship.tutorialFireWarningAt = this.save.world.time + 8;
-                this.playStoryLine(ship.storyPersonId==='paul'?'Paul':'Rin Vek', t('Watch your line. I am on your wing, remember?'), 'story-friend', 7000);
-            }
             // One point of hull is the limit of what the story ship can take.
             // She does not fight on as a wreck: the hull hit that would have
             // killed her powers her down instead (dark, unarmed, and no longer
@@ -13634,6 +13673,8 @@ export class GameSession extends FieldCollision {
         const location = LOCATIONS[player.lastDockedAt] ?? LOCATIONS.helix;
         const dock = location.id;
         const guided = attempt(() => isTutorialGuided(this.save));
+        const rinTowing = guided && this.ships.some(ship => ship.tutorialCompanion && ship.storyPersonId === 'rin'
+            && ship.hull > 0 && !ship.poweredDown);
         if (world.distress?.active) attempt(() => this.abandonDistress(world.distress.active, 'lost'));
         let recovery;
         if (guided) {
@@ -13688,7 +13729,9 @@ export class GameSession extends FieldCollision {
             attempt(() => this.ui.showDock(this.save, dock));
         }
         if (guided)
-            attempt(() => this.ui.showToast(t('Rin pulled the Wanderer home. The tutorial objective is ready to retry.'), 'warning', 6500));
+            attempt(() => this.ui.showToast(rinTowing
+                ? t('Rin pulled the Wanderer home. The tutorial objective is ready to retry.')
+                : t('A tug brought you back to port. You can try the current objective again.'), 'warning', 6500));
         else if (recovery)
             attempt(() => this.ui.pushEvent(t('Emergency tow complete. Recovery fee: {credits}.', { credits: formatCredits(recovery.fee) }), 'danger', 6500, t('TOWED'), { notice: false }));
         attempt(() => finishSortie(this.save, dock, guided ? 'tutorial-recovery' : 'loss'));
@@ -13915,9 +13958,10 @@ export class GameSession extends FieldCollision {
             return { kind: 'mining-claim', level: 1.25, message: t('Claim traffic on your seam.') };
         if (missions.some((mission) => mission.kind === 'salvage' && mission.targetNodeId && activeInstance===(mission.targetZone ?? 'mourning-line')))
             return { kind: 'salvage-claim', level: 1.25, message: t('Scavengers at the wreck.') };
-        const sealed = missions.find((mission) => mission.kind === 'smuggle' || mission.kind === 'delivery' || mission.kind === 'transport');
-        if (sealed && this.save.player.sealedCargo?.length) {
-            const dark = sealed.kind === 'smuggle' && this.save.player.transponder === false;
+        const {sealedCargo, transponder} = this.save.player;
+        if (sealedCargo?.length && missions.some(m => m.kind === 'smuggle' || m.kind === 'delivery' || m.kind === 'transport')) {
+            const dark = transponder === false && sealedCargo.some(c => c.smuggled
+                || missions.some(m => m.kind === 'smuggle' && m.id === c.missionId));
             return { kind: dark ? 'sealed-route-dark' : 'sealed-route', level: dark ? 0.72 : 1.05, message: dark ? null : t('Contacts on your route.') };
         }
         return null;

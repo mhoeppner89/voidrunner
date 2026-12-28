@@ -120,13 +120,10 @@ class MultiplayerMatch {
     addRaider(characterId, name, rival = false) {
         const profile = BOT_CHARACTERS[characterId];
         const pilot = { id:'bot:'+characterId, slot:this.players.size, name, team:rival ? null : 'talons', connected:true,
-            bot:{characterId,difficulty:'novice'}, starterShipId:profile.starterShipId, starterGear:{...profile.starterGear} };
+            bot:{characterId,difficulty:'novice'}, starterShipId:rival ? 'speedster' : profile.starterShipId,
+            starterGear:rival ? {guns:null,utility:'recovery-shield'} : {...profile.starterGear} };
         clearPilotRound(pilot);
-        if (rival) {
-            pilot.sortie={cargo:[],outcome:null};
-            pilot.starterShipId='speedster';
-            pilot.starterGear={guns:null,utility:'recovery-shield'};
-        }
+        if (rival) pilot.sortie={cargo:[],outcome:null};
         this.players.set(pilot.id,pilot);
     }
 

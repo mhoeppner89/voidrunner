@@ -102,6 +102,7 @@ export function retirePaulContracts(save){
     for(const job of save.activeMissions){
         if(job.chainId!=='paul-tag')continue;
         job.issuer='Merrit Voss';
+        delete job.storyPath;
         job.briefing=job.stageIndex===1?'Deliver the voice unit to Merrit Voss at Cairn Yard.':'Return the repaired voice unit to Rookhaven.';
     }
 }

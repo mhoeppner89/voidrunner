@@ -196,8 +196,6 @@ export function situationObjective(active, save) {
         return [`Bei ${PRIZE_HULL * 100} % Feuer einstellen · Hülle ${hull} % · Sprung in ${left}`,
             `Cease fire at ${PRIZE_HULL * 100}% hull · Now ${hull}% · Jump in ${left}`];
     }
-    if (id === 'relief-seals') return active.progress?.returnClear && scene.cases > 1
-        ? ['Funke Ember an und entscheide über die Medikamente', 'Hail Ember to decide where the medicine goes'] : undefined;
     if (scene.probe && !scene.seen) return TO_THE_WRECK;
     if (scene.closer && !scene.close && active.phase === 'discovered')
         return [`Bis auf ${CUT_RANGE} km an den Rumpf heran`, `Close to ${CUT_RANGE} km to look at the hull`];
@@ -219,7 +217,7 @@ const reading = active => row(['BEFUND', 'READINGS'], situationReading(active));
 // the people on the radio say what they want and what it would cost them, the
 // readings say what is there. Never more than three replies at a time. The
 // pilot can also answer with the ship, by flying closer, shooting or leaving.
-export function situationCard(active, save, node, {nodes, holds, transferRange}) {
+export function situationCard(active, save, node, {nodes, recovery, transferRange}) {
     const id = situationOf(active), {scene} = active;
     if (!id) return;
     // The ordinary dispute brings its own statements.
@@ -379,7 +377,15 @@ export function situationCard(active, save, node, {nodes, holds, transferRange})
                 ...(node.choices.some(entry => entry.distressChoice === 'recover') ? [pick(['Ich bringe dir beide Kisten Medikamente zurück.', 'I’ll bring both cases of medicine back to you.'], 'recover')] : []), leave];
             return;
         }
-        if (!holds || !scene.seen || active.progress.keep || active.force && !active.progress.returnClear) {
+        if (!recovery.complete || active.progress.keep || active.force && !active.progress.returnClear) {
+            if (recovery.remaining === 1) {
+                quiet(['Ember: „Eine hast du. Die zweite Kiste treibt noch draußen.“',
+                    'Ember: “You’ve got one. The other case is still out there.”']);
+                card(['MEDIKAMENTE', 'MEDICINE'], 'Ember', [reading(active)]);
+            } else if (recovery.complete && active.force && !active.progress.returnClear) {
+                quiet(['Ember: „Erst müssen wir die Piraten loswerden. Dann können wir reden.“',
+                    'Ember: “Get those pirates off us first. Then we can talk.”']);
+            }
             node.choices = running;
             return;
         }

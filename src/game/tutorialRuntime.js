@@ -9,11 +9,12 @@ import {shipVsObstacle,PLAYER_CONTACT_SCALE} from './shipCollision.js';
 import {playerShipVariant} from './voxelModels.js';
 import * as THREE from 'three';
 import {LOCATIONS,COMMODITIES,hyperdriveArrivalRadius} from './data.js';
-import {miningPodIndex,RESCUE_RAIDERS,SURVEY_HIDE_SECONDS,isPaulSurveyStep,tutorialGuide,getTutorialQuest,isTutorialActive,isTutorialGuided,tutorialContentUnlocked,migrateTutorialCampaign,TUTORIAL_REQUIRED_SUPPLIES,TUTORIAL_MINING_CONTRACT_ID,TUTORIAL_MINING_QUANTITY,TUTORIAL_MINING_REWARD,tutorialMiningQuantity,TUTORIAL_MARA_CALL_MIN_COMBAT_VALUE} from './tutorialCampaign.js';
+import {waitingForSurveyBriefing,miningPodIndex,RESCUE_RAIDERS,SURVEY_HIDE_SECONDS,isPaulSurveyStep,tutorialGuide,getTutorialQuest,isTutorialActive,isTutorialGuided,tutorialContentUnlocked,migrateTutorialCampaign,TUTORIAL_REQUIRED_SUPPLIES,TUTORIAL_MINING_CONTRACT_ID,TUTORIAL_MINING_QUANTITY,TUTORIAL_MINING_REWARD,tutorialMiningQuantity,TUTORIAL_MARA_CALL_MIN_COMBAT_VALUE} from './tutorialCampaign.js';
 import {GRAVEYARD_MODEL_WRECKS} from './worldData.js';
 import {loadoutFor,normalizeOutfitting} from './outfitting.js';
 import {equipmentBaseId} from './equipmentCatalog.js';
-import {createDroneUnit,DRONE_BAY_CAPACITY} from './droneData.js';
+import {refreshInventoryProjection} from './equipmentInventory.js';
+import {createDroneUnit,droneInventoryId,DRONE_BAY_CAPACITY} from './droneData.js';
 import {refreshMissionOffers} from './missions.js';
 import {cargoFree} from './economy.js';
 import {storyReadiness} from './playerStrength.js';
@@ -112,6 +113,45 @@ const hidingConversation=[
     ['hideDebt',14,'Thanks for coming back for me. Most pilots would have kept flying.'],
 ];
 export const TutorialRuntimeMethods={
+    // Called only for a valid manual drive command. Route previews and
+    // failed alignment checks must never count as a pilot's first attempt.
+    paulDriveWarning(nav){
+        const q=getTutorialQuest(this.save);
+        if(!q||!isTutorialActive(this.save))return false;
+        const dark=this.save.player.transponder===false;
+        const survey=q.stepId==='survey-carrier' && nav.id==='tutorial-survey-3' && !dark;
+        const home=q.stepId==='return-helix' && nav.id==='helix' && dark;
+        if(!survey&&!home)return false;
+        const key=survey?'paulWarnedCruiser':'paulWarnedHelix';
+        if(q.flags[key]){
+            if(q.flags[key]===1){
+                q.flags[key]=2;
+                if(home)this.voice?.step('helix-patrol');
+                this.ui.showPilotLine?.('Paul',t('Have it your way...'),'ally',3500,true);
+                this.persistSave();
+            }
+            return false;
+        }
+        q.flags[key]=1;
+        if(survey)this.ui.showPilotLine?.('Paul',t('Hold on. Switch off your transponder before we jump. I don’t want another pack of pirates on our tail.'),'ally',7500,true);
+        else this.ui.showPilotLine?.('Paul',t('Wait. Turn your transponder back on. Helix patrol will stop us if we go in dark.'),'ally',7000,true);
+        this.persistSave();
+        return true;
+    },
+    tutorialDriveArrival(nav){
+        const q=getTutorialQuest(this.save);
+        if(!q||!isTutorialActive(this.save))return;
+        if(q.stepId==='paul-sos' && nav.id==='tutorial-survey-2' && this.activeInstanceId==='mourning-line'){
+            // The drive drops us about 500 km short. Manual approaches still
+            // trigger the rescue on passing the 100 km survey fix.
+            this.handleTutorialEvent('waypoint-reached');
+        }
+        if(q.stepId==='return-helix' && nav.id==='helix' && this.save.player.transponder===false
+            && !q.flags['briefingRead-helix-patrol']){
+            q.flags.helixPatrolPending=true;
+            this.playTutorialBriefing('helix-patrol');
+        }
+    },
     tutorialLocalWaypoint(){
         const q=getTutorialQuest(this.save),p=this.save.player;
         if(!isTutorialActive(this.save)||!surveySteps.has(q.stepId)||p.dockedAt||this.activeInstanceId!=='mourning-line')return;
@@ -274,7 +314,11 @@ export const TutorialRuntimeMethods={
             ship.holdFire=true;ship.pursuitHoldFire=true;ship.targetId=undefined;
             const goal=order.order==='breakoff'?this.campaignBreakGoal(ship,this.tmpTutorialGoal):this.tutorialFormationGoal(this.tmpTutorialGoal,!peaceful && ship.storyPersonId==='rin' && order.order==='defensive' ? .5 : 1);
             if(ship.storyPersonId==='paul')goal.addScaledVector(this.tmpTutorialRight,-96);
-            this.flyTutorialWingTo(ship,goal,dt);
+            // The cruiser drop is farther from Paul than the normal wing
+            // catch-up threshold. Let him fly the rendezvous in real space.
+            const joining=q?.stepId==='rescue-paul'||q?.stepId==='talk-paul'||
+                q?.stepId==='survey-carrier'&&q.flags.surveyIndex===3;
+            this.flyTutorialWingTo(ship,goal,dt,!joining);
         }
         this.publishCampaignWing();
     },
@@ -430,6 +474,7 @@ export const TutorialRuntimeMethods={
         if(!isTutorialActive(this.save)||!port)return;
         if(q.stepId==='earn-standing'&&this.ui.dockLocation===port&&!this.ui.isTitleVisible
             &&this.ui.root?.querySelector('#loading-screen')?.classList.contains('is-hidden')!==false){this.queueTutorialMaraCall();return;}
+        if(q.flags.freeStart && (q.stepId==='salvage-briefing' || q.stepId==='survey-graveyard'))return;
         const lesson=dockBriefings[q.stepId];
         const id=lesson?.[1];
         if(!id||lesson[0]&&lesson[0]!==port||q.flags['briefingShown-'+id]||q.flags['briefingRead-'+id]
@@ -450,9 +495,24 @@ export const TutorialRuntimeMethods={
             if(fit.utility.some(id=>equipmentBaseId(id)==='sustained-reactor')){this.handleTutorialEvent('outfitted',{locationId:this.save.player.dockedAt,reactorInstalled:true});return;}
             if(!q.flags.reactorProvided){this.save.player.outfitting.locker['sustained-reactor']=(this.save.player.outfitting.locker['sustained-reactor']??0)+1;q.flags.reactorProvided=true;this.persistSave();}
         }
-        if(q.stepId==='fit-pdc'){
-            const fleet=this.save.player.droneFleet;
-            if(!q.flags.pdcProvided){for(let i=0;i<DRONE_BAY_CAPACITY.pdc;i++){const id=`drone-${fleet.nextUnitId++}`;fleet.unitsById[id]=createDroneUnit(id,'pdc');fleet.lockerIds.push(id);}q.flags.pdcProvided=true;this.persistSave();}
+        const surveyGift=q.stepId==='survey-graveyard' && q.flags.freeStart;
+        if(q.stepId==='fit-pdc' || surveyGift){
+            const player=this.save.player,fleet=player.droneFleet;
+            if(!q.flags.pdcProvided){
+                for(let i=0;i<DRONE_BAY_CAPACITY.pdc;i++){
+                    const id=`drone-${fleet.nextUnitId++}`,store=surveyGift && cargoFree(player)<1;
+                    fleet.unitsById[id]=createDroneUnit(id,'pdc');
+                    fleet.lockerIds.push(id);
+                    refreshInventoryProjection(player);
+                    if(store){
+                        player.inventory.items[droneInventoryId(id)].location={kind:'station',stationId:'vesper'};
+                        this.ui.pushEvent(t('Hold full. Your PDC drone is in storage on Vesper.'),'info');
+                    }
+                }
+                q.flags.pdcProvided=true;
+                this.persistSave();
+            }
+            if(surveyGift)return;
             const bay=fit.droneBays?.find(b=>b.mode==='pdc'&&b.unitIds.some(id=>fleet.unitsById[id]?.hull>0));
             if(bay)this.handleTutorialEvent('drone-configured',{locationId:this.save.player.dockedAt,mode:'pdc',loaded:true});
         }
@@ -555,7 +615,7 @@ export const TutorialRuntimeMethods={
         if (this.tutorialRecorder && s !== 'salvage-black-box') this.setTutorialRecorder();
         if(result.skipped)return;
         this.voice?.step(s);
-        if(['fit-upgrade','fit-pdc'].includes(s))this.ensureTutorialEquipment();
+        if(['fit-upgrade','fit-pdc'].includes(s) || s==='survey-graveyard' && q.flags.freeStart)this.ensureTutorialEquipment();
         if(s==='mining-contract')this.ensureTutorialMiningContract();
         if(s==='earn-standing'){
             this.removeTutorialActors();this.save.world.localContractOffersDirty=true;refreshMissionOffers(this.save);this.save.player.transponder=true;
@@ -598,7 +658,7 @@ export const TutorialRuntimeMethods={
         if(s==='black-box-fight'&&!this.save.player.sealedCargo.some(c=>c.missionId==='tutorial-black-box')){const node=this.wreckNodes.find(n=>n.id===q.flags.blackBoxTargetId);if(node)this.save.player.cargo[node.salvage]=Math.max(0,(this.save.player.cargo[node.salvage]??0)-1);this.save.player.sealedCargo.push({missionId:'tutorial-black-box',label:'Encrypted flight recorder',units:1,mass:node?COMMODITIES[node.salvage].mass:1});}
         if(s==='complete'){this.ui.setTutorialHint?.();this.renderer?.setMissionMarker?.();this.ui.showPilotLine?.('Rin Vek',t('I will scout ahead. Keep your eyes open too; we will compare notes when Mara has decoded the recorder.'),'ally',15000,true);}
         if(s==='complete')this.save.player.sealedCargo=this.save.player.sealedCargo.filter(c=>c.missionId!=='tutorial-black-box');
-        if(!this.save.player.dockedAt){this.ensureTutorialCompanion(!['return-mining','deliver-black-box'].includes(s));if(surveySteps.has(s)||s==='carrier-wait'||s==='hide-patrol')this.ensureTutorialFieldTarget();}
+        if(!this.save.player.dockedAt){this.ensureTutorialCompanion(!['return-mining','deliver-black-box','talk-paul','survey-carrier'].includes(s));if(surveySteps.has(s)||s==='carrier-wait'||s==='hide-patrol')this.ensureTutorialFieldTarget();}
     },
     warnSurveyFleet(){
         this.ui.showPilotLine?.('Paul',t('The whole fleet is turning on us. Break away!'),'ally',5500,true);
@@ -621,8 +681,10 @@ export const TutorialRuntimeMethods={
         if(isTutorialGuided(this.save)){this.hyperdriveEncounterAt=null;this.beamAmbushNextAt=0;}
         this.ensureTutorialEquipment();this.ensureTutorialDelivery();this.ensureTutorialMiningContract();
         this.voice?.step(q.stepId);
+        if(waitingForSurveyBriefing(q))return this.tutorialSummary();
         if(!this.save.player.dockedAt){if(!['earn-standing','raider-standoff','defeat-raider','hide-patrol','talk-paul','return-mining'].includes(q.stepId))this.setTutorialDestination(this.tutorialSummary().destinationId);this.ensureTutorialCompanion();this.ensureTutorialEnemy();if(q.stepId==='hide-patrol')this.ensureTutorialHidePosition();this.ensureTutorialFieldTarget();if(q.stepId==='talk-paul')this.playTutorialBriefing('paul-rescue');if(q.stepId==='defeat-raider')this.playMiningBriefing(q.flags,true);if(q.stepId==='land-mining'&&this.save.world.combatWrecks?.[q.flags.tutorialLootWreckId])this.playTutorialBriefing('loot');}
-        if(!this.save.player.dockedAt&&['hide-patrol','return-helix'].includes(q.stepId))this.playTutorialBriefing(q.stepId==='hide-patrol'?'paul-hide':'paul-clear');
+        if(!this.save.player.dockedAt&&['hide-patrol','return-helix'].includes(q.stepId))
+            this.playTutorialBriefing(q.stepId==='hide-patrol'?'paul-hide':q.flags.helixPatrolPending?'helix-patrol':'paul-clear');
         if(!this.save.player.dockedAt&&q.stepId==='deliver-black-box'&&q.flags.paulInvited&&!q.flags.paulDeparted)this.playTutorialBriefing('paul-farewell');
         this.queueTutorialMaraCall();return this.tutorialSummary();
     },

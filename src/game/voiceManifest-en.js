@@ -16,6 +16,22 @@ export const voiceManifest = {
     "speaker": "ada-vek",
     "context": "radio"
   },
+  "announcer-b.adventuredialogues.helix-patrol.nodes.challenge.text": {
+    "file": "assets/audio/voice/en/announcer-b/adventuredialogues.helix-patrol.nodes.challenge.text.mp3",
+    "hash": "19f2c31394e2adc4cf65da94dfe547f9e686df667c8983de66a8e33d775cde33",
+    "text": "Unidentified ship alongside the Memento, this is Helix Patrol. Hold position. We’re getting no transponder signal.",
+    "duration": 6.817958,
+    "speaker": "announcer-b",
+    "context": "radio"
+  },
+  "announcer-b.adventuredialogues.helix-patrol.nodes.clearance.text": {
+    "file": "assets/audio/voice/en/announcer-b/adventuredialogues.helix-patrol.nodes.clearance.text.mp3",
+    "hash": "188a537c1e8b40b4ce11fa9bb8a4a36bd6f6edf8a6071b9cc1fadeb1ff7f0df8",
+    "text": "Copy, Paul. Stay with the Wanderer all the way to the dock. You’re both cleared to proceed.",
+    "duration": 5.0155,
+    "speaker": "announcer-b",
+    "context": "radio"
+  },
   "announcer-b.captainflight.arrival": {
     "file": "assets/audio/voice/en/announcer-b/captainflight.arrival.mp3",
     "hash": "9350ad1e53f9c32b8cecbb5890f996dfee11c411cb86a2424c223956b3105557",
@@ -2496,6 +2512,22 @@ export const voiceManifest = {
     "speaker": "ottil-veen",
     "context": "station"
   },
+  "paul.adventuredialogues.helix-patrol.nodes.cover.text": {
+    "file": "assets/audio/voice/en/paul/adventuredialogues.helix-patrol.nodes.cover.text.mp3",
+    "hash": "653ea48b5b513851e8727d1c19e10a896a53eb897b1a5e34ea39ad244e773c6c",
+    "text": "Patrol, Paul here on the Memento. That’s the Wanderer. Her transponder quit on us out by the wrecks. I’m bringing her in for repairs.",
+    "duration": 8.620417,
+    "speaker": "paul",
+    "context": "radio"
+  },
+  "paul.adventuredialogues.helix-patrol.nodes.warning.text": {
+    "file": "assets/audio/voice/en/paul/adventuredialogues.helix-patrol.nodes.warning.text.mp3",
+    "hash": "d6657ca467b1fd96e1eeb1af541d3b4a713f045e0cf2587c3a7088a7cd5c75be",
+    "text": "She’s known me for years. You think every patrol will buy that story? I’m not lying for you again. Turn your transponder on.",
+    "duration": 7.94125,
+    "speaker": "paul",
+    "context": "radio"
+  },
   "paul.adventuredialogues.paul-clear.nodes.identity.text": {
     "file": "assets/audio/voice/en/paul/adventuredialogues.paul-clear.nodes.identity.text.mp3",
     "hash": "e89d54e13cb4937b1a43d5b5dc965020bc443cca6f9ab3af80bce5cef171de77",
@@ -2965,6 +2997,30 @@ export const voiceManifest = {
     "hash": "e8dbdebd899b65b59c6685ae270000bb727c68c4407cacb0ef30b310602acbba",
     "text": "Good. Their sensors cannot see us through this hull.",
     "duration": 3.186958,
+    "speaker": "paul",
+    "context": "radio"
+  },
+  "paul.tutorialruntime.pauldrivewarning.showpilotline.0": {
+    "file": "assets/audio/voice/en/paul/tutorialruntime.pauldrivewarning.showpilotline.0.mp3",
+    "hash": "1f7ce4b2b2d140d95c03e39b7e7390c87c315ba536b1eef48fa92257423d17df",
+    "text": "Have it your way...",
+    "duration": 1.149417,
+    "speaker": "paul",
+    "context": "radio"
+  },
+  "paul.tutorialruntime.pauldrivewarning.showpilotline.1": {
+    "file": "assets/audio/voice/en/paul/tutorialruntime.pauldrivewarning.showpilotline.1.mp3",
+    "hash": "7187f1c636fe19fbcd51e0c0bd319f444e5713cbcad2272a65ba41547a56aef1",
+    "text": "Hold on. Switch off your transponder before we jump. I don’t want another pack of pirates on our tail.",
+    "duration": 5.694708,
+    "speaker": "paul",
+    "context": "radio"
+  },
+  "paul.tutorialruntime.pauldrivewarning.showpilotline.2": {
+    "file": "assets/audio/voice/en/paul/tutorialruntime.pauldrivewarning.showpilotline.2.mp3",
+    "hash": "76a86bf0f4411dd1f75f1204ca2cf03ba5b31f77665bc3c07e3a9aa680b2f1cc",
+    "text": "Wait. Turn your transponder back on. Helix patrol will stop us if we go in dark.",
+    "duration": 5.38125,
     "speaker": "paul",
     "context": "radio"
   },
@@ -19509,6 +19565,14 @@ export const voiceManifest = {
     "hash": "edbe501c1cb17b5d6d14e8a3b77a81e9efa4232713168a2f12820312db78c311",
     "text": "Good flying. The contract has paid out. Come meet me in the bar; I have something else for you.",
     "duration": 5.093875,
+    "speaker": "rin",
+    "context": "station"
+  },
+  "rin.adventuredialogues.mining-return.nodes.launcher.text": {
+    "file": "assets/audio/voice/en/rin/adventuredialogues.mining-return.nodes.launcher.text.mp3",
+    "hash": "c80d0224118226dd570ba919ac847f75fabdb2ec98ecc3528a6e0702d7d4c0c7",
+    "text": "I’d fit that missile launcher you salvaged. Open Equipment and select it from your cargo. Then stop by SERVICES and buy some missiles. The launcher’s empty.",
+    "duration": 8.8555,
     "speaker": "rin",
     "context": "station"
   },

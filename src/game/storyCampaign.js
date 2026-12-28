@@ -128,7 +128,11 @@ export function normalizeStory(raw,world={}) {
         }else if(input.relocate)ch1.relocate=true;
     }
     if(step===10 && input.departed)ch1.departed=true;
-    return {ch1,ch2:{unlocked:raw?.ch2?.unlocked===true}};
+    const story={ch1,ch2:{unlocked:raw?.ch2?.unlocked===true}};
+    // Only new careers that explicitly declined the lessons have this lead.
+    // An older career with no tutorial record keeps its Chapter One clock.
+    if(!step && raw?.awaitingSurvey===true)story.awaitingSurvey=true;
+    return story;
 }
 const courierRoles=['courier','heimdall','guard-0','guard-1'];
 function validActor(h){
@@ -346,6 +350,12 @@ export function storyConversation(save,person,port){
         keys=[c.loggedByConcord?'detained':'absent','tag'];
     if(!keys)return;
     const nodes=Object.fromEntries(keys.map((key,i)=>[key,{...STORY_LINES[key],next:keys[i+1]}]));
+    // The pilot's replies carry the missing context without replaying the
+    // prologue or changing the family's recorded lines.
+    if(nodes.welcome)nodes.welcome.noPrologue={choices:[{label:{
+        en:"I found that recorder by the frigate where I picked up Paul's SOS. What's on it?",
+        de:"Den Rekorder hab ich bei der Fregatte gefunden, wo ich Pauls Notruf empfangen hab. Was ist drauf?",
+    },next:'impatient'}]};
     if(nodes.rook){
         nodes.rook.choices=[{label:{en:"I'll get the Meridian log.",de:'Ich hol das Protokoll aus Meridian.'},complete:true},
             {label:{en:'Why did Concord bury this?',de:'Warum hat Concord das vertuscht?'},next:'strike'}];
@@ -357,7 +367,24 @@ export function storyConversation(save,person,port){
     if(nodes.certify)nodes.certify.choices=[{label:c.loggedByConcord
         ? {en:"Tamsin Orl at Gatehouse Twelve. Concord stopped me at the buoy, too.",de:'Tamsin Orl auf Gatehouse Twelve. Concord hat mich auch an der Boje angehalten.'}
         : {en:"Tamsin Orl at Gatehouse Twelve.",de:'Tamsin Orl auf Gatehouse Twelve.'},next:nodes.certify.next}];
-    if(nodes.record)nodes.record.choices=[{label:{en:"Here's the relay header.",de:'Hier sind die Verbindungsdaten.'},next:'short'}];
+    if(nodes.record){
+        nodes.record.choices=[{label:{en:"Here's the relay header.",de:'Hier sind die Verbindungsdaten.'},next:'short'}];
+        nodes.static.choices=[{label:c.loggedByConcord
+            ? {en:"Just static? Concord spotted me at the buoy. Now they've taken Tamsin in for questioning.",
+                de:"Nur Rauschen? Concord hat mich an der Boje erwischt. Jetzt haben sie Tamsin zum Verhör mitgenommen."}
+            : {en:"Then why is Tamsin missing? The clerk found her desk drawers scattered across the floor.",
+                de:"Und warum ist Tamsin verschwunden? Die Schubladen von ihrem Schreibtisch lagen alle auf dem Boden."},
+            next:nodes.static.next}];
+        const evidence=nodes.scrip ?? nodes.lost ?? nodes.doubt;
+        if(c.outboundVector && !c.foundKey){
+            // Mara can still work with the bearing if the key got away.
+            nodes.trace={...STORY_LINES.deny,next:evidence.next};
+            evidence.choices=[{label:{
+                en:"The courier got away with the key. I recorded the jump bearing. Can you trace it?",
+                de:"Der Kurier ist mit dem Schlüssel entkommen. Ich hab den Sprungkurs aufgezeichnet. Kannst du die Spur verfolgen?",
+            },next:'trace'}];
+        }
+    }
     return {chapterStep:keys[0]==='patron'?undefined:c.step,start:keys[0],nodes};
 }
 export function finishStoryScene(save,step){

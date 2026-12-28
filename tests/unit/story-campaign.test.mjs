@@ -6,6 +6,44 @@ import {createNewSave,hydrateSave} from '../../src/game/save.js';
 import {COPY,SCRIP,RELAY,storyObjective,storyPeople,storyConversation,finishStoryScene,STORY_LINES} from '../../src/game/storyCampaign.js';
 import {career} from '../helpers/crew.mjs';
 import {GameUI} from '../../src/game/ui.js';
+import {getTutorialQuest,skipTutorialCampaign} from '../../src/game/tutorialCampaign.js';
+
+test('only pilots who missed the prologue introduce the recorder and Paul at Helix',()=>{
+    for(const mode of ['absent','skipped','played']){
+        const save=createNewSave(4242,{tutorial:mode!=='absent'});
+        if(mode==='skipped')skipTutorialCampaign(save);
+        if(mode==='played')getTutorialQuest(save).completedAt=1;
+        save.story.ch1.step=1;
+        const ui=Object.assign(Object.create(GameUI.prototype),{save});
+        const script=storyConversation(save,'mara-vek','helix');
+        ui.adventure={script,nodeId:script.start,noPrologue:ui.prologueUnplayed(),asked:new Set()};
+        const reply=ui.adventureNode().choices?.[0];
+        if(mode==='played')assert.equal(reply,undefined);
+        else{
+            assert.match(reply.label.en,/recorder.*frigate.*Paul.*SOS/);
+            assert.match(reply.label.de,/Rekorder.*Fregatte.*Paul.*Notruf/);
+            assert.equal(reply.next,'impatient');
+        }
+    }
+});
+
+test('the Helix debrief follows the clerk’s account and only offers a bearing the pilot saw',()=>{
+    for(const logged of [false,true])for(const evidence of ['key','bearing','neither']){
+        const save=createNewSave(4242);
+        Object.assign(save.story.ch1,{step:9,loggedByConcord:logged,foundKey:evidence==='key',outboundVector:evidence==='bearing'});
+        const {nodes}=storyConversation(hydrateSave(save),'mara-vek','helix');
+        const reply=nodes.static.choices[0];
+        assert.match(reply.label.en,logged?/questioning/:/drawers/);
+        assert.match(reply.label.de,logged?/Verhör/:/Schubladen/);
+        assert.equal(!!nodes.ellida,evidence==='key');
+        assert.equal(!!nodes.trace,evidence==='bearing');
+        if(nodes.trace){
+            assert.match(nodes.doubt.choices[0].label.en,/jump bearing/);
+            assert.match(nodes.doubt.choices[0].label.de,/Sprungkurs/);
+            assert.equal(nodes.trace.next,'repair');
+        }
+    }
+});
 
 test('Meridian relay lies inside the approach and clear of the aperture, plant, and every incoming traffic lane',()=>{
     const gate=LOCATIONS['meridian-verge-point'], buoy=LOCATIONS[RELAY];

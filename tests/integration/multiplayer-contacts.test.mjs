@@ -6,13 +6,15 @@ import { createMultiplayerMatch } from '../../src/game/multiplayer/matchRules.js
 import { MATCH_STEP, MatchWorld } from '../../src/game/multiplayer/matchWorld.js';
 import { shipVsShip } from '../../src/game/shipCollision.js';
 import { fieldWorld } from '../helpers/field-world.mjs';
+import { lossCause } from '../../src/game/multiplayer/multiplayerView.js';
+import { t } from '../../src/game/i18n.js';
 
 const noop = () => {};
 const seed = 718;
 
-function stagedMatch(session, siteId, teams = false) {
+function stagedMatch(session, siteId, teams = false, friendlyFire = false) {
     session.stageArenaSite(siteId);
-    const match = createMultiplayerMatch({ hostId: 'host', seed, settings: { siteId, mode: teams ? 'teams' : 'ffa' } });
+    const match = createMultiplayerMatch({ hostId: 'host', seed, settings: { siteId, mode: teams ? 'teams' : 'ffa', friendlyFire } });
     const guests = teams ? ['guest', 'wingman', 'wingman-2'] : ['guest'];
     for (const id of guests) assert.ok(match.addPlayer(id, id).ok);
     assert.ok(startWithConfirmedLoadouts(match).ok);
@@ -28,6 +30,29 @@ function stagedMatch(session, siteId, teams = false) {
     finishMatchDeployment(world);
     return { world, events };
 }
+
+test('the loss report names the actual source independently of score and insurance', () => {
+    const session=fieldWorld(seed);
+    session.renderer.updateWorld=noop;
+    const {world}=stagedMatch(session,'verge-lanes',true,true);
+    const {match}=world, host=match.players.get('host');
+    const loss=id=>match.snapshot().players.find(p=>p.id===id).loss;
+    assert.ok(match.canDamage('host','wingman'));
+    world.recordDeath('wingman','host',1,1,'pulse');
+    assert.equal(host.kills,0);
+    assert.equal(host.score,0);
+    assert.equal(loss('wingman').payout,1000);
+    assert.equal(lossCause(loss('wingman')),[t('Friendly fire'),host.name,t('PULSE LASER')].join(' · '));
+    world.recordDeath('guest','host',1,1,'pulse');
+    assert.equal(host.kills,1);
+    assert.equal(lossCause(loss('guest')),[host.name,t('PULSE LASER')].join(' · '));
+    world.recordDeath('wingman-2','wingman-2',1,1,'pulse');
+    assert.equal(loss('wingman-2').payout,0);
+    assert.equal(lossCause(loss('wingman-2')),['wingman-2',t('PULSE LASER')].join(' · '));
+    world.recordDeath('host');
+    assert.equal(lossCause(loss('host')),t('Collision'));
+    assert.equal(loss('host').payout,0);
+});
 
 function intersect(a, b) {
     return shipVsShip(new Vector3(...a.position), new Quaternion(...a.rotation), a.variant, a.scale,

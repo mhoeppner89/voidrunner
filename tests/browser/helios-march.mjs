@@ -89,6 +89,7 @@ try {
     await page.locator('[data-ui-command="new"]').click();
     await page.locator('[data-ui-command="skip-new-career"]').click();
     await ready();
+    await page.evaluate(() => { delete __VOID_PRIVATEER__.getRuntime().save.story.awaitingSurvey; }); // This route fixture uses an unrestricted career.
     assert.equal(await current(), 'helios-verge');
     assert.equal(await page.evaluate(() => __VOID_PRIVATEER__.launch()), true);
     // Let the first traffic ticks and cockpit draw release the departure cover

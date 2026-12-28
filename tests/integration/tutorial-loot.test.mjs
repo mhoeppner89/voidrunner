@@ -5,6 +5,7 @@ import {makeCareerWreck,combatWreckNode,recoverWreckEntry,equipCareerItems} from
 import {OUTFIT_ITEMS} from '../../src/game/outfitting.js';
 import {hydrateSave} from '../../src/game/save.js';
 import {GameSession} from '../../src/game/game.js';
+import {ADVENTURE_DIALOGUES,dialogueText} from '../../src/game/adventureDialogues.js';
 
 function pirate(seed){
  const f=tutorialFixture('defeat-raider'),{session:s,save,quest,lines}=f;
@@ -46,9 +47,15 @@ test('guaranteed loot uses unscanned, capacity-limited, one-time wreck recovery'
  const {session,enemy,save}=pirate(91),wreck=makeCareerWreck(session,enemy),entry=wreck.contents.find(e=>e.id===enemy.guaranteedLootId),node=combatWreckNode(wreck);
  session.wreckNodes.push(node);save.player.position.splice(0,3,...wreck.position);
  assert.equal(node.scanned,false,'fly-over recovery does not require selection or scanning');
+ const briefing=ADVENTURE_DIALOGUES['mining-return'];
  save.player.cargo.ore=1000;assert.equal(recoverWreckEntry(session,wreck.id,entry.id).ok,false);assert.ok(wreck.contents.includes(entry));
+ assert.equal(briefing.startFor(save),'bar');
  save.player.cargo.ore=0;assert.equal(recoverWreckEntry(session,wreck.id,entry.id).ok,true);
  assert.equal(save.player.inventory.items[entry.id].location.kind,'cargo');assert.equal(save.player.inventory.items[entry.id].tier,1);assert.equal(save.player.inventory.items[entry.id].rarity,'uncommon');
+ assert.equal(briefing.startFor(hydrateSave(JSON.parse(JSON.stringify(save)))),'launcher');
+ assert.match(dialogueText(briefing.nodes.launcher.text,'de'),/Raketenwerfer.*einbauen.*Ausrüstung.*Service.*Raketen/);
+ assert.match(dialogueText(briefing.nodes.launcher.text,'en'),/fit.*missile launcher.*Equipment.*SERVICES.*buy some missiles/);
+ assert.equal(briefing.nodes.launcher.next,'bar');
  assert.equal(recoverWreckEntry(session,wreck.id,entry.id).ok,false);
 });
 test('non-career modes cannot receive the tutorial guarantee',()=>{

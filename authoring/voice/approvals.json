@@ -1,5 +1,12 @@
 {
   "de": {
+    "announcer-b.adventuredialogues.helix-patrol.nodes.clearance.text": {
+      "language": "de",
+      "take": 1,
+      "takeHash": "fc6d7aee82b8a5035cf4663d1680daad0aab3d8e31ce2471d26a2e1ce566f1e6",
+      "displayHash": "06ae3b17948037613daf51339f2c3bea9ec9e5e65015f44838cf5f57b2806126",
+      "approved": "2026-12-28"
+    },
     "ari-tovin.ui.dialogueresponse.6": {
       "language": "de",
       "take": 2,
@@ -258,6 +265,13 @@
       "takeHash": "04a36fadf97ccbd068e0490fd293055a6eff1696b67c4d971d98b3339220836c",
       "displayHash": "2974878d3610a2dd7bcdec245f57f21d447ad030f00d1c941cee96d0300f14c0",
       "approved": "2026-12-18"
+    },
+    "paul.tutorialruntime.pauldrivewarning.showpilotline.0": {
+      "language": "de",
+      "take": 1,
+      "takeHash": "e1937c99cf8304f426d13c902fc7dfcb4a53fa0daff2e75b14dbc7dae76fc1de",
+      "displayHash": "427ff8735ebbb0fbcdb412b25e9e3082cfb90eb4f4b16ecb237e527e9b2f057d",
+      "approved": "2026-12-28"
     },
     "paul.ui.dialogueresponse.6": {
       "language": "de",

@@ -7,6 +7,7 @@ import {hydrateSave, saveGame, SAVE_KEY} from '../../src/game/save.js';
 import {scenes, createCombatStart, isolateCombat} from '../../src/game/combatScenes.js';
 import {LOCATIONS, marketLocationIdsForSystem} from '../../src/game/data.js';
 import {setLanguage} from '../../src/game/i18n.js';
+import {marketPrice} from '../../src/game/economy.js';
 import {distressDialogue, distressJournal, distressObjective, distressOutcomeText, normalizeDistress} from '../../src/game/distressData.js';
 import {SITUATIONS, SITUATION_ENDINGS, CORE_SECONDS, POD_AIR_SECONDS, PRIZE_SECONDS, SILENCE_REWARD, falseClaimant, harborCrew, normalizeScene, situationEnding} from '../../src/game/distressSituations.js';
 
@@ -588,6 +589,36 @@ function seals(ask = true) {
     tick(s, 1);
     return s;
 }
+test('Ember · medicine already in the hold cannot replace either sealed case, including on reload', () => {
+    let s=start('relief-seals');
+    s.save.player.cargo.medicine=2;
+    s.chooseDistress('recover');
+    for(let i=0;i<240 && !active(s).progress.returnClear;i++){
+        for(const h of raiders(s)) s.destroyShip(h,'player');
+        sturdy(s);
+        tick(s,.5);
+    }
+    assert.ok(active(s).progress.returnClear);
+    for(const n of [0,1]){
+        move(s,s.ships.find(h=>h.distressNeutral).position,120);
+        s=reload(s);
+        assert.equal(crates(s).length,2-n);
+        assert.equal(active(s).scene.cases??0,n);
+        assert.deepEqual(options(s),['close','withdraw']);
+        if(n) assert.match(card(s).text,/other case/);
+        assert.ok(!active(s).progress.returnHailed);
+        for(const choice of ['handover','relief']) assert.equal(s.chooseDistress(choice).ok,false);
+        assert.equal(s.save.player.cargo.medicine,2+n);
+        move(s,crates(s)[0].position);
+        tick(s,.1);
+    }
+    s=reload(s);
+    move(s,s.ships.find(h=>h.distressNeutral).position,120);
+    tick(s,1);
+    assert.deepEqual(options(s),['>why','handover','relief']);
+    assert.ok(s.chooseDistress('relief').ok);
+    assert.equal(s.save.player.cargo.medicine,2);
+});
 test('Ember · the cases go to the port on the seals and settle once', () => {
     const s = seals();
     assert.deepEqual(options(s), ['>why', 'handover', 'relief']);
@@ -602,7 +633,7 @@ test('Ember · the cases go to the port on the seals and settle once', () => {
     const save = hydrateSave(JSON.parse(JSON.stringify(s.save)));
     assert.equal(save.player.sealedCargo.filter(c => c.missionId === `distress-relief-${port}`).length, 1);
     const other = Object.keys(LOCATIONS).find(id => id !== port && marketLocationIdsForSystem(LOCATIONS[id].systemId).includes(id));
-    const credits = player.credits, stock = world.market[port].medicine?.stock, {faction} = LOCATIONS[port], standing = player.reputation[faction];
+    const credits = player.credits, stock = world.market[port].medicine.supply, {faction} = LOCATIONS[port], standing = player.reputation[faction];
     player.dockedAt = other;
     s.settleDistressSurvivors();
     assert.equal(player.credits, credits);
@@ -611,7 +642,9 @@ test('Ember · the cases go to the port on the seals and settle once', () => {
     s.settleDistressSurvivors();
     assert.equal(player.credits, credits + 500);
     assert.equal(player.reputation[faction], standing + 3);
-    if (stock != null) assert.equal(world.market[port].medicine.stock, stock + 2);
+    const shelf = world.market[port].medicine;
+    assert.equal(shelf.supply, stock + 2);
+    assert.equal(shelf.lastPrice,marketPrice(port,'medicine',shelf,world.seed,world.economyClock,world));
     assert.equal(last(s).ending, 'relief-delivered');
     assert.deepEqual(s.reports.map(r => r.ending), ['relief-aboard', 'relief-delivered']);
     assert.equal(s.reports[1].locationId, port);

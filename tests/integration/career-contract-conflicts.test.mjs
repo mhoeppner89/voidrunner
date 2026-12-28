@@ -1,8 +1,29 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createNewSave} from '../../src/game/save.js';
+import {createNewSave,hydrateSave} from '../../src/game/save.js';
+import {career} from '../helpers/crew.mjs';
 import {getTutorialQuest} from '../../src/game/tutorialCampaign.js';
-import {acceptMission, activateMission, completeBountyMission, generateMissionOffers} from '../../src/game/missions.js';
+import {acceptMission, activateMission, completeBountyMission, generateMissionOffers, smuggleOffer} from '../../src/game/missions.js';
+
+test('a mixed manifest gives the same exposure and warning in either order across saves', () => {
+    for (const smuggleFirst of [true,false]) {
+        const save=createNewSave(42,{tutorial:false});
+        save.player.credits=500000;
+        const smuggle=smuggleOffer(save,{id:'proof',locationId:'helix',destination:'rook',commodity:'medicine',quantity:1,rng:()=>.5});
+        const freight=Array.from({length:15},(_,i)=>generateMissionOffers('helix',save,7,i))
+            .flat().find(m=>m.kind==='delivery' && !m.membersOnly && m.quantity<5);
+        for(const job of smuggleFirst?[smuggle,freight]:[freight,smuggle])assert.ok(activateMission(save,job).ok);
+        for(const state of [save,hydrateSave(JSON.parse(JSON.stringify(save)))]) {
+            const s=career(state);
+            s.save.player.transponder=false;
+            assert.deepEqual(s.missionEncounterPressure(),{kind:'sealed-route-dark',level:.72,message:null});
+            s.save.player.transponder=true;
+            const visible=s.missionEncounterPressure();
+            assert.equal(visible.level,1.05);
+            assert.ok(visible.message);
+        }
+    }
+});
 
 test('prologue Helix cycle 1 separates the two Mourning Line warrants and reserves accepted sites across boards', () => {
     const save = createNewSave(4242,{tutorial:true});

@@ -27,7 +27,7 @@ const pirates = Object.values(pirateVoicePools).flat();
 const patrols = ['stock-patrol-concord','stock-patrol-alliance'];
 const wing = ['stock-wing','rin','paul'];
 const tactical = [...wing,...pirates,...patrols];
-const radioScenes = new Set(['combat','ejection','loot','mara-cairn','paul-rescue','paul-farewell','paul-hide','paul-clear','flight']);
+const radioScenes = new Set(['combat','ejection','loot','mara-cairn','paul-rescue','paul-farewell','paul-hide','paul-clear','helix-patrol','flight']);
 const tidy = s => s.replace(/[^\w.-]+/g,'-').toLowerCase();
 export function makeLine(file,key,speaker,value,options={}) {
     const text = typeof value==='string' ? {en:value,de:DE_CATALOG[value]??null}
@@ -51,8 +51,8 @@ export function adventureScript(scripts, add) {
         const options = {context:radioScenes.has(scene)?'radio':'station',urgent:['combat','ejection','paul-hide'].includes(scene)};
         for (const [id,node] of Object.entries(script.nodes)) {
             const key = scene+'.nodes.'+id;
-            if (node.text) add('adventureDialogues',key+'.text',speaker,node.text,options);
-            if (node.noPrologue?.text) add('adventureDialogues',key+'.noPrologue.text',speaker,node.noPrologue.text,options);
+            if (node.text) add('adventureDialogues',key+'.text',node.speaker??speaker,node.text,options);
+            if (node.noPrologue?.text) add('adventureDialogues',key+'.noPrologue.text',node.speaker??speaker,node.noPrologue.text,options);
         }
     }
 }

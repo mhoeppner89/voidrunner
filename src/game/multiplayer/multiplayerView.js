@@ -321,11 +321,17 @@ function joining(model) {
     };
 }
 
+export function lossCause(loss){
+    const weapon=LAUNCHERS[loss?.weaponId]??WEAPONS[loss?.weaponId];
+    return [loss?.friendly && t('Friendly fire'), loss?.killer,
+        weapon ? t(weapon.nameKey??weapon.id) : t('Collision')].filter(Boolean).join(' · ');
+}
+
 function quickRefit(pilot,shop,impact){
     const loss=pilot.loss;
     const missile=LAUNCHERS[loss?.weaponId];
     const weapon=missile??WEAPONS[loss?.weaponId];
-    const cause=loss?.killer ? [loss.killer,weapon?t(weapon.nameKey??weapon.id):t('Collision')].join(' · ') : t('Collision');
+    const cause=lossCause(loss);
     const order=missile?['countermeasures','thrusters-mk2','recovery-shield']:!weapon?
         ['armor-mk2','thrusters-mk2','shield-mk2']:weapon.kind==='beam'?
         ['recovery-shield','shield-mk2','ripper']:['shield-mk2','armor-mk2','beam-emitter'];

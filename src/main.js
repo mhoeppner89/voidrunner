@@ -142,7 +142,10 @@ const beginSession = (mode, arena, tutorial = true, playtest) => {
         await yieldStartup();
         const save = playtest ? playtest.save : arena?.run ? (arena.resume?readArenaRun():newArenaRun(Boolean(arena.hard&&arenaRecord().unlockedHard),arena.seed))
             : LANDING_PREVIEW_ID && mode !== 'arena' && mode !== 'observer' ? createNewSave(undefined, { tutorial: false })
-                : mode === 'new' || mode === 'arena' || mode === 'observer' ? createNewSave(arena?.multiplayer ? arena.seed : DRONE_TEST_MODE ? 4242 : undefined, { tutorial: mode === 'new' && tutorial && !DRONE_TEST_MODE })
+                : mode === 'new' || mode === 'arena' || mode === 'observer' ? createNewSave(arena?.multiplayer ? arena.seed : DRONE_TEST_MODE ? 4242 : undefined, {
+                    tutorial: mode === 'new' && tutorial && !DRONE_TEST_MODE,
+                    freeStart: mode === 'new' && !tutorial && !DRONE_TEST_MODE,
+                })
                     : loadGame();
         if (!save) {
             audioManager.dispose();

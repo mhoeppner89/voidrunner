@@ -1,6 +1,6 @@
 import { Vector3 } from '../../../vendor/three.module.min.js';
-import { extractionRoute, GATE_RADIUS } from './blackBox.js';
-import { DRIFT_CARGO } from './driftHangar.js';
+import { extractionRoute, GateCrossing } from './blackBox.js';
+import { DRIFT_CARGO, driftGearDrops } from './driftHangar.js';
 
 const forward = new Vector3(0,0,-1), tmpGoal = new Vector3();
 const point = new Vector3(), offset = new Vector3();
@@ -65,9 +65,7 @@ export class Drift {
 
     destroyed(pilot,actor) {
         for (const item of pilot.sortie?.cargo ?? []) this.drop(item,actor.position);
-        const {guns,utility} = pilot.starterGear;
-        if (guns) this.drop('gun:'+guns,actor.position);
-        if (utility) this.drop('utility:'+utility,actor.position);
+        for (const item of driftGearDrops(actor)) this.drop(item,actor.position);
         if (pilot.team==='talons') this.drop('cipher',actor.position);
         this.world.rosterDirty = true;
         this.world.match.checkEvacuation();
@@ -184,9 +182,9 @@ export class Drift {
             offset.fromArray(gate.position).sub(point);
             const [x,y,z] = gate.axis;
             const side = x*offset.x+y*offset.y+z*offset.z;
-            const previous = this.previous.get(actor.id);
-            if (side!==0) this.previous.set(actor.id,side);
-            if (!this.sector.active.open || !(previous*side<0) || offset.lengthSq()>GATE_RADIUS**2) continue;
+            let crossing = this.previous.get(actor.id);
+            if (!crossing) this.previous.set(actor.id, crossing = new GateCrossing());
+            if (!crossing.sample(offset, side, this.sector.active.open)) continue;
             pilot.sortie.outcome = 'extracted';
             pilot.alive = false;
             pilot.actor = null;

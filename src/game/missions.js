@@ -597,7 +597,7 @@ function wreckNodeForSave(save, id) {
     return node && {...node, remaining:remainingWreckCargo(save.world,node)};
 }
 export function barMessagesAt(save, port) {
-    if (isTutorialActive(save)) return [];
+    if (save.story?.awaitingSurvey || isTutorialActive(save)) return [];
     return [...BAR_MESSAGES.values()].filter(job => job.origin === port && !(job.personId==='paul' && save.story?.ch1.paulDead)
         && findNextLocalContractStage(job.chainId, save.world.localContractProgress) === job
         && !save.activeMissions.some(m => m.chainId === job.chainId));
@@ -778,7 +778,7 @@ const withAuthoredLocalOffer = (offers, locationId, save, cycle = boardCycle(sav
         const stage = findNextLocalContractStage(chainId, save.world.localContractProgress);
         if (!stage || (stage.personId==='paul' && save.story?.ch1.paulDead) || stage.origin !== locationId || activeIds.has(stage.id)
             || (stage.personal && !Object.hasOwn(save.world.localContractProgress, chainId))
-            || (BAR_MESSAGES.has(stage.id) && isTutorialActive(save)))
+            || (BAR_MESSAGES.has(stage.id) && (save.story?.awaitingSurvey || isTutorialActive(save))))
             return [];
         const existing = offers.find((offer) => offer.authored && offer.id === stage.id);
         const offer = existing?.chainLabel===stage.chainLabel ? existing : localContractToMissionOffer(stage, save.world.time);
@@ -1330,11 +1330,13 @@ const missionCompletionBonus = (save, mission) => {
         return save.world.time <= Number(complication.bonusDeadline) ? Math.max(0, Math.round(Number(complication.bonus))) : 0;
     return 0;
 };
-const awardMission = (save, mission) => {
+const awardMission = (save, mission, extraGuildRep = 0) => {
     mission.status = 'completed';
     if(mission.storyPath)(save.world.sideStories??={})[mission.id]=mission.storyPath;
     if (mission.sample) (save.world.settledClaims ??= []).push(mission.claimNodeId);
     const bonus = missionCompletionBonus(save, mission);
+    const beforeRep = save.player.guildRep[mission.guild] ?? 0;
+    const beforeFaction = save.player.reputation[mission.faction] ?? 0;
     const factionDelta = Math.max(1, Math.floor(mission.guildRep / 3));
     const total = mission.reward + mission.deposit + bonus;
     if (mission.authored && mission.chainId && Number.isFinite(Number(mission.stageIndex))) {
@@ -1351,7 +1353,7 @@ const awardMission = (save, mission) => {
     shareAward(save,mission.reward+bonus,mission);
     const crewPay = beforeShares - save.player.credits;
     recordSortieMission(save, 'completed', mission.kind);
-    save.player.guildRep[mission.guild] = (save.player.guildRep[mission.guild] ?? 0) + mission.guildRep;
+    save.player.guildRep[mission.guild] = beforeRep + mission.guildRep + extraGuildRep;
     earnStanding(save.player, mission.faction, factionDelta);
     if (!mission.tutorial && mission.faction === 'independents' && (mission.kind === 'mining' || mission.kind === 'salvage')) {
         const sponsor = supplySponsor(mission.destination);
@@ -1392,8 +1394,8 @@ const awardMission = (save, mission) => {
         bond: mission.deposit,
         bonus,
         total,
-        repDelta: mission.guildRep,
-        factionDelta,
+        repDelta: save.player.guildRep[mission.guild] - beforeRep,
+        factionDelta: save.player.reputation[mission.faction] - beforeFaction,
         at: save.world.time,
         ...(mission.storyPremium > 0 ? {storyPremium:mission.storyPremium} : {}),
         ...(independent && crewPay>0 ? {crewPay} : {}),
@@ -1517,10 +1519,7 @@ export const completeBountyMission = (save, missionId) => {
     const aceKill = mission.pilot?.tier === 'ace';
     // Bonus rep lands before the award's rank check, so a rank-up earned from
     // an ace kill is reported in the same completion toast.
-    if (aceKill)
-        save.player.guildRep.bounty += ACE_WARRANT_REP;
-    save.player.guildRep.bounty += 2;
-    const message = awardMission(save, mission);
+    const message = awardMission(save, mission, 2 + (aceKill ? ACE_WARRANT_REP : 0));
     save.player.reputation['pirates'] = clamp(save.player.reputation['pirates'] - 4, -100, 100);
     return {
         ok: true,
@@ -1532,16 +1531,16 @@ export const failMission = (save, mission, options = {}) => {
     const active = save.activeMissions.some((entry) => entry.id === mission?.id);
     if (!mission || !active)
         return undefined;
-    const repDelta = -Math.max(2, Math.floor(mission.guildRep / 2));
-    const factionDelta = -3;
+    const beforeRep = save.player.guildRep[mission.guild] ?? 0;
+    const beforeFaction = save.player.reputation[mission.faction] ?? 0;
     mission.status = 'failed';
     settlePatrolPromise(save, mission, options.reason);
     if (!save.world.failedMissionIds.includes(mission.id))
         save.world.failedMissionIds.push(mission.id);
     save.activeMissions = save.activeMissions.filter((entry) => entry.id !== mission.id);
     save.player.sealedCargo = save.player.sealedCargo.filter((cargo) => cargo.missionId !== mission.id);
-    save.player.guildRep[mission.guild] = Math.max(0, (save.player.guildRep[mission.guild] ?? 0) + repDelta);
-    save.player.reputation[mission.faction] = clamp((save.player.reputation[mission.faction] ?? 0) + factionDelta, -100, 100);
+    save.player.guildRep[mission.guild] = Math.max(0, beforeRep - Math.max(2, Math.floor(mission.guildRep / 2)));
+    save.player.reputation[mission.faction] = clamp(beforeFaction - 3, -100, 100);
     recordSortieMission(save, 'failed', mission.kind);
     if (mission.authored)
         save.world.localContractOffersDirty = true;
@@ -1571,8 +1570,8 @@ export const failMission = (save, mission, options = {}) => {
         bond: -Math.max(0, Number(mission.deposit) || 0),
         bonus: 0,
         total: 0,
-        repDelta,
-        factionDelta,
+        repDelta: save.player.guildRep[mission.guild] - beforeRep,
+        factionDelta: save.player.reputation[mission.faction] - beforeFaction,
         at: save.world.time,
     });
     return t('Contract failed: {title}', { title: missionTitle(mission) });

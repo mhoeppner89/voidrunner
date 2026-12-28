@@ -1,4 +1,5 @@
-import { SHIPS } from './data.js';
+import { COMMODITIES, SHIPS } from './data.js';
+import { shipModel } from './shipInstances.js';
 import { EQUIPMENT_RARITIES } from './equipmentCatalog.js';
 import { LOADOUT_KEYS, OUTFIT_ITEMS, normalizeOutfitting } from './outfitting.js';
 import {DRONE_TYPES,droneInventoryId} from './droneData.js';
@@ -104,3 +105,24 @@ export const playerStrengthBreakdown = (player = {}, price = item => item.price)
 
 export const playerStrengthValue = (player = {}) => playerStrengthBreakdown(player).total;
 export const storyReadiness = player => playerStrengthBreakdown(player, readinessPrice).total;
+
+// Use the ownership ledger, not the current port's locker projection. Changing
+// berths, fitting a gun or moving it into the hold must not change net worth.
+export function careerNetWorth(player) {
+    let value = positiveNumber(player.credits);
+    for (const id of player.ownedShips) {
+        if (!player.storedShips?.[id]?.lost) value += SHIPS[shipModel(id)]?.price ?? 0;
+    }
+    for (const item of Object.values(player.inventory.items)) {
+        if (item.location?.kind === 'installed' && player.storedShips?.[item.location.shipId]?.lost) continue;
+        if (item.droneUnitId) {
+            const unit = player.droneFleet?.unitsById[item.droneUnitId];
+            if (!unit || unit.hull <= 0 || unit.state === 'destroyed') continue;
+        }
+        value += OUTFIT_ITEMS[item.id]?.price ?? 0;
+    }
+    // Only unsealed goods belong to the pilot. Use stable prices across ports.
+    for (const [id, units] of Object.entries(player.cargo))
+        value += (COMMODITIES[id]?.basePrice ?? 0) * positiveNumber(units);
+    return Math.floor(value);
+}

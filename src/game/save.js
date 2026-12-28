@@ -299,6 +299,8 @@ export const createNewSave = (seed = (Date.now() ^ Math.floor(Math.random() * 0x
     normalizeLauncherMagazines(save.player, { fill: true });
     if (options.tutorial === true)
         startTutorialCampaign(save, save.world.time);
+    else if (options.freeStart && !options.arenaRun)
+        save.story.awaitingSurvey = true;
     if (!options.arenaRun) refreshMissionOffers(save, true);
     return save;
 };
