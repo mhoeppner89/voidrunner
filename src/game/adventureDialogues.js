@@ -48,8 +48,7 @@ export const ADVENTURE_DIALOGUES={
     }},
     combat:{start:'scrapper',nodes:{
         scrapper:{text:pair("Nur ein Pirat in einer rostigen Balor – davon lassen wir uns nicht einschüchtern. Das Universum kann gefährlich sein, aber das schaffst du. Bleib in Bewegung und richte dein Visier auf den Gegner. Die Schilde fangen einige Treffer ab. Danach wird die Hülle beschädigt.","Just one pirate in a rusty Balor — we will not let that intimidate us. The universe can be dangerous, but you can handle this. Keep moving and bring the enemy into your sights. The shields absorb a few hits; after that, the hull takes damage."),next:'weapons'},
-        weapons:{text:pair('Feuer, wenn er durch dein Visier fliegt. Lass den Abzug los, wenn die Energie knapp wird.','Fire when he crosses your sights. Release the trigger when your energy runs low.'),next:'targeting'},
-        targeting:{text:pair('Der Pirat ist schon angewählt. Wähle ein anderes Schiff in deinem Sichtfeld oder über den rechten Monitor. Dort siehst du auch seine Schilde und seine Hülle.','The pirate is already selected. To select another ship, pick it out in view or cycle targets with the right monitor. Its shields and hull appear there too.'),next:'wing'},
+        weapons:{text:pair('Feuer, wenn er durch dein Visier fliegt. Lass den Abzug los, wenn die Energie knapp wird.','Fire when he crosses your sights. Release the trigger when your energy runs low.'),next:'wing'},
         wing:{text:pair("Ich geb dir Deckung und bleibe in der Nähe. Sag mir, wenn ich ein anderes Manöver fliegen soll.","I will cover you and stay close. Give me new orders if you want me to change tactics."),choices:[end('Los geht’s.','Let’s do this.')]},
     }},
     ejection:{start:'pod',nodes:{

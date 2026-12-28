@@ -1,7 +1,7 @@
 import {hasLargeWreckCover} from './npcNav.js';
 import {fieldCover,plannedCover,sightBlocked} from './locations/thunderheadWeather.js';
 import * as THREE from '../../vendor/three.module.min.js';
-import {combatPatienceExpired,combatTargetEligible} from './combatTargeting.js';
+import {combatPatienceExpired,combatTargetEligible,lessonOpponent} from './combatTargeting.js';
 import {corridorClear, planCombatRoute, requestFieldRoadmap} from './fieldRoadmap.js';
 import {steerFlightTurn, integrateFlightVelocity} from './flightDynamics.js';
 import {DRYDOCK,dockLight} from './locations/drydockLayout.js';
@@ -59,8 +59,8 @@ for (let i=0; i<60; i++) {
 
 const APPROACH_LIMIT = 10, COVER_HOLD = 5, AMBUSH_HOLD = 4;
 const eligible = ship => combatTargetEligible(ship) && ship.combatFit && !ship.pursuitHoldFire
-    && !ship.stationDock && !ship.jumpPursuit && !ship.arrestedBy && !ship.tutorialPatrol
-    && !ship.capitalClass && !ship.tutorialEnemy && (!ship.tutorialCompanion || ship.campaignCombat) && !ship.fleeing;
+    && !ship.stationDock && !ship.jumpPursuit && !ship.arrestedBy && (!ship.tutorialPatrol || ship.campaignCombat)
+    && !ship.capitalClass && !lessonOpponent(ship) && (!ship.tutorialCompanion || ship.campaignCombat) && !ship.fleeing;
 
 function directRoute(ship, goal) {
     const route = ship.fieldDirectRoute ??= [[0, 0, 0]];

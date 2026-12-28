@@ -35,7 +35,7 @@ export function dropEvidence(s,ship){
     p.safeUntil=world.time+1.5; // let the lethal volley pass
     file[kind]={point,until:world.time+p.life,system:player.systemId};
     world.localContractOffersDirty=true;
-    s.ui.pushEvent(t('Hold fire! Recover the marked case before docking.'),'info',6500,evidenceLabel(kind));
+    s.ui.pushEvent(t('Hold fire! Fly close to the marked case to bring it aboard.'),'info',6500,evidenceLabel(kind));
 }
 export function resumeEvidence(s){
     const {world,player}=s.save;
@@ -67,7 +67,9 @@ export function finishCase(s,outcome){
     const {world}=s.save;
     world.sideStories[p.caseKind]=outcome;
     world.localContractOffersDirty=true;
-    s.ui.pushEvent(outcome==='saved'?t('Case secured. Check the return job at the desk.'):t('Case lost. The client will have to improvise.'),
+    const port=p.caseKind==='beacon'?'Rookhaven':'Argent Shipworks';
+    s.ui.pushEvent(outcome==='saved'?t('Case aboard. Check the job board at {port} for the next flight.',{port})
+        :t('The case is lost. Return to the job board at {port} for another way to help.',{port}),
         outcome==='saved'?'success':'warning',5100,evidenceLabel(p.caseKind));
 }
 export function startPractice(s,quest){

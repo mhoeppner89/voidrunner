@@ -15,7 +15,7 @@ for(const invite of [false,true])test(`complete campaign follows the agreed sequ
  go({type:'ship-defeated',tutorialEncounter:'mining',tutorialIndex:0});step('defeat-raider');
  go({type:'ship-defeated',tutorialEncounter:'mining',tutorialIndex:1});step('land-mining');go({type:'docked',locationId:'vesper'});go({type:'talked',personId:'rin-vek',locationId:'vesper'});step('fit-pdc');
  go({type:'drone-configured',locationId:'vesper',mode:'pdc',loaded:true});step('survey-graveyard');assert.equal(q.flags.rinDeparted,true);
- go({type:'waypoint-reached'});go({type:'waypoint-reached'});go({type:'waypoint-reached',rescue:true});step('rescue-paul');go({type:'encounter-cleared',encounter:'rescue'});step('talk-paul');go({type:'conversation-completed',id:'paul-rescue'});
+ go({type:'waypoint-reached'});go({type:'waypoint-reached'});step('paul-sos');go({type:'waypoint-reached'});step('rescue-paul');go({type:'encounter-cleared',encounter:'rescue'});step('talk-paul');go({type:'conversation-completed',id:'paul-rescue'});
  go({type:'waypoint-reached'});go({type:'waypoint-reached',last:true});step('carrier-wait');go({type:'patrol-arrived'});step('hide-patrol');go({type:'patrol-passed'});go({type:'docked',locationId:'helix'});step('mara-debrief');
  go({type:'talked',personId:'mara-vek',locationId:'helix'});step('earn-standing');assert.equal(tutorialContentUnlocked(save),true);assert.equal(tutorialGateOpen(save),false);
  go({type:'mara-call'});step('meet-cairn');go({type:'docked',locationId:'cairn'});go({type:'talked',personId:'rin-vek',locationId:'cairn'});step('launch-black-box');assert.equal(tutorialGateOpen(save),true);

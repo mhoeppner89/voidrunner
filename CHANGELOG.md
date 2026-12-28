@@ -1,3 +1,12 @@
+## 0.8.2vm — Familiar faces on the frontier
+
+- Captains you rescue can return to help. Follow local news, hear your crew’s stories and look for keepsakes in port.
+- Investigate six distress calls and revisit seven bar stories. What you discover in flight can open new replies.
+- Customs officers weigh your offer when you try to bribe them. A refusal brings the local patrol into the chase.
+- Paul calls for help one checkpoint earlier. If the fleet spots you, switch off your transponder and stay out of sight for 20 seconds to shake pursuit. Fighters are better at finding firing angles around cover.
+- The second Balor jumps in when Ash Moth falls. Recover its pilot’s pod to find the green launcher. Rin and Paul give fewer reminders and acknowledge good flying in English and German.
+- The Helix bar keeps its guests through Mara’s recorder handoff. Cockpit controls stay steady under boost, and the targeting and range markers share a continuous dark outline.
+
 ## 0.8.2vl — Voices on the approach
 
 - Five regional controllers clear you to dock and warn you if you come in too fast.

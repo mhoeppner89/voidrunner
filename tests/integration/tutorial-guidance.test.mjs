@@ -13,7 +13,7 @@ test('the solo survey and Paul’s rescue never credit Rin in comms or on the St
  session.activeInstanceId='mourning-line';
  const ui={save,portraitImage:id=>`portrait-${id}`};
  for(const [step,speaker,portrait] of [
-  ['survey-graveyard',undefined,null],['rescue-paul','Paul','paul'],
+  ['survey-graveyard',undefined,null],['paul-sos',undefined,'paul'],['rescue-paul','Paul','paul'],
   ['talk-paul','Wanderer','paul'],['survey-carrier',undefined,'paul'],
   ['carrier-wait','Wanderer','paul'],['hide-patrol','Paul','paul'],['return-helix',undefined,'paul'],
  ]){
@@ -41,7 +41,7 @@ test('Vesper coaching waits for arrival and the 5,000 km boundary before asking 
  save.world.time+=500;assert.equal(session.tutorialFlightGuidance(),undefined,'no premature arrival advice during cruise');
  session.autopilot=false;p.position[2]=vesper.position[2]+hyperdriveArrivalRadius(vesper);p.throttle=1;assert.equal(session.tutorialFlightGuidance().text,'Use the afterburner to get there quicker.');assert.doesNotMatch(session.tutorialFlightGuidance().text,/zero|slow down/);
  p.position[2]=vesper.position[2]+vesper.radius+4990;p.throttle=.5;p.velocity=[0,0,-30];assert.match(session.tutorialFlightGuidance().text,/thrust to zero/);
- p.throttle=0;p.velocity.fill(0);assert.equal(session.tutorialFlightGuidance(),undefined);
+ p.throttle=0;assert.equal(session.tutorialFlightGuidance(),undefined,'already braking');p.velocity.fill(0);assert.equal(session.tutorialFlightGuidance(),undefined);
 });
 
 test('the first flight never blocks on a retired prompt and braking supersedes afterburner advice',()=>{
@@ -70,7 +70,7 @@ test('hint speech plays once per step, leaves ship notices silent and cannot dis
  ui.voice={play(name,text){heard.push([name,text]);return {done:Promise.resolve(true)};}};
  ui.showPilotLine=(name,line)=>{ui.commsMessage={line};ui.speakTransmission(name,true);};
  ui.clearPilotLine=()=>{ui.commsMessage=undefined;};
- const pick=()=>ui.setTutorialHint('Paul','Select the raider as your target.','rescue-paul:select-raider');
+ const pick=()=>ui.setTutorialHint('Rin Vek','Select the raider as your target.','defeat-raider:select-raider');
  pick();await ui.commsMessage.ended;ui.setTutorialHint();pick();
  assert.equal(heard.length,1);
  assert.equal(ui.commsMessage.line,heard[0][1]);
@@ -101,4 +101,74 @@ test('the gifted reactor can be installed directly from local storage without a 
  const {save,session}=tutorialFixture('fit-upgrade'),p=save.player;p.dockedAt='vesper';normalizeEquipmentInventory(p);const gift=createEquipmentRecord('sustained-reactor',{location:{kind:'station',stationId:'vesper'}});p.inventory.items[gift.id]=gift;
  const ui={save,inventoryItemId:gift.id,inventoryTab:'storage'},markup=renderEquipmentInventory(ui);assert.match(markup,/data-inventory-action="install"/);assert.match(markup,/Install · Utility/);
  const mount=equipmentInstallMount(p,BASE_OUTFIT_ITEMS['sustained-reactor']),credits=p.credits;assert.ok(equipmentAction(p,'install',{id:gift.id,mountId:mount.mount.id}).ok);assert.equal(p.credits,credits);assert.equal(p.inventory.items[gift.id].location.kind,'installed');
+});
+
+test('the first targeting lesson waits for a free channel and never repeats after a lock, a shot or a reload',async()=>{
+ const {hydrateSave}=await import('../../src/game/save.js');
+ for(const action of ['hint','lock','fire']){
+  const {session:s,save,quest}=tutorialFixture('defeat-raider');
+  save.player.dockedAt=undefined;
+  const ash=s.ensureTutorialEnemy(),spoken=[];
+  const update=()=>s.updateTutorialGuidance(s.tutorialFlightGuidance());
+  s.ui.setTutorialHint=()=>false;
+  update();
+  assert.ok(!quest.flags.targetLessonDone);
+  s.ui.setTutorialHint=(who,text)=>{if(text)spoken.push([who,text]);};
+  if(action==='lock')s.applyTarget({kind:'ship',id:ash.id});
+  if(action==='fire')s.lastPlayerGunAt=save.world.time;
+  update();update();
+  assert.deepEqual(spoken,action==='hint'?[['Rin Vek','Select the raider as your target.']]:[]);
+  s.applyTarget({kind:'ship',id:ash.id});update();s.clearTarget();
+  save.world.time+=70;update();
+  assert.equal(s.tutorialFlightGuidance(),undefined);
+  const resumed=tutorialFixture('defeat-raider',hydrateSave(JSON.parse(JSON.stringify(save))));
+  resumed.session.ensureTutorialEnemy();
+  assert.equal(resumed.session.tutorialFlightGuidance(),undefined);
+ }
+});
+
+test('a nearby wingmate can acknowledge a player kill once, without talking over a call or praising another pilot',()=>{
+ for(const [step,person,words] of [['rescue-paul','paul','Nice flying!'],['black-box-fight','rin','Nice shot!']]){
+  const {session:s,save,lines,quest}=tutorialFixture(step);
+  save.player.dockedAt=undefined;
+  const first=s.ensureTutorialEnemy();
+  const wing=s.ships.find(h=>h.tutorialCompanion && h.storyPersonId===person);
+  assert.ok(wing);
+  const count=()=>lines.filter(l=>l[1]===words).length;
+  wing.position.splice(0,3,...first.position);
+  s.acknowledgeTutorialKill(first,wing.id);
+  wing.poweredDown=true;s.acknowledgeTutorialKill(first,'player');wing.poweredDown=false;
+  s.ui.commsMessage={story:true};s.acknowledgeTutorialKill(first,'player');s.ui.commsMessage=undefined;
+  assert.equal(count(),0);
+  s.damageShip(first,100000,'player',first.position);
+  assert.equal(count(),1);
+  assert.equal(quest.flags['praised-'+first.tutorialEncounter],true);
+  save.world.time+=180;
+  const next=s.ships.find(h=>h.tutorialEncounter===first.tutorialEncounter&&h.hull>0);
+  wing.position.splice(0,3,...next.position);
+  s.damageShip(next,100000,'player',next.position);
+  assert.equal(count(),1);
+  assert.notEqual(s.tutorialFlightGuidance()?.key,step+':select-raider');
+ }
+});
+
+test('Mara’s handoff keeps every seat occupied by the same guest until the next bar visit',async()=>{
+ const {barRoster}=await import('../../src/game/barCustomers.js');
+ const {session:s,save,quest}=tutorialFixture('decode-black-box');
+ save.player.dockedAt='helix';quest.flags.rinDeparted=true;
+ const ui=Object.create(GameUI.prototype);
+ Object.assign(ui,{save,dockLocation:'helix',dockTerminal:'bar'});
+ const ids=()=>ui.barPeople().map(p=>p.id);
+ const seats=()=>barRoster('helix',ids(),save.world.seed+':'+save.world.time);
+ const before=ids(),cast=seats();
+ assert.ok(before.includes('mara-vek') && !before.includes('crew'));
+ s.handleTutorialEvent('talked',{personId:'mara-vek',locationId:'helix'});
+ assert.equal(quest.stepId,'complete');
+ assert.deepEqual(ids(),before);
+ assert.deepEqual(seats(),cast);
+ // An independent visit observes the unlocked cast. The campaign browser
+ // check also exercises leaving and re-entering through renderDock.
+ const next=Object.assign(Object.create(GameUI.prototype),{save,dockLocation:'helix',dockTerminal:'bar'});
+ const after=next.barPeople().map(p=>p.id);
+ assert.ok(after.includes('crew') && after.some(id=>id.startsWith('regular-')));
 });

@@ -129,7 +129,7 @@ export const LOCAL_CONTRACT_CATALOG = Object.freeze([
         danger: 1.1,
         title: "The yard’s copy",
         cargo: "Tug’s logbook",
-        briefing: "On Friday the crew of the Nell paid Halden Shipworks on Vesper their last instalment. On Monday Halden put the tug up for auction. Take my copy of the logbook to Rookhaven. Every payment’s in there.",
+        briefing: "On Friday the crew of the Nell paid the last instalment on their tug. On Monday Halden Shipworks put her up for auction. Take this logbook to the patrol office at Rookhaven. Every payment’s in there.",
         receipt: "Merrit buys them an hour by demanding a demonstration of the engines. Nobody can find the keys.",
     }),
     stage({
@@ -151,7 +151,7 @@ export const LOCAL_CONTRACT_CATALOG = Object.freeze([
         guildRep: 12,
         danger: 1.8,
         title: "The missing beacon",
-        briefing: "Halden calls those payments rent. The signed purchase agreement is on the Nell’s claim beacon. Vigil-Actual tore it off the hull and fired on my patrol. Take that ship out in the Mourning Line.",
+        briefing: "Halden says those payments were rent. The Nell’s beacon holds the signed purchase agreement. Vigil-Actual ripped it off the tug and fired on my patrol. Find Vigil-Actual in the Mourning Line and take the ship out.",
     }),
     stage({
         id: 'mourning-ledger-3',
@@ -197,7 +197,7 @@ export const LOCAL_CONTRACT_CATALOG = Object.freeze([
         guildRep: 9,
         danger: 0.85,
         title: "Three training rigs",
-        briefing: "Three lathes for the training shop at Argent. At the moment the kids are practising on the feed pumps we need for tomorrow’s shift. I’d like to keep both the kids and the pumps.",
+        briefing: "Deliver these three training lathes to the apprentices at Argent Shipworks. They’re practising on the feed pumps we need for tomorrow’s shift. I’d like to keep both the kids and the pumps.",
         receipt: "A girl in new overalls signs the freight slip. According to the stamp beside her name, she qualified six years ago.",
     }),
     stage({
@@ -219,7 +219,7 @@ export const LOCAL_CONTRACT_CATALOG = Object.freeze([
         guildRep: 14,
         danger: 1.7,
         title: "Forged licences",
-        briefing: "Ledger Ghost sells work permits under the names of first-year apprentices. Two inspectors went after the courier. One made it back. Intercept Ledger Ghost in the Foundry Lanes and destroy the ship.",
+        briefing: "Ledger Ghost sells fake licences in the names of our apprentices. The courier carries the list of buyers. We sent two inspectors after that ship. One came back. Find Ledger Ghost in the Foundry Lanes and destroy the ship.",
     }),
     stage({
         id: 'foundry-audit-3',
@@ -265,7 +265,7 @@ export const LOCAL_CONTRACT_CATALOG = Object.freeze([
         guildRep: 10,
         danger: 1.15,
         title: "Clinic run to Boreal",
-        briefing: "Take three cases of medicine to Boreal. Our ferry’s overdue. If you hear a woman on the approach telling you to follow her lights, ignore her. That woman’s me, and I’m on Nacre.",
+        briefing: "Deliver these three cases of medicine to Boreal. Our ferry’s overdue. If a woman on the radio tells you to follow her landing lights, ignore her. That woman’s me, and I’m still here on Nacre.",
         receipt: "The ferry limps in behind you with half its lights shot out. The captain wants to know why nobody answered her on the clinic frequency.",
     }),
     stage({
@@ -287,7 +287,7 @@ export const LOCAL_CONTRACT_CATALOG = Object.freeze([
         guildRep: 15,
         danger: 2.05,
         title: "A second voice",
-        briefing: "The Pale Listener plays old landing calls to draw ships into the rocks. We’ve got a fix in the Pale Rings. Take the raider out before the four o’clock ferry leaves.",
+        briefing: "The Pale Listener plays old landing calls to lure ships into the rocks. We’ve tracked the raider to the Pale Rings. Destroy that ship before the next ferry comes through.",
     }),
     stage({
         id: 'quiet-signal-3',
@@ -309,7 +309,7 @@ export const LOCAL_CONTRACT_CATALOG = Object.freeze([
         danger: 1.45,
         title: "A copy for Nacre",
         cargo: "Ferry radio archive",
-        briefing: "We pulled years of radio traffic out of the wreck. Take the recordings to Nacre. Tessa needs to hear what the raider had on file before she clears the route.",
+        briefing: "We recovered the raider’s recordings. The flight school on Nacre wants to teach pilots how to spot a fake landing call. Take the recordings to the school. Tessa wants to listen to them with you before you go.",
     }),
 
     // Redwake — a syndicate handoff that turns into an ugly belt cleanup.
@@ -333,7 +333,7 @@ export const LOCAL_CONTRACT_CATALOG = Object.freeze([
         guildRep: 13,
         danger: 1.9,
         title: "Two boxes past customs",
-        briefing: "Cinder’s been watching the same recording of last year’s final for eight months. These receivers will get them tonight’s match live. Take both to Cinder with your transponder off. The league charges by the seat.",
+        briefing: "Cinder’s had last year’s final on repeat for eight months. These receivers will get them tonight’s match live. Smuggle both receivers into Cinder. Keep your transponder off near patrols. The league charges by the seat.",
         receipt: "Just before kick-off the picture cuts to a man in a pressure suit. “Nice crowd. Let’s see what you’re willing to pay.”",
     }),
     stage({
@@ -355,7 +355,7 @@ export const LOCAL_CONTRACT_CATALOG = Object.freeze([
         guildRep: 18,
         danger: 2.35,
         title: "The man on the screen",
-        briefing: "Ash Crown’s jamming the match from the Redwake Belt. We sent a shuttle to talk terms. He shot it to pieces. Take him out. And if you hear a lad asking for the score, that’s our pilot. We’re still looking for him.",
+        briefing: "Ash Crown is jamming the match from the Redwake Belt. Find his ship there and destroy it. We sent a shuttle to negotiate. He shot it to pieces. If you hear a lad asking for the score, that’s our pilot.",
     }),
     stage({
         id: 'cinder-crown-3',
@@ -377,7 +377,7 @@ export const LOCAL_CONTRACT_CATALOG = Object.freeze([
         guildRep: 16,
         danger: 2.1,
         title: "The visitors’ end",
-        briefing: "We’ve sent the wounded home to Blackglass. Their clinic’s short of burn dressings. Get three cases of medicine past the patrols with your transponder off. We took up a collection at half-time.",
+        briefing: "The clinic on Blackglass has run out of burn dressings. We passed the hat at half-time and bought three cases. Get them to the clinic before customs seizes them. Keep your transponder off near patrols.",
     }),
 ]);
 

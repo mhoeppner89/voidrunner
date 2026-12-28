@@ -1,3 +1,4 @@
+import {settlePatrolPromise} from './patrolRecords.js';
 import {independentFlight, logFlight, noteSupply} from './pilotLog.js';
 import {warrantPlan, bountyGrade, bountyTemplate, closeEscorts} from './warrantPlan.js';
 import {shareAward} from './careerCrew.js';
@@ -18,7 +19,7 @@ import { clamp, formatNumber, pick, proceduralCallsign, randomBetween, randomInt
 import { rollPilot, TIER_LABELS, TEMPERAMENT_LABELS } from './pilots.js';
 import { getLanguage, t } from './i18n.js';
 import { RACE_COURSES, raceBriefingLine, raceOffersForLocation, raceCourseUnlocked, normalizeRaceRecord } from './racing.js';
-import {evidenceTerms,signStoryJob,evidenceJobs,sideHint} from './sideStories.js';
+import {evidenceTerms,signStoryJob,evidenceJobs,sideHint,storyFlightPlan} from './sideStories.js';
 import { BAR_MESSAGES, LOCAL_CONTRACT_CHAIN_IDS, findNextLocalContractStage, localContractToMissionOffer } from './localContracts.js';
 import { isTutorialActive, tutorialContentUnlocked, tutorialGateOpen } from './tutorialCampaign.js';
 import { recordSortieCredit, recordSortieMission } from './careerMetrics.js';
@@ -380,7 +381,7 @@ export function smuggleOffer(save, {id, locationId, destination, commodity, quan
         guild: 'syndicate',
         guildRep: 8 + Math.floor(distance / 160) + Math.floor(quantity / 2),
         faction: 'pirates',
-        briefing: t('{quantity} units of {commodity} that the manifest cannot show. Collect the sealed crate, run dark, and deliver to {station}. A patrol that resolves you seizes the crate and fines you — stay off the cordon.', { quantity, commodity: t(COMMODITIES[commodity].name), station: LOCATIONS[destination].name }),
+        briefing: missionBriefing({kind:'smuggle',quantity,commodity,destination}),
     };
 }
 
@@ -449,9 +450,9 @@ export function warrantFormation({pilot, hullId}) {
 
 function laneBrief(job) {
     const params = {name:job.targetName, from:LOCATIONS[job.laneFrom].name, to:LOCATIONS[job.targetZone ?? job.destination].name};
-    return job.kind === 'patrol' ? t('Fly from {from} towards {to} under hyperdrive. Report halfway there.', params)
+    return job.kind === 'patrol' ? t('Start at {from} and engage hyperdrive for {to}. Your ship files the patrol report automatically at the halfway point.', params)
         : job.factionPatrol ? t('Take the hyperdrive lane from {from} to {to}. Stop {name} and the other raiders.', params)
-        : t('{name} was last seen halfway between {from} and {to}. Take that route under hyperdrive.', params);
+        : t('Use hyperdrive to fly from {from} to {to}. Intercept {name} halfway along the route and take down the wanted ship.', params);
 }
 
 function formationBrief(job) {
@@ -459,7 +460,7 @@ function formationBrief(job) {
     const params = {name:job.targetName, site:LOCATIONS[job.targetZone].name};
     return job.nest ? t('Drive off the raiders at {site}, including their leader, {name}.', params)
         : job.factionPatrol ? t('Sweep {site}. Stop {name} and any other raiders.', params)
-        : t('{name} was last seen near {site}.', params);
+        : t('Track down {name} near {site}. Check the call sign and take down the wanted ship.', params);
 }
 
 export function guildWork(guild) {
@@ -507,15 +508,26 @@ export const missionTitle = (mission) => {
         return t('Express transport to {station}', { station: LOCATIONS[mission.destination]?.shortName ?? mission.destination ?? mission.title });
     return t(mission.title ?? 'Local contract');
 };
+export function filterShipmentBriefing(clean) {
+    return clean ? 'Six crates of new breathing filters from Kit Sayer. Deliver them to the harbour on Azure Reach.'
+        : 'Smuggle Kit Sayer’s six crates of breathing filters to the harbour on Azure Reach. Keep clear of patrols along the way.';
+}
+
 export const missionBriefing = (mission) => {
     if (!mission)
         return '';
-    if(Object.hasOwn(evidenceJobs,mission.id))return t(mission.briefing)+' '+t('Cut your fire when the case comes free. Pick it up before you leave.');
+    if(mission.authored && mission.storyPath) {
+        const plan = storyFlightPlan(mission);
+        if (plan) return plan;
+    }
+    if(Object.hasOwn(evidenceJobs,mission.id))return t(mission.briefing)+' '+t('If the marked case breaks free, stop firing. Fly close to pick it up before you dock or jump away.');
     if (mission.authored && sideHint(mission))return t(mission.briefing)+' '+sideHint(mission);
     if (mission.plan) return formationBrief(mission);
     if (mission.laneFrom) return laneBrief(mission);
     if (mission.nest) return t('The Red Talons are staging raids near {gate}. Drive off the whole band, including their leader, {name}.',
         {gate: LOCATIONS[mission.targetZone].name, name: mission.targetName});
+    // Medicine is the customs category. Show the real cargo even in older saves.
+    if (mission.id === 'kit-filters') return t(filterShipmentBriefing(mission.kind === 'transport'));
     if (mission.briefingKey)
         return t(mission.briefingKey, mission.briefingParams);
     if (mission.authored)
@@ -539,27 +551,27 @@ export const missionBriefing = (mission) => {
                 note: mission.pilot.tier === 'ace' ? t(' — expect relentless pursuit.') : '',
             })
             : '';
-        return t('{name} has been positively identified near {station}. Locate the ship, confirm identity, and destroy it. Expect armed resistance.{profile}', {
+        return t('Find {name} near {station}. Check the call sign before opening fire and take down the wanted ship.{profile}', {
             name: mission.targetName,
             station: LOCATIONS[mission.targetZone]?.name ?? mission.targetZone,
             profile: pilotProfile,
         });
     }
     if (mission.kind === 'smuggle')
-        return t('{quantity} units of {commodity} that the manifest cannot show. Collect the sealed crate, run dark, and deliver to {station}. A patrol that resolves you seizes the crate and fines you — stay off the cordon.', { quantity: mission.quantity, commodity: t(COMMODITIES[mission.commodity]?.name ?? mission.commodity), station: LOCATIONS[mission.destination]?.name ?? mission.destination });
+        return t('Smuggle {quantity} t of {commodity} to {station}. We’ll load the cargo when you accept. Switch off your transponder and keep clear of patrols. They can still spot you up close. If stopped, select HAIL before the scan finishes.', { quantity: mission.quantity, commodity: t(COMMODITIES[mission.commodity]?.name ?? mission.commodity), station: LOCATIONS[mission.destination]?.name ?? mission.destination });
     if (mission.kind === 'mining' && mission.sample)
         return t('Cut {quantity} units of ore from {claim} for the assay office at {station}. Keep the rest.', {
             quantity: mission.quantity, claim: t(mission.claimName), station: LOCATIONS[mission.origin].name,
         });
     if (mission.kind === 'mining')
-        return t('{station} holds the papers on the {claim} in the Shattered Crown. Cut the whole seam — {quantity} units — and deliver it back. No deadline: the claim is yours until it runs dry. Bought ore won\'t clear the manifest.', { station: LOCATIONS[mission.origin]?.name ?? mission.origin, claim: t(mission.claimName), quantity: mission.quantity });
+        return t('Mine {quantity} t of ore from {claim} in the Shattered Crown. Bring it back to {station}. Only ore you mine there counts. There’s no time limit.', { station: LOCATIONS[mission.origin]?.name ?? mission.origin, claim: t(mission.claimName), quantity: mission.quantity });
     if(mission.targetNodeId===PICKET_LOCKER)return t(mission.briefing);
     if (mission.kind === 'salvage')
-        return t('Recover {quantity} units of {commodity} from {wreck} in the Mourning Line and bring them back to {station}. Only components cut from that deposit count; market cargo cannot clear the claim.', { quantity: mission.quantity, commodity: t(COMMODITIES[mission.commodity]?.name ?? mission.commodity), wreck: mission.targetName, station: LOCATIONS[mission.origin]?.name ?? mission.origin });
+        return t('Recover {quantity} t of {commodity} from {wreck} in the Mourning Line. Collect what you cut loose and return it to {station}. Only salvage from this wreck counts.', { quantity: mission.quantity, commodity: t(COMMODITIES[mission.commodity]?.name ?? mission.commodity), wreck: mission.targetName, station: LOCATIONS[mission.origin]?.name ?? mission.origin });
     if (mission.kind === 'delivery')
-        return t('{quantity} units of {commodity} are sealed and waiting. Deliver them intact to {station}. Cargo mass is reserved on acceptance.', { quantity: mission.quantity, commodity: t(COMMODITIES[mission.commodity]?.name ?? mission.commodity), station: LOCATIONS[mission.destination]?.name ?? mission.destination });
+        return t('Deliver {quantity} t of {commodity} to {station}. The sealed cargo is loaded when you take the job and handed over when you dock.', { quantity: mission.quantity, commodity: t(COMMODITIES[mission.commodity]?.name ?? mission.commodity), station: LOCATIONS[mission.destination]?.name ?? mission.destination });
     if (mission.kind === 'transport' && mission.cargoLabel)
-        return t('Carry a {cargo} to {station}. The case occupies {mass} cargo mass and the client values punctuality above discretion.', { cargo: t(mission.cargoLabel), station: LOCATIONS[mission.destination]?.name ?? mission.destination, mass: Number(mission.quantity).toFixed(1) });
+        return t('Take the express shipment of {cargo} ({mass} t) to {station}. Dock there before the deadline.', { cargo: t(mission.cargoLabel), station: LOCATIONS[mission.destination]?.name ?? mission.destination, mass: Number(mission.quantity).toFixed(1) });
     return t(mission.briefing ?? 'Review the route and contract terms before accepting.');
 };
 // Wreck deposits can hold a fractional final unit, but the cutter awards one
@@ -1027,7 +1039,7 @@ export const generateMissionOffers = (locationId, save, count = 7, cycle = board
                     guild: 'mining',
                     guildRep: 6 + Math.floor(quantity / 3) + (save.player.guildRank.mining >= 1 ? 1 : 0),
                     faction: 'independents',
-                    briefing: t('{station} holds the papers on the {claim} in the Shattered Crown. Cut the whole seam — {quantity} units — and deliver it back. No deadline: the claim is yours until it runs dry. Bought ore won\'t clear the manifest.', { station: LOCATIONS[locationId].name, claim: t(claimName), quantity }),
+                    briefing: t('Mine {quantity} t of ore from {claim} in the Shattered Crown. Bring it back to {station}. Only ore you mine there counts. There’s no time limit.', { station: LOCATIONS[locationId].name, claim: t(claimName), quantity }),
                 };
                 if (charter) {
                     full.fieldCharter = true;
@@ -1097,8 +1109,8 @@ export const generateMissionOffers = (locationId, save, count = 7, cycle = board
             guildRep: 5 + Math.floor(distance / 170) + (kind === 'transport' ? 3 : 0),
             faction: LOCATIONS[destination].faction,
             briefing: kind === 'delivery'
-                ? t('{quantity} units of {commodity} are sealed and waiting. Deliver them intact to {station}. Cargo mass is reserved on acceptance.', { quantity, commodity: t(COMMODITIES[commodity].name), station: LOCATIONS[destination].name })
-                : t('Carry a {cargo} to {station}. The case occupies {mass} cargo mass and the client values punctuality above discretion.', { cargo: t(cargoLabel), station: LOCATIONS[destination].name, mass: quantity.toFixed(1) }),
+                ? t('Deliver {quantity} t of {commodity} to {station}. The sealed cargo is loaded when you take the job and handed over when you dock.', { quantity, commodity: t(COMMODITIES[commodity].name), station: LOCATIONS[destination].name })
+                : t('Take the express shipment of {cargo} ({mass} t) to {station}. Dock there before the deadline.', { cargo: t(cargoLabel), station: LOCATIONS[destination].name, mass: quantity.toFixed(1) }),
             ...(complication ? { complication } : {}),
         });
     }
@@ -1347,6 +1359,7 @@ const awardMission = (save, mission) => {
     }
     save.player.stats.contracts += 1;
     save.world.completedMissionIds.push(mission.id);
+    settlePatrolPromise(save, mission, 'delivered');
     save.activeMissions = save.activeMissions.filter((entry) => entry.id !== mission.id);
     const rank = updateGuildRank(save.player, mission.guild);
     const independent = !mission.tutorial && independentFlight(save);
@@ -1522,6 +1535,7 @@ export const failMission = (save, mission, options = {}) => {
     const repDelta = -Math.max(2, Math.floor(mission.guildRep / 2));
     const factionDelta = -3;
     mission.status = 'failed';
+    settlePatrolPromise(save, mission, options.reason);
     if (!save.world.failedMissionIds.includes(mission.id))
         save.world.failedMissionIds.push(mission.id);
     save.activeMissions = save.activeMissions.filter((entry) => entry.id !== mission.id);

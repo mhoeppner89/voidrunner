@@ -40,18 +40,45 @@ export function normalizeExploration(world){
   convoyReward:Math.max(0,Math.min(4000,Number(raw.convoyReward)||0))};
  return world.exploration;
 }
+// The logs can be recovered in any order. Keep the recorded account intact
+// and append a separate instruction based on what the pilot has found.
+function recoveryHint(state) {
+ const remaining = FREIGHTER_LOGS.filter(p=>!state?.recovered?.includes(p.id)).length;
+ if (remaining === 1) return ['Flieg in der Shattered Crown dicht an den letzten Frachtbehälter heran, um sein Log zu bergen.',
+  'Fly close to the last cargo container in the Shattered Crown to recover its log.'];
+ if (remaining) return [`Suche in den Tunneln der Shattered Crown nach den übrigen Frachtbehältern. Noch ${remaining} Logs fehlen.`,
+  `Search the tunnels in the Shattered Crown for the remaining cargo containers. You still need ${remaining} logs.`];
+ return ['Die Position der Kestrel Nine ist bekannt. Öffne im Flug das Logbuch und wähle unter „Entdeckungen“ die Kestrel Nine als Ziel.',
+  'You’ve located the Kestrel Nine. In flight, open the journal and target the wreck under Discoveries.'];
+}
 function explorationScript(id,save){
  const log=FREIGHTER_LOGS.find(p=>id==='exploration-log-'+p.id);
- if(log){const triangulated=save?.world.exploration?.finale!=='locked'&&FREIGHTER_LOGS.every(p=>save?.world.exploration?.recovered.includes(p.id));return {start:'log',nodes:{log:{text:triangulated?log.text.map((line,i)=>line+'\n\n'+['Peilung abgeschlossen.','Triangulation complete.'][i]):log.text,next:'@end'}}};}
+ if(log){
+  const hint = recoveryHint(save?.world.exploration);
+  return {start:'log',nodes:{log:{text:log.text.map((line,i)=>line+'\n\n'+hint[i]),next:'@end'}}};
+ }
  if(id==='exploration-salvagers')return {start:'offer',nodes:{offer:{
   text:['Hier Sera, Driftglass. Wir haben schon mit der Bergung begonnen. Du suchst offenbar dieselbe Fracht. Mein Angebot: Du nimmst den Reaktor und zwei Barren Gold, wir den Rest. Oder willst du wirklich alles?',
         'Sera, Driftglass. We have already started salvaging here. You seem to be after the same cargo. My offer: you take the reactor and two gold bars, we take the rest. Or do you really want all of it?'],
-  choices:[{label:['Abgemacht, wir teilen.','Done. We split it.'],explorationChoice:'share'},{label:['Ich nehme alles.','I am taking all of it.'],explorationChoice:'fight'}]}}};
+  choices:[{label:['Abgemacht. Ich nehme den Reaktor und zwei Goldbarren.','Deal. I’ll take the reactor and two gold bars.'],explorationChoice:'share'},{label:['Ich nehme alles. Wenn ihr bleibt, schieße ich.','I’m taking it all. Stay and I’ll open fire.'],explorationChoice:'fight'}]}}};
 }
 export function explorationJournal(save){
  const state=save.world.exploration;if(!state)return [];
- const rows=FREIGHTER_LOGS.filter(log=>state.recovered.includes(log.id)).map(log=>({title:explorationText(log.title),text:explorationText(log.text)}));
- if(state.finale!=='locked')rows.push({title:'Kestrel Nine',text:explorationText(state.recovered.includes('finale')?['Fracht geborgen.','Cargo recovered.']:state.finale==='shared'?['Fracht mit Driftglass geteilt. Dein Anteil liegt am Wrack.','Cargo shared with Driftglass. Your share is at the wreck.']:state.finale==='won'?['Bergungscrew besiegt. Die Fracht liegt am Wrack.','Salvage crew defeated. The cargo is at the wreck.']:['Wrack im freien Raum geortet.','Wreck located in deep space.']),action:state.recovered.includes('finale')?undefined:'navigate'});
+ const logs=FREIGHTER_LOGS.filter(log=>state.recovered.includes(log.id));
+ const rows=logs.map(log=>({title:explorationText(log.title),text:explorationText(log.text)}));
+ if (state.finale==='locked') {
+  if (rows.length) rows.at(-1).text+='\n\n'+explorationText(recoveryHint(state));
+  return rows;
+ }
+ const recovered=state.recovered.includes('finale');
+ const status=recovered ? ['Die Fracht der Kestrel Nine ist geborgen.', 'You recovered the cargo from the Kestrel Nine.']
+  : state.finale==='shared' ? ['Du hast mit Driftglass geteilt. Hol deinen Anteil am Wrack ab.', 'You agreed to split the cargo with Driftglass. Fly to the wreck to pick up your share.']
+  : state.finale==='won' ? ['Die Bergungscrew hat aufgegeben. Hol die Fracht am Wrack ab.', 'The salvage crew is out of the fight. Return to the wreck to collect the cargo.']
+  : state.finale==='fighting' ? ['Driftglass verteidigt das Wrack. Schalte beide Bergungsschiffe aus, um an die Fracht zu kommen.',
+   'Driftglass is defending the wreck. Disable both salvage ships to reach the cargo.']
+  : ['Die Kestrel Nine treibt vor der Shattered Crown in Helios Verge. Visiere das Wrack im Flug an und nähere dich bis auf 450 km.',
+   'The Kestrel Nine is adrift outside the Shattered Crown in Helios Verge. Target the wreck in flight and approach within 450 km.'];
+ rows.push({title:'Kestrel Nine',text:explorationText(status),action:recovered?undefined:'navigate'});
  return rows;
 }
 

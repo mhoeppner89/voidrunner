@@ -52,7 +52,11 @@ test('mining coaching respects the real drone deployment range before asking for
  const {session,save,quest}=tutorialFixture('mine-shardbelt');save.player.dockedAt=undefined;session.activeInstanceId='shardbelt';
  const node=session.asteroids.find(n=>n.remaining>0);quest.flags.oreTargetId=node.id;node.scanned=true;save.player.currentTargetId=node.id;save.player.position=[node.position[0]+200,node.position[1],node.position[2]];
  session.miningDroneActionState=()=>({code:'out-of-range',range:100});assert.match(session.tutorialFlightGuidance().text,/within 100 km/);
- session.miningDroneActionState=()=>({code:'can-deploy',range:100});assert.match(session.tutorialFlightGuidance().text,/same button as launching a missile/);
+ save.player.velocity=[-10,0,0];assert.equal(session.tutorialFlightGuidance(),undefined);
+ for(const code of ['can-recall','recalling','no-stock']){
+  session.miningDroneActionState=()=>({code});assert.equal(session.tutorialFlightGuidance(),undefined);
+ }
+ session.miningDroneActionState=()=>({code:'can-start',range:100});assert.match(session.tutorialFlightGuidance().text,/same button as launching a missile/);
 });
 test('Equipment always reopens in Fitting with the lesson mount ready and no part selected',()=>{
  for(const step of ['meet-family','fit-upgrade','fit-pdc']){

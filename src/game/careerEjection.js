@@ -42,7 +42,7 @@ export function launchPod(session, ship, tutorial = false) {
     }
     if (tutorial) {
         // Keep the lesson recoverable even after the player shoots the hull.
-        pod.tutorialLoot = {name:ship.name, hullId:ship.hullId, variant:ship.variant, role:ship.role,
+        pod.tutorialLoot = {tutorialIndex:ship.tutorialIndex, name:ship.name, hullId:ship.hullId, variant:ship.variant, role:ship.role,
             lootKey:ship.lootKey, guaranteedLootId:ship.guaranteedLootId,
             equipmentRecords:ship.equipmentRecords.filter(r=>r.item.id===ship.guaranteedLootId)};
         ship.equipmentRecords = ship.equipmentRecords.filter(r=>r.item.id!==ship.guaranteedLootId);

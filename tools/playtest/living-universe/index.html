@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en" data-test-build="living-universe">
+<head>
+  <meta charset="utf-8">
+  <base href="../../../">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#030817">
+  <title>Wild Wild Space · Pass G</title>
+  <link rel="icon" href="favicon.svg">
+  <link rel="stylesheet" href="src/style.css">
+  <link rel="stylesheet" href="src/station-ui.css">
+  <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+  <style>
+    #launcher { position:fixed; z-index:32000; inset:0; overflow:auto; touch-action:pan-y;
+      padding:max(16px,env(safe-area-inset-top)) max(22px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(22px,env(safe-area-inset-left));
+      background:linear-gradient(180deg,rgba(2,7,21,.14),#030817 21rem),linear-gradient(90deg,#030817 15%,rgba(2,7,21,.4) 72%,#030817 105%),url("art/sky/pale-rings.webp") no-repeat right -10rem top -8rem / min(1100px,110%) auto;
+      background-color:#030817; color:#e7f2ff; font:500 17px/1.26 var(--ui-text-font); text-align:left; }
+    #launcher main { box-sizing:border-box; width:min(1070px,100%); margin:0 auto 2.5rem; }
+    #launcher header { display:flex; align-items:center; gap:5px; color:#a0bedb; font-size:14px; letter-spacing:2px; }
+    #launcher header b { flex:1; }
+    #launcher a { text-decoration:none; color:inherit; }
+    #launcher header a { padding:9px 13px; font-size:15px; font-weight:700; border:1px solid #537493; background:#0a1325; }
+    #launcher header a[aria-current] { border-color:#5ce8d1; color:#6df6da; }
+    #launcher h1 { font:400 clamp(36px,5vw,60px)/1 var(--pixel-font); margin:30px 0 12px; color:#ffda85; }
+    #launcher p { max-width:50ch; margin:0; color:#d5e4ef; }
+    #launcher h2 { display:flex; gap:14px; align-items:center; font:600 15px/1.25 var(--ui-text-font); color:#69f1d8; margin:26px 0 10px; text-transform:uppercase; letter-spacing:2px; }
+    #launcher h2:after { content:""; height:1px; background:#244462; flex:1; }
+    #launcher nav { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+    #launcher nav a { display:flex; align-items:center; min-height:82px; gap:12px; padding:10px 12px; border:1px solid #2e4462; background:linear-gradient(115deg,#102441ed,#050e20f7); }
+    #launcher nav strong { flex:1; }
+    #launcher nav b { display:block; font:400 20px/1 var(--pixel-font); margin-bottom:5px; color:#fff1ce; }
+    #launcher nav small { font:500 16px/1.15 var(--ui-text-font); color:#bcd3e6; }
+    #launcher nav a:after { content:"›"; color:#67e7d9; font-size:24px; }
+    #launcher nav a:focus-visible,#launcher nav a:hover { outline:2px solid #ffc852; background-color:#1d4161; }
+    #launcher nav a:hover b { color:#ffd16e; }
+    #launcher .error { white-space:pre-wrap; color:#ffba94; margin-top:1rem; }
+    @media(max-width:900px){#launcher nav {grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:540px){#launcher nav {grid-template-columns:1fr} #launcher header b {font-size:12px}}
+    @media(max-height:500px){#launcher h1 { margin:2px 0 8px; } #launcher h2 {margin-top:14px} #launcher nav a {min-height:60px}}
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <section id="launcher"><main><header><b>WILD WILD SPACE · PASS G</b></header><h1>Loading…</h1></main></section>
+  <script type="module" src="tools/playtest/living-universe/review.js"></script>
+</body>
+</html>

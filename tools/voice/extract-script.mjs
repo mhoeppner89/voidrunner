@@ -103,6 +103,10 @@ function stationScript(add,cast) {
     } finally {setLanguage(lang);}
 }
 function chatterScript(add) {
+    for(const [actor,text] of Object.entries(literal(declaration('captainFlight','CAPTAIN_CALLS'))))
+        add('captainFlight','arrival',actor,text,{urgent:true});
+    for(const [key,text] of Object.entries(literal(declaration('crewFlight','WING_STORY_CALLS'))))
+        add('crewFlight','personal.'+key,['wing-a','wing-b'],text,{urgent:true});
     for (const stmt of source('game').body) for (const d of stmt.declarations??[]) {
         const pool=d.id.name;
         if (!pool?.endsWith('_LINES')) continue;
@@ -176,12 +180,14 @@ export function flightGuidance(add) {
         if (node.type!=='CallExpression'||callName(node)!=='say') continue;
         const key=node.arguments[0]?.value, value=node.arguments[1]?.value;
         if (!key||!value) continue;
-        const who=key==='drive'?all:key==='station-dock'||key==='select-raider'?['rin','paul']:
+        const who=key==='drive'?all:key==='station-dock'?['rin','paul']:
             rescue.has(key)?guide('rescue-paul',key):hide.has(key)?'paul':'rin';
         add('tutorialRuntime','tutorialFlightGuidance.'+key,who,value,{urgent:hide.has(key)||['pod','select-raider'].includes(key)});
     }
     for (const [key,v] of Object.entries(literal(declaration('tutorialRuntime','oneTask'))))
-        add('tutorialRuntime','oneTask.'+key,guide(key,key),v,{urgent:['defeat-raider','rescue-paul','black-box-fight'].includes(key)});
+        add('tutorialRuntime','oneTask.'+key,guide(key,key),v);
+    for (const [who,text] of Object.entries(literal(declaration('tutorialRuntime','praise'))))
+        add('tutorialRuntime','praise',who,text,{urgent:true});
     for (const [key,,v] of literal(declaration('tutorialRuntime','hidingConversation')))
         add('tutorialRuntime','hidingConversation.'+key,'paul',v);
     for (const l of TUTORIAL_FLIGHT_LESSONS.filter(l=>l.id!=='ship-monitor')) add('tutorialCampaign','flightLesson.'+l.id,'rin',l.detail);
@@ -219,7 +225,7 @@ function inlineScript(add) {
                 if (typeof text==='string' && /Brigid taking|Convoy under attack/.test(text)) who=['stock-convoy'];
                 const key=method+'.'+call, index=seq.get(key)??0;seq.set(key,index+1);
                 const urgent=range || ['campaignWing','arenaRunSession'].includes(file) && !method?.includes('powerUp') ||
-                    /Mayday|Nice cargo|Watch your line|Hull breach|all right! Drive|under attack|taking heavy fire/i.test(text);
+                    /Mayday|Nice cargo|Watch your line|Hull breach|all right! Drive|under attack|taking heavy fire|Another one!/i.test(text);
                 add(file,key+'.'+index,who.map(s=>aliases[s]??s),text,{urgent});
             }
         }

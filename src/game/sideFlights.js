@@ -2,7 +2,8 @@
 // Store the route on the job. A reload must not restart a timed run or move it.
 import {Vector3,Quaternion} from '../../vendor/three.module.min.js';
 import {t} from './i18n.js';
-import {sideHint,sideLead} from './sideStories.js';
+import {sideHint,sideLead,BEACON_TEST_SPEED} from './sideStories.js';
+import {displaySpeed} from './data.js';
 
 const labels={lap:'Timing gate',range:'Approach beacon',echo:'Clinic relay',rescue:'Shuttle pilot'};
 const discoveries={
@@ -33,10 +34,10 @@ export function leadName(p){
 export function leadReadout(p){
     const trail=p.job.trail;
     switch(p.lead){
-        case 'lap':return trail.index?t('CROSS IN {n} s',{n:Math.ceil(trail.left)}):t('PASS WITHIN 60 km');
-        case 'range':return t('HOLD 10–40 km · SPD ≤ 15');
-        case 'echo':return t('XPDR OFF · WITHIN 90 km');
-        case 'rescue':return t('32 km · {n} s',{n:Math.ceil(trail.left)});
+        case 'lap':return trail.index?t('GATE 2 · {n} s LEFT',{n:Math.ceil(trail.left)}):t('GATE 1 · WITHIN 60 km');
+        case 'range':return t('10–40 km · MAX {speed} km/s',{speed:displaySpeed(BEACON_TEST_SPEED)});
+        case 'echo':return t('TRANSPONDER OFF · 90 km');
+        case 'rescue':return t('REACH POD · 32 km · {n} s',{n:Math.ceil(trail.left)});
     }
 }
 function spawn(s,job,lead){
@@ -147,7 +148,7 @@ export function updateLead(s,dt){
         }
     }else{
         const test=p.lead==='range';
-        const near=test?d>=10&&d<=40&&Math.hypot(...player.velocity)<=15:d<=90&&player.transponder===false;
+        const near=test?d>=10&&d<=40&&Math.hypot(...player.velocity)<=BEACON_TEST_SPEED:d<=90&&player.transponder===false;
         const before=trail.held;
         trail.held=near?before+dt:0;
         if(trail.held>=3)endLead(s,true);

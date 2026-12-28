@@ -5,7 +5,7 @@ import {sightBlocked} from './locations/thunderheadWeather.js';
 import {planCoverBreak} from './combatTactics.js';
 import {SHIPS} from './data.js';
 import {SHIELD_RECHARGE_RATE} from './combatResources.js';
-import {combatTargetEligible} from './combatTargeting.js';
+import {combatTargetEligible,lessonOpponent} from './combatTargeting.js';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
 // A temporary tactical withdrawal, not surrender or a permanent flee. The
@@ -37,7 +37,7 @@ export function planShieldRecovery(session,ship,plan,target,now,distance){
  const inField=hasCover && now>=(ship.nextCoverBreak??0);
  const underFire=inField && ship.shieldDelay>0 && ship.shield<ship.maxShield*.6;
  const finishable=target&&target.shield<1&&target.hull<=(target.maxHull??hull?.hull??0)*.4&&ship.hull>ship.maxHull*.4;
- if(ship.tutorialEnemy && ship.campaignCombat)return r;
+ if(ship.campaignCombat && lessonOpponent(ship))return r;
  if(!r.active&&!plan.impatient&&now>=r.readyAt&&r.attempts<(ace?2:1)&&plan.visible&&target&&!target.combatPlan?.recovery?.active&&!finishable&&!ship.fleeing&&!ship.holdFire&&(critical||underFire)){
   let routed;
   if(inField && now >= (ship.coverCheckAt ?? 0)){

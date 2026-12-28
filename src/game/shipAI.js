@@ -31,6 +31,7 @@ import { deliverCargo } from './economy.js';
 import { pick, randomBetween, seededRandom } from './random.js';
 import { interruptFieldTactic, releaseUnavailablePilot, flyFieldTactic, tryFieldAmbush } from './combatTactics.js';
 import { continueShieldRecovery } from './combatRecovery.js';
+import { continueStandoff } from './standoffTactics.js';
 import { continueTerrainManeuver } from './terrainManeuvers.js';
 
 // How close a ship must be to its waypoint before the task advances (matches
@@ -258,6 +259,7 @@ export function updateShipAI(session, ship, dt) {
 
     if (flyFieldTactic(session, ship, dt)) return;
     if (continueShieldRecovery(session, ship, dt)) return;
+    if (continueStandoff(session, ship, dt)) return;
     if (continueTerrainManeuver(session, ship, dt)) return;
 
     // Search/inspection runs before live target resolution. That prevents the

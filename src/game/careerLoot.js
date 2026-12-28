@@ -45,7 +45,7 @@ export function equipCareerItems(session,ship,{tutorialMiningPirate=false,fitSee
  for(const key of LOADOUT_KEYS)for(let i=0;i<(fit[key]?.length??0);i++)if(fit[key][i]){
   const baseId=equipmentBaseId(fit[key][i]),id=`${ship.lootKey}-${key}-${i}`;
   const tier=Math.min(hullTier,Math.max(regionTier,OUTFIT_ITEMS[fit[key][i]]?.tier??1));
-  // The first pirate carries the exact green tier I weapon that introduces loot.
+  // The pilot who ejects in the mining lesson carries the exact green tier I weapon that introduces loot.
   const guaranteed=tutorialMiningPirate&&key==='launchers'&&!ship.guaranteedLootId;
   const saved=snapshot?.items.find(entry=>entry.key===key && entry.index===i)?.item;
   let item=saved ? createEquipmentRecord(baseId,{...saved,id}) : guaranteed?createEquipmentRecord(baseId,{id,tier:1,rarity:'uncommon',affixes:['quickLock']}):rollEquipmentRecord(baseId,rng,tier,id,{luck,owned});if(!item)continue;

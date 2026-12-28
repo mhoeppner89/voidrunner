@@ -1,4 +1,5 @@
 // Named pilots share the normal traffic, combat, warrant and salvage paths.
+import {tickCaptains} from './captainFlight.js';
 import {LOCATIONS, SHIPS} from './data.js';
 import {SYSTEMS} from './galaxy.js';
 import {trafficTier,liveRegion} from './careerDanger.js';
@@ -265,6 +266,7 @@ export function tickMemory(s) {
         const next=s.pendingMemoryRadio.shift();s.sayPilotLine(next.ship,next.line);
     }
     if(!quietSpace(s)){s.fightSince=undefined;return;}
+    if(world.captains?.length)tickCaptains(s);
     // Keep both responders on the raiders through the gap between groups.
     if (s.waveOwner?.kind === 'raid') {
         const enemy = s.ships.find(ship => ship.encounterId === s.waveOwner.id && atWar(ship));

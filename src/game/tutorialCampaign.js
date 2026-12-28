@@ -5,6 +5,9 @@ export const TUTORIAL_QUEST_ID = 'the-spare-key';
 export const TUTORIAL_STARTING_CREDITS = 3500;
 export const TUTORIAL_REQUIRED_SUPPLIES = 16;
 export const TUTORIAL_CHAPTER_COUNT = 6;
+export const SURVEY_HIDE_SECONDS = 20;
+export const surveyEscapeSeconds = (flags,now) => flags?.fleetLostAt==null ? undefined
+    : Math.max(0,Math.ceil(SURVEY_HIDE_SECONDS-(now-flags.fleetLostAt)));
 export const TUTORIAL_MARA_CALL_MIN_COMBAT_VALUE = 50000;
 export const TUTORIAL_MINING_CONTRACT_ID = 'tutorial-vesper-mining';
 export const TUTORIAL_MINING_QUANTITY = 6;
@@ -30,6 +33,7 @@ const definitions = [
     ['salvage-briefing',4,'The Wrecks Remember','Talk to Rin in Vesper’s bar.','Rin has a survey job for you before she leaves to gather information.','vesper'],
     ['fit-pdc',4,'The Wrecks Remember','Switch your drone bay to PDC drones.','Open {ui.equipment}, select the PDC drone in cargo and install it in {ui.droneBay} 1.','vesper'],
     ['survey-graveyard',4,'The Wrecks Remember','Chart the major wrecks in Mourning Line.','Fly alone to Mourning Line. Fly within 100 km of each survey marker to chart it.','mourning-line'],
+    ['paul-sos',4,'The Wrecks Remember','Answer the distress call at the cruiser.','Use hyperdrive to reach the marked cruiser, then fly within 100 km of the signal.','mourning-line'],
     ['rescue-paul',4,'The Wrecks Remember','Help Paul fight off the Balors.','Paul’s Freya is under attack beside the cruiser. Destroy the pirate ships.','mourning-line'],
     ['talk-paul',4,'The Wrecks Remember','Answer Paul’s transmission.','Paul wants to thank you. Open his comms message.','mourning-line'],
     ['survey-carrier',4,'The Wrecks Remember','Chart the remaining wrecks with Paul.','Switch off your transponder and follow the survey markers to the carrier.','mourning-line'],
@@ -48,7 +52,7 @@ const definitions = [
     ['complete',6,'The Black Box','Explore on your own terms.','Mara is decoding the black box. Rin is following the next lead. Trade, explore and take contracts across the open jump gate.','helix'],
 ];
 export const TUTORIAL_STEPS = Object.freeze(Object.fromEntries(definitions.map(([id,chapter,chapterTitle,objective,detail,destinationId])=>[id,Object.freeze({id,chapter,chapterTitle,objective,detail,destinationId})])));
-const paulSurveySteps = new Set(['rescue-paul','talk-paul','survey-carrier','carrier-wait','hide-patrol','return-helix']);
+const paulSurveySteps = new Set(['paul-sos','rescue-paul','talk-paul','survey-carrier','carrier-wait','hide-patrol','return-helix']);
 export const isPaulSurveyStep = step => paulSurveySteps.has(step);
 // The ship gives instructions about Paul. His own calls and the mission
 // portrait belong to Paul from the distress call through the return flight.
@@ -106,6 +110,8 @@ export const migrateTutorialCampaign = save => {
     q.flags??={};
     // Older campaigns persisted the tutorial's automatic combat selections.
     delete q.flags['focused-mining'];delete q.flags['focused-rescue'];delete q.flags['focused-black-box'];
+    // Older saves between the frigate and the cruiser have not heard Paul yet.
+    if(q.stepId==='survey-graveyard'&&q.flags.surveyIndex===2)q.stepId='paul-sos';
     if(q.flags.campaignVersion===2)return;
     // Completed and deliberately skipped careers keep their open-world status.
     if(q.completedAt!==undefined||q.flags.skipped){q.flags.campaignVersion=2;q.flags.openWorld=true;q.flags.gateOpen=true;return;}
@@ -124,6 +130,11 @@ export const startTutorialCampaign=(save,startedAt=save?.world?.time??0)=>{
     save.player.credits=TUTORIAL_STARTING_CREDITS;save.player.navTargetId='helix';save.world.campaignUnlocked=false;return q;
 };
 export const skipTutorialCampaign=(save,at=save?.world?.time??0)=>{const q=getTutorialQuest(save);if(!isTutorialActive(save))return {changed:false,quest:q};q.flags.skipped=true;q.flags.gateOpen=true;q.flags.openWorld=true;const r=transition(save,q,'complete');completeQuest(save,TUTORIAL_QUEST_ID,at);save.world.campaignUnlocked=true;return {...r,completed:true,skipped:true};};
+// Earlier saves taught recovery on Ash Moth. Honour a pod already in space.
+export function miningPodIndex(flags){
+    if(!flags['defeated-mining-0'] && (flags.firstRaiderEjected || flags.firstRaiderSurrendered))return 0;
+    if(!flags['defeated-mining-1'] && flags.secondRaiderEjected)return 1;
+}
 export const advanceTutorialCampaign=(save,event={})=>{
     migrateTutorialCampaign(save);const q=getTutorialQuest(save);if(!isTutorialActive(save))return {changed:false,quest:q};
     const s=q.stepId,f=q.flags,type=event.type;
@@ -158,7 +169,7 @@ export const advanceTutorialCampaign=(save,event={})=>{
     if(s==='return-mining'&&type==='hyperdrive-intercept')return next('raider-standoff');
     if(s==='raider-standoff'&&type==='standoff-ended')return next('defeat-raider');
     if(['raider-standoff','defeat-raider'].includes(s)&&type==='ship-defeated'&&event.tutorialEncounter==='mining'){
-        if(event.tutorialIndex===0 && event.wreckId)f.tutorialLootWreckId=event.wreckId;
+        if(event.wreckId && (event.tutorialIndex===1 || f.firstRaiderEjected))f.tutorialLootWreckId??=event.wreckId;
         if(!f['defeated-mining-0']||!f['defeated-mining-1'])return s==='raider-standoff'?next('defeat-raider'):{changed:true,quest:q,fromStepId:s,stepId:s};
         f.tutorialEnemyDefeated=true;
         return next('land-mining');
@@ -166,7 +177,11 @@ export const advanceTutorialCampaign=(save,event={})=>{
     if(s==='land-mining'&&dock('vesper'))return next('salvage-briefing');
     if(s==='salvage-briefing'&&talked('rin-vek','vesper'))return next('fit-pdc');
     if(s==='fit-pdc'&&type==='drone-configured'&&event.mode==='pdc'&&event.loaded&&event.locationId==='vesper'){f.rinDeparted=true;return next('survey-graveyard');}
-    if(s==='survey-graveyard'&&type==='waypoint-reached'){f.surveyIndex=integer(f.surveyIndex)+1;if(event.rescue)return next('rescue-paul');}
+    if(s==='survey-graveyard'&&type==='waypoint-reached'){
+        f.surveyIndex=integer(f.surveyIndex)+1;
+        if(f.surveyIndex===2)return next('paul-sos');
+    }
+    if(s==='paul-sos'&&type==='waypoint-reached'){f.surveyIndex=3;return next('rescue-paul');}
     if(s==='rescue-paul'&&type==='encounter-cleared'&&event.encounter==='rescue'){f.paulRescued=true;return next('talk-paul');}
     if(s==='talk-paul'&&type==='conversation-completed'&&event.id==='paul-rescue')return next('survey-carrier');
     if(s==='survey-carrier'&&type==='waypoint-reached'){f.surveyIndex=integer(f.surveyIndex)+1;if(event.last)return next('carrier-wait');}
@@ -194,8 +209,23 @@ export const tutorialCampaignSummary=save=>{
         for(let i=0;i<RESCUE_RAIDERS.length;i++)if(q.flags['defeated-rescue-'+i])defeated++;
         progress=defeated+'/'+RESCUE_RAIDERS.length;
     }
-    const pod=q.stepId==='defeat-raider' && q.flags.firstRaiderEjected && !q.flags['defeated-mining-0'];
-    return {...step,id:q.id,title:'The Family Ship',label:'FAMILY PROLOGUE',active:isTutorialActive(save),guided:isTutorialGuided(save),completed:q.completedAt!==undefined,skipped:Boolean(q.flags.skipped),stepId:q.stepId,chapterCount:TUTORIAL_CHAPTER_COUNT,objective:pod?'Collect Ash Moth’s escape pod.':lesson?.objective??(q.stepId==='mine-shardbelt'?`Mine ${tutorialMiningQuantity(save)} units of ore from the marked deposit.`:step.objective),detail:pod?'Fly into the escape pod or use a tractor beam.':lesson?.detail??step.detail,lessonId:lesson?.id,progress};
+    let objective=lesson?.objective??step.objective,detail=lesson?.detail??step.detail;
+    if(q.stepId==='mine-shardbelt')objective=`Mine ${tutorialMiningQuantity(save)} units of ore from the marked deposit.`;
+    if(q.stepId==='defeat-raider' && q.flags['defeated-mining-0']){
+        objective='Defeat the remaining raider.';
+        detail='';
+    }
+    if(q.stepId==='defeat-raider' && miningPodIndex(q.flags)!=null){
+        objective=miningPodIndex(q.flags)===0?'Collect Ash Moth’s escape pod.':'Collect the second pilot’s escape pod.';
+        detail='Fly into the escape pod or use a tractor beam.';
+    }
+    if(q.stepId==='hide-patrol' && q.flags.fleetAlertAt!=null){
+        const lost=q.flags.fleetLostAt;
+        objective=lost==null?'Get clear of the fleet. Use the wrecks for cover.':'The fleet has lost your signal.';
+        detail=lost==null?'Outrun them or switch off your transponder and stay out of sight for 20 seconds.':'Stay dark. Don’t fire, boost or send a radar pulse.';
+        if(lost!=null)progress=surveyEscapeSeconds(q.flags,save.world.time)+' s';
+    }
+    return {...step,id:q.id,title:'The Family Ship',label:'FAMILY PROLOGUE',active:isTutorialActive(save),guided:isTutorialGuided(save),completed:q.completedAt!==undefined,skipped:Boolean(q.flags.skipped),stepId:q.stepId,chapterCount:TUTORIAL_CHAPTER_COUNT,objective,detail,lessonId:lesson?.id,progress};
 };
 export const tutorialDialogue=(save,personId)=>{
     const q=getTutorialQuest(save);if(!q||q.flags?.skipped)return;
@@ -257,10 +287,10 @@ export const tutorialCardContent = save => {
     if (!campaign || campaign.skipped) return;
     let [objective, instruction] = CARD_COPY[campaign.stepId] ?? [campaign.objective, ''];
     const quest = getTutorialQuest(save);
+    if (campaign.stepId === 'paul-sos') instruction = campaign.detail;
     if (campaign.stepId === 'mine-shardbelt') objective = `Mine ${tutorialMiningQuantity(save)} units of ore at the marked deposit.`;
     if (campaign.stepId === 'mining-contract' && quest.flags.miningExplained) objective = 'Accept the marked mining contract on the mission board.';
-    if (campaign.stepId === 'defeat-raider' && quest.flags['defeated-mining-0']) objective = 'Defeat the remaining raider.';
-    if (campaign.stepId === 'defeat-raider' && quest.flags.firstRaiderEjected && !quest.flags['defeated-mining-0']) {
+    if (campaign.stepId === 'defeat-raider' && (quest.flags['defeated-mining-0'] || miningPodIndex(quest.flags)!=null)) {
         objective = campaign.objective;
         instruction = campaign.detail;
     }
@@ -268,8 +298,8 @@ export const tutorialCardContent = save => {
         [objective, instruction] = ['Switch your transponder OFF.', 'Open the left ship monitor.'];
     }
     if (campaign.stepId === 'hide-patrol' && quest.flags.fleetAlertAt!=null) {
-        objective = 'Get clear of the fleet. Use the wrecks for cover.';
-        instruction = '';
+        objective = campaign.objective;
+        instruction = campaign.detail;
     } else if (campaign.stepId === 'hide-patrol' && save.player.transponder === false) {
         objective = 'Hide inside the marked carrier hangar.';
         instruction = 'Hold still for 20 seconds. No weapons, boost or radar pulse.';

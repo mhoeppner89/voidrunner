@@ -208,8 +208,9 @@ export function controls(touch,makeGlove){
     }
     mountStick();
     return {root,stick,lever,mountStick,update(dt,pose,throttle,burn,systems){
-        const shot=systems?.shot??0;
-        const vibration=systems&&!systems.quiet?shot*.009+(burn?.003:0):0;
+        // Boost advances the throttle and tightens the grip. Continuous
+        // vibration makes the gloves shimmer against the fixed pixel grid.
+        const recoil=systems?.quiet?0:(systems?.shot??0)*.009;
         phase=(phase+dt*62)%(Math.PI*2);
         const leverAngle=.19-.48*throttle-(burn?.1:0);
         if(trigger.visible){
@@ -222,9 +223,9 @@ export function controls(touch,makeGlove){
             trigger.quaternion.copy(rest).multiply(hinge.setFromAxisAngle(triggerAxis,-.22*squeeze));
         }
         const t=1-Math.exp(-dt*13);
-        stick.rotation.z=MathUtils.lerp(stick.rotation.z,-pose.x*.34+vibration*Math.sin(phase),t);
-        stick.rotation.x=MathUtils.lerp(stick.rotation.x,-pose.y*.27+vibration*(1+Math.cos(phase)),t);
-        lever.rotation.x=MathUtils.lerp(lever.rotation.x,leverAngle+vibration*Math.cos(phase),t);
+        stick.rotation.z=MathUtils.lerp(stick.rotation.z,-pose.x*.34+recoil*Math.sin(phase),t);
+        stick.rotation.x=MathUtils.lerp(stick.rotation.x,-pose.y*.27+recoil*(1+Math.cos(phase)),t);
+        lever.rotation.x=MathUtils.lerp(lever.rotation.x,leverAngle+recoil*Math.cos(phase),t);
         reach();
     }};
 }

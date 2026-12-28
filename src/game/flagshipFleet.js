@@ -8,6 +8,7 @@ import {graveyardWreckInteriorAt} from './worldData.js';
 import {snapshot,restoreShip} from './careerWaves.js';
 import {validSurvivor} from './warrantPlan.js';
 import {checkpointShip,restoreEncounterMembers} from './frigateEncounters.js';
+import {SURVEY_HIDE_SECONDS} from './tutorialCampaign.js';
 import {t} from './i18n.js';
 
 export const FLAGSHIP_GROUP={
@@ -108,6 +109,19 @@ function engageFleet(s,fleet){
         guards.push(ship);
     }
     if(guards.length)s.stageHunterGroup(guards[0],guards.slice(1),{opening:false,restoring:!!s.save.world.surveyScreen});
+    for(const ship of guards){
+        // The ships saw the alarm from the flyby. They did not jump in with
+        // a live feed of the pilot's position through the carrier walls.
+        ship.entryIntelUntil=undefined;
+        const contact=s.save.world.surveyScreen?.[ship.tutorialIndex]?.contact;
+        if(contact?.last?.length!==3 || !contact.last.every(Number.isFinite) || !Number.isFinite(contact.awareness))continue;
+        ship.playerAwareness=contact.awareness;
+        ship.playerTrackOccluded=contact.occluded;
+        ship.lastResolvedPlayer=[...contact.last];
+        ship.playerIntelPosition=[...contact.last];
+        if(ship.task?.kind==='hunt')ship.task.anchor=ship.playerIntelPosition;
+        if(!s.shipTracksPlayer(ship))s.beginSearch(ship,contact.last,'hostile');
+    }
 }
 
 export function surveyFleetDefeated(flags){
@@ -121,8 +135,9 @@ export function checkpointSurveyFleet(s){
     if(!fleet?.guards.length)return;
     const states=s.save.world.surveyScreen=[];
     for(const ship of fleet.guards){
-        if(ship.hull>0)states[ship.tutorialIndex]=ship.capitalClass?checkpointShip(ship):snapshot(ship);
-        else fleet.flags['defeated-screen-'+ship.tutorialIndex]=true;
+        if(ship.hull<=0){fleet.flags['defeated-screen-'+ship.tutorialIndex]=true;continue;}
+        const state=states[ship.tutorialIndex]=ship.capitalClass?checkpointShip(ship):snapshot(ship);
+        if(ship.lastResolvedPlayer)state.contact={last:[...ship.lastResolvedPlayer],awareness:ship.playerAwareness,occluded:ship.playerTrackOccluded};
     }
 }
 
@@ -139,13 +154,39 @@ export function clearSurveyFleet(s,coast=false){
     delete s.save.world.surveyScreen;
 }
 
+export function finishSurveyPatrol(s,flags,coast){
+    s.ui.setRunInbound?.(null);
+    clearSurveyFleet(s,coast);
+    delete flags.fleetLostAt;
+    s.handleTutorialEvent('patrol-passed');
+}
+
 export function surveyStopped(p){
     return (p.throttle??0)<=.01 && Math.hypot(...p.velocity)<3;
 }
 
+function silent(s){
+    return s.save.player.transponder===false && !s.afterburning && (s.playerEmissionHeat??0)<40 && !s.utilityActive;
+}
+
 function quiet(s){
-    const p=s.save.player;
-    return p.transponder===false && surveyStopped(p) && !s.afterburning && (s.playerEmissionHeat??0)<40 && !s.utilityActive;
+    return silent(s) && surveyStopped(s.save.player);
+}
+
+// Use the same contacts as combat. A hunter searching its last fix (or
+// fighting Paul) doesn't necessarily know where the pilot is now.
+function updatePursuit(s,fleet,now,signal){
+    if(!signal && silent(s) && !s.autopilot && s.save.player.hull>0){
+        let tracked=false;
+        for(const guard of fleet.guards){
+            if(guard.hull>0 && !guard.poweredDown && s.shipTracksPlayer(guard)){tracked=true;break;}
+        }
+        if(!tracked){
+            fleet.flags.fleetLostAt??=now;
+            return;
+        }
+    }
+    fleet.flags.fleetLostAt=undefined;
 }
 
 const bayPosition=[0,0,0];
@@ -164,9 +205,21 @@ export function advanceSurveyFleet(s){
     positionFleet(fleet,now);
     // A single simulation step can give us away, even between sensor scans.
     // Turning to watch the convoy is safe. Once settled, thrust or ID is not.
-    const exposed=!fleet.departing && flags.fleetAlertAt==null && (fleet.fired || s.lastPlayerGunAt===now || s.afterburning ||
-        fleet.pulsed || (flags.hiddenSince!=null && (!surveyStopped(p) || p.transponder!==false)));
+    const signal=fleet.fired || s.lastPlayerGunAt===now || s.afterburning || fleet.pulsed;
+    const exposed=!fleet.departing && flags.fleetAlertAt==null && (signal ||
+        (flags.hiddenSince!=null && (!surveyStopped(p) || p.transponder!==false)));
     fleet.fired=fleet.pulsed=false;
+    // The tugs can be long gone before the last fighter loses contact.
+    // Check every fixed step, independently of the flyby's 4 Hz scan.
+    if(!fleet.departing && flags.fleetAlertAt!=null){
+        updatePursuit(s,fleet,now,signal);
+        // Resolve on the step that earns the escape. Contact on the next
+        // step must not undo it while waiting for the next radio update.
+        if(flags.fleetLostAt!=null && now-flags.fleetLostAt>=SURVEY_HIDE_SECONDS){
+            finishSurveyPatrol(s,flags,true);
+            return;
+        }
+    }
     if(exposed){
         // Cut off Paul's reassurance if the pilot gives away the hiding spot.
         if(flags.hiddenSince!=null && s.ui.commsMessage?.portraitIdentity==='Paul')s.ui.clearPilotLine?.();

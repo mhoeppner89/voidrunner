@@ -279,13 +279,17 @@ button.compact {
   opacity: 0.85;
 }
 
-.lead-marker { position:absolute; left:0; top:0; pointer-events:none; opacity:.42; }
-.lead-marker::before { content:""; position:absolute; width:9px; height:9px; border:1px solid currentColor; transform:translate(-50%,-50%) rotate(45deg); }
+#target-bracket, .lead-marker { --target-rim:drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000); }
+/* WebKit clips filtered artwork around a zero-sized anchor. Keep the
+   diamond and the offset close-range cue inside the same centred box. */
+.lead-marker { position:absolute; left:-12px; top:-12px; width:24px; height:24px; pointer-events:none; opacity:.42; filter:var(--target-rim); }
+.lead-marker::before, .lead-marker::after { position:absolute; left:50%; top:50%; }
+.lead-marker::before { content:""; width:9px; height:9px; border:1px solid currentColor; transform:translate(-50%,-50%) rotate(45deg); }
 .lead-marker.in-range { opacity:.75; }
-.lead-marker.on-solution { opacity:1; filter:drop-shadow(0 0 3px rgba(255,208,92,.6)); }
-.lead-marker.on-solution::after { content:""; position:absolute; left:-1px; top:-1px; width:3px; height:3px; background:currentColor; }
+.lead-marker.on-solution { opacity:1; filter:var(--target-rim) drop-shadow(0 0 3px rgba(255,208,92,.6)); }
+.lead-marker.on-solution::after { content:""; transform:translate(-1px,-1px); width:3px; height:3px; background:currentColor; }
 .lead-marker.close-lead::before { width:5px; height:5px; border-width:1px 1px 0 0; transform:translate(5px,-9px); }
-.lead-marker.close-lead::after { left:7px; top:-7px; width:2px; height:2px; }
+.lead-marker.close-lead::after { transform:translate(7px,-7px); width:2px; height:2px; }
 .reticle[data-hit="shield"] { --hit-tint:var(--void-cyan); }
 .reticle[data-hit="hull"] { --hit-tint:var(--void-gold); }
 .reticle {
@@ -433,7 +437,6 @@ button.compact {
   width: 22%;
   height: 22%;
   border-color: #efc56c;
-  filter: drop-shadow(0 0 3px rgba(239, 197, 108, 0.6));
 }
 
 .target-bracket i:nth-child(1) {
@@ -535,13 +538,8 @@ button.compact {
   text-shadow: 0 0 6px #000, 0 0 3px #000, 0 1px 1px #000;
 }
 
-.target-bracket.is-hostile i,
 .target-edge-pointer.is-hostile i::before {
   border-color: #ff5340;
-}
-
-.target-bracket.is-hostile i {
-  filter: drop-shadow(0 0 4px rgba(255, 83, 64, 0.85));
 }
 
 .target-edge-pointer.is-hostile i::before {
@@ -553,13 +551,8 @@ button.compact {
 }
 
 /* Surrendered targets: orange, no longer a threat (see surrenderShip). */
-.target-bracket.is-surrendered i,
 .target-edge-pointer.is-surrendered i::before {
   border-color: #ffa040;
-}
-
-.target-bracket.is-surrendered i {
-  filter: drop-shadow(0 0 4px rgba(255, 160, 64, 0.85));
 }
 
 .target-edge-pointer.is-surrendered i::before {
@@ -2264,6 +2257,9 @@ html[lang="de"] .comms-bar.story::after {
    comms bar while a cordon pilot is still waiting for the player's reply
    (see patrolReply in game.js). It ticks down, then hides with the window. */
 .patrol-reply-chip {
+  /* The floating comms channel passes gestures to flight everywhere except its controls. */
+  pointer-events: auto;
+  touch-action: manipulation;
   position: absolute;
   top: calc(var(--safe-top) + 2.9rem);
   left: 0;
@@ -3285,7 +3281,13 @@ button.primary {
   border-width: 3px;
 }
 
-#target-bracket i { border-color:var(--target-relation-color,#eec751); }
+/* Outline the combined silhouette once. Separate shadows on the corners
+   and range dash leave black seams where the lower edge joins. */
+#target-bracket {
+  --bracket-ink: var(--target-relation-color, #eec751);
+  filter: var(--target-rim) drop-shadow(0 0 3px color-mix(in srgb, var(--bracket-ink) 65%, transparent));
+}
+#target-bracket i { border-color:var(--bracket-ink); }
 /* Missile lock: chevrons on each side of the box point inward and close in
    as the lock builds (--lock-gap, 28px → 0); seated means locked. The box
    itself never changes. */
@@ -3306,12 +3308,11 @@ button.primary {
   left: 42%;
   right: 42%;
   height: 2px;
-  background: var(--target-relation-color, #eec751);
-  box-shadow: 0 0 0 1px rgba(4, 8, 16, .78);
+  background: var(--bracket-ink);
 }
 #target-bracket.guns-full-range::before { left: 20%; right: 20%; }
 .speaker-bracket { pointer-events:none; }
-#speaker-bracket i { border-color:var(--speaker-yellow); }
+#speaker-bracket i { border-color:var(--speaker-yellow); filter:drop-shadow(0 0 3px rgba(239,197,108,.6)); }
 .speaker-bracket.is-targeted {
   width:calc(clamp(58px,7vw,90px) + 28px);
   height:calc(clamp(58px,7vw,90px) + 28px);
@@ -7920,7 +7921,7 @@ dealer's tabs, or its two-column showroom) used to stretch the whole dock to
   border: 1px solid var(--void-gold); background: var(--void-navy);
 }
 .adventure-panel[data-signal-only="true"] .adventure-choices { margin-top: 12px; }
-.adventure-panel[data-signal-only="true"] .adventure-speech { white-space: pre-line; }
+.adventure-panel .adventure-speech { white-space: pre-line; }
 .adventure-panel[data-signal-only="true"] .adventure-history { display: none; }
 @media (max-height: 520px) {
   .adventure-panel[data-signal-only="true"] .adventure-stage { padding: 12px; max-height: calc(100% - 60px); }
@@ -8660,9 +8661,8 @@ dealer's tabs, or its two-column showroom) used to stretch the whole dock to
 #target-edge-pointer { z-index:6; }
 /* A locked target behind a strut or console keeps its bracket and lead
    diamond: both draw over the frame, with a dark rim to read on the paint. */
-.target-bracket.behind-frame, .lead-marker.behind-frame { z-index:6; filter:drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000); }
-.lead-marker.behind-frame { opacity:.75; }
-.lead-marker.behind-frame.on-solution { opacity:1; filter:drop-shadow(0 0 1px #000) drop-shadow(0 0 3px rgba(255,208,92,.6)); }
+.target-bracket.behind-frame, .lead-marker.behind-frame { z-index:6; }
+.lead-marker.behind-frame:not(.on-solution) { opacity:.75; }
 
 /* Incoming comms grow inside each cockpit's free area, clear of monitors,
    touch controls and the aiming lane. Idle uses a compact hull-specific anchor. */

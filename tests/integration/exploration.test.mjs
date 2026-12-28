@@ -50,3 +50,27 @@ test('exploration restores drive wear and applies the crippled penalty once per 
  assert.equal(ship.combatFit.stats.maxSpeed,speed*.5);assert.equal(ship.combatFit.stats.afterburnSpeed,ship.combatFit.stats.maxSpeed);
  ship=reload();assert.equal(ship.combatFit.stats.maxSpeed,speed*.5);
 });
+
+test('Kestrel Nine tells the pilot how to find the next log and what to do at the wreck',async()=>{
+ const {getLanguage,setLanguage}=await import('../../src/game/i18n.js');
+ const language=getLanguage();
+ try {
+  for(const lang of ['de','en']){
+   const s=make(); setLanguage(lang);
+   recover(s,FREIGHTER_LOGS[2]);
+   assert.match(explorationJournal(s.save).at(-1).text,/Shattered Crown.*2/);
+   recover(s,FREIGHTER_LOGS[0]);
+   assert.match(explorationJournal(s.save).at(-1).text,/letzten Frachtbehälter|last cargo container/);
+   recover(s,FREIGHTER_LOGS[1]);
+   assert.match(explorationDialogue('exploration-log-silence',s.save).nodes.log.text,/Entdeckungen|Discoveries/);
+   const visit=explorationJournal(s.save).at(-1);
+   assert.equal(visit.action,'navigate');
+   assert.match(visit.text,/Helios Verge.*450 km/);
+   const choice=explorationDialogue('exploration-salvagers',s.save).nodes.offer.choices;
+   assert.match(choice.find(c=>c.explorationChoice==='share').label,/Goldbarren|gold bars/);
+   assert.match(choice.find(c=>c.explorationChoice==='fight').label,/schieße|open fire/);
+   s.save.world.exploration.finale='fighting';
+   assert.match(explorationJournal(s.save).at(-1).text,/beide Bergungsschiffe|both salvage ships/);
+  }
+ } finally {setLanguage(language);}
+});

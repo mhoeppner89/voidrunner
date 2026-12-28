@@ -1,3 +1,5 @@
+import {normalizeCaptains} from './captains.js';
+import {normalizePatrolNegotiation} from './patrolRecords.js';
 import {restorePilotLog} from './pilotLog.js';
 import { reportSave } from './saveStatus.js';
 import { RECHARTED_GATES } from './sectorLocations.js';
@@ -271,7 +273,7 @@ export const createNewSave = (seed = (Date.now() ^ Math.floor(Math.random() * 0x
             // powered down in place) or 'fled' (they ran after surrendering): a
             // later spawn of the same name recognizes the player — captured
             // pilots defer, escaped ones come back wary (see spawnShip).
-            deeds: [], rival: null, memoryArrival: null, backupReadyAt: 0,
+            deeds: [], captains: [], captainAnswered:false, rival: null, memoryArrival: null, backupReadyAt: 0,
             surrenderedTo: {},
             scannedNodes: [],
             danger: 0.8,
@@ -1126,6 +1128,13 @@ export const hydrateSave = (candidate, {arenaRun = false} = {}) => {
             if(legacy || validFleet(raid.force,raid.id,true))save.world.portRaids.active=raid;
         }
     } else delete save.world.portRaids;
+    if (candidate.world?.patrolNegotiation) {
+        const ledger=save.world.patrolNegotiation=normalizePatrolNegotiation(candidate.world.patrolNegotiation,save.world.time);
+        if(save.player.dockedAt || ledger.active?.systemId!==save.player.systemId)ledger.active=null;
+        if(save.player.dockedAt || ledger.response?.[0]?.systemId!==save.player.systemId) delete ledger.response;
+    }
+    save.world.captains=normalizeCaptains(candidate.world?.captains,save.world.time,save.player);
+    save.world.captainAnswered=!save.player.dockedAt && (candidate.world?.captainAnswered===true || save.world.captains.some(c=>c.state==='flying'));
     save.wing=normalizeWing(save,candidate.wing);
     const restoreJob = mission => {
         if (!mission) return false;
@@ -1136,6 +1145,12 @@ export const hydrateSave = (candidate, {arenaRun = false} = {}) => {
         return restoreWarrant(mission,save.world.seed,save.world.time);
     };
     save.activeMissions = save.activeMissions.filter(restoreJob);
+    const promises=save.world.patrolNegotiation?.promises;
+    if(promises)for(const [faction,p] of Object.entries(promises)){
+        if(p.stage!=='signed')continue;
+        p.jobs=p.jobs.filter(id=>save.activeMissions.some(job=>job.id===id && job.kind==='smuggle'));
+        if(!p.jobs.length)delete promises[faction];
+    }
     // Keep signed routes, deposits, cargo mass and deadlines on older careers.
     for(const job of save.activeMissions){
         if(!job.authored)continue;

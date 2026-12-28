@@ -56,7 +56,7 @@ test('survey visits need less than 100 km, accept speed and catch swept flybys o
  assert.equal(s.updateTutorialSurveyProgress(),false);p.position[0]-=.1;assert.equal(s.updateTutorialSurveyProgress(),true);assert.equal(quest.flags.surveyIndex,1);assert.equal(s.updateTutorialSurveyProgress(),false);
  const next=s.tutorialFieldTarget();p.position=next.position.map((v,i)=>v+(i===0?-180:0));s.tutorialSurveyTrack=undefined;assert.equal(s.updateTutorialSurveyProgress(),false);p.position[0]+=360;
  assert.equal(s.updateTutorialSurveyProgress(),true);assert.equal(quest.flags.surveyIndex,2);
- const third=s.tutorialFieldTarget();p.position=[...third.position];s.autopilot=true;assert.equal(s.updateTutorialSurveyProgress(),false);assert.equal(quest.stepId,'survey-graveyard');
+ const third=s.tutorialFieldTarget();p.position=[...third.position];s.autopilot=true;assert.equal(s.updateTutorialSurveyProgress(),false);assert.equal(quest.stepId,'paul-sos');
 });
 test('all survey markers and their 500 km drop points are clear of actual wreck collision surfaces',()=>{
  const {session:s,save,quest}=surveyFlight();s.graveyard=generateGraveyardPieces(save.world.seed);s.activeFieldObstacles=GameSession.prototype.activeFieldObstacles;const obstacles=s.activeFieldObstacles();s.forEachObstacleAlongSegment=(a,b,fn)=>{for(const obstacle of obstacles)if(fn(obstacle))break;};s.lineBlocked=GameSession.prototype.lineBlocked;
@@ -293,7 +293,7 @@ test('rescue guidance distinguishes the jump warning, a masked survivor and leav
  assert.equal(s.tutorialFlightGuidance().key,'rescue-paul:search');
  assert.equal(quest.stepId,'rescue-paul');
  s.lineBlocked=()=>false;
- assert.equal(s.tutorialFlightGuidance().key,'rescue-paul:select-raider');
+ assert.equal(s.tutorialFlightGuidance(),undefined);
  s.activeInstanceId=undefined;
  assert.equal(s.tutorialFlightGuidance(),undefined);
 });

@@ -16,6 +16,14 @@ export const voiceManifest = {
     "speaker": "ada-vek",
     "context": "radio"
   },
+  "announcer-b.captainflight.arrival": {
+    "file": "assets/audio/voice/en/announcer-b/captainflight.arrival.mp3",
+    "hash": "9350ad1e53f9c32b8cecbb5890f996dfee11c411cb86a2424c223956b3105557",
+    "text": "I know your call sign. My turn to cover you.",
+    "duration": 2.638375,
+    "speaker": "announcer-b",
+    "context": "radio"
+  },
   "announcer-b.storycampaign.patron": {
     "file": "assets/audio/voice/en/announcer-b/storycampaign.patron.mp3",
     "hash": "f3434c03ed1948d9e0906f8968ef39066f4df7d163ecad98ba3b926b35ed0684",
@@ -246,6 +254,38 @@ export const voiceManifest = {
     "text": "Nice cargo. I will take it! Cut your drive and drop the ore, then you can go.",
     "duration": 6.217958,
     "speaker": "ash-moth",
+    "context": "radio"
+  },
+  "civil-a.captainflight.arrival": {
+    "file": "assets/audio/voice/en/civil-a/captainflight.arrival.mp3",
+    "hash": "79b9a8af7f35a90aa2ee4ea5e4a537276fb2ed50477dee8d8b1de33faa1fb7f9",
+    "text": "I know that ship. You pulled us out! I'm coming in.",
+    "duration": 3.578792,
+    "speaker": "civil-a",
+    "context": "radio"
+  },
+  "civil-b.captainflight.arrival": {
+    "file": "assets/audio/voice/en/civil-b/captainflight.arrival.mp3",
+    "hash": "04d0d636eca490f133de66ac646d3fdc7c1c9d0e4613172fc268110351d21125",
+    "text": "Hey, remember me? I'll take the one on your tail.",
+    "duration": 3.056333,
+    "speaker": "civil-b",
+    "context": "radio"
+  },
+  "civil-c.captainflight.arrival": {
+    "file": "assets/audio/voice/en/civil-c/captainflight.arrival.mp3",
+    "hash": "dd3ced4b2f48eeb28e396f6876649647b2d57b2e716c636d001adb06f346bcb4",
+    "text": "You got my crew home. Let me return the favor.",
+    "duration": 2.8735,
+    "speaker": "civil-c",
+    "context": "radio"
+  },
+  "civil-d.captainflight.arrival": {
+    "file": "assets/audio/voice/en/civil-d/captainflight.arrival.mp3",
+    "hash": "9ec3acb590309ceb551cdeff987e52c6c9efccb8f6ed2488452cb110a9d43267",
+    "text": "I owe you a drink. Will gunfire do?",
+    "duration": 2.533875,
+    "speaker": "civil-d",
     "context": "radio"
   },
   "concord-a.barflight.lines.patrol": {
@@ -2928,6 +2968,14 @@ export const voiceManifest = {
     "speaker": "paul",
     "context": "radio"
   },
+  "paul.tutorialruntime.praise": {
+    "file": "assets/audio/voice/en/paul/tutorialruntime.praise.mp3",
+    "hash": "e7319fa6d0bbcf800b0d55e9c2cd1f66ea6226adb622f27e15215e81ef20960a",
+    "text": "Nice flying!",
+    "duration": 1.3845,
+    "speaker": "paul",
+    "context": "radio"
+  },
   "paul.tutorialruntime.tutorialflightguidance.cover": {
     "file": "assets/audio/voice/en/paul/tutorialruntime.tutorialflightguidance.cover.mp3",
     "hash": "843e167e76a7ae830879888449b6e51e8f056e06089da35a5e977c1ed19b4c22",
@@ -2981,14 +3029,6 @@ export const voiceManifest = {
     "hash": "2c5b988873274648df740541debd745d84303ea529fe13f02d8f38ff6e001736",
     "text": "Move clear of the wreckage. Hold the radar or press C to send a pulse.",
     "duration": 4.623667,
-    "speaker": "paul",
-    "context": "radio"
-  },
-  "paul.tutorialruntime.tutorialflightguidance.select-raider": {
-    "file": "assets/audio/voice/en/paul/tutorialruntime.tutorialflightguidance.select-raider.mp3",
-    "hash": "bd905fc000b2d6ac8b9ef42c37f14aedae299f053afccf6a6ba879a1250215a2",
-    "text": "Select the raider as your target.",
-    "duration": 2.272667,
     "speaker": "paul",
     "context": "radio"
   },
@@ -19416,14 +19456,6 @@ export const voiceManifest = {
     "speaker": "rin",
     "context": "radio"
   },
-  "rin.adventuredialogues.combat.nodes.targeting.text": {
-    "file": "assets/audio/voice/en/rin/adventuredialogues.combat.nodes.targeting.text.mp3",
-    "hash": "5c6616a9db023170c05350d95b28359bc52fba02b212c16726097ea390887e4b",
-    "text": "The pirate is already selected. To select another ship, pick it out in view or cycle targets with the right monitor. Its shields and hull appear there too.",
-    "duration": 9.430208,
-    "speaker": "rin",
-    "context": "radio"
-  },
   "rin.adventuredialogues.combat.nodes.weapons.text": {
     "file": "assets/audio/voice/en/rin/adventuredialogues.combat.nodes.weapons.text.mp3",
     "hash": "e95c728771d47048f2203d8c8be69a409f2b15719d561061bd8cf4b2a878a9f1",
@@ -20040,6 +20072,14 @@ export const voiceManifest = {
     "speaker": "rin",
     "context": "station"
   },
+  "rin.tutorialruntime.announceminingreserve.showpilotline.0": {
+    "file": "assets/audio/voice/en/rin/tutorialruntime.announceminingreserve.showpilotline.0.mp3",
+    "hash": "aa1fa6fce471bff36218322af5f5ed7ba815740bdfa1ee7cd04c7189543c5bfc",
+    "text": "Another one!",
+    "duration": 1.097167,
+    "speaker": "rin",
+    "context": "radio"
+  },
   "rin.tutorialruntime.applytutorialtransition.showpilotline.0": {
     "file": "assets/audio/voice/en/rin/tutorialruntime.applytutorialtransition.showpilotline.0.mp3",
     "hash": "90c616139d9b1432191c0252caf5779c2c130fb6b31bf12130f0a72f9662046a",
@@ -20056,11 +20096,11 @@ export const voiceManifest = {
     "speaker": "rin",
     "context": "radio"
   },
-  "rin.tutorialruntime.onetask.black-box-fight": {
-    "file": "assets/audio/voice/en/rin/tutorialruntime.onetask.black-box-fight.mp3",
-    "hash": "8866939452c741d6859e00dfd3fa291700416ba4c0f3f07011f124c37ac7b617",
-    "text": "Drive off the pirates.",
-    "duration": 1.567375,
+  "rin.tutorialruntime.praise": {
+    "file": "assets/audio/voice/en/rin/tutorialruntime.praise.mp3",
+    "hash": "2615c9b3b332015429a7fe69c24d8adf903b8b821a8cc7888c0c5730c4972929",
+    "text": "Nice shot!",
+    "duration": 1.149417,
     "speaker": "rin",
     "context": "radio"
   },
@@ -20149,14 +20189,6 @@ export const voiceManifest = {
     "hash": "5255b1cf4d695320f1971d24edbae8b89a7e20d88e26298c2a2ee7c6bdf470bd",
     "text": "Tap the centre radar to open the navigation map.",
     "duration": 2.925708,
-    "speaker": "rin",
-    "context": "radio"
-  },
-  "rin.tutorialruntime.tutorialflightguidance.mining": {
-    "file": "assets/audio/voice/en/rin/tutorialruntime.tutorialflightguidance.mining.mp3",
-    "hash": "20a255eb0921249971d7e158c4dedfc9670247e973984730120ef483fe7d583f",
-    "text": "Wait for your miners to deliver the contract ore.",
-    "duration": 2.82125,
     "speaker": "rin",
     "context": "radio"
   },
@@ -20914,9 +20946,9 @@ export const voiceManifest = {
   },
   "stock-distress.distressdata.disabled.0.signal": {
     "file": "assets/audio/voice/en/civil-a/distressdata.disabled.0.signal.mp3",
-    "hash": "6142586d98486574293859791ffbca938c56d367276a1a516b7e16e482a85183",
-    "text": "Orchard Star, machinery failure. Two units of spare parts and the coolant pump runs again. We pay eighteen hundred.",
-    "duration": 8.071833,
+    "hash": "573f0ffe1d7a03e7e380e24327bd3db39c61bd328fcfae5b51f69aa3c64c8528",
+    "text": "Orchard Star, machinery failure. Two units of spare parts and the coolant pump runs again.",
+    "duration": 5.996167,
     "speaker": "civil-a",
     "context": "radio"
   },
@@ -20938,9 +20970,9 @@ export const voiceManifest = {
   },
   "stock-distress.distressdata.disabled.1.signal": {
     "file": "assets/audio/voice/en/civil-d/distressdata.disabled.1.signal.mp3",
-    "hash": "2fb8a885d5fa18d1601e2dadb90dd693e14aeae13050c361cc2b7ca0c1ebbc23",
-    "text": "Calder here. Crack in the feed arm, one unit of spare parts short. Paying twelve hundred — for the parts or for a pair of skilled hands.",
-    "duration": 8.254708,
+    "hash": "57f3db39c28382c98364606a17af4e193141670000965e1517427175df803be2",
+    "text": "Calder here. Crack in the feed arm, one unit of spare parts short.",
+    "duration": 4.167625,
     "speaker": "civil-d",
     "context": "radio"
   },
@@ -21034,9 +21066,9 @@ export const voiceManifest = {
   },
   "stock-distress.distressdata.jettison.0.signal": {
     "file": "assets/audio/voice/en/civil-c/distressdata.jettison.0.signal.mp3",
-    "hash": "bd5d28230a92d4d2af8ca7f09f486bca4f9dd6220354395fe1640dc1c2e5c7be",
-    "text": "Copper Wren, mayday. Three containers tore loose in the evasive burn. Bring them back and sixteen hundred is yours.",
-    "duration": 7.758375,
+    "hash": "e0b9bda2c9bd9c23c40dd6a8c946d3e45b753453941d1cacbe9736dae052ee2d",
+    "text": "Copper Wren, mayday. Three containers tore loose in the evasive burn.",
+    "duration": 4.481083,
     "speaker": "civil-c",
     "context": "radio"
   },
@@ -21082,9 +21114,9 @@ export const voiceManifest = {
   },
   "stock-distress.distressdata.power.0.endings.supplied.farewell": {
     "file": "assets/audio/voice/en/civil-a/distressdata.power.0.endings.supplied.farewell.mp3",
-    "hash": "f3aa50bbcb97daef7e563c3749c428e973c3a8162ada52f9d0bde19674b080eb",
-    "text": "Twelve hundred is on its way. If you ever dock in Rook, the coffee is on me.",
-    "duration": 4.911042,
+    "hash": "7ca1602dc7891c88262ac4980925296a7b6c939a112c088fad2530cec0cd7395",
+    "text": "If you ever dock in Rook, the coffee is on me.",
+    "duration": 3.097958,
     "speaker": "civil-a",
     "context": "radio"
   },
@@ -21098,9 +21130,9 @@ export const voiceManifest = {
   },
   "stock-distress.distressdata.power.0.signal": {
     "file": "assets/audio/voice/en/civil-a/distressdata.power.0.signal.mp3",
-    "hash": "0fcafa6e523a7bfc689945aa191b278f9cec314f72e4334c8bde9f99450ea23c",
-    "text": "Tallow to all. Our reactor is dead. A jump-start from your capacitor or we drift. Paying twelve hundred.",
-    "duration": 7.235917,
+    "hash": "f17a26582cd19af9524a008b819f954d8a8d95fc397429a1caf74b3b679daa56",
+    "text": "Tallow to all. Our reactor is dead. A jump-start from your capacitor or we drift.",
+    "duration": 5.499833,
     "speaker": "civil-a",
     "context": "radio"
   },
@@ -21114,9 +21146,9 @@ export const voiceManifest = {
   },
   "stock-distress.distressdata.power.1.endings.supplied.farewell": {
     "file": "assets/audio/voice/en/civil-b/distressdata.power.1.endings.supplied.farewell.mp3",
-    "hash": "512352d62083d270604c97cb0776ce69fb0b88f7fa64d2c8eadc18545d7f7b74",
-    "text": "Nine hundred, as promised. I can make it back to Rook now.",
-    "duration": 3.99675,
+    "hash": "29a63c735d1786ea0f64f06685bfc2f507190c5b96089c99ff549d112234b2f5",
+    "text": "I can make it back to Rook now.",
+    "duration": 1.764333,
     "speaker": "civil-b",
     "context": "radio"
   },
@@ -25728,6 +25760,22 @@ export const voiceManifest = {
     "speaker": "vitti-dall",
     "context": "station"
   },
+  "wing-a.crewflight.personal.knocks": {
+    "file": "assets/audio/voice/en/wing-a/crewflight.personal.knocks.mp3",
+    "hash": "04cce5f43096e513a7e94b10e4d13df51edf33bde0acde05e3d51356ea323ae4",
+    "text": "There. Two knocks. That's my dad.",
+    "duration": 2.742875,
+    "speaker": "wing-a",
+    "context": "radio"
+  },
+  "wing-a.crewflight.personal.reel": {
+    "file": "assets/audio/voice/en/wing-a/crewflight.personal.reel.mp3",
+    "hash": "5a01e9653ee3538017d99523077f35710b12b3c5c4f3110e54131d4d777054c6",
+    "text": "Did you get that? Leave the breathing in.",
+    "duration": 2.638375,
+    "speaker": "wing-a",
+    "context": "radio"
+  },
   "wing-a.squadradio.squad_radio.back": {
     "file": "assets/audio/voice/en/wing-a/squadradio.squad_radio.back.mp3",
     "hash": "d85c22f19af936aefae3a2100976b77c2713d951007cb41dc1a921aeffb58e94",
@@ -25790,6 +25838,22 @@ export const voiceManifest = {
     "text": "I owe you one.",
     "duration": 1.071042,
     "speaker": "wing-a",
+    "context": "radio"
+  },
+  "wing-b.crewflight.personal.knocks": {
+    "file": "assets/audio/voice/en/wing-b/crewflight.personal.knocks.mp3",
+    "hash": "04cce5f43096e513a7e94b10e4d13df51edf33bde0acde05e3d51356ea323ae4",
+    "text": "There. Two knocks. That's my dad.",
+    "duration": 2.690625,
+    "speaker": "wing-b",
+    "context": "radio"
+  },
+  "wing-b.crewflight.personal.reel": {
+    "file": "assets/audio/voice/en/wing-b/crewflight.personal.reel.mp3",
+    "hash": "5a01e9653ee3538017d99523077f35710b12b3c5c4f3110e54131d4d777054c6",
+    "text": "Did you get that? Leave the breathing in.",
+    "duration": 2.50775,
+    "speaker": "wing-b",
     "context": "radio"
   },
   "wing-b.squadradio.squad_radio.back": {

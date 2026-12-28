@@ -38,6 +38,10 @@ import { cargoCapacity, cargoFree, cargoMass, currentProfitableRoutes, denPrice,
 import { clamp, formatCredits, formatDuration, formatNumber } from './random.js';
 import { equipmentUnlocked, getEffectiveShipStats, dockServiceQuote, repaintCost } from './shipStats.js';
 import { AMMO_CAPACITY, WEAPON_ORDER, WEAPONS, TRACKING_LASER, LAUNCHERS, weaponForOutfit, launcherForOutfit, weaponRange, weaponShotDamage, weaponIdForOutfit, launcherMagazineEntries, weaponOwned } from './weapons.js';
+import {portLife} from './portLife.js';
+import {waitingLetter,crewLetter} from './crewStories.js';
+import {portWire,patrolCorrespondence} from './portWire.js';
+import {answerPatrolLetter} from './patrolRecords.js';
 import {crewAvailable, crewShare, crewOffers, wingSeats, eligibleHulls, deductible, wingPurchase} from './careerCrew.js';
 import { TIER_LABELS, TEMPERAMENT_LABELS } from './pilots.js';
 import {equipmentIcon, dockEquipmentIcon, commodityIcon} from './itemIcons.js';
@@ -56,7 +60,7 @@ import { LOADOUT_KEYS, HARDPOINT_SPECS, OUTFIT_ITEMS, OUTFIT_ITEM_IDS, fittingBu
 import { playerStrengthValue, storyReadiness } from './playerStrength.js';
 import { dangerLabel, liveRegion } from './careerDanger.js';
 import { barMessagesAt, hearBarMessage, contractRegionDanger, guildJoinCost, guildWork, warrantFormation, missionAvailableThroughGate, missionBriefing, missionTargetId, missionTitle } from './missions.js';
-import { getTutorialQuest, tutorialCampaignSummary, tutorialCardContent, tutorialGuide, tutorialDialogue, tutorialPeople, tutorialConversation, tutorialContentUnlocked, tutorialGateOpen, tutorialTradePrice, tutorialLaunchBlock, TUTORIAL_MINING_CONTRACT_ID, TUTORIAL_MARA_CALL_MIN_COMBAT_VALUE } from './tutorialCampaign.js';
+import { getTutorialQuest, isTutorialActive, tutorialCampaignSummary, tutorialCardContent, tutorialGuide, tutorialDialogue, tutorialPeople, tutorialConversation, tutorialContentUnlocked, tutorialGateOpen, tutorialTradePrice, tutorialLaunchBlock, TUTORIAL_MINING_CONTRACT_ID, TUTORIAL_MARA_CALL_MIN_COMBAT_VALUE } from './tutorialCampaign.js';
 import { canMineWithHull, DRONE_BAY_CAPACITY, DRONE_TYPES, droneBayLayoutFor } from './droneData.js';
 function dockHullDamage(player) {
     const missing = getEffectiveShipStats(player).hull - player.hull;
@@ -1329,7 +1333,7 @@ const radarWarpFraction = (fraction, combat, scan, scanDisplay = 0.7, combatDisp
 };
 
 const livePort=id=>!!LOCATIONS[id]?.services?.market;
-const GAME_VERSION = '0.8.2vl';
+const GAME_VERSION = '0.8.2vm';
 const shipRoleLabel = role => ({allrounder:'All-rounder',industrial:'Industrial freighter',interceptor:'Interceptor',fighter:'Fighter',bomber:'Bomber',transport:'Transport'}[role] ?? role);
 // Local art review flags. `dev-dock` opens any concourse directly and
 // `dev-ship` selects the initial hull, so visual checks do not require a
@@ -2624,20 +2628,7 @@ export class GameUI {
             else if (target.dataset.missionId) {
                 // The session refreshes this same board after acceptance.
                 const id=target.dataset.missionId;
-                const decision=storyDecision(this.save,id);
-                if(decision){
-                    const person={id:'exploration-signal',name:decision.name,icon:decision.icon};
-                    const nodes={};
-                    const choices=decision.options.map(({label,key,followUp})=>{
-                        if(!followUp)return {label,signJob:id,terms:key};
-                        nodes[key]={silent:true,text:t(followUp.text),
-                            choices:Object.entries(followUp.choices).map(([terms,line])=>({label:t(line),signJob:id,terms}))};
-                        return {label,next:key};
-                    });
-                    nodes.terms={silent:true,text:decision.text,choices};
-                    this.startAdventure(person,{start:'terms',nodes});
-                    this.adventure.greetingPending=false;
-                }else this.actions?.acceptMission(id);
+                if(!this.openStoryTerms(id))this.actions?.acceptMission(id);
             }
             else if (target.dataset.equipmentId) {
                 this.actions?.buyEquipment(target.dataset.equipmentId);
@@ -3014,7 +3005,35 @@ export class GameUI {
                 if (command === 'recovery-services') this.switchToTerminal('services');
                 else this.renderDock();
                 break;
+            case 'port-wire': {
+                const wire=element.parentElement.querySelector('#port-wire');
+                wire.onkeydown=event=>event.stopPropagation();
+                wire.onclick=event=>{
+                    // Close before handing the link to the normal dock controls.
+                    if (event.target.closest('button')) wire.close();
+                    else if(event.target===wire) {
+                        const b=wire.getBoundingClientRect();
+                        if(event.clientX<b.left || event.clientX>b.right || event.clientY<b.top || event.clientY>b.bottom)wire.close();
+                    }
+                };
+                wire.showModal();
+                break;
+            }
+            case 'close-wire': break;
+            case 'patrol-letter': {
+                const letter=patrolCorrespondence(this.save,element.dataset.faction);
+                if(letter)this.startAdventure(letter.person,letter.script);
+                break;
+            }
+            case 'crew-letter':
+                this.openLetterId=element.dataset.pilot;
+                this.switchToTerminal('bar','crew');
+                break;
+            case 'crew-signal':
+                this.actions?.playShiftSignal?.();
+                break;
             case 'crew':
+                if (element.dataset.action==='letter') this.openLetterId=element.dataset.ship==='file' ? undefined : element.dataset.pilot;
                 this.actions?.manageCrew(element.dataset.action,element.dataset.pilot,element.dataset.ship);
                 break;
             case 'keepsake': {
@@ -3393,6 +3412,7 @@ export class GameUI {
             : t('The game could not start. Check your connection and reload the page.');
     }
     showDock(save, locationId, {arrival=false, recovery}={}) {
+        this.barVisit=undefined;
         this.recoveryReceipt = recovery;
         this.deferTowSettlements = false;
         this.cancelVesperLaunchTransition();
@@ -3666,7 +3686,8 @@ export class GameUI {
                 if(!scene.isConnected||scene.closest('.is-hidden'))return;
                 // Flight time stays fixed while docked, including after a reload.
                 const {seed,time}=this.save.world;
-                this.helixRoom??=new HelixRoom(this.dockLocation,`${seed}:${time}`,undefined,seed);
+                const life=portLife(this.save,this.dockLocation);
+                this.helixRoom??=new HelixRoom(this.dockLocation,`${seed}:${time}`,life?.barLevel,seed,life);
             }
             await this.helixRoom.mount(scene,this.concourseShip);
             if(scene.isConnected&&this.helixRoom?.roomKey==='concourse')
@@ -3683,6 +3704,7 @@ export class GameUI {
         }
     }
     renderDock() {
+        if(this.dockTerminal!=='bar')this.barVisit=undefined;
         if (!this.save || !this.dockLocation)
             return;
         // Leave the opening frames of each counter and room to the pilot.
@@ -3859,7 +3881,8 @@ export class GameUI {
         const guide = tutorialGuide(card.stepId);
         const portrait = {'Paul':'paul','Rin Vek':'rin-vek','Mara Vek':'mara-vek'}[guide];
         const fitting = card.stepId === 'fit-upgrade';
-        const liveHint = !this.save.player.dockedAt && this.tutorialHint?.key?.startsWith(card.stepId + ':') && this.tutorialHint.text;
+        const liveHint = !this.save.player.dockedAt && this.tutorialHint?.key !== 'hide-patrol:escape'
+            && this.tutorialHint?.key?.startsWith(card.stepId + ':') && this.tutorialHint.text;
         const objective = liveHint || t(card.objective);
         const instruction = liveHint ? '' : t(card.instruction);
         const investment = card.stepId === 'earn-standing' ? storyReadiness(this.save.player) : undefined;
@@ -4166,6 +4189,41 @@ export class GameUI {
                 return this.renderConcourse();
         }
     }
+    renderPortWire() {
+        const wire=portWire(this.save,this.dockLocation);
+        if (!wire) return '';
+        const {lead,notes,news,sector}=wire;
+        const privateLead=notes.includes(lead);
+        const row=({from,title,body,more,action,where,pilot})=>{
+            const target=action==='letter' ? `data-ui-command="crew-letter" data-pilot="${escapeHtml(pilot)}"`
+                : action==='statement' ? `data-ui-command="patrol-letter" data-faction="${escapeHtml(where)}"`
+                : action==='map' ? `data-ui-command="map" data-destination="${escapeHtml(where)}"`
+                : action==='market' || action==='bar' ? `data-dock-hotspot="${action}"` : '';
+            const link=action==='letter' ? t('Read letter') : action==='statement' ? this.adventureLabel('Antworten','Reply') : action==='map' ? t('SHOW ON MAP')
+                : action==='market' ? t('MARKET') : t('BAR');
+            return `<article>
+              <small>${escapeHtml(from)}</small>
+              <h4>${escapeHtml(title)}</h4><p>${escapeHtml(body)}</p>
+              ${more?`<strong>${escapeHtml(more)}</strong>`:''}
+              ${target?`<button type="button" ${target}>${link} <span aria-hidden="true">›</span></button>`:''}
+            </article>`;
+        };
+        return `<button type="button" class="wire-strip${privateLead?' mail':''}" data-ui-command="port-wire"
+              aria-haspopup="dialog" aria-controls="port-wire" aria-label="${t('Open dispatches')} · ${escapeHtml(lead.title)}">
+            <i aria-hidden="true"></i><b>${privateLead?t('Personal mail'):t('Sector news')}</b>
+            <span>${escapeHtml(lead.title)}</span><em aria-hidden="true">›</em>
+          </button>
+          <dialog id="port-wire" aria-labelledby="wire-heading">
+            <header><i aria-hidden="true"></i><h2 id="wire-heading">${t('Dispatches')}</h2>
+              <b>${escapeHtml(sector)}</b>
+              <button type="button" data-ui-command="close-wire" aria-label="${t('Close')}" autofocus>×</button>
+            </header>
+            <div class="wire-paper">
+              ${notes.length?`<section class="wire-mail"><h3>${t('Personal mail')}</h3>${notes.map(row).join('')}</section>`:''}
+              ${news.length?`<section class="wire-news"><h3>${t('Sector news')}</h3>${news.map(row).join('')}</section>`:''}
+            </div>
+          </dialog>`;
+    }
     renderConcourse() {
         const showShipPreview = DOCK_LOCATION_IDS.includes(this.dockLocation);
         const livePreview = PREVIEW_MODE && PREVIEW_LOCATION === this.dockLocation;
@@ -4191,6 +4249,7 @@ export class GameUI {
         return `
       <div class="concourse-screen station-scene" aria-label="${t('Concourse points of interest')}">
         ${previewToolbar}
+        ${livePreview ? '' : this.renderPortWire()}
         ${showShipPreview ? `<div class="concourse-hover-preview" aria-label="${t('Your docked ship')}">
           <div class="concourse-model-stage" aria-hidden="true"></div>
           <button type="button" class="concourse-hover-ship" data-ui-command="launch" aria-label="${escapeHtml(launchLabel)}"><span class="concourse-model-fallback">${escapeHtml(profile.name)} ↗</span></button>
@@ -4206,6 +4265,7 @@ export class GameUI {
     `;
     }
     switchToTerminal(tab, panel = 'people') {
+        if (panel!=='crew') this.openLetterId=undefined;
         if (tab !== 'services') this.deferTowSettlements = false;
         this.paintEditorOpen=false;this.paintDraft=undefined;
         this.dockTab = tab;
@@ -4248,14 +4308,21 @@ export class GameUI {
         return !['galaxy-map', 'cross-meridian-gate'].includes(quest.stepId);
     }
     barPeople(locationId = this.dockLocation) {
+        // Finishing Mara's conversation unlocks open play in the room. Keep
+        // the same seats until the player leaves, including during redraws.
+        const docked=locationId===this.save.player.dockedAt;
+        const inBar=docked && this.dockTerminal==='bar';
+        if(inBar && this.barVisit?.port!==locationId)
+            this.barVisit={port:locationId,openPlay:!isTutorialActive(this.save)};
+        const allowGuests=docked && (!inBar || this.barVisit.openPlay);
         const people=[...(LOCATIONS[locationId]?.people ?? []),...tutorialPeople(this.save,locationId),...storyPeople(this.save,locationId)];
-        if(locationId===this.save.player.dockedAt && crewAvailable(this.save) && this.save.wing)
-            people.push({id:'crew',name:t('Flight broker'),role:'HIRE PILOTS',portraitFaction:'independents',portraitIndex:3});
+        if(allowGuests && crewAvailable(this.save) && this.save.wing)
+            people.push({id:'crew',name:t('Flight broker'),role:waitingLetter(this.save)?'Personal mail':'HIRE PILOTS',portraitFaction:'independents',portraitIndex:3});
         const report = locationId === this.save.player.dockedAt && this.barMarketEvent();
         if (report) people.push({id:'stock-traffic', name:t('Freighter pilot'), role:'TRADE TIP',
             portraitFaction:'independents', portraitIndex:0, report});
         const contacts=people.filter((person,index)=>people.findIndex(p=>p.id===person.id)===index&&this.contactInPort(person,locationId));
-        if(locationId===this.save.player.dockedAt)
+        if(allowGuests)
             for(const key of castAt(this.save,locationId,contacts.map(p=>p.id)))
                 contacts.push({id:regularId(key),name:NAMES[key],role:ROLES[key],relationship:ROLES[key],portraitFaction:'independents'});
         return contacts;
@@ -4278,6 +4345,7 @@ export class GameUI {
         const known = person => person.report ? person.report.heard.patron !== undefined : this.save.world.npcMemory?.[person.id]?.met;
         const messages = barMessagesAt(this.save, this.dockLocation);
         const memory=communityStory(this.save,this.dockLocation);
+        const lene=memory?.icon==='stool' && memory.visits>0 && ['crew','partners'].includes(memory.path);
         const missionDesk = hasAnyLocationService(this.dockLocation, ['missions', 'race']);
         const guildDesk = this.localGuildIds().length > 0;
         if(this.barPanel==='crew')return this.renderCrew();
@@ -4292,7 +4360,7 @@ export class GameUI {
         <div class="scene-pointers" aria-label="${t(socialVenueKey(LOCATIONS[this.dockLocation]))}">
           ${missionDesk ? `<div class="scene-pointer bar-pointer-missions" data-bar-panel="missions" role="button" tabindex="0" aria-label="${t('Open the mission board')}"><i>✦</i><b>${t(missionBoardKey(LOCATIONS[this.dockLocation]))}</b><small>${hasLocationService(this.dockLocation, 'race') ? t('Enter a course') : t('Find work')}</small></div>` : ''}
           ${guildDesk ? `<div class="scene-pointer bar-pointer-guilds" data-bar-panel="guilds" role="button" tabindex="0" aria-label="${t('Open guilds')}"><i>◇</i><b>${t('LOCAL GUILDS')}</b><small>${t('{count} represented here', { count: this.localGuildIds().length })}</small></div>` : ''}
-          ${memory?`<button class="scene-pointer bar-memory" data-ui-command="keepsake">${keepsake(memory.icon,memory.visits>=2)}<b>${escapeHtml(memory.label)}</b></button>`:''}
+          ${lene?`<button class="scene-pointer bar-person-pointer is-known" data-ui-command="keepsake" data-keepsake-person="lene"><i>●</i><b>Lene</b><small>${escapeHtml(memory.label)}</small></button>`:memory?`<button class="scene-pointer bar-memory" data-ui-command="keepsake">${keepsake(memory.icon,memory.visits>=2)}<b>${escapeHtml(memory.label)}</b></button>`:''}
           ${messages.map((job, i) => `<div class="scene-pointer bar-person-pointer is-new" style="--person-column:${(people.length + i) % 3};--person-row:${Math.floor((people.length + i)/3)}" data-ui-command="bar-message" data-job="${job.id}" role="button" tabindex="0"><b>▶ ${escapeHtml(t(job.chainLabel))}</b><small>${escapeHtml(t('A call from {name}', {name:job.issuer}))}</small></div>`).join('')}
           ${people.map((person, index) => `
             <div class="scene-pointer bar-person-pointer ${known(person) ? 'is-known' : 'is-new'}" style="--person-column:${index%3};--person-row:${Math.floor(index/3)}" data-person-id="${person.id}" role="button" tabindex="0" aria-label="${t('Talk to {name}', { name: person.name })}"><i>●</i><b>${escapeHtml(person.name)}</b><small>${escapeHtml(t(person.role))}</small>${known(person) ? '' : `<em>${t('NEW CONTACT')}</em>`}</div>
@@ -4306,11 +4374,25 @@ export class GameUI {
         if(!wing || !(wing.pay || wing.service || wing.log?.length))return '';
         return `<div class="dock-notice"><b>${t('Wing pay {pay} · Service {service}',{pay:formatCredits(wing.pay),service:formatCredits(wing.service)})}</b><span>${escapeHtml(wing.log?.join(' · ')??'')}</span></div>`;
     }
+    renderCrewLetter(pilot) {
+        const {id,name,portraitIndex,story}=pilot;
+        const {title,body,detail,choices,play}=crewLetter(pilot,getLanguage()==='de');
+        const status=story.stage==='flying'?t('Record in flight'):story.stage==='sent'?t('Reply sent'):t('Personal mail');
+        return `<article class="crew-letter sx-panel" aria-label="${escapeHtml(t('Letter from {name}',{name}))}">
+          <div class="crew-letter-face">${this.portraitImage(id,name,'independents',portraitIndex)}
+            <small>${escapeHtml(name)}</small></div>
+          <div class="crew-letter-body"><header><b>${escapeHtml(title)}</b><small>${status}</small></header>
+            <p>${escapeHtml(body)}</p>${detail?`<p class="crew-instructions">${escapeHtml(detail)}</p>`:''}
+            <div class="letter-replies">${play?`<button class="sx-btn sx-btn-secondary" data-ui-command="crew-signal">▶ ${t('Play recording')}</button>`:''}
+              ${choices.map(([choice,label])=>`<button class="sx-btn sx-btn-secondary" data-ui-command="crew" data-action="letter" data-pilot="${id}" data-ship="${choice}">${escapeHtml(label)}</button>`).join('')}
+            </div></div></article>`;
+    }
     renderCrew(){
         const {player,wing}=this.save,seats=wingSeats(this.save),hulls=eligibleHulls(player);
         const card=(pilot,i,hired)=>{
             const button=(action,ship,label,disabled=false)=>`<button class="sx-btn sx-btn-secondary" data-ui-command="crew" data-action="${action}" data-pilot="${pilot.id}" data-ship="${ship}" ${disabled?'disabled':''}>${['assign','hire','replace'].includes(action)?`<img src="./art/dock/hulls/${shipModel(ship)}.webp" alt="">`:''}${escapeHtml(label)}</button>`;
             const berth=player.storedShips[pilot.ship],actions=[];
+            if(hired && pilot.story) actions.push(`<button class="sx-btn sx-btn-secondary" data-ui-command="crew-letter" data-pilot="${pilot.id}">${t('Read letter')} · ${escapeHtml(crewLetter(pilot,getLanguage()==='de').title)}</button>`);
             if(berth) {
                 actions.push(button('bench',pilot.ship,t('Stand down')));
                 if(berth.reason && berth.locationId===player.dockedAt)actions.push(button('service',pilot.ship,t('Service')));
@@ -4323,10 +4405,12 @@ export class GameUI {
                 <div><h3>${escapeHtml(pilot.name)}</h3><span>${t(pilot.tier==='novice'?'Rookie':TIER_LABELS[pilot.tier])} · ${t(TEMPERAMENT_LABELS[pilot.temperament])}</span>
                 <p>${hired?escapeHtml(status):formatCredits(pilot.fee)}</p>${hired?`<small>${t('Sorties')} · ${pilot.sorties}</small>`:''}</div></summary><div class="crew-actions">${actions.join('')||`<span>${escapeHtml(note||status)}</span>`}</div></details>`;
         };
+        const mail=wing.pilots.find(p=>p.story && p.id===this.openLetterId) ?? waitingLetter(this.save) ?? wing.pilots.find(p=>p.story?.stage==='flying');
         const offers=crewOffers(this.save).filter(p=>!wing.pilots.some(h=>p.id===h.id));
         const note=!seats?t('Tier II ship required'):!hulls.length?t('No spare ship here'):'';
         return `<section class="crew-desk"><div class="sx-panel crew-head"><div class="sx-panel-head"><h3>${t('YOUR WING')} · ${wing.pilots.filter(p=>p.ship).length}/${seats}</h3>
             <span class="crew-terms">${t('10% each on jobs and bounties')}</span><span class="sx-spacer"></span>${note?`<span class="crew-note">${note}</span>`:''}</div></div>
+            ${mail?this.renderCrewLetter(mail):''}
             <div class="crew-grid">${wing.pilots.map((p,i)=>card(p,i,true)).join('')}</div>
             ${wing.pilots.length<seats || !seats?`<h3>${t('HIRE PILOTS')}</h3><div class="crew-grid">${offers.map((p,i)=>card(p,i,false)).join('')}</div>`:''}</section>`;
     }
@@ -4559,6 +4643,22 @@ export class GameUI {
         return !quest || quest.flags?.skipped === true;
     }
     adventureLabel(de, en) { return getLanguage() === 'de' ? de : en; }
+    openStoryTerms(id) {
+        const decision=storyDecision(this.save,id);
+        if (!decision) return false;
+        const person={id:'exploration-signal',name:decision.name,icon:decision.icon};
+        const nodes={};
+        const choices=decision.options.map(({label,key,followUp})=>{
+            if(!followUp)return {label,signJob:id,terms:key};
+            nodes[key]={silent:true,text:t(followUp.text),
+                choices:Object.entries(followUp.choices).map(([terms,line])=>({label:t(line),signJob:id,terms}))};
+            return {label,next:key};
+        });
+        nodes.terms={silent:true,text:decision.text,choices};
+        this.startAdventure(person,{start:'terms',jobHeading:decision.task,nodes});
+        this.adventure.greetingPending=false;
+        return true;
+    }
     startAdventure(person, script, space = false, message = '', voiceSpeaker) {
         if (this.adventure) return;
         if (space) this.storyDismissed = false;
@@ -4667,6 +4767,12 @@ export class GameUI {
             this.switchToTerminal('bar', 'missions');
             return;
         }
+        if (choice.statement && state.script?.correspondence) {
+            const sent=answerPatrolLetter(this.save,state.script.correspondence,choice.statement);
+            this.closeAdventure();
+            if(sent)this.pushEvent(t('Reply sent'),'success');
+            return;
+        }
         if(choice.regular){
             // The facts have changed, so the rest of the evening follows them.
             const result=chooseRegular(this.save,choice.regular,this.dockLocation);
@@ -4682,7 +4788,28 @@ export class GameUI {
             return;
         }
         if(choice.distressChoice){
-            if(this.actions?.chooseDistress?.(choice.distressChoice)?.ok)this.closeAdventure();
+            const previous=this.commsMessage;
+            if(this.actions?.chooseDistress?.(choice.distressChoice)?.ok){
+                this.closeAdventure();
+                // Dismissing the hail must not clear its new radio reply on the next step.
+                if(this.commsMessage && this.commsMessage!==previous)this.storyDismissed=false;
+            }
+            return;
+        }
+        if(state.script?.patrolInspectionId && choice.next &&
+            !this.actions?.continuePatrolInspection?.(state.script.patrolInspectionId,choice.next)){
+            this.closeAdventure();
+            return;
+        }
+        if(choice.patrolChoice){
+            const result=this.actions?.choosePatrolInspection?.(choice.patrolChoice);
+            if(!result?.ok)return;
+            this.closeAdventure();
+            if(result.reply){
+                const {name,portraitFaction,portraitIndex}=state.person;
+                this.storyDismissed=false;
+                this.showPilotLine(name,result.reply,result.outcome==='cleared'?'neutral':'hostile',5000,false,portraitFaction,portraitIndex);
+            }
             return;
         }
         if (choice.tutorialChoice) {
@@ -4750,7 +4877,11 @@ export class GameUI {
         state.previousFocus?.isConnected && state.previousFocus.focus?.();
         if (refresh && this.adventureQueue?.length) {
             const next = this.adventureQueue.shift();
-            this.openStoryAdventure(next.name,next.text,next.relation,next.conversationId,next.faction,next.portraitIndex,next.voiceSpeaker);
+            // A one-line acknowledgement belongs on the radio once control returns.
+            // Keep subsequent decisions and multi-line scenes in the conversation.
+            if(state.conversationId?.startsWith('distress-') && !next.conversationId && !this.adventureQueue.length){
+                this.showPilotLine(next.name,next.text,next.relation,6500,true,next.faction,next.portraitIndex,next.name,undefined,false,next.voiceSpeaker);
+            }else this.openStoryAdventure(next.name,next.text,next.relation,next.conversationId,next.faction,next.portraitIndex,next.voiceSpeaker);
         }
     }
     renderAdventure() {
@@ -4779,30 +4910,40 @@ export class GameUI {
         const choices = node.choices ?? [{label:this.adventureLabel('Weiter','Continue'),next:node.next ?? '@end'}];
         // Keep the room behind its regulars. Avoid fetching an unrelated
         // painted bar or changing their face when the encounter seed changes.
+        const inspection=!!state.script?.patrolInspectionId;
+        // In flight, keep the offer beside the caller so even a long list
+        // of terms can't push all the pilot's replies off a phone screen.
+        const call=!signalOnly && state.space && choices.some(c=>c.distressChoice || c.explorationChoice);
+        const report=inspection||call;
+        const history=inspection?'':`<button class="adventure-history" data-ui-command="adventure-history">${state.history ? this.adventureLabel('Zurück zum Gespräch','Back to conversation') : this.adventureLabel('Gespräch nachlesen','Read transcript')}</button>`;
+        panel.classList.toggle('flight-report',report);
+        panel.classList.toggle('inspection-link',inspection);
+        const portrait=signalOnly?'':`<figure class="adventure-portrait">${this.portraitImage(person.id,person.name,person.portraitFaction,person.portraitIndex)}<figcaption>${escapeHtml(label)}${person.relationship ? `<small>${escapeHtml(t(person.relationship))}</small>` : ''}</figcaption></figure>`;
+        const facts=node.mission ? `<section class="adventure-mission" aria-label="${inspection ? person.relationship : this.adventureLabel('Auftrag','Mission')}">
+                  <p class="adventure-mission-kicker">${escapeHtml(node.mission.kicker)}</p>
+                  <h3>${escapeHtml(node.mission.title)}</h3>
+                  <dl>${node.mission.rows.map(row=>`<div><dt>${escapeHtml(row.label)}</dt><dd>${escapeHtml(row.value)}</dd></div>`).join('')}</dl>
+                </section>` : '';
         panel.classList.toggle('is-regular',!!state.script?.regular);
-        const art = !state.space && !state.script?.regular ? ACTIVE_DOCK_ART_BY_LOCATION[LOCATIONS[this.dockLocation]?.serviceArt ?? dockArtId(this.dockLocation)]?.bar : undefined;
+        const art = !state.space && !state.script?.regular && !state.script?.correspondence ? ACTIVE_DOCK_ART_BY_LOCATION[LOCATIONS[this.dockLocation]?.serviceArt ?? dockArtId(this.dockLocation)]?.bar : undefined;
         panel.style.backgroundImage = art ? `linear-gradient(90deg,rgba(2,8,16,.35),rgba(2,8,16,.90)),url("${art}")` : '';
         panel.classList.remove('is-hidden');
         panel.setAttribute('aria-label',label);
         panel.innerHTML = `
-          <header class="adventure-heading"><span>${state.space ? this.adventureLabel('FUNKVERBINDUNG · FLUG PAUSIERT','COMMS LINK · FLIGHT PAUSED') : escapeHtml(LOCATIONS[this.dockLocation]?.name ?? '')}</span>
-            <button data-ui-command="adventure-exit">${this.adventureLabel('Gespräch verlassen','Leave conversation')}</button></header>
+          <header class="adventure-heading"><span>${state.space ? this.adventureLabel('FUNKVERBINDUNG · FLUG PAUSIERT','COMMS LINK · FLIGHT PAUSED') : escapeHtml(state.script?.jobHeading ?? LOCATIONS[this.dockLocation]?.name ?? '')}</span>
+            ${call?history:''}<button data-ui-command="adventure-exit">${this.adventureLabel('Gespräch verlassen','Leave conversation')}</button></header>
           <div class="adventure-stage">
-            ${signalOnly?'':`<figure class="adventure-portrait">${this.portraitImage(person.id,person.name,person.portraitFaction,person.portraitIndex)}<figcaption>${escapeHtml(label)}${person.relationship ? `<small>${escapeHtml(t(person.relationship))}</small>` : ''}</figcaption></figure>`}
+            ${report?`<aside class="flight-contact">${portrait}${facts}</aside>`:portrait}
             <section class="adventure-dialogue">
               <h2>${person.icon?keepsake(person.icon,person.visits>=2): ''}${escapeHtml(label)}</h2>
               ${state.history ? `<div class="adventure-transcript" tabindex="0">${[...(this.adventureHistory ?? []),...state.transcript].map(entry=>`<p><b>${escapeHtml(entry.speaker)}</b><br>${escapeHtml(entry.text)}</p>`).join('')}</div>` : `
-                ${node.mission ? `<section class="adventure-mission" aria-label="${this.adventureLabel('Auftrag','Mission')}">
-                  <p class="adventure-mission-kicker">${escapeHtml(node.mission.kicker)}</p>
-                  <h3>${escapeHtml(node.mission.title)}</h3>
-                  <dl>${node.mission.rows.map(row=>`<div><dt>${escapeHtml(row.label)}</dt><dd>${escapeHtml(row.value)}</dd></div>`).join('')}</dl>
-                </section>` : ''}
+                ${report?'':facts}
                 ${node.cards ? `<div class="adventure-cards">${[[this.adventureLabel('Deine Karten','Your cards'),node.cards.mine],[person.name.split(' ')[0],node.cards.his]].filter(row=>row[1]).map(([name,cards])=>`<div><small>${escapeHtml(name)}</small><span>${cards.map(card=>`<b>${card}</b>`).join('')}</span></div>`).join('')}</div>` : ''}
                 <p class="adventure-speech" aria-live="polite">${escapeHtml(text)}</p>
                 <nav class="adventure-choices" aria-label="${this.adventureLabel('Deine Antwort','Your reply')}">
-                  ${choices.map((choice,index)=>`<button data-ui-command="adventure-choice" data-choice-id="${index}" class="${state.asked.has(choice.topic ?? choice.next) ? 'is-visited' : ''}${choice.primary ? ' is-primary' : ''}">${escapeHtml(dialogueText(choice.label,getLanguage()))}</button>`).join('')}
+                  ${choices.map((choice,index)=>`<button data-ui-command="adventure-choice" data-choice-id="${index}" class="${state.asked.has(choice.topic ?? choice.next) ? 'is-visited' : ''}${choice.primary ? ' is-primary' : ''}${choice.warning ? ' is-warning' : ''}">${escapeHtml(dialogueText(choice.label,getLanguage()))}</button>`).join('')}
                 </nav>`}
-              <button class="adventure-history" data-ui-command="adventure-history">${state.history ? this.adventureLabel('Zurück zum Gespräch','Back to conversation') : this.adventureLabel('Gespräch nachlesen','Read transcript')}</button>
+              ${call?'':history}
             </section>
           </div>`;
         panel.querySelector(state.history ? '.adventure-transcript' : '.adventure-choices button')?.focus({preventScroll:true});
@@ -6496,7 +6637,14 @@ export class GameUI {
                 tone: String(model.ownMonitorStatus).startsWith('+') ? 'success' : 'warning',
             }
             : this.currentEntry(this.recentEvents);
-        renderTicker('#screen-event-ticker', ownStatus);
+        // A live count clears on reacquisition. Never let a stale log entry
+        // tell the pilot they're hidden, or cover a weapon or missile warning.
+        const hiding = model.surveyEscapeSeconds > 0 && (!ownStatus || ownStatus.tone === 'info');
+        renderTicker('#screen-event-ticker', hiding ? {
+            message: t('Stay dark. Don’t fire, boost or send a radar pulse.'),
+            summary: t('HIDDEN · {seconds}s',{seconds:model.surveyEscapeSeconds}),
+            tone: 'info',
+        } : ownStatus);
         const link=model.rescueLink?Math.min(16,Math.ceil(model.rescueLink*16)):0;
         if(link!==(this.linkCells??0)){
             const ticker=this.el('#screen-event-ticker');
@@ -6512,6 +6660,14 @@ export class GameUI {
             patrolReply.classList.toggle('is-hidden', !model.patrolReply);
             if(wasHidden!==!model.patrolReply)this.scheduleCommsFit();
             if (model.patrolReply) {
+                const label = model.patrolReply.inspection
+                    ? this.adventureLabel('FUNK', 'HAIL')
+                    : t('REPLY');
+                if (patrolReply.firstChild?.nodeType === 3 && patrolReply.firstChild.textContent !== `${label} `)
+                    patrolReply.firstChild.textContent = `${label} `;
+                patrolReply.setAttribute('aria-label', model.patrolReply.inspection
+                    ? this.adventureLabel('Kontrollfunk öffnen', 'Open patrol inspection comms')
+                    : t('Reply to the patrol greeting'));
                 const timer = this.el('#patrol-reply-timer');
                 setHudText(timer, String(model.patrolReply.seconds));
             }
@@ -7862,8 +8018,8 @@ export class GameUI {
         const guidance=hint && hint.speaker===name && hint.text===message.line;
         if(guidance){
             message.hint=hint;
-            // Keep selection prompts useful after every kill without saying
-            // the same line nine times. The ship's own notices stay silent.
+            // A reminder may return to the display after a call. Speak each
+            // hint only once per step and keep the ship's notices silent.
             if(name==='Wanderer'||this.spokenGuidance?.has(hint.key))return;
         }
         const spoken=guidance?this.spokenGuidance:undefined;

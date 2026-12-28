@@ -33,15 +33,6 @@ test('learned travel instructions remain silent for a minute, nudge once and res
  session.tutorialNudge=undefined;session.updateTutorialGuidance(g);save.world.time+=50;save.player.position[0]-=500;session.updateTutorialGuidance(g);save.world.time+=59;session.updateTutorialGuidance(g);assert.equal(messages(),1);save.world.time++;session.updateTutorialGuidance(g);assert.equal(messages(),2);
  session.updateTutorialGuidance({...g,key:'return-mining:drive'});save.world.time+=59;session.updateTutorialGuidance({...g,key:'return-mining:drive'});assert.equal(messages(),2);
 });
-test('Rin confirms drone deployment just once while the miners work',()=>{
- const {session,save,lines}=tutorialFixture('mine-shardbelt');
- save.player.dockedAt=undefined;
- const mining={key:'mine-shardbelt:mining',speaker:'Rin Vek',text:'Wait for your miners to deliver the contract ore.'};
- session.updateTutorialGuidance(mining);
- save.world.time+=120;
- session.updateTutorialGuidance(mining);
- assert.equal(lines.filter(a=>a[1]===mining.text).length,1);
-});
 test('Rin opens the paused combat lesson four seconds after the pirate arrives',()=>{
  const {session,save,quest}=tutorialFixture('raider-standoff');save.player.dockedAt=undefined;
  quest.flags.standoffStartedAt=save.world.time;

@@ -1,4 +1,4 @@
-import {selectTutorialRaider} from '../helpers/tutorial-browser.mjs';
+import {selectTutorialRaider,tutorialFlightSteps} from '../helpers/tutorial-browser.mjs';
 import {chromium,webkit,devices} from 'playwright';
 import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
@@ -7,13 +7,16 @@ await isolateBrowserProfiles(import.meta.url,['desktop','android','iphone']);
 const out='output/tutorial-mining',base=process.env.VR_BASE_URL??'http://127.0.0.1:4192';await mkdir(out,{recursive:true});const report=[];
 for(const [name,engine,device]of [['desktop',chromium,{viewport:{width:1280,height:800}}],['android',chromium,devices['Pixel 7 landscape']],['iphone',webkit,devices['iPhone 13 landscape']]]){
  if(process.env.VR_PROFILES&&!process.env.VR_PROFILES.split(',').includes(name))continue;
- const browser=await engine.launch({headless:true,...(engine===chromium?{executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',args:['--no-sandbox','--disable-gpu-sandbox','--mute-audio','--use-gl=angle','--use-angle=swiftshader']}:{})});
+ const browser=await engine.launch({headless:true,...(engine===chromium?{executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',args:['--no-sandbox','--disable-gpu-sandbox','--mute-audio','--use-gl=angle','--use-angle='+(process.env.VR_ANGLE??'swiftshader')]}:{})});
  try{
   const page=await browser.newPage({...device,serviceWorkers:'block'});page.setDefaultTimeout(60000);const errors=[];page.on('pageerror',e=>errors.push(e.stack));page.on('console',m=>{if(m.type()==='error'&&m.text().includes('Frame error'))errors.push(m.text());});
-  await page.addInitScript(()=>{localStorage.setItem('void-privateer-settings-v1',JSON.stringify({music:0,effects:0}));const A=window.AudioContext??window.webkitAudioContext;if(A)A.prototype.resume=async function(){await this.suspend();};});
-  await page.goto(`${base}/game.html?revision=0.8.2js`);await page.waitForFunction(()=>window.__VOID_PRIVATEER__?.newGame);await page.evaluate(()=>__VOID_PRIVATEER__.newGame());
+  await page.addInitScript(tutorialFlightSteps);
+  await page.addInitScript(()=>{localStorage.setItem('wws-touch-guide-v1','1');localStorage.setItem('void-privateer-settings-v1',JSON.stringify({music:0,effects:0,voices:0}));const A=window.AudioContext??window.webkitAudioContext;if(A)A.prototype.resume=async function(){await this.suspend();};});
+  await page.goto(`${base}/game.html?startup-probe=1`);await page.waitForFunction(()=>window.__VOID_PRIVATEER__?.newGame);await page.evaluate(()=>__VOID_PRIVATEER__.newGame());
   const setup=await page.evaluate(async()=>{
-   const r=__VOID_PRIVATEER__.getRuntime(),p=r.save.player,q=r.save.quests.find(q=>q.id==='the-spare-key');r.audio.setVolumes(0,0);cancelAnimationFrame(r.frameId);r.ui.hideStory();q.stepId='mining-contract';q.flags.miningExplained=true;p.dockedAt='vesper';r.ui.showDock(r.save,'vesper');r.ensureTutorialMiningContract();const offer=r.save.world.offers.vesper.find(m=>m.id==='tutorial-vesper-mining');r.acceptMission(offer.id);await r.launch();cancelAnimationFrame(r.frameId);
+   const r=__VOID_PRIVATEER__.getRuntime(),p=r.save.player,q=r.save.quests.find(q=>q.id==='the-spare-key');r.audio.setVolumes(0,0);cancelAnimationFrame(r.frameId);r.ui.hideStory();q.stepId='mining-contract';q.flags.miningExplained=true;p.dockedAt='vesper';r.ui.showDock(r.save,'vesper');r.ensureTutorialMiningContract();const offer=r.save.world.offers.vesper.find(m=>m.id==='tutorial-vesper-mining');r.acceptMission(offer.id);await window.launchTutorialFlight(r);
+
+
    const {asteroidCollisionRadius}=await import('/src/game/worldData.js'),{LOCATIONS}=await import('/src/game/data.js'),T=await import('/vendor/three.module.min.js');const node=r.asteroids.find(n=>n.id===q.flags.oreTargetId);node.remaining=Math.max(node.remaining,20);
    const away=new T.Vector3(...LOCATIONS.vesper.position).sub(new T.Vector3(...node.position)).normalize(),position=new T.Vector3(...node.position).addScaledVector(away,asteroidCollisionRadius(node)+40);r.ensurePlayerEntryClearance(position,'shardbelt',away);p.position.splice(0,3,...position.toArray());p.velocity.fill(0);p.angularVelocity.fill(0);p.throttle=0;r.updateActiveInstance(true);r.selectTarget('asteroid',node.id);r.scanTarget();r.resetPlayerInterpolation(true);const deployed=r.toggleMiningDrones();if(!deployed.ok)throw Error('Cannot deploy '+JSON.stringify(deployed));
    return{node:node.id,quantity:offer.quantity,reward:offer.reward,range:Math.hypot(...node.position.map((v,i)=>v-q.flags.miningEntryPosition[i]))};
@@ -31,7 +34,7 @@ for(const [name,engine,device]of [['desktop',chromium,{viewport:{width:1280,heig
     if(q.stepId==='return-mining'&&!handoff){handoff={cargo:p.cargo.ore,target:p.currentTargetId,phase:p.droneFleet.controller.phase,nav:p.navTargetId};if(p.currentTargetId!==rock)throw Error('Contract completion hijacked target');}
     if(handoff&&(p.cargo.ore??0)>=8)break;
    }
-   if(!handoff)throw Error('Contract never completed');if((p.cargo.ore??0)<8)throw Error('Miners stopped at the contract threshold');
+   if(!handoff)throw Error('Contract never completed '+JSON.stringify({time:r.save.world.time,step:q.stepId,ore:p.cargo.ore,phase:p.droneFleet.controller.phase,paused:r.ui.isModalOpen,departure:r.departureHandoff,frameError:r.frameErrorAt,action:r.miningDroneActionState().code}));if((p.cargo.ore??0)<8)throw Error('Miners stopped at the contract threshold');
    if(r.ui.isModalOpen)throw Error('Unexpected modal blocked flight');if(r.ui.tutorialHint)throw Error('Repeated travel instructions immediately after mining');
    if(minerVisuals.size<1)throw Error('The single miner must participate in the retention check');
    return{handoff,cargo:p.cargo.ore,time:r.save.world.time,position:[...p.position],rotation:[...p.rotation],retainedMiners:minerVisuals.size};
@@ -70,7 +73,7 @@ for(const [name,engine,device]of [['desktop',chromium,{viewport:{width:1280,heig
    await page.screenshot({path:`${out}/${name}-combat-lesson-${nodes}.png`});
    await page.locator('#adventure-panel [data-ui-command="adventure-choice"]').last().click();assert.ok(++nodes<=4);
   }
-  assert.equal(nodes,4);
+  assert.equal(nodes,3);
   await selectTutorialRaider(page,device,'mining');
   const combat=await page.evaluate(()=>{
    const r=__VOID_PRIVATEER__.getRuntime(),q=r.save.quests.find(q=>q.id==='the-spare-key');r.refreshStoryLine();
@@ -83,20 +86,14 @@ for(const [name,engine,device]of [['desktop',chromium,{viewport:{width:1280,heig
    if(r.save.world.time-before.time<4||rin.position.every((v,i)=>v===before.position[i]))throw Error('Combat did not resume');
    const enemy=r.ships.find(s=>s.tutorialEncounter==='mining'&&s.hull>0);if(!enemy)throw Error('Pirate disappeared during lesson');
    const elapsed=r.save.world.time-before.time;r.fireNpcGun=fire;if(shots.length>1||shots.some((time,i)=>i===0?time<2.99:time-shots[i-1]<4.99))throw Error('Rin fired too often '+JSON.stringify(shots));if(rounds()!==initialRounds)throw Error('Rin launched training missiles');r.damageShip(enemy,100000,window.innerWidth<1000?rin.id:'player',enemy.position);
-   if(!enemy.derelict || r.ui.adventure?.conversationId!=='tutorial-ejection')throw Error('Missing ejection lesson');
+   window.finishMiningFight(r,enemy);
    return{elapsed,coveringShots:shots,rinMoved:true,read:q.flags['briefingRead-combat']};
   });await page.screenshot({path:`${out}/${name}-combat-resumed.png`});assert.deepEqual(errors,[]);
   while(await page.locator('#adventure-panel').isVisible())await page.locator('#adventure-panel [data-ui-command="adventure-choice"]').last().click();
   await page.evaluate(()=>{
    const r=__VOID_PRIVATEER__.getRuntime(),enemy=r.ships.find(s=>s.derelict);
    r.save.world.time+=2;r.damageShip(enemy,100000,'player',enemy.position);
-   const pod=r.pickups.find(p=>p.tutorialLoot),i=pod.slot*3;
-   r.save.player.position.splice(0,3,...r.pickupStore.pos.subarray(i,i+3));r.resetPlayerInterpolation(true);r.updatePickups(1/60);
-   if(pod.life>0)throw Error('Pod was not collected');
-   r.ensureTutorialEnemy();r.save.world.time+=5;r.ensureTutorialEnemy();
-   const reserve=r.ships.filter(s=>s.tutorialEncounter==='mining'&&s.tutorialIndex>=1&&s.hull>0);
-   if(reserve.length!==1)throw Error('Missing mining reinforcements');
-   for(const wing of reserve)r.damageShip(wing,100000,'player',wing.position);if(r.tutorialSummary().stepId!=='land-mining')throw Error('First combat did not complete');
+   window.recoverMiningPod(r);
   });
   const loot=await page.evaluate(()=>{
    const r=__VOID_PRIVATEER__.getRuntime(),q=r.save.quests.find(q=>q.id==='the-spare-key'),w=r.save.world.combatWrecks[q.flags.tutorialLootWreckId];
@@ -120,7 +117,7 @@ for(const [name,engine,device]of [['desktop',chromium,{viewport:{width:1280,heig
    p.position.splice(0,3,w.position[0],w.position[1]+node.radius+25,w.position[2]);p.velocity.fill(0);p.angularVelocity.fill(0);p.throttle=0;w.velocity.fill(0);r.resetPlayerInterpolation(true);r.selectTarget('wreck',wreck);r.autoScanTarget();
    if(!node.scanned)throw Error('Loot wreck did not scan automatically');r.ui.updateHud(r.buildHudModel());r.ui.showShipMenu();
   },loot);
-  await page.locator('[data-ui-command="ship-section"][data-ship-section="equipment"]').click();
+  await page.locator('[role="tab"][data-ui-command="ship-section"][data-ship-section="equipment"]').click();
   const green=page.locator(`[data-inventory-id="${loot.item}"]`);assert.equal(await green.getAttribute('data-rarity'),'uncommon');assert.match(await green.innerText(),/I/);assert.equal(await green.evaluate(e=>getComputedStyle(e).getPropertyValue('--item-color').trim()),'#72df95');await page.screenshot({path:`${out}/${name}-green-loot.png`});await page.locator('[data-ui-command="close-ship"]').click();
   await page.evaluate(({item,wreck})=>{
    const r=__VOID_PRIVATEER__.getRuntime(),p=r.save.player,w=r.save.world.combatWrecks[wreck];
@@ -128,7 +125,7 @@ for(const [name,engine,device]of [['desktop',chromium,{viewport:{width:1280,heig
    for(let i=0;i<100&&!p.inventory.items[item];i++){r.lastFrame=performance.now()-100;r.frame(performance.now());cancelAnimationFrame(r.frameId);}
    if(!p.inventory.items[item])throw Error('Flying over the wreck did not recover its launcher');
   },loot);
-  const recovered=await page.evaluate(({item})=>{const r=__VOID_PRIVATEER__.getRuntime(),i=r.save.player.inventory.items[item];if(r.frameErrorAt)throw Error('Loot recovery raised a frame error');return{tier:i.tier,rarity:i.rarity,location:i.location.kind,lessonRead:r.save.quests.find(q=>q.id==='the-spare-key').flags['briefingRead-loot-surrender-killed']};},loot);assert.deepEqual(recovered,{tier:1,rarity:'uncommon',location:'cargo',lessonRead:true});assert.deepEqual(errors,[]);
+  const recovered=await page.evaluate(({item})=>{const r=__VOID_PRIVATEER__.getRuntime(),i=r.save.player.inventory.items[item];if(r.frameErrorAt)throw Error('Loot recovery raised a frame error');return{tier:i.tier,rarity:i.rarity,location:i.location.kind,lessonRead:r.save.quests.find(q=>q.id==='the-spare-key').flags['briefingRead-loot']};},loot);assert.deepEqual(recovered,{tier:1,rarity:'uncommon',location:'cargo',lessonRead:true});assert.deepEqual(errors,[]);
   report.push({name,setup,mined,departure,briefing,combat,loot,recovered,errors});await writeFile(`${out}/report.json`,JSON.stringify(report,null,2));console.log(name,'full frame mining, continued extraction, steering, automatic recall, paused combat/loot lessons, live combat and green tier I salvage passed');
  }finally{await browser.close();}
 }

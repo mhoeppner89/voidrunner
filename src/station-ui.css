@@ -3041,15 +3041,15 @@
     width:var(--stall-width); height:var(--stall-height); cursor:pointer; pointer-events:auto;
 }
 #dock-screen .bar-scene.helix-live .scene-pointer { translate:-50% -50%; }
-#dock-screen .bar-scene.helix-live [data-person-id].scene-pointer {
+#dock-screen .bar-scene.helix-live :is([data-person-id],[data-keepsake-person]).scene-pointer {
     translate:-50% -100%; padding:6px 12px; min-height:44px; min-width:90px; gap:0;
 }
-#dock-screen .bar-scene.helix-live [data-person-id] b { font-size:var(--tag-size); white-space:nowrap; }
-#dock-screen .bar-scene.helix-live [data-person-id] small { display:none; }
-#dock-screen .bar-scene.helix-live [data-person-id] .helix-body {
+#dock-screen .bar-scene.helix-live :is([data-person-id],[data-keepsake-person]) b { font-size:var(--tag-size); white-space:nowrap; }
+#dock-screen .bar-scene.helix-live :is([data-person-id],[data-keepsake-person]) small { display:none; }
+#dock-screen .bar-scene.helix-live :is([data-person-id],[data-keepsake-person]) .helix-body {
     display:block; position:absolute; top:100%; height:var(--reach); width:var(--body); left:calc(50% + var(--contact-offset,0px)); transform:translateX(-50%); font-size:0; cursor:pointer; background:none; border:none; border-radius:0; box-shadow:none; pointer-events:auto;
 }
-#dock-screen .bar-scene.helix-live [data-person-id]:is(:focus-visible,:hover) { color:#ffdd7d; --sign:#ffdd7d; }
+#dock-screen .bar-scene.helix-live :is([data-person-id],[data-keepsake-person]):is(:focus-visible,:hover) { color:#ffdd7d; --sign:#ffdd7d; }
 #dock-screen .bar-scene.helix-live .bar-memory { translate:-50% -50%; transform:none; }
 @media (max-width:900px),(pointer:coarse) {
     #dock-screen .station-scene.helix-live .scene-pointer { min-width:70px; padding:6px 7px; }
@@ -3066,15 +3066,15 @@
 #dock-screen:has(.helix-preparing) .dock-backdrop,
 #dock-screen .helix-preparing:not(.helix-live) .scene-pointers { opacity:0; }
 @media (max-width:900px),(pointer:coarse) {
-    #dock-screen .bar-scene.helix-live [data-person-id].scene-pointer {
+    #dock-screen .bar-scene.helix-live :is([data-person-id],[data-keepsake-person]).scene-pointer {
         min-width:56px; padding-inline:5px;
     }
 }
-#dock-screen .bar-scene.helix-live [data-person-id].helix-below { translate:-50% 0; }
-#dock-screen .bar-scene.helix-live [data-person-id].helix-below .helix-body { top:auto; bottom:100%; }
-#dock-screen .bar-scene.helix-live [data-person-id].helix-below::before { top:3px; bottom:auto; }
-#dock-screen .bar-scene.helix-live [data-person-id].helix-below::after { top:6px; bottom:auto; }
-#dock-screen .bar-scene.helix-live [data-person-id]::before { left:calc(50% + var(--contact-offset,0px)); }
+#dock-screen .bar-scene.helix-live :is([data-person-id],[data-keepsake-person]).helix-below { translate:-50% 0; }
+#dock-screen .bar-scene.helix-live :is([data-person-id],[data-keepsake-person]).helix-below .helix-body { top:auto; bottom:100%; }
+#dock-screen .bar-scene.helix-live :is([data-person-id],[data-keepsake-person]).helix-below::before { top:3px; bottom:auto; }
+#dock-screen .bar-scene.helix-live :is([data-person-id],[data-keepsake-person]).helix-below::after { top:6px; bottom:auto; }
+#dock-screen .bar-scene.helix-live :is([data-person-id],[data-keepsake-person])::before { left:calc(50% + var(--contact-offset,0px)); }
 
 /* The approach window doubles as the local room board. */
 .match-window { position:relative; min-width:0; display:grid; }
@@ -3509,4 +3509,180 @@
 }
 @media (prefers-reduced-motion:reduce) {
   .squad-clock.is-urgent, .squad-sheet { animation:none; }
+}
+
+/* Correspondence shares the broker's desk. No extra flight or dock overlay. */
+#dock-screen .crew-letter {
+  display:grid; grid-template-columns:clamp(84px,12vw,142px) minmax(0,1fr);
+  align-items:center; gap:clamp(10px,2vw,24px); padding:clamp(10px,1.3vw,20px); margin-block:10px;
+  border-left:3px solid var(--sx-gold); background:linear-gradient(112deg,#18334ef7,#08162beb 56%,#061120ef);
+}
+.crew-letter-face { display:grid; justify-items:center; gap:5px; text-align:center; }
+.crew-letter-face img { width:100%; aspect-ratio:1; object-fit:cover; image-rendering:pixelated; }
+.crew-letter-face small { font:600 16px/1 var(--ui-text-font); color:var(--sx-text); }
+.crew-letter-body header,.letter-replies { display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; }
+.crew-letter-body header b { color:var(--sx-gold); font:clamp(17px,1.6vw,23px)/1.1 var(--pixel-font); }
+.crew-letter-body header small { color:#82deed; font:600 13px/1 var(--ui-text-font); text-transform:uppercase; letter-spacing:.13em; }
+#dock-screen .crew-letter-body p { margin:.48em 0; max-width:76ch; font:500 clamp(16px,1.35vw,19px)/1.28 var(--ui-text-font); color:#e4edf9; }
+#dock-screen .crew-letter-body .crew-instructions { color:#8edaca; }
+#dock-screen .letter-replies button { display:flex; flex-direction:column; gap:3px; white-space:normal; text-transform:none; letter-spacing:0; line-height:1.13; height:auto; min-height:44px; padding:7px 12px; }
+@media (max-width:530px) {
+  #dock-screen .crew-letter { grid-template-columns:1fr; }
+  .crew-letter-face { display:flex; gap:12px; }
+  .crew-letter-face img { width:48px; }
+}
+#dock-screen .bar-memory.on-prop .keepsake { display:none; }
+#dock-screen .bar-scene.helix-live .bar-memory.on-prop {
+    z-index:4; min-height:44px; font-size:14px; white-space:nowrap; padding:4px;
+}
+#dock-screen .bar-memory.on-prop b::after {
+    content:""; position:absolute; inset:75% 12% -42px; pointer-events:auto;
+}
+
+/* Station radio. Only the current headline occupies space in the room. */
+#dock-screen .wire-strip {
+  --signal:var(--sx-phosphor); position:absolute; z-index:5;
+  left:max(16px,var(--safe-left)); bottom:max(14px,var(--safe-bottom));
+  width:max-content; max-width: min(45%,450px); min-height:50px;
+  text-align:left; text-transform:none; letter-spacing:0; color:#f1f3eb;
+  display:grid; grid-template-columns:16px minmax(0,1fr) 12px; align-items:center;
+  gap:3px 11px; padding:8px 14px; border:solid 1px #6c84998f; border-left:2px solid var(--signal);
+  border-radius:0; background:linear-gradient(115deg,#050c18f5,#061728ea);
+  clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,0 100%);
+  box-shadow:inset 0 -2px #4360786e;
+}
+#dock-screen .wire-strip.mail { --signal:var(--sx-gold) }
+#dock-screen .wire-strip:is(:hover,:focus-visible) { border-color:var(--signal); color:white; background:#0b2132; }
+#dock-screen .wire-strip b { font:700 12px/1 var(--ui-text-font); text-transform:uppercase; color:var(--signal); letter-spacing:.13em; }
+#dock-screen .wire-strip span { grid-column:2; font:400 18px/1.1 var(--pixel-font); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#dock-screen .wire-strip em { grid-row:1/3; grid-column:3; color:var(--signal); font:normal 22px/1 var(--pixel-font); }
+#dock-screen :is(.wire-strip,#port-wire header) i {
+  grid-row:1/3; display:block; width:15px; height:18px; color:var(--signal); filter:drop-shadow(0 0 3px #68dccf60);
+  background:linear-gradient(currentColor 0 0) 0 50% /3px 6px,
+    linear-gradient(currentColor 0 0) 4px 50% /3px 14px,
+    linear-gradient(currentColor 0 0) 8px 50% /3px 10px,
+    linear-gradient(currentColor 0 0) 12px 50% /3px 18px; background-repeat:no-repeat;
+}
+#dock-screen .station-scene:is(.is-arriving,.is-launching,.helix-preparing:not(.helix-live)) .wire-strip { visibility:hidden; }
+#dock-screen #port-wire {
+  --signal:var(--sx-phosphor); position:fixed; inset:var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
+  inline-size: min(858px, calc(100vw - var(--safe-left) - var(--safe-right) - 48px));
+  max-block-size:calc(100dvh - var(--safe-top) - var(--safe-bottom) - 48px); box-sizing:border-box;
+  overflow:hidden; margin:auto; padding:0; border-radius:0; border:1px solid #7998a8; border-top:2px solid var(--signal);
+  color:#e4ecf7; background:linear-gradient(115deg,#0d2136,#050e1d 65%); box-shadow:0 12px 46px #000b;
+  font:500 17px/1.32 var(--ui-text-font); text-align:left; text-transform:none; letter-spacing:0;
+}
+#dock-screen #port-wire[open] { display:grid; grid-template-rows:auto minmax(0,1fr); }
+#dock-screen #port-wire::backdrop { background:#020812b8; }
+#port-wire header { display:flex; align-items:center; gap:14px; padding:5px 8px 5px 22px; background:#081424; border-bottom:1px solid #446273; }
+#port-wire header h2 { font:400 24px/1 var(--pixel-font); color:#f5eace; margin:0; }
+#port-wire header b { flex:1; min-width:0; text-align:right; font-size:15px; color:var(--signal); text-overflow:ellipsis; white-space:nowrap; overflow:hidden; }
+#dock-screen #port-wire button {
+  min-height:44px; display:inline-flex; align-items:center; gap:10px; padding:0 10px 0 0; border:0;
+  background:none; box-shadow:none; clip-path:none; color:var(--signal); text-align:left;
+  font:700 15px/1 var(--ui-text-font); letter-spacing:.075em; text-transform:uppercase;
+}
+#dock-screen #port-wire button:is(:hover,:focus-visible) { color:white; text-shadow:0 0 6px var(--signal); }
+#dock-screen #port-wire header button { font:400 25px/1 var(--pixel-font); width:44px; padding:0; justify-content:center; }
+#port-wire .wire-paper { display:flex; gap:clamp(16px,3vw,42px); overflow:auto; overscroll-behavior:contain; touch-action:pan-y; padding:20px 24px; }
+#port-wire .wire-paper section { flex:1 1 0; min-width:0; }
+#port-wire .wire-mail { --signal:var(--sx-gold); }
+#port-wire:has(section:only-child) { max-inline-size:580px; }
+#port-wire h3 { margin:0; padding:0 0 9px; color:var(--signal); font:700 14px/1 var(--ui-text-font); letter-spacing:.13em; text-transform:uppercase; border-bottom:1px solid; }
+#port-wire article { padding:16px 0; overflow-wrap:anywhere; }
+#port-wire article:has(button) { padding-bottom:0; }
+#port-wire article+article { border-top:1px solid #6c93b454; }
+#port-wire small { display:block; color:#9bbbd5; font:600 14px/1.15 var(--ui-text-font); }
+#port-wire h4 { color:#f3f5fa; margin:4px 0 6px; font:400 21px/1.1 var(--pixel-font); }
+#dock-screen #port-wire p { color:#bdd1e1; margin:0; font:inherit; }
+#port-wire strong { display:block; color:#ffda8b; margin-top:5px; font-weight:600; }
+@media (max-height:520px), (max-width:900px) {
+  #dock-screen .wire-strip { left:max(8px,var(--safe-left)); bottom:max(6px,var(--safe-bottom)); min-height:44px; gap:2px 8px; padding:5px 9px; }
+  #dock-screen .wire-strip b { font-size:11px; }
+  #dock-screen .wire-strip span { font-size:15px; }
+  #dock-screen #port-wire { max-block-size:calc(100dvh - var(--safe-top) - var(--safe-bottom) - 12px); inline-size:calc(100vw - var(--safe-left) - var(--safe-right) - 18px); font-size:16px; }
+  #port-wire .wire-paper { padding:12px 15px; }
+  #port-wire header { padding-block:0; padding-left:15px; }
+  #port-wire header h2 { font-size:20px; }
+  #port-wire h4 { font-size:18px; }
+  #port-wire h3 { font-size:12px; padding-bottom:6px; }
+  #port-wire article { padding:10px 0; }
+}
+@media (max-width:570px) {
+  #dock-screen .wire-strip { max-width:82%; }
+  #port-wire .wire-paper { display:block; }
+  #port-wire section+section { margin-top:18px; }
+}
+
+/* An inspection pauses time. The officer's portrait and the pilot's own
+   manifest remain visible while the officer waits for a reply. */
+#adventure-panel.flight-report .adventure-stage { max-width:1100px; max-height:650px; gap:clamp(10px,2vw,24px); }
+#adventure-panel.flight-report .flight-contact { display:grid; grid-template-rows:minmax(0,1fr) auto; gap:10px; min-height:0; }
+#adventure-panel.flight-report .adventure-portrait .avatar { object-position:50% 20%; }
+#adventure-panel.flight-report .adventure-portrait figcaption { font-size:clamp(15px,1.8vw,22px); }
+#adventure-panel.flight-report .adventure-mission { margin:0; }
+#adventure-panel.flight-report .adventure-mission dl { gap:3px; }
+#adventure-panel.flight-report .adventure-mission dl div { grid-template-columns: minmax(70px,.4fr) minmax(0,1fr); gap:5px; }
+#adventure-panel.flight-report .adventure-mission dd { color:var(--sx-phosphor); text-align:right; }
+#adventure-panel.flight-report .adventure-dialogue { align-self:stretch; min-height:0; }
+#adventure-panel.flight-report .adventure-speech { margin:0; flex-shrink:0; }
+#adventure-panel.flight-report .adventure-choices { position:static; flex-shrink:0; margin-top:auto; }
+#adventure-panel.inspection-link .adventure-choices button {
+  grid-template-columns: 28px minmax(0,1fr); min-height:55px; font-size:18px;
+}
+@media (max-height:620px), (max-width:900px) {
+  #adventure-panel.flight-report .adventure-stage { grid-template-columns: minmax(180px,30fr) minmax(0,70fr); gap:12px; }
+  #adventure-panel.flight-report .adventure-dialogue { padding:9px 12px; border-width:4px; }
+  #adventure-panel.flight-report .adventure-dialogue h2 { display:none; }
+  #adventure-panel.flight-report .adventure-speech { font-size:16px; line-height:1.26; }
+  #adventure-panel.flight-report .adventure-choices { gap:4px; padding-top:5px; }
+  #adventure-panel.inspection-link .adventure-choices button { min-height:44px; font-size:15px; grid-template-columns:23px minmax(0,1fr); gap:7px; padding:4px 8px; }
+  #adventure-panel.inspection-link .adventure-choices button::before { width:22px; height:22px; }
+  #adventure-panel.flight-report .flight-contact { gap:5px; }
+  #adventure-panel.flight-report .adventure-portrait figcaption { padding:18px 8px 6px; }
+  #adventure-panel.flight-report .adventure-portrait figcaption small { letter-spacing:.06em; font-size:11px; margin-top:3px; }
+  #adventure-panel.flight-report .adventure-mission { padding:7px 9px; }
+  #adventure-panel.flight-report .adventure-mission-kicker { display:none; }
+  #adventure-panel.flight-report .adventure-mission h3 { font-size:15px; margin:0 0 4px; }
+  #adventure-panel.flight-report .adventure-mission dd { font-size:14px; }
+  #adventure-panel.flight-report .adventure-mission dt { letter-spacing:.05em; }
+  #adventure-panel.flight-report .adventure-mission dl div { grid-template-columns:auto minmax(0,1fr); }
+}
+@media (max-width:559px) {
+  #adventure-panel.flight-report .adventure-stage { grid-template-columns:1fr; grid-template-rows:auto minmax(0,1fr); }
+  #adventure-panel.flight-report .flight-contact { grid-template-columns: 37% minmax(0,1fr); grid-template-rows: auto; }
+  #adventure-panel.inspection-link .adventure-choices button { grid-template-columns:24px minmax(0,1fr); gap:1px 5px; }
+}
+#adventure-panel.flight-report .adventure-heading > .adventure-history { margin:0 0 0 auto; align-self:center; }
+#adventure-panel.flight-report:not(.inspection-link) .adventure-mission dl div { grid-template-columns:1fr; gap:4px; }
+#adventure-panel.flight-report:not(.inspection-link) .adventure-mission dd { color:var(--sx-text); text-align:left; }
+@media (max-height:520px) and (orientation:landscape) {
+  #adventure-panel.flight-report:not(.inspection-link) .adventure-mission dt { color:var(--sx-cyan); }
+  #adventure-panel.flight-report:not(.inspection-link) .adventure-mission h3 { display:none; }
+  #adventure-panel.flight-report .adventure-heading > button { padding:0 10px; }
+  /* The escort's four terms need space for a readable clock and payment. */
+  #adventure-panel.flight-report .adventure-stage:has(.flight-contact dl > div:nth-child(4)) {
+    grid-template-columns:minmax(0,37fr) minmax(0,63fr);
+  }
+  #adventure-panel.flight-report:not(.inspection-link) .adventure-dialogue { padding-block:6px; }
+  #adventure-panel.flight-report:not(.inspection-link) dl:has(> div + div) > div { display:block; font-size:14px; line-height:1.2; }
+  #adventure-panel.flight-report:not(.inspection-link) dl:has(> div + div) :is(dt,dd) { display:inline; line-height:1.2; }
+  #adventure-panel.flight-report:not(.inspection-link) .adventure-mission dt { margin-right:6px; }
+}
+@media (max-height:600px) {
+  /* Long conversations scroll as a whole. A sticky set of answers can
+     hide the question or the last line of a witness statement. */
+  #adventure-panel .adventure-dialogue:has(.adventure-mission) .adventure-choices,
+  #adventure-panel[data-signal-only="true"] .adventure-choices { position:static; flex-shrink:0; }
+  #adventure-panel[data-signal-only="true"] .adventure-speech {
+    max-width:none; margin:0; flex-shrink:0; line-height:1.28;
+  }
+  #adventure-panel[data-signal-only="true"] .adventure-choices { margin-top:4px; padding-top:4px; }
+  #adventure-panel[data-signal-only="true"] .adventure-dialogue h2 { margin:0 0 4px; font-size:20px; }
+}
+@media (max-height:350px) and (orientation:landscape) {
+  #adventure-panel[data-signal-only="true"] .adventure-stage { max-height:none; padding:6px 10px; }
+  #adventure-panel[data-signal-only="true"] .adventure-dialogue h2 .keepsake { height:22px; width:22px; margin-right:8px; }
+  #adventure-panel[data-signal-only="true"] .adventure-speech { line-height:1.2; }
+  #adventure-panel[data-signal-only="true"] .adventure-choices { padding-top:2px; gap:3px; }
 }

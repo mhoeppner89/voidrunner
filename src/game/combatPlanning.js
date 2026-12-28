@@ -7,6 +7,7 @@ import {observeNpcTargetMotion} from './npcGunnery.js';
 import {planCrossfire,npcPlayerAttackWindow} from './combatAwareness.js';
 import {advanceCoverSearches,planTerrainFlank,planApproachAmbush} from './combatTactics.js';
 import {planShieldRecovery} from './combatRecovery.js';
+import {observeCamper} from './standoffTactics.js';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const UP=new THREE.Vector3(0,1,0),FORWARD=new THREE.Vector3(0,0,-1);
 // Short tactical breaks belong to the same fight. A prolonged pause in combat
@@ -218,6 +219,7 @@ export function planCombatFlight(session,ship,targetPosition,targetVelocity,lead
   }
  }
  s.delta.copy(s.threatPosition).sub(s.position).normalize();basis(s.delta,s.right,s.up);
+ observeCamper(session,ship,s,targetPosition,now);
  planShieldRecovery(session,ship,s,target,now,distance);
  if(ship.targetId==='player' && session.activeInstanceId)planApproachAmbush(session,ship,s,targetPosition,now);
  planCrossfire(session,ship,s,now,distance);

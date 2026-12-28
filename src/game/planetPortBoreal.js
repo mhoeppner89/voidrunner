@@ -4,6 +4,7 @@ import {Stage,still} from './planetPortStage.js';
 import {smooth,A} from './opusHelixKit.js';
 import {P,span,seal,bottle,tumbler,pipe,gauge} from './opusHelixProps.js';
 import {visit,onward} from './helixMotion.js';
+import {barKeepsake} from './barKeepsakes.js';
 import {lettering,M,G,K,TAU,mix,disc,strut,truss,rail,paint,donut,pallet,ridge,polyFloor,boulder} from './planetPortKit.js';
 
 const {sin,cos,PI,abs,min,max,floor,sqrt}=Math;
@@ -122,6 +123,7 @@ export function* bar(params){
     const rin=yield* s.company(spots);
     s.lanes({from:[-205,16,-110],to:[205,18,-110],speed:5,start:197,bank:.1},{from:[185,9,-96],to:[-185,13,-96],speed:7,start:169,bank:-.16});
     s.blob(0,0,WZ,1.7,1.7,.6);s.mark('missions',[-4.1,2.98,-1.5]);s.mark('guilds',[0,3.62,-4.8]);s.mark('message',[4.0,1.95,-1.7]);
+    barKeepsake(s.port,s.life?.memory,{...s,shadow:(x,z,w,d,k)=>s.blob(x,0,z,w,d,k)});
     return yield* s.open({rin,eye:[.05,2.0,6.7],aim:[0,1.62,-2],fov:62,level:-6,wet:.7,volume:[[-6.4,0,-6],[6.4,4.7,7]],cell:.30,ambient:[.02,.08],bounce:.5,sunAt:[0,1.4,0],sunHalf:11,sunDepth:60,gain:1.12,haze:.004,fogFar:3});
 }
 export function* market(params){

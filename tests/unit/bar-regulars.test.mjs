@@ -160,7 +160,7 @@ test('the pump and the paper follow the pilot into later conversations',()=>{
     save.world.time=10;
     new Talk(save,'gage').pick('Something’s bothering').pick('Have you told her').pick('Give me a new pump');
     const suki=new Talk(save,'suki','helix');
-    suki.pick('I’ve brought you').pick('Fifteen hundred.');
+    suki.pick('I’ve brought you').pick('sell you the pump for 1,500');
     assert.equal(save.player.credits,21500);
     save.world.time+=STAY;
     assert.match(new Talk(save,'gage').node.text.en,/fifteen hundred credits onto this table/);
@@ -168,8 +168,8 @@ test('the pump and the paper follow the pilot into later conversations',()=>{
 
     new Talk(save,'pearl');save.world.time+=60;
     new Talk(save,'pearl').pick('Why do you do this').pick('Who was the inspector');
-    new Talk(save,'amos').pick('Pearl Rowan wants to know').pick('Who was the captain').pick('Give it to me');
-    assert.equal(regularNotes(save).find(n=>n.key==='pearl').text,'I have the paper she’s been looking for.');
+    new Talk(save,'amos').pick('Pearl Rowan wants to know').pick('Who was the captain').pick('I’ll take the statement');
+    assert.match(regularNotes(save).find(n=>n.key==='pearl').text,/Gage signed the statement.*Pearl/);
     const told=reload(save),lied=reload(save),sold=reload(save),willing=reload(save);
     new Talk(told,'pearl').pick('gave me the statement').pick('Gage Okoro. He signed');
     assert.equal(whereIs(told,'gage'),'cairn');
@@ -195,7 +195,10 @@ test('Kit’s crates arrive as posted and the consequences wait at the bar',()=>
         else kit.pick('Load them up');
         const [job]=save.activeMissions;
         assert.equal(missionTitle(job),'Six crates for Azure');
-        assert.match(missionBriefing(job),/Azure Reach/);
+        assert.match(missionBriefing(job),/breathing filters.*Azure Reach/);
+        setLanguage('de');
+        assert.match(missionBriefing(reload(save).activeMissions[0]),/Atemfilter.*Azure Reach/);
+        setLanguage('en');
         assert.equal(save.player.sealedCargo.length,1);
         const next=reload(save);
         const credits=next.player.credits;

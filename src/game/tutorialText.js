@@ -1,4 +1,8 @@
 export const TUTORIAL_TRANSLATIONS = {
+    'Another one!': 'Noch einer!',
+    'Nice flying!': 'Sauber geflogen!',
+    'Nice shot!': 'Guter Schuss!',
+    'Collect the second pilot’s escape pod.': 'Sammle die Rettungskapsel des zweiten Piloten ein.',
     'Fly to Mourning Line, scan and shoot the marked wreckage, then collect the recorder.': 'Fliege zur Mourning Line, scanne und beschieße das markierte Wrackteil und sammle den Rekorder ein.',
     'Approach to scan, shoot, then collect the recorder.': 'Zum Scannen annähern, beschießen und den Rekorder einsammeln.',
     'Fly to Mourning Line, shoot the marked wreckage and collect the released recorder.': 'Fliege zur Mourning Line, beschieße das markierte Wrackteil und sammle den freigelegten Rekorder ein.',
@@ -47,6 +51,9 @@ export const TUTORIAL_TRANSLATIONS = {
     "Switch your drone bay to PDC drones.": "Stelle deine Drohnenbucht auf PDC um.",
     "Open {ui.equipment}, select the PDC drone in cargo and install it in {ui.droneBay} 1.": "Öffne {ui.equipment}, wähle die PDC-Drohne in der Fracht und baue sie in {ui.droneBay} 1 ein.",
     "Chart the major wrecks in Mourning Line.": "Kartiere die großen Wracks in der Mourning Line.",
+    "Answer the distress call at the cruiser.": "Folge dem Notruf zum Kreuzer.",
+    "Use hyperdrive to reach the marked cruiser, then fly within 100 km of the signal.": "Flieg mit dem Hyperantrieb zum markierten Kreuzer. Nähere dich dann dem Signal auf unter 100 km.",
+    "SOS · CRUISER": "SOS · KREUZER",
     "Fly alone to Mourning Line. Approach each marked wreck slowly to chart it.": "Fliege allein zur Mourning Line. Nähere dich jedem markierten Wrack langsam, um es zu kartieren.",
     "Help Paul fight off the Balors.": "Hilf Paul gegen die Balors.",
     "Paul’s Freya is under attack beside the cruiser. Destroy the pirate ships.": "Pauls Freya wird neben dem Kreuzer angegriffen. Zerstöre die Piratenschiffe.",
@@ -262,7 +269,6 @@ Object.assign(TUTORIAL_TRANSLATIONS, {
 Object.assign(TUTORIAL_TRANSLATIONS, {
     'Mine six units from the marked Shattered Crown deposit and bring them back to Vesper. Bought ore does not count.':'Baue sechs Einheiten an der markierten Lagerstätte in der Shattered Crown ab und bringe sie nach Vesper. Gekauftes Erz zählt nicht.',
     'That covers the contract. We can return to Vesper whenever you are ready.':'Das reicht für den Auftrag. Wir können nach Vesper zurück, sobald du bereit bist.',
-    'Wait for your miners to deliver the contract ore.':'Warte, bis deine Abbaudrohnen das Erz für den Auftrag geliefert haben.',
 });
 
 Object.assign(TUTORIAL_TRANSLATIONS, {
@@ -285,6 +291,10 @@ Object.assign(TUTORIAL_TRANSLATIONS, {
 });
 Object.assign(TUTORIAL_TRANSLATIONS,{
  'The whole fleet is turning on us. Break away!':'Die ganze Flotte dreht auf uns ein. Nichts wie weg!',
+ 'The fleet has lost your signal.':'Die Flotte hat deine Spur verloren.',
+ 'HIDDEN · {seconds}s':'VERSTECKT · {seconds}s',
+ 'Outrun them or switch off your transponder and stay out of sight for 20 seconds.':'Häng sie ab oder schalte den Transponder aus und bleib 20 Sekunden in Deckung.',
+ 'Stay dark. Don’t fire, boost or send a radar pulse.':'Lass den Transponder aus. Nicht feuern, keinen Nachbrenner und keinen Radarimpuls einsetzen.',
  'Get clear of the fleet. Use the wrecks for cover.':'Schüttle die Flotte ab. Nutze die Wracks als Deckung.',
  'CARRIER HANGAR':'TRÄGERHANGAR',
  'SWITCH OFF XPDR':'XPDR AUSSCHALTEN',

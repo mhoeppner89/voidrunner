@@ -622,6 +622,61 @@ function loungeWindow(set,x){
         }
     }
 }
+// Use the close table, where a pilot can make out the physical evidence
+// under the work light. Everything here shares the room's surface batch.
+function flightDesk(set,x,path){
+    const {b,rook}=set;
+    const paper=paint(0xdac6a0,K.cloth,.29),ink=paint(0x342d2a,K.cloth,.14);
+    b.ghost(()=>b.at(x,.823,2.7,()=>{
+        if(rook) {
+            b.box(0,.05,0,.68,.10,.41,navy,.022);
+            b.box(0,.109,0,.64,.018,.38,P.steel,.007);
+            b.box(0,.124,0,.61,.018,.34,P.hullDark,.005);
+            for(const k of [-1,1]){
+                b.box(k*.246,.146,.015,.029,.03,.256,P.iron);
+                b.box(k*.246,.161,.014,.013,.004,.191,P.amberPaint);
+            }
+            // Paired throttle gates and an ivory-tipped manual override.
+            b.box(-.085,.14,.044,.127,.022,.18,P.black,.004);
+            b.rod([-.086,.15,.046],[-.086,.278,-.02],.021,P.brass,8);
+            b.rod([-.166,.278,-.02],[-.006,.278,-.02],.037,P.red,9);
+            b.box(.106,.146,0,.15,.024,.245,navy,.007);
+            for(let i=0;i<3;i++)b.box(.105,.165,.06-i*.068,.10,.015,.028,i===0?P.lamp:P.ice,.004);
+            if(path==='call'){
+                b.box(.145,.258,-.107,.249,.255,.016,paper);
+                for(let i=0;i<4;i++)b.box(.143,.335-i*.039,-.096,.18-.008*i,.012,.006,i===0?P.red:ink);
+            }else if(path==='guide'){
+                for(const k of [-1,1]){
+                    const u=k*.413;
+                    b.tube(Array.from({length:13},(_,i)=>[u,.09+.114*Math.sin(i*Math.PI/12),-.117*Math.cos(i*Math.PI/12)]),.014,7,P.black);
+                    for(const z of [-.095,.095])b.ball(u,.071,z,.052,.061,.042,k<0?P.iron:P.brass,8);
+                }
+            }else{
+                for(const k of [-1,1])b.box(k*.125,.215,-.112,.028,.153,.028,P.teal);
+                b.box(0,.167,-.11,.132,.058,.068,P.hullLight,.013);
+                b.box(.034,.201,-.11,.048,.026,.058,P.lamp);
+            }
+        }else{
+            // A dog-eared auction book with a pinned job notice or receipts.
+            b.box(0,.031,0,.56,.062,.36,P.ox,.012);
+            for(const k of [-1,1]) {
+                b.box(k*.13,.081,0,.243,.047,.33,paper,.006);
+                for(let i=0;i<6;i++)b.box(k*.13,.106,.125-.042*i,.163-.012*(i%3),.002,.01,ink);
+            }
+            b.box(-.064,.108,.107,.024,.005,.186,P.red);
+            const receipts=path==='ashes'?5:1;
+            for(let i=0;i<receipts;i++)b.at(.099-i*.047,.10+i*.007,-.048+i*.028,()=>{
+                b.box(0,.106,0,.19,.246,.01,i%2?paper:ivory);
+                for(let j=0;j<4;j++)b.box(0,.165-j*.031,.008,.148-j*.011,.009,.005,j===0?P.rust:ink);
+                b.ball(0,.204,.014,.014,.014,.008,P.amberPaint,7);
+                if(path==='union')for(let j=0;j<2;j++)b.box(0,.128-j*.03,.011,.158,.007,.004,P.red);
+            },.24-i*.11,-.36);
+            if(path==='bidder')b.box(-.145,.116,.017,.106,.015,.132,P.amberPaint);
+        }
+    },rook?.34:-.28));
+    anchor(set,'keepsake',x,1.41,2.7);
+}
+
 function* lounge(set){
     const {b,rook,lights,glow,people,shadows}=set;
     const k=rook?1:-1;
@@ -708,17 +763,19 @@ function* lounge(set){
         yield;
     }
     // Foreground table and a half-finished drink frame the view.
-    const tx=rook?-3.96:2.14;
+    const memory=!set.stock && set.life?.memory;
+    const tx=memory?(rook?-3.02:1.75):(rook?-3.96:2.14);
     b.cyl(tx,0,2.67,.24,.055,P.iron);
     b.cyl(tx,0,2.67,.065,.75,P.brass);
     b.cyl(tx,.74,2.67,.72,.07,rook?navy:P.oak,26);
     b.cyl(tx,.81,2.67,.69,.012,rook?P.iron:P.walnut,26);
-    if(rook){
+    if(memory) flightDesk(set,tx,memory.path);
+    else if(rook){
         b.at(tx,1.094,2.61,()=>board(b,0,0,0,.85,.39,line,6),.48,-.4);
         b.box(tx,.89,2.61,.3,.14,.2,P.iron);
     }else lantern(b,tx-.25,.823,2.74);
-    tumbler(b,tx+.24,.823,2.54,1.22);
-    if(!set.stock||set.stock.location.services.bar)bottle(b,tx+.35,.823,2.85,.34,4);
+    if(!memory)tumbler(b,tx+.24,.823,2.54,1.22);
+    if(!memory && (!set.stock||set.stock.location.services.bar))bottle(b,tx+.35,.823,2.85,.34,4);
     stool(b,tx+.72,3.12,.52);stool(b,tx-.86,2.54,.52);
     glow.add(tx-.25,.94,2.74,.61,0xffaf53,.4);
     lights.push({p:[tx,1.24,2.64],i:1.08,r:2.1,soft:.42},{p:[desk,1.92,-.82],i:3.58,r:4.7,soft:.68,cool:rook?1:0},

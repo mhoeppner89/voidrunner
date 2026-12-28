@@ -3,12 +3,12 @@ import assert from 'node:assert/strict';
 import {Vector3} from '../../vendor/three.module.min.js';
 import {session} from '../helpers/session.mjs';
 import {createNewSave,hydrateSave} from '../../src/game/save.js';
-import {acceptMission,completeMissionsAtDock,hearBarMessage,refreshMissionOffers} from '../../src/game/missions.js';
+import {acceptMission,completeMissionsAtDock,hearBarMessage,refreshMissionOffers,missionBriefing} from '../../src/game/missions.js';
 import {frontierReports} from '../../src/game/frontierReports.js';
-import {startLead,resumeLead,updateLead} from '../../src/game/sideFlights.js';
+import {startLead,resumeLead,updateLead,leadReadout} from '../../src/game/sideFlights.js';
 import {LOCAL_CONTRACT_CATALOG,localContractToMissionOffer} from '../../src/game/localContracts.js';
 import {setLanguage,getLanguage} from '../../src/game/i18n.js';
-import {communityStory,storyDecision,visitCommunity} from '../../src/game/sideStories.js';
+import {communityStory,storyDecision,visitCommunity,sideHint,signStoryJob} from '../../src/game/sideStories.js';
 import {startPractice,resumeEvidence} from '../../src/game/flightCases.js';
 import {getTutorialQuest} from '../../src/game/tutorialCampaign.js';
 
@@ -190,7 +190,10 @@ test('Rin’s split can be retried, survives a reload and opens a lesson at Cair
 });
 test('Paul needs a steady range check, and a manual unlock stays clear',()=>{
     const s=leadFlight('paul-tag-1');
-    s.clearTarget();approach(s,25);updateLead(s,2);
+    assert.match(sideHint(s.sideBeacon.job),/30 km\/s/);
+    assert.match(leadReadout(s.sideBeacon),/10–40 km · MAX\.? 30 km\/s/);
+    s.clearTarget();approach(s,25);s.save.player.velocity[0]=15;updateLead(s,2);
+    assert.equal(s.sideBeacon.job.trail.held,2);
     s.save.player.velocity[0]=16;updateLead(s,1);
     assert.equal(s.sideBeacon.job.trail.held,0);
     s.save.player.velocity[0]=0;updateLead(s,1);
@@ -279,6 +282,25 @@ test('all seven decisions, follow-ups and return visits have German text',()=>{
             setLanguage('de');
             const de=storyDecision(save,id);
             assert.notEqual(en.text,de.text);
+            assert.ok(en.task && de.task && en.task!==de.task,id);
+            const portName={rook:'Rookhaven',cairn:'Cairn',nacre:'Nacre','boreal-boreal':'Nacre',blackglass:'Blackglass',azure:'Azure',helix:'Helix'}[port];
+            for (const choice of en.options) {
+                const job=signStoryJob(save,{authored:true,id,kind:'transport',reward:1200},choice.key);
+                const plan=missionBriefing(job);
+                setLanguage('en');
+                const english=missionBriefing(job);
+                assert.notEqual(english,plan,id);
+                for(const text of [english,plan]){
+                    assert.ok(text.includes(portName),id+': '+text);
+                    assert.doesNotMatch(text,/undefined|\{|\[object|\+\d+|[−+]\d/i,id);
+                }
+                setLanguage('de');
+            }
+            for (const decision of [en,de]) {
+                assert.ok(decision.options.length>=2 && decision.options.length<=3,id);
+                for(const option of decision.options)
+                    assert.doesNotMatch(option.label,/\+\d|\bcr\b|will lose|wird entlassen|Ruf [−+]/i,id);
+            }
             for(const [index,option] of en.options.entries()){
                 assert.notEqual(option.label,de.options[index].label);
                 state[id]=option.key;

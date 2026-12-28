@@ -1,11 +1,11 @@
 import * as THREE from 'three';
 import {spendEnergy} from './combatResources.js';
-import {DRONE_TYPES} from './droneData.js';
+import {DRONE_TYPES, REPAIR_DRONE_RANGE} from './droneData.js';
 import {REPAIR_SITES} from './repairSites.js';
 import {SHIP_COLLIDERS,segmentShipColliderHit} from './shipCollision.js';
 import {playerShipVariant} from './voxelModels.js';
 
-export const REPAIR_DRONE_RANGE=200;
+export {REPAIR_DRONE_RANGE};
 const origin=[0,0,0],identity=[0,0,0,1],up=new THREE.Vector3(0,1,0),generated=new Map();
 const distanceSq=(a,b)=>(a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2;
 const hullId=actor=>actor.shipId??(actor.capitalClass?actor.variant:actor.combatFit?.hullId??actor.hullId??actor.variant);

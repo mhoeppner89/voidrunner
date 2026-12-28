@@ -1,3 +1,4 @@
+import {displaySpeed} from './data.js';
 import {t} from './i18n.js';
 
 // Jobs and paths are save identifiers. Keep the text in the catalogue and
@@ -9,36 +10,40 @@ export function evidenceLabel(kind){
 const stories={
     'mara-bell-2': {
         port: "helix", icon: "stool", writer: "Mara Vek",
-        item: "The end stool",
+        item: "Mara and Lene",
         scene: "Lene’s workshop",
-        prompt: "Lene sets a travel bag by the door. “Tell Mara we’re square. She paid for fitting, too. I can come along or you can bolt them down yourself and keep the fee.” She pauses. “Did she ask about me?”",
+        task: "Twelve bar stools for Helix",
+        prompt: "Lene puts down her wrench. “That’s all twelve. Mara’s paid me to fit them at Helix. I can fly back with you, or you can do it and keep the fee.” She wipes her hands twice on the same rag. “Did she ask about me?”",
         paths: {
             crew: {
-                label: "“She did. Grab your bag.”",
-                end: "Lene slides a glass down the bar. Mara reaches to catch it, but it stops just short of the edge. “You finally levelled the counter.”",
-                later: "A brass rail runs under the counter now. Lene’s down there fitting it. Mara holds the lamp.",
-                letter: "I asked her to stay for breakfast. By the time we got round to eating it, I had to start serving lunch.",
+                plan: "Fly Lene and the twelve stools to Helix. She’ll fit them in Mara’s bar.",
+                label: "“She wants you there. Come fit the stools with me.”",
+                end: "Lene finishes fitting the stools at Helix. Mara slides a glass down the counter and waits for it to wobble. “You fixed the counter too?”",
+                later: "Lene came to Helix to fit twelve stools. She’s still here, measuring the counter for a brass footrail.",
+                letter: "I asked Lene to stay for breakfast. By the time we’d finished talking, I had to start serving lunch.",
             },
             partners: {
+                plan: "Take Lene, her account book and the stools to Helix. She wants to show Mara the agreement they signed.",
                 lead: "books",
                 followUp: {
-                    text: "Lene finds the first week in the book. Where her wages should be, Mara has written “Half the bar”. Both of them signed underneath. “I’d forgotten we did that.” She runs a thumb over the ink. “If I cash her cheque, we’re square.”",
+                    text: "Lene opens the old account book. “Here. We both signed. I built the bar, Mara put up the money. Half each.” She slips a cheque out from between the pages. “What do you suppose she means by paying me for the work now?”",
                     choices: {
-                        partners: "“Bring the book. Let’s see if she’ll honour it.”",
-                        crew: "“Take the money. You can still go and see her.”",
+                        partners: "“Bring the book to Helix. Ask Mara for your half.”",
+                        crew: "“Cash the cheque. Come talk to Mara about the rest.”",
                     },
                 },
-                label: "“She told me about the books. Let’s see what you’re owed.”",
-                end: "Mara reads the first page twice. “I thought you’d thrown this away.” She locks the front door and turns the sign to CLOSED.",
-                later: "A second key hangs beside the till. On Thursdays, Lene opens up at six and Mara gets to sleep in.",
-                letter: "I asked if she still wanted her half. She asked how much we owe the brewery.",
+                label: "“Mara said she owed you for building the bar. Did she pay up?”",
+                end: "Mara reads their old agreement. “Half the bar. I meant it, Lene.” She takes a key off her ring and puts it in Lene’s hand.",
+                later: "Lene now owns half the bar. On Thursdays she opens at six so Mara can sleep in.",
+                letter: "I asked Lene if she still wanted half the bar. First thing she asked me as my new partner was how much we owe the brewery.",
             },
             office: {
+                plan: "Deliver the twelve stools to Mara’s bar on Helix. You agreed to fit them yourself.",
                 extra: 2000,
-                label: "“I’ll do the fitting. I’ll tell her you asked.”",
-                end: "The stool by the taps rocks. Mara fetches a spanner and swaps the two end stools. “Lene always numbers them underneath.”",
-                later: "There’s a folded timetable under the till. Mara has circled the first passenger flight to Vesper on her day off.",
-                letter: "She asked about me, did she? What did you say? And what did she say when you said it?",
+                label: "“I’ll fit the stools myself. I’ll tell Mara you asked.”",
+                end: "One of the stools you fitted rocks. Mara turns it over. “Lene numbered them underneath. This one goes by the door.”",
+                later: "Lene stayed on Vesper. Mara has circled the first flight there on her next day off.",
+                letter: "You said Lene asked about me. What exactly did she say? I might fly over on Thursday.",
             },
         },
     },
@@ -46,54 +51,62 @@ const stories={
         port: "azure", icon: "photo", writer: "Rin Vek",
         item: "The race photos",
         scene: "Cairn race desk",
-        prompt: "The photographer holds two prints up to the light. Tilda gives Rin the finger. In the next frame, Rin returns the gesture. “The sports desk would pay for these. They’d run them tomorrow.” Rin hasn’t seen them yet.",
+        task: "Race photos for Azure",
+        prompt: "The photographer slides two prints across the desk. In the first, Tilda gives Rin the finger. In the second, Rin gives it right back. “Rin wants these on Azure. The sports editor wants to buy copies. Who do I send them to?”",
         paths: {
             tie: {
-                label: "“Just the two prints for Rin, thanks.”",
-                end: "Tilda has brought a ruler. She measures the gap between the frames, takes a step back and moves her own picture a little closer.",
-                later: "Someone has hung the trophy photo between them. Both women are now giving the cup the finger.",
-                letter: "Tilda says she was telling me I had one lap left. She’ll swear to it if you ask.",
+                plan: "Deliver both prints to Rin at the bar on Azure. You kept the photos between Rin and Tilda.",
+                label: "“Rin gets the only copies. I’ll take them to Azure.”",
+                end: "Rin hangs the two race photos side by side. In the first, Tilda gives her the finger. In the second, Rin gives it right back.",
+                later: "Someone hung a photo of the trophy between the two race shots. Now it looks like Rin and Tilda are both giving the cup the finger.",
+                letter: "Tilda swears that one finger meant I had one lap left.",
             },
             school: {
+                plan: "Take Rin’s prints to Azure. Tilda’s students will get copies with your lap times.",
                 lead: "lap",
-                label: "“Put the timing strip under the photos. Send them to Tilda’s class.”",
-                end: "Tilda draws a line between the two times. “In this gap she checked her instruments, restarted the port engine and still found time to be rude.”",
-                later: "The class record now belongs to a girl who flies with one hand in her pocket.",
-                letter: "If you tell Tilda I’ve been practising after hours I will deny it.",
+                label: "“Add the lap times I recorded. Make a set for Tilda’s students.”",
+                end: "Tilda shows her class the times on the race photos. “In those two seconds Rin restarted an engine and still found time to give me the finger.”",
+                later: "Tilda’s students keep trying to beat Rin’s lap time. Yesterday one of them did it with a hand in her pocket.",
+                letter: "I want my lap record back. If you tell Tilda I’ve been practising after hours, I’ll deny it.",
             },
             bet: {
+                plan: "Bring Rin the prints on Azure. You let the photographer sell copies to the sports editor.",
                 extra: 1400,
-                label: "“Let the paper run both.”",
-                end: "Rin is halfway through a furious message to you when Tilda walks in with a stack of papers. “Sign mine first.”",
-                later: "A blue tug passes the bar window. Someone’s painted a giant white glove on the side. One finger up.",
-                letter: "That was my present to her. I wanted to be there when she saw it.",
+                label: "“I’ll take Rin’s prints. Sell copies to the paper.”",
+                end: "The paper printed both photos. Rin is halfway through an angry message to you when Tilda walks in with a stack of copies. “Sign mine first.”",
+                later: "Tilda’s tug now has a giant glove painted on the side. The middle finger sticks up, just like in the newspaper photo.",
+                letter: "I paid to have that glove painted on Tilda’s tug. I wish you’d seen her face.",
             },
         },
     },
     'paul-tag-2': {
         port: "rook", icon: "switch", writer: "Paul",
         item: "The docking switch",
-        scene: "A call from the old owner",
-        prompt: "“My husband died in the spring. Could you play me a bit of the tape?” She listens. “I’d like to land that tug one more time.” Paul comes on the line. “I can take the other seat. But she can barely see the pad.”",
+        scene: "Back at the controls",
+        task: "Paul’s voice unit for Rookhaven",
+        prompt: "The tug’s former owner presses the switch. “Easy, love.” She plays it again. “My husband died in March. Could I land our tug one last time, back at Rookhaven?” On the comm, Paul whispers, “She can hardly see the pad.”",
         paths: {
             call: {
-                label: "Arrange a landing in the simulator at Rookhaven.",
-                end: "She misses the pad twice. On the third approach she stops dead, just high enough to hear him say it again.",
-                later: "A handwritten sign on the simulator door offers docking lessons on Tuesdays. First lesson free.",
-                letter: "She caught me looking over my shoulder. Says that’s why I keep scraping the port side.",
+                plan: "Take the voice unit to Rookhaven. The tug’s old owner wants to hear her husband guide her through a landing in the simulator.",
+                label: "“Let’s hook the voice unit up to the simulator at Rookhaven.”",
+                end: "In the simulator, the tug’s former owner stops just above the pad. The recording plays. “Easy, love.” She backs up a little so she can hear her husband say it again.",
+                later: "The tug’s former owner now teaches docking in the Rookhaven simulator on Tuesdays. Her first lesson is free.",
+                letter: "I took a lesson from the tug’s previous owner. She caught me looking over my shoulder. Says that’s why I keep scraping the left side.",
             },
             guide: {
+                plan: "Return the voice unit to Rookhaven. Paul will fly the tug and its former owner will guide him down.",
                 lead: "range",
-                label: "“Let her talk you in, Paul. We know the range calls work.”",
-                end: "She sits beside Paul with her eyes shut. Halfway down she says, “Easy, love.” A moment later the voice unit repeats it.",
-                later: "The tug has two sets of headphones and a second mug clipped to the console.",
-                letter: "She came along on a salvage run. By the time we got back I’d agreed to pay her a full share.",
+                label: "“Paul, you fly. She can talk you through the landing.”",
+                end: "The tug’s former owner guides Paul in with her eyes shut. “Easy, love,” she says. A second later her husband’s recorded voice says the same thing.",
+                later: "Paul still flies with the tug’s previous owner. Two headsets hang by the controls. Both seats have a mug now.",
+                letter: "I asked the tug’s old owner to guide me through a salvage job. By the time we got back I’d agreed to pay her a full share.",
             },
             wake: {
-                label: "Ask Paul to let her take the controls with him beside her.",
-                end: "Paul sits on his hands all the way in. When the clamps close she tells him he can breathe now.",
-                later: "The tug comes in stern first, neatly between the markers. Two people are arguing cheerfully over the radio about whose turn it is to buy lunch.",
-                letter: "She’s teaching me to dock by ear. So far I can tell the difference between hitting a bollard and hitting another tug.",
+                plan: "Return the voice unit to Rookhaven. Paul agreed to sit beside the tug’s former owner while she lands it.",
+                label: "“You take the controls. Paul, sit beside her in case she needs you.”",
+                end: "The tug’s former owner lands it herself. Paul’s hands hover over the controls the whole way down. When the clamps close, she says, “You can breathe now, Paul.”",
+                later: "The tug’s former owner backs it neatly into the berth. Over the radio you can hear her and Paul arguing about whose turn it is to buy lunch.",
+                letter: "The tug’s old owner is teaching me to dock by ear. So far I can tell the difference between hitting a bollard and hitting another tug.",
             },
         },
     },
@@ -101,28 +114,29 @@ const stories={
         port: "cairn", icon: "ledger", writer: "Merrit Voss",
         item: "The auction catalogue",
         scene: "Nell’s engineer, by the auction rail",
-        prompt: "“Take the beacon to Cairn and we can make them give us the tug. Take it to Vesper and the yard pays us out today. I’d take the money. Ask the skipper and he’ll tell you he was born on that ship. He was.”",
-        saved: "The crew of the Nell are waiting by the auction rail. The yard just offered them cash for the beacon. They can’t agree on whether to take it.",
-        lost: "We lost the beacon. Two sets of electronics might get the backup drive going. Bring them to Cairn. I’ll keep the auctioneer busy.",
-        signed: "The first port to scan the beacon settles the claim. Dock at Cairn to return the Nell to her crew or at Vesper to take the yard’s cash offer. You can change course until you dock.",
+        task: "The Nell’s beacon · Cairn or Vesper",
+        prompt: "The engineer hands you the Nell’s beacon. “This proves we bought her. Our skipper wants you to show it at the auction on Cairn. The yard on Vesper will pay us six months’ wages each to hand it back. I could use that money. He was born on that tug.”",
+        saved: "Take the Nell’s claim beacon to the auction on Cairn. The yard on Vesper has made the crew another offer. Talk to the engineer before you leave Rookhaven.",
+        lost: "We lost the beacon. I’ve packed two sets of electronics for the crew on Cairn. They’ll try to get the purchase agreement off the backup drive. I’ll keep the auctioneer busy.",
+        signed: "Dock at Cairn to file the crew’s claim or at Vesper to accept the yard’s offer. You can change course until you dock at one of those two ports.",
         evidence: 'beacon', missing: 'ashes',
         paths: {
             union: {
-                label: "File the crew’s claim at Cairn.",
-                end: "The skipper carries the keys aboard. His engineer stays on the quay. “I’ve spent nine years buying that engine. Somebody else can get inside it for a change.”",
-                later: "The Nell is advertising for an engineer. The salary has been crossed out and raised twice.",
-                letter: "She agreed to come back on one condition. She gets the skipper’s cabin. It’s the only one where you can’t hear the engine.",
+                label: "“I’ll take the beacon to Cairn and show them the contract.”",
+                end: "The crew gets the Nell back. The captain takes the keys, but his engineer stays on the dock. “I’ve spent nine years paying for that engine. Somebody else can fix it for a change.”",
+                later: "The Nell’s captain needs a new engineer. He’s already crossed out the salary on the job ad and raised it twice.",
+                letter: "The Nell’s engineer will come back if she gets the captain’s cabin. It’s the only one where you can’t hear the engine.",
             },
             bidder: {
-                label: "Accept the yard’s buyout on Vesper.",
-                end: "The engineer checks her account, then buys a round for the crew. The skipper takes his drink outside to watch them tow the Nell away.",
-                later: "The skipper has pinned a small ad to the catalogue. He’s looking for a tug with room for six.",
-                letter: "Guess who turned up to inspect the first one with him. She made him crawl under the engine this time.",
+                label: "“I’ll take the beacon to Vesper. Tell the crew we’ll take the money.”",
+                end: "The yard paid the crew for the Nell. The engineer buys a round. The captain takes his drink outside to watch them tow his ship away.",
+                later: "The Nell’s old captain has pinned an ad to the auction catalogue. He’s looking for another tug with room for all six crew members.",
+                letter: "The Nell’s engineer went to look at a tug with the captain. This time she made him crawl under the engine.",
             },
             ashes: {
-                end: "All we got off the drive were the fuel bills. One crewman paid every one of them himself. He gets a refund. The Nell goes to the highest bidder.",
-                later: "The catalogue is thick with receipts from other crews who’ve started checking their pay.",
-                letter: "He keeps asking me to check the drive again. I did, twice. I’ve stopped answering the phone.",
+                end: "The backup drive held fuel bills, but no proof the crew owned the Nell. The yard sold the tug at auction. One crewman did get his fuel money back.",
+                later: "Since the auction of the Nell, other crews have started checking their pay. Their receipts are tucked into the auction catalogue.",
+                letter: "The Nell’s captain keeps asking me to check the backup drive again. I’ve checked twice. I can’t find proof the tug was theirs.",
             },
         },
     },
@@ -130,27 +144,30 @@ const stories={
         port: "nacre", icon: "pawn", writer: "Mira Kest",
         item: "Brass chess piece",
         scene: "Outside the training shop",
-        prompt: "“That’s my dad on the night shift under my name. He taught me everything I know. If you give them the whole list, he’s out. Leave him off and they’ll say I’ve already qualified. I’ll have to appeal. That takes a year.”",
+        task: "Exam records for Nacre",
+        prompt: "An apprentice finds her name on the night roster. “Those are Dad’s shifts. He bought a licence in my name. Now the exam office thinks I’ve already qualified.” She points to his name on the list of buyers. “If they sack him, how do we pay rent?”",
         saved: "The spool links the forged licences to the people using them. I need it at the examinations office on Nacre. One apprentice has asked to speak to you first.",
         lost: "Without the spool we can’t prove who bought the licences. Take the attendance book to Nacre. At least we can show who was in class.",
         evidence: 'record', missing: 'blank',
         paths: {
             witness: {
-                label: "Submit the full list at Nacre.",
-                end: "Her father waits outside the exam hall in his good suit. The girl comes out, hands him a little brass pawn and bursts into tears. She passed.",
-                later: "The pawn holds down a pile of rejection letters. The top one is from the yard where her father worked for nineteen years.",
-                letter: "She asked if I’d go with her to tell him she got his old job.",
+                plan: "Deliver the full list of licence buyers to the exam office on Nacre. The apprentice needs to prove she never worked those shifts.",
+                label: "“The exam office needs to know who used your name. I’ll send the whole list.”",
+                end: "The apprentice passes her exam. Her father is waiting outside in his best suit. She hands him the brass pawn she made for the test.",
+                later: "The apprentice’s father is still looking for work. Her brass pawn holds down a stack of rejection letters, including one from his old shipyard.",
+                letter: "The apprentice got her father’s old job. She asked me to come along when she tells him.",
             },
             erase: {
-                label: "Leave her father off the list.",
-                end: "On exam day the girl goes in to sweep up. In the scrap bin she finds enough brass to turn a pawn.",
-                later: "A whole chess set sits on the counter. Each piece is dated a week apart.",
-                letter: "She made a piece a week until she had the set. Now she’s started on a second one.",
+                plan: "Deliver the edited list to the exam office on Nacre. You left the apprentice’s father off the copy.",
+                label: "“I’ll take your father’s name off the list before I hand it in.”",
+                end: "The examiner taps the night roster. “You’ve already got a licence.” She spends the morning sweeping the shop while her classmates take the test. By noon she’s made a chess pawn out of brass offcuts.",
+                later: "While she waits for her exam, the apprentice has made a whole chess set from scrap brass. Each piece bears a date, one week apart.",
+                letter: "The apprentice makes one chess piece a week. She’s started a second set. At this rate she’ll have to teach me to play.",
             },
             blank: {
-                end: "A brass pawn rolls out of the spine of the attendance book. “Who turned this?” the examiner asks. Six hands go up.",
-                later: "Six different pawns stand in a row on the bar. The smallest is the size of a grain of rice.",
-                letter: "They let all six sit the exam. I still don’t know who made the first pawn.",
+                end: "A brass pawn falls out of the attendance book. “Who made this?” the examiner asks. All six apprentices raise their hands.",
+                later: "Each of the six apprentices made a brass pawn for the exam. All six stand on the bar. The smallest is the size of a grain of rice.",
+                letter: "All six apprentices got to take the exam. I still don’t know who made the pawn we found in the book.",
             },
         },
     },
@@ -158,64 +175,72 @@ const stories={
         port: "boreal-boreal", icon: "radio", writer: "Tessa Rye",
         item: "The ferry radio",
         scene: "A familiar voice",
-        prompt: "The raider spliced a landing clearance out of an old recording. You play the original. Six-year-old Tessa stumbles over the numbers. Her father whispers each one first. “Please cut that bit out before you send it to the flight school.”",
+        task: "Recordings for Nacre flight school",
+        prompt: "Tessa plays the real landing call, then the raider’s copy. “Hear the man whispering the berth number? That’s Dad. It’s the only recording I have of him. The school on Nacre wants both calls for a lesson. Could you cut his voice out first?”",
         paths: {
             private: {
-                label: "Send the edit. Keep the original for Tessa.",
-                end: "At four, Tessa clears the ferry to land. She’s still wearing her headphones long after the last passenger has gone.",
-                later: "A small pair of headphones hangs beside hers. A child in the next chair mouths the numbers as Tessa reads them out.",
-                letter: "She wanted to try it for real. I said she could tell them which berth. I had my thumb on the switch the whole time.",
+                plan: "Deliver the edited recordings to the flight school on Nacre. Tessa keeps the only copy with her father’s voice.",
+                label: "“I’ll cut out his voice. The original stays with you.”",
+                end: "Tessa sent the class the edited recording. After the ferry lands, she puts her headphones back on to listen to her father’s voice in the original.",
+                later: "A girl in a second headset sits beside Tessa. This time Tessa whispers the berth number and the girl repeats it, just as Tessa used to do with her father.",
+                letter: "The little girl who sits with me wanted to try the radio. I let her tell the ferry where to dock. I kept my thumb on the switch the whole time.",
             },
             proof: {
+                plan: "Take your own relay recordings to the flight school on Nacre. Tessa keeps her father’s recording.",
                 lead: "echo",
-                label: "Send the false call you caught in flight. Give Tessa her tape.",
-                end: "Tessa plays your intercept beside the official clearance. A cadet reaches over to stop it. “Same cough. Both times. Right before the berth number.”",
-                later: "The four o’clock ferry now asks each pilot a different question on approach.",
-                letter: "Today the captain asked me what I had for breakfast. I was halfway through telling her before I realised it was the new check.",
+                label: "“Keep both. The school can use the calls I recorded at Nacre.”",
+                end: "Tessa plays the two calls you caught at Nacre. A cadet spots the forgery. “He changed seven to nine. But listen to that cough. It’s exactly the same both times.”",
+                later: "To catch fake radio calls, the ferry captain asks a new question on every approach. A recording can’t answer her.",
+                letter: "The ferry captain asked what I had for breakfast. I was halfway through telling her before I realised she was checking that I wasn’t a recording.",
             },
             public: {
-                label: "Let the class compare both recordings in full.",
-                end: "A cadet picks out the splice on his second try. “The man in the background. He’s still saying seven when she says nine.” Tessa leaves before the tape ends.",
-                later: "On the training tape Tessa now gives two sets of instructions. Half the class still picks the wrong one.",
-                letter: "I’d have played it for them myself one day. I wanted to pick the day.",
+                plan: "Deliver both uncut calls to the flight school on Nacre. The students will hear Tessa’s father in the original.",
+                label: "“They need to hear his voice. I’ll give the school both calls uncut.”",
+                end: "First the class hears Tessa’s father whisper “seven”. On the pirate’s recording, Tessa says “nine”. A cadet asks to hear her father again. Tessa steps outside.",
+                later: "The flight school still plays both calls. Another instructor teaches that lesson now. Tessa takes the ferry shift instead.",
+                letter: "I’d have let the class hear my dad’s voice one day. I wanted to pick the day.",
             },
         },
     },
     'cinder-crown-3': {
         port: "blackglass", icon: "scarf", writer: "Mara Jen",
-        item: "The away scarf",
-        scene: "A scarf full of coins",
-        prompt: "The Cinder fans have paid for the medicine. Now they want their banner hung in the Blackglass bar. Nobody’s asked Blackglass.",
+        item: "The Cinder scarf",
+        scene: "A banner for Blackglass",
+        task: "Burn dressings for Blackglass",
+        prompt: "A Cinder fan ties a team banner round the medicine. “We took up a collection for the Blackglass clinic. Once you’ve dropped off the dressings, do us a favour. Hang our colours in their bar.” He grins. “Right over the screen.”",
         paths: {
             flag: {
-                label: "Hang the Cinder banner.",
-                end: "A nurse unfolds the banner. It stretches from the bar to the toilets. Someone at the back immediately starts a chant.",
-                later: "The banner’s been cut into scarves. On a good night you can still read the whole thing if everybody sits in the right order.",
-                letter: "Bring earplugs next time you dock here. They’ve worked out the second verse.",
+                plan: "Get the three cases of dressings to the clinic on Blackglass without a cargo scan. You promised to hang Cinder’s banner over the screen in the bar.",
+                label: "“I’ll hang the Cinder banner right over their screen.”",
+                end: "A nurse unfolds the Cinder banner in the Blackglass bar. It reaches all the way to the toilets. Someone at the back starts singing the Cinder anthem.",
+                later: "The fans cut the Cinder banner into six scarves. You can still read CINDER if everyone sits in the right order.",
+                letter: "Bring earplugs next time you dock at Blackglass. The Cinder fans have learnt the second verse.",
             },
             pilot: {
+                plan: "Get the three cases of dressings to Blackglass without a cargo scan. The pilot you rescued is taking the banner to his mother’s bar.",
                 lead: "rescue",
-                label: "Let the pilot you rescued carry the banner in.",
-                end: "The pilot limps in with the banner round his shoulders. From the back of the bar a woman shouts, “Take that thing off before your father sees you!”",
-                later: "The scarf hangs between two family photos. In one he wears Cinder colours. In the other, his mother has had her way.",
-                letter: "His father asked me if I could get him one too. Send it in a plain box.",
+                label: "“Give the banner to the pilot I rescued. His mum runs that bar.”",
+                end: "The pilot you rescued limps into the bar wearing the Cinder banner. His mother shouts, “Take that thing off before your father sees you!”",
+                later: "Two family photos hang beside the pilot’s scarf. In one he wears Cinder colours. In the other his mother has put him in a Blackglass shirt.",
+                letter: "The pilot’s father asked for a Cinder scarf too. He wants it in a plain box so his wife won’t see it.",
             },
             home: {
-                label: "“Just the medicine. They’ve suffered enough.”",
-                end: "The nurse takes the dressings. Then she pulls a Cinder scarf out of her coat. “Don’t tell the patients.”",
-                later: "A single Cinder scarf hangs over the door. Anyone who wants it down has to take the nurse’s night shift.",
-                letter: "I’ve been trying to get her a night off for months. Thought this might do it.",
+                plan: "Get the three cases of dressings to the clinic on Blackglass without a cargo scan. The banner stays on Cinder.",
+                label: "“I’ll take the medicine. You keep the banner.”",
+                end: "You left the banner behind. As the nurse takes the medicine, she pulls a Cinder scarf from her coat. “Don’t tell the patients.”",
+                later: "The nurse hung her Cinder scarf over the door. Anyone who wants it down has to take her night shift.",
+                letter: "I’ve been trying to get that nurse a night off for months. I thought somebody here would hate Cinder enough to volunteer.",
             },
         },
     },
     'fruit': {
         port: "unmoored-assembly", icon: "fruit", writer: "Ari Tovin",
-        item: "The kitchen window",
+        item: "The oranges",
         paths: {
             fruit: {
-                end: "Somebody packed a few oranges in with the protein bars. Ari cuts one up for the regulars. The boy at the end of the bar goes round collecting the pips.",
-                later: "Three little trees are growing in coffee tins. The boy has put a price tag on each one.",
-                letter: "He’s sold the same tree to four different pilots. Don’t worry. You’ve all got a quarter share.",
+                end: "Someone packed oranges with the protein bars. Ari shares one with the regulars. A boy at the bar saves every seed.",
+                later: "The boy who saved the orange seeds has grown three little trees in coffee tins. Each one has a price tag.",
+                letter: "The boy at the bar sold the same orange tree to four pilots. Don’t worry. You’ve all got a quarter share.",
             },
         },
     },
@@ -251,9 +276,18 @@ export function storyDecision(save,id){
     for(const [key,path] of Object.entries(story.paths)){
         if(!path.label || (path.lead && !save.world.sideStories?.leads?.[path.lead]))continue;
         const extra=path.extra??0;
-        options.push({key,followUp:path.followUp,label:t(path.label)+(extra?'  +'+extra+' cr':''),extra});
+        options.push({key,followUp:path.followUp,label:t(path.label),extra});
     }
-    return {icon:story.icon,name:t(story.scene),text:t(story.prompt),options};
+    return {icon:story.icon,name:t(story.scene),task:t(story.task),text:t(story.prompt),options};
+}
+
+// The board shows the offer. Once the pilot has agreed, the log needs
+// the actual errand and promise, including on saves from before this change.
+export function storyFlightPlan(job) {
+    const story = stories[job.id];
+    const path = story?.paths?.[job.storyPath];
+    if (!path?.label) return '';
+    return t(path.plan ?? story.signed);
 }
 
 export function evidenceTerms(save,job){
@@ -332,13 +366,14 @@ export function keepsake(icon,changed=false){
 export const sideLead={
     'rin-film-1':'lap','paul-tag-1':'range','quiet-signal-1':'echo','cinder-crown-2':'rescue',
 };
+export const BEACON_TEST_SPEED=15;
 const leads={
-    lap:'Reconstruct lap eight at Azure. Fly through the two projected gates within seven seconds of each other. Or head straight to Cairn without the timing data.',
-    range:'Test the range calls outside Rookhaven. Stay 10–40 km from the beacon for three seconds at speed 15 or less. Flying straight to Cairn skips the test.',
-    echo:'Catch the fake clearance outside Nacre. Turn off your transponder within 90 km of the relay for three seconds or leave for Boreal without the recording.',
-    rescue:'When you find Ash Crown, use his signal to locate the pilot. Get within 32 km of the pod in 45 seconds. Destroying the jammer cuts the signal.',
+    lap:'To time Rin’s lap, fly within 60 km of the first marker at Azure, then reach the second within seven seconds. You can skip the run and take the film straight to Cairn.',
+    range:'Test the tug’s voice unit outside Rookhaven. Stay 10–40 km from the beacon for three seconds at {speed} km/s or less. You can skip the test and fly to Cairn.',
+    echo:'To record the fake clearance, stay within 90 km of Nacre’s relay for three seconds with your transponder off. You can also take the medicine straight to Boreal.',
+    rescue:'If you want to rescue the pilot, reach his pod before you destroy Ash Crown’s ship. Once the beacon appears, you have 45 seconds to get within 32 km with a clear path to the pod.',
 };
 export function sideHint(job){
     const lead=sideLead[job.id];
-    return lead && !job.trail?.done?t(leads[lead]):'';
+    return lead && !job.trail?.done?t(leads[lead],lead==='range'?{speed:displaySpeed(BEACON_TEST_SPEED)}:undefined):'';
 }

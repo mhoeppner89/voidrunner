@@ -20,10 +20,40 @@ test('afterburner learning starts only during the Vesper approach, and does not 
 test('flight lessons remain in the ordinary comms field and never open a modal',()=>{
  const {save,session,lines}=tutorialFixture('flight-checks');save.player.dockedAt=undefined;session.playStoryLine=()=>assert.fail('flight instruction must not open a conversation');session.updateTutorialCampaignRuntime();assert.ok(lines.some(l=>/thrust slider/.test(l[1])));assert.equal(session.ui.isModalOpen,false);
 });
-test('survey coordinates reach the cruiser rescue, and no generic wreck visit counts as the recorder',()=>{
- const {save,quest,session}=tutorialFixture('survey-graveyard');save.player.dockedAt=undefined;session.activeInstanceId='mourning-line';
- for(let i=0;i<3;i++){const marker=session.tutorialFieldTarget();save.player.position=[...marker.position];session.updateTutorialCampaignRuntime();}
- assert.equal(quest.stepId,'rescue-paul');assert.equal(session.ships.filter(s=>s.tutorialEncounter==='rescue').length,3);assert.ok(session.ships.some(s=>s.storyPersonId==='paul'&&s.hullId==='torsas'));assert.ok(!session.ships.some(s=>s.storyPersonId==='rin'));
+test('Paul calls at the frigate, waits at the next cruiser through a jump and joins there exactly once',()=>{
+ const {save,quest,session:s,lines}=tutorialFixture('survey-graveyard'),p=save.player;
+ p.dockedAt=undefined;s.activeInstanceId='mourning-line';quest.flags.wingOrders=true;
+ const visit=()=>{p.position=[...s.tutorialFieldTarget().position];s.updateTutorialCampaignRuntime();};
+ const calls=()=>lines.filter(l=>l[0]==='Paul' && /Mayday/.test(l[1]));
+ visit();assert.equal(calls().length,0);
+ visit();assert.equal(calls().length,1);assert.equal(quest.stepId,'paul-sos');
+ const paul=s.ships.find(h=>h.storyPersonId==='paul'),fix=s.tutorialLocalWaypoint();
+ assert.equal(fix.id,'tutorial-survey-2');assert.equal(paul.hullId,'torsas');
+ assert.equal(s.campaignWingActive(),false);
+ const position=[...paul.position];
+ assert.ok(Math.hypot(...position.map((v,i)=>v-p.position[i]))>2000);
+ assert.ok(Math.hypot(...position.map((v,i)=>v-fix.position[i]))<100);
+ s.autopilot=true;s.updateTutorialCompanion(paul,1/60);s.ensureTutorialCompanion(true);
+ assert.deepEqual(paul.position,position);assert.equal(s.ships.length,1);
+ const resumed=tutorialFixture('paul-sos',hydrateSave(JSON.parse(JSON.stringify(save))));
+ resumed.session.restoreTutorialRuntime();resumed.session.updateTutorialCampaignRuntime();
+ assert.equal(resumed.lines.filter(l=>/Mayday/.test(l[1])).length,0);
+ assert.deepEqual(resumed.session.ships.map(h=>h.position),[position]);
+ s.autopilot=false;visit();assert.equal(quest.stepId,'rescue-paul');
+ assert.equal(s.campaignWingCompanion(),paul);assert.deepEqual(paul.position,position);
+ assert.equal(calls().length,1);assert.equal(quest.flags.surveyIndex,3);
+ assert.equal(s.ships.filter(h=>h.tutorialEncounter==='rescue').length,3);
+ assert.ok(!s.ships.some(h=>h.storyPersonId==='rin'));
+});
+
+test('old saves en route to the cruiser get the missed distress call once',()=>{
+ const f=tutorialFixture('survey-graveyard');f.save.player.dockedAt=undefined;f.quest.flags.surveyIndex=2;
+ f.save.player.position=tutorialWreckPoint('concord-frigate-beta-wreck');
+ const {session:s,lines,quest}=tutorialFixture('survey-graveyard',hydrateSave(JSON.parse(JSON.stringify(f.save))));
+ s.activeInstanceId='mourning-line';s.restoreTutorialRuntime();
+ s.updateTutorialCampaignRuntime();s.updateTutorialCampaignRuntime();
+ assert.equal(quest.stepId,'paul-sos');assert.equal(lines.filter(l=>/Mayday/.test(l[1])).length,1);
+ assert.equal(s.ships.length,1);assert.equal(s.tutorialLocalWaypoint().id,'tutorial-survey-2');
 });
 function hideFixture(){
  const result=tutorialFixture('hide-patrol'),{save,session}=result;
@@ -101,6 +131,66 @@ test('rushing the fleet sends the tugs away and leaves the warships in pursuit u
  restored.world.time+=26;restored.player.position[0]+=5000;r.updateTutorialCampaignRuntime();
  assert.equal(quest.stepId,'return-helix');assert.equal(r.tutorialFleet,undefined);
  assert.ok(!r.ships.some(h=>h.tutorialEnemy && h.hull>0));
+});
+
+test('the last pursuer must lose contact for 20 uninterrupted seconds, even after the tugs have left',()=>{
+ for(const signal of ['gun','boost','transponder','pulse','utility','track']){
+  const {session:s,save,quest}=hideFixture(),{player:p,world:w}=save;
+  s.tutorialFleet.fired=true;advanceSurveyFleet(s);
+  const guards=s.tutorialFleet.guards;
+  for(const ship of guards){
+   assert.equal(ship.entryIntelUntil,undefined);
+   if(ship.tutorialIndex<2)ship.hull=0;
+   else ship.playerTrackOccluded=true;
+  }
+  const ace=guards[2];
+  w.time+=50;advanceSurveyFleet(s);
+  assert.equal(s.tutorialFleet.ships.length,0);
+  assert.equal(quest.flags.fleetLostAt,w.time);
+  w.time+=19.98;
+  if(signal==='gun')s.tutorialFleet.fired=true;
+  if(signal==='boost')s.afterburning=true;
+  if(signal==='transponder')p.transponder=true;
+  if(signal==='pulse')s.tutorialFleet.pulsed=true;
+  if(signal==='utility')s.utilityActive=true;
+  if(signal==='track')ace.playerTrackOccluded=false;
+  advanceSurveyFleet(s);
+  assert.equal(quest.flags.fleetLostAt,undefined,signal);
+  p.transponder=s.afterburning=s.utilityActive=false;ace.playerTrackOccluded=true;
+  w.time+=1/60;advanceSurveyFleet(s);s.updateTutorialCampaignRuntime();
+  assert.equal(quest.stepId,'hide-patrol');
+  assert.equal(s.tutorialSummary().progress,'20 s');
+  const paul=s.ships.find(h=>h.tutorialCompanion);
+  s.updateTutorialCompanion(paul,1/60);assert.ok(paul.holdFire);
+  w.time+=19.99;advanceSurveyFleet(s);s.updateTutorialCampaignRuntime();
+  assert.equal(quest.stepId,'hide-patrol');
+  w.time+=.02;advanceSurveyFleet(s); // No radio update needed to close the search.
+  assert.equal(quest.stepId,'return-helix');
+  assert.ok(!s.ships.some(h=>h.tutorialPatrol&&h.hull>0));
+  assert.equal(quest.flags['defeated-screen-2'],undefined);
+ }
+});
+
+test('reloading in cover preserves the remaining search time and the last sighting, not a new fix',()=>{
+ const {session:s,save,quest}=hideFixture();
+ s.tutorialFleet.fired=true;advanceSurveyFleet(s);
+ const sighting=[...save.player.position];
+ save.player.position=tutorialWreckPoint('concord-carrier-wreck',true);
+ for(const h of s.tutorialFleet.guards)h.playerTrackOccluded=true;
+ save.world.time+=3;advanceSurveyFleet(s);save.world.time+=12;
+ checkpointSurveyFleet(s);
+ const resumed=tutorialFixture('hide-patrol',hydrateSave(JSON.parse(JSON.stringify(save))));
+ const r=resumed.session;
+ r.restoreTutorialRuntime();advanceSurveyFleet(r);
+ assert.equal(resumed.quest.flags.fleetLostAt,quest.flags.fleetLostAt);
+ assert.equal(r.tutorialSummary().progress,'8 s');
+ for(const h of r.tutorialFleet.guards){
+  assert.equal(r.shipTracksPlayer(h),false);
+  assert.deepEqual(h.search.anchor,sighting);
+ }
+ resumed.save.world.time+=8;advanceSurveyFleet(r);r.updateTutorialCampaignRuntime();
+ assert.equal(resumed.quest.stepId,'return-helix');
+ assert.equal(resumed.save.world.surveyScreen,undefined);
 });
 
 test('the approach and crossing clear the physical wreck and seeded debris',async()=>{

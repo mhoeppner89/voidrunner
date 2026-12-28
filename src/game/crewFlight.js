@@ -1,3 +1,5 @@
+import {settleCrewStory,shiftSignal} from './crewStories.js';
+import {independentFlight} from './pilotLog.js';
 import {restoreFighterDrive} from './weaponFlight.js';
 import {shipModel} from './shipInstances.js';
 import {crewAvailable, crewHull, serviceCrew} from './careerCrew.js';
@@ -9,6 +11,11 @@ import {combatTargetEligible} from './combatTargeting.js';
 import {TIER_LABELS} from './pilots.js';
 import {CAREER_WING_LINES,acknowledgeWing,nextWingOrder,WING_ORDERS,wingOrderTarget,wingOrderPilotDistance} from './wingOrders.js';
 import {t} from './i18n.js';
+
+export const WING_STORY_CALLS = {
+    reel: "Did you get that? Leave the breathing in.",
+    knocks: "There. Two knocks. That's my dad."
+};
 
 // Stable shooter IDs survive an ejection until the last projectile expires.
 export const crewShot = id => typeof id==='string' && id.startsWith('hire-');
@@ -93,9 +100,11 @@ export function checkpointCrew(session) {
         Object.assign(pilot.flight,{position:[...s.position],rotation:[...s.rotation],velocity:[...s.velocity]});
     }
 }
-export function dockCrew(session,port) {
+export function dockCrew(session,port,recovered=false) {
     const {save}=session,wing=save.wing;
-    if(!wing?.deployed.length || session.arena || session.activeRace || save.player.raceReturn) return;
+    if(session.arena || session.squad || session.activeRace || save.player.raceReturn) return;
+    if (!recovered && independentFlight(save) && shiftSignal(save,port)) session.audio?.play?.('shiftKnocks',.75);
+    if(!wing?.deployed.length) return;
     checkpointCrew(session);
     for(const pilot of wing.pilots) {
         if(!wing.deployed.includes(pilot.id))continue;
@@ -113,6 +122,7 @@ export function dockCrew(session,port) {
         else if(count)wing.log.push(t(count===1?'{name} drew a pursuer off you.':'{name} drew {count} pursuers off you.',{name,count}));
         else if(flight?.defeated)wing.log.push(t('{name} took down {target}.',{name,target:flight.defeated}));
         else if(flight?.fight && pilot.order==='defensive')wing.log.push(t('{name} flew cover.',{name}));
+        if (!recovered) settleCrewStory(save,pilot,port);
         delete pilot.flight;
         if(!pilot.ship)continue;
         save.player.storedShips[pilot.ship].locationId=port;
@@ -155,10 +165,49 @@ export function readyEscorts(session,lead) {
         && wingOrderPilotDistance(s,lead.position)<=1000 && !session.lineBlocked(session.tmpI.fromArray(lead.position),session.tmpJ.fromArray(s.position),lead.id)) count++;
     return count;
 }
+// Neither recording is made by accepting the letter. A real opponent has
+// to take the bait, or the wing has to hear a real radar pulse at the Crown.
+export function listenAtCrown(session) {
+    if (session.activeInstanceId!=='shardbelt' || !independentFlight(session.save) || session.arena ||
+        session.squad || session.activeRace || session.regularRun?.run) return;
+    for (const ship of session.ships) {
+        const pilot=ship.crewPilot, story=pilot?.story;
+        if (story?.kind!=='knocks' || story.stage!=='flying' || !live(ship) || !pilot.flight ||
+            pilot.flight.recorded || pilot.flight.retreat) continue;
+        session.audio?.play?.('shiftKnocks',1);
+        captureCrewTake(session,ship);
+    }
+}
+function captureCrewTake(session,ship) {
+    const {flight,story}=ship.crewPilot;
+    flight.recorded=true;
+    ship.takeRadioAt=session.save.world.time+(story.kind==='knocks'?1.85:.35);
+    ship.takeRadioUntil=ship.takeRadioAt+16;
+    session.persistSave?.();
+    session.ui.pushEvent(t('Recording saved. Read the reply at the next port.'),'success',3800,t('Recording saved'));
+}
+function crewTake(session,s) {
+    const {flight,story}=s.crewPilot, now=session.save.world.time;
+    if (!flight.recorded && !flight.retreat && story.kind==='reel' && flight.drawn?.length &&
+        !session.activeRace && !session.regularRun?.run && independentFlight(session.save)) {
+        if (s.divertedFire) captureCrewTake(session,s);
+        else for(const target of session.ships) {
+            if (target.hull>0 && target.targetId===s.id && target.drawnBy===s && flight.drawn.includes(target.id)) {
+                captureCrewTake(session,s);
+                break;
+            }
+        }
+    }
+    if (s.takeRadioAt!=null && now>=s.takeRadioAt) {
+        if (now>s.takeRadioUntil || session.sayPilotLine(s,WING_STORY_CALLS[story.kind],{tier:'tactical'})) s.takeRadioAt=undefined;
+        else s.takeRadioAt+=.5;
+    }
+}
 export function updateCrew(session,s,dt) {
     const p=session.save.player,pilot=s.crewPilot;
     s.dark=p.transponder===false;
     if(s.hull<=s.maxHull*.25)withdrawCrew(session,s);
+    if (pilot.story?.stage==='flying') crewTake(session,s);
     const rival=session.save.world.rival;
     if(pilot.grudge && pilot.grudge.name===rival?.callsign && rival.meetings>pilot.grudge.meeting
         && session.ships.some(actor=>actor.rival && actor.hull>0) && session.sayPilotLine(s,CAREER_WING_LINES.rival))delete pilot.grudge;
@@ -175,6 +224,10 @@ export function updateCrew(session,s,dt) {
         if(speed>top)for(let i=0;i<3;i++)s.velocity[i]*=top/speed;
     }
     const target=warp || session.ships.some(negotiating) ? undefined : wingOrderTarget(session,s,order,s.targetId,legal);
+    // A pursuer can turn to face the intercept before the wing's guns bear.
+    // Remember who it was chasing, but only count a real shot and a real turn.
+    if (order!=='drawfire' || target!==s.intercepting) s.intercepting=undefined;
+    if (order==='drawfire' && target?.targetId==='player') s.intercepting=target;
     s.targetId=s.wingmanTargetId=target?.id;
     s.turretsHeld=s.pursuitHoldFire=!target;
     if(target) {
@@ -213,6 +266,7 @@ export function orderCrew(session,order,index) {
     if(!pilots.length)return false;
     const next=WING_ORDERS.includes(order)?order:nextWingOrder(pilots[0].crewPilot.order);
     for(const s of pilots){
+        if (next!==s.wingOrder) s.intercepting=undefined;
         s.crewPilot.order=s.wingOrder=next;
         s.targetId=s.wingmanTargetId=undefined;
         s.combatFit.lock=0;

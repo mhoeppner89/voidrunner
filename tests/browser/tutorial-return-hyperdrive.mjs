@@ -1,3 +1,4 @@
+import {tutorialFlightSteps} from '../helpers/tutorial-browser.mjs';
 // Reproduce a post-mining return jump with steering still held at engagement.
 import {chromium,devices} from 'playwright';
 import assert from 'node:assert/strict';
@@ -7,16 +8,19 @@ await isolateBrowserProfiles(import.meta.url,['desktop','android']);
 const base=process.env.VR_BASE_URL??'http://127.0.0.1:4212',out='output/tutorial-return-hyperdrive';await mkdir(out,{recursive:true});
 for(const [name,device]of [['desktop',{viewport:{width:1280,height:800}}],['android',devices['Pixel 7 landscape']]]){
  if(process.env.VR_PROFILES&&!process.env.VR_PROFILES.split(',').includes(name))continue;
- const browser=await chromium.launch({headless:true,executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',args:['--no-sandbox','--disable-gpu-sandbox','--mute-audio','--use-gl=angle','--use-angle=swiftshader']});let page;
+ const browser=await chromium.launch({headless:true,executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',args:['--no-sandbox','--disable-gpu-sandbox','--mute-audio','--use-gl=angle','--use-angle='+(process.env.VR_ANGLE??'swiftshader')]});let page;
  try{
   page=await browser.newPage({...device,serviceWorkers:'block'});page.setDefaultTimeout(120000);const errors=[];
   page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error'&&m.text().includes('Frame error'))errors.push(m.text());});
-  await page.addInitScript(()=>{localStorage.setItem('void-privateer-settings-v1',JSON.stringify({music:0,effects:0}));const C=window.AudioContext??window.webkitAudioContext;if(C)C.prototype.resume=async function(){await this.suspend();};});
+  await page.addInitScript(tutorialFlightSteps);
+  await page.addInitScript(()=>{localStorage.setItem('wws-touch-guide-v1','1');localStorage.setItem('void-privateer-settings-v1',JSON.stringify({music:0,effects:0,voices:0}));const C=window.AudioContext??window.webkitAudioContext;if(C)C.prototype.resume=async function(){await this.suspend();};});
   await page.goto(`${base}/game.html?startup-probe=1`);await page.waitForFunction(()=>window.__VOID_PRIVATEER__?.newGame);await page.evaluate(()=>__VOID_PRIVATEER__.newGame());
   const setup=await page.evaluate(async()=>{
    const r=__VOID_PRIVATEER__.getRuntime(),p=r.save.player,q=r.save.quests.find(q=>q.id==='the-spare-key');cancelAnimationFrame(r.frameId);r.audio.setVolumes(0,0);r.ui.hideStory();
    q.stepId='mining-contract';q.flags.miningExplained=true;p.dockedAt='vesper';r.ui.showDock(r.save,'vesper');r.ensureTutorialMiningContract();r.acceptMission(r.save.world.offers.vesper.find(m=>m.id==='tutorial-vesper-mining').id);
-   await r.launch();cancelAnimationFrame(r.frameId);const T=await import('/vendor/three.module.min.js'),{LOCATIONS}=await import('/src/game/data.js');
+   await window.launchTutorialFlight(r);
+
+   const T=await import('/vendor/three.module.min.js'),{LOCATIONS}=await import('/src/game/data.js');
    window.returnCheck={
     step(){r.lastFrame=performance.now()-100;r.frame(performance.now());cancelAnimationFrame(r.frameId);if(r.frameErrorAt)throw Error('Flight frame failed');},
     aim(){const dir=new T.Vector3(...LOCATIONS.vesper.position).sub(new T.Vector3(...p.position)).normalize();p.rotation.splice(0,4,...new T.Quaternion().setFromUnitVectors(new T.Vector3(0,0,-1),dir).toArray());p.angularVelocity.fill(0);},
@@ -26,14 +30,14 @@ for(const [name,device]of [['desktop',{viewport:{width:1280,height:800}}],['andr
    p.position.splice(0,3,...q.flags.miningEntryPosition);p.velocity.fill(0);p.throttle=.3;r.updateActiveInstance(true);p.cargo.ore=6;
    r.handleTutorialEvent('extracted',{source:'mining',nodeId:q.flags.oreTargetId,instanceId:'shardbelt',amount:6});r.selectTarget('location','vesper','map');returnCheck.aim();r.toggleHyperdrive();
    for(let i=0;i<300&&q.stepId==='return-mining';i++)returnCheck.step();for(let i=0;i<150&&q.stepId==='raider-standoff';i++)returnCheck.step();returnCheck.finish();
-   const enemy=r.ships.find(s=>s.tutorialEncounter==='mining'&&s.hull>0);enemy.shield=0;r.damageShip(enemy,100000,'player',enemy.position);returnCheck.finish();const pod=r.pickups.find(p=>p.tutorialLoot),i=pod.slot*3;
-   r.save.player.position.splice(0,3,...r.pickupStore.pos.subarray(i,i+3));r.resetPlayerInterpolation(true);r.updatePickups(1/60);
-   if(pod.life>0)throw Error('Pod was not collected');
-   r.ensureTutorialEnemy();r.save.world.time+=5;r.ensureTutorialEnemy();
-   const reserve=r.ships.filter(s=>s.tutorialEncounter==='mining'&&s.tutorialIndex>=1&&s.hull>0);
-   if(reserve.length!==1)throw Error('Missing mining reinforcements');
-   for(const wing of reserve)r.damageShip(wing,100000,'player',wing.position);if(pod.life>0||q.stepId!=='land-mining')throw Error('Tutorial capture failed');returnCheck.finish();
+   const enemy=r.ships.find(s=>s.tutorialEncounter==='mining'&&s.hull>0);enemy.shield=0;r.damageShip(enemy,100000,'player',enemy.position);
+   window.finishMiningFight(r,enemy);
+   returnCheck.finish();window.recoverMiningPod(r);
+   returnCheck.finish();
    const wreck=r.wreckNodes.find(n=>n.id===q.flags.tutorialLootWreckId);p.position.splice(0,3,...wreck.position);p.position[1]+=wreck.radius+25;for(let i=0;i<40;i++)returnCheck.step();
+   // The two scripted kills can finish before the combat drive has cooled.
+   const deadline=r.save.world.time+31;
+   while(r.save.world.time<r.save.world.combatDriveReadyAt && r.save.world.time<deadline)returnCheck.step();
    r.selectTarget('location','vesper','map');returnCheck.aim();if(r.hyperdriveBlockReason())throw Error(JSON.stringify(r.hyperdriveBlockReason()));r.ui.updateHud(r.buildHudModel());r.renderer.render();
    return {step:q.stepId,drones:Object.keys(p.droneFleet.unitsById),throttle:p.throttle};
   });

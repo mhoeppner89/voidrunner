@@ -22,7 +22,7 @@ try{
     await page.goto((process.env.VR_BASE_URL??'http://127.0.0.1:4192')+'/game.html?startup-probe=1');
     await page.waitForFunction(()=>window.__VOID_PRIVATEER__?.startArena);
     await page.evaluate(()=>__VOID_PRIVATEER__.startArena('open','1v3','novice'));
-    await page.waitForFunction(()=>__VOID_PRIVATEER__.getRuntime()?.flightPrepared&&!__VOID_PRIVATEER__.getRuntime().combatSightBlocked()&&!__VOID_PRIVATEER__.getRuntime().ui.isModalOpen&&document.querySelector('#loading-screen').classList.contains('is-hidden'));
+    await page.waitForFunction(()=>__VOID_PRIVATEER__.getRuntime()?.flightPrepared&&!__VOID_PRIVATEER__.getRuntime().combatSightBlocked()&&!__VOID_PRIVATEER__.getRuntime().ui.isModalOpen&&document.querySelector('#loading-screen').classList.contains('is-hidden'),null,{timeout:90000});
     await page.waitForFunction(()=>{
         const r=__VOID_PRIVATEER__.getRuntime();
         return r.save.world.time>r.deploymentDropUntil+.3||!r.deploymentDropUntil;
@@ -53,19 +53,41 @@ try{
             const bracket=document.querySelector('#target-bracket');
             const line=getComputedStyle(bracket,'::before');
             const corner=getComputedStyle(bracket.querySelector('i:nth-child(3)'));
+            const outline=getComputedStyle(bracket).filter;
+            const diamond=document.querySelector('.lead-marker');
+            const bounds=diamond.getBoundingClientRect();
+            const lead=r.leadSolution();
+            bracket.classList.add('behind-frame');
+            const frameOutline=getComputedStyle(bracket).filter;
+            const overCockpit=+getComputedStyle(bracket).zIndex>+getComputedStyle(document.querySelector('.cockpit-instruments')).zIndex;
+            bracket.classList.toggle('behind-frame',Boolean(model.target?.behindFrame));
             return {
                 state:model.target?.gunRange??null,
                 visible:line.content!=='none'&&line.content!=='normal',
                 span:parseFloat(line.width)/bracket.getBoundingClientRect().width,
                 colour:line.backgroundColor,corner:corner.borderBottomColor,
+                outline,frameOutline,overCockpit,
+                leadOutline:getComputedStyle(diamond).filter,
+                leadCentred:lead && bounds.width>=14 && bounds.height>=14 &&
+                    Math.abs(bounds.x+bounds.width/2-lead.x)<=.51 && Math.abs(bounds.y+bounds.height/2-lead.y)<=.51,
+                dashStyle:[line.height,line.boxShadow,line.filter],
+                cornerStyle:[corner.borderBottomWidth,corner.boxShadow,corner.filter],
                 locked:bracket.classList.contains('rack-locked'),
-                corners:bracket.querySelectorAll('i').length,lead:!!r.leadSolution(),width:bracket.getBoundingClientRect().width
+                corners:bracket.querySelectorAll('i').length,lead:!!lead,width:bracket.getBoundingClientRect().width
             };
         },{label,d,lock});
         assert.equal(result.state,expected,label);
         assert.equal(result.visible,!!expected,label);
         if(expected){
             assert.equal(result.colour,result.corner,label);
+            assert.deepEqual(result.dashStyle,result.cornerStyle,label+' joins with matching stroke and outline');
+            assert.match(result.outline,/drop-shadow\([^)]*rgb\(0, 0, 0\)/,label+' shares a dark rim');
+            assert.equal(result.frameOutline,result.outline,label+' keeps the rim over the cockpit');
+            if(result.lead){
+                assert.ok(result.outline.startsWith(result.leadOutline),label+' lead diamond shares the bracket rim');
+                assert.ok(result.leadCentred,label+' lead diamond fits within its filter box at the predicted position');
+            }
+            assert.ok(result.overCockpit);
             if(expected==='partial')assert.ok(result.span>.1&&result.span<.25,'short range dash');
             else assert.ok(result.span>=.56&&result.span<.7,'line joins the lower corners');
         }

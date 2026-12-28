@@ -2,7 +2,7 @@
 // from the saved facts after every decision, so closing the panel is always safe.
 import {CAST, NAMES, has, metRegular, note, regularState, regularsActive, settleRegulars, since, whereIs, whereNext, RUN_SITE} from './barRegulars.js';
 import {deal, finish, purse, stakesOpen, swapCard, table} from './barWager.js';
-import {activateMission} from './missions.js';
+import {activateMission, filterShipmentBriefing} from './missions.js';
 import {localNest} from './frontier.js';
 import {recentDeed, DEED_LINES, deedLineIndex} from './worldDeeds.js';
 import {marketReport} from './marketEvents.js';
@@ -195,8 +195,8 @@ function gage(c) {
         'Es geht um die Marigold. Alle viertausend Stunden reißt bei ihr die Förderpumpe. Zweimal habe ich sie getauscht und nie ins Logbuch geschrieben, sonst hätte die Versicherung Fragen gestellt. Nach meiner Rechnung fehlen Suki noch hundert Stunden bis zum nächsten Mal.'),
     [go(T('Have you told her?', 'Hast du es ihr gesagt?'), 'pump-told'), back()]);
     const decide = [
-        act(T('Give me a new pump. I’ll take it to her.', 'Gib mir eine neue Pumpe. Ich bringe sie ihr.'), 'pump-take', 'pump-given'),
-        act(T('Let it break. Then buy your ship back.', 'Lass sie reißen. Und dann kauf dein Schiff zurück.'), 'pump-wait', 'pump-waits'),
+        act(T('Give me a new pump. I’ll take it to Suki before she leaves.', 'Gib mir eine neue Pumpe. Ich bringe sie Suki vor dem Abflug.'), 'pump-take', 'pump-given'),
+        act(T('Say nothing. Buy the Marigold back when the pump breaks.', 'Sag Suki nichts. Wenn die Pumpe ausfällt, kaufst du die Marigold zurück.'), 'pump-wait', 'pump-waits'),
         go(T('You should tell her yourself.', 'Sag es ihr doch selbst.'), 'pump-self'),
         back(T('I need to think about it.', 'Darüber muss ich nachdenken.')),
     ];
@@ -270,28 +270,28 @@ function suki(c) {
     nodes.week = say(T('Three runs out of Helios this month, and three times there were raiders waiting where I stopped to charge the drive. I don’t post a schedule and I don’t chat on the radio. So either they’re lucky, or somebody’s telling them.',
         'Dreimal bin ich diesen Monat aus Helios raus, und dreimal haben Piraten genau da gewartet, wo ich den Antrieb aufladen musste. Ich hänge keinen Flugplan aus, und ich plaudere nicht über Funk. Entweder die haben Glück, oder jemand sagt es ihnen.'), [
         act(T('Who knows your route?', 'Wer kennt deine Route?'), 'hear:named-pearl', 'crew'),
-        go(T('I could fly with you.', 'Ich könnte mitfliegen.'), 'offer'), back()]);
+        go(T('Do you need an escort to Crosswind?', 'Brauchst du Geleitschutz bis Crosswind?'), 'offer'), back()]);
     nodes.crew = say(T('My engineer, my loader and the woman at the traffic desk. I’d trust the first two with my life. And if it’s for sale, it’ll be on Pearl Rowan’s table. She just won’t tell me who brought it.',
         'Mein Maschinist, mein Lademeister und die Frau in der Verkehrsleitung. Den ersten beiden würde ich mein Leben anvertrauen. Und wenn der Plan zu kaufen ist, liegt er bei Pearl Rowan auf dem Tisch. Von wem sie ihn hat, sagt sie mir aber nicht.'));
     nodes.won = say(T('I won her from Gage Okoro at Helix. He folded, and I turned his cards over after he’d gone to the bar. Three sevens. He had me beaten. I’ve never asked him about it, and he’s never asked me whether I looked.',
         'Von Gage Okoro, auf Helix, beim Kartenspielen. Er ist ausgestiegen, und als er an der Bar war, habe ich seine Karten umgedreht. Drei Siebenen. Er hätte gewonnen. Ich habe ihn nie danach gefragt, und er mich nie, ob ich nachgesehen habe.'));
     nodes.offer = say(T(`I’m taking medical stores out through Crosswind. With a full hold my drive needs two minutes to charge, and that’s a long time to sit still. I can pay ${formatCredits(pay)} to somebody who’ll sit there with me.`,
         `Ich bringe Medizinvorräte über Crosswind raus. Mit vollem Laderaum braucht mein Antrieb zwei Minuten zum Aufladen, und das ist lange, wenn man nur dasitzt. ${formatCredits(pay)} kann ich zahlen, wenn jemand so lange bei mir bleibt.`), [
-        act(T('I’ll be there.', 'Ich bin dabei.'), 'run-accept', 'accepted'),
+        act(T('I’ll be there. I’ll cover you at Crosswind until you can jump.', 'Ich decke dich am Crosswind-Sprungpunkt, bis du springen kannst.'), 'run-accept', 'accepted'),
         back(T('Not today.', 'Heute nicht.'))]);
     nodes.accepted = say(T('Good. We’ll be waiting at the Crosswind jump point. I won’t start the drive until I can see you. If you know anybody else who can shoot, I won’t complain.',
         'Gut. Wir warten am Crosswind-Sprungpunkt. Ich fahre den Antrieb erst hoch, wenn ich dich sehe. Und falls du noch jemanden kennst, der schießen kann: Ich beschwere mich nicht.'));
     const runDone = f('run-accepted') || f('run-saved') || f('run-lost');
-    if (!f('run-saved') && !f('run-lost')) c.topics.push(f('suki-raids') && !runDone ? go(T('About that escort.', 'Wegen dem Geleitschutz.'), 'offer')
+    if (!f('run-saved') && !f('run-lost')) c.topics.push(f('suki-raids') && !runDone ? go(T('About that escort. Where would we meet?', 'Wegen des Geleitschutzes. Wo treffen wir uns?'), 'offer')
         : act(T('What kind of week?', 'Was war denn los?'), 'hear:suki-raids', 'week'));
     if (!f('run-lost') && !f('marigold-sold')) c.topics.push(act(T('How did you come by your ship?', 'Wie bist du an dein Schiff gekommen?'), 'hear:suki-won', 'won'));
 
     // Handing over the pump.
     nodes.part = say(T('She turns it over and reads the number on the side. “That’s for an old Holt drive. Nobody keeps those in stock. Who told you I’d need one?”',
         'Sie dreht das Teil um und liest die Nummer an der Seite. „Die ist für einen alten Holt-Antrieb. So was hat doch keiner mehr auf Lager. Wer sagt dir, dass ich eine brauche?“'), [
-        act(T('Gage. He says yours is about to crack.', 'Gage. Er sagt, deine reißt bald.'), 'pump-truth', 'part-truth'),
-        act(T('Somebody who’d rather not be named.', 'Jemand, der nicht genannt werden möchte.'), 'pump-anon', 'part-anon'),
-        act(T('It’s for sale. Fifteen hundred.', 'Die kannst du kaufen. Fünfzehnhundert.'), 'pump-sell', 'part-sold'),
+        act(T('Gage sent it. Your pump’s about to crack. This one’s yours.', 'Die ist von Gage. Deine Pumpe reißt bald. Hier, nimm die neue.'), 'pump-truth', 'part-truth'),
+        act(T('The pump’s a gift. They asked me not to say who sent it.', 'Die Pumpe ist geschenkt. Wer sie schickt, soll ich nicht sagen.'), 'pump-anon', 'part-anon'),
+        act(T('I’ll sell you the pump for 1,500 credits.', 'Für 1.500 Credits gehört die Pumpe dir.'), 'pump-sell', 'part-sold'),
         back(T('Let me hold on to it for now.', 'Ich behalte sie erst mal.'))]);
     nodes['part-truth'] = say(T('He knew that? And he’s been sitting across the room from me for two years? … No, wait. He also went and bought me a pump. All right. I’ll be angry until tonight, and then I’ll get him a drink.',
         'Das hat er gewusst? Und sitzt seit zwei Jahren im selben Raum wie ich? … Nein, warte. Er hat mir auch eine Pumpe gekauft. Na schön. Bis heute Abend bin ich sauer, und dann gebe ich ihm einen aus.'));
@@ -430,7 +430,7 @@ function pearl(c) {
     // The answer.
     nodes.answer = say(T('Then he did talk to you. … I’ve rehearsed this so often, and now I don’t know where to put my hands. Go on. Who was it?',
         'Dann hat er also mit dir geredet. … Ich habe mir das so oft vorgestellt, und jetzt weiß ich nicht, wohin mit den Händen. Na los. Wer war es?'), [
-        act(T('Gage Okoro. He signed it.', 'Gage Okoro. Er hat unterschrieben.'), 'pearl-truth', 'truth'),
+        act(T('Gage Okoro. He signed the statement against your brother.', 'Gage Okoro. Er hat die Aussage gegen deinen Bruder unterschrieben.'), 'pearl-truth', 'truth'),
         act(T('I know the name. I’m not going to tell you.', 'Ich kenne den Namen. Aber ich sage ihn dir nicht.'), 'pearl-refuse', 'refused'),
         act(T('There’s no name on it. Pike never wrote it down.', 'Da steht kein Name. Pike hat ihn nie aufgeschrieben.'), 'pearl-lie', 'lied')]);
     nodes.truth = say(T('Gage. … He asks after my neck. He keeps that chair for me when it’s busy. Thank you. I think I’d like to sit here on my own for a while.',
@@ -477,7 +477,7 @@ function amos(c) {
         go(T('Who was the captain?', 'Wer war der Kapitän?'), 'captain'), back(elsewhere)]);
     nodes.captain = say(T('I’d like you to read it for yourself. I’ve had eight years to decide whether she ought to know, and I’ve only managed not to decide. Perhaps it needs somebody who wasn’t in the room.',
         'Lesen Sie es bitte selbst. Acht Jahre lang hätte ich entscheiden können, ob sie es erfahren soll, und ich habe mich nur davor gedrückt. Vielleicht muss das jemand tun, der damals nicht dabei war.'), [
-        act(T('Give it to me.', 'Geben Sie es mir.'), 'statement-take', 'paper'),
+        act(T('I’ll take the statement. I want to read what Gage signed.', 'Geben Sie mir die Aussage. Ich will lesen, was Gage unterschrieben hat.'), 'statement-take', 'paper'),
         back(T('I don’t want to carry that around.', 'Das will ich nicht mit mir herumtragen.'))]);
     nodes.paper = say(T('Two lines in neat handwriting. “The crate was brought aboard by Tobin Rowan, who paid me in cash. I did not ask what was in it.” Signed: Gage Okoro, master of the Marigold.',
         'Zwei Zeilen in ordentlicher Handschrift. „Die Kiste hat Tobin Rowan an Bord gebracht und bar bezahlt. Nach dem Inhalt habe ich nicht gefragt.“ Unterschrieben: Gage Okoro, Kapitän der Marigold.'), undefined, {silent:true});
@@ -493,7 +493,8 @@ function amos(c) {
         'Dann haben Sie sie also hingeflogen. … Danke, dass Sie das sagen. Den Rest lasse ich heute Nacht aus den Regalen holen. Sie könnten die beiden Taucher besuchen. Ich habe so etwas nie gemacht, und das war ein Fehler.'));
     if (f('filters-known') && !f('kit-reported') && !f('kit-clean')) c.topics.push(f('filters-dirty')
         ? act(T('Those filters on Azure. I flew them in.', 'Die Filter auf Azure. Die habe ich hingebracht.'), 'kit-report', 'filters-late')
-        : act(T('Kit Sayer is selling old breathing filters as new.', 'Kit Sayer verkauft alte Atemfilter als neue.'), 'kit-report', carrying ? 'filters-given' : 'filters'));
+        : carrying ? act(T('Kit sent me with expired filters. You can take all six crates.', 'Kit hat mir abgelaufene Filter mitgegeben. Nehmen Sie alle sechs Kisten mit.'), 'kit-report', 'filters-given')
+        : act(T('Kit Sayer is selling old breathing filters as new.', 'Kit Sayer verkauft alte Atemfilter als neue.'), 'kit-report', 'filters'));
 
     // A favour.
     nodes['patrol-yes'] = say(T('Raiders at Crosswind, three times in a month? That should have been on somebody’s desk long ago. I’ll speak to the duty officer. She used to carry my bag. Two ships, and they’ll come when they’re needed.',
@@ -537,15 +538,15 @@ function kit(c) {
     nodes.full = say(T('Load them where? I’ve seen your hold. Make some room for six crates and one more job, and then come back.', 'Laden? Wohin denn? Ich habe deinen Laderaum gesehen. Schaff Platz für sechs Kisten und einen weiteren Auftrag, dann komm wieder.'));
     nodes.work = say(T('Six sealed crates for Azure Reach. Four thousand when they arrive. I’d take them myself, but I owe the clinic there an embarrassing amount of money.',
         'Sechs versiegelte Kisten nach Azure Reach. Viertausend, wenn sie ankommen. Ich würde sie ja selbst hinbringen, aber der Klinik dort schulde ich peinlich viel Geld.'), [
-        dirty(T('Load them up.', 'Lad sie ein.')),
+        dirty(T('Load them up. I’ll get all six past customs.', 'Lad sie ein. Ich bringe alle sechs Kisten am Zoll vorbei.')),
         go(T('What’s in the crates?', 'Was ist in den Kisten?'), 'inside'), back(T('Not for me.', 'Nichts für mich.'))]);
     nodes.inside = say(T('Dry goods. … Don’t look at me like that. Filters, all right? For breathing sets. They’re a bit old. Everything out here’s a bit old.',
         'Trockenware. … Schau mich nicht so an. Filter, ja? Für Atemgeräte. Sie sind ein bisschen alt. Hier draußen ist doch alles ein bisschen alt.'), [
         act(T('How old?', 'Wie alt?'), 'hear:filters-known', 'old'),
-        dirty(T('I didn’t hear that. Load them up.', 'Das habe ich nicht gehört. Lad sie ein.'))]);
+        dirty(T('Load them up. I’ll smuggle the filters into Azure.', 'Lad sie ein. Ich schmuggle die Filter nach Azure.'))]);
     const known = [
-        room ? act(T('Then swap them for good ones, and I’ll fly those.', 'Dann tausch sie gegen gute, und ich fliege die.'), 'kit-clean', 'clean') : go(T('Then swap them for good ones, and I’ll fly those.', 'Dann tausch sie gegen gute, und ich fliege die.'), 'full'),
-        dirty(T('It’s your conscience. Load them up.', 'Ist ja dein Gewissen. Lad sie ein.')),
+        room ? act(T('Then swap them for new ones. I’ll take those to Azure for 1,500.', 'Dann tausch sie gegen neue aus. Die fliege ich für 1.500 nach Azure.'), 'kit-clean', 'clean') : go(T('Then swap them for new ones. I’ll take those to Azure for 1,500.', 'Dann tausch sie gegen neue aus. Die fliege ich für 1.500 nach Azure.'), 'full'),
+        dirty(T('Load them up. I’ll take the expired filters to Azure.', 'Lad sie ein. Ich bringe die abgelaufenen Filter nach Azure.')),
         act(T('I’m not carrying those.', 'Die fliege ich nicht.'), 'kit-refuse', 'refused')];
     nodes.old = say(T('Four years past the date. I took the stamps off. They’ll probably be fine. They’re usually fine.', 'Vier Jahre drüber. Die Stempel habe ich abgemacht. Wahrscheinlich ist alles in Ordnung. Meistens ist es das.'), [
         go(T('You wear that mask because of a bad seal.', 'Du trägst die Maske wegen einer kaputten Dichtung.'), 'shame'), ...known]);
@@ -567,8 +568,8 @@ function kit(c) {
     if (f('kit-reported') && !f('kit-told')) c.topics.unshift(act(T('It was me. I told Pike.', 'Das war ich. Ich habe es Pike erzählt.'), 'hear:kit-told', 'told'));
     nodes.sick = say(T('I know it was. You don’t have to say it as well. … The clinic wants four thousand for the two of them. I’ve got half. I counted it this morning, and then I put it back in the drawer.',
         'Ich weiß. Du musst es nicht auch noch sagen. … Die Klinik will für die beiden viertausend. Die Hälfte habe ich. Heute früh habe ich das Geld gezählt und dann wieder in die Schublade gelegt.'), [
-        ...save.player.credits >= PRICES.clinic ? [act(T('I’ll pay the other half.', 'Ich zahle die andere Hälfte.'), 'clinic-pay', 'clinic')] : [],
-        act(T('Take it out of the drawer and start with that.', 'Hol es aus der Schublade und fang damit an.'), 'hear:clinic-half', 'half'),
+        ...save.player.credits >= PRICES.clinic ? [act(T('I’ll pay the other half. That’s 2,000 credits for the clinic.', 'Ich zahle die andere Hälfte. Hier sind 2.000 Credits für die Klinik.'), 'clinic-pay', 'clinic')] : [],
+        act(T('Give the clinic your half now. Talk to them about the rest.', 'Zahl der Klinik jetzt deinen Anteil. Über den Rest redest du mit ihnen.'), 'hear:clinic-half', 'half'),
         back(T('I don’t want to know.', 'Das will ich gar nicht wissen.'))]);
     nodes.clinic = say(T('You mean it? Then I’m taking it over there myself. If they throw me out, at least they’ll have the money. And I’m burning the rest of that stock.',
         'Meinst du das ernst? Dann bringe ich es selbst rüber. Wenn sie mich rauswerfen, haben sie wenigstens das Geld. Und den Rest von der Ware verbrenne ich.'));
@@ -604,8 +605,8 @@ function cass(c) {
     if (f('cass-caught')) return {hello, nodes, closed:true};
     const offers = [
         ...save.player.credits >= PRICES.licence ? [act(T('I’ll lend you the money. 2,500 credits.', 'Ich leihe dir das Geld. 2.500 Credits.'), 'cass-lend', 'lent')] : [],
-        ...metRegular(save, 'suki') && !f('run-lost') && !f('run-saved') ? [act(T('Suki Ahn could use somebody on the Marigold’s drive.', 'Suki Ahn könnte jemanden für den Antrieb der Marigold gebrauchen.'), 'cass-suki', 'aboard')] : [],
-        ...metRegular(save, 'kit') && !f('kit-reported') && !f('kit-clean') ? [act(T('Kit Sayer pays well, if you don’t ask questions.', 'Kit Sayer zahlt gut, wenn man keine Fragen stellt.'), 'cass-kit', 'crates')] : [],
+        ...metRegular(save, 'suki') && !f('run-lost') && !f('run-saved') ? [act(T('I’ll put your name forward for the engine room on Suki’s ship.', 'Ich empfehle dich Suki für den Maschinenraum der Marigold.'), 'cass-suki', 'aboard')] : [],
+        ...metRegular(save, 'kit') && !f('kit-reported') && !f('kit-clean') ? [act(T('Talk to Kit Sayer about a cargo run. He pays well if you don’t ask questions.', 'Frag Kit Sayer nach einem Frachtauftrag. Er zahlt gut, solange du keine Fragen stellst.'), 'cass-kit', 'crates')] : [],
         back(T('You’ll get there.', 'Das schaffst du schon.'))];
     nodes.licence = say(T('I’ve passed everything except the part where you pay them. Two and a half thousand for the licence. I’ve had it saved up twice. The first time my sister got married, and the second time she got divorced.',
         'Ich habe alles bestanden, bis auf den Teil, bei dem man bezahlt. Zweieinhalbtausend kostet der Flugschein. Zweimal hatte ich das Geld schon zusammen. Beim ersten Mal hat meine Schwester geheiratet, und beim zweiten Mal hat sie sich scheiden lassen.'), offers);
@@ -616,9 +617,9 @@ function cass(c) {
     if (!placed) c.topics.push(go(T('You’d rather be flying.', 'Du würdest lieber fliegen.'), 'licence'));
     nodes.repaid = say(T('Two and a half thousand. Count it. No, don’t, I counted it nine times. If you ever need somebody on your wing who’s very keen and slightly dangerous, you know where I am.',
         'Zweieinhalbtausend. Zähl nach. Nein, lass, ich hab neunmal gezählt. Und wenn du mal jemanden an deiner Seite brauchst, der sehr motiviert und leicht gefährlich ist: Du weißt, wo du mich findest.'));
-    if (f('cass-licensed') && !f('cass-repaid')) c.topics.unshift(act(T('I never doubted it.', 'Daran habe ich nie gezweifelt.'), 'cass-repay', 'repaid'));
+    if (f('cass-licensed') && !f('cass-repaid')) c.topics.unshift(act(T('Thanks, Cass. That’s the whole loan paid back.', 'Danke, Cass. Damit ist das Darlehen zurückgezahlt.'), 'cass-repay', 'repaid'));
     nodes.wing = say(T('Out at Crosswind? With real raiders? … Yes. Yes, obviously. I’ll tell the yard it’s a test flight. That isn’t even a lie.', 'Draußen bei Crosswind? Mit echten Piraten? … Ja. Na klar. In der Werft sage ich, es ist ein Testflug. Das ist nicht mal gelogen.'));
-    if (f('cass-licensed') && f('suki-raids') && !f('cass-wing') && !f('run-saved') && !f('run-lost')) c.topics.push(act(T('Suki Ahn needs an escort. Do you want to come?', 'Suki Ahn braucht Geleitschutz. Willst du mitkommen?'), 'cass-wing', 'wing'));
+    if (f('cass-licensed') && f('suki-raids') && !f('cass-wing') && !f('run-saved') && !f('run-lost')) c.topics.push(act(T('Will you fly with me to cover Suki’s freighter at Crosswind?', 'Deckst du mit mir Sukis Frachter am Crosswind-Sprungpunkt?'), 'cass-wing', 'wing'));
     return {hello, nodes};
 }
 
@@ -661,8 +662,7 @@ function mission(save, port, clean) {
         origin:port, destination:'azure', ...(clean ? {cargoLabel:'Breathing filters'} : {commodity:'medicine'}), quantity:6,
         reward:clean ? 1500 : 4000, deposit:0, deadline:save.world.time + 5400, guild:clean ? 'merchant' : 'syndicate', guildRep:6,
         faction:clean ? 'independents' : 'pirates', regular:'kit',
-        briefing:clean ? 'Six crates of new breathing filters from Kit Sayer. Deliver them to the harbour on Azure Reach.'
-            : 'Six sealed crates from Kit Sayer. Deliver them to the harbour on Azure Reach and keep them away from Concord patrols.',
+        briefing:filterShipmentBriefing(clean),
     };
     const result = activateMission(save, offer, port);
     if (result.ok) {
@@ -758,14 +758,23 @@ export function chooseRegular(save, action, port) {
 export function regularNotes(save) {
     if (!regularsActive(save)) return [];
     const f = fact => has(save, fact), over = f('run-saved') || f('run-lost');
+    const pump = f('pump-taken') && !f('pump-delivered') && !over && !f('run-accepted');
+    const looking = f('pearl-asked') && !f('statement-taken');
     const open = {
-        suki: f('run-accepted') && !over ? T('I promised to meet her at Crosswind.', 'Ich habe ihr versprochen, zum Crosswind-Sprungpunkt zu kommen.')
-            : f('pump-taken') && !f('pump-delivered') && !over ? T('I still have her pump.', 'Ich habe ihre Pumpe noch.')
+        gage: pump && !metRegular(save,'suki') && T('Find Suki Ahn in the bar. Gage gave me a pump for her freighter.', 'Finde Suki Ahn in der Bar. Gage hat mir eine Pumpe für ihren Frachter mitgegeben.'),
+        suki: f('run-accepted') && !over ? T('Meet the Marigold at the Crosswind jump point in Helios Verge. Protect Suki until she jumps.', 'Triff die Marigold am Crosswind-Sprungpunkt in Helios Verge. Beschütze Suki, bis sie springt.')
+            : pump ? T('Give Suki the new pump before she leaves for Crosswind.', 'Suki braucht die neue Pumpe vor dem Abflug nach Crosswind.')
+                : f('sheet-bought') && !f('sheet-told') && !over ? T('Show Suki the copy of her flight plan that Pearl sold me.', 'Zeig Suki die Kopie ihres Flugplans, die Pearl verkauft hat.')
                 : f('suki-lent') && !f('suki-repaid') && T('She owes me 4,000 credits.', 'Sie schuldet mir 4.000 Credits.'),
-        pearl: f('statement-taken') && !['pearl-truth', 'pearl-refused', 'pearl-lied', 'gage-willing', 'statement-given', 'statement-sold'].some(f)
-            && T('I have the paper she’s been looking for.', 'Ich habe das Papier, das sie sucht.'),
-        amos: f('pearl-asked') && !f('statement-taken') && T('He knows who named Pearl’s brother.', 'Er weiß, wer Pearls Bruder verraten hat.'),
-        kit: save.activeMissions.some(m => m.id === JOB) && T('Six crates for Azure, still in my hold.', 'Sechs Kisten für Azure, noch in meinem Laderaum.'),
+        pearl: looking ? T('Ask Amos Pike who named Pearl’s brother in the smuggling case.', 'Frag Amos Pike, wer Pearls Bruder im Schmuggelverfahren belastet hat.')
+            : f('statement-taken') && !['pearl-truth', 'pearl-refused', 'pearl-lied', 'gage-willing', 'statement-sold'].some(f)
+                && (f('statement-given')
+                    ? T('Tell Pearl I gave the statement back to Gage.', 'Sag Pearl, dass ich Gage die Aussage zurückgegeben habe.')
+                    : T('Gage signed the statement. I can talk to him first or take it straight to Pearl.', 'Gage hat die Aussage unterschrieben. Ich kann erst mit ihm reden oder direkt zu Pearl gehen.')),
+        amos: looking && T('Ask him for the statement against Tobin Rowan.', 'Frag ihn nach der Aussage gegen Tobin Rowan.'),
+        kit: save.activeMissions.some(m => m.id === JOB) && (f('kit-clean')
+            ? T('Take the six crates of new filters to Azure Reach.', 'Bring die sechs Kisten mit den neuen Atemfiltern nach Azure Reach.')
+            : T('Smuggle six crates past customs to Azure Reach.', 'Schmuggle sechs Kisten am Zoll vorbei nach Azure Reach.')),
         cass: f('cass-lent') && !f('cass-repaid') && T('She owes me 2,500 credits.', 'Sie schuldet mir 2.500 Credits.'),
     };
     return CAST.filter(key => metRegular(save, key)).map(key => {

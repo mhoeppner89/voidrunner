@@ -2,7 +2,7 @@
 // and any future code-split modules enter this cache when the app requests
 // them, instead of blocking the first service-worker install on every asset
 // in the game.
-const CACHE = 'voidrunner-v864-radio';
+const CACHE = 'voidrunner-v865-career';
 // The build fingerprints large optional media. Retain only the exact published
 // bytes between releases, without copying a player's library on every update.
 const MEDIA_REVISIONS = {};
@@ -150,6 +150,9 @@ const CORE_ASSETS = [
   './src/game/i18n.js',
   './src/game/localContracts.js',
   './src/game/sideStories.js',
+  './src/game/portLife.js',
+  './src/game/portWire.js',
+  './src/game/patrolRecords.js',
   './src/game/barRegulars.js',
   './src/game/barTales.js',
   './src/game/barWager.js',
@@ -176,6 +179,7 @@ const CORE_ASSETS = [
   './src/game/careerLoot.js',
   './src/game/explorationData.js',
   './src/game/distressData.js',
+  './src/game/distressSituations.js',
   './src/game/fleet.js',
   './src/game/routeRadio.js',
   './src/game/lootVisuals.js',
@@ -187,11 +191,13 @@ const CORE_ASSETS = [
   './src/game/save.js',
   './src/game/sensors.js',
   './src/game/worldDeeds.js',
+  './src/game/captains.js',
   './src/game/pilotLog.js',
   './src/game/pilotLogView.js',
   './src/game/frontierReports.js',
   './src/game/careerMetrics.js',
   './src/game/careerCrew.js',
+  './src/game/crewStories.js',
   './src/game/shipInstances.js',
   './src/game/playerStrength.js',
   './src/game/shipProfiles.js',

@@ -16,6 +16,14 @@ export const voiceManifest = {
     "speaker": "ada-vek",
     "context": "radio"
   },
+  "announcer-b.captainflight.arrival": {
+    "file": "assets/audio/voice/de/announcer-b/captainflight.arrival.mp3",
+    "hash": "b79b475c37c50f2ffcb9251aa29077a4d75704dc40c1ea8b47281e6c61c02a07",
+    "text": "Das Rufzeichen kenne ich doch. Diesmal gebe ich dir Deckung.",
+    "duration": 3.369792,
+    "speaker": "announcer-b",
+    "context": "radio"
+  },
   "announcer-b.storycampaign.patron": {
     "file": "assets/audio/voice/de/announcer-b/storycampaign.patron.mp3",
     "hash": "453354ca3fe54eaae44dcb99667acee74346e714c3e2d2805537700d635e1ef5",
@@ -246,6 +254,38 @@ export const voiceManifest = {
     "text": "Nette Fracht, die nehm ich! Schalte den Antrieb aus und wirf das Erz ab, dann kannst du gehen.",
     "duration": 5.799208,
     "speaker": "ash-moth",
+    "context": "radio"
+  },
+  "civil-a.captainflight.arrival": {
+    "file": "assets/audio/voice/de/civil-a/captainflight.arrival.mp3",
+    "hash": "93c986e9d0f2aaad13fba027da8208f4afaf4ad5a8213727202efac1a63de067",
+    "text": "Das Schiff kenn ich. Du hast uns da rausgeholt! Ich komm dir zu Hilfe.",
+    "duration": 4.127375,
+    "speaker": "civil-a",
+    "context": "radio"
+  },
+  "civil-b.captainflight.arrival": {
+    "file": "assets/audio/voice/de/civil-b/captainflight.arrival.mp3",
+    "hash": "6aa1f17bcfa5a9a8f97df4ec21263f49789aa3ac8df306c118d3f1c38fe92172",
+    "text": "Na, kennst du mich noch? Ich nehm dir den Verfolger ab.",
+    "duration": 3.474292,
+    "speaker": "civil-b",
+    "context": "radio"
+  },
+  "civil-c.captainflight.arrival": {
+    "file": "assets/audio/voice/de/civil-c/captainflight.arrival.mp3",
+    "hash": "97d99b6cafca2e22e6fd9b83ffb336594932e35ba28aba06f25ce262a8ab20df",
+    "text": "Du hast meine Leute nach Hause gebracht. Jetzt bin ich dran.",
+    "duration": 3.526542,
+    "speaker": "civil-c",
+    "context": "radio"
+  },
+  "civil-d.captainflight.arrival": {
+    "file": "assets/audio/voice/de/civil-d/captainflight.arrival.mp3",
+    "hash": "7973446c438e04692a9f2e77c4795e903b83c9974006a1bc6fb470edc6757594",
+    "text": "Ich schuld dir noch ein Bier. Geht auch Feuerschutz?",
+    "duration": 2.690625,
+    "speaker": "civil-d",
     "context": "radio"
   },
   "concord-a.barflight.lines.patrol": {
@@ -2936,6 +2976,14 @@ export const voiceManifest = {
     "speaker": "paul",
     "context": "radio"
   },
+  "paul.tutorialruntime.praise": {
+    "file": "assets/audio/voice/de/paul/tutorialruntime.praise.mp3",
+    "hash": "e3102928e6bb21bdc534a8b8f24b432bce2b41712e90f0fbd65c3bf452dcaa62",
+    "text": "Sauber geflogen!",
+    "duration": 1.33225,
+    "speaker": "paul",
+    "context": "radio"
+  },
   "paul.tutorialruntime.tutorialflightguidance.cover": {
     "file": "assets/audio/voice/de/paul/tutorialruntime.tutorialflightguidance.cover.mp3",
     "hash": "d80c7c5bc6de36e31aaad56e45486473b45952aa57f72b04b45d2ed2197f7f62",
@@ -2989,14 +3037,6 @@ export const voiceManifest = {
     "hash": "0c7c8826665ec2ab488964c1b686d176e441ee92d0ea3e6366f8e1530a9636a0",
     "text": "Flieg aus der Deckung. Halte das Radar gedrückt oder drücke C für einen Radarimpuls.",
     "duration": 5.093875,
-    "speaker": "paul",
-    "context": "radio"
-  },
-  "paul.tutorialruntime.tutorialflightguidance.select-raider": {
-    "file": "assets/audio/voice/de/paul/tutorialruntime.tutorialflightguidance.select-raider.mp3",
-    "hash": "8ab735bce76cc4f6194543ea3a58a6d3ed128d3337d2fd6f659574ba9365034a",
-    "text": "Wähle den Piraten als Ziel.",
-    "duration": 1.985333,
     "speaker": "paul",
     "context": "radio"
   },
@@ -22440,14 +22480,6 @@ export const voiceManifest = {
     "speaker": "rin",
     "context": "radio"
   },
-  "rin.adventuredialogues.combat.nodes.targeting.text": {
-    "file": "assets/audio/voice/de/rin/adventuredialogues.combat.nodes.targeting.text.mp3",
-    "hash": "705ea4c3c82a829a8134f0a406ceb2bd5b1eeeb380fa7556b39b66e349e93489",
-    "text": "Der Pirat ist schon angewählt. Wähle ein anderes Schiff in deinem Sichtfeld oder über den rechten Monitor. Dort siehst du auch seine Schilde und seine Hülle.",
-    "duration": 8.306958,
-    "speaker": "rin",
-    "context": "radio"
-  },
   "rin.adventuredialogues.combat.nodes.weapons.text": {
     "file": "assets/audio/voice/de/rin/adventuredialogues.combat.nodes.weapons.text.mp3",
     "hash": "4bc85f0db71812657283bd8f50d1db6709ad47700b5f62f77c16bcafde553e4c",
@@ -23056,6 +23088,14 @@ export const voiceManifest = {
     "speaker": "rin",
     "context": "station"
   },
+  "rin.tutorialruntime.announceminingreserve.showpilotline.0": {
+    "file": "assets/audio/voice/de/rin/tutorialruntime.announceminingreserve.showpilotline.0.mp3",
+    "hash": "60c349a6aa23a5bed4b797c2ec02e97197eb4fd3ab9e30df04bcf9c85ae0d5e7",
+    "text": "Noch einer!",
+    "duration": 1.018792,
+    "speaker": "rin",
+    "context": "radio"
+  },
   "rin.tutorialruntime.applytutorialtransition.showpilotline.0": {
     "file": "assets/audio/voice/de/rin/tutorialruntime.applytutorialtransition.showpilotline.0.mp3",
     "hash": "eabda5592f4be45750ecc19e9907891dd5384d863042f558e565d525b1da73a4",
@@ -23072,11 +23112,11 @@ export const voiceManifest = {
     "speaker": "rin",
     "context": "radio"
   },
-  "rin.tutorialruntime.onetask.black-box-fight": {
-    "file": "assets/audio/voice/de/rin/tutorialruntime.onetask.black-box-fight.mp3",
-    "hash": "81530cb74b296b68ff8222a3e92d9caa0c1f035332392a29d2cec68d0fa1dced",
-    "text": "Vertreibe die Piraten.",
-    "duration": 1.567375,
+  "rin.tutorialruntime.praise": {
+    "file": "assets/audio/voice/de/rin/tutorialruntime.praise.mp3",
+    "hash": "ecc094872856aa968b7dd45df10e35970e8a4fe2d6e997a5671af2c27ff25b8c",
+    "text": "Guter Schuss!",
+    "duration": 1.071042,
     "speaker": "rin",
     "context": "radio"
   },
@@ -23165,14 +23205,6 @@ export const voiceManifest = {
     "hash": "e95e23c2647cf0d360f6074e575919e50cf987151dfbe41273dcbfc252b06809",
     "text": "Tippe auf das mittlere Radar, um die Navigationskarte zu öffnen.",
     "duration": 3.709417,
-    "speaker": "rin",
-    "context": "radio"
-  },
-  "rin.tutorialruntime.tutorialflightguidance.mining": {
-    "file": "assets/audio/voice/de/rin/tutorialruntime.tutorialflightguidance.mining.mp3",
-    "hash": "f87a7f2c875626237bb5bca2e80b97d0cbdafb5f81005021a45dac68b1dcc9b2",
-    "text": "Warte, bis deine Abbaudrohnen das Erz für den Auftrag geliefert haben.",
-    "duration": 3.604917,
     "speaker": "rin",
     "context": "radio"
   },
@@ -23930,9 +23962,9 @@ export const voiceManifest = {
   },
   "stock-distress.distressdata.disabled.0.signal": {
     "file": "assets/audio/voice/de/civil-a/distressdata.disabled.0.signal.mp3",
-    "hash": "523a7af515df8e81c4fc70093033fb382e191bd977c630b66f8d422a2c543d53",
-    "text": "Orchard Star, Maschinenschaden. Zwei Einheiten Ersatzteile, und die Kühlmittelpumpe läuft wieder. Wir zahlen achtzehnhundert.",
-    "duration": 8.019583,
+    "hash": "2ef70aec987232907adb5ae3db70beac0d29b2f9bb1f27d9ed989f46e52831bc",
+    "text": "Orchard Star, Maschinenschaden. Zwei Einheiten Ersatzteile, und die Kühlmittelpumpe läuft wieder.",
+    "duration": 6.049958,
     "speaker": "civil-a",
     "context": "radio"
   },
@@ -23954,9 +23986,9 @@ export const voiceManifest = {
   },
   "stock-distress.distressdata.disabled.1.signal": {
     "file": "assets/audio/voice/de/civil-d/distressdata.disabled.1.signal.mp3",
-    "hash": "dd6f33a48407c971c014c20983c6212add9de41db414c9a7ee23d11c5e8d3fb7",
-    "text": "Calder hier. Riss im Förderarm, mir fehlt eine Einheit Ersatzteile. Ich zahle zwölfhundert — für die Teile oder für ein Paar geschickte Hände.",
-    "duration": 8.620417,
+    "hash": "37d6d15856d3569bedc653f42f028a7bd9ef415a40aa7e0d6ae19a72c3c1dc74",
+    "text": "Calder hier. Riss im Förderarm, mir fehlt eine Einheit Ersatzteile.",
+    "duration": 4.350458,
     "speaker": "civil-d",
     "context": "radio"
   },
@@ -24050,9 +24082,9 @@ export const voiceManifest = {
   },
   "stock-distress.distressdata.jettison.0.signal": {
     "file": "assets/audio/voice/de/civil-c/distressdata.jettison.0.signal.mp3",
-    "hash": "ce2f251f5d018afa31018ccfa6d524c8ed9e9ef9b165dcc3d8172e56193d53d8",
-    "text": "Copper Wren, Notruf. Beim Ausweichmanöver sind uns drei Container abgerissen. Bring sie zurück, dann sind sechzehnhundert deine.",
-    "duration": 7.7845,
+    "hash": "5361ccc311a8eaa2ce8eabc416d97c35c1e05540e9ee2b7d02870bb81e892dc0",
+    "text": "Copper Wren, Notruf. Beim Ausweichmanöver sind uns drei Container abgerissen.",
+    "duration": 4.768417,
     "speaker": "civil-c",
     "context": "radio"
   },
@@ -24098,9 +24130,9 @@ export const voiceManifest = {
   },
   "stock-distress.distressdata.power.0.endings.supplied.farewell": {
     "file": "assets/audio/voice/de/civil-a/distressdata.power.0.endings.supplied.farewell.mp3",
-    "hash": "917bd4e60f9a51a5151c5fa2095f97a0706963910d218305f7355554f0e307d4",
-    "text": "Zwölfhundert sind raus. Wenn du je in Rook landest, geht der Kaffee auf mich.",
-    "duration": 4.545333,
+    "hash": "1ec40a2073947af539196b15980d0a2167ca6422e29eae4bb7736589e8573f4a",
+    "text": "Wenn du je in Rook landest, geht der Kaffee auf mich.",
+    "duration": 2.965958,
     "speaker": "civil-a",
     "context": "radio"
   },
@@ -24114,9 +24146,9 @@ export const voiceManifest = {
   },
   "stock-distress.distressdata.power.0.signal": {
     "file": "assets/audio/voice/de/civil-a/distressdata.power.0.signal.mp3",
-    "hash": "db336511f2ce5d43fa87b347d1dfe01ab6b187c0c45ae1b08caa82ed3a3b69c6",
-    "text": "Tallow an alle. Unser Reaktor ist aus. Ein Starthilfestoß aus eurem Kondensator, sonst treiben wir hier ab. Ich zahle zwölfhundert.",
-    "duration": 8.359208,
+    "hash": "b6e873b5fc5bcacad61637f4ae20a8e9609338b87d33cac8859cd7f251516f50",
+    "text": "Tallow an alle. Unser Reaktor ist aus. Ein Starthilfestoß aus eurem Kondensator, sonst treiben wir hier ab.",
+    "duration": 6.54475,
     "speaker": "civil-a",
     "context": "radio"
   },
@@ -24130,9 +24162,9 @@ export const voiceManifest = {
   },
   "stock-distress.distressdata.power.1.endings.supplied.farewell": {
     "file": "assets/audio/voice/de/civil-b/distressdata.power.1.endings.supplied.farewell.mp3",
-    "hash": "c2733d65606cfb7d2baa0f66652472abdef28cdcb7e486e58d25e063976ddd51",
-    "text": "Neunhundert, wie versprochen. Jetzt schaffe ich es zurück nach Rook.",
-    "duration": 4.022875,
+    "hash": "e9610b267e1a8b0795e886ec5dd44d97070b136ec07cbfb6098fada288e59885",
+    "text": "Jetzt schaffe ich es zurück nach Rook.",
+    "duration": 1.973333,
     "speaker": "civil-b",
     "context": "radio"
   },
@@ -32992,6 +33024,22 @@ export const voiceManifest = {
     "speaker": "vitti-dall",
     "context": "station"
   },
+  "wing-a.crewflight.personal.knocks": {
+    "file": "assets/audio/voice/de/wing-a/crewflight.personal.knocks.mp3",
+    "hash": "128a6142020f96622acaf3919e7fc45bc5ee5631e5e1b32af6041298e5ef3c96",
+    "text": "Da. Zweimal geklopft. Das ist mein Vater.",
+    "duration": 3.186958,
+    "speaker": "wing-a",
+    "context": "radio"
+  },
+  "wing-a.crewflight.personal.reel": {
+    "file": "assets/audio/voice/de/wing-a/crewflight.personal.reel.mp3",
+    "hash": "f7e120050516dccc4098459ab1d25b36d9faba4f18ca7da052d0fdcdcb923aa1",
+    "text": "Hast du das drauf? Lass das Atmen drin.",
+    "duration": 3.056333,
+    "speaker": "wing-a",
+    "context": "radio"
+  },
   "wing-a.squadradio.squad_radio.back": {
     "file": "assets/audio/voice/de/wing-a/squadradio.squad_radio.back.mp3",
     "hash": "28e36cb4a3c18dd5332f0a35dd452804472eabcc5f7c8a4bed06730d98164121",
@@ -33054,6 +33102,22 @@ export const voiceManifest = {
     "text": "Ich schulde dir was.",
     "duration": 1.253875,
     "speaker": "wing-a",
+    "context": "radio"
+  },
+  "wing-b.crewflight.personal.knocks": {
+    "file": "assets/audio/voice/de/wing-b/crewflight.personal.knocks.mp3",
+    "hash": "128a6142020f96622acaf3919e7fc45bc5ee5631e5e1b32af6041298e5ef3c96",
+    "text": "Da. Zweimal geklopft. Das ist mein Vater.",
+    "duration": 3.056333,
+    "speaker": "wing-b",
+    "context": "radio"
+  },
+  "wing-b.crewflight.personal.reel": {
+    "file": "assets/audio/voice/de/wing-b/crewflight.personal.reel.mp3",
+    "hash": "f7e120050516dccc4098459ab1d25b36d9faba4f18ca7da052d0fdcdcb923aa1",
+    "text": "Hast du das drauf? Lass das Atmen drin.",
+    "duration": 2.769,
+    "speaker": "wing-b",
     "context": "radio"
   },
   "wing-b.squadradio.squad_radio.back": {

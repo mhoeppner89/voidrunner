@@ -8,12 +8,14 @@ import {validFleet} from './fleet.js';
 import {groupCount, postedEscorts} from './warrantPlan.js';
 import {CONVOY_POSITION} from './explorationData.js';
 import {cargoFree} from './economy.js';
-import {COMMODITIES, LOCATIONS} from './data.js';
+import {REPAIR_DRONE_RANGE} from './droneData.js';
+import {COMMODITIES, LOCATIONS, displaySpeed} from './data.js';
 import {ROUTE_RADIO} from './routeRadio.js';
 import {rollPilot} from './pilots.js';
 import {careerCombatHull,liveRegion} from './careerDanger.js';
 import {smuggleOffer, warrantFormation, warrantReward} from './missions.js';
 import {getLanguage, t} from './i18n.js';
+import {DISTRESS_TRANSFER_SPEED, SITUATIONS, normalizePeople, normalizeScene, situationCard, situationEnding, situationObjective, situationOf} from './distressSituations.js';
 import {proceduralCallsign, seededRandom} from './random.js';
 
 export const distressText = text => Array.isArray(text) ? text[getLanguage() === 'de' ? 0 : 1] : text;
@@ -71,7 +73,7 @@ export const DISTRESS_DISCOVER_RANGE = 2400;
 export const DISTRESS_SIGNAL_MIN_DISTANCE = 3000;
 export const DISTRESS_SIGNAL_MAX_DISTANCE = 10000;
 export const DISTRESS_TRANSFER_RANGE = 650;
-export const DISTRESS_TRANSFER_SPEED = 45;
+export {DISTRESS_TRANSFER_SPEED};
 export const DISTRESS_WORK_SECONDS = 12;
 export const DISTRESS_REPAIR_RANGE = 900;
 // A raider that takes fire breaks off its assigned convoy victim for this
@@ -86,6 +88,7 @@ export const DISTRESS_ESCORT_BURST = 210;
 export const DISTRESS_ESCORT_SPINUP = 8;
 export const DISTRESS_ESCORT_HALF_WIDTH = 110;
 export const DISTRESS_ESCORT_LAG = 150;
+export const DISTRESS_ESCORT_JOIN_RANGE = 700;
 export const DISTRESS_ESCORT_RANGE = 4000;
 export const DISTRESS_BEACON_RANGE = 4000;
 export const DISTRESS_BEACON_FAIL_RANGE = 520;
@@ -122,7 +125,7 @@ const VARIANTS = [
                 caller: 'Lantern', vessel: ['Prospektorenkonvoi Lantern', 'Lantern prospecting convoy'],
                 signal: ['Mayday, hier ist der Konvoi Lantern. Piraten hängen an uns und schneiden uns den Rückweg ab. Wir sind zwei unbewaffnete Frachter. Die Kompanie zahlt euch fünfzehnhundert für jedes Schiff, das hier rauskommt.',
                     'Mayday, this is the Lantern convoy. Raiders are on us and cutting off our way out. We are two unarmed freighters. The company pays fifteen hundred for every ship you get out of here.'],
-                context: ['Zwei Prospektoren werden bereits beschossen.', 'Two prospectors are already under fire.'],
+                context: ['Zwei Piraten greifen die Frachter Hearthward und Last Lantern an.', 'Two pirates are attacking the freighters Hearthward and Last Lantern.'],
                 actors: [
                     v('lantern-1', 'Hearthward', 'mule', 'miner', [-230, 40, 0]),
                     v('lantern-2', 'Last Lantern', 'mule', 'miner', [180, -40, 130]),
@@ -131,8 +134,8 @@ const VARIANTS = [
                 ],
                 victims: 2, raiders: 2, reward: 1500,
                 labels: {
-                    help: ['Ich nehme die Raider auf mich.', 'I will take the raiders on.'],
-                    decline: ['Haltet selbst durch.', 'Hold out on your own.'],
+                    help: ['Ich gebe beiden Frachtern Deckung. Fliegt weiter.', 'I’ll cover both freighters. Keep moving.'],
+                    decline: ['Ich kann euch nicht decken. Ruft die Patrouille.', 'I can’t cover you. Try the patrol channel.'],
                 },
                 endings: {
                     rescued: {
@@ -152,8 +155,8 @@ const VARIANTS = [
                 ],
                 victims: 1, raiders: 1, reward: 1000,
                 labels: {
-                    help: ['Ich hänge mich an den Raider.', 'I will get on that raider.'],
-                    decline: ['Ohne Begleitschutz ist das kein Job.', 'With no escort left that is no job.'],
+                    help: ['Ich hänge dir den Piraten ab.', 'I’ll get that pirate off your tail.'],
+                    decline: ['Ich kann den Kampf nicht riskieren. Ich muss weiter.', 'I can’t risk a fight. I have to keep moving.'],
                 },
                 endings: {
                     rescued: {
@@ -181,8 +184,8 @@ const VARIANTS = [
                 recorder: ['Cold Harbor, letzte Aufnahme. Fracht gesichert, Antrieb tot. Wir gehen in die Kapseln. Wer das hört: Die Kiste gehört der Crew, nicht den Haien.',
                     'Cold Harbor, final recording. Cargo secured, drive dead. We are taking the pods. Whoever hears this: the crate belongs to the crew, not the sharks.'],
                 labels: {
-                    accept: ['Ich sehe mir die Cold Harbor an.', 'I will take a look at Cold Harbor.'],
-                    decline: ['Der Kanal bleibt tot.', 'Let the channel stay dead.'],
+                    accept: ['Ich suche auf der Cold Harbor nach Überlebenden.', 'I’ll search the Cold Harbor for survivors.'],
+                    decline: ['Ich lasse das Wrack in Ruhe.', 'I’m leaving the wreck alone.'],
                 },
                 endings: {
                     salvaged: {
@@ -204,7 +207,7 @@ const VARIANTS = [
                 recorder: ['Pale Ledger, letzte Aufzeichnung. Wir haben die Kennung gelöscht, damit sie nicht auf unser Signal kommen. Der Rest der Crew sitzt in der Kapsel. Falls die Schiffe zurückkommen — sie kommen nicht zum Helfen.',
                     'Pale Ledger, final recording. We wiped the transponder so they would not follow our signal home. The rest of the crew is in the pod. If those ships come back, they are not here to help.'],
                 labels: {
-                    accept: ['Ich sehe nach, wer da zurückkommt.', 'I will see who is coming back.'],
+                    accept: ['Ich durchsuche das Wrack, bevor sie zurückkommen.', 'I’ll search the wreck before they get back.'],
                     decline: ['Ich lege mich nicht mit ihnen an.', 'I’m staying out of this.'],
                 },
                 endings: {
@@ -227,7 +230,7 @@ const VARIANTS = [
                 caller: 'MV Bright Mercy', vessel: ['Frachter Bright Mercy', 'freighter Bright Mercy'],
                 signal: ['Bright Mercy, zivile Fracht. Antrieb beschädigt, wir brauchen Hilfe. Bitte kommt näher — wir haben keine Reserve mehr.',
                     'Bright Mercy, civilian freight. Drive damaged, we need assistance. Please come closer — we have no reserve left.'],
-                context: ['Der Ruf klingt sauber. Vielleicht zu sauber.', 'The call sounds clean. Perhaps too clean.'],
+                context: ['Die Besatzung meldet einen Antriebsschaden. Du kannst den Frachter aus der Entfernung scannen.', 'The crew reports engine trouble. You can scan the freighter from here.'],
                 actors: [
                     {key: 'mercy', name: 'Bright Mercy', hullId: 'mule', role: 'trader', offset: [0, 0, 0], faction: 'independents', neutral: true, disguise: true},
                     p('mercy-1', 'Silent Nail', 'scrapper', [-320, 120, -380]),
@@ -239,7 +242,7 @@ const VARIANTS = [
                 labels: {
                     scan: ['Ich scanne die Bright Mercy.', 'I am scanning Bright Mercy.'],
                     expose: ['Ich gehe längsseits.', 'I will come alongside.'],
-                    decline: ['Nicht mit mir.', 'Not with me on the hook.'],
+                    decline: ['Ich halte Abstand. Ruft einen Rettungsschlepper.', 'I’m staying clear. Call a rescue tug.'],
                 },
                 endings: {
                     foughtOff: {
@@ -252,7 +255,7 @@ const VARIANTS = [
                 caller: 'Prospektor Vela', vessel: ['Prospektor Vela', 'prospector Vela'],
                 signal: ['Prospektor Vela an alle in Reichweite. Mein Abbauantrieb ist hin. Zahle gut, wenn jemand einen Weg kennt.',
                     'Prospector Vela to anyone in range. My mining drive is gone. Pays well if someone knows a way out.'],
-                context: ['Ein Prospektor ohne Trümmer neben sich?', 'A prospector with no debris beside it?'],
+                context: ['Die Vela meldet einen Schaden. Im Umkreis treiben keine Trümmer.', 'The Vela reports damage. There’s no debris nearby.'],
                 actors: [
                     {key: 'vela', name: 'Vela', hullId: 'prospector', role: 'miner', offset: [0, 0, 0], faction: 'independents', neutral: true, disguise: true},
                     p('vela-1', 'Shrike', 'scrapper', [-280, 80, -360]),
@@ -262,7 +265,7 @@ const VARIANTS = [
                 clue: ['Der Ruf kommt von einer Position ohne Trümmer — und der Antrieb ist heiß.',
                     'The call comes from a spot with no debris — and the drive is running hot.'],
                 labels: {
-                    scan: ['Ich prüfe Velas Antrieb.', 'I will check the Vela drive.'],
+                    scan: ['Ich scanne eure Triebwerke von hier aus.', 'I’ll scan your engines from here.'],
                     expose: ['Ich fliege näher ran.', 'I will move in closer.'],
                     decline: ['Vela, such dir jemand anderen.', 'Vela, find someone else.'],
                 },
@@ -285,20 +288,20 @@ const VARIANTS = [
         setups: [
             {
                 caller: 'MV Tallow', vessel: ['Frachter Tallow', 'freighter Tallow'],
-                signal: ['Tallow an alle. Unser Reaktor ist aus. Ein Starthilfestoß aus eurem Kondensator, sonst treiben wir hier ab. Ich zahle zwölfhundert.',
-                    'Tallow to all. Our reactor is dead. A jump-start from your capacitor or we drift. Paying twelve hundred.'],
+                signal: ['Tallow an alle. Unser Reaktor ist aus. Ein Starthilfestoß aus eurem Kondensator, sonst treiben wir hier ab.',
+                    'Tallow to all. Our reactor is dead. A jump-start from your capacitor or we drift.'],
                 context: ['Ein Frachter hat noch Luft, aber keinen Strom.', 'A freighter still has air, but no power.'],
                 actors: [v('tallow', 'Tallow', 'mule', 'trader', [0, 0, 0])],
                 energy: 40, payment: 800,
                 labels: {
-                    give: ['{energy} Energie rüber · {payment} cr.', '{energy} energy across · {payment} cr.'],
-                    donate: ['Ohne Bezahlung — Hauptsache raus hier.', 'No payment — just get them clear of here.'],
-                    decline: ['Ich brauche meine Ladung selbst, Tallow.', 'I need my charge myself, Tallow.'],
+                    give: ['Für {payment} cr gebe ich euch {energy} Einheiten Energie ab.', 'I can spare {energy} units of power for {payment} cr.'],
+                    donate: ['Behaltet euer Geld. Ich gebe euch Starthilfe.', 'Keep your money. I’ll jump-start your reactor.'],
+                    decline: ['Tut mir leid, Tallow. Ich brauche den Strom selbst.', 'Sorry, Tallow. I need that power for my own ship.'],
                 },
                 endings: {
                     supplied: {
                         message: ['Tallow läuft wieder · {energy} Energie gegen {reward}', 'Tallow is running again · {energy} energy for {reward}'],
-                        farewell: ['Zwölfhundert sind raus. Wenn du je in Rook landest, geht der Kaffee auf mich.', 'Twelve hundred is on its way. If you ever dock in Rook, the coffee is on me.'],
+                        farewell: ['Wenn du je in Rook landest, geht der Kaffee auf mich.', 'If you ever dock in Rook, the coffee is on me.'],
                     },
                     suppliedGift: {
                         message: ['{energy} Energie geschenkt · Tallow läuft wieder', '{energy} energy given away · Tallow is running again'],
@@ -314,14 +317,14 @@ const VARIANTS = [
                 actors: [v('nettle', 'Nettle', 'prospector', 'miner', [0, 0, 0])],
                 energy: 30, payment: 600,
                 labels: {
-                    give: ['{energy} Energie abzweigen · {payment} cr.', '{energy} energy tapped off · {payment} cr.'],
-                    donate: ['Umsonst. Du bist weit genug draußen.', 'Free of charge. You are far enough out as it is.'],
-                    decline: ['Tut mir leid, Nettle.', 'Sorry, Nettle.'],
+                    give: ['Ich kann dir {energy} Einheiten Energie geben. Hast du dafür {payment} cr?', 'I’ll transfer {energy} units of power. Can you pay {payment} cr?'],
+                    donate: ['Ich gebe dir Starthilfe. Du schuldest mir nichts.', 'I’ll send the power. You don’t owe me anything.'],
+                    decline: ['Tut mir leid, Nettle. Ich kann keinen Strom abgeben.', 'Sorry, Nettle. I can’t spare any power.'],
                 },
                 endings: {
                     supplied: {
                         message: ['Nettle läuft wieder · {energy} Energie gegen {reward}', 'Nettle is running again · {energy} energy for {reward}'],
-                        farewell: ['Neunhundert, wie versprochen. Jetzt schaffe ich es zurück nach Rook.', 'Nine hundred, as promised. I can make it back to Rook now.'],
+                        farewell: ['Jetzt schaffe ich es zurück nach Rook.', 'I can make it back to Rook now.'],
                     },
                     suppliedGift: {
                         message: ['{energy} Energie geschenkt · Nettle fliegt nach Rook', '{energy} energy given away · Nettle is heading for Rook'],
@@ -340,15 +343,15 @@ const VARIANTS = [
         setups: [
             {
                 caller: 'MV Orchard Star', vessel: ['Frachter Orchard Star', 'freighter Orchard Star'],
-                signal: ['Orchard Star, Maschinenschaden. Zwei Einheiten Ersatzteile, und die Kühlmittelpumpe läuft wieder. Wir zahlen achtzehnhundert.',
-                    'Orchard Star, machinery failure. Two units of spare parts and the coolant pump runs again. We pay eighteen hundred.'],
+                signal: ['Orchard Star, Maschinenschaden. Zwei Einheiten Ersatzteile, und die Kühlmittelpumpe läuft wieder.',
+                    'Orchard Star, machinery failure. Two units of spare parts and the coolant pump runs again.'],
                 context: ['Ein Frachter hängt an einer defekten Pumpe.', 'A freighter is stuck on a broken pump.'],
                 actors: [v('orchard', 'Orchard Star', 'mule', 'trader', [0, 0, 0])],
                 parts: 2, payment: 1200, repairTarget: 0.62,
                 labels: {
-                    parts: ['{parts} Einheiten rüber, dann läuft die Pumpe.', '{parts} units across and the pump runs.'],
-                    crew: ['Ich komme rüber und halte die Pumpe.', 'I will come over and hold the pump.'],
-                    decline: ['Für eine Pumpe habe ich keine Zeit.', 'I have no time for a pump.'],
+                    parts: ['Ich gebe euch für die Pumpe {parts} t Maschinen aus meiner Fracht.', 'I’ll send over {parts} t of machinery for the pump.'],
+                    crew: ['Ich gehe längsseits und repariere die Pumpe selbst.', 'I’ll come alongside and fix the pump myself.'],
+                    decline: ['Für die Reparatur fehlt mir die Zeit. Ich muss weiter.', 'I can’t stay for repairs. I’m on a deadline.'],
                 },
                 endings: {
                     repaired: {
@@ -359,15 +362,15 @@ const VARIANTS = [
             },
             {
                 caller: 'Prospektor Calder', vessel: ['Prospektor Calder', 'prospector Calder'],
-                signal: ['Calder hier. Riss im Förderarm, mir fehlt eine Einheit Ersatzteile. Ich zahle zwölfhundert — für die Teile oder für ein Paar geschickte Hände.',
-                    'Calder here. Crack in the feed arm, one unit of spare parts short. Paying twelve hundred — for the parts or for a pair of skilled hands.'],
+                signal: ['Calder hier. Riss im Förderarm, mir fehlt eine Einheit Ersatzteile.',
+                    'Calder here. Crack in the feed arm, one unit of spare parts short.'],
                 context: ['Ein Prospektor kann sich nicht mehr bewegen.', 'A prospector cannot move any more.'],
                 actors: [v('calder', 'Calder', 'prospector', 'miner', [0, 0, 0])],
                 parts: 1, payment: 800, repairTarget: 0.58,
                 labels: {
-                    parts: ['Die eine Einheit gehört dir.', 'The one unit is yours.'],
-                    crew: ['Ich halte den Arm, du schweißt.', 'I hold the arm, you weld.'],
-                    decline: ['Der Arm ist dein Problem, Calder.', 'The arm is your problem, Calder.'],
+                    parts: ['Für den Förderarm gebe ich dir eine Tonne Maschinen.', 'I have a tonne of machinery you can use.'],
+                    crew: ['Ich komme rüber und halte den Arm, während du schweißt.', 'I’ll come alongside. I’ll hold the arm while you weld.'],
+                    decline: ['Ich kann dir diesmal nicht helfen, Calder.', 'I can’t stay to help, Calder.'],
                 },
                 endings: {
                     repaired: {
@@ -393,7 +396,7 @@ const VARIANTS = [
                 actors: [v('tide', 'Hollow Tide', 'mule', 'trader', [0, 0, 0])],
                 payment: 1100,
                 labels: {
-                    accept: ['MISSION ANNEHMEN · Bojen für die Tide legen', 'ACCEPT MISSION · lay beacons for the Tide'],
+                    accept: ['Ich lotse die Hollow Tide durchs Trümmerfeld.', 'I’ll guide the Hollow Tide through the debris.'],
                     decline: ['Ich fliege nicht in das Feld.', 'I am not flying into that field.'],
                 },
                 endings: {
@@ -419,7 +422,7 @@ const VARIANTS = [
                 actors: [v('sable', 'Sable', 'prospector', 'miner', [0, 0, 0])],
                 payment: 900,
                 labels: {
-                    accept: ['MISSION ANNEHMEN · Spur für Sable legen', 'ACCEPT MISSION · lay a trail for Sable'],
+                    accept: ['Folge mir aus dem Trümmerfeld, Sable.', 'Follow me out of the debris, Sable.'],
                     decline: ['Such dir einen anderen Lotsen.', 'Find another pilot.'],
                 },
                 endings: {
@@ -448,14 +451,14 @@ const VARIANTS = [
         setups: [
             {
                 caller: 'MV Copper Wren', vessel: ['Frachter Copper Wren', 'freighter Copper Wren'],
-                signal: ['Copper Wren, Notruf. Beim Ausweichmanöver sind uns drei Container abgerissen. Bring sie zurück, dann sind sechzehnhundert deine.',
-                    'Copper Wren, mayday. Three containers tore loose in the evasive burn. Bring them back and sixteen hundred is yours.'],
+                signal: ['Copper Wren, Notruf. Beim Ausweichmanöver sind uns drei Container abgerissen.',
+                    'Copper Wren, mayday. Three containers tore loose in the evasive burn.'],
                 context: ['Drei Container treiben zwischen den Trümmern.', 'Three containers are drifting among the debris.'],
                 actors: [v('wren', 'Copper Wren', 'mule', 'trader', [0, 0, 0])],
                 containers: [{commodity: 'electronics', quantity: 3}], returnPayment: 1100,
                 labels: {
-                    recover: ['Ich sammle die drei Container ein.', 'I will collect all three containers.'],
-                    keep: ['Drei Container Elektronik — die nehme ich.', 'Three containers of electronics — those are mine.'],
+                    recover: ['Ich bringe euch alle drei Container zurück.', 'I’ll bring all three containers back to you.'],
+                    keep: ['Die Elektronik behalte ich für mich.', 'I’m keeping the electronics for myself.'],
                     decline: ['Deine Container, dein Problem.', 'Your containers, your problem.'],
                 },
                 endings: {
@@ -470,15 +473,15 @@ const VARIANTS = [
                 },
             },
             {
-                caller: 'Prospektor Ember', vessel: ['Prospektor Ember', 'prospector Ember'],
+                caller: 'Ember', vessel: ['Prospektor Ember', 'prospector Ember'],
                 signal: ['Ember hier. Zwei Kisten Medikamente treiben neben mir. Bring sie mir, und du bekommst vierzehnhundert.',
                     'Ember here. Two medical cases are drifting beside me. Bring them in and you get fourteen hundred.'],
-                context: ['Zwei medizinische Behälter, und ein Prospektor ohne Greifer.', 'Two medical cases, and a prospector with no grabber.'],
+                context: ['Embers Greifarm ist kaputt. Zwei Kisten Medikamente treiben im All.', 'Ember’s cargo arm is broken. Two cases of medicine are drifting nearby.'],
                 actors: [v('ember', 'Ember', 'prospector', 'miner', [0, 0, 0])],
-                containers: [{commodity: 'medicine', quantity: 2}], returnPayment: 900,
+                containers: [{commodity: 'medicine', quantity: 2}], returnPayment: 1400,
                 labels: {
-                    recover: ['Ich hole die beiden Kisten.', 'I will fetch both cases.'],
-                    keep: ['Medikamente finden immer einen Käufer.', 'Medicine always finds a buyer.'],
+                    recover: ['Ich bringe dir beide Kisten Medikamente zurück.', 'I’ll bring both cases of medicine back to you.'],
+                    keep: ['Ich behalte die Medikamente und verkaufe sie selbst.', 'I’ll keep the medicine and sell it myself.'],
                     decline: ['Lass die Kisten treiben.', 'Let the cases drift.'],
                 },
                 endings: {
@@ -513,16 +516,16 @@ const VARIANTS = [
                 rival: 'gannet', wreckName: 'Meridian Spindle',
                 negotiate: 900, support: 1100,
                 labels: {
-                    negotiate: ['Teilt die Spindle, dann fliegt jeder heim.', 'Split the Spindle and everyone flies home.'],
-                    decline: ['Zwei Crews, ein Wrack — regelt es selbst.', 'Two crews, one wreck — settle it yourselves.'],
+                    negotiate: ['Teilt das Bergungsgut der Spindle unter euch auf.', 'Split the salvage from the Spindle between you.'],
+                    decline: ['Ich halte mich raus. Einigt euch selbst.', 'I’m staying out of this. Work it out yourselves.'],
                 },
                 endings: {
                     settled: {
-                        message: ['Split über die Meridian Spindle · {reward}', 'Split over the Meridian Spindle · {reward}'],
+                        message: ['Beide Crews teilen sich das Wrack · {reward}', 'Both crews split the salvage · {reward}'],
                         farewell: ['Ein fairer Schnitt. Gannet flucht noch, aber beide fliegen heim.', 'A fair cut. Gannet is still cursing, but both crews fly home.'],
                     },
                     settledSupport: {
-                        message: ['Streit entschieden · {winner} hält die Meridian Spindle', 'Dispute decided · {winner} holds the Meridian Spindle'],
+                        message: ['{winner} bekommt die Meridian Spindle', '{winner} gets the Meridian Spindle'],
                         farewell: ['Das war deutlich. Die Spindle hat jetzt einen Besitzer.', 'That was clear enough. The Spindle has an owner now.'],
                     },
                 },
@@ -531,7 +534,7 @@ const VARIANTS = [
                 caller: 'Blue Hour Collective', vessel: ['Blue Hour Collective', 'Blue Hour Collective'],
                 signal: ['Blue Hour an alle. Rook Field Services behauptet, die Spindle gehöre ihnen. Wir waren zuerst hier, und wir gehen nicht.',
                     'Blue Hour to all. Rook Field Services claims the Spindle is theirs. We were here first, and we are not leaving.'],
-                context: ['Zwei Crews, ein Wrack, kein Schiedsrichter.', 'Two crews, one wreck, no referee.'],
+                context: ['Blue Hour und Rook Field beanspruchen beide die Meridian Spindle.', 'Blue Hour and Rook Field both claim the Meridian Spindle.'],
                 actors: [
                     {key: 'blue-hour', name: 'Blue Hour', hullId: 'prospector', role: 'miner', offset: [-280, 40, 40], faction: 'independents', neutral: true},
                     {key: 'rook-field', name: 'Rook Field Services', hullId: 'mule', role: 'trader', offset: [280, -40, -40], faction: 'independents', neutral: true},
@@ -539,7 +542,7 @@ const VARIANTS = [
                 rival: 'rook-field', wreckName: 'Meridian Spindle',
                 negotiate: 1000, support: 1100,
                 labels: {
-                    negotiate: ['Halb Blue Hour, halb Rook — dann ist es vorbei.', 'Half to Blue Hour, half to Rook — then it is over.'],
+                    negotiate: ['Teilt euch die Ladung. Jeder bekommt die Hälfte.', 'Split the salvage. Half for each crew.'],
                     decline: ['Ich bin kein Schiedsrichter.', 'I am not a referee.'],
                 },
                 endings: {
@@ -741,7 +744,7 @@ function normalizeActive(raw) {
         instanceId: shortString(raw.instanceId, 32) || undefined,
         position,
         phase,
-        caller: shortString(raw.caller, 48) || setupData?.caller || 'Unknown',
+        caller: raw.caller === 'Prospektor Ember' ? 'Ember' : shortString(raw.caller, 48) || setupData?.caller || 'Unknown',
         vessel: shortString(raw.vessel, 64) || '',
         createdAt: now,
         discoveredAt: finite(raw.discoveredAt, 0),
@@ -806,6 +809,7 @@ function normalizeActive(raw) {
         },
         nextReminderAt: Math.max(0, finite(raw.nextReminderAt, 0)),
         nextMonitorAt: Math.max(0, finite(raw.nextMonitorAt, 0)),
+        scene: normalizeScene(raw.scene, variant, setup),
         legacy: raw.legacy === 'lantern' ? 'lantern' : undefined,
     };
 }
@@ -826,6 +830,10 @@ function normalizeHistory(candidate) {
             outcome: shortString(raw.outcome, 32) || 'archived',
             at: Math.max(0, finite(raw.at, 0)),
             reward: Math.max(0, Math.min(20000, finite(raw.reward, 0))),
+            ...(Object.hasOwn(SITUATIONS, raw.situation ?? '') ? {situation: raw.situation} : {}),
+            ...(situationEnding(raw.ending) ? {ending: raw.ending} : {}),
+            ...(typeof raw.port==='string' && Object.hasOwn(LOCATIONS,raw.port) ? {port:raw.port} : {}),
+            ...(Array.isArray(raw.rescued) ? {rescued: normalizePeople(raw.rescued)} : {}),
         });
     }
     return out;
@@ -905,6 +913,9 @@ export function normalizeDistress(world) {
                 : resultHistory.find(entry => entry.variant === id && entry.outcome !== 'survivors-delivered')?.at);
             return Number.isFinite(at) ? [[id, at]] : [];
         })),
+        // When each authored situation last played, so it can rest.
+        situationsAt: Object.fromEntries(Object.keys(SITUATIONS)
+            .flatMap(id => Number.isFinite(raw.situationsAt?.[id]) ? [[id, raw.situationsAt[id]]] : [])),
         migrated: raw.migrated === true,
     };
     if (!result.migrated) {
@@ -988,11 +999,13 @@ export function distressObjective(active, save) {
     // Until the pilot is on scene the call is just a bearing; naming the
     // variant here would announce a trap from the cockpit glass.
     if (!distressRevealed(active)) return ['Notruf · Peilung folgen', 'Distress call · follow the bearing'];
+    const situation = situationObjective(active, save);
+    if (situation) return situation;
     const data = distressSetup(active.variant, active.setup);
     if (active.force && active.phase === 'involved' && (active.variant === 'handoff' || active.variant === 'power' || active.progress.method === 'parts')) {
         const label = active.variant === 'handoff' ? ['Frachtübernahme','Cargo transfer']
             : active.variant === 'power' ? ['Starthilfe','Reactor restart'] : ['Reparatur','Repairs'];
-        return label.map(text => text+' · '+Math.floor((active.force.work ?? 0)/DISTRESS_WORK_SECONDS*100)+'% · ≤'+DISTRESS_TRANSFER_RANGE+' km · ≤'+DISTRESS_TRANSFER_SPEED+' km/s');
+        return label.map(text => text+' · '+Math.floor((active.force.work ?? 0)/DISTRESS_WORK_SECONDS*100)+'% · ≤'+DISTRESS_TRANSFER_RANGE+' km · ≤'+displaySpeed(DISTRESS_TRANSFER_SPEED)+' km/s');
     }
     if (data.radio) return data.context;
     const alive = (active.actors ?? []).filter(actor => !actor.destroyed && actor.hull > 0);
@@ -1019,14 +1032,16 @@ export function distressObjective(active, save) {
                 : ['Signatur stimmt nicht überein', 'Signature mismatch'];
         case 'power': {
             const charge = Math.floor(Number(save?.player?.energy) || 0);
-            return [`Energie ${data.energy} · Kondensator ${charge}`, `Energy ${data.energy} · capacitor ${charge}`];
+            return [`Starthilfe · ${charge}/${data.energy} Energie · maximal ${displaySpeed(DISTRESS_TRANSFER_SPEED)} km/s`,
+                `Jump-start · ${charge}/${data.energy} energy · max ${displaySpeed(DISTRESS_TRANSFER_SPEED)} km/s`];
         }
         case 'disabled': {
             const target = Math.round((data.repairTarget ?? .6) * 100);
             const ship = active.actors?.[0];
             if (!ship) return [`Reparatur · Ziel ${target}% Hülle`, `Repair · target ${target}% hull`];
             const hull = Math.round(ship.hull / Math.max(1, ship.maxHull) * 100);
-            return [`Reparatur · Hülle ${hull}% → ${target}%`, `Repair · hull ${hull}% → ${target}%`];
+            const range = active.progress?.method === 'drone' ? REPAIR_DRONE_RANGE : DISTRESS_REPAIR_RANGE;
+            return [`Bis auf ${range} km heran · Hülle ${hull}% → ${target}%`, `Stay within ${range} km · Hull ${hull}% → ${target}%`];
         }
         case 'debris': {
             const p = active.progress ?? {};
@@ -1040,10 +1055,10 @@ export function distressObjective(active, save) {
                 const left = p.burstAt ? p.burstAt - now : DISTRESS_ESCORT_BURST;
                 // Until the handover the transport is still burning toward the
                 // pilot; "follow the beacons" would be a lie for that stretch.
-                if (!p.joinedAt) return [`Frachter wartet · geh längsseits · dann Sturm ${clock(left)}`, `Transport holding · come alongside · then storm ${clock(left)}`];
+                if (!p.joinedAt) return [`Geh längsseits bei ${call(active)} · Abstand höchstens ${DISTRESS_ESCORT_JOIN_RANGE} km`, `Come alongside ${call(active)} · within ${DISTRESS_ESCORT_JOIN_RANGE} km`];
                 return [`Bojen folgen · Hülle ${hull}% · Sturm ${clock(left)}`, `Follow the beacons · hull ${hull}% · storm ${clock(left)}`];
             }
-            return ['Freier Kurs · Bojen legen', 'Clear vector · lay the beacons'];
+            return ['Schiff durchs Trümmerfeld lotsen', 'Guide the ship through the debris'];
         }
         case 'jettison': {
             const total = (data.containers ?? []).reduce((sum, entry) => sum + entry.quantity, 0);
@@ -1140,6 +1155,9 @@ const ARRIVAL_LINES = Object.freeze({
     ],
 });
 function arrivalLine(active) {
+    if (situationOf(active)==='behind-bulkhead')
+        return ['Eine Rettungskapsel treibt neben der Cold Harbor. Ein zweites Lebenszeichen kommt aus dem Wrack.',
+            'One escape pod is drifting beside the Cold Harbor. The scanners picked up a second survivor inside the wreck.'];
     const lines = ARRIVAL_LINES[active.variant];
     if (!lines) return ['Der Notruf ist noch auf dem Kanal.', 'The call is still on the channel.'];
     const index = Math.max(0, Math.min(lines.length - 1, Number(active.setup) | 0));
@@ -1152,12 +1170,12 @@ function arrivalLine(active) {
 // transmission, so the same card reads correctly either way. Variants whose
 // branch writes its own second paragraph (power, disabled) return nothing here.
 function sceneTail(active) {
+    // These calls already have a reading or a spoken request. The old
+    // extra paragraph could contradict the evidence or give away a theft.
+    if (situationOf(active)) return undefined;
     switch (active.variant) {
         case 'wreck':
             return ['Der Frachtraum ist noch versiegelt.', 'The hold is still sealed.'];
-        case 'trap':
-            return ['Die Stimme ist ruhig. Zu ruhig für einen Havaristen.',
-                'The voice is calm. Too calm for a ship in distress.'];
         case 'debris':
             return ['Wir brauchen eine Bojenspur durch die Trümmer.',
                 'We need a trail of beacons through the debris.'];
@@ -1176,6 +1194,8 @@ export function distressOutcomeText(entry) {
     const title = distressVariant(entry.variant)?.title ?? ['Notruf', 'Distress call'];
     const outcome = entry.outcome;
     const reward = entry.reward > 0 ? ` · ${entry.reward.toLocaleString(getLanguage() === 'de' ? 'de-DE' : 'en-US')} cr` : '';
+    const ending = situationEnding(entry.ending);
+    if (ending) return ending.map(text => text + reward);
     if (outcome === 'won') return [`${distressText(title)} · gewonnen${reward}`, `${distressText(title)} · won${reward}`];
     if (outcome === 'accepted') return ['Schmuggelfracht übernommen', 'Smuggled cargo aboard'];
     if (outcome === 'claimed') return ['Kopfgeld kassiert', 'Bounty collected'];
@@ -1255,7 +1275,13 @@ export function distressJournal(save) {
 // flatten at the end so every node and choice shares the same language.
 
 const choice = (label, distressChoice, extra) => ({label, distressChoice, ...extra});
-const hasRepairDrone = save => Object.values(save?.player?.droneFleet?.unitsById ?? {}).some(unit => unit.type === 'repair' && unit.hull > 0 && unit.state !== 'destroyed');
+// A drone in storage or aboard another hull cannot answer a repair call.
+const hasRepairDrone = ({player}) => player.outfitting?.loadouts?.[player.shipId]?.droneBays?.some(
+    bay => bay.mode === 'repair' && bay.unitIds?.some(id => {
+        const unit = player.droneFleet?.unitsById?.[id];
+        return unit?.type === 'repair' && unit.hull > 0 && unit.state !== 'destroyed';
+    })
+);
 
 function baseScript(active) {
     return {start: 'main', nodes: {main: {text: '', choices: []}}};
@@ -1319,9 +1345,10 @@ export function distressDialogue(conversationId, save) {
 
     if (blocked) {
         node.text = ['Ich kann dich kaum hören.', 'I can barely hear you.'];
+        node.mission = {kicker:['NOTRUF','DISTRESS'], title:call(active), rows:[{label:['FUNK','RADIO'], value:blocked}]};
         // Closing the panel keeps the signal alive; only an explicit decline
         // abandons the rescue.
-        node.choices = [choice(['Später.','Later.'], 'close')];
+        node.choices = [choice(['Ich komme näher und melde mich wieder.', 'I’ll get closer and call back.'], 'close')];
         return localize(script);
     }
 
@@ -1344,14 +1371,14 @@ export function distressDialogue(conversationId, save) {
                 if (terms) node.text += '\n\n' + t('{port} · {units} t · {pay} cr · bond {bond} cr', {
                     port: terms.name, units: offer.quantity, pay: offer.reward, bond: offer.deposit,
                 });
-                node.choices = [ready ? choice(['Ich übernehme die Kisten.', 'I’ll take the crates.'], 'take-cargo')
-                    : choice(['Später noch mal.', 'Check back later.'], 'close'), leave];
+                node.choices = [ready ? choice(['Ich schmuggle die Kisten für euch am Zoll vorbei.', 'I’ll smuggle the crates through customs for you.'], 'take-cargo')
+                    : choice(['Ich kann die Fracht noch nicht übernehmen. Ich melde mich wieder.', 'I can’t take the cargo yet. I’ll call back.'], 'close'), leave];
             } else if (active.variant === 'recorder') {
-                node.choices = [choice(['Ich untersuche das Wrack.', 'I’ll check the wreck.'], 'inspect'), leave];
+                node.choices = [choice(['Ich suche am Wrack nach dem Flugschreiber.', 'I’ll search the wreck for the flight recorder.'], 'inspect'), leave];
             } else {
                 const warrant = routeTerms(active, save);
                 if (warrant) node.text += '\n\n' + warrant.targetName + ' · ' + warrantFormation(warrant) + ' · ' + warrant.reward + ' cr';
-                node.choices = [choice(['Ich nehme die Verfolgung auf.', 'I’ll give chase.'], 'chase'), leave];
+                node.choices = [choice(['Ich übernehme das Kopfgeld und verfolge das Schiff.', 'I’ll take the warrant and go after them.'], 'chase'), leave];
             }
             break;
         }
@@ -1365,7 +1392,7 @@ export function distressDialogue(conversationId, save) {
                 node.text = [`${call(active)}: „Sie lassen nicht locker. Wir halten die Köpfe unten, aber ewig geht das nicht.${headcount}“`,
                     `${call(active)}: “They are not letting up. We keep our heads down, but this cannot last.${headcount ? (safe === total ? ` We are still ${safe}.` : ` We are down to ${safe} of ${total}.`) : ''}”`];
                 node.choices = [
-                    choice(['Ich bleibe an ihnen.','I am staying on them.'], 'close'),
+                    choice(['Ich halte euch die Piraten weiter vom Leib.', 'I’ll keep the pirates off you.'], 'close'),
                     choice(['Ich muss raus.','I have to break off.'], 'withdraw'),
                 ];
             } else {
@@ -1386,7 +1413,7 @@ export function distressDialogue(conversationId, save) {
                 const podLine = pods > 0 ? 'Neben dem Rumpf treibt eine Kapsel.' : 'Die Kapsel ist geborgen.';
                 node.text = [`${cargoLine} ${podLine}`,
                     `${remaining === 1 ? 'There is still one unit in the hold.' : remaining > 1 ? `There are still ${remaining} units in the hold.` : 'The hold is empty.'} ${pods > 0 ? 'One pod is still drifting beside the hull.' : 'The pod is recovered.'}`];
-                node.choices = [choice(['Ich räume das Wrack.','I am stripping the wreck.'], 'close'), choice(['Ich lasse es liegen.','I am leaving it.'], 'withdraw')];
+                node.choices = [choice(['Ich suche das Wrack weiter ab.', 'I’ll keep searching the wreck.'], 'close'), choice(['Ich breche die Suche ab.', 'I’m calling off the search.'], 'withdraw')];
             } else {
                 node.text = scene;
                 node.choices = [
@@ -1398,11 +1425,14 @@ export function distressDialogue(conversationId, save) {
         }
         case 'trap': {
             if (active.progress?.exposed) {
-                node.text = [`${distressText(data.clue)}\n\n${call(active)}: „Überraschung. Hände weg von den Waffen.“`,
-                    `${distressText(data.clue)}\n\n${call(active)}: “Surprise. Hands off your guns.”`];
+                const clue = situationOf(active) === 'prize-crew'
+                    ? ['Die Bright Mercy bereitet den Sprung vor.', 'The Bright Mercy is preparing to jump.']
+                    : data.clue;
+                node.text = [`${clue[0]}\n\n${call(active)}: „Überraschung. Hände weg von den Waffen.“`,
+                    `${clue[1]}\n\n${call(active)}: “Surprise. Hands off your guns.”`];
                 node.choices = [
-                    choice(['Dann eben so.','Fine. Let us do this.'], 'fight'),
-                    choice(['Ich bin weg.','I am gone.'], 'withdraw'),
+                    choice(['Ich greife die Piraten an.', 'I’ll take on the pirates.'], 'fight'),
+                    choice(['Ich drehe ab und fliehe.', 'I’m breaking off and getting out of here.'], 'withdraw'),
                 ];
             } else {
                 node.text = scene;
@@ -1422,16 +1452,26 @@ export function distressDialogue(conversationId, save) {
             }
             const enough = charge >= data.energy;
             const tokens = {energy: data.energy, payment: data.payment.toLocaleString(getLanguage() === 'de' ? 'de-DE' : 'en-US')};
-            node.text = enough
+            // The terms already show the charge needed on first contact.
+            node.text = enough && active.phase === 'discovered' ? opener : enough
                 ? [`${opener}\n\nMit ${data.energy} aus deinem Kondensator kommen wir wieder in Gang.`,
                     `${opener}\n\n${data.energy} from your capacitor gets us going.`]
                 : [`${opener}\n\nDas reicht nicht, um den Reaktor zu starten.`,
                     `${opener}\n\nThat's not enough to restart us.`];
-            node.choices = enough ? [
-                choice(distressChoiceLabel(active, 'give', ['{energy} Energie abgeben · {payment} cr.', 'Hand over {energy} energy · {payment} cr.'], tokens), 'transfer'),
-                choice(distressChoiceLabel(active, 'donate', ['Ohne Bezahlung — schenken.','No payment — make it a gift.']), 'donate'),
-                choice(distressChoiceLabel(active, 'decline', ['Ich brauche meine Ladung selbst.','I need my charge myself.']), 'decline'),
-            ] : [choice(distressChoiceLabel(active, 'decline', ['Ich kann nicht helfen.','I cannot help.']), 'decline')];
+            const decline = choice(distressChoiceLabel(active, 'decline', ['Ich brauche den Strom selbst.', 'I need the power myself.']), 'decline');
+            const tooFast = Math.hypot(...(player.velocity ?? [])) > DISTRESS_TRANSFER_SPEED;
+            if (!enough || distance > DISTRESS_TRANSFER_RANGE || tooFast) {
+                // A transfer cannot start while the ship is too fast or too far
+                // out. Closing this call must leave the pilot free to come back.
+                const retry = !enough ? ['Ich lade den Kondensator auf und melde mich wieder.', 'I’ll recharge my capacitor and call back.']
+                    : [`Ich komme bis auf ${DISTRESS_TRANSFER_RANGE} km ran und bremse auf ${displaySpeed(DISTRESS_TRANSFER_SPEED)} km/s.`,
+                        `I’ll get within ${DISTRESS_TRANSFER_RANGE} km and slow to ${displaySpeed(DISTRESS_TRANSFER_SPEED)} km/s.`];
+                node.choices = [choice(retry, 'close'),decline];
+            } else node.choices = [
+                choice(distressChoiceLabel(active, 'give', ['Ich gebe euch {energy} Energie für {payment} cr.', 'I’ll transfer {energy} energy for {payment} cr.'], tokens), 'transfer'),
+                choice(distressChoiceLabel(active, 'donate', ['Ich gebe euch die Energie umsonst.', 'I’ll send the power for free.']), 'donate'),
+                decline,
+            ];
             break;
         }
         case 'disabled': {
@@ -1441,17 +1481,29 @@ export function distressDialogue(conversationId, save) {
                 : data.parts === 1
                     ? ['Eine Einheit Ersatzteile, dann läuft alles wieder.', "One unit of parts and we're running again."]
                     : [`Noch ${data.parts === 2 ? 'zwei' : data.parts} Einheiten Ersatzteile, dann läuft alles wieder.`, `${data.parts} units of parts and we're running again.`];
-            node.text = `${opener}\n\n${distressText(request)}`;
-            node.choices = [
-                ...(hasParts ? [choice(distressChoiceLabel(active, 'parts', [`${data.parts === 1 ? 'Eine Einheit' : `${data.parts} Einheiten`} Ersatzteile abgeben.`, `Hand over ${data.parts === 1 ? 'one unit' : `${data.parts} units`} of parts.`], {parts: data.parts}), 'parts')] : []),
-                ...(hasRepairDrone(save) ? [choice(['Reparaturdrohne schicken.','Send a repair drone.'], 'drone')] : []),
-                choice(distressChoiceLabel(active, 'crew', ['Ich komme selbst rüber.','I will come aboard myself.']), 'crew'),
-                choice(distressChoiceLabel(active, 'decline', ['Ich kann nicht bleiben.','I cannot stay.']), 'decline'),
-            ];
-            if (active.phase === 'involved') node.choices = [
-                choice(['Weiterarbeiten.','Keep working.'], 'close'),
-                choice(['Ich muss los.','I have to go.'], 'withdraw'),
-            ];
+            // Only a follow-up needs a reminder. The original signal
+            // already asks for the precise number of spares.
+            node.text = active.phase === 'discovered' && !active.progress?.pickupFollowed
+                ? opener : `${opener}\n\n${distressText(request)}`;
+            const crew = choice(distressChoiceLabel(active, 'crew', ['Ich helfe bei der Reparatur.', 'I’ll help with repairs.']), 'crew');
+            const drone = hasRepairDrone(save) && choice([`Ich schicke meine Reparaturdrohne und bleibe im Umkreis von ${REPAIR_DRONE_RANGE} km.`,
+                `I’ll send my repair drone and stay within ${REPAIR_DRONE_RANGE} km.`], 'drone');
+            const parts = hasParts && choice(distressChoiceLabel(active, 'parts',
+                ['Ich gebe euch {parts} t Maschinen.', 'I’ll give you {parts} t of machinery.'], {parts: data.parts}), 'parts');
+            const leave = choice(distressChoiceLabel(active, 'decline', ['Ich kann nicht bleiben.', 'I cannot stay.']), 'decline');
+            if (active.phase === 'involved') {
+                node.choices = [
+                    choice(['Ich mache mit der Reparatur weiter.', 'I’ll keep working on the repairs.'], 'close'),
+                    choice(['Ich muss die Reparatur abbrechen.', 'I have to call off the repairs.'], 'withdraw'),
+                ];
+            } else if (drone && parts) {
+                node.choices = [parts, {label:['Geht es auch ohne Ersatzteile?', 'Can we fix it without spare parts?'], next:'repair'}, leave];
+                script.nodes.repair = {
+                    silent:true, text:[`Bleib für die Reparatur höchstens ${DISTRESS_REPAIR_RANGE} km vom Schiff entfernt. Deine Drohne muss näher heran.`,
+                        `For a manual repair, stay within ${DISTRESS_REPAIR_RANGE} km of the ship. Your drone needs to get closer.`],
+                    choices:[crew,drone,leave],
+                };
+            } else node.choices = [parts || drone, crew, leave].filter(Boolean);
             break;
         }
         case 'debris': {
@@ -1470,9 +1522,9 @@ export function distressDialogue(conversationId, save) {
                     title: ['Geleit durch das Trümmerfeld', 'Escort through the debris'],
                     rows: [
                         {label: ['AUFGABE', 'OBJECTIVE'], value: p.joinedAt
-                            ? ['Geleit ins freie All', 'Escort to open space']
-                            : ['Bojenspur legen', 'Lay a beacon trail']},
-                        {label: ['STURM', 'STORM'], value: p.joinedAt ? [clock(left), clock(left)] : [`${clock(left)} ab Übergabe`, `${clock(left)} after handover`]},
+                            ? ['Flieg die Bojen der Reihe nach ab.', 'Follow the beacons in order.']
+                            : [`Flieg bis auf ${DISTRESS_ESCORT_JOIN_RANGE} km an das Schiff heran.`, `Get within ${DISTRESS_ESCORT_JOIN_RANGE} km of the ship.`]},
+                        {label: ['STURM', 'STORM'], value: p.joinedAt ? [clock(left), clock(left)] : [`${clock(left)} ab dem Treffen`, `${clock(left)} once you meet`]},
                         {label: ['HÜLLE', 'HULL'], value: [`${hull}%`, `${hull}%`]},
                     ],
                 };
@@ -1488,14 +1540,14 @@ export function distressDialogue(conversationId, save) {
                     kicker: ['MISSION · GELEITSCHUTZ', 'MISSION · ESCORT'],
                     title: ['Geleit durch das Trümmerfeld', 'Escort through the debris'],
                     rows: [
-                        {label: ['AUFGABE', 'OBJECTIVE'], value: ['Bojenspur legen', 'Lay a beacon trail']},
-                        {label: ['FENSTER', 'WINDOW'], value: [`Sonnenfront · ${clock(DISTRESS_ESCORT_BURST)} ab Übergabe`, `Solar front · ${clock(DISTRESS_ESCORT_BURST)} from handover`]},
+                        {label: ['AUFGABE', 'OBJECTIVE'], value: [`Bis auf ${DISTRESS_ESCORT_JOIN_RANGE} km heranfliegen. Dann den Bojen folgen.`, `Get within ${DISTRESS_ESCORT_JOIN_RANGE} km, then follow the beacons out.`]},
+                        {label: ['FENSTER', 'WINDOW'], value: [`Ab dem Treffen bleiben ${clock(DISTRESS_ESCORT_BURST)} bis zum Sturm.`, `Once you meet, you have ${clock(DISTRESS_ESCORT_BURST)} before the storm.`]},
                         {label: ['RISIKO', 'RISK'], value: ['Trümmer abseits der Spur', 'Debris outside the trail']},
-                        {label: ['BEZAHLUNG', 'PAYMENT'], value: [`${payment} cr · sauberer Lauf +${clean} cr`, `${payment} cr · clean run +${clean} cr`]},
+                        {label: ['BEZAHLUNG', 'PAYMENT'], value: [`Bis zu ${payment} cr je nach Zustand der Hülle. Bleib für ${clean} cr extra auf Kurs.`, `Up to ${payment} cr depending on hull damage. Earn ${clean} cr extra for staying on course.`]},
                     ],
                 };
                 node.choices = [
-                    choice(distressChoiceLabel(active, 'accept', ['MISSION ANNEHMEN · Bojen legen', 'ACCEPT MISSION · lay the beacons']), 'escape', {primary: true}),
+                    choice(distressChoiceLabel(active, 'accept', ['Ich lotse euch durchs Feld.', 'I’ll guide you through the debris.']), 'escape', {primary: true}),
                     choice(distressChoiceLabel(active, 'decline', ['ABLEHNEN · nicht mein Fall', 'DECLINE · not my problem']), 'decline'),
                 ];
             }
@@ -1509,12 +1561,19 @@ export function distressDialogue(conversationId, save) {
             if (active.phase === 'involved') {
                 node.text = [`${call(active)}: „${remaining > 0 ? 'Die Container treiben noch da draußen.' : holds ? 'Du hast alles beisammen. Bringst du es zurück?' : 'Da fehlt noch ein Teil. Wir warten.'}“`,
                     `${call(active)}: “${remaining > 0 ? 'The containers are still out there.' : holds ? 'You have all of it. Are you bringing it back?' : 'Some of it is still missing. We are waiting.'}”`];
+                const ready = remaining === 0 && !active.progress.keep;
+                const canReturn = ready && holds && distance <= DISTRESS_TRANSFER_RANGE && (!active.force || active.progress.returnClear);
+                const pay = data.returnPayment.toLocaleString(getLanguage() === 'de' ? 'de-DE' : 'en-US');
+                const resume = remaining ? ['Ich suche weiter nach den Containern.', 'I’ll keep looking for the containers.']
+                    : holds && !active.progress.keep ? [`Ich komme bis auf ${DISTRESS_TRANSFER_RANGE} km ran und funke euch an.`,
+                        `I’ll come within ${DISTRESS_TRANSFER_RANGE} km and hail you.`]
+                    : ['Ich melde mich später wieder.', 'I’ll call back later.'];
                 node.choices = [
-                    ...(holds && distance <= DISTRESS_TRANSFER_RANGE && (!active.force || active.progress.returnClear) ? [choice([`Fracht zurückgeben · ${data.returnPayment.toLocaleString(getLanguage() === 'de' ? 'de-DE' : 'en-US')} cr.`, `Hand over cargo · ${data.returnPayment.toLocaleString(getLanguage() === 'de' ? 'de-DE' : 'en-US')} cr.`], 'handover')] : []),
-                    ...(remaining === 0 ? [choice(distressChoiceLabel(active, 'keep', ['Behalten.','Keep it.']), 'keep')] : []),
-                    choice(['Später.','Later.'], 'close'),
-                    choice(['Ich fliege weiter.','I am moving on.'], 'withdraw'),
-                ];
+                    canReturn ? choice([`Ich gebe euch die Fracht für ${pay} cr zurück.`, `I’ll return your cargo for ${pay} cr.`], 'handover')
+                        : choice(resume, 'close'),
+                    ready && choice(distressChoiceLabel(active, 'keep', ['Ich behalte die Ladung.', 'I’m keeping the cargo.']), 'keep'),
+                    choice(['Ich breche die Bergung ab.', 'I’m calling off the recovery.'], 'withdraw'),
+                ].filter(Boolean);
             } else {
                 const room = free >= 1 ? '' : ['\n\nDein Frachtraum ist voll.', '\n\nYour hold is full.'];
                 node.text = `${scene}${distressText(room)}`;
@@ -1529,12 +1588,13 @@ export function distressDialogue(conversationId, save) {
         case 'dispute': {
             const rival = data.actors.find(actor => actor.key === data.rival);
             const rivalName = rival?.name ?? 'the other crew';
-            const claimant = data.actors.find(actor => actor.key !== data.rival);
+            const claimantName = data.actors.find(actor => actor.key !== data.rival)?.name ?? active.caller;
+            const split = choice(distressChoiceLabel(active, 'negotiate', ['Teilt euch das Wrack.', 'Split the salvage.']), 'negotiate');
+            const leave = choice(distressChoiceLabel(active, 'decline', ['Klärt das selbst.', 'Settle it yourselves.']), 'decline');
             const decisions = [
-                choice(distressChoiceLabel(active, 'negotiate', ['Ich schlage eine Teilung vor.','I propose a split.']), 'negotiate'),
-                choice([`Ich stehe zu ${active.caller}.`, `I side with ${active.caller}.`], 'side-a'),
-                choice([`Ich stehe zu ${rivalName}.`, `I side with ${rivalName}.`], 'side-b'),
-                choice(distressChoiceLabel(active, 'decline', ['Klär das selbst.','Settle it yourselves.']), 'decline'),
+                choice([`${claimantName}, ich vertreibe ${rivalName}.`, `${claimantName}, I’ll run ${rivalName} off.`], 'side-a'),
+                choice([`${rivalName}, ich vertreibe ${claimantName}.`, `${rivalName}, I’ll run ${claimantName} off.`], 'side-b'),
+                split,
             ];
             if (active.phase === 'involved') {
                 const backed = active.progress?.side === 'side-b' ? rivalName : active.caller;
@@ -1542,20 +1602,18 @@ export function distressDialogue(conversationId, save) {
                 node.text = [`${backed}: „Wir bleiben unten. ${enemy} kommt auf dich zu — Waffen bereit.“`,
                     `${backed}: “We are staying down. ${enemy} is coming for you — guns up.”`];
                 node.choices = [
-                    choice(['Ich nehme sie auseinander.','I will take them apart.'], 'close'),
+                    choice(['Ich halte sie weiter auf. Bleibt hinter mir.', 'I’ll keep fighting. Stay behind me.'], 'close'),
                     choice(['Ich ziehe mich zurück.','I am pulling out.'], 'withdraw'),
                 ];
             } else {
                 node.text = scene;
                 node.choices = [
-                    {label: ['Ich höre mir beide an.','I will hear both sides.'], next: 'accounts'},
-                    ...decisions,
+                    {label: ['Warum glaubt ihr beide, dass euch das Wrack gehört?', 'Tell me why you each think the wreck is yours.'], next: 'accounts'},
+                    split,leave,
                 ];
-                // Listening to both claims is optional; the decision stays on
-                // the main node so a player can skip straight to it.
                 script.nodes.accounts = {
-                    text: [`${claimant?.name ?? active.caller}: „Unsere Bake steht seit dem Sturm hier. Der Greifer hängt noch im Rumpf — willst du da wirklich ran?“\n${rivalName}: „Eine Bake ist keine Lizenz. Wir haben die Bergung heute Morgen gemeldet, mit zwei Leuten im Feld.“\n\nBeide haben Papiere. Zusammen passen sie nicht.`,
-                        `${claimant?.name ?? active.caller}: “Our beacon has been here since the storm. Our grapple is still in the hull — do you really want to touch that?”\n${rivalName}: “A beacon is not a licence. We filed the salvage this morning, with two people in the field.”\n\nBoth have papers. Together they make no sense.`],
+                    text: [`${claimantName}: „Unsere Bake steht seit dem Sturm hier. Der Greifer hängt noch im Rumpf — willst du da wirklich ran?“\n${rivalName}: „Eine Bake ist keine Lizenz. Wir haben die Bergung heute Morgen gemeldet, mit zwei Leuten im Feld.“`,
+                        `${claimantName}: “Our beacon has been here since the storm. Our grapple is still in the hull — do you really want to touch that?”\n${rivalName}: “A beacon is not a licence. We filed the salvage this morning, with two people in the field.”`],
                     choices: decisions,
                 };
             }
@@ -1583,9 +1641,40 @@ export function distressDialogue(conversationId, save) {
         node.mission = {
             kicker: ['NOTRUF · KONTAKT', 'DISTRESS · CONTACT'],
             title: vessel ? vessel[0].toUpperCase() + vessel.slice(1) : vessel,
-            rows: [{label: ['LAGE', 'SITUATION'], value: data.context ?? active.variant}],
+            rows: [{label: ['LAGE', 'SITUATION'], value: active.variant === 'trap' && active.progress?.exposed
+                ? ['Das war ein Hinterhalt. Die Piraten haben ihre Tarnung aufgegeben.', 'It was an ambush. The pirates have dropped their disguise.']
+                : data.context ?? active.variant}],
         };
     }
+    // Offers quote the live terms. Radio recordings should never quote a
+    // different amount if the board's rates change again.
+    if (!active.progress?.betrayed && active.phase !== 'involved' && node.mission &&
+        ['power','disabled','jettison'].includes(active.variant)) {
+        const fee = data.returnPayment ?? data.payment;
+        const amount = fee.toLocaleString(getLanguage() === 'de' ? 'de-DE' : 'en-US');
+        // The hail already describes the incident. Leave the two narrow rows
+        // for the price and the action the pilot needs to take.
+        node.mission.rows = [{label:['ANGEBOT', 'OFFER'], value: `${amount} cr`}];
+        if (active.variant === 'power') {
+            const level = charge < data.energy ? `${charge}/${data.energy}` : data.energy;
+            node.mission.rows.push({label:['STARTHILFE','JUMP-START'], value:[
+                `${level} Energie · höchstens ${DISTRESS_TRANSFER_RANGE} km Abstand und ${displaySpeed(DISTRESS_TRANSFER_SPEED)} km/s`,
+                `${level} power · stay within ${DISTRESS_TRANSFER_RANGE} km at ${displaySpeed(DISTRESS_TRANSFER_SPEED)} km/s or less`]});
+        } else if (active.variant === 'disabled') {
+            const enough = (cargo.machinery ?? 0) >= data.parts;
+            node.mission.rows.push({label:['REPARATUR','REPAIR'], value:enough ? [
+                `${data.parts} t Maschinen abgeben oder selbst im Umkreis von ${DISTRESS_REPAIR_RANGE} km helfen.`,
+                `Give them ${data.parts} t of machinery or stay within ${DISTRESS_REPAIR_RANGE} km to help with repairs.`] : [
+                `Dir fehlen Ersatzteile. Bleib für die Reparatur von Hand im Umkreis von ${DISTRESS_REPAIR_RANGE} km.`,
+                `You’re short on parts. Stay within ${DISTRESS_REPAIR_RANGE} km to help with repairs by hand.`]});
+        } else {
+            node.mission.rows.push({label:['RÜCKGABE','RETURN'], value:[
+                `Fracht einsammeln, dann ${call(active)} aus höchstens ${DISTRESS_TRANSFER_RANGE} km Entfernung anfunken.`,
+                `Collect the cargo and hail ${call(active)} from within ${DISTRESS_TRANSFER_RANGE} km.`]});
+        }
+    }
+    if (!active.progress?.betrayed) situationCard(active, save, node, {nodes: script.nodes, transferRange: DISTRESS_TRANSFER_RANGE,
+        holds: (data.containers ?? []).every(entry => (cargo[entry.commodity] ?? 0) >= entry.quantity)});
     return localize(script);
 }
 

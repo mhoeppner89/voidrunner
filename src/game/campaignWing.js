@@ -48,7 +48,7 @@ export const campaignWingOrder=save=>normalizeWingOrder(save?.wingOrder);
 
 export const CampaignWingMethods={
     // The wing the story currently has flying with the pilot, if any.
-    campaignWingCompanion(){return this.ships?.find(ship=>ship.tutorialCompanion&&ship.hull>0);},
+    campaignWingCompanion(){return this.ships?.find(ship=>ship.tutorialCompanion&&!ship.awaitingRescue&&ship.hull>0);},
     campaignWingUnlocked(){return campaignWingUnlocked(this.save);},
     // True when the player's orders actually steer a wing in this scene. An arena
     // run has its own wing and its own order, so it never comes up here.
@@ -160,7 +160,7 @@ export const CampaignWingMethods={
     // lesson or after the story — means no card at all.
     publishCampaignWing(){
         if(this.save.wing?.deployed.length && !this.arena)return publishCrew(this);
-        const companions=(this.ships??[]).filter(s=>s.tutorialCompanion&&s.hull>0);
+        const companions=(this.ships??[]).filter(s=>s.tutorialCompanion&&!s.awaitingRescue&&s.hull>0);
         if(!campaignWingUnlocked(this.save)||this.arena?.run)return this.ui.setWingTactics?.([],0);
         this.ui.setWingTactics?.(companions.map((s,index)=>({index,order:normalizeWingOrder(this.save.wingOrder),name:s.name,hullId:s.hullId,hull:Math.max(0,s.hull),maxHull:s.maxHull??1,shield:Math.max(0,s.poweredDown?0:s.shield),maxShield:s.maxShield??1,poweredDown:Boolean(s.poweredDown)})),companions.length);
     },

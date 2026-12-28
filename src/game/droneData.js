@@ -1,4 +1,5 @@
 import {shipModel} from './shipInstances.js';
+export const REPAIR_DRONE_RANGE = 200;
 // Canonical save/fitting data only. No renderer, world generator or timers.
 const freeze = Object.freeze;
 const emptyBays = freeze([]);

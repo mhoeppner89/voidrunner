@@ -5,7 +5,7 @@ import {warrantPlan} from '../../src/game/warrantPlan.js';
 import {createOutfittingState} from '../../src/game/outfitting.js';
 import {createNewSave, hydrateSave} from '../../src/game/save.js';
 import {LOCATIONS} from '../../src/game/data.js';
-import {setLanguage} from '../../src/game/i18n.js';
+import {getLanguage, setLanguage} from '../../src/game/i18n.js';
 import {warrantFormation, acceptMission, awardCareerProgress, checkWarrantCargo, completeBountyMission, completeMissionsAtDock,
     generateMissionOffers, joinGuild, journeySeconds, missionBriefing, missionTargetId, smuggleOffer, warrantReward} from '../../src/game/missions.js';
 
@@ -257,6 +257,18 @@ test('the route sets sealed freight rates and only an empty departure earns the 
     assert.equal(warrantReward('helix', 'rook', 'ace', 'demon', 1, 1), 8125);
     assert.equal(warrantReward('rivet-yard', 'towline-exchange', 'ace', 'demon', 1, 1), 13203);
     assert.equal(warrantReward('slatefall-slatefall-quarry', 'claim-step', 'ace', 'lancer', 1, 1), 24060);
+});
+
+test('a dark run names the live radio button and explains that a close patrol can still see you',()=>{
+    const language=getLanguage();
+    try {
+        setLanguage('en');
+        const job=smuggleOffer(session().save,{id:'proof',locationId:'helix',destination:'rook',commodity:'gold',quantity:2,rng:()=>.5});
+        assert.equal(job.briefing,missionBriefing(job));
+        assert.match(job.briefing,/2 t.*Rookhaven.*transponder.*up close.*HAIL.*scan/);
+        setLanguage('de');
+        assert.match(missionBriefing(job),/2 t.*Rookhaven.*Transponder.*Nähe.*Scans.*FUNK/);
+    } finally {setLanguage(language);}
 });
 
 test('only full tier III dark runs get a higher unit rate before the smuggling premium', () => {

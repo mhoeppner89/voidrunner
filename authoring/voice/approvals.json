@@ -1218,6 +1218,22 @@
       "displayHash": "21bebe823c0ba587900cd0b0b451ec1de3907b0540b5b6fcfc2647b97b2b7a18",
       "approved": "2026-12-18"
     },
+    "rin.tutorialruntime.announceminingreserve.showpilotline.0": {
+      "language": "de",
+      "take": 1,
+      "takeHash": "15511efd19f4a18edc7fd7babb16713c205ccb202dab5138f46ec1f54ff37716",
+      "displayHash": "60c349a6aa23a5bed4b797c2ec02e97197eb4fd3ab9e30df04bcf9c85ae0d5e7",
+      "approved": "2026-12-28",
+      "reviewer": "Codex audio review"
+    },
+    "rin.tutorialruntime.praise": {
+      "language": "de",
+      "take": 3,
+      "takeHash": "66ddb3e346eb8147b1125b96c0cb6997af69cc025608d1610940547814f1f820",
+      "displayHash": "ecc094872856aa968b7dd45df10e35970e8a4fe2d6e997a5671af2c27ff25b8c",
+      "approved": "2026-12-28",
+      "reviewer": "Codex audio review"
+    },
     "sana-veyr.ui.dialogueresponse.6": {
       "language": "de",
       "take": 3,
@@ -1954,6 +1970,14 @@
       "takeHash": "141938256ec98e4cf2496af4b7a745c099de63db1a484a775a119d00d60fcbd6",
       "displayHash": "110f753381880ed7cf9cedda7bba6e3eda4ec42bc9ef96f29cf6f4a9fbbebca4",
       "approved": "2026-12-19"
+    },
+    "paul.tutorialruntime.praise": {
+      "language": "en",
+      "take": 1,
+      "takeHash": "52cceb2b2abfe6b3907e508da2acebeebac68d01e868a29af95c73f112e2ebd3",
+      "displayHash": "e7319fa6d0bbcf800b0d55e9c2cd1f66ea6226adb622f27e15215e81ef20960a",
+      "approved": "2026-12-28",
+      "reviewer": "Codex audio review"
     },
     "pirate-ace-a.game.mug_scare_lines.2": {
       "language": "en",

@@ -348,8 +348,11 @@ test('editorial rules keep hardware in hints and resolve labels before hashing a
     assert.equal(get('rin.tutorialruntime.onetask.defeat-raider'),undefined);
     assert.ok(get('rin.tutorialruntime.tutorialflightguidance.deploy').spoken.en.includes('same button'));
     const guidance=lines.filter(l=>/^(oneTask|tutorialFlightGuidance|flightLesson)\./.test(l.source.key));
-    assert.equal(new Set(guidance.map(l=>l.source.key)).size,28);
-    assert.equal(guidance.filter(l=>!l.silent).length,33);
+    assert.equal(new Set(guidance.map(l=>l.source.key)).size,25);
+    assert.equal(guidance.filter(l=>!l.silent).length,30);
+    assert.deepEqual(guidance.filter(l=>l.source.key==='tutorialFlightGuidance.select-raider').map(l=>l.speaker),['rin']);
+    assert.equal(get('rin.adventuredialogues.combat.nodes.targeting.text'),undefined);
+    assert.equal(get('rin.tutorialruntime.announceminingreserve.showpilotline.0').spoken.en,'Another one!');
     for(const l of guidance.filter(l=>l.speaker!=='wanderer')){
         for(const lang of ['en','de'])assert.doesNotMatch(l.spoken[lang],/[{}]/);
     }

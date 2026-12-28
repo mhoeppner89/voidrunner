@@ -72,12 +72,13 @@ test('records and letters on older saves respect the selected language and later
     setLanguage('en');
     assert.match(render(restored),/1:16.51/);
     assert.match(render(restored),/breakfast/);
-    assert.doesNotMatch(render(restored),/brass rail/);
+    assert.doesNotMatch(render(restored),/brass footrail/);
     restored.world.sideStories.visits={helix:2};
-    assert.match(render(restored),/brass rail/);
+    assert.match(render(restored),/brass footrail/);
     setLanguage('de');
     assert.match(render(restored),/1:16,51/);
     assert.match(render(restored),/Frühstück/);
+    assert.match(render(restored),/Fußstütze aus Messing/);
     assert.equal(raceClock(59.999),'1:00,00');
     setLanguage('en');
 });

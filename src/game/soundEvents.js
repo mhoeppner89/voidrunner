@@ -128,6 +128,13 @@ export const SOUND_EVENTS = {
     deny: { bus: 'ui', spacing: 0.25, layers: [['ui-deny', 1]] },
     purchase: { bus: 'ui', spacing: 0.2, layers: [['ui-purchase', 1]] },
     equip: { bus: 'ui', spacing: 0.2, layers: [['ui-equip', 1]] },
+    // A weighbridge relay recorded through the old pickup mic. Two heavy
+    // taps on the pipe, then a smaller spanner answering from the far end.
+    shiftKnocks: {bus:'cockpit', room:.27, spacing:2, layers:[
+        ['metal-clang',.34,{rate:.72,delay:.24}], ['mech-clack',.65,{rate:.68,delay:.24}],
+        ['metal-clang',.32,{rate:.72,delay:.57}], ['mech-clack',.59,{rate:.68,delay:.57}],
+        ['mech-clack',.38,{rate:1.28,delay:1.21}], ['mech-clack',.34,{rate:1.28,delay:1.37}],
+        ['mech-clack',.40,{rate:1.28,delay:1.53}]]},
     weaponSwitch: { bus: 'ui', spacing: 0.08, layers: [['mech-clack', 0.5, { rate: 0.8, vary: 0.04 }], ['ui-tab', 0.8]] },
     targetCycle: { bus: 'ui', spacing: 0.05, layers: [['target-cycle', 1]] },
     targetLock: { bus: 'ui', spacing: 0.4, priority: 2, layers: [['target-lock', 1]] },

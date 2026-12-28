@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {Vector3, Group, PerspectiveCamera} from 'three';
+import {Euler, Vector3, Group, PerspectiveCamera} from 'three';
 import {SpaceRenderer} from '../../src/game/render.js';
 import {ambush} from '../../src/game/storyCampaign.js';
 import {career} from '../helpers/crew.mjs';
@@ -453,6 +453,9 @@ test('the Redwake playtest stages the carrier approach and a real shot interrupt
     const before=new Map(r.shipMeshes);
     assert.equal(before.size,8);
     player.position=[...q.flags.hidingPosition];player.transponder=false;
+    // Keep the exposed test ship alive long enough to inspect the frigate
+    // and missile rack. Hits still spend its shields and damage its hull.
+    s.chapterTest={invulnerable:true};
     s.updateTutorialCampaignRuntime();assert.notEqual(q.flags.hiddenSince,undefined);
     for(let i=0;i<120;i++)s.updateSimulation(1/60,{throttleSet:0,fire:i===0});
     s.updateTutorialCampaignRuntime();
@@ -470,10 +473,58 @@ test('the Redwake playtest stages the carrier approach and a real shot interrupt
     s.updateTutorialCampaignRuntime();s.updateSimulation(1/60,{throttleSet:0});
     assert.equal(s.tutorialMusicContext(),'combat');
     assert.equal(q.flags.hiddenSince,undefined,'sitting still after discovery cannot restart the hide timer');
+    assert.ok(player.hull<s.playerStats().hull || player.shield<s.playerStats().shield,'the exposed pilot takes fire');
     assert.ok(s.tutorialFleet.guards.some(h=>h.variant==='barge'&&h.bargeLaunch));
     const frigate=s.tutorialFleet.guards.find(h=>h.variant==='rookery');
     assert.ok(frigate.capitalPreferredRange<550,'the frigate closes to broadside range');
     assert.ok(!s.ships.some(h=>h.launchOwner),'the survey fight has no off-roster reinforcements');
+});
+
+for(const fightersDown of [2,3])test(fightersDown===2
+    ? 'a dark Hestia can lose the Artemis and three capitals behind the carrier with Paul disabled'
+    : 'a dark Hestia can lose the surviving capitals inside the carrier with Paul disabled',async()=>{
+    const {createCombatStart,scenes,isolateCombat,stageCombat}=await import('../../src/game/combatScenes.js');
+    const {tutorialWreckPoint}=await import('../../src/game/tutorialRuntime.js');
+    const start=createCombatStart(scenes.find(d=>d.id==='redwake'),718);
+    const s=career(start.save),{player:p,world}=s.save,q=getTutorialQuest(s.save);
+    isolateCombat(s,start);stageCombat(s,start);
+    assert.equal(p.shipId,'wayfarer');
+    p.position=[...SURVEY_LOOKOUT];p.velocity.fill(0);p.throttle=0;p.transponder=true;
+    s.updateTutorialCampaignRuntime();advanceSurveyFleet(s);
+    const paul=s.ships.find(h=>h.tutorialCompanion);
+    const guards=[...s.tutorialFleet.guards];
+    assert.equal(guards.length,6);
+    for(let i=0;i<60;i++)s.updateSimulation(1/60,{throttleSet:0});
+    for(const h of guards.slice(0,fightersDown)){
+        h.hull=0;
+        s.handleTutorialEvent('ship-defeated',h);
+    }
+    s.powerDownEssentialCompanion(paul);
+    p.transponder=false;p.velocity.fill(0);
+    p.position=tutorialWreckPoint('concord-carrier-wreck',true);
+    if(fightersDown===2){
+        // The ace checks the hangar. Break sight on the far side instead,
+        // still well inside the distance that would end the chase outright.
+        const {GRAVEYARD_MODEL_WRECKS}=await import('../../src/game/graveyardLayout.js');
+        const carrier=GRAVEYARD_MODEL_WRECKS.find(w=>w.id==='concord-carrier-wreck');
+        new Vector3(50,0,600).applyEuler(new Euler(...carrier.rotation)).add(new Vector3(...p.position)).toArray(p.position);
+    }
+    let lost;
+    for(let i=0;i<60*35 && q.stepId==='hide-patrol';i++){
+        s.updateSimulation(1/60,{throttleSet:0});
+        if(lost==null && q.flags.fleetLostAt!=null){
+            lost=q.flags.fleetLostAt;
+            assert.equal(s.ships.filter(h=>h.tutorialPatrol && h.hull>0).length,6-fightersDown);
+        }
+        if(i%60===0)s.updateTutorialCampaignRuntime();
+    }
+    assert.ok(lost && world.time-lost>=20 && world.time-lost<20.02);
+    assert.equal(q.stepId,'return-helix');
+    assert.equal(p.navTargetId,'helix');
+    assert.ok(guards.every(h=>h.hull<=0));
+    for(let i=0;i<60*9;i++)s.updateSimulation(1/60,{throttleSet:0});
+    assert.equal(paul.poweredDown,false);
+    assert.ok(p.hull>0);
 });
 
 test('each career jump creates a shared arrival flash even outside the first camera view', () => {

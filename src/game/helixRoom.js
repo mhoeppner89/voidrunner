@@ -20,12 +20,13 @@ const selectors={
     commodities:'.market-pointer-commodities',equipment:'.market-pointer-equipment',shipyard:'.market-pointer-shipyard',
     ship:'.concourse-hover-ship',den:'.concourse-pointer-den, .market-pointer-den',bar:'.concourse-pointer-bar',market:'.concourse-pointer-market',
     services:'.concourse-pointer-services',missions:'.bar-pointer-missions',guilds:'.bar-pointer-guilds',
-    message:'[data-ui-command="bar-message"],.bar-memory'
+    keepsake:'[data-ui-command="keepsake"]',message:'[data-ui-command="bar-message"]'
 };
 const clamp=T.MathUtils.clamp;
 const roomRenderer=new DockRendererSlot();
 export class HelixRoom {
-    constructor(port='helix',visit=0,barLevel,worldSeed){
+    constructor(port='helix',visit=0,barLevel,worldSeed,life){
+        this.life=life;
         this.worldSeed=worldSeed;
         this.visit=visit;
         this.barLevel=barLevel;
@@ -91,10 +92,10 @@ export class HelixRoom {
         }
         const params={port:this.port,scene:stage,camera,room:key,marketSteps:market?.buildMarketSteps,
             people,ship,THREE:T,roomLights:this.roomLights,roomTextures:this.roomTextures,
-            visit:this.visit,barLevel:this.barLevel,worldSeed:this.worldSeed};
+            visit:this.visit,barLevel:this.barLevel,worldSeed:this.worldSeed,life:this.life};
         const room=opus?yield* sets.roomSteps(params):sets.createHelix(params);
         const lane=opus&&(this.port==='helix'||room.traffic)
-            ?this.traffic.createLane(stage,key==='bar',key==='market',room.traffic,this.port):null;
+            ?this.traffic.createLane(stage,key==='bar',key==='market',room.traffic,this.port,this.life):null;
         const entry={stage,camera,room,model,ship,hull,origin,length,lane,opus,people:people.join(',')};
         this.rooms.set(key,entry);
         return entry;
@@ -251,10 +252,13 @@ export class HelixRoom {
             this.resolveCamera=new T.OrthographicCamera(-1,1,1,-1,0,1);
         }
         this.controls=[];
+        const prop=isBar && !!this.room.anchors.keepsake;
+        if(isBar&&!prop)this.room.anchors.keepsake=this.room.anchors.message;
         if(!isBar)this.room.anchors.den??=isMarket?this.room.anchors.equipment:this.room.anchors.market;
         for(const [id,anchor] of Object.entries(this.room.anchors)){
-            const person=people.includes(id);
-            const selector=person?'[data-person-id="'+id+'"]':selectors[id];
+            const contact=people.includes(id);
+            const person=contact||id==='keepsake' && !!scene.querySelector('[data-keepsake-person]');
+            const selector=contact?'[data-person-id="'+id+'"]':selectors[id];
             if(!anchor||!selector)continue;
             for(const el of scene.querySelectorAll(selector)){
                 if(person||isMarket&&id!=='den'){
@@ -267,7 +271,9 @@ export class HelixRoom {
                 // clear when all five contacts are at the bar together.
                 const below=person&&people.length>3&&(id==='lane-patron'||id==='stock-traffic'||id.startsWith('regular-'));
                 el.classList.toggle('helix-below',below);
-                const row=below?'visitors':person?'contacts':isBar?'board':id==='den'?'den':'port';
+                const souvenir=id==='keepsake'&&prop&&!person;
+                el.classList.toggle('on-prop',souvenir);
+                const row=below?'visitors':person?'contacts':souvenir?'prop':isBar?'board':id==='den'?'den':'port';
                 this.controls.push({id,anchor:id==='ship'&&this.ship?this.ship:anchor,el,person,row,below});
             }
         }
@@ -333,6 +339,9 @@ export class HelixRoom {
             c.head=Math.round((1-point.y)*h*.5);
             c.top=Math.round(clamp(c.id==='den' ? .81*h : c.head,
                 c.height*(c.person?1:.5)+4,h-c.height*.5-4));
+            // The object has its own marker on the counter. Only floating
+            // message labels need to be lifted above the entire row of heads.
+            if(c.row==='prop')c.left=clamp(c.left,c.half,w-c.half);
             if(c.below)c.top=Math.min(h-c.height-5,c.head+Math.round(.28*h));
         }
         // Keep translated labels apart on narrow displays. The transparent
@@ -412,7 +421,7 @@ export class HelixRoom {
         const interval=moving?1000/30:this.interval;
         if(this.canvas.hidden || now-this.last<interval-1 && this.last)return;
         if(this.last&&(this.view?.transit||this.scene.closest('.is-hidden')||
-            document.querySelector('#adventure-panel:not(.is-hidden),#map-panel:not(.is-hidden),#pause-panel:not(.is-hidden)'))){
+            document.querySelector('#adventure-panel:not(.is-hidden),#map-panel:not(.is-hidden),#pause-panel:not(.is-hidden),#port-wire[open]'))){
             this.suspended=true;this.last=now;return;
         }
         if(this.last&&!this.suspended)this.elapsed+=Math.min(.15,(now-this.last)/1000);

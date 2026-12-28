@@ -90,19 +90,19 @@ test('entering Paul’s rescue advances navigation while preserving an obscured 
  assert.equal(session.lostTargetId,tracked.id);
  assert.equal(save.player.currentTargetId,undefined);
 });
-test('during Paul’s rescue the selection hint clears on a pilot pick and returns after a kill',()=>{
+test('Paul never repeats the targeting lesson, including after a kill',()=>{
  const {save,quest,session}=tutorialFixture('rescue-paul');save.player.dockedAt=undefined;
  const first=session.ensureTutorialEnemy();
  assert.equal(save.player.currentTargetId,undefined);
  const hints=[];session.ui.setTutorialHint=(speaker,text)=>hints.push(text);
  const update=()=>session.updateTutorialGuidance(session.tutorialFlightGuidance());
- update();assert.equal(hints.at(-1),'Select the raider as your target.');
+ update();assert.ok(!hints.some(Boolean));
  session.handleActions({targetNext:true});assert.equal(save.player.currentTargetId,first.id);
  update();assert.equal(hints.at(-1),undefined);
  first.hull=0;quest.flags['defeated-rescue-0']=true;save.player.currentTargetId=undefined;
  const survivor=session.ensureTutorialEnemy();assert.notEqual(survivor.id,first.id);
  assert.equal(save.player.currentTargetId,undefined);
- update();assert.equal(hints.at(-1),'Select the raider as your target.');
+ update();assert.ok(!hints.some(Boolean));
 });
 test('a resumed Ash Moth fight prompts with an empty monitor even with the legacy focus flag',()=>{
  const {save,quest}=tutorialFixture('defeat-raider');save.player.dockedAt=undefined;

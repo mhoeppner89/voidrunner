@@ -1,3 +1,4 @@
+import {restoreCrewStory,answerCrewStory,schoolService} from './crewStories.js';
 import {shipModel} from './shipInstances.js';
 import {LOCATIONS, SHIPS, dealerOpen, dealerPrice} from './data.js';
 import {seededRandom} from './random.js';
@@ -42,6 +43,7 @@ export function normalizeWing(save, raw) {
         p.sorties=Number.isSafeInteger(p.sorties)&&p.sorties>=0?p.sorties:({novice:0,veteran:10,ace:30})[p.tier];
         p.portraitIndex=Number.isInteger(p.portraitIndex)&&p.portraitIndex>=0&&p.portraitIndex<6?p.portraitIndex:0;
         delete p.flight;
+        restoreCrewStory(p,pilot.story,wing.pilots);
         if(!WING_ORDERS.includes(p.order)) p.order='defensive';
         if(!['wing-a','wing-b'].includes(p.voiceId)) p.voiceId='wing-a';
         const berth=Object.hasOwn(stored,p.ship)?stored[p.ship]:null;
@@ -54,6 +56,7 @@ export function normalizeWing(save, raw) {
                 defeated:typeof f?.defeated==='string'?f.defeated:undefined,
                 drawn:Array.isArray(f?.drawn)?f.drawn.filter(id=>typeof id==='string'):[],
                 position:f?.position,velocity:f?.velocity,rotation:f?.rotation};
+            if (p.story?.stage==='flying' && f?.recorded===true) p.flight.recorded=true;
             wing.deployed.push(p.id);
         }
     }
@@ -81,7 +84,8 @@ export function serviceCrew(save,id) {
     const player=save.player, berth=player.storedShips[id];
     if(!player.dockedAt || !berth || berth.locationId!==player.dockedAt || berth.lost) return false;
     const hull=crewHull(player,id), stats=getEffectiveShipStats(hull), services=LOCATIONS[player.dockedAt].services;
-    const repairs=repairCost(hull), refill=refillCost(hull), cost=repairs+refill;
+    const repairs=repairCost(hull), refill=refillCost(hull);
+    const cost=schoolService(save,berth)?Math.ceil((repairs+refill)/2):repairs+refill;
     berth.reason=repairs&&!services.repair?'Repairs unavailable':refill&&!services.ordnance?'Ordnance unavailable':
         cost>player.credits?'Insufficient credits':undefined;
     if(berth.reason) return false;
@@ -105,6 +109,7 @@ export function crewAction(save,action,id,ship) {
     if(!crewAvailable(save)||!player.dockedAt||!wing) return false;
     if(action==='buy')return buyForWing(save,ship,id);
     let pilot=wing.pilots.find(p=>p.id===id);
+    if(action==='letter') return answerCrewStory(save,pilot,ship);
     if(action==='replace') {
         const berth=player.storedShips[ship];
         if(!berth?.lost || berth.lost!==id || !pilot || player.credits<deductible(ship)) return false;

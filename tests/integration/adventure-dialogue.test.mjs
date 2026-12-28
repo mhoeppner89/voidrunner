@@ -407,3 +407,31 @@ test('an aborted prologue offers the family story instead of repeating it',async
     ui.startAdventure(mara,undefined);
     assert.match(ui.adventure.node.choices[1].label,/again/i);
 });
+
+test('a distress reply returns control and plays on the radio with the original voice and portrait',()=>{
+    for(const kind of ['answer','direct','decision']){
+        const {ui}=fixture({start:'main',nodes:{main:{choices:[{label:'Coming in.',distressChoice:'help'}]}}},true);
+        ui.adventure.conversationId='distress-lantern';
+        ui.showPilotLine=(name,line,relation,duration,story,faction,portraitIndex,identity,id,chatter,voice)=>{
+            ui.commsMessage={name,line,faction,portraitIndex,voice};
+        };
+        ui.actions.chooseDistress=choice=>{
+            assert.equal(choice,'help');
+            if(kind==='direct')ui.showPilotLine('Rook Field','Hurry.');
+            else ui.showStoryLine('Lantern','Keep them off us!','neutral',kind==='decision'?'distress-return':undefined,'independents',2,'stock-distress');
+            return {ok:true};
+        };
+        ui.commsLog=[];
+        ui.commsPortrait=()=>undefined;
+        ui.advanceAdventure(0);
+        assert.equal(ui.storyDismissed,false);
+        if(kind==='decision'){
+            assert.equal(ui.adventure.conversationId,'distress-return');
+            assert.equal(ui.commsMessage,undefined);
+        }else{
+            assert.equal(ui.adventure,undefined);
+            if(kind==='direct')assert.equal(ui.commsMessage.line,'Hurry.');
+            else assert.deepEqual(ui.commsMessage,{name:'Lantern',line:'Keep them off us!',faction:'independents',portraitIndex:2,voice:'stock-distress'});
+        }
+    }
+});

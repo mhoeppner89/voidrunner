@@ -5,6 +5,7 @@ import {P,pipe,bottle,tumbler,stool,gauge,pendant,lantern,filterBank} from './op
 import {anchor,board,rail,dial,truss} from './stationRooms.js';
 import {portPerson} from './portPeople.js';
 import {plants} from './stockArchitecture.js';
+import {barKeepsake} from './barKeepsakes.js';
 import {plaque,cable,cliff,galleries,vessel,pod,antenna,torus,bridgeCrane} from './orbitalLandmarks.js';
 
 const {PI,sin,cos}=Math,tau=PI*2,both=[-1,1];
@@ -25,6 +26,7 @@ export function* buildLounge(set){
         portPerson(set,guest??id,x,z,yaw,job,{contact:id??guest.id,stance,table});
         yield;
     }
+    barKeepsake(set.port,set.life?.memory,{...set,shadow:(x,z,w,d,k)=>set.shadows.push([x,0,z,w,d,k])});
 }
 
 const blue=paint(0x67d3ff,K.glow,.44,1.56),amber=paint(0xffaf42,K.glow,.54,1.51);

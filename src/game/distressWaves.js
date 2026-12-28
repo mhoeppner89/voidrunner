@@ -8,7 +8,7 @@ import {Vector3} from '../../vendor/three.module.min.js';
 import {formation, reserveEntry, reserveReady} from './careerWaves.js';
 import {groupCount, groupSize} from './warrantPlan.js';
 
-const fighting = h => h.hull > 0 && !h.surrendered && !h.captured && !h.poweredDown;
+const fighting = h => h.hull > 0 && !h.surrendered && !h.captured && !h.poweredDown && !h.breakOffAt;
 
 export function forcePending(active, faction='pirates') {
     const f = active.force;
@@ -23,7 +23,8 @@ export function clearDistressInbound(s) {
 }
 
 function flightCount(active) {
-    return active.variant==='trap' || active.variant==='debris' && active.force.tier===1 ? 1 : groupCount(active.force.tier);
+    // A truce over the trapped survivor draws a single flight.
+    return active.variant==='trap' || active.scene?.id==='someone-inside' && active.scene.until || active.variant==='debris' && active.force.tier===1 ? 1 : groupCount(active.force.tier);
 }
 
 function flight(active, faction, wave, templates, warrant) {

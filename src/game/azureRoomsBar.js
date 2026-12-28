@@ -195,12 +195,50 @@ function* reef(look,day,scene,r){
     return {meshes:shoal.map(f=>f.m),update(t){for(const f of shoal){const a=f.a+t*f.w,q=f.q+.05*sin(t*.6+f.p),d=Math.sign(f.w);f.m.position.set(x+sin(a)*q,f.y+.10*sin(t*.5+f.p),z+cos(a)*q);f.m.rotation.set(.12*cos(t*.5+f.p),a+d*(PI/2+.12)+.14*sin(t*9+f.p*4),0,'YXZ');f.m.scale.setScalar(f.s);}}};
 }
 
-export function* buildCanteenSteps({scene,camera,people=[],look,seats:guests}){
+// Rin and Tilda's photo finish. A few chips of enamel pick out the two
+// jackets and the cup even at the flight renderer's smallest pixel grid.
+function raceArchive(b,path) {
+    const ink=paint(0x122139,K.cloth,.24), paper=paint(0xffdf9f,K.cloth,.38);
+    const blue=paint(0x2257ba,K.metal,.45), skin=paint(0xc67652,K.skin,.16);
+    b.ghost(()=>b.at(...bar(-.074,1.77,1.086),()=>{
+        b.box(0,.026,0,.64,.052,.245,P.walnut,.009);
+        b.box(0,.207,-.028,.585,.341,.045,P.brass,.011);
+        b.box(0,.205,.001,.55,.305,.016,paper);
+        b.box(0,.216,.013,.51,.245,.01,ink);
+        for (const k of [-1,1]) {
+            b.box(k*.158,.164,.022,.121,.121,.011,k<0?C.coral:C.teal);
+            b.box(k*.155,.245,.023,.079,.077,.011,skin);
+            b.box(k*.16,.288,.024,.098,.039,.011,k<0?P.ebony:P.amberPaint);
+            b.box(k*.126,.25,.034,.022,.026,.008,C.sail);
+            b.box(k*.171,.144,.034,.021,.06,.008,C.sail);
+        }
+        if(path==='tie'){
+            b.cyl(0,.101,.054,.06,.024,P.brass);
+            b.cyl(0,.119,.054,.013,.078,P.brass);
+            b.cyl(0,.185,.054,.039,.098,P.lampSoft,9,.072);
+            for(const k of [-1,1])b.rod([k*.135,.163,.025],[k*.09,.24,.03],.012,skin,6);
+        }else if(path==='school'){
+            for(let i=0;i<6;i++)b.box(0,.136+.029*i,.031,.13-i*.009,.019,.016,i===5?P.lamp:P.teal);
+            for(let i=0;i<10;i++)b.box(i*.054-.24,.321,.032,.054,.021,.012,i%2?P.black:C.sail);
+        }else{
+            // The commemorative blue tug carries the same white glove.
+            b.box(0,.126,.094,.165,.075,.09,blue,.012);
+            b.box(-.055,.186,.087,.07,.07,.07,blue,.012);
+            b.box(.02,.132,.146,.048,.045,.009,C.sail);
+            b.box(.02,.17,.146,.015,.05,.009,C.sail);
+            b.box(-.056,.186,.127,.039,.026,.008,P.teal);
+        }
+    },.15));
+}
+
+export function* buildCanteenSteps({scene,camera,people=[],look,seats:guests,life:visitLife}){
     const r=random(61),d=look.lowPower?.74:1,b=new Build(61,d),g=new Build(64,d),marks=new Build(67),glow=new Glows(),has=id=>people.includes(id);
     const day=new Day(look,{sun:[-.60,.46,-.66],colour:[1,.85,.60],power:1.35,sky:.34,ring:[-.24,.74,.62]}),u=look.uniforms;
     g.occlude=false;veranda(b,g,marks,r);yield;
     shoreWall(b,g,r);yield;
-    counter(b,g,r);columnStand(b,r);yield;
+    counter(b,g,r);columnStand(b,r);
+    if(visitLife?.memory)raceArchive(b,visitLife.memory.path);
+    yield;
     table(b,...TABLE);
     if(guests.storyteller)supper(b,...TABLE,r);
     else lantern(b,TABLE[0]-.05,.722,TABLE[1]-.06,.92);
@@ -319,6 +357,7 @@ export function* buildCanteenSteps({scene,camera,people=[],look,seats:guests}){
     const feet=cast.map(f=>{const p=f.root.position,y=f.root.rotation.y;return [p.x+sin(y)*.05,0,p.z+cos(y)*.05,.34,.34,.62];});
     contacts(scene,[...feet,...seats.map(([x,z])=>[x,0,z,.32,.32,.5]),[TABLE[0],0,TABLE[1],.62,.62,.6],[-3.35,0,.05,.5,.5,.5],[-3.95,0,-.45,.3,.3,.5],[-2.75,0,.35,.3,.3,.5],...[.42,-.18,-.78,-1.86].map(a=>[...bar(a,2.66),.3,.3,.6]),[COL[0],0,COL[1]+.2,2.7,2.6,.62],[BOARD[0],0,BOARD[1],1.05,.3,.5,BOARD[2]]]);
     const mark=(id,p)=>{const o=new T.Object3D();o.position.set(...p);scene.add(o);anchors[id]=o;};
+    if(visitLife?.memory)mark('keepsake',bar(-.074,1.77,1.77));
     mark('missions',[BOARD[0],2.95,BOARD[1]]);mark('guilds',rim(PI*1.072,5.1,3.18));mark('message',bar(-1.47,1.86,1.78));
     mirror.hidden=[...cast.flatMap(f=>f.trifles),...life.meshes,...mills];day.lampShips(scene,3);
     const eye=new T.Vector3(3.95,2.16,7.5),aim=new T.Vector3(-1.15,1.52,-1.5);

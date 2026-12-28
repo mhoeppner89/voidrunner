@@ -80,7 +80,7 @@ export class HelixTraffic {
         }
         return this.models.get(id);
     }
-    createLane(scene,bar,market,route,port){
+    createLane(scene,bar,market,route,port,life){
         if(bar&&!route){
             const key=new T.DirectionalLight(0xffe6bc,3.8);
             key.position.set(1,3,2);
@@ -102,6 +102,9 @@ export class HelixTraffic {
             else craft.scale.setScalar(bar ? .4 : .63);
         };
         add(flights?.[0]??'atlas');
+        // On strike or under blockade the cargo lane is closed for the
+        // entire visit. Keep the route's transform and the second craft.
+        if (life?.closed) lane.children[0].suspended=true;
         if(!market)add(flights?.[1]??(lane.exhaust?'speedster':'wayfarer'));
         else if(display)add(display,true);
         return lane;
@@ -111,7 +114,7 @@ export class HelixTraffic {
     populateFromActiveLane(lane){
         if(!this.lane)return;
         for(const craft of lane.children){
-            if(craft===lane.showroom)continue;
+            if(craft===lane.showroom || craft.suspended)continue;
             const source=this.lane.children.find(other=>other!==this.lane.showroom&&other.name===craft.name);
             if(source?.children.length&&!craft.children.length)attachHull(craft,source.children[0],lane);
         }
@@ -128,6 +131,7 @@ export class HelixTraffic {
         this.lane=lane;
         lane.exposed=false;
         for(const craft of lane.children){
+            if (craft.suspended) {craft.visible=false;continue;}
             craft.visible=true;
             if(craft===lane.showroom||craft.children.length)continue;
             this.load(craft.name,renderer).then(model=>{
@@ -149,7 +153,7 @@ export class HelixTraffic {
         const lane=this.lane;
         lane.exposed=!covered;
         for(const craft of lane.children){
-            if(craft.visible)continue;
+            if(craft.visible||craft.suspended)continue;
             if(!covered){
                 camera.updateMatrixWorld();
                 const frustum=this.frustum??=new T.Frustum();

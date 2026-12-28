@@ -56,10 +56,27 @@ for(const [name,engine,device]of [['desktop',chromium,{viewport:{width:1440,heig
    if(name==='desktop')await page.keyboard.press('j');else await page.locator('#hyperdrive-card').tap();
    const jump=await page.evaluate(()=>{const r=__VOID_PRIVATEER__.getRuntime();survey.frame();if(!r.autopilot)throw Error(`Jump refused: ${r.hyperdriveStatus}`);const marker=r.tutorialFieldTarget();survey.tick(8);return{distance:Math.hypot(...r.save.player.position.map((v,i)=>v-marker.position[i])),autopilot:r.autopilot,nav:r.save.player.navTargetId,index:r.save.quests.find(q=>q.id==='the-spare-key').flags.surveyIndex,error:r.frameErrorAt??null,status:r.hyperdriveStatus,death:r.deathTimer,events:r.ui.recentEvents.slice(-3).map(e=>e.message)};});
    assert.equal(jump.autopilot,false);assert.ok(jump.distance>=490&&jump.distance<550,JSON.stringify(jump));assert.equal(jump.index,index);assert.equal(jump.nav,'mourning-line');assert.equal(jump.error,null);report.push({setup,jump});console.log(name,'jump',index,jump.distance);
-   await visit(index===2?'rescue-paul':index===4?'carrier-wait':index<2?'survey-graveyard':'survey-carrier');
+   await visit(['','paul-sos','rescue-paul','survey-carrier','carrier-wait'][index]);
+   if(index===1){
+    const sos=await page.evaluate(()=>{
+     const r=__VOID_PRIVATEER__.getRuntime(),p=r.save.player,paul=r.ships.find(h=>h.storyPersonId==='paul');
+     const fix=r.tutorialLocalWaypoint();
+     survey.paul=paul;
+     survey.paulPosition=[...paul.position];
+     return {range:Math.hypot(...p.position.map((v,i)=>v-paul.position[i])),atFix:Math.hypot(...fix.position.map((v,i)=>v-paul.position[i])),
+      wing:r.campaignWingActive(),target:p.currentTargetId,caller:r.ui.commsMessage?.callsign,raiders:r.ships.filter(h=>h.tutorialEncounter==='rescue').length};
+    });
+    report.push(sos);
+    assert.ok(sos.range>2000&&sos.atFix<100&&!sos.wing&&!sos.raiders,JSON.stringify(sos));
+    assert.equal(sos.target,'tutorial-survey-2');assert.equal(sos.caller,'Paul');
+    await page.screenshot({path:`${out}/${name}-paul-sos.png`});
+   }
    if(index===2){
     await page.evaluate(()=>{
      const r=__VOID_PRIVATEER__.getRuntime();
+     const paul=r.ships.find(h=>h.storyPersonId==='paul');
+     if(paul!==survey.paul||paul.awaitingRescue||Math.hypot(...paul.position.map((v,i)=>v-survey.paulPosition[i]))>30)
+      throw Error('Paul must remain beside the cruiser through the drive and join in place');
      // Formation searches can take several half-second retries in wreckage.
      // Wait for each full flight, including the opening three ships.
      for(let wave=0;wave<3;wave++){

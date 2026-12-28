@@ -214,6 +214,42 @@ function counterTop(b){
     for(let i=0;i<4;i++)b.lathe(.62+i*.012,TOP+.004+i*.0045,-.4+i*.006,[[0,0],[.015,0],[.015,.004],[0,.004]],10,P.brass);
     b.box(.92,TOP+.006,-.5,.32,.008,.2,paint(0x23262e,K.cloth,.1),.002);
 }
+// The till is bolted to the far end of the bar. These pieces are merged
+// into the room, so the two keys don't cost two more draws every frame.
+function endStool(b,path) {
+    b.ghost(()=>b.at(2.62,TOP,-.75,()=>{
+        b.box(.22,.038,0,.37,.076,.32,P.ebony,.01);
+        b.box(.22,.11,.015,.32,.115,.235,P.bronze,.016);
+        b.box(.22,.11,.137,.233,.056,.014,P.black,.003);
+        for(let i=0;i<5;i++)b.box(.146+.037*i,.112,.146,.019,.023,.005,P.teal);
+        if(path==='office'){
+            // The timetable under the till, with the early service marked.
+            b.box(-.11,.008,.01,.30,.012,.27,paint(0xdfcca3,K.cloth,.45));
+            for(let i=0;i<5;i++)b.box(-.117,.015,i*.041-.068,.21,.002,.013,i===1?P.red:P.hullLight);
+            return;
+        }
+        if(path==='crew'){
+            b.box(-.096,.024,.016,.3,.047,.18,P.black,.006);
+            for(let k=0;k<4;k++)b.rod([-.22,.06,-.05+k*.04],[.013,.06,-.05+k*.04],.012,P.steel,7);
+            b.rod([-.4,.015,.116],[.25,.015,.116],.015,P.brass,8);
+            for(const x of [-.365,.218])b.cyl(x,.019,.116,.032,.054,P.bronze,10);
+            return;
+        }
+        b.box(.42,.158,.061,.16,.315,.035,P.walnut,.008);
+        for(const x of [.385,.46]){
+            b.rod([x,.255,.075],[x,.255,.117],.011,P.steel,8);
+            b.tube(Array.from({length:11},(_,i)=>[x+.028*sin(i*TAU/10),.229+.028*cos(i*TAU/10),.105]),.007,6,P.brass);
+            b.box(x,.169,.107,.013,.081,.013,P.brass);
+            b.box(x-.011,.137,.106,.03,.021,.015,x<.4?P.lampSoft:P.teal);
+        }
+        // Open daybook and two differently coloured tabs.
+        b.box(-.10,.012,-.091,.33,.023,.24,P.ox,.005);
+        for(const x of [-.18,-.021])b.box(x,.032,-.091,.15,.02,.218,paint(0xf2daac,K.cloth,.3));
+        b.box(-.188,.041,.016,.025,.005,.047,P.amberPaint);
+        b.box(-.024,.041,.016,.025,.005,.047,P.teal);
+    }));
+}
+
 function glassRack(b){
     for(const z of [-1.06,-.86]){b.rod([1.05,2.5,z],[4,2.5,z],.012,P.brass,8);for(const x of [1.08,2.4])b.rod([x,2.5,z],[x,CEIL,z],.008,P.iron,5);}
     b.ghost(()=>{for(let i=0;i<9;i++)b.lathe(1.16+i*.15,2.315,-.96,[[.034,0],[.038,.05],[.03,.085],[.006,.098],[.005,.16],[.032,.172]],9,paint(0x4a6070,K.glass,.95,.15));});
@@ -229,13 +265,15 @@ function outside(b,r){
 }
 
 export function buildBar(params){return finishBuild(buildBarSteps(params));}
-export function* buildBarSteps({scene,camera,people,look,seats=barRoster('helix',people,0,2)}){
+export function* buildBarSteps({scene,camera,people,look,seats=barRoster('helix',people,0,2),life}){
+    const path=life?.memory?.path;
     const b=new Build(21),glow=new Glows(),r=random(4);
     shell(b,glow);counter(b);
     yield;
     backBar(b);still(b);jukebox(b);booth(b);
     yield;
     neon(b);counterTop(b);glassRack(b);
+    if(path)endStool(b,path);
     const lamps=[-1.15,-.15,.85,1.9,2.95];for(const x of lamps){pendant(b,x,2.12,-.62,CEIL);glow.add(x,2.14,-.62,.62,0xffa050,.42);glow.add(x,2.15,-.62,.17,0xffd9a0,.8);glow.add(x,1.72,-.62,.42,0xff9440,.085,0,1.5);}
     glow.add(CARDS[0],2.0,CARDS[1],.62,0xffa050,.42).add(CARDS[0],2.01,CARDS[1],.17,0xffd9a0,.8).add(CARDS[0],1.5,CARDS[1],.5,0xff9440,.09,0,1.4).add(1.62,.84,2.7,.42,0xff9538,.62,A.flame);
     clock(b);
@@ -347,6 +385,34 @@ export function* buildBarSteps({scene,camera,people,look,seats=barRoster('helix'
         anchors['mara-vek']=f.mark;
     }
     yield;
+    if(path==='partners'||path==='crew'){
+        // Lene checks the accounts, or measures the replacement brass rail.
+        // Leave the taps, customer seats and the porter's route untouched.
+        const partner=path==='partners';
+        const f=put({id:'lene',rig:'crew',style:'bun',outfit:partner?'bomber':'rigging',
+            coat:partner?0x296a6c:0x9c4920,skin:0xbd7f59,hair:0xb8a796,trim:partner?0xf5c777:0x65bcb9},
+            2.53,-1.34,-.03,{
+                spine:{slouch:.18,tilt:-.03,twist:.04},gaze:{meet:.07,pitch:.25},hands:[.62,.72],
+                attention(g,t,p){
+                    // The eyes go to Mara first, then the shoulders.
+                    g.turn=beat(t,3.8,4.52,6.52,7.34)+beat(t,14,14.61,15.8,16.68);
+                    g.yaw=-.73*g.turn+.075*sin(p*.8);
+                    g.pitch=.50-.48*g.turn;g.smile=.82*g.turn;
+                    g.torso.rotation.y-=.2*g.turn;
+                },
+                move(g,t,p){
+                    const check=beat(t,.72,1.43,2.1,2.67)+beat(t,9.1,9.68,10.72,11.05);
+                    const x=partner?-.12+.11*check:-.14+.145*check;
+                    g.right.reach(x,1.184+.035*g.turn,.337+.04*check,[.35,-.65,.71],[.1,-.77,-.4]);
+                    g.left.reach(.161+.078*check,1.209+.07*check,.328,[-.17,-.55,.59],[.04,-.78,-.44]);
+                }});
+        f.root.name='Lene';
+        anchors.keepsake=f.mark;
+        yield;
+    }else if(path==='office'){
+        const mark=new THREE.Object3D();
+        mark.position.set(2.72,1.47,-.77);scene.add(mark);anchors.keepsake=mark;
+    }
     if(has('rin-vek')){
         let cup;
         const rim=new THREE.Vector3(),wrist=new THREE.Vector3(),axis=new THREE.Vector3();

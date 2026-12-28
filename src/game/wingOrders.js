@@ -151,12 +151,17 @@ export function drawWingFire(session, wing, enemy) {
         else if(!wing.drawSecond || drawingWing(session,wing.drawSecond)!==wing || wing.drawSecond.hull<=0)wing.drawSecond=enemy;
         else return;
     }
-    if(wing.crewPilot && enemy.targetId==='player'){
-        const drawn=wing.crewPilot.flight.drawn??=[];
-        if(!drawn.includes(enemy.id))drawn.push(enemy.id);
-    }
+    if(wing.crewPilot && (enemy.targetId==='player' || enemy===wing.intercepting)) recordWingDraw(wing,enemy);
     enemy.drawnBy=wing;
     enemy.drawnUntil=session.save.world.time+5;
+}
+
+// A slow escort can draw a pursuer's fire before getting a gun on it.
+// Record the diversion without extending the enemy's forced targeting timer.
+export function recordWingDraw(wing,enemy) {
+    const drawn=wing.crewPilot.flight.drawn??=[];
+    if(!drawn.includes(enemy.id))drawn.push(enemy.id);
+    if(enemy.targetId===wing.id)wing.divertedFire=true;
 }
 
 export const CAREER_WING_LINES = {

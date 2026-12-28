@@ -67,7 +67,7 @@ export const ECHO_SECONDS = 4;
 export const pulseReach = (signature, gain=1) => Math.min(2000, 2 * signature) * gain;
 export const interceptReach = (gain=1) => 8000 * gain;
 export const combinedRange = (sum, largest) => Math.max(largest, Math.min(8000,sum));
-export const isWing = ship => Boolean(ship.crewPilot || ship.arenaRunWingman || ship.practiceWingman || ship.tutorialCompanion && !ship.hostile);
+export const isWing = ship => Boolean(ship.crewPilot || ship.arenaRunWingman || ship.practiceWingman || ship.tutorialCompanion && !ship.awaitingRescue && !ship.hostile);
 export const distanceSq = (a,b) => (a[0]-b[0])**2 + (a[1]-b[1])**2 + (a[2]-b[2])**2;
 
 // Snapshot only. Neither echo nor warning carries an actor ID, velocity or

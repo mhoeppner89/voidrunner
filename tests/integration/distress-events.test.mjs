@@ -685,10 +685,13 @@ test('power transfers deduct the stated charge once and a low capacitor is expla
     try {
         script = distressDialogue(short.save.world.distress.active.id, short.save);
         assert.match(script.nodes.main.text, /not enough to restart us/);
+        assert.match(script.nodes.main.mission.rows[1].value,/5\/40 power/);
     } finally {
         setLanguage(oldLanguage);
     }
-    assert.deepEqual(script.nodes.main.choices.map(choice => choice.distressChoice), ['decline']);
+    assert.deepEqual(script.nodes.main.choices.map(choice => choice.distressChoice), ['close','decline']);
+    assert.ok(short.chooseDistress('close').ok);
+    assert.ok(short.save.world.distress.active,'the pilot can wait to recharge before deciding');
     assert.deepEqual(short.chooseDistress('transfer'), {ok: false});
     assert.ok(short.save.world.distress.active);
 
@@ -1181,7 +1184,8 @@ test('the offer reads as a contract: objective, storm window, risk and payment',
     assert.ok(node.mission.rows.some(row => row.value.includes('1.100 cr')), 'the payout is on the terms');
     const accept = node.choices.find(choice => choice.distressChoice === 'escape');
     assert.equal(accept.primary, true);
-    assert.match(accept.label, /ANNEHMEN/);
+    assert.match(accept.label, /lotse.*Trümmerfeld/);
+    assert.match(node.mission.rows[0].value, /700 km.*Bojen folgen/);
 });
 
 test('accepting the offer closes the panel and starts the storm clock', () => {
@@ -1339,6 +1343,12 @@ test('the briefing names the contact and the situation without spoiling a trap',
     assert.equal(trapNode.mission.title, 'Frachter Bright Mercy');
     assert.doesNotMatch(trapNode.mission.kicker, /FALSCH|TRAP/i);
     assert.doesNotMatch(trapNode.mission.title, /Falscher Notruf/);
+    assert.doesNotMatch(trapNode.text,/Zu ruhig|Hinterhalt/);
+    trapActive.progress.exposed=true;
+    const exposed=distressDialogue(trapActive.id,trap.save).nodes.main;
+    assert.match(exposed.mission.rows[0].value,/Hinterhalt/);
+    assert.deepEqual(exposed.choices.map(c=>c.distressChoice),['fight','withdraw']);
+    assert.match(exposed.choices[0].label,/greife die Piraten an/);
 });
 
 test('a power briefing waits for transfer range', () => {
@@ -1465,8 +1475,8 @@ test('the ending fills in the payout it actually paid', () => {
     // Nettle called, so Nettle closes the call — not Tallow, the other dead
     // reactor of the same category.
     assert.match(text, /Nettle läuft wieder · 30 Energie gegen 600 cr/);
-    assert.match(text, /Neunhundert, wie versprochen/);
-    assert.doesNotMatch(text, /Tallow|Zwölfhundert/);
+    assert.match(text, /Jetzt schaffe ich es zurück nach Rook/);
+    assert.doesNotMatch(text, /Tallow|Zwölfhundert|Neunhundert/);
 });
 
 test('a baited call does not get a friendly send-off', () => {
@@ -1479,4 +1489,55 @@ test('a baited call does not get a friendly send-off', () => {
     tick(s);
     assert.equal(s.save.world.distress.active, null, 'the trap closed');
     assert.equal(tones.at(-1), 'hostile');
+});
+
+test('distress payments, actions and safe transfer speeds come from the live job in both languages',()=>{
+    const initial=getLanguage();
+    try {
+        for(const lang of ['en','de']){
+            setLanguage(lang);
+            for(const type of ['power','disabled','jettison']) for(const n of [0,1]){
+                const s=make();
+                s.debugStartDistress(type,n,{phase:'discovered',parts:2,energy:100});
+                const a=atEvent(s),setup=distressSetup(a.variant,a.setup);
+                const current=()=>distressDialogue(a.id,s.save).nodes.main;
+                const price=setup.returnPayment??setup.payment;
+                const row=current().mission.rows.find(r=>r.label===(lang==='de'?'ANGEBOT':'OFFER'));
+                assert.equal(row.value,price.toLocaleString(lang==='de'?'de-DE':'en-US')+' cr',a.caller);
+                if(type==='power'||type==='disabled')assert.equal(current().text,distressText(setup.signal));
+                if(type==='disabled'){
+                    s.save.player.cargo.machinery=0;
+                    assert.match(current().mission.rows[1].value,lang==='de'?/fehlen Ersatzteile.*900 km/:/short on parts.*900 km/);
+                    assert.ok(!current().choices.some(c=>c.distressChoice==='parts'));
+                }
+                if(type!=='power')continue;
+                assert.deepEqual(current().choices.map(c=>c.distressChoice),['transfer','donate','decline']);
+                s.save.player.velocity[0]=46;
+                const retry=current().choices[0];
+                assert.equal(retry.distressChoice,'close');
+                assert.match(retry.label,/650 km.*90 km\/s/);
+                assert.ok(s.chooseDistress(retry.distressChoice).ok);
+                assert.equal(s.save.world.distress.active,a);
+                s.save.player.velocity[0]=45;
+                assert.equal(current().choices[0].distressChoice,'transfer');
+            }
+        }
+    } finally {setLanguage(initial);}
+});
+
+test('a stored repair drone is not a flight option and a fitted one never crowds out the crew or parts',()=>{
+    const s=make();
+    s.debugStartDistress('disabled',0,{phase:'discovered',parts:2});
+    const a=atEvent(s),p=s.save.player;
+    p.droneFleet={unitsById:{r:{id:'r',type:'repair',hull:60,state:'stowed'}}};
+    const options=()=>Object.values(distressDialogue(a.id,s.save).nodes).flatMap(n=>{
+        assert.ok(n.choices.length<=3,n.text);
+        return n.choices.map(c=>c.distressChoice).filter(Boolean);
+    });
+    p.outfitting={loadouts:{[p.shipId]:{droneBays:[]}}};
+    assert.deepEqual(options(),['parts','crew','decline']);
+    p.outfitting.loadouts[p.shipId].droneBays.push({mode:'repair',unitIds:['r']});
+    assert.deepEqual(new Set(options()),new Set(['drone','crew','decline','parts']));
+    s.chooseDistress('drone');
+    assert.match(distressObjective(a,s.save)[1],/200 km/);
 });

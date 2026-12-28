@@ -130,6 +130,28 @@ test('throttle grip tightens during travel and boost, relaxes at rest and resets
     assert.equal(pressure(),0);
 });
 
+test('held afterburner advances the throttle and leaves both controls steady',async t=>{
+    const deck=new HestiaFlight({touchDevice:false});
+    t.after(()=>deck.dispose());
+    await deck.select('opus');
+    const {rigs}=deck;
+    const pose={x:.4,y:-.2};
+    for(const fps of [30,60]){
+        const drive=burn=>rigs.update(1/fps,pose,1,burn,{quiet:false,shot:0});
+        for(let i=0;i<2*fps;i++)drive(false);
+        const stick=rigs.stick.quaternion.clone();
+        const cruise=rigs.lever.rotation.x;
+        for(let i=0;i<2*fps;i++)drive(true);
+        const boost=rigs.lever.rotation.x;
+        assert.ok(boost<cruise-.05);
+        for(let i=0;i<fps;i++){
+            drive(true);
+            assert.ok(rigs.stick.quaternion.angleTo(stick)<1e-6,'stick shifted at '+fps+' fps');
+            assert.ok(Math.abs(rigs.lever.rotation.x-boost)<1e-6,'throttle shifted at '+fps+' fps');
+        }
+    }
+});
+
 test('both wrists carry on into the sleeves through full travel on Opus',async t=>{
     // Wrist angles against the third metacarpal, which the glove is built
     // on. Positive bend is extension, sideways is towards the little finger.
