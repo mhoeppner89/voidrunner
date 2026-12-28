@@ -105,6 +105,7 @@ export class InputManager {
         this.cancelStick?.();
         this.cancelTargetHold?.();
         this.cancelFireSlide?.();
+        this.cancelledTap=undefined;
         this.keys.clear();
         this.pressed.clear();
         this.touchHeld.clear();
@@ -381,15 +382,17 @@ export class InputManager {
                 const action = button.dataset.touchAction;
                 if (!action)
                     return;
+                this.cancelledTap=undefined;
                 button._activeTouchAction = action;
                 button.setPointerCapture(event.pointerId);
                 button.classList.add('is-active');
-                if (action==='targetNext' && event.pointerType==='touch') {
+                if (action==='targetNext' && (event.pointerType==='touch'||this.squadCalls)) {
                     targetPointer=event.pointerId;
                     button.classList.add('target-hold');
                     targetTimer=setTimeout(()=>{
                         targetTimer=undefined;
-                        this.touchEdges.add('targetNearestHostile');
+                        // A single hold must never retarget before the wing call.
+                        this.touchEdges.add(this.squadCalls?'autopilot':'targetNearestHostile');
                         if(this.vibrationEnabled)navigator.vibrate?.(16);
                     },360);
                 } else if (HOLD_ACTIONS.has(action)) {
@@ -410,6 +413,18 @@ export class InputManager {
             const release = (event) => {
                 if(firePointer!==undefined && firePointer!==event.pointerId)return;
                 event.preventDefault();
+                // Mobile WebKit can deliver cancel then up for the same
+                // quick tap, before any frame has read the press. Release
+                // holds immediately. Only a matching up can restore an
+                // unconsumed tap, and only until the next input sample.
+                if(event.type==='pointercancel'&&event.pointerType==='touch'){
+                    const action=button._activeTouchAction;
+                    if(action==='fire'&&this.touchEdges.has('fire')||action==='targetNext'&&targetTimer!==undefined)
+                        this.cancelledTap={button,id:event.pointerId,action};
+                }else if(event.type==='pointerup'&&this.cancelledTap?.button===button&&this.cancelledTap.id===event.pointerId){
+                    this.touchEdges.add(this.cancelledTap.action);
+                    this.cancelledTap=undefined;
+                }
                 if(targetPointer!==undefined){
                     if(targetPointer!==event.pointerId)return;
                     if(event.type==='pointerup' && targetTimer!==undefined)this.touchEdges.add('targetNext');
@@ -605,6 +620,7 @@ export class InputManager {
         };
     }
     getActions(docked = false, latchFire = false) {
+        this.cancelledTap=undefined;
         if (docked) {
             // ControllerUI owns the pad at the station. Discard flight edges
             // here so a key pressed at the dock cannot fire on departure.
@@ -666,7 +682,8 @@ export class InputManager {
             targetNext: this.consumePressed('KeyT', 'Tab') || this.consumeTouch('targetNext') || Boolean(gamepad.targetNext),
             targetNearestHostile: this.consumePressed('KeyH') || this.consumeTouch('targetNearestHostile') || Boolean(gamepad.targetNearestHostile),
             navNext: this.consumePressed('KeyN') || this.consumeTouch('navNext') || Boolean(gamepad.navNext),
-            autopilot: this.consumePressed('KeyJ') || this.consumeTouch('autopilot') || Boolean(gamepad.autopilot),
+            autopilot: this.consumePressed('KeyJ') || this.consumeTouch('autopilot') || Boolean(gamepad.autopilot) || Boolean(this.squadCalls && gamepad.navNext),
+            squadForm: Boolean(this.squadCalls && (this.consumePressed('KeyO') || gamepad.transponder)),
             transponder: this.consumePressed('KeyB') || this.consumeTouch('transponder') || Boolean(gamepad.transponder),
             shipMenu: Boolean(gamepad.shipMenu),
             controllerDisconnected: Boolean(gamepad.controllerDisconnected),

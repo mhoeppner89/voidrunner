@@ -112,3 +112,23 @@ test('retiring a hit hull can remove its scorch while other effects are expiring
     assert.equal(survivor.life,.9);
     assert.equal(scorch.parent,null);
 });
+
+test('Arena restarts recycle live projectiles and pickups without growing either store', async () => {
+    const {session} = await import('../helpers/session.mjs');
+    const s = session();
+    Object.assign(s, {
+        pdcAssignments:new Map(), hyperdriveInterceptIds:new Set(),
+        setupArena(){}, recallPdcDrones(){}, hasDeployedPdcDrones:()=>false, abandonMiningDrones(){},
+    });
+    s.ui.hideDock=s.ui.showHud=s.renderer.setCockpitVisible=s.audio.setStationMode=()=>{};
+    for (let attempt=0;attempt<50;attempt++) {
+        for(let i=0;i<32;i++)s.projectiles.push({slot:s.projStore.alloc()});
+        for(let i=0;i<4;i++)s.pickups.push({slot:s.pickupStore.alloc()});
+        s.restartArena();
+        assert.equal(s.projectiles.length+s.pickups.length,0);
+        assert.equal(s.projStore.nextSlot,32);
+        assert.equal(s.pickupStore.nextSlot,4);
+        assert.equal(s.projStore.freeSlots.length,32);
+        assert.equal(s.pickupStore.freeSlots.length,4);
+    }
+});

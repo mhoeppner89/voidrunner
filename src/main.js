@@ -594,6 +594,7 @@ ui.controller = new ControllerUI(ui, () => session, () => session?.save.settings
 showTitleScreen();
 if (/^#(?:room|invite)=/.test(location.hash)) void openMultiplayer(true);
 window.addEventListener('pagehide', () => {
+    multiplayer?.rememberFlight();
     multiplayer?.closeLink();
     if (session)
         session.persistSave();

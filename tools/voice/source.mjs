@@ -45,6 +45,10 @@ export function literal(node) {
 export function branches(node) {
     if (!node) return [];
     if (node.type==='ConditionalExpression') return [...branches(node.consequent),...branches(node.alternate)];
+    // Squadron sessions send the same warning key that solo sessions translate locally.
+    if (node.type==='CallExpression' && node.callee.type==='ConditionalExpression' &&
+        keyName(node.callee.consequent)==='objectiveKey' && keyName(node.callee.alternate)==='t')
+        return branches(node.arguments[0]);
     if (node.type==='CallExpression' && ['t','distressText','text'].includes(callName(node))) return branches(node.arguments[0]);
     if (node.type==='Literal' && typeof node.value==='string') return [node.value];
     if (node.type==='ArrayExpression') return [literal(node)];

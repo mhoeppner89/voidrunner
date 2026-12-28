@@ -3,10 +3,11 @@ import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {isolateBrowserProfiles} from '../helpers/browser-profiles.mjs';
 await isolateBrowserProfiles(import.meta.url,['desktop','android','iphone']);
+await import('../../tools/playtest/exploration-review.mjs');
 const base=process.env.VR_BASE_URL??'http://127.0.0.1:4192',out='output/space-pickups';await mkdir(out,{recursive:true});
 for(const [name,engine,device]of [['desktop',chromium,{viewport:{width:1440,height:900}}],['android',chromium,devices['Pixel 7 landscape']],['iphone',webkit,devices['iPhone 13 landscape']]]){
  if(!process.env.VR_PROFILES?.split(',').includes(name))continue;
- const browser=await engine.launch({headless:true,...(engine===chromium?{executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',args:['--no-sandbox','--disable-gpu-sandbox','--mute-audio','--use-gl=angle','--use-angle=swiftshader']}:{})});let page;const errors=[];
+ const browser=await engine.launch({headless:true,...(engine===chromium?{executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',args:['--no-sandbox','--disable-gpu-sandbox','--mute-audio','--use-gl=angle',process.env.VR_GPU==='metal'?'--use-angle=metal':'--use-angle=swiftshader']}:{})});let page;const errors=[];
  try{
   const context=await browser.newContext({...device,serviceWorkers:'block'});await context.addInitScript(()=>{const A=window.AudioContext??window.webkitAudioContext;if(A)A.prototype.resume=async function(){await this.suspend();};});
   page=await context.newPage();page.setDefaultTimeout(120000);page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400)errors.push(`${r.status()} ${r.url()}`);});
@@ -44,19 +45,25 @@ for(const [name,engine,device]of [['desktop',chromium,{viewport:{width:1440,heig
   }
   await select('feedback'); // Warm the real LaserFx cache before another reset.
   await page.evaluate(()=>{const r=__VOID_PRIVATEER__.getRuntime();r.renderer.spawnMuzzleFlash(...r.save.player.position,0xffaa33);});
-  await select('convoy');await press('[data-ui-command="adventure-choice"]');
+  // The close-up starts after the convoy briefing, with the raiders already attacking.
+  await select('distress-convoy');
+  assert.equal(await page.evaluate(()=>__VOID_PRIVATEER__.getRuntime().ships.filter(s=>s.distressActor).length),4);
   const effects=await page.evaluate(()=>{
    const r=__VOID_PRIVATEER__.getRuntime(),renderer=r.renderer;const shared=renderer.laserFx.effects===renderer.effects;
    // Run actual combat after the scene reset, presenting effects each step.
-   for(let i=0;i<900;i++){r.updateSimulation(1/60,{});renderer.updateWorldVisuals();}
-   const battleEffects=renderer.effects.length;
+   let battleEffects=0;
+   for(let i=0;i<900;i++){
+    r.updateSimulation(1/60,{});
+    battleEffects=Math.max(battleEffects,renderer.effects.length);
+    renderer.updateWorldVisuals();
+   }
    r.ships=[];r.projectiles.forEach(p=>p.life=0);r.cleanupEntities();renderer.syncShips([]);renderer.syncProjectiles([],r.projStore);
    for(let i=0;i<900;i++){renderer.updateWorld(1/60);renderer.updateWorldVisuals();}
    const transient=renderer.effects.filter(e=>!e.combatWreck).length;
    renderer.spawnMuzzleFlash(...r.save.player.position,0xffaa33);const flash=renderer.effects.at(-1).object;
    renderer.updateEffects(.1);renderer.updateEffects(.1);
    return{shared,battleEffects,transient,flashExpired:flash.parent===null,queueCount:r.ui.spacePickupQueue.length};
-  });assert.ok(effects.shared&&effects.transient===0&&effects.flashExpired,JSON.stringify(effects));
+  });assert.ok(effects.shared&&effects.battleEffects>0&&effects.transient===0&&effects.flashExpired,JSON.stringify(effects));
   assert.deepEqual(errors,[]);await writeFile(`${out}/${name}.json`,JSON.stringify({collected,layouts,effects,errors},null,2));console.log(name,'pickup receipts, all-hull fitting and combat effect expiry passed');
- }catch(error){if(page)await page.screenshot({path:`${out}/${name}-failure.png`});await writeFile(`${out}/${name}-failure.json`,JSON.stringify({error:String(error),errors},null,2));throw error;}finally{await browser.close();}
+ }catch(error){if(page)await page.screenshot({path:`${out}/${name}-failure.png`,timeout:10000}).catch(()=>{});await writeFile(`${out}/${name}-failure.json`,JSON.stringify({error:String(error),errors},null,2));throw error;}finally{await browser.close();}
 }

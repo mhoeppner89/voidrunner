@@ -1,22 +1,21 @@
 import { LOCATIONS } from './data.js';
 
-export function advanceAsteroids(nodes, dt) {
-    for (const node of nodes) {
-        node.position[0] += node.velocity[0] * dt;
-        node.position[1] += node.velocity[1] * dt;
-        node.position[2] += node.velocity[2] * dt;
-        node.rotation[0] += node.rotationSpeed[0] * dt;
-        node.rotation[1] += node.rotationSpeed[1] * dt;
-        node.rotation[2] += node.rotationSpeed[2] * dt;
-        const center = LOCATIONS.shardbelt.position;
-        const dx = node.position[0] - center[0];
-        const dy = node.position[1] - center[1];
-        const dz = node.position[2] - center[2];
-        if (dx * dx + dy * dy + dz * dz > (LOCATIONS.shardbelt.radius + 55) ** 2) {
-            node.position[0] = center[0] - dx * 0.82;
-            node.position[1] = center[1] - dy * 0.82;
-            node.position[2] = center[2] - dz * 0.82;
+// A rejoining pilot can be thousands of steps behind. Keep the host’s
+// exact additions and wrap step, but load and store each rock only once.
+export function advanceAsteroids(nodes, dt, steps=1) {
+    const {position:center,radius}=LOCATIONS.shardbelt;
+    const cx=center[0],cy=center[1],cz=center[2],limit=(radius+55)**2;
+    for (const {position:p,rotation:q,velocity:v,rotationSpeed:w} of nodes) {
+        const vx=v[0]*dt,vy=v[1]*dt,vz=v[2]*dt,wx=w[0]*dt,wy=w[1]*dt,wz=w[2]*dt;
+        let x=p[0],y=p[1],z=p[2],a=q[0],b=q[1],c=q[2];
+        for(let i=0;i<steps;i++){
+            x+=vx;y+=vy;z+=vz;a+=wx;b+=wy;c+=wz;
+            const dx=x-cx,dy=y-cy,dz=z-cz;
+            if(dx*dx+dy*dy+dz*dz>limit){
+                x=cx-dx*.82;y=cy-dy*.82;z=cz-dz*.82;
+            }
         }
+        p[0]=x;p[1]=y;p[2]=z;q[0]=a;q[1]=b;q[2]=c;
     }
 }
 

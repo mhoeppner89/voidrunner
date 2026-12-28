@@ -12,10 +12,13 @@ export function transitMix(phase,kind,t,out={}){
   thrust=.12+.76*ramp(.02,.48,t);near=1-ramp(.45,1,t);
   out.pitch=.76+.58*ramp(0,.62,t)-.16*ramp(.68,1,t);
  }else{
-  const departing=phase==='exit';thrust=departing?.68:.42;
+  const departing=phase==='exit',vacuum=kind==='planet-vacuum';thrust=departing?.68:.42;
+  // Follow the film's drive: a glide behind the shock layer, or a long braking
+  // burn and a quiet pitch-over where there is no air to do that work.
+  if(planet)thrust=departing?.72-.50*ramp(.70,.84,t):vacuum?.10+.62*ramp(.04,.12,t)*(1-ramp(.42,.50,t))+.28*ramp(.74,.88,t):.14+.34*ramp(.56,.72,t);
   near=departing?1-ramp(.62,1,t):ramp(0,.24,t);
   out.pitch=departing?.92+.28*t:1.12-.32*t;
-  if(planet)air=departing?(1-ramp(.20,.85,t))*.55:Math.sin(Math.PI*ramp(0,.96,t))*.6;
+  if(planet&&!vacuum)air=departing?(1-ramp(.18,.68,t))*.55:Math.sin(Math.PI*ramp(0,.96,t))*.6;
  }
  out.engine=thrust*near*(pad?.65:.55);out.wash=thrust*near*.38;
  out.air=air;out.cutoff=280+thrust*1150;out.room=kind.startsWith('station')?.12:.025;

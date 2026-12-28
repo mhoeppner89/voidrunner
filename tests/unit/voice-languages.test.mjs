@@ -52,7 +52,7 @@ async function fixture(t){
     }
     for(const file of ['tools/voice/transcript.mjs','src/game/i18n.js'])await symlink(join(root,file),path(file));
     const author=path('authoring/voice'),output=path('output/voice');
-    const line={id:'rin.test',speaker:'rin',context:'station',register:'calm',text:{en:'Hello!',de:'Hallo!'}};
+    const line={id:'rin.test',speaker:'rin',context:'station',register:'calm',flags:[],text:{en:'Hello!',de:'Hallo!'}};
     line.spoken=line.text;
     line.hash={en:digest(line.text.en),de:digest(line.text.de)};
     const alias={...line,id:'rin.alias',recordingId:{en:line.id}};
@@ -80,6 +80,61 @@ async function fixture(t){
     const cli=(name,...args)=>run(process.execPath,[path('tools/voice',name+'.mjs'),...args],{cwd:dir});
     return {path,author,output,line,cli};
 }
+
+test('a directed retake uses unchanged QA and only appends once to the requested held language', async t=>{
+    const {path,cli,line,output}=await fixture(t);
+    for (const script of ['generate','production-order']) {
+        const file='tools/voice/'+script+'.mjs';
+        await copyFile(join(root,file),path(file));
+    }
+    // Keep this test offline. The real scorer should reject this take even
+    // though its voice matches the reference.
+    await atomic(path('tools/voice/client.mjs'),`
+        export const model='offline';
+        export const createClient=async()=>({speech:async input=>Buffer.from(input),close(){}});
+    `);
+    await atomic(path('tools/voice/qa.mjs'),`
+        export const qaWorker=()=>({close(){},check:async ({references:[ref]})=>({
+            transcript:'Falsch!',scores:{[ref]:0.97},speechSeconds:3,edits:[]
+        })});
+    `);
+    const dir=join(output,'lines','rin','de'),stem=join(dir,line.id);
+    const before=await readJson(stem+'.json');
+    const hash=digest(JSON.stringify([line.hash.de,line.spoken.de,before.reference,'Stimme','calm','offline',0.8]));
+    for (const attempt of before.attempts) {
+        const suffix='.take-'+attempt.n+'.mp3';
+        await copyFile(join(dir,before.hash+suffix),join(dir,hash+suffix));
+        attempt.passed=false;
+    }
+    await writeJson(stem+'.json',{...before,hash});
+    const other=join(output,'lines','rin','en',line.id+'.json');
+    const priorEnglish=await readFile(other,'utf8');
+    const args=['--language','de','--cue',line.id,'--retake-held'];
+    await assert.rejects(cli('generate','--retake-held'),/individual --cue/);
+    await assert.rejects(cli('generate',...args,'--threshold','0.2'),/standard threshold/);
+    await cli('generate',...args);
+    await cli('generate',...args);
+    const result=await readJson(stem+'.json');
+    assert.equal(result.audioHash,undefined);
+    assert.equal(result.attempts.length,3);
+    assert.equal(result.attempts[2].passed,false);
+    assert.equal(result.attempts[2].minimum,0.8);
+    assert.equal(result.attempts[2].transcript,'Falsch!');
+    await assert.rejects(cli('generate','--natural'),/only with --retake-held/);
+    await cli('generate',...args,'--natural');
+    await cli('generate',...args,'--natural');
+    const natural=await readJson(stem+'.json');
+    assert.deepEqual(natural.attempts.slice(0,3),result.attempts);
+    assert.equal(natural.attempts.length,4);
+    assert.equal(natural.attempts[3].origin,'Natural alternative');
+    assert.equal(natural.attempts[3].minimum,0.8);
+    assert.equal(natural.attempts[3].passed,false);
+    assert.equal(natural.audioHash,undefined);
+    assert.equal(await readFile(other,'utf8'),priorEnglish);
+    for (const a of before.attempts) {
+        assert.equal(digest(await readFile(join(dir,hash+'.take-'+a.n+'.mp3'))),a.takeHash);
+    }
+});
 
 test('nightly reference steps preserve both locked composites until the audition changes',async t=>{
     const {path,author,output,line}=await fixture(t);
@@ -157,6 +212,25 @@ test('recheck, approval, delivery, aliases and stale cleanup stay within the sel
     assert.equal(await readFile(path('src/game/voiceManifest.js'),'utf8'),german);
     assert.equal(await readFile(path('assets/audio/voice/de/rin/test.mp3'),'utf8'),'master de');
     await assert.rejects(cli('package','--language','fr'),/Select en or de/);
+});
+
+test('a scene delivery leaves other recordings of the same performer untouched',async t=>{
+    const {path,cli,line,output}=await fixture(t);
+    const file=path('src/game/voiceManifest-en.js');
+    const other={speaker:'rin',file:'assets/audio/voice/en/rin/other.mp3',text:'Goodbye.'};
+    await atomic(file,'export const voiceManifest = '+JSON.stringify({'rin.other':other})+';');
+    await atomic(path(other.file),'prior take');
+    const delivery=join(output,'delivery-en.json');
+    await writeJson(delivery,{...await readJson(delivery),'rin.other':other});
+    await cli('recheck','--language','en');
+    await assert.rejects(cli('package','--language','en','missing.id'),/Unknown/);
+    await cli('package','--language','en',line.id);
+    const {voiceManifest:manifest}=await import(pathToFileURL(file));
+    assert.deepEqual(manifest['rin.other'],other);
+    assert.equal(manifest[line.id].text,'Hello!');
+    assert.equal(manifest['rin.alias'],undefined);
+    assert.equal(await readFile(path(other.file),'utf8'),'prior take');
+    assert.deepEqual((await readJson(delivery))['rin.other'],other);
 });
 
 test('the channel loads only the active language, cancels speech on a switch and rejects stale text',async t=>{

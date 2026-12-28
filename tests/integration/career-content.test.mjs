@@ -74,8 +74,13 @@ test('each bar recording leads to a persistent two-leg job, with retry and a sin
         assert.ok(acceptMission(save, next.origin, next.id).ok);
         save = reload(save);
         const before = save.player.credits;
+        const signed = save.activeMissions.find(m => m.id === next.id);
+        // The authored finale pays over twice the first leg. Each actual quote
+        // also reflects its route and the finale's 75% minimum premium.
+        assert.ok(next.reward > first.reward * 2);
+        assert.ok(signed.storyPremium >= Math.ceil((signed.reward - signed.storyPremium) * .75));
         assert.equal(completeMissionsAtDock(save, next.destination).length, 1);
-        assert.ok(save.player.credits - before - next.deposit > initial.reward * 2);
+        assert.equal(save.player.credits - before, signed.reward + next.deposit);
         save = reload(save);
         assert.equal(save.world.localContractProgress[first.chainId], 2);
         assert.equal(completeMissionsAtDock(save, next.destination).length, 0);

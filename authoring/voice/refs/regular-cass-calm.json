@@ -1,0 +1,13 @@
+{
+  "speaker": "regular-cass",
+  "register": "calm",
+  "language": "de",
+  "take": "take-1.mp3",
+  "pickSha256": "e5b3c980b69553a07d366983d4b6e6ecbd2037f8383353f91f52e4f3d441b7a2",
+  "inputHash": "3ad366d4a2ecdf057d55e77bb58efc47781891878d02e8e7fa679fbab6aa6e51",
+  "similarityToPick": 1,
+  "chosenCandidate": "take-1.mp3",
+  "text": "Du kennst mich doch gar nicht. Nein, ich widerspreche nicht. Ich gehe, bevor du es dir überlegst. Du kriegst jeden Credit zurück!",
+  "sha256": "e5b3c980b69553a07d366983d4b6e6ecbd2037f8383353f91f52e4f3d441b7a2",
+  "duration": 8.202438
+}

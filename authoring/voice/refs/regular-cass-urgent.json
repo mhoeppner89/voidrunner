@@ -1,0 +1,13 @@
+{
+  "speaker": "regular-cass",
+  "register": "urgent",
+  "language": "de",
+  "take": "take-1.mp3",
+  "pickSha256": "e5b3c980b69553a07d366983d4b6e6ecbd2037f8383353f91f52e4f3d441b7a2",
+  "inputHash": "652e19fbf979ac709f8afb3e63ac5d36484fb28812c6e8759b5c2779dc859a8f",
+  "similarityToPick": 0.9418,
+  "chosenCandidate": "0-2.mp3",
+  "text": "Ich bin raus! Mir geht's gut! Hinterwerft bringen sie mich um!",
+  "sha256": "124e8cae01c930d5f69356bc5fb30a8fc913b8cdf9a4311d0fc9899211ec7706",
+  "duration": 4.075063
+}

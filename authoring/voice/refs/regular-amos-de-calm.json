@@ -1,0 +1,33 @@
+{
+  "speaker": "regular-amos",
+  "register": "calm",
+  "language": "de",
+  "inputHash": "555eade7bc398fd98f29f6e4b2361821beebe3d839c2e24fcf1c5057964fcd20",
+  "take": "take-2.mp3",
+  "pickSha256": "f20e3b3c5f420f15d19614f3c956af620e2eb6a9956955a5dbe74000baa266a4",
+  "similarity": 0.9798,
+  "similarityToPick": 0.9798,
+  "parts": [
+    {
+      "cue": "regular-amos.bartales.nodes.nervous",
+      "take": 1,
+      "similarity": 1,
+      "transcript": "Die Leute lehren ihre Taschen, während ich mir etwas zu trinken bestelle. Dieses Jahr hat man mir Dinge gezeigt, die ich im Dienst nie gefunden habe."
+    },
+    {
+      "cue": "regular-amos.bartales.nodes.seek-cass.here",
+      "take": 2,
+      "similarity": 0.8868,
+      "transcript": "Kass ist doch hier. Schau mal auf der anderen Seite."
+    },
+    {
+      "cue": "regular-amos.bartales.nodes.seek-gage.here",
+      "take": 1,
+      "similarity": 0.8742,
+      "transcript": "Gage ist doch hier. Schau mal auf der anderen Seite."
+    }
+  ],
+  "text": "Die Leute lehren ihre Taschen, während ich mir etwas zu trinken bestelle. Dieses Jahr hat man mir Dinge gezeigt, die ich im Dienst nie gefunden habe. Kass ist doch hier. Schau mal auf der anderen Seite. Gage ist doch hier. Schau mal auf der anderen Seite.",
+  "sha256": "7848de665627a336b30acb3472b0d73e7cb1fc1f84652dca6123bc6a5c276cfb",
+  "duration": 16.169796
+}

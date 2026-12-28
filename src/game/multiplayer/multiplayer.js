@@ -4,6 +4,11 @@ import { loadMatchPaint, saveMatchPaint, validPaint, matchPaint } from './matchP
 import { t } from '../i18n.js';
 import { arenaSite } from '../arenaSites.js';
 import { HostLink } from './hostLink.js';
+import { SQUAD_REJOIN_KEY } from '../storageKeys.js';
+import { SquadHost } from './squadHost.js';
+import { SquadReader, sendSquadFrame } from './squadWire.js';
+import { readSquadCheckpoint, readSquadCheckpoints, saveSquadCheckpoint, registerSquadLoadout } from './squadRun.js';
+import { arenaRecord, recordArenaRun } from '../arenaRun.js';
 import { matchFieldData } from './matchFieldData.js';
 import { starterMultiplayerFit } from './matchShop.js';
 import { createPilotFitting } from './pilotFitting.js';
@@ -70,8 +75,46 @@ export class Multiplayer {
         this.send(HOST,message);
     }
 
+    // Keep the seat through a reload, never in the shared run or a URL.
+    rememberFlight() {
+        if (this.native || this.host || !this.seat || !this.resume ||
+            this.state?.settings.mode!=='squad' || this.state.phase!=='playing') return;
+        try {
+            sessionStorage.setItem(SQUAD_REJOIN_KEY, JSON.stringify({
+                name:this.name, seat:this.seat, resume:this.resume, room:this.rejoinRoom,
+                until:this.rejoinUntil ?? Date.now()+60000,
+            }));
+        } catch { /* Private tabs may disable storage. */ }
+    }
+
+    takeFlight() {
+        try {
+            const ticket=JSON.parse(sessionStorage.getItem(SQUAD_REJOIN_KEY));
+            sessionStorage.removeItem(SQUAD_REJOIN_KEY);
+            if (ticket && Number.isFinite(ticket.until) && ticket.until>Date.now() &&
+                typeof ticket.name==='string' && /^[a-f0-9]{32}$/.test(ticket.seat) &&
+                /^[a-f0-9]{32}$/.test(ticket.resume) &&
+                (!ticket.room || typeof ticket.room==='string' && (roomCodeFrom(ticket.room) || roomTokenFromUrl(ticket.room))))
+                return ticket;
+        } catch { /* A missing ticket leaves the ordinary join screen available. */ }
+    }
+
     open(fromInvite) {
         if (this.link || this.authority) return;
+        const ticket=this.takeFlight();
+        if (ticket && !fromInvite && !this.native) {
+            this.name=ticket.name;
+            this.seat=ticket.seat;
+            this.resume=ticket.resume;
+            this.rejoinRoom=ticket.room;
+            this.rejoinUntil=ticket.until;
+            this.joinCode=ticket.room ?? '';
+            this.screen='reconnect';
+            this.status='';
+            this.render();
+            if (this.rejoinRoom) void this.act('join-code');
+            return;
+        }
         this.roomToken = !this.native && fromInvite ? roomTokenFromUrl() : undefined;
         this.joinCode = !this.native && fromInvite && internetOffer(location.href) ? location.href : '';
         this.prefilledInvite = !!this.joinCode;
@@ -139,6 +182,8 @@ export class Multiplayer {
     }
 
     back() {
+        if(this.view.closeSheet?.())return;
+        if(this.screen==='squad'){this.screen='welcome';this.status='';return this.render();}
         if (this.screen==='join' && this.waiting) {
             this.closeLink();
             if (roomTokenFromUrl()) history.replaceState(null,'',location.pathname+location.search);
@@ -224,6 +269,43 @@ export class Multiplayer {
             this.paintBay = undefined;
             if (this.state?.phase === 'lobby') this.command('paint', { paint: this.paint });
             return this.render();
+        }
+        if (action==='squad') {
+            const saved=readSquadCheckpoints().map(c=>({seed:c.seed,wave:c.wave,hard:c.hard,size:c.roster.length,
+                crew:c.roster.filter(p=>p.index!==c.mine).map(p=>p.name).join(' · ')}));
+            this.squadResume=saved[0];
+            this.earlierSquads=saved.slice(1);
+            this.squadHard=!!arenaRecord().unlockedHard;
+            this.screen='squad';
+            this.status='';
+            return this.render();
+        }
+        if(['squad-host','squad-resume','squad-hard'].includes(action)&&this.screen==='squad'){
+            const checkpoint=action==='squad-resume'?readSquadCheckpoint(undefined,args.matchId==null?undefined:Number(args.matchId)):undefined;
+            if(action==='squad-resume'&&!checkpoint||action==='squad-hard'&&!this.squadHard)return;
+            return this.hostRoom(false,false,{checkpoint,hard:action==='squad-hard'});
+        }
+        if(this.state?.settings.mode==='squad'){
+            if(action==='squad-run'){
+                const verb=args.runAction??args.action;
+                const value=args.runValue??args.value;
+                if(verb==='fitting'||verb==='mount'){
+                    if(verb==='fitting')this.ui.runFitOpen=!this.ui.runFitOpen;
+                    else this.ui.runMountId=value;
+                    this.ui.runFitNotice='';
+                    return this.render();
+                }
+                this.ui.runFitNotice='';
+                if(verb==='equip')this.ui.runFitOpen=true;
+                return this.command(action,{action:verb,value,key:args.runKey??args.key,index:args.runIndex??args.index});
+            }
+            if(['squad-ready','squad-start'].includes(action))return this.command(action);
+            if(action==='squad-stay'){this.confirmLeave=false;return this.render();}
+            if(action==='squad-forfeit'&&this.confirmLeave)return this.leave();
+            if(action==='leave'&&this.state.phase==='playing'&&this.screen==='score'){
+                this.confirmLeave=true;
+                return this.render();
+            }
         }
         if (action==='drift') {
             this.openHangar();
@@ -408,7 +490,10 @@ export class Multiplayer {
             onMessage: (id, message) => { if (this.link === link) this.receive(id, message); },
             onClose: (id, reason, invite) => { if (this.link === link) this.disconnected(id, reason, invite); },
             canResume: token => {
-                if (this.state?.phase!=='playing') return false;
+                // A returning pilot can miss a checkpoint while the room
+                // service is still establishing a fresh connection.
+                const lobby=this.state?.phase==='lobby' && this.state.settings.mode==='squad';
+                if (!lobby && this.state?.phase!=='playing') return false;
                 const seat=[...this.seats.values()].find(slot=>slot.resume===token);
                 // The returning phone may notice a broken link before the Mac.
                 if (seat?.peer) return undefined;
@@ -457,7 +542,7 @@ export class Multiplayer {
         return link;
     }
 
-    hostRoom(localOnly = false, drift = false) {
+    hostRoom(localOnly = false, drift = false, squad) {
         if (this.authority) return;
         this.closeLink();
         const link = localOnly ? undefined : this.makeLink('host');
@@ -465,12 +550,13 @@ export class Multiplayer {
         this.localOnly = localOnly;
         this.host = true;
         this.localId = HOST;
-        const authority = this.authority = new HostLink(
+        const Link=squad?SquadHost:HostLink;
+        const authority = this.authority = new Link(
             message => { if (this.authority === authority) this.hostMessage(message); },
             reason => { if (this.authority === authority) this.hostFailure(reason); },
             new URLSearchParams(location.search).get('multiplayer-test') === '1',
         );
-        authority.send({type:'open', name:this.name, paint:this.paint, seed:Math.floor(Math.random() * 0x100000000), solo:localOnly, drift});
+        authority.send({type:'open', name:this.name, paint:this.paint, seed:Math.floor(Math.random() * 0x100000000), solo:localOnly, drift,...squad});
     }
 
     openRoomLink(link) {
@@ -530,7 +616,11 @@ export class Multiplayer {
     }
 
     connected(id) {
-        if (!this.host) this.send(id, { type: 'hello', name: this.name, paint:this.paint, seat:this.seat, motionFormat:1 });
+        if (!this.host) {
+            const claims=readSquadCheckpoints().map(c=>({seed:c.seed,index:c.mine}));
+            this.send(id, { type:'hello', name:this.name, paint:this.paint, seat:this.seat, motionFormat:1,
+                squad:true,inFlight:!!this.flight?.session,claim:claims[0],claims:claims.length>1?claims:undefined });
+        }
     }
 
     // Transport IDs change on reconnect. Keep match IDs stable for already
@@ -571,8 +661,12 @@ export class Multiplayer {
         if (this.host) {
             if (id === HOST) return;
             if(message.type==='hello'){
+                if(this.state?.settings.mode==='squad'&&message.squad!==true){
+                    this.link.send(id,{v:PROTOCOL,type:'error',text:t('Reload both devices to the same build.')});
+                    return;
+                }
+                const slot=message.seat&&[...(this.seats??[])].find(([,s])=>s.token===message.seat&&!s.peer);
                 if(this.state?.phase==='playing'){
-                    const slot=[...(this.seats??[])].find(([,s])=>s.token===message.seat && !s.peer);
                     if(!slot || !this.state.players.some(p=>p.id===slot[0]&&p.connected)){
                         this.link.send(id,{v:PROTOCOL,type:'error',text:t('This round has already started.')});
                         return;
@@ -581,8 +675,13 @@ export class Multiplayer {
                     this.send(slot[0],{type:'assign',id:slot[0],seat:message.seat,resume:slot[1].resume,fastInput:true,canWake:true});
                     this.pilotWriters?.delete(slot[0]);
                     this.motionWriter=undefined;
-                    this.authority.send({type:'handoff',id:slot[0],round:this.state.round,away:false,wake:0});
-                }else this.authority.send({type:'join', id, name:this.link.approvedName?.(id) ?? message.name, paint:message.paint});
+                    // A reloaded tab has no scene yet. Leave its pilot under
+                    // AI control until the new renderer can accept a baseline.
+                    slot[1].rejoining=this.state.settings.mode==='squad' && !message.inFlight;
+                    if (slot[1].rejoining) this.authority.send({type:'rejoin',id:slot[0],round:this.state.round});
+                    else this.authority.send({type:'handoff',id:slot[0],round:this.state.round,away:false,wake:0});
+                }else this.authority.send({type:'join', id, name:this.link.approvedName?.(id) ?? message.name,
+                    paint:message.paint,claim:Array.isArray(message.claims)?message.claims.slice(0,3).find(c=>c?.seed===this.state?.seed):message.claim,returningId:slot?.[0]});
                 return;
             }
             if (this.seats && this.seats.get(this.pilotId(id))?.peer !== id) return;
@@ -597,18 +696,59 @@ export class Multiplayer {
             if(message.type==='gate')this.authority.send({type:'gate',id,round:message.round,gate:message.gate,burn:message.burn});
             if(message.type==='radio')this.authority.send({type:'radio',id,round:message.round,reply:message.reply});
             if (message.type === 'command') this.authority.send({type:'command', id, action:message.action, args:message.args});
-            if (message.type === 'ready') this.authority.send({type:'ready', id, round:message.round});
+            if (message.type === 'ready') {
+                const slot=this.seats?.get(id);
+                if (slot?.rejoining && message.round===this.state?.round) {
+                    slot.rejoining=false;
+                    this.authority.send({type:'handoff',id,round:message.round,away:false,wake:0});
+                } else this.authority.send({type:'ready', id, round:message.round});
+            }
             if(message.type==='leave'){
                 const peer=this.seats?.get(id)?.peer??id;
                 this.seats?.delete(id);
                 this.authority.send({type:'disconnect',id});
                 this.link.disconnect(peer);
             }
+            if(message.type==='squad-echo'&&this.state?.settings.mode==='squad'){
+                const peer=this.seats?.get(id);
+                if(peer&&peer.ping===message.time&&peer.ping!=null){
+                    peer.delay=Math.min(.15,.08+(performance.now()-peer.ping)/2000);
+                    peer.ping=undefined;
+                }
+            }
             if (message.type === 'input' && this.live && message.round === this.state.round)
-                this.authority.send({type:'input', id, round:message.round, input:message.input});
+                this.authority.send({type:'input', id, round:message.round, input:message.input,delay:this.seats?.get(id)?.delay??.1});
             return;
         }
 
+        if(this.state?.settings.mode==='squad'&&this.localId){
+            if(message.type==='squad-clock')return this.squadClock(message);
+            if(message.type==='squad-pick-error')return this.pickError(message);
+            if(message.type==='squad-checkpoint'&&message.round===this.state.round){
+                this.storeSquad(message.checkpoint);
+                return;
+            }
+            if(message.type==='squad-ping')return this.send(HOST,{type:'squad-echo',time:message.time});
+            if(message.round===this.state.round&&this.flight?.session){
+                if(message.type==='squad-sync'){
+                    if(this.suspended||this.waitingFrame!=null&&message.wake!==this.waitingFrame)return;
+                    if(message.reset){
+                        this.squadReader=new SquadReader();
+                        this.squadWake=message.wake;
+                    }
+                    if(message.d&&!this.squadReader?.receive(message.d))return;
+                    if(Array.isArray(message.e))this.flight.presentEvents(message.e);
+                    return;
+                }
+                if(message.type==='squad-frame'){
+                    if(this.suspended||this.waitingFrame!=null&&this.squadWake!==this.waitingFrame)return;
+                    const snapshot=this.squadReader?.decode(message.data);
+                    if(!snapshot)return;
+                    if(this.waitingFrame!=null){this.flight.resumeMotion();this.waitingFrame=undefined;}
+                    return this.applyWorld(snapshot);
+                }
+            }
+        }
         if (message.type === 'expired') this.live = false;
         if (message.type === 'error') {
             if (!this.localId || this.screen==='reconnect') {
@@ -668,6 +808,23 @@ export class Multiplayer {
         else this.send(HOST, { type: 'command', action, args });
     }
 
+    pickError(message){
+        const code=message.code;
+        this.ui.runFitNotice=code==='hull'?t('That hull cannot take your forward guns. Choose another.')
+            :code==='wingman'?t('That pilot is no longer on the roster.')
+            :t('That fitting exceeds the limits or leaves no forward gun.');
+        this.render();
+    }
+
+    squadClock({round,seconds}){
+        if(this.state?.round!==round||this.state.phase!=='lobby'||!Number.isInteger(seconds))return;
+        this.state.seconds=seconds;
+        this.view.setSquadClock(seconds);
+    }
+    storeSquad(checkpoint){
+        if(!saveSquadCheckpoint(checkpoint,this.localId,undefined,this.state?.seed))this.status=t('Squadron checkpoint could not be saved.');
+    }
+
     hostMessage(message) {
         const {type, id, round} = message;
         if(type==='assign'){
@@ -681,13 +838,29 @@ export class Multiplayer {
             this.status = text;
             return this.render();
         }
-        if (type === 'failure') return this.hostFailure();
+        if (type === 'failure') return this.hostFailure(message.detail);
+        if(type==='squad-pick-error')return id===HOST?this.pickError(message):this.send(id,message);
+        if(type==='squad-clock'){
+            this.squadClock(message);
+            return this.broadcast(message);
+        }
+        if(type==='squad-checkpoint'){
+            this.storeSquad(message.checkpoint);
+            this.broadcast(message);
+            return;
+        }
         if (type === 'timeout') {
             for (const peer of message.ids) this.link?.disconnect(peer, 'Arena loading timed out.');
             return;
         }
         if (type === 'state') {
             const {state, shops} = message;
+            if(state.settings.mode==='squad'&&state.phase==='lobby'){
+                for(const [pilot,slot] of this.seats??[]){
+                    slot.rejoining=false;
+                    if(!slot.peer&&!Object.hasOwn(shops,pilot))this.seats.delete(pilot);
+                }
+            }
             const accepting = (state.phase==='lobby' && state.players.length < pilotLimit(state.settings)) || state.players.some(p=>p.away);
             if (!accepting && this.invite) {
                 void this.link?.cancelInvite(this.invite);
@@ -698,7 +871,7 @@ export class Multiplayer {
                 this.link.setVisibility(accepting);
             }
             if (this.discovery && this.link) {
-                const seats=state.phase==='lobby' ? Math.max(0, pilotLimit(state.settings) - state.players.length) : 0;
+                const seats=state.phase==='lobby' ? Math.max(0, pilotLimit(state.settings) - state.players.filter(p=>state.settings.mode!=='squad'||!p.away).length) : 0;
                 this.link.setListing(seats,this.listed,state.players.some(p=>p.away));
                 if (!seats) this.requests=[];
             }
@@ -722,6 +895,27 @@ export class Multiplayer {
             return;
         }
         if (!this.flight || this.state?.round !== round) return;
+        if(type==='squad-world'){
+            const opening=!this.live;
+            for(const view of message.views){
+                const slot=this.seats?.get(view.id);
+                if(!slot?.peer)continue;
+                const reset=!!view.reliable&&slot.stream!==view.reliable.s;
+                if(view.reliable)slot.stream=view.reliable.s;
+                sendSquadFrame(this.link,slot.peer,PROTOCOL,round,view,message.events,reset);
+                if(!slot.nextPing||performance.now()>=slot.nextPing){
+                    slot.ping=performance.now();slot.nextPing=slot.ping+4000;
+                    this.send(view.id,{type:'squad-ping',time:slot.ping});
+                }
+            }
+            this.applyWorld(message.snapshot);
+            if(message.events.length)this.flight.presentEvents(message.events);
+            if(opening&&this.live){
+                clearTimeout(this.loadTimeout);
+                this.authority.send({type:'clock',round});
+            }
+            return;
+        }
         if (type === 'fit') {
             if (id === HOST) this.flight.setFitting(message.fit);
             else this.send(id, {type, round, fit:message.fit});
@@ -783,6 +977,16 @@ export class Multiplayer {
         if (state.phase !== 'lobby') this.paintBay = undefined;
         this.state = state;
         this.shop = shop;
+        if(state.settings.mode==='squad'){
+            registerSquadLoadout(shop);
+            if(previous?.phase!==state.phase||this.localPilot()?.starterReady){
+                this.ui.runFitOpen=false;this.ui.runFitNotice='';this.ui.runMountId=undefined;
+            }
+            if(state.phase==='ended'&&previous?.phase!=='ended'){
+                recordArenaRun({...shop,arena:{run:true}});
+                if(this.flight)this.clearFlight();
+            }
+        }
         if (state.settings.mode==='drift') {
             this.openHangar();
             const sortie=this.localPilot().sortie;
@@ -806,7 +1010,7 @@ export class Multiplayer {
         } else if (state.phase === 'playing') {
             if (!this.flight) void this.prepareRound(state);
             else if (this.localPilot().sortie?.outcome) this.screen='drift-result';
-            else if (!this.localPilot().alive && !isQuickMode(state.settings.mode)) {
+            else if (state.settings.mode!=='squad' && !this.localPilot().alive && !isQuickMode(state.settings.mode)) {
                 const remaining=(this.lossAt??-2000)+1050-performance.now();
                 if(remaining>0 && this.screen==='flight'){
                     clearTimeout(this.refitTimer);
@@ -826,12 +1030,15 @@ export class Multiplayer {
     }
 
     async loadFlightClass() {
-        this.Flight ??= (await import('./matchFlight.js')).MatchFlight;
+        const mode=this.state?.settings.mode==='squad'?'squad':'arena';
+        const Flight=mode==='squad'?(await import('./squadFlight.js')).SquadFlight:(await import('./matchFlight.js')).MatchFlight;
+        if(mode===(this.state?.settings.mode==='squad'?'squad':'arena')){this.Flight=Flight;this.flightMode=mode;}
     }
 
     async prepareRound(state) {
         if (this.pendingRound) return;
-        if (!this.Flight) {
+        const squad=state.settings.mode==='squad';
+        if (!this.Flight||(this.flightMode??'arena')!==(squad?'squad':'arena')) {
             // State snapshots may arrive repeatedly while loading. An ended
             // round, a rematch or leaving the room invalidates this start.
             this.pendingRound = state;
@@ -847,11 +1054,13 @@ export class Multiplayer {
             this.pendingRound = undefined;
         }
         const { starterShipId, starterGear, roleId } = this.localPilot();
-        const fit = createPilotFitting(starterShipId, roleId ? roleFit(roleId) : starterMultiplayerFit(starterShipId, starterGear));
+        const fit = squad?{player:structuredClone(this.shop.player)}:createPilotFitting(starterShipId, roleId ? roleFit(roleId) : starterMultiplayerFit(starterShipId, starterGear));
         fit.player.shipPaints = { [starterShipId]: matchPaint(this.localPilot().paint) };
         this.pilotWriters=undefined;
         this.motionReader=new MotionReader();
         this.motionWriter=undefined;
+        this.squadReader=undefined;
+        this.squadWake=undefined;
         const flight = new this.Flight(this);
         this.flight = flight;
         this.screen = 'preparing';
@@ -883,7 +1092,7 @@ export class Multiplayer {
         flight.attach(session);
         if (this.host) {
             this.loadTimeout = setTimeout(() => this.authority?.send({type:'timeout', round:state.round}), 90_000);
-            this.authority.send({type:'prepare', round:state.round, field:matchFieldData(session)});
+            this.authority.send({type:'prepare', round:state.round, field:squad?undefined:matchFieldData(session)});
         } else this.send(HOST, { type: 'ready', round: state.round });
     }
 
@@ -927,6 +1136,7 @@ export class Multiplayer {
     }
 
     radio(reply){
+        if(this.state?.settings.mode==='squad')return this.flight?.call();
         const message={type:'radio',round:this.state.round,reply};
         if(this.host)this.authority.send({...message,id:HOST});
         else this.send(HOST,message);
@@ -943,7 +1153,7 @@ export class Multiplayer {
             if (invite && this.invite === invite) this.invite = this.inviteUrl = this.reply = '';
             id=this.pilotId(id);
             const seat=this.seats?.get(id);
-            if(this.live && seat?.peer && this.state.phase==='playing'){
+            if(seat?.peer && this.state?.phase==='playing' && (this.live || this.state.settings.mode==='squad')){
                 seat.peer=null;
                 this.authority.send({type:'handoff',id,round:this.state.round,away:true});
                 return;
@@ -955,7 +1165,7 @@ export class Multiplayer {
                 this.render();
             }
         } else {
-            if(this.screen==='reconnect' && this.seat && this.state?.phase==='playing'){
+            if(this.screen==='reconnect' && this.seat && (!this.state || this.state.phase==='playing')){
                 this.closeLink();
                 this.guestReply='';
                 this.busy=undefined;
@@ -964,8 +1174,13 @@ export class Multiplayer {
                 this.render();
                 return;
             }
-            if(this.live && this.seat && this.state?.phase==='playing'){
+            if(this.seat && this.state?.phase==='playing' && (this.live || this.state.settings.mode==='squad')){
                 this.closeLink();
+                this.nearbyName=undefined;
+                if (!this.flight?.session) {
+                    this.pendingRound=undefined;
+                    if (this.flight) this.clearFlight();
+                }
                 this.live=false;
                 this.screen='reconnect';
                 this.rejoinUntil=Date.now()+60000;
@@ -993,6 +1208,8 @@ export class Multiplayer {
         this.lastPressure=0;
         clearTimeout(this.loadTimeout);
         clearTimeout(this.refitTimer);
+        this.flight?.dispose?.();
+        this.squadReader=undefined;
         this.flight?.signals?.dispose();
         this.flight = undefined;
         this.live = false;

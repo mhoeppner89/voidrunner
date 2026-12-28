@@ -121,14 +121,18 @@ export class MatchFlight {
         if (this.trackPool.length < 256) this.trackPool.push(track);
     }
 
+    advanceWorld(snapshot,previousTick) {
+        this.session.save.world.time = snapshot.tick * MATCH_STEP;
+        this.session.renderer.updateWorld(Math.max(0, snapshot.tick - Math.max(0, previousTick)) * MATCH_STEP);
+    }
+
     updateSnapshot(snapshot, time) {
         const { session, controller } = this;
         if (!session || snapshot.tick <= this.matchTick) return;
         const previousTick = this.matchTick;
         this.matchTick = snapshot.tick;
         const restart = this.clock.receive(snapshot.tick,time);
-        session.save.world.time = snapshot.tick * MATCH_STEP;
-        session.renderer.updateWorld(Math.max(0, snapshot.tick - Math.max(0, previousTick)) * MATCH_STEP);
+        this.advanceWorld(snapshot,previousTick);
         controller.remainingSeconds = snapshot.remainingSeconds;
         const actors = snapshot.actors;
         const localId = controller.localId;
@@ -350,11 +354,14 @@ export class MatchFlight {
         }
     }
 
+    // `nearest` asks for the closest opponent and never for a component of one.
+    targets(nearest) { return this.session.ships; }
+
     cycleTarget(nearest) {
         const { session } = this;
         const player = session.save.player;
         const distance = ship => Math.hypot(...ship.position.map((value, index) => value - player.position[index]));
-        const candidates = session.ships.filter(ship => ship.hull > 0 && distance(ship) <= session.playerStats().radarRange * 1.45);
+        const candidates = this.targets(nearest).filter(ship => ship.hull > 0 && distance(ship) <= session.playerStats().radarRange * 1.45);
         candidates.sort((a, b) => Number(b.hostile) - Number(a.hostile) || distance(a) - distance(b));
         if (!candidates.length) return;
         const index = candidates.findIndex(ship => ship.id === (this.pendingActions.targetId ?? player.currentTargetId));
@@ -504,7 +511,7 @@ export class MatchFlight {
             const ship = ships[i];
             if (!ship.hostile) continue;
             hostileCount++;
-            if (ship.targetId === localId && ship.lockProgress > hostileLock)
+            if ((ship.lockTargetId ?? ship.targetId) === localId && ship.lockProgress > hostileLock)
                 hostileLock = ship.lockProgress;
         }
         audioFlight.lockState = audioFlight.trackingMissile ? 'missile' : hostileLock === 1 ? 'locked' : hostileLock > 0 ? 'acquiring' : 'off';

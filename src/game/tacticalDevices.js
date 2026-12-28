@@ -13,12 +13,14 @@ import {WEAPONS,weaponRange} from './weapons.js';
 import {isWing} from './sensors.js';
 import {clearSignal,npcGain} from './sensorFlight.js';
 import {noteBarFact} from './barRegulars.js';
+import {squadSide} from './multiplayer/squadSide.js';
 import {hashString,mulberrySample} from './random.js';
 import {t} from './i18n.js';
 
 export const CHARGE_LIMIT = 3;
 export const CHARGE_ARM_SECONDS = 1;
 export const CHARGE_FUSE_SECONDS = .5;
+export const CHARGE_DRAG = 2.2;
 export const DECOY_LIFE = Object.freeze([6,7,8]);
 const DECOY_HULL = [150,190,230];
 // Chance that a pilot takes the false return, by skill and device tier.
@@ -49,12 +51,25 @@ const canister=()=>({live:false,serial:0,ownerId:'player',tier:1,roll:0,refused:
 const charge=()=>({live:false,serial:0,ownerId:'player',age:0,life:0,armed:false,armedAge:0,fuse:-1,nearest:Infinity,
     damage:0,blast:0,trigger:0,weapon:undefined,point:new Vector3(),previous:new Vector3(),motion:new Vector3(),seen:new Map()});
 
+// A Squadron Run guest flies on its own flight object with its own devices.
+// Its serials start in a range of their own, so a track or a round can only
+// ever follow the canister that took it.
+const ownerOf = session => session.guestShipId??'player';
 function devices(session) {
-    return session.tacticalDevices??={live:false,serial:0,launches:0,scanAt:0,decoySerial:0,struck:undefined,
+    return session.tacticalDevices??={live:false,serial:session.deviceSerial??0,launches:0,scanAt:0,decoySerial:0,struck:undefined,
         decoy:canister(),charges:Array.from({length:CHARGE_LIMIT},charge),shot:{target:undefined,targetId:'decoy',index:0}};
 }
 const refresh = state => { state.live=state.decoy.live||state.charges.some(c=>c.live); };
-const status = (session,message,summary) => session.setOwnMonitorStatus?.(message,2000,summary);
+// One line on the pilot's monitor. A Squadron Run host passes the catalogue
+// keys on instead, so that each pilot reads it in their own language.
+export function deviceNote(session,note) {
+    if(session.noteDevice)return session.noteDevice(note);
+    const {key,params,summary,sound,tone,ms=2000}=note;
+    if(sound)session.audio?.playCockpit?.(sound);
+    if(tone)session.setMonitorStatus?.(t(key,params),ms,tone);
+    else session.setOwnMonitorStatus?.(t(key,params),ms,summary && t(summary,params));
+}
+const status = (session,key,summary,params) => deviceNote(session,{key,params,summary,ms:2000});
 const unavailable = session => {
     const p=session.save.player;
     return p.dockedAt || p.hull<=0 || session.arena?.observer || session.autopilot || session.galaxyJump || session.playerDocking;
@@ -122,7 +137,7 @@ export const followsDecoy = (session,ship) => ship.decoyed!==undefined && ship.d
 export function deployDecoy(session,tier=1) {
     if(unavailable(session))return false;
     const state=devices(session),d=state.decoy,p=session.save.player;
-    if(d.live){status(session,t('Decoy already flying.'),t('DECOY ACTIVE'));return false;}
+    if(d.live){status(session,'Decoy already flying.','DECOY ACTIVE');return false;}
     q.fromArray(p.rotation);origin.fromArray(p.position);
     // Ahead and to one side, so that a break the other way opens the gap.
     const first=state.launches++%2 ? -1 : 1;
@@ -131,8 +146,8 @@ export function deployDecoy(session,tier=1) {
         aim.set(side*.62,.2,-.76).normalize().applyQuaternion(q);
         if(!session.lineBlocked(origin,point.copy(origin).addScaledVector(aim,90))){clear=true;break;}
     }
-    if(!clear){status(session,t('No room to launch the decoy.'),t('DECOY BLOCKED'));return false;}
-    d.live=true;d.announced=false;d.drawn=0;d.ownerId='player';
+    if(!clear){status(session,'No room to launch the decoy.','DECOY BLOCKED');return false;}
+    d.live=true;d.announced=false;d.drawn=0;d.ownerId=ownerOf(session);
     d.serial=state.decoySerial=++state.serial;
     d.roll=hashString(String(Math.round(session.save.world.time*60)),session.save.world.seed>>>0);
     d.refused=undefined;
@@ -148,15 +163,16 @@ export function deployDecoy(session,tier=1) {
     state.live=true;state.scanAt=0;
     exposeHiding(session);
     session.playWorldSound?.('flak-launch',.6,d.point.x,d.point.y,d.point.z);
-    status(session,t('Decoy away.'),t('DECOY AWAY'));
+    status(session,'Decoy away.','DECOY AWAY');
     return true;
 }
 
-const hunts = ship => ship.hostile && ship.targetId==='player' && !ship.capitalClass && !ship.fleeing
+const hunts = (ship,id) => ship.hostile && ship.targetId===id && !ship.capitalClass && !ship.fleeing
     && !ship.mug && !ship.inspection && combatTargetEligible(ship);
 
 function release(session,ship) {
     ship.decoyed=undefined;
+    if(session.guestShipId)return;
     // The set needs a moment to rebuild a solution on a dark ship. A lit
     // transponder still gives the pilot away at once.
     ship.playerAwareness=Math.min(ship.playerAwareness??0,.3);
@@ -172,14 +188,14 @@ function burstDecoy(session,state) {
     session.renderer.spawnImpact?.(d.point.toArray(),0x8fe4f0,true);
     session.playWorldSound?.('impact',.8,d.point.x,d.point.y,d.point.z);
     endDecoy(session,state);
-    status(session,t('Decoy destroyed.'),t('DECOY LOST'));
+    status(session,'Decoy destroyed.','DECOY LOST');
 }
 
 // At sensor cadence: who takes the bait, and who has seen through it.
 function scanDecoy(session,state,now) {
-    const d=state.decoy,p=session.save.player,noisy=session.lastWingFire>now-d.age;
+    const d=state.decoy,p=session.save.player,id=ownerOf(session),noisy=session.lastWingFire>now-d.age;
     for(const ship of session.ships){
-        if(!hunts(ship)){if(followsDecoy(session,ship))ship.decoyed=undefined;continue;}
+        if(!hunts(ship,id)){if(followsDecoy(session,ship))ship.decoyed=undefined;continue;}
         origin.fromArray(ship.position);
         const range=origin.distanceTo(d.point);
         if(followsDecoy(session,ship)){
@@ -194,7 +210,8 @@ function scanDecoy(session,state,now) {
             ship.decoyRoll=d.serial;
             if(d.refused?.includes(ship.id))continue;
             if(mulberrySample(hashString(ship.id,d.roll))>=decoyChance(ship.pilot?.tier,d.tier))continue;
-            ship.decoyed=d.serial;ship.decoyedAt=now;ship.resolvedPlayerLast=false;
+            ship.decoyed=d.serial;ship.decoyedAt=now;
+            if(id==='player')ship.resolvedPlayerLast=false;
             if(++d.drawn===1 && !session.arena)noteBarFact(session.save,'decoy');
         }
     }
@@ -202,6 +219,8 @@ function scanDecoy(session,state,now) {
 // The ordinary lost-contact search carries the pilot after the canister. The
 // anchor moves with the return, as a real track would.
 function leadHunters(session,state) {
+    // Hunters of a guest attack the canister itself (guestDecoy).
+    if(session.guestShipId)return;
     const d=state.decoy,now=session.save.world.time;
     for(const ship of session.ships){
         if(!followsDecoy(session,ship))continue;
@@ -237,10 +256,10 @@ function fireAtDecoy(session,ship,state) {
     }
 }
 function drawRounds(session,state) {
-    const d=state.decoy,store=session.projStore;
+    const d=state.decoy,store=session.projStore,id=ownerOf(session);
     origin.fromArray(session.save.player.position);
     for(const shot of session.projectiles){
-        if(shot.targetId!=='player'||shot.lostTrack||shot.life<=0||shot.launcherId==='flak'
+        if(shot.targetId!==id||shot.lostTrack||shot.life<=0||shot.launcherId==='flak'
             ||shot.kind!=='missile'&&shot.kind!=='torpedo')continue;
         store.getPos(shot.slot,point);store.getVel(shot.slot,aim);
         if(!seekerTakesDecoy(point,aim,d.point,origin,(shot.hitWeapon??shot).seekerCone)||session.lineBlocked(point,d.point))continue;
@@ -251,7 +270,9 @@ function drawRounds(session,state) {
 }
 // Called from the projectile step for a round that has taken the canister.
 export function guideToDecoy(session,shot,position,velocity,dt) {
-    const state=session.tacticalDevices,d=state?.decoy;
+    let d=session.tacticalDevices?.decoy;
+    if(session.squadFlights)for(const flight of session.squadFlights.values())
+        if(flight.tacticalDevices?.decoy.serial===shot.decoySerial)d=flight.tacticalDevices.decoy;
     if(!d?.live||d.serial!==shot.decoySerial){shot.lostTrack=true;return;}
     shot.lostTrack=!guideMissile(velocity,aim.copy(d.point).sub(position),shot,dt,d.motion);
     session.projStore.setVelV(shot.slot,velocity);
@@ -272,7 +293,7 @@ function tickDecoy(session,state,dt,now) {
     drawRounds(session,state);
     if(!d.announced && d.age>=.6){
         d.announced=true;
-        if(d.drawn)status(session,d.drawn===1?t('Decoy drew off one hunter.'):t('Decoy drew off {count} hunters.',{count:d.drawn}),t('{count} FOOLED',{count:d.drawn}));
+        if(d.drawn)status(session,d.drawn===1?'Decoy drew off one hunter.':'Decoy drew off {count} hunters.','{count} FOOLED',{count:d.drawn});
     }
 }
 
@@ -282,18 +303,18 @@ export function dropProximityCharge(session,launcher) {
     if(unavailable(session))return false;
     // A charge in the approach lane would sit on the pad's traffic.
     if(session.stationLandingClearanceId||session.departureClearance){
-        status(session,t('Charges are locked in the docking lane.'),t('DOCKING LANE'));return false;
+        status(session,'Charges are locked in the docking lane.','DOCKING LANE');return false;
     }
     const state=devices(session),p=session.save.player,c=state.charges.find(slot=>!slot.live);
-    if(!c){status(session,t('Three charges are already out.'),t('3 CHARGES OUT'));return false;}
+    if(!c){status(session,'Three charges are already out.','3 CHARGES OUT');return false;}
     q.fromArray(p.rotation);origin.fromArray(p.position);
     aim.set(0,0,1).applyQuaternion(q);
     const reach=session.playerHullExtents()[2]+3;
     point.copy(origin).addScaledVector(aim,reach);
     if(session.lineBlocked(origin,surface.copy(point).addScaledVector(aim,CHARGE_RADIUS))){
-        status(session,t('No room behind the ship.'),t('DROP BLOCKED'));return false;
+        status(session,'No room behind the ship.','DROP BLOCKED');return false;
     }
-    c.live=true;c.serial=++state.serial;c.ownerId='player';c.weapon=launcher;
+    c.live=true;c.serial=++state.serial;c.ownerId=ownerOf(session);c.weapon=launcher;
     c.damage=launcher.damageFlat;c.blast=launcher.splashRadius;c.trigger=chargeTriggerRadius(c.blast);
     c.age=0;c.life=launcher.life;c.armed=false;c.armedAge=0;c.fuse=-1;c.nearest=Infinity;c.seen.clear();
     c.point.copy(point);c.previous.copy(point);
@@ -311,7 +332,7 @@ function detonate(session,state,c) {
     c.live=false;c.fuse=-1;
     const p=session.save.player,at=origin.copy(c.point);
     exposeHiding(session);
-    session.renderer.spawnFlakBurst?.(at);
+    session.renderer.spawnFlakBurst?.(at,'ward-mine-burst');
     session.playWorldSound?.('ward-mine-burst',1,at.x,at.y,at.z);
     let hit=false;
     // A kill can add ships. Only those present at the blast take part.
@@ -331,7 +352,7 @@ function detonate(session,state,c) {
     }
     if(hit){
         if(!session.arena)noteBarFact(session.save,'charge');
-        session.setMonitorStatus?.(t('CHARGE HIT'),1800,'reward');
+        deviceNote(session,{key:'CHARGE HIT',ms:1800,tone:'reward'});
     }
 }
 function tickCharge(session,state,c,dt,scan,now) {
@@ -345,7 +366,7 @@ function tickCharge(session,state,c,dt,scan,now) {
     if(speed>.5){
         from.copy(c.point);c.point.addScaledVector(c.motion,dt);
         if(session.firstObstacleHitInfo(from,c.point,undefined,false,true)){c.point.copy(from);c.motion.set(0,0,0);}
-        else c.motion.multiplyScalar(Math.exp(-2.2*dt));
+        else c.motion.multiplyScalar(Math.exp(-CHARGE_DRAG*dt));
     }else c.motion.set(0,0,0);
     if(!c.armed){
         // Never armed on top of the ship that laid it.
@@ -389,6 +410,10 @@ function noticeCharge(session,c,ship,now) {
     if(aim.dot(nose)>.5*aim.length() && !session.lineBlocked(origin,c.point,ship.id))c.seen.set(ship.id,now);
 }
 export function chargeAvoidance(session,ship,desired) {
+    if(session.squadFlights)for(const flight of session.squadFlights.values())if(flight.tacticalDevices?.live)avoidCharges(flight,ship,desired);
+    if(session.tacticalDevices?.live)avoidCharges(session,ship,desired);
+}
+function avoidCharges(session,ship,desired) {
     const now=session.save.world.time,delay=REACTION[ship.pilot?.tier];
     for(const c of session.tacticalDevices.charges){
         if(!c.live||!(now-c.seen.get(ship.id)>=delay))continue;
@@ -398,6 +423,13 @@ export function chargeAvoidance(session,ship,desired) {
         const push=Math.max(0,margin-distance)*.03/distance;
         desired.x+=dx*push;desired.y+=dy*push;desired.z+=dz*push;
     }
+}
+
+// The canister that an opponent of a guest pilot has taken for the ship. Its
+// ordinary attack run then flies and fires at the false return.
+export function guestDecoy(session,ship) {
+    const flight=session.squadFlights?.get(ship.targetId);
+    if(flight && followsDecoy(flight,ship))return flight.tacticalDevices.decoy;
 }
 
 // Shared --------------------------------------------------------------------
@@ -414,11 +446,22 @@ export function updateTacticalDevices(session,dt) {
 // Nearest device on a shot's path. The caller compares the fraction with its
 // other candidates and passes state.struck to strikeDevice.
 export function deviceHit(session,start,end,ownerId) {
+    let best=ownDeviceHit(session,start,end,ownerId);
+    if(session.squadFlights){
+        session.struckDevices=session;
+        for(const flight of session.squadFlights.values()){
+            const hit=ownDeviceHit(flight,start,end,ownerId);
+            if(hit!==undefined && !(hit>=best)){best=hit;session.struckDevices=flight;}
+        }
+    }
+    return best;
+}
+function ownDeviceHit(session,start,end,ownerId) {
     const state=session.tacticalDevices;
     if(!state?.live)return;
     let best;
     const d=state.decoy;
-    if(d.live && d.ownerId!==ownerId){
+    if(d.live && d.ownerId!==ownerId && !squadSide(session,d.ownerId,ownerId)){
         const hit=segmentSphereHit(start,end,d.point,DECOY_RADIUS);
         if(hit!==undefined){best=hit;state.struck=d;}
     }
@@ -431,6 +474,7 @@ export function deviceHit(session,start,end,ownerId) {
     return best;
 }
 export function strikeDevice(session,damage,guided=false) {
+    if(session.squadFlights)session=session.struckDevices;
     const state=session.tacticalDevices,struck=state.struck;
     state.struck=undefined;
     if(!struck?.live)return;

@@ -68,7 +68,8 @@ for(const [name,engine,device]of [['desktop',chromium,{viewport:{width:1440,heig
    if(cancel)await page.evaluate(()=>__VOID_PRIVATEER__.getRuntime().ui.cancelVesperLaunchTransition());else await page.locator('.planet-transit-skip').click();
    await page.waitForFunction(()=>!__VOID_PRIVATEER__.getRuntime().ui.vesperLaunchTransition);
    assert.equal(await page.locator('.planet-transit').count(),0);assert.ok(await page.locator('.concourse-hover-ship').isEnabled());
-   await page.waitForFunction(()=>getComputedStyle(__VOID_PRIVATEER__.getRuntime().ui.concourseShip.canvas).visibility==='visible');
+   // A live room draws the dock itself. Painted docks still use the ship's canvas.
+   await page.waitForFunction(()=>{const room=document.querySelector('#dock-screen .helix-live .helix-stage'),canvas=__VOID_PRIVATEER__.getRuntime().ui.concourseShip.canvas;return room?!room.hidden&&getComputedStyle(room).visibility==='visible':getComputedStyle(canvas).visibility==='visible';});
   }
   await page.emulateMedia({reducedMotion:'reduce'});await page.evaluate(()=>{const r=__VOID_PRIVATEER__.getRuntime();r.ui.actions.launch=realHandoffLaunch;r.ui.showDock(r.save,'vesper',{arrival:true});});await ready();
   assert.equal(await page.locator('.planet-transit').count(),0);assert.equal(await page.locator('#dock-screen > .dock-backdrop').evaluate(e=>getComputedStyle(e).opacity),'1');

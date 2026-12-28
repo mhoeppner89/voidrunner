@@ -5,7 +5,8 @@ animation. It reuses the decoded thrust recording and shared filtered noise,
 with a small oscillator fallback when samples are unavailable. No audio assets
 are generated or decoded per frame.
 
-- Planet entry/exit blends atmospheric air with the engine pass. Station films
+- Planet entry/exit blends atmospheric air with the engine pass. Airless worlds
+  play as `planet-vacuum`: no wind, and the drive follows the braking burn. Station films
   retain the engine pass with a small room/reverb send instead of atmosphere.
 - Landing winds the drive down, plays gear hydraulics at 64% and soft contact
   at 82%, matching the hull's settling pose. Takeoff spools up, retracts the

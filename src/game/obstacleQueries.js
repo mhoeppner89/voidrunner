@@ -70,7 +70,9 @@ export function visitObstacleCells(index, x0, y0, z0, x1, y1, z1, stamp, callbac
             for (let z = lowerBound(cells, z0); z < cells.length && cells[z].coordinate <= z1; z++) {
                 if (stats) stats.buckets = (stats.buckets ?? 0) + 1;
                 if (position && outsideCell(position.z, reach+cells[z].reach, cells[z].coordinate, index.cellSize)) continue;
-                for (const obstacle of cells[z].bucket) {
+                const bucket=cells[z].bucket;
+                for(let i=0;i<bucket.length;i++){
+                    const obstacle=bucket[i];
                     if (obstacle._queryStamp === stamp) continue;
                     obstacle._queryStamp = stamp;
                     if (position) {

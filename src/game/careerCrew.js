@@ -96,6 +96,7 @@ export function serviceCrew(save,id) {
     Object.assign(berth.resources,{hull:stats.hull,shield:stats.shield,energy:stats.energyCapacity,
         ammo:hull.ammo,missiles:hull.missiles,launcherMagazines:hull.launcherMagazines});
     delete berth.wear;
+    delete berth.resources.hullImpacts;
     return true;
 }
 export const deductible = id => Math.round(SHIPS[shipModel(id)].price/4);

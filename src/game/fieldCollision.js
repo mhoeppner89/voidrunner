@@ -213,10 +213,21 @@ function segmentNearGate(fields,start,dx,dy,dz,size) {
 
 // These moving sections stay out of the segment grid. Filter them before
 // the ray walk so static terrain never pays for a debris test.
-function visitCover(session, callback, steering) {
-    if (!session.coverSections || session.ignoreCover) return;
-    for (const body of session.coverSections) {
+function visitCover(session, callback, steering, start, end, sweep) {
+    const sections=session.coverSections;
+    if (!sections || session.ignoreCover) return;
+    for(let i=0;i<sections.length;i++){
+        const body=sections[i];
         if (steering && body.smallDebris) continue;
+        // Exact rays alone can reject disjoint bounds here. Navigation
+        // visitors still need nearby pieces to plan a full-width corridor.
+        // For moving cover use the OLD centre at the start of the sweep.
+        if(sweep!==undefined){
+            const r=body.losRadius+.0001,from=sweep&&body.cover?body.prevPosition:body;
+            if(from&&((start.x>from.x+r&&end.x>body.x+r)||(start.x<from.x-r&&end.x<body.x-r)||
+                (start.z>from.z+r&&end.z>body.z+r)||(start.z<from.z-r&&end.z<body.z-r)||
+                (start.y>from.y+r&&end.y>body.y+r)||(start.y<from.y-r&&end.y<body.y-r)))continue;
+        }
         if (callback(body) === true) return true;
     }
 }
@@ -717,7 +728,7 @@ export class FieldCollision {
             }
         }
     }
-    forEachObstacleAlongSegment(start, end, callback, steering = false) {
+    forEachObstacleAlongSegment(start, end, callback, steering = false, sweepCover) {
         // Walk the grid along the segment instead of iterating its whole bounding
         // box. A hyperdrive vector can span a whole sector (~100k units), so the
         // box version touches tens of millions of cells and freezes the frame;
@@ -726,7 +737,7 @@ export class FieldCollision {
         // neighboring-cell fan-out is needed here.
         this.ensureObstacleGrid();
         // Test live wreck transforms even between grid refreshes.
-        if (visitCover(this, callback, steering)) return true;
+        if (visitCover(this, callback, steering, start, end, sweepCover)) return true;
         const globe = this.arenaLandscape?.globe;
         if (globe && callback(globe) === true) return true;
         if (this.obstacleSegmentGrid.size === 0)
@@ -772,7 +783,8 @@ export class FieldCollision {
         for (;;) {
             const bucket = this.obstacleSegmentGrid.get(this.cellKey(cx, cy, cz));
             if (bucket) {
-                for (const obstacle of bucket) {
+                for(let i=0;i<bucket.length;i++){
+                    const obstacle=bucket[i];
                     if (obstacle._queryStamp === stamp) continue;
                     obstacle._queryStamp = stamp;
                     if (callback(obstacle) === true) return true;
@@ -1051,9 +1063,9 @@ export class FieldCollision {
                     bestObstacle = dock;
                 }
             }
-            visitCover(this, test, steering);
+            visitCover(this, test, steering, start, end, sweepCover);
         }else
-            this.forEachObstacleAlongSegment(start, end, test, steering);
+            this.forEachObstacleAlongSegment(start, end, test, steering, sweepCover);
         // Surface depots sit beyond the active pad, out in open space.
         if (!this.arena && (dock || !this.activeInstanceId) && this.renderer?.depotColliders instanceof Map) {
             for (const [id, surface] of this.renderer.depotColliders) {

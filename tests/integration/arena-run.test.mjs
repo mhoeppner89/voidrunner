@@ -13,6 +13,7 @@ import {GameUI} from '../../src/game/ui.js';
 import {equipmentBaseId} from '../../src/game/equipmentCatalog.js';
 import {setLanguage,t} from '../../src/game/i18n.js';
 import {DE_CATALOG} from '../../src/game/i18n-de.js';
+import {renderShipAfter} from '../../src/game/equipmentStatPresentation.js';
 import {renderArenaRun,runShipTotals} from '../../src/game/arenaRunView.js';
 // A minimal root that behaves like the one ui.js sees: selectors resolve to
 // stand-in nodes, appended children land in the hud, and data-* attributes
@@ -273,6 +274,13 @@ test('reward cards and spares compare whole-ship totals before and after the fit
  const html=renderArenaRun({},save);
  assert.match(html,/run-ship-after/,'each equipment card shows the ship after the fit');
  assert.match(html,/data-total="speed"|No change to ship totals/,'a drive reward reports its speed change or no change');
+});
+test('a higher-tier reactor loss stays visible even when five other ship stats change',()=>{
+ const before={regen:20,draw:22,overTierLoad:0};
+ const after={regen:5,draw:35,overTierLoad:15,firepower:120,sustained:15,turret:25,missile:250,aim:125};
+ assert.match(renderShipAfter(before,after),/run-power-loss[^>]*>[^<]*75/);
+ assert.doesNotMatch(renderShipAfter(after,before),/run-power-loss/);
+ assert.doesNotMatch(renderShipAfter(before,after,{career:true}),/run-power-loss/);
 });
 test('wing orders are range-gated against the pilot: aggressive, defensive, break off',()=>{
  storage();const s=runSession(0),r=s.save.arenaRun;

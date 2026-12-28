@@ -1,3 +1,11 @@
+## 0.8.2vk — Squadron Run and planetary approaches
+
+- Fly all 25 Arena waves with two to four pilots in **Squadron Run**. Choose your own upgrades, call targets and rescue downed squadmates.
+- Fly over Azure’s greenhouse terraces, Vesper’s mines and the skyline of Meridian Prime on the way to and from port.
+- Passing engines leave a heat shimmer and cast light on nearby surfaces. Hull damage stays visible in the hangar until you repair it.
+- Ships fade smoothly during jumps. The flash softens near rock and station walls. Radio messages sit along the top edge of the cockpit, with longer calls split into pages.
+- Added 782 English and German voice recordings for bar regulars and flight crews.
+
 ## 0.8.2vj — Bar regulars and flight equipment
 
 - Meet six regulars in the bars of Helios Verge. Play cards at Helix, trade favours and find out who will fly with you when the Marigold needs an escort.

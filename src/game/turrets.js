@@ -94,7 +94,8 @@ function selectedHostile(session,actor,ownerId,player) {
         if (dockConceals(session,session.save.player.position,actor.position) || actor.capitalShieldCapacity && !tracksActivePlayer(session, actor)) return;
         return actor.hostile && session.save.player.hull > 0 ? session.save.player : undefined;
     }
-    for(const ship of session.ships){
+    for(let i=0;i<session.ships.length;i++){
+        const ship=session.ships[i];
         if(ship.id!==targetId || !combatTargetEligible(ship) || dockConceals(session,ship.position,actor.position))continue;
         if(player)return ship.hostile ? ship : undefined;
         const probe=actor.turretTargetProbe??={ownerId};
@@ -148,7 +149,8 @@ export function updateAutomaticTurrets(session,actor,ownerId,dt,pilotControl) {
         let target,point,intercept=false,tracking=false;
         if(!disabled && pdc && now>=defense.readyAt) {
             let nearest=interceptWeapon.range;
-            for(const p of session.projectiles) {
+            for(let j=0;j<session.projectiles.length;j++) {
+                const p=session.projectiles[j];
                 if((p.kind!=='missile'&&p.kind!=='torpedo')||p.life<=0||p.ownerId===ownerId||(actor.variant==='picket'?!ordnanceEnemy(session,actor,p):p.targetId!==ownerId)||(assignments?assignments.get(p.id)?.until:p.pdcAssignedUntil)>now)continue;
                 const pos=session.projStore.getPos(p.slot,state.goal),distance=pos.distanceTo(state.position);
                 if(distance<=nearest+rangeEpsilon && clearTurretArc(actor,mount,extents,pos,state) && !session.lineBlocked(state.position,pos,ownerId) && !shipBlocksRay(session,actor,ownerId,p,pos,state)){

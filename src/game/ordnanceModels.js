@@ -25,3 +25,11 @@ export function createOrdnanceModel(kind='seeker') {
     model.name=`ordnance-${id}`;model.userData.ordnanceId=id;model.userData.triangles=data.triangles;model.userData.length=data.length;
     return model;
 }
+
+// The template data survives an Arena change. Release the old WebGL bindings
+// and their disposal listeners without reloading the atlas for the next flight.
+export function releaseOrdnanceBindings() {
+    material?.dispose();
+    material?.map?.dispose();
+    for (const geometry of templates.values()) geometry.dispose();
+}

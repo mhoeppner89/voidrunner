@@ -165,7 +165,7 @@ export function burstMine(s,m,cause,owner='environment',intendedId){
     m.spent=true;f.stats[cause]++;updateLight(s,m);
     if(f.saved)f.saved.spent[m.index]=3600*(2+(m.index%7)*.4);
     s.obstacleGridBuiltAt=-Infinity;
-    s.renderer.spawnFlakBurst?.(f.point.set(m.x,m.y,m.z));
+    s.renderer.spawnFlakBurst?.(f.point.set(m.x,m.y,m.z),'ward-mine-burst',s.save.world.time);
     const center=LOCATIONS[FIELD].position;
     s.renderer.minefieldArt?.blast?.(m.x-center[0],m.y-center[1],m.z-center[2],s.save.world.time);
     s.playWorldSound('ward-mine-burst',1,m.x,m.y,m.z);
@@ -183,10 +183,20 @@ export function burstMine(s,m,cause,owner='environment',intendedId){
         }
     }
 }
-export function tickMinefield(s){
+export function poseMinefield(s){
     const f=s.minefield,now=s.save.world.time;
     s.renderer.minefieldArt?.advance?.(now);
     moveLooseMines(s,f,now);
+}
+export function syncMineLight(s,m,spent,deadline){
+    if(m.spent===spent && m.deadline===deadline)return;
+    if(m.spent!==spent)s.obstacleGridBuiltAt=-Infinity;
+    m.spent=spent;m.deadline=deadline;
+    updateLight(s,m);
+}
+export function tickMinefield(s){
+    const f=s.minefield,now=s.save.world.time;
+    poseMinefield(s);
     if(now>=f.scanAt){
         f.scanAt=now+.125;f.stamp++;
         f.nearest=s.arena?.observer?null:sense(s,f,s.save.player);

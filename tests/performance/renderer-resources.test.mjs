@@ -326,7 +326,15 @@ test('renderer shutdown releases postprocessing and cached resources', () => {
     r.bloomBlurMaterial = new THREE.ShaderMaterial();
     r.bloomCompositeMaterial = new THREE.ShaderMaterial();
     r.bloomQuad = new THREE.Mesh(new THREE.PlaneGeometry(), r.bloomCompositeMaterial);
-    r.renderer = { domElement: { removeEventListener() {}, remove() {} }, dispose() {} };
+    const gl = { polygonOffset() {} };
+    let lost = false;
+    r.baseDraw = () => {};
+    r.renderer = {
+        domElement: { removeEventListener() {}, remove() {} }, dispose() {},
+        info: { programs: [{}] }, capabilities: { reversedDepthBuffer: true },
+        getContext: () => gl, forceContextLoss() { lost = true; },
+        renderBufferDirect() {},
+    };
     const glow = r.radialTexture('#ffffff', '#123456');
     r.showCapitalCharge('siege-lance',new THREE.Vector3(),1);
     const charge=r.capitalCharges.get('siege-lance');
@@ -336,6 +344,11 @@ test('renderer shutdown releases postprocessing and cached resources', () => {
         r.glbShipModels.get('talon').children[0].geometry];
     const counts = resources.map(watch);
     r.dispose();
+    assert.equal(r.renderer.renderBufferDirect, r.baseDraw);
+    assert.equal(r.scene.children.length, 0);
+    assert.equal(r.renderer.info.programs.length, 0);
+    assert.equal(Object.hasOwn(gl, 'polygonOffset'), false);
+    assert.equal(lost, true);
     assert.deepEqual(counts.map(count => count()), resources.map(() => 1));
     assert.equal(r.radialTextureCache.size, 0);
     assert.equal(r.stationColliders.size, 0);

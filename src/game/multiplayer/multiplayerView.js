@@ -19,6 +19,7 @@ import { formatCredits } from '../random.js';
 import { BOT_CHARACTERS, BOT_SEATS, BOT_DIFFICULTIES, BOT_DIFFICULTY_LABELS } from './botProfiles.js';
 import { multiplayerKillPoints, starterMultiplayerFit, STARTER_GEAR } from './matchShop.js';
 import { MULTIPLAYER_STARTER_IDS } from './pilotFitting.js';
+import { patch, squadEntry, squadView } from './squadView.js';
 
 const html = value => String(value ?? '').replace(/[&<>"']/g, char => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
@@ -502,6 +503,7 @@ export class MultiplayerView {
         this.ui = ui;
         this.panel = ui.root.querySelector('#multiplayer-panel');
         this.panel.addEventListener('click', event => {
+            if (event.target.closest('[data-squad-close]')) return void this.closeSheet();
             const setting = event.target.closest('[data-match-setting], [data-setting-value]');
             if (setting && !setting.disabled) {
                 if (setting.dataset.matchSetting === 'siteId') return action('open-sites');
@@ -550,6 +552,8 @@ export class MultiplayerView {
             }
         } else if (screen==='drift-shop') view=driftShopView(model,{html,literal,hardware,back});
         else if (screen==='drift' || model.state?.settings.mode==='drift' && ['lobby','drift-result','score','ended'].includes(screen)) view=driftView(model);
+        else if (screen==='squad' || model.state?.settings.mode==='squad' && ['lobby','score','ended'].includes(screen))
+            view=squadView(model,{html,literal,button,back,hullArt,invitation,readyMeter});
         else if (screen === 'welcome') {
             view = {
                 title: t('Multiplayer'),
@@ -557,7 +561,7 @@ export class MultiplayerView {
                     ${model.discovery ? `<section class="match-directory" aria-live="polite">${browserRooms(model)}</section>` : ''}</div><div><p>${literal(model.discovery ? model.onlineRooms ? 'Nearby rooms share a public network address. Joining uses Google STUN.' : 'Choose a nearby room or host a game for up to eight pilots.' : model.native?'Play against bots or with up to seven friends on the same Wi-Fi.':'Fly against bots or invite up to seven friends over Wi-Fi or the internet.')}</p>
                     <label class="match-field">${literal('Pilot name')}<input data-match-field="name" maxlength="24" autocomplete="nickname" value="${html(model.name)}"></label>
                     ${model.discovery ? `<button class="match-visibility" data-match-action="visibility" aria-pressed="${model.listed}">${literal('List my room nearby')}</button>` : ''}
-                    <button class="drift-entry" data-match-action="drift"><strong>${literal('The Drift')}</strong><span>${literal('Salvage raid · 1–4 pilots')} ›</span></button>
+                    <div class="match-ventures">${squadEntry({literal})}<button class="drift-entry" data-match-action="drift"><strong>${literal('The Drift')}</strong><span>${literal('Salvage raid · 1–4 pilots')} ›</span></button></div>
                     ${model.native ? nearbyRooms(model) : ''}</div></div>`,
                 footer: `${back(t('Back'))}${model.native ? '' : button('show-join', t('Join'))}${button('host', t('Host room'))}${button('solo-bots', t('Play vs bots'), { primary: true })}`,
             };
@@ -576,7 +580,7 @@ export class MultiplayerView {
             title: t('Room disconnected'), body: '', footer: back(t('Back to title')),
         };
         else return this.hide();
-        if (screen==='lobby' && model.requests?.length && !model.paintBay)
+        if (screen==='lobby' && model.requests?.length && !model.paintBay && !view.live)
             view.body=`<aside class="match-requests" aria-live="polite">${admissions(model)}</aside>`+view.body;
         if (screen==='reconnect') {
             view.title=t('Rejoin flight');
@@ -586,7 +590,7 @@ export class MultiplayerView {
         const openDetails = [...this.panel.querySelectorAll('details[open]')].map(item => item.dataset.matchDetails);
         const closeDetails = [...this.panel.querySelectorAll('details:not([open])')].map(item => item.dataset.matchDetails);
         const previous = this.panel.dataset.screen;
-        const showPaint = !model.paintBay && !model.pickingSite && (
+        const showPaint = !model.paintBay && !model.pickingSite && !view.paintClosed && (
             screen === 'loadout' || screen === 'lobby' || screen === 'drift'
             || (screen === 'drift-shop' && (!model.state || model.state.phase === 'lobby')));
         const changingPaint = (this.panel.dataset.paint === 'true') !== Boolean(model.paintBay);
@@ -616,15 +620,22 @@ export class MultiplayerView {
             this.footer = undefined;
         }
         const [header, body, status, footer] = this.card.children;
-        const paintShip = screen === 'drift' || screen === 'drift-shop' || model.state?.settings.mode === 'drift'
+        // The squad room updates in place: pilots ready up while others choose.
+        const fill = view.live && this.live ? patch : (node, markup) => { node.innerHTML = markup; };
+        const lostFocus = view.live && this.panel.contains(focus);
+        this.live = Boolean(view.live);
+        if (view.id) this.card.id = view.id;
+        else this.card.removeAttribute('id');
+        const paintShip = view.paintShip ? view.paintShip : screen === 'drift' || screen === 'drift-shop' || model.state?.settings.mode === 'drift'
             ? model.hangar?.shipId : model.pilot?.starterShipId;
-        header.innerHTML = `<h2 id="multiplayer-heading" tabindex="-1">${html(view.title)}</h2>${showPaint ? paintEntry(model.pilot?.paint ?? model.paint,paintShip) : ''}${view.meter ?? ''}`;
-        body.innerHTML = view.body;
+        fill(header, `<h2 id="multiplayer-heading" tabindex="-1">${html(view.title)}</h2>${view.lead ?? ''}${showPaint ? paintEntry(model.pilot?.paint ?? model.paint,paintShip) : ''}${view.meter ?? ''}`);
+        fill(body, view.body);
         status.textContent = model.status || (model.storageWarning && model.hangar && t('Hangar storage unavailable. Changes last only this session.')) || view.hint || '';
         if (this.footer !== view.footer) {
-            footer.innerHTML = view.footer;
+            fill(footer, view.footer);
             this.footer = view.footer;
         }
+        this.setSquadClock(model.state?.seconds);
         clearInterval(this.rejoinTimer);
         const clock = this.panel.querySelector('[data-rejoin-clock]');
         if (clock) {
@@ -637,11 +648,12 @@ export class MultiplayerView {
             update();
         }
         const qr=this.panel.querySelector('.match-qr');
-        if(qr)import('../../../vendor/qrcode.js').then(({default:encode})=>{
+        if(qr && qr.dataset.room!==model.roomUrl)import('../../../vendor/qrcode.js').then(({default:encode})=>{
             if(!qr.isConnected)return;
             const symbol=encode(0,'M');
             symbol.addData(model.roomUrl);symbol.make();
             qr.innerHTML=symbol.createSvgTag(4,16);
+            qr.dataset.room=model.roomUrl;
             qr.scrollIntoView({block:'nearest'});
         }).catch(()=>{qr.textContent=t('Select and copy the code.');});
         this.panel.classList.remove('is-hidden');
@@ -672,6 +684,8 @@ export class MultiplayerView {
                     && dataset.matchId === keepControl.matchId && dataset.matchSlot === keepControl.matchSlot);
                 replacement?.focus({ preventScroll: true });
             }
+            // The chosen card is gone once a stage advances.
+            if (lostFocus && !this.panel.contains(document.activeElement)) this.panel.querySelector('h2').focus({ preventScroll: true });
         }
     }
 
@@ -682,6 +696,24 @@ export class MultiplayerView {
         this.panel.dataset.screen = '';
         this.panel.dataset.paint = 'false';
         this.ui.root.querySelector('#title-screen').inert = false;
+    }
+
+    // The squad's ready-up countdown. Without seconds the clock stays dark.
+    setSquadClock(seconds) {
+        const running = Number.isFinite(seconds);
+        for (const clock of this.panel.querySelectorAll('[data-squad-clock]')) {
+            clock.textContent = running ? matchClock(seconds) : '';
+            clock.classList.toggle('is-urgent', running && seconds <= 10);
+        }
+    }
+
+    // Back closes an open invitation before it leaves the room.
+    closeSheet() {
+        const sheet = this.panel.querySelector('.squad-invite[open]');
+        if (!sheet) return false;
+        sheet.open = false;
+        sheet.querySelector('summary').focus({ preventScroll: true });
+        return true;
     }
 
     setClock(time) {

@@ -31,7 +31,7 @@ test('idle drone bays skip step geometry but still settle changes and shared tur
 test('a pooled mission marker only changes visibility when entering or leaving the HUD', () => {
     let hidden = false, writes = 0;
     const element = {
-        style:{setProperty() {}}, classList:{toggle() {}},
+        dataset:{}, style:{setProperty() {}}, classList:{toggle() {}},
         get hidden() {return hidden;}, set hidden(value) {hidden=value; writes++;}
     };
     const ui = {el:() => ({children:[element]})};

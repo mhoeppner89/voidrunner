@@ -115,25 +115,35 @@ function crossingDamage(mine,beam,actor,side,dt){
     if(damage>0)beam.exposure.set(actor,used+damage);
     return damage;
 }
-export function tickMine(session,dt,npcVariant,npcScale){
-    const mine=session.crucible;
-    mine.time+=dt;
+// Cockpits in Squadron pose the same machinery and beam volumes without
+// testing hits. Only the authoritative simulation records crossings.
+export function poseMine(mine,time){
+    mine.time=time;
     for(let i=0;i<machinery.length;i++){
         const yaw=(machinery[i].rate??0)*mine.time,box=mine.moving[i].box;
         box.qy=Math.sin(yaw/2);box.qw=Math.cos(yaw/2);
     }
     for(let i=0;i<heads.length;i++){
-        const beam=mine.beams[i],previousPhase=beam.phase,head=mine.moving[i+3];
+        const beam=mine.beams[i],head=mine.moving[i+3];
+        beam.previousPhase=beam.phase;
         drillPose(mine.time,i,beam);
-        const previous=beam.previous;beam.previous=beam.touching;beam.touching=previous;beam.touching.clear();
-        if(beam.phase<previousPhase && beam.phase<DRILL.warning){
-            beam.exposure.clear();
-            session.playWorldSound('mineKlaxon',1,head.x,head.y,head.z);
-        }
         if(beam.phase<DRILL.warning || beam.phase>=DRILL.warning+DRILL.sweep)continue;
         const half=beam.length*.5,angle=-Math.atan2(beam.dz,beam.dx);
         beam.x=head.x+half*beam.dx;beam.y=head.y;beam.z=head.z+half*beam.dz;
         beam.box.hx=half;beam.box.qy=Math.sin(angle/2);beam.box.qw=Math.cos(angle/2);
+    }
+}
+export function tickMine(session,dt,npcVariant,npcScale){
+    const mine=session.crucible;
+    poseMine(mine,mine.time+dt);
+    for(let i=0;i<heads.length;i++){
+        const beam=mine.beams[i],head=mine.moving[i+3];
+        const previous=beam.previous;beam.previous=beam.touching;beam.touching=previous;beam.touching.clear();
+        if(beam.phase<beam.previousPhase && beam.phase<DRILL.warning){
+            beam.exposure.clear();
+            session.playWorldSound('mineKlaxon',1,head.x,head.y,head.z);
+        }
+        if(beam.phase<DRILL.warning || beam.phase>=DRILL.warning+DRILL.sweep)continue;
         const pilot=session.save.player;
         if(!session.arena?.observer && touches(mine,beam,pilot,playerShipVariant(pilot.shipId),session.playerHullScale())){
             const damage=crossingDamage(mine,beam,pilot,'pilot',dt);

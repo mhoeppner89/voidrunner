@@ -345,7 +345,9 @@ export function fieldCombatSteering(session,ship,goal,desired,dt,out,combat=true
      // A clear tangent can still leave the hull drifting into the wall.
      // When already braking, favour a reachable exit across that drift:
      // forward thrust then arrests it as the nose comes around.
-     const inwardDrift=combat&&speed>2&&s.speedLimit<stats.maxSpeed;
+     // A direct search approach can slide into rock just like a pursuit.
+     // Keep the planned heading on checked route legs.
+     const inwardDrift=(combat||sliding)&&speed>2&&s.speedLimit<stats.maxSpeed;
      let exitScore=-Infinity;
      for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++)for(let z=-1;z<=1;z++){
       if(x===0&&y===0&&z===0)continue;

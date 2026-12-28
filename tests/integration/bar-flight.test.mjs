@@ -30,7 +30,7 @@ function session(save){
     s.activeMissions=[];
     s.spawnInitialTraffic=s.updateDynamicEncounters=s.updateDistress=()=>{};
     s.lines=[];
-    s.ui.showPilotLine=(name,line)=>s.lines.push([name,line]);
+    s.ui.showPilotLine=(...args)=>s.lines.push(args);
     s.updateActiveInstance(true);
     if(run)save.world.regulars.run=run;
     s.restoreRegulars();
@@ -74,6 +74,8 @@ test('Suki waits in the open before the pilot drops and the watch starts alongsi
     fly(s,1);
     assert.equal(s.regularFight(),true);
     assert.match(text(s),/starting the drive/);
+    assert.equal(s.lines.at(-1)[10],'regular-suki');
+    assert.equal(s.lines.at(-1)[8],ship.id);
 });
 
 test('without help from the pilot the Marigold is lost, and nobody dies aboard',()=>{
@@ -120,6 +122,8 @@ test('favours from the bar change the watch',()=>{
     fly(aboard,100,{shoot:20,until:()=>has(aboard.save,'run-stalled')});
     assert.ok(aboard.regularRun.run.stall<=30);
     assert.equal(aboard.lines.at(-1)[0],'Cass Ward');
+    assert.equal(aboard.lines.at(-1)[10],'regular-cass');
+    assert.equal(aboard.lines.at(-1)[8],aboard.regularRun.ship.id);
 
     const pump=flight(['sheet-bought','pump-delivered','amos-patrol','cass-wing']);
     fly(pump,1);

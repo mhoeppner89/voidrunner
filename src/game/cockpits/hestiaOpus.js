@@ -599,6 +599,10 @@ export function createShell(style) {
     const group = new THREE.Group();
     group.name = (style?.id ?? 'hestia') + '-cockpit-opus';
     group.userData.stickPivot = k.stickPivot;
+    // The openings between the members of this frame, for the canopy glass.
+    group.userData.canopy = style ? {...style,shoe:k.shoe,ribs:k.ribs} :
+        {profile:[[497,531,1036],[22,172,652],[332,78,636],[CX,78,636]],shoe:[441,588,878],
+            ribs:[[at(22,172,652),at(-90,236,520)],[at(332,78,636),at(236,-70,520)]]};
     const planes=k.screens,legends=k.legends;
     group.userData.layoutHardware = (width, height) => {
         const sx=width/WIDTH, sy=height/HEIGHT;

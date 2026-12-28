@@ -111,6 +111,7 @@ function latch(k,p,s,side){
 // to the cockpit side walls. Both carry a master caution wired to damage.
 function shoe(k,s,side,foot,x=407,endY=587){
     const base=point([x,endY,895],side);
+    if(side<0)k.shoe=[x,endY,895];
     if(foot.distanceTo(base)>30){
         k.beam(foot,base,s.width[0]*.89,21,{wb:31,seal:false});
         if(foot.distanceTo(base)>140)k.sleeve(foot,base,.65,.76,s.width[0]+4,{bolts:2});

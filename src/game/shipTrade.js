@@ -24,7 +24,7 @@ const actualCargoMass = (player = {}) => {
     return Math.max(mass,inventoryCargoMass(player), Math.max(0, finite(player.cargoMass)));
 };
 const resolvedCargoMass = (player, requested) => Math.max(actualCargoMass(player), Math.max(0, finite(requested)));
-export const shipResources = player => Object.fromEntries(['shield','hull','energy','ammo','missiles','launcherMagazines','activeLauncherMountId','launcherFireMode'].filter(k=>player[k]!==undefined).map(k=>[k,clone(player[k])]));
+export const shipResources = player => Object.fromEntries(['shield','hull','hullImpacts','energy','ammo','missiles','launcherMagazines','activeLauncherMountId','launcherFireMode'].filter(k=>player[k]!==undefined).map(k=>[k,clone(player[k])]));
 const context = (player, cargoMass) => ({
     credits: finite(player?.credits),
     shipId: player?.shipId ?? null,
@@ -163,6 +163,7 @@ export const commitShipTrade = (player, quote, options = {}) => {
     player.equipment = [...fresh.equipment];
     player.weaponId = fresh.weaponId;
     delete player.shipStates;
+    delete player.hullImpacts;
     if (targetState) Object.assign(player,targetState);
     if(player.inventory)normalizeEquipmentInventory(player);
     return { ok: true, code: 'traded', quote: fresh };

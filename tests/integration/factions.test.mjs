@@ -22,6 +22,7 @@ test('stock fits keep their guns, magazines and flight stats across pilot tiers'
    const utility=[...baseline.utility],stats={...baseline.stats};
    if(computer){
     utility[utility.indexOf(null)]='fire-control';
+    stats.fireControlTier=1;
     stats.equipmentMass+=OUTFIT_ITEMS['fire-control'].mass;
     stats.assistMultiplier=OUTFIT_ITEMS['fire-control'].effects.assistMultiplier;
    }

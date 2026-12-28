@@ -132,7 +132,7 @@
       ]
     ],
     "source": "assets/models/capital/concord-carrier.glb",
-    "sha256": "d215c83fa4cb5fac9fdcb525b0ff27e947d692a0cf1c6917751cf98e612a479f",
+    "sha256": "3406c51cd9dcaecc2ceddf7dee5d0b9bbc5dbe51dd5a21c2a27f61d2550e70b0",
     "passages": [
       {
         "id": "bow-break",
@@ -209,7 +209,7 @@
         "edgeTriangles": 2152
       }
     ],
-    "bytes": 9866028,
+    "bytes": 8919052,
     "triangles": 116370
   },
   {

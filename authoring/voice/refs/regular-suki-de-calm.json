@@ -1,0 +1,33 @@
+{
+  "speaker": "regular-suki",
+  "register": "calm",
+  "language": "de",
+  "inputHash": "4292fa348a73c1ff5ac518b2b86203ab254175069aad1e674746447aeb00201e",
+  "take": "take-1.mp3",
+  "pickSha256": "88729cf1327bc7b61f5cc82d4a55e17615e22927ae559ce8cc0d3b0278abcf36",
+  "similarity": 0.9718,
+  "similarityToPick": 0.9718,
+  "parts": [
+    {
+      "cue": "regular-suki.bartales.nodes.accepted",
+      "take": 1,
+      "similarity": 1,
+      "transcript": "Gut, wir warten am Crosswind-Sprungpunkt. Ich fahre den Antrieb erst hoch, wenn ich dich sehe. Und falls du noch jemanden kennst, der schießen kann, ich beschwer mich nicht."
+    },
+    {
+      "cue": "regular-suki.bartales.nodes.seek-cass.here",
+      "take": 1,
+      "similarity": 0.8117,
+      "transcript": "Cass ist doch hier. Schau mal auf der anderen Seite."
+    },
+    {
+      "cue": "regular-suki.bartales.nodes.seek-gage.here",
+      "take": 2,
+      "similarity": 0.8562,
+      "transcript": "Gage ist doch hier. Schau mal auf der anderen Seite."
+    }
+  ],
+  "text": "Gut, wir warten am Crosswind-Sprungpunkt. Ich fahre den Antrieb erst hoch, wenn ich dich sehe. Und falls du noch jemanden kennst, der schießen kann, ich beschwer mich nicht. Cass ist doch hier. Schau mal auf der anderen Seite. Gage ist doch hier. Schau mal auf der anderen Seite.",
+  "sha256": "54e57e76f5d91a1c5f6de8937b1ed5ca088034c5b49d70b78fda9bc8d7dd1e0d",
+  "duration": 15.621224
+}

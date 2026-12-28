@@ -327,6 +327,35 @@ test('simultaneous painted stick and throttle drags measure once, then follow a 
     input.dispose();
 });
 
+test('a same-frame WebKit cancel followed by up commits a quick tap once, never a cancelled hold',()=>{
+    gamepads=[];
+    const {fire,root}=makeTouchRoot();
+    const target=new FakeElement({dataset:{touchAction:'targetNext'}});
+    root.touchButtons.push(target);
+    const input=createInput(root);
+    input.squadCalls=true;
+    const dispatch=(button,type,pointerId=0)=>button.emit(type,event({pointerId,type,pointerType:'touch'}));
+    for(const [button,key] of [[fire,'fire'],[target,'targetNext']]){
+        for(const type of ['pointerdown','pointercancel','pointerup','lostpointercapture','pointerleave'])dispatch(button,type);
+        assert.equal(input.getActions(false,true)[key],true);
+        assert.equal(input.getActions(false,true)[key],false);
+        for(const type of ['pointerdown','pointercancel'])dispatch(button,type);
+        dispatch(button,'pointerup',15);
+        assert.equal(input.getActions(false,true)[key],false);
+        dispatch(button,'pointerup');
+        assert.equal(input.getActions(false,true)[key],false);
+        for(const type of ['pointerdown','pointercancel'])dispatch(button,type);
+        input.onBlur();
+        dispatch(button,'pointerup');
+        assert.equal(input.getActions(false,true)[key],false);
+    }
+    dispatch(fire,'pointerdown');
+    assert.equal(input.getActions(false,true).fire,true);
+    dispatch(fire,'pointercancel');dispatch(fire,'pointerup');
+    assert.equal(input.getActions(false,true).fire,false);
+    input.dispose();
+});
+
 test('sliding fire onto boost holds both, never the active device, and clears on interruption', () => {
     gamepads = [];
     const {fire,root} = makeTouchRoot();
@@ -532,6 +561,22 @@ test('default flight controls map both stick clicks without triggering other act
     gamepads=[makePad({axes:[0,0,.13,1]})];
     const actions=input.getActions();assert.equal(actions.roll,0);assert.equal(actions.throttleDelta,-.42);
     gamepads=[makePad({axes:[0,0,0,-1]})];assert.equal(input.getActions().throttleDelta,.42);
+    input.dispose();gamepads=[];
+});
+
+test('squad wing calls use the two free navigation directions and fire on edges only',()=>{
+    const input=createInput(new FakeRoot());
+    gamepads=[makePad()];input.getActions();
+    input.squadCalls=true;
+    for(const [button,action] of [[15,'autopilot'],[14,'squadForm']]){
+        gamepads=[makePad()];input.getActions();
+        gamepads=[makePad({pressed:[button]})];
+        assert.equal(input.getActions()[action],true);
+        assert.equal(input.getActions()[action],false);
+    }
+    input.onKeyDown({code:'KeyO'});
+    assert.equal(input.getActions().squadForm,true);
+    assert.equal(input.getActions().squadForm,false);
     input.dispose();gamepads=[];
 });
 

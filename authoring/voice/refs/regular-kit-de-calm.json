@@ -1,0 +1,33 @@
+{
+  "speaker": "regular-kit",
+  "register": "calm",
+  "language": "de",
+  "inputHash": "803d11be1a439a943c8053ae8ecfa092ec893c942f978cbfbe0b7e2d585971fc",
+  "take": "take-1.mp3",
+  "pickSha256": "64398c5f5b7b2902a97a250bbd0de2d7de5ee7817a6fddef1412caccd979b649",
+  "similarity": 0.9887,
+  "similarityToPick": 0.9887,
+  "parts": [
+    {
+      "cue": "regular-kit.bartales.nodes.full",
+      "take": 1,
+      "similarity": 1,
+      "transcript": "Laden? Wohin denn? Ich habe deinen Laderaum gesehen. Schaff Platz für sechs Kisten und einen weiteren Auftrag. Dann komm wieder."
+    },
+    {
+      "cue": "regular-kit.bartales.nodes.seek-cass.here",
+      "take": 1,
+      "similarity": 0.9219,
+      "transcript": "Cas ist doch hier. Schau mal auf der anderen Seite."
+    },
+    {
+      "cue": "regular-kit.bartales.nodes.seek-gage.here",
+      "take": 1,
+      "similarity": 0.9102,
+      "transcript": "Gage ist doch hier. Schau mal auf der anderen Seite."
+    }
+  ],
+  "text": "Laden? Wohin denn? Ich habe deinen Laderaum gesehen. Schaff Platz für sechs Kisten und einen weiteren Auftrag. Dann komm wieder. Cas ist doch hier. Schau mal auf der anderen Seite. Gage ist doch hier. Schau mal auf der anderen Seite.",
+  "sha256": "b51ad9a7e869570db40f979ac7a6e91322324634c8d18e11f14f9e4c520a58ec",
+  "duration": 13.635918
+}

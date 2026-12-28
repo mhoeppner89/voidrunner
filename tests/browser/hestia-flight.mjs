@@ -102,14 +102,19 @@ try{
         return moved?'stable':'no steering';
     });
     assert.equal(stability,'stable');
-    // Keep the receiver live and the warning bank visible while a message
-    // expands. The review runs in an isolated Arena session.
+    // A transmission occupies the roof strip, leaving the forward view open.
     await frame.evaluate(()=>window.__VOID_PRIVATEER__.getRuntime().ui.showPilotLine('Tower','Cleared for approach.','friendly',4000));
     await frame.waitForFunction(()=>window.__VOID_PRIVATEER__.getRuntime().renderer.interior.systems.radio);
     assert.ok(await frame.evaluate(()=>{
         const msg=document.querySelector('#comms-bar').getBoundingClientRect();
-        return msg.top>=innerHeight*.10&&msg.bottom<innerHeight*.5&&msg.left>=0&&msg.right<=innerWidth;
+        return msg.top>=0&&msg.top<=3&&msg.bottom<=Math.max(62,innerHeight*.12)&&msg.left>=0&&msg.right<=innerWidth;
     }));
+    await frame.evaluate(()=>window.__VOID_PRIVATEER__.getRuntime().ui.showPilotLine('Tower','Hold your position. '.repeat(40),'friendly',60000));
+    await frame.waitForFunction(()=>Number(document.querySelector('#comms-bar').dataset.page?.split('/')[1])>1);
+    assert.ok(await frame.evaluate(()=>{
+        const msg=document.querySelector('#comms-bar'),box=msg.getBoundingClientRect(),text=msg.querySelector('.talker-text');
+        return box.top<=3&&box.bottom<=Math.max(62,innerHeight*.12)&&text.scrollHeight<=text.clientHeight+1;
+    }),'a long message pages inside the same overhead strip');
     await frame.evaluate(()=>window.__VOID_PRIVATEER__.getRuntime().ui.clearPilotLine());
     await frame.waitForFunction(()=>!window.__VOID_PRIVATEER__.getRuntime().renderer.interior.systems.radio);
     await page.locator('#freeze').click();

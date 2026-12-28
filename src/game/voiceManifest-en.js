@@ -168,12 +168,28 @@ export const voiceManifest = {
     "speaker": "ash-moth",
     "context": "radio"
   },
+  "concord-a.barflight.lines.patrol": {
+    "file": "assets/audio/voice/en/concord-a/barflight.lines.patrol.mp3",
+    "hash": "d6d45b42d07285659e0ba467785c718073d9eacddaf51b5efb57f339ed399a18",
+    "text": "Marigold, this is a Concord patrol. Mr Pike asked us to look in on you.",
+    "duration": 4.729958,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
   "concord-a.routeradio.skirmish.thanks.concord": {
     "file": "assets/audio/voice/en/concord-a/routeradio.skirmish.thanks.concord.mp3",
     "hash": "c9bd4bdf8d7dc736e4e0fabbfa183470ecfadcbe195d39ef10e147b1c61914aa",
     "text": "You got him off my tail. I owe you one.",
     "duration": 2.324917,
     "speaker": "concord-a",
+    "context": "radio"
+  },
+  "concord-b.barflight.lines.patrol": {
+    "file": "assets/audio/voice/en/concord-b/barflight.lines.patrol.mp3",
+    "hash": "d6d45b42d07285659e0ba467785c718073d9eacddaf51b5efb57f339ed399a18",
+    "text": "Marigold, this is a Concord patrol. Mr Pike asked us to look in on you.",
+    "duration": 4.597542,
+    "speaker": "concord-b",
     "context": "radio"
   },
   "concord-b.routeradio.skirmish.thanks.concord": {
@@ -5336,6 +5352,22 @@ export const voiceManifest = {
     "speaker": "pirate-ace-b",
     "context": "radio"
   },
+  "pirate-aggressive-c.barflight.lines.alone": {
+    "file": "assets/audio/voice/en/pirate-aggressive-c/pilot-barflight.lines.alone.mp3",
+    "hash": "38179c35be789959f80718b575f4155a3f149c0a2d92f8a3711e0e12b5416466",
+    "text": "Where are the others? They said they’d be here!",
+    "duration": 2.638375,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.barflight.lines.schedule": {
+    "file": "assets/audio/voice/en/pirate-aggressive-c/pilot-barflight.lines.schedule.mp3",
+    "hash": "57e595ce73d10198e34373983c4103096d078e5d6f292daee250bf853421e526",
+    "text": "Right on time. Say what you like about Pearl Rowan, her flight plans are never wrong.",
+    "duration": 5.851458,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
   "pirate-aggressive-c.game.gold_demand_lines.0": {
     "file": "assets/audio/voice/en/pirate-aggressive-c/pilot-game.gold_demand_lines.0.mp3",
     "hash": "f58054ab9e15b6a3a377af0744fea65914635e53fa361f1f270a428391d22e50",
@@ -6710,6 +6742,22 @@ export const voiceManifest = {
     "text": "You took one of ours. Try me.",
     "duration": 2.50775,
     "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-novice-a.barflight.lines.alone": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-barflight.lines.alone.mp3",
+    "hash": "38179c35be789959f80718b575f4155a3f149c0a2d92f8a3711e0e12b5416466",
+    "text": "Where are the others? They said they’d be here!",
+    "duration": 2.8735,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.barflight.lines.schedule": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-barflight.lines.schedule.mp3",
+    "hash": "57e595ce73d10198e34373983c4103096d078e5d6f292daee250bf853421e526",
+    "text": "Right on time. Say what you like about Pearl Rowan, her flight plans are never wrong.",
+    "duration": 5.694708,
+    "speaker": "pirate-novice-a",
     "context": "radio"
   },
   "pirate-novice-a.game.gold_demand_lines.0": {
@@ -11760,6 +11808,22 @@ export const voiceManifest = {
     "speaker": "pirate-timid-c",
     "context": "radio"
   },
+  "pirate-veteran-a.barflight.lines.alone": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-barflight.lines.alone.mp3",
+    "hash": "38179c35be789959f80718b575f4155a3f149c0a2d92f8a3711e0e12b5416466",
+    "text": "Where are the others? They said they’d be here!",
+    "duration": 2.742875,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.barflight.lines.schedule": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-barflight.lines.schedule.mp3",
+    "hash": "57e595ce73d10198e34373983c4103096d078e5d6f292daee250bf853421e526",
+    "text": "Right on time. Say what you like about Pearl Rowan, her flight plans are never wrong.",
+    "duration": 5.564083,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
   "pirate-veteran-a.careermemory.memory_lines.death.2": {
     "file": "assets/audio/voice/en/pirate-veteran-a/pilot-careermemory.memory_lines.death.2.mp3",
     "hash": "c26576106f70543d9de6284ef24d59de12a993699fbcb8efe0103db447be1ba9",
@@ -15510,6 +15574,2998 @@ export const voiceManifest = {
     "text": "Three hunters were after that bounty. You beat them all to it.",
     "duration": 4.179583,
     "speaker": "rae-gonto",
+    "context": "station"
+  },
+  "regular-amos.bartales.nodes.bye.cairn": {
+    "file": "assets/audio/voice/en/regular-amos/bartales.nodes.bye.cairn.mp3",
+    "hash": "08ec5c66413b4561a0d50f51cd74dffc5620ac0b63b350fed5de977d2b57adb1",
+    "text": "Good evening. I move about a good deal, for a pensioner. If you’d like company, I’ll be at Cairn Yard next.",
+    "duration": 6.817958,
+    "speaker": "regular-amos",
+    "context": "station"
+  },
+  "regular-amos.bartales.nodes.bye.helix": {
+    "file": "assets/audio/voice/en/regular-amos/bartales.nodes.bye.helix.mp3",
+    "hash": "fd8584e7ef691d059df72088c24ff5dc5bd492ffdb9ea98d98d39e25ecb6e430",
+    "text": "Good evening. I move about a good deal, for a pensioner. If you’d like company, I’ll be at Helix next.",
+    "duration": 6.582875,
+    "speaker": "regular-amos",
+    "context": "station"
+  },
+  "regular-amos.bartales.nodes.bye.rook": {
+    "file": "assets/audio/voice/en/regular-amos/bartales.nodes.bye.rook.mp3",
+    "hash": "90464459442266e819d8e775d3c1dc50327b78f122555ca6a59f95877ca2a933",
+    "text": "Good evening. I move about a good deal, for a pensioner. If you’d like company, I’ll be at Rookhaven next.",
+    "duration": 6.687375,
+    "speaker": "regular-amos",
+    "context": "station"
+  },
+  "regular-amos.bartales.nodes.captain": {
+    "file": "assets/audio/voice/en/regular-amos/bartales.nodes.captain.mp3",
+    "hash": "9a80ab861e0d0add8e482fea638bd24f5f5b3ed8f9b56a9a9b4978c905aa99fb",
+    "text": "I’d like you to read it for yourself. I’ve had eight years to decide whether she ought to know, and I’ve only managed not to decide. Perhaps it needs somebody who wasn’t in the room.",
+    "duration": 10.997542,
+    "speaker": "regular-amos",
+    "context": "station"
+  },
+  "regular-amos.bartales.nodes.filters": {
+    "file": "assets/audio/voice/en/regular-amos/bartales.nodes.filters.mp3",
+    "hash": "56e42e82f16f61b08cbb3ecb5c732224da6e23429af7647e3ce0249be381a198",
+    "text": "You understand what a filter like that does? It doesn’t fail while you’re looking at it. It fails when somebody’s asleep. Leave this with me. I still know which door to knock on.",
+    "duration": 11.363292,
+    "speaker": "regular-amos",
+    "context": "station"
+  },
+  "regular-amos.bartales.nodes.filters-given": {
+    "file": "assets/audio/voice/en/regular-amos/bartales.nodes.filters-given.mp3",
+    "hash": "64cb281653009f673f52377d76920ac914ec7b2db2ecce5c896d2db3d1de1d1a",
+    "text": "You have them aboard? Then I’ll have them collected before you’ve finished your drink, and nobody will ask how they got there. There’s a reward for this sort of thing. One thousand. Take it, please. It makes the paperwork easier.",
+    "duration": 13.453083,
+    "speaker": "regular-amos",
+    "context": "station"
+  },
+  "regular-amos.bartales.nodes.filters-late": {
+    "file": "assets/audio/voice/en/regular-amos/bartales.nodes.filters-late.mp3",
+    "hash": "3a0ab650a6daaf88a304fee6dbe37c36fdc472a10625d97148cdf4e8661defbb",
+    "text": "So it was you who flew them. … Thank you for saying so. I’ll have the rest taken off the shelves tonight. You could go and see those two divers. I never did that sort of thing, and I should have.",
+    "duration": 11.729,
+    "speaker": "regular-amos",
+    "context": "station"
+  },
+  "regular-amos.bartales.nodes.greeting.1": {
+    "file": "assets/audio/voice/en/regular-amos/bartales.nodes.greeting.1.mp3",
+    "hash": "3d40ddaae629e00a180e9721fabe476b4c745d20fd71dff733dee835f53b45fd",
+    "text": "Mrs Rowan has written to me. She’d like the case number, so that her brother’s file can be put next to the right name. I filled in the form myself. It’s the first one in years I’ve been glad to sign.",
+    "duration": 12.486542,
+    "speaker": "regular-amos",
+    "context": "station"
+  },
+  "regular-amos.bartales.nodes.greeting.2": {
+    "file": "assets/audio/voice/en/regular-amos/bartales.nodes.greeting.2.mp3",
+    "hash": "8d50f80064672ff5bf44bd0b6f3b0bd5a4950101eabc70b88b0294eeb152fff0",
+    "text": "Mrs Rowan thanked me. I had prepared myself for a good many things, but not for that. I’d like to have been a man who deserved it.",
+    "duration": 9.01225,
+    "speaker": "regular-amos",
+    "context": "station"
+  },
+  "regular-amos.bartales.nodes.greeting.3": {
+    "file": "assets/audio/voice/en/regular-amos/bartales.nodes.greeting.3.mp3",
+    "hash": "334279243de1e6f767af6658af4f260fda3d7f5ebdac1771a772ab8acdf48c18",
+    "text": "I asked Mrs Rowan how she had taken the news. She looked at me and said, “What news?” I didn’t know what to say to her. I still don’t know what to say to you.",
+    "duration": 9.874292,
+    "speaker": "regular-amos",
+    "context": "station"
+  },
+  "regular-amos.bartales.nodes.greeting.4": {
+    "file": "assets/audio/voice/en/regular-amos/bartales.nodes.greeting.4.mp3",
+    "hash": "dd96c55b95b5c63b4ccda51899544d339d80d6dc4dde1fae007bcd07e2bfa894",
+    "text": "You still have the paper. I can see that you’ve read it. I’m sorry. It weighs more than it looks, doesn’t it?",
+    "duration": 6.687375,
+    "speaker": "regular-amos",
+    "context": "station"
+  },
+  "regular-amos.bartales.nodes.greeting.5": {
+    "file": "assets/audio/voice/en/regular-amos/bartales.nodes.greeting.5.mp3",
+    "hash": "0bb2c7b3c9cab6dbe352dcf529bccec3de37a400cf6bbead3e8f43b258cae50e",
+    "text": "They found four hundred of those filters. The young officer wanted to know how I’d known. I said that I’d listened to somebody for once.",
+    "duration": 8.437542,
+    "speaker": "regular-amos",
+    "context": "station"
+  },
+  "regular-amos.bartales.nodes.greeting.6": {
+    "file": "assets/audio/voice/en/regular-amos/bartales.nodes.greeting.6.mp3",
+    "hash": "dbb5059f3f6138785f6968f5c20b6947e7ebd36298dde5273e28518caae29646",
+    "text": "Good evening. I’ve kept your seat warm, in a manner of speaking. Nobody else wanted it.",
+    "duration": 5.668583,
+    "speaker": "regular-amos",
+    "context": "station"
+  },
+  "regular-amos.bartales.nodes.hub": {
+    "file": "assets/audio/voice/en/regular-amos/bartales.nodes.hub.mp3",
+    "hash": "c692f7ad4b9b95a475c8aa7a5efc215d14c8c86dcb9ba8ec51dbc45b6f5f9511",
+    "text": "Is there anything else?",
+    "duration": 1.28,
+    "speaker": "regular-amos",
+    "context": "station"
+  },
+  "regular-amos.bartales.nodes.marigold": {
+    "file": "assets/audio/voice/en/regular-amos/bartales.nodes.marigold.mp3",
+    "hash": "62821855c0b94b105dda127274a8c72b054b014a62c0f32cfe9b4f4faf884f92",
+    "text": "Yes. She wrote to me every month for a year. I have the statement. It belongs in an archive, and I took it home with me instead. A captain had to choose between his ship and a boy he hardly knew. I made him choose because it was late and I wanted to close the case.",
+    "duration": 17.998375,
+    "speaker": "regular-amos",
+    "context": "station"
+  },
+  "regular-amos.bartales.nodes.nervous": {
+    "file": "assets/audio/voice/en/regular-amos/bartales.nodes.nervous.mp3",
+    "hash": "793651ec40353e8c430e5a4d8738ddfbe9ae63c5d8a3ef71f0e2409661c20c71",
+    "text": "They empty their pockets while I’m ordering a drink. I’ve been shown things this year that I never once found when I was looking.",
+    "duration": 7.183667,
+    "speaker": "regular-amos",
+    "context": "station"
+  },
+  "regular-amos.bartales.nodes.patrol-yes": {
+    "file": "assets/audio/voice/en/regular-amos/bartales.nodes.patrol-yes.mp3",
+    "hash": "8d58a8afe7b61629a3b1f1be9801da2b6ac097a58fe388936a0f6913104fccd3",
+    "text": "Raiders at Crosswind, three times in a month? That should have been on somebody’s desk long ago. I’ll speak to the duty officer. She used to carry my bag. Two ships, and they’ll come when they’re needed.",
+    "duration": 12.538792,
+    "speaker": "regular-amos",
+    "context": "station"
+  },
+  "regular-amos.bartales.nodes.seek": {
+    "file": "assets/audio/voice/en/regular-amos/bartales.nodes.seek.mp3",
+    "hash": "50ac6115dfe190a9d45d8b867f8892ea1c0be90998406473231531087ff757d0",
+    "text": "Certainly. Whom do you need?",
+    "duration": 1.985333,
+    "speaker": "regular-amos",
+    "context": "station"
+  },
+  "regular-amos.bartales.nodes.seek-cass.helios-verge--crosswind-point.stay": {
+    "file": "assets/audio/voice/en/regular-amos/bartales.nodes.seek-cass.helios-verge--crosswind-point.stay.mp3",
+    "hash": "1b54a2f82a8fb8c51d1a8ca39e1abd5bbed8fd4115879bb2679b79e3e74ca3d7",
+    "text": "You’ll find Cass out by the Crosswind jump point. No plans to move on, as far as I know.",
+    "duration": 5.617958,
+    "speaker": "regular-amos",
+    "context": "station"
+  },
+  "regular-amos.bartales.nodes.seek-cass.helix.rook": {
+    "file": "assets/audio/voice/en/regular-amos/bartales.nodes.seek-cass.helix.rook.mp3",
+    "hash": "00d3ad86623a4623a3936059b942a2a9ea23a46749a5ca6a40775c396cb08494",
+    "text": "Cass should be at Helix just now. After that it’s usually Rookhaven.",
+    "duration": 4.441958,
+    "speaker": "regular-amos",
+    "context": "station"
+  },
+  "regular-amos.bartales.nodes.seek-cass.helix.vesper": {
+    "file": "assets/audio/voice/en/regular-amos/bartales.nodes.seek-cass.helix.vesper.mp3",
+    "hash": "b7d1977cfbdc740cf6cdef16d1e48dd278a9e7a74437f5d611124fda322946e1",
+    "text": "Cass should be at Helix just now. After that it’s usually Vesper.",
+    "duration": 4.257958,
+    "speaker": "regular-amos",
+    "context": "station"
+  },
+  "regular-amos.bartales.nodes.seek-cass.here": {
+    "file": "assets/audio/voice/en/regular-amos/bartales.nodes.seek-cass.here.mp3",
+    "hash": "8be32bf00c4daff2fb39ecfa31a37eb9e83d3f1a65df6586d58250ebb61d507c",
+    "text": "Cass? Right here, unless you know another one. Try the other side of the room.",
+    "duration": 4.545333,
+    "speaker": "regular-amos",
+    "context": "station"
+  },
+  "regular-amos.bartales.nodes.seek-cass.rook.azure": {
+    "file": "assets/audio/voice/en/regular-amos/bartales.nodes.seek-cass.rook.azure.mp3",
+    "hash": "563d35554db7e1e227e526d2e8d02920f2f30e24a82626af245cbedb7eb55c25",
+    "text": "Cass should be at Rookhaven just now. After that it’s usually Azure.",
+    "duration": 4.729958,
+    "speaker": "regular-amos",
+    "context": "station"
+  },
+  "regular-amos.bartales.nodes.seek-cass.rook.stay": {
+    "file": "assets/audio/voice/en/regular-amos/bartales.nodes.seek-cass.rook.stay.mp3",
+    "hash": "4a965d8b67c11aa507cee048b5abfe608c7f4ede9921689465644330eb083695",
+    "text": "You’ll find Cass at Rookhaven. No plans to move on, as far as I know.",
+    "duration": 4.545333,
+    "speaker": "regular-amos",
+    "context": "station"
+  },
+  "regular-amos.bartales.nodes.seek-cass.rook.vesper": {
+    "file": "assets/audio/voice/en/regular-amos/bartales.nodes.seek-cass.rook.vesper.mp3",
+    "hash": "ab2ce0634760834a18f320a4f1dfbd5c967ff95b85e451bea03551ad7e0c729b",
+    "text": "Cass should be at Rookhaven just now. After that it’s usually Vesper.",
+    "duration": 4.545333,
+    "speaker": "regular-amos",
+    "context": "station"
+  },
+  "regular-amos.bartales.nodes.seek-cass.vesper.rook": {
+    "file": "assets/audio/voice/en/regular-amos/bartales.nodes.seek-cass.vesper.rook.mp3",
+    "hash": "ac1c95121cb42f3ddcf9655b684b140c8950866c910608a6cbdb3af76cf7f6f8",
+    "text": "Cass should be on Vesper just now. After that it’s usually Rookhaven.",
+    "duration": 4.493083,
+    "speaker": "regular-amos",
+    "context": "station"
+  },
+  "regular-amos.bartales.nodes.seek-gage.cairn.stay": {
+    "file": "assets/audio/voice/en/regular-amos/bartales.nodes.seek-gage.cairn.stay.mp3",
+    "hash": "85311d513a10d56a6d152d6d409e1306c3d50d7810245ad9b400689a7832ae57",
+    "text": "You’ll find Gage at Cairn Yard. No plans to move on, as far as I know.",
+    "duration": 4.623667,
+    "speaker": "regular-amos",
+    "context": "station"
+  },
+  "regular-amos.bartales.nodes.seek-kit.cairn.vesper": {
+    "file": "assets/audio/voice/en/regular-amos/bartales.nodes.seek-kit.cairn.vesper.mp3",
+    "hash": "e28f4565bafe675165258d51973b3cf29d21b215aea2123f750b46574dbbff26",
+    "text": "Kit should be at Cairn Yard just now. After that it’s usually Vesper.",
+    "duration": 4.493083,
+    "speaker": "regular-amos",
+    "context": "station"
+  },
+  "regular-amos.bartales.nodes.seek-kit.rook.cairn": {
+    "file": "assets/audio/voice/en/regular-amos/bartales.nodes.seek-kit.rook.cairn.mp3",
+    "hash": "9df5382f376849a3718e2b2b2984e2e34b57c9c094be12e4e653f22ab238df37",
+    "text": "Kit should be at Rookhaven just now. After that it’s usually Cairn Yard.",
+    "duration": 4.623667,
+    "speaker": "regular-amos",
+    "context": "station"
+  },
+  "regular-amos.bartales.nodes.seek-kit.vesper.rook": {
+    "file": "assets/audio/voice/en/regular-amos/bartales.nodes.seek-kit.vesper.rook.mp3",
+    "hash": "304dcd6f4f37e9add68c0a1ab412dc1bf45aa3c45badafa918cbe6af90ff2410",
+    "text": "Kit should be on Vesper just now. After that it’s usually Rookhaven.",
+    "duration": 4.441958,
+    "speaker": "regular-amos",
+    "context": "station"
+  },
+  "regular-amos.bartales.nodes.seek-pearl.azure.helix": {
+    "file": "assets/audio/voice/en/regular-amos/bartales.nodes.seek-pearl.azure.helix.mp3",
+    "hash": "0d269654b6cb2be55d260f9afb76d74a8b55f875fe2b116e6586ff64552105d2",
+    "text": "Pearl should be on Azure just now. After that it’s usually Helix.",
+    "duration": 4.493083,
+    "speaker": "regular-amos",
+    "context": "station"
+  },
+  "regular-amos.bartales.nodes.seek-pearl.helix.vesper": {
+    "file": "assets/audio/voice/en/regular-amos/bartales.nodes.seek-pearl.helix.vesper.mp3",
+    "hash": "73a52c703e6e221f0f3d88e9fff92eed17f939afdf72619105c9be632969e599",
+    "text": "Pearl should be at Helix just now. After that it’s usually Vesper.",
+    "duration": 4.310208,
+    "speaker": "regular-amos",
+    "context": "station"
+  },
+  "regular-amos.bartales.nodes.seek-pearl.here": {
+    "file": "assets/audio/voice/en/regular-amos/bartales.nodes.seek-pearl.here.mp3",
+    "hash": "f4279636c6c7fcc8d495271f8150ded004362de37550a78a6384f43f1993cead",
+    "text": "Pearl? Right here, unless you know another one. Try the other side of the room.",
+    "duration": 4.623667,
+    "speaker": "regular-amos",
+    "context": "station"
+  },
+  "regular-amos.bartales.nodes.seek-pearl.vesper.azure": {
+    "file": "assets/audio/voice/en/regular-amos/bartales.nodes.seek-pearl.vesper.azure.mp3",
+    "hash": "0013facbe31e4d056c74b9a9097ff900c94d7673f39d5d10c96c9c27ccfd2a4c",
+    "text": "Pearl should be on Vesper just now. After that it’s usually Azure.",
+    "duration": 4.414708,
+    "speaker": "regular-amos",
+    "context": "station"
+  },
+  "regular-amos.bartales.nodes.seek-suki.azure.helix": {
+    "file": "assets/audio/voice/en/regular-amos/bartales.nodes.seek-suki.azure.helix.mp3",
+    "hash": "048b3b0bf8ed5077524a6c9b24b3c11ead828a688b3a5f020e8e57e5af9faa73",
+    "text": "Suki should be on Azure just now. After that it’s usually Helix.",
+    "duration": 4.623667,
+    "speaker": "regular-amos",
+    "context": "station"
+  },
+  "regular-amos.bartales.nodes.seek-suki.helios-verge--crosswind-point.stay": {
+    "file": "assets/audio/voice/en/regular-amos/bartales.nodes.seek-suki.helios-verge--crosswind-point.stay.mp3",
+    "hash": "7d7c365d6008f401f1eac28f56bd4e43d3410834e46a5981058d8d052b41a025",
+    "text": "You’ll find Suki out by the Crosswind jump point. No plans to move on, as far as I know.",
+    "duration": 5.329958,
+    "speaker": "regular-amos",
+    "context": "station"
+  },
+  "regular-amos.bartales.nodes.seek-suki.helix.rook": {
+    "file": "assets/audio/voice/en/regular-amos/bartales.nodes.seek-suki.helix.rook.mp3",
+    "hash": "3cea4952f462e456b664291ea6c7815607deeb5d712275a6aad2f10515b4d158",
+    "text": "Suki should be at Helix just now. After that it’s usually Rookhaven.",
+    "duration": 4.623667,
+    "speaker": "regular-amos",
+    "context": "station"
+  },
+  "regular-amos.bartales.nodes.seek-suki.rook.vesper": {
+    "file": "assets/audio/voice/en/regular-amos/bartales.nodes.seek-suki.rook.vesper.mp3",
+    "hash": "014fbf30a94a2e149458b40d13173f2de20d0acac96cd640c3f562fad14c2ed8",
+    "text": "Suki should be at Rookhaven just now. After that it’s usually Vesper.",
+    "duration": 4.597542,
+    "speaker": "regular-amos",
+    "context": "station"
+  },
+  "regular-amos.bartales.nodes.seek-suki.vesper.azure": {
+    "file": "assets/audio/voice/en/regular-amos/bartales.nodes.seek-suki.vesper.azure.mp3",
+    "hash": "5cb0dfa8f621f7765291f68404c9bfd7cf8dc54b5ab41e017a08a7cfb153c352",
+    "text": "Suki should be on Vesper just now. After that it’s usually Azure.",
+    "duration": 4.414708,
+    "speaker": "regular-amos",
+    "context": "station"
+  },
+  "regular-amos.bartales.nodes.seek-suki.vesper.stay": {
+    "file": "assets/audio/voice/en/regular-amos/bartales.nodes.seek-suki.vesper.stay.mp3",
+    "hash": "a7735b1e0f06109b880f9215291baa054a96a555fe6b809b54fa733df6bae42d",
+    "text": "You’ll find Suki on Vesper. No plans to move on, as far as I know.",
+    "duration": 4.441958,
+    "speaker": "regular-amos",
+    "context": "station"
+  },
+  "regular-amos.bartales.nodes.start": {
+    "file": "assets/audio/voice/en/regular-amos/bartales.nodes.start.mp3",
+    "hash": "070e521a8f34ef33badbeb80554d6440a3dba7d12ee7aa91587cb1116ab332cd",
+    "text": "Good evening. You’re welcome to the seat, though I’m told I’m poor company. Amos Pike. Thirty-one years with customs at Rookhaven. I’m retired, so you may relax about your hold.",
+    "duration": 11.833958,
+    "speaker": "regular-amos",
+    "context": "station"
+  },
+  "regular-amos.bartales.nodes.talk-azure-sick": {
+    "file": "assets/audio/voice/en/regular-amos/bartales.nodes.talk-azure-sick.mp3",
+    "hash": "71314f03d614897c6fd75e26e9f028d0b38c6dcaa1605d4f5d995a474a974cca",
+    "text": "Two divers from the reef crew are in the clinic on Azure. Their filters gave out while they were asleep in the habitat. The labels said they were new.",
+    "duration": 8.672667,
+    "speaker": "regular-amos",
+    "context": "station"
+  },
+  "regular-amos.bartales.nodes.talk-cass-caught": {
+    "file": "assets/audio/voice/en/regular-amos/bartales.nodes.talk-cass-caught.mp3",
+    "hash": "bb9da7b989384827e9dde5a7f15b4d3c394dd182614bf2e6d90a59b938033b91",
+    "text": "Cass Ward was stopped with somebody else’s cargo in her hold. They’ve barred her from the licence for five years. She won’t say whose cargo it was.",
+    "duration": 9.457958,
+    "speaker": "regular-amos",
+    "context": "station"
+  },
+  "regular-amos.bartales.nodes.talk-cass-licensed": {
+    "file": "assets/audio/voice/en/regular-amos/bartales.nodes.talk-cass-licensed.mp3",
+    "hash": "28dbdb27067b258a9a46ccc1442bac1e0cae5d43238f10abd9953318528914c2",
+    "text": "Have you seen Cass Ward since she got her licence? She shows it to people. She showed it to me twice in one evening.",
+    "duration": 7.000833,
+    "speaker": "regular-amos",
+    "context": "station"
+  },
+  "regular-amos.bartales.nodes.talk-marigold-sold": {
+    "file": "assets/audio/voice/en/regular-amos/bartales.nodes.talk-marigold-sold.mp3",
+    "hash": "4499fb2fef27f8455aeba3e8683188e0b6a18bece633fe682664d26761c95810",
+    "text": "Gage Okoro has his ship back. He’s given up the card table at Helix and moved into the yard at Cairn with her. Suki didn’t stay to watch.",
+    "duration": 9.430208,
+    "speaker": "regular-amos",
+    "context": "station"
+  },
+  "regular-amos.bartales.nodes.talk-run-lost": {
+    "file": "assets/audio/voice/en/regular-amos/bartales.nodes.talk-run-lost.mp3",
+    "hash": "8dbda4ad5c78acfd62774c4fff4a4488f6e0fa03feef4bc2c01baa5e63705ca7",
+    "text": "They’ve taken the Marigold off the board at the traffic desk. The crew are all right. I keep looking for her name anyway.",
+    "duration": 6.7135,
+    "speaker": "regular-amos",
+    "context": "station"
+  },
+  "regular-amos.bartales.nodes.talk-run-saved": {
+    "file": "assets/audio/voice/en/regular-amos/bartales.nodes.talk-run-saved.mp3",
+    "hash": "af0d7f7f809f99cc8c9cade8b01baaef1949f3d466d0c859a3b332a1a8c78e0a",
+    "text": "The Marigold made it out through Crosswind with raiders all over her. I heard somebody sat there with Suki the whole time. That was you, wasn’t it?",
+    "duration": 9.090625,
+    "speaker": "regular-amos",
+    "context": "station"
+  },
+  "regular-amos.worlddeeds.deed_lines.patron.assist.0": {
+    "file": "assets/audio/voice/en/regular-amos/worlddeeds.deed_lines.patron.assist.0.mp3",
+    "hash": "58a90438a23f986c0e94fc2e264962d621c0c0a53a6ef7ed1bfb12cf05146ed9",
+    "text": "Heard you got a patrol out of a tight spot. Usually it’s the other way round.",
+    "duration": 4.441958,
+    "speaker": "regular-amos",
+    "context": "station"
+  },
+  "regular-amos.worlddeeds.deed_lines.patron.busted.0": {
+    "file": "assets/audio/voice/en/regular-amos/worlddeeds.deed_lines.patron.busted.0.mp3",
+    "hash": "29ea8b9531d5f2e57967e526cc85f020f4c26d219a10019a7b26ab557bf3af43",
+    "text": "They caught you smuggling? I hope you got paid up front.",
+    "duration": 3.578792,
+    "speaker": "regular-amos",
+    "context": "station"
+  },
+  "regular-amos.worlddeeds.deed_lines.patron.cleared.0": {
+    "file": "assets/audio/voice/en/regular-amos/worlddeeds.deed_lines.patron.cleared.0.mp3",
+    "hash": "1451279dc868ee6cb714a06069b6486ae346e95e2b8e98cb289e589225f00ecb",
+    "text": "First time in weeks I’ve flown through here alone. I hear I owe you a drink.",
+    "duration": 4.597542,
+    "speaker": "regular-amos",
+    "context": "station"
+  },
+  "regular-amos.worlddeeds.deed_lines.patron.nest.0": {
+    "file": "assets/audio/voice/en/regular-amos/worlddeeds.deed_lines.patron.nest.0.mp3",
+    "hash": "cb10b352b1044a382ca91df280952b2ea64f42978fb8b1f90d62d5be93a3bc24",
+    "text": "Two freighters hit in one night. The Talons have a nest by one of the gates.",
+    "duration": 4.911042,
+    "speaker": "regular-amos",
+    "context": "station"
+  },
+  "regular-amos.worlddeeds.deed_lines.patron.refused.0": {
+    "file": "assets/audio/voice/en/regular-amos/worlddeeds.deed_lines.patron.refused.0.mp3",
+    "hash": "9ef28b166347796fb6362a439edaee0e8ba513f67751779ebe01f23abae15d65",
+    "text": "Two patrol pilots were in here arguing over why you wouldn’t stop.",
+    "duration": 3.89225,
+    "speaker": "regular-amos",
+    "context": "station"
+  },
+  "regular-amos.worlddeeds.deed_lines.patron.rescue.0": {
+    "file": "assets/audio/voice/en/regular-amos/worlddeeds.deed_lines.patron.rescue.0.mp3",
+    "hash": "a8f9680beb3440b6d32be8f6ab2bf26af959141160187c1356a746e39ffebcf8",
+    "text": "That crew you pulled out of trouble? They’re still arguing over who called for help.",
+    "duration": 4.780417,
+    "speaker": "regular-amos",
+    "context": "station"
+  },
+  "regular-amos.worlddeeds.deed_lines.patron.rival.0": {
+    "file": "assets/audio/voice/en/regular-amos/worlddeeds.deed_lines.patron.rival.0.mp3",
+    "hash": "c2ab1bd8d2b491fcea6d675f5177ba001f787c5255a0502f254e829f99624928",
+    "text": "I hear you killed the pirate who kept coming after you. Think the others will let it go?",
+    "duration": 4.911042,
+    "speaker": "regular-amos",
+    "context": "station"
+  },
+  "regular-amos.worlddeeds.deed_lines.patron.warrant.0": {
+    "file": "assets/audio/voice/en/regular-amos/worlddeeds.deed_lines.patron.warrant.0.mp3",
+    "hash": "f50cc8d9db510221b6a8986e651e8ab91060a27b5a76fab09589133f06271c2e",
+    "text": "Three hunters were after that bounty. You beat them all to it.",
+    "duration": 4.362458,
+    "speaker": "regular-amos",
+    "context": "station"
+  },
+  "regular-cass.barflight.lines.bypass": {
+    "file": "assets/audio/voice/en/regular-cass/barflight.lines.bypass.mp3",
+    "hash": "a9e84119c9d85b3fdf46a71deb198fc5171d1a23fcaf6078c5897c480ba5e1cb",
+    "text": "It’s the transfer pump! I can run a line around it. Give me thirty seconds, and don’t let anybody hit this side!",
+    "duration": 6.870208,
+    "speaker": "regular-cass",
+    "context": "radio"
+  },
+  "regular-cass.barflight.lines.hit": {
+    "file": "assets/audio/voice/en/regular-cass/barflight.lines.hit.mp3",
+    "hash": "050f4036988570b3e6233bd6a9448a6e90e709e5c5766475eb258849c25b81f3",
+    "text": "I’m out, I’m all right! The yard’s going to kill me.",
+    "duration": 3.474292,
+    "speaker": "regular-cass",
+    "context": "radio"
+  },
+  "regular-cass.barflight.lines.wing": {
+    "file": "assets/audio/voice/en/regular-cass/barflight.lines.wing.mp3",
+    "hash": "268abdbf7b07dbd0483122749d86ab362a87eafb5667656a7350323a8a871f97",
+    "text": "I made it! I’m on your left. No, your other left. Sorry.",
+    "duration": 4.310208,
+    "speaker": "regular-cass",
+    "context": "radio"
+  },
+  "regular-cass.bartales.nodes.aboard": {
+    "file": "assets/audio/voice/en/regular-cass/bartales.nodes.aboard.mp3",
+    "hash": "d7bbeb83b1a5afa8ea62cacf800364f3f7808da3fb9b0fa29c94a63f6fb10fd9",
+    "text": "The Marigold? With the old Holt drive? I’d sleep in the engine room. I’d sleep in the engine. Do you think she’d take me? I’ll go and find her now. No, I’ll wash my hands first.",
+    "duration": 11.128167,
+    "speaker": "regular-cass",
+    "context": "station"
+  },
+  "regular-cass.bartales.nodes.bye.azure": {
+    "file": "assets/audio/voice/en/regular-cass/bartales.nodes.bye.azure.mp3",
+    "hash": "c320b31fa610a01094eceae85ac8d3fdb20802ed0ac053961bc057ac4466f79e",
+    "text": "Safe flight. I’ll be here a little longer, and then I’m on Azure, if you’re passing.",
+    "duration": 4.675917,
+    "speaker": "regular-cass",
+    "context": "station"
+  },
+  "regular-cass.bartales.nodes.bye.helix": {
+    "file": "assets/audio/voice/en/regular-cass/bartales.nodes.bye.helix.mp3",
+    "hash": "9ec55d324e3955287267db4ff24086d45c2bc3448e6aadafde3ddf8272697b15",
+    "text": "Safe flight. I’ll be here a little longer, and then I’m at Helix, if you’re passing.",
+    "duration": 4.545333,
+    "speaker": "regular-cass",
+    "context": "station"
+  },
+  "regular-cass.bartales.nodes.bye.rook": {
+    "file": "assets/audio/voice/en/regular-cass/bartales.nodes.bye.rook.mp3",
+    "hash": "8abc649e7d37b5d3624b7870a63d981dbb53aa523273688eb05d215d138f4297",
+    "text": "Safe flight. I’ll be here a little longer, and then I’m at Rookhaven, if you’re passing.",
+    "duration": 4.675917,
+    "speaker": "regular-cass",
+    "context": "station"
+  },
+  "regular-cass.bartales.nodes.bye.vesper": {
+    "file": "assets/audio/voice/en/regular-cass/bartales.nodes.bye.vesper.mp3",
+    "hash": "4139d2385bc6b37bca46d2b071d5e8f25c71588c70e89900632388180c348a7c",
+    "text": "Safe flight. I’ll be here a little longer, and then I’m on Vesper, if you’re passing.",
+    "duration": 4.545333,
+    "speaker": "regular-cass",
+    "context": "station"
+  },
+  "regular-cass.bartales.nodes.crates": {
+    "file": "assets/audio/voice/en/regular-cass/bartales.nodes.crates.mp3",
+    "hash": "4516458b6c769888fe9dd3aec488e64e94c65bd16674bf556d4d2a357fce7e02",
+    "text": "How much is “well”? … For one trip? That’s the licence! What’s the catch? No, don’t tell me. You said not to ask.",
+    "duration": 8.777167,
+    "speaker": "regular-cass",
+    "context": "station"
+  },
+  "regular-cass.bartales.nodes.greeting.1": {
+    "file": "assets/audio/voice/en/regular-cass/bartales.nodes.greeting.1.mp3",
+    "hash": "e5bbfb7fcc43733d1d3fe2e1cadca257303c012f2ac5bb43f5be700fb18ee654",
+    "text": "They opened one crate, and then they opened all of them. I’m barred from the licence for five years. I sweep the hangar now. You said it was easy money. I’d like you to go away before I say something.",
+    "duration": 12.382042,
+    "speaker": "regular-cass",
+    "context": "station"
+  },
+  "regular-cass.bartales.nodes.greeting.10": {
+    "file": "assets/audio/voice/en/regular-cass/bartales.nodes.greeting.10.mp3",
+    "hash": "afd9c3ba8e55151085a0b516ec77fef9b46cb336703f6234a457a04567065f51",
+    "text": "Hello! I’ve been listening for that thruster. You still haven’t had it looked at, have you?",
+    "duration": 5.146125,
+    "speaker": "regular-cass",
+    "context": "station"
+  },
+  "regular-cass.bartales.nodes.greeting.2": {
+    "file": "assets/audio/voice/en/regular-cass/bartales.nodes.greeting.2.mp3",
+    "hash": "b4d36a5deefd320080bb70bb570845b3c179d3ec47bc13da5716081933bdc930",
+    "text": "Look at this! That’s my name, spelled correctly and everything. The examiner said my landing was “energetic”. And I’ve got your money. I told you I would.",
+    "duration": 10.345958,
+    "speaker": "regular-cass",
+    "context": "station"
+  },
+  "regular-cass.bartales.nodes.greeting.3": {
+    "file": "assets/audio/voice/en/regular-cass/bartales.nodes.greeting.3.mp3",
+    "hash": "12d03e0a9bf98d4fa2366f6d7b9e9ae65510a1dfacf474915b3545f65ca22d58",
+    "text": "Did you see me out there? I was so frightened I forgot to be frightened. Suki sent me a cake with a Balor on it. It was meant to be a Balor.",
+    "duration": 8.8555,
+    "speaker": "regular-cass",
+    "context": "station"
+  },
+  "regular-cass.bartales.nodes.greeting.5": {
+    "file": "assets/audio/voice/en/regular-cass/bartales.nodes.greeting.5.mp3",
+    "hash": "003275683771bff022b7b0cb1ba5b5043cd73daf5dc517d4ce50d56a0d8c4758",
+    "text": "I got the loader into the pod, and then I went back for the logbook. Suki shouted at me for that. She’s kept it, though.",
+    "duration": 6.922458,
+    "speaker": "regular-cass",
+    "context": "station"
+  },
+  "regular-cass.bartales.nodes.greeting.6": {
+    "file": "assets/audio/voice/en/regular-cass/bartales.nodes.greeting.6.mp3",
+    "hash": "390d740c981d10fcc9424837f45acf5d02f2af2491189f79798f930e7ce7d289",
+    "text": "I had my arm in that drive up to the shoulder while they were shooting at us. Suki says I swore the whole time. I don’t remember that, but it sounds right.",
+    "duration": 8.96,
+    "speaker": "regular-cass",
+    "context": "station"
+  },
+  "regular-cass.bartales.nodes.greeting.7": {
+    "file": "assets/audio/voice/en/regular-cass/bartales.nodes.greeting.7.mp3",
+    "hash": "d26fc55563383ab09ab6bb1b37d7f2c083fc4f4623815374b74c650b2f2d6b4b",
+    "text": "I’ve got my own bunk and my own toolbox, and the Marigold’s drive hates me personally. I’ve never been so happy. Thank you for putting in a word.",
+    "duration": 9.090625,
+    "speaker": "regular-cass",
+    "context": "station"
+  },
+  "regular-cass.bartales.nodes.greeting.9": {
+    "file": "assets/audio/voice/en/regular-cass/bartales.nodes.greeting.9.mp3",
+    "hash": "f3422a85e9ee3bba1d467c03e055e02d286333b86d751d328f5dccee43891c3b",
+    "text": "I’m seeing Kit about that job tonight. One flight, and that’s the whole licence paid for. I can’t sit still.",
+    "duration": 6.687375,
+    "speaker": "regular-cass",
+    "context": "station"
+  },
+  "regular-cass.bartales.nodes.hub": {
+    "file": "assets/audio/voice/en/regular-cass/bartales.nodes.hub.mp3",
+    "hash": "f174ea587f6473a9645f71505ed93c99f406e35ec15dc6df81d418d85aae91be",
+    "text": "What else have you got?",
+    "duration": 1.253875,
+    "speaker": "regular-cass",
+    "context": "station"
+  },
+  "regular-cass.bartales.nodes.lent": {
+    "file": "assets/audio/voice/en/regular-cass/bartales.nodes.lent.mp3",
+    "hash": "9b8b581f460cce25683db382606644f8fc7152f0fa2b1e6af2f2afb94877c1cb",
+    "text": "You don’t even know me. … No, I’m not arguing. I’m leaving before you can think about it. You’ll get every credit back!",
+    "duration": 7.758375,
+    "speaker": "regular-cass",
+    "context": "station"
+  },
+  "regular-cass.bartales.nodes.licence": {
+    "file": "assets/audio/voice/en/regular-cass/bartales.nodes.licence.mp3",
+    "hash": "7a1a655912583d91e94c9f55a40123063a6b0ae7f2928811eb7da902ca818c9c",
+    "text": "I’ve passed everything except the part where you pay them. Two and a half thousand for the licence. I’ve had it saved up twice. The first time my sister got married, and the second time she got divorced.",
+    "duration": 11.729,
+    "speaker": "regular-cass",
+    "context": "station"
+  },
+  "regular-cass.bartales.nodes.repaid": {
+    "file": "assets/audio/voice/en/regular-cass/bartales.nodes.repaid.mp3",
+    "hash": "3838427bed6481d7a9081155c026400b22ddb6dc96ebd7dd7731ccf927d9a045",
+    "text": "Two and a half thousand. Count it. No, don’t, I counted it nine times. If you ever need somebody on your wing who’s very keen and slightly dangerous, you know where I am.",
+    "duration": 10.057958,
+    "speaker": "regular-cass",
+    "context": "station"
+  },
+  "regular-cass.bartales.nodes.seek": {
+    "file": "assets/audio/voice/en/regular-cass/bartales.nodes.seek.mp3",
+    "hash": "864bce1762405921a34b728348a8728dc12da436c90b4df51aea16e3276b3a03",
+    "text": "Sure. Who do you need?",
+    "duration": 1.567375,
+    "speaker": "regular-cass",
+    "context": "station"
+  },
+  "regular-cass.bartales.nodes.seek-amos.cairn.helix": {
+    "file": "assets/audio/voice/en/regular-cass/bartales.nodes.seek-amos.cairn.helix.mp3",
+    "hash": "73fec1002a01e2a1a1ce23a13211cc596d72e70fd86602b3c754a43fcfe4f606",
+    "text": "Amos should be at Cairn Yard just now. After that it’s usually Helix.",
+    "duration": 4.441958,
+    "speaker": "regular-cass",
+    "context": "station"
+  },
+  "regular-cass.bartales.nodes.seek-amos.helix.rook": {
+    "file": "assets/audio/voice/en/regular-cass/bartales.nodes.seek-amos.helix.rook.mp3",
+    "hash": "c6d9b37bfa485f1c0bfb475f3f22eb6e51f2f0ca71f6c501af7f04d26d137524",
+    "text": "Amos should be at Helix just now. After that it’s usually Rookhaven.",
+    "duration": 4.493083,
+    "speaker": "regular-cass",
+    "context": "station"
+  },
+  "regular-cass.bartales.nodes.seek-amos.rook.cairn": {
+    "file": "assets/audio/voice/en/regular-cass/bartales.nodes.seek-amos.rook.cairn.mp3",
+    "hash": "614d55ca22e6906d2ec3958559d9d3159a71562e533a774980869e3a05dcc812",
+    "text": "Amos should be at Rookhaven just now. After that it’s usually Cairn Yard.",
+    "duration": 4.493083,
+    "speaker": "regular-cass",
+    "context": "station"
+  },
+  "regular-cass.bartales.nodes.seek-gage.cairn.stay": {
+    "file": "assets/audio/voice/en/regular-cass/bartales.nodes.seek-gage.cairn.stay.mp3",
+    "hash": "85311d513a10d56a6d152d6d409e1306c3d50d7810245ad9b400689a7832ae57",
+    "text": "You’ll find Gage at Cairn Yard. No plans to move on, as far as I know.",
+    "duration": 4.362458,
+    "speaker": "regular-cass",
+    "context": "station"
+  },
+  "regular-cass.bartales.nodes.seek-gage.helix.vesper": {
+    "file": "assets/audio/voice/en/regular-cass/bartales.nodes.seek-gage.helix.vesper.mp3",
+    "hash": "52e8e9f7ecc1c7faf695b3ca4554ebb0c8034db4ee22f79b402dcc041fb4e922",
+    "text": "Gage should be at Helix just now. After that it’s usually Vesper.",
+    "duration": 4.414708,
+    "speaker": "regular-cass",
+    "context": "station"
+  },
+  "regular-cass.bartales.nodes.seek-gage.here": {
+    "file": "assets/audio/voice/en/regular-cass/bartales.nodes.seek-gage.here.mp3",
+    "hash": "319caf9c132e333c8f96b7a66e73bde10bd9e1c432ca787f1c4c980286010b27",
+    "text": "Gage? Right here, unless you know another one. Try the other side of the room.",
+    "duration": 4.441958,
+    "speaker": "regular-cass",
+    "context": "station"
+  },
+  "regular-cass.bartales.nodes.seek-gage.vesper.helix": {
+    "file": "assets/audio/voice/en/regular-cass/bartales.nodes.seek-gage.vesper.helix.mp3",
+    "hash": "ec5b784eef01898e0d3c41e922c4202e3d6b42d77501d69c7cc8ce475bdcd3d4",
+    "text": "Gage should be on Vesper just now. After that it’s usually Helix.",
+    "duration": 4.362458,
+    "speaker": "regular-cass",
+    "context": "station"
+  },
+  "regular-cass.bartales.nodes.seek-kit.cairn.vesper": {
+    "file": "assets/audio/voice/en/regular-cass/bartales.nodes.seek-kit.cairn.vesper.mp3",
+    "hash": "e28f4565bafe675165258d51973b3cf29d21b215aea2123f750b46574dbbff26",
+    "text": "Kit should be at Cairn Yard just now. After that it’s usually Vesper.",
+    "duration": 4.310208,
+    "speaker": "regular-cass",
+    "context": "station"
+  },
+  "regular-cass.bartales.nodes.seek-kit.rook.cairn": {
+    "file": "assets/audio/voice/en/regular-cass/bartales.nodes.seek-kit.rook.cairn.mp3",
+    "hash": "9df5382f376849a3718e2b2b2984e2e34b57c9c094be12e4e653f22ab238df37",
+    "text": "Kit should be at Rookhaven just now. After that it’s usually Cairn Yard.",
+    "duration": 4.441958,
+    "speaker": "regular-cass",
+    "context": "station"
+  },
+  "regular-cass.bartales.nodes.seek-kit.vesper.rook": {
+    "file": "assets/audio/voice/en/regular-cass/bartales.nodes.seek-kit.vesper.rook.mp3",
+    "hash": "304dcd6f4f37e9add68c0a1ab412dc1bf45aa3c45badafa918cbe6af90ff2410",
+    "text": "Kit should be on Vesper just now. After that it’s usually Rookhaven.",
+    "duration": 4.310208,
+    "speaker": "regular-cass",
+    "context": "station"
+  },
+  "regular-cass.bartales.nodes.seek-pearl.azure.helix": {
+    "file": "assets/audio/voice/en/regular-cass/bartales.nodes.seek-pearl.azure.helix.mp3",
+    "hash": "0d269654b6cb2be55d260f9afb76d74a8b55f875fe2b116e6586ff64552105d2",
+    "text": "Pearl should be on Azure just now. After that it’s usually Helix.",
+    "duration": 4.362458,
+    "speaker": "regular-cass",
+    "context": "station"
+  },
+  "regular-cass.bartales.nodes.seek-pearl.helix.vesper": {
+    "file": "assets/audio/voice/en/regular-cass/bartales.nodes.seek-pearl.helix.vesper.mp3",
+    "hash": "73a52c703e6e221f0f3d88e9fff92eed17f939afdf72619105c9be632969e599",
+    "text": "Pearl should be at Helix just now. After that it’s usually Vesper.",
+    "duration": 4.205708,
+    "speaker": "regular-cass",
+    "context": "station"
+  },
+  "regular-cass.bartales.nodes.seek-pearl.vesper.azure": {
+    "file": "assets/audio/voice/en/regular-cass/bartales.nodes.seek-pearl.vesper.azure.mp3",
+    "hash": "0013facbe31e4d056c74b9a9097ff900c94d7673f39d5d10c96c9c27ccfd2a4c",
+    "text": "Pearl should be on Vesper just now. After that it’s usually Azure.",
+    "duration": 4.257958,
+    "speaker": "regular-cass",
+    "context": "station"
+  },
+  "regular-cass.bartales.nodes.seek-suki.azure.helix": {
+    "file": "assets/audio/voice/en/regular-cass/bartales.nodes.seek-suki.azure.helix.mp3",
+    "hash": "048b3b0bf8ed5077524a6c9b24b3c11ead828a688b3a5f020e8e57e5af9faa73",
+    "text": "Suki should be on Azure just now. After that it’s usually Helix.",
+    "duration": 4.310208,
+    "speaker": "regular-cass",
+    "context": "station"
+  },
+  "regular-cass.bartales.nodes.seek-suki.helios-verge--crosswind-point.stay": {
+    "file": "assets/audio/voice/en/regular-cass/bartales.nodes.seek-suki.helios-verge--crosswind-point.stay.mp3",
+    "hash": "7d7c365d6008f401f1eac28f56bd4e43d3410834e46a5981058d8d052b41a025",
+    "text": "You’ll find Suki out by the Crosswind jump point. No plans to move on, as far as I know.",
+    "duration": 5.198375,
+    "speaker": "regular-cass",
+    "context": "station"
+  },
+  "regular-cass.bartales.nodes.seek-suki.helix.rook": {
+    "file": "assets/audio/voice/en/regular-cass/bartales.nodes.seek-suki.helix.rook.mp3",
+    "hash": "3cea4952f462e456b664291ea6c7815607deeb5d712275a6aad2f10515b4d158",
+    "text": "Suki should be at Helix just now. After that it’s usually Rookhaven.",
+    "duration": 4.414708,
+    "speaker": "regular-cass",
+    "context": "station"
+  },
+  "regular-cass.bartales.nodes.seek-suki.here": {
+    "file": "assets/audio/voice/en/regular-cass/bartales.nodes.seek-suki.here.mp3",
+    "hash": "fa4b61a763f9bcc26b5e64d2f3bac347962cd80d246121f1605decf64dc785d0",
+    "text": "Suki? Right here, unless you know another one. Try the other side of the room.",
+    "duration": 4.414708,
+    "speaker": "regular-cass",
+    "context": "station"
+  },
+  "regular-cass.bartales.nodes.seek-suki.vesper.azure": {
+    "file": "assets/audio/voice/en/regular-cass/bartales.nodes.seek-suki.vesper.azure.mp3",
+    "hash": "5cb0dfa8f621f7765291f68404c9bfd7cf8dc54b5ab41e017a08a7cfb153c352",
+    "text": "Suki should be on Vesper just now. After that it’s usually Azure.",
+    "duration": 4.205708,
+    "speaker": "regular-cass",
+    "context": "station"
+  },
+  "regular-cass.bartales.nodes.seek-suki.vesper.stay": {
+    "file": "assets/audio/voice/en/regular-cass/bartales.nodes.seek-suki.vesper.stay.mp3",
+    "hash": "a7735b1e0f06109b880f9215291baa054a96a555fe6b809b54fa733df6bae42d",
+    "text": "You’ll find Suki on Vesper. No plans to move on, as far as I know.",
+    "duration": 4.257958,
+    "speaker": "regular-cass",
+    "context": "station"
+  },
+  "regular-cass.bartales.nodes.start": {
+    "file": "assets/audio/voice/en/regular-cass/bartales.nodes.start.mp3",
+    "hash": "630fd628eddca1299db0d7764824999d799f22e558e68ed7c02cf08170a4f187",
+    "text": "Is that your ship out on the pad? One of the thrusters is out of time with the others. I can hear it from here. Sorry. I’m Cass. I fix things that belong to other people.",
+    "duration": 10.109417,
+    "speaker": "regular-cass",
+    "context": "station"
+  },
+  "regular-cass.bartales.nodes.talk-azure-sick": {
+    "file": "assets/audio/voice/en/regular-cass/bartales.nodes.talk-azure-sick.mp3",
+    "hash": "71314f03d614897c6fd75e26e9f028d0b38c6dcaa1605d4f5d995a474a974cca",
+    "text": "Two divers from the reef crew are in the clinic on Azure. Their filters gave out while they were asleep in the habitat. The labels said they were new.",
+    "duration": 8.019583,
+    "speaker": "regular-cass",
+    "context": "station"
+  },
+  "regular-cass.bartales.nodes.talk-gage-confessed": {
+    "file": "assets/audio/voice/en/regular-cass/bartales.nodes.talk-gage-confessed.mp3",
+    "hash": "01bc1d5759b59b2d1f7ae11e7bb8a58146f899b52736a727ede3b5f905641fcc",
+    "text": "Gage and Pearl had a long talk at Helix, and she threw a drink at him. The next evening they were at the same table again. Nobody’s been brave enough to ask.",
+    "duration": 9.613083,
+    "speaker": "regular-cass",
+    "context": "station"
+  },
+  "regular-cass.bartales.nodes.talk-kit-reported": {
+    "file": "assets/audio/voice/en/regular-cass/bartales.nodes.talk-kit-reported.mp3",
+    "hash": "4f65eb5fe28436dbd1f0528362934d868640510c7c50dda8517dd0fe8ab87986",
+    "text": "Customs walked into Kit Sayer’s lock-up and carried out every box. Kit stood there and held the door for them. What else can you do?",
+    "duration": 8.542042,
+    "speaker": "regular-cass",
+    "context": "station"
+  },
+  "regular-cass.bartales.nodes.talk-marigold-sold": {
+    "file": "assets/audio/voice/en/regular-cass/bartales.nodes.talk-marigold-sold.mp3",
+    "hash": "4499fb2fef27f8455aeba3e8683188e0b6a18bece633fe682664d26761c95810",
+    "text": "Gage Okoro has his ship back. He’s given up the card table at Helix and moved into the yard at Cairn with her. Suki didn’t stay to watch.",
+    "duration": 8.254708,
+    "speaker": "regular-cass",
+    "context": "station"
+  },
+  "regular-cass.bartales.nodes.talk-run-lost": {
+    "file": "assets/audio/voice/en/regular-cass/bartales.nodes.talk-run-lost.mp3",
+    "hash": "8dbda4ad5c78acfd62774c4fff4a4488f6e0fa03feef4bc2c01baa5e63705ca7",
+    "text": "They’ve taken the Marigold off the board at the traffic desk. The crew are all right. I keep looking for her name anyway.",
+    "duration": 6.635125,
+    "speaker": "regular-cass",
+    "context": "station"
+  },
+  "regular-cass.bartales.nodes.wing": {
+    "file": "assets/audio/voice/en/regular-cass/bartales.nodes.wing.mp3",
+    "hash": "9c08c51964be13d7e02635228f085a2ed9c323c059772323b6baf3979fa942e7",
+    "text": "Out at Crosswind? With real raiders? … Yes. Yes, obviously. I’ll tell the yard it’s a test flight. That isn’t even a lie.",
+    "duration": 8.8555,
+    "speaker": "regular-cass",
+    "context": "station"
+  },
+  "regular-cass.worlddeeds.deed_lines.patron.assist.0": {
+    "file": "assets/audio/voice/en/regular-cass/worlddeeds.deed_lines.patron.assist.0.mp3",
+    "hash": "58a90438a23f986c0e94fc2e264962d621c0c0a53a6ef7ed1bfb12cf05146ed9",
+    "text": "Heard you got a patrol out of a tight spot. Usually it’s the other way round.",
+    "duration": 4.414708,
+    "speaker": "regular-cass",
+    "context": "station"
+  },
+  "regular-cass.worlddeeds.deed_lines.patron.busted.0": {
+    "file": "assets/audio/voice/en/regular-cass/worlddeeds.deed_lines.patron.busted.0.mp3",
+    "hash": "29ea8b9531d5f2e57967e526cc85f020f4c26d219a10019a7b26ab557bf3af43",
+    "text": "They caught you smuggling? I hope you got paid up front.",
+    "duration": 3.709417,
+    "speaker": "regular-cass",
+    "context": "station"
+  },
+  "regular-cass.worlddeeds.deed_lines.patron.cleared.0": {
+    "file": "assets/audio/voice/en/regular-cass/worlddeeds.deed_lines.patron.cleared.0.mp3",
+    "hash": "1451279dc868ee6cb714a06069b6486ae346e95e2b8e98cb289e589225f00ecb",
+    "text": "First time in weeks I’ve flown through here alone. I hear I owe you a drink.",
+    "duration": 4.414708,
+    "speaker": "regular-cass",
+    "context": "station"
+  },
+  "regular-cass.worlddeeds.deed_lines.patron.nest.0": {
+    "file": "assets/audio/voice/en/regular-cass/worlddeeds.deed_lines.patron.nest.0.mp3",
+    "hash": "cb10b352b1044a382ca91df280952b2ea64f42978fb8b1f90d62d5be93a3bc24",
+    "text": "Two freighters hit in one night. The Talons have a nest by one of the gates.",
+    "duration": 4.780417,
+    "speaker": "regular-cass",
+    "context": "station"
+  },
+  "regular-cass.worlddeeds.deed_lines.patron.refused.0": {
+    "file": "assets/audio/voice/en/regular-cass/worlddeeds.deed_lines.patron.refused.0.mp3",
+    "hash": "9ef28b166347796fb6362a439edaee0e8ba513f67751779ebe01f23abae15d65",
+    "text": "Two patrol pilots were in here arguing over why you wouldn’t stop.",
+    "duration": 3.9445,
+    "speaker": "regular-cass",
+    "context": "station"
+  },
+  "regular-cass.worlddeeds.deed_lines.patron.rescue.0": {
+    "file": "assets/audio/voice/en/regular-cass/worlddeeds.deed_lines.patron.rescue.0.mp3",
+    "hash": "a8f9680beb3440b6d32be8f6ab2bf26af959141160187c1356a746e39ffebcf8",
+    "text": "That crew you pulled out of trouble? They’re still arguing over who called for help.",
+    "duration": 4.729958,
+    "speaker": "regular-cass",
+    "context": "station"
+  },
+  "regular-cass.worlddeeds.deed_lines.patron.rival.0": {
+    "file": "assets/audio/voice/en/regular-cass/worlddeeds.deed_lines.patron.rival.0.mp3",
+    "hash": "c2ab1bd8d2b491fcea6d675f5177ba001f787c5255a0502f254e829f99624928",
+    "text": "I hear you killed the pirate who kept coming after you. Think the others will let it go?",
+    "duration": 4.729958,
+    "speaker": "regular-cass",
+    "context": "station"
+  },
+  "regular-cass.worlddeeds.deed_lines.patron.warrant.0": {
+    "file": "assets/audio/voice/en/regular-cass/worlddeeds.deed_lines.patron.warrant.0.mp3",
+    "hash": "f50cc8d9db510221b6a8986e651e8ab91060a27b5a76fab09589133f06271c2e",
+    "text": "Three hunters were after that bounty. You beat them all to it.",
+    "duration": 4.075125,
+    "speaker": "regular-cass",
+    "context": "station"
+  },
+  "regular-gage.bartales.nodes.bet-ship": {
+    "file": "assets/audio/voice/en/regular-gage/bartales.nodes.bet-ship.mp3",
+    "hash": "d1120aed9b7a5c8c083401ce5d23a2c327d3946e81a3b48e09a86897c59923ea",
+    "text": "I was two payments behind and I’d had a good week at cards. I’d like to tell you there was more thinking in it than that.",
+    "duration": 6.948583,
+    "speaker": "regular-gage",
+    "context": "station"
+  },
+  "regular-gage.bartales.nodes.bye.helix": {
+    "file": "assets/audio/voice/en/regular-gage/bartales.nodes.bye.helix.mp3",
+    "hash": "9ec55d324e3955287267db4ff24086d45c2bc3448e6aadafde3ddf8272697b15",
+    "text": "Safe flight. I’ll be here a little longer, and then I’m at Helix, if you’re passing.",
+    "duration": 4.597542,
+    "speaker": "regular-gage",
+    "context": "station"
+  },
+  "regular-gage.bartales.nodes.given": {
+    "file": "assets/audio/voice/en/regular-gage/bartales.nodes.given.mp3",
+    "hash": "bacfbb27010ff234c75aaba346c5f21dc56ceee53453115f650fb6f696509cd1",
+    "text": "He folds the page until it’s small enough to disappear in his hand. “You could have done anything with this. I don’t know what I’ll do either. But I’ll have to look at it now, and that’s more than I’ve managed so far.”",
+    "duration": 7.967375,
+    "speaker": "regular-gage",
+    "context": "station"
+  },
+  "regular-gage.bartales.nodes.greeting.1": {
+    "file": "assets/audio/voice/en/regular-gage/bartales.nodes.greeting.1.mp3",
+    "hash": "8ae6cc7a1149ff791d9954a9d785331d593dc5391b949d1d6719e89614446382",
+    "text": "I told Pearl myself, in the end. I told her what I’d paid you to keep quiet, too. It cost me three thousand credits to find out that I could have done it for nothing.",
+    "duration": 10.161625,
+    "speaker": "regular-gage",
+    "context": "station"
+  },
+  "regular-gage.bartales.nodes.greeting.10": {
+    "file": "assets/audio/voice/en/regular-gage/bartales.nodes.greeting.10.mp3",
+    "hash": "d350319febc0c1bfefe8cc80b53e8353b1d81384e788fef29e2e993cad68225f",
+    "text": "Suki has a new pump, I hear, from a friend who won’t give a name. She looked straight at me when she told the bar about it. I dropped a card.",
+    "duration": 8.306958,
+    "speaker": "regular-gage",
+    "context": "station"
+  },
+  "regular-gage.bartales.nodes.greeting.11": {
+    "file": "assets/audio/voice/en/regular-gage/bartales.nodes.greeting.11.mp3",
+    "hash": "8f7bddaaf4e4f0e756128e7e654fef2210231393a1cd2434d2bb8965c1a03f2f",
+    "text": "Is she still flying on the old pump? I don’t want to nag you. It’s only that I’ve started listening to the traffic channel at night.",
+    "duration": 7.053083,
+    "speaker": "regular-gage",
+    "context": "station"
+  },
+  "regular-gage.bartales.nodes.greeting.12": {
+    "file": "assets/audio/voice/en/regular-gage/bartales.nodes.greeting.12.mp3",
+    "hash": "892cf11c4eb0f094500ff3906b5effa2d18e2864ef7ceb01a25c6098a24b01c8",
+    "text": "There you are. Sit down. The last lot played as if they had a ship to catch.",
+    "duration": 4.623667,
+    "speaker": "regular-gage",
+    "context": "station"
+  },
+  "regular-gage.bartales.nodes.greeting.13": {
+    "file": "assets/audio/voice/en/regular-gage/bartales.nodes.greeting.13.mp3",
+    "hash": "557a167805f1a5dec96438d3b037a95f6aa0052b215d08fe224df2d7a0408f98",
+    "text": "Evening. The chair’s still free.",
+    "duration": 1.985333,
+    "speaker": "regular-gage",
+    "context": "station"
+  },
+  "regular-gage.bartales.nodes.greeting.2": {
+    "file": "assets/audio/voice/en/regular-gage/bartales.nodes.greeting.2.mp3",
+    "hash": "a3e9eeed0235ff1eb669c392f5a56a8fa54a803daa96eb1e47bf7afd32c40bfe",
+    "text": "You’ve had your money. I don’t think we have anything else to talk about.",
+    "duration": 3.709417,
+    "speaker": "regular-gage",
+    "context": "station"
+  },
+  "regular-gage.bartales.nodes.greeting.3": {
+    "file": "assets/audio/voice/en/regular-gage/bartales.nodes.greeting.3.mp3",
+    "hash": "2f4f5945a1df420f0c57cdbcff1de704ab43e998d3b8ee913511064ff8c7bca1",
+    "text": "Pearl wrote to me. It was one line long. “I know, Gage.” I packed the same night. You were right to tell her. I only wish I’d had the nerve to save you the trouble.",
+    "duration": 11.233958,
+    "speaker": "regular-gage",
+    "context": "station"
+  },
+  "regular-gage.bartales.nodes.greeting.4": {
+    "file": "assets/audio/voice/en/regular-gage/bartales.nodes.greeting.4.mp3",
+    "hash": "ab292139866f00e09cc089cd17623f437cc1b823107096aedb089a7129268d71",
+    "text": "I told her. I’d been afraid of that conversation for eight years, and it was over in the time it takes to play a hand. She says I’m to go on dealing. I don’t think she means it kindly. I think she wants to be able to see me.",
+    "duration": 14.34125,
+    "speaker": "regular-gage",
+    "context": "station"
+  },
+  "regular-gage.bartales.nodes.greeting.5": {
+    "file": "assets/audio/voice/en/regular-gage/bartales.nodes.greeting.5.mp3",
+    "hash": "31f60d726765d1b0f77349615d12910255eb474c8f4921bddfaab4f12988333e",
+    "text": "She’s mine again. I’ve got half the panels off and I keep finding my own repairs. Suki shook my hand when she signed. I’d have felt better if she’d hit me.",
+    "duration": 10.057958,
+    "speaker": "regular-gage",
+    "context": "station"
+  },
+  "regular-gage.bartales.nodes.greeting.6": {
+    "file": "assets/audio/voice/en/regular-gage/bartales.nodes.greeting.6.mp3",
+    "hash": "87317fb1b629543fe31f498ee8128189a6e1d348ef3925c3b9e381248a9a41d4",
+    "text": "Suki got everybody out, they tell me. That’s the main thing. I looked after that ship for nineteen years, and I still catch myself working out which part will need replacing next.",
+    "duration": 10.945958,
+    "speaker": "regular-gage",
+    "context": "station"
+  },
+  "regular-gage.bartales.nodes.greeting.7": {
+    "file": "assets/audio/voice/en/regular-gage/bartales.nodes.greeting.7.mp3",
+    "hash": "391f74c90f63c206011de009ff6eaf84c19532c8dcdc50ce15c680986c461cf6",
+    "text": "I had the traffic channel on when she went out. Two minutes on the clock and not a cough from that drive. I’m not much of a drinker, but I bought the whole table one. Thank you.",
+    "duration": 10.29225,
+    "speaker": "regular-gage",
+    "context": "station"
+  },
+  "regular-gage.bartales.nodes.greeting.8": {
+    "file": "assets/audio/voice/en/regular-gage/bartales.nodes.greeting.8.mp3",
+    "hash": "c3bf52f91e9118e3e207257f3e5a66fdb461efeb43571c1589479fde5f541e01",
+    "text": "Suki came in, put a drink down in front of me and walked out again. She didn’t say one word. It’s the longest conversation we’ve had in two years.",
+    "duration": 9.795917,
+    "speaker": "regular-gage",
+    "context": "station"
+  },
+  "regular-gage.bartales.nodes.hub": {
+    "file": "assets/audio/voice/en/regular-gage/bartales.nodes.hub.mp3",
+    "hash": "42d81e112e3b0b46dc386c1abeac1890cf6e1c9558fb2420a9335f80d3ef335b",
+    "text": "What else can I do for you?",
+    "duration": 1.43675,
+    "speaker": "regular-gage",
+    "context": "station"
+  },
+  "regular-gage.bartales.nodes.named": {
+    "file": "assets/audio/voice/en/regular-gage/bartales.nodes.named.mp3",
+    "hash": "cd4457142fc95d5950b58d7cfddb6c8033fd91b3a7e9dc2a7e3d4cd4c78881da",
+    "text": "Then you know what I paid for the Marigold. Pike wanted one name or he’d take the ship. I gave him Tobin Rowan. He was twenty-four, and he’d bought me breakfast that morning.",
+    "duration": 11.180417,
+    "speaker": "regular-gage",
+    "context": "station"
+  },
+  "regular-gage.bartales.nodes.pump-given": {
+    "file": "assets/audio/voice/en/regular-gage/bartales.nodes.pump-given.mp3",
+    "hash": "fd11be402eeedefa3cd91d07c374df35c0020a66a2214fb630d415ca9effc157",
+    "text": "There’s one in my locker. I bought it the week I lost the ship, if you can believe that. Take it now, before I change my mind. And please don’t say it’s from me. She’d send it straight back.",
+    "duration": 11.363292,
+    "speaker": "regular-gage",
+    "context": "station"
+  },
+  "regular-gage.bartales.nodes.pump-self": {
+    "file": "assets/audio/voice/en/regular-gage/bartales.nodes.pump-self.mp3",
+    "hash": "c45f8c227f1c378343a5c18c3131413c1f1ac338047ce6e1f786f86b05c203b5",
+    "text": "I should. She was sitting over there last week. I got as far as standing up, and then I went and bought a drink I didn’t want.",
+    "duration": 7.288167,
+    "speaker": "regular-gage",
+    "context": "station"
+  },
+  "regular-gage.bartales.nodes.pump-told": {
+    "file": "assets/audio/voice/en/regular-gage/bartales.nodes.pump-told.mp3",
+    "hash": "8695133b451c8333cc01eee6a9acb43731d0c0d42d74f54b774ffeaea6f0d04a",
+    "text": "I’ve written her three letters and burned three letters. It reads like a man who wants his ship back. And I do want her back. If that pump goes, the repair will cost more than Suki has, and I’d finally be able to afford the Marigold. So I sit here and deal another hand.",
+    "duration": 18.808167,
+    "speaker": "regular-gage",
+    "context": "station"
+  },
+  "regular-gage.bartales.nodes.pump-waits": {
+    "file": "assets/audio/voice/en/regular-gage/bartales.nodes.pump-waits.mp3",
+    "hash": "c9cc9a9b41997e01e1fce7148985fe7f9ad138eb721437a3072b296a23ed2332",
+    "text": "You’re the first one to say it out loud. I’ve been thinking it for a year, and it sounds worse from somebody else. All right. I’ll wait, and I’ll keep my mouth shut.",
+    "duration": 9.848167,
+    "speaker": "regular-gage",
+    "context": "station"
+  },
+  "regular-gage.bartales.nodes.rules": {
+    "file": "assets/audio/voice/en/regular-gage/bartales.nodes.rules.mp3",
+    "hash": "79d5304a1ea56916aa241d371689b9771131d8dda99fe4b710667584ac5f846e",
+    "text": "Three cards each. You may throw one back and draw another, and then we bet. Three of a kind beats a run, a run beats a pair, and if nobody has anything, the highest card takes it. If one of us raises, the other pays the same again or folds.",
+    "duration": 16.718375,
+    "speaker": "regular-gage",
+    "context": "station"
+  },
+  "regular-gage.bartales.nodes.seek-amos.cairn.helix": {
+    "file": "assets/audio/voice/en/regular-gage/bartales.nodes.seek-amos.cairn.helix.mp3",
+    "hash": "73fec1002a01e2a1a1ce23a13211cc596d72e70fd86602b3c754a43fcfe4f606",
+    "text": "Amos should be at Cairn Yard just now. After that it’s usually Helix.",
+    "duration": 4.597542,
+    "speaker": "regular-gage",
+    "context": "station"
+  },
+  "regular-gage.bartales.nodes.seek-amos.helix.rook": {
+    "file": "assets/audio/voice/en/regular-gage/bartales.nodes.seek-amos.helix.rook.mp3",
+    "hash": "c6d9b37bfa485f1c0bfb475f3f22eb6e51f2f0ca71f6c501af7f04d26d137524",
+    "text": "Amos should be at Helix just now. After that it’s usually Rookhaven.",
+    "duration": 4.493083,
+    "speaker": "regular-gage",
+    "context": "station"
+  },
+  "regular-gage.bartales.nodes.seek-amos.here": {
+    "file": "assets/audio/voice/en/regular-gage/bartales.nodes.seek-amos.here.mp3",
+    "hash": "a2094eb9d656994125f985ccee3ac66108943c4748ef4e1b61e0d6eed24d2186",
+    "text": "Amos? Right here, unless you know another one. Try the other side of the room.",
+    "duration": 4.545333,
+    "speaker": "regular-gage",
+    "context": "station"
+  },
+  "regular-gage.bartales.nodes.seek-amos.rook.cairn": {
+    "file": "assets/audio/voice/en/regular-gage/bartales.nodes.seek-amos.rook.cairn.mp3",
+    "hash": "614d55ca22e6906d2ec3958559d9d3159a71562e533a774980869e3a05dcc812",
+    "text": "Amos should be at Rookhaven just now. After that it’s usually Cairn Yard.",
+    "duration": 4.623667,
+    "speaker": "regular-gage",
+    "context": "station"
+  },
+  "regular-gage.bartales.nodes.seek-cass.helios-verge--crosswind-point.stay": {
+    "file": "assets/audio/voice/en/regular-gage/bartales.nodes.seek-cass.helios-verge--crosswind-point.stay.mp3",
+    "hash": "1b54a2f82a8fb8c51d1a8ca39e1abd5bbed8fd4115879bb2679b79e3e74ca3d7",
+    "text": "You’ll find Cass out by the Crosswind jump point. No plans to move on, as far as I know.",
+    "duration": 5.459583,
+    "speaker": "regular-gage",
+    "context": "station"
+  },
+  "regular-gage.bartales.nodes.seek-cass.helix.rook": {
+    "file": "assets/audio/voice/en/regular-gage/bartales.nodes.seek-cass.helix.rook.mp3",
+    "hash": "00d3ad86623a4623a3936059b942a2a9ea23a46749a5ca6a40775c396cb08494",
+    "text": "Cass should be at Helix just now. After that it’s usually Rookhaven.",
+    "duration": 4.493083,
+    "speaker": "regular-gage",
+    "context": "station"
+  },
+  "regular-gage.bartales.nodes.seek-cass.here": {
+    "file": "assets/audio/voice/en/regular-gage/bartales.nodes.seek-cass.here.mp3",
+    "hash": "8be32bf00c4daff2fb39ecfa31a37eb9e83d3f1a65df6586d58250ebb61d507c",
+    "text": "Cass? Right here, unless you know another one. Try the other side of the room.",
+    "duration": 4.675917,
+    "speaker": "regular-gage",
+    "context": "station"
+  },
+  "regular-gage.bartales.nodes.seek-cass.rook.stay": {
+    "file": "assets/audio/voice/en/regular-gage/bartales.nodes.seek-cass.rook.stay.mp3",
+    "hash": "4a965d8b67c11aa507cee048b5abfe608c7f4ede9921689465644330eb083695",
+    "text": "You’ll find Cass at Rookhaven. No plans to move on, as far as I know.",
+    "duration": 4.675917,
+    "speaker": "regular-gage",
+    "context": "station"
+  },
+  "regular-gage.bartales.nodes.seek-cass.rook.vesper": {
+    "file": "assets/audio/voice/en/regular-gage/bartales.nodes.seek-cass.rook.vesper.mp3",
+    "hash": "ab2ce0634760834a18f320a4f1dfbd5c967ff95b85e451bea03551ad7e0c729b",
+    "text": "Cass should be at Rookhaven just now. After that it’s usually Vesper.",
+    "duration": 4.597542,
+    "speaker": "regular-gage",
+    "context": "station"
+  },
+  "regular-gage.bartales.nodes.seek-cass.vesper.rook": {
+    "file": "assets/audio/voice/en/regular-gage/bartales.nodes.seek-cass.vesper.rook.mp3",
+    "hash": "ac1c95121cb42f3ddcf9655b684b140c8950866c910608a6cbdb3af76cf7f6f8",
+    "text": "Cass should be on Vesper just now. After that it’s usually Rookhaven.",
+    "duration": 4.545333,
+    "speaker": "regular-gage",
+    "context": "station"
+  },
+  "regular-gage.bartales.nodes.seek-kit.cairn.vesper": {
+    "file": "assets/audio/voice/en/regular-gage/bartales.nodes.seek-kit.cairn.vesper.mp3",
+    "hash": "e28f4565bafe675165258d51973b3cf29d21b215aea2123f750b46574dbbff26",
+    "text": "Kit should be at Cairn Yard just now. After that it’s usually Vesper.",
+    "duration": 4.441958,
+    "speaker": "regular-gage",
+    "context": "station"
+  },
+  "regular-gage.bartales.nodes.seek-kit.here": {
+    "file": "assets/audio/voice/en/regular-gage/bartales.nodes.seek-kit.here.mp3",
+    "hash": "903d6b114bd6af71a42a489f039d99f9aa2d1b60a3efa3e72c6cb6dafd1b13b0",
+    "text": "Kit? Right here, unless you know another one. Try the other side of the room.",
+    "duration": 4.597542,
+    "speaker": "regular-gage",
+    "context": "station"
+  },
+  "regular-gage.bartales.nodes.seek-kit.rook.cairn": {
+    "file": "assets/audio/voice/en/regular-gage/bartales.nodes.seek-kit.rook.cairn.mp3",
+    "hash": "9df5382f376849a3718e2b2b2984e2e34b57c9c094be12e4e653f22ab238df37",
+    "text": "Kit should be at Rookhaven just now. After that it’s usually Cairn Yard.",
+    "duration": 4.597542,
+    "speaker": "regular-gage",
+    "context": "station"
+  },
+  "regular-gage.bartales.nodes.seek-kit.vesper.rook": {
+    "file": "assets/audio/voice/en/regular-gage/bartales.nodes.seek-kit.vesper.rook.mp3",
+    "hash": "304dcd6f4f37e9add68c0a1ab412dc1bf45aa3c45badafa918cbe6af90ff2410",
+    "text": "Kit should be on Vesper just now. After that it’s usually Rookhaven.",
+    "duration": 4.414708,
+    "speaker": "regular-gage",
+    "context": "station"
+  },
+  "regular-gage.bartales.nodes.seek-pearl.azure.helix": {
+    "file": "assets/audio/voice/en/regular-gage/bartales.nodes.seek-pearl.azure.helix.mp3",
+    "hash": "0d269654b6cb2be55d260f9afb76d74a8b55f875fe2b116e6586ff64552105d2",
+    "text": "Pearl should be on Azure just now. After that it’s usually Helix.",
+    "duration": 4.362458,
+    "speaker": "regular-gage",
+    "context": "station"
+  },
+  "regular-gage.bartales.nodes.seek-pearl.helix.vesper": {
+    "file": "assets/audio/voice/en/regular-gage/bartales.nodes.seek-pearl.helix.vesper.mp3",
+    "hash": "73a52c703e6e221f0f3d88e9fff92eed17f939afdf72619105c9be632969e599",
+    "text": "Pearl should be at Helix just now. After that it’s usually Vesper.",
+    "duration": 4.310208,
+    "speaker": "regular-gage",
+    "context": "station"
+  },
+  "regular-gage.bartales.nodes.seek-pearl.here": {
+    "file": "assets/audio/voice/en/regular-gage/bartales.nodes.seek-pearl.here.mp3",
+    "hash": "f4279636c6c7fcc8d495271f8150ded004362de37550a78a6384f43f1993cead",
+    "text": "Pearl? Right here, unless you know another one. Try the other side of the room.",
+    "duration": 4.493083,
+    "speaker": "regular-gage",
+    "context": "station"
+  },
+  "regular-gage.bartales.nodes.seek-pearl.vesper.azure": {
+    "file": "assets/audio/voice/en/regular-gage/bartales.nodes.seek-pearl.vesper.azure.mp3",
+    "hash": "0013facbe31e4d056c74b9a9097ff900c94d7673f39d5d10c96c9c27ccfd2a4c",
+    "text": "Pearl should be on Vesper just now. After that it’s usually Azure.",
+    "duration": 4.493083,
+    "speaker": "regular-gage",
+    "context": "station"
+  },
+  "regular-gage.bartales.nodes.seek-suki.azure.helix": {
+    "file": "assets/audio/voice/en/regular-gage/bartales.nodes.seek-suki.azure.helix.mp3",
+    "hash": "048b3b0bf8ed5077524a6c9b24b3c11ead828a688b3a5f020e8e57e5af9faa73",
+    "text": "Suki should be on Azure just now. After that it’s usually Helix.",
+    "duration": 4.414708,
+    "speaker": "regular-gage",
+    "context": "station"
+  },
+  "regular-gage.bartales.nodes.seek-suki.helios-verge--crosswind-point.stay": {
+    "file": "assets/audio/voice/en/regular-gage/bartales.nodes.seek-suki.helios-verge--crosswind-point.stay.mp3",
+    "hash": "7d7c365d6008f401f1eac28f56bd4e43d3410834e46a5981058d8d052b41a025",
+    "text": "You’ll find Suki out by the Crosswind jump point. No plans to move on, as far as I know.",
+    "duration": 5.4335,
+    "speaker": "regular-gage",
+    "context": "station"
+  },
+  "regular-gage.bartales.nodes.seek-suki.helix.rook": {
+    "file": "assets/audio/voice/en/regular-gage/bartales.nodes.seek-suki.helix.rook.mp3",
+    "hash": "3cea4952f462e456b664291ea6c7815607deeb5d712275a6aad2f10515b4d158",
+    "text": "Suki should be at Helix just now. After that it’s usually Rookhaven.",
+    "duration": 4.493083,
+    "speaker": "regular-gage",
+    "context": "station"
+  },
+  "regular-gage.bartales.nodes.seek-suki.here": {
+    "file": "assets/audio/voice/en/regular-gage/bartales.nodes.seek-suki.here.mp3",
+    "hash": "fa4b61a763f9bcc26b5e64d2f3bac347962cd80d246121f1605decf64dc785d0",
+    "text": "Suki? Right here, unless you know another one. Try the other side of the room.",
+    "duration": 4.623667,
+    "speaker": "regular-gage",
+    "context": "station"
+  },
+  "regular-gage.bartales.nodes.seek-suki.rook.vesper": {
+    "file": "assets/audio/voice/en/regular-gage/bartales.nodes.seek-suki.rook.vesper.mp3",
+    "hash": "014fbf30a94a2e149458b40d13173f2de20d0acac96cd640c3f562fad14c2ed8",
+    "text": "Suki should be at Rookhaven just now. After that it’s usually Vesper.",
+    "duration": 4.597542,
+    "speaker": "regular-gage",
+    "context": "station"
+  },
+  "regular-gage.bartales.nodes.seek-suki.vesper.azure": {
+    "file": "assets/audio/voice/en/regular-gage/bartales.nodes.seek-suki.vesper.azure.mp3",
+    "hash": "5cb0dfa8f621f7765291f68404c9bfd7cf8dc54b5ab41e017a08a7cfb153c352",
+    "text": "Suki should be on Vesper just now. After that it’s usually Azure.",
+    "duration": 4.493083,
+    "speaker": "regular-gage",
+    "context": "station"
+  },
+  "regular-gage.bartales.nodes.seek-suki.vesper.stay": {
+    "file": "assets/audio/voice/en/regular-gage/bartales.nodes.seek-suki.vesper.stay.mp3",
+    "hash": "a7735b1e0f06109b880f9215291baa054a96a555fe6b809b54fa733df6bae42d",
+    "text": "You’ll find Suki on Vesper. No plans to move on, as far as I know.",
+    "duration": 4.362458,
+    "speaker": "regular-gage",
+    "context": "station"
+  },
+  "regular-gage.bartales.nodes.sevens": {
+    "file": "assets/audio/voice/en/regular-gage/bartales.nodes.sevens.mp3",
+    "hash": "3841fc8139ac6ca5ca17fecfded653b0429c5ce07892ad0012c33fc18069d618",
+    "text": "Three sevens. I couldn’t sit in that cockpit any more without hearing him say good morning. Then Suki put her savings down, and I saw a way to be rid of the ship and call it bad luck.",
+    "duration": 11.363292,
+    "speaker": "regular-gage",
+    "context": "station"
+  },
+  "regular-gage.bartales.nodes.sold": {
+    "file": "assets/audio/voice/en/regular-gage/bartales.nodes.sold.mp3",
+    "hash": "a0845ca13225e83a72d59a1ad333b241036e4abe0466e624198b89b00a9cd4b9",
+    "text": "He counts it out twice, slowly. “That’s what I had put by for the Marigold. Take it. And find yourself another table.”",
+    "duration": 5.041958,
+    "speaker": "regular-gage",
+    "context": "station"
+  },
+  "regular-gage.bartales.nodes.stakes": {
+    "file": "assets/audio/voice/en/regular-gage/bartales.nodes.stakes.mp3",
+    "hash": "098a64ab0f23678e3b16735b130ec9ceef5f66c8ce307bf728a52161fffdb5f6",
+    "text": "Gladly. What are we playing for?",
+    "duration": 2.115917,
+    "speaker": "regular-gage",
+    "context": "station"
+  },
+  "regular-gage.bartales.nodes.stakes.empty": {
+    "file": "assets/audio/voice/en/regular-gage/bartales.nodes.stakes.empty.mp3",
+    "hash": "051db1dbd2bbec4436c396de2b4275319e385f0d51d650e91404e81bcc70aa50",
+    "text": "You’ve cleaned me out. Give me a little while to win it back from somebody else.",
+    "duration": 4.545333,
+    "speaker": "regular-gage",
+    "context": "station"
+  },
+  "regular-gage.bartales.nodes.stakes.poor": {
+    "file": "assets/audio/voice/en/regular-gage/bartales.nodes.stakes.poor.mp3",
+    "hash": "2134bfac76c74e35e49c16b14c7929305ccbfcbb7037ae2a3c3f67d9e9a3e121",
+    "text": "Keep your money tonight. I don’t take a pilot’s last two hundred credits. I’ve been on the other end of that.",
+    "duration": 6.4,
+    "speaker": "regular-gage",
+    "context": "station"
+  },
+  "regular-gage.bartales.nodes.start": {
+    "file": "assets/audio/voice/en/regular-gage/bartales.nodes.start.mp3",
+    "hash": "82b39ec2e94dd7aeadc8a7c16985e6b0d71ee87adb1df85cb7763f7c4c1f7ba6",
+    "text": "Good evening. That chair’s free, if you’d like it. I’m Gage. I deal three-card here most nights, for small money and decent company.",
+    "duration": 8.620417,
+    "speaker": "regular-gage",
+    "context": "station"
+  },
+  "regular-gage.bartales.nodes.talk-azure-sick": {
+    "file": "assets/audio/voice/en/regular-gage/bartales.nodes.talk-azure-sick.mp3",
+    "hash": "71314f03d614897c6fd75e26e9f028d0b38c6dcaa1605d4f5d995a474a974cca",
+    "text": "Two divers from the reef crew are in the clinic on Azure. Their filters gave out while they were asleep in the habitat. The labels said they were new.",
+    "duration": 8.777167,
+    "speaker": "regular-gage",
+    "context": "station"
+  },
+  "regular-gage.bartales.nodes.talk-cass-caught": {
+    "file": "assets/audio/voice/en/regular-gage/bartales.nodes.talk-cass-caught.mp3",
+    "hash": "bb9da7b989384827e9dde5a7f15b4d3c394dd182614bf2e6d90a59b938033b91",
+    "text": "Cass Ward was stopped with somebody else’s cargo in her hold. They’ve barred her from the licence for five years. She won’t say whose cargo it was.",
+    "duration": 9.22125,
+    "speaker": "regular-gage",
+    "context": "station"
+  },
+  "regular-gage.bartales.nodes.talk-cass-licensed": {
+    "file": "assets/audio/voice/en/regular-gage/bartales.nodes.talk-cass-licensed.mp3",
+    "hash": "28dbdb27067b258a9a46ccc1442bac1e0cae5d43238f10abd9953318528914c2",
+    "text": "Have you seen Cass Ward since she got her licence? She shows it to people. She showed it to me twice in one evening.",
+    "duration": 6.870208,
+    "speaker": "regular-gage",
+    "context": "station"
+  },
+  "regular-gage.bartales.nodes.talk-kit-reported": {
+    "file": "assets/audio/voice/en/regular-gage/bartales.nodes.talk-kit-reported.mp3",
+    "hash": "4f65eb5fe28436dbd1f0528362934d868640510c7c50dda8517dd0fe8ab87986",
+    "text": "Customs walked into Kit Sayer’s lock-up and carried out every box. Kit stood there and held the door for them. What else can you do?",
+    "duration": 9.22125,
+    "speaker": "regular-gage",
+    "context": "station"
+  },
+  "regular-gage.bartales.nodes.talk-run-saved": {
+    "file": "assets/audio/voice/en/regular-gage/bartales.nodes.talk-run-saved.mp3",
+    "hash": "af0d7f7f809f99cc8c9cade8b01baaef1949f3d466d0c859a3b332a1a8c78e0a",
+    "text": "The Marigold made it out through Crosswind with raiders all over her. I heard somebody sat there with Suki the whole time. That was you, wasn’t it?",
+    "duration": 8.672667,
+    "speaker": "regular-gage",
+    "context": "station"
+  },
+  "regular-gage.bartales.nodes.unwilling": {
+    "file": "assets/audio/voice/en/regular-gage/bartales.nodes.unwilling.mp3",
+    "hash": "ecff545b539ab5b9880988543f7920acfd182d104558c6c0881d0093e6ba17df",
+    "text": "With you standing behind me to make sure? I hardly know you. Come and sit down for a few hands first. Then ask me again.",
+    "duration": 7.706125,
+    "speaker": "regular-gage",
+    "context": "station"
+  },
+  "regular-gage.bartales.nodes.willing": {
+    "file": "assets/audio/voice/en/regular-gage/bartales.nodes.willing.mp3",
+    "hash": "4dd38e614be6c364aa286d5aa45941c35bc58d8862a8f94e85bfb589495e4036",
+    "text": "She sits across the room from me and asks after my back. Every week. All right. The next time we’re both here, I’ll do it before she can take her coat off. Hold on to the paper until then, in case I lose my nerve.",
+    "duration": 13.792667,
+    "speaker": "regular-gage",
+    "context": "station"
+  },
+  "regular-gage.worlddeeds.deed_lines.patron.assist.0": {
+    "file": "assets/audio/voice/en/regular-gage/worlddeeds.deed_lines.patron.assist.0.mp3",
+    "hash": "58a90438a23f986c0e94fc2e264962d621c0c0a53a6ef7ed1bfb12cf05146ed9",
+    "text": "Heard you got a patrol out of a tight spot. Usually it’s the other way round.",
+    "duration": 4.493083,
+    "speaker": "regular-gage",
+    "context": "station"
+  },
+  "regular-gage.worlddeeds.deed_lines.patron.busted.0": {
+    "file": "assets/audio/voice/en/regular-gage/worlddeeds.deed_lines.patron.busted.0.mp3",
+    "hash": "29ea8b9531d5f2e57967e526cc85f020f4c26d219a10019a7b26ab557bf3af43",
+    "text": "They caught you smuggling? I hope you got paid up front.",
+    "duration": 3.604917,
+    "speaker": "regular-gage",
+    "context": "station"
+  },
+  "regular-gage.worlddeeds.deed_lines.patron.cleared.0": {
+    "file": "assets/audio/voice/en/regular-gage/worlddeeds.deed_lines.patron.cleared.0.mp3",
+    "hash": "1451279dc868ee6cb714a06069b6486ae346e95e2b8e98cb289e589225f00ecb",
+    "text": "First time in weeks I’ve flown through here alone. I hear I owe you a drink.",
+    "duration": 4.675917,
+    "speaker": "regular-gage",
+    "context": "station"
+  },
+  "regular-gage.worlddeeds.deed_lines.patron.nest.0": {
+    "file": "assets/audio/voice/en/regular-gage/worlddeeds.deed_lines.patron.nest.0.mp3",
+    "hash": "cb10b352b1044a382ca91df280952b2ea64f42978fb8b1f90d62d5be93a3bc24",
+    "text": "Two freighters hit in one night. The Talons have a nest by one of the gates.",
+    "duration": 4.911042,
+    "speaker": "regular-gage",
+    "context": "station"
+  },
+  "regular-gage.worlddeeds.deed_lines.patron.refused.0": {
+    "file": "assets/audio/voice/en/regular-gage/worlddeeds.deed_lines.patron.refused.0.mp3",
+    "hash": "9ef28b166347796fb6362a439edaee0e8ba513f67751779ebe01f23abae15d65",
+    "text": "Two patrol pilots were in here arguing over why you wouldn’t stop.",
+    "duration": 3.89225,
+    "speaker": "regular-gage",
+    "context": "station"
+  },
+  "regular-gage.worlddeeds.deed_lines.patron.rescue.0": {
+    "file": "assets/audio/voice/en/regular-gage/worlddeeds.deed_lines.patron.rescue.0.mp3",
+    "hash": "a8f9680beb3440b6d32be8f6ab2bf26af959141160187c1356a746e39ffebcf8",
+    "text": "That crew you pulled out of trouble? They’re still arguing over who called for help.",
+    "duration": 4.729958,
+    "speaker": "regular-gage",
+    "context": "station"
+  },
+  "regular-gage.worlddeeds.deed_lines.patron.rival.0": {
+    "file": "assets/audio/voice/en/regular-gage/worlddeeds.deed_lines.patron.rival.0.mp3",
+    "hash": "c2ab1bd8d2b491fcea6d675f5177ba001f787c5255a0502f254e829f99624928",
+    "text": "I hear you killed the pirate who kept coming after you. Think the others will let it go?",
+    "duration": 4.963292,
+    "speaker": "regular-gage",
+    "context": "station"
+  },
+  "regular-gage.worlddeeds.deed_lines.patron.warrant.0": {
+    "file": "assets/audio/voice/en/regular-gage/worlddeeds.deed_lines.patron.warrant.0.mp3",
+    "hash": "f50cc8d9db510221b6a8986e651e8ab91060a27b5a76fab09589133f06271c2e",
+    "text": "Three hunters were after that bounty. You beat them all to it.",
+    "duration": 4.257958,
+    "speaker": "regular-gage",
+    "context": "station"
+  },
+  "regular-kit.bartales.nodes.bye.cairn": {
+    "file": "assets/audio/voice/en/regular-kit/bartales.nodes.bye.cairn.mp3",
+    "hash": "4ee16ef885aeb03c73747ad2abbeb4a30a2704c2f4341cfd016b60307ff34feb",
+    "text": "Safe flight. I’ll be here a little longer, and then I’m at Cairn Yard, if you’re passing.",
+    "duration": 4.545333,
+    "speaker": "regular-kit",
+    "context": "station"
+  },
+  "regular-kit.bartales.nodes.bye.rook": {
+    "file": "assets/audio/voice/en/regular-kit/bartales.nodes.bye.rook.mp3",
+    "hash": "8abc649e7d37b5d3624b7870a63d981dbb53aa523273688eb05d215d138f4297",
+    "text": "Safe flight. I’ll be here a little longer, and then I’m at Rookhaven, if you’re passing.",
+    "duration": 4.362458,
+    "speaker": "regular-kit",
+    "context": "station"
+  },
+  "regular-kit.bartales.nodes.bye.vesper": {
+    "file": "assets/audio/voice/en/regular-kit/bartales.nodes.bye.vesper.mp3",
+    "hash": "4139d2385bc6b37bca46d2b071d5e8f25c71588c70e89900632388180c348a7c",
+    "text": "Safe flight. I’ll be here a little longer, and then I’m on Vesper, if you’re passing.",
+    "duration": 4.362458,
+    "speaker": "regular-kit",
+    "context": "station"
+  },
+  "regular-kit.bartales.nodes.call": {
+    "file": "assets/audio/voice/en/regular-kit/bartales.nodes.call.mp3",
+    "hash": "be96e673f9905aa1c88e460c202336bd1ff18fdc8705b67729821c1944ad63e6",
+    "text": "That lot? They buy their air from me. I could mention that I’d heard about a patrol out at Crosswind. They won’t all believe it, but some of them have families. Leave it with me.",
+    "duration": 10.161625,
+    "speaker": "regular-kit",
+    "context": "station"
+  },
+  "regular-kit.bartales.nodes.clinic": {
+    "file": "assets/audio/voice/en/regular-kit/bartales.nodes.clinic.mp3",
+    "hash": "11cc5edf743aa67d4c2515ae4b96825e6c7dd1f76bee00d93e783f7081e35530",
+    "text": "You mean it? Then I’m taking it over there myself. If they throw me out, at least they’ll have the money. And I’m burning the rest of that stock.",
+    "duration": 7.967375,
+    "speaker": "regular-kit",
+    "context": "station"
+  },
+  "regular-kit.bartales.nodes.decoy": {
+    "file": "assets/audio/voice/en/regular-kit/bartales.nodes.decoy.mp3",
+    "hash": "e0f2aebe3e15fff5e3c39350f85c99ec55c225921ae300b0adea49233f50b875",
+    "text": "I heard you had somebody chasing a piece of tin halfway across the system. I laughed so hard I fogged the mask up.",
+    "duration": 6.922458,
+    "speaker": "regular-kit",
+    "context": "station"
+  },
+  "regular-kit.bartales.nodes.full": {
+    "file": "assets/audio/voice/en/regular-kit/bartales.nodes.full.mp3",
+    "hash": "93fc312dbcaf330de20c3e140b11f27a5b829622c962466082df0c192bc8b623",
+    "text": "Load them where? I’ve seen your hold. Make some room for six crates and one more job, and then come back.",
+    "duration": 6.4,
+    "speaker": "regular-kit",
+    "context": "station"
+  },
+  "regular-kit.bartales.nodes.gift": {
+    "file": "assets/audio/voice/en/regular-kit/bartales.nodes.gift.mp3",
+    "hash": "fb6a053365cf36791b6d185ee94b9e1f0132b59ae5acc58074ff4e6e7c5deaf3",
+    "text": "It’s a radar decoy. A man gave it to me instead of money. You throw it out, and whatever’s chasing you chases that. Nobody’s shooting at me these days, so you’d better have it.",
+    "duration": 10.266125,
+    "speaker": "regular-kit",
+    "context": "station"
+  },
+  "regular-kit.bartales.nodes.greeting.1": {
+    "file": "assets/audio/voice/en/regular-kit/bartales.nodes.greeting.1.mp3",
+    "hash": "9e019e2fa150167ec4e81a84fbc22b6efd7bc9c263316d3f9d713060769d87ea",
+    "text": "No hard feelings. Well, some. But at least you said it to my face, and that’s more than I did for the people on Azure.",
+    "duration": 6.7135,
+    "speaker": "regular-kit",
+    "context": "station"
+  },
+  "regular-kit.bartales.nodes.greeting.10": {
+    "file": "assets/audio/voice/en/regular-kit/bartales.nodes.greeting.10.mp3",
+    "hash": "820b0da523d20434cae7ad8898516139446679a0a590966672e8a5c8ec92499d",
+    "text": "It’s all right, I found somebody else. No questions, no conscience and no conversation either. I’d rather have had you.",
+    "duration": 7.83675,
+    "speaker": "regular-kit",
+    "context": "station"
+  },
+  "regular-kit.bartales.nodes.greeting.2": {
+    "file": "assets/audio/voice/en/regular-kit/bartales.nodes.greeting.2.mp3",
+    "hash": "3008c5944c8ad8d9b546500e1e2ea5224277ad357725dc715843b929d2290e44",
+    "text": "Somebody talked to Pike. They took the filters and the shelves, and then they came back for the trolley. I liked that trolley. You wouldn’t know anything about it, I suppose?",
+    "duration": 9.560833,
+    "speaker": "regular-kit",
+    "context": "station"
+  },
+  "regular-kit.bartales.nodes.greeting.3": {
+    "file": "assets/audio/voice/en/regular-kit/bartales.nodes.greeting.3.mp3",
+    "hash": "3942d6bfa3a4f6410da600d0781d5414b7984d192524b1b17758e527f6b8b85d",
+    "text": "The clinic on Azure wrote to thank me. On actual paper. I read it four times, and then I lost money framing it. Hold on, don’t go anywhere. I’ve got something for you.",
+    "duration": 10.345958,
+    "speaker": "regular-kit",
+    "context": "station"
+  },
+  "regular-kit.bartales.nodes.greeting.4": {
+    "file": "assets/audio/voice/en/regular-kit/bartales.nodes.greeting.4.mp3",
+    "hash": "155f035676629637b3c27fbb7ef12b06e7739059ae012c76d5257eeb7a685409",
+    "text": "Have a look at me. I’m a respectable trader. I’ve got invoices. It’s terrible for my income, and I’m sleeping like a baby.",
+    "duration": 7.758375,
+    "speaker": "regular-kit",
+    "context": "station"
+  },
+  "regular-kit.bartales.nodes.greeting.5": {
+    "file": "assets/audio/voice/en/regular-kit/bartales.nodes.greeting.5.mp3",
+    "hash": "991d65b39f53dd0d1260af9ab56911dc770a2aacd6b50d60844b9353f4277530",
+    "text": "The two divers are out of bed. I took them soup. One of them asked me what I do for a living, and I said I was between things.",
+    "duration": 7.131458,
+    "speaker": "regular-kit",
+    "context": "station"
+  },
+  "regular-kit.bartales.nodes.greeting.6": {
+    "file": "assets/audio/voice/en/regular-kit/bartales.nodes.greeting.6.mp3",
+    "hash": "51c60a9f0511fd1ec7a4945b4e60878d71545ec47655a3ac0343e47269feab07",
+    "text": "You’ve heard about Azure. Two of the reef crew are in the clinic. I keep telling myself it could have been something else. A bad valve. There are a lot of bad valves.",
+    "duration": 9.430208,
+    "speaker": "regular-kit",
+    "context": "station"
+  },
+  "regular-kit.bartales.nodes.greeting.7": {
+    "file": "assets/audio/voice/en/regular-kit/bartales.nodes.greeting.7.mp3",
+    "hash": "6bb440c6fbed68560c454ee95f0274552dd1abfa9a3ace76783671abc29aa1e2",
+    "text": "So the crates are gone. That was everything I had, in six boxes. I’m not blaming you. I’m just going to sit here and look at the wall for a bit.",
+    "duration": 8.385333,
+    "speaker": "regular-kit",
+    "context": "station"
+  },
+  "regular-kit.bartales.nodes.greeting.8": {
+    "file": "assets/audio/voice/en/regular-kit/bartales.nodes.greeting.8.mp3",
+    "hash": "00c49c5ff67314729aa8898432f742c90b512fa722b8a21ebb13b3b8ba53c922",
+    "text": "Delivered, paid and forgotten. That’s how I like it. … You didn’t open one, did you? No. Good.",
+    "duration": 6.870208,
+    "speaker": "regular-kit",
+    "context": "station"
+  },
+  "regular-kit.bartales.nodes.greeting.9": {
+    "file": "assets/audio/voice/en/regular-kit/bartales.nodes.greeting.9.mp3",
+    "hash": "3f5ba95620f74679e3957a581f09ee638d707478dbef68f8ecea5f5d745d800c",
+    "text": "Still got my crates? Lovely. Azure’s the wet one, in case you were wondering.",
+    "duration": 4.597542,
+    "speaker": "regular-kit",
+    "context": "station"
+  },
+  "regular-kit.bartales.nodes.half": {
+    "file": "assets/audio/voice/en/regular-kit/bartales.nodes.half.mp3",
+    "hash": "b349b26ab920d1c23ba022bb8019b2e265f28c0d6878fedf60aedc058be31c31",
+    "text": "Start with that. … Yes. I suppose you’re allowed to turn up with half.",
+    "duration": 4.414708,
+    "speaker": "regular-kit",
+    "context": "station"
+  },
+  "regular-kit.bartales.nodes.hub": {
+    "file": "assets/audio/voice/en/regular-kit/bartales.nodes.hub.mp3",
+    "hash": "dbd1a6f33c636c8c5484439a84b3ac51f835b150cb8053b739fcecc2afcf6585",
+    "text": "Anything else? I’ve got all evening, and none of it’s planned.",
+    "duration": 3.526542,
+    "speaker": "regular-kit",
+    "context": "station"
+  },
+  "regular-kit.bartales.nodes.old": {
+    "file": "assets/audio/voice/en/regular-kit/bartales.nodes.old.mp3",
+    "hash": "de87e953ccd186f1823c51795d94d413cdbf2b12e1a0506523aa2ccbd46e6f20",
+    "text": "Four years past the date. I took the stamps off. They’ll probably be fine. They’re usually fine.",
+    "duration": 5.877542,
+    "speaker": "regular-kit",
+    "context": "station"
+  },
+  "regular-kit.bartales.nodes.refused": {
+    "file": "assets/audio/voice/en/regular-kit/bartales.nodes.refused.mp3",
+    "hash": "c5592ad323c2aba2f25715684e61e03b80812df559577706dd28d3957c59fd5a",
+    "text": "Then I’ll find somebody who doesn’t ask. No, don’t say anything. I’m doing quite well at not thinking about it, and you’re not helping.",
+    "duration": 7.235917,
+    "speaker": "regular-kit",
+    "context": "station"
+  },
+  "regular-kit.bartales.nodes.seek-amos.cairn.helix": {
+    "file": "assets/audio/voice/en/regular-kit/bartales.nodes.seek-amos.cairn.helix.mp3",
+    "hash": "73fec1002a01e2a1a1ce23a13211cc596d72e70fd86602b3c754a43fcfe4f606",
+    "text": "Amos should be at Cairn Yard just now. After that it’s usually Helix.",
+    "duration": 4.441958,
+    "speaker": "regular-kit",
+    "context": "station"
+  },
+  "regular-kit.bartales.nodes.seek-amos.helix.rook": {
+    "file": "assets/audio/voice/en/regular-kit/bartales.nodes.seek-amos.helix.rook.mp3",
+    "hash": "c6d9b37bfa485f1c0bfb475f3f22eb6e51f2f0ca71f6c501af7f04d26d137524",
+    "text": "Amos should be at Helix just now. After that it’s usually Rookhaven.",
+    "duration": 4.310208,
+    "speaker": "regular-kit",
+    "context": "station"
+  },
+  "regular-kit.bartales.nodes.seek-amos.rook.cairn": {
+    "file": "assets/audio/voice/en/regular-kit/bartales.nodes.seek-amos.rook.cairn.mp3",
+    "hash": "614d55ca22e6906d2ec3958559d9d3159a71562e533a774980869e3a05dcc812",
+    "text": "Amos should be at Rookhaven just now. After that it’s usually Cairn Yard.",
+    "duration": 4.414708,
+    "speaker": "regular-kit",
+    "context": "station"
+  },
+  "regular-kit.bartales.nodes.seek-cass.helios-verge--crosswind-point.stay": {
+    "file": "assets/audio/voice/en/regular-kit/bartales.nodes.seek-cass.helios-verge--crosswind-point.stay.mp3",
+    "hash": "1b54a2f82a8fb8c51d1a8ca39e1abd5bbed8fd4115879bb2679b79e3e74ca3d7",
+    "text": "You’ll find Cass out by the Crosswind jump point. No plans to move on, as far as I know.",
+    "duration": 5.041958,
+    "speaker": "regular-kit",
+    "context": "station"
+  },
+  "regular-kit.bartales.nodes.seek-cass.here": {
+    "file": "assets/audio/voice/en/regular-kit/bartales.nodes.seek-cass.here.mp3",
+    "hash": "8be32bf00c4daff2fb39ecfa31a37eb9e83d3f1a65df6586d58250ebb61d507c",
+    "text": "Cass? Right here, unless you know another one. Try the other side of the room.",
+    "duration": 4.257958,
+    "speaker": "regular-kit",
+    "context": "station"
+  },
+  "regular-kit.bartales.nodes.seek-cass.rook.stay": {
+    "file": "assets/audio/voice/en/regular-kit/bartales.nodes.seek-cass.rook.stay.mp3",
+    "hash": "4a965d8b67c11aa507cee048b5abfe608c7f4ede9921689465644330eb083695",
+    "text": "You’ll find Cass at Rookhaven. No plans to move on, as far as I know.",
+    "duration": 4.414708,
+    "speaker": "regular-kit",
+    "context": "station"
+  },
+  "regular-kit.bartales.nodes.seek-cass.rook.vesper": {
+    "file": "assets/audio/voice/en/regular-kit/bartales.nodes.seek-cass.rook.vesper.mp3",
+    "hash": "ab2ce0634760834a18f320a4f1dfbd5c967ff95b85e451bea03551ad7e0c729b",
+    "text": "Cass should be at Rookhaven just now. After that it’s usually Vesper.",
+    "duration": 4.362458,
+    "speaker": "regular-kit",
+    "context": "station"
+  },
+  "regular-kit.bartales.nodes.seek-cass.vesper.rook": {
+    "file": "assets/audio/voice/en/regular-kit/bartales.nodes.seek-cass.vesper.rook.mp3",
+    "hash": "ac1c95121cb42f3ddcf9655b684b140c8950866c910608a6cbdb3af76cf7f6f8",
+    "text": "Cass should be on Vesper just now. After that it’s usually Rookhaven.",
+    "duration": 4.179583,
+    "speaker": "regular-kit",
+    "context": "station"
+  },
+  "regular-kit.bartales.nodes.seek-gage.cairn.stay": {
+    "file": "assets/audio/voice/en/regular-kit/bartales.nodes.seek-gage.cairn.stay.mp3",
+    "hash": "85311d513a10d56a6d152d6d409e1306c3d50d7810245ad9b400689a7832ae57",
+    "text": "You’ll find Gage at Cairn Yard. No plans to move on, as far as I know.",
+    "duration": 4.362458,
+    "speaker": "regular-kit",
+    "context": "station"
+  },
+  "regular-kit.bartales.nodes.seek-gage.helix.vesper": {
+    "file": "assets/audio/voice/en/regular-kit/bartales.nodes.seek-gage.helix.vesper.mp3",
+    "hash": "52e8e9f7ecc1c7faf695b3ca4554ebb0c8034db4ee22f79b402dcc041fb4e922",
+    "text": "Gage should be at Helix just now. After that it’s usually Vesper.",
+    "duration": 4.179583,
+    "speaker": "regular-kit",
+    "context": "station"
+  },
+  "regular-kit.bartales.nodes.seek-gage.vesper.helix": {
+    "file": "assets/audio/voice/en/regular-kit/bartales.nodes.seek-gage.vesper.helix.mp3",
+    "hash": "ec5b784eef01898e0d3c41e922c4202e3d6b42d77501d69c7cc8ce475bdcd3d4",
+    "text": "Gage should be on Vesper just now. After that it’s usually Helix.",
+    "duration": 4.127375,
+    "speaker": "regular-kit",
+    "context": "station"
+  },
+  "regular-kit.bartales.nodes.seek-pearl.azure.helix": {
+    "file": "assets/audio/voice/en/regular-kit/bartales.nodes.seek-pearl.azure.helix.mp3",
+    "hash": "0d269654b6cb2be55d260f9afb76d74a8b55f875fe2b116e6586ff64552105d2",
+    "text": "Pearl should be on Azure just now. After that it’s usually Helix.",
+    "duration": 4.127375,
+    "speaker": "regular-kit",
+    "context": "station"
+  },
+  "regular-kit.bartales.nodes.seek-pearl.helix.vesper": {
+    "file": "assets/audio/voice/en/regular-kit/bartales.nodes.seek-pearl.helix.vesper.mp3",
+    "hash": "73a52c703e6e221f0f3d88e9fff92eed17f939afdf72619105c9be632969e599",
+    "text": "Pearl should be at Helix just now. After that it’s usually Vesper.",
+    "duration": 4.127375,
+    "speaker": "regular-kit",
+    "context": "station"
+  },
+  "regular-kit.bartales.nodes.seek-pearl.here": {
+    "file": "assets/audio/voice/en/regular-kit/bartales.nodes.seek-pearl.here.mp3",
+    "hash": "f4279636c6c7fcc8d495271f8150ded004362de37550a78a6384f43f1993cead",
+    "text": "Pearl? Right here, unless you know another one. Try the other side of the room.",
+    "duration": 4.310208,
+    "speaker": "regular-kit",
+    "context": "station"
+  },
+  "regular-kit.bartales.nodes.seek-suki.azure.helix": {
+    "file": "assets/audio/voice/en/regular-kit/bartales.nodes.seek-suki.azure.helix.mp3",
+    "hash": "048b3b0bf8ed5077524a6c9b24b3c11ead828a688b3a5f020e8e57e5af9faa73",
+    "text": "Suki should be on Azure just now. After that it’s usually Helix.",
+    "duration": 4.179583,
+    "speaker": "regular-kit",
+    "context": "station"
+  },
+  "regular-kit.bartales.nodes.seek-suki.helios-verge--crosswind-point.stay": {
+    "file": "assets/audio/voice/en/regular-kit/bartales.nodes.seek-suki.helios-verge--crosswind-point.stay.mp3",
+    "hash": "7d7c365d6008f401f1eac28f56bd4e43d3410834e46a5981058d8d052b41a025",
+    "text": "You’ll find Suki out by the Crosswind jump point. No plans to move on, as far as I know.",
+    "duration": 5.093875,
+    "speaker": "regular-kit",
+    "context": "station"
+  },
+  "regular-kit.bartales.nodes.seek-suki.helix.rook": {
+    "file": "assets/audio/voice/en/regular-kit/bartales.nodes.seek-suki.helix.rook.mp3",
+    "hash": "3cea4952f462e456b664291ea6c7815607deeb5d712275a6aad2f10515b4d158",
+    "text": "Suki should be at Helix just now. After that it’s usually Rookhaven.",
+    "duration": 4.362458,
+    "speaker": "regular-kit",
+    "context": "station"
+  },
+  "regular-kit.bartales.nodes.seek-suki.here": {
+    "file": "assets/audio/voice/en/regular-kit/bartales.nodes.seek-suki.here.mp3",
+    "hash": "fa4b61a763f9bcc26b5e64d2f3bac347962cd80d246121f1605decf64dc785d0",
+    "text": "Suki? Right here, unless you know another one. Try the other side of the room.",
+    "duration": 4.414708,
+    "speaker": "regular-kit",
+    "context": "station"
+  },
+  "regular-kit.bartales.nodes.seek-suki.rook.vesper": {
+    "file": "assets/audio/voice/en/regular-kit/bartales.nodes.seek-suki.rook.vesper.mp3",
+    "hash": "014fbf30a94a2e149458b40d13173f2de20d0acac96cd640c3f562fad14c2ed8",
+    "text": "Suki should be at Rookhaven just now. After that it’s usually Vesper.",
+    "duration": 4.310208,
+    "speaker": "regular-kit",
+    "context": "station"
+  },
+  "regular-kit.bartales.nodes.seek-suki.vesper.azure": {
+    "file": "assets/audio/voice/en/regular-kit/bartales.nodes.seek-suki.vesper.azure.mp3",
+    "hash": "5cb0dfa8f621f7765291f68404c9bfd7cf8dc54b5ab41e017a08a7cfb153c352",
+    "text": "Suki should be on Vesper just now. After that it’s usually Azure.",
+    "duration": 4.205708,
+    "speaker": "regular-kit",
+    "context": "station"
+  },
+  "regular-kit.bartales.nodes.seek-suki.vesper.stay": {
+    "file": "assets/audio/voice/en/regular-kit/bartales.nodes.seek-suki.vesper.stay.mp3",
+    "hash": "a7735b1e0f06109b880f9215291baa054a96a555fe6b809b54fa733df6bae42d",
+    "text": "You’ll find Suki on Vesper. No plans to move on, as far as I know.",
+    "duration": 4.127375,
+    "speaker": "regular-kit",
+    "context": "station"
+  },
+  "regular-kit.bartales.nodes.shame": {
+    "file": "assets/audio/voice/en/regular-kit/bartales.nodes.shame.mp3",
+    "hash": "e4ab981b588c8b5625cd9499b3793e538e6942c2cc1c62277d374548444cfd68",
+    "text": "That isn’t fair. … It’s true, but it isn’t fair. I put everything I had into that stock before I saw the dates. If I throw it away, I’m finished.",
+    "duration": 10.057958,
+    "speaker": "regular-kit",
+    "context": "station"
+  },
+  "regular-kit.bartales.nodes.sick": {
+    "file": "assets/audio/voice/en/regular-kit/bartales.nodes.sick.mp3",
+    "hash": "d9716007ea4e7727ca622f458134bfab818da8359d9ca7efb3abd034fe8d6eb3",
+    "text": "I know it was. You don’t have to say it as well. … The clinic wants four thousand for the two of them. I’ve got half. I counted it this morning, and then I put it back in the drawer.",
+    "duration": 10.057958,
+    "speaker": "regular-kit",
+    "context": "station"
+  },
+  "regular-kit.bartales.nodes.start": {
+    "file": "assets/audio/voice/en/regular-kit/bartales.nodes.start.mp3",
+    "hash": "be0067d7d1190d63caf55f573f5cce64fa5206456ae6afce56a468a0382b94e1",
+    "text": "You’ve got a ship, and you’re not staring at the mask. I like you already. Kit Sayer. A seal went on me once, down on Azure, and since then I’ve brought my own air.",
+    "duration": 10.684083,
+    "speaker": "regular-kit",
+    "context": "station"
+  },
+  "regular-kit.bartales.nodes.talk-cass-licensed": {
+    "file": "assets/audio/voice/en/regular-kit/bartales.nodes.talk-cass-licensed.mp3",
+    "hash": "28dbdb27067b258a9a46ccc1442bac1e0cae5d43238f10abd9953318528914c2",
+    "text": "Have you seen Cass Ward since she got her licence? She shows it to people. She showed it to me twice in one evening.",
+    "duration": 6.269417,
+    "speaker": "regular-kit",
+    "context": "station"
+  },
+  "regular-kit.bartales.nodes.talk-gage-confessed": {
+    "file": "assets/audio/voice/en/regular-kit/bartales.nodes.talk-gage-confessed.mp3",
+    "hash": "01bc1d5759b59b2d1f7ae11e7bb8a58146f899b52736a727ede3b5f905641fcc",
+    "text": "Gage and Pearl had a long talk at Helix, and she threw a drink at him. The next evening they were at the same table again. Nobody’s been brave enough to ask.",
+    "duration": 9.325708,
+    "speaker": "regular-kit",
+    "context": "station"
+  },
+  "regular-kit.bartales.nodes.talk-marigold-sold": {
+    "file": "assets/audio/voice/en/regular-kit/bartales.nodes.talk-marigold-sold.mp3",
+    "hash": "4499fb2fef27f8455aeba3e8683188e0b6a18bece633fe682664d26761c95810",
+    "text": "Gage Okoro has his ship back. He’s given up the card table at Helix and moved into the yard at Cairn with her. Suki didn’t stay to watch.",
+    "duration": 8.542042,
+    "speaker": "regular-kit",
+    "context": "station"
+  },
+  "regular-kit.bartales.nodes.talk-run-lost": {
+    "file": "assets/audio/voice/en/regular-kit/bartales.nodes.talk-run-lost.mp3",
+    "hash": "8dbda4ad5c78acfd62774c4fff4a4488f6e0fa03feef4bc2c01baa5e63705ca7",
+    "text": "They’ve taken the Marigold off the board at the traffic desk. The crew are all right. I keep looking for her name anyway.",
+    "duration": 6.269417,
+    "speaker": "regular-kit",
+    "context": "station"
+  },
+  "regular-kit.bartales.nodes.talk-run-saved": {
+    "file": "assets/audio/voice/en/regular-kit/bartales.nodes.talk-run-saved.mp3",
+    "hash": "af0d7f7f809f99cc8c9cade8b01baaef1949f3d466d0c859a3b332a1a8c78e0a",
+    "text": "The Marigold made it out through Crosswind with raiders all over her. I heard somebody sat there with Suki the whole time. That was you, wasn’t it?",
+    "duration": 8.359208,
+    "speaker": "regular-kit",
+    "context": "station"
+  },
+  "regular-kit.bartales.nodes.told": {
+    "file": "assets/audio/voice/en/regular-kit/bartales.nodes.told.mp3",
+    "hash": "c7757cb789a03b1802af5f7b1a2e3d84f96466d977f83a990d90f0d0e0a90074",
+    "text": "… Right. Well. I did wonder why you went so quiet. I’d like to be angrier than I am. Give me a week.",
+    "duration": 6.922458,
+    "speaker": "regular-kit",
+    "context": "station"
+  },
+  "regular-kit.bartales.nodes.work": {
+    "file": "assets/audio/voice/en/regular-kit/bartales.nodes.work.mp3",
+    "hash": "78938b0cb71fbd508214b9acc125bd4a763aad080027571d60788a9f5ea4bce6",
+    "text": "Six sealed crates for Azure Reach. Four thousand when they arrive. I’d take them myself, but I owe the clinic there an embarrassing amount of money.",
+    "duration": 8.437542,
+    "speaker": "regular-kit",
+    "context": "station"
+  },
+  "regular-kit.worlddeeds.deed_lines.patron.assist.0": {
+    "file": "assets/audio/voice/en/regular-kit/worlddeeds.deed_lines.patron.assist.0.mp3",
+    "hash": "58a90438a23f986c0e94fc2e264962d621c0c0a53a6ef7ed1bfb12cf05146ed9",
+    "text": "Heard you got a patrol out of a tight spot. Usually it’s the other way round.",
+    "duration": 4.127375,
+    "speaker": "regular-kit",
+    "context": "station"
+  },
+  "regular-kit.worlddeeds.deed_lines.patron.busted.0": {
+    "file": "assets/audio/voice/en/regular-kit/worlddeeds.deed_lines.patron.busted.0.mp3",
+    "hash": "29ea8b9531d5f2e57967e526cc85f020f4c26d219a10019a7b26ab557bf3af43",
+    "text": "They caught you smuggling? I hope you got paid up front.",
+    "duration": 3.291458,
+    "speaker": "regular-kit",
+    "context": "station"
+  },
+  "regular-kit.worlddeeds.deed_lines.patron.cleared.0": {
+    "file": "assets/audio/voice/en/regular-kit/worlddeeds.deed_lines.patron.cleared.0.mp3",
+    "hash": "1451279dc868ee6cb714a06069b6486ae346e95e2b8e98cb289e589225f00ecb",
+    "text": "First time in weeks I’ve flown through here alone. I hear I owe you a drink.",
+    "duration": 4.205708,
+    "speaker": "regular-kit",
+    "context": "station"
+  },
+  "regular-kit.worlddeeds.deed_lines.patron.nest.0": {
+    "file": "assets/audio/voice/en/regular-kit/worlddeeds.deed_lines.patron.nest.0.mp3",
+    "hash": "cb10b352b1044a382ca91df280952b2ea64f42978fb8b1f90d62d5be93a3bc24",
+    "text": "Two freighters hit in one night. The Talons have a nest by one of the gates.",
+    "duration": 4.780417,
+    "speaker": "regular-kit",
+    "context": "station"
+  },
+  "regular-kit.worlddeeds.deed_lines.patron.refused.0": {
+    "file": "assets/audio/voice/en/regular-kit/worlddeeds.deed_lines.patron.refused.0.mp3",
+    "hash": "9ef28b166347796fb6362a439edaee0e8ba513f67751779ebe01f23abae15d65",
+    "text": "Two patrol pilots were in here arguing over why you wouldn’t stop.",
+    "duration": 3.78775,
+    "speaker": "regular-kit",
+    "context": "station"
+  },
+  "regular-kit.worlddeeds.deed_lines.patron.rescue.0": {
+    "file": "assets/audio/voice/en/regular-kit/worlddeeds.deed_lines.patron.rescue.0.mp3",
+    "hash": "a8f9680beb3440b6d32be8f6ab2bf26af959141160187c1356a746e39ffebcf8",
+    "text": "That crew you pulled out of trouble? They’re still arguing over who called for help.",
+    "duration": 4.362458,
+    "speaker": "regular-kit",
+    "context": "station"
+  },
+  "regular-kit.worlddeeds.deed_lines.patron.rival.0": {
+    "file": "assets/audio/voice/en/regular-kit/worlddeeds.deed_lines.patron.rival.0.mp3",
+    "hash": "c2ab1bd8d2b491fcea6d675f5177ba001f787c5255a0502f254e829f99624928",
+    "text": "I hear you killed the pirate who kept coming after you. Think the others will let it go?",
+    "duration": 4.597542,
+    "speaker": "regular-kit",
+    "context": "station"
+  },
+  "regular-kit.worlddeeds.deed_lines.patron.warrant.0": {
+    "file": "assets/audio/voice/en/regular-kit/worlddeeds.deed_lines.patron.warrant.0.mp3",
+    "hash": "f50cc8d9db510221b6a8986e651e8ab91060a27b5a76fab09589133f06271c2e",
+    "text": "Three hunters were after that bounty. You beat them all to it.",
+    "duration": 3.78775,
+    "speaker": "regular-kit",
+    "context": "station"
+  },
+  "regular-pearl.bartales.nodes.answer": {
+    "file": "assets/audio/voice/en/regular-pearl/bartales.nodes.answer.mp3",
+    "hash": "da891934fc5ebbaf2aa2bf786f4d9678482c3aac2f9bf2c31741bcb50b6c5f0b",
+    "text": "Then he did talk to you. … I’ve rehearsed this so often, and now I don’t know where to put my hands. Go on. Who was it?",
+    "duration": 8.202458,
+    "speaker": "regular-pearl",
+    "context": "station"
+  },
+  "regular-pearl.bartales.nodes.bye.azure": {
+    "file": "assets/audio/voice/en/regular-pearl/bartales.nodes.bye.azure.mp3",
+    "hash": "c320b31fa610a01094eceae85ac8d3fdb20802ed0ac053961bc057ac4466f79e",
+    "text": "Safe flight. I’ll be here a little longer, and then I’m on Azure, if you’re passing.",
+    "duration": 4.597542,
+    "speaker": "regular-pearl",
+    "context": "station"
+  },
+  "regular-pearl.bartales.nodes.bye.helix": {
+    "file": "assets/audio/voice/en/regular-pearl/bartales.nodes.bye.helix.mp3",
+    "hash": "9ec55d324e3955287267db4ff24086d45c2bc3448e6aadafde3ddf8272697b15",
+    "text": "Safe flight. I’ll be here a little longer, and then I’m at Helix, if you’re passing.",
+    "duration": 4.545333,
+    "speaker": "regular-pearl",
+    "context": "station"
+  },
+  "regular-pearl.bartales.nodes.bye.vesper": {
+    "file": "assets/audio/voice/en/regular-pearl/bartales.nodes.bye.vesper.mp3",
+    "hash": "4139d2385bc6b37bca46d2b071d5e8f25c71588c70e89900632388180c348a7c",
+    "text": "Safe flight. I’ll be here a little longer, and then I’m on Vesper, if you’re passing.",
+    "duration": 4.597542,
+    "speaker": "regular-pearl",
+    "context": "station"
+  },
+  "regular-pearl.bartales.nodes.crate": {
+    "file": "assets/audio/voice/en/regular-pearl/bartales.nodes.crate.mp3",
+    "hash": "50d0d90e9cc9b00eb77f91e937cb995c7e484ba536fd290e2b5f214713f5754f",
+    "text": "Rifles. I won’t dress it up for you. He was twenty-four and he owed money to people who weren’t patient. He should have done six years and come home.",
+    "duration": 9.22125,
+    "speaker": "regular-pearl",
+    "context": "station"
+  },
+  "regular-pearl.bartales.nodes.greeting.1": {
+    "file": "assets/audio/voice/en/regular-pearl/bartales.nodes.greeting.1.mp3",
+    "hash": "0165e254b771327b6239a1b778dbfd24a2f2873e1d7fdf47725a607fed94355e",
+    "text": "Gage told me. He told me about the three thousand credits as well. You had my brother in your pocket, and you sold him a second time. We’re closed.",
+    "duration": 10.29225,
+    "speaker": "regular-pearl",
+    "context": "station"
+  },
+  "regular-pearl.bartales.nodes.greeting.10": {
+    "file": "assets/audio/voice/en/regular-pearl/bartales.nodes.greeting.10.mp3",
+    "hash": "72ffb5224e253792e26fe91d413e489987c537df8694576af4a414eac674754e",
+    "text": "Back again? Then something I told you must have been true.",
+    "duration": 3.761625,
+    "speaker": "regular-pearl",
+    "context": "station"
+  },
+  "regular-pearl.bartales.nodes.greeting.2": {
+    "file": "assets/audio/voice/en/regular-pearl/bartales.nodes.greeting.2.mp3",
+    "hash": "ae0da5f35b9cba6f0c76a05de7407727ceff4715c8fff2601a1e722147f2d517",
+    "text": "So they found you. I did wonder. Amos came to see how I’d taken the news, you see, and there wasn’t any. I’d have accepted it if you’d said you didn’t want to tell me. I don’t sell guesses, and I don’t like being handed one.",
+    "duration": 13.035125,
+    "speaker": "regular-pearl",
+    "context": "station"
+  },
+  "regular-pearl.bartales.nodes.greeting.3": {
+    "file": "assets/audio/voice/en/regular-pearl/bartales.nodes.greeting.3.mp3",
+    "hash": "a8014031abfe0b035b6da7337b24b858f8216b1706acc9a22a4c406ae360bc60",
+    "text": "Amos came to ask how I’d taken the news. I told him there wasn’t any. I’d have accepted it if you’d said you didn’t want to tell me. I sold your flight plan this morning. I thought you should hear it from me.",
+    "duration": 10.866958,
+    "speaker": "regular-pearl",
+    "context": "station"
+  },
+  "regular-pearl.bartales.nodes.greeting.4": {
+    "file": "assets/audio/voice/en/regular-pearl/bartales.nodes.greeting.4.mp3",
+    "hash": "e143afcc157458240841920c4bf7e98d1bf0a3b2e34d90a0225af2a2380d0c15",
+    "text": "He told me before I’d got my coat off. I threw his own drink at him. Then I bought him another, because he’d started to shake. I haven’t forgiven him. But he’s here every week, and I let him deal.",
+    "duration": 11.650625,
+    "speaker": "regular-pearl",
+    "context": "station"
+  },
+  "regular-pearl.bartales.nodes.greeting.5": {
+    "file": "assets/audio/voice/en/regular-pearl/bartales.nodes.greeting.5.mp3",
+    "hash": "b8a3158c7def5d20e406651a2aaa6d13eea6811e6eea0f451b392525098a8869",
+    "text": "I wrote to Gage. I had eight years’ worth to say, and in the end it was one line. He’s at Cairn now. I haven’t decided whether I’ll go. Sit down. You don’t pay at this table any more.",
+    "duration": 12.068583,
+    "speaker": "regular-pearl",
+    "context": "station"
+  },
+  "regular-pearl.bartales.nodes.greeting.6": {
+    "file": "assets/audio/voice/en/regular-pearl/bartales.nodes.greeting.6.mp3",
+    "hash": "3a1cb935c2acbd5127e31899f780b74aed58c73f80a5cdac4db4790b728649be",
+    "text": "You came back and said it to my face. That counts for something. It doesn’t count for a discount.",
+    "duration": 5.929958,
+    "speaker": "regular-pearl",
+    "context": "station"
+  },
+  "regular-pearl.bartales.nodes.greeting.7": {
+    "file": "assets/audio/voice/en/regular-pearl/bartales.nodes.greeting.7.mp3",
+    "hash": "c51e7d3a6f1b7cc059a69dfb069a36c40dd45302afebb8fe0b4a9f74fcb8366d",
+    "text": "It’s the pilot who keeps secrets. You’re welcome to sit down. It’s double for you, as I said.",
+    "duration": 5.617958,
+    "speaker": "regular-pearl",
+    "context": "station"
+  },
+  "regular-pearl.bartales.nodes.greeting.8": {
+    "file": "assets/audio/voice/en/regular-pearl/bartales.nodes.greeting.8.mp3",
+    "hash": "91d43683ad9790ed4f0f7ba3e4dd02949ca53a31502d423e8dee067a76f5046a",
+    "text": "Hello, dear. No, nothing new about Tobin. I’ve asked Amos to come and see me. Perhaps he’ll tell me what he wouldn’t tell you.",
+    "duration": 7.7845,
+    "speaker": "regular-pearl",
+    "context": "station"
+  },
+  "regular-pearl.bartales.nodes.greeting.9": {
+    "file": "assets/audio/voice/en/regular-pearl/bartales.nodes.greeting.9.mp3",
+    "hash": "086d42aa4ca6a50711acf9336c6c4bd49d85ddc08799a3669d31c216733422f7",
+    "text": "You’ve been to see Amos Pike. Don’t look so surprised, you keep touching your jacket. Take your time.",
+    "duration": 6.112667,
+    "speaker": "regular-pearl",
+    "context": "station"
+  },
+  "regular-pearl.bartales.nodes.honest": {
+    "file": "assets/audio/voice/en/regular-pearl/bartales.nodes.honest.mp3",
+    "hash": "e908bd0f963509e813a9913d928652d85b0b82973b013ff5cb42a8dd45416261",
+    "text": "Always. I sold a man a guess once, and he bet his boat on it. If I don’t know a thing, I’ll say so, and you can keep your money.",
+    "duration": 8.385333,
+    "speaker": "regular-pearl",
+    "context": "station"
+  },
+  "regular-pearl.bartales.nodes.hub": {
+    "file": "assets/audio/voice/en/regular-pearl/bartales.nodes.hub.mp3",
+    "hash": "11ae6e378ecab6024678d2b14c797d987955e849e47c334bbf13c7a4015d3183",
+    "text": "Was there something else, dear?",
+    "duration": 1.567375,
+    "speaker": "regular-pearl",
+    "context": "station"
+  },
+  "regular-pearl.bartales.nodes.inspector": {
+    "file": "assets/audio/voice/en/regular-pearl/bartales.nodes.inspector.mp3",
+    "hash": "f718adfc8fd25ea5951bf2680fdc89814d87c3d403721c2b85a46bdd331766b1",
+    "text": "Amos Pike. He’s retired. He doesn’t answer my letters, and I’ve stopped sending them. He might talk to somebody who isn’t Tobin’s sister.",
+    "duration": 8.202458,
+    "speaker": "regular-pearl",
+    "context": "station"
+  },
+  "regular-pearl.bartales.nodes.kept": {
+    "file": "assets/audio/voice/en/regular-pearl/bartales.nodes.kept.mp3",
+    "hash": "9c02c8a2a6fa9846ddc03be4caa6e12db053378d9c51c8b125d6fe166921c8ae",
+    "text": "So he has it himself? Then he’s had it out on the table in front of him all week, whatever it is. … You’re telling me to go and ask him what he’s reading. All right. I’ll think about that.",
+    "duration": 11.4155,
+    "speaker": "regular-pearl",
+    "context": "station"
+  },
+  "regular-pearl.bartales.nodes.late": {
+    "file": "assets/audio/voice/en/regular-pearl/bartales.nodes.late.mp3",
+    "hash": "74fac9ea5c24edbfba0f46cb09f487113bdb0453faf3f7fe479dea4d0c63c425",
+    "text": "I know, dear. I’ve known for a while. But I wanted to see whether you’d ever come and say it. You can buy from me again. You pay double.",
+    "duration": 8.542042,
+    "speaker": "regular-pearl",
+    "context": "station"
+  },
+  "regular-pearl.bartales.nodes.lied": {
+    "file": "assets/audio/voice/en/regular-pearl/bartales.nodes.lied.mp3",
+    "hash": "ae3f91bf67ec8cb83e11716a3265748d3df2799619bfd8f82cd67a8a193bc5e1",
+    "text": "Nothing at all? He kept a blank paper for eight years? … Well. Thank you for going to the trouble, dear. When are you flying out?",
+    "duration": 9.926542,
+    "speaker": "regular-pearl",
+    "context": "station"
+  },
+  "regular-pearl.bartales.nodes.name": {
+    "file": "assets/audio/voice/en/regular-pearl/bartales.nodes.name.mp3",
+    "hash": "0853c9906e41659480d819f28617358efa34b0a03ae2b8acf0b7f07bb87f09b7",
+    "text": "I’ve had eight years to think about that, and I don’t have an answer I’d like to hear myself say. I’m telling you now so that you don’t find it out afterwards.",
+    "duration": 9.22125,
+    "speaker": "regular-pearl",
+    "context": "station"
+  },
+  "regular-pearl.bartales.nodes.poor": {
+    "file": "assets/audio/voice/en/regular-pearl/bartales.nodes.poor.mp3",
+    "hash": "3c7a1a5f6ec85687f71b16cb6d43825d1822e97c38529cd699062816865426a5",
+    "text": "Come back when you can afford it. I don’t run a tab. I know too much about people who do.",
+    "duration": 5.27675,
+    "speaker": "regular-pearl",
+    "context": "station"
+  },
+  "regular-pearl.bartales.nodes.refused": {
+    "file": "assets/audio/voice/en/regular-pearl/bartales.nodes.refused.mp3",
+    "hash": "b1bd40b61b958d720857648ca0fadf435fc1cb9c564dff61806e6b2fe5cf5ff8",
+    "text": "That’s an honest answer, and it’s a hard one. I won’t ask you again. From now on you pay double, though. I’d like you to remember every time that I’m still waiting.",
+    "duration": 10.710208,
+    "speaker": "regular-pearl",
+    "context": "station"
+  },
+  "regular-pearl.bartales.nodes.seek": {
+    "file": "assets/audio/voice/en/regular-pearl/bartales.nodes.seek.mp3",
+    "hash": "864bce1762405921a34b728348a8728dc12da436c90b4df51aea16e3276b3a03",
+    "text": "Sure. Who do you need?",
+    "duration": 1.515125,
+    "speaker": "regular-pearl",
+    "context": "station"
+  },
+  "regular-pearl.bartales.nodes.seek-amos.cairn.helix": {
+    "file": "assets/audio/voice/en/regular-pearl/bartales.nodes.seek-amos.cairn.helix.mp3",
+    "hash": "73fec1002a01e2a1a1ce23a13211cc596d72e70fd86602b3c754a43fcfe4f606",
+    "text": "Amos should be at Cairn Yard just now. After that it’s usually Helix.",
+    "duration": 4.493083,
+    "speaker": "regular-pearl",
+    "context": "station"
+  },
+  "regular-pearl.bartales.nodes.seek-amos.here": {
+    "file": "assets/audio/voice/en/regular-pearl/bartales.nodes.seek-amos.here.mp3",
+    "hash": "a2094eb9d656994125f985ccee3ac66108943c4748ef4e1b61e0d6eed24d2186",
+    "text": "Amos? Right here, unless you know another one. Try the other side of the room.",
+    "duration": 4.597542,
+    "speaker": "regular-pearl",
+    "context": "station"
+  },
+  "regular-pearl.bartales.nodes.seek-amos.rook.cairn": {
+    "file": "assets/audio/voice/en/regular-pearl/bartales.nodes.seek-amos.rook.cairn.mp3",
+    "hash": "614d55ca22e6906d2ec3958559d9d3159a71562e533a774980869e3a05dcc812",
+    "text": "Amos should be at Rookhaven just now. After that it’s usually Cairn Yard.",
+    "duration": 4.545333,
+    "speaker": "regular-pearl",
+    "context": "station"
+  },
+  "regular-pearl.bartales.nodes.seek-cass.helios-verge--crosswind-point.stay": {
+    "file": "assets/audio/voice/en/regular-pearl/bartales.nodes.seek-cass.helios-verge--crosswind-point.stay.mp3",
+    "hash": "1b54a2f82a8fb8c51d1a8ca39e1abd5bbed8fd4115879bb2679b79e3e74ca3d7",
+    "text": "You’ll find Cass out by the Crosswind jump point. No plans to move on, as far as I know.",
+    "duration": 5.146125,
+    "speaker": "regular-pearl",
+    "context": "station"
+  },
+  "regular-pearl.bartales.nodes.seek-cass.rook.stay": {
+    "file": "assets/audio/voice/en/regular-pearl/bartales.nodes.seek-cass.rook.stay.mp3",
+    "hash": "4a965d8b67c11aa507cee048b5abfe608c7f4ede9921689465644330eb083695",
+    "text": "You’ll find Cass at Rookhaven. No plans to move on, as far as I know.",
+    "duration": 4.414708,
+    "speaker": "regular-pearl",
+    "context": "station"
+  },
+  "regular-pearl.bartales.nodes.seek-cass.rook.vesper": {
+    "file": "assets/audio/voice/en/regular-pearl/bartales.nodes.seek-cass.rook.vesper.mp3",
+    "hash": "ab2ce0634760834a18f320a4f1dfbd5c967ff95b85e451bea03551ad7e0c729b",
+    "text": "Cass should be at Rookhaven just now. After that it’s usually Vesper.",
+    "duration": 4.310208,
+    "speaker": "regular-pearl",
+    "context": "station"
+  },
+  "regular-pearl.bartales.nodes.seek-cass.vesper.rook": {
+    "file": "assets/audio/voice/en/regular-pearl/bartales.nodes.seek-cass.vesper.rook.mp3",
+    "hash": "ac1c95121cb42f3ddcf9655b684b140c8950866c910608a6cbdb3af76cf7f6f8",
+    "text": "Cass should be on Vesper just now. After that it’s usually Rookhaven.",
+    "duration": 4.257958,
+    "speaker": "regular-pearl",
+    "context": "station"
+  },
+  "regular-pearl.bartales.nodes.seek-gage.cairn.stay": {
+    "file": "assets/audio/voice/en/regular-pearl/bartales.nodes.seek-gage.cairn.stay.mp3",
+    "hash": "85311d513a10d56a6d152d6d409e1306c3d50d7810245ad9b400689a7832ae57",
+    "text": "You’ll find Gage at Cairn Yard. No plans to move on, as far as I know.",
+    "duration": 4.441958,
+    "speaker": "regular-pearl",
+    "context": "station"
+  },
+  "regular-pearl.bartales.nodes.seek-gage.here": {
+    "file": "assets/audio/voice/en/regular-pearl/bartales.nodes.seek-gage.here.mp3",
+    "hash": "319caf9c132e333c8f96b7a66e73bde10bd9e1c432ca787f1c4c980286010b27",
+    "text": "Gage? Right here, unless you know another one. Try the other side of the room.",
+    "duration": 4.493083,
+    "speaker": "regular-pearl",
+    "context": "station"
+  },
+  "regular-pearl.bartales.nodes.seek-gage.vesper.helix": {
+    "file": "assets/audio/voice/en/regular-pearl/bartales.nodes.seek-gage.vesper.helix.mp3",
+    "hash": "ec5b784eef01898e0d3c41e922c4202e3d6b42d77501d69c7cc8ce475bdcd3d4",
+    "text": "Gage should be on Vesper just now. After that it’s usually Helix.",
+    "duration": 4.362458,
+    "speaker": "regular-pearl",
+    "context": "station"
+  },
+  "regular-pearl.bartales.nodes.seek-kit.cairn.vesper": {
+    "file": "assets/audio/voice/en/regular-pearl/bartales.nodes.seek-kit.cairn.vesper.mp3",
+    "hash": "e28f4565bafe675165258d51973b3cf29d21b215aea2123f750b46574dbbff26",
+    "text": "Kit should be at Cairn Yard just now. After that it’s usually Vesper.",
+    "duration": 4.022875,
+    "speaker": "regular-pearl",
+    "context": "station"
+  },
+  "regular-pearl.bartales.nodes.seek-kit.here": {
+    "file": "assets/audio/voice/en/regular-pearl/bartales.nodes.seek-kit.here.mp3",
+    "hash": "903d6b114bd6af71a42a489f039d99f9aa2d1b60a3efa3e72c6cb6dafd1b13b0",
+    "text": "Kit? Right here, unless you know another one. Try the other side of the room.",
+    "duration": 4.441958,
+    "speaker": "regular-pearl",
+    "context": "station"
+  },
+  "regular-pearl.bartales.nodes.seek-kit.rook.cairn": {
+    "file": "assets/audio/voice/en/regular-pearl/bartales.nodes.seek-kit.rook.cairn.mp3",
+    "hash": "9df5382f376849a3718e2b2b2984e2e34b57c9c094be12e4e653f22ab238df37",
+    "text": "Kit should be at Rookhaven just now. After that it’s usually Cairn Yard.",
+    "duration": 4.257958,
+    "speaker": "regular-pearl",
+    "context": "station"
+  },
+  "regular-pearl.bartales.nodes.seek-suki.azure.helix": {
+    "file": "assets/audio/voice/en/regular-pearl/bartales.nodes.seek-suki.azure.helix.mp3",
+    "hash": "048b3b0bf8ed5077524a6c9b24b3c11ead828a688b3a5f020e8e57e5af9faa73",
+    "text": "Suki should be on Azure just now. After that it’s usually Helix.",
+    "duration": 4.310208,
+    "speaker": "regular-pearl",
+    "context": "station"
+  },
+  "regular-pearl.bartales.nodes.seek-suki.helios-verge--crosswind-point.stay": {
+    "file": "assets/audio/voice/en/regular-pearl/bartales.nodes.seek-suki.helios-verge--crosswind-point.stay.mp3",
+    "hash": "7d7c365d6008f401f1eac28f56bd4e43d3410834e46a5981058d8d052b41a025",
+    "text": "You’ll find Suki out by the Crosswind jump point. No plans to move on, as far as I know.",
+    "duration": 5.198375,
+    "speaker": "regular-pearl",
+    "context": "station"
+  },
+  "regular-pearl.bartales.nodes.seek-suki.helix.rook": {
+    "file": "assets/audio/voice/en/regular-pearl/bartales.nodes.seek-suki.helix.rook.mp3",
+    "hash": "3cea4952f462e456b664291ea6c7815607deeb5d712275a6aad2f10515b4d158",
+    "text": "Suki should be at Helix just now. After that it’s usually Rookhaven.",
+    "duration": 4.257958,
+    "speaker": "regular-pearl",
+    "context": "station"
+  },
+  "regular-pearl.bartales.nodes.seek-suki.here": {
+    "file": "assets/audio/voice/en/regular-pearl/bartales.nodes.seek-suki.here.mp3",
+    "hash": "fa4b61a763f9bcc26b5e64d2f3bac347962cd80d246121f1605decf64dc785d0",
+    "text": "Suki? Right here, unless you know another one. Try the other side of the room.",
+    "duration": 4.441958,
+    "speaker": "regular-pearl",
+    "context": "station"
+  },
+  "regular-pearl.bartales.nodes.seek-suki.rook.vesper": {
+    "file": "assets/audio/voice/en/regular-pearl/bartales.nodes.seek-suki.rook.vesper.mp3",
+    "hash": "014fbf30a94a2e149458b40d13173f2de20d0acac96cd640c3f562fad14c2ed8",
+    "text": "Suki should be at Rookhaven just now. After that it’s usually Vesper.",
+    "duration": 4.205708,
+    "speaker": "regular-pearl",
+    "context": "station"
+  },
+  "regular-pearl.bartales.nodes.seek-suki.vesper.azure": {
+    "file": "assets/audio/voice/en/regular-pearl/bartales.nodes.seek-suki.vesper.azure.mp3",
+    "hash": "5cb0dfa8f621f7765291f68404c9bfd7cf8dc54b5ab41e017a08a7cfb153c352",
+    "text": "Suki should be on Vesper just now. After that it’s usually Azure.",
+    "duration": 4.441958,
+    "speaker": "regular-pearl",
+    "context": "station"
+  },
+  "regular-pearl.bartales.nodes.seek-suki.vesper.stay": {
+    "file": "assets/audio/voice/en/regular-pearl/bartales.nodes.seek-suki.vesper.stay.mp3",
+    "hash": "a7735b1e0f06109b880f9215291baa054a96a555fe6b809b54fa733df6bae42d",
+    "text": "You’ll find Suki on Vesper. No plans to move on, as far as I know.",
+    "duration": 4.075125,
+    "speaker": "regular-pearl",
+    "context": "station"
+  },
+  "regular-pearl.bartales.nodes.start": {
+    "file": "assets/audio/voice/en/regular-pearl/bartales.nodes.start.mp3",
+    "hash": "a435d1f2ac362c1bad79dd57c45bdd4bac5f9737e71e018aaa370afc6a21f2de",
+    "text": "Sit where I can see you, would you? My neck isn’t what it was. I’m Pearl Rowan. People tell me things, and I pass them on to whoever needs them most. That’s usually whoever pays.",
+    "duration": 10.631833,
+    "speaker": "regular-pearl",
+    "context": "station"
+  },
+  "regular-pearl.bartales.nodes.talk-azure-sick": {
+    "file": "assets/audio/voice/en/regular-pearl/bartales.nodes.talk-azure-sick.mp3",
+    "hash": "71314f03d614897c6fd75e26e9f028d0b38c6dcaa1605d4f5d995a474a974cca",
+    "text": "Two divers from the reef crew are in the clinic on Azure. Their filters gave out while they were asleep in the habitat. The labels said they were new.",
+    "duration": 8.542042,
+    "speaker": "regular-pearl",
+    "context": "station"
+  },
+  "regular-pearl.bartales.nodes.talk-cass-caught": {
+    "file": "assets/audio/voice/en/regular-pearl/bartales.nodes.talk-cass-caught.mp3",
+    "hash": "bb9da7b989384827e9dde5a7f15b4d3c394dd182614bf2e6d90a59b938033b91",
+    "text": "Cass Ward was stopped with somebody else’s cargo in her hold. They’ve barred her from the licence for five years. She won’t say whose cargo it was.",
+    "duration": 9.743667,
+    "speaker": "regular-pearl",
+    "context": "station"
+  },
+  "regular-pearl.bartales.nodes.talk-cass-licensed": {
+    "file": "assets/audio/voice/en/regular-pearl/bartales.nodes.talk-cass-licensed.mp3",
+    "hash": "28dbdb27067b258a9a46ccc1442bac1e0cae5d43238f10abd9953318528914c2",
+    "text": "Have you seen Cass Ward since she got her licence? She shows it to people. She showed it to me twice in one evening.",
+    "duration": 7.340417,
+    "speaker": "regular-pearl",
+    "context": "station"
+  },
+  "regular-pearl.bartales.nodes.talk-kit-reported": {
+    "file": "assets/audio/voice/en/regular-pearl/bartales.nodes.talk-kit-reported.mp3",
+    "hash": "4f65eb5fe28436dbd1f0528362934d868640510c7c50dda8517dd0fe8ab87986",
+    "text": "Customs walked into Kit Sayer’s lock-up and carried out every box. Kit stood there and held the door for them. What else can you do?",
+    "duration": 8.96,
+    "speaker": "regular-pearl",
+    "context": "station"
+  },
+  "regular-pearl.bartales.nodes.talk-marigold-sold": {
+    "file": "assets/audio/voice/en/regular-pearl/bartales.nodes.talk-marigold-sold.mp3",
+    "hash": "4499fb2fef27f8455aeba3e8683188e0b6a18bece633fe682664d26761c95810",
+    "text": "Gage Okoro has his ship back. He’s given up the card table at Helix and moved into the yard at Cairn with her. Suki didn’t stay to watch.",
+    "duration": 8.594292,
+    "speaker": "regular-pearl",
+    "context": "station"
+  },
+  "regular-pearl.bartales.nodes.talk-run-lost": {
+    "file": "assets/audio/voice/en/regular-pearl/bartales.nodes.talk-run-lost.mp3",
+    "hash": "8dbda4ad5c78acfd62774c4fff4a4488f6e0fa03feef4bc2c01baa5e63705ca7",
+    "text": "They’ve taken the Marigold off the board at the traffic desk. The crew are all right. I keep looking for her name anyway.",
+    "duration": 6.582875,
+    "speaker": "regular-pearl",
+    "context": "station"
+  },
+  "regular-pearl.bartales.nodes.talk-run-saved": {
+    "file": "assets/audio/voice/en/regular-pearl/bartales.nodes.talk-run-saved.mp3",
+    "hash": "af0d7f7f809f99cc8c9cade8b01baaef1949f3d466d0c859a3b332a1a8c78e0a",
+    "text": "The Marigold made it out through Crosswind with raiders all over her. I heard somebody sat there with Suki the whole time. That was you, wasn’t it?",
+    "duration": 9.325708,
+    "speaker": "regular-pearl",
+    "context": "station"
+  },
+  "regular-pearl.bartales.nodes.tip-filters": {
+    "file": "assets/audio/voice/en/regular-pearl/bartales.nodes.tip-filters.mp3",
+    "hash": "4a2e4d955f3edea171ae0bc73629c5ebf6075a6db721eee26a7442453d5b3049",
+    "text": "Filters for breathing sets. They’re four years past their date, and Kit has taken the stamps off. The buyers on Azure think they’re getting new ones.",
+    "duration": 9.01225,
+    "speaker": "regular-pearl",
+    "context": "station"
+  },
+  "regular-pearl.bartales.nodes.tip-sheet": {
+    "file": "assets/audio/voice/en/regular-pearl/bartales.nodes.tip-sheet.mp3",
+    "hash": "1b8d4080d24662a5efe828fff42d9a6edfb6eadae58b131438fdd829c962c255",
+    "text": "It gives the point where she stops to charge and how long she’ll be there. Two people asked for it before you. Now it’s yours, and I won’t sell it a second time.",
+    "duration": 9.560833,
+    "speaker": "regular-pearl",
+    "context": "station"
+  },
+  "regular-pearl.bartales.nodes.tip-tell": {
+    "file": "assets/audio/voice/en/regular-pearl/bartales.nodes.tip-tell.mp3",
+    "hash": "28c68eaf717735d6921c120cb1bd682506135c52338e4fe8d8204511f68a14e3",
+    "text": "Watch his hands when he raises. If he starts tidying the deck, he usually has nothing. If he leaves everything where it is, believe him. He doesn’t know he does it, and I’d be grateful if it stayed that way.",
+    "duration": 12.669417,
+    "speaker": "regular-pearl",
+    "context": "station"
+  },
+  "regular-pearl.bartales.nodes.tips": {
+    "file": "assets/audio/voice/en/regular-pearl/bartales.nodes.tips.mp3",
+    "hash": "0a6c67392773364ad8a56fe3fca88569ec6f326d331dd9bdc7549a7e8b963673",
+    "text": "Nothing tonight. If I made something up you’d only be cross with me later.",
+    "duration": 4.310208,
+    "speaker": "regular-pearl",
+    "context": "station"
+  },
+  "regular-pearl.bartales.nodes.tips.friend": {
+    "file": "assets/audio/voice/en/regular-pearl/bartales.nodes.tips.friend.mp3",
+    "hash": "7f56120b184556f9d59e3e9ea751ca5b8591a76fe786aaade87d79ac3a9141c3",
+    "text": "Let me see what I have for you.",
+    "duration": 1.802458,
+    "speaker": "regular-pearl",
+    "context": "station"
+  },
+  "regular-pearl.bartales.nodes.tips.open": {
+    "file": "assets/audio/voice/en/regular-pearl/bartales.nodes.tips.open.mp3",
+    "hash": "792daaf95c11ca34e21ce2cd703fe12c88b35f71b7b75f02b240e124a8cd4575",
+    "text": "I have a few things this evening. You pay first, and you don’t ask where I got it.",
+    "duration": 5.0155,
+    "speaker": "regular-pearl",
+    "context": "station"
+  },
+  "regular-pearl.bartales.nodes.tobin": {
+    "file": "assets/audio/voice/en/regular-pearl/bartales.nodes.tobin.mp3",
+    "hash": "0148142c25b44438ac7b492d786b08004a3cd200038479e26ed0283009ee84e8",
+    "text": "Because there’s one thing I’ve never been able to buy. Eight years ago my brother Tobin put a crate aboard a hauler called the Marigold. The inspector at Rookhaven opened it, and somebody on that ship gave him Tobin’s name. He died in prison in the third winter.",
+    "duration": 16.718375,
+    "speaker": "regular-pearl",
+    "context": "station"
+  },
+  "regular-pearl.bartales.nodes.truth": {
+    "file": "assets/audio/voice/en/regular-pearl/bartales.nodes.truth.mp3",
+    "hash": "65c6ee5ecc4b1e8f2d73b05e48c80cec116f3e0f269eeae1bb1cb498ab7c6fe6",
+    "text": "Gage. … He asks after my neck. He keeps that chair for me when it’s busy. Thank you. I think I’d like to sit here on my own for a while.",
+    "duration": 8.90775,
+    "speaker": "regular-pearl",
+    "context": "station"
+  },
+  "regular-pearl.worlddeeds.deed_lines.patron.assist.0": {
+    "file": "assets/audio/voice/en/regular-pearl/worlddeeds.deed_lines.patron.assist.0.mp3",
+    "hash": "58a90438a23f986c0e94fc2e264962d621c0c0a53a6ef7ed1bfb12cf05146ed9",
+    "text": "Heard you got a patrol out of a tight spot. Usually it’s the other way round.",
+    "duration": 4.310208,
+    "speaker": "regular-pearl",
+    "context": "station"
+  },
+  "regular-pearl.worlddeeds.deed_lines.patron.busted.0": {
+    "file": "assets/audio/voice/en/regular-pearl/worlddeeds.deed_lines.patron.busted.0.mp3",
+    "hash": "29ea8b9531d5f2e57967e526cc85f020f4c26d219a10019a7b26ab557bf3af43",
+    "text": "They caught you smuggling? I hope you got paid up front.",
+    "duration": 3.578792,
+    "speaker": "regular-pearl",
+    "context": "station"
+  },
+  "regular-pearl.worlddeeds.deed_lines.patron.cleared.0": {
+    "file": "assets/audio/voice/en/regular-pearl/worlddeeds.deed_lines.patron.cleared.0.mp3",
+    "hash": "1451279dc868ee6cb714a06069b6486ae346e95e2b8e98cb289e589225f00ecb",
+    "text": "First time in weeks I’ve flown through here alone. I hear I owe you a drink.",
+    "duration": 4.545333,
+    "speaker": "regular-pearl",
+    "context": "station"
+  },
+  "regular-pearl.worlddeeds.deed_lines.patron.nest.0": {
+    "file": "assets/audio/voice/en/regular-pearl/worlddeeds.deed_lines.patron.nest.0.mp3",
+    "hash": "cb10b352b1044a382ca91df280952b2ea64f42978fb8b1f90d62d5be93a3bc24",
+    "text": "Two freighters hit in one night. The Talons have a nest by one of the gates.",
+    "duration": 5.146125,
+    "speaker": "regular-pearl",
+    "context": "station"
+  },
+  "regular-pearl.worlddeeds.deed_lines.patron.refused.0": {
+    "file": "assets/audio/voice/en/regular-pearl/worlddeeds.deed_lines.patron.refused.0.mp3",
+    "hash": "9ef28b166347796fb6362a439edaee0e8ba513f67751779ebe01f23abae15d65",
+    "text": "Two patrol pilots were in here arguing over why you wouldn’t stop.",
+    "duration": 3.78775,
+    "speaker": "regular-pearl",
+    "context": "station"
+  },
+  "regular-pearl.worlddeeds.deed_lines.patron.rescue.0": {
+    "file": "assets/audio/voice/en/regular-pearl/worlddeeds.deed_lines.patron.rescue.0.mp3",
+    "hash": "a8f9680beb3440b6d32be8f6ab2bf26af959141160187c1356a746e39ffebcf8",
+    "text": "That crew you pulled out of trouble? They’re still arguing over who called for help.",
+    "duration": 4.832667,
+    "speaker": "regular-pearl",
+    "context": "station"
+  },
+  "regular-pearl.worlddeeds.deed_lines.patron.rival.0": {
+    "file": "assets/audio/voice/en/regular-pearl/worlddeeds.deed_lines.patron.rival.0.mp3",
+    "hash": "c2ab1bd8d2b491fcea6d675f5177ba001f787c5255a0502f254e829f99624928",
+    "text": "I hear you killed the pirate who kept coming after you. Think the others will let it go?",
+    "duration": 4.780417,
+    "speaker": "regular-pearl",
+    "context": "station"
+  },
+  "regular-pearl.worlddeeds.deed_lines.patron.warrant.0": {
+    "file": "assets/audio/voice/en/regular-pearl/worlddeeds.deed_lines.patron.warrant.0.mp3",
+    "hash": "f50cc8d9db510221b6a8986e651e8ab91060a27b5a76fab09589133f06271c2e",
+    "text": "Three hunters were after that bounty. You beat them all to it.",
+    "duration": 4.493083,
+    "speaker": "regular-pearl",
+    "context": "station"
+  },
+  "regular-suki.barflight.lines.clear": {
+    "file": "assets/audio/voice/en/regular-suki/barflight.lines.clear.mp3",
+    "hash": "34ed21658452a869f440424d34c68fd626cf69c4cbbed147147f24719a632e7d",
+    "text": "Is that all of them? Then I’m not waiting for the full charge. Hold on.",
+    "duration": 3.84,
+    "speaker": "regular-suki",
+    "context": "radio"
+  },
+  "regular-suki.barflight.lines.contact": {
+    "file": "assets/audio/voice/en/regular-suki/barflight.lines.contact.mp3",
+    "hash": "1ddb83162db962fc3c816259315432a8509eee95139e742b3103934cfd14aea9",
+    "text": "Here they come. They always go for my engines first. Please don’t let them.",
+    "duration": 4.545333,
+    "speaker": "regular-suki",
+    "context": "radio"
+  },
+  "regular-suki.barflight.lines.hello": {
+    "file": "assets/audio/voice/en/regular-suki/barflight.lines.hello.mp3",
+    "hash": "76db2482a2e8f9029f8f92d2624490f3fe021caa7c78199601394cadfe1f2f14",
+    "text": "There you are. I’m starting the drive now. Two minutes, and then you never have to see me again.",
+    "duration": 4.911042,
+    "speaker": "regular-suki",
+    "context": "radio"
+  },
+  "regular-suki.barflight.lines.hurt": {
+    "file": "assets/audio/voice/en/regular-suki/barflight.lines.hurt.mp3",
+    "hash": "e555bd686387156dd2c9181201054e62e60de3a51e87075d66f9f893efc9d5bf",
+    "text": "They’re coming through the hull back here. Can you get them off me?",
+    "duration": 2.8735,
+    "speaker": "regular-suki",
+    "context": "radio"
+  },
+  "regular-suki.barflight.lines.lost": {
+    "file": "assets/audio/voice/en/regular-suki/barflight.lines.lost.mp3",
+    "hash": "779aad96c62bd687aa29759d14a4d1d92a6260da9080caf1709f0b1b1b370b23",
+    "text": "Everybody into the pod! Leave it, leave everything! She’s going!",
+    "duration": 3.78775,
+    "speaker": "regular-suki",
+    "context": "radio"
+  },
+  "regular-suki.barflight.lines.pump": {
+    "file": "assets/audio/voice/en/regular-suki/barflight.lines.pump.mp3",
+    "hash": "d5692feb91ec8f14a98a21a5a80d30b0da3e36e800e57af21ef956429a68dca3",
+    "text": "Something just went bang in the engine room. The pump’s gone, and the drive’s gone with it. I need another minute!",
+    "duration": 5.929958,
+    "speaker": "regular-suki",
+    "context": "radio"
+  },
+  "regular-suki.barflight.lines.quiet": {
+    "file": "assets/audio/voice/en/regular-suki/barflight.lines.quiet.mp3",
+    "hash": "e07bb87e5556515585e9a471c88afe85a4fb63dccb452cf9f9957cf0187fb31d",
+    "text": "It’s empty out here. They’ll be sitting on my old line, waiting for me. I hope they brought something to read.",
+    "duration": 5.877542,
+    "speaker": "regular-suki",
+    "context": "radio"
+  },
+  "regular-suki.barflight.lines.saved": {
+    "file": "assets/audio/voice/en/regular-suki/barflight.lines.saved.mp3",
+    "hash": "c58068272a3925d203881bac74ec96962ff9266584346e1e6c65fd46302e9ef9",
+    "text": "The drive’s up. We’re going! Thank you. I mean it. Come and find me when you’re back on a station.",
+    "duration": 5.459583,
+    "speaker": "regular-suki",
+    "context": "radio"
+  },
+  "regular-suki.bartales.nodes.accepted": {
+    "file": "assets/audio/voice/en/regular-suki/bartales.nodes.accepted.mp3",
+    "hash": "ddb475f198a4dbad1bd49010e45bc8d12157f6be251138dd7ce05214d4552a36",
+    "text": "Good. We’ll be waiting at the Crosswind jump point. I won’t start the drive until I can see you. If you know anybody else who can shoot, I won’t complain.",
+    "duration": 7.967375,
+    "speaker": "regular-suki",
+    "context": "station"
+  },
+  "regular-suki.bartales.nodes.bye.helix": {
+    "file": "assets/audio/voice/en/regular-suki/bartales.nodes.bye.helix.mp3",
+    "hash": "9ec55d324e3955287267db4ff24086d45c2bc3448e6aadafde3ddf8272697b15",
+    "text": "Safe flight. I’ll be here a little longer, and then I’m at Helix, if you’re passing.",
+    "duration": 4.362458,
+    "speaker": "regular-suki",
+    "context": "station"
+  },
+  "regular-suki.bartales.nodes.bye.rook": {
+    "file": "assets/audio/voice/en/regular-suki/bartales.nodes.bye.rook.mp3",
+    "hash": "8abc649e7d37b5d3624b7870a63d981dbb53aa523273688eb05d215d138f4297",
+    "text": "Safe flight. I’ll be here a little longer, and then I’m at Rookhaven, if you’re passing.",
+    "duration": 4.441958,
+    "speaker": "regular-suki",
+    "context": "station"
+  },
+  "regular-suki.bartales.nodes.bye.vesper": {
+    "file": "assets/audio/voice/en/regular-suki/bartales.nodes.bye.vesper.mp3",
+    "hash": "4139d2385bc6b37bca46d2b071d5e8f25c71588c70e89900632388180c348a7c",
+    "text": "Safe flight. I’ll be here a little longer, and then I’m on Vesper, if you’re passing.",
+    "duration": 4.362458,
+    "speaker": "regular-suki",
+    "context": "station"
+  },
+  "regular-suki.bartales.nodes.crew": {
+    "file": "assets/audio/voice/en/regular-suki/bartales.nodes.crew.mp3",
+    "hash": "940be4c6873e41bf977b39b3894a630c203216e2ae7829899aad4444882199f6",
+    "text": "My engineer, my loader and the woman at the traffic desk. I’d trust the first two with my life. And if it’s for sale, it’ll be on Pearl Rowan’s table. She just won’t tell me who brought it.",
+    "duration": 10.579583,
+    "speaker": "regular-suki",
+    "context": "station"
+  },
+  "regular-suki.bartales.nodes.greeting.1": {
+    "file": "assets/audio/voice/en/regular-suki/bartales.nodes.greeting.1.mp3",
+    "hash": "e68834bd697a80980ff879232f8501b234fa1ac61604946a13d00e84a487599d",
+    "text": "I watched your drive light go. I had two crewmen in the pod with me, and one of them asked when you’d be back. Sit somewhere else, please.",
+    "duration": 7.340417,
+    "speaker": "regular-suki",
+    "context": "station"
+  },
+  "regular-suki.bartales.nodes.greeting.10": {
+    "file": "assets/audio/voice/en/regular-suki/bartales.nodes.greeting.10.mp3",
+    "hash": "38d7263817170e159944859c365a39c59ed91a8a9343be01afd18ee66b8fbd37",
+    "text": "We leave when you do. I’ll wait for you by the Crosswind jump point.",
+    "duration": 3.526542,
+    "speaker": "regular-suki",
+    "context": "station"
+  },
+  "regular-suki.bartales.nodes.greeting.11": {
+    "file": "assets/audio/voice/en/regular-suki/bartales.nodes.greeting.11.mp3",
+    "hash": "e8f76c854f26410b489cc3a7a78e872077ae28ba0100332cbfae28c42edc1f48",
+    "text": "Hello again. I’ve got ten minutes and half a sandwich. What do you need?",
+    "duration": 4.022875,
+    "speaker": "regular-suki",
+    "context": "station"
+  },
+  "regular-suki.bartales.nodes.greeting.2": {
+    "file": "assets/audio/voice/en/regular-suki/bartales.nodes.greeting.2.mp3",
+    "hash": "4361d3e955499d300f16da44289fc9ca63df8de42a66e3b613a9e37ad1e6484e",
+    "text": "You stayed until there was nothing left to stay for. I haven’t forgotten that. I fly for the colony now. It’s regular hours and somebody else’s ship. I still wake up because the pumps aren’t running.",
+    "duration": 11.311042,
+    "speaker": "regular-suki",
+    "context": "station"
+  },
+  "regular-suki.bartales.nodes.greeting.3": {
+    "file": "assets/audio/voice/en/regular-suki/bartales.nodes.greeting.3.mp3",
+    "hash": "c5a6f21df5b0af54b53ad5df9d8dffbad39e4e72ea5bf32d99cb2ce8cfa32f1e",
+    "text": "I sold her. The yard wanted eleven thousand and I had seven, and Gage paid what I asked without looking at the figure. He cried a bit. I was too tired to mind.",
+    "duration": 9.978792,
+    "speaker": "regular-suki",
+    "context": "station"
+  },
+  "regular-suki.bartales.nodes.greeting.4": {
+    "file": "assets/audio/voice/en/regular-suki/bartales.nodes.greeting.4.mp3",
+    "hash": "4acf2f03bebab7fb39e895675701f7335000d3ea9eb63d8b3ee08e660b36f8fb",
+    "text": "Gage asked me how the new pump was running. I said, what new pump? So he told me who he’d given it to. We sat out there for a minute without a drive, and it was in your hold the whole time.",
+    "duration": 10.29225,
+    "speaker": "regular-suki",
+    "context": "station"
+  },
+  "regular-suki.bartales.nodes.greeting.5": {
+    "file": "assets/audio/voice/en/regular-suki/bartales.nodes.greeting.5.mp3",
+    "hash": "f0d3119e3d81b89d4d4e8228f9552a7b4363dc0c17bf50f2c9b40aa66e468a7d",
+    "text": "Good, you’re here. I’ve got your money. There’s five hundred on top, and I don’t want to hear a word about it.",
+    "duration": 5.694708,
+    "speaker": "regular-suki",
+    "context": "station"
+  },
+  "regular-suki.bartales.nodes.greeting.6": {
+    "file": "assets/audio/voice/en/regular-suki/bartales.nodes.greeting.6.mp3",
+    "hash": "1d4a750752df75a3772dd9e2131b5e85689a434ba23e2a2e9c5106aec7f2c128",
+    "text": "She’s running again. I’ve paid the yard, I’ve paid the crew, and you’re next on the list.",
+    "duration": 5.4335,
+    "speaker": "regular-suki",
+    "context": "station"
+  },
+  "regular-suki.bartales.nodes.greeting.7": {
+    "file": "assets/audio/voice/en/regular-suki/bartales.nodes.greeting.7.mp3",
+    "hash": "cc73adb2a9252a552b01fc57b854c7b34c2b59721afae1d2040b1ff14727931f",
+    "text": "We got out. I want to say that first, because the rest isn’t so good. The transfer pump split and took the feed lines with it. The yard wants eleven thousand. I have seven.",
+    "duration": 10.997542,
+    "speaker": "regular-suki",
+    "context": "station"
+  },
+  "regular-suki.bartales.nodes.greeting.8": {
+    "file": "assets/audio/voice/en/regular-suki/bartales.nodes.greeting.8.mp3",
+    "hash": "a50585613398f865d3ae749d5bfccd42c15f2f1a1f043b36e7fe348acb43253f",
+    "text": "All the stores arrived, and so did all three of my crew. The loader cried, but he’ll tell you he had something in his eye. I’ve put your name on the list by the airlock. You can come aboard whenever you like.",
+    "duration": 10.893083,
+    "speaker": "regular-suki",
+    "context": "station"
+  },
+  "regular-suki.bartales.nodes.loader": {
+    "file": "assets/audio/voice/en/regular-suki/bartales.nodes.loader.mp3",
+    "hash": "24151ba47d44936c1ac4f6459cce168e54af8629b60ae7e9923b403a14cd484e",
+    "text": "Pay him properly, and not let him near the charts for a while. Then I’ll take a different line into Crosswind. Whoever has the old one can sit there and wait for me.",
+    "duration": 8.359208,
+    "speaker": "regular-suki",
+    "context": "station"
+  },
+  "regular-suki.bartales.nodes.loan": {
+    "file": "assets/audio/voice/en/regular-suki/bartales.nodes.loan.mp3",
+    "hash": "bc10bfca7a12e302c150d46ddb954a1d93987f1a44bb40e1cfd657d085669acb",
+    "text": "Four thousand? You’ve already been shot at on my account. … I’ll take it. I’m not proud enough to lose her over it. You’ll have it back.",
+    "duration": 8.385333,
+    "speaker": "regular-suki",
+    "context": "station"
+  },
+  "regular-suki.bartales.nodes.offer.cut": {
+    "file": "assets/audio/voice/en/regular-suki/bartales.nodes.offer.cut.mp3",
+    "hash": "e47726bfbd17810d6b9127a5dff361fabe24fda52b998a8d3e7149946ae32bc6",
+    "text": "I’m taking medical stores out through Crosswind. With a full hold my drive needs two minutes to charge, and that’s a long time to sit still. I can pay 2,500 cr to somebody who’ll sit there with me.",
+    "duration": 11.46775,
+    "speaker": "regular-suki",
+    "context": "station"
+  },
+  "regular-suki.bartales.nodes.offer.full": {
+    "file": "assets/audio/voice/en/regular-suki/bartales.nodes.offer.full.mp3",
+    "hash": "f1b9f7f60054241a313f07af19120f75dbbb1a3a0be0bf9e47af19e3661d9cc3",
+    "text": "I’m taking medical stores out through Crosswind. With a full hold my drive needs two minutes to charge, and that’s a long time to sit still. I can pay 4,000 cr to somebody who’ll sit there with me.",
+    "duration": 10.866958,
+    "speaker": "regular-suki",
+    "context": "station"
+  },
+  "regular-suki.bartales.nodes.part": {
+    "file": "assets/audio/voice/en/regular-suki/bartales.nodes.part.mp3",
+    "hash": "ea2a611df25d1dd2bc5eaa076a023bf2fd5c162354d802bc29d64831eafdfbe8",
+    "text": "She turns it over and reads the number on the side. “That’s for an old Holt drive. Nobody keeps those in stock. Who told you I’d need one?”",
+    "duration": 5.0155,
+    "speaker": "regular-suki",
+    "context": "station"
+  },
+  "regular-suki.bartales.nodes.part-truth": {
+    "file": "assets/audio/voice/en/regular-suki/bartales.nodes.part-truth.mp3",
+    "hash": "99e611668ec9caf315aec6e21872378ee3b8e4fe9a30da09b8c032bb5c14f26b",
+    "text": "He knew that? And he’s been sitting across the room from me for two years? … No, wait. He also went and bought me a pump. All right. I’ll be angry until tonight, and then I’ll get him a drink.",
+    "duration": 11.964083,
+    "speaker": "regular-suki",
+    "context": "station"
+  },
+  "regular-suki.bartales.nodes.pump-hard": {
+    "file": "assets/audio/voice/en/regular-suki/bartales.nodes.pump-hard.mp3",
+    "hash": "8b098d6be140036896a3a2dc2ab2b8e8be6efecf9df8882a66ed0c25bd504954",
+    "text": "I see. Well, I’ve never had anybody tell me that to my face. I don’t know whether to thank you.",
+    "duration": 5.929958,
+    "speaker": "regular-suki",
+    "context": "station"
+  },
+  "regular-suki.bartales.nodes.pump-sorry": {
+    "file": "assets/audio/voice/en/regular-suki/bartales.nodes.pump-sorry.mp3",
+    "hash": "d4cc5b373730237d5afb8e26c49acffc29f29d9b0e261959074e5ce65c8808ff",
+    "text": "I believe you. I’d like to say it doesn’t matter, because nobody got hurt. Next time somebody gives you something for me, bring it to me the same day.",
+    "duration": 7.967375,
+    "speaker": "regular-suki",
+    "context": "station"
+  },
+  "regular-suki.bartales.nodes.repaid": {
+    "file": "assets/audio/voice/en/regular-suki/bartales.nodes.repaid.mp3",
+    "hash": "a0b4733c09b6dc1e306cdb61a529f0c37b85149a8cf1d6cc9c9142d3bfc3d4ac",
+    "text": "There. Now we’re even, and I can stop hiding when I see you coming.",
+    "duration": 3.9445,
+    "speaker": "regular-suki",
+    "context": "station"
+  },
+  "regular-suki.bartales.nodes.seek-amos.cairn.helix": {
+    "file": "assets/audio/voice/en/regular-suki/bartales.nodes.seek-amos.cairn.helix.mp3",
+    "hash": "73fec1002a01e2a1a1ce23a13211cc596d72e70fd86602b3c754a43fcfe4f606",
+    "text": "Amos should be at Cairn Yard just now. After that it’s usually Helix.",
+    "duration": 4.205708,
+    "speaker": "regular-suki",
+    "context": "station"
+  },
+  "regular-suki.bartales.nodes.seek-amos.helix.rook": {
+    "file": "assets/audio/voice/en/regular-suki/bartales.nodes.seek-amos.helix.rook.mp3",
+    "hash": "c6d9b37bfa485f1c0bfb475f3f22eb6e51f2f0ca71f6c501af7f04d26d137524",
+    "text": "Amos should be at Helix just now. After that it’s usually Rookhaven.",
+    "duration": 4.075125,
+    "speaker": "regular-suki",
+    "context": "station"
+  },
+  "regular-suki.bartales.nodes.seek-amos.rook.cairn": {
+    "file": "assets/audio/voice/en/regular-suki/bartales.nodes.seek-amos.rook.cairn.mp3",
+    "hash": "614d55ca22e6906d2ec3958559d9d3159a71562e533a774980869e3a05dcc812",
+    "text": "Amos should be at Rookhaven just now. After that it’s usually Cairn Yard.",
+    "duration": 4.257958,
+    "speaker": "regular-suki",
+    "context": "station"
+  },
+  "regular-suki.bartales.nodes.seek-cass.here": {
+    "file": "assets/audio/voice/en/regular-suki/bartales.nodes.seek-cass.here.mp3",
+    "hash": "8be32bf00c4daff2fb39ecfa31a37eb9e83d3f1a65df6586d58250ebb61d507c",
+    "text": "Cass? Right here, unless you know another one. Try the other side of the room.",
+    "duration": 4.127375,
+    "speaker": "regular-suki",
+    "context": "station"
+  },
+  "regular-suki.bartales.nodes.seek-cass.rook.stay": {
+    "file": "assets/audio/voice/en/regular-suki/bartales.nodes.seek-cass.rook.stay.mp3",
+    "hash": "4a965d8b67c11aa507cee048b5abfe608c7f4ede9921689465644330eb083695",
+    "text": "You’ll find Cass at Rookhaven. No plans to move on, as far as I know.",
+    "duration": 4.075125,
+    "speaker": "regular-suki",
+    "context": "station"
+  },
+  "regular-suki.bartales.nodes.seek-cass.vesper.rook": {
+    "file": "assets/audio/voice/en/regular-suki/bartales.nodes.seek-cass.vesper.rook.mp3",
+    "hash": "ac1c95121cb42f3ddcf9655b684b140c8950866c910608a6cbdb3af76cf7f6f8",
+    "text": "Cass should be on Vesper just now. After that it’s usually Rookhaven.",
+    "duration": 4.075125,
+    "speaker": "regular-suki",
+    "context": "station"
+  },
+  "regular-suki.bartales.nodes.seek-gage.cairn.stay": {
+    "file": "assets/audio/voice/en/regular-suki/bartales.nodes.seek-gage.cairn.stay.mp3",
+    "hash": "85311d513a10d56a6d152d6d409e1306c3d50d7810245ad9b400689a7832ae57",
+    "text": "You’ll find Gage at Cairn Yard. No plans to move on, as far as I know.",
+    "duration": 4.205708,
+    "speaker": "regular-suki",
+    "context": "station"
+  },
+  "regular-suki.bartales.nodes.seek-gage.here": {
+    "file": "assets/audio/voice/en/regular-suki/bartales.nodes.seek-gage.here.mp3",
+    "hash": "319caf9c132e333c8f96b7a66e73bde10bd9e1c432ca787f1c4c980286010b27",
+    "text": "Gage? Right here, unless you know another one. Try the other side of the room.",
+    "duration": 4.022875,
+    "speaker": "regular-suki",
+    "context": "station"
+  },
+  "regular-suki.bartales.nodes.seek-gage.vesper.helix": {
+    "file": "assets/audio/voice/en/regular-suki/bartales.nodes.seek-gage.vesper.helix.mp3",
+    "hash": "ec5b784eef01898e0d3c41e922c4202e3d6b42d77501d69c7cc8ce475bdcd3d4",
+    "text": "Gage should be on Vesper just now. After that it’s usually Helix.",
+    "duration": 3.9445,
+    "speaker": "regular-suki",
+    "context": "station"
+  },
+  "regular-suki.bartales.nodes.seek-kit.cairn.vesper": {
+    "file": "assets/audio/voice/en/regular-suki/bartales.nodes.seek-kit.cairn.vesper.mp3",
+    "hash": "e28f4565bafe675165258d51973b3cf29d21b215aea2123f750b46574dbbff26",
+    "text": "Kit should be at Cairn Yard just now. After that it’s usually Vesper.",
+    "duration": 3.99675,
+    "speaker": "regular-suki",
+    "context": "station"
+  },
+  "regular-suki.bartales.nodes.seek-kit.here": {
+    "file": "assets/audio/voice/en/regular-suki/bartales.nodes.seek-kit.here.mp3",
+    "hash": "903d6b114bd6af71a42a489f039d99f9aa2d1b60a3efa3e72c6cb6dafd1b13b0",
+    "text": "Kit? Right here, unless you know another one. Try the other side of the room.",
+    "duration": 4.127375,
+    "speaker": "regular-suki",
+    "context": "station"
+  },
+  "regular-suki.bartales.nodes.seek-kit.rook.cairn": {
+    "file": "assets/audio/voice/en/regular-suki/bartales.nodes.seek-kit.rook.cairn.mp3",
+    "hash": "9df5382f376849a3718e2b2b2984e2e34b57c9c094be12e4e653f22ab238df37",
+    "text": "Kit should be at Rookhaven just now. After that it’s usually Cairn Yard.",
+    "duration": 4.205708,
+    "speaker": "regular-suki",
+    "context": "station"
+  },
+  "regular-suki.bartales.nodes.seek-kit.vesper.rook": {
+    "file": "assets/audio/voice/en/regular-suki/bartales.nodes.seek-kit.vesper.rook.mp3",
+    "hash": "304dcd6f4f37e9add68c0a1ab412dc1bf45aa3c45badafa918cbe6af90ff2410",
+    "text": "Kit should be on Vesper just now. After that it’s usually Rookhaven.",
+    "duration": 4.022875,
+    "speaker": "regular-suki",
+    "context": "station"
+  },
+  "regular-suki.bartales.nodes.seek-pearl.azure.helix": {
+    "file": "assets/audio/voice/en/regular-suki/bartales.nodes.seek-pearl.azure.helix.mp3",
+    "hash": "0d269654b6cb2be55d260f9afb76d74a8b55f875fe2b116e6586ff64552105d2",
+    "text": "Pearl should be on Azure just now. After that it’s usually Helix.",
+    "duration": 4.022875,
+    "speaker": "regular-suki",
+    "context": "station"
+  },
+  "regular-suki.bartales.nodes.seek-pearl.helix.vesper": {
+    "file": "assets/audio/voice/en/regular-suki/bartales.nodes.seek-pearl.helix.vesper.mp3",
+    "hash": "73a52c703e6e221f0f3d88e9fff92eed17f939afdf72619105c9be632969e599",
+    "text": "Pearl should be at Helix just now. After that it’s usually Vesper.",
+    "duration": 3.9445,
+    "speaker": "regular-suki",
+    "context": "station"
+  },
+  "regular-suki.bartales.nodes.seek-pearl.here": {
+    "file": "assets/audio/voice/en/regular-suki/bartales.nodes.seek-pearl.here.mp3",
+    "hash": "f4279636c6c7fcc8d495271f8150ded004362de37550a78a6384f43f1993cead",
+    "text": "Pearl? Right here, unless you know another one. Try the other side of the room.",
+    "duration": 4.310208,
+    "speaker": "regular-suki",
+    "context": "station"
+  },
+  "regular-suki.bartales.nodes.seek-pearl.vesper.azure": {
+    "file": "assets/audio/voice/en/regular-suki/bartales.nodes.seek-pearl.vesper.azure.mp3",
+    "hash": "0013facbe31e4d056c74b9a9097ff900c94d7673f39d5d10c96c9c27ccfd2a4c",
+    "text": "Pearl should be on Vesper just now. After that it’s usually Azure.",
+    "duration": 4.022875,
+    "speaker": "regular-suki",
+    "context": "station"
+  },
+  "regular-suki.bartales.nodes.sheet-word": {
+    "file": "assets/audio/voice/en/regular-suki/bartales.nodes.sheet-word.mp3",
+    "hash": "32f97d673f1399aecebda4c5dfb2f30f2e795bbf0f930eb04aa53bda4347d04c",
+    "text": "For sale? How much? No, don’t tell me. Only three people have seen that sheet, and one of them had his rent put up last month. I’ll talk to him. And I’ll take a different line into Crosswind.",
+    "duration": 10.39675,
+    "speaker": "regular-suki",
+    "context": "station"
+  },
+  "regular-suki.bartales.nodes.talk-azure-sick": {
+    "file": "assets/audio/voice/en/regular-suki/bartales.nodes.talk-azure-sick.mp3",
+    "hash": "71314f03d614897c6fd75e26e9f028d0b38c6dcaa1605d4f5d995a474a974cca",
+    "text": "Two divers from the reef crew are in the clinic on Azure. Their filters gave out while they were asleep in the habitat. The labels said they were new.",
+    "duration": 7.706125,
+    "speaker": "regular-suki",
+    "context": "station"
+  },
+  "regular-suki.bartales.nodes.talk-cass-caught": {
+    "file": "assets/audio/voice/en/regular-suki/bartales.nodes.talk-cass-caught.mp3",
+    "hash": "bb9da7b989384827e9dde5a7f15b4d3c394dd182614bf2e6d90a59b938033b91",
+    "text": "Cass Ward was stopped with somebody else’s cargo in her hold. They’ve barred her from the licence for five years. She won’t say whose cargo it was.",
+    "duration": 8.385333,
+    "speaker": "regular-suki",
+    "context": "station"
+  },
+  "regular-suki.bartales.nodes.talk-cass-licensed": {
+    "file": "assets/audio/voice/en/regular-suki/bartales.nodes.talk-cass-licensed.mp3",
+    "hash": "28dbdb27067b258a9a46ccc1442bac1e0cae5d43238f10abd9953318528914c2",
+    "text": "Have you seen Cass Ward since she got her licence? She shows it to people. She showed it to me twice in one evening.",
+    "duration": 6.34775,
+    "speaker": "regular-suki",
+    "context": "station"
+  },
+  "regular-suki.bartales.nodes.talk-gage-confessed": {
+    "file": "assets/audio/voice/en/regular-suki/bartales.nodes.talk-gage-confessed.mp3",
+    "hash": "01bc1d5759b59b2d1f7ae11e7bb8a58146f899b52736a727ede3b5f905641fcc",
+    "text": "Gage and Pearl had a long talk at Helix, and she threw a drink at him. The next evening they were at the same table again. Nobody’s been brave enough to ask.",
+    "duration": 8.672667,
+    "speaker": "regular-suki",
+    "context": "station"
+  },
+  "regular-suki.bartales.nodes.talk-kit-reported": {
+    "file": "assets/audio/voice/en/regular-suki/bartales.nodes.talk-kit-reported.mp3",
+    "hash": "4f65eb5fe28436dbd1f0528362934d868640510c7c50dda8517dd0fe8ab87986",
+    "text": "Customs walked into Kit Sayer’s lock-up and carried out every box. Kit stood there and held the door for them. What else can you do?",
+    "duration": 7.758375,
+    "speaker": "regular-suki",
+    "context": "station"
+  },
+  "regular-suki.bartales.nodes.week": {
+    "file": "assets/audio/voice/en/regular-suki/bartales.nodes.week.mp3",
+    "hash": "212b94ff7fad045a3bfb32258b78495fd3a3b50b6d77d4176a77504ca5ca3605",
+    "text": "Three runs out of Helios this month, and three times there were raiders waiting where I stopped to charge the drive. I don’t post a schedule and I don’t chat on the radio. So either they’re lucky, or somebody’s telling them.",
+    "duration": 12.016333,
+    "speaker": "regular-suki",
+    "context": "station"
+  },
+  "regular-suki.bartales.nodes.won": {
+    "file": "assets/audio/voice/en/regular-suki/bartales.nodes.won.mp3",
+    "hash": "a7e6c94b38c0bf525d99c4ea29082907314aa012f90f6e54621bf5b5f6cca87d",
+    "text": "I won her from Gage Okoro at Helix. He folded, and I turned his cards over after he’d gone to the bar. Three sevens. He had me beaten. I’ve never asked him about it, and he’s never asked me whether I looked.",
+    "duration": 12.355917,
+    "speaker": "regular-suki",
+    "context": "station"
+  },
+  "regular-suki.worlddeeds.deed_lines.patron.assist.0": {
+    "file": "assets/audio/voice/en/regular-suki/worlddeeds.deed_lines.patron.assist.0.mp3",
+    "hash": "58a90438a23f986c0e94fc2e264962d621c0c0a53a6ef7ed1bfb12cf05146ed9",
+    "text": "Heard you got a patrol out of a tight spot. Usually it’s the other way round.",
+    "duration": 3.99675,
+    "speaker": "regular-suki",
+    "context": "station"
+  },
+  "regular-suki.worlddeeds.deed_lines.patron.busted.0": {
+    "file": "assets/audio/voice/en/regular-suki/worlddeeds.deed_lines.patron.busted.0.mp3",
+    "hash": "29ea8b9531d5f2e57967e526cc85f020f4c26d219a10019a7b26ab557bf3af43",
+    "text": "They caught you smuggling? I hope you got paid up front.",
+    "duration": 3.239208,
+    "speaker": "regular-suki",
+    "context": "station"
+  },
+  "regular-suki.worlddeeds.deed_lines.patron.cleared.0": {
+    "file": "assets/audio/voice/en/regular-suki/worlddeeds.deed_lines.patron.cleared.0.mp3",
+    "hash": "1451279dc868ee6cb714a06069b6486ae346e95e2b8e98cb289e589225f00ecb",
+    "text": "First time in weeks I’ve flown through here alone. I hear I owe you a drink.",
+    "duration": 4.205708,
+    "speaker": "regular-suki",
+    "context": "station"
+  },
+  "regular-suki.worlddeeds.deed_lines.patron.nest.0": {
+    "file": "assets/audio/voice/en/regular-suki/worlddeeds.deed_lines.patron.nest.0.mp3",
+    "hash": "cb10b352b1044a382ca91df280952b2ea64f42978fb8b1f90d62d5be93a3bc24",
+    "text": "Two freighters hit in one night. The Talons have a nest by one of the gates.",
+    "duration": 4.414708,
+    "speaker": "regular-suki",
+    "context": "station"
+  },
+  "regular-suki.worlddeeds.deed_lines.patron.refused.0": {
+    "file": "assets/audio/voice/en/regular-suki/worlddeeds.deed_lines.patron.refused.0.mp3",
+    "hash": "9ef28b166347796fb6362a439edaee0e8ba513f67751779ebe01f23abae15d65",
+    "text": "Two patrol pilots were in here arguing over why you wouldn’t stop.",
+    "duration": 3.578792,
+    "speaker": "regular-suki",
+    "context": "station"
+  },
+  "regular-suki.worlddeeds.deed_lines.patron.rescue.0": {
+    "file": "assets/audio/voice/en/regular-suki/worlddeeds.deed_lines.patron.rescue.0.mp3",
+    "hash": "a8f9680beb3440b6d32be8f6ab2bf26af959141160187c1356a746e39ffebcf8",
+    "text": "That crew you pulled out of trouble? They’re still arguing over who called for help.",
+    "duration": 4.310208,
+    "speaker": "regular-suki",
+    "context": "station"
+  },
+  "regular-suki.worlddeeds.deed_lines.patron.rival.0": {
+    "file": "assets/audio/voice/en/regular-suki/worlddeeds.deed_lines.patron.rival.0.mp3",
+    "hash": "c2ab1bd8d2b491fcea6d675f5177ba001f787c5255a0502f254e829f99624928",
+    "text": "I hear you killed the pirate who kept coming after you. Think the others will let it go?",
+    "duration": 4.362458,
+    "speaker": "regular-suki",
+    "context": "station"
+  },
+  "regular-suki.worlddeeds.deed_lines.patron.warrant.0": {
+    "file": "assets/audio/voice/en/regular-suki/worlddeeds.deed_lines.patron.warrant.0.mp3",
+    "hash": "f50cc8d9db510221b6a8986e651e8ab91060a27b5a76fab09589133f06271c2e",
+    "text": "Three hunters were after that bounty. You beat them all to it.",
+    "duration": 3.761625,
+    "speaker": "regular-suki",
     "context": "station"
   },
   "relay-clerk.storycampaign.absent": {
@@ -21776,6 +24832,38 @@ export const voiceManifest = {
     "speaker": "vitti-dall",
     "context": "station"
   },
+  "wing-a.squadradio.squad_radio.back": {
+    "file": "assets/audio/voice/en/wing-a/squadradio.squad_radio.back.mp3",
+    "hash": "d85c22f19af936aefae3a2100976b77c2713d951007cb41dc1a921aeffb58e94",
+    "text": "Back in the fight.",
+    "duration": 1.201958,
+    "speaker": "wing-a",
+    "context": "radio"
+  },
+  "wing-a.squadradio.squad_radio.fire": {
+    "file": "assets/audio/voice/en/wing-a/squadradio.squad_radio.fire.mp3",
+    "hash": "3ff7fd97cbccfcc0fd9d10218219d0778d8b66b1e85b27c65fbdc9c48332ac7b",
+    "text": "Fire on my target!",
+    "duration": 1.619583,
+    "speaker": "wing-a",
+    "context": "radio"
+  },
+  "wing-a.squadradio.squad_radio.form": {
+    "file": "assets/audio/voice/en/wing-a/squadradio.squad_radio.form.mp3",
+    "hash": "1c372193925d1603f88d53a79084d616772101d2f72f0ecfd0eb0fc8560729f7",
+    "text": "Form up on me.",
+    "duration": 1.28,
+    "speaker": "wing-a",
+    "context": "radio"
+  },
+  "wing-a.squadradio.squad_radio.mayday": {
+    "file": "assets/audio/voice/en/wing-a/squadradio.squad_radio.mayday.mp3",
+    "hash": "e68bd38c43eb9a4f21d6d6ceb19a4319c1539e48253c1a385ebf086723d5755f",
+    "text": "Mayday! I'm drifting.",
+    "duration": 2.037542,
+    "speaker": "wing-a",
+    "context": "radio"
+  },
   "wing-a.wingorders.career_wing_lines.eject": {
     "file": "assets/audio/voice/en/wing-a/wingorders.career_wing_lines.eject.mp3",
     "hash": "3d19a62226e5b59d5d7e87d3322977aa74f57e13d87126ff6c8fb1eae79e7b81",
@@ -21806,6 +24894,38 @@ export const voiceManifest = {
     "text": "I owe you one.",
     "duration": 1.071042,
     "speaker": "wing-a",
+    "context": "radio"
+  },
+  "wing-b.squadradio.squad_radio.back": {
+    "file": "assets/audio/voice/en/wing-b/squadradio.squad_radio.back.mp3",
+    "hash": "d85c22f19af936aefae3a2100976b77c2713d951007cb41dc1a921aeffb58e94",
+    "text": "Back in the fight.",
+    "duration": 1.253875,
+    "speaker": "wing-b",
+    "context": "radio"
+  },
+  "wing-b.squadradio.squad_radio.fire": {
+    "file": "assets/audio/voice/en/wing-b/squadradio.squad_radio.fire.mp3",
+    "hash": "3ff7fd97cbccfcc0fd9d10218219d0778d8b66b1e85b27c65fbdc9c48332ac7b",
+    "text": "Fire on my target!",
+    "duration": 1.697958,
+    "speaker": "wing-b",
+    "context": "radio"
+  },
+  "wing-b.squadradio.squad_radio.form": {
+    "file": "assets/audio/voice/en/wing-b/squadradio.squad_radio.form.mp3",
+    "hash": "1c372193925d1603f88d53a79084d616772101d2f72f0ecfd0eb0fc8560729f7",
+    "text": "Form up on me.",
+    "duration": 1.28,
+    "speaker": "wing-b",
+    "context": "radio"
+  },
+  "wing-b.squadradio.squad_radio.mayday": {
+    "file": "assets/audio/voice/en/wing-b/squadradio.squad_radio.mayday.mp3",
+    "hash": "e68bd38c43eb9a4f21d6d6ceb19a4319c1539e48253c1a385ebf086723d5755f",
+    "text": "Mayday! I'm drifting.",
+    "duration": 2.324917,
+    "speaker": "wing-b",
     "context": "radio"
   },
   "wing-b.wingorders.career_wing_lines.eject": {

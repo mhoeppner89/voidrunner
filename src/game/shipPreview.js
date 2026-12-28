@@ -14,7 +14,7 @@ import { TURRET_LAYOUTS } from './turretLayouts.js';
 import { createTurretModel, paintFrigateTurret } from './turretModels.js';
 import {pixelRenderSize} from './retroDisplay.js';
 import {createPixelResolveMaterial,createPixelSceneTarget,pixelTargetSamples,bindPixelResolve} from './pixelResolve.js';
-import {finishHull} from './flightArt.js';
+import {finishDisplayHull} from './battleScars.js';
 
 // A bounding sphere fits every turntable angle, including wide hulls on a
 // narrow card. Keep a little margin for turrets and the perspective near side.
@@ -96,9 +96,9 @@ export class ShipPreview {
             }
             this.model = glb;
             this.model.traverse(n=>{if(!n.isMesh)return;for(const m of Array.isArray(n.material)?n.material:[n.material]){
-                finishHull(m);
                 for(const v of Object.values(m))if(v?.isTexture){v.magFilter=THREE.NearestFilter;v.minFilter=THREE.LinearMipmapLinearFilter;v.anisotropy=2;}
             }});
+            finishDisplayHull(glb,this.options.damage);
             this.pivot.add(glb);
             this.frameModel();
             this.status.remove();
@@ -264,7 +264,7 @@ export class ShipPreview {
         if(pilotPaintDesign(paint,hull))await warmCustomPaint(hull);
         if(this.disposed||own!==this.paintGeneration||!this.model?.paintSources)return;
         applyFleetPaint(this.model,hull,{id:'player',faction:'player',livery:paint});
-        this.model.traverse(n=>{if(n.isMesh)for(const m of Array.isArray(n.material)?n.material:[n.material])finishHull(m);});
+        finishDisplayHull(this.model,this.options.damage);
         this.dirty=true;
     }
     attach(container){

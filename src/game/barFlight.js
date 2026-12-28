@@ -3,7 +3,7 @@
 // favour from the bar is a ship, a pair of raiders or a minute out here.
 import {Vector3,Quaternion} from 'three';
 import {LOCATIONS,SHIPS} from './data.js';
-import {has,note,regularState,regularsActive,RUN_SITE} from './barRegulars.js';
+import {has,note,regularState,regularsActive,RUN_SITE,NAMES,regularId} from './barRegulars.js';
 import {PRICES} from './barTales.js';
 import {memoryEncounterOpen} from './careerMemory.js';
 import {formation} from './careerWaves.js';
@@ -24,33 +24,36 @@ export const BERTH=new Vector3(...gate.position).addScaledVector(lane,750)
     .addScaledVector(new Vector3().crossVectors(lane,new Vector3(0,1,0)).normalize(),260).toArray();
 
 const LINES={
-    hello:{en:'There you are. I’m starting the drive now. Two minutes, and then you never have to see me again.',
+    hello:{speaker:'suki',en:'There you are. I’m starting the drive now. Two minutes, and then you never have to see me again.',
         de:'Da bist du ja. Ich fahre den Antrieb jetzt hoch. Zwei Minuten, dann bist du mich los.'},
-    quiet:{en:'It’s empty out here. They’ll be sitting on my old line, waiting for me. I hope they brought something to read.',
+    quiet:{speaker:'suki',en:'It’s empty out here. They’ll be sitting on my old line, waiting for me. I hope they brought something to read.',
         de:'Hier ist ja niemand. Die sitzen bestimmt auf meiner alten Route und warten. Hoffentlich haben sie was zu lesen dabei.'},
-    contact:{en:'Here they come. They always go for my engines first. Please don’t let them.',
+    contact:{speaker:'suki',en:'Here they come. They always go for my engines first. Please don’t let them.',
         de:'Da kommen sie. Sie gehen immer zuerst auf meine Triebwerke. Lass das bitte nicht zu.'},
-    alone:{en:'Where are the others? They said they’d be here!',de:'Wo bleiben denn die anderen? Die haben doch gesagt, sie kommen!'},
-    pump:{en:'Something just went bang in the engine room. The pump’s gone, and the drive’s gone with it. I need another minute!',
+    alone:{speaker:'stock-pirate-aggressive',en:'Where are the others? They said they’d be here!',de:'Wo bleiben denn die anderen? Die haben doch gesagt, sie kommen!'},
+    pump:{speaker:'suki',en:'Something just went bang in the engine room. The pump’s gone, and the drive’s gone with it. I need another minute!',
         de:'Im Maschinenraum hat es gerade geknallt. Die Pumpe ist hin und der Antrieb gleich mit. Ich brauche noch eine Minute!'},
-    bypass:{en:'It’s the transfer pump! I can run a line around it. Give me thirty seconds, and don’t let anybody hit this side!',
+    bypass:{speaker:'cass',en:'It’s the transfer pump! I can run a line around it. Give me thirty seconds, and don’t let anybody hit this side!',
         de:'Das ist die Förderpumpe! Ich lege eine Leitung drum herum. Gebt mir dreißig Sekunden, und lasst keinen auf diese Seite schießen!'},
-    hurt:{en:'They’re coming through the hull back here. Can you get them off me?',de:'Hier hinten kommen sie schon durch die Hülle. Kannst du sie von mir weglocken?'},
-    clear:{en:'Is that all of them? Then I’m not waiting for the full charge. Hold on.',de:'Waren das alle? Dann warte ich nicht, bis er ganz voll ist. Einen Moment noch.'},
-    patrol:{en:'Marigold, this is a Concord patrol. Mr Pike asked us to look in on you.',de:'Marigold, hier ist eine Concord-Patrouille. Herr Pike hat uns gebeten, nach Ihnen zu sehen.'},
-    wing:{en:'I made it! I’m on your left. No, your other left. Sorry.',de:'Ich hab’s geschafft! Ich bin links von dir. Nein, das andere Links. Entschuldigung.'},
-    hit:{en:'I’m out, I’m all right! The yard’s going to kill me.',de:'Ich bin raus, mir geht’s gut! In der Werft bringen sie mich um.'},
-    saved:{en:'The drive’s up. We’re going! Thank you. I mean it. Come and find me when you’re back on a station.',
+    hurt:{speaker:'suki',en:'They’re coming through the hull back here. Can you get them off me?',de:'Hier hinten kommen sie schon durch die Hülle. Kannst du sie von mir weglocken?'},
+    clear:{speaker:'suki',en:'Is that all of them? Then I’m not waiting for the full charge. Hold on.',de:'Waren das alle? Dann warte ich nicht, bis er ganz voll ist. Einen Moment noch.'},
+    patrol:{speaker:'stock-patrol-concord',en:'Marigold, this is a Concord patrol. Mr Pike asked us to look in on you.',de:'Marigold, hier ist eine Concord-Patrouille. Herr Pike hat uns gebeten, nach Ihnen zu sehen.'},
+    wing:{speaker:'cass',en:'I made it! I’m on your left. No, your other left. Sorry.',de:'Ich hab’s geschafft! Ich bin links von dir. Nein, das andere Links. Entschuldigung.'},
+    hit:{speaker:'cass',en:'I’m out, I’m all right! The yard’s going to kill me.',de:'Ich bin raus, mir geht’s gut! In der Werft bringen sie mich um.'},
+    saved:{speaker:'suki',en:'The drive’s up. We’re going! Thank you. I mean it. Come and find me when you’re back on a station.',
         de:'Der Antrieb steht. Wir sind weg! Danke. Wirklich. Komm zu mir, wenn du wieder auf einer Station bist.'},
-    lost:{en:'Everybody into the pod! Leave it, leave everything! She’s going!',de:'Alle in die Kapsel! Lass das liegen, lass alles liegen! Sie bricht auseinander!'},
-    schedule:{en:'Right on time. Say what you like about Pearl Rowan, her flight plans are never wrong.',
+    lost:{speaker:'suki',en:'Everybody into the pod! Leave it, leave everything! She’s going!',de:'Alle in die Kapsel! Lass das liegen, lass alles liegen! Sie bricht auseinander!'},
+    schedule:{speaker:'stock-pirate-aggressive',en:'Right on time. Say what you like about Pearl Rowan, her flight plans are never wrong.',
         de:'Auf die Minute pünktlich. Man kann über Pearl Rowan sagen, was man will, aber ihre Flugpläne stimmen immer.'},
 };
-function say(s,key,name,ship,relation='ally'){
-    s.ui.showPilotLine(name,LINES[key][getLanguage()],relation,7000,true,undefined,ship?.portraitIndex,name,ship?.id,false);
+function say(s,key,ship,relation='ally'){
+    // Cass can speak from the Marigold while working on its pump.
+    // Patrols and raiders keep their seeded pilot voices.
+    const line=LINES[key],name=NAMES[line.speaker]??ship.name;
+    const actor=NAMES[line.speaker]?regularId(line.speaker):undefined;
+    s.ui.showPilotLine(name,line[getLanguage()],relation,7000,true,undefined,ship?.portraitIndex,name,ship?.id,false,actor);
     s.nextChatterAt=s.save.world.time+9;
 }
-const SUKI='Suki Ahn',CASS='Cass Ward';
 
 // Who comes, and when. The last pair knows the job and always turns up.
 export function runWaves(save){
@@ -103,7 +106,7 @@ function raiseMarigold(s){
 const beside=(ship,x,y,z)=>a.set(x,y,z).applyQuaternion(new Quaternion().fromArray(ship.rotation)).add(b.fromArray(ship.position)).toArray();
 function addCass(s){
     const {ship,allies}=s.regularRun;
-    const cass=raise(s,'escort',beside(ship,-90,15,40),CASS,{tier:'novice',temperament:'flamboyant'},
+    const cass=raise(s,'escort',beside(ship,-90,15,40),NAMES.cass,{tier:'novice',temperament:'flamboyant'},
         {hullId:'scrapper',faction:'independents',fitSeed:s.save.world.seed+'-cass'},'cass');
     cass.velocity.fill(0);
     cass.rotation=[...ship.rotation];
@@ -155,15 +158,15 @@ function begin(s){
     const live=s.regularRun;
     live.run=s.save.world.regulars.run={position:[...live.ship.position],rotation:[...live.ship.rotation],elapsed:0,stall:0,
         hull:1,shield:1,wave:0,live:0,cass:live.allies.length>0,patrol:false,said:[]};
-    say(s,has(s.save,'sheet-told')?'quiet':'hello',SUKI,live.ship);
+    say(s,has(s.save,'sheet-told')?'quiet':'hello',live.ship);
     s.selectTarget('ship',live.ship.id,'mission');
     s.persistSave();
 }
 // One call at a time. A story message elsewhere on the channel finishes first.
-function call(s,run,key,name,ship,relation){
+function call(s,run,key,ship,relation){
     if(run.said.includes(key) || s.missionCommsActive())return;
     run.said.push(key);
-    say(s,key,name,ship,relation);
+    say(s,key,ship,relation);
 }
 
 function tickRun(s,dt){
@@ -183,7 +186,7 @@ function tickRun(s,dt){
         const cass=has(save,'cass-suki');
         run.stall=cass?STALL/2:STALL;
         run.said.push('pump');
-        say(s,cass?'bypass':'pump',cass?CASS:SUKI,ship);
+        say(s,cass?'bypass':'pump',ship);
         s.persistSave();
     }
     if(ship.hull<ship.maxHull && has(save,'cass-suki'))ship.hull=Math.min(ship.maxHull,ship.hull+2*dt);
@@ -201,24 +204,24 @@ function tickRun(s,dt){
             }else s.regularRun.retry=world.time+.5;
         }
     }
-    if(run.wave && !done)call(s,run,'contact',SUKI,ship);
+    if(run.wave && !done)call(s,run,'contact',ship);
     if(run.said.includes('contact') && has(save,'kit-call') && flying(s.regularRun.lead) && world.time>=s.nextChatterAt)
-        call(s,run,'alone',s.regularRun.lead.name,s.regularRun.lead,'hostile');
-    if(ship.hull<ship.maxHull*.5 && live.length)call(s,run,'hurt',SUKI,ship);
+        call(s,run,'alone',s.regularRun.lead,'hostile');
+    if(ship.hull<ship.maxHull*.5 && live.length)call(s,run,'hurt',ship);
     const [cass]=allies;
-    if(cass?.regularShip==='cass' && flying(cass) && world.time>=s.nextChatterAt)call(s,run,'wing',CASS,cass);
+    if(cass?.regularShip==='cass' && flying(cass) && world.time>=s.nextChatterAt)call(s,run,'wing',cass);
     if(!run.patrol && run.wave && has(save,'amos-patrol') && world.time-s.regularRun.wavedAt>=12){
         run.patrol=true;
         addPatrol(s);
         run.said.push('patrol');
-        say(s,'patrol',allies.at(-1).name,allies.at(-1));
+        say(s,'patrol',allies.at(-1));
         s.persistSave();
     }
     if(world.time>=(s.regularRun.lookAt??0)){
         s.regularRun.lookAt=world.time+.25;
         for(const ally of allies)if(flying(ally))ally.targetId=nearest(live,ally)?.id;
     }
-    if(done)call(s,run,'clear',SUKI,ship);
+    if(done)call(s,run,'clear',ship);
     if(run.elapsed>=CHARGE)return finish(s,'saved');
     strip(s,run,ship);
 }
@@ -243,7 +246,7 @@ function finish(s,result,left=false){
         save.player.credits+=pay;
         recordSortieCredit(save,pay,'missions');
         shareAward(save,pay);
-        if(flying(ship))say(s,'saved',SUKI,ship);
+        if(flying(ship))say(s,'saved',ship);
         s.audio.play('confirm');
         s.setMonitorStatus(t('PAID · {credits}',{credits:formatCredits(pay)}),3200,'reward');
     }
@@ -283,7 +286,7 @@ function tickSchedule(s){
     if(group[0].radioGroup)group[0].radioGroup.radioOpened=true;
     delete state.ambushAt;
     note(save,'ambush-met');
-    say(s,'schedule',group[0].name,group[0],'hostile');
+    say(s,'schedule',group[0],'hostile');
     s.persistSave();
 }
 
@@ -368,13 +371,13 @@ export const RegularRuntimeMethods={
             return true;
         }
         if(ship.regularShip==='marigold'){
-            say(this,'lost',SUKI,ship);
+            say(this,'lost',ship);
             launchPod(this,ship);
             this.destroyShip(ship,attackerId,position);
             return true;
         }
         ship.hull=1;
-        if(ship.regularShip==='cass')say(this,'hit',CASS,ship);
+        if(ship.regularShip==='cass')say(this,'hit',ship);
         ship.convoyLeader=ship.destination=undefined;
         this.ejectPilot(ship,attackerId);
         return true;

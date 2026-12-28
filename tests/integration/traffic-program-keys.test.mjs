@@ -31,11 +31,18 @@ test('traffic submits the full Three program key for both coverages of each pain
     r.renderer={render(){}};
     r.uploadPreparedMeshes=async meshes=>{for(const mesh of meshes)submitted.add(key(mesh));};
     await r.prepareTrafficBuffers(stage);
+    const cuts=stage.children.filter(mesh=>mesh.userData.wreckPaintWarmup);
+    assert.ok(cuts.length>0);
+    for (const cut of cuts) {
+        assert.ok(submitted.has(key(cut)), 'draw the cut paint before the first breakup');
+        assert.ok(cut.geometry.attributes.wreckSourcePosition);
+        assert.equal(cut.userData.borrowedWarmupGeometry,false);
+    }
     const live=template.clone(true);applyFleetPaint(live,'demon',{id:'hull',faction:'independents'});
     live.traverse(node=>finishHull(node.material,r.hullFlashes));
     const actual=new Set();
     for(const coverage of [.5,1]){
-        setCoverage(live,coverage);
+        setCoverage(live,coverage,true);
         for(const mesh of live.children){actual.add(key(mesh));assert.ok(submitted.has(key(mesh)));}
     }
     assert.equal(actual.size,4);
@@ -45,7 +52,7 @@ test('traffic submits the full Three program key for both coverages of each pain
         if(mesh.isMesh && mesh.material?.isMeshStandardMaterial && !mesh.userData.borrowedWarmupGeometry)shared.add(key(mesh));
     });
     for (const coverage of [.5,1]) {
-        setCoverage(turret,coverage);
+        setCoverage(turret,coverage,true);
         turret.traverse(part=>{
             if(part.isMesh)assert.ok(shared.has(key(part)),'missing point defence program at '+coverage);
         });

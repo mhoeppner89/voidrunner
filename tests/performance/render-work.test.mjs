@@ -9,6 +9,16 @@ const { FrameTextureUploads, prepareSceneTextures, skipHiddenWorldMatrices, mark
 const { CanvasSizeCache } = await import('../../src/game/canvasSizeCache.js');
 const { SpaceRenderer } = await import('../../src/game/render.js');
 
+test('WebKit context reuse covers desktop-mode Safari without changing Blink',async()=>{
+    const {reuseWebGLContext}=await import('../../src/game/renderWork.js');
+    const mac={platform:'MacIntel',maxTouchPoints:0};
+    assert.ok(reuseWebGLContext({...mac,userAgent:'AppleWebKit/605.1.15 Version/26.0 Safari/605.1.15'}));
+    assert.ok(reuseWebGLContext({platform:'iPhone',userAgent:'AppleWebKit/605.1.15 CriOS/139'}));
+    assert.equal(reuseWebGLContext({...mac,userAgent:'AppleWebKit/537.36 Chrome/139 Safari/537.36'}),false);
+    assert.equal(reuseWebGLContext({userAgent:'Android AppleWebKit/537.36 Chrome/139'}),false);
+    assert.equal(reuseWebGLContext({userAgent:'Gecko/20100101 Firefox/133.0'}),false);
+});
+
 test('flight feedback responds smoothly to acceleration and braking without changing flight state',()=>{
  const r=Object.create(SpaceRenderer.prototype),styles={};
  Object.assign(r,{camera:new THREE.PerspectiveCamera(70,1),skyRoot:new THREE.Group(),tmpPrevPos:new THREE.Vector3(),tmpPrevQuat:new THREE.Quaternion(),tmpCurQuat:new THREE.Quaternion(),cockpitZoom:1,cockpit:null,updateDistantInstanceVisibility(){},updateRaceSpeedLines(){},setShellStyle(k,v){styles[k]=v;}});

@@ -91,6 +91,7 @@ export function runShipTotals(player, outfitting = player.outfitting) {
         missile += rack.damage * rack.volley * rack.capacity;
     const regen = stats.reactorOutput ?? 0;
     return {
+        overTierLoad:stats.overTierLoad,
         firepower, sustained: draw > 0 ? firepower * Math.min(1, regen / draw) : firepower, draw, regen, turret, missile,
         aim: 100 * stats.assistMultiplier, decoy: stats.decoyChance, shield: stats.shield, hull: stats.hull,
         recharge: stats.shieldRegeneration ?? 0, energy: stats.energyCapacity, cargo: stats.cargo,
@@ -135,5 +136,10 @@ export function renderShipAfter(before, after, {heading='Ship after', career=fal
         return `<span class="run-ship-row" data-total="${key}"><span>${esc(t(label))}</span><b><span class="run-ship-was">${num(old)}<i aria-hidden="true">→</i></span>${num(value)}${unit?`<small>${esc(unit)}</small>`:''}</b><em class="${good?'up':'down'}">${delta>0?'+':'−'}${num(Math.abs(delta))}</em></span>`;
     }).join('') || `<span class="run-ship-row is-quiet"><span>${esc(t('No change to ship totals'))}</span></span>`;
     const budget = career || after.draw > 0 ? `<span class="run-ship-budget${after.draw>after.regen?' is-over':''}">${esc(t('Guns draw {draw}/s · reactor {regen}/s',{draw:num(after.draw),regen:num(after.regen)}))}</span>` : '';
-    return `<span class="run-ship-after"><small>${esc(t(heading))}</small><span class="run-ship-rows">${body}</span>${budget}</span>`;
+    // Warn before a pilot accepts a higher-tier item. The old cap of five
+    // rows often hid the reactor loss below the gun or handling changes.
+    const loss=!career && after.overTierLoad>before.overTierLoad && before.regen>after.regen
+        ? Math.round(100*(before.regen-after.regen)/before.regen) : 0;
+    const label=loss?t('Higher tier · reactor −{loss}%',{loss}):t(heading);
+    return `<span class="run-ship-after"><small${loss?' class="run-power-loss"':''}>${esc(label)}</small><span class="run-ship-rows">${body}</span>${budget}</span>`;
 }

@@ -1,3 +1,4 @@
+import {parse} from 'acorn';
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {access, chmod, cp, mkdir, mkdtemp, readFile, readdir, rename, rm, stat, writeFile} from 'node:fs/promises';
@@ -54,6 +55,27 @@ async function verifyStationArchives(output) {
     if(remaining.size)throw Error('Missing station meshes: '+[...remaining].join(', '));
 }
 
+// A worker can now reach all flight code. A regexp over minified English
+// strings such as "from " can mistake the next expression for a module name.
+function importsOf(text, dynamic=false) {
+    const deps=new Set();
+    function visit(node){
+        if(!node || typeof node!=='object')return;
+        if(node.type==='ImportDeclaration'||node.type==='ExportAllDeclaration'||
+            node.type==='ExportNamedDeclaration'||dynamic&&node.type==='ImportExpression'){
+            if(typeof node.source?.value==='string')deps.add(node.source.value);
+        }
+        if(!dynamic||node.type==='Literal'||node.type==='Identifier')return;
+        for(const child of Object.values(node)){
+            if(Array.isArray(child))child.forEach(visit);
+            else if(child?.type)visit(child);
+        }
+    }
+    const program=parse(text,{ecmaVersion:'latest',sourceType:'module'});
+    program.body.forEach(visit);
+    return deps;
+}
+
 async function verifyOfflineShell(output,entries) {
     const worker = await readFile(join(output,'sw.js'),'utf8');
     const listStart = worker.indexOf('const CORE_ASSETS');
@@ -75,8 +97,7 @@ async function verifyOfflineShell(output,entries) {
         const key = relative(output,file).split(sep).join('/');
         if (!core.has(key)) throw Error('Offline title dependency missing from CORE_ASSETS: '+key);
         const text = await readFile(file,'utf8');
-        for (const match of text.matchAll(/\bfrom\s*['"]([^'"]+)['"]|(?:^|[;\n])\s*import\s*['"]([^'"]+)['"]/g)) {
-            const name = match[1] ?? match[2];
+        for (const name of importsOf(text)) {
             if (name === 'three') await checkShell(join(output,'vendor/three.module.min.js'));
             else if (name.startsWith('.') && name.endsWith('.js')) await checkShell(resolve(dirname(file),name));
         }
@@ -91,8 +112,7 @@ async function verifyOfflineShell(output,entries) {
         if (checked.has(file)) return;
         checked.add(file);
         const source = await readFile(file, 'utf8');
-        for (const match of source.matchAll(/\bfrom\s*['"]([^'"]+)['"]|\bimport\s*\(\s*['"]([^'"]+)['"]|(?:^|[;\n])\s*import\s*['"]([^'"]+)['"]/g)) {
-            const specifier = match[1] ?? match[2] ?? match[3];
+        for (const specifier of importsOf(source,true)) {
             if (specifier.startsWith('node:')) continue; // packedColliders' Node-only file reader
             if (!specifier.startsWith('.')) throw Error('Unresolved worker import '+specifier+' in '+file);
             await checkWorker(resolve(dirname(file),specifier));
@@ -103,6 +123,7 @@ async function verifyOfflineShell(output,entries) {
     const hostWorker = 'src/game/multiplayer/matchHostWorker.js';
     if (!core.has(hostWorker)) throw Error('Host worker missing from offline shell');
     await checkWorker(join(output,hostWorker));
+    await checkWorker(join(output,'src/game/multiplayer/squadHostWorker.js'));
     await checkWorker(join(output,'src/game/cockpits/hestiaGloveWorker.js'));
 }
 

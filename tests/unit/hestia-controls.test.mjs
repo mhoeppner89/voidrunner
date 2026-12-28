@@ -31,6 +31,8 @@ for(const touchDevice of [false,true]){
         const deck=new HestiaFlight({touchDevice});
         t.after(()=>deck.dispose());
         const {rigs,eye}=deck;
+        assert.notEqual(rigs.root.getObjectByName('Right sleeve').material,
+            rigs.root.getObjectByName('Right glove').material,'rigid sleeves do not invalidate the morph shader');
         const {width,height,monitors:{own,target}}=STARTER_COCKPIT;
         const point=new Vector3();
         for(const x of [-1,0,1])for(const y of [-1,0,1]){

@@ -1,9 +1,21 @@
 import * as THREE from '../../vendor/three.module.min.js';
+import {reuseWebGLContext} from './renderWork.js';
+
+// WebGL creation attributes are immutable. Never share a live canvas or
+// return a depthless painted cockpit to a flight with a 3D interior.
+const idleContexts = new Map(), flightKeys = new WeakMap();
 
 // Camera-space effects and the nearest canopy surface share a depth buffer
 // with station plating kilometres away. Prefer hardware depth testing. On
 // WebGL2 devices without clip control, use Three's logarithmic depth encoding.
-export function createFlightRenderer(powerPreference, {canvas = document.createElement('canvas'), antialias = false, depth = false} = {}) {
+export function createFlightRenderer(powerPreference, {canvas, antialias = false, depth = false} = {}) {
+    const key = !canvas && reuseWebGLContext() ? [powerPreference, antialias, depth].join('/') : undefined;
+    const idle = idleContexts.get(key);
+    if (idle) {
+        idleContexts.delete(key);
+        if (!idle.isContextLost()) canvas = idle.canvas;
+    }
+    canvas ??= document.createElement('canvas');
     const context = canvas.getContext('webgl2', {
         powerPreference, alpha:false, antialias, depth, stencil:false,
     });
@@ -11,6 +23,7 @@ export function createFlightRenderer(powerPreference, {canvas = document.createE
     const reversedDepthBuffer = Boolean(context.getExtension('EXT_clip_control'));
     const renderer = new THREE.WebGLRenderer({canvas, context, reversedDepthBuffer,
         logarithmicDepthBuffer:!reversedDepthBuffer});
+    if (key) flightKeys.set(renderer, key);
     if (reversedDepthBuffer) {
         // Three r179 sends the authored polygon offset directly to GL. Reverse
         // its sign in the flight context only. Cached GL state keeps this off
@@ -28,6 +41,28 @@ export function createFlightRenderer(powerPreference, {canvas = document.createE
             || a.renderOrder-b.renderOrder || a.z-b.z || a.id-b.id);
     }
     return renderer;
+}
+
+// A retiring flight can still have shader work pending when its successor
+// starts. Only offer the canvas after all scene and Three listeners are gone.
+export function disposeFlightRenderer(renderer) {
+    const gl = renderer.getContext(), key = flightKeys.get(renderer);
+    const park = key && !idleContexts.has(key) && !gl.isContextLost();
+    flightKeys.delete(renderer);
+    if (park) {
+        renderer.setRenderTarget(null);
+        renderer.setSize(1, 1, false);
+        renderer.resetState();
+        renderer.domElement.removeAttribute('style');
+    }
+    if (renderer.capabilities.reversedDepthBuffer) delete gl.polygonOffset;
+    renderer.dispose();
+    // Three r179 leaves the diagnostics array reachable from shared texture
+    // listeners. Each program closes over the retired renderer.
+    renderer.info.programs = [];
+    renderer.domElement.remove();
+    if (park && !gl.isContextLost()) idleContexts.set(key, gl);
+    else if (!gl.isContextLost?.()) renderer.forceContextLoss?.();
 }
 
 // Put the depth operation in the shader source so material clones and custom

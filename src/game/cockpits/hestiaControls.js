@@ -66,7 +66,9 @@ function throttleHandle(){
 }
 
 export function controls(touch,makeGlove){
-    const metal=enamel(),fabric=gloveMaterial();
+    // Only the hands use morph targets. Sharing one material with the
+    // rigid sleeves made Three rebuild the shader key on every draw.
+    const metal=enamel(),fabric=gloveMaterial(),suit=gloveMaterial();
     const root=new Group(),stick=new Group(),lever=new Group();
     const stickFrame=new Group(),throttleFrame=new Group();
     throttleFrame.scale.setScalar(NEARER);
@@ -172,7 +174,7 @@ export function controls(touch,makeGlove){
     // Sleeves turn on the wrists. The elbow gives a little as the control
     // moves, so the arm shares the travel with the wrist.
     const arms=[[stick,heldLeft,new Vector3(-500,-480,-360)],[lever,heldRight,touch?new Vector3(345,-560,-390):new Vector3(545,-480,-390)]].map(([group,held,elbow],i)=>{
-        const cuff=put(i?throttleFrame:stickFrame,i?'Right sleeve':'Left sleeve',i?sleeve(near,-1,4):sleeve(MM,1,32),fabric);
+        const cuff=put(i?throttleFrame:stickFrame,i?'Right sleeve':'Left sleeve',i?sleeve(near,-1,4):sleeve(MM,1,32),suit);
         return {cuff,group,elbow,
             wrist:new Vector3(...(i?WRIST:STICK_WRIST)).multiplyScalar(i?near:MM).applyMatrix4(held),
             across:new Vector3().setFromMatrixColumn(held,0),along:new Vector3()};

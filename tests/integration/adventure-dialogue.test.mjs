@@ -31,6 +31,48 @@ test('bars keep the story cast and add the hiring contact at the current port af
     q.stepId='complete';q.completedAt=10;assert.deepEqual(ui.barPeople('vesper'),[]);assert.deepEqual(ui.barPeople('cairn'),[]);
     assert.deepEqual(ui.barPeople('helix').map(p=>p.id),['mara-vek','crew','regular-gage','regular-cass']);
 });
+test('bar introductions play once per node and a passenger can speak over the ship radio',async t=>{
+    const {createNewSave}=await import('../../src/game/save.js');
+    const {getLanguage,setLanguage}=await import('../../src/game/i18n.js');
+    const {CAST,NAMES,regularId,whereIs}=await import('../../src/game/barRegulars.js');
+    const {regularConversation}=await import('../../src/game/barTales.js');
+    const language=getLanguage();
+    t.after(()=>setLanguage(language));
+    const panel={classList:{add(){},remove(){},toggle(){}},style:{},setAttribute(){},querySelector(){}};
+    const calls=[],ui=Object.create(GameUI.prototype);
+    ui.root={querySelector:()=>panel};
+    ui.portraitImage=()=>'';
+    ui.save=createNewSave(42,{tutorial:false});
+    ui.voice={play:(...args)=>{calls.push(args);},shipSpeaker:()=> 'announcer-b'};
+    globalThis.document ??= {activeElement:null};
+    for(const lang of ['en','de']){
+        setLanguage(lang);
+        for(const key of CAST){
+            const id=regularId(key);
+            ui.dockLocation=whereIs(ui.save,key);
+            const script=regularConversation(ui.save,key,ui.dockLocation);
+            ui.adventure=null;
+            ui.startAdventure({id,name:NAMES[key]},script);
+            ui.renderAdventure();
+            assert.deepEqual(calls.splice(0),[[id,script.nodes.start.text[lang],{id:undefined,radio:false,story:true}]]);
+            if(key==='amos'){
+                ui.adventure.nodeId='paper';
+                ui.renderAdventure();
+                assert.equal(calls.length,0);
+            }
+        }
+    }
+    const prior=globalThis.window;
+    globalThis.window={clearTimeout(){},setTimeout(){}};
+    t.after(()=>{globalThis.window=prior;});
+    ui.el=()=>panel;
+    ui.logCommsLine=ui.commsPortrait=()=>{};
+    ui.renderCommsMessage=(_bar,_name,line)=>{ui.commsMessage={line};};
+    ui.showPilotLine(NAMES.cass,'Pump!','ally',7000,true,undefined,0,NAMES.cass,'marigold',false,'regular-cass');
+    assert.deepEqual(calls.pop(),['regular-cass','Pump!',{radio:true,story:true}]);
+    assert.equal(ui.commsMessage.speakerId,'marigold');
+});
+
 test('remaining contacts do not offer arbitrary news or advice topics',async()=>{
     const {LOCATIONS}=await import('../../src/game/data.js');
     const {createNewSave}=await import('../../src/game/save.js');

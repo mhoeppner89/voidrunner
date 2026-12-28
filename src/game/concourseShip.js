@@ -1,4 +1,4 @@
-import {finishHull} from './flightArt.js';
+import {finishDisplayHull} from './battleScars.js';
 import {stabilizeMaterialNormals as stabilizeConcourseNormals} from './materialNormals.js';
 import {SPACE_EXPOSURE,createSpaceEnvironment} from './spaceLighting.js';
 import * as THREE from 'three';
@@ -212,7 +212,7 @@ export class ConcourseShip {
   const locationChanged=this.location!==location;
   this.setLocation(location);
   if(this.profile&&LOCATIONS[location]?.kind==='station')void this.prepareStation(location,options.worldSeed).catch(()=>{});
-  const key=JSON.stringify([shipId,options.paint,options.fit,options.fleet]);
+  const key=JSON.stringify([shipId,options.paint,options.fit,options.fleet,options.damage]);
   if(this.key===key){const ready=await this.ready;if(ready&&locationChanged&&!this.transit)return this.prepareDockScene();return ready;}
   this.key=key;const generation=++this.generation;this.host?.classList.remove('has-model');
   this.ready=(async()=>{
@@ -226,9 +226,10 @@ export class ConcourseShip {
    this.modelBounds=new THREE.Box3().setFromObject(assembly);this.glows=[];
    model.traverse(o=>{if(!o.isMesh)return;o.castShadow=true;o.receiveShadow=true;
     for(const m of Array.isArray(o.material)?o.material:[o.material]){
-     if(m.roughness!==undefined)m.roughness=Math.max(.4,m.roughness);finishHull(m);
+     if(m.roughness!==undefined)m.roughness=Math.max(.4,m.roughness);
      for(const value of Object.values(m))if(value?.isTexture){value.magFilter=THREE.NearestFilter;value.minFilter=THREE.LinearMipmapLinearFilter;value.anisotropy=2;}
     }});
+   finishDisplayHull(model,options.damage);
    // Exhaust belongs to the authored engine sockets, so it rotates with the hull.
    const hull=model.children[0],config=GLB_SHIP_CONFIG[variant];
    this.exhaustTexture??=this.makeGlow();
@@ -566,7 +567,7 @@ export class ConcourseShip {
     : concoursePose(this.phase,t,0,this.flightPath);
    this.applyPose(pose);this.finish.uniforms.uFade.value=pose.fade??1;
    if(this.phase!=='idle'&&this.phaseStart!==undefined&&t<1){
-    const kind=this.transit?(this.transit===this.stationView?'station':'planet'):(this.soundEnvironment==='planet'?'planet-pad':'station-pad');
+    const kind=this.transit?(this.transit===this.stationView?'station':this.transit.soundKind):(this.soundEnvironment==='planet'?'planet-pad':'station-pad');
     this.point.copy(this.pivot.position).project(this.transit?.camera??this.renderCamera);
     if(!this.soundActive){this.soundActive=true;this.onAnimationSound?.('start',this.phase,kind,t,this.point.x*.65);}
     this.onAnimationSound?.('update',this.phase,kind,t,this.point.x*.65);

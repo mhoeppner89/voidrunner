@@ -10,7 +10,9 @@ await writeFile(`${out}/fixture.html`,`<!doctype html><link rel="icon" href="dat
 <script type="importmap">{"imports":{"three":"/vendor/three.module.min.js"}}</script>
 <script type="module">
 import * as T from 'three';import {SpaceRenderer} from '/src/game/render.js';
-import {setCoverage} from '/src/game/hullPresentation.js';import {prepareRenderScene} from '/src/game/renderWork.js';import {applyIndependentPaint} from '/src/game/independentPaints.js';import {finishHull,HullFlashes} from '/src/game/flightArt.js';
+import {setCoverage} from '/src/game/hullPresentation.js';import {prepareRenderScene} from '/src/game/renderWork.js';import {applyIndependentPaint} from '/src/game/independentPaints.js';import {HullFlashes} from '/src/game/flightArt.js';
+import {finishFlightHull as finishHull} from '/src/game/battleScars.js';
+import {wreckHullMaterial} from '/src/game/shipWreckFx.js';
 const renderer=new T.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});renderer.setSize(48,48);renderer.outputColorSpace=T.SRGBColorSpace;
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(45,1,.1,100);camera.position.z=5;
 scene.add(new T.HemisphereLight(0xffffff,0x404040,.7),new T.DirectionalLight(0xffffff,1.5));
@@ -23,8 +25,7 @@ const owner=Object.create(SpaceRenderer.prototype);owner.hullFlashes=new HullFla
 Object.assign(owner,{renderer,scene,camera});const target=owner.flightWarmupTarget();
 const ready=await prepareRenderScene(renderer,root,camera,target,{lightingScene:scene,timeoutMs:30000});
 const prepared=new Set(renderer.info.programs.map(p=>p.cacheKey));scene.remove(root);
-// Keep a cold, visible bystander in the live scene. Only the borrowed hull
-// should reach Three's upload path or its program cache during this hidden draw.
+// The hidden draw submits the hull and its cut paint, never this bystander.
 const bystander=new T.Mesh(new T.BoxGeometry(),new T.MeshNormalMaterial());scene.add(bystander);
 Object.assign(owner,{scene,camera,renderer,stationWarmupTarget:target});
 const gl=renderer.getContext(),bufferData=gl.bufferData,arrays=new Set();
@@ -43,9 +44,18 @@ const isolated=!arrays.has(bystander.geometry.attributes.position.array)&&render
 const live=new T.Group(),ship=new T.Mesh(geometry,material);live.add(ship);applyIndependentPaint(live,'independent-surveyor','demon');finishHull(ship.material,owner.hullFlashes);scene.add(live);
 renderer.setRenderTarget(target);renderer.render(scene,camera);
 const program=renderer.properties.get(ship.material).currentProgram;
-setCoverage(live,.5);renderer.render(scene,camera);
+setCoverage(live,.5,true);renderer.render(scene,camera);
 const fading=renderer.properties.get(ship.material).currentProgram;
-window.result={ready,uploaded,isolated,uploadTriangles,prepared:drawn.has(program.cacheKey)&&drawn.has(fading.cacheKey)&&program.cacheKey!==fading.cacheKey,key:program.cacheKey,programs:renderer.info.programs.length};
+setCoverage(live,1);
+ship.material=wreckHullMaterial(ship.material);
+ship.geometry=geometry.clone();ship.geometry.deleteAttribute('tangent');
+const attrs=ship.geometry.attributes;
+ship.geometry.setAttribute('color',new T.Float32BufferAttribute(new Float32Array(attrs.position.count*3).fill(1),3));
+ship.geometry.setAttribute('wreckSourcePosition',attrs.position.clone());
+ship.geometry.setAttribute('wreckSourceNormal',attrs.normal.clone());
+renderer.render(scene,camera);
+const wreck=renderer.properties.get(ship.material).currentProgram;
+window.result={ready,uploaded,isolated,uploadTriangles,cutDrawn:drawn.has(wreck.cacheKey),prepared:drawn.has(program.cacheKey)&&drawn.has(fading.cacheKey)&&program.cacheKey!==fading.cacheKey,key:program.cacheKey,programs:renderer.info.programs.length};
 </script>`);
 
 for(const [name,engine,device] of [['desktop',chromium,{viewport:{width:800,height:600}}],['iphone',webkit,devices['iPhone 13 landscape']]]){
@@ -56,6 +66,7 @@ for(const [name,engine,device] of [['desktop',chromium,{viewport:{width:800,heig
   const page=await browser.newPage({...device,serviceWorkers:'block'}),errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
   await page.goto(`${base}/${out}/fixture.html`);await page.waitForFunction(()=>window.result,null,{timeout:60000});
   const result=await page.evaluate(()=>window.result);assert.ok(result.uploadTriangles>0 && result.uploadTriangles<=16,`${name}: upload uses at most one triangle per representative`);assert.ok(result.uploaded,`${name}: both vertex and index buffers reached WebGL`);assert.ok(result.isolated,`${name}: no unrelated geometry or first-use links in the upload`);assert.ok(result.ready,`${name}: warmup completed`);assert.ok(result.prepared,`${name}: first visible painted hull must reuse a prepared program: ${JSON.stringify(result)}`);
+  assert.ok(result.cutDrawn,name+': first breakup must reuse a submitted cut-paint program');
   assert.deepEqual(errors,[]);await writeFile(`${out}/${name}.json`,JSON.stringify(result,null,2));console.log(name,JSON.stringify(result));
  }finally{await browser.close();}
 }

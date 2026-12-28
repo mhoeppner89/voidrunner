@@ -1,0 +1,33 @@
+{
+  "speaker": "regular-gage",
+  "register": "calm",
+  "language": "de",
+  "inputHash": "72510c61faa26024a06f6f37568b72fed8487639342ee786623c16603595e881",
+  "take": "take-2.mp3",
+  "pickSha256": "8fc867206522fec402488a76b7c463d8ad0d88b27c538a6c134a02310a628cfc",
+  "similarity": 0.9691,
+  "similarityToPick": 0.9691,
+  "parts": [
+    {
+      "cue": "regular-gage.bartales.nodes.bet-ship",
+      "take": 1,
+      "similarity": 1,
+      "transcript": "Ich war mit zwei Raten im Rückstand und hatte eine gute Woche am Tisch. Ich würde dir gern erzählen, dass ich mir mehr dabei gedacht habe."
+    },
+    {
+      "cue": "regular-gage.bartales.nodes.seek-amos.here",
+      "take": 1,
+      "similarity": 0.8518,
+      "transcript": "Amos ist doch hier. Schau mal auf der anderen Seite."
+    },
+    {
+      "cue": "regular-gage.bartales.nodes.seek-cass.here",
+      "take": 1,
+      "similarity": 0.8507,
+      "transcript": "Kass ist doch hier. Schau mal auf der anderen Seite."
+    }
+  ],
+  "text": "Ich war mit zwei Raten im Rückstand und hatte eine gute Woche am Tisch. Ich würde dir gern erzählen, dass ich mir mehr dabei gedacht habe. Amos ist doch hier. Schau mal auf der anderen Seite. Kass ist doch hier. Schau mal auf der anderen Seite.",
+  "sha256": "4b14b57303711f432421cfcbcd0805bf44d744d54edf4d8c6848406d0edd50ac",
+  "duration": 14.445714
+}

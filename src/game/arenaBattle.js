@@ -54,8 +54,15 @@ function entry(session,index,rear) {
     const position=session.runEntryPosition(index%3);
     return position&&{position};
 }
-function logObjective(session,line,tone='info',summary) {
-    session.ui.pushEvent(line,tone,6000,summary);
+// Defer objective translation until each co-op cockpit receives the event.
+export const objectiveKey=(key,params)=>({key,params});
+function logObjective(session,body,tone='info',title,params) {
+    if(session.squad){
+        session.ui.pushEvent(objectiveKey(body,params),tone,6000,objectiveKey(title,params));
+        return;
+    }
+    const line=t(body,params);
+    session.ui.pushEvent(line,tone,6000,t(title,params));
     session.ui.logCommsLine?.(t('Range control'),line,'ally');
     session.voice?.play('stock-range',line,{radio:true,story:false});
 }
@@ -70,12 +77,13 @@ function decide(session,battle,outcome,elapsed,wave) {
     battle.outcome=outcome;battle.warning=null;battle.hunterWarning=null;battle.endAt=undefined;
     session.ui.setRunInbound?.(null);
     const objective=wave?.objective;
-    if(objective)session.ui.showObjectiveBanner?.({kicker:t(outcome==='success'?'Objective complete':'Objective failed'),
-        title:t(outcome==='success'?objective.done??objective.label:objective.failed??objective.label),
-        line:outcome!=='success'?t('No equipment reward this level.')
-            :session.ships.some(s=>s.arenaRunEnemy&&alive(s))?t('Remaining hostiles are breaking off.')
-            :objective.kind==='defend'?t('The Njord is jumping out.'):'',tone:outcome==='success'?'success':'failed',ms:4000});
-    logObjective(session,t(outcome==='success'?'Objective complete.':'Objective failed. No equipment reward.'),outcome==='success'?'success':'warning',t(outcome==='success'?'OBJECTIVE MET':'OBJECTIVE FAILED'));
+    const text=session.squad?objectiveKey:t;
+    if(objective)session.ui.showObjectiveBanner?.({kicker:text(outcome==='success'?'Objective complete':'Objective failed'),
+        title:text(outcome==='success'?objective.done??objective.label:objective.failed??objective.label),
+        line:outcome!=='success'?text('No equipment reward this level.')
+            :session.ships.some(s=>s.arenaRunEnemy&&alive(s))?text('Remaining hostiles are breaking off.')
+            :objective.kind==='defend'?text('The Njord is jumping out.'):'',tone:outcome==='success'?'success':'failed',ms:4000});
+    logObjective(session,outcome==='success'?'Objective complete.':'Objective failed. No equipment reward.',outcome==='success'?'success':'warning',outcome==='success'?'OBJECTIVE MET':'OBJECTIVE FAILED');
     let count=0;
     for(const ship of session.ships)if(ship.arenaRunEnemy&&alive(ship)){
         ship.arenaRetreatAt=elapsed+Math.min(9.5,2+count++*.6);
@@ -105,7 +113,7 @@ function objectiveTick(session,wave,battle,elapsed) {
     if(objective.kind==='destroy'){
         if(alive(target))return;
         if(objective.clearLaunches && session.ships.some(s=>s.launchOwner===target.id&&alive(s))){
-            if(!battle.carrierDown)logObjective(session,t('Carrier down. Destroy the launched fighters.'),'warning',t('Clear fighters'));
+            if(!battle.carrierDown)logObjective(session,'Carrier down. Destroy the launched fighters.','warning','Clear fighters');
             battle.carrierDown=true;return;
         }
         decide(session,battle,target.arenaJumped?'failed':'success',elapsed,wave);return;
@@ -135,7 +143,7 @@ function objectiveTick(session,wave,battle,elapsed) {
     }
     if(battle.thresholds.length&&remaining<=battle.thresholds[0]){
         const seconds=battle.thresholds.shift();
-        logObjective(session,t('Njord jumps in {seconds} s.',{seconds}),'warning',t('Njord · {seconds} s',{seconds}));
+        logObjective(session,'Njord jumps in {seconds} s.','warning','Njord · {seconds} s',{seconds});
     }
 }
 function thank(session,ship) {
@@ -149,20 +157,21 @@ const clock=seconds=>{const s=Math.max(0,Math.ceil(seconds));return `${Math.floo
 function publishObjective(session,wave,battle,elapsed) {
     const objective=wave.objective,target=battle.target;
     if(!objective||!target||!session.ui.setObjectiveStrip)return;
+    const text=session.squad?objectiveKey:t;
     if(!battle.bannered){
         battle.bannered=true;
-        session.ui.showObjectiveBanner?.({kicker:t(objective.clearLaunches?'Carrier strike':KICKER[objective.kind]??'Objective'),title:t(objective.label),line:t(wave.hint)});
+        session.ui.showObjectiveBanner?.({kicker:text(objective.clearLaunches?'Carrier strike':KICKER[objective.kind]??'Objective'),title:text(objective.label),line:text(wave.hint)});
     }
     if(elapsed<(battle.stripAt??0))return;
     battle.stripAt=elapsed+.1;
     const live=alive(target)&&!target.arenaJumped,decided=battle.outcome;
     let status;
-    if(decided)status=t(decided==='success'?objective.done??'Complete':objective.failed??'Failed');
-    else if(objective.kind!=='destroy')status=t('Jump {time}',{time:clock(battle.remaining??objective.seconds)});
-    else if(battle.carrierDown){let n=0;for(const ship of session.ships)if(ship.launchOwner===target.id&&alive(ship))n++;status=t('Fighters {count}',{count:n});}
-    else if(objective.clearLaunches){const bays=capitalHull(target).mounts.filter(m=>m.kind==='bay');status=t('Bays {left}/{total}',{left:bays.filter(m=>target.capitalMountHull[m.index]>0).length,total:bays.length});}
-    else status=t('Destroy');
-    session.ui.setObjectiveStrip({name:target.name,status,
+    if(decided)status=text(decided==='success'?objective.done??'Complete':objective.failed??'Failed');
+    else if(objective.kind!=='destroy')status=text('Jump {time}',{time:clock(battle.remaining??objective.seconds)});
+    else if(battle.carrierDown){let n=0;for(const ship of session.ships)if(ship.launchOwner===target.id&&alive(ship))n++;status=text('Fighters {count}',{count:n});}
+    else if(objective.clearLaunches){const bays=capitalHull(target).mounts.filter(m=>m.kind==='bay');status=text('Bays {left}/{total}',{left:bays.filter(m=>target.capitalMountHull[m.index]>0).length,total:bays.length});}
+    else status=text('Destroy');
+    session.ui.setObjectiveStrip({name:session.squad&&target.variant==='concord-frigate'?text('Arena frigate'):target.name,status,
         shield:live&&target.maxShield?target.shield/target.maxShield:0,hull:live?target.hull/target.maxHull:0,
         tone:decided?(decided==='success'?'done':'hostile'):objective.kind==='defend'?'friendly':'hostile'});
 }
@@ -171,9 +180,10 @@ function announce(session,warning,elapsed) {
         if(!warning.bay)warning.at=Math.max(warning.at,elapsed+WARNING);
         warning.announced=true;
         const battle=session.runBattle;
-        const title=warning.bay||warning.hunters?t('CONTACTS'):t('WAVE {wave}/{total}',{wave:battle.group+1,total:battle.groups.length});
+        const text=session.squad?objectiveKey:t;
+        const title=warning.bay||warning.hunters?text('CONTACTS'):text('WAVE {wave}/{total}',{wave:battle.group+1,total:battle.groups.length});
         const seconds=warning.bay?Math.max(1,Math.ceil(warning.at-elapsed-.0001)):WARNING;
-        session.runRadio(warning.line,title,warning.hunters?warning.line:t('INBOUND {seconds} S',{seconds}));
+        session.runRadio(warning.line,title,warning.hunters?warning.line:text('INBOUND {seconds} S',{seconds}));
     }
     const point=warning.entry.position;
     if(!session.renderer.camera)return;
@@ -370,7 +380,7 @@ function arrive(session,battle,specs,anchor) {
     if(battle.groups[battle.group]?.guard){
         // Share formation steering without enrolling the capital in career
         // convoy speed limits or delayed relief calls.
-        const slots=[-1,1,-2];
+        const slots=[-1,1,-2,2,-3,3];
         let index=0;
         for(const escort of flight)if(!escort.capitalClass){
             Object.assign(escort,{arenaGuard:battle.target,formationPoint:[0,0,0],formationSpacing:150,
@@ -670,7 +680,7 @@ function warnCarrierWing(session,battle,lanes,elapsed) {
         if(!bay)return;
         const anchor=launchEntry(battle,bay);
         if(!anchor)return;
-        warning=battle.wingWarning={bay,at:elapsed+Math.max(0,bay.nextAt-now),entry:anchor,line:t('Carrier fighter inbound.')};
+        warning=battle.wingWarning={bay,at:elapsed+Math.max(0,bay.nextAt-now),entry:anchor,line:(session.squad?objectiveKey:t)('Carrier fighter inbound.')};
         // Decide once per warning. A delayed launch keeps its marker without
         // announcing halfway through a blocked rail or a fleet-cap wait.
         const carrier=battle.target;
@@ -713,7 +723,7 @@ function callHunters(session,battle,elapsed,survivors,huntersAlive) {
         if(!fits(session,battle,specs))return;
         const anchor=entry(session,battle.serial,true);
         if(!anchor)return;
-        warning=battle.hunterWarning={hunters:true,specs,at:elapsed+WARNING,line:t('Hunters inbound.'),
+        warning=battle.hunterWarning={hunters:true,specs,at:elapsed+WARNING,line:(session.squad?objectiveKey:t)('Hunters inbound.'),
             entry:{...anchor,position:[...anchor.position]}};
     }
     announce(session,warning,elapsed);
@@ -779,7 +789,7 @@ function opening(session,wave,battle,elapsed) {
     if(battle.fleet)alliedFlight(session,wave,battle,elapsed);
     if(wave.objective){
         if(wave.objective.seconds&&battle.target)runTransport(session,battle.target,wave.objective.seconds);
-        logObjective(session,t(wave.hint),'info',t(wave.objective.kind === 'defend' ? 'DEFEND NJORD' : wave.objective.kind === 'stop' ? 'STOP NJORD' : 'DESTROY TARGET'));
+        logObjective(session,wave.hint,'info',wave.objective.kind === 'defend' ? 'DEFEND NJORD' : wave.objective.kind === 'stop' ? 'STOP NJORD' : 'DESTROY TARGET');
     }
     return true;
 }
@@ -811,12 +821,12 @@ export function tickBattle(session,wave,elapsed) {
         if(group.at!==undefined)deadline=Math.min(deadline,(battle.primaryAt??0)+group.at);
         const hullGate=group.hullBelow&&battle.target?.hull<battle.target.maxHull*group.hullBelow;
         const earliest=battle.lastArrival+(battle.fleet?0:MIN_GROUP_INTERVAL);
-        if(elapsed>=earliest-WARNING&&(survivors<=(battle.fleet?battle.fleet.foes.strength/2:1)||hullGate||elapsed>=deadline-WARNING)){
+        if(elapsed>=earliest-WARNING&&(survivors<=(battle.fleet?battle.fleet.foes.strength/2:1+(battle.extra??0))||hullGate||elapsed>=deadline-WARNING)){
             const specs=group.enemies;
             let anchor=entry(session,battle.serial,true);
             if(anchor&&isRunCapital(specs[0]))anchor=session.runCapitalEntry(specs[0],anchor);
             if(anchor)pending=battle.warning={specs,at:Math.max(earliest,elapsed+WARNING),
-                line:t('Group {group}/{total} inbound.',{group:battle.group+1,total:battle.groups.length}),
+                line:(session.squad?objectiveKey:t)('Group {group}/{total} inbound.',{group:battle.group+1,total:battle.groups.length}),
                 entry:{...anchor,position:[...anchor.position]},limit:group.limit};
         }
     }
@@ -825,12 +835,12 @@ export function tickBattle(session,wave,elapsed) {
         const {specs}=pending;
         if(elapsed>=pending.at&&fits(session,battle,specs,pending.limit)&&arrive(session,battle,specs,pending.entry)){
             battle.group++;battle.lastArrival=elapsed;
-            const arrival=t('Group {group}/{total}',{group:battle.group,total:battle.groups.length});
+            const arrival=(session.squad?objectiveKey:t)('Group {group}/{total}',{group:battle.group,total:battle.groups.length});
             session.ui.pushEvent(arrival,'info',4000,arrival);
             if(specs.some(s=>s.primary)){
                 battle.primaryAt=elapsed;
                 if(wave.objective?.seconds)runTransport(session,battle.target,wave.objective.seconds);
-                if(wave.objective)logObjective(session,t(wave.hint),'info',t(wave.objective.kind === 'defend' ? 'DEFEND NJORD' : wave.objective.kind === 'stop' ? 'STOP NJORD' : 'DESTROY TARGET'));
+                if(wave.objective)logObjective(session,wave.hint,'info',wave.objective.kind === 'defend' ? 'DEFEND NJORD' : wave.objective.kind === 'stop' ? 'STOP NJORD' : 'DESTROY TARGET');
             }
             battle.warning=null;session.ui.setRunInbound?.(null);
         }

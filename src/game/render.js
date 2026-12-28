@@ -9,8 +9,9 @@ import {HullFlashes,lightHullPaint} from './flightArt.js';
 import {vacateCanopy} from './canopyInterior.js';
 import {LocalFlight} from './localFlight.js';
 import {FlightLighting,fighterLight} from './flightLighting.js';
-import {finishFlightHull as finishHull,carryScars} from './battleScars.js';
-import {createFlightRenderer, createFlightEffectMaterial, cockpitDepthMaterial} from './flightDepth.js';
+import {LocalOptics} from './localOptics.js';
+import {finishFlightHull as finishHull,carryScars,exposeSocket} from './battleScars.js';
+import {createFlightRenderer, disposeFlightRenderer, createFlightEffectMaterial, cockpitDepthMaterial} from './flightDepth.js';
 import {createPixelResolveMaterial,createPixelSceneTarget,pixelTargetSamples,bindPixelResolve,FINITE_COLOUR_GLSL} from './pixelResolve.js';
 import {blurCanvas} from './canvasBlur.js';
 import {pixelRenderSize} from './retroDisplay.js';
@@ -109,6 +110,7 @@ import { buildStationColliderAsync } from './stationCollision.js';
 import { stationModelOffsetZ, stationVisualSurfaceRadius } from './stationTraffic.js';
 import {stationYaw,stationRotatePoint} from './stationOrientation.js';
 import { LaserFx, stepTransientEffect } from './laserFx.js';
+import { releaseOrdnanceBindings } from './ordnanceModels.js';
 import { DEPLOYMENT_EASE, takeShipJumpArrival } from './jumpArrival.js';
 const tupleToVector = (tuple, out = new THREE.Vector3()) => out.set(tuple[0], tuple[1], tuple[2]);
 const NEG_Z = new THREE.Vector3(0, 0, -1);
@@ -529,6 +531,9 @@ export class SpaceRenderer {
             this.camera.updateProjectionMatrix();
         }
         configureShaderDiagnostics(this.renderer);
+        // Both draw wrappers close over the flight camera. Shared geometry
+        // can retain a renderer's disposal listeners after a session ends.
+        this.baseDraw = this.renderer.renderBufferDirect;
         installWreckDrawRanges(this.renderer, this.camera);
         installStationDrawRanges(this.renderer,this.camera);
         this.renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -547,6 +552,7 @@ export class SpaceRenderer {
         this.scene.add(this.dynamicRoot);
         this.scene.add(this.locationRoot);
         // Clouds and nebulae are marched between the opaque scene and effects.
+        this.localOptics = new LocalOptics({phone:this.touchDevice || this.isIOS});
         this.volumetrics = new VolumetricPass(this.renderer, {scale: .5});
         this.scene.add(this.volumetrics.sentinel);
         // Identity scene/container transforms otherwise force every static
@@ -3405,6 +3411,7 @@ export class SpaceRenderer {
         group.userData.variant = variant;
         group.userData.lightRadius=hullLightRadius(variant,npcShipScaleForVariant(variant));
         group.userData.engineFlares = flares;
+        group.userData.engineColor = engineColor;
         // Cache the emissive hull materials once so the per-frame sync does not
         // walk the whole ship graph looking for them.
         const emissiveMaterials = [];
@@ -3881,6 +3888,7 @@ export class SpaceRenderer {
         wrapper.userData.lightRadius=hullLightRadius(variant,npcShipScaleForVariant(variant));
         wrapper.userData.fractureBounds=fractureBounds(variant,npcShipScaleForVariant(variant)/baseScale);
         wrapper.userData.engineFlares = flares;
+        wrapper.userData.engineColor = engineColor;
         if (entity.matchPilot && (entity.team === 'red' || entity.team === 'blue')) {
             const color = entity.team === 'red' ? '#ff3922' : '#239aff';
             const lamp = new THREE.SpriteMaterial({
@@ -3966,7 +3974,7 @@ export class SpaceRenderer {
         this.dynamicRoot.remove(voxelMesh);
         if (old.presented && voxelMesh.visible && this.scene) {
             data.swapCoverage = 0;
-            setCoverage(glbMesh, 0);
+            setCoverage(glbMesh, 0, true);
             this.retireHull(voxelMesh, 'model', glbMesh);
         } else this.disposeObject(voxelMesh);
         this.dynamicRoot.add(glbMesh);
@@ -4042,7 +4050,10 @@ export class SpaceRenderer {
             const parts=mesh.userData.corvetteParts,mounts=capitalHull(entity).mounts;
             for(let i=0;i<parts.length;i++)if(parts[i]){
                 const health=entity.capitalMountHull[i];
-                if(mounts[i].kind==='pod'||mounts[i].kind==='stack'||mounts[i].kind==='rack')parts[i].visible=health>0;
+                if(mounts[i].kind==='pod'||mounts[i].kind==='stack'||mounts[i].kind==='rack'){
+                    if(health===0 && parts[i].visible)exposeSocket(mesh,mounts[i]);
+                    parts[i].visible=health>0;
+                }
                 else if(!health)setFrigateComponentDamage(parts[i],0,mounts[i].hull);
             }
         }
@@ -4073,7 +4084,7 @@ export class SpaceRenderer {
                 mesh.position.copy(replacement.position);
                 mesh.quaternion.copy(replacement.quaternion);
             }
-            setCoverage(mesh, initial * (1 - t));
+            setCoverage(mesh, initial * (1 - t), true);
         }});
     }
     queueTrafficHull(entity, variant, allowDistantPrefetch) {
@@ -4171,14 +4182,14 @@ export class SpaceRenderer {
                 mesh.userData.dronePorts = mesh.getObjectByName('drone-docking-ports') ?? null;
             this.syncDronePorts(mesh.userData.dronePorts, entity.droneFleet, entity, dt);
             mesh.userData.syncRevision = revision;
-            mesh.position.set(...entity.position);
+            mesh.position.fromArray(entity.position);
             if (entity.prevPosition && alpha >= 0) {
                 this.tmpPrevPos.set(entity.prevPosition[0], entity.prevPosition[1], entity.prevPosition[2]);
                 mesh.position.lerpVectors(this.tmpPrevPos, mesh.position, alpha);
             }
-            mesh.quaternion.set(...entity.rotation);
+            mesh.quaternion.fromArray(entity.rotation);
             if (entity.prevRotation && alpha >= 0) {
-                this.tmpPrevQuat.set(...entity.prevRotation);
+                this.tmpPrevQuat.fromArray(entity.prevRotation);
                 this.tmpCurQuat.copy(mesh.quaternion);
                 mesh.quaternion.copy(this.tmpPrevQuat).slerp(this.tmpCurQuat, alpha);
             }
@@ -4246,7 +4257,7 @@ export class SpaceRenderer {
             const hullCoverage = data.entryCoverage * (data.swapCoverage ?? 1);
             const coverage = hullCoverage * (data.cloudCoverage ?? 1);
             mesh.visible = hullCoverage > .01;
-            setCoverage(mesh, hullCoverage);
+            setCoverage(mesh, hullCoverage, true);
             const drive=engineOutput(data,entity,dt);
             const field=this.flightLighting;
             const day=(field?.lightAt(mesh.position)??1)*(field?.local?.atHull(mesh,dt)??1);
@@ -4364,7 +4375,7 @@ export class SpaceRenderer {
             mesh.userData.yaw.rotation.y=Math.atan2(-local.x,-local.z);
             mesh.userData.pitch.rotation.x=Math.atan2(local.y,Math.hypot(local.x,local.z));
             mesh.visible=true;
-            setCoverage(mesh,hull.userData.coverage ?? 1);
+            setCoverage(mesh,hull.userData.coverage ?? 1,true);
         }
         for(const [id,glow] of this.capitalCharges??[]){
             const hull=this.shipMeshes.get(glow.userData.ownerId);
@@ -6169,14 +6180,14 @@ export class SpaceRenderer {
             this.flightCueSpeed=speedRatio;
             this.flightCueAccel+=(accel-(this.flightCueAccel??0))*(1-Math.exp(-4*dt));
         }
-        this.camera.position.set(...position);
+        this.camera.position.fromArray(position);
         if (prevPosition && (alpha > 0 || dt > 0)) {
             this.tmpPrevPos.set(prevPosition[0], prevPosition[1], prevPosition[2]);
             this.camera.position.lerpVectors(this.tmpPrevPos, this.camera.position, alpha);
         }
-        this.camera.quaternion.set(...rotation);
+        this.camera.quaternion.fromArray(rotation);
         if (prevRotation && (alpha > 0 || dt > 0)) {
-            this.tmpPrevQuat.set(...prevRotation);
+            this.tmpPrevQuat.fromArray(prevRotation);
             this.tmpCurQuat.copy(this.camera.quaternion);
             this.camera.quaternion.copy(this.tmpPrevQuat).slerp(this.tmpCurQuat, alpha);
         }
@@ -6235,7 +6246,11 @@ export class SpaceRenderer {
         this.utilityBeam.visible = true;
     }
     showFlareSalvo(salvo) {
-        const mesh=this.flareMesh??=createFlareFx(),u=mesh.material.uniforms;
+        // Several pilots of a squadron can have flares in the air at once.
+        const salvos=this.flareSalvos??=[];
+        let view=salvos.find(v=>v.salvo===salvo)??salvos.find(v=>!v.salvo);
+        if(!view)salvos.push(view={mesh:salvos.length?createFlareFx():this.flareMesh??=createFlareFx()});
+        const {mesh}=view,u=mesh.material.uniforms;
         mesh.position.copy(salvo.origin);
         u.drift.value.copy(salvo.drift);
         for(let i=0;i<6;i++){
@@ -6243,17 +6258,28 @@ export class SpaceRenderer {
             u.dirs.value[i].copy(salvo.directions[i]);
         }
         u.age.value=0;
-        this.activeFlares=salvo;
+        view.salvo=salvo;
         this.scene.add(mesh);
     }
-    syncTacticalDevices(state,alpha=0) {
+    clearFlares() {
+        for(const view of this.flareSalvos??[]){view.mesh.removeFromParent();view.salvo=undefined;}
+    }
+    // `others` holds the devices of the other pilots in a Squadron Run.
+    syncTacticalDevices(state,alpha=0,others) {
+        this.tacticalFx=this.syncDeviceFx(this.tacticalFx,state,alpha);
+        if(!others&&!this.squadFx)return;
+        const views=this.squadFx??=[];
+        for(let i=Math.max(views.length,others?.length??0)-1;i>=0;i--)views[i]=this.syncDeviceFx(views[i],others?.[i],alpha);
+    }
+    syncDeviceFx(fx,state,alpha) {
         if(!state?.live){
-            if(this.tacticalFx?.root.parent===this.scene)this.tacticalFx.root.removeFromParent();
-            return;
+            if(fx?.root.parent===this.scene)fx.root.removeFromParent();
+            return fx;
         }
-        const fx=this.tacticalFx??=new TacticalDeviceFx();
+        fx??=new TacticalDeviceFx();
         if(fx.root.parent!==this.scene)this.scene.add(fx.root);
         fx.sync(state,alpha);
+        return fx;
     }
     prepareFlakBursts() {
         if(this.flakBursts)return;
@@ -6817,12 +6843,13 @@ export class SpaceRenderer {
         object.userData.hullId = ship.id;
         object.position.copy(mesh.position);
         object.quaternion.copy(mesh.quaternion);
-        const ripple = jumpRipple(departure ? mesh.userData.departureColor ?? 0x79c9ff : 0x9adaff);
+        this.jumpDepth ??= {value:null};
+        const ripple = jumpRipple(departure ? mesh.userData.departureColor ?? 0x79c9ff : 0x9adaff, this.jumpDepth);
         const u = ripple.material.uniforms;
         u.sky.value = this.gateSkies?.targets.get(this.systemId)?.texture ?? null;
         u.hasSky.value = Boolean(u.sky.value);
         object.add(ripple);
-        this.scene.add(object);
+        (this.jumpRipples ??= new THREE.Group()).add(object);
 
         const size = ship.capitalClass ? 3.2 : hostileEntry
             ? THREE.MathUtils.clamp(this.camera.position.distanceTo(mesh.position) / 850, 1, 2.4) : 1;
@@ -6854,6 +6881,7 @@ export class SpaceRenderer {
         this.effects.push({ object, life, maxLife: life, update, dispose: () => {
             reveal.done = true;
             reveal.offset = 0;
+            object.removeFromParent();
             ripple.geometry.dispose();
             ripple.material.dispose();
         } });
@@ -6876,7 +6904,7 @@ export class SpaceRenderer {
     clearEffects() {
         this.hullFlashes?.clear();
         this.clearSideBeacon();
-        this.flareMesh?.removeFromParent();this.activeFlares=null;
+        this.clearFlares();
         this.shipDamageFx?.clear();
         this.pickupFx?.clear();
         if(this.flakBursts)for(const burst of this.flakBursts)burst.object.removeFromParent();
@@ -6903,10 +6931,11 @@ export class SpaceRenderer {
         this.effects.length=0;
     }
     updateEffects(dt) {
-        if(this.activeFlares){
-            const age=this.activeFlares.age;
-            this.flareMesh.material.uniforms.age.value=age;
-            if(age>=FLARE_LIFE){this.flareMesh.removeFromParent();this.activeFlares=null;}
+        if(this.flareSalvos)for(const view of this.flareSalvos){
+            if(!view.salvo)continue;
+            const {age}=view.salvo;
+            view.mesh.material.uniforms.age.value=age;
+            if(age>=FLARE_LIFE){view.mesh.removeFromParent();view.salvo=undefined;}
         }
         if(this.flakBursts)for(const burst of this.flakBursts){
             if(!burst.object.parent)continue;
@@ -6935,7 +6964,8 @@ export class SpaceRenderer {
         }
         if(retiredHulls)for(const effect of retiredHulls)effect.dispose();
     }
-    updateWorld(dt) {
+    updateWorld(step, steps=1) {
+        const dt=step*steps;
         // Collision geometry advances at the fixed simulation rate, regardless
         // of the presentation budget. Cosmetic updates are batched per render.
         this.skyTime += dt;
@@ -6946,7 +6976,7 @@ export class SpaceRenderer {
         const shardbeltVisible = Boolean(this.instanceRoots.get('shardbelt')?.visible);
         if (shardbeltVisible) {
             this.driftingAsteroids ??= this.asteroids.filter(node => node.moving);
-            advanceAsteroids(this.driftingAsteroids, dt);
+            advanceAsteroids(this.driftingAsteroids,step,steps);
         }
         if(this.activeInstanceId==='pale-rings' && this.paleDrifters) {
             advancePaleRocks(this.paleDrifters.entries, dt);
@@ -7016,7 +7046,7 @@ export class SpaceRenderer {
             if (!root.visible || this.camera.position.distanceToSquared(root.position) > (LOCATIONS[id].radius * 8) ** 2) continue;
             for (const model of root.children) {
                 const activity = model.userData.stationActivity;
-                if (activity) updateStationActivity(activity, this.skyTime);
+                if (activity) updateStationActivity(activity, this.skyTime, this.shipMeshes, id);
             }
         }
         const mourningVisible = Boolean(this.instanceRoots.get('mourning-line')?.visible);
@@ -7161,11 +7191,13 @@ export class SpaceRenderer {
             this.pixelQuad.frustumCulled=false;
         }
         if(!this.pixelSceneTarget||this.pixelSceneTarget.width!==width||this.pixelSceneTarget.height!==height){
+            this.ringAttachment?.dispose();
+            this.ringAttachment=null;
             this.pixelSceneTarget?.dispose();
             this.pixelSceneTarget=createPixelSceneTarget(width,height,pixelTargetSamples(this.renderer),this.renderer.capabilities?.reversedDepthBuffer);
         }
     }
-    drawFlightScene() {
+    drawFlightScene(target) {
         // Skip sky overdraw only inside the fully opaque join. Keep nearby hulls,
         // frame geometry and ordnance on their usual depth-tested path.
         const hideSky=this.gateCoversSky && this.skyRoot.visible;
@@ -7173,19 +7205,31 @@ export class SpaceRenderer {
         const blocker=this.cockpitBlocker;
         if(blocker)blocker.visible=!!this.coverFlight && !(this.warpLens?.uniforms.warp.value.x>0);
         try {
-            if (!this.turretMeshes?.size) return this.renderer.render(this.scene, this.camera);
-            this.turretBatches ??= new TurretBatches();
-            this.turretBatches.draw(this.renderer, this.scene, this.camera, this.turretMeshes, this.viewFrustum);
+            if (this.turretMeshes?.size) {
+                this.turretBatches ??= new TurretBatches();
+                this.turretBatches.draw(this.renderer, this.scene, this.camera, this.turretMeshes, this.viewFrustum);
+            } else this.renderer.render(this.scene, this.camera);
         } finally {
             if(blocker)blocker.visible=false;
             if(hideSky)this.skyRoot.visible=true;
+        }
+        if (this.jumpRipples?.children.length && target?.depthTexture) {
+            // Reuse the ring pass's colour-only view. This reads resolved depth
+            // without a scene copy, a second depth pass or a framebuffer loop.
+            this.jumpDepth.value = target.depthTexture;
+            this.ringAttachment ??= ringColorAttachment(this.renderer, target);
+            this.renderer.setRenderTarget(this.ringAttachment.target);
+            const autoClear = this.renderer.autoClear;
+            this.renderer.autoClear = false;
+            try { this.renderer.render(this.jumpRipples, this.camera); }
+            finally { this.renderer.autoClear = autoClear; }
         }
     }
     renderPixelScene(){
         this.ensurePixelPipeline();
         this.renderer.setRenderTarget(this.pixelSceneTarget);
         this.volumetrics?.prepare(this.pixelSceneTarget);
-        this.drawFlightScene();
+        this.drawFlightScene(this.pixelSceneTarget);
         bindPixelResolve(this.pixelResolveMaterial,this.pixelSceneTarget.texture,this.pixelSceneTarget,this.camera,this.renderer.toneMappingExposure);
         this.resolveFlight(this.pixelQuad,this.pixelCamera);
     }
@@ -7193,8 +7237,9 @@ export class SpaceRenderer {
         const plane = quad.geometry;
         if (this.warpLens?.uniforms.warp.value.x > 0) quad.geometry = this.warpLens.grid;
         this.renderer.setRenderTarget(null);
+        const optics = this.localOptics?.attach(quad);
         try { this.renderer.render(quad,camera); }
-        finally { quad.geometry = plane; }
+        finally { quad.geometry = plane; optics?.removeFromParent(); }
     }
     bloomEnabled() {
         if (this.qualityMode === 'high')
@@ -7338,12 +7383,12 @@ export class SpaceRenderer {
             const voxel = createVoxelShipModel('kestrel', paletteForFaction('independents')).group;
             root.add(voxel);
             const fading = createVoxelShipModel('kestrel', paletteForFaction('independents')).group;
-            setCoverage(fading, .5);
+            setCoverage(fading, .5, true);
             root.add(fading);
             for(const opacity of [1,.5]){
                 const proxy=createHullSilhouette('kestrel',GLB_SHIP_CONFIG.kestrel,paletteForFaction('independents'));
                 finishHull(proxy.hullMaterial,this.hullFlashes);
-                setCoverage(proxy.group,opacity);
+                setCoverage(proxy.group,opacity,true);
                 root.add(proxy.group);
             }
             root.userData.voxelWarmup = true;
@@ -7365,11 +7410,11 @@ export class SpaceRenderer {
             broken.geometry.setAttribute('wreckSourceNormal',broken.geometry.attributes.normal);
             const interior=new THREE.Mesh(new THREE.BoxGeometry(),wreckInteriorMaterial(tex));
             // Before the carrier's paint arrives its guns use bare metal.
-            // A gun that follows a fading hull needs the alpha-hashed variant
+            // A gun that follows a fading hull needs the blended variant
             // too, even if all other hulls already have their final paint.
             const fitting = new THREE.Mesh(new THREE.BoxGeometry(),hardware);
             const entering = new THREE.Mesh(fitting.geometry,hardware.clone());
-            setCoverage(entering,.5);
+            setCoverage(entering,.5,true);
             root.add(broken,fitting,entering,shards,interior,
                 new THREE.Mesh(new THREE.BoxGeometry(),wreckStructureMaterial()));
             root.userData.wreckWarmup=true;
@@ -7431,6 +7476,7 @@ export class SpaceRenderer {
                             const key='wreck|'+signature+'|'+paint.customProgramCacheKey()+'|'+size;
                             if(signatures.has(key))continue;
                             const mesh=makeMesh(wreckHullMaterial(paint),false,true),g=mesh.geometry;
+                            mesh.userData.wreckPaintWarmup=true;
                             g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(g.attributes.position.count*size).fill(1),size));
                             g.setAttribute('wreckSourcePosition',g.attributes.position);
                             g.setAttribute('wreckSourceNormal',g.attributes.normal);
@@ -7443,7 +7489,7 @@ export class SpaceRenderer {
                         const material = sourcePaint.clone();
                         material.onBeforeCompile = sourcePaint.onBeforeCompile;
                         material.customProgramCacheKey = sourcePaint.customProgramCacheKey;
-                        material.alphaHash = true;
+                        material.transparent = true;
                         root.add(makeMesh(material, commonPaint));
                     };
                     if (!signatures.has('base|' + signature)) {
@@ -7653,15 +7699,17 @@ export class SpaceRenderer {
         if (!this.renderer.render || this.disposed || this.contextLost) return;
         const hulls=[],submitted=new Set();
         stage.traverse(mesh=>{
-            // A streamed hull needs its real buffers in both paint states.
-            // Synthetic cut faces and turret layouts belong to the common
-            // scene and first-fighter passes, outside each ship's upload slot.
-            if(!mesh.userData.borrowedWarmupGeometry)return;
+            // Linking the wreck shader does not create Metal's draw pipeline.
+            // Submit one triangle per cut-paint layout before publishing a
+            // streamed hull. Its actual fracture buffers still upload at idle.
+            const cut=mesh.userData.wreckPaintWarmup;
+            if(!mesh.userData.borrowedWarmupGeometry&&!cut)return;
             const paint=mesh.material,programs=this.renderer.properties?.get(paint)?.programs;
             if(programs?.size){
                 // Several independent liveries differ only in uniform values.
                 // Submit each actual buffer with each linked pipeline once.
-                const key=[mesh.geometry.id,...[...programs.values()].map(p=>p.id),paint.side,paint.blending,
+                const layout=cut?'cut'+mesh.geometry.attributes.color.itemSize+Boolean(mesh.geometry.attributes.tangent):mesh.geometry.id;
+                const key=[layout,...[...programs.values()].map(p=>p.id),paint.side,paint.blending,
                     paint.transparent,paint.depthTest,paint.depthWrite,paint.polygonOffset].join('/');
                 if(submitted.has(key))return;
                 submitted.add(key);
@@ -7826,6 +7874,12 @@ export class SpaceRenderer {
                     }
                 }
             }
+            // The haze and local light repeat whichever resolve is in use.
+            const prepareResolve = (quad, camera) => {
+                const optics = this.localOptics?.attach(quad, false);
+                try { prepare(quad, camera, null); }
+                finally { optics?.removeFromParent(); }
+            };
             // These passes are outside the main scene. Auto quality can
             // enable bloom later, so a scene-only warmup misses them.
             if (this.bloomQuad) {
@@ -7837,12 +7891,13 @@ export class SpaceRenderer {
                         [this.bloomCompositeMaterial, null],
                     ]) {
                         this.bloomQuad.material = next;
-                        prepare(this.bloomQuad, this.bloomCamera, target);
+                        if (next === this.bloomCompositeMaterial) prepareResolve(this.bloomQuad, this.bloomCamera);
+                        else prepare(this.bloomQuad, this.bloomCamera, target);
                     }
                 }
                 finally { this.bloomQuad.material = material; }
             }
-            if(this.pixelQuad)prepare(this.pixelQuad,this.pixelCamera,null);
+            if(this.pixelQuad)prepareResolve(this.pixelQuad,this.pixelCamera);
             if (this.ringVolumeEnabled) {
                 if (this.ringVolume?.mesh) prepare(this.ringVolume.mesh, this.bloomCamera, this.bloomSceneTarget);
                 if (this.ringParticles?.mesh) prepare(this.ringParticles.mesh, this.camera, this.bloomSceneTarget);
@@ -7941,7 +7996,7 @@ export class SpaceRenderer {
     finishArenaFrame() {
         return waitForRenderWork(this.renderer,{timeoutMs:350,shouldCancel:()=>this.disposed||this.contextLost||globalThis.document?.hidden});
     }
-    async prepareArenaBatch(meshes,moving,lightState,target,stopped,canDraw) {
+    async prepareArenaBatch(meshes,moving,lightState,target,stopped,canDraw,soft=false) {
         if(stopped()||!meshes.length)return !stopped();
         const lighting=[];
         this.scene.traverseVisible(node=>{if(node.isLight)lighting.push(node);});
@@ -7950,7 +8005,7 @@ export class SpaceRenderer {
         const withCoverage=(fraction,submit)=>{
             const previous=moving.map(root=>[root,root.userData.coverage??1,root.userData.softCoverage]);
             try{
-                for(const root of moving)setCoverage(root,fraction);
+                for(const root of moving)setCoverage(root,fraction,soft);
                 return submit();
             }finally{
                 for(const [root,value,soft] of previous)setCoverage(root,value,soft);
@@ -8123,7 +8178,7 @@ export class SpaceRenderer {
                         }else collect([wreck.object],meshes);
                     }
                 }
-                const prepared=prepare(meshes,moving);
+                const prepared=this.prepareArenaBatch(meshes,moving,undefined,target,stopped,canDraw,true);
                 if(--remaining===0)allowDraw();
                 return cutBuffers?Promise.all([prepared,cutBuffers]).then(done=>done.every(Boolean)):prepared;
             })());
@@ -8303,7 +8358,7 @@ export class SpaceRenderer {
         const uploaded=[];
         for(const stage of this.combatWarmupRoot?.children??[]){
             if(stage.trafficBuffersReady && stage.trafficBufferShadows===false)
-                stage.traverseVisible(mesh=>{if(mesh.userData.borrowedWarmupGeometry)uploaded.push(mesh);});
+                stage.traverseVisible(mesh=>{if(mesh.userData.borrowedWarmupGeometry||mesh.userData.wreckPaintWarmup)uploaded.push(mesh);});
         }
         const shadows = renderer.shadowMap.enabled, castShadow = this.sunLight?.castShadow;
         this.flightWarmupTarget();
@@ -8359,6 +8414,7 @@ export class SpaceRenderer {
         if (this.stormFlash) updateStormFlash(this.stormFlash.value,this.skyTime,this.motionPreference?.matches);
         this.camera.updateWorldMatrix(true, false);
         this.hullFlashes.update(this.camera.matrixWorldInverse);
+        this.localOptics?.update(this);
         const view=this.camera.matrixWorldInverse.elements,focalHeight=this.viewportHeight*this.camera.projectionMatrix.elements[5];
         if(this.stationLights)this.stationLights.material.uniforms.drawHeight.value=
             this.bloomSceneTarget?.height??this.pixelSceneTarget?.height??this.viewportHeight;
@@ -8430,7 +8486,7 @@ export class SpaceRenderer {
         // Pass 1: the full scene into a float buffer.
         this.renderer.setRenderTarget(this.bloomSceneTarget);
         this.volumetrics?.prepare(this.bloomSceneTarget);
-        this.drawFlightScene();
+        this.drawFlightScene(this.bloomSceneTarget);
         const sceneTexture = this.bloomSceneTarget.texture;
         if (ringWeight > 0) {
             this.ringVolume.update(this.camera, this.bloomSceneTarget, ringWeight);
@@ -8630,7 +8686,7 @@ export class SpaceRenderer {
             traverse: visit => {
                 this.scene.traverseVisible(visit);
                 // The dock camera sees only one phase of a ship's arrival.
-                // Its retained representatives include hashed and opaque paint.
+                // Its retained representatives include blended and opaque paint.
                 if (this.combatWarmupRoot && !this.combatWarmupRoot.parent)
                     this.combatWarmupRoot.traverse(visit);
             },
@@ -8709,6 +8765,7 @@ export class SpaceRenderer {
         this.wreckCachePort?.postMessage('cancel');
         if (this.disposed) return;
         this.interior?.dispose();
+        this.restoreDockView = undefined;
         this.disposed = true;
         this.blasts?.dispose();
         this.textureUploads?.clear();
@@ -8723,10 +8780,12 @@ export class SpaceRenderer {
         }
     }
     disposeResources() {
+        if (this.baseDraw) this.renderer.renderBufferDirect = this.baseDraw;
         this.discardGateScenery();
         this.discardArrivalStation();
         this.veil?.userData.volume?.dispose();
         this.volumetrics?.dispose();
+        this.localOptics?.dispose();
         this.gatePortraits=undefined;
         this.clearEffects();
         this.beacons?.dispose();
@@ -8740,8 +8799,11 @@ export class SpaceRenderer {
             this.pickupFx=undefined;
         }
         this.shipDamageFx?.dispose();this.shipDamageFx=undefined;
-        if(this.flareMesh){this.flareMesh.removeFromParent();this.disposeObject(this.flareMesh);}
-        this.tacticalFx?.dispose();this.tacticalFx=undefined;
+        this.clearFlares();
+        for(const mesh of new Set([this.flareMesh,...(this.flareSalvos??[]).map(v=>v.mesh)]))if(mesh)this.disposeObject(mesh);
+        this.flareMesh=this.flareSalvos=undefined;
+        for(const fx of [this.tacticalFx,...this.squadFx??[]])fx?.dispose();
+        this.tacticalFx=this.squadFx=undefined;
         if(this.flakBursts)for(const burst of this.flakBursts)burst.dispose();
         this.turretBatches?.dispose();
         if(this.broadsideModel)this.disposeObject(this.broadsideModel);
@@ -8830,6 +8892,7 @@ export class SpaceRenderer {
         this.shieldFields?.clear();
         this.shieldFieldGeometry?.dispose();
         this.laserFx?.dispose();
+        releaseOrdnanceBindings();
         this.laserFx = null;
         this.pixelTextures.forEach((texture) => texture.dispose());
         this.pixelTextures.clear();
@@ -8843,8 +8906,9 @@ export class SpaceRenderer {
         // all our sprites are gone; this also removes its WebGL listeners.
         this.spriteGeometry?.dispose();
         this.spriteGeometry = null;
-        this.renderer.dispose();
-        this.renderer.domElement.remove();
+        // Release the last camera's scene even if the driver holds the context.
+        this.scene.clear();
+        disposeFlightRenderer(this.renderer);
     }
 }
 

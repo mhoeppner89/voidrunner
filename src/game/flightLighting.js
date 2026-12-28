@@ -110,7 +110,7 @@ function reflect(spot,m,x,y,z,strength,color){
     spot.color=color??'#b4d6e8';
 }
 
-const tracked=ship=>!ship.dark && !ship.poweredDown && !ship.derelict && ship.playerSensorAwareness>=SENSOR_TRACK_THRESHOLD;
+export const tracked=ship=>!ship.dark && !ship.poweredDown && !ship.derelict && ship.playerSensorAwareness>=SENSOR_TRACK_THRESHOLD;
 
 // Compute a brief solar reflection as a banking wing sweeps across the
 // halfway vector. A level ship does not pulse. Very distant and untracked

@@ -41,6 +41,74 @@ test('checked-in voice script matches authored cues and separates distress dialo
     assert.ok(script.lines.some(l=>l.text.en.startsWith('{energy} from your capacitor') && l.flags.includes('placeholder')));
 });
 
+test('regulars speak their own lines in both languages, including priced offers and off-ship calls', async t=>{
+    const {CAST,regularId,whereIs,note}=await import('../../src/game/barRegulars.js');
+    const {regularConversation}=await import('../../src/game/barTales.js');
+    const {createNewSave}=await import('../../src/game/save.js');
+    const {getLanguage,setLanguage}=await import('../../src/game/i18n.js');
+    const initial=getLanguage();
+    t.after(()=>setLanguage(initial));
+    const {lines}=await readJson(join(author,'script.json'));
+    const cast=await readJson(join(author,'casting.json'));
+    const actors=new Set(CAST.map(regularId));
+    const own=lines.filter(l=>actors.has(l.speaker));
+    for(const key of CAST){
+        const speaker=regularId(key),actor=cast[speaker];
+        assert.equal(own.find(l=>l.id===actor.auditionCue)?.spoken.de,actor.audition);
+        assert.ok(actor.pick);
+        assert.ok(own.some(l=>l.speaker===speaker && l.id.includes('.greeting.')));
+    }
+    for(const language of ['en','de']){
+        setLanguage(language);
+        const save=createNewSave(42,{tutorial:false});
+        for(const key of CAST){
+            const nodes=regularConversation(save,key,whereIs(save,key)).nodes;
+            const texts=new Set(own.filter(l=>l.speaker===regularId(key) && l.context==='station').map(l=>l.text[language]));
+            for(const [id,node] of Object.entries(nodes)){
+                if(id.startsWith('talk-'))continue; // Each story excludes its subjects.
+                assert.equal(texts.has(node.text[language]),!node.silent,key+' '+id+' '+language);
+            }
+            assert.ok(nodes.start.choices.every(c=>!texts.has(c.label[language])));
+        }
+        note(save,'pump-sold');
+        const offer=regularConversation(save,'suki','azure').nodes.offer;
+        const cut=own.find(l=>l.id==='regular-suki.bartales.nodes.offer.cut');
+        assert.equal(cut.text[language],offer.text[language]);
+        assert.doesNotMatch(cut.spoken[language],/\d|\bcr\b/i);
+        const part=own.find(l=>l.id==='regular-suki.bartales.nodes.part');
+        assert.ok(part.text[language].includes(part.spoken[language]));
+        assert.match(part.spoken[language],/^(That’s|Die ist)/);
+    }
+    assert.ok(!own.some(l=>l.id.endsWith('nodes.paper') || l.id.endsWith('kit.bartales.nodes.talk-azure-sick')));
+    assert.match(own.find(l=>l.id==='regular-suki.bartales.nodes.start').spoken.en,/and I’ve started/);
+    assert.match(own.find(l=>l.id==='regular-pearl.bartales.nodes.start').spoken.en,/and I pass/);
+    const calls=lines.filter(l=>l.source.file==='src/game/barFlight.js');
+    assert.equal(new Set(calls.map(l=>l.source.key)).size,14);
+    assert.ok(calls.every(l=>l.context==='radio'));
+    assert.ok(calls.some(l=>l.id==='regular-cass.barflight.lines.bypass' && l.register==='urgent'));
+    assert.ok(calls.some(l=>l.id==='regular-suki.barflight.lines.hello' && l.register==='calm'));
+});
+
+test('each Squadron Run wing voice has the exact bilingual radio calls',async()=>{
+    const {SQUAD_RADIO}=await import('../../src/game/squadRadio.js');
+    const {stockVoicePools}=await import('../../src/game/shipVoices.js');
+    const {DE_CATALOG}=await import('../../src/game/i18n-de.js');
+    const {lines}=await readJson(join(author,'script.json'));
+    assert.ok(lines.some(l=>l.id==='stock-range.arenasweep.updatearenasweep.runradio.0' && l.silent));
+    for (const warning of ['fighter','hunters','group'])
+        assert.ok(lines.some(l=>l.id==='stock-range.arenabattle.warning.'+warning));
+    const calls=lines.filter(l=>l.source.file==='src/game/squadRadio.js');
+    assert.equal(calls.length,Object.keys(SQUAD_RADIO).length*stockVoicePools['stock-wing'].length);
+    for(const [key,text] of Object.entries(SQUAD_RADIO))for(const actor of stockVoicePools['stock-wing']){
+        const line=calls.find(l=>l.speaker===actor && l.source.key==='SQUAD_RADIO.'+key);
+        assert.deepEqual(line.text,text);
+        assert.equal(DE_CATALOG[text.en],text.de);
+        assert.equal(line.context,'radio');
+        assert.equal(line.register,'urgent');
+        assert.ok(!line.silent);
+    }
+});
+
 test('daily quota survives restarts, resets at UTC midnight, and counts failed or released requests', t => {
     const dir=mkdtempSync(join(tmpdir(),'vr-voice-'));
     t.after(()=>rmSync(dir,{recursive:true,force:true}));
@@ -309,6 +377,11 @@ test('each actor owns every bark its temperament can say, including shared and a
         for(const actor of actors){
             const rows=lines.filter(l=>l.speaker===actor && !l.source.key.startsWith('MEMORY_LINES.'));
             const spoken=new Set(expected);
+            if(type==='aggressive'){
+                const calls=literal(declaration('barFlight','LINES'));
+                spoken.add(calls.alone.en);
+                spoken.add(calls.schedule.en);
+            }
             if(actor==='pirate-veteran-b'){
                 const {STORY_LINES}=await import('../../src/game/storyCampaign.js');
                 spoken.add(STORY_LINES.demand.text.en);
@@ -534,6 +607,29 @@ test('an ordinary line gets one retake before it waits for the listener',async()
     assert.ok(takesSettled([timbre(1),timbre(2)],line));
     assert.equal(takesSettled([misheard(1,'x'),misheard(2,'y')],{flags:['long-tutorial']}),false);
     assert.ok(takesSettled([timbre(1),timbre(2),timbre(3)],{flags:['long-tutorial']}));
+});
+
+test('a directed alternative only appends to two held takes with a matching script and no decision',async()=>{
+    const {canRetakeHeld}=await import('../../tools/voice/production-qa.mjs');
+    const held={hash:'same',attempts:[{n:1,passed:false},{n:2,passed:false}]};
+    const line={flags:[]};
+    assert.ok(canRetakeHeld(held,line,'same'));
+    assert.ok(!canRetakeHeld(undefined,line,'same'));
+    assert.ok(!canRetakeHeld(held,line,'changed'));
+    assert.ok(!canRetakeHeld(held,line,'same',{take:1}));
+    assert.ok(!canRetakeHeld(held,{flags:['long-tutorial']},'same'));
+    const directed={...held,attempts:[...held.attempts,{n:3,passed:false,origin:'Directed alternative'}]};
+    assert.ok(canRetakeHeld(held,line,'same',null,true));
+    assert.ok(canRetakeHeld(directed,line,'same',null,true));
+    assert.ok(!canRetakeHeld(directed,line,'same'));
+    assert.ok(!canRetakeHeld(directed,line,'same',{take:1},true));
+    directed.attempts[2].origin='Natural alternative';
+    assert.ok(!canRetakeHeld(directed,line,'same',null,true));
+    for (const patch of [
+        {audioHash:'accepted'}, {listenerApproved:true},
+        {attempts:[held.attempts[0]]}, {attempts:[...held.attempts,{n:3,passed:false}]},
+        {attempts:[held.attempts[0],{n:2,passed:true}]},
+    ]) assert.ok(!canRetakeHeld({...held,...patch},line,'same'));
 });
 
 test('retired radio slots never enter runtime pools and surviving recordings retain their source indices',async()=>{

@@ -4,7 +4,8 @@ export const COUNTERMEASURE_COOLDOWN = 30;
 export const FLARE_LIFE = 3;
 const fan = [[-18,9,-34],[18,9,-34],[-35,16,-10],[35,16,-10],[-20,18,30],[20,18,30]];
 const flareTravel = age => (1-Math.exp(-age*.6))/.6;
-const guidedAtPilot = round => round.targetId==='player' && round.ownerId!=='player' && !round.lostTrack
+// `guestShipId` is set on the flight of a Squadron Run guest (squadPilot.js).
+const guidedAtPilot = (round,id='player') => round.targetId===id && round.ownerId!==id && !round.lostTrack
     && round.life>0 && (round.kind==='missile'||round.kind==='torpedo') && round.launcherId!=='flak';
 
 // The renderer and seeker read the same six trajectories. One salvo fits in
@@ -47,7 +48,7 @@ export class FlareSalvo {
 }
 
 export function updateCountermeasures(session,dt,random=Math.random) {
-    const player=session.save.player,salvo=session.flareSalvo;
+    const player=session.save.player,salvo=session.flareSalvo,id=session.guestShipId;
     if(salvo?.age<FLARE_LIFE)salvo.advance(dt);
     if(player.countermeasureCooldown>0){
         player.countermeasureCooldown=Math.max(0,player.countermeasureCooldown-dt);
@@ -59,7 +60,7 @@ export function updateCountermeasures(session,dt,random=Math.random) {
     const position=session.tmpP4,playerPos=session.tmpP3.fromArray(player.position);
     let triggered=false;
     for(const shot of session.projectiles){
-        if(guidedAtPilot(shot)&&session.projStore.getPos(shot.slot,position).distanceToSquared(playerPos)<=800**2){
+        if(guidedAtPilot(shot,id)&&session.projStore.getPos(shot.slot,position).distanceToSquared(playerPos)<=800**2){
             triggered=true;break;
         }
     }
@@ -67,10 +68,11 @@ export function updateCountermeasures(session,dt,random=Math.random) {
     salvo.fire(player);
     player.countermeasureCooldown=COUNTERMEASURE_COOLDOWN;
     for(const shot of session.projectiles){
-        if(!guidedAtPilot(shot)||session.projStore.getPos(shot.slot,position).distanceToSquared(playerPos)>1200**2)continue;
+        if(!guidedAtPilot(shot,id)||session.projStore.getPos(shot.slot,position).distanceToSquared(playerPos)>1200**2)continue;
         if(random()*100>=chance)continue;
         shot.targetId=undefined;
         shot.flareIndex=salvo.nearest(position);
+        if(id)shot.flares=salvo;
     }
     session.renderer.showFlareSalvo?.(salvo);
     session.audio?.playCockpit?.('flare-dispense');

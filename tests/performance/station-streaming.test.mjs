@@ -5,7 +5,7 @@ import {SpaceRenderer} from '../../src/game/render.js';
 import {prepareRenderScene,configureShaderDiagnostics} from '../../src/game/renderWork.js';
 import {addStationActivity,updateStationActivity} from '../../src/game/stationActivity.js';
 import {applyIndependentPaint} from '../../src/game/independentPaints.js';
-import {finishFlightHull as finishHull} from '../../src/game/battleScars.js';
+import {finishFlightHull as finishHull, SCAR_PROGRAM} from '../../src/game/battleScars.js';
 
 test('station film warmup uses the actual target, uploads shared textures once and restores state while awaiting',async()=>{
  const texture=new THREE.Texture(),scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera();
@@ -136,7 +136,7 @@ test('traffic warmup retains voxel fallbacks and one paint representative per ma
  assert.equal(paint.length,6,'hull variants share three paints in authored-tangent and derivative forms');assert.ok(paint.some(m=>m.geometry.attributes.tangent)&&paint.some(m=>!m.geometry.attributes.tangent));assert.ok(root.getObjectByName('voxel-hull'));assert.ok(root.getObjectByName('voxel-glow'));assert.ok(root.getObjectByName('hull-rim'));
  const live=new THREE.Group(),liveMesh=new THREE.Mesh(geometry,material);live.add(liveMesh);
  applyIndependentPaint(live,'independent-surveyor','demon');finishHull(liveMesh.material,r.hullFlashes);
- assert.match(liveMesh.material.customProgramCacheKey(),/-stable-normal-v1:flight-hull:battle-scars-v1$/);
+ assert.ok(liveMesh.material.customProgramCacheKey().endsWith('-stable-normal-v1:flight-hull'+SCAR_PROGRAM));
  assert.ok(paint.some(m=>m.material.customProgramCacheKey()===liveMesh.material.customProgramCacheKey()),'warmup includes the normal-stabilized shader used by a real painted hull');
  if(liveMesh.material!==material)liveMesh.material.dispose();
  const count=root.children.length;r.prepareTrafficWarmup(root);assert.equal(root.children.length,count,'repeat preparation is bounded');

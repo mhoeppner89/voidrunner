@@ -87,9 +87,11 @@ const hexRgb = (hex) => { const n = parseInt(hex.slice(1, 7), 16); return [n >> 
 // not a 2D canvas, so effects also construct headless (tests, workers).
 function pixelTexture(width, height, shade) {
     const data = new Uint8Array(width * height * 4);
+    const rgba = [0,0,0,0];
     for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
-        const [r, g, b, a] = shade((x + .5) / width * 2 - 1, (y + .5) / height * 2 - 1), i = (y * width + x) * 4;
-        data[i] = r; data[i + 1] = g; data[i + 2] = b; data[i + 3] = Math.round(Math.max(0, Math.min(1, a)) * 255);
+        shade((x + .5) / width * 2 - 1, (y + .5) / height * 2 - 1, rgba);
+        const i = (y * width + x) * 4;
+        data[i] = rgba[0]; data[i + 1] = rgba[1]; data[i + 2] = rgba[2]; data[i + 3] = Math.round(Math.max(0, Math.min(1, rgba[3])) * 255);
     }
     const texture = new THREE.DataTexture(data, width, height);
     texture.colorSpace = THREE.SRGBColorSpace;
@@ -170,20 +172,22 @@ export class LaserFx {
     // Radial glow sprite texture, hot center → transparent rim.
     radialTexture(key, inner, outer) {
         const a = hexRgb(inner), b = hexRgb(outer);
-        return this.textureFor(key, () => pixelTexture(128, 128, (u, v) => {
+        return this.textureFor(key, () => pixelTexture(128, 128, (u, v, rgba) => {
             // Same stops as the former canvas gradient: solid core to 22%,
             // then towards the outer colour at zero alpha on the rim.
             const r = Math.min(1, Math.hypot(u, v)), t = Math.max(0, (r - .22) / .78);
-            return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t, 1 - t];
+            for (let i=0; i<3; i++) rgba[i] = a[i] + (b[i] - a[i]) * t;
+            rgba[3] = 1 - t;
         }));
     }
     // Elongated bolt glow: an elliptical blob stretched along the bolt axis —
     // hot middle, soft ends — drawn once and stretched by plane scale.
     boltStreakTexture() {
-        return this.textureFor('bolt-streak', () => pixelTexture(128, 256, (u, v) => {
+        return this.textureFor('bolt-streak', () => pixelTexture(128, 256, (u, v, rgba) => {
             const r = Math.min(1, Math.hypot(u, v));
             const alpha = r < .35 ? .95 + (.4 - .95) * r / .35 : .4 * (1 - (r - .35) / .65);
-            return [255, 255, 255, alpha];
+            rgba[0] = rgba[1] = rgba[2] = 255;
+            rgba[3] = alpha;
         }));
     }
     // Soft turbulent cloud (smoke), ring (ion) or plasma blob, drawn once.

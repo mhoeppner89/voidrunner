@@ -1,6 +1,6 @@
 # Squadron Run: co-op Arena Run
 
-Status: design accepted (2026-12-08). Only the score rule is built (solo Arena, see Score and record); co-op itself is not.
+Implementation for review, December 2026. All 25 waves are enabled. The packaged game runs the match on the host’s worker. Use a Mac or PC as host for the first playtest. Physical phone performance still needs verification.
 
 Squadron Run is the Arena Run for two to four human pilots. It uses the same 25 levels, sites, groups, objectives and capital ships. Each pilot flies their own hull, picks their own rewards and can be pulled back from a knockout by a squadmate. The run ends when every human is down at once.
 
@@ -35,13 +35,13 @@ With *N* humans the squad flies **max(N, S)** ships. AI wingmen fill the remaini
 
 For each extra pilot:
 
-- Every group gains **one fighter**. It copies the group's most common pilot spec. An ace slot never multiplies: the copy is the veteran version.
+- Every group gains **one fighter**. Copy its most common fighter or interceptor, breaking ties in favour of the lighter hull. Use a veteran for an ace. If the group has no suitable escort, borrow one from the same wave, or use a Badb for the mining convoy. Never duplicate an objective attacker, bomber, hauler or capital.
 - The live hostile-fighter limit rises by **1** (3 → 3 + E, Act V 4 → 4 + E). The Act V ace limit rises by 1 only from E = 2.
 - Capital ships, frigates and carriers gain **+50 % hull and shields**. Subsystem values scale with them, and the Barrage, lance and hangar timings stay the same.
 - The next group arrives when **E + 1** survivors remain, instead of one.
 - Objective timers (Convoy, Strike) stay as they are. The squad gets more firepower, not more time.
 
-Humans fly better than the AI wingman they replace. The squad probe (see "Measuring") checks the result against the solo duration targets with Ace bots standing in for humans. The +1 fighter and +50 % values are starting numbers, and the probe decides the final ones.
+The fleet cap stays at 20 combatants. A disabled pilot keeps a place so a rescue can never push the battle over the limit. The group template and its spawn limit are local to the fight. Solo wave data stays unchanged.
 
 ### Hull and wingman decisions
 
@@ -59,17 +59,17 @@ Humans fly better than the AI wingman they replace. The squad probe (see "Measur
 
 ### Knocked out, revived, wiped
 
-A human whose hull would reach zero is **knocked out**, not destroyed. This reuses `powerDownRunWingman`: the hull is floored at 1, the ship goes dark and unarmed, it drifts, and hostiles stop targeting it.
+A pilot whose hull would reach zero is **knocked out**. The ship drifts dark and unarmed with one point of hull. Hostiles switch to live targets.
 
-- **Revive:** a squadmate brings their ship within **150 units** of the knocked-out ship and stays below **80 speed** for **4 seconds**. Hull damage to the rescuer restarts the 4 seconds. The revived pilot comes back with **30 % hull** and empty shields.
+- **Revive:** a squadmate brings their ship within **150 units** of the knocked-out ship and stays below **80 speed** for **4 seconds**. Hull damage to the rescuer restarts the 4 seconds. A solid obstacle breaks the link. A closer wingmate flying past cannot interrupt an active link. The revived pilot comes back with **30 % hull** and empty shields.
 - **Once per level:** a pilot knocked out a second time in the same level stays dark until the level ends.
 - **Wipe:** the run ends when every human is knocked out at the same moment. AI wingmen keep their solo rule and never count towards a wipe.
 - **Hard mode** (owner: keep it): no revives. A knocked-out pilot is out until the level ends, and a wipe still ends the run.
 - **Level end:** knocked-out pilots return at their floored hull and recover through the normal `recoverRun` rule.
 
-These are taught without on-screen instructions (no meta-text):
+The cockpit shows what is happening.
 
-- The knocked-out pilot's ship transmits a distress loop on the radio. Their callsign and "Mayday" come in through the existing comms channel.
+- A knockout sends a single distress call over the radio, identified by callsign.
 - Teammates see the existing hollow-diamond marker on the dark hull.
 - The rescuer's own-ship monitor fills a link bar while in range and slow, using the same cell style as THR.
 - The dark cockpit keeps the canopy view and shows the squad on the radar. Its target monitor reads the rescuer's distance.
@@ -78,16 +78,17 @@ These are taught without on-screen instructions (no meta-text):
 
 There is no voice chat. Two quick calls go through the existing radio channel and use the pilot's stock voice:
 
-- **Mark:** shares the caller's locked target. Squadmates see the bracket get a small corner tick.
-- **On me:** a hollow marker on the caller for 5 seconds.
+- **Mark** shares a confirmed hostile lock for five seconds. On a capital, the receiving pilot sees which intact part to hit. Their own lock stays where they left it. The cue clears as soon as the part is destroyed.
+- **On me** marks the caller for five seconds.
 
-On desktop the calls are two keys. A controller uses the D-pad. On touch, a long press on the target monitor sends Mark, and the same gesture with no target sends On me. Calls share the 9-second chatter gap but never block mission lines.
+Press **J** or D-pad right to mark a hostile, **O** or D-pad left to regroup. On touch, tap the target monitor to cycle targets or hold for 360 ms to call. Without a hostile lock the call means On me. Each pilot can make one call every nine seconds.
 
 ### Dropping, rejoining, leaving
 
-- **Mid-level drop:** the dropped pilot's ship continues under wingman AI with the aggressive order, so the squad keeps its strength. If the pilot reconnects with the same seat token, they take control back at the next snapshot.
+- **Signal loss and reloads.** The missing pilot’s ship keeps fighting under wingman AI. A returning pilot takes control once the cockpit has loaded. After a reload, open Multiplayer in the same tab within 60 seconds. A room code reconnects automatically. A manual invitation requires a fresh invite from the host. If every connected pilot goes down while the last active pilot reconnects, the crew has up to 60 seconds to recover the connection. The ship is still vulnerable. An explicit departure gives no grace period.
 - **Joining between levels:** a new pilot can take a free seat in the ready room and starts with the current tier's stock hull. They get one reward pick for each decision stage already passed, so they arrive with a fitted ship but no hidden colour.
-- **The host leaves:** v1 does not migrate the host. After every cleared level the host sends the run checkpoint (all pilots' saves and the run state) to every guest. Any pilot can then host a resume from the last cleared level. Missing pilots' ships become AI wingmen.
+- **The host leaves.** The current fight stops. After each successful level the host distributes the whole roster, individual fits and next choices. Any pilot with a copy can start a room from **Multiplayer → Squadron Run → Resume saved run**. Returning pilots reclaim their fit. Autopilot takes any unclaimed seats, and at least two people must be present for launch.
+- **Storage.** Each browser keeps the three most recent runs and its seat in each roster in `wild-wild-space-squad-run-v1`. A wipe or final victory clears only the matching run and records the result locally. The short-lived reconnect ticket stays in the current tab’s session storage. Solo Arena and career keep their own slots.
 
 ### Score and record
 
@@ -95,79 +96,54 @@ The score rewards active play (owner). Damage a pilot's own weapons deal to oppo
 
 Each pilot gets their own score: the squad's cleared levels, victory bonus and time, plus their own damage dealt, minus their own missiles, minus **1,000 points per knockout** (a level's worth). Because damage is measured against each pilot's own ship, pilot scores in a squad compare directly with solo scores, so there is one record table; each record notes its squad size. The result screen lists each pilot's score, damage dealt, kills, knockouts, revives given and levels flown.
 
-## Architecture
+## Implementation
 
-### One simulation: the real Arena session on the host
+### Simulation and seats
 
-The PvP mode's `MatchWorld` is a lightweight, pilots-only simulation:
+The lobby (`SquadHost` and `SquadRun`) survives the wave. The packaged game starts a separate module worker for each fight. A handshake waits for the worker imports and colliders before sending the roster. A source checkout uses the document import map and runs the same simulation locally. A worker that cannot start also has this fallback.
 
-- It has no NPC ships, capitals, objectives or wreck cover (`matchWorld.js:157-159`).
-- Porting the Arena Run into it would duplicate every capital-ship and objective rule and let the two drift apart.
+`SquadSession` runs the real Arena session at 60 Hz with a maximum of six catch-up steps. The host flies the ordinary player ship. `squadPilot.js` attaches pilot controls, fitting, devices, rack state and damage attribution to each guest ship. NPCs, terrain, objectives and hit decisions all stay on the host. A disconnected pilot’s copy of the ship stays in that world and takes wingman orders until the connection returns.
 
-So the host runs the real `GameSession` with `save.arenaRun` instead. It already runs headless in Node tests (`tests/helpers/session.mjs`, `tools/playtest/probes/simulation-cost.mjs`). One measurement of a carrier wave on an M3 Pro gave 0.69 ms mean, 1.6 ms p95 and 12.6 ms max per step, with 390 KB allocated per step. That is about 2–10× a PvP step, and both the peak and the allocation need work before a phone can host.
+The lobby gives every browser only its own options during fitting. Each clear sends a complete resumable checkpoint before the next ready room. It excludes connection tokens, simulation objects and unselected equipment definitions. A fresh worker loads the equipped hulls, escorts, fighters, allies and transports for the next site.
 
-**Remote pilots in the session.** Today the session has one `save.player`. Guests become *piloted ships* in `session.ships`:
+### Network and controls
 
-- **Flight:** each guest's ship is driven by a pilot command through the same `stepPilotFlight`/`flightDynamics` model the PvP bots and pilots use. It does not use NPC steering.
-- **Weapons:** guns, groups, racks, locks and the BREAK cue follow the player-fit rules, with the same `hitWeapon`, `critEvery` and `siphon` handling at impact as the host's own ship.
-- **AI awareness:** hostile AI targets humans and AI wingmen alike. Range control, sweeps and callouts treat every human as "the pilot", so the nearest unseen human is swept.
+- The ordered channel handles admission, equipment, calls, events, projectile births, changing actor definitions and checkpoints. A new stream gets an ordered baseline before any transient frame. The native bridge carries the same payload.
+- At 20 Hz the host sends binary motion frames on the unordered channel. Each has a round, stream identity, tick and roster revision. A frame gives the current roster, poses, live projectile IDs and guided rounds. It needs no previous motion frame. Shots that travel straight use the host's starting pose, velocity and lifetime. Wreckage, damaged mounts, drones, warnings and contact effects follow the host.
+- The pilot's own ship gets full hull, shield and energy values plus acknowledgement of the last accepted input. The predictor uses the same fixed-step flight model, replays at most 150 ms of unacknowledged input and blends position errors below two units over 100 ms. Large corrections apply immediately. Deployment follows the scripted track until the wing reaches the field. Blackouts and stale links suspend prediction.
+- A trigger press plays the initial gun cue locally. The host decides whether it hit. Guest gun compensation is bounded at 150 ms. Local prediction never edits another ship or the saved loadout.
+- Guests send held controls at 30 Hz. Edge commands, trigger changes and steering transitions are sent promptly. A press and a release that arrive on the same host step still produce a single trigger pull.
+- Missing wingmen and failed radio deliveries never block a launch. A ready-room clock sends only seconds remaining. A pilot who has readied can stand down to change equipment before the host launches.
 
-**What stays on the host only:** the fixed 60 Hz accumulator, AI, roadmap, objectives, wreck physics and damage. Guests never simulate other ships.
+See [multiplayer host cost](multiplayer-host-cost.md#squadron-run) for measurements and limits.
 
-### Network
+## Verification
 
-The PvP transport is a single reliable, ordered channel carrying JSON at roughly 600–800 bytes per ship and 250 bytes per projectile. An Arena level has up to about 20 ships plus wreck sections and missiles. At that rate each guest would need about 2.5 Mbit/s and the host would upload three times that. The co-op transport changes three things:
+Run the browser checks against a served package by setting `VR_BASE_URL` to its root. They use muted clients, independent profiles and local WebRTC connections. They disable public signalling and external ICE servers. The nearby-room check starts its own local server from `dist` when `VR_BASE_URL` is unset.
 
-1. **Two channels.** Snapshots go on an unordered, unreliable WebRTC channel (`maxRetransmits: 0`). Events and the checkpoint go on the existing reliable channel. The native LAN bridge gets the same split.
-2. **Binary, quantised snapshots at 20 Hz.** Each ship sends:
-   - id (u16)
-   - position (3 × f32)
-   - smallest-three quaternion (4 bytes)
-   - velocity (3 × i16 at 1/16 unit/s)
-   - shield and hull fractions (u8 each)
-   - a flags byte (afterburner, dark, cloaked in gas, hit flash)
+| Check | What it exercises |
+| --- | --- |
+| `VR_FOUR=1 VR_WEBKIT=1 VR_TOUCH=1 VR_RECONNECT=1 VR_RELOAD=1 VR_BOUNDARY=1 VR_RESUME=1 npm run test:browser:squadron` | Ready room, touchscreen gun cues, four-second rescue, mid-flight reconnect, rejoining after missing the first checkpoint, new host, wipe, rematch, capital selection and final results. The knockout, meeting position and level boundary are staged. |
+| `VR_SQUAD=1 VR_SQUAD_RELOAD=1 node tests/browser/multiplayer-nearby.mjs` | Discovery, host approval, a WebKit reload in combat and a room-code guest returning across the first clear. Run with the local room service. |
+| `VR_WEBKIT=1 VR_SQUAD_LEVEL=12 node tests/browser/squadron-encounters.mjs` | Both cockpits load the correct field, use the same time as their hazard animation, and see the same target call. Also covers levels 16, 18, 19 and 23 by changing the level number. |
+| `VR_WEBKIT=1 VR_DROP=15 node tools/playtest/probes/squad-live.mjs` | Two clients aim and fly using pilot commands through the first battle. Drops 15% of transient guest updates. No staged hits or clears. |
+| `VR_WEBKIT=1 node tools/playtest/probes/squad-chain.mjs` | One room across all 25 levels with a late arrival on level nine. Checks local saves, worker replacement and graphics resources. Each victory is staged. |
+| `node --import ./tests/helpers/offline-imports.mjs tools/playtest/probes/squad-run.mjs` | Seeded combat with two, three and four synthetic pilots. Each report identifies any forced advance. A timeout counts as an incomplete fight. |
+| `node --import ./tests/helpers/offline-imports.mjs tools/playtest/probes/squad-net.mjs` | Four-seat traffic at levels 10, 15 and 25, including 5% and 15% loss trials. |
 
-   That is about 34 bytes per ship. Ships that haven't changed are sent at 5 Hz. Capital subsystems, hangar doors, Barrage racks and Heimdall charge state go out as reliable events only when they change.
-3. **Projectiles from events.** A gun burst is a reliable event: shooter, mount, tick, seed and aim. Guests spawn its visual bolts locally and step them with the same straight-line flight, so cosmetic bolts can be dropped under load. Hits, impacts and kills are host events.
-   - Guided rounds (missiles, torpedoes, Barrage rockets after the re-lead) are replicated as small entities at 10 Hz.
-   - Wreck sections send pose at 10 Hz while moving, then a final rest pose. Break-ups are seeded (`createShipExplosion` picks from its seed), so guests reproduce the visual from seed and hull.
+The browser checks cover loading and progression. They leave human win rates and physical iPhone 11, SE 2 and Pixel 8a performance open.
 
-Target budget: **≤ 25 KB/s down per guest** in the busiest level (Act V, 4 humans, frigate), and **≤ 80 KB/s up for the host**.
+### Encounters to try with friends
 
-### Guest responsiveness
+- **Level 4, Barrage.** Check the reactor penalty before fitting a higher-tier gun. Put a mark on the fire-control dish, break hard on the warning, and brake before the hull. The two-pilot simulation survived on seed 175 and lost on 718. The four-pilot wing cleared both.
+- **Level 13, convoy.** Split the wing between torpedo interception and fighter cover. Both crew sizes protected the convoy on both seeds.
 
-Guests in PvP see their own ship only after a round trip. A co-op shooter needs better:
+These were isolated fights. Earlier victories were staged to reach the intended level, with ordinary ship and equipment offers. The pilots used live controls for each measured fight. Reproduce the checks with the following command.
 
-- **Own-ship prediction.** The guest runs `stepPilotFlight` locally on its own inputs, which is the same deterministic model the host uses. Each snapshot carries the last input sequence the host applied. The guest rewinds to that and replays what's left. Corrections under 2 units blend over 100 ms; larger ones snap.
-- **Local muzzle feedback.** Muzzle flash, sound and recoil play at once. The host decides hits.
-- **Lag compensation for guest guns.** When a guest's burst event arrives, the host rewinds hostile poses by that guest's measured one-way delay plus the interpolation delay, capped at 150 ms. It tests the burst there. This is PvE only, so rewinding NPCs is never unfair to another human.
-- **Everything else** is interpolated 100 ms behind the latest snapshot, using the existing `prevPosition`/`prevRotation` slots.
-
-### Host
-
-- **v1:** the authority runs on the host's main thread, with a recommendation in the lobby. Desktop/laptop or a phone at least as fast as a Pixel 8a is marked "best host". An A13 iPhone can join but is not offered as host for 3–4 pilots until it has been measured on device.
-- **v2:** move the session authority into a module worker, as the PvP host already does (`matchHostWorker.js`, `docs/multiplayer-host-cost.md`).
-  - Prerequisites: `updateSimulation` must stop calling `renderer.updateWorld` directly (`game.js:3153`), and the three guarded renderer touches in `arenaBattle.js` must become events.
-  - Before phones can host, per-step allocation (390 KB) has to come down.
-- **Memory:** every device loads every human hull model plus the level's roster. The SE 2 (3 GB) run with four different tier-3 hulls at level 25 is a release gate.
-
-## Measuring
-
-- **`squad-run` probe** (new, after `arena-progression.mjs`): runs all 25 levels with N = 2, 3, 4 on three seeds. Ace bots stand in for the extra humans, through the same piloted-ship path.
-  - Records per level: duration, damage absorbed, knockouts, revives, wipes and peak live hostiles.
-  - Target: median duration within ±15 % of the solo target for that act, and no wipe before Act V with Ace stand-ins.
-- **`squad-net` probe:** measures bytes per second per guest and for the host, snapshot loss tolerance at 5 % and 15 % packet loss, prediction corrections per minute and input-to-visible latency on the guest.
-- **Host cost:** extend `docs/multiplayer-host-cost.md` with the Arena session, at levels 10, 15 and 25 with 4 pilots. Report mean, p95 and max step, plus heap per step.
-- **Devices:** a physical iPhone 11 and SE 2 as guests through level 25. Then a Pixel 8a hosting a 4-pilot run.
-- **Parity:** a solo run and a 1-human squad run with the same seed give identical encounter outcomes. With N ≤ S, scaling must be a no-op.
-
-## Phases
-
-1. **Spike:** a headless `GameSession` flies two piloted ships from command streams through level 1 in Node. A parity test checks a 1-pilot squad run against the solo run.
-2. **Two pilots, fighters only:** the binary snapshot, two channels, own-ship prediction, ready room, per-pilot rewards, revive and wipe. Levels without capitals play; the others are locked.
-3. **Capitals and objectives:** subsystem and hangar events, guided-round replication, scaling by E, and all 25 levels.
-4. **Four pilots and phones:** worker authority, allocation work, device gates and host recommendation from measurements.
-5. **Resume:** the checkpoint goes to every pilot and any pilot can host the resume. Join between levels with the catch-up picks.
+```sh
+SEEDS=718,175 PILOTS=2,4 LEVELS=4,13 ISOLATE=1 SECONDS=240 TRACE=1 DISCIPLINE=1 TIER_SAFE=1 STANDOFF=1 \
+  node --import ./tests/helpers/offline-imports.mjs tools/playtest/probes/squad-run.mjs
+```
 
 ## Owner decisions (2026-12-08)
 

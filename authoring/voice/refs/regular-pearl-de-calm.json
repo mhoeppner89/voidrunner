@@ -1,0 +1,33 @@
+{
+  "speaker": "regular-pearl",
+  "register": "calm",
+  "language": "de",
+  "inputHash": "33f24578871a64c7947e1d71e4b87abd7b00c7845a6c56d3b13af8e1e6e5945f",
+  "take": "take-2.mp3",
+  "pickSha256": "1550bafcdc3b3fe6b7e7e8515387db989be826694c60f8566673269cd3ec0909",
+  "similarity": 0.9855,
+  "similarityToPick": 0.9855,
+  "parts": [
+    {
+      "cue": "regular-pearl.bartales.nodes.honest",
+      "take": 1,
+      "similarity": 1,
+      "transcript": "Immer. Einmal habe ich jemandem eine Vermutung verkauft und er hat sein Boot darauf gewettet. Wenn ich etwas nicht weiß, sage ich das und du behältst dein Geld."
+    },
+    {
+      "cue": "regular-pearl.bartales.nodes.seek-amos.here",
+      "take": 2,
+      "similarity": 0.8675,
+      "transcript": "Amos ist doch hier. Schau mal auf der anderen Seite."
+    },
+    {
+      "cue": "regular-pearl.bartales.nodes.seek-gage.here",
+      "take": 1,
+      "similarity": 0.8692,
+      "transcript": "Gage ist doch hier. Schau mal auf der anderen Seite."
+    }
+  ],
+  "text": "Immer. Einmal habe ich jemandem eine Vermutung verkauft und er hat sein Boot darauf gewettet. Wenn ich etwas nicht weiß, sage ich das und du behältst dein Geld. Amos ist doch hier. Schau mal auf der anderen Seite. Gage ist doch hier. Schau mal auf der anderen Seite.",
+  "sha256": "7f96599058dcc3a1aa89863c9068dad4a2b42a52dd7f41520edc7a6e62f40337",
+  "duration": 17.737143
+}

@@ -111,6 +111,7 @@ function checkEntry(s,group,n=2){
 test('the Heimdall guards the courier when the pilot stays out of sensor range',async()=>{
     const s=rig(createNewSave(4242,{tutorial:false}));
     await s.startStoryStep(8);
+    s.save.player.transponder=false;
     s.damagePlayer=()=>{};
     tick(s,60*60);
     const [courier,guard]=s.storyGroup;
@@ -489,6 +490,11 @@ for(const evade of [false,true])test('seed 4242 · skipped tutorial · '+(evade?
     assert.equal(s.storyPaul.combatFit.stats.maxSpeed,speed/2);
     assert.equal(s.waveOwner.battle.index,3);
     for(const slot of [4,5])s.destroyShip(s.ships.find(h=>h.encounterSlot===slot),'player');
+    // Cover Paul during the reinforcement warning. A surviving Jackal can
+    // kill him before the fourth flight if the pilot sits out the escort.
+    const jackal=s.ships.find(h=>h.encounterSlot===6);
+    s.damageShip(jackal,1,'player',jackal.position);
+    assert.ok(jackal.storyRetaliateUntil>s.save.world.time);
     untilWave(s,4);
     tick(s);
     const fourth=s.ships.filter(h=>h.encounterSlot>=7);

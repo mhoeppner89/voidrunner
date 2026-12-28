@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import {
-    BREACH_DEPTH, SCAR_LIMIT, SCAR_PROGRAM, STYLE_ID, battleScars, carryScars, finishFlightHull, scarHull, syncScars,
+    BREACH_DEPTH, SCAR_LIMIT, SCAR_PROGRAM, STYLE_ID, battleScars, carryScars, exposeSocket, finishDisplayHull, finishFlightHull, recordPilotHit, scarHull, syncScars,
 } from '../../src/game/battleScars.js';
 import {finishHull, HullFlashes} from '../../src/game/flightArt.js';
 import {LaserFx} from '../../src/game/laserFx.js';
@@ -172,4 +172,48 @@ test('painted hulls take marks instead of extra glow sprites', () => {
     effects.length = 0;
     fx.weaponImpact({position: [500, 2, -900], normal: [0, 1, 0], direction: [0, -1, 0], kind: 'laser', shielded: true, attach: a.root});
     assert.equal(battleScars(a.root).marks[8], Math.fround(.27), 'shield hits leave the plate alone');
+});
+
+test('pilot damage follows the simulated pose through save, preview rotation, repaint and repair', () => {
+    const {entity} = ship();
+    entity.rotation = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),Math.PI/2).toArray();
+    const half = [6,2,9];
+    for (let i=0;i<2;i++) recordPilotHit(entity,10,[504,2,-900],[504,20,-900],'laser',half);
+    const impacts = JSON.parse(JSON.stringify(entity.hullImpacts));
+    assert.deepEqual(impacts[0].slice(0,3),[0,2,4]);
+    assert.equal(impacts.length,1);
+    const root = new THREE.Group(), mesh = new THREE.Mesh(new THREE.BoxGeometry(12,4,18),template.clone());
+    root.add(mesh);
+    root.rotation.z = .3;
+    root.scale.setScalar(.15);
+    const damage = {missing:20,fraction:.2,impacts,id:'wayfarer'};
+    finishDisplayHull(root,damage);
+    const hull=battleScars(root);
+    assert.deepEqual([...hull.marks.slice(0,3)],[0,2,4]);
+    assert.equal(heat(hull,0),0);
+    const full=depth(hull,0);
+    mesh.material=template.clone();
+    finishDisplayHull(root,{...damage,missing:5,fraction:.05});
+    draw({root,mesh});
+    assert.ok(depth(hull,0)<full);
+    assert.equal(compile(mesh.material).uniforms.battleState.value.x,1);
+    finishDisplayHull(root,null);
+    assert.equal(hull.state.x,0);
+    for(let i=0;i<32;i++) recordPilotHit(entity,1,[500+i*2,2,-900],null,'laser',half);
+    assert.equal(entity.hullImpacts.length,SCAR_LIMIT.desktop);
+});
+
+test('missing capital pods open an unlit breach on the inboard plate without filling the gap', () => {
+    const {root,entity}=ship();
+    entity.capitalClass='corvette';
+    entity.hull=85;
+    exposeSocket(root,{hitHalfExtents:[3,3,4],normal:[-1,0,0],hitCenter:[-9,0,0]});
+    syncScars(root,entity,1/60,0);
+    const hull=battleScars(root);
+    assert.equal(hull.count,1);
+    assert.equal(hull.marks[0],-6);
+    assert.ok(depth(hull,0)>=BREACH_DEPTH);
+    assert.equal(heat(hull,0),0);
+    assert.equal(root.children.length,1);
+    assert.ok(hull.state.z>=2);
 });

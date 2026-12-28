@@ -1,7 +1,6 @@
 import {spendEnergy} from './combatResources.js';
 import {syncLauncherMissileTotal} from './weapons.js';
-import {deployDecoy, dropProximityCharge} from './tacticalDevices.js';
-import {t} from './i18n.js';
+import {deployDecoy, deviceNote, dropProximityCharge} from './tacticalDevices.js';
 
 const DECOY_COST=35, PULSE_COST=1.5;
 
@@ -28,22 +27,21 @@ export function activateDevice(s) {
     const stats=s.playerStats(),p=s.save.player;
     const device=deviceReadout(s.save,stats);
     if(!device)return false;
-    const refuse=msg=>{s.setOwnMonitorStatus(msg,950);return false;};
-    if(device.seconds)return refuse(t('RECHARGING · {s}s',{s:device.seconds}));
+    const refuse=(key,params)=>{deviceNote(s,{key,params,ms:950});return false;};
+    if(device.seconds)return refuse('RECHARGING · {s}s',{s:device.seconds});
     if(device.shield){
         const missing=stats.shield-p.shield;
-        if(missing<=1)return refuse(t('SHIELDS FULL'));
+        if(missing<=1)return refuse('SHIELDS FULL');
         const restored=Math.min(missing,stats.shieldPulse,Math.floor(p.energy/PULSE_COST));
-        if(restored<1 || !spendEnergy(p,restored*PULSE_COST))return refuse(t('CAPACITOR LOW'));
+        if(restored<1 || !spendEnergy(p,restored*PULSE_COST))return refuse('CAPACITOR LOW');
         p.shield+=restored;
         // Incoming hits still govern the passive recharge delay.
-        s.audio?.playCockpit?.('shieldRestore');
-        s.setOwnMonitorStatus(t('SHIELDS +{points}',{points:Math.round(restored)}),1400);
+        deviceNote(s,{key:'SHIELDS +{points}',params:{points:Math.round(restored)},ms:1400,sound:'shieldRestore'});
     }else{
-        if(p.energy<DECOY_COST)return refuse(t('CAPACITOR LOW'));
+        if(p.energy<DECOY_COST)return refuse('CAPACITOR LOW');
         if(!deployDecoy(s,stats.decoySeconds-5))return false;
         spendEnergy(p,DECOY_COST);
-        s.setOwnMonitorStatus(t('DECOY AWAY'),1400);
+        deviceNote(s,{key:'DECOY AWAY',ms:1400});
     }
     p.deviceCooldown=device.shield?20:35;
     p.deviceReadyAt=s.save.world.time+p.deviceCooldown;
@@ -55,10 +53,10 @@ export function releaseCharge(s,entry) {
     const p=s.save.player, {launcher,mount}=entry, now=s.save.world.time;
     const key=p.shipId+':'+mount.id, rack=p.launcherMagazines?.[mount.id];
     if(p.activeLauncherMountId!==mount.id || rack?.launcherId!=='prox')return false;
-    const refuse=msg=>{s.setOwnMonitorStatus(msg,950);return false;};
-    if(!rack.rounds)return refuse(t('LAUNCHERS EMPTY'));
-    if(s.launcherReadyAt?.[key]>now)return refuse(t('LAUNCHERS RELOADING'));
-    if(p.energy<launcher.energyCost)return refuse(t('CAPACITOR LOW'));
+    const refuse=(key,params)=>{deviceNote(s,{key,params,ms:950});return false;};
+    if(!rack.rounds)return refuse('LAUNCHERS EMPTY');
+    if(s.launcherReadyAt?.[key]>now)return refuse('LAUNCHERS RELOADING');
+    if(p.energy<launcher.energyCost)return refuse('CAPACITOR LOW');
     if(!dropProximityCharge(s,launcher))return false;
     spendEnergy(p,launcher.energyCost);
     rack.rounds--;
@@ -67,6 +65,6 @@ export function releaseCharge(s,entry) {
     s.addPlayerEmission(900);
     if(s.storyGroup)s.storyUnderFire();
     if(s.tutorialFleet)s.tutorialFleet.fired=true;
-    s.setOwnMonitorStatus(t('PROX · {count}',{count:rack.rounds}),1100);
+    deviceNote(s,{key:'PROX · {count}',params:{count:rack.rounds},ms:1100});
     return true;
 }

@@ -17,7 +17,7 @@ function number(n,de) {
     const unit=n>=1000?1000:100, whole=Math.floor(n/unit),rest=n%unit;
     return (de&&whole===1?'ein':number(whole,de))+(de?(unit===1000?'tausend':'hundert'):(unit===1000?' thousand':' hundred'))+(rest?(de?'':' ')+number(rest,de):'');
 }
-export function spokenText(text,lang) {
+export function spokenText(text,lang,{expandTiers=true}={}) {
     if(!text)return text;
     const de=lang==='de';
     for (const raw of [...Object.values(UI_TERMS),'DOCK HALL','DOCKHALLE']) {
@@ -27,7 +27,7 @@ export function spokenText(text,lang) {
     // German says the ship name Thor like the word "Tor" (user).
     if(de)text=text.replace(/\bThor\b/g,'Tor');
     return text.replace(/\bXPDR\b/g,'Transponder').replace(/\bPDC\b/g,'P-D-C').replace(/\bcr\b/gi,'Credits')
-        .replace(/\bkm\b/g,de?'Kilometer':'kilometres').replace(/\b(?:III|II|I)\b/g,(m,at,s)=>!de&&m==='I'&&!/(tier|and)\s+$/i.test(s.slice(0,at))?m:number(m.length,de))
+        .replace(/\bkm\b/g,de?'Kilometer':'kilometres').replace(/\b(?:III|II|I)\b/g,(m,at,s)=>!expandTiers || !de&&m==='I'&&!/(tier|and)\s+$/i.test(s.slice(0,at))?m:number(m.length,de))
         .replace(de?/\b\d{1,3}(?:\.\d{3})+\b|\b\d+\b/g:/\b\d{1,3}(?:,\d{3})+\b|\b\d+\b/g,m=>number(Number(m.replace(/[.,]/g,'')),de))
         .replace(/\((?:static|Rauschen)\)|^(?:Automated voice|Automatische Stimme):\s*/gi,'').trim();
 }
@@ -62,7 +62,17 @@ export function editorial(line) {
     })));
     return variants.map(({id,text,system})=>{
         const speak=lang=>{
-            let value=spokenText(text[lang],lang);
+            let words=text[lang];
+            // Keep the entire display string for playback verification. Only
+            // the final quote belongs to the actor on these narrated cards.
+            if(line.source.file==='src/game/barTales.js' && ['nodes.given','nodes.sold','nodes.part'].includes(key)){
+                const quote=words.match(lang==='de'?/„([^„“]+)“$/u:/“([^“”]+)”$/u);
+                if(!quote)throw Error('Missing spoken quote for '+line.id);
+                words=quote[1];
+            }
+            // These conversations use "and I" as a pronoun, never a tier list.
+            const conversation=/\/bar(?:Tales|Flight)\.js$/.test(line.source.file);
+            let value=spokenText(words,lang,{expandTiers:!conversation});
             if(guidance)value=value.replace(/\b(HYPERDRIVE|VESPER|CAIRN|HELIX|CROWN|MOURNING)\b/g,word=>word[0]+word.slice(1).toLowerCase());
             return value;
         };

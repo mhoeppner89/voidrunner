@@ -30,7 +30,9 @@ test('repair support enforces 200 km, friend/team eligibility, energy reserve an
  paul.position[0]=100;paul.hostile=true;assert.equal(repairTargetEligible(r,paul,p),false);paul.hostile=false;
  paul.energy=paul.combatFit.stats.energyCapacity*.2;assert.equal(applyDroneRepair(r,paul,u,1,state),0);
  paul.energy+=1;const energy=paul.energy;assert.equal(applyDroneRepair(r,paul,u,1,state),.5);assert.equal(paul.energy,energy-1);
+ p.hullImpacts=[[0,1,0,0,1,0,0,.2,1,0,10]];
  p.hull=r.playerStats().hull-.02;paul.energy+=10;assert.ok(applyDroneRepair(r,paul,u,1,state)<=.020001);assert.equal(p.hull,r.playerStats().hull);
+ assert.equal(p.hullImpacts,undefined);
  p.hull-=10;p.poweredDown=true;assert.equal(applyDroneRepair(r,paul,u,1,state),0);delete p.poweredDown;
  r.lineBlocked=()=>true;assert.equal(applyDroneRepair(r,paul,u,1,state),0);r.lineBlocked=()=>false;
  const friend=r.spawnShip('patrol',[100,90000,0],undefined,'Ally',undefined,{hullId:'lancer',faction:'independents'});friend.hostile=false;friend.hull-=20;

@@ -1,0 +1,13 @@
+{
+  "speaker": "regular-kit",
+  "register": "calm",
+  "language": "de",
+  "take": "take-1.mp3",
+  "pickSha256": "64398c5f5b7b2902a97a250bbd0de2d7de5ee7817a6fddef1412caccd979b649",
+  "inputHash": "7c9d83238731217abe8379ff0cbc6554576d9b9eac2e944ef36d546634b2e984",
+  "similarityToPick": 1,
+  "chosenCandidate": "take-1.mp3",
+  "text": "Laden? Wohin denn? Ich habe deinen Laderaum gesehen. Schaff Platz für sechs Kisten und einen weiteren Auftrag. Dann komm wieder.",
+  "sha256": "64398c5f5b7b2902a97a250bbd0de2d7de5ee7817a6fddef1412caccd979b649",
+  "duration": 7.52325
+}

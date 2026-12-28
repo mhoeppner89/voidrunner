@@ -1,0 +1,13 @@
+{
+  "speaker": "regular-gage",
+  "register": "calm",
+  "language": "de",
+  "take": "take-2.mp3",
+  "pickSha256": "8fc867206522fec402488a76b7c463d8ad0d88b27c538a6c134a02310a628cfc",
+  "inputHash": "f06690ceb6d82810187f0df6255add23e62ffc3e2a922b606de3d1335565c6a5",
+  "similarityToPick": 1,
+  "chosenCandidate": "take-2.mp3",
+  "text": "Ich war mit zwei Raten im Rückstand und hatte eine gute Woche am Tisch. Ich würde dir gern erzählen, dass ich mir mehr dabei gedacht habe.",
+  "sha256": "8fc867206522fec402488a76b7c463d8ad0d88b27c538a6c134a02310a628cfc",
+  "duration": 7.941188
+}

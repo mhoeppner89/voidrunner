@@ -1,0 +1,33 @@
+{
+  "speaker": "regular-cass",
+  "register": "calm",
+  "language": "de",
+  "inputHash": "e5005bb09e7d603da204d72880d0526184200f1cd5aac1508ce9e8a3ecd1de85",
+  "take": "take-1.mp3",
+  "pickSha256": "e5b3c980b69553a07d366983d4b6e6ecbd2037f8383353f91f52e4f3d441b7a2",
+  "similarity": 0.983,
+  "similarityToPick": 0.983,
+  "parts": [
+    {
+      "cue": "regular-cass.bartales.nodes.lent",
+      "take": 1,
+      "similarity": 1,
+      "transcript": "Du kennst mich doch gar nicht. Nein, ich widerspreche nicht. Ich gehe, bevor du es dir überlegst. Du kriegst jeden Credit zurück!"
+    },
+    {
+      "cue": "regular-cass.bartales.nodes.seek-gage.here",
+      "take": 2,
+      "similarity": 0.8982,
+      "transcript": "Gage? Ist doch hier! Schau mal auf der anderen Seite!"
+    },
+    {
+      "cue": "regular-cass.bartales.nodes.seek-suki.here",
+      "take": 1,
+      "similarity": 0.8986,
+      "transcript": "Suki? Ist doch hier! Schau mal auf der anderen Seite!"
+    }
+  ],
+  "text": "Du kennst mich doch gar nicht. Nein, ich widerspreche nicht. Ich gehe, bevor du es dir überlegst. Du kriegst jeden Credit zurück! Gage? Ist doch hier! Schau mal auf der anderen Seite! Suki? Ist doch hier! Schau mal auf der anderen Seite!",
+  "sha256": "bf2fde8607006cb9f02f0b7f9d40dee22d8e6f7086d5bccffe55548d3ba62e07",
+  "duration": 14.968163
+}

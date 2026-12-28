@@ -23,6 +23,16 @@ const ROMAN=['','I','II','III'];
 const CATEGORY={gun:'Gun',launcher:'Launcher',turret:'Turret',drone:'Drone'};
 const SERVICES=['repair','rearm','resupply'];
 export function renderArenaRun(ui,save){
+ const {view,ship,tally,stage,progress,notices,body,footer}=arenaRunParts(ui,save);
+ return `<div class="modal-card run-card" data-run-view="${view}"><header class="run-head"><div class="run-title"><h2>${esc(t('Arena Run'))}</h2>${tally}</div>${stage}${ship}</header>${progress}<div class="run-scroll">${notices}${body}</div><footer class="run-actions">${footer}</footer></div>`;
+}
+// Squadron Run (multiplayer/squadView.js) mounts these stages in its room.
+// `squad` sends every key through data-match-action="squad-run" and leaves the
+// leave and launch keys to the room. squad.locked shows the picks and orders
+// the squad lead makes without accepting them from this pilot; squad.ready
+// closes the fitting until the pilot stands down; squad.more counts the
+// picks a pilot still has after this one.
+export function arenaRunParts(ui,save,squad){
  const r=save.arenaRun,p=save.player,stats=getEffectiveShipStats(p),wave=RUN_WAVES[r.wave],fit=loadoutFor(p),spec=HARDPOINT_SPECS[p.shipId];
  const done=r.phase==='won'||r.phase==='lost',pending=!done&&isPendingDecision(save);
  const formatter=new Intl.NumberFormat(getLanguage(),{maximumFractionDigits:1});
@@ -34,7 +44,10 @@ export function renderArenaRun(ui,save){
  const name=id=>{const d=item(id);return d?`${t(d.baseName??d.name)}\u00a0${ROMAN[d.tier??1]}`:'';};
  const nickname=id=>item(id)?.rarity==='named'?NAMED_EQUIPMENT[item(id).baseId]?.name:undefined;
  const icon=(id,cls='run-item-image')=>(globalThis.navigator?.onLine===false?equipmentIcon:dockEquipmentIcon)(item(id),cls);
- const command=(action,value,label,extra='')=>`<button type="button" data-ui-command="run-action" data-run-action="${action}" data-run-value="${esc(value)}" ${extra}>${label}</button>`;
+ const command=(action,value,label,extra='')=>`<button type="button" ${squad?'data-match-action="squad-run"':'data-ui-command="run-action"'} data-run-action="${action}" data-run-value="${esc(value)}" ${extra}>${label}</button>`;
+ const locked=squad?.locked?' disabled':'',details=id=>squad?` data-match-details="${id}"`:'';
+ // The squad room writes who it is waiting for into the gap between the keys.
+ const spacer=`<span class="run-spacer">${squad?.hint??''}</span>`;
  const key=(cls,label,extra='')=>`<button type="button" class="sx-btn ${cls}" ${extra}>${label}</button>`;
  const flight=id=>{const d=item(id);if(!d)return;return d.category==='turret'?modifiedWeapon(d.turretKind==='pdc'?PDC_TURRET:TRACKING_LASER,d):weaponForOutfit(id)??launcherForOutfit(id);};
  const fittedRating={};
@@ -104,7 +117,7 @@ export function renderArenaRun(ui,save){
  const totalsNow=runShipTotals(p);
  const shipAfter=(changes,id,heading)=>renderShipAfter(totalsNow,runShipTotals(p,previewOutfitting(p,changes,id)),{heading,format:formatter});
 
- const leave=key('sx-btn-ghost run-leave',uiIcon('back',18),`data-ui-command="quit-title" aria-label="${esc(t('Save and leave'))}" title="${esc(t('Save and leave'))}"`);
+ const leave=squad?'':key('sx-btn-ghost run-leave',uiIcon('back',18),`data-ui-command="quit-title" aria-label="${esc(t('Save and leave'))}" title="${esc(t('Save and leave'))}"`);
  let body='',footer='',view=done?'result':pending?'hulls':!r.rewardChosen?'rewards':ui.runFitOpen?'fitting':'ready';
 
  const site=done?null:arenaSite(wave.site);
@@ -131,9 +144,9 @@ export function renderArenaRun(ui,save){
   const candidates=isHull?[]:(r.wingmanOffers?.length?r.wingmanOffers:runWingmanOffers(save));
   const currentWing=r.wingmen?.[stage.wingIndex],upgrading=stage.type==='wingman-upgrade'&&currentWing?.alive!==false&&Boolean(currentWing);
   const cards=isHull?hulls.map(id=>command('hull',id,renderHullCard(id,{num}),'class="run-offer run-hull-card"')).join('')
-   :candidates.map(c=>command('wingman',c.id,renderHullCard(c.hullId,{num,pilot:upgrading?currentWing.name:c.name}),'class="run-offer run-hull-card"')).join('');
+   :candidates.map(c=>command('wingman',c.id,renderHullCard(c.hullId,{num,pilot:upgrading?currentWing.name:c.name}),`class="run-offer run-hull-card"${locked}`)).join('');
   body=`<div class="run-offers ${isHull?'run-hulls':'run-wingmen'}">${cards}</div>`;
-  footer=leave;
+  footer=squad?spacer:leave;
  }else if(!r.rewardChosen){
   const opening=r.wave===0&&r.openingPicks===0;
   body=`<div class="run-offers">${r.offers.map(id=>{
@@ -151,7 +164,7 @@ export function renderArenaRun(ui,save){
    return command('reward',id,`<span class="run-offer-head">${artPlate(id)}${titleBlock(id)}${ratingBadge(id,against)}</span>${statTiles(id,first,plan)}<span class="run-offer-mods">${modifiers(id)}</span>${shipAfter(plan.changes,id)}${swap}${mark}`,`class="run-offer ${selected?'is-selected':''}" ${paint(id)} title="${esc([equipmentName(item(id)),summary(id,true)].filter(Boolean).join(' — '))}" aria-label="${esc(label)}" aria-pressed="${selected}"`);
   }).join('')}</div>`;
   const armed=fit.guns.some(Boolean),chosen=r.offers.includes(r.selectedReward)&&runRewardPlan(save,r.selectedReward,fit);
-  footer=`${leave}${armed?command('skip','',`${esc(t('Skip draw'))}<small>${esc(t('+50% hull · rarity +1'))}</small>`,`class="sx-btn sx-btn-secondary" title="${esc(t('Repair 50% hull, refill missiles; next round rewards are one rarity higher.'))}"`):''}<span class="run-spacer"></span>${opening?'':command('equip','',esc(t('Fitting')),`class="sx-btn sx-btn-secondary" ${chosen?'':'disabled'}`)}${command('accept','',esc(t(opening?'NEXT':'LAUNCH')),`class="sx-btn sx-btn-primary" ${chosen?'':'disabled'}`)}`;
+  footer=`${leave}${armed?command('skip','',`${esc(t('Skip draw'))}<small>${esc(t('+50% hull · rarity +1'))}</small>`,`class="sx-btn sx-btn-secondary" title="${esc(t('Repair 50% hull, refill missiles; next round rewards are one rarity higher.'))}"`):''}${spacer}${opening?'':command('equip','',esc(t('Fitting')),`class="sx-btn sx-btn-secondary" ${chosen?'':'disabled'}`)}${command('accept','',esc(t(squad?'CONTINUE':opening?'NEXT':'LAUNCH')),`class="sx-btn sx-btn-primary" ${chosen?'':'disabled'}`)}`;
  }else{
   const slots=['guns','launchers','turrets','utility'].flatMap(k=>spec[k].map((mount,index)=>({key:k,mount,index,id:fit[k][index]})));
   const slotLabel=s=>`${t(s.key==='guns'?'Gun':s.key==='launchers'?'Missile':s.key==='turrets'?'Turret':'Utility')} ${s.index+1}`;
@@ -160,7 +173,7 @@ export function renderArenaRun(ui,save){
    const attrs=`data-run-key="${selected.key}" data-run-index="${selected.index}"`;
    const locker=Object.entries(p.outfitting.locker).filter(([id,n])=>n>0&&itemFitsMount(item(id),selected.mount));
    const current=selected.id?equipmentRating(item(selected.id)):undefined;
-   const mountList=slots.map(s=>`<button type="button" class="run-mount" data-ui-command="run-mount" data-run-value="${s.mount.id}" aria-pressed="${s.mount.id===selected.mount.id}" ${s.id?paint(s.id):''}>${s.id?artPlate(s.id,false):'<span class="run-art-plate is-small is-empty"><span class="run-empty-mount">+</span></span>'}<span class="run-mount-copy"><small>${s.key==='guns'?uiIcon('equipment',12):s.key==='launchers'?uiIcon('missile',12):''}${esc(slotLabel(s))}</small>${s.id?`<b class="run-item-label" ${paint(s.id)}>${esc(name(s.id))}</b>`:`<b>${esc(t('EMPTY'))}</b>`}</span></button>`).join('');
+   const mountList=slots.map(s=>`<button type="button" class="run-mount" ${squad?'data-match-action="squad-run" data-run-action="mount"':'data-ui-command="run-mount"'} data-run-value="${s.mount.id}" aria-pressed="${s.mount.id===selected.mount.id}" ${s.id?paint(s.id):''}>${s.id?artPlate(s.id,false):'<span class="run-art-plate is-small is-empty"><span class="run-empty-mount">+</span></span>'}<span class="run-mount-copy"><small>${s.key==='guns'?uiIcon('equipment',12):s.key==='launchers'?uiIcon('missile',12):''}${esc(slotLabel(s))}</small>${s.id?`<b class="run-item-label" ${paint(s.id)}>${esc(name(s.id))}</b>`:`<b>${esc(t('EMPTY'))}</b>`}</span></button>`).join('');
    const detail=selected.id?`<div class="run-fit-detail" ${paint(selected.id)}><span class="run-offer-head">${artPlate(selected.id)}${titleBlock(selected.id)}${ratingBadge(selected.id,null)}</span>${statTiles(selected.id)}<span class="run-offer-mods">${modifiers(selected.id)}</span></div>`:`<p class="run-empty-stock">${esc(t('EMPTY'))}</p>`;
    const spareChange=id=>{const c=[{key:selected.key,index:selected.index}];return shipAfter(c,id,selected.id?'If swapped in':'If fitted');};
    const spares=locker.map(([id,n])=>command('fit',id,`${artPlate(id,false)}<span class="run-mount-copy"><b class="run-item-label" ${paint(id)}>${esc(name(id))}</b><small>${esc(summary(id)||t(EQUIPMENT_RARITIES.common.name))}</small></span>${ratingBadge(id,selected.id&&equipmentBaseId(selected.id)===equipmentBaseId(id)?current:null)}${n>1?`<em class="run-quantity">×${n}</em>`:''}${spareChange(id)}`,`class="run-spare" ${attrs} ${paint(id)} title="${esc([equipmentName(item(id)),summary(id,true)].filter(Boolean).join(' — '))}"`)).join('');
@@ -175,20 +188,23 @@ export function renderArenaRun(ui,save){
    const crewRows=wingCrew.map((w,i)=>{
     const current=wingmanOrder(w,r),hullPct=Math.round(100*Math.max(0,Math.min(1,w.hullFraction??1)));
     const buttons=WING_ORDERS.map(order=>command('order',order,esc(t(WING_ORDER_LABEL[order])),
-     `data-run-index="${i}" class="${current===order?'is-selected':''}" aria-pressed="${current===order}"`)).join('');
+     `data-run-index="${i}" class="${current===order?'is-selected':''}" aria-pressed="${current===order}"${locked}`)).join('');
     return `<div class="run-orders run-orders-wing"><b>${esc(w.name)}<span class="run-crew-hull${hullPct<50?' is-low':''}">${esc(t('HULL'))} ${hullPct}%</span></b>${buttons}<small>${esc(t(WING_ORDER_HINT[current]))}</small></div>`;
    }).join('');
-   const crew=wingCrew.length?`<details class="run-crew" open><summary>${esc(t('WING'))} · ${wingCrew.length}</summary>${crewRows}</details>`:'';
+   const crew=wingCrew.length?`<details class="run-crew"${details('run-crew')} open><summary>${esc(t('WING'))} · ${wingCrew.length}</summary>${crewRows}</details>`:'';
    body=`<div class="run-ready"><section class="run-ship-panel">${next}<header class="run-section-head"><span>${esc(SHIPS[p.shipId].name)}</span></header>${readout}${crew}</section>${loadout}</div>`;
   }
-  footer=`${leave}<span class="run-spacer"></span><button type="button" class="sx-btn sx-btn-secondary" data-ui-command="run-fit-toggle" aria-pressed="${Boolean(ui.runFitOpen)}">${esc(ui.runFitOpen?t('BACK'):t('Fitting'))}</button><button type="button" class="sx-btn sx-btn-primary primary" data-ui-command="run-launch">${esc(t('LAUNCH'))}</button>`;
+  footer=`${leave}${spacer}${squad?.ready?'':`<button type="button" class="sx-btn sx-btn-secondary" ${squad?'data-match-action="squad-run" data-run-action="fitting"':'data-ui-command="run-fit-toggle"'} aria-pressed="${Boolean(ui.runFitOpen)}">${esc(ui.runFitOpen?t('BACK'):t('Fitting'))}</button>`}${squad?'':`<button type="button" class="sx-btn sx-btn-primary primary" data-ui-command="run-launch">${esc(t('LAUNCH'))}</button>`}`;
  }
  const previous=r.wave>0?RUN_WAVES[r.wave-1]?.objective:null;
  const forfeited=!done && r.rewardForfeited && previous
   ? `<p class="run-notice run-forfeit" role="status"><b>${esc(t(previous.failed??'Failed'))}</b> · ${esc(t('No equipment draw this wave. Your run continues.'))}</p>`:'';
  const step=done?'':pending?t(DECISION_STAGES[r.wave].type==='hull'?'HULL CHOICE':'WINGMAN CHOICE'):!r.rewardChosen?t(r.wave===0&&r.openingPicks===0?'WEAPONS · 1/2':r.wave===0&&r.openingPicks===1?'EQUIPMENT · 2/2':'EQUIPMENT CHOICE'):ui.runFitOpen?t('Fitting'):t('READY TO LAUNCH');
  const count=done?r.cleared:r.wave+1,total=r.totalWaves??RUN_WAVES.length,health=stats.hull>0?Math.max(0,Math.min(100,p.hull/stats.hull*100)):0;
- const header=`<header class="run-head"><div class="run-title"><h2>${esc(t('Arena Run'))}</h2><b class="run-wave" title="${esc(t('Waves cleared'))}: ${r.cleared}">${String(count).padStart(2,'0')}<small>/${total}</small></b>${r.hard?`<span class="run-hard">${esc(t('HARD'))}</span>`:''}</div>${done?'':`<div class="run-stage"><b>${esc(step)}</b><details class="run-next"><summary>${esc(t(wave.name))} · ${esc(t(site.name))}</summary>${next}</details></div>`}<span class="run-ship-status"><span>${esc(SHIPS[p.shipId].name)}</span><span class="run-health${health<35?' is-low':''}" role="progressbar" aria-valuemin="0" aria-valuemax="${stats.hull}" aria-valuenow="${Math.max(0,p.hull)}" aria-label="${esc(t('HULL'))}" title="${esc(t('HULL'))} ${Math.round(health)}%"><i style="width:${health.toFixed(1)}%"></i></span></span></header>`;
+ const tally=`<b class="run-wave" title="${esc(t('Waves cleared'))}: ${r.cleared}">${String(count).padStart(2,'0')}<small>/${total}</small></b>${r.hard?`<span class="run-hard">${esc(t('HARD'))}</span>`:''}`;
+ const stage=done?'':`<div class="run-stage"><b>${esc(step)}${squad?.more?` · ${esc(squad.more)}`:''}</b><details class="run-next"${details('run-next')}><summary>${esc(t(wave.name))} · ${esc(t(site.name))}</summary>${next}</details></div>`;
+ const ship=`<span class="run-ship-status"><span>${esc(SHIPS[p.shipId].name)}</span><span class="run-health${health<35?' is-low':''}" role="progressbar" aria-valuemin="0" aria-valuemax="${stats.hull}" aria-valuenow="${Math.max(0,p.hull)}" aria-label="${esc(t('HULL'))}" title="${esc(t('HULL'))} ${Math.round(health)}%"><i style="width:${health.toFixed(1)}%"></i></span></span>`;
  const progress=done?'':`<div class="run-progress" role="progressbar" aria-label="${esc(t('Waves cleared'))}" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${r.cleared}">${Array.from({length:total},(_,i)=>`<i class="${i<r.cleared?'is-cleared':i===r.wave?'is-current':''}${DECISION_STAGES[i]?' is-decision':''}"></i>`).join('')}</div>`;
- return `<div class="modal-card run-card" data-run-view="${view}">${header}${progress}<div class="run-scroll">${forfeited}${ui.runFitNotice?`<p class="run-notice" role="status">${esc(ui.runFitNotice)}</p>`:''}${body}</div><footer class="run-actions">${footer}</footer></div>`;
+ const notices=`${forfeited}${ui.runFitNotice?`<p class="run-notice" role="status">${esc(ui.runFitNotice)}</p>`:''}`;
+ return {view,ship,tally,stage,progress,notices,body,footer};
 }

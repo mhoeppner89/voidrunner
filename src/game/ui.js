@@ -58,6 +58,10 @@ import { dangerLabel, liveRegion } from './careerDanger.js';
 import { barMessagesAt, hearBarMessage, contractRegionDanger, guildJoinCost, guildWork, warrantFormation, missionAvailableThroughGate, missionBriefing, missionTargetId, missionTitle } from './missions.js';
 import { getTutorialQuest, tutorialCampaignSummary, tutorialCardContent, tutorialGuide, tutorialDialogue, tutorialPeople, tutorialConversation, tutorialContentUnlocked, tutorialGateOpen, tutorialTradePrice, tutorialLaunchBlock, TUTORIAL_MINING_CONTRACT_ID, TUTORIAL_MARA_CALL_MIN_COMBAT_VALUE } from './tutorialCampaign.js';
 import { canMineWithHull, DRONE_BAY_CAPACITY, DRONE_TYPES, droneBayLayoutFor } from './droneData.js';
+function dockHullDamage(player) {
+    const missing = getEffectiveShipStats(player).hull - player.hull;
+    return missing > .001 ? {missing, fraction: missing / (player.hull + missing), impacts: player.hullImpacts, id: player.shipId} : null;
+}
 const WARM_IMAGE_TIMEOUT_MS = 5000;
 const cockpitPolygonContains=(points,x,y)=>{
     let inside=false;
@@ -1325,7 +1329,7 @@ const radarWarpFraction = (fraction, combat, scan, scanDisplay = 0.7, combatDisp
 };
 
 const livePort=id=>!!LOCATIONS[id]?.services?.market;
-const GAME_VERSION = '0.8.2vj';
+const GAME_VERSION = '0.8.2vk';
 const shipRoleLabel = role => ({allrounder:'All-rounder',industrial:'Industrial freighter',interceptor:'Interceptor',fighter:'Fighter',bomber:'Bomber',transport:'Transport'}[role] ?? role);
 // Local art review flags. `dev-dock` opens any concourse directly and
 // `dev-ship` selects the initial hull, so visual checks do not require a
@@ -3299,7 +3303,7 @@ export class GameUI {
         const cues = [
             ['[data-touch-stick]', t('DRAG TO TURN'), 'stick'],
             ['[data-touch-throttle]', t('THRUST'), 'thrust'],
-            ['.cockpit-screen-target', t('HOLD TO TARGET'), 'target'],
+            ['.cockpit-screen-target', t(this.squadCalls?'HOLD TO CALL':'HOLD TO TARGET'), 'target'],
         ];
         const rects = cues.map(([key]) => hud.querySelector(key)?.getBoundingClientRect());
         if (rects.some(box => !box?.width)) return;
@@ -3403,7 +3407,14 @@ export class GameUI {
         this.dockLocation = locationId;
         // The concourse only needs the opening line of each available conversation.
         // Keep the guided tutorial scenes ready for rapid dialogue choices.
-        if(this.voice?.available())this.voice.station(this.barPeople(locationId).filter(p=>!regularKey(p.id)).map(p=>{
+        if(this.voice?.available())this.voice.station(this.barPeople(locationId).map(p=>{
+            const regular=regularKey(p.id);
+            if(regular){
+                // Previewing the greeting must not settle a wager or a story.
+                const world={...save.world,regulars:structuredClone(save.world.regulars)};
+                const script=regularConversation({...save,world},regular,locationId);
+                return {person:p.id,text:dialogueText(script.nodes[script.start].text,getLanguage())};
+            }
             const chapter=storyConversation(save,p.id,locationId);
             if(chapter){
                 const first=chapter.nodes[chapter.start];
@@ -3554,7 +3565,7 @@ export class GameUI {
             this.concourseShip.mapOpen=this.dockMapOpen;
             this.concourseShip.flightPresentation=this.actions?.flightPresentation?.();this.concourseShip.onAnimationSound=this.actions?.cinematicSound;this.concourseShip.soundEnvironment=LOCATIONS[this.dockLocation].kind;this.concourseShip.waitingArrival=Boolean(arrival);this.concourseShip.attach(host,button);
             const player=this.save.player,id=this.getVesperShipId();
-            const options={paint:player.shipPaints?.[id]??'original',fit:player.outfitting?.loadouts?.[id],fleet:player.droneFleet,worldSeed:this.save.world.seed};
+            const options={damage:dockHullDamage(player),paint:player.shipPaints?.[id]??'original',fit:player.outfitting?.loadouts?.[id],fleet:player.droneFleet,worldSeed:this.save.world.seed};
             const ready=await settleWarmupPromise(this.concourseShip.configure(id,SHIPS[id].variant,options,this.dockLocation),false,15000);
             if(generation!==this.concourseGeneration||!host.isConnected){resolveModel?.(false);return;}
             if(livePort(this.dockLocation)&&ready)await this.mountHelixRoom(scene);
@@ -4761,7 +4772,7 @@ export class GameUI {
             const id=scene ? [actor,'adventuredialogues',scene,'nodes',state.nodeId,...(state.noPrologue&&source?.noPrologue?.text?['noprologue']:[]),'text'].join('.') : undefined;
             if (node.deed) node.deed.heard[node.channel] = this.save.world.time;
             if(state.lastRendered==='hold' && state.script?.chapterStep===1)this.actions?.recordingEnd?.();
-            state.voice=node.silent || state.script?.regular ? undefined : this.voice?.play(speaker,text,{id,radio:Boolean(state.space||node.radio),story:true});
+            state.voice=node.silent ? undefined : this.voice?.play(speaker,text,{id,radio:Boolean(state.space||node.radio),story:true});
             state.transcript.push({speaker:label,text});
             state.lastRendered = identity;
         }
@@ -6173,7 +6184,7 @@ export class GameUI {
         const mounts = [['Guns','Guns','equipment',hardpoints.guns.length],['Missiles','Missiles','missile',hardpoints.launchers.length],['Utility','Utility','gear',hardpoints.utility.length],['Drone bays','Drones','drones',hardpoints.droneBays?.length??0],['Turret','Turret','bounty',hardpoints.turrets?.length??0]];
         return `<article class="ship-showroom ${active ? 'is-current' : ''}">
           <section class="ship-showroom-stage sx-panel" aria-labelledby="ship-showroom-name">
-            <div class="ship-silhouette ship-silhouette-large" data-hangar data-variant="${ship.variant}" role="img" aria-label="${t('{name} ship preview',{name:ship.name})}"></div>
+            <div class="ship-silhouette ship-silhouette-large" data-hangar data-instance="${escapeHtml(saleId)}" data-variant="${ship.variant}" role="img" aria-label="${t('{name} ship preview',{name:ship.name})}"></div>
             <div class="ship-stage-title"><h3 id="ship-showroom-name">${escapeHtml(ship.name+shipNumber(saleId))}</h3>
               <span>${hullTierTag(ship)} · ${escapeHtml(t(ship.className))}</span></div>
           </section>
@@ -6232,9 +6243,10 @@ export class GameUI {
             const player=this.save?.player;const own=fleetHullId(variant)===shipModel(player?.shipId);
             const options=own?{paint:container.hasAttribute('data-repaint-preview')?this.paintDraft:container.dataset.paint??player.shipPaints?.[player.shipId]??'original',paintPreview:container.hasAttribute('data-paint')||container.hasAttribute('data-current-paint')||container.hasAttribute('data-repaint-preview'),fit:player.outfitting?.loadouts?.[player.shipId],fleet:player.droneFleet}:{};
             options.hangar=container.hasAttribute('data-hangar');
+            if(own && (!container.dataset.instance || container.dataset.instance===player.shipId))options.damage=dockHullDamage(player);
             const retained=this.shipPreviews.find(p=>p.variant===variant&&
                 ((p.paintPreview&&options.paintPreview)||(p.options.hangar&&options.hangar)));
-            if(retained){retained.attach(container);if(options.paintPreview)void retained.setPaint(options.paint);}
+            if(retained){retained.options.damage=options.damage;retained.attach(container);if(options.paintPreview)void retained.setPaint(options.paint);}
             else{
                 const preview=new ShipPreview(container,variant,options);
                 preview.outfittingKey=JSON.stringify([options.fit,options.fleet]);
@@ -6439,8 +6451,8 @@ export class GameUI {
             setHudAttribute(card, 'data-hyperdrive-ready', !model.raceControl && model.hyperdriveReady ? 'true' : 'false');
             const driveDisabled = Boolean(model.raceControl || (model.multiplayer && !model.wingCall));
             if (card.disabled !== driveDisabled) card.disabled = driveDisabled;
-            setText('#hyperdrive-card b', model.raceControl ? t(model.raceControl) : model.multiplayer ? model.wingCall??t('JUMP OFF') : 'HYPERDRIVE');
-            setHudAttribute(card, 'aria-label', model.raceControl ? t(model.raceControl) : model.multiplayer ? model.wingCall??t('Hyperdrive disabled') : t('Hyperdrive: engage jump to nav point'));
+            setText('#hyperdrive-card b', model.raceControl ? t(model.raceControl) : model.multiplayer ? model.wingCall??model.disabledCall??t('JUMP OFF') : 'HYPERDRIVE');
+            setHudAttribute(card, 'aria-label', model.raceControl ? t(model.raceControl) : model.multiplayer ? model.wingCall??model.disabledCall??t('Hyperdrive disabled') : t('Hyperdrive: engage jump to nav point'));
         }
         // The own monitor shows the latest recorder entry or an active warning.
         const renderTicker = (selector, entry) => {
@@ -6485,6 +6497,13 @@ export class GameUI {
             }
             : this.currentEntry(this.recentEvents);
         renderTicker('#screen-event-ticker', ownStatus);
+        const link=model.rescueLink?Math.min(16,Math.ceil(model.rescueLink*16)):0;
+        if(link!==(this.linkCells??0)){
+            const ticker=this.el('#screen-event-ticker');
+            ticker?.classList.toggle('is-linking',link>0);
+            ticker?.style.setProperty('--charge',link*6.25+'%');
+            this.linkCells=link;
+        }
         // The patrol reply chip: visible while a cordon pilot is still waiting
         // for the courtesy, with the window ticking down.
         const patrolReply = this.el('#patrol-reply-chip');
@@ -6724,6 +6743,7 @@ export class GameUI {
         // while four chevrons slide in from each side and seat on the box.
         if(bracket){
             bracket.classList.toggle('chart-fix',Boolean(target?.chartFix));
+            bracket.classList.toggle('squad-focus',Boolean(target?.squadFocus));
             bracket.classList.toggle('subsystem',Number.isInteger(target?.capitalMount));
             bracket.classList.toggle('guns-in-range',Boolean(target?.gunRange));
             bracket.classList.toggle('guns-full-range',target?.gunRange==='full');
@@ -6837,6 +6857,8 @@ export class GameUI {
             const node=layer.children[i],e=entries[i],visible=i<count&&e.opacity>0;
             if(node.hidden===visible)node.hidden=!visible;
             if(!visible)continue;
+            const marked=ship?.squadMark===i;
+            if(marked!==!!e.drawnMark){e.drawnMark=marked;node.classList.toggle('is-marked',marked);}
             const x=Math.round(e.screen.x),y=Math.round(e.screen.y),opacity=Math.round(e.opacity*1000);
             if(x!==e.drawnX||y!==e.drawnY||e.diamond!==e.drawnDiamond){
                 e.drawnX=x;e.drawnY=y;e.drawnDiamond=e.diamond;
@@ -7947,7 +7969,8 @@ export class GameUI {
         if(chatter&&(this.voice?.current?.story||this.adventure))return;
         const color = relationColor(relation);
         this.renderCommsMessage(bar,callsign,line,story,faction,portraitIndex,portraitIdentity);
-        this.speakTransmission(portraitIdentity,story||!chatter,this.voice?.shipSpeaker?.(speakerId) ?? voiceSpeaker ?? this.distressVoice(callsign));
+        const actor=regularKey(voiceSpeaker) ? voiceSpeaker : this.voice?.shipSpeaker?.(speakerId) ?? voiceSpeaker ?? this.distressVoice(callsign);
+        this.speakTransmission(portraitIdentity,story||!chatter,actor);
         this.commsMessage.portraitIdentity=portraitIdentity;this.commsMessage.speakerId=speakerId;
         this.commsMessage.duration=duration;
         // Direct mission transmissions keep the channel through the last page.

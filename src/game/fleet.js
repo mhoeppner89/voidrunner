@@ -5,8 +5,13 @@ export const FLEET_LINES = 6;
 export const fighting = h => h.hull > 0 && !h.derelict && !h.surrendered && !h.captured && !h.poweredDown;
 
 export function fleetRoom(session, count = 1) {
-    let used = session.arena?.observer || session.save.player.dockedAt || session.save.player.hull <= 0 ? 0 : 1;
+    const player=session.save.player;
+    // Keep a slot for a rescue. A fresh arrival cannot spend that slot and
+    // push the battle over the limit when a pilot comes back online.
+    let used = session.arena?.observer || player.dockedAt || player.hull <= 0 ||
+        player.poweredDown && !session.squad?.seats[0].recoverable ? 0 : 1;
     for (const ship of session.ships) {
+        if (ship.poweredDown && session.squad?.byId.get(ship.squadId)?.recoverable) used++;
         if (!fighting(ship) || ship.race || ship.drone || ship.escapePod) continue;
         if (ship.fleetId || ship.observerTeam || ship.hostile || ship.crewPilot || ship.arenaRunWingman
             || ship.arenaRunEnemy || ship.capitalClass || ship.launchOwner || ship.backup || ship.targetId

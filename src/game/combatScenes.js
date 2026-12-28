@@ -270,6 +270,11 @@ export function stageCombat(s,{d,seed,site}){
     }else if(kind==='port'){
         world.portRaids={due:0,last:{}};
         checkPortRaid(s);
+        // A slow frame may only test one of the eight entry bearings.
+        for(let i=1;i<8 && !s.waveOwner && s.waveRetry>world.time;i++){
+            world.time=s.waveRetry;
+            checkPortRaid(s);
+        }
         if(!s.waveOwner)throw Error('Missing port raid');
     }else if(kind==='tutorial'){
         s.ensureTutorialEnemy();

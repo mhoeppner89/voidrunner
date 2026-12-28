@@ -1,5 +1,4 @@
-// Render-only coverage. Opaque paint keeps writing depth while alpha hashing
-// opens the silhouette. Glazing and sprites keep their authored blend mode.
+// Render-only coverage. Glazing and sprites keep their authored blend mode.
 import {MathUtils} from 'three';
 
 const paintDefaults = new WeakMap();
@@ -14,6 +13,7 @@ export function restoreAuthoredCoverage(copy, source) {
         copy.opacity=defaults.opacity;
         copy.alphaHash=defaults.hash;
         copy.transparent=defaults.transparent;
+        copy.depthWrite=defaults.depthWrite;
     }
 }
 
@@ -37,8 +37,8 @@ export function cloudTransmission(renderer, ship, position) {
     return Math.max(seen, .35 * close);
 }
 
-// Soft coverage blends the whole hull over what lies behind it (gas). The
-// default hashes opaque paint, which keeps its depth for jump arrivals.
+// Moving ships blend their paint continuously. Scenery can still use hashed
+// coverage to keep intersecting surfaces in the opaque pass.
 export function setCoverage(root, value, soft = false) {
     const data = root.userData;
     soft = soft && value < 1;
@@ -75,7 +75,7 @@ export function setCoverage(root, value, soft = false) {
         for (const material of materials) {
             let entry = paintDefaults.get(material);
             if (!entry) {
-                entry = {material, opacity:material.opacity, hash:material.alphaHash, transparent:material.transparent,
+                entry = {material, opacity:material.opacity, hash:material.alphaHash, transparent:material.transparent, depthWrite:material.depthWrite,
                     output:material.uniforms?.uOutput?.value, intensity:material.uniforms?.uIntensity?.value};
                 paintDefaults.set(material,entry);
             }
@@ -85,6 +85,10 @@ export function setCoverage(root, value, soft = false) {
     for (const entry of root.fadeMaterials) {
         const m = entry.material;
         m.opacity = entry.opacity * value;
+        // A nearly gone hull must not leave a full-strength ink contour or
+        // punch a dark silhouette into its jump flash. Keep self-occlusion
+        // for the solid part of the transition.
+        m.depthWrite = entry.depthWrite && !(soft && value < .2);
         const transparent = entry.transparent || soft;
         const hash = entry.hash || (!entry.transparent && !soft && value < 1);
         if (transparent !== m.transparent) { m.transparent = transparent; m.needsUpdate = true; }

@@ -5,6 +5,7 @@ import {flightRenderSize,isAppleTouchDevice} from './render.js';
 import {createPixelSceneTarget,createPixelResolveMaterial,bindPixelResolve,pixelTargetSamples} from './pixelResolve.js';
 import {configureShaderDiagnostics,DockRendererSlot,prepareRenderScene} from './renderWork.js';
 import {SPACE_EXPOSURE} from './spaceLighting.js';
+import {carryScars} from './battleScars.js';
 import {HelixTraffic,displayHull} from './helixTraffic.js';
 import {loadPortBuilder} from './portRooms.js';
 import {limitModelPrefetch} from './modelDelivery.js';
@@ -81,6 +82,8 @@ export class HelixRoom {
         const ship=model?new T.Group():null,hull=model?displayHull(model):null;
         let length,origin;
         if(ship){
+            // The pad copy shares paint, but needs its own camera-to-hull transform.
+            carryScars(model,hull);
             ship.add(hull);
             const size=new T.Box3().setFromObject(hull).getSize(new T.Vector3());
             length=Math.max(size.x,size.y,size.z);

@@ -353,7 +353,7 @@ export class PaintedCockpit {
             preserveAspectRatio:'none','aria-hidden':'true','fill-rule':'evenodd'});
         for(const {text,transform,advance,letters} of legends){
             const plate=svg('g',{transform,'data-legend':text});
-            letters.forEach((d,i)=>plate.append(svg('path',{d,transform:'translate('+i*advance+' 0)'})));
+            letters.forEach((d,i)=>plate.append(svg('path',{d,transform:`translate(${i*advance} 0)`})));
             sheet.append(plate);
         }
         this.frame.after(sheet);

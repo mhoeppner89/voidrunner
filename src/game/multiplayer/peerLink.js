@@ -3,6 +3,15 @@ import {roomEndpoint, onlineRooms, newToken, packSignal, unpackSignal, roomReque
 import {sendPacket, receivePacket, encodeMotion, expandMotion} from './peerPacket.js';
 export {roomCodeFrom, roomTokenFromUrl} from './peerSignal.js';
 
+// Only Squadron Run sends binary messages. Keep the protocol and round
+// outside the codec so the same session checks apply to both channels.
+function squadFrame(data) {
+    if (data.byteLength < 5 || data.byteLength > 65536) return;
+    const view=new DataView(data);
+    if (view.getUint8(0)!==0x53) return;
+    return {type:'squad-frame',v:view.getUint8(1),round:view.getUint16(2),data:data.slice(4)};
+}
+
 const SIGNAL_TTL = 300_000;
 const POLL_MS = 700;
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -71,12 +80,19 @@ export class PeerLink {
         let channel;
         try { channel = pc.createDataChannel('voidrunner-1', {negotiated:true, id:0, ordered:true}); }
         catch (error) { pc.close(); throw error; }
+        channel.binaryType='arraybuffer';
         const peer = {pc, channel, internet, id, signalId, open:false, grace:0, partial:''};
         // Never fragment across unreliable packets. Opening states, fittings,
         // purchases, bolt births and hits always use the ordered channel.
         try {
             peer.motion=pc.createDataChannel('flight-4',{negotiated:true,id:2,ordered:false,maxRetransmits:0});
+            peer.motion.binaryType='arraybuffer';
             peer.motion.onmessage=event=>{
+                if(peer.open && this.role==='guest' && event.data instanceof ArrayBuffer && event.data.byteLength<=8192){
+                    const frame=squadFrame(event.data);
+                    if(frame)this.onMessage(id,frame);
+                    return;
+                }
                 if(!peer.open || typeof event.data!=='string' || event.data.length>8192)return;
                 try {
                     const msg=JSON.parse(event.data);
@@ -95,6 +111,12 @@ export class PeerLink {
             this.onOpen(id);
         };
         channel.onmessage = event => {
+            if(event.data instanceof ArrayBuffer){
+                const frame=this.role==='guest' && !peer.partial && squadFrame(event.data);
+                if(!frame)return lost('Invalid game message.');
+                this.onMessage(id,frame);
+                return;
+            }
             let message;
             try { message = receivePacket(peer, event.data); } catch { return lost('Invalid game message.'); }
             if (message?.type==='hello')peer.compact=message.motionFormat===1;
@@ -299,6 +321,17 @@ export class PeerLink {
     send(id, message, {latest = false} = {}, encode = JSON.stringify) {
         const peer = this.peers.get(id);
         if (!peer?.open || peer.channel.readyState !== 'open') return false;
+        if(message.type==='squad-frame'){
+            const {data,v,round}=message;
+            if(!(data instanceof ArrayBuffer) || !data.byteLength || data.byteLength>65532 ||
+                !Number.isInteger(round) || round<0 || round>65535 || !Number.isInteger(v) || v<0 || v>255)return false;
+            const channel=latest && data.byteLength<=8188 && peer.motion?.readyState==='open' ? peer.motion : peer.channel;
+            if(latest && channel.bufferedAmount>16384)return false;
+            const packet=new Uint8Array(4+data.byteLength);
+            packet[0]=0x53;packet[1]=v;packet[2]=round>>>8;packet[3]=round;
+            packet.set(new Uint8Array(data),4);
+            try{channel.send(packet.buffer);return true;}catch{return false;}
+        }
         if(latest && (message.type==='world'||message.type==='input') && peer.motion?.readyState==='open'){
             // Skip superseded controls instead of queuing stale steering
             // behind a slow transfer. A new held sample follows in 33 ms.

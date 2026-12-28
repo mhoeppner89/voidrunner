@@ -8,8 +8,9 @@ for (const [sign, side] of sides) {
     for (const [index, z] of stations.entries()) {
         const key = side + '_' + (index + 1);
         SKIDBLADNIR_LAUNCH_SOCKETS['launch_' + key] = {
-            start_game_position: [sign * 16.5, 0, z],
-            game_position: [sign * 19.5, 0, z], direction_game: [sign, 0, 0],
+            // Centre Loki between the bay sill and lintel on both passes.
+            start_game_position: [sign * 16.5, .85, z],
+            game_position: [sign * 19.5, .85, z], direction_game: [sign, 0, 0],
         };
         // The aperture remains hollow. A shot through its centre reaches the rear bulkhead.
         SKIDBLADNIR_MOUNTS.push({

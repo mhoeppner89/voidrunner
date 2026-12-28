@@ -1,0 +1,33 @@
+{
+  "speaker": "regular-cass",
+  "register": "urgent",
+  "language": "de",
+  "inputHash": "00cf2c4f6839bdfcf73b5394424c2417386bcd0f08daaa200006ac6323bc20b0",
+  "take": "take-1.mp3",
+  "pickSha256": "e5b3c980b69553a07d366983d4b6e6ecbd2037f8383353f91f52e4f3d441b7a2",
+  "similarity": 0.9484,
+  "similarityToPick": 0.9541,
+  "parts": [
+    {
+      "cue": "regular-cass.barflight.lines.hit",
+      "take": 2,
+      "similarity": 0.9232,
+      "transcript": "Ich bin raus. Mir geht's gut. In der Werft bringen sie mich um."
+    },
+    {
+      "cue": "regular-cass.barflight.lines.wing",
+      "take": 2,
+      "similarity": 0.9189,
+      "transcript": "Ich hab's geschafft! Ich bin links von dir! Nein, das andere links! Entschuldigung!"
+    },
+    {
+      "cue": "regular-cass.barflight.lines.bypass",
+      "take": 1,
+      "similarity": 0.9258,
+      "transcript": "Das ist die Förderpumpe, ich lege eine Leitung drum herum. Gib mir 30 Sekunden und lasst keinen auf diese Seite schießen."
+    }
+  ],
+  "text": "Ich bin raus. Mir geht's gut. In der Werft bringen sie mich um. Ich hab's geschafft! Ich bin links von dir! Nein, das andere links! Entschuldigung! Das ist die Förderpumpe, ich lege eine Leitung drum herum. Gib mir 30 Sekunden und lasst keinen auf diese Seite schießen.",
+  "sha256": "3e67912a2355e4aed7dd5db7b7770982722ea24fbe98f227c72130fe23ea380c",
+  "duration": 16.43102
+}

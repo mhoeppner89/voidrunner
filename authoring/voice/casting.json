@@ -623,5 +623,59 @@
     "auditionRegister": "calm",
     "audition": "Heute Abend habe ich eine Hochzeit auf der oberen Terrasse. Die Küche braucht noch frische Vorräte.",
     "pick": "take-1.mp3"
+  },
+  "regular-gage": {
+    "name": "Gage Okoro",
+    "description": "[man in his late fifties, card dealer, rich bass with a soft rasp, easy and intimate, rueful humour, takes his time]",
+    "language": "de",
+    "auditionCue": "regular-gage.bartales.nodes.bet-ship",
+    "auditionRegister": "calm",
+    "audition": "Ich war mit zwei Raten im Rückstand und hatte eine gute Woche am Tisch. Ich würde dir gern erzählen, dass ich mir mehr dabei gedacht habe.",
+    "pick": "take-2.mp3"
+  },
+  "regular-suki": {
+    "name": "Suki Ahn",
+    "description": "[woman in her late thirties, freighter captain, low firm alto, tired and direct, quick dry wit, softens with friends]",
+    "language": "de",
+    "auditionCue": "regular-suki.bartales.nodes.accepted",
+    "auditionRegister": "calm",
+    "audition": "Gut. Wir warten am Crosswind-Sprungpunkt. Ich fahre den Antrieb erst hoch, wenn ich dich sehe. Und falls du noch jemanden kennst, der schießen kann: Ich beschwere mich nicht.",
+    "pick": "take-1.mp3"
+  },
+  "regular-pearl": {
+    "name": "Pearl Rowan",
+    "description": "[woman about sixty-five, news broker, clear silvery mature voice with a slight quaver, amused and confidential, carefully paced]",
+    "language": "de",
+    "auditionCue": "regular-pearl.bartales.nodes.honest",
+    "auditionRegister": "calm",
+    "audition": "Immer. Einmal habe ich jemandem eine Vermutung verkauft, und er hat sein Boot darauf gewettet. Wenn ich etwas nicht weiß, sage ich das, und du behältst dein Geld.",
+    "pick": "take-2.mp3"
+  },
+  "regular-amos": {
+    "name": "Amos Pike",
+    "description": "[man in his late sixties, retired customs officer, weathered dry baritone, formal diction, measured pauses, restrained and wry]",
+    "language": "de",
+    "auditionCue": "regular-amos.bartales.nodes.nervous",
+    "auditionRegister": "calm",
+    "audition": "Die Leute leeren ihre Taschen, während ich mir etwas zu trinken bestelle. Dieses Jahr hat man mir Dinge gezeigt, die ich im Dienst nie gefunden habe.",
+    "pick": "take-2.mp3"
+  },
+  "regular-kit": {
+    "name": "Kit Sayer",
+    "description": "[man in his thirties, fast talking dealer, light slightly nasal tenor, mischievous, a friendly conspiratorial tone, crisp consonants]",
+    "language": "de",
+    "auditionCue": "regular-kit.bartales.nodes.full",
+    "auditionRegister": "calm",
+    "audition": "Laden? Wohin denn? Ich habe deinen Laderaum gesehen. Schaff Platz für sechs Kisten und einen weiteren Auftrag, dann komm wieder.",
+    "pick": "take-1.mp3"
+  },
+  "regular-cass": {
+    "name": "Cass Ward",
+    "description": "[young woman in her early twenties, excited yard mechanic, bright and lively, rushes ahead then catches herself, unguarded and sincere]",
+    "language": "de",
+    "auditionCue": "regular-cass.bartales.nodes.lent",
+    "auditionRegister": "calm",
+    "audition": "Du kennst mich doch gar nicht. … Nein, ich widerspreche nicht. Ich gehe, bevor du es dir überlegst. Du kriegst jeden Credit zurück!",
+    "pick": "take-1.mp3"
   }
 }

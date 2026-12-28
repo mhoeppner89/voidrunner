@@ -5,6 +5,23 @@ import {LOCATIONS, DOCK_LOCATION_IDS} from '../../src/game/data.js';
 import {createNewSave, hydrateSave} from '../../src/game/save.js';
 import {GameUI} from '../../src/game/ui.js';
 
+function chartFixture(s,ctx) {
+    const noop = () => {}, chart = {};
+    const panel = {classList:{remove:noop},querySelector:selector => selector === '.sector-system-map' ? chart : null};
+    const original = globalThis.ResizeObserver;
+    globalThis.ResizeObserver = class {
+        observe(target) { assert.equal(target,chart); }
+        disconnect() {}
+    };
+    ctx.after(() => {
+        if (original) globalThis.ResizeObserver = original;
+        else delete globalThis.ResizeObserver;
+    });
+    const ui = Object.assign(Object.create(GameUI.prototype),{root:{querySelector:()=>panel},save:s.save,
+        hidePause:noop,hideShipMenu:noop,setMapView:noop,showGalaxySector:noop,updateOrientationNotice:noop});
+    return {ui,panel};
+}
+
 test('every gate exit has a clear default leg to a port or a different public gate', () => {
     const s = career(), p = s.save.player;
     p.dockedAt = undefined;
@@ -20,7 +37,7 @@ test('every gate exit has a clear default leg to a port or a different public ga
     }
 });
 
-test('a restored pilot can open the map and HUD, skip scenery and track a distant objective', () => {
+test('a restored pilot can open the map and HUD, skip scenery and track a distant objective', ctx => {
     const save = createNewSave(718,{tutorial:false}), body = 'slatefall:gable';
     Object.assign(save.player,{systemId:'slatefall',dockedAt:undefined,lastDockedAt:'claim-step',navTargetId:body,currentTargetId:body});
     const s = career(hydrateSave(save)), p = s.save.player;
@@ -28,9 +45,7 @@ test('a restored pilot can open the map and HUD, skip scenery and track a distan
     s.renderer.viewportWidth = 900;
     s.renderer.viewportHeight = 600;
     assert.doesNotThrow(() => s.buildHudModel());
-    const noop = () => {}, panel = {classList:{remove:noop}};
-    const ui = Object.assign(Object.create(GameUI.prototype),{root:{querySelector:()=>panel},save:s.save,
-        hidePause:noop,hideShipMenu:noop,setMapView:noop,showGalaxySector:noop,updateOrientationNotice:noop});
+    const {ui,panel} = chartFixture(s,ctx);
     const map = () => {ui.showMap(s.buildNavigationMapModel());return panel.innerHTML;};
     assert.match(map(), /data-scenery-id="slatefall:gable"/);
     assert.doesNotMatch(panel.innerHTML, /data-map-target-id="slatefall:gable"/);
@@ -55,12 +70,10 @@ test('a restored pilot can open the map and HUD, skip scenery and track a distan
     assert.equal(p.currentTargetId, undefined);
 });
 
-test('remote maps in both languages distinguish all nine shared port and body names', async () => {
+test('remote maps in both languages distinguish all nine shared port and body names', async ctx => {
     const {setLanguage, getLanguage} = await import('../../src/game/i18n.js');
     const original = getLanguage();
-    const s = career(), panel = {classList:{remove(){}}}, noop = () => {};
-    const ui = Object.assign(Object.create(GameUI.prototype),{root:{querySelector:()=>panel},save:s.save,
-        hidePause:noop,hideShipMenu:noop,setMapView:noop,showGalaxySector:noop,updateOrientationNotice:noop});
+    const s = career(), {ui,panel} = chartFixture(s,ctx);
     const model = s.buildNavigationMapModel();
     const bodies = Object.values(LOCATIONS).filter(l => l.kind === 'planet' && !l.dockRadius);
     const pairs = bodies.map(body => [body, DOCK_LOCATION_IDS.find(id =>

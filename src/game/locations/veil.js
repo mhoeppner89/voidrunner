@@ -142,6 +142,7 @@ function discharge(session,index,state,now) {
     session.veilArcHits=(session.veilArcHits??0)+1;
     session.onVeilHit?.(victim,index);
 }
+export const veilChargeRate=occupants=>.021+.14*Math.min(3,occupants);
 export function advanceVeil(session,dt) {
     const now=session.save.world.time, states=stateFor(session);
     if(now>=(session.veilSampleAt??0)){
@@ -161,7 +162,7 @@ export function advanceVeil(session,dt) {
         if(state.warningUntil){
             if(now+1e-8>=state.warningUntil)discharge(session,i,state,now);
         }else if(now>=state.coolUntil){
-            state.charge=Math.min(1,state.charge+dt*(.021+.14*Math.min(3,state.occupants)));
+            state.charge=Math.min(1,state.charge+dt*veilChargeRate(state.occupants));
             if(state.charge<1)continue;
             state.warningUntil=now+2;
             const node=sheets[i].points[1];

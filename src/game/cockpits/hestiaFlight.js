@@ -2,6 +2,7 @@ import {cockpitDepthMaterial} from '../flightDepth.js';
 import * as T from 'three';
 import { controls } from './hestiaControls.js';
 import { deckFinish } from './deckPaint.js';
+import { CanopyGlass } from './canopyGlass.js';
 import { applyFleetPaint } from '../fleetPaint.js';
 import { restorePaintSources } from '../customShipPaint.js';
 
@@ -167,12 +168,13 @@ export class HestiaFlight {
     pulseDirection=new T.Vector3(0,0,-1);
     pulseLevel=0;
     shells=new Map();
+    glass=new CanopyGlass();
 
     constructor(view,rigs=controls(view.touchDevice||view.isIOS)){
         this.view=view;
         this.rigs=rigs;
         this.fill.position.set(-.6,.6,.4);
-        this.scene.add(this.rigs.root,this.key,this.cabin,this.fill,this.wash,this.pulse);
+        this.scene.add(this.rigs.root,this.key,this.cabin,this.fill,this.wash,this.pulse,this.glass.mesh);
 
     }
     async select(id,hull='wayfarer'){
@@ -196,6 +198,7 @@ export class HestiaFlight {
             this.hide();
             if(this.current)this.scene.remove(this.current);
             this.current=undefined;
+            this.glass.fit();
             this.id=id;
             return;
         }
@@ -209,6 +212,7 @@ export class HestiaFlight {
         this.current=this.shells.get(id);
         this.rigs.mountStick(this.current.userData.stickPivot);
         this.scene.add(this.current);
+        this.glass.fit(this.current.userData.canopy);
         this.id=id;
         this.mask=undefined;
         this.maskPending=false;
@@ -274,6 +278,7 @@ export class HestiaFlight {
         this.key.position.copy(field?.sun??v.sunDirection).transformDirection(v.camera.matrixWorldInverse);
         this.key.intensity+=(2.3*day-this.key.intensity)*blend;
         const {wash,pulse}=this;
+        this.glass.update(v,this.eye,day,t);
         if(v.reducedHyperdriveMotion||!field){
             this.pulseLevel=wash.intensity=pulse.intensity=0;
             this.nextSample=undefined;
@@ -436,6 +441,7 @@ export class HestiaFlight {
         this.hide();
         for(const shell of this.shells.values())release(shell);
         this.shells.clear();
+        this.glass.dispose();
         release(this.rigs.root);
         if(this.bow)release(this.bow);
         this.scene.clear();

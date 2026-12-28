@@ -4,6 +4,16 @@ import { MAX_GUESTS } from './matchCapacity.js';
 const MAX_MESSAGE = 256 * 1024;
 const MAX_ROOMS = 64;
 
+// The installed bridge passes JSON strings. Only encode the binary body,
+// keeping the same latest-sample queue and ordered event delivery as PvP.
+function payloadFor(message) {
+    if(message.type!=='squad-frame')return JSON.stringify(message);
+    const bytes=new Uint8Array(message.data);
+    let binary='';
+    for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));
+    return JSON.stringify({...message,data:btoa(binary)});
+}
+
 export function nativeBridgeAvailable(target = globalThis.window) {
     return typeof target?.VoidrunnerNative?.postMessage === 'function';
 }
@@ -83,7 +93,7 @@ export class NativeLink {
 
     send(peerId, message, options) {
         if (!this.peers.has(peerId)) return this.web?.send(peerId, message, options) ?? false;
-        return this.sendPayload(peerId, JSON.stringify(message), options);
+        return this.sendPayload(peerId, payloadFor(message), options);
     }
 
     sendPayload(peerId, payload, { latest = false } = {}) {
@@ -96,7 +106,7 @@ export class NativeLink {
 
     broadcast(message, options) {
         // Reuse the same encoded snapshot across Wi-Fi sockets and data channels.
-        const payload = this.peers.size ? JSON.stringify(message) : undefined;
+        const payload = this.peers.size ? payloadFor(message) : undefined;
         for (const id of this.peers) this.sendPayload(id, payload, options);
         this.web?.broadcast(message, options, payload);
     }
@@ -149,6 +159,13 @@ export class NativeLink {
                 try {
                     if (typeof event.payload !== 'string' || event.payload.length > MAX_MESSAGE) throw Error();
                     message = JSON.parse(event.payload);
+                    if (message?.type==='squad-frame') {
+                        if (this.role!=='guest' || typeof message.data!=='string' || !message.data.length ||
+                            message.data.length>87376 || !Number.isInteger(message.round) || message.round<0 || message.round>65535) throw Error();
+                        const raw=atob(message.data), bytes=new Uint8Array(raw.length);
+                        for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+                        message.data=bytes.buffer;
+                    }
                     if (!message || typeof message !== 'object' || Array.isArray(message)) throw Error();
                 } catch {
                     this.disconnect(peerId);

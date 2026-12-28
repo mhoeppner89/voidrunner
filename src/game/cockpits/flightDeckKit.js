@@ -458,7 +458,7 @@ class Deck {
             const [cx,cy]=project(0,0),[right,ry]=project(2*scale,0),[bx,bottom]=project(0,-1.92*scale);
             const matrix=[right-cx,ry-cy,bx-cx,bottom-cy,cx,cy].map(n=>n.toFixed(4));
             const advance=6.7, left=-((text.length-1)*advance+5)/2;
-            const transform='matrix('+matrix.join(' ')+') translate('+left+' -3.5)';
+            const transform=`matrix(${matrix.join(' ')}) translate(${left} -3.5)`;
             this.legends.push({text,transform,advance,letters:[...text].map(letter=>LEGEND[letter])});
         });
     }

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import {createFlightEffectMaterial} from './flightDepth.js';
-import {FINITE_COLOUR_GLSL} from './pixelResolve.js';
+import {FINITE_COLOUR_GLSL,VIEW_DISTANCE_GLSL} from './pixelResolve.js';
 
 // Bend the coordinates of the existing HDR resolve, including depth, edge ink
 // and bloom. The mesh interpolates the ray map. No extra scene or colour copy.
@@ -159,17 +159,19 @@ export function updateWarpStreaks(field,camera,state,p,age,dt,reduced) {
 
 // A small world-space refraction and flash. The hull's shared launch/fade
 // owns motion. No camera or screen-space trail follows an off-screen ship.
-export function jumpRipple(color) {
-    const material=createFlightEffectMaterial({
-        uniforms:{tint:{value:new THREE.Color(color)},phase:{value:0},gain:{value:0},sky:{value:null},hasSky:{value:false}},
-        transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false,
+export function jumpRipple(color, depth) {
+    const material=new THREE.ShaderMaterial({
+        uniforms:{tint:{value:new THREE.Color(color)},phase:{value:0},gain:{value:0},sky:{value:null},hasSky:{value:false},
+            sceneDepth:depth ?? {value:null},uNearFar:{value:new THREE.Vector2()}},
+        transparent:true,depthTest:false,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false,
         vertexShader:`
-            varying vec2 p;
+            varying vec2 p, depthFade;
             varying vec3 ray;
             void main(){
                 p=position.xy*2.;
                 vec4 center=modelViewMatrix[3];
                 float size=length(modelMatrix[0].xyz);
+                depthFade=vec2(-center.z,size*.25);
                 center.xy+=position.xy*size;
                 ray=center.xyz*mat3(viewMatrix);
                 gl_Position=projectionMatrix*center;
@@ -179,11 +181,20 @@ export function jumpRipple(color) {
             uniform samplerCube sky;
             uniform bool hasSky;
             uniform float phase, gain;
-            varying vec2 p;
+            uniform sampler2D sceneDepth;
+            uniform vec2 uNearFar;
+            varying vec2 p, depthFade;
             varying vec3 ray;
             ${FINITE_COLOUR_GLSL}
+            ${VIEW_DISTANCE_GLSL}
             void main(){
                 float r=length(p), d=r-(.12+.78*phase);
+                if(gain<=0. || r>=1.)discard;
+                // Soften the last half-radius in front of rock or plating.
+                // A surface between the pilot and the flash still blocks it.
+                float gap=viewDistance(texelFetch(sceneDepth,ivec2(gl_FragCoord.xy),0).r)-depthFade.x;
+                if(gap<=0.)discard;
+                float visibility=smoothstep(0.,depthFade.y,gap);
                 float lens=1./(1.+700.*d*d);
                 float flash=1./(1.+100.*r*r);
                 // Short rays inside the same billboard and draw as the ripple.
@@ -193,10 +204,11 @@ export function jumpRipple(color) {
                     vec3 bent=ray/max(length(ray),.001)+vec3(p*.85,0.)*mat3(viewMatrix)*lens;
                     glow+=textureCube(sky,bent).rgb*lens*2.;
                 }
-                gl_FragColor=vec4(finiteColour(glow),gain*(1.-smoothstep(.8,1.,r)));
+                gl_FragColor=vec4(finiteColour(glow),gain*visibility*(1.-smoothstep(.8,1.,r)));
             }`,
     });
     const mesh=new THREE.Mesh(new THREE.PlaneGeometry(),material);
+    mesh.onBeforeRender=(_,scene,camera)=>material.uniforms.uNearFar.value.set(camera.near,camera.far);
     mesh.raycast=()=>{};
     return mesh;
 }

@@ -11,7 +11,7 @@ export function capitalWarning(target) {
         const seconds = (Math.ceil(target.capitalAttackRemaining * 10) / 10).toFixed(1);
         return name + ' ' + (getLanguage() === 'de' ? seconds.replace('.', ',') : seconds) + ' s';
     }
-    return target.capitalAttack === 'SALVO' ? t('SALVO') : target.trafficCapital ? target.readout : '';
+    return target.capitalAttack === 'SALVO' ? t('SALVO') : target.squadOrder ?? (target.trafficCapital ? target.readout : '');
 }
 
 // Eight one-second buckets per local life. Even a continuous beam needs no

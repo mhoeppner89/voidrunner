@@ -29,9 +29,17 @@ export const isAppleTouchDevice = (platform = typeof navigator !== 'undefined' ?
         || (platform.platform === 'MacIntel' && Number(platform.maxTouchPoints) > 1);
 };
 
-// WebKit can evict the flight canvas after a long run of port visits,
-// even when each retired canvas calls loseContext. Keep one empty renderer
-// per configuration on iOS. The caller still releases every scene resource.
+// WebKit counts reachable canvases even after loseContext(). Desktop Safari
+// and mobile WebKit on Mac can both report zero touch points. Keep this
+// separate from device classification, which also controls image quality.
+export function reuseWebGLContext(platform = globalThis.navigator) {
+    const ua = platform?.userAgent ?? '';
+    return isAppleTouchDevice(platform) ||
+        (/AppleWebKit\//.test(ua) && !/Chrom(?:e|ium)\/|Android/.test(ua));
+}
+
+// Keep one empty dock renderer per configuration on WebKit. The caller
+// still releases every scene resource.
 export class DockRendererSlot {
     acquire(create) {
         const renderer = this.idle;
@@ -41,7 +49,8 @@ export class DockRendererSlot {
         return create();
     }
     release(renderer) {
-        if (isAppleTouchDevice() && !this.idle && !renderer.getContext().isContextLost()) {
+        const gl = renderer.getContext();
+        if (reuseWebGLContext() && !this.idle && !gl.isContextLost()) {
             renderer.setRenderTarget(null);
             renderer.renderLists.dispose();
             renderer.setSize(1, 1, false);
@@ -50,7 +59,7 @@ export class DockRendererSlot {
             return;
         }
         renderer.dispose();
-        renderer.forceContextLoss?.();
+        if (!gl.isContextLost()) renderer.forceContextLoss?.();
     }
 }
 

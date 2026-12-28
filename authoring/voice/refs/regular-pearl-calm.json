@@ -1,0 +1,13 @@
+{
+  "speaker": "regular-pearl",
+  "register": "calm",
+  "language": "de",
+  "take": "take-2.mp3",
+  "pickSha256": "1550bafcdc3b3fe6b7e7e8515387db989be826694c60f8566673269cd3ec0909",
+  "inputHash": "52795957b54e4036d50fe4ce50fd2f72a4fe3dd55985ea404510c365aee5a6ba",
+  "similarityToPick": 1,
+  "chosenCandidate": "take-2.mp3",
+  "text": "Immer. Einmal habe ich jemandem eine Vermutung verkauft und er hat sein Boot darauf gewettet. Wenn ich etwas nicht weiß, sage ich das und du behältst dein Geld.",
+  "sha256": "1550bafcdc3b3fe6b7e7e8515387db989be826694c60f8566673269cd3ec0909",
+  "duration": 10.94525
+}

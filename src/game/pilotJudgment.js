@@ -28,11 +28,14 @@ function finish(s,time,profile){
 }
 
 function nearCover(ship,nav){
-    const margin=Math.hypot(...ship.velocity)*2+100,p=ship.position;
-    if(!p)return false;
-    for(const o of nav.obstacles??[]){
-        const radius=o.box?Math.hypot(o.box.hx,o.box.hy,o.box.hz):o.radius??o.collisionRadius??0;
-        if(Math.hypot(p[0]-o.x,p[1]-o.y,p[2]-o.z)<radius+margin)return true;
+    const p=ship.position,v=ship.velocity,obstacles=nav.obstacles;
+    if(!p||!obstacles?.length)return false;
+    const margin=Math.hypot(v[0],v[1],v[2])*2+100;
+    for(let i=0;i<obstacles.length;i++){
+        const o=obstacles[i],b=o.box;
+        const radius=b?Math.sqrt(b.hx*b.hx+b.hy*b.hy+b.hz*b.hz):o.radius??o.collisionRadius??0;
+        const dx=p[0]-o.x,dy=p[1]-o.y,dz=p[2]-o.z,reach=radius+margin;
+        if(dx*dx+dy*dy+dz*dz<reach*reach)return true;
     }
     return false;
 }
@@ -43,21 +46,23 @@ function nearCover(ship,nav){
 export function pilotJudgment(ship,time,desired,distance,closing){
     const profile=PROFILES[ship.pilot?.tier],plan=ship.combatPlan,nav=ship.fieldNav;
     let s=ship.pilotJudgment;
+    // Once a check is scheduled, an inactive pilot cannot make an error
+    // before then. Keep full, per-step clearance checks during a manoeuvre.
+    if(s&&!s.active&&(time<s.nextCheck||time<s.readyAt))return;
     const eligible=profile&&plan?.visible&&!ship.recoveryTargetHidden&&!ship.patrolMemoryActive&&ship.targetId
         &&!ship.tutorialEnemy&&!ship.tutorialCompanion&&!ship.tutorialPatrol&&!ship.storyPersonId
         &&!ship.capitalClass&&!ship.race&&!ship.fleeing&&!ship.covering&&!ship.holdFire&&!ship.pursuitHoldFire
         &&ship.role!=='trader'&&ship.role!=='miner'&&!ship.surrendered&&!ship.captured&&!ship.poweredDown
         &&!plan.recovery?.active&&!plan.crossfire?.active&&!ship.terrainManeuver?.active
-        &&nav?.safeForManeuver&&!nav.active&&!nav.recovering&&!nearCover(ship,nav)
+        &&nav?.safeForManeuver&&!nav.active&&!nav.recovering
         &&time>=(plan.passUntil??0)&&distance>Math.max(110,(plan.clearance??40)*2)
-        &&time-(ship.combatBumpAt??-Infinity)>3;
+        &&time-(ship.combatBumpAt??-Infinity)>3&&!nearCover(ship,nav);
     if(!eligible){if(s?.active)finish(s,time,profile);return;}
-    s??=ship.pilotJudgment=state(time);
+    if(!s){ship.pilotJudgment=state(time);return;}
     if(s.active&&(time>=s.until||s.targetId!==ship.targetId||time-s.lastUpdate>.15)){
         finish(s,time,profile);return;
     }
     if(!s.active){
-        if(time<s.nextCheck||time<s.readyAt)return;
         s.nextCheck=time+.5;s.decisions++;
         const freshFire=time<(ship.combatThreatUntil??0)
             &&(time<(ship.evasiveUntil??0)||time-(ship.combatPressureAt??-Infinity)<2.2);

@@ -4,6 +4,16 @@ import './illustratedLighting.js';
 // HDR texel can otherwise poison a whole rectangular glow footprint.
 export const FINITE_COLOUR_GLSL=`vec3 finiteColour(vec3 c){return vec3(
  c.r>=0.?min(c.r,65504.):0.,c.g>=0.?min(c.g,65504.):0.,c.b>=0.?min(c.b,65504.):0.);}`;
+export const VIEW_DISTANCE_GLSL=`
+  float viewDistance(float d){
+   #ifdef USE_REVERSEDEPTHBUF
+   return uNearFar.x/(d+(1.-d)*uNearFar.x/uNearFar.y);
+   #elif defined(USE_LOGDEPTHBUF)
+   return exp2(d*log2(1.+uNearFar.y))-1.;
+   #else
+   return uNearFar.x/((1.-d)+d*uNearFar.x/uNearFar.y);
+   #endif
+  }`;
 export const NEUTRAL_TONE_GLSL=`
   vec3 neutralToneMapping(vec3 color){
    float startCompression=.76,desaturation=.15;
@@ -46,15 +56,7 @@ export function createPixelResolveMaterial({preserveAlpha=false,shadowBloom=fals
   }
   #endif
   ${FINITE_COLOUR_GLSL}
-  float viewDistance(float d){
-   #ifdef USE_REVERSEDEPTHBUF
-   return uNearFar.x/(d+(1.-d)*uNearFar.x/uNearFar.y);
-   #elif defined(USE_LOGDEPTHBUF)
-   return exp2(d*log2(1.+uNearFar.y))-1.;
-   #else
-   return uNearFar.x/((1.-d)+d*uNearFar.x/uNearFar.y);
-   #endif
-  }
+  ${VIEW_DISTANCE_GLSL}
   bool isSky(float d){
    #ifdef USE_REVERSEDEPTHBUF
    return d<=0.;

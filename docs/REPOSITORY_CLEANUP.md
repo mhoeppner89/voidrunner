@@ -38,13 +38,13 @@ The cleaner intentionally leaves Git history, unmerged branches, `authoring/`, `
 
 The 0.8.2ph suite passed all 1,388 checks.
 
-On the combined review build `98d5201b`, the pinned pre-fleet raid test in `tests/integration/fleet.test.mjs` can stop with `Missing port raid` before it exercises save restoration. At Cinderfall the formation search can exhaust its 1 ms allowance on the first candidate and schedule a retry for 100.5 s. The fixture checks for a raid immediately at 100 s. This also reproduced with the original transit code.
+The pinned pre-fleet raid at Cinderfall and the Thunderhead arrival near Bellows both use a formation search limited to 1 ms per call. The original fixtures could fail when only one bearing fit that budget. Both now follow the scheduled retry clock for up to eight bearings and retain the raid restoration and planetary clearance checks.
 
-The Thunderhead arrival in `tests/integration/career-arrivals.test.mjs` can also get no formation on its first call. The single test failed at `assert.ok(entry)` with both the original `b5cefe87` runtime and the revised gate. All 12 arrival cases passed together, as did the full suite on a second run. The fixture checks the first search result without a retry.
+Browser, fixed in 0.8.2ph: `controller.mjs` asserted the long-gone 0.8.2of title version (now any 0.8.x build), and `menu-clarity.mjs` failed on the desktop concourse's sideways overflow (the composite canvas is now clipped by its host).
 
-Browser, fixed in 0.8.2ph: `controller.mjs` asserted the long-gone 0.8.2of title version (now any 0.8.x build), and `menu-clarity.mjs` failed on the desktop concourse's sideways overflow (the composite canvas is now clipped by its host). Browser: `tests/browser/space-pickups.mjs` is stale (found in 0.8.2pg). Its exploration-review scene `convoy` was renamed `distress-convoy` and the convoy choice it presses is no longer shown on that scene; the test needs the current distress flow. It also requires `node tools/playtest/exploration-review.mjs` to have generated `output/exploration-review/`.
+`tests/browser/space-pickups.mjs` generates the exploration review on startup. It opens the already briefed `distress-convoy` scene, checks for all four actors and records peak effects during combat before checking cleanup.
 
-Browser: `tests/browser/story-menus.mjs` expects Mara's post-reactor line to mention an "Abbauauftrag"; since the first-combat dialogue revision (`abc1744`) the line reads "… ich habe einen Auftrag für uns." The test needs the current wording (found in 0.8.2pk; layout unaffected).
+`tests/browser/story-menus.mjs` checks Mara's invitation to the bar after reactor fitting. Rin introduces the mining contract there. The fitting screen opens inventory through the locker. Paul explains the transponder during the rescue, then gives the hangar instructions during the patrol.
 
 Browser, fixed in 0.8.2ri: `tests/browser/arena-progression.mjs` failed intermittently at level 8 with an empty own-monitor ticker. The objective notice (STOP NJORD) lives six real seconds, while the review fast-forwards minutes of simulation and renders in software before reading it; slow runs read it after it expired. The test now reads the monitor on the first frame that shows the Njord.
 

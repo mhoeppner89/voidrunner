@@ -390,6 +390,14 @@ button.compact {
     border:2px solid #ffda72; border-radius:50%; box-shadow:0 0 2px #151320, inset 0 0 2px #151320;
 }
 #target-bracket.subsystem { width:22px; height:22px; margin:-11px; }
+/* The gold pin follows the requested component from free diamond to lock.
+   Leave the relation corners, range bar and missile chevrons intact. */
+#capital-markers i.diamond.is-marked, #target-bracket.squad-focus::after {
+    color:#ffe693; background:#ffbe47; box-shadow:0 0 0 1px #21170d,0 0 5px #ffae33;
+}
+#target-bracket.squad-focus::after {
+    content:''; position:absolute; top:-3px; right:-3px; width:5px; height:5px; transform:rotate(45deg);
+}
 .target-bracket {
   position: absolute;
   top: 0;
@@ -9669,7 +9677,11 @@ dealer's tabs, or its two-column showroom) used to stretch the whole dock to
 #game-shell[data-cockpit-paint] #hud-wing-tactics .hud-wing-btn i{border-color:var(--cockpit-status-edge);background:var(--cockpit-status-bg)}
 #game-shell[data-cockpit-paint] .comms-channel,
 #game-shell[data-cockpit-paint] .comms-channel:has(.comms-bar.active){left:50%;right:auto;top:var(--painted-top,var(--safe-top));transform:translateX(-50%);width:128px;max-width:var(--painted-comms-max)}
-#game-shell[data-cockpit-paint] .comms-channel:has(.comms-bar.active){width:min(560px,var(--painted-comms-max))}
+#game-shell[data-cockpit-paint] .comms-channel:has(.comms-bar.active){
+  top:max(2px,env(safe-area-inset-top,0px));
+  width:min(max(560px,54vw),var(--painted-comms-max));
+  --comms-height:clamp(58px,10.5dvh,100px);
+}
 #game-shell[data-cockpit-paint] .comms-channel #comms-bar{min-height:var(--painted-top-height,44px);text-align:center}
 @media(max-height:520px){
  #game-shell[data-cockpit-paint] .cockpit-screen-own .screen-ship-layout{padding:1px 3px;gap:1px;grid-template-rows:auto auto minmax(0,1fr) 10px}
@@ -10001,12 +10013,9 @@ dealer's tabs, or its two-column showroom) used to stretch the whole dock to
   background:transparent;font:400 clamp(10px,1.31vw,22px)/1 "Void VGA Text",monospace;
   letter-spacing:.045em;color:#c5fff3;text-shadow:0 1px 1px #010811,0 0 3px #4bd1dd66;
 }
-#game-shell[data-interior="opus"] .comms-channel:has(#comms-bar.active) {
-  top:max(var(--painted-top,0px),10.4dvh);
-}
 #game-shell[data-interior="opus"] #comms-bar.active {
   border-color:#497684;border-top-color:#95d8de;box-shadow:0 0 0 2px #071220,inset 0 0 9px #0f435b85;
-  background:linear-gradient(#0b2734f7,#04101cf5);
+  background:linear-gradient(#0b2734,#04101c);
 }
 @media(max-height:520px) {
   #game-shell[data-interior="opus"] .cockpit-instruments .cockpit-screen::after { opacity:.62 }
@@ -10039,4 +10048,18 @@ dealer's tabs, or its two-column showroom) used to stretch the whole dock to
 @keyframes cable-ember {0%,100%{opacity:.52}35%{opacity:.9}64%{opacity:.64}79%{opacity:.86}}
 @media (prefers-reduced-motion:reduce) {
   .cockpit-damage-fx .cable-ember {animation:none}
+}
+
+/* A disabled co-op ship keeps the working instruments and clear glass.
+   Rescue progress lives on the existing message line. */
+.squad-drifting .touch-controls { opacity:.24; pointer-events:none; }
+.squad-drifting .touch-controls * { pointer-events:none; }
+.squad-drifting .cockpit-screen-own .screen-flight,
+.squad-drifting .cockpit-screen-own .screen-bars { opacity:.5; }
+.squad-drifting #hyperdrive-card:disabled { opacity:.96; color:#ffbd62; }
+#screen-event-ticker.is-linking { position:relative; color:#75fedc; }
+#screen-event-ticker.is-linking::after {
+  content:""; position:absolute; inset:24% 0 24% 46%;
+  background:linear-gradient(to right,#73feda var(--charge),#174652 var(--charge));
+  mask:repeating-linear-gradient(to right,#000 0 calc(6.25% - 1px),transparent calc(6.25% - 1px) 6.25%);
 }

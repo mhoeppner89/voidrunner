@@ -296,10 +296,20 @@ export function updateStationDock(session,ship,dt) {
     if(d.phase==='align') {
         nextInbound(ship);
     }
-    if(d.phase==='inbound' && move(ship,dt)) {
+    if(d.phase==='inbound') {
+        // Fly nose first around the station. A short side-step or vertical
+        // descent from the holding point uses lateral jets instead.
+        if(Math.hypot(d.to[0]-d.from[0],d.to[2]-d.from[2])>100) {
+            direction.set(d.to[0]-d.from[0],d.to[1]-d.from[1],d.to[2]-d.from[2]).normalize();
+            goal.setFromUnitVectors(forward,direction);
+            rotation.fromArray(ship.rotation).rotateTowards(goal,dt*.8).toArray(ship.rotation);
+            if(rotation.angleTo(goal)>.35) {ship.velocity.fill(0);return true;}
+        }
+        if(!move(ship,dt))return true;
         if(d.to!==d.gate){nextInbound(ship);return true;}
         // Finish heading alignment outside the hull before entering the door.
         d.phase='orient';ship.velocity.fill(0);
+        return true;
     } else if(d.phase==='orient') {
         direction.set(heading[0]-d.gate[0],heading[1]-d.gate[1],heading[2]-d.gate[2]).normalize();
         goal.setFromUnitVectors(forward,direction);

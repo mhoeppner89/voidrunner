@@ -119,7 +119,7 @@ export function updateLead(s,dt){
     const p=s.sideBeacon;
     const {player,world,activeMissions}=s.save,trail=p.job.trail;
     if(!activeMissions.includes(p.job)){
-        if(p.lead==='rescue')s.ui.pushEvent(t('The pilot’s signal is gone.'),'warning');
+        if(p.lead==='rescue')s.ui.pushEvent(t('The pilot’s signal is gone.'),'warning',3400,t('SIGNAL LOST'));
         endLead(s);return;
     }
     if(player.dockedAt||s.autopilot||world.time>=p.job.deadline||trail.system!==player.systemId){
@@ -142,7 +142,7 @@ export function updateLead(s,dt){
         trail.left-=dt;
         if(trail.left>=0 && d<=32&&!s.lineBlocked(pilot,pos))endLead(s,true);
         else if(trail.left<=0){
-            s.ui.pushEvent(t('The shuttle pilot has stopped transmitting.'),'warning');
+            s.ui.pushEvent(t('The shuttle pilot has stopped transmitting.'),'warning',3400,t('SIGNAL LOST'));
             endLead(s);
         }
     }else{

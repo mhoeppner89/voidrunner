@@ -4,7 +4,7 @@ import {mkdir,writeFile} from 'node:fs/promises';
 const out='output/story-menus',base=process.env.VR_BASE_URL??'http://127.0.0.1:4192';await mkdir(out,{recursive:true});const report=[];
 for(const [name,engine,device]of [['desktop',chromium,{viewport:{width:1440,height:900}}],['android',chromium,devices['Pixel 7 landscape']],['iphone',webkit,devices['iPhone 13 landscape']]]){
  if(process.env.VR_PROFILES&&!process.env.VR_PROFILES.split(',').includes(name))continue;
- const browser=await engine.launch({headless:true,...(engine===chromium?{executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',args:['--no-sandbox','--disable-gpu-sandbox','--mute-audio','--use-gl=angle','--use-angle=swiftshader']}:{})});
+ const browser=await engine.launch({headless:true,...(engine===chromium?{executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',args:['--no-sandbox','--disable-gpu-sandbox','--mute-audio','--use-gl=angle',process.env.VR_GPU==='metal'?'--use-angle=metal':'--use-angle=swiftshader']}:{})});
  try{
   const page=await browser.newPage({...device,serviceWorkers:'allow'});page.setDefaultTimeout(60000);const errors=[],dialogues=[];
   page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400)errors.push(`${r.status()} ${r.url()}`);});
@@ -28,7 +28,10 @@ for(const [name,engine,device]of [['desktop',chromium,{viewport:{width:1440,heig
   };
   const concourse=async()=>{for(let i=0;i<3&&await page.locator('.dock-header .dock-back-button').count();i++)await page.locator('.dock-header .dock-back-button').click();};
   const bar=async()=>{await concourse();await page.locator('[data-dock-hotspot="bar"]').click();};
-  const stock=async(tab)=>{const select=page.locator('[data-inventory-tab]');if(await select.isVisible())await select.selectOption(tab);else await page.locator(`[data-inventory-action="tab"][data-tab="${tab}"]`).click();};
+  const stock=async tab=>{
+   await page.locator('[data-inventory-action="locker"]').click();
+   await page.locator(`[data-inventory-action="tab"][data-tab="${tab}"]`).click();
+  };
   const checkBulkTrade=async(kind)=>{
    const button=page.locator(`[data-trade="${kind}:food:999"]`);
    assert.ok(await button.isEnabled());
@@ -51,8 +54,8 @@ for(const [name,engine,device]of [['desktop',chromium,{viewport:{width:1440,heig
   await page.evaluate(()=>{const r=__VOID_PRIVATEER__.getRuntime(),q=r.save.quests.find(q=>q.id==='the-spare-key'),m=r.save.activeMissions.find(m=>m.id==='tutorial-vesper-mining');r.recordClaimMining(m.claimNodeId,6);r.save.player.cargo[m.commodity]=6;q.stepId='land-mining';r.dockAt('vesper',true);r.refreshStoryLine();});assert.ok(await page.locator('.mission-settlement').isVisible());assert.ok(await page.locator('#adventure-panel').isHidden());await page.locator('[data-ui-command="dismiss-mission-settlements"]').click();await page.evaluate(()=>__VOID_PRIVATEER__.getRuntime().refreshStoryLine());await finish('mining-return',/bezahlt.*Bar/s);
   await bar();await page.locator('[data-person-id="rin-vek"]').click();await finish('salvage-pdc-lesson',/PDC.*automatisch.*Drohnenbucht/s);
   await concourse();await page.locator('[data-dock-hotspot="market"]').click();await page.locator('[data-market-point="equipment"]').click();assert.equal(await page.locator('.inventory-identity [data-inventory-action=close-detail]').count(),0,'Equipment reopened the old reactor detail');await stock('cargo');await page.screenshot({path:`${out}/${name}-normal-drone-switch.png`});const pdc=await page.evaluate(()=>Object.values(__VOID_PRIVATEER__.getRuntime().save.player.inventory.items).find(i=>i.baseId==='pdc-drone'&&i.location.kind==='cargo').id);await page.locator(`[data-inventory-id="${pdc}"]`).click();await page.locator('.inventory-mount-picker summary').click();await page.locator('[data-inventory-action="fit-mount"][data-mount-id="wayfarer-drone-1"]').click();await page.locator('[data-inventory-action="install"]').click();await page.waitForFunction(()=>__VOID_PRIVATEER__.getRuntime().tutorialSummary().stepId==='survey-graveyard');await page.evaluate(()=>__VOID_PRIVATEER__.getRuntime().refreshStoryLine());await finish('survey-ready',/100 km.*2000 km.*allein/s);
-  await page.evaluate(()=>{const r=__VOID_PRIVATEER__.getRuntime();r.ui.hideDock();r.save.player.dockedAt=undefined;r.playTutorialBriefing('paul-rescue');});await finish('paul-repair-lesson',/Reparaturdrohnen.*200 km.*zusammen/s,'repairs');
-  await page.evaluate(()=>{const r=__VOID_PRIVATEER__.getRuntime();r.playTutorialBriefing('paul-hide');});await finish('paul-stealth-lesson',/XPDR.*Transponder.*Identität.*Sensoren/s);
+  await page.evaluate(()=>{const r=__VOID_PRIVATEER__.getRuntime();r.ui.hideDock();r.save.player.dockedAt=undefined;r.playTutorialBriefing('paul-rescue');});await finish('paul-repair-lesson',/Reparaturdrohnen.*200 km.*Ich flieg mit.*Transponder.*XPDR.*ohne Kennung/s,'repairs');
+  await page.evaluate(()=>{const r=__VOID_PRIVATEER__.getRuntime();r.playTutorialBriefing('paul-hide');});await finish('paul-stealth-lesson',/Fregatte.*zwei Korvetten.*Hangar.*Schub ganz raus.*Nicht feuern.*schirmt uns ab/s);
   await page.evaluate(()=>{const r=__VOID_PRIVATEER__.getRuntime();r.save.quests.find(q=>q.id==='the-spare-key').stepId='mara-debrief';r.save.player.dockedAt='helix';r.ui.showDock(r.save,'helix');});await bar();await page.locator('[data-person-id="mara-vek"]').click();await finish('mara-open-world',/Sprungtor.*defekt/s);
   await page.evaluate(()=>{const r=__VOID_PRIVATEER__.getRuntime();r.save.player.credits=100000;r.queueTutorialMaraCall();});await finish('mara-cairn-call',/RENNBÜRO.*Cairn Yard/s);
   await page.evaluate(()=>{const r=__VOID_PRIVATEER__.getRuntime();r.dockAt('cairn',true);});
@@ -63,7 +66,13 @@ for(const [name,engine,device]of [['desktop',chromium,{viewport:{width:1440,heig
   const desks=[];
   for(const id of ['rook','vesper','cairn']){
    await page.evaluate(id=>{const r=__VOID_PRIVATEER__.getRuntime();r.save.player.dockedAt=id;r.ui.showDock(r.save,id);r.ui.switchToTerminal('bar');},id);
-   assert.equal(await page.locator('[data-person-id]').count(),0,`${id}: filler contact remains`);
+   const expected=await page.evaluate(async id=>{
+    const {castAt,regularId}=await import('/src/game/barRegulars.js');
+    const r=__VOID_PRIVATEER__.getRuntime();
+    const services=r.ui.barPeople(id).filter(p=>p.id==='crew'||p.id==='stock-traffic').map(p=>p.id);
+    return [...services,...castAt(r.save,id,services).map(regularId)];
+   },id);
+   assert.deepEqual(await page.locator('[data-person-id]').evaluateAll(es=>es.map(e=>e.dataset.personId)),expected,`${id}: unexpected bar contact`);
    await page.waitForFunction(()=>{const i=document.querySelector('#dock-screen .dock-backdrop img');return i?.complete&&i.naturalWidth>0;});await page.screenshot({path:`${out}/${name}-${id}-story-only-bar.png`});
    await page.locator('[data-bar-panel="missions"]').click();assert.equal(await page.evaluate(()=>__VOID_PRIVATEER__.getRuntime().ui.barPanel),'missions');assert.ok(await page.locator('.mission-terminal').isVisible());
    if(id==='cairn')assert.ok(await page.evaluate(()=>__VOID_PRIVATEER__.getRuntime().save.world.offers.cairn.some(m=>m.kind==='race')),'race entries remain available');
@@ -75,5 +84,5 @@ for(const [name,engine,device]of [['desktop',chromium,{viewport:{width:1440,heig
    desks.push(id);
   }
   assert.deepEqual(errors,[]);report.push({name,purchased,normalContract:true,normalDroneSwitch:true,paulInvited:true,storyOnlyBars:true,desks,dialogues,errors});await writeFile(`${out}/report.json`,JSON.stringify(report,null,2));console.log(name,'authored story conversations, story-only bars, contract/race boards and guild registration passed');
- }finally{await browser.close();}
+ }catch(error){console.error(error);throw error;}finally{await browser.close();}
 }

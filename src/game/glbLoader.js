@@ -372,7 +372,7 @@ export async function buildGlbScene(arrayBuffer, imageBatch, { omitDetailMaps = 
                 continue;
             }
             const bytes = image.uri ? await readImage() : views[image.bufferView];
-            if (image.mimeType === 'image/ktx2') {
+            if ((typeof __VR_KTX2_HULLS__ === 'undefined' || __VR_KTX2_HULLS__) && image.mimeType === 'image/ktx2') {
                 if (!ktx) {
                     const {KTX2Loader} = await import('../../vendor/three-ktx2/loaders/KTX2Loader.js');
                     ktx = new KTX2Loader().setTranscoderPath(new URL('../../vendor/three-ktx2/libs/basis/',import.meta.url).href)

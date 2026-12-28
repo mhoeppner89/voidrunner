@@ -9,13 +9,15 @@ import {goodsAt, marketLine, MARKET_RADIO, MARKET_RUMOURS} from '../../src/game/
 import {DE_CATALOG} from '../../src/game/i18n-de.js';
 import {getLanguage,setLanguage} from '../../src/game/i18n.js';
 import {passages,passageRumour} from '../../src/game/passageDiscovery.js';
-import {pirateVoicePools,rivalVoices,rivalReading} from '../../src/game/shipVoices.js';
+import {pirateVoicePools,rivalVoices,rivalReading,stockVoicePools} from '../../src/game/shipVoices.js';
 import {DEED_LINES} from '../../src/game/worldDeeds.js';
 import {PILOT_CUES} from '../../src/game/pilots.js';
 import {FREIGHTER_LOGS,explorationDialogue} from '../../src/game/explorationData.js';
 import {RUN_WAVES} from '../../src/game/arenaRun.js';
 import {author,digest,isMain,optionalJson,readJson,writeJson} from './common.mjs';
 import {walk,source,literal,declaration,callName,owner,prop,branches,keyName} from './source.mjs';
+import {regularScript} from './regular-script.mjs';
+import {CAST,regularId} from '../../src/game/barRegulars.js';
 import {distressScript} from './distress-script.mjs';
 import {editorial,linkPirateRecordings,splitStock} from './editorial.mjs';
 import {writeInventory} from './inventory.mjs';
@@ -128,6 +130,8 @@ function chatterScript(add) {
     }
     for(const [key,text] of Object.entries(literal(declaration('wingOrders','CAREER_WING_LINES'))))
         add('wingOrders','CAREER_WING_LINES.'+key,['wing-a','wing-b'],text,{urgent:true});
+    for(const [key,text] of Object.entries(literal(declaration('squadRadio','SQUAD_RADIO'))))
+        add('squadRadio','SQUAD_RADIO.'+key,stockVoicePools['stock-wing'],text,{urgent:true});
     for (const [who,orders] of Object.entries(literal(declaration('wingOrders','WING_REPLIES'))))
         leaves(orders,'WING_REPLIES.'+who,(k,t)=>add('wingOrders',k,who==='rin'?'rin':['paul','stock-wing'],t,{urgent:true}));
     for (const item of TRAVEL_RADIO) add('tutorialRadio','TRAVEL_RADIO.'+item.id,
@@ -155,7 +159,7 @@ function marketScript(add) {
 function deedScript(add) {
     const regulars = Object.values(LOCATIONS).flatMap(loc => loc.people ?? [])
         .filter(p => p.dockRegular && !p.story).map(p => aliases[p.id] ?? p.id);
-    const speakers = {family:['mara','rin'], patron:regulars, traffic:'stock-traffic-control',
+    const speakers = {family:['mara','rin'], patron:[...regulars,...CAST.map(regularId)], traffic:'stock-traffic-control',
         pirate:pirates, patrol:'stock-patrol-concord'};
     for (const [channel, pool] of Object.entries(DEED_LINES)) {
         const station = channel === 'family' || channel === 'patron';
@@ -198,7 +202,9 @@ function inlineScript(add) {
         const seq = new Map();
         for (const {node,parents} of walk(source(file))) {
             if (node.type!=='CallExpression') continue;
-            const call=callName(node), method=owner(parents);
+            const call=callName(node), caller=owner(parents);
+            // The sweep warning keeps its original key when sent once per pilot.
+            const method=file==='arenaSweep' && caller==='sweepPilot' && call==='runRadio' ? 'updateArenaSweep' : caller;
             // This notification opens a scripted conversation. Its third-person
             // caller label never enters an NPC dialogue node.
             if (method==='playTutorialBriefing') continue;
@@ -282,6 +288,7 @@ export async function extract() {
         add('localContracts',job.id+'.briefing',speaker,job.briefing,{context:'station'});
         add('localContracts',job.id+'.answer',speaker,job.answer,{context:'station'});
     }
+    regularScript(add,cast);
     stationScript(add,cast);chatterScript(add);flightGuidance(add);inlineScript(add);distressScript(add);deedScript(add);marketScript(add);
     const previous=await optionalJson(join(author,'script.json'));
     const lines=preservePoolIds([...ids.values()],previous?.lines && [...new Map(previous.lines.map(l=>[l.templateId??l.id,l.templateId?{...l,id:l.templateId}:l])).values()]);

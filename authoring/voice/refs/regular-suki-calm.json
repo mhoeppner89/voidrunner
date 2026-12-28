@@ -1,0 +1,13 @@
+{
+  "speaker": "regular-suki",
+  "register": "calm",
+  "language": "de",
+  "take": "take-1.mp3",
+  "pickSha256": "88729cf1327bc7b61f5cc82d4a55e17615e22927ae559ce8cc0d3b0278abcf36",
+  "inputHash": "8b391fd4d6168d4a8bc93f484cdb9e2dc0173bf14b4111c6500d628784e254dd",
+  "similarityToPick": 1,
+  "chosenCandidate": "take-1.mp3",
+  "text": "Gut, wir warten am Crosswind-Sprungpunkt. Ich fahre den Antrieb erst hoch, wenn ich dich sehe. Und falls du noch jemanden kennst, der schießen kann, ich beschwer mich nicht.",
+  "sha256": "88729cf1327bc7b61f5cc82d4a55e17615e22927ae559ce8cc0d3b0278abcf36",
+  "duration": 9.090563
+}

@@ -92,11 +92,11 @@ export const RUN_ACTS=[
     group(balor()),
     group(balor(),novice('jackal')),
     group(veteran('speedster'),novice('jackal'))]),
-  level("Cut loose","mourning-carrier","Clear the scouts, then duel the four-gun Morrigan.",[
+  level("Cut loose","mourning-carrier","Clear the scouts. Watch for the Morrigan and its four guns.",[
     group(balor(),novice('jackal')),
     group(balor(),novice('jackal')),
     {...group(veteran('demon',1,{guns:['pulse-cannon','pulse-cannon','beam-emitter','beam-emitter']})),limit:1}]),
-  level("Hit and run","acheron-horizon","Two Loki fighters screen a Red Njord Barrage. Its fire control cannot follow a pilot crossing fast.",[
+  level("Hit and run","acheron-horizon","Destroy the Barrage’s targeting dish first. Turn hard at BREAK to dodge incoming flak.",[
     group(novice('speedster')),
     group(barge(),novice('speedster'))],{objective:{kind:'destroy',label:'Destroy Barrage',done:'Barrage destroyed',failed:'Barrage escaped'}}),
   level("Red Njord","redwake-belt","Break through the scouts and destroy the Red Njord among its Balor escorts.",[
@@ -312,14 +312,14 @@ export function arenaRecord(){try{return JSON.parse(window.localStorage.getItem(
 export function recordArenaRun(save){
  if(save.arena?.preview)return;
  const r=save.arenaRun,old=arenaRecord();
- try{window.localStorage.setItem(ARENA_RECORD_KEY,JSON.stringify({unlockedHard:old.unlockedHard||r.phase==='won',best:Math.max(old.best??0,runScore(r)),last:{cleared:r.cleared,score:runScore(r)}}));}catch{}
+ try{window.localStorage.setItem(ARENA_RECORD_KEY,JSON.stringify({unlockedHard:old.unlockedHard||r.phase==='won',best:Math.max(old.best??0,runScore(r)),last:{cleared:r.cleared,score:runScore(r),...(r.squadSize?{squadSize:r.squadSize}:{})}}));}catch{}
 }
 // Damage dealt to opponents scores against the pilot's own ship strength
 // (shield + hull at the time of the hit; user: reward active play, and a
 // light hull earns more for the same damage). Dealing a whole ship's worth
 // earns SHIP_WORTH_POINTS. Damage taken plays no part in the score.
 export const SHIP_WORTH_POINTS=250;
-export const runScore=r=>Math.max(0,Math.round(r.cleared*1000+(r.phase==='won'?2000:0)-r.elapsed*2+(Number.isFinite(r.dealtWorth)?r.dealtWorth:0)*SHIP_WORTH_POINTS-r.missiles*20));
+export const runScore=r=>Math.max(0,Math.round(r.cleared*1000+(r.phase==='won'?2000:0)-r.elapsed*2+(Number.isFinite(r.dealtWorth)?r.dealtWorth:0)*SHIP_WORTH_POINTS-r.missiles*20-(r.knockouts??0)*1000));
 // Arena Run draws from fixed pools. RUN_EQUIPMENT_RARITY is each pool item's
 // usual grade; coloured grades, hull-tier upgrades and skip bonuses become
 // deterministic eq-arena records with rolled affixes (and, at the top, a

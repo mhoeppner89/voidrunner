@@ -1,6 +1,6 @@
 # Wild Wild Space
 
-A browser spaceflight game with career missions, equipment loot, Arena Run and spectator battles. The current release is **0.8.2vj**.
+A browser spaceflight game with career missions, equipment loot, Arena Run, co-op Squadron Run and spectator battles. The current release is **0.8.2vk**.
 
 Select **Check for updates** beside the version number on the main menu. When the download finishes, choose **Restart** to load the new build. Saved careers and settings stay on the device.
 
@@ -8,9 +8,13 @@ On first launch the game follows your browser’s language preferences. You can 
 
 Resume Career shows your ship and location. Arena Run resumes at the start of the saved wave. If a save fails, keep the page open, free up browser storage and choose **Retry save**. A graphics interruption pauses solo flight. Online matches stay live.
 
-On the galaxy chart, select a dated report to plot a course. On touchscreens, tap the right monitor to cycle targets or hold for the nearest hostile. Open the flight deck to inspect your ship, check the route or change fire groups. In Spectator, select a unit label to edit that ship in place.
+On the galaxy chart, select a dated report to plot a course. On touchscreens, tap the right monitor to cycle targets. Hold it to select the nearest hostile in solo flight or to call your wing in Squadron Run. Open the flight deck to inspect your ship, check the route or change fire groups. In Spectator, select a unit label to edit that ship in place.
 
 Flight, hangar views and menu portraits share the same stepped hull lighting. Arena and multiplayer previews show each battleground with its in-flight shading. Cloud bands follow the weather on inhabited worlds. Look for the moving bars outside projected gates and the chequered line at the end of a race.
+
+Watch the heat shimmer behind a passing engine and the light travel across the station as the ship goes by. Look for an open deck behind a damaged capital’s armour. In Career, hull impacts stay visible when you return to the hangar. A full repair clears them.
+
+On the way down to Azure, follow the greenhouse terraces over the lagoon. Vesper’s conveyors and mine towers are visible on final approach. The departure path at Meridian Prime climbs past the city skyline.
 
 Fly close to the rocks in the Shardbelt to see mineral seams and impact craters. Passing through shadow dims the cockpit and nearby ships. In a fight, watch for spinning wreckage after an engine hit. Large broken sections can shield you from incoming fire.
 
@@ -241,6 +245,12 @@ Your hangar lives on this device, separate from Career and Arena. Sell cargo, fi
 The raid report lists cargo, its value, the ship and any fitted upgrades you kept or lost. Extracted cargo goes to your hangar. Sell it there for credits. Recovered equipment can be fitted immediately.
 
 ### Multiplayer
+
+**Multiplayer → Squadron Run** lets two to four pilots fly all 25 Arena levels together. Choose a hull and rewards individually, then ready up. The host launches the wing. Once one pilot is ready, the others have 60 seconds to finish fitting.
+
+Mark an enemy or the selected part of a capital with **J**, or call the wing to you with **O**. On a phone, hold the target monitor to mark your enemy or to regroup when you have no hostile lock. To bring back a drifting pilot, stay within 150 km at a speed below 80 for four seconds. Taking hull damage breaks the link. Each pilot can be rescued once per level in normal mode. Hard mode disables rescues.
+
+Each device keeps a separate [Squadron Run checkpoint](docs/ARENA_COOP.md) after a successful level, so another pilot can host the next one. The browser remembers up to three runs. If a guest reloads during a fight, reopen Multiplayer in the same tab within 60 seconds to reconnect. For manual pairing, use a fresh invitation.
 
 **Deathmatch and Team deathmatch.** Choose **Host room** or **Play vs bots**, then select a mode above the roster. Tap a Tier II ship to ready up. Pick Mercury for fast passes with pulse lasers, Morrigan for close-range scattergun fire or Tyr for long-range rail shots. Every pilot gets fire control and four seeker missiles. Each kill earns 100 points. After three seconds you return with the same kit and fresh ammo. Deathmatch takes two to eight pilots. Team deathmatch offers 2v2, 3v3 and 4v4 with friendly fire off. The host can fill open seats with bots.
 

@@ -42,7 +42,11 @@ test('soft coverage blends opaque paint instead of hashing it', () => {
     assert.equal(material.transparent, true);
     assert.equal(material.alphaHash, false);
     assert.equal(material.opacity, .4);
+    assert.equal(material.depthWrite, true);
+    setCoverage(root, .05, true);
+    assert.equal(material.depthWrite, false, 'no opaque depth contour at the end of a fade');
     setCoverage(root, .4);
+    assert.equal(material.depthWrite, true);
     assert.equal(material.transparent, false);
     assert.equal(material.alphaHash, true);
     setCoverage(root, 1, true);

@@ -143,3 +143,32 @@ location.reload();
 - `npm run test:browser:multiplayer` passed twice. A source Chromium host and iPhone WebKit guest used manual codes. A packaged iPhone WebKit host and Android Chromium guest used a room link. Checks cover three guest seats, movement, collision, death, credits, purchases, relaunch, end of match and disconnect.
 - `npm run test:browser:multiplayer-bots` passed a desktop free-for-all with one bot and packaged WebKit 2v2 with three bots. The simulated native-bridge solo bot run also passed.
 - `npm run build` passed. A [packaged offline check](../tests/browser/multiplayer-worker-offline.mjs) installed the ordinary service worker, flew Heart tunnel online, took the browser offline and started a new tab and worker with three Ace bots from cache.
+
+## Squadron Run
+
+The packaged co-op host runs the Arena session in a dedicated worker. The lobby replaces it between levels. Use a Mac or PC as host for the first playtests. No physical phone was attached during this pass.
+
+Two paired Node runs measured four pilot seats with the same seed (718) and 32-character guest IDs. One measured the cost of the simulation, snapshot construction and per-guest encoding. The other passed all three streams through the normal packet writer with in-memory channels and recovered the frames under synthetic loss. Each sample runs for 60 seconds or until defeat. The level 25 sample ended after 2,938 steps (48.97 seconds).
+
+| Level | Peak actors | Combined step (mean / p95 / max, ms) | Allocated bytes per step | Guest bytes/s (mean / busiest second) | Host bytes/s upper bound |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 10 | 9 | 0.33 / 0.65 / 12.19 | 159,984 | 7,139 / 9,966 | 29,886 |
+| 15 | 9 | 0.62 / 1.41 / 8.87 | 338,356 | 8,053 / 11,860 | 35,425 |
+| 25 | 20 | 1.80 / 3.35 / 20.12 | 583,357 | 16,379 / 24,871 | 74,613 |
+
+The upper bound sums the three individual peak seconds, which may occur at different times. The last sample was close to the design target of 25,000 payload bytes per guest in one second. These counts include motion, actor changes, ordnance and events. Transport overhead, pings, signalling, checkpoint transfers and control traffic are outside this figure. Actual link traffic will be higher. The largest measured step exceeded one 16.67 ms tick. Averages alone cannot establish frame pacing.
+
+An earlier paired level 25 run reduced temporary allocations from 684,883 to 554,991 bytes per step, about 19%. The final version also moves the collision field and handles individual warnings. That changed the fight’s duration, so its numbers are shown separately in the table. Garbage collection and peak step times vary between runs. The Node probe excludes drawing and physical input.
+
+A separate local WebRTC test launched from a level 25 checkpoint. A desktop Chromium host and three phone-sized guests (one WebKit, two Chromium) ran on the same Mac. Scripted controls sent normal commands. Three out of every 20 guest motion frames were discarded together. The first run ended in victory with one 67 ms host frame. In a second sample covering 75 seconds of combat, the 95th-percentile render intervals were 18 ms on the host and 34–35 ms on the three guests. The longest interval was 47 ms, with a constant number of GPU programs in each cockpit. Neither run showed a position snap of two or more units. These measurements do not establish device performance or real Wi-Fi latency.
+
+On a separate field replay, catching up 130 moving rocks after five minutes of Shardbelt travel took about 20 ms on this Mac, down from about 92 ms. A ten-minute deterministic test verified every position and rotation through repeated wraps.
+
+Run from the root with the pinned development dependencies installed.
+
+```sh
+node --import ./tests/helpers/offline-imports.mjs tools/playtest/probes/squad-net.mjs
+VR_HOST_COST=1 node --expose-gc --import ./tests/helpers/offline-imports.mjs tools/playtest/probes/squad-net.mjs
+```
+
+For the independent WebRTC clients, application-level loss test and multi-wave browser checks see [Squadron Run verification](ARENA_COOP.md#verification).

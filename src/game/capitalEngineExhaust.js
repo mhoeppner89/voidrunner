@@ -83,7 +83,9 @@ export function engineOutput(state,ship,dt){
   state.engineInterval=0;
  }
  const change=state.engineChange??0;
- const off=ship.stationDock?.phase==='docked'||ship.poweredDown||ship.derelict||ship.engineThrust===0;
+ // Pushback uses manoeuvring jets. Main drive ignites after the outside turn.
+ const phase=ship.stationDock?.phase;
+ const off=phase==='docked'||phase==='launch'||phase==='outbound'||phase==='turnout'||ship.poweredDown||ship.derelict||ship.engineThrust===0;
  const heavy=ship.capitalClass||ship.role==='trader'||ship.hullId==='atlas'||ship.hullId==='mule';
  const target=off?0:ship.burning||ship.carrierLaunch?1:change<-.08?.055:
      change>.08?.74:.18+.26*Math.min(1,speed/cruise);

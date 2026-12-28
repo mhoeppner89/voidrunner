@@ -181,6 +181,7 @@ export function rails(k,style,detail) {
 }
 
 export function returnRib(k,a,b,width,color) {
+    (k.ribs??=[]).push([a.clone(),b.clone()]);
     k.beam(a,b,width,width*.8,{color:PAINT_DARK,low:PAINT_DEEP});
     if(a.distanceTo(b)>120){
         k.sleeve(a,b,.24,.31,width+3,{kind:'metal',bolts:1,height:5,color});

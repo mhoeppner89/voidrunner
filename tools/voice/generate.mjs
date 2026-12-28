@@ -5,12 +5,19 @@ import {atomic, author, digest, optionalJson, output, readJson, readApprovals, r
 import {createClient, model} from './client.mjs';
 import {qaWorker} from './qa.mjs';
 import {scriptVocabulary} from './transcript.mjs';
-import {actorBaseline, addAnchor, bestTake, judgeTake, lockProduction, measurements, reviewReason, savedAnchors, similarityOptions, takesSettled} from './production-qa.mjs';
+import {actorBaseline, addAnchor, bestTake, canRetakeHeld, judgeTake, lockProduction, measurements, reviewReason, savedAnchors, similarityOptions, takesSettled} from './production-qa.mjs';
 import {actorOf,productionOrder,selectedAudition} from './cast-references.mjs';
 import {piratePriority} from './production-order.mjs';
 import {reference} from './references.mjs';
 
-const {values} = parseArgs({options:{phase3:{type:'boolean'},'cached-only':{type:'boolean'},speaker:{type:'string',multiple:true}, language:{type:'string'}, threshold:{type:'string', default:'0.80'}}});
+const {values} = parseArgs({options:{
+    phase3:{type:'boolean'},'cached-only':{type:'boolean'},'retake-held':{type:'boolean'},natural:{type:'boolean'},
+    speaker:{type:'string',multiple:true},cue:{type:'string',multiple:true},language:{type:'string'},threshold:{type:'string',default:'0.80'},
+}});
+const retake=values['retake-held'],natural=values.natural;
+if(natural && !retake)throw Error('Use --natural only with --retake-held');
+if(retake && (!values.cue || !values.language || values['cached-only'] || values.threshold!=='0.80'))
+    throw Error('Use --retake-held with --language and individual --cue IDs at the standard threshold');
 const threshold = Number(values.threshold);
 if (!Number.isFinite(threshold) || threshold < 0 || threshold > 1) throw Error('threshold must be between 0 and 1');
 const languages = values.language ? [values.language] : ['en','de'];
@@ -24,11 +31,15 @@ const approvals=await readApprovals();
 // in order, while keeping combat barks ahead of place names within that actor.
 const speakers=values.speaker,requestedOrder=new Map(speakers?.map((id,i)=>[id,i]));
 const order=line=>requestedOrder.get(actorOf(line))??requestedOrder.get(line.speaker)??0;
-const lines = script.lines.filter(l => (!values.phase3 || phase3.has(actorOf(l)) && cast[actorOf(l)]?.pick) &&
+// A scene can share actors with much larger pools. Record only the requested
+// cues, in the director's order, without consuming quota for the other pools.
+const cues = values.cue && new Map(values.cue.map((id,i)=>[id,i]));
+const lines = script.lines.filter(l => (!cues || cues.has(l.id)) && (!values.phase3 || phase3.has(actorOf(l)) && cast[actorOf(l)]?.pick) &&
     (!speakers || requestedOrder.has(l.speaker) || requestedOrder.has(l.voice)));
+if(cues && lines.length!==cues.size)throw Error('Unknown cue or cue outside selected cast');
 const castOrder=new Map([...phase3].map((actor,index)=>[actor,index]));
 const openingCue=line=>Number(/nodes\.welcome|return-mining|applytutorialtransition.*0$/.test(line.id));
-lines.sort((a,b)=>order(a)-order(b) || piratePriority(a)-piratePriority(b)
+lines.sort((a,b)=>cues ? cues.get(a.id)-cues.get(b.id) : order(a)-order(b) || piratePriority(a)-piratePriority(b)
     || (castOrder.get(actorOf(a))??0)-(castOrder.get(actorOf(b))??0)
     || openingCue(b)-openingCue(a));
 if (!lines.length) throw Error('No matching script entries');
@@ -77,7 +88,9 @@ try {
         qa??=qaWorker();
         return qa.check(job);
     };
-    const anchors=await savedAnchors(lines,languages,vocabulary,checkAudio);
+    const actors=new Set(lines.map(actorOf));
+    const panelLines=cues ? script.lines.filter(l=>actors.has(actorOf(l))) : lines;
+    const anchors=await savedAnchors(panelLines,languages,vocabulary,checkAudio);
     for (const line of lines) for (const language of languages) {
         if(line.reuseOnly || line.recordingId?.[language])continue;
         const folder = join(output, 'lines', slug(line.speaker), language);
@@ -85,6 +98,7 @@ try {
         const stem = join(folder, slug(line.id)), statePath = stem + '.json';
         const text = line.spoken?.[language] ?? line.text[language], info = {id:line.id, speaker:line.speaker, language};
         if (!text || line.silent) {
+            if(retake)continue;
             await rm(stem + '.mp3', {force:true});
             if(!line.silent) review.push({...info, reason:'missing text'});
             continue;
@@ -97,13 +111,15 @@ try {
         }
         const ref = refs.get(key);
         if (!ref) {
-            if(cachedOnly)continue;
+            if(cachedOnly || retake)continue;
             await rm(stem + '.mp3', {force:true});
             review.push({...info, reason:'missing ' + line.register + ' reference'});
             continue;
         }
         const hash = digest(JSON.stringify([line.hash[language], text, ref.sha256, ref.text, line.register, model, threshold]));
         let state = await optionalJson(statePath);
+        const approval=approvals[language][line.id];
+        if(retake && !canRetakeHeld(state,line,hash,approval,natural))continue;
         if (state?.hash !== hash) {
             if(state){await rm(stem + '.mp3', {force:true});await rm(statePath,{force:true});}
             state = {hash,displayHash:line.hash[language],spoken:text,reference:ref.sha256,attempts:[]};
@@ -125,9 +141,9 @@ try {
             a.rawEdits??=a.edits;
         }
         state.attempts=state.attempts.map(a=>judgeTake(a,options));
-        const approval=approvals[language][line.id];
         let good=(approval?.displayHash===line.hash[language] && state.attempts.find(a=>a.takeHash===approval.takeHash)) || state.attempts.find(a=>a.passed && a.takeHash===state.audioHash) || bestTake(state.attempts);
-        for (let n=state.attempts.length+1; !good && !takesSettled(state.attempts,line); n++) {
+        const nextTake=state.attempts.length+1;
+        for (let n=nextTake; !good && (retake ? n===nextTake : !takesSettled(state.attempts,line)); n++) {
             const path = attemptStem + '.take-' + n + '.mp3';
             // A completed download survives an interrupted QA pass.
             let bytes = await readFile(path).catch(e => { if (e.code !== 'ENOENT') throw e; });
@@ -152,10 +168,17 @@ try {
                     const filter=files.map((_,i)=>'['+i+':a]aresample=24000'+(i<files.length-1?',apad=pad_dur=0.25':'')+'[s'+i+']').join(';')+';'+files.map((_,i)=>'[s'+i+']').join('')+'concat=n='+files.length+':v=0:a=1[a]';
                     const {stdout}=await run('ffmpeg',['-v','error',...files.flatMap(f=>['-i',f]),'-filter_complex',filter,'-map','[a]','-f','mp3','pipe:1'],{encoding:'buffer',maxBuffer:8000000});
                     bytes=stdout;
-                } else bytes = await client.speech(text, ref);
+                } else {
+                    // Direct the performance only. QA uses the unchanged spoken script.
+                    let direction='';
+                    if(natural)direction=line.register==='urgent'?'[urgent, steady voice] ':'[conversational, unhurried] ';
+                    else if(retake)direction='['+line.register+', clear diction, distinct words] ';
+                    bytes = await client.speech(direction+text, ref);
+                }
                 await atomic(path, bytes);
             }
             const check = await checkAudio({path, text, language, references:[ref.path],production:true});
+            if(retake)origin=natural?'Natural alternative':'Directed alternative';
             const attempt = judgeTake({n,...(origin?{origin}:{}),takeHash:digest(bytes),transcript:check.transcript,rawEdits:check.edits,
                 ...measurements(check,ref.path)},options);
             state.attempts.push(attempt);
@@ -183,7 +206,18 @@ try {
     if(!/request cap reached/i.test(error.message))throw error;
     console.log(error.message+'; saved all completed takes.');
 } finally {
-    if(!cachedOnly)await writeJson(join(output, 'generation-review-' + (speakers?.length===1 ? slug(speakers[0]) : 'all') + '-' + languages.join('-') + '.json'), review);
+    if(!cachedOnly && cues){
+        for(const [actor,rows] of Map.groupBy(lines,actorOf))for(const lang of languages){
+            const path=join(output,'generation-review-'+slug(actor)+'-'+lang+'.json');
+            const held=new Map((await optionalJson(path)??[]).map(r=>[r.id,r]));
+            for(const line of rows){
+                const item=review.find(r=>r.id===line.id && r.language===lang);
+                if(item)held.set(line.id,item);
+                else if(held.has(line.id) && (await optionalJson(join(output,'lines',line.speaker,lang,line.id+'.json')))?.audioHash)held.delete(line.id);
+            }
+            await writeJson(path,[...held.values()]);
+        }
+    }else if(!cachedOnly)await writeJson(join(output, 'generation-review-' + (speakers?.length===1 ? slug(speakers[0]) : 'all') + '-' + languages.join('-') + '.json'), review);
     try {client?.close(); if (qa) await qa.close();} finally {unlock();}
 }
 console.log(review.length + ' line/language entries require review.');

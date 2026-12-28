@@ -58,6 +58,16 @@ export function takesSettled(attempts, line) {
     return attempts.length>=(line?.flags?.includes('long-tutorial') ? 3 : 2);
 }
 
+// Normal production still stops at two. A listener can request a natural
+// reading after the first two takes or after a diction-focused alternative.
+// Each extra performance can only be recorded once.
+export function canRetakeHeld(state,line,hash,approval,natural=false) {
+    if (!state || approval || state.hash!==hash || state.audioHash || state.listenerApproved ||
+        !takesSettled(state.attempts,line) || state.attempts.some(a=>a.passed!==false)) return false;
+    return state.attempts.length===2 || (natural && state.attempts.length===3 &&
+        state.attempts[2].origin==='Directed alternative');
+}
+
 export function reviewReason(attempts) {
     // Point the listener at the closest take and the words to check.
     const [a]=[...attempts].sort((a,b)=>a.edits.length-b.edits.length ||

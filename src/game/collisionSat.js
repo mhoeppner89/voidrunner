@@ -45,8 +45,8 @@ function intersectFace(out) {
 }
 const boxes={x:0,y:0,z:0,ax:0,ay:0,az:0,bx:0,by:0,bz:0};
 let r;
-function boxAxis(x,y,z) {
-    const length=Math.hypot(x,y,z);if(length<1e-10)return true;
+function boxAxis(x,y,z,length=Math.hypot(x,y,z)) {
+    if(length<1e-10)return true;
     const a=boxes.ax*Math.abs(x)+boxes.ay*Math.abs(y)+boxes.az*Math.abs(z);
     const b=boxes.bx*Math.abs(x*r[0]+y*r[3]+z*r[6])+boxes.by*Math.abs(x*r[1]+y*r[4]+z*r[7])+boxes.bz*Math.abs(x*r[2]+y*r[5]+z*r[8]);
     const delta=boxes.x*x+boxes.y*y+boxes.z*z,overlap=(a+b-Math.abs(delta))/length;
@@ -57,7 +57,8 @@ function boxAxis(x,y,z) {
 // B's rotation/centre are expressed in A's frame. Normal points from B to A.
 export function boxBoxContact(x,y,z,a,b,m,out) {
     boxes.x=x;boxes.y=y;boxes.z=z;boxes.ax=a[0];boxes.ay=a[1];boxes.az=a[2];boxes.bx=b[0];boxes.by=b[1];boxes.bz=b[2];r=m;contact.best=Infinity;
-    if(!boxAxis(1,0,0)||!boxAxis(0,1,0)||!boxAxis(0,0,1))return false;
+    // The local box face normals are exactly unit length.
+    if(!boxAxis(1,0,0,1)||!boxAxis(0,1,0,1)||!boxAxis(0,0,1,1))return false;
     for(let j=0;j<3;j++){
         const x=m[j],y=m[j+3],z=m[j+6];
         if(!boxAxis(x,y,z)||!boxAxis(0,-z,y)||!boxAxis(z,0,-x)||!boxAxis(-y,x,0))return false;

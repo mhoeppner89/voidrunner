@@ -1,0 +1,13 @@
+{
+  "speaker": "regular-amos",
+  "register": "calm",
+  "language": "de",
+  "take": "take-2.mp3",
+  "pickSha256": "f20e3b3c5f420f15d19614f3c956af620e2eb6a9956955a5dbe74000baa266a4",
+  "inputHash": "5d72e56cb4650e6571670edb2f956e1867dfb64f3759147326445abf19b2643b",
+  "similarityToPick": 1,
+  "chosenCandidate": "take-2.mp3",
+  "text": "Die Leute leeren ihre Taschen, während ich mir etwas zu trinken bestelle. Dieses Jahr hat man mir Dinge gezeigt, die ich im Dienst nie gefunden habe.",
+  "sha256": "f20e3b3c5f420f15d19614f3c956af620e2eb6a9956955a5dbe74000baa266a4",
+  "duration": 9.691375
+}

@@ -172,7 +172,13 @@ test('Thunderhead jumps stay outside Bellows even though it has no landing port'
     p.position=[...deck.position];
     const below=new Vector3(...p.position);
     below.y-=1580;
-    const entry=formation(s,3,below);
+    // The first bearing points into Bellows. Allow the time-sliced search
+    // to continue through all eight bearings on slower machines.
+    let entry=formation(s,3,below);
+    for(let i=1;i<8 && !entry;i++){
+        s.save.world.time=s.waveRetry;
+        entry=formation(s,3,below);
+    }
     assert.ok(entry);
     const solo=s.spawnShip('pirate',below.toArray());
     for(const point of [...entry.points,solo.position]){
@@ -485,7 +491,9 @@ test('each career jump creates a shared arrival flash even outside the first cam
         assert.ok(reveal.done);
         assert.equal(reveal.offset,0);
         fx.dispose();
+        assert.equal(fx.object.parent,null);
     }
+    assert.equal(r.jumpRipples.children.length,0);
 });
 
 test('scheduled ships and escorts emerge independently on the plane with no second jump offset', () => {
@@ -530,5 +538,6 @@ test('retiring a gate flight keeps the hull and each escort moving into the mout
         effect.update(.2);
         assert.ok(mesh.position.z>ship.position[2]+8);
         assert.ok(mesh.userData.coverage>0 && mesh.userData.coverage<1);
+        assert.equal(mesh.userData.softCoverage,true,'departing hulls fade without random holes');
     }
 });

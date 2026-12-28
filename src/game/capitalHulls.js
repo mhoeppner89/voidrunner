@@ -77,10 +77,22 @@ export function restoreHeimdallLasers(ship) {
     if (turrets?.length === 6) turrets.push(turrets[5]);
 }
 
+const scaledHulls = new WeakMap();
 const classDefaults = { frigate: CAPITAL_HULLS['concord-frigate'], cruiser: CAPITAL_HULLS['concord-cruiser'] };
 export function capitalHull(ship) {
     // Some older frigate and cruiser fixtures have only the class identifier.
-    return CAPITAL_HULLS[ship.variant] ?? classDefaults[ship.capitalClass];
+    const base=CAPITAL_HULLS[ship.variant] ?? classDefaults[ship.capitalClass];
+    const factor=ship.squadArmour;
+    if(!base || !factor || factor===1)return base;
+    // The squad multiplier affects damage, repair ceilings and target readouts.
+    // Authored mount geometry and the solo hull must remain immutable.
+    let scaled=scaledHulls.get(base);
+    if(!scaled)scaledHulls.set(base,scaled=new Map());
+    if(!scaled.has(factor)){
+        const mounts=base.mounts.map(m=>({...m,hull:m.hull*factor}));
+        scaled.set(factor,{...base,mounts,engines:base.engines.map(m=>mounts[m.index]),weapons:base.weapons.map(m=>mounts[m.index])});
+    }
+    return scaled.get(factor);
 }
 
 const rotation = new THREE.Quaternion(), origin = new THREE.Vector3();

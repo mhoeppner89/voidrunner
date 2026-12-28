@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { addStationRadar } from './stationRadar.js';
+import { STATION_TEMPLATES } from './stationTemplates.js';
 import { STATION_OCCUPANTS } from './stationOccupants.js';
 
 // Dock lanes use the same author coordinates and export radius as station builders.
@@ -14,20 +16,53 @@ export function addStationActivity(station, id) {
     const matrix = new THREE.Matrix4();
     const color = new THREE.Color();
     const phase = [...id].reduce((sum, c) => sum + c.charCodeAt(0), 0) * .17;
-    if (spec) {
-        const lights = new THREE.InstancedMesh(new THREE.BoxGeometry(.22, .08, .85),
-            new THREE.MeshBasicMaterial({color:0xffffff}), spec.lanes.length * 12);
+    const bays = STATION_TEMPLATES[id]?.bays;
+    const count = bays ? bays.length-1 : spec?.lanes.length;
+    if (count) {
+        // Guide lamps and the low inspection carriages share a single draw.
+        // Legacy decks use Blender Z-up. Template bay zero belongs to the pilot.
+        const lights = new THREE.InstancedMesh(new THREE.BoxGeometry(),
+            new THREE.MeshBasicMaterial(), count * 2 * (6 + 4));
         lights.name = 'Sequential docking lane lights';
+        const scale = 100 / (spec?.radius ?? 100);
         let index = 0;
-        for (const [x, y, z, width, length] of spec.lanes) {
-            for (let step = 0; step < 6; step++) for (const side of [-1, 1]) {
-                matrix.makeTranslation(x + side * width / 2, z, -y + length / 2 - step * length / 6);
-                lights.setMatrixAt(index, matrix);
-                lights.setColorAt(index, color.setRGB(.04, .14, .16));
-                lanes.push({index:index++, step});
+        for (let i=0; i<count; i++) {
+            const bay = bays?.[i+1];
+            const [x,y,z,w,d] = spec?.lanes[i] ?? [];
+            const width = bay ? bay.width*.8 : w*scale;
+            const length = bay ? bay.depth*.86 : d*scale;
+            const frame = new THREE.Matrix4();
+            if (bay) {
+                frame.makeRotationY(Math.atan2(bay.outward[0],bay.outward[2]));
+                frame.setPosition(bay.position[0]-bay.outward[0]*length*.54, bay.position[1],
+                    bay.position[2]-bay.outward[2]*length*.54);
+            } else frame.makeTranslation(x*scale,z*scale,-y*scale);
+            const start = index;
+            for (let step=0; step<6; step++) for (const side of [-1,1]) {
+                matrix.makeScale(length*.032,length*.012,length*.113);
+                matrix.setPosition(side*width*.5,length*.004,length*(.42-step/6)).premultiply(frame);
+                lights.setMatrixAt(index++,matrix);
             }
+            // Keep the scanner below the 1.75 m clearance even at large ports.
+            const height = Math.min(length*.065,1/station.scale.x);
+            const cars = [];
+            for (const side of [-1,1]) {
+                const rail = side*width*.42;
+                for (const [tint,offset,w,h,d] of [
+                    [0x273342,0,.063,.24,1],[0xad6d22,0,.08,.70,.19],
+                    [0x485768,0,.05,.92,.11],[0xffcc66,.012,.034,1,.047],
+                ]) {
+                    matrix.makeScale(length*w,height*h,length*d);
+                    matrix.setPosition(rail,height*h*.5,offset*length).premultiply(frame);
+                    lights.setMatrixAt(index,matrix);
+                    lights.setColorAt(index,color.setHex(tint));
+                    if (d<1) cars.push({index,base:matrix.clone()});
+                    index++;
+                }
+            }
+            lanes.push({start,cars,travel:new THREE.Vector3(0,0,length*.75).applyMatrix3(
+                new THREE.Matrix3().setFromMatrix4(frame)),position:0});
         }
-        lights.scale.setScalar(100 / spec.radius);
         root.add(lights);
         root.userData.laneLights = lights;
     }
@@ -88,25 +123,62 @@ export function addStationActivity(station, id) {
         }
     }
     station.add(root);
-    const activity = {root,lanes,lifts,welds,phase,color};
+    const activity = {root,lanes,lifts,welds,phase,color,matrix,radar:addStationRadar(root,id)};
     station.userData.stationActivity = activity;
     updateStationActivity(activity, 0);
     return activity;
 }
 
-export function updateStationActivity(activity, time) {
+export function updateStationActivity(activity, time, ships, portId) {
     const {root,lanes,lifts,welds,phase,color} = activity;
     const lights = root.userData.laneLights;
+    if (activity.radar) {
+        const {rotor,speed} = activity.radar;
+        rotor.rotation.y = phase + time*speed;
+        rotor.updateMatrix();
+    }
     if (lights) {
-        const current = Math.floor(time*2+phase)%6;
-        if (activity.laneStep !== current) {
-            for(const lane of lanes){
-                const bright = lane.step===current;
-                lights.setColorAt(lane.index,color.setRGB(bright?.3:.025,bright?.9:.12,bright?1:.15));
-            }
-            lights.instanceColor.needsUpdate=true;
-            activity.laneStep=current;
+        const step = Math.floor(time*2+phase)%6;
+        for (const lane of lanes) lane.dock = undefined;
+        if (ships) for (const mesh of ships.values()) {
+            const dock = mesh.presentationActor?.stationDock;
+            if (dock?.id === portId && lanes[dock.lane]) lanes[dock.lane].dock = dock.phase;
         }
+        const dt = Math.min(.1,Math.max(0,time-(activity.time??time)));
+        activity.time = time;
+        let repaint = false, moved = false;
+        for (const lane of lanes) {
+            const docked = lane.dock === 'docked';
+            const outbound = lane.dock === 'launch' || lane.dock === 'outbound' || lane.dock === 'turnout' || lane.dock === 'clearing';
+            const state = docked ? 3 : outbound ? 2 : lane.dock ? 1 : 0;
+            if (lane.state !== state || (!docked && step !== activity.laneStep)) {
+                lane.state = state;
+                repaint = true;
+                for (let i=0; i<6; i++) {
+                    if (docked) color.setRGB(.16,.68,.34);
+                    else if (i !== (outbound ? 5-step : step)) color.setRGB(.025,.12,.15);
+                    else if (outbound) color.setRGB(3.2,1.05,.11);
+                    else color.setRGB(.3,.9,1).multiplyScalar(state ? 3 : 1);
+                    lights.setColorAt(lane.start+2*i,color);
+                    lights.setColorAt(lane.start+2*i+1,color);
+                }
+            }
+            // A single sweep after touchdown, then withdraw when released.
+            const next = THREE.MathUtils.clamp(lane.position+(docked ? dt : -dt)/5,0,1);
+            if (next === lane.position && activity.laneStep !== undefined) continue;
+            lane.position = next;
+            moved = true;
+            const along = THREE.MathUtils.smoothstep(next,0,1)-.5;
+            for (const car of lane.cars) {
+                activity.matrix.copy(car.base);
+                activity.matrix.elements[12] += along*lane.travel.x;
+                activity.matrix.elements[14] += along*lane.travel.z;
+                lights.setMatrixAt(car.index,activity.matrix);
+            }
+        }
+        if (repaint) lights.instanceColor.needsUpdate = true;
+        if (moved) lights.instanceMatrix.needsUpdate = true;
+        activity.laneStep = step;
     }
     for(const entry of lifts){
         // Slow smooth trips with a short dwell at each end.

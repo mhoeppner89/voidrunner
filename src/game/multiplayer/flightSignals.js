@@ -312,11 +312,12 @@ export class FlightSignals {
             // The target bracket and monitor already point at a locked mark.
             if (ship && id!==box?.carrier && !(call.target && call.target===me.targetId)) {
                 const name=ship.identifiedByPlayer && ship.name ? shortName(ship.name) : '';
-                const intent=call.target ? (helper && call.accepted ? 'ENGAGING' : 'FOCUS FIRE')
+                const intent=call.intent??(call.target ? (helper && call.accepted ? 'ENGAGING' : 'FOCUS FIRE')
                     : own ? (call.accepted ? 'INBOUND' : 'CALLING')
-                    : call.accepted ? 'COVERING' : 'COVER ME';
+                    : call.accepted ? 'COVERING' : 'COVER ME');
+                const order=call.partLabel??t(intent);
                 const label=intent==='COVERING' && name ? t('COVERING {pilot}',{pilot:name})
-                    : name ? name+' · '+t(intent) : t(intent);
+                    : name ? name+' · '+order : order;
                 this.point(n++,ship.position,label,call.target?'#ffb16b':'#57ffcf',true);
             }
         }

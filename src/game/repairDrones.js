@@ -134,6 +134,10 @@ export function applyDroneRepair(session,owner,unit,dt,state){
  const rate=DRONE_TYPES.repair.repairRate*(owner.brigidRelief?2:1);
  const amount=Math.max(0,Math.min(maximum(session,target)-target.hull,rate*dt,
   ((owner.energy??0)-stats.energyCapacity*.2)/DRONE_TYPES.repair.energyPerHull));
- if(amount>0){target.hull+=amount;spendEnergy(owner,amount*DRONE_TYPES.repair.energyPerHull);unit.repairing=true;}
+ if(amount>0){
+  target.hull+=amount;
+  if(target.hullImpacts && target.hull>=maximum(session,target)-.001)delete target.hullImpacts;
+  spendEnergy(owner,amount*DRONE_TYPES.repair.energyPerHull);unit.repairing=true;
+ }
  return amount;
 }
