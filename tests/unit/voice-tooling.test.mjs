@@ -1,10 +1,10 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtempSync, rmSync} from 'node:fs';
+import {mkdtempSync, rmSync, statSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {adventureScript, extract, makeLine, preservePoolIds} from '../../tools/voice/extract-script.mjs';
-import {author, readJson} from '../../tools/voice/common.mjs';
+import {author, readJson, root} from '../../tools/voice/common.mjs';
 import {createClient, Ledger} from '../../tools/voice/client.mjs';
 
 test('adventure nodes preserve bilingual wording, variants and stable keys across text edits', () => {
@@ -39,6 +39,50 @@ test('checked-in voice script matches authored cues and separates distress dialo
     assert.ok(script.lines.some(l=>l.speaker==='paul' && l.context==='radio' && l.register==='urgent'));
     assert.ok(script.lines.some(l=>l.text.en.includes('Our beacon has been here') && !l.text.en.includes('Both have papers')));
     assert.ok(script.lines.some(l=>l.text.en.startsWith('{energy} from your capacitor') && l.flags.includes('placeholder')));
+});
+
+test('new radio roles keep English Sound takes and use locked German OpenRouter references',async()=>{
+    const {lines}=await readJson(join(author,'script.json'));
+    const radio=lines.filter(l=>l.speaker.startsWith('intercept-') || l.speaker.startsWith('approach-'));
+    const {reference}=await import('../../tools/voice/references.mjs');
+    assert.equal(radio.length,14);
+    for(const line of radio){
+        assert.deepEqual(line.provider,{en:'sound',de:'openrouter'});
+        const ref=await reference(line.speaker+'-de',line.register);
+        assert.equal(ref.language,'de');
+        assert.equal(ref.speaker,line.speaker);
+    }
+    const echo=radio.find(l=>l.speaker==='intercept-echo');
+    assert.equal(echo.text.de.match(/\[Husten\]/g).length,2);
+    assert.doesNotMatch(echo.spoken.de,/Husten/);
+    assert.match(echo.spoken.de,/Platz sieben.*Platz neun/);
+});
+
+test('required dialogue ships the correct actor, exact script and an audio file in both languages', async()=>{
+    const {lines}=await readJson(join(author,'script.json'));
+    // These are pre-existing, individually reviewed QA holds. A text change
+    // invalidates its exception. New lines must ship with both performances.
+    const held=await readJson(join(author,'held.json'));
+    const {voiceManifest:en}=await import('../../src/game/voiceManifest-en.js');
+    const {voiceManifest:de}=await import('../../src/game/voiceManifest.js');
+    const errors=[];
+    for(const [lang,manifest] of Object.entries({en,de})){
+        for(const line of lines){
+            if(line.silent || line.reuseOnly)continue;
+            const cue=manifest[line.id], label=lang+' '+line.id;
+            if(!cue){
+                if(!line.hash[lang] || held[lang][line.id]!==line.hash[lang])errors.push('Missing recording '+label);
+                continue;
+            }
+            if(cue.hash!==line.hash[lang] || cue.text!==line.text[lang] ||
+                cue.speaker!==(line.voice??line.speaker) || cue.context!==line.context)
+                errors.push('Stale recording '+label);
+            if(!cue.file.startsWith('assets/audio/voice/'+lang+'/') || !(cue.duration>0)
+                || !statSync(join(root,cue.file),{throwIfNoEntry:false})?.size)
+                errors.push('Missing audio '+label);
+        }
+    }
+    assert.deepEqual(errors,[]);
 });
 
 test('regulars speak their own lines in both languages, including priced offers and off-ship calls', async t=>{
@@ -366,7 +410,11 @@ test('each actor owns every bark its temperament can say, including shared and a
     const shared=['MUG_DEMAND_LINES','MUG_EMPTY_LINES','MUG_SCARE_LINES','OPPORTUNITY_DEMAND_LINES',
         'OPPORTUNITY_EMPTY_LINES','SALVAGE_DEMAND_LINES','SEARCH_LOST_HOSTILE_LINES'].flatMap(game);
     shared.push(...game('GOLD_DEMAND_LINES').map(t=>t.replace('{seconds}',game('MUG_STANDOFF_SECONDS'))));
-    const {tail,...combat}=game('TACTICAL_LINES'); // Tail warnings are a wing order.
+    const {tail,saved,...combat}=game('TACTICAL_LINES');
+    for (const text of [...tail,...saved]) {
+        const speakers=lines.filter(l=>l.text.en===text).map(l=>l.speaker);
+        assert.deepEqual(new Set(speakers),new Set(['rin','paul','stock-wing']));
+    }
     const {DEED_LINES}=await import('../../src/game/worldDeeds.js');
     shared.push(...flatten(combat),...flatten(PILOT_LINES.ace),...flatten(DEED_LINES.pirate),
         'Nothing worth the wait. Fly on, spacer.');
@@ -502,7 +550,7 @@ test('a late decode stays silent and a story line owns the voice channel',async 
     const text='Hallo',cue={speaker:'rin',hash:(await import('../../tools/voice/common.mjs')).digest(text),text,file:'rin.mp3'};
     channel.manifest=async()=>({rin:cue});
     channel.buffer=()=>new Promise(resolve=>{release=resolve;});
-    const late=channel.play('rin',text);
+    const late=channel.play('rin',text,{story:false});
     assert.equal(await late.done,false);
     release({});
     await new Promise(resolve=>setImmediate(resolve));

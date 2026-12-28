@@ -110,7 +110,7 @@ export class VoiceChannel {
             if(this.index!==request || this.closed)return {};
             const {entries}=indexManifest(voiceManifest);
             this.barkTexts=new Map();
-            for(const [id,cue] of entries)if(id.startsWith('stock-') || cue.speaker.startsWith('pirate-')){
+            for(const [id,cue] of entries)if(id.startsWith('stock-') || cue.speaker.startsWith('pirate-') || id.includes('.game.tactical_lines.')){
                 if(!this.barkTexts.has(cue.speaker))this.barkTexts.set(cue.speaker,new Set());
                 this.barkTexts.get(cue.speaker).add(cue.text);
             }
@@ -216,8 +216,11 @@ export class VoiceChannel {
         const speaker=speakerId(name),ticket={story,radio};
         ticket.done=new Promise(resolve=>ticket.finish=resolve);
         this.current=ticket;
-        const cutoff=performance.now()+500;
-        ticket.deadline=setTimeout(()=>this.stop(ticket),500);
+        // Optional barks expire quickly. Dialogue owns its page until dismissed
+        // and can survive a cold manifest fetch plus a slow first decode.
+        const grace=story ? 4000 : 500;
+        const cutoff=performance.now()+grace;
+        ticket.deadline=setTimeout(()=>this.stop(ticket),grace);
         void (async()=>{
             const manifest=await this.manifest();
             const cue=findCue(manifest,speaker,null,id,text);
@@ -225,7 +228,9 @@ export class VoiceChannel {
             if(!clips || this.current!==ticket)return this.stop(ticket);
             radio=radio||clips[0].context==='radio';
             ticket.radio=radio;
-            const [buffers]=await Promise.all([Promise.all(clips.map(c=>this.buffer(c))),radio && this.audio.bank?.load('voice')]);
+            // The squelch is optional. Its download must never hold up speech.
+            if(radio)void this.audio.bank?.load('voice')?.catch(()=>{});
+            const buffers=await Promise.all(clips.map(c=>this.buffer(c)));
             if(this.current!==ticket||performance.now()>=cutoff||!this.available()||this.audio.context.state!=='running')return this.stop(ticket);
             let buffer=buffers[0];
             if(buffers.length>1){

@@ -1,0 +1,34 @@
+{
+  "en": {
+    "mara.localcontracts.mara-bell-1.briefing": "e54c21dc7da9c529c1f5a77e4e946b4a2a3b7249f9f312a2e6c0a1c76cebbbab",
+    "mara.localcontracts.mara-bell-2.briefing": "5adf05b48d404ae06efcd38a76d793fbea53ee0775760b0c66bd9f10674167dc",
+    "regular-amos.bartales.nodes.charge": "a7e0a455aa65ba06d0630e4596d8de6871964db848f6cff7475696a08a05d7db",
+    "regular-gage.bartales.nodes.past": "0e986711856285d3f3b926b0465af5c82c68469ddc91224a4fad850bfe04370d",
+    "regular-gage.bartales.nodes.pump": "6544e50883ef1143c9fcd867d3bb18bd2ed90e517b81b64c3aa3c6ea73199ac6",
+    "regular-kit.bartales.nodes.inside": "1a5584ef7f9b170e118dcb8f000173e34c41374ba293c295b602aa5bacabb822",
+    "regular-kit.bartales.nodes.seek": "864bce1762405921a34b728348a8728dc12da436c90b4df51aea16e3276b3a03",
+    "regular-suki.bartales.nodes.hub": "0eea9dc868917e8814b177a055d6305f31e7b788964b362f6ae209eeba7a0047",
+    "regular-suki.bartales.nodes.seek": "864bce1762405921a34b728348a8728dc12da436c90b4df51aea16e3276b3a03",
+    "regular-suki.bartales.nodes.sheet": "22cc66dae2b0bda130e15504d011d17eedb713b9384d24656b601bd6abfa72c2"
+  },
+  "de": {
+    "mara.localcontracts.mara-bell-1.briefing": "f2c90297cbefc2fc8e634d29e853b450e55389214d1f6ebbed3aba5f5f4183d8",
+    "regular-amos.bartales.nodes.greeting.6": "854188fb33954f788f0e39b8734fc8a2657ca606b321bc339a0801fb1b833c49",
+    "regular-amos.bartales.nodes.talk-azure-sick": "c1817e13f780f6505feb812fb2dddd5c7980532473ec9ee9e95ae0214e324ea3",
+    "regular-cass.bartales.nodes.hub": "33e48797501f2d8905d10b19523f9c260e1ddec1698ff8725dda54184351debe",
+    "regular-cass.bartales.nodes.talk-kit-reported": "940ba8e9b15a237203d2b4f5161b201b5db73c0faf73dc0e7794987ff45479f0",
+    "regular-gage.bartales.nodes.past": "22bb507336051e39740fc600d40d159e9580c7035a141384fd50c12ca4f2e47b",
+    "regular-gage.bartales.nodes.pump": "09f1c977da2d519ea6f0b42e07f0469db1b11d1426dd378880b5aa8343089aec",
+    "regular-gage.bartales.nodes.unwilling": "24d7934dfe81d744e2e09a232850a3ff77bdbc01726d8f1342669a29429073e5",
+    "regular-kit.bartales.nodes.seek-suki.vesper.azure": "7f3378f00d62cdc33a8f2dc9e5df339e014eec4230651e49b8c8c9da856d5493",
+    "regular-kit.bartales.nodes.talk-run-saved": "85606e9b6e4dcd018e5e4a4cda3d8ae5696d7288928931f778ee5c66289a2509",
+    "regular-pearl.bartales.nodes.seek-cass.helix.vesper": "ff2c209926cbfec032b03dd0ddf5656920baf530b4ea5f644fd7dec0835959e6",
+    "regular-pearl.bartales.nodes.seek-suki.vesper.azure": "7f3378f00d62cdc33a8f2dc9e5df339e014eec4230651e49b8c8c9da856d5493",
+    "regular-pearl.bartales.nodes.talk-kit-reported": "940ba8e9b15a237203d2b4f5161b201b5db73c0faf73dc0e7794987ff45479f0",
+    "regular-pearl.bartales.nodes.tip-tell": "54f5003005ddaf26fc83859dffdf3c7b55ee49a4b1bf8054b3808cdf69dc4a25",
+    "regular-suki.bartales.nodes.accepted": "5d78b3da9c06c217fce8d9452d7e9f2659d540cd43215b728b6c39ea55bb3261",
+    "regular-suki.bartales.nodes.hub": "7646b935026d3f2bc2cf64be8be16937ead86f95303a7712da03f606dc181a17",
+    "regular-suki.bartales.nodes.talk-kit-reported": "940ba8e9b15a237203d2b4f5161b201b5db73c0faf73dc0e7794987ff45479f0",
+    "rin.localcontracts.rin-film-2.briefing": "b22e6ca3f9dbe4089985f5d2d992e9c613dec51f7cfbe6e10017836ec0ae2483"
+  }
+}

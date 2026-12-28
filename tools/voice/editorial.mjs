@@ -70,6 +70,8 @@ export function editorial(line) {
                 if(!quote)throw Error('Missing spoken quote for '+line.id);
                 words=quote[1];
             }
+            // The ferry's repeated cough is an audio edit, never a spoken word.
+            if(lang==='de' && line.speaker==='intercept-echo')words=words.replaceAll('… [Husten] …','…');
             // These conversations use "and I" as a pronoun, never a tier list.
             const conversation=/\/bar(?:Tales|Flight)\.js$/.test(line.source.file);
             let value=spokenText(words,lang,{expandTiers:!conversation});

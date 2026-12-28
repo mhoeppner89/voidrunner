@@ -2,7 +2,7 @@
 // and any future code-split modules enter this cache when the app requests
 // them, instead of blocking the first service-worker install on every asset
 // in the game.
-const CACHE = 'voidrunner-v863-squadron';
+const CACHE = 'voidrunner-v864-radio';
 // The build fingerprints large optional media. Retain only the exact published
 // bytes between releases, without copying a player's library on every update.
 const MEDIA_REVISIONS = {};

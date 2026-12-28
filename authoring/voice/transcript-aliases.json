@@ -12,6 +12,12 @@
     "Voss": [
       "Foss"
     ],
+    "He langsamer": [
+      "Hey langsamer"
+    ],
+    "ich seh": [
+      "ich sehe"
+    ],
     "He ich hab": [
       "Hey ich hab"
     ],
@@ -296,6 +302,35 @@
     ],
     "Aron": [
       "Aaron"
+    ],
+    "Cass": [
+      "Cas",
+      "Kass"
+    ],
+    "Lene": [
+      "Lehne"
+    ],
+    "isst": [
+      "ist"
+    ],
+    "fünfzehnhundert": [
+      "eintausendfünfhundert"
+    ],
+    "leeren": [
+      "lehren"
+    ],
+    "Marigold": [
+      "Marygold"
+    ],
+    "Suki": [
+      "Sukie"
+    ],
+    "Suki Ahn": [
+      "Suki Aan"
+    ],
+    "Azure": [
+      "Asur",
+      "Asür"
     ]
   },
   "en": {
@@ -444,6 +479,48 @@
     ],
     "hull": [
       "whole"
+    ],
+    "Cass": [
+      "Cas"
+    ],
+    "Gage": [
+      "Gauge"
+    ],
+    "favourite": [
+      "favorite"
+    ],
+    "colour": [
+      "color"
+    ],
+    "neighbour": [
+      "neighbor"
+    ],
+    "harbour": [
+      "harbor"
+    ],
+    "favour": [
+      "favor"
+    ],
+    "all right": [
+      "alright"
+    ],
+    "fifteen hundred": [
+      "one thousand five hundred"
+    ],
+    "damn it": [
+      "dammit"
+    ],
+    "Suki": [
+      "Sukie"
+    ],
+    "Cass should": [
+      "Cast should"
+    ],
+    "Suki Ahn": [
+      "Suki On"
+    ],
+    "presents": [
+      "presence"
     ]
   }
 }

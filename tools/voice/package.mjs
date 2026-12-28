@@ -26,13 +26,27 @@ async function packageLanguage(lang,lines,scope,ids) {
     try {
         await pooled(lines,async line=>{
             if(line.recordingId?.[lang])return;
-            const src=join(output,'lines',line.speaker,lang,line.id);
-            const state=await optionalJson(src+'.json');
+            const sound=line.provider?.[lang]==='sound';
+            const stem=join(output,sound?'sound':'lines',line.speaker,lang,line.id);
+            const src=stem+(sound?'.wav':'.mp3');
+            const state=await optionalJson(stem+'.json');
+            if(line.provider?.[lang] && !state){
+                // These bilingual radio sessions have local masters, including
+                // a hand-spliced clearance. Preserve matching shipped takes.
+                const cue=packaged[line.id];
+                if(cue?.hash===line.hash[lang] && cue.text===line.text[lang] && cue.speaker===line.speaker){
+                    manifest[line.id]=cue;
+                    if(prior[line.id])meters[line.id]=prior[line.id];
+                }
+                return;
+            }
             if(!state?.audioHash || state.displayHash!==line.hash[lang] || state.spoken!==line.spoken[lang])return;
-            const ref=referenceSpeaker(actorOf(line),lang)+'-'+line.register;
-            if(!references.has(ref))references.set(ref,optionalJson(join(author,'refs',ref+'.json')));
-            if(!state.reference || state.reference!==(await references.get(ref))?.sha256)return;
-            const bytes=await readFile(src+'.mp3');
+            if(!sound){
+                const ref=referenceSpeaker(actorOf(line),lang)+'-'+line.register;
+                if(!references.has(ref))references.set(ref,optionalJson(join(author,'refs',ref+'.json')));
+                if(!state.reference || state.reference!==(await references.get(ref))?.sha256)return;
+            }
+            const bytes=await readFile(src);
             if(state.audioHash!==digest(bytes))throw Error('Take checksum mismatch: '+line.id);
             const speaker=line.voice??line.speaker,name=line.id.slice(line.speaker.length+1)+'.mp3';
             let info=prior[line.id];
@@ -42,12 +56,12 @@ async function packageLanguage(lang,lines,scope,ids) {
             const existing=reused && info.master===2 && await readFile(path).catch(()=>null);
             if(!existing || digest(existing)!==info.sha256){
                 const tmp=join(temp,line.id+'.mp3');
-                const input=await meter(src+'.mp3');
+                const input=await meter(src);
                 let gain=-18-input.lufs, ceiling=-2.2, level, audio, best=null;
                 for(let pass=0;pass<6;pass++){
                     // Limit oversampled peaks before encoding, then meter the actual decoded MP3.
                     const filter='aresample=96000,volume='+gain+'dB,alimiter=limit='+10**(ceiling/20)+':attack=5:release=50:level=0:latency=1,aresample=24000';
-                    await run('ffmpeg',['-y','-v','error','-i',src+'.mp3','-af',filter,'-ac','1','-ar','24000','-map_metadata','-1','-codec:a','libmp3lame','-b:a','48k',tmp]);
+                    await run('ffmpeg',['-y','-v','error','-i',src,'-af',filter,'-ac','1','-ar','24000','-map_metadata','-1','-codec:a','libmp3lame','-b:a','48k',tmp]);
                     level=await meter(tmp);
                     // Gated loudness of a clip under two seconds can jump with small gain steps,
                     // so keep the closest valid pass instead of whichever pass came last.

@@ -202,11 +202,23 @@ test('Paul needs a steady range check, and a manual unlock stays clear',()=>{
 });
 test('the relay needs three seconds of radio silence and leaving without a sample is final',()=>{
     const s=leadFlight('quiet-signal-1');
+    const calls=[];
+    s.ui.showPilotLine=(...args)=>calls.push(args);
     approach(s,65);updateLead(s,4);
     assert.equal(s.sideBeacon.job.trail.held,0);
     s.save.player.transponder=false;
     updateLead(s,3);
     assert.equal(s.save.world.sideStories.leads.echo,true);
+    assert.equal(calls.length,1);
+    assert.equal(calls[0][10],'intercept-echo');
+    const blocked=leadFlight('quiet-signal-1');
+    blocked.save.player.transponder=false;
+    blocked.ui.commsMessage={reserved:true};
+    blocked.ui.showPilotLine=()=>assert.fail('stole the channel');
+    const log=[];
+    blocked.ui.logCommsLine=(...args)=>log.push(args);
+    approach(blocked,65);updateLead(blocked,3);
+    assert.deepEqual(log[0].slice(0,2),calls[0].slice(0,2));
     const skip=leadFlight('quiet-signal-1');
     skip.autopilot=true;
     updateLead(skip,1/60);

@@ -34,7 +34,7 @@ const order=line=>requestedOrder.get(actorOf(line))??requestedOrder.get(line.spe
 // A scene can share actors with much larger pools. Record only the requested
 // cues, in the director's order, without consuming quota for the other pools.
 const cues = values.cue && new Map(values.cue.map((id,i)=>[id,i]));
-const lines = script.lines.filter(l => (!cues || cues.has(l.id)) && (!values.phase3 || phase3.has(actorOf(l)) && cast[actorOf(l)]?.pick) &&
+const lines = script.lines.filter(l => languages.some(lang=>l.provider?.[lang]!=='sound') && (!cues || cues.has(l.id)) && (!values.phase3 || phase3.has(actorOf(l)) && cast[actorOf(l)]?.pick) &&
     (!speakers || requestedOrder.has(l.speaker) || requestedOrder.has(l.voice)));
 if(cues && lines.length!==cues.size)throw Error('Unknown cue or cue outside selected cast');
 const castOrder=new Map([...phase3].map((actor,index)=>[actor,index]));
@@ -91,8 +91,8 @@ try {
     const actors=new Set(lines.map(actorOf));
     const panelLines=cues ? script.lines.filter(l=>actors.has(actorOf(l))) : lines;
     const anchors=await savedAnchors(panelLines,languages,vocabulary,checkAudio);
-    for (const line of lines) for (const language of languages) {
-        if(line.reuseOnly || line.recordingId?.[language])continue;
+    for (const line of lines) recording: for (const language of languages) {
+        if(line.provider?.[language]==='sound' || line.reuseOnly || line.recordingId?.[language])continue;
         const folder = join(output, 'lines', slug(line.speaker), language);
         await mkdir(folder, {recursive:true});
         const stem = join(folder, slug(line.id)), statePath = stem + '.json';
@@ -155,6 +155,12 @@ try {
                 bytes=await readFile(next.path);
                 await atomic(path,bytes);
             }
+            // The identical cough gives away the forgery. Only a staged edit
+            // can supply it. A fresh, uncut performance would lose the clue.
+            if(!bytes && line.speaker==='intercept-echo'){
+                review.push({...info,reason:'Splice the same clearance and cough before both berth numbers',path});
+                continue recording;
+            }
             if (!bytes) {
                 client ??= await createClient();
                 if(n===3 && line.flags.includes('long-tutorial')) {
@@ -208,6 +214,7 @@ try {
 } finally {
     if(!cachedOnly && cues){
         for(const [actor,rows] of Map.groupBy(lines,actorOf))for(const lang of languages){
+            if(rows.every(l=>l.provider?.[lang]==='sound'))continue;
             const path=join(output,'generation-review-'+slug(actor)+'-'+lang+'.json');
             const held=new Map((await optionalJson(path)??[]).map(r=>[r.id,r]));
             for(const line of rows){

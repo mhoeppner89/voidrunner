@@ -158,7 +158,8 @@ import {FIELD as WARDLINE_FIELD} from './locations/minefieldLayout.js';
 import { asteroidCollisionMesh, asteroidCollisionRadius, generateAsteroidField, buildGraveyardPieces, generateRegionalAsteroidField, generateWreckNodes, graveyardZoneAt, graveyardZoneLabel, GRAVEYARD_MODEL_COLLIDER_MAX_RADIUS, GRAVEYARD_MODEL_WRECKS, REGIONAL_ASTEROID_FIELD_IDS, wreckNodeCollisionRadius } from './worldData.js';
 import { npcFieldObstacles, npcPathBlocked, steerToward } from './npcNav.js';
 import { steerRacePilot } from './raceNavigation.js';
-import {hitDistress, groupRadio, canSpeak, defending, sampleContact, updateCombatRadio, hurtLines, holdingOwn, openingRange, terrainNear} from './combatRadio.js';
+import {approachCall} from './approachRadio.js';
+import {hitDistress, groupRadio, cutPilotRadio, canSpeak, defending, sampleContact, updateCombatRadio, hurtLines, holdingOwn, openingRange, terrainNear} from './combatRadio.js';
 import { PILOT_LINES, pilotMod, rollPilot, TIER_LABELS } from './pilots.js';
 import { setLanguage, t } from './i18n.js';
 import { MUG_CHANCE, SMUGGLE_CHANCE, createSmuggleTask, createTask, rebasePatrolTask, rollNpcCargo, updateShipAI } from './shipAI.js';
@@ -753,6 +754,8 @@ const TACTICAL_LINES = {
     guns: ["Port gun keeps cutting out.", "Guns are skipping.", "Half my bursts are blanks."],
     drive: ["Drive's hit. No boost!", "Lost my burner!", "Drive's limping. Still here."],
     kill: ["Splash one!", "Scratch that one.", "Got one. Moving on."],
+    loss: ["Come on, answer me! Damn it!", "Did anybody see a pod? Anybody?"],
+    saved: ["You got him off my tail! I owe you one.", "That was close. Thanks for the save."],
     tail: ["Break! Bandit on your six!", "Check six. You've got company.", "Tail! Get off that line!"],
 };
 // How often the first scan of a recognized pilot offers a favor (a valuable
@@ -1158,7 +1161,6 @@ export class GameSession extends FieldCollision {
     stationLandingClearanceId;
     stationLandingClearanceGranted;
     stationLandingNoticeId;
-    stationLandingNoticeGranted;
     departureClearance;
     nextAssetWarmupAt = 0;
     autopilot = false;
@@ -8971,6 +8973,31 @@ export class GameSession extends FieldCollision {
         this.voice?.play('stock-range',line,{radio:true,story:false});
         this.audio?.play?.('rangeTick');
     }
+    combatLossRadio(ship, attackerId) {
+        cutPilotRadio(this.ui,ship.id);
+        if (this.arena?.observer || ship.tutorialEnemy || ship.tutorialCompanion
+            || ship.storyRole || ship.storyWing || this.save.player.dockedAt || this.deathTimer>0
+            || !this.chatterOpen()) return;
+        // A wingman thanks the pilot only for removing an actual close pursuer.
+        if (!this.squad && attackerId==='player' && ship.hostile && ship.targetId && ship.targetId!=='player') {
+            const wing=this.ships.find(s=>s.id===ship.targetId && isWing(s) && s.hull>0 && !s.tutorialCompanion);
+            if (wing && !wing.surrendered && !wing.poweredDown && tupleDistanceSq(wing.position,ship.position)<500**2
+                && this.tacticalBark(wing,'saved')) return;
+        }
+        const group=ship.radioGroup;
+        if (!group || group.lossCalled || ship.crewPilot || ship.derelict) return;
+        for (const other of this.ships) {
+            if (other===ship || other.radioGroup!==group || other.faction!==ship.faction
+                || !other.pilot || other.hull<=0 || other.surrendered || other.poweredDown || other.derelict
+                || other.holdFire || other.storyRole || (other.hostile && !canSpeak(other))
+                || tupleDistanceSq(other.position,ship.position)>1500**2) continue;
+            if (this.tacticalBark(other,'loss')) {
+                group.lossCalled=true;
+                if (other.hostile)other.combatLines=(other.combatLines??0)+1;
+                return;
+            }
+        }
+    }
     tacticalBark(ship, event) {
         const player = this.save.player;
         if (!ship?.pilot || player.dockedAt || this.arena?.observer || !this.chatterOpen()
@@ -8989,6 +9016,11 @@ export class GameSession extends FieldCollision {
         let index = ((ship.portraitIndex ?? 0) + sequence) % lines.length;
         if (lines[index] === this.lastTacticalLine) index = (index + 1) % lines.length;
         index=voicedIndex(this.voice,ship,lines,index);
+        // The co-op host has no audio manifest. Every pirate records both
+        // loss calls, so guests can use the actor and translate locally.
+        const sharedLoss=event==='loss' && ship.voiceId?.startsWith('pirate-');
+        if ((event==='loss' || event==='saved') && !sharedLoss &&
+            !this.voice?.barkTexts?.get(ship.voiceId)?.has(t(lines[index]))) return false;
         if (!this.sayPilotLine(ship, lines[index], { tier: 'tactical' })) return false;
         this.lastTacticalLine = lines[index];
         this.tacticalLineSequence = sequence + 1;
@@ -9042,7 +9074,7 @@ export class GameSession extends FieldCollision {
         // Lines already localized at their pool definition pass through
         // unchanged (the catalog key is English; a German string simply has
         // no entry and renders as itself).
-        this.ui.showPilotLine?.(ship.name, this.squad?line:t(line), this.shipRelation(ship), 6000, false, ship.faction, ship.portraitIndex,ship.name,ship.id,true,ship.voiceGroup ?? ship.voiceId);
+        this.ui.showPilotLine?.(ship.name, this.squad?line:t(line), this.shipRelation(ship), 6000, false, ship.faction, ship.portraitIndex,ship.name,ship.id,true,ship.voiceId ?? ship.voiceGroup);
         this.audio?.playComms?.(ship.pilot.temperament);
         if (neutralId) this.noteNeutralRadio(neutralId);
         return true;
@@ -13303,6 +13335,7 @@ export class GameSession extends FieldCollision {
         convoyLost(this, ship);
         cancelScheduledSailing(this,ship);
         ship.hull = 0;
+        if (!ejected) this.combatLossRadio(ship,attackerId);
         const credited=!ship.arenaHunter && !ship.arenaAlly && (attackerId==='player'||crewShot(attackerId));
         if(ship.fleetId && !this.arena){
             // An abandoned hull keeps the original kill credit after reload.
@@ -15297,7 +15330,6 @@ export class GameSession extends FieldCollision {
         this.stationLandingClearanceId = undefined;
         this.stationLandingClearanceGranted = undefined;
         this.stationLandingNoticeId = undefined;
-        this.stationLandingNoticeGranted = undefined;
     }
     stationTransitData(id) {
         const extents=this.playerHullExtents(),height=extents[1];
@@ -15316,6 +15348,20 @@ export class GameSession extends FieldCollision {
         const close=stationSurfaceDistance(id,player.position)<=STATION_LANDING_CLEARANCE_RANGE;
         this.stationLandingClearanceId=close?id:undefined;
         this.stationLandingClearanceGranted=close&&!(player.transponder===false&&this.darkDockPolicy(id)==='deny');
+        if (this.stationLandingClearanceGranted && !this.autopilot && this.stationLandingNoticeId!==id) {
+            // Consume this approach even when combat or a mission owns the channel.
+            // A delayed clearance is confusing once the landing film has begun.
+            this.stationLandingNoticeId=id;
+            if (!this.squad && !this.activeRace && !player.raceReturn
+                && tutorialContentUnlocked(this.save) && !this.ui?.isModalOpen && this.chatterOpen()
+                && this.save.world.time >= (this.flightDialogueAfter??0)) {
+                const call=approachCall(SYSTEMS[player.systemId]?.sectorId,location,player);
+                if (call && !this.hostilesVisibleNear(vec(player.position),HYPERDRIVE_THREAT_RADIUS)) {
+                    this.sayPilotLine({name:location.shortName+' · '+t('Traffic control'),
+                        pilot:{temperament:'steady'},voiceGroup:call.actor},call.line,{tier:'tactical'});
+                }
+            }
+        }
         // The film handles the final route. Do not display manual pad/runway
         // guidance over the cockpit or require a particular berth approach.
         this.stationLandingGuideId=undefined;

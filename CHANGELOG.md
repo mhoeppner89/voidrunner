@@ -1,3 +1,10 @@
+## 0.8.2vl — Voices on the approach
+
+- Five regional controllers clear you to dock and warn you if you come in too fast.
+- Listen in on four intercepted calls, including a forged ferry clearance with a telltale cough.
+- Pilots react when you save them or they lose a wingmate. A destroyed ship’s radio cuts out mid-call.
+- Added 112 English and 101 German recordings. Story dialogue can now start while the radio sound effect is still loading.
+
 ## 0.8.2vk — Squadron Run and planetary approaches
 
 - Fly all 25 Arena waves with two to four pilots in **Squadron Run**. Choose your own upgrades, call targets and rescue downed squadmates.

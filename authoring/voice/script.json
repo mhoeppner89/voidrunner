@@ -71,6 +71,276 @@
       }
     },
     {
+      "id": "approach-acheron.approachradio.clear",
+      "speaker": "approach-acheron",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/approachRadio.js",
+        "key": "clear"
+      },
+      "text": {
+        "en": "You’ve got a berth. Come on in.",
+        "de": "Für dich ist noch Platz. Komm rein."
+      },
+      "hash": {
+        "en": "bd9f0f0d02947ab7ed09e19b4b4a1c4315e70ce66478bc09c1dd0bfcc88d8bf5",
+        "de": "54216ec073fa93cd554481a179a41014c663aed9f726c3d1ff4341d014e4d8dd"
+      },
+      "flags": [],
+      "provider": {
+        "en": "sound",
+        "de": "openrouter"
+      },
+      "spoken": {
+        "de": "Für dich ist noch Platz. Komm rein.",
+        "en": "You’ve got a berth. Come on in."
+      }
+    },
+    {
+      "id": "approach-acheron.approachradio.fast",
+      "speaker": "approach-acheron",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/approachRadio.js",
+        "key": "fast"
+      },
+      "text": {
+        "en": "Whoa, slow down. Come on in.",
+        "de": "He, langsamer. Komm rein."
+      },
+      "hash": {
+        "en": "11a774fe63126d459070df1d04a370faa1819895164377e919bd3c75d17a304c",
+        "de": "0c7e61aaa4f7b69afcda64a83c97cf67504854a49e0d090b746b04122d1338a3"
+      },
+      "flags": [],
+      "provider": {
+        "en": "sound",
+        "de": "openrouter"
+      },
+      "spoken": {
+        "de": "He, langsamer. Komm rein.",
+        "en": "Whoa, slow down. Come on in."
+      }
+    },
+    {
+      "id": "approach-helios.approachradio.clear",
+      "speaker": "approach-helios",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/approachRadio.js",
+        "key": "clear"
+      },
+      "text": {
+        "en": "You’re cleared to dock. Bring her in.",
+        "de": "Du kannst andocken. Komm rein."
+      },
+      "hash": {
+        "en": "0be5b94f0404711d6fd712228e53ece87f298104d639c373006f4821f8fff06a",
+        "de": "d798f6c2e357d0440d072e8f525bf0d11663731a57147c4ccbe98abe8bcb4230"
+      },
+      "flags": [],
+      "provider": {
+        "en": "sound",
+        "de": "openrouter"
+      },
+      "spoken": {
+        "de": "Du kannst andocken. Komm rein.",
+        "en": "You’re cleared to dock. Bring her in."
+      }
+    },
+    {
+      "id": "approach-helios.approachradio.fast",
+      "speaker": "approach-helios",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/approachRadio.js",
+        "key": "fast"
+      },
+      "text": {
+        "en": "Easy. You’re clear to dock.",
+        "de": "Nimm etwas Schub raus. Du kannst andocken."
+      },
+      "hash": {
+        "en": "c344e293eb355b0ad025de74d7da00a1e43a060897df2d374acb7b04210963b8",
+        "de": "54ff7872ba573c78b2a1d3e1bb8fa3fdf49b769637ceabb795085416e9a92fc9"
+      },
+      "flags": [],
+      "provider": {
+        "en": "sound",
+        "de": "openrouter"
+      },
+      "spoken": {
+        "de": "Nimm etwas Schub raus. Du kannst andocken.",
+        "en": "Easy. You’re clear to dock."
+      }
+    },
+    {
+      "id": "approach-meridian.approachradio.clear",
+      "speaker": "approach-meridian",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/approachRadio.js",
+        "key": "clear"
+      },
+      "text": {
+        "en": "Docking approved. Proceed on final.",
+        "de": "Andocken genehmigt. Endanflug frei."
+      },
+      "hash": {
+        "en": "4075bc02a3e5ee2c2378e0d232b7c6087e227b958f57775d386789f37a448452",
+        "de": "63dd93b09caac2cc4fb9f98890c63664a16f44b8128c250d6148f132dcb03a20"
+      },
+      "flags": [],
+      "provider": {
+        "en": "sound",
+        "de": "openrouter"
+      },
+      "spoken": {
+        "de": "Andocken genehmigt. Endanflug frei.",
+        "en": "Docking approved. Proceed on final."
+      }
+    },
+    {
+      "id": "approach-meridian.approachradio.fast",
+      "speaker": "approach-meridian",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/approachRadio.js",
+        "key": "fast"
+      },
+      "text": {
+        "en": "Reduce speed on final. Docking approved.",
+        "de": "Im Endanflug abbremsen. Andocken genehmigt."
+      },
+      "hash": {
+        "en": "e68e33dbcfc95f65186a589188a535a802809946002738c991bc6fba598ec8ac",
+        "de": "a7256ec47e1222219a9e82a50b73c2988ffa94468e11305378f1d1f38a0ad16e"
+      },
+      "flags": [],
+      "provider": {
+        "en": "sound",
+        "de": "openrouter"
+      },
+      "spoken": {
+        "de": "Im Endanflug abbremsen. Andocken genehmigt.",
+        "en": "Reduce speed on final. Docking approved."
+      }
+    },
+    {
+      "id": "approach-pale.approachradio.clear",
+      "speaker": "approach-pale",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/approachRadio.js",
+        "key": "clear"
+      },
+      "text": {
+        "en": "I’ve got you in sight. Cleared to dock.",
+        "de": "Ich seh dich jetzt. Du kannst andocken."
+      },
+      "hash": {
+        "en": "964926622425d983f96228969581782da56bd913f3b4039ea9def1fd65cc94ad",
+        "de": "90e04ba97b756142de4d827783150668552daabefe46cbd2ab3be73310ff2605"
+      },
+      "flags": [],
+      "provider": {
+        "en": "sound",
+        "de": "openrouter"
+      },
+      "spoken": {
+        "de": "Ich seh dich jetzt. Du kannst andocken.",
+        "en": "I’ve got you in sight. Cleared to dock."
+      }
+    },
+    {
+      "id": "approach-pale.approachradio.fast",
+      "speaker": "approach-pale",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/approachRadio.js",
+        "key": "fast"
+      },
+      "text": {
+        "en": "Watch your closing speed. Cleared to dock.",
+        "de": "Achte auf dein Tempo. Andocken frei."
+      },
+      "hash": {
+        "en": "ca4554c85f3481db8a5a3a204865026c800e19fb28414b64c9c8ece4a080c505",
+        "de": "85d1d184ac1851f532236bef88d572b438e4d06ff5b709e57f8f5d7d8e1627f9"
+      },
+      "flags": [],
+      "provider": {
+        "en": "sound",
+        "de": "openrouter"
+      },
+      "spoken": {
+        "de": "Achte auf dein Tempo. Andocken frei.",
+        "en": "Watch your closing speed. Cleared to dock."
+      }
+    },
+    {
+      "id": "approach-redwake.approachradio.clear",
+      "speaker": "approach-redwake",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/approachRadio.js",
+        "key": "clear"
+      },
+      "text": {
+        "en": "You’re up. Take her in.",
+        "de": "Du bist dran. Flieg rein."
+      },
+      "hash": {
+        "en": "1c01cd49a61daa6b12b582d327b7775fa15381b033759425d292193d9a822881",
+        "de": "2e98e3d315ebab44d684387fec7195aeac6ffdc096d3aef8f46a8e8aed372c43"
+      },
+      "flags": [],
+      "provider": {
+        "en": "sound",
+        "de": "openrouter"
+      },
+      "spoken": {
+        "de": "Du bist dran. Flieg rein.",
+        "en": "You’re up. Take her in."
+      }
+    },
+    {
+      "id": "approach-redwake.approachradio.fast",
+      "speaker": "approach-redwake",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/approachRadio.js",
+        "key": "fast"
+      },
+      "text": {
+        "en": "Throttle back. You’re up next.",
+        "de": "Geh vom Gas. Du bist als Nächster dran."
+      },
+      "hash": {
+        "en": "200186fee18c649f4ba654a0eed134835f671fb1bc5334ac2a86ae691b3b5a50",
+        "de": "82dd5bb87d6987d8dcfc41ed419ec4a39d505ba3d4aaeba5bde2ef16dd2efa3c"
+      },
+      "flags": [],
+      "provider": {
+        "en": "sound",
+        "de": "openrouter"
+      },
+      "spoken": {
+        "de": "Geh vom Gas. Du bist als Nächster dran.",
+        "en": "Throttle back. You’re up next."
+      }
+    },
+    {
       "id": "ari-tovin.acheronreach.ari-tovin.lines.0",
       "speaker": "ari-tovin",
       "context": "station",
@@ -2345,6 +2615,114 @@
       "spoken": {
         "de": "Drei Jäger waren hinter dem Kopfgeld her. Du bist ihnen allen zuvorgekommen.",
         "en": "Three hunters were after that bounty. You beat them all to it."
+      }
+    },
+    {
+      "id": "intercept-echo.sideflights.echo",
+      "speaker": "intercept-echo",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/sideFlights.js",
+        "key": "echo"
+      },
+      "text": {
+        "en": "Ferry four, cleared for … [cough] … berth seven. Ferry four, cleared for … [cough] … berth nine.",
+        "de": "Fähre vier, Landefreigabe für … [Husten] … Platz sieben. Fähre vier, Landefreigabe für … [Husten] … Platz neun."
+      },
+      "hash": {
+        "en": "41213c67427f64b8303e25a0c48e0eb41c8f22d9698e72ce67092e2a35878487",
+        "de": "42ddcbb3555398577603e01851c11293230227c316f550d4fca0d6841b5bf8c0"
+      },
+      "flags": [],
+      "provider": {
+        "en": "sound",
+        "de": "openrouter"
+      },
+      "spoken": {
+        "de": "Fähre vier, Landefreigabe für … Platz sieben. Fähre vier, Landefreigabe für … Platz neun.",
+        "en": "Ferry four, cleared for … [cough] … berth seven. Ferry four, cleared for … [cough] … berth nine."
+      }
+    },
+    {
+      "id": "intercept-lap.sideflights.lap",
+      "speaker": "intercept-lap",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/sideFlights.js",
+        "key": "lap"
+      },
+      "text": {
+        "en": "Rin? Your engine’s out. I’m coming alongside. … Yes, I can see your hand.",
+        "de": "Rin? Dein Triebwerk ist aus. Ich geh längsseits. … Ja, ich seh deinen Finger."
+      },
+      "hash": {
+        "en": "68902734b58d935ee864fa60c50fc7181448bff0ac80710661b34055d5ec1d06",
+        "de": "7a005facf382fdd7952ca8c871ff93d918ea621c2d44d15d52a44357f6dff71d"
+      },
+      "flags": [],
+      "provider": {
+        "en": "sound",
+        "de": "openrouter"
+      },
+      "spoken": {
+        "de": "Rin? Dein Triebwerk ist aus. Ich geh längsseits. … Ja, ich seh deinen Finger.",
+        "en": "Rin? Your engine’s out. I’m coming alongside. … Yes, I can see your hand."
+      }
+    },
+    {
+      "id": "intercept-range.sideflights.range",
+      "speaker": "intercept-range",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/sideFlights.js",
+        "key": "range"
+      },
+      "text": {
+        "en": "Ten metres. Five. Two. Easy, love. … How do I switch this thing off?",
+        "de": "Zehn Meter. Fünf. Zwei. Sachte, Schatz. … Wie schalt ich das Ding wieder aus?"
+      },
+      "hash": {
+        "en": "3cd9dcf82f61e710332df36b3b02bc39ccd10a7eb2561eb88e35bb228d0b4a13",
+        "de": "a25f6eeaa2f77d5eeb6b05a5b19016088bc3ef438ee69074dd8bd23939cf6cfe"
+      },
+      "flags": [],
+      "provider": {
+        "en": "sound",
+        "de": "openrouter"
+      },
+      "spoken": {
+        "de": "Zehn Meter. Fünf. Zwei. Sachte, Schatz. … Wie schalt ich das Ding wieder aus?",
+        "en": "Ten metres. Five. Two. Easy, love. … How do I switch this thing off?"
+      }
+    },
+    {
+      "id": "intercept-rescue.sideflights.rescue",
+      "speaker": "intercept-rescue",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/sideFlights.js",
+        "key": "rescue"
+      },
+      "text": {
+        "en": "Can anybody hear me? Did the goal stand? I lost the picture just as he took the kick.",
+        "de": "Hört mich jemand? Hat das Tor gezählt? Genau als er geschossen hat, war das Bild weg."
+      },
+      "hash": {
+        "en": "920904775d00169f891a5509defa0aeb3ad565882be1eddaebf23a1c4a17e5ed",
+        "de": "3a48559e0846027499a5405d24cae9cfd7b4187fd7c0f67db6cff52f9e6928ea"
+      },
+      "flags": [],
+      "provider": {
+        "en": "sound",
+        "de": "openrouter"
+      },
+      "spoken": {
+        "de": "Hört mich jemand? Hat das Tor gezählt? Genau als er geschossen hat, war das Bild weg.",
+        "en": "Can anybody hear me? Did the goal stand? I lost the picture just as he took the kick."
       }
     },
     {
@@ -8447,6 +8825,98 @@
       }
     },
     {
+      "id": "paul.game.tactical_lines.loss.0",
+      "speaker": "paul",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/game.js",
+        "key": "TACTICAL_LINES.loss.0"
+      },
+      "text": {
+        "en": "Come on, answer me! Damn it!",
+        "de": "Jetzt meld dich doch! Verdammt!"
+      },
+      "hash": {
+        "en": "1116fa158df198ef34f6478ea0911144daf3b18179f6a2adad91e66764b46f73",
+        "de": "3991b2bb36f2ed72fbdf34341dfd999b49550fffc00a83b6553ea5c9054488d3"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Jetzt meld dich doch! Verdammt!",
+        "en": "Come on, answer me! Damn it!"
+      }
+    },
+    {
+      "id": "paul.game.tactical_lines.loss.1",
+      "speaker": "paul",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/game.js",
+        "key": "TACTICAL_LINES.loss.1"
+      },
+      "text": {
+        "en": "Did anybody see a pod? Anybody?",
+        "de": "Hat jemand eine Kapsel gesehen? Irgendwer?"
+      },
+      "hash": {
+        "en": "491917c236770e12932237ff5fcc1b4e4286f135c84fae15822c6a2ab972d20d",
+        "de": "6ba83495c3778d2641c698b82f8833c39edbb16ff54194f2c925ae2916000014"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Hat jemand eine Kapsel gesehen? Irgendwer?",
+        "en": "Did anybody see a pod? Anybody?"
+      }
+    },
+    {
+      "id": "paul.game.tactical_lines.saved.0",
+      "speaker": "paul",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/game.js",
+        "key": "TACTICAL_LINES.saved.0"
+      },
+      "text": {
+        "en": "You got him off my tail! I owe you one.",
+        "de": "Danke, den wär ich allein nicht losgeworden."
+      },
+      "hash": {
+        "en": "7e03f48a1604d93e34d4bd30a163400a30fa83804217e0bac06a394380795afc",
+        "de": "fe0ba1b8cc860d450409208304dfee557dad841928379c926bcdbeb0cb938fa3"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Danke, den wär ich allein nicht losgeworden.",
+        "en": "You got him off my tail! I owe you one."
+      }
+    },
+    {
+      "id": "paul.game.tactical_lines.saved.1",
+      "speaker": "paul",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/game.js",
+        "key": "TACTICAL_LINES.saved.1"
+      },
+      "text": {
+        "en": "That was close. Thanks for the save.",
+        "de": "Das war knapp. Danke fürs Raushauen."
+      },
+      "hash": {
+        "en": "613ad8e408ba5683c6ba4cbaa20d68eae8a047b1246fdfd6fe01b4df4b3434a5",
+        "de": "5e5b21c4cf6cfb89b67fd5ef0c41535e70a59e945277c3da397a2b3b8b59502b"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Das war knapp. Danke fürs Raushauen.",
+        "en": "That was close. Thanks for the save."
+      }
+    },
+    {
       "id": "paul.game.tactical_lines.spring.0",
       "speaker": "paul",
       "context": "radio",
@@ -10608,6 +11078,52 @@
       "spoken": {
         "de": "Hab einen. Weiter.",
         "en": "Got one. Moving on."
+      }
+    },
+    {
+      "id": "pirate-ace-a.game.tactical_lines.loss.0",
+      "speaker": "pirate-ace-a",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/game.js",
+        "key": "TACTICAL_LINES.loss.0"
+      },
+      "text": {
+        "en": "Come on, answer me! Damn it!",
+        "de": "Jetzt meld dich doch! Verdammt!"
+      },
+      "hash": {
+        "en": "1116fa158df198ef34f6478ea0911144daf3b18179f6a2adad91e66764b46f73",
+        "de": "3991b2bb36f2ed72fbdf34341dfd999b49550fffc00a83b6553ea5c9054488d3"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Jetzt meld dich doch! Verdammt!",
+        "en": "Come on, answer me! Damn it!"
+      }
+    },
+    {
+      "id": "pirate-ace-a.game.tactical_lines.loss.1",
+      "speaker": "pirate-ace-a",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/game.js",
+        "key": "TACTICAL_LINES.loss.1"
+      },
+      "text": {
+        "en": "Did anybody see a pod? Anybody?",
+        "de": "Hat jemand eine Kapsel gesehen? Irgendwer?"
+      },
+      "hash": {
+        "en": "491917c236770e12932237ff5fcc1b4e4286f135c84fae15822c6a2ab972d20d",
+        "de": "6ba83495c3778d2641c698b82f8833c39edbb16ff54194f2c925ae2916000014"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Hat jemand eine Kapsel gesehen? Irgendwer?",
+        "en": "Did anybody see a pod? Anybody?"
       }
     },
     {
@@ -24082,6 +24598,52 @@
       }
     },
     {
+      "id": "pirate-ace-b.game.tactical_lines.loss.0",
+      "speaker": "pirate-ace-b",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/game.js",
+        "key": "TACTICAL_LINES.loss.0"
+      },
+      "text": {
+        "en": "Come on, answer me! Damn it!",
+        "de": "Jetzt meld dich doch! Verdammt!"
+      },
+      "hash": {
+        "en": "1116fa158df198ef34f6478ea0911144daf3b18179f6a2adad91e66764b46f73",
+        "de": "3991b2bb36f2ed72fbdf34341dfd999b49550fffc00a83b6553ea5c9054488d3"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Jetzt meld dich doch! Verdammt!",
+        "en": "Come on, answer me! Damn it!"
+      }
+    },
+    {
+      "id": "pirate-ace-b.game.tactical_lines.loss.1",
+      "speaker": "pirate-ace-b",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/game.js",
+        "key": "TACTICAL_LINES.loss.1"
+      },
+      "text": {
+        "en": "Did anybody see a pod? Anybody?",
+        "de": "Hat jemand eine Kapsel gesehen? Irgendwer?"
+      },
+      "hash": {
+        "en": "491917c236770e12932237ff5fcc1b4e4286f135c84fae15822c6a2ab972d20d",
+        "de": "6ba83495c3778d2641c698b82f8833c39edbb16ff54194f2c925ae2916000014"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Hat jemand eine Kapsel gesehen? Irgendwer?",
+        "en": "Did anybody see a pod? Anybody?"
+      }
+    },
+    {
       "id": "pirate-ace-b.game.tactical_lines.spring.0",
       "speaker": "pirate-ace-b",
       "context": "radio",
@@ -26386,6 +26948,52 @@
       }
     },
     {
+      "id": "pirate-aggressive-c.game.tactical_lines.loss.0",
+      "speaker": "pirate-aggressive-c",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/game.js",
+        "key": "TACTICAL_LINES.loss.0"
+      },
+      "text": {
+        "en": "Come on, answer me! Damn it!",
+        "de": "Jetzt meld dich doch! Verdammt!"
+      },
+      "hash": {
+        "en": "1116fa158df198ef34f6478ea0911144daf3b18179f6a2adad91e66764b46f73",
+        "de": "3991b2bb36f2ed72fbdf34341dfd999b49550fffc00a83b6553ea5c9054488d3"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Jetzt meld dich doch! Verdammt!",
+        "en": "Come on, answer me! Damn it!"
+      }
+    },
+    {
+      "id": "pirate-aggressive-c.game.tactical_lines.loss.1",
+      "speaker": "pirate-aggressive-c",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/game.js",
+        "key": "TACTICAL_LINES.loss.1"
+      },
+      "text": {
+        "en": "Did anybody see a pod? Anybody?",
+        "de": "Hat jemand eine Kapsel gesehen? Irgendwer?"
+      },
+      "hash": {
+        "en": "491917c236770e12932237ff5fcc1b4e4286f135c84fae15822c6a2ab972d20d",
+        "de": "6ba83495c3778d2641c698b82f8833c39edbb16ff54194f2c925ae2916000014"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Hat jemand eine Kapsel gesehen? Irgendwer?",
+        "en": "Did anybody see a pod? Anybody?"
+      }
+    },
+    {
       "id": "pirate-aggressive-c.game.tactical_lines.spring.0",
       "speaker": "pirate-aggressive-c",
       "context": "radio",
@@ -28641,6 +29249,52 @@
       "spoken": {
         "de": "Hab einen. Weiter.",
         "en": "Got one. Moving on."
+      }
+    },
+    {
+      "id": "pirate-flamboyant-c.game.tactical_lines.loss.0",
+      "speaker": "pirate-flamboyant-c",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/game.js",
+        "key": "TACTICAL_LINES.loss.0"
+      },
+      "text": {
+        "en": "Come on, answer me! Damn it!",
+        "de": "Jetzt meld dich doch! Verdammt!"
+      },
+      "hash": {
+        "en": "1116fa158df198ef34f6478ea0911144daf3b18179f6a2adad91e66764b46f73",
+        "de": "3991b2bb36f2ed72fbdf34341dfd999b49550fffc00a83b6553ea5c9054488d3"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Jetzt meld dich doch! Verdammt!",
+        "en": "Come on, answer me! Damn it!"
+      }
+    },
+    {
+      "id": "pirate-flamboyant-c.game.tactical_lines.loss.1",
+      "speaker": "pirate-flamboyant-c",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/game.js",
+        "key": "TACTICAL_LINES.loss.1"
+      },
+      "text": {
+        "en": "Did anybody see a pod? Anybody?",
+        "de": "Hat jemand eine Kapsel gesehen? Irgendwer?"
+      },
+      "hash": {
+        "en": "491917c236770e12932237ff5fcc1b4e4286f135c84fae15822c6a2ab972d20d",
+        "de": "6ba83495c3778d2641c698b82f8833c39edbb16ff54194f2c925ae2916000014"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Hat jemand eine Kapsel gesehen? Irgendwer?",
+        "en": "Did anybody see a pod? Anybody?"
       }
     },
     {
@@ -30948,6 +31602,52 @@
       }
     },
     {
+      "id": "pirate-novice-a.game.tactical_lines.loss.0",
+      "speaker": "pirate-novice-a",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/game.js",
+        "key": "TACTICAL_LINES.loss.0"
+      },
+      "text": {
+        "en": "Come on, answer me! Damn it!",
+        "de": "Jetzt meld dich doch! Verdammt!"
+      },
+      "hash": {
+        "en": "1116fa158df198ef34f6478ea0911144daf3b18179f6a2adad91e66764b46f73",
+        "de": "3991b2bb36f2ed72fbdf34341dfd999b49550fffc00a83b6553ea5c9054488d3"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Jetzt meld dich doch! Verdammt!",
+        "en": "Come on, answer me! Damn it!"
+      }
+    },
+    {
+      "id": "pirate-novice-a.game.tactical_lines.loss.1",
+      "speaker": "pirate-novice-a",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/game.js",
+        "key": "TACTICAL_LINES.loss.1"
+      },
+      "text": {
+        "en": "Did anybody see a pod? Anybody?",
+        "de": "Hat jemand eine Kapsel gesehen? Irgendwer?"
+      },
+      "hash": {
+        "en": "491917c236770e12932237ff5fcc1b4e4286f135c84fae15822c6a2ab972d20d",
+        "de": "6ba83495c3778d2641c698b82f8833c39edbb16ff54194f2c925ae2916000014"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Hat jemand eine Kapsel gesehen? Irgendwer?",
+        "en": "Did anybody see a pod? Anybody?"
+      }
+    },
+    {
       "id": "pirate-novice-a.game.tactical_lines.spring.0",
       "speaker": "pirate-novice-a",
       "context": "radio",
@@ -33206,6 +33906,52 @@
       }
     },
     {
+      "id": "pirate-novice-b.game.tactical_lines.loss.0",
+      "speaker": "pirate-novice-b",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/game.js",
+        "key": "TACTICAL_LINES.loss.0"
+      },
+      "text": {
+        "en": "Come on, answer me! Damn it!",
+        "de": "Jetzt meld dich doch! Verdammt!"
+      },
+      "hash": {
+        "en": "1116fa158df198ef34f6478ea0911144daf3b18179f6a2adad91e66764b46f73",
+        "de": "3991b2bb36f2ed72fbdf34341dfd999b49550fffc00a83b6553ea5c9054488d3"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Jetzt meld dich doch! Verdammt!",
+        "en": "Come on, answer me! Damn it!"
+      }
+    },
+    {
+      "id": "pirate-novice-b.game.tactical_lines.loss.1",
+      "speaker": "pirate-novice-b",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/game.js",
+        "key": "TACTICAL_LINES.loss.1"
+      },
+      "text": {
+        "en": "Did anybody see a pod? Anybody?",
+        "de": "Hat jemand eine Kapsel gesehen? Irgendwer?"
+      },
+      "hash": {
+        "en": "491917c236770e12932237ff5fcc1b4e4286f135c84fae15822c6a2ab972d20d",
+        "de": "6ba83495c3778d2641c698b82f8833c39edbb16ff54194f2c925ae2916000014"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Hat jemand eine Kapsel gesehen? Irgendwer?",
+        "en": "Did anybody see a pod? Anybody?"
+      }
+    },
+    {
       "id": "pirate-novice-b.game.tactical_lines.spring.0",
       "speaker": "pirate-novice-b",
       "context": "radio",
@@ -35461,6 +36207,52 @@
       "spoken": {
         "de": "Hab einen. Weiter.",
         "en": "Got one. Moving on."
+      }
+    },
+    {
+      "id": "pirate-steady-c.game.tactical_lines.loss.0",
+      "speaker": "pirate-steady-c",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/game.js",
+        "key": "TACTICAL_LINES.loss.0"
+      },
+      "text": {
+        "en": "Come on, answer me! Damn it!",
+        "de": "Jetzt meld dich doch! Verdammt!"
+      },
+      "hash": {
+        "en": "1116fa158df198ef34f6478ea0911144daf3b18179f6a2adad91e66764b46f73",
+        "de": "3991b2bb36f2ed72fbdf34341dfd999b49550fffc00a83b6553ea5c9054488d3"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Jetzt meld dich doch! Verdammt!",
+        "en": "Come on, answer me! Damn it!"
+      }
+    },
+    {
+      "id": "pirate-steady-c.game.tactical_lines.loss.1",
+      "speaker": "pirate-steady-c",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/game.js",
+        "key": "TACTICAL_LINES.loss.1"
+      },
+      "text": {
+        "en": "Did anybody see a pod? Anybody?",
+        "de": "Hat jemand eine Kapsel gesehen? Irgendwer?"
+      },
+      "hash": {
+        "en": "491917c236770e12932237ff5fcc1b4e4286f135c84fae15822c6a2ab972d20d",
+        "de": "6ba83495c3778d2641c698b82f8833c39edbb16ff54194f2c925ae2916000014"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Hat jemand eine Kapsel gesehen? Irgendwer?",
+        "en": "Did anybody see a pod? Anybody?"
       }
     },
     {
@@ -48935,6 +49727,52 @@
       }
     },
     {
+      "id": "pirate-timid-a.game.tactical_lines.loss.0",
+      "speaker": "pirate-timid-a",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/game.js",
+        "key": "TACTICAL_LINES.loss.0"
+      },
+      "text": {
+        "en": "Come on, answer me! Damn it!",
+        "de": "Jetzt meld dich doch! Verdammt!"
+      },
+      "hash": {
+        "en": "1116fa158df198ef34f6478ea0911144daf3b18179f6a2adad91e66764b46f73",
+        "de": "3991b2bb36f2ed72fbdf34341dfd999b49550fffc00a83b6553ea5c9054488d3"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Jetzt meld dich doch! Verdammt!",
+        "en": "Come on, answer me! Damn it!"
+      }
+    },
+    {
+      "id": "pirate-timid-a.game.tactical_lines.loss.1",
+      "speaker": "pirate-timid-a",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/game.js",
+        "key": "TACTICAL_LINES.loss.1"
+      },
+      "text": {
+        "en": "Did anybody see a pod? Anybody?",
+        "de": "Hat jemand eine Kapsel gesehen? Irgendwer?"
+      },
+      "hash": {
+        "en": "491917c236770e12932237ff5fcc1b4e4286f135c84fae15822c6a2ab972d20d",
+        "de": "6ba83495c3778d2641c698b82f8833c39edbb16ff54194f2c925ae2916000014"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Hat jemand eine Kapsel gesehen? Irgendwer?",
+        "en": "Did anybody see a pod? Anybody?"
+      }
+    },
+    {
       "id": "pirate-timid-a.game.tactical_lines.spring.0",
       "speaker": "pirate-timid-a",
       "context": "radio",
@@ -51101,6 +51939,52 @@
       }
     },
     {
+      "id": "pirate-timid-b.game.tactical_lines.loss.0",
+      "speaker": "pirate-timid-b",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/game.js",
+        "key": "TACTICAL_LINES.loss.0"
+      },
+      "text": {
+        "en": "Come on, answer me! Damn it!",
+        "de": "Jetzt meld dich doch! Verdammt!"
+      },
+      "hash": {
+        "en": "1116fa158df198ef34f6478ea0911144daf3b18179f6a2adad91e66764b46f73",
+        "de": "3991b2bb36f2ed72fbdf34341dfd999b49550fffc00a83b6553ea5c9054488d3"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Jetzt meld dich doch! Verdammt!",
+        "en": "Come on, answer me! Damn it!"
+      }
+    },
+    {
+      "id": "pirate-timid-b.game.tactical_lines.loss.1",
+      "speaker": "pirate-timid-b",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/game.js",
+        "key": "TACTICAL_LINES.loss.1"
+      },
+      "text": {
+        "en": "Did anybody see a pod? Anybody?",
+        "de": "Hat jemand eine Kapsel gesehen? Irgendwer?"
+      },
+      "hash": {
+        "en": "491917c236770e12932237ff5fcc1b4e4286f135c84fae15822c6a2ab972d20d",
+        "de": "6ba83495c3778d2641c698b82f8833c39edbb16ff54194f2c925ae2916000014"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Hat jemand eine Kapsel gesehen? Irgendwer?",
+        "en": "Did anybody see a pod? Anybody?"
+      }
+    },
+    {
       "id": "pirate-timid-b.game.tactical_lines.spring.0",
       "speaker": "pirate-timid-b",
       "context": "radio",
@@ -53264,6 +54148,52 @@
       "spoken": {
         "de": "Hab einen. Weiter.",
         "en": "Got one. Moving on."
+      }
+    },
+    {
+      "id": "pirate-timid-c.game.tactical_lines.loss.0",
+      "speaker": "pirate-timid-c",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/game.js",
+        "key": "TACTICAL_LINES.loss.0"
+      },
+      "text": {
+        "en": "Come on, answer me! Damn it!",
+        "de": "Jetzt meld dich doch! Verdammt!"
+      },
+      "hash": {
+        "en": "1116fa158df198ef34f6478ea0911144daf3b18179f6a2adad91e66764b46f73",
+        "de": "3991b2bb36f2ed72fbdf34341dfd999b49550fffc00a83b6553ea5c9054488d3"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Jetzt meld dich doch! Verdammt!",
+        "en": "Come on, answer me! Damn it!"
+      }
+    },
+    {
+      "id": "pirate-timid-c.game.tactical_lines.loss.1",
+      "speaker": "pirate-timid-c",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/game.js",
+        "key": "TACTICAL_LINES.loss.1"
+      },
+      "text": {
+        "en": "Did anybody see a pod? Anybody?",
+        "de": "Hat jemand eine Kapsel gesehen? Irgendwer?"
+      },
+      "hash": {
+        "en": "491917c236770e12932237ff5fcc1b4e4286f135c84fae15822c6a2ab972d20d",
+        "de": "6ba83495c3778d2641c698b82f8833c39edbb16ff54194f2c925ae2916000014"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Hat jemand eine Kapsel gesehen? Irgendwer?",
+        "en": "Did anybody see a pod? Anybody?"
       }
     },
     {
@@ -67310,6 +68240,52 @@
       "spoken": {
         "de": "Hab einen. Weiter.",
         "en": "Got one. Moving on."
+      }
+    },
+    {
+      "id": "pirate-veteran-a.game.tactical_lines.loss.0",
+      "speaker": "pirate-veteran-a",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/game.js",
+        "key": "TACTICAL_LINES.loss.0"
+      },
+      "text": {
+        "en": "Come on, answer me! Damn it!",
+        "de": "Jetzt meld dich doch! Verdammt!"
+      },
+      "hash": {
+        "en": "1116fa158df198ef34f6478ea0911144daf3b18179f6a2adad91e66764b46f73",
+        "de": "3991b2bb36f2ed72fbdf34341dfd999b49550fffc00a83b6553ea5c9054488d3"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Jetzt meld dich doch! Verdammt!",
+        "en": "Come on, answer me! Damn it!"
+      }
+    },
+    {
+      "id": "pirate-veteran-a.game.tactical_lines.loss.1",
+      "speaker": "pirate-veteran-a",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/game.js",
+        "key": "TACTICAL_LINES.loss.1"
+      },
+      "text": {
+        "en": "Did anybody see a pod? Anybody?",
+        "de": "Hat jemand eine Kapsel gesehen? Irgendwer?"
+      },
+      "hash": {
+        "en": "491917c236770e12932237ff5fcc1b4e4286f135c84fae15822c6a2ab972d20d",
+        "de": "6ba83495c3778d2641c698b82f8833c39edbb16ff54194f2c925ae2916000014"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Hat jemand eine Kapsel gesehen? Irgendwer?",
+        "en": "Did anybody see a pod? Anybody?"
       }
     },
     {
@@ -81405,6 +82381,52 @@
       }
     },
     {
+      "id": "pirate-veteran-b.game.tactical_lines.loss.0",
+      "speaker": "pirate-veteran-b",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/game.js",
+        "key": "TACTICAL_LINES.loss.0"
+      },
+      "text": {
+        "en": "Come on, answer me! Damn it!",
+        "de": "Jetzt meld dich doch! Verdammt!"
+      },
+      "hash": {
+        "en": "1116fa158df198ef34f6478ea0911144daf3b18179f6a2adad91e66764b46f73",
+        "de": "3991b2bb36f2ed72fbdf34341dfd999b49550fffc00a83b6553ea5c9054488d3"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Jetzt meld dich doch! Verdammt!",
+        "en": "Come on, answer me! Damn it!"
+      }
+    },
+    {
+      "id": "pirate-veteran-b.game.tactical_lines.loss.1",
+      "speaker": "pirate-veteran-b",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/game.js",
+        "key": "TACTICAL_LINES.loss.1"
+      },
+      "text": {
+        "en": "Did anybody see a pod? Anybody?",
+        "de": "Hat jemand eine Kapsel gesehen? Irgendwer?"
+      },
+      "hash": {
+        "en": "491917c236770e12932237ff5fcc1b4e4286f135c84fae15822c6a2ab972d20d",
+        "de": "6ba83495c3778d2641c698b82f8833c39edbb16ff54194f2c925ae2916000014"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Hat jemand eine Kapsel gesehen? Irgendwer?",
+        "en": "Did anybody see a pod? Anybody?"
+      }
+    },
+    {
       "id": "pirate-veteran-b.game.tactical_lines.spring.0",
       "speaker": "pirate-veteran-b",
       "context": "radio",
@@ -93845,6 +94867,98 @@
       }
     },
     {
+      "id": "rin.game.tactical_lines.loss.0",
+      "speaker": "rin",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/game.js",
+        "key": "TACTICAL_LINES.loss.0"
+      },
+      "text": {
+        "en": "Come on, answer me! Damn it!",
+        "de": "Jetzt meld dich doch! Verdammt!"
+      },
+      "hash": {
+        "en": "1116fa158df198ef34f6478ea0911144daf3b18179f6a2adad91e66764b46f73",
+        "de": "3991b2bb36f2ed72fbdf34341dfd999b49550fffc00a83b6553ea5c9054488d3"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Jetzt meld dich doch! Verdammt!",
+        "en": "Come on, answer me! Damn it!"
+      }
+    },
+    {
+      "id": "rin.game.tactical_lines.loss.1",
+      "speaker": "rin",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/game.js",
+        "key": "TACTICAL_LINES.loss.1"
+      },
+      "text": {
+        "en": "Did anybody see a pod? Anybody?",
+        "de": "Hat jemand eine Kapsel gesehen? Irgendwer?"
+      },
+      "hash": {
+        "en": "491917c236770e12932237ff5fcc1b4e4286f135c84fae15822c6a2ab972d20d",
+        "de": "6ba83495c3778d2641c698b82f8833c39edbb16ff54194f2c925ae2916000014"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Hat jemand eine Kapsel gesehen? Irgendwer?",
+        "en": "Did anybody see a pod? Anybody?"
+      }
+    },
+    {
+      "id": "rin.game.tactical_lines.saved.0",
+      "speaker": "rin",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/game.js",
+        "key": "TACTICAL_LINES.saved.0"
+      },
+      "text": {
+        "en": "You got him off my tail! I owe you one.",
+        "de": "Danke, den wär ich allein nicht losgeworden."
+      },
+      "hash": {
+        "en": "7e03f48a1604d93e34d4bd30a163400a30fa83804217e0bac06a394380795afc",
+        "de": "fe0ba1b8cc860d450409208304dfee557dad841928379c926bcdbeb0cb938fa3"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Danke, den wär ich allein nicht losgeworden.",
+        "en": "You got him off my tail! I owe you one."
+      }
+    },
+    {
+      "id": "rin.game.tactical_lines.saved.1",
+      "speaker": "rin",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/game.js",
+        "key": "TACTICAL_LINES.saved.1"
+      },
+      "text": {
+        "en": "That was close. Thanks for the save.",
+        "de": "Das war knapp. Danke fürs Raushauen."
+      },
+      "hash": {
+        "en": "613ad8e408ba5683c6ba4cbaa20d68eae8a047b1246fdfd6fe01b4df4b3434a5",
+        "de": "5e5b21c4cf6cfb89b67fd5ef0c41535e70a59e945277c3da397a2b3b8b59502b"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Das war knapp. Danke fürs Raushauen.",
+        "en": "That was close. Thanks for the save."
+      }
+    },
+    {
       "id": "rin.game.tactical_lines.spring.0",
       "speaker": "rin",
       "context": "radio",
@@ -104559,6 +105673,54 @@
       "voice": "alliance-a"
     },
     {
+      "id": "stock-patrol-alliance.game.tactical_lines.loss.0",
+      "speaker": "stock-patrol-alliance",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/game.js",
+        "key": "TACTICAL_LINES.loss.0"
+      },
+      "text": {
+        "en": "Come on, answer me! Damn it!",
+        "de": "Jetzt meld dich doch! Verdammt!"
+      },
+      "hash": {
+        "en": "1116fa158df198ef34f6478ea0911144daf3b18179f6a2adad91e66764b46f73",
+        "de": "3991b2bb36f2ed72fbdf34341dfd999b49550fffc00a83b6553ea5c9054488d3"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Jetzt meld dich doch! Verdammt!",
+        "en": "Come on, answer me! Damn it!"
+      },
+      "voice": "alliance-b"
+    },
+    {
+      "id": "stock-patrol-alliance.game.tactical_lines.loss.1",
+      "speaker": "stock-patrol-alliance",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/game.js",
+        "key": "TACTICAL_LINES.loss.1"
+      },
+      "text": {
+        "en": "Did anybody see a pod? Anybody?",
+        "de": "Hat jemand eine Kapsel gesehen? Irgendwer?"
+      },
+      "hash": {
+        "en": "491917c236770e12932237ff5fcc1b4e4286f135c84fae15822c6a2ab972d20d",
+        "de": "6ba83495c3778d2641c698b82f8833c39edbb16ff54194f2c925ae2916000014"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Hat jemand eine Kapsel gesehen? Irgendwer?",
+        "en": "Did anybody see a pod? Anybody?"
+      },
+      "voice": "alliance-a"
+    },
+    {
       "id": "stock-patrol-alliance.game.tactical_lines.spring.0",
       "speaker": "stock-patrol-alliance",
       "context": "radio",
@@ -109378,6 +110540,54 @@
       "voice": "concord-a"
     },
     {
+      "id": "stock-patrol-concord.game.tactical_lines.loss.0",
+      "speaker": "stock-patrol-concord",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/game.js",
+        "key": "TACTICAL_LINES.loss.0"
+      },
+      "text": {
+        "en": "Come on, answer me! Damn it!",
+        "de": "Jetzt meld dich doch! Verdammt!"
+      },
+      "hash": {
+        "en": "1116fa158df198ef34f6478ea0911144daf3b18179f6a2adad91e66764b46f73",
+        "de": "3991b2bb36f2ed72fbdf34341dfd999b49550fffc00a83b6553ea5c9054488d3"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Jetzt meld dich doch! Verdammt!",
+        "en": "Come on, answer me! Damn it!"
+      },
+      "voice": "concord-b"
+    },
+    {
+      "id": "stock-patrol-concord.game.tactical_lines.loss.1",
+      "speaker": "stock-patrol-concord",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/game.js",
+        "key": "TACTICAL_LINES.loss.1"
+      },
+      "text": {
+        "en": "Did anybody see a pod? Anybody?",
+        "de": "Hat jemand eine Kapsel gesehen? Irgendwer?"
+      },
+      "hash": {
+        "en": "491917c236770e12932237ff5fcc1b4e4286f135c84fae15822c6a2ab972d20d",
+        "de": "6ba83495c3778d2641c698b82f8833c39edbb16ff54194f2c925ae2916000014"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Hat jemand eine Kapsel gesehen? Irgendwer?",
+        "en": "Did anybody see a pod? Anybody?"
+      },
+      "voice": "concord-a"
+    },
+    {
       "id": "stock-patrol-concord.game.tactical_lines.spring.0",
       "speaker": "stock-patrol-concord",
       "context": "radio",
@@ -111458,6 +112668,102 @@
         "en": "Got one. Moving on."
       },
       "voice": "wing-b"
+    },
+    {
+      "id": "stock-wing.game.tactical_lines.loss.0",
+      "speaker": "stock-wing",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/game.js",
+        "key": "TACTICAL_LINES.loss.0"
+      },
+      "text": {
+        "en": "Come on, answer me! Damn it!",
+        "de": "Jetzt meld dich doch! Verdammt!"
+      },
+      "hash": {
+        "en": "1116fa158df198ef34f6478ea0911144daf3b18179f6a2adad91e66764b46f73",
+        "de": "3991b2bb36f2ed72fbdf34341dfd999b49550fffc00a83b6553ea5c9054488d3"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Jetzt meld dich doch! Verdammt!",
+        "en": "Come on, answer me! Damn it!"
+      },
+      "voice": "wing-a"
+    },
+    {
+      "id": "stock-wing.game.tactical_lines.loss.1",
+      "speaker": "stock-wing",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/game.js",
+        "key": "TACTICAL_LINES.loss.1"
+      },
+      "text": {
+        "en": "Did anybody see a pod? Anybody?",
+        "de": "Hat jemand eine Kapsel gesehen? Irgendwer?"
+      },
+      "hash": {
+        "en": "491917c236770e12932237ff5fcc1b4e4286f135c84fae15822c6a2ab972d20d",
+        "de": "6ba83495c3778d2641c698b82f8833c39edbb16ff54194f2c925ae2916000014"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Hat jemand eine Kapsel gesehen? Irgendwer?",
+        "en": "Did anybody see a pod? Anybody?"
+      },
+      "voice": "wing-b"
+    },
+    {
+      "id": "stock-wing.game.tactical_lines.saved.0",
+      "speaker": "stock-wing",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/game.js",
+        "key": "TACTICAL_LINES.saved.0"
+      },
+      "text": {
+        "en": "You got him off my tail! I owe you one.",
+        "de": "Danke, den wär ich allein nicht losgeworden."
+      },
+      "hash": {
+        "en": "7e03f48a1604d93e34d4bd30a163400a30fa83804217e0bac06a394380795afc",
+        "de": "fe0ba1b8cc860d450409208304dfee557dad841928379c926bcdbeb0cb938fa3"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Danke, den wär ich allein nicht losgeworden.",
+        "en": "You got him off my tail! I owe you one."
+      },
+      "voice": "wing-b"
+    },
+    {
+      "id": "stock-wing.game.tactical_lines.saved.1",
+      "speaker": "stock-wing",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/game.js",
+        "key": "TACTICAL_LINES.saved.1"
+      },
+      "text": {
+        "en": "That was close. Thanks for the save.",
+        "de": "Das war knapp. Danke fürs Raushauen."
+      },
+      "hash": {
+        "en": "613ad8e408ba5683c6ba4cbaa20d68eae8a047b1246fdfd6fe01b4df4b3434a5",
+        "de": "5e5b21c4cf6cfb89b67fd5ef0c41535e70a59e945277c3da397a2b3b8b59502b"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Das war knapp. Danke fürs Raushauen.",
+        "en": "That was close. Thanks for the save."
+      },
+      "voice": "wing-a"
     },
     {
       "id": "stock-wing.game.tactical_lines.spring.0",

@@ -24,6 +24,86 @@ export const voiceManifest = {
     "speaker": "announcer-b",
     "context": "station"
   },
+  "approach-acheron.approachradio.clear": {
+    "file": "assets/audio/voice/en/approach-acheron/approachradio.clear.mp3",
+    "hash": "bd9f0f0d02947ab7ed09e19b4b4a1c4315e70ce66478bc09c1dd0bfcc88d8bf5",
+    "text": "You’ve got a berth. Come on in.",
+    "duration": 2.28,
+    "speaker": "approach-acheron",
+    "context": "radio"
+  },
+  "approach-acheron.approachradio.fast": {
+    "file": "assets/audio/voice/en/approach-acheron/approachradio.fast.mp3",
+    "hash": "11a774fe63126d459070df1d04a370faa1819895164377e919bd3c75d17a304c",
+    "text": "Whoa, slow down. Come on in.",
+    "duration": 2.5,
+    "speaker": "approach-acheron",
+    "context": "radio"
+  },
+  "approach-helios.approachradio.clear": {
+    "file": "assets/audio/voice/en/approach-helios/approachradio.clear.mp3",
+    "hash": "0be5b94f0404711d6fd712228e53ece87f298104d639c373006f4821f8fff06a",
+    "text": "You’re cleared to dock. Bring her in.",
+    "duration": 2.04,
+    "speaker": "approach-helios",
+    "context": "radio"
+  },
+  "approach-helios.approachradio.fast": {
+    "file": "assets/audio/voice/en/approach-helios/approachradio.fast.mp3",
+    "hash": "c344e293eb355b0ad025de74d7da00a1e43a060897df2d374acb7b04210963b8",
+    "text": "Easy. You’re clear to dock.",
+    "duration": 1.909,
+    "speaker": "approach-helios",
+    "context": "radio"
+  },
+  "approach-meridian.approachradio.clear": {
+    "file": "assets/audio/voice/en/approach-meridian/approachradio.clear.mp3",
+    "hash": "4075bc02a3e5ee2c2378e0d232b7c6087e227b958f57775d386789f37a448452",
+    "text": "Docking approved. Proceed on final.",
+    "duration": 2.47,
+    "speaker": "approach-meridian",
+    "context": "radio"
+  },
+  "approach-meridian.approachradio.fast": {
+    "file": "assets/audio/voice/en/approach-meridian/approachradio.fast.mp3",
+    "hash": "e68e33dbcfc95f65186a589188a535a802809946002738c991bc6fba598ec8ac",
+    "text": "Reduce speed on final. Docking approved.",
+    "duration": 2.590042,
+    "speaker": "approach-meridian",
+    "context": "radio"
+  },
+  "approach-pale.approachradio.clear": {
+    "file": "assets/audio/voice/en/approach-pale/approachradio.clear.mp3",
+    "hash": "964926622425d983f96228969581782da56bd913f3b4039ea9def1fd65cc94ad",
+    "text": "I’ve got you in sight. Cleared to dock.",
+    "duration": 2.71,
+    "speaker": "approach-pale",
+    "context": "radio"
+  },
+  "approach-pale.approachradio.fast": {
+    "file": "assets/audio/voice/en/approach-pale/approachradio.fast.mp3",
+    "hash": "ca4554c85f3481db8a5a3a204865026c800e19fb28414b64c9c8ece4a080c505",
+    "text": "Watch your closing speed. Cleared to dock.",
+    "duration": 2.770042,
+    "speaker": "approach-pale",
+    "context": "radio"
+  },
+  "approach-redwake.approachradio.clear": {
+    "file": "assets/audio/voice/en/approach-redwake/approachradio.clear.mp3",
+    "hash": "1c01cd49a61daa6b12b582d327b7775fa15381b033759425d292193d9a822881",
+    "text": "You’re up. Take her in.",
+    "duration": 1.61,
+    "speaker": "approach-redwake",
+    "context": "radio"
+  },
+  "approach-redwake.approachradio.fast": {
+    "file": "assets/audio/voice/en/approach-redwake/approachradio.fast.mp3",
+    "hash": "200186fee18c649f4ba654a0eed134835f671fb1bc5334ac2a86ae691b3b5a50",
+    "text": "Throttle back. You’re up next.",
+    "duration": 2.12,
+    "speaker": "approach-redwake",
+    "context": "radio"
+  },
   "ari-tovin.acheronreach.ari-tovin.lines.0": {
     "file": "assets/audio/voice/en/ari-tovin/acheronreach.ari-tovin.lines.0.mp3",
     "hash": "d4b6b980466ec8868ed1ca6234048b9b77fd28e0b503bab4753869da2cd1b02a",
@@ -703,6 +783,38 @@ export const voiceManifest = {
     "duration": 4.022875,
     "speaker": "ida-tell",
     "context": "station"
+  },
+  "intercept-echo.sideflights.echo": {
+    "file": "assets/audio/voice/en/intercept-echo/sideflights.echo.mp3",
+    "hash": "41213c67427f64b8303e25a0c48e0eb41c8f22d9698e72ce67092e2a35878487",
+    "text": "Ferry four, cleared for … [cough] … berth seven. Ferry four, cleared for … [cough] … berth nine.",
+    "duration": 8.52,
+    "speaker": "intercept-echo",
+    "context": "radio"
+  },
+  "intercept-lap.sideflights.lap": {
+    "file": "assets/audio/voice/en/intercept-lap/sideflights.lap.mp3",
+    "hash": "68902734b58d935ee864fa60c50fc7181448bff0ac80710661b34055d5ec1d06",
+    "text": "Rin? Your engine’s out. I’m coming alongside. … Yes, I can see your hand.",
+    "duration": 6.03,
+    "speaker": "intercept-lap",
+    "context": "radio"
+  },
+  "intercept-range.sideflights.range": {
+    "file": "assets/audio/voice/en/intercept-range/sideflights.range.mp3",
+    "hash": "3cd9dcf82f61e710332df36b3b02bc39ccd10a7eb2561eb88e35bb228d0b4a13",
+    "text": "Ten metres. Five. Two. Easy, love. … How do I switch this thing off?",
+    "duration": 6.44,
+    "speaker": "intercept-range",
+    "context": "radio"
+  },
+  "intercept-rescue.sideflights.rescue": {
+    "file": "assets/audio/voice/en/intercept-rescue/sideflights.rescue.mp3",
+    "hash": "920904775d00169f891a5509defa0aeb3ad565882be1eddaebf23a1c4a17e5ed",
+    "text": "Can anybody hear me? Did the goal stand? I lost the picture just as he took the kick.",
+    "duration": 4.620042,
+    "speaker": "intercept-rescue",
+    "context": "radio"
   },
   "ira-venn.genericstationports.ira-venn.lines.0": {
     "file": "assets/audio/voice/en/ira-venn/genericstationports.ira-venn.lines.0.mp3",
@@ -2584,6 +2696,38 @@ export const voiceManifest = {
     "speaker": "paul",
     "context": "radio"
   },
+  "paul.game.tactical_lines.loss.0": {
+    "file": "assets/audio/voice/en/paul/game.tactical_lines.loss.0.mp3",
+    "hash": "1116fa158df198ef34f6478ea0911144daf3b18179f6a2adad91e66764b46f73",
+    "text": "Come on, answer me! Damn it!",
+    "duration": 2.638375,
+    "speaker": "paul",
+    "context": "radio"
+  },
+  "paul.game.tactical_lines.loss.1": {
+    "file": "assets/audio/voice/en/paul/game.tactical_lines.loss.1.mp3",
+    "hash": "491917c236770e12932237ff5fcc1b4e4286f135c84fae15822c6a2ab972d20d",
+    "text": "Did anybody see a pod? Anybody?",
+    "duration": 2.324917,
+    "speaker": "paul",
+    "context": "radio"
+  },
+  "paul.game.tactical_lines.saved.0": {
+    "file": "assets/audio/voice/en/paul/game.tactical_lines.saved.0.mp3",
+    "hash": "7e03f48a1604d93e34d4bd30a163400a30fa83804217e0bac06a394380795afc",
+    "text": "You got him off my tail! I owe you one.",
+    "duration": 3.004083,
+    "speaker": "paul",
+    "context": "radio"
+  },
+  "paul.game.tactical_lines.saved.1": {
+    "file": "assets/audio/voice/en/paul/game.tactical_lines.saved.1.mp3",
+    "hash": "613ad8e408ba5683c6ba4cbaa20d68eae8a047b1246fdfd6fe01b4df4b3434a5",
+    "text": "That was close. Thanks for the save.",
+    "duration": 3.004083,
+    "speaker": "paul",
+    "context": "radio"
+  },
   "paul.game.tactical_lines.spring.0": {
     "file": "assets/audio/voice/en/paul/game.tactical_lines.spring.0.mp3",
     "hash": "5707225d4b5150e4f523d34cfefd5ad9e25f994a6cad4f67ed196ff6879a0d43",
@@ -3221,6 +3365,22 @@ export const voiceManifest = {
     "hash": "8650668e34bae1aeb6d86a9fa4978f974bf9e297716876e8a1524865ae3978ae",
     "text": "Got one. Moving on.",
     "duration": 1.854708,
+    "speaker": "pirate-ace-a",
+    "context": "radio"
+  },
+  "pirate-ace-a.game.tactical_lines.loss.0": {
+    "file": "assets/audio/voice/en/pirate-ace-a/pilot-game.tactical_lines.loss.0.mp3",
+    "hash": "1116fa158df198ef34f6478ea0911144daf3b18179f6a2adad91e66764b46f73",
+    "text": "Come on, answer me! Damn it!",
+    "duration": 3.056333,
+    "speaker": "pirate-ace-a",
+    "context": "radio"
+  },
+  "pirate-ace-a.game.tactical_lines.loss.1": {
+    "file": "assets/audio/voice/en/pirate-ace-a/pilot-game.tactical_lines.loss.1.mp3",
+    "hash": "491917c236770e12932237ff5fcc1b4e4286f135c84fae15822c6a2ab972d20d",
+    "text": "Did anybody see a pod? Anybody?",
+    "duration": 2.351042,
     "speaker": "pirate-ace-a",
     "context": "radio"
   },
@@ -4928,6 +5088,22 @@ export const voiceManifest = {
     "speaker": "pirate-ace-b",
     "context": "radio"
   },
+  "pirate-ace-b.game.tactical_lines.loss.0": {
+    "file": "assets/audio/voice/en/pirate-ace-b/pilot-game.tactical_lines.loss.0.mp3",
+    "hash": "1116fa158df198ef34f6478ea0911144daf3b18179f6a2adad91e66764b46f73",
+    "text": "Come on, answer me! Damn it!",
+    "duration": 2.272667,
+    "speaker": "pirate-ace-b",
+    "context": "radio"
+  },
+  "pirate-ace-b.game.tactical_lines.loss.1": {
+    "file": "assets/audio/voice/en/pirate-ace-b/pilot-game.tactical_lines.loss.1.mp3",
+    "hash": "491917c236770e12932237ff5fcc1b4e4286f135c84fae15822c6a2ab972d20d",
+    "text": "Did anybody see a pod? Anybody?",
+    "duration": 2.324917,
+    "speaker": "pirate-ace-b",
+    "context": "radio"
+  },
   "pirate-ace-b.game.tactical_lines.spring.0": {
     "file": "assets/audio/voice/en/pirate-ace-b/pilot-game.tactical_lines.spring.0.mp3",
     "hash": "5707225d4b5150e4f523d34cfefd5ad9e25f994a6cad4f67ed196ff6879a0d43",
@@ -5632,6 +5808,22 @@ export const voiceManifest = {
     "speaker": "pirate-aggressive-c",
     "context": "radio"
   },
+  "pirate-aggressive-c.game.tactical_lines.loss.0": {
+    "file": "assets/audio/voice/en/pirate-aggressive-c/pilot-game.tactical_lines.loss.0.mp3",
+    "hash": "1116fa158df198ef34f6478ea0911144daf3b18179f6a2adad91e66764b46f73",
+    "text": "Come on, answer me! Damn it!",
+    "duration": 2.403292,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.game.tactical_lines.loss.1": {
+    "file": "assets/audio/voice/en/pirate-aggressive-c/pilot-game.tactical_lines.loss.1.mp3",
+    "hash": "491917c236770e12932237ff5fcc1b4e4286f135c84fae15822c6a2ab972d20d",
+    "text": "Did anybody see a pod? Anybody?",
+    "duration": 2.351042,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
   "pirate-aggressive-c.game.tactical_lines.spring.0": {
     "file": "assets/audio/voice/en/pirate-aggressive-c/pilot-game.tactical_lines.spring.0.mp3",
     "hash": "5707225d4b5150e4f523d34cfefd5ad9e25f994a6cad4f67ed196ff6879a0d43",
@@ -6317,6 +6509,22 @@ export const voiceManifest = {
     "hash": "8650668e34bae1aeb6d86a9fa4978f974bf9e297716876e8a1524865ae3978ae",
     "text": "Got one. Moving on.",
     "duration": 1.567375,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.game.tactical_lines.loss.0": {
+    "file": "assets/audio/voice/en/pirate-flamboyant-c/pilot-game.tactical_lines.loss.0.mp3",
+    "hash": "1116fa158df198ef34f6478ea0911144daf3b18179f6a2adad91e66764b46f73",
+    "text": "Come on, answer me! Damn it!",
+    "duration": 2.403292,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.game.tactical_lines.loss.1": {
+    "file": "assets/audio/voice/en/pirate-flamboyant-c/pilot-game.tactical_lines.loss.1.mp3",
+    "hash": "491917c236770e12932237ff5fcc1b4e4286f135c84fae15822c6a2ab972d20d",
+    "text": "Did anybody see a pod? Anybody?",
+    "duration": 2.220417,
     "speaker": "pirate-flamboyant-c",
     "context": "radio"
   },
@@ -7024,6 +7232,22 @@ export const voiceManifest = {
     "speaker": "pirate-novice-a",
     "context": "radio"
   },
+  "pirate-novice-a.game.tactical_lines.loss.0": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-game.tactical_lines.loss.0.mp3",
+    "hash": "1116fa158df198ef34f6478ea0911144daf3b18179f6a2adad91e66764b46f73",
+    "text": "Come on, answer me! Damn it!",
+    "duration": 2.533875,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.game.tactical_lines.loss.1": {
+    "file": "assets/audio/voice/en/pirate-novice-a/pilot-game.tactical_lines.loss.1.mp3",
+    "hash": "491917c236770e12932237ff5fcc1b4e4286f135c84fae15822c6a2ab972d20d",
+    "text": "Did anybody see a pod? Anybody?",
+    "duration": 2.4555,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
   "pirate-novice-a.game.tactical_lines.spring.0": {
     "file": "assets/audio/voice/en/pirate-novice-a/pilot-game.tactical_lines.spring.0.mp3",
     "hash": "5707225d4b5150e4f523d34cfefd5ad9e25f994a6cad4f67ed196ff6879a0d43",
@@ -7712,6 +7936,22 @@ export const voiceManifest = {
     "speaker": "pirate-novice-b",
     "context": "radio"
   },
+  "pirate-novice-b.game.tactical_lines.loss.0": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-game.tactical_lines.loss.0.mp3",
+    "hash": "1116fa158df198ef34f6478ea0911144daf3b18179f6a2adad91e66764b46f73",
+    "text": "Come on, answer me! Damn it!",
+    "duration": 2.351042,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.game.tactical_lines.loss.1": {
+    "file": "assets/audio/voice/en/pirate-novice-b/pilot-game.tactical_lines.loss.1.mp3",
+    "hash": "491917c236770e12932237ff5fcc1b4e4286f135c84fae15822c6a2ab972d20d",
+    "text": "Did anybody see a pod? Anybody?",
+    "duration": 2.403292,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
   "pirate-novice-b.game.tactical_lines.spring.0": {
     "file": "assets/audio/voice/en/pirate-novice-b/pilot-game.tactical_lines.spring.0.mp3",
     "hash": "5707225d4b5150e4f523d34cfefd5ad9e25f994a6cad4f67ed196ff6879a0d43",
@@ -8397,6 +8637,22 @@ export const voiceManifest = {
     "hash": "8650668e34bae1aeb6d86a9fa4978f974bf9e297716876e8a1524865ae3978ae",
     "text": "Got one. Moving on.",
     "duration": 1.515125,
+    "speaker": "pirate-steady-c",
+    "context": "radio"
+  },
+  "pirate-steady-c.game.tactical_lines.loss.0": {
+    "file": "assets/audio/voice/en/pirate-steady-c/pilot-game.tactical_lines.loss.0.mp3",
+    "hash": "1116fa158df198ef34f6478ea0911144daf3b18179f6a2adad91e66764b46f73",
+    "text": "Come on, answer me! Damn it!",
+    "duration": 2.220417,
+    "speaker": "pirate-steady-c",
+    "context": "radio"
+  },
+  "pirate-steady-c.game.tactical_lines.loss.1": {
+    "file": "assets/audio/voice/en/pirate-steady-c/pilot-game.tactical_lines.loss.1.mp3",
+    "hash": "491917c236770e12932237ff5fcc1b4e4286f135c84fae15822c6a2ab972d20d",
+    "text": "Did anybody see a pod? Anybody?",
+    "duration": 2.272667,
     "speaker": "pirate-steady-c",
     "context": "radio"
   },
@@ -10104,6 +10360,22 @@ export const voiceManifest = {
     "speaker": "pirate-timid-a",
     "context": "radio"
   },
+  "pirate-timid-a.game.tactical_lines.loss.0": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-game.tactical_lines.loss.0.mp3",
+    "hash": "1116fa158df198ef34f6478ea0911144daf3b18179f6a2adad91e66764b46f73",
+    "text": "Come on, answer me! Damn it!",
+    "duration": 2.403292,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.game.tactical_lines.loss.1": {
+    "file": "assets/audio/voice/en/pirate-timid-a/pilot-game.tactical_lines.loss.1.mp3",
+    "hash": "491917c236770e12932237ff5fcc1b4e4286f135c84fae15822c6a2ab972d20d",
+    "text": "Did anybody see a pod? Anybody?",
+    "duration": 2.220417,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
   "pirate-timid-a.game.tactical_lines.spring.0": {
     "file": "assets/audio/voice/en/pirate-timid-a/pilot-game.tactical_lines.spring.0.mp3",
     "hash": "5707225d4b5150e4f523d34cfefd5ad9e25f994a6cad4f67ed196ff6879a0d43",
@@ -10760,6 +11032,22 @@ export const voiceManifest = {
     "speaker": "pirate-timid-b",
     "context": "radio"
   },
+  "pirate-timid-b.game.tactical_lines.loss.0": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-game.tactical_lines.loss.0.mp3",
+    "hash": "1116fa158df198ef34f6478ea0911144daf3b18179f6a2adad91e66764b46f73",
+    "text": "Come on, answer me! Damn it!",
+    "duration": 2.4555,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.game.tactical_lines.loss.1": {
+    "file": "assets/audio/voice/en/pirate-timid-b/pilot-game.tactical_lines.loss.1.mp3",
+    "hash": "491917c236770e12932237ff5fcc1b4e4286f135c84fae15822c6a2ab972d20d",
+    "text": "Did anybody see a pod? Anybody?",
+    "duration": 2.4555,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
   "pirate-timid-b.game.tactical_lines.spring.0": {
     "file": "assets/audio/voice/en/pirate-timid-b/pilot-game.tactical_lines.spring.0.mp3",
     "hash": "5707225d4b5150e4f523d34cfefd5ad9e25f994a6cad4f67ed196ff6879a0d43",
@@ -11413,6 +11701,22 @@ export const voiceManifest = {
     "hash": "8650668e34bae1aeb6d86a9fa4978f974bf9e297716876e8a1524865ae3978ae",
     "text": "Got one. Moving on.",
     "duration": 1.671833,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.game.tactical_lines.loss.0": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-game.tactical_lines.loss.0.mp3",
+    "hash": "1116fa158df198ef34f6478ea0911144daf3b18179f6a2adad91e66764b46f73",
+    "text": "Come on, answer me! Damn it!",
+    "duration": 2.638375,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.game.tactical_lines.loss.1": {
+    "file": "assets/audio/voice/en/pirate-timid-c/pilot-game.tactical_lines.loss.1.mp3",
+    "hash": "491917c236770e12932237ff5fcc1b4e4286f135c84fae15822c6a2ab972d20d",
+    "text": "Did anybody see a pod? Anybody?",
+    "duration": 2.351042,
     "speaker": "pirate-timid-c",
     "context": "radio"
   },
@@ -13317,6 +13621,22 @@ export const voiceManifest = {
     "hash": "8650668e34bae1aeb6d86a9fa4978f974bf9e297716876e8a1524865ae3978ae",
     "text": "Got one. Moving on.",
     "duration": 1.671833,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.game.tactical_lines.loss.0": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-game.tactical_lines.loss.0.mp3",
+    "hash": "1116fa158df198ef34f6478ea0911144daf3b18179f6a2adad91e66764b46f73",
+    "text": "Come on, answer me! Damn it!",
+    "duration": 2.4555,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.game.tactical_lines.loss.1": {
+    "file": "assets/audio/voice/en/pirate-veteran-a/pilot-game.tactical_lines.loss.1.mp3",
+    "hash": "491917c236770e12932237ff5fcc1b4e4286f135c84fae15822c6a2ab972d20d",
+    "text": "Did anybody see a pod? Anybody?",
+    "duration": 2.403292,
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
@@ -15240,6 +15560,22 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-b",
     "context": "radio"
   },
+  "pirate-veteran-b.game.tactical_lines.loss.0": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-game.tactical_lines.loss.0.mp3",
+    "hash": "1116fa158df198ef34f6478ea0911144daf3b18179f6a2adad91e66764b46f73",
+    "text": "Come on, answer me! Damn it!",
+    "duration": 2.351042,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.game.tactical_lines.loss.1": {
+    "file": "assets/audio/voice/en/pirate-veteran-b/pilot-game.tactical_lines.loss.1.mp3",
+    "hash": "491917c236770e12932237ff5fcc1b4e4286f135c84fae15822c6a2ab972d20d",
+    "text": "Did anybody see a pod? Anybody?",
+    "duration": 2.403292,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "pirate-veteran-b.game.tactical_lines.spring.0": {
     "file": "assets/audio/voice/en/pirate-veteran-b/pilot-game.tactical_lines.spring.0.mp3",
     "hash": "5707225d4b5150e4f523d34cfefd5ad9e25f994a6cad4f67ed196ff6879a0d43",
@@ -15704,6 +16040,14 @@ export const voiceManifest = {
     "speaker": "regular-amos",
     "context": "station"
   },
+  "regular-amos.bartales.nodes.patrol-no": {
+    "file": "assets/audio/voice/en/regular-amos/bartales.nodes.patrol-no.mp3",
+    "hash": "5a4b9846a0a75839df4b27fdd694b65ee21f561ae92b8f4be528f3cad3c20666",
+    "text": "I’d like to help, but I’m only a pensioner with opinions. If I could walk into that office with something solid, they’d owe me a favour. As it is, they’d offer me tea.",
+    "duration": 11.049792,
+    "speaker": "regular-amos",
+    "context": "station"
+  },
   "regular-amos.bartales.nodes.patrol-yes": {
     "file": "assets/audio/voice/en/regular-amos/bartales.nodes.patrol-yes.mp3",
     "hash": "8d58a8afe7b61629a3b1f1be9801da2b6ac097a58fe388936a0f6913104fccd3",
@@ -15717,6 +16061,14 @@ export const voiceManifest = {
     "hash": "50ac6115dfe190a9d45d8b867f8892ea1c0be90998406473231531087ff757d0",
     "text": "Certainly. Whom do you need?",
     "duration": 1.985333,
+    "speaker": "regular-amos",
+    "context": "station"
+  },
+  "regular-amos.bartales.nodes.seek-cass.azure.helix": {
+    "file": "assets/audio/voice/en/regular-amos/bartales.nodes.seek-cass.azure.helix.mp3",
+    "hash": "de6619b4aa68c2e7e893b9e74ea7eb08a4e70af2ed929abf92508aca6aea049b",
+    "text": "Cass should be on Azure just now. After that it’s usually Helix.",
+    "duration": 4.362458,
     "speaker": "regular-amos",
     "context": "station"
   },
@@ -15776,6 +16128,14 @@ export const voiceManifest = {
     "speaker": "regular-amos",
     "context": "station"
   },
+  "regular-amos.bartales.nodes.seek-cass.vesper.azure": {
+    "file": "assets/audio/voice/en/regular-amos/bartales.nodes.seek-cass.vesper.azure.mp3",
+    "hash": "f504e4c4a632f56316b633e8e8d4e8c7005d2718b6b46bb096ceba34f6c04ae6",
+    "text": "Cass should be on Vesper just now. After that it’s usually Azure.",
+    "duration": 4.493083,
+    "speaker": "regular-amos",
+    "context": "station"
+  },
   "regular-amos.bartales.nodes.seek-cass.vesper.rook": {
     "file": "assets/audio/voice/en/regular-amos/bartales.nodes.seek-cass.vesper.rook.mp3",
     "hash": "ac1c95121cb42f3ddcf9655b684b140c8950866c910608a6cbdb3af76cf7f6f8",
@@ -15789,6 +16149,30 @@ export const voiceManifest = {
     "hash": "85311d513a10d56a6d152d6d409e1306c3d50d7810245ad9b400689a7832ae57",
     "text": "You’ll find Gage at Cairn Yard. No plans to move on, as far as I know.",
     "duration": 4.623667,
+    "speaker": "regular-amos",
+    "context": "station"
+  },
+  "regular-amos.bartales.nodes.seek-gage.helix.vesper": {
+    "file": "assets/audio/voice/en/regular-amos/bartales.nodes.seek-gage.helix.vesper.mp3",
+    "hash": "52e8e9f7ecc1c7faf695b3ca4554ebb0c8034db4ee22f79b402dcc041fb4e922",
+    "text": "Gage should be at Helix just now. After that it’s usually Vesper.",
+    "duration": 4.441958,
+    "speaker": "regular-amos",
+    "context": "station"
+  },
+  "regular-amos.bartales.nodes.seek-gage.here": {
+    "file": "assets/audio/voice/en/regular-amos/bartales.nodes.seek-gage.here.mp3",
+    "hash": "319caf9c132e333c8f96b7a66e73bde10bd9e1c432ca787f1c4c980286010b27",
+    "text": "Gage? Right here, unless you know another one. Try the other side of the room.",
+    "duration": 4.597542,
+    "speaker": "regular-amos",
+    "context": "station"
+  },
+  "regular-amos.bartales.nodes.seek-gage.vesper.helix": {
+    "file": "assets/audio/voice/en/regular-amos/bartales.nodes.seek-gage.vesper.helix.mp3",
+    "hash": "ec5b784eef01898e0d3c41e922c4202e3d6b42d77501d69c7cc8ce475bdcd3d4",
+    "text": "Gage should be on Vesper just now. After that it’s usually Helix.",
+    "duration": 4.414708,
     "speaker": "regular-amos",
     "context": "station"
   },
@@ -16120,6 +16504,14 @@ export const voiceManifest = {
     "speaker": "regular-cass",
     "context": "station"
   },
+  "regular-cass.bartales.nodes.greeting.4": {
+    "file": "assets/audio/voice/en/regular-cass/bartales.nodes.greeting.4.mp3",
+    "hash": "6eb062fcf2d0178684fdc6ef0645c947b69873cc1764863101b79ea9b0111635",
+    "text": "The yard lets me take the old Balor out now, as long as I bring it back the same colour. I’ve been to the ring and back. For nothing! Just to look at it.",
+    "duration": 9.195125,
+    "speaker": "regular-cass",
+    "context": "station"
+  },
   "regular-cass.bartales.nodes.greeting.5": {
     "file": "assets/audio/voice/en/regular-cass/bartales.nodes.greeting.5.mp3",
     "hash": "003275683771bff022b7b0cb1ba5b5043cd73daf5dc517d4ce50d56a0d8c4758",
@@ -16141,6 +16533,14 @@ export const voiceManifest = {
     "hash": "d26fc55563383ab09ab6bb1b37d7f2c083fc4f4623815374b74c650b2f2d6b4b",
     "text": "I’ve got my own bunk and my own toolbox, and the Marigold’s drive hates me personally. I’ve never been so happy. Thank you for putting in a word.",
     "duration": 9.090625,
+    "speaker": "regular-cass",
+    "context": "station"
+  },
+  "regular-cass.bartales.nodes.greeting.8": {
+    "file": "assets/audio/voice/en/regular-cass/bartales.nodes.greeting.8.mp3",
+    "hash": "1da431df5caa7919feada2160b22780f2d880a4b96f1c890b486edbedb7328cb",
+    "text": "The exam’s booked. I’ve been flying the chair in my room. My neighbour has complained about the noises.",
+    "duration": 6.086542,
     "speaker": "regular-cass",
     "context": "station"
   },
@@ -16480,6 +16880,14 @@ export const voiceManifest = {
     "speaker": "regular-gage",
     "context": "station"
   },
+  "regular-gage.bartales.nodes.bye.vesper": {
+    "file": "assets/audio/voice/en/regular-gage/bartales.nodes.bye.vesper.mp3",
+    "hash": "4139d2385bc6b37bca46d2b071d5e8f25c71588c70e89900632388180c348a7c",
+    "text": "Safe flight. I’ll be here a little longer, and then I’m on Vesper, if you’re passing.",
+    "duration": 4.963292,
+    "speaker": "regular-gage",
+    "context": "station"
+  },
   "regular-gage.bartales.nodes.given": {
     "file": "assets/audio/voice/en/regular-gage/bartales.nodes.given.mp3",
     "hash": "bacfbb27010ff234c75aaba346c5f21dc56ceee53453115f650fb6f696509cd1",
@@ -16584,6 +16992,14 @@ export const voiceManifest = {
     "speaker": "regular-gage",
     "context": "station"
   },
+  "regular-gage.bartales.nodes.greeting.9": {
+    "file": "assets/audio/voice/en/regular-gage/bartales.nodes.greeting.9.mp3",
+    "hash": "02c394aaef2ca74196284e0f3c7dc727b46829279d61004be0fb8f7a3bc5644d",
+    "text": "Suki counted fifteen hundred credits onto this table last night. She said that’s what my present had cost her. I hadn’t known I was selling it.",
+    "duration": 8.777167,
+    "speaker": "regular-gage",
+    "context": "station"
+  },
   "regular-gage.bartales.nodes.hub": {
     "file": "assets/audio/voice/en/regular-gage/bartales.nodes.hub.mp3",
     "hash": "42d81e112e3b0b46dc386c1abeac1890cf6e1c9558fb2420a9335f80d3ef335b",
@@ -16640,6 +17056,14 @@ export const voiceManifest = {
     "speaker": "regular-gage",
     "context": "station"
   },
+  "regular-gage.bartales.nodes.seek": {
+    "file": "assets/audio/voice/en/regular-gage/bartales.nodes.seek.mp3",
+    "hash": "864bce1762405921a34b728348a8728dc12da436c90b4df51aea16e3276b3a03",
+    "text": "Sure. Who do you need?",
+    "duration": 1.619583,
+    "speaker": "regular-gage",
+    "context": "station"
+  },
   "regular-gage.bartales.nodes.seek-amos.cairn.helix": {
     "file": "assets/audio/voice/en/regular-gage/bartales.nodes.seek-amos.cairn.helix.mp3",
     "hash": "73fec1002a01e2a1a1ce23a13211cc596d72e70fd86602b3c754a43fcfe4f606",
@@ -16672,6 +17096,14 @@ export const voiceManifest = {
     "speaker": "regular-gage",
     "context": "station"
   },
+  "regular-gage.bartales.nodes.seek-cass.azure.helix": {
+    "file": "assets/audio/voice/en/regular-gage/bartales.nodes.seek-cass.azure.helix.mp3",
+    "hash": "de6619b4aa68c2e7e893b9e74ea7eb08a4e70af2ed929abf92508aca6aea049b",
+    "text": "Cass should be on Azure just now. After that it’s usually Helix.",
+    "duration": 4.441958,
+    "speaker": "regular-gage",
+    "context": "station"
+  },
   "regular-gage.bartales.nodes.seek-cass.helios-verge--crosswind-point.stay": {
     "file": "assets/audio/voice/en/regular-gage/bartales.nodes.seek-cass.helios-verge--crosswind-point.stay.mp3",
     "hash": "1b54a2f82a8fb8c51d1a8ca39e1abd5bbed8fd4115879bb2679b79e3e74ca3d7",
@@ -16688,11 +17120,27 @@ export const voiceManifest = {
     "speaker": "regular-gage",
     "context": "station"
   },
+  "regular-gage.bartales.nodes.seek-cass.helix.vesper": {
+    "file": "assets/audio/voice/en/regular-gage/bartales.nodes.seek-cass.helix.vesper.mp3",
+    "hash": "b7d1977cfbdc740cf6cdef16d1e48dd278a9e7a74437f5d611124fda322946e1",
+    "text": "Cass should be at Helix just now. After that it’s usually Vesper.",
+    "duration": 4.545333,
+    "speaker": "regular-gage",
+    "context": "station"
+  },
   "regular-gage.bartales.nodes.seek-cass.here": {
     "file": "assets/audio/voice/en/regular-gage/bartales.nodes.seek-cass.here.mp3",
     "hash": "8be32bf00c4daff2fb39ecfa31a37eb9e83d3f1a65df6586d58250ebb61d507c",
     "text": "Cass? Right here, unless you know another one. Try the other side of the room.",
     "duration": 4.675917,
+    "speaker": "regular-gage",
+    "context": "station"
+  },
+  "regular-gage.bartales.nodes.seek-cass.rook.azure": {
+    "file": "assets/audio/voice/en/regular-gage/bartales.nodes.seek-cass.rook.azure.mp3",
+    "hash": "563d35554db7e1e227e526d2e8d02920f2f30e24a82626af245cbedb7eb55c25",
+    "text": "Cass should be at Rookhaven just now. After that it’s usually Azure.",
+    "duration": 4.441958,
     "speaker": "regular-gage",
     "context": "station"
   },
@@ -16709,6 +17157,14 @@ export const voiceManifest = {
     "hash": "ab2ce0634760834a18f320a4f1dfbd5c967ff95b85e451bea03551ad7e0c729b",
     "text": "Cass should be at Rookhaven just now. After that it’s usually Vesper.",
     "duration": 4.597542,
+    "speaker": "regular-gage",
+    "context": "station"
+  },
+  "regular-gage.bartales.nodes.seek-cass.vesper.azure": {
+    "file": "assets/audio/voice/en/regular-gage/bartales.nodes.seek-cass.vesper.azure.mp3",
+    "hash": "f504e4c4a632f56316b633e8e8d4e8c7005d2718b6b46bb096ceba34f6c04ae6",
+    "text": "Cass should be on Vesper just now. After that it’s usually Azure.",
+    "duration": 4.310208,
     "speaker": "regular-gage",
     "context": "station"
   },
@@ -17040,6 +17496,14 @@ export const voiceManifest = {
     "speaker": "regular-kit",
     "context": "station"
   },
+  "regular-kit.bartales.nodes.clean": {
+    "file": "assets/audio/voice/en/regular-kit/bartales.nodes.clean.mp3",
+    "hash": "390640aa589c271a3f788a5f1062d8aa45777be413ef9e60d26f36130385ecd5",
+    "text": "There’s a supplier who’d take the housings back and give me fresh ones. That leaves about enough for lunch. … Fine. Fifteen hundred for you, and you never tell anybody I did this. I’ve got a reputation.",
+    "duration": 11.937958,
+    "speaker": "regular-kit",
+    "context": "station"
+  },
   "regular-kit.bartales.nodes.clinic": {
     "file": "assets/audio/voice/en/regular-kit/bartales.nodes.clinic.mp3",
     "hash": "11cc5edf743aa67d4c2515ae4b96825e6c7dd1f76bee00d93e783f7081e35530",
@@ -17085,6 +17549,14 @@ export const voiceManifest = {
     "hash": "820b0da523d20434cae7ad8898516139446679a0a590966672e8a5c8ec92499d",
     "text": "It’s all right, I found somebody else. No questions, no conscience and no conversation either. I’d rather have had you.",
     "duration": 7.83675,
+    "speaker": "regular-kit",
+    "context": "station"
+  },
+  "regular-kit.bartales.nodes.greeting.11": {
+    "file": "assets/audio/voice/en/regular-kit/bartales.nodes.greeting.11.mp3",
+    "hash": "3f78215f6573eade18b4e2dbdcfdae9d88b5c93e4267183054ce3443d602270d",
+    "text": "My favourite pilot. I say that to all of them, but I looked pleased just now, didn’t I? You can’t tell. I was.",
+    "duration": 7.471042,
     "speaker": "regular-kit",
     "context": "station"
   },
@@ -17168,6 +17640,14 @@ export const voiceManifest = {
     "speaker": "regular-kit",
     "context": "station"
   },
+  "regular-kit.bartales.nodes.loaded": {
+    "file": "assets/audio/voice/en/regular-kit/bartales.nodes.loaded.mp3",
+    "hash": "dca6029d34bc9425f141446e49e96e71c736e1401ac1e774bb8fc62484e61269",
+    "text": "That’s what I like to hear. If a patrol asks, you’ve never met me, and I’ve never been this good-looking. Azure Reach, harbour side.",
+    "duration": 8.254708,
+    "speaker": "regular-kit",
+    "context": "station"
+  },
   "regular-kit.bartales.nodes.old": {
     "file": "assets/audio/voice/en/regular-kit/bartales.nodes.old.mp3",
     "hash": "de87e953ccd186f1823c51795d94d413cdbf2b12e1a0506523aa2ccbd46e6f20",
@@ -17208,6 +17688,14 @@ export const voiceManifest = {
     "speaker": "regular-kit",
     "context": "station"
   },
+  "regular-kit.bartales.nodes.seek-cass.azure.helix": {
+    "file": "assets/audio/voice/en/regular-kit/bartales.nodes.seek-cass.azure.helix.mp3",
+    "hash": "de6619b4aa68c2e7e893b9e74ea7eb08a4e70af2ed929abf92508aca6aea049b",
+    "text": "Cass should be on Azure just now. After that it’s usually Helix.",
+    "duration": 4.205708,
+    "speaker": "regular-kit",
+    "context": "station"
+  },
   "regular-kit.bartales.nodes.seek-cass.helios-verge--crosswind-point.stay": {
     "file": "assets/audio/voice/en/regular-kit/bartales.nodes.seek-cass.helios-verge--crosswind-point.stay.mp3",
     "hash": "1b54a2f82a8fb8c51d1a8ca39e1abd5bbed8fd4115879bb2679b79e3e74ca3d7",
@@ -17216,11 +17704,35 @@ export const voiceManifest = {
     "speaker": "regular-kit",
     "context": "station"
   },
+  "regular-kit.bartales.nodes.seek-cass.helix.rook": {
+    "file": "assets/audio/voice/en/regular-kit/bartales.nodes.seek-cass.helix.rook.mp3",
+    "hash": "00d3ad86623a4623a3936059b942a2a9ea23a46749a5ca6a40775c396cb08494",
+    "text": "Cass should be at Helix just now. After that it’s usually Rookhaven.",
+    "duration": 4.493083,
+    "speaker": "regular-kit",
+    "context": "station"
+  },
+  "regular-kit.bartales.nodes.seek-cass.helix.vesper": {
+    "file": "assets/audio/voice/en/regular-kit/bartales.nodes.seek-cass.helix.vesper.mp3",
+    "hash": "b7d1977cfbdc740cf6cdef16d1e48dd278a9e7a74437f5d611124fda322946e1",
+    "text": "Cass should be at Helix just now. After that it’s usually Vesper.",
+    "duration": 4.205708,
+    "speaker": "regular-kit",
+    "context": "station"
+  },
   "regular-kit.bartales.nodes.seek-cass.here": {
     "file": "assets/audio/voice/en/regular-kit/bartales.nodes.seek-cass.here.mp3",
     "hash": "8be32bf00c4daff2fb39ecfa31a37eb9e83d3f1a65df6586d58250ebb61d507c",
     "text": "Cass? Right here, unless you know another one. Try the other side of the room.",
     "duration": 4.257958,
+    "speaker": "regular-kit",
+    "context": "station"
+  },
+  "regular-kit.bartales.nodes.seek-cass.rook.azure": {
+    "file": "assets/audio/voice/en/regular-kit/bartales.nodes.seek-cass.rook.azure.mp3",
+    "hash": "563d35554db7e1e227e526d2e8d02920f2f30e24a82626af245cbedb7eb55c25",
+    "text": "Cass should be at Rookhaven just now. After that it’s usually Azure.",
+    "duration": 4.310208,
     "speaker": "regular-kit",
     "context": "station"
   },
@@ -17237,6 +17749,14 @@ export const voiceManifest = {
     "hash": "ab2ce0634760834a18f320a4f1dfbd5c967ff95b85e451bea03551ad7e0c729b",
     "text": "Cass should be at Rookhaven just now. After that it’s usually Vesper.",
     "duration": 4.362458,
+    "speaker": "regular-kit",
+    "context": "station"
+  },
+  "regular-kit.bartales.nodes.seek-cass.vesper.azure": {
+    "file": "assets/audio/voice/en/regular-kit/bartales.nodes.seek-cass.vesper.azure.mp3",
+    "hash": "f504e4c4a632f56316b633e8e8d4e8c7005d2718b6b46bb096ceba34f6c04ae6",
+    "text": "Cass should be on Vesper just now. After that it’s usually Azure.",
+    "duration": 4.310208,
     "speaker": "regular-kit",
     "context": "station"
   },
@@ -17261,6 +17781,14 @@ export const voiceManifest = {
     "hash": "52e8e9f7ecc1c7faf695b3ca4554ebb0c8034db4ee22f79b402dcc041fb4e922",
     "text": "Gage should be at Helix just now. After that it’s usually Vesper.",
     "duration": 4.179583,
+    "speaker": "regular-kit",
+    "context": "station"
+  },
+  "regular-kit.bartales.nodes.seek-gage.here": {
+    "file": "assets/audio/voice/en/regular-kit/bartales.nodes.seek-gage.here.mp3",
+    "hash": "319caf9c132e333c8f96b7a66e73bde10bd9e1c432ca787f1c4c980286010b27",
+    "text": "Gage? Right here, unless you know another one. Try the other side of the room.",
+    "duration": 4.127375,
     "speaker": "regular-kit",
     "context": "station"
   },
@@ -17720,11 +18248,43 @@ export const voiceManifest = {
     "speaker": "regular-pearl",
     "context": "station"
   },
+  "regular-pearl.bartales.nodes.seek-cass.azure.helix": {
+    "file": "assets/audio/voice/en/regular-pearl/bartales.nodes.seek-cass.azure.helix.mp3",
+    "hash": "de6619b4aa68c2e7e893b9e74ea7eb08a4e70af2ed929abf92508aca6aea049b",
+    "text": "Cass should be on Azure just now. After that it’s usually Helix.",
+    "duration": 4.127375,
+    "speaker": "regular-pearl",
+    "context": "station"
+  },
   "regular-pearl.bartales.nodes.seek-cass.helios-verge--crosswind-point.stay": {
     "file": "assets/audio/voice/en/regular-pearl/bartales.nodes.seek-cass.helios-verge--crosswind-point.stay.mp3",
     "hash": "1b54a2f82a8fb8c51d1a8ca39e1abd5bbed8fd4115879bb2679b79e3e74ca3d7",
     "text": "You’ll find Cass out by the Crosswind jump point. No plans to move on, as far as I know.",
     "duration": 5.146125,
+    "speaker": "regular-pearl",
+    "context": "station"
+  },
+  "regular-pearl.bartales.nodes.seek-cass.helix.rook": {
+    "file": "assets/audio/voice/en/regular-pearl/bartales.nodes.seek-cass.helix.rook.mp3",
+    "hash": "00d3ad86623a4623a3936059b942a2a9ea23a46749a5ca6a40775c396cb08494",
+    "text": "Cass should be at Helix just now. After that it’s usually Rookhaven.",
+    "duration": 4.441958,
+    "speaker": "regular-pearl",
+    "context": "station"
+  },
+  "regular-pearl.bartales.nodes.seek-cass.helix.vesper": {
+    "file": "assets/audio/voice/en/regular-pearl/bartales.nodes.seek-cass.helix.vesper.mp3",
+    "hash": "b7d1977cfbdc740cf6cdef16d1e48dd278a9e7a74437f5d611124fda322946e1",
+    "text": "Cass should be at Helix just now. After that it’s usually Vesper.",
+    "duration": 4.127375,
+    "speaker": "regular-pearl",
+    "context": "station"
+  },
+  "regular-pearl.bartales.nodes.seek-cass.rook.azure": {
+    "file": "assets/audio/voice/en/regular-pearl/bartales.nodes.seek-cass.rook.azure.mp3",
+    "hash": "563d35554db7e1e227e526d2e8d02920f2f30e24a82626af245cbedb7eb55c25",
+    "text": "Cass should be at Rookhaven just now. After that it’s usually Azure.",
+    "duration": 4.780417,
     "speaker": "regular-pearl",
     "context": "station"
   },
@@ -17744,6 +18304,14 @@ export const voiceManifest = {
     "speaker": "regular-pearl",
     "context": "station"
   },
+  "regular-pearl.bartales.nodes.seek-cass.vesper.azure": {
+    "file": "assets/audio/voice/en/regular-pearl/bartales.nodes.seek-cass.vesper.azure.mp3",
+    "hash": "f504e4c4a632f56316b633e8e8d4e8c7005d2718b6b46bb096ceba34f6c04ae6",
+    "text": "Cass should be on Vesper just now. After that it’s usually Azure.",
+    "duration": 4.022875,
+    "speaker": "regular-pearl",
+    "context": "station"
+  },
   "regular-pearl.bartales.nodes.seek-cass.vesper.rook": {
     "file": "assets/audio/voice/en/regular-pearl/bartales.nodes.seek-cass.vesper.rook.mp3",
     "hash": "ac1c95121cb42f3ddcf9655b684b140c8950866c910608a6cbdb3af76cf7f6f8",
@@ -17756,6 +18324,14 @@ export const voiceManifest = {
     "file": "assets/audio/voice/en/regular-pearl/bartales.nodes.seek-gage.cairn.stay.mp3",
     "hash": "85311d513a10d56a6d152d6d409e1306c3d50d7810245ad9b400689a7832ae57",
     "text": "You’ll find Gage at Cairn Yard. No plans to move on, as far as I know.",
+    "duration": 4.441958,
+    "speaker": "regular-pearl",
+    "context": "station"
+  },
+  "regular-pearl.bartales.nodes.seek-gage.helix.vesper": {
+    "file": "assets/audio/voice/en/regular-pearl/bartales.nodes.seek-gage.helix.vesper.mp3",
+    "hash": "52e8e9f7ecc1c7faf695b3ca4554ebb0c8034db4ee22f79b402dcc041fb4e922",
+    "text": "Gage should be at Helix just now. After that it’s usually Vesper.",
     "duration": 4.441958,
     "speaker": "regular-pearl",
     "context": "station"
@@ -18120,6 +18696,14 @@ export const voiceManifest = {
     "speaker": "regular-suki",
     "context": "station"
   },
+  "regular-suki.bartales.nodes.bye.azure": {
+    "file": "assets/audio/voice/en/regular-suki/bartales.nodes.bye.azure.mp3",
+    "hash": "c320b31fa610a01094eceae85ac8d3fdb20802ed0ac053961bc057ac4466f79e",
+    "text": "Safe flight. I’ll be here a little longer, and then I’m on Azure, if you’re passing.",
+    "duration": 4.362458,
+    "speaker": "regular-suki",
+    "context": "station"
+  },
   "regular-suki.bartales.nodes.bye.helix": {
     "file": "assets/audio/voice/en/regular-suki/bartales.nodes.bye.helix.mp3",
     "hash": "9ec55d324e3955287267db4ff24086d45c2bc3448e6aadafde3ddf8272697b15",
@@ -18232,6 +18816,14 @@ export const voiceManifest = {
     "speaker": "regular-suki",
     "context": "station"
   },
+  "regular-suki.bartales.nodes.greeting.9": {
+    "file": "assets/audio/voice/en/regular-suki/bartales.nodes.greeting.9.mp3",
+    "hash": "22360b599d7ee78ec29df6beb924b78ed749462fbd53c9361249fbebe69c13d3",
+    "text": "There’s a G and an O scratched on the inside of that pump. He gave it to you to give to me, didn’t he? I’ve paid him the fifteen hundred as well. If you want to fly for me, it’s less money now.",
+    "duration": 11.049792,
+    "speaker": "regular-suki",
+    "context": "station"
+  },
   "regular-suki.bartales.nodes.loader": {
     "file": "assets/audio/voice/en/regular-suki/bartales.nodes.loader.mp3",
     "hash": "24151ba47d44936c1ac4f6459cce168e54af8629b60ae7e9923b403a14cd484e",
@@ -18269,6 +18861,22 @@ export const voiceManifest = {
     "hash": "ea2a611df25d1dd2bc5eaa076a023bf2fd5c162354d802bc29d64831eafdfbe8",
     "text": "She turns it over and reads the number on the side. “That’s for an old Holt drive. Nobody keeps those in stock. Who told you I’d need one?”",
     "duration": 5.0155,
+    "speaker": "regular-suki",
+    "context": "station"
+  },
+  "regular-suki.bartales.nodes.part-anon": {
+    "file": "assets/audio/voice/en/regular-suki/bartales.nodes.part-anon.mp3",
+    "hash": "ab7a8d3b0bcb73d6c409905945051220722093843e4cc6691bfd3416065c6c84",
+    "text": "I don’t like presents without a name on them. I like drifting around without a drive even less. Tell them it’s going in tonight. And tell them I’ll find out who it was.",
+    "duration": 9.22125,
+    "speaker": "regular-suki",
+    "context": "station"
+  },
+  "regular-suki.bartales.nodes.part-sold": {
+    "file": "assets/audio/voice/en/regular-suki/bartales.nodes.part-sold.mp3",
+    "hash": "1cba579af4d0106aea0dd2bac271a5e6f217dbd01413dce322698dff918dbb2d",
+    "text": "Fifteen hundred, for a part nobody knew I needed. That’s the crew’s dinner for a month. … No, it’s fine. I’d rather have it than not. Here.",
+    "duration": 9.090625,
     "speaker": "regular-suki",
     "context": "station"
   },
@@ -18328,11 +18936,35 @@ export const voiceManifest = {
     "speaker": "regular-suki",
     "context": "station"
   },
+  "regular-suki.bartales.nodes.seek-cass.azure.helix": {
+    "file": "assets/audio/voice/en/regular-suki/bartales.nodes.seek-cass.azure.helix.mp3",
+    "hash": "de6619b4aa68c2e7e893b9e74ea7eb08a4e70af2ed929abf92508aca6aea049b",
+    "text": "Cass should be on Azure just now. After that it’s usually Helix.",
+    "duration": 3.78775,
+    "speaker": "regular-suki",
+    "context": "station"
+  },
+  "regular-suki.bartales.nodes.seek-cass.helix.vesper": {
+    "file": "assets/audio/voice/en/regular-suki/bartales.nodes.seek-cass.helix.vesper.mp3",
+    "hash": "b7d1977cfbdc740cf6cdef16d1e48dd278a9e7a74437f5d611124fda322946e1",
+    "text": "Cass should be at Helix just now. After that it’s usually Vesper.",
+    "duration": 3.84,
+    "speaker": "regular-suki",
+    "context": "station"
+  },
   "regular-suki.bartales.nodes.seek-cass.here": {
     "file": "assets/audio/voice/en/regular-suki/bartales.nodes.seek-cass.here.mp3",
     "hash": "8be32bf00c4daff2fb39ecfa31a37eb9e83d3f1a65df6586d58250ebb61d507c",
     "text": "Cass? Right here, unless you know another one. Try the other side of the room.",
     "duration": 4.127375,
+    "speaker": "regular-suki",
+    "context": "station"
+  },
+  "regular-suki.bartales.nodes.seek-cass.rook.azure": {
+    "file": "assets/audio/voice/en/regular-suki/bartales.nodes.seek-cass.rook.azure.mp3",
+    "hash": "563d35554db7e1e227e526d2e8d02920f2f30e24a82626af245cbedb7eb55c25",
+    "text": "Cass should be at Rookhaven just now. After that it’s usually Azure.",
+    "duration": 4.179583,
     "speaker": "regular-suki",
     "context": "station"
   },
@@ -18357,6 +18989,14 @@ export const voiceManifest = {
     "hash": "85311d513a10d56a6d152d6d409e1306c3d50d7810245ad9b400689a7832ae57",
     "text": "You’ll find Gage at Cairn Yard. No plans to move on, as far as I know.",
     "duration": 4.205708,
+    "speaker": "regular-suki",
+    "context": "station"
+  },
+  "regular-suki.bartales.nodes.seek-gage.helix.vesper": {
+    "file": "assets/audio/voice/en/regular-suki/bartales.nodes.seek-gage.helix.vesper.mp3",
+    "hash": "52e8e9f7ecc1c7faf695b3ca4554ebb0c8034db4ee22f79b402dcc041fb4e922",
+    "text": "Gage should be at Helix just now. After that it’s usually Vesper.",
+    "duration": 4.022875,
     "speaker": "regular-suki",
     "context": "station"
   },
@@ -18445,6 +19085,14 @@ export const voiceManifest = {
     "hash": "32f97d673f1399aecebda4c5dfb2f30f2e795bbf0f930eb04aa53bda4347d04c",
     "text": "For sale? How much? No, don’t tell me. Only three people have seen that sheet, and one of them had his rent put up last month. I’ll talk to him. And I’ll take a different line into Crosswind.",
     "duration": 10.39675,
+    "speaker": "regular-suki",
+    "context": "station"
+  },
+  "regular-suki.bartales.nodes.start": {
+    "file": "assets/audio/voice/en/regular-suki/bartales.nodes.start.mp3",
+    "hash": "f4cae5baa044127b2be6ec8428ad2e1947ca32bb8a9b9cafc06cf6f2453335e9",
+    "text": "If you’re selling something, I’ve already got one. … Sorry. Suki Ahn, I run the Marigold. It’s been a long week, and I’ve started answering people before they speak.",
+    "duration": 9.874292,
     "speaker": "regular-suki",
     "context": "station"
   },
@@ -19152,6 +19800,38 @@ export const voiceManifest = {
     "speaker": "rin",
     "context": "radio"
   },
+  "rin.game.tactical_lines.loss.0": {
+    "file": "assets/audio/voice/en/rin/game.tactical_lines.loss.0.mp3",
+    "hash": "1116fa158df198ef34f6478ea0911144daf3b18179f6a2adad91e66764b46f73",
+    "text": "Come on, answer me! Damn it!",
+    "duration": 2.533875,
+    "speaker": "rin",
+    "context": "radio"
+  },
+  "rin.game.tactical_lines.loss.1": {
+    "file": "assets/audio/voice/en/rin/game.tactical_lines.loss.1.mp3",
+    "hash": "491917c236770e12932237ff5fcc1b4e4286f135c84fae15822c6a2ab972d20d",
+    "text": "Did anybody see a pod? Anybody?",
+    "duration": 2.324917,
+    "speaker": "rin",
+    "context": "radio"
+  },
+  "rin.game.tactical_lines.saved.0": {
+    "file": "assets/audio/voice/en/rin/game.tactical_lines.saved.0.mp3",
+    "hash": "7e03f48a1604d93e34d4bd30a163400a30fa83804217e0bac06a394380795afc",
+    "text": "You got him off my tail! I owe you one.",
+    "duration": 2.82125,
+    "speaker": "rin",
+    "context": "radio"
+  },
+  "rin.game.tactical_lines.saved.1": {
+    "file": "assets/audio/voice/en/rin/game.tactical_lines.saved.1.mp3",
+    "hash": "613ad8e408ba5683c6ba4cbaa20d68eae8a047b1246fdfd6fe01b4df4b3434a5",
+    "text": "That was close. Thanks for the save.",
+    "duration": 2.638375,
+    "speaker": "rin",
+    "context": "radio"
+  },
   "rin.game.tactical_lines.spring.0": {
     "file": "assets/audio/voice/en/rin/game.tactical_lines.spring.0.mp3",
     "hash": "5707225d4b5150e4f523d34cfefd5ad9e25f994a6cad4f67ed196ff6879a0d43",
@@ -19493,6 +20173,14 @@ export const voiceManifest = {
     "hash": "1e33beb8d39c05e2af3787c58059773ccddf72db10a056faa0b953807ea24534",
     "text": "Fly into the escape pod or use a tractor beam.",
     "duration": 2.951833,
+    "speaker": "rin",
+    "context": "radio"
+  },
+  "rin.tutorialruntime.tutorialflightguidance.practice": {
+    "file": "assets/audio/voice/en/rin/tutorialruntime.tutorialflightguidance.practice.mp3",
+    "hash": "8f727899186ac10135745554e4eaed1583379cc8dc410dc221ebc7bc29dbba22",
+    "text": "Empty pod off my wing. Bet I can hit it before you do.",
+    "duration": 3.99675,
     "speaker": "rin",
     "context": "radio"
   },
@@ -21120,6 +21808,14 @@ export const voiceManifest = {
     "speaker": "alliance-b",
     "context": "radio"
   },
+  "stock-patrol-alliance.careermemory.memory_lines.cold.0.ship-65003c7a1864": {
+    "file": "assets/audio/voice/en/alliance-a/careermemory.memory_lines.cold.0.ship-65003c7a1864.mp3",
+    "hash": "cc2ecad2d5ef7bb898df73e402576234b29dfd04371dda7c11a600b41abb1ac1",
+    "text": "Last warning, Iris.",
+    "duration": 1.671833,
+    "speaker": "alliance-a",
+    "context": "radio"
+  },
   "stock-patrol-alliance.careermemory.memory_lines.cold.0.ship-6a7367ef7970": {
     "file": "assets/audio/voice/en/alliance-a/careermemory.memory_lines.cold.0.ship-6a7367ef7970.mp3",
     "hash": "b59e35b5f1c57fb6d84811d40c1a4fc7451de50f7ee581f9b86d59f753b1339a",
@@ -21238,6 +21934,14 @@ export const voiceManifest = {
     "text": "Argo, cut power.",
     "duration": 1.567375,
     "speaker": "alliance-a",
+    "context": "radio"
+  },
+  "stock-patrol-alliance.careermemory.memory_lines.cold.1.ship-65003c7a1864": {
+    "file": "assets/audio/voice/en/alliance-b/careermemory.memory_lines.cold.1.ship-65003c7a1864.mp3",
+    "hash": "ef3cf50562c37b7b637d94a4940f8154e5d3aa2e36648aeeac6def4fa4cb4cc8",
+    "text": "Iris, cut power.",
+    "duration": 1.697958,
+    "speaker": "alliance-b",
     "context": "radio"
   },
   "stock-patrol-alliance.careermemory.memory_lines.cold.1.ship-6a7367ef7970": {
@@ -21360,6 +22064,14 @@ export const voiceManifest = {
     "speaker": "alliance-b",
     "context": "radio"
   },
+  "stock-patrol-alliance.careermemory.memory_lines.cold.2.ship-65003c7a1864": {
+    "file": "assets/audio/voice/en/alliance-a/careermemory.memory_lines.cold.2.ship-65003c7a1864.mp3",
+    "hash": "2b42ac50692244b646150f3579d881a7af0e3228a04ab77cac994a10101958a8",
+    "text": "Weapons free on Iris.",
+    "duration": 1.854708,
+    "speaker": "alliance-a",
+    "context": "radio"
+  },
   "stock-patrol-alliance.careermemory.memory_lines.cold.2.ship-6a7367ef7970": {
     "file": "assets/audio/voice/en/alliance-a/careermemory.memory_lines.cold.2.ship-6a7367ef7970.mp3",
     "hash": "e471cf56aa33e843c63909a1f52619e99e89559d4aba77b583ec71f441c3cb29",
@@ -21478,6 +22190,14 @@ export const voiceManifest = {
     "text": "Clear skies, Argo.",
     "duration": 1.43675,
     "speaker": "alliance-a",
+    "context": "radio"
+  },
+  "stock-patrol-alliance.careermemory.memory_lines.friendly.0.ship-65003c7a1864": {
+    "file": "assets/audio/voice/en/alliance-b/careermemory.memory_lines.friendly.0.ship-65003c7a1864.mp3",
+    "hash": "320550cc7ee97b5c48468497bc1f799b92652f571e2a8d00065b1c5d96ccdb30",
+    "text": "Clear skies, Iris.",
+    "duration": 1.515125,
+    "speaker": "alliance-b",
     "context": "radio"
   },
   "stock-patrol-alliance.careermemory.memory_lines.friendly.0.ship-6a7367ef7970": {
@@ -21600,6 +22320,14 @@ export const voiceManifest = {
     "speaker": "alliance-b",
     "context": "radio"
   },
+  "stock-patrol-alliance.careermemory.memory_lines.friendly.1.ship-65003c7a1864": {
+    "file": "assets/audio/voice/en/alliance-a/careermemory.memory_lines.friendly.1.ship-65003c7a1864.mp3",
+    "hash": "da3dba3abeb470ed523ba976bf6602dd443c9714fd04c55e0e994e6cefcb3446",
+    "text": "Good to see you, Iris.",
+    "duration": 1.3845,
+    "speaker": "alliance-a",
+    "context": "radio"
+  },
   "stock-patrol-alliance.careermemory.memory_lines.friendly.1.ship-6a7367ef7970": {
     "file": "assets/audio/voice/en/alliance-a/careermemory.memory_lines.friendly.1.ship-6a7367ef7970.mp3",
     "hash": "4a8806969eadc8cb4b6cb4075b3e3077e380a42713f8d823f1928c499d87839e",
@@ -21718,6 +22446,14 @@ export const voiceManifest = {
     "text": "Quiet watch today, Argo.",
     "duration": 1.802458,
     "speaker": "alliance-a",
+    "context": "radio"
+  },
+  "stock-patrol-alliance.careermemory.memory_lines.friendly.2.ship-65003c7a1864": {
+    "file": "assets/audio/voice/en/alliance-b/careermemory.memory_lines.friendly.2.ship-65003c7a1864.mp3",
+    "hash": "c043de0b575569c674cc38091f1e0c8b059b3351c98e7e5c6d46f7b1919cb3b0",
+    "text": "Quiet watch today, Iris.",
+    "duration": 1.750208,
+    "speaker": "alliance-b",
     "context": "radio"
   },
   "stock-patrol-alliance.careermemory.memory_lines.friendly.2.ship-6a7367ef7970": {
@@ -21840,6 +22576,14 @@ export const voiceManifest = {
     "speaker": "alliance-b",
     "context": "radio"
   },
+  "stock-patrol-alliance.careermemory.memory_lines.hunter.0.ship-65003c7a1864": {
+    "file": "assets/audio/voice/en/alliance-a/careermemory.memory_lines.hunter.0.ship-65003c7a1864.mp3",
+    "hash": "a60590887e84f6ea5cc725abd8bd2a7c20889770842954c326f6f14a5e6a97ce",
+    "text": "Iris, cut your drive. You're wanted here.",
+    "duration": 2.638375,
+    "speaker": "alliance-a",
+    "context": "radio"
+  },
   "stock-patrol-alliance.careermemory.memory_lines.hunter.0.ship-6a7367ef7970": {
     "file": "assets/audio/voice/en/alliance-a/careermemory.memory_lines.hunter.0.ship-6a7367ef7970.mp3",
     "hash": "8e45b02b09f67b97a417e65db720e97ceb9f50443ee7c36494d784fd9ecdb23f",
@@ -21960,6 +22704,14 @@ export const voiceManifest = {
     "speaker": "alliance-a",
     "context": "radio"
   },
+  "stock-patrol-alliance.careermemory.memory_lines.hunter.1.ship-65003c7a1864": {
+    "file": "assets/audio/voice/en/alliance-b/careermemory.memory_lines.hunter.1.ship-65003c7a1864.mp3",
+    "hash": "6c5ea3fe645478bb6ba95a4e56b27dd1094a37be448b514d68c02686927630c3",
+    "text": "Iris, there's a warrant on your hull.",
+    "duration": 2.403292,
+    "speaker": "alliance-b",
+    "context": "radio"
+  },
   "stock-patrol-alliance.careermemory.memory_lines.hunter.1.ship-6a7367ef7970": {
     "file": "assets/audio/voice/en/alliance-b/careermemory.memory_lines.hunter.1.ship-6a7367ef7970.mp3",
     "hash": "405f2e70fc8b5709dbfc31f8f2fd8016654bab7e79b1ec6926164835c216d542",
@@ -22078,6 +22830,14 @@ export const voiceManifest = {
     "text": "Argo, we have orders to bring you in.",
     "duration": 2.690625,
     "speaker": "alliance-b",
+    "context": "radio"
+  },
+  "stock-patrol-alliance.careermemory.memory_lines.hunter.2.ship-65003c7a1864": {
+    "file": "assets/audio/voice/en/alliance-a/careermemory.memory_lines.hunter.2.ship-65003c7a1864.mp3",
+    "hash": "c7d8438fe0348b5bb65b58baf74817c38039ae0650820a989a878cdd82cacdad",
+    "text": "Iris, we have orders to bring you in.",
+    "duration": 2.50775,
+    "speaker": "alliance-a",
     "context": "radio"
   },
   "stock-patrol-alliance.careermemory.memory_lines.hunter.2.ship-6a7367ef7970": {
@@ -22448,6 +23208,22 @@ export const voiceManifest = {
     "speaker": "alliance-a",
     "context": "radio"
   },
+  "stock-patrol-alliance.game.tactical_lines.loss.0": {
+    "file": "assets/audio/voice/en/alliance-b/game.tactical_lines.loss.0.mp3",
+    "hash": "1116fa158df198ef34f6478ea0911144daf3b18179f6a2adad91e66764b46f73",
+    "text": "Come on, answer me! Damn it!",
+    "duration": 2.351042,
+    "speaker": "alliance-b",
+    "context": "radio"
+  },
+  "stock-patrol-alliance.game.tactical_lines.loss.1": {
+    "file": "assets/audio/voice/en/alliance-a/game.tactical_lines.loss.1.mp3",
+    "hash": "491917c236770e12932237ff5fcc1b4e4286f135c84fae15822c6a2ab972d20d",
+    "text": "Did anybody see a pod? Anybody?",
+    "duration": 2.324917,
+    "speaker": "alliance-a",
+    "context": "radio"
+  },
   "stock-patrol-alliance.game.tactical_lines.spring.0": {
     "file": "assets/audio/voice/en/alliance-b/game.tactical_lines.spring.0.mp3",
     "hash": "5707225d4b5150e4f523d34cfefd5ad9e25f994a6cad4f67ed196ff6879a0d43",
@@ -22566,6 +23342,14 @@ export const voiceManifest = {
     "text": "Last warning, Argo.",
     "duration": 1.619583,
     "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.0.ship-65003c7a1864": {
+    "file": "assets/audio/voice/en/concord-a/careermemory.memory_lines.cold.0.ship-65003c7a1864.mp3",
+    "hash": "cc2ecad2d5ef7bb898df73e402576234b29dfd04371dda7c11a600b41abb1ac1",
+    "text": "Last warning, Iris.",
+    "duration": 1.567375,
+    "speaker": "concord-a",
     "context": "radio"
   },
   "stock-patrol-concord.careermemory.memory_lines.cold.0.ship-6a7367ef7970": {
@@ -22688,6 +23472,14 @@ export const voiceManifest = {
     "speaker": "concord-a",
     "context": "radio"
   },
+  "stock-patrol-concord.careermemory.memory_lines.cold.1.ship-65003c7a1864": {
+    "file": "assets/audio/voice/en/concord-b/careermemory.memory_lines.cold.1.ship-65003c7a1864.mp3",
+    "hash": "ef3cf50562c37b7b637d94a4940f8154e5d3aa2e36648aeeac6def4fa4cb4cc8",
+    "text": "Iris, cut power.",
+    "duration": 1.567375,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
   "stock-patrol-concord.careermemory.memory_lines.cold.1.ship-6a7367ef7970": {
     "file": "assets/audio/voice/en/concord-b/careermemory.memory_lines.cold.1.ship-6a7367ef7970.mp3",
     "hash": "94111253e1e382e77c09addc144fe3d2f233f5a9f3f33d4206b6597bd4fce739",
@@ -22806,6 +23598,14 @@ export const voiceManifest = {
     "text": "Weapons free on Argo.",
     "duration": 1.697958,
     "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.2.ship-65003c7a1864": {
+    "file": "assets/audio/voice/en/concord-a/careermemory.memory_lines.cold.2.ship-65003c7a1864.mp3",
+    "hash": "2b42ac50692244b646150f3579d881a7af0e3228a04ab77cac994a10101958a8",
+    "text": "Weapons free on Iris.",
+    "duration": 1.854708,
+    "speaker": "concord-a",
     "context": "radio"
   },
   "stock-patrol-concord.careermemory.memory_lines.cold.2.ship-6a7367ef7970": {
@@ -22928,6 +23728,14 @@ export const voiceManifest = {
     "speaker": "concord-a",
     "context": "radio"
   },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.0.ship-65003c7a1864": {
+    "file": "assets/audio/voice/en/concord-b/careermemory.memory_lines.friendly.0.ship-65003c7a1864.mp3",
+    "hash": "320550cc7ee97b5c48468497bc1f799b92652f571e2a8d00065b1c5d96ccdb30",
+    "text": "Clear skies, Iris.",
+    "duration": 1.3845,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
   "stock-patrol-concord.careermemory.memory_lines.friendly.0.ship-6a7367ef7970": {
     "file": "assets/audio/voice/en/concord-b/careermemory.memory_lines.friendly.0.ship-6a7367ef7970.mp3",
     "hash": "ec5816627506fdeec33b84c87089351fa0de292f1bdab0f6175e2f70663b4a71",
@@ -23046,6 +23854,14 @@ export const voiceManifest = {
     "text": "Good to see you, Argo.",
     "duration": 1.28,
     "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.1.ship-65003c7a1864": {
+    "file": "assets/audio/voice/en/concord-a/careermemory.memory_lines.friendly.1.ship-65003c7a1864.mp3",
+    "hash": "da3dba3abeb470ed523ba976bf6602dd443c9714fd04c55e0e994e6cefcb3446",
+    "text": "Good to see you, Iris.",
+    "duration": 1.28,
+    "speaker": "concord-a",
     "context": "radio"
   },
   "stock-patrol-concord.careermemory.memory_lines.friendly.1.ship-6a7367ef7970": {
@@ -23168,6 +23984,14 @@ export const voiceManifest = {
     "speaker": "concord-a",
     "context": "radio"
   },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.2.ship-65003c7a1864": {
+    "file": "assets/audio/voice/en/concord-b/careermemory.memory_lines.friendly.2.ship-65003c7a1864.mp3",
+    "hash": "c043de0b575569c674cc38091f1e0c8b059b3351c98e7e5c6d46f7b1919cb3b0",
+    "text": "Quiet watch today, Iris.",
+    "duration": 1.697958,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
   "stock-patrol-concord.careermemory.memory_lines.friendly.2.ship-6a7367ef7970": {
     "file": "assets/audio/voice/en/concord-b/careermemory.memory_lines.friendly.2.ship-6a7367ef7970.mp3",
     "hash": "5a9158947f21650efedda4456da67653aee7d46b879609e3b0275cea27f8329a",
@@ -23286,6 +24110,14 @@ export const voiceManifest = {
     "text": "Argo, cut your drive. You're wanted here.",
     "duration": 2.690625,
     "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.hunter.0.ship-65003c7a1864": {
+    "file": "assets/audio/voice/en/concord-a/careermemory.memory_lines.hunter.0.ship-65003c7a1864.mp3",
+    "hash": "a60590887e84f6ea5cc725abd8bd2a7c20889770842954c326f6f14a5e6a97ce",
+    "text": "Iris, cut your drive. You're wanted here.",
+    "duration": 2.638375,
+    "speaker": "concord-a",
     "context": "radio"
   },
   "stock-patrol-concord.careermemory.memory_lines.hunter.0.ship-6a7367ef7970": {
@@ -23408,6 +24240,14 @@ export const voiceManifest = {
     "speaker": "concord-a",
     "context": "radio"
   },
+  "stock-patrol-concord.careermemory.memory_lines.hunter.1.ship-65003c7a1864": {
+    "file": "assets/audio/voice/en/concord-b/careermemory.memory_lines.hunter.1.ship-65003c7a1864.mp3",
+    "hash": "6c5ea3fe645478bb6ba95a4e56b27dd1094a37be448b514d68c02686927630c3",
+    "text": "Iris, there's a warrant on your hull.",
+    "duration": 2.272667,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
   "stock-patrol-concord.careermemory.memory_lines.hunter.1.ship-6a7367ef7970": {
     "file": "assets/audio/voice/en/concord-b/careermemory.memory_lines.hunter.1.ship-6a7367ef7970.mp3",
     "hash": "405f2e70fc8b5709dbfc31f8f2fd8016654bab7e79b1ec6926164835c216d542",
@@ -23526,6 +24366,14 @@ export const voiceManifest = {
     "text": "Argo, we have orders to bring you in.",
     "duration": 2.351042,
     "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.hunter.2.ship-65003c7a1864": {
+    "file": "assets/audio/voice/en/concord-a/careermemory.memory_lines.hunter.2.ship-65003c7a1864.mp3",
+    "hash": "c7d8438fe0348b5bb65b58baf74817c38039ae0650820a989a878cdd82cacdad",
+    "text": "Iris, we have orders to bring you in.",
+    "duration": 2.50775,
+    "speaker": "concord-a",
     "context": "radio"
   },
   "stock-patrol-concord.careermemory.memory_lines.hunter.2.ship-6a7367ef7970": {
@@ -23893,6 +24741,22 @@ export const voiceManifest = {
     "hash": "8650668e34bae1aeb6d86a9fa4978f974bf9e297716876e8a1524865ae3978ae",
     "text": "Got one. Moving on.",
     "duration": 1.619583,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.game.tactical_lines.loss.0": {
+    "file": "assets/audio/voice/en/concord-b/game.tactical_lines.loss.0.mp3",
+    "hash": "1116fa158df198ef34f6478ea0911144daf3b18179f6a2adad91e66764b46f73",
+    "text": "Come on, answer me! Damn it!",
+    "duration": 2.403292,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.game.tactical_lines.loss.1": {
+    "file": "assets/audio/voice/en/concord-a/game.tactical_lines.loss.1.mp3",
+    "hash": "491917c236770e12932237ff5fcc1b4e4286f135c84fae15822c6a2ab972d20d",
+    "text": "Did anybody see a pod? Anybody?",
+    "duration": 2.220417,
     "speaker": "concord-a",
     "context": "radio"
   },
@@ -24494,6 +25358,38 @@ export const voiceManifest = {
     "text": "Got one. Moving on.",
     "duration": 1.750208,
     "speaker": "wing-b",
+    "context": "radio"
+  },
+  "stock-wing.game.tactical_lines.loss.0": {
+    "file": "assets/audio/voice/en/wing-a/game.tactical_lines.loss.0.mp3",
+    "hash": "1116fa158df198ef34f6478ea0911144daf3b18179f6a2adad91e66764b46f73",
+    "text": "Come on, answer me! Damn it!",
+    "duration": 2.690625,
+    "speaker": "wing-a",
+    "context": "radio"
+  },
+  "stock-wing.game.tactical_lines.loss.1": {
+    "file": "assets/audio/voice/en/wing-b/game.tactical_lines.loss.1.mp3",
+    "hash": "491917c236770e12932237ff5fcc1b4e4286f135c84fae15822c6a2ab972d20d",
+    "text": "Did anybody see a pod? Anybody?",
+    "duration": 2.351042,
+    "speaker": "wing-b",
+    "context": "radio"
+  },
+  "stock-wing.game.tactical_lines.saved.0": {
+    "file": "assets/audio/voice/en/wing-b/game.tactical_lines.saved.0.mp3",
+    "hash": "7e03f48a1604d93e34d4bd30a163400a30fa83804217e0bac06a394380795afc",
+    "text": "You got him off my tail! I owe you one.",
+    "duration": 3.004083,
+    "speaker": "wing-b",
+    "context": "radio"
+  },
+  "stock-wing.game.tactical_lines.saved.1": {
+    "file": "assets/audio/voice/en/wing-a/game.tactical_lines.saved.1.mp3",
+    "hash": "613ad8e408ba5683c6ba4cbaa20d68eae8a047b1246fdfd6fe01b4df4b3434a5",
+    "text": "That was close. Thanks for the save.",
+    "duration": 2.742875,
+    "speaker": "wing-a",
     "context": "radio"
   },
   "stock-wing.game.tactical_lines.spring.0": {

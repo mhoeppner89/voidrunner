@@ -110,7 +110,7 @@ function chatterScript(add) {
             let who=pirates,urgent=true;
             if (pool.startsWith('PATROL_')) {who=patrols;urgent=/firm|refusal|BUST|ARREST/.test(path);}
             if (pool==='PIRATE_CHASE_LINES') who=pirateVoicePools[path.split('.')[1]];
-            if (pool==='TACTICAL_LINES') who=path.includes('.tail.')?wing:tactical;
+            if (pool==='TACTICAL_LINES') who=path.includes('.tail.') || path.includes('.saved.') ? wing : tactical;
             if (pool==='RESCUE_GRATITUDE_LINES') {who='stock-traffic';urgent=false;}
             if (pool==='CLAIM_DISPUTE_LINES') who='stock-claimant';
             if (pool==='GOLD_DEMAND_LINES') {
@@ -275,6 +275,7 @@ export async function extract() {
         for (const speaker of [].concat(who)) {
             const line=makeLine(file,key,speaker,value,opts);
             if (opts.display) line.display=opts.display;
+            if (opts.provider) line.provider=opts.provider;
             const existing=ids.get(line.id);
             if (existing && JSON.stringify(existing)!==JSON.stringify(line)) throw Error('Conflicting source at '+line.id);
             ids.set(line.id,line);
@@ -288,6 +289,12 @@ export async function extract() {
         add('localContracts',job.id+'.briefing',speaker,job.briefing,{context:'station'});
         add('localContracts',job.id+'.answer',speaker,job.answer,{context:'station'});
     }
+    const radioProviders={en:'sound',de:'openrouter'};
+    for (const [lead,[,text]] of Object.entries(literal(declaration('sideFlights','fragments'))))
+        add('sideFlights',lead,'intercept-'+lead,text,{provider:radioProviders});
+    for (const {actor,...calls} of Object.values(literal(declaration('approachRadio','APPROACH_CALLS'))))
+        for (const [key,text] of Object.entries(calls))
+            add('approachRadio',key,actor,text,{provider:radioProviders});
     regularScript(add,cast);
     stationScript(add,cast);chatterScript(add);flightGuidance(add);inlineScript(add);distressScript(add);deedScript(add);marketScript(add);
     const previous=await optionalJson(join(author,'script.json'));

@@ -30,10 +30,13 @@ test('live co-op breakup matches host cover through drift, a ram, retirement and
     const sim=new SquadSimulation(data=>msg=data);
     sim.session=s;
     const v=view();
+    let interrupted=0;
+    v.flight.session.ui={commsMessage:{speakerId:foe.id},clearPilotLine(){interrupted++;}};
     s.explodeShip(foe);
     sim.snapshot();
     assert.ok(s.coverSections.length>0);
     v.apply(msg.events);
+    assert.equal(interrupted,1);
     assert.equal(v.rendered[0].length,s.coverSections.length);
     const compare=(v)=>{
         const parts=v.rendered[0].filter(b=>!b.retired);

@@ -1,6 +1,7 @@
 // The worker owns collisions. Reuse the same 60 Hz breakup motion in the
 // view, sending only births, retirements and deviations (rams and terrain).
 import { Quaternion, Vector3 } from 'three';
+import { cutPilotRadio } from '../combatRadio.js';
 import { advanceCover, spawnCover, queueCapitalSections, advanceCapitalSections } from '../wreckCover.js';
 import { capitalCollisionVariant } from '../shipCollision.js';
 import { GLB_SHIP_CONFIG } from '../shipModels.js';
@@ -237,6 +238,7 @@ export class SquadEffects {
         const fresh=!w,ship=e.spawn;
         if(fresh){
             if(!ship)return;
+            cutPilotRadio(session.ui,ship.id);
             if(ship.missingPods)ship.collisionVariant=capitalCollisionVariant(ship.variant,ship.missingPods);
             w={arena:true,tick:e.tick,save:session.save,sectionJobs:this.warm.sectionJobs};
             const bodies=spawnCover(w,ship,ship.variant,ship.hullScale,ship.rolling?'breakup':undefined);

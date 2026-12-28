@@ -21,11 +21,11 @@ const fragments={
 };
 function intercept(s,lead){
     const [speaker,line]=fragments[lead];
-    if(s.storyLineActive()||s.ui.commsMessage?.reserved){
+    if(s.storyLineActive()||s.ui.commsMessage?.reserved||s.ui.commsMessage?.pinned||s.ui.commsMessage?.story){
         s.ui.logCommsLine?.(t(speaker),t(line),'neutral',true);
         return;
     }
-    s.ui.showPilotLine?.(t(speaker),t(line),'neutral',5800,true);
+    s.ui.showPilotLine?.(t(speaker),t(line),'neutral',5800,true,undefined,undefined,t(speaker),undefined,false,'intercept-'+lead);
 }
 export function leadName(p){
     return t(labels[p.lead])+(p.lead==='lap'?' '+(p.job.trail.index+1)+'/2':'');

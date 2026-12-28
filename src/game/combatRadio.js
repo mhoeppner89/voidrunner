@@ -12,6 +12,14 @@ export const hitDistress = PILOT_LINES.timid.distress.filter(line => line !== wi
 const grade = {novice: 1, veteran: 2, ace: 3};
 const terrain = new Set(['asteroid', 'ice', 'wreck-mesh', 'wreck-node-mesh', 'debris-mesh', 'ring', 'engine']);
 
+// Stop only live chatter. A rescuer, an ejected pilot and a story page
+// can all have a voice even after the original ship has been lost.
+export function cutPilotRadio(ui,id) {
+    const message=ui?.commsMessage;
+    if (id!=null && message?.speakerId===id && !message.reserved && !message.story && !message.pinned)
+        ui.clearPilotLine?.();
+}
+
 export function groupRadio(ships) {
     const group = {size: ships.length, radioOpened: false};
     for (const ship of ships) ship.radioGroup = group;
