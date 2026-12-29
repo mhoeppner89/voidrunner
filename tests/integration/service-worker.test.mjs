@@ -5,7 +5,7 @@ import vm from 'node:vm';
 import {createHash,webcrypto} from 'node:crypto';
 
 const source=await readFile(new URL('../../sw.js',import.meta.url),'utf8');
-function workerFixture(scope='https://example.test/voidrunner/',revisions={},stores=new Map()) {
+function workerFixture(scope='https://example.test/voidrunner/',revisions={},stores=new Map(),core={},voices={}) {
  const handlers=new Map(),requests=[],modes=[];
  let online=false,contentType='image/webp',hang=false,networkResponse;
  const storage={};
@@ -27,7 +27,10 @@ function workerFixture(scope='https://example.test/voidrunner/',revisions={},sto
  };
  const claims=[];
  const self={navigator:{storage},location:new URL('sw.js',scope),clients:{claim:async()=>{claims.push(requests.length);}},skipWaiting:async()=>{},addEventListener:(name,fn)=>handlers.set(name,fn)};
- vm.runInNewContext(source.replace('MEDIA_REVISIONS = {}','MEDIA_REVISIONS = '+JSON.stringify(revisions)),{self,URL,Request,Response,crypto:webcrypto,Promise,AbortController,AbortSignal,setTimeout,clearTimeout,caches:{open:async name=>cacheFor(name),keys:async()=>[...stores.keys()],delete:async name=>stores.delete(name)},fetch:async (request,options)=>{
+ const script=source.replace('MEDIA_REVISIONS = {}','MEDIA_REVISIONS = '+JSON.stringify(revisions))
+    .replace('VOICE_REVISIONS = {}','VOICE_REVISIONS = '+JSON.stringify(voices))
+    .replace('CORE_REVISIONS = {}','CORE_REVISIONS = '+JSON.stringify(core));
+ vm.runInNewContext(script,{self,URL,Request,Response,crypto:webcrypto,Promise,AbortController,AbortSignal,setTimeout,clearTimeout,caches:{open:async name=>cacheFor(name),keys:async()=>[...stores.keys()],delete:async name=>stores.delete(name)},fetch:async (request,options)=>{
   modes.push(options?.cache??request.cache);requests.push(key(request));if(hang)return new Promise(()=>{});if(!online)throw Error('offline');
   return networkResponse?.clone()??new Response('network asset',{headers:{'content-type':contentType}});
  }});
@@ -53,6 +56,32 @@ test('upgrading keeps visited media by published content and evicts changed or r
  second.online(true);
  second.respondWith(new Response('new song'));
  assert.equal(await (await second.fetch(song,'cors')).text(),'new song');
+});
+
+test('an update keeps heard dialogue by speaker and language and only reachable lazy chunks',async()=>{
+ const stores=new Map(),base='https://example.test/voidrunner/';
+ const voice='assets/audio/voice/',de=voice+'de/paul/charting.sos.mp3',en=voice+'en/paul/charting.sos.mp3';
+ const other=voice+'de/rin/mining.mp3',long=voice+'de/paul/briefing.mp3',retired=voice+'en/outlaw/greeting.mp3';
+ const chunk='src/game/market-ABCDEF01.js',old='src/game/chunk-12345678.js';
+ const first=workerFixture(base,{[chunk]:null,[old]:null,[long]:'own'},stores,{},
+    {'de/paul':'v1','en/paul':'en1','de/rin':'rin1','en/outlaw':'out'});
+ first.online(true);
+ for(const path of [de,en,other,long,retired,chunk,old]) await first.fetch(path,'cors');
+ assert.equal(first.requests[0],base+de+'?asset=v1');
+ assert.equal(first.requests[3],base+long+'?asset=own');
+ assert.equal(first.requests[5],base+chunk);
+ const second=workerFixture(base,{[chunk]:null,[long]:'own'},stores,{},
+    {'de/paul':'v2','en/paul':'en1','de/rin':'rin1'});
+ await second.event('activate');
+ assert.equal(second.requests.length,0);
+ for(const path of [en,other,long,chunk]) assert.equal(await (await second.fetch(path,'cors')).text(),'network asset');
+ assert.equal(second.requests.length,0,'unchanged lines and modules work offline');
+ assert.equal(stores.get('wws-media-v1:/voidrunner/').size,4);
+ for(const path of [de,retired,old]) assert.equal((await second.fetch(path,'cors')).ok,false);
+ second.online(true);
+ second.respondWith(new Response('new dialogue'));
+ assert.equal(await (await second.fetch(de,'cors')).text(),'new dialogue');
+ assert.equal(second.requests.at(-1),base+de+'?asset=v2');
 });
 
 test('a stalled network request falls back to the cached flight module',async()=>{
@@ -100,6 +129,39 @@ test('an existing worker remains in control until its replacement has the comple
  await w.event('activate');
  assert.deepEqual(w.claims,[staged]);
  assert.equal(w.requests.length,staged,'An upgrade never downloads its shell twice');
+});
+
+test('upgrades reuse only verified shell bytes and keep the live cache through rollback',async()=>{
+ const stores=new Map(), previous=workerFixture(undefined,{},stores);
+ const keep='./art/sky/pale-rings.webp', changed='./src/style.css', missing='./art/sky/wild-wild-space.webp';
+ await previous.cache.put(keep,new Response('same artwork'));
+ await previous.cache.put(changed,new Response('old css'));
+ const name=[...stores.keys()][0];
+ stores.set('voidrunner-old',stores.get(name));stores.delete(name);
+ const revision=s=>createHash('sha256').update(s).digest('hex').slice(0,32);
+ const w=workerFixture(undefined,{},stores,{[keep]:revision('same artwork'),[changed]:revision('new css'),[missing]:revision('lost')});
+ w.self.registration={active:{scriptURL:w.self.location.href}};
+ await assert.rejects(w.event('install'),/offline/);
+ assert.equal(await (await previous.cache.match(changed)).text(),'old css');
+ w.online(true);w.respondWith(new Response('new css'));await w.event('install');
+ assert.equal(w.requests.some(url=>url.includes('pale-rings.webp')),false);
+ assert.ok(w.requests.some(url=>url.includes('/src/style.css?release=')));
+ assert.ok(w.requests.some(url=>url.includes('/art/sky/wild-wild-space.webp?release=')));
+ assert.equal(await (await w.cache.match(keep)).text(),'same artwork');
+ assert.equal(await (await w.cache.match(changed)).text(),'new css');
+ assert.ok(stores.has('voidrunner-old'));await w.event('activate');
+ assert.ok(!stores.has('voidrunner-old'));
+});
+
+test('a stale HTTP cache is bypassed before saving the first offline shell',async()=>{
+ const revision=s=>createHash('sha256').update(s).digest('hex').slice(0,32);
+ const w=workerFixture(undefined,{},new Map(),{
+    './src/style.css':revision('updated css'),'./art/sky/pale-rings.webp':revision('network asset'),
+ });
+ w.online(true);await w.event('install');await w.event('activate');
+ const requests=path=>w.requests.map((url,i)=>[url,w.modes[i]]).filter(([url])=>url.includes(path));
+ assert.deepEqual(requests('style.css').map(pair=>pair[1]),['force-cache','reload']);
+ assert.deepEqual(requests('pale-rings.webp').map(pair=>pair[1]),['force-cache']);
 });
 
 test('flight caches the prop modules and packed models on first use',async()=>{

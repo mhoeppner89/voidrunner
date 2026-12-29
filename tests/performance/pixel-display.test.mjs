@@ -73,24 +73,26 @@ test('flight resizes the drawing buffer only while drawing its replacement frame
     view.render();
     assert.equal(canvas.width, 852);
     operations.length = 0;
-    view.setQualityScale(0.82);
+    view.setQualityScale(0.7);
     view.render();
     assert.deepEqual(operations, ['clear', 'draw']);
-    assert.equal(canvas.width, 688);
+    assert.equal(canvas.width, 752, 'phone width stays in the first 16px bin at 90%');
 
     operations.length = 0;
-    view.setQualityScale(0.7);
+    view.setQualityScale(1);
     view.resize();
     assert.deepEqual(operations, [], 'the last submitted frame survives until the next draw');
-    assert.equal(canvas.width, 688);
+    assert.equal(canvas.width, 752);
     view.render();
     assert.deepEqual(operations, ['clear', 'draw'], 'pending changes apply once before the new scene');
-    assert.equal(canvas.width, 592);
+    assert.equal(canvas.width, 852);
 
     operations.length = 0;
     view.resize();
     view.render();
     assert.deepEqual(operations, ['draw'], 'unchanged dimensions preserve the buffers');
+    view.setQualityScale(.9);
+    view.render();
     viewport.width = 868.25; viewport.height = 327.25;
     view.setQualityScale(.98);
     view.render();

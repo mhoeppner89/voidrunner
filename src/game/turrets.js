@@ -3,7 +3,6 @@ import {sightBlocked} from './locations/thunderheadWeather.js';
 import {segmentShipColliderHit} from './shipCollision.js';
 import {modifiedWeapon} from './equipmentCatalog.js';
 import {FLEET_TURRET_CLEARANCE} from './fleetTurretClearance.js';
-import {FRIGATE_CLEARANCE} from './frigateMounts.js';
 import {dockConceals} from './locations/drydockLayout.js';
 import { combatTargetEligible, tracksActivePlayer } from './combatTargeting.js';
 import { disruptionFactor } from './weaponDamage.js';
@@ -42,12 +41,12 @@ const FRIGATE_POLAR_BLIND_HALF_ANGLE=12*DEG;
 const rangeEpsilon=0.0001;
 // The forward sector crosses the mounting plane, but never the owner's hull.
 export function clearTurretArc(actor,mount,extents,point,state) {
-    const local=state.local.copy(point).sub(state.scratch.fromArray(actor.position)).applyQuaternion(state.inverse);
     if(mount.visualScale && actor.capitalClass){
         const surface=state.scratch.copy(state.position).addScaledVector(state.normal,mount.visualScale*.6);
         if(state.local.copy(point).sub(surface).dot(state.normal)<0)return false;
         return segmentShipColliderHit(surface,point,actor.position,actor.rotation,actor.collisionVariant??actor.variant,2,0,undefined,actor.rotorAngle)===undefined;
     }
+    const local=state.local.copy(point).sub(state.scratch.fromArray(actor.position)).applyQuaternion(state.inverse);
     if(actor.capitalClass==='frigate'&&mount.label==='MAIN BATTERY') {
         const distance=local.length();
         // The four side-mounted main batteries cover both flanks and forward
@@ -57,9 +56,9 @@ export function clearTurretArc(actor,mount,extents,point,state) {
     }
     const forward=mount.forwardCone && -local.z>local.length()*Math.cos(mount.forwardCone*Math.PI/180);
     if((mount.normal ? local.x*mount.normal[0]+local.y*mount.normal[1]+local.z*mount.normal[2] : local.getComponent(mount.axis??1)*mount.side) < -1e-6 && !forward)return false;
-    const ray=state.scratch.set(local.x-mount.position[0]*extents[0],local.y-mount.position[1]*extents[1],local.z-mount.position[2]*extents[2]);
-    const az=Math.atan2(ray.x,-ray.z)*180/Math.PI,el=Math.atan2(ray.y,Math.hypot(ray.x,ray.z))*180/Math.PI;
     if(state.clearance){
+        const ray=state.scratch.set(local.x-mount.position[0]*extents[0],local.y-mount.position[1]*extents[1],local.z-mount.position[2]*extents[2]);
+        const az=Math.atan2(ray.x,-ray.z)*180/Math.PI,el=Math.atan2(ray.y,Math.hypot(ray.x,ray.z))*180/Math.PI;
         const x=Math.min(71.999999,Math.max(0,(az+180)/5)),y=Math.min(35.999999,Math.max(0,(el+90)/5));
         const ix=Math.floor(x),iy=Math.floor(y),grid=state.clearance;
         const nearest=Math.min(grid[iy*73+ix],grid[iy*73+ix+1],grid[(iy+1)*73+ix],grid[(iy+1)*73+ix+1]);
@@ -69,21 +68,28 @@ export function clearTurretArc(actor,mount,extents,point,state) {
     for(let axis=0;axis<3;axis++){
         const start=mount.position[axis]*extents[axis],delta=local.getComponent(axis)-start,h=extents[axis];
         if(Math.abs(delta)<1e-9){if(Math.abs(start)>h)return true;continue;}
-        let a=(-h-start)/delta,b=(h-start)/delta;if(a>b)[a,b]=[b,a];
+        let a=(-h-start)/delta,b=(h-start)/delta;if(a>b){const temp=a;a=b;b=temp;}
         near=Math.max(near,a);far=Math.min(far,b);if(near>far)return true;
     }
     return false;
 }
 export function shipBlocksRay(session,actor,ownerId,target,point,state) {
-    const direction=state.scratch.copy(point).sub(state.position).normalize();
-    const distance=point.distanceTo(state.position);
-    const blocks=(position,radius)=>{
-        const delta=state.local.fromArray(position).sub(state.position),along=delta.dot(direction);
-        return along>0 && along<distance && delta.addScaledVector(direction,-along).length()<radius;
-    };
+    const direction=state.scratch.copy(point).sub(state.position);
+    const distance=direction.length();
+    direction.divideScalar(distance||1);
     // Include the player when an NPC fires past them at another ship/missile.
-    if(actor!==session.save.player && ownerId!=='player' && target!==session.save.player && blocks(session.save.player.position,session.playerCollisionRadius()))return true;
-    return session.ships.some(other=>other!==actor && other.id!==ownerId && other!==target && other.hull>0 && blocks(other.position,Math.max(...session.npcHullExtents(other))));
+    const player=session.save.player;
+    const includePlayer=actor!==player && ownerId!=='player' && target!==player;
+    for(let i=includePlayer?-1:0;i<session.ships.length;i++){
+        const other=i<0?player:session.ships[i];
+        if(i>=0&&(other===actor||other.id===ownerId||other===target||!(other.hull>0)))continue;
+        const delta=state.local.fromArray(other.position).sub(state.position),along=delta.dot(direction);
+        if(!(along>0 && along<distance))continue;
+        const extents=i>=0&&session.npcHullExtents(other);
+        const radius=i<0?session.playerCollisionRadius():Math.max(extents[0],extents[1],extents[2]);
+        if(delta.addScaledVector(direction,-along).length()<radius)return true;
+    }
+    return false;
 }
 function selectedHostile(session,actor,ownerId,player) {
     if(actor.fieldTactic?.kind==='ambush' || actor.patrolMemoryActive || actor.recoveryTargetHidden || actor.terrainManeuver?.active&&actor.terrainManeuver.targetHidden || (actor.fleeing&&!actor.cargoHolds) || actor.holdFire || actor.pursuitHoldFire || actor.combatPlan?.recovery?.active || (player && actor.mode!=='combat'))return;
@@ -116,6 +122,7 @@ export function updateAutomaticTurrets(session,actor,ownerId,dt,pilotControl) {
     const assignments=session.pdcAssignments,defense=getPdcDefenseChannel(session,ownerId);
     if(actor.turretRuntime?.[0] && !(actor.turretRuntime[0].position instanceof THREE.Vector3))actor.turretRuntime=[];
     actor.turretRuntime??=[];
+    let hostile, checkedHostile=false, firstOrdnance=0;
     for(let index=0;index<layouts.length;index++) {
         const mount=layouts[index];
         const item=OUTFIT_ITEMS[items[index]];if(!item || actor.capitalMountHull?.[index]<=0)continue;
@@ -129,7 +136,7 @@ export function updateAutomaticTurrets(session,actor,ownerId,dt,pilotControl) {
             state.itemId=item.id;state.burstRemaining=saved?.burstRemaining??0;state.interceptAt=saved?.interceptAt??0;
             if(saved)actor.turretClocks[index]=null;
         }
-        state.clearance=hullId==='concord-frigate'?FRIGATE_CLEARANCE[index]:(FLEET_TURRET_CLEARANCE[hullId]??TURRET_CLEARANCE[hullId])?.[index];
+        state.clearance=(FLEET_TURRET_CLEARANCE[hullId]??TURRET_CLEARANCE[hullId])?.[index];
         state.muzzle??=new THREE.Vector3();state.lead??=new THREE.Vector3();
         state.targetPosition??=[0,0,0];state.targetVelocity??=[0,0,0];
         state.phase??=Array.from(ownerId).reduce((hash,c)=>(hash*31+c.charCodeAt(0))>>>0, index+1)%628/100;
@@ -149,9 +156,15 @@ export function updateAutomaticTurrets(session,actor,ownerId,dt,pilotControl) {
         let target,point,intercept=false,tracking=false;
         if(!disabled && pdc && now>=defense.readyAt) {
             let nearest=interceptWeapon.range;
-            for(let j=0;j<session.projectiles.length;j++) {
+            // Sibling mounts share the same projectiles in this fixed tick.
+            // Skip the leading gunfire again only if a beam changed the fight.
+            for(let j=firstOrdnance;j<session.projectiles.length;j++) {
                 const p=session.projectiles[j];
-                if((p.kind!=='missile'&&p.kind!=='torpedo')||p.life<=0||p.ownerId===ownerId||(actor.variant==='picket'?!ordnanceEnemy(session,actor,p):p.targetId!==ownerId)||(assignments?assignments.get(p.id)?.until:p.pdcAssignedUntil)>now)continue;
+                if(p.kind!=='missile'&&p.kind!=='torpedo'){
+                    if(firstOrdnance===j)firstOrdnance++;
+                    continue;
+                }
+                if(p.life<=0||p.ownerId===ownerId||(actor.variant==='picket'?!ordnanceEnemy(session,actor,p):p.targetId!==ownerId)||(assignments?assignments.get(p.id)?.until:p.pdcAssignedUntil)>now)continue;
                 const pos=session.projStore.getPos(p.slot,state.goal),distance=pos.distanceTo(state.position);
                 if(distance<=nearest+rangeEpsilon && clearTurretArc(actor,mount,extents,pos,state) && !session.lineBlocked(state.position,pos,ownerId) && !shipBlocksRay(session,actor,ownerId,p,pos,state)){
                     nearest=distance;target=p;
@@ -160,7 +173,16 @@ export function updateAutomaticTurrets(session,actor,ownerId,dt,pilotControl) {
             if(target){point=session.projStore.getPos(target.slot,state.goal);intercept=true;}
         }
         // Reconsider missiles on every simulation step, including burst pauses.
-        if(!disabled && !target){target=pilotControl ? pilotControl.target : selectedHostile(session,actor,ownerId,player);if(target)point=state.goal.fromArray(target.position);}
+        if(!disabled && !target){
+            // The chosen ship belongs to the pilot. Each barrel still checks
+            // its own lead, range, occlusion, arc and fire-control state.
+            if(!checkedHostile){
+                hostile=pilotControl ? pilotControl.target : selectedHostile(session,actor,ownerId,player);
+                checkedHostile=true;
+            }
+            target=hostile;
+            if(target)point=state.goal.fromArray(target.position);
+        }
         if(disabled || !target || intercept)state.burstRemaining=0;
         if(!target || disabled)state.targetId=null;
         if(point) {
@@ -237,6 +259,10 @@ export function updateAutomaticTurrets(session,actor,ownerId,dt,pilotControl) {
                         } else {
                             state.fireAt=now+laser.cooldown*disruption*interval;
                             session.fireBeam(ownerId,laser,state.muzzle,shot,`${ownerId}-turret-${index}`);
+                            // Beams resolve damage synchronously, including
+                            // ejection or destruction before the next mount.
+                            checkedHostile=false;
+                            firstOrdnance=0;
                         }
                         session.renderer.spawnMuzzleFlash?.(state.muzzle.x,state.muzzle.y,state.muzzle.z,pdc?(pdcWeapon.tint??color):(laser.tint??0x7cffff));
                         if(now>=(state.soundAt??0)){

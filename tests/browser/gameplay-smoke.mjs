@@ -39,6 +39,10 @@ for(const [name,type,device] of profiles){
   });
   await page.evaluate(()=>__VOID_PRIVATEER__.startArena('open','3v3','veteran'));await stop();const arena=await simulate(15);console.log(name,'arena passed');await page.screenshot({path:`${out}/${name}-arena-combat.png`});assert(arena.rounds>0);
   await page.evaluate(()=>__VOID_PRIVATEER__.startArenaRun(false));await stop();
+  assert.equal(await page.evaluate(()=>{
+   const r=__VOID_PRIVATEER__.getRuntime().renderer;
+   return r.glbShipModels.has('kestrel') || r.glbShipLoading.has('kestrel');
+  }),false,'the starter picker does not prepare a career hull before the pilot chooses');
   await page.locator('[data-run-action="hull"][data-run-value="speedster"]').click();
   for(let pick=0;pick<2;pick++){
    const cards=page.locator('#arena-panel [data-run-action="reward"]');

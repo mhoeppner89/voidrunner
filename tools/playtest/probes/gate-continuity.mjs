@@ -100,13 +100,19 @@ export async function lensContinuity(page,dir) {
                 if(!gate || r.warpLens.uniforms.warp.value.x!==0 || r.warpStreaks.visible)
                     throw Error('Expected only the gate membrane at '+view+' '+t);
                 const covered=r.gateCoversSky;
+                // This target contains the sky alone, without the opaque
+                // cockpit that normally covers the instrument depth mask.
+                // Draw those pixels too, instead of comparing clear colours.
+                const coverFlight=r.coverFlight;
                 try {
+                    r.coverFlight=false;
                     gate.frame.visible=false;
                     draw(on);
                     gate.portal.visible=false;r.gateCoversSky=false;
                     draw(off);
                 }finally{
                     gl.setRenderTarget(null);
+                    r.coverFlight=coverFlight;
                     gate.frame.visible=gate.portal.visible=true;r.gateCoversSky=covered;
                 }
                 // Facing away from the aperture should leave the live scene

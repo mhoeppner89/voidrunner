@@ -1,7 +1,6 @@
 import {createFlightEffectMaterial} from './flightDepth.js';
 import * as THREE from 'three';
 import {prepareSurfaceMeshIndex} from './surfaceMeshCandidates.js';
-import {prepareMeshQueryIndex} from './meshQueries.js';
 
 // Bake the already posed, stationary wreck once. Collision uses exactly the
 // drawn triangles, including torn caps and structural ribs, never a hull box.
@@ -17,7 +16,7 @@ export function derelictSurfaceObstacles(root,id){
         const vertices=new Float32Array(position.count*3);let radius=0;
         for(let i=0;i<position.count;i++){point.fromBufferAttribute(position,i).applyMatrix4(matrix);point.toArray(vertices,i*3);radius=Math.max(radius,point.length());}
         const indices=mesh.geometry.index?.array??Uint32Array.from({length:position.count},(_,i)=>i);
-        prepareSurfaceMeshIndex(vertices,indices);prepareMeshQueryIndex(vertices,indices);
+        prepareSurfaceMeshIndex(vertices,indices);
         obstacles.push({id:`${id}:surface:${obstacles.length}`,x:center.x,y:center.y,z:center.z,
             radius,collisionRadius:radius,losRadius:radius,minReach:0,surfaceOnly:true,shape:'wreck-mesh',
             meshVerts:vertices,meshIndices:indices,box:{hx:half.x,hy:half.y,hz:half.z,qx:0,qy:0,qz:0,qw:1}});

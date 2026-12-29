@@ -212,7 +212,16 @@ export function createShipExplosion(position, scale = 1, { velocity, variant, se
             }`,
     });
     const cloud = new THREE.Mesh(geometry, material);
-    cloud.frustumCulled = false; cloud.raycast = () => undefined;
+    // The shader can move smoke 3.8 * 2.2 units from each centre and
+    // extend a billboard corner by another 6.4. Flak uses world units.
+    geometry.boundingSphere=new THREE.Sphere();
+    function boundCloud(){
+        let reach=0;
+        for(const [x,y,z] of centres)reach=Math.max(reach,Math.hypot(x,y,z));
+        geometry.boundingSphere.radius=flak?70/root.scale.x:reach+16;
+    }
+    boundCloud();
+    cloud.raycast = () => undefined;
     root.add(cloud);
     // Hot sparks, then a few long-burning chunks trailing fire. Both live in
     // the root's scaled frame; heft keeps a frigate's from flying a fighter's
@@ -250,6 +259,7 @@ export function createShipExplosion(position, scale = 1, { velocity, variant, se
                     for(let j=0;j<perCentre;j++)offsets[(i*perCentre+j)*3+2]=z;
                 }
                 geometry.attributes.offset.needsUpdate=true;
+                boundCloud();
             }
         },
         update(dt) {

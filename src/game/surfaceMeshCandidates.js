@@ -4,13 +4,48 @@ const trees = new WeakMap();
 const workspaces = new WeakMap();
 const LEAF_TRIANGLES = 12;
 
+// Immutable local-space bounds. Compute the tolerance once, including for
+// flat faces where two adjacent triangles can meet at a rounded coordinate.
+export function rayPadding(node) {
+    return 1e-7 * Math.max(1, Math.abs(node.minX), Math.abs(node.maxX),
+        Math.abs(node.minY), Math.abs(node.maxY), Math.abs(node.minZ), Math.abs(node.maxZ));
+}
+
 export function invalidateSurfaceMeshIndex(vertices) { trees.delete(vertices); }
 
 export function prepareSurfaceMeshIndex(vertices, indices) {
     let byIndices = trees.get(vertices);
     if (!byIndices) trees.set(vertices, byIndices = new WeakMap());
     let tree = byIndices.get(indices);
-    if (tree) return tree;
+    if (!tree) {
+        tree = buildSurfaceMeshIndex(vertices, indices);
+        byIndices.set(indices, tree);
+    }
+    return tree;
+}
+
+// Keep the hot bounds scan outside the recursive split. Large parent
+// surfaces and tiny leaves then use the same compiled loop.
+function surfaceNode(order, bounds, first, end) {
+    let minX = Infinity, minY = Infinity, minZ = Infinity;
+    let maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
+    for (let n = first; n < end; n++) {
+        const at = order[n] * 2;
+        minX = Math.min(minX, bounds[at]);
+        minY = Math.min(minY, bounds[at + 1]);
+        minZ = Math.min(minZ, bounds[at + 2]);
+        maxX = Math.max(maxX, bounds[at + 3]);
+        maxY = Math.max(maxY, bounds[at + 4]);
+        maxZ = Math.max(maxZ, bounds[at + 5]);
+    }
+    const node = { minX, minY, minZ, maxX, maxY, maxZ,
+        first, end, leaf: end - first <= LEAF_TRIANGLES, skip: 0, pad: 0 };
+    node.pad = rayPadding(node);
+    return node;
+}
+
+// Keep builder closures and their captured buffers off the query path.
+function buildSurfaceMeshIndex(vertices, indices) {
     const count = indices.length / 3;
     if (!Number.isInteger(count)) throw new RangeError('Triangle index count must be divisible by three.');
     const order = new Uint32Array(count);
@@ -29,19 +64,20 @@ export function prepareSurfaceMeshIndex(vertices, indices) {
     // Splitting needs just the median, not a full sort at every level.
     // Triangle offsets break ties, so both child sets and leaf order match
     // the original sorted tree even for coincident faces.
-    const compare = [0, 1, 2].map(axis => (a, b) =>
-        (bounds[a * 2 + axis] + bounds[a * 2 + axis + 3])
-        - (bounds[b * 2 + axis] + bounds[b * 2 + axis + 3]) || a - b);
-    function partition(first, end, middle, cmp) {
+    function centre(index, axis) {
+        const offset = 2*index + axis;
+        return bounds[offset] + bounds[offset + 3];
+    }
+    function partition(first, end, middle, axis) {
         let lo = first, hi = end - 1, budget = 2 * Math.ceil(Math.log2(end - first));
         while (lo < hi) {
             // Bound the cost even for adversarially ordered meshes.
-            if (--budget === 0) { order.subarray(lo, hi + 1).sort(cmp); return; }
-            const pivot = order[(lo + hi) >>> 1];
+            if (--budget === 0) { order.subarray(lo, hi + 1).sort((a,b) => centre(a, axis) - centre(b, axis) || a - b); return; }
+            const pivot = order[(lo + hi) >>> 1], coordinate = centre(pivot, axis);
             let left = lo, right = hi;
             while (left <= right) {
-                while (cmp(order[left], pivot) < 0) left++;
-                while (cmp(order[right], pivot) > 0) right--;
+                while ((centre(order[left], axis) - coordinate || order[left] - pivot) < 0) left++;
+                while ((centre(order[right], axis) - coordinate || order[right] - pivot) > 0) right--;
                 if (left <= right) {
                     const tmp = order[left]; order[left++] = order[right]; order[right--] = tmp;
                 }
@@ -52,35 +88,22 @@ export function prepareSurfaceMeshIndex(vertices, indices) {
         }
     }
     function build(first, end, parentAxis) {
-        let minX = Infinity, minY = Infinity, minZ = Infinity;
-        let maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
-        for (let n = first; n < end; n++) {
-            const at = order[n] * 2;
-            minX = Math.min(minX, bounds[at]);
-            minY = Math.min(minY, bounds[at + 1]);
-            minZ = Math.min(minZ, bounds[at + 2]);
-            maxX = Math.max(maxX, bounds[at + 3]);
-            maxY = Math.max(maxY, bounds[at + 4]);
-            maxZ = Math.max(maxZ, bounds[at + 5]);
-        }
-        const node = { minX, minY, minZ, maxX, maxY, maxZ,
-            first, end, leaf: end - first <= LEAF_TRIANGLES, skip: 0 };
+        const node = surfaceNode(order, bounds, first, end);
         nodes.push(node);
         if (!node.leaf) {
-            const x = maxX - minX, y = maxY - minY, z = maxZ - minZ;
+            const x = node.maxX - node.minX, y = node.maxY - node.minY, z = node.maxZ - node.minZ;
             const axis = y > x ? (z > y ? 2 : 1) : (z > x ? 2 : 0);
             // Cold build only: reorder triangle references, never source buffers.
             const middle = first + Math.floor((end - first) / 2);
-            partition(first, end, middle, compare[axis]);
+            partition(first, end, middle, axis);
             build(first, middle, axis); build(middle, end, axis);
         } else if (parentAxis !== undefined) {
             // At most twelve offsets. Sort directly in the parent buffer
             // without a typed-array view and a native sort for every leaf.
-            const cmp = compare[parentAxis];
             for (let i = first + 1; i < end; i++) {
-                const value = order[i];
+                const value = order[i], coordinate = centre(value, parentAxis);
                 let j = i;
-                while (j > first && cmp(order[j - 1], value) > 0) {
+                while (j > first && (centre(order[j - 1], parentAxis) - coordinate || order[j - 1] - value) > 0) {
                     order[j] = order[j - 1];
                     j--;
                 }
@@ -94,9 +117,7 @@ export function prepareSurfaceMeshIndex(vertices, indices) {
     // An origin-centred sphere permits a cheap world-space miss before any
     // inverse rotation. Include off-centre geometry as well as ordinary rocks.
     const radius=root?Math.hypot(Math.max(Math.abs(root.minX),Math.abs(root.maxX)),Math.max(Math.abs(root.minY),Math.abs(root.maxY)),Math.max(Math.abs(root.minZ),Math.abs(root.maxZ))):0;
-    tree = { nodes, order, radius };
-    byIndices.set(indices, tree);
-    return tree;
+    return { nodes, order, radius };
 }
 
 /**

@@ -9,32 +9,49 @@ import {WIDTH,HEIGHT,FOCAL,rng,clamp,mix,V} from './flightDeckKit.js';
 // silhouette is sampled from that channel.
 const PUFFS=64,pressure=[0,0,.58,.78,1];
 let billow;
-function smokeGrain(){
+function addGrainLayer(height,n,knots,cells,gain){
+    const ease=t=>t*t*(3-2*t);
+    for(let y=0;y<n;y++){
+        const v=y*cells/n,j=Math.floor(v),t=ease(v-j);
+        const row=j*cells,next=(j+1)%cells*cells;
+        for(let x=0;x<n;x++){
+            const u=x*cells/n,i=Math.floor(u),s=ease(u-i),right=(i+1)%cells;
+            height[y*n+x]+=gain*mix(mix(knots[row+i],knots[row+right],s),
+                mix(knots[next+i],knots[next+right],s),t);
+        }
+    }
+}
+function* smokeGrainSteps(){
     if(billow)return billow;
     // Tiling height field in blue, its slope in red and green.
     const n=128,height=new Float32Array(n*n),random=rng(774);
     for(const [cells,gain] of [[4,.46],[8,.27],[16,.15],[32,.08],[64,.04]]){
         const knots=Float32Array.from({length:cells*cells},random);
-        const ease=t=>t*t*(3-2*t);
-        for(let y=0;y<n;y++)for(let x=0;x<n;x++){
-            const u=x*cells/n,v=y*cells/n,i=Math.floor(u),j=Math.floor(v),s=ease(u-i),t=ease(v-j);
-            const at=(a,b)=>knots[(b%cells)*cells+a%cells];
-            height[y*n+x]+=gain*mix(mix(at(i,j),at(i+1,j),s),mix(at(i,j+1),at(i+1,j+1),s),t);
+        addGrainLayer(height,n,knots,cells,gain);
+        yield;
+    }
+    return billow??=grainTexture(height,n);
+}
+function grainTexture(height,n){
+    const data=new Uint8Array(n*n*4);
+    const slope=d=>Math.round(clamp(.5+d*2.4)*255);
+    for(let y=0;y<n;y++){
+        const row=y*n,up=(y+2)%n*n,down=(y+n-2)%n*n;
+        for(let x=0;x<n;x++){
+            const i=(row+x)*4;
+            data[i]=slope(height[row+(x+2)%n]-height[row+(x+n-2)%n]);
+            data[i+1]=slope(height[up+x]-height[down+x]);
+            data[i+2]=Math.round(clamp((height[row+x]-.22)*1.8)*255);
+            data[i+3]=255;
         }
     }
-    const data=new Uint8Array(n*n*4);
-    for(let y=0;y<n;y++)for(let x=0;x<n;x++){
-        const h=(a,b)=>height[((b+n)%n)*n+(a+n)%n];
-        const slope=d=>Math.round(clamp(.5+d*2.4)*255);
-        data.set([slope(h(x+2,y)-h(x-2,y)),slope(h(x,y+2)-h(x,y-2)),Math.round(clamp((h(x,y)-.22)*1.8)*255),255],(y*n+x)*4);
-    }
-    billow=new THREE.DataTexture(data,n,n);
-    billow.wrapS=billow.wrapT=THREE.RepeatWrapping;
-    billow.magFilter=THREE.LinearFilter;
-    billow.minFilter=THREE.LinearMipmapLinearFilter;
-    billow.generateMipmaps=true;
-    billow.needsUpdate=true;
-    return billow;
+    const texture=new THREE.DataTexture(data,n,n);
+    texture.wrapS=texture.wrapT=THREE.RepeatWrapping;
+    texture.magFilter=THREE.LinearFilter;
+    texture.minFilter=THREE.LinearMipmapLinearFilter;
+    texture.generateMipmaps=true;
+    texture.needsUpdate=true;
+    return texture;
 }
 
 const smokeVertex=`
@@ -100,7 +117,10 @@ void main(){
     gl_FragColor=vec4(colour*a,a);
 }`;
 
-export function harnessSmoke(vents){
+export function* harnessSmokeSteps(vents){
+    // Texture clones share the generated Source, but each cockpit owns its
+    // renderer listeners. Uniform textures aren't released by Material.dispose.
+    const grain=(yield* smokeGrainSteps()).clone();
     const geometry=new THREE.InstancedBufferGeometry();
     geometry.setAttribute('position',new THREE.Float32BufferAttribute([-1,-1,0,1,-1,0,1,1,0,-1,1,0],3));
     geometry.setIndex([0,1,2,0,2,3]);
@@ -111,12 +131,13 @@ export function harnessSmoke(vents){
         return a;
     });
     geometry.instanceCount=0;
-    const uniforms={grain:{value:smokeGrain()},screen:{value:new THREE.Vector4(WIDTH,HEIGHT,3,0)},
+    const uniforms={grain:{value:grain},screen:{value:new THREE.Vector4(WIDTH,HEIGHT,3,0)},
         sun:{value:V(0,.5,.8)},day:{value:0},alarm:{value:0}};
     const material=new THREE.ShaderMaterial({uniforms,vertexShader:smokeVertex,fragmentShader:smokeFragment,
         transparent:true,depthWrite:false,toneMapped:false,blending:THREE.CustomBlending,
         blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,
         blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneFactor});
+    material.addEventListener('dispose',()=>grain.dispose());
     const mesh=new THREE.Mesh(geometry,material);
     mesh.name='hestia-smoke';mesh.frustumCulled=false;mesh.matrixAutoUpdate=false;mesh.renderOrder=2;
     mesh.onBeforeRender=renderer=>{

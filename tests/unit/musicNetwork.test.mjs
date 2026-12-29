@@ -83,3 +83,37 @@ test('abandoned score streams abort mid-transfer, skip decoding and hold specula
     assert.equal(decoded, 0, 'abandoned tracks are never decoded');
     assert.deepEqual(fetched, ['calm.mp3'], 'cancelled speculative prefetch never starts');
 });
+
+test('closing a flight releases network callbacks even when audio is unavailable', () => {
+    const audio = new AudioManager();
+    audio.networkHold = audio.networkQuiet = () => true;
+    audio.dispose();
+    assert.equal(audio.networkHold, undefined);
+    assert.equal(audio.networkQuiet, undefined);
+});
+
+test('leaving before first paint cannot build a mixer on a retired audio context', async t => {
+    const original = globalThis.window;
+    let resume, paint, resumed = false;
+    const painted = new Promise(done => { paint = done; });
+    const running = new Promise(done => { resume = done; });
+    class Context {
+        resume() { resumed = true; return running; }
+        createGain() { assert.fail('mixing on retired context'); }
+        close() { return Promise.resolve(); }
+    }
+    globalThis.window = { AudioContext: Context };
+    t.after(() => { if (original) globalThis.window = original; else delete globalThis.window; });
+    const audio = new AudioManager();
+    const enabled = audio.enable(painted);
+    assert.ok(resumed, 'iOS resume starts inside the initiating gesture');
+    const retried = audio.enable();
+    audio.dispose();
+    paint();
+    await audio.mixReady;
+    resume();
+    assert.equal(await enabled, undefined);
+    assert.equal(await retried, undefined);
+    assert.equal(audio.context, undefined);
+    assert.equal(audio.enabled, false);
+});

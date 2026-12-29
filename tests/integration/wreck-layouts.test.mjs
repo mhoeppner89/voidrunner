@@ -130,7 +130,7 @@ test('first fighter death uses the exact cut buffers, material slots and UUIDs i
     }
 });
 
-test('a fighter buffer belongs to its geometry while the immutable model arrays can be shared across factories',async t=>{
+test('a forecast waits for idle time, then a live pilot promotes its cuts and shares the buffers across factories',async t=>{
     const bitmap=globalThis.createImageBitmap;
     globalThis.createImageBitmap=async()=>({width:1,height:1});
     t.after(()=>{if(bitmap)globalThis.createImageBitmap=bitmap;else delete globalThis.createImageBitmap;});
@@ -140,7 +140,19 @@ test('a fighter buffer belongs to its geometry while the immutable model arrays 
     const model=r.prepareGlbShip(await buildGlbScene(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength)),cfg,'kestrel');
     const ship={id:'victim',variant:'kestrel',faction:'concord',role:'trader',position:[0,0,0]};
     const source=r.createGlbShipMesh(ship,model,cfg,'kestrel');
-    await prepareFighterWreckSurfaces(model,'kestrel',source.userData.fractureBounds,source.userData.baseScale);
+    const idle=globalThis.requestIdleCallback;
+    t.after(()=>{if(idle)globalThis.requestIdleCallback=idle;else delete globalThis.requestIdleCallback;});
+    let resume,background=true;
+    globalThis.requestIdleCallback=fn=>{
+        assert.ok(background,'a live pilot must no longer wait for idle callbacks');
+        resume=fn;
+    };
+    const cuts=prepareFighterWreckSurfaces(model,'kestrel',source.userData.fractureBounds,source.userData.baseScale,
+        undefined,()=>background);
+    assert.equal(typeof resume,'function');
+    background=false;
+    resume();
+    await cuts;
     const factories=[new ShipWreckFactory(),new ShipWreckFactory()];
     const attrs=factories.map(f=>f.prepare(source).template.sections.flatMap(s=>s.parts.map(p=>p.geometry.attributes.position)));
     const single=attrs[0].findIndex((a,i)=>a.array===attrs[1][i].array);

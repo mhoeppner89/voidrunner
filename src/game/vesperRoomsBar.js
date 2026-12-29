@@ -389,7 +389,7 @@ export function* buildVesperBarSteps({scene,camera,people=[],look,seats}){
         // Veranda table lantern
         {p:[-.9,1.15,2.4],i:1.4,r:3.8,soft:.35},
     ];
-    yield* look.lightSteps({min:[-6.3,0,-3.4],max:[7.2,3.6,7.4],cell:look.lowPower?.28:.22},b.solids,lights,{bounce:.44,ambient:[.028,.045]});
+    yield* look.lightSteps({min:[-6.3,0,-3.4],max:[7.2,3.6,7.4],cell:look.lowPower?.28:.22},b.finishRoom(),lights,{bounce:.44,ambient:[.028,.045]});
     const u=look.uniforms;
     u.uWarm.value.setRGB(1.0,.64,.34);
     u.uCool.value.setRGB(.42,.59,.82);

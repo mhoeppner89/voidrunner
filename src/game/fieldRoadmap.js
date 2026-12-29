@@ -374,6 +374,26 @@ function finishRoadmap(map) {
     map.cost = new Float64Array(count); map.parent = new ParentId(count); map.stamp = new Uint32Array(count); map.closed = new Uint32Array(count); map.query = 0;
     map.positions = map.edgeA = map.edgeB = map.obstacles = undefined;
     map.scratch.layer = map.scratch.reaches = map.scratch.row = undefined;
+    // Links are bidirectional. Label each connected region once, reusing
+    // the neighbour write cursors as the traversal stack.
+    const region = map.region = new Uint32Array(count);
+    let regions = 0;
+    for (let i = 0; i < count; i++) {
+        if (region[i]) continue;
+        region[i] = ++regions;
+        let size = 1;
+        fill[0] = i;
+        while (size) {
+            const a = fill[--size];
+            for (let k = offsets[a]; k < offsets[a + 1]; k++) {
+                const b = neighbours[k];
+                if (region[b]) continue;
+                region[b] = regions;
+                fill[size++] = b;
+            }
+        }
+    }
+    map.entered = new Uint32Array(regions + 1);
     map.phase = 'ready'; map.ready = true;
 }
 
@@ -383,7 +403,7 @@ function finishRoadmap(map) {
 export function planCombatRoute(session, ship, start, target, engage, tactic, pressureAxis, maxLength = Infinity) {
     const map = session.fieldRoadmap;
     if (!map?.ready || map.instanceId !== session.activeInstanceId) return undefined;
-    const s = map.planScratch ??= { a: new THREE.Vector3(), b: new THREE.Vector3(), heap: [], seen: new Map() };
+    const s = map.planScratch ??= { a: new THREE.Vector3(), b: new THREE.Vector3(), heap: [] };
     const p = map.positionsArray, q = ++map.query, n = map.n, half = (n - 1) / 2, spacing = map.spacing;
     const cell = (v, k) => Math.round((v - map.center[k]) / spacing + half);
     const node = (i, out) => out.set(p[i * 3], p[i * 3 + 1], p[i * 3 + 2]);
@@ -394,14 +414,27 @@ export function planCombatRoute(session, ship, start, target, engage, tactic, pr
     const push = (i) => {
         priority[i] = tactic ? map.cost[i] : map.cost[i] + Math.max(0,
             Math.hypot(p[i*3]-target.x, p[i*3+1]-target.y, p[i*3+2]-target.z) - engage*.8);
-        heap.push(i);
-        for (let k = heap.length - 1; k > 0;) { const up = (k - 1) >> 1; if (priority[heap[k]] >= priority[heap[up]]) break; [heap[k], heap[up]] = [heap[up], heap[k]]; k = up; }
+        let k = heap.length;
+        while (k > 0) {
+            const up = (k - 1) >> 1;
+            if (priority[i] >= priority[heap[up]]) break;
+            heap[k] = heap[up];
+            k = up;
+        }
+        heap[k] = i;
     };
     const pop = () => {
         const top = heap[0], last = heap.pop();
         if (heap.length) {
-            heap[0] = last;
-            for (let k = 0; ;) { const l = k * 2 + 1, r = l + 1; let m = k; if (l < heap.length && priority[heap[l]] < priority[heap[m]]) m = l; if (r < heap.length && priority[heap[r]] < priority[heap[m]]) m = r; if (m === k) break; [heap[k], heap[m]] = [heap[m], heap[k]]; k = m; }
+            let k = 0;
+            for (let l = 1; l < heap.length; l = k * 2 + 1) {
+                const r = l + 1;
+                const child = r < heap.length && priority[heap[r]] < priority[heap[l]] ? r : l;
+                if (priority[heap[child]] >= priority[last]) break;
+                heap[k] = heap[child];
+                k = child;
+            }
+            heap[k] = last;
         }
         return top;
     };
@@ -414,6 +447,7 @@ export function planCombatRoute(session, ship, start, target, engage, tactic, pr
         node(i, s.a);
         const d = s.a.distanceTo(start);
         if (d > maxLength || d > spacing * 2.6 || !corridorClear(session,start,s.a,map.scratch)) return;
+        map.entered[map.region[i]] = q;
         map.stamp[i] = q; map.cost[i] = d; map.parent[i] = -1; push(i); entries += 1;
     };
     for (let dz = -2; dz <= 2; dz += 1) for (let dy = -2; dy <= 2; dy += 1) for (let dx = -2; dx <= 2; dx += 1) {
@@ -451,6 +485,22 @@ export function planCombatRoute(session, ship, start, target, engage, tactic, pr
         if (!building && !recentred(map.center) && fits(start, center, half*spacing) && fits(target, center, (half-1)*spacing))
             requestFieldRoadmap(session, center, true);
         return undefined;
+    }
+    // A concealed target can have no reachable firing position. Check only
+    // nodes in range in regions this ship can actually enter. Cover has a
+    // different goal, and a flank still needs its normal approach checks.
+    if (tactic !== 'cover') {
+        let possible = false;
+        const rangeSq = engage * engage * (1 + 1e-9);
+        for (let i = 0; i < map.nodeCount; i++) {
+            const x = p[3*i] - target.x, y = p[3*i+1] - target.y, z = p[3*i+2] - target.z;
+            if (x*x + y*y + z*z > rangeSq || map.entered[map.region[i]] !== q) continue;
+            if (!sightBlocked(session, node(i, s.a), target, ship?.id)) {
+                possible = true;
+                break;
+            }
+        }
+        if (!possible) return undefined;
     }
     let goal = -1, expansions = 0;
     while (heap.length && expansions < MAX_EXPANSIONS) {

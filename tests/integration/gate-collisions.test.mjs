@@ -4,7 +4,7 @@ import {Quaternion, Vector3} from 'three';
 import {career} from '../helpers/crew.mjs';
 import {LOCATIONS} from '../../src/game/data.js';
 import {fitsGate, gateObstacles, gateOrientation} from '../../src/game/gateGeometry.js';
-import {makeTimetable, stageMarchTraffic} from '../../src/game/marchTraffic.js';
+import {forecastGateSailing, makeTimetable, stageMarchTraffic} from '../../src/game/marchTraffic.js';
 import {advanceFieldRoadmap} from '../../src/game/fieldRoadmap.js';
 
 const gate = LOCATIONS['meridian-verge-point'], dt=1/60;
@@ -120,6 +120,65 @@ test('a pursuing fighter clears the ring and reaches the far side without a terr
     }
     assert.equal(ship.combatBumpAt,undefined);
     assert.ok(crossed);
+});
+
+test('a gate forecast reads the arrival lane without staging ships or changing the save',()=>{
+    const s=flight(), world=s.save.world;
+    world.seed=3463409564;
+    world.time=23;
+    s.save.player.position=[...gate.position];
+    const before=JSON.stringify(s.save);
+    const forecast=forecastGateSailing(world,gate,world.time);
+    assert.equal(forecast.lead,'aegir-beta');
+    assert.equal(JSON.stringify(s.save),before);
+    assert.equal(s.ships.length,0);
+    assert.equal(forecastGateSailing(world,LOCATIONS[gate.destinationLocationId],world.time),undefined);
+    stageMarchTraffic(s);
+    assert.deepEqual(s.ships.map(ship=>ship.variant),[forecast.lead,...forecast.escorts.map(v=>v.hullId)]);
+    world.marchTrafficCalls=[s.ships[0].schedule.token];
+    assert.notEqual(forecastGateSailing(world,gate,world.time)?.lead,forecast.lead);
+});
+
+test('a prepared gate timetable honours later departures, live history and the current world seed',()=>{
+    for (const changeSeed of [false,true]) {
+        const s=flight(), world=s.save.world;
+        s.save.player.position=[...gate.position];
+        world.seed=3463409564;
+        const expected=forecastGateSailing(world,gate,23);
+        assert.equal(expected.lead,'aegir-beta');
+        if(changeSeed) world.seed++;
+        world.time=172;
+        const fresh=flight();
+        fresh.save.player.position=[...gate.position];
+        Object.assign(fresh.save.world,{seed:world.seed,time:world.time});
+        stageMarchTraffic(fresh);
+        stageMarchTraffic(s);
+        assert.deepEqual(s.marchTraffic.calls,fresh.marchTraffic.calls);
+        const schedule=ship=>[ship.variant,ship.schedule?.token];
+        assert.deepEqual(s.ships.map(schedule),fresh.ships.map(schedule));
+    }
+});
+
+test('only a closing gate approach forecasts the civilian ship and its scheduled escorts',()=>{
+    const s=flight(), origin=LOCATIONS[gate.destinationLocationId], loads=[];
+    s.save.world.seed=3463409564;
+    s.save.world.time=19;
+    const p=s.save.player;
+    p.systemId=origin.systemId;
+    s.armedJumpPointId=origin.id;
+    s.renderer.prepareGateTraffic=(id,variants)=>loads.push([id,variants]);
+    const position=new Vector3(...origin.position), normal=s.jumpPointNormal(origin).clone();
+    const tick=(from,to)=>{
+        p.prevPosition=position.clone().addScaledVector(normal,from).toArray();
+        s.checkArmedGalaxyGateCrossing(position.clone().addScaledVector(normal,to));
+    };
+    tick(149,150);
+    assert.deepEqual(loads,[]);
+    tick(150,400);
+    tick(151,150);
+    tick(150,149);
+    assert.deepEqual(loads,[[origin.id,['aegir-beta','lancer','legionary']]]);
+    assert.equal(s.ships.length,0);
 });
 
 test('scheduled Njord and its escorts fly through the aperture in both directions before leaving',()=>{

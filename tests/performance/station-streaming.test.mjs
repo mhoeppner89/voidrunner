@@ -2,10 +2,29 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import {SpaceRenderer} from '../../src/game/render.js';
-import {prepareRenderScene,configureShaderDiagnostics} from '../../src/game/renderWork.js';
+import {prepareRenderScene,configureShaderDiagnostics,FrameTextureUploads} from '../../src/game/renderWork.js';
 import {addStationActivity,updateStationActivity} from '../../src/game/stationActivity.js';
 import {applyIndependentPaint} from '../../src/game/independentPaints.js';
 import {finishFlightHull as finishHull, SCAR_PROGRAM} from '../../src/game/battleScars.js';
+
+test('a remote docking surface shares the phone upload queue and releases cancelled work',async()=>{
+ const r=Object.create(SpaceRenderer.prototype),frames=[];
+ r.systemId='helios-verge';
+ r.textureUploads=new FrameTextureUploads(draw=>frames.push(draw));
+ let disposed=false,uploaded=false;
+ const stale=()=>disposed;
+ assert.equal(r.stationBuildOptions({systemId:r.systemId},stale).yieldTask,undefined);
+ const remote=r.stationBuildOptions({systemId:'meridian'},stale);
+ const map=r.textureUploads.enqueue(()=>{uploaded=true;},stale);
+ const chunk=remote.yieldTask();
+ frames.shift()();
+ assert.ok(uploaded && await map);
+ assert.equal(frames.length,1);
+ disposed=true;
+ frames.shift()();
+ assert.equal(await chunk,false);
+ assert.equal(frames.length,0);
+});
 
 test('station film warmup uses the actual target, uploads shared textures once and restores state while awaiting',async()=>{
  const texture=new THREE.Texture(),scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera();
@@ -133,7 +152,11 @@ test('traffic warmup retains voxel fallbacks and one paint representative per ma
  r.hullFlashes={uniform:{value:0}};
  r.glbShipModels=new Map([['demon',template],['lancer',template]]);r.prepareTrafficWarmup(root);
  const owned=[];root.traverse(o=>{if(o.userData.borrowedWarmupTextures)owned.push(o);});const paint=owned.filter(o=>o.name==='traffic-paint-warmup');
- assert.equal(paint.length,6,'hull variants share three paints in authored-tangent and derivative forms');assert.ok(paint.some(m=>m.geometry.attributes.tangent)&&paint.some(m=>!m.geometry.attributes.tangent));assert.ok(root.getObjectByName('voxel-hull'));assert.ok(root.getObjectByName('voxel-glow'));assert.ok(root.getObjectByName('hull-rim'));
+ assert.equal(paint.length,3,'each paint needs just the hull layout it flies with');
+ assert.ok(paint.every(m=>m.geometry===geometry));
+ const cuts=owned.filter(m=>m.userData.wreckPaintWarmup&&m.material.customProgramCacheKey().includes('independent-layout'));
+ assert.deepEqual(cuts.map(m=>Boolean(m.geometry.attributes.tangent)).sort(),[false,true]);
+ assert.ok(root.getObjectByName('voxel-hull'));assert.ok(root.getObjectByName('voxel-glow'));assert.ok(root.getObjectByName('hull-rim'));
  const live=new THREE.Group(),liveMesh=new THREE.Mesh(geometry,material);live.add(liveMesh);
  applyIndependentPaint(live,'independent-surveyor','demon');finishHull(liveMesh.material,r.hullFlashes);
  assert.ok(liveMesh.material.customProgramCacheKey().endsWith('-stable-normal-v1:flight-hull'+SCAR_PROGRAM));
@@ -141,10 +164,15 @@ test('traffic warmup retains voxel fallbacks and one paint representative per ma
  if(liveMesh.material!==material)liveMesh.material.dispose();
  const count=root.children.length;r.prepareTrafficWarmup(root);assert.equal(root.children.length,count,'repeat preparation is bounded');
  const hulls=owned.filter(m=>m.userData.borrowedWarmupGeometry);assert.ok(hulls.length>1);assert.ok(hulls.every(mesh=>mesh.geometry===geometry),'paint variants draw with the original vertex layout');
- let released=0,mapReleased=0;geometry.addEventListener('dispose',()=>released++);map.addEventListener('dispose',()=>mapReleased++);
+ const plain=geometry.clone();plain.deleteAttribute('tangent');
+ const other=new THREE.Group();other.add(new THREE.Mesh(plain,material));
+ r.prepareTrafficWarmup(root,[['demon',other]]);
+ const derivatives=[];root.traverse(o=>{if(o.name==='traffic-paint-warmup'&&o.geometry===plain)derivatives.push(o);});
+ assert.equal(derivatives.length,3,'a real hull without tangents still gets every paint');
+  let released=0,mapReleased=0;geometry.addEventListener('dispose',()=>released++);map.addEventListener('dispose',()=>mapReleased++);
  for(const mesh of owned)assert.equal(mesh.material.map,map);
  r.combatWarmupRoot=root;r.disposeCombatWarmup();assert.equal(released,0,'warmup cannot dispose the actual hull');assert.equal(mapReleased,0);assert.equal(r.combatWarmupRoot,null);
- geometry.dispose();material.dispose();map.dispose();
+ plain.dispose();geometry.dispose();material.dispose();map.dispose();
 });
 
 test('traffic buffer uploads isolate the new hull and preserve live scene and shadow state on failure',async()=>{

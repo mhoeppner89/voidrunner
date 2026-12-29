@@ -282,9 +282,11 @@ export class MotionClock {
             // Ease it out after a quiet second, independent of render rate.
             if (!this.host && (missed > 0 || now - this.arrival >= 95)) {
                 if (now - this.lastGap <= 1800) {
-                    // A queued burst can look as bad as two misses. Add the
-                    // deeper cushion only when two whole poses are absent.
-                    this.reserve = Math.max(this.reserve, missed >= 2 ? 4.5 : 2.4);
+                    // Even with no packet loss, repeated bursts can drain
+                    // the 40 ms cushion. If the last draw had less than a
+                    // tick of motion left, allow one extra tick next time.
+                    const starved = this.reserve >= 2.4 && this.tick - this.cursor < 1;
+                    this.reserve = Math.max(this.reserve, missed >= 2 ? 4.5 : starved ? 3.4 : 2.4);
                 }
                 this.lastGap = now;
             } else if (this.reserve && now - this.lastGap > 1000) {

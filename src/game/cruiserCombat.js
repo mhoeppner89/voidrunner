@@ -3,6 +3,7 @@ import {capitalMountPosition as cruiserMountPosition,CAPITAL_HULLS} from './capi
 const cruiser=CAPITAL_HULLS['concord-cruiser'];
 const CRUISER_MOUNTS=cruiser.mounts;
 import {CRUISER_COLLISION_TRIANGLES} from './cruiserCollisionData.js';
+import {prepareMeshQueryIndex,visitRayTriangleRanges} from './meshQueries.js';
 import {capitalSpeed} from './weaponDamage.js';
 import {relativeIntercept} from './weaponFlight.js';
 import {integrateFlightVelocity} from './flightDynamics.js';
@@ -14,6 +15,7 @@ export const CRUISER_PDC_RANGE=180;
 const forward=new THREE.Vector3(0,0,-1);
 function state(ship){return ship.cruiserRuntime??={q:new THREE.Quaternion(),inverse:new THREE.Quaternion(),turn:new THREE.Quaternion(),position:new THREE.Vector3(),pivot:new THREE.Vector3(),origin:new THREE.Vector3(),direction:new THREE.Vector3(),normal:new THREE.Vector3(),target:new THREE.Vector3(),lead:new THREE.Vector3(),velocity:new THREE.Vector3(),local:new THREE.Vector3(),end:new THREE.Vector3(),scratch:new THREE.Vector3(),barrelDirection:new THREE.Vector3(),barrelRight:new THREE.Vector3(),barrelStart:new THREE.Vector3(),barrelOffset:new THREE.Vector3(),mounts:CRUISER_MOUNTS.map(()=>({direction:new THREE.Vector3(),fireAt:0,lockedAt:0,point:new THREE.Vector3(),velocity:new THREE.Vector3()}))};}
 export function equipCruiser(ship){
+ prepareBatteryHull();
  ship.capitalMountHull=CRUISER_MOUNTS.map(m=>m.hull);ship.capitalBaseSpeed=ship.speed;ship.energy=650;
  ship.combatFit={hullId:'concord-cruiser',stats:{energyCapacity:650},guns:[],weapons:[],turrets:[],missiles:0};
  ship.turnRate=.06;ship.capitalAttack='RECOVERING';
@@ -79,16 +81,33 @@ export function segmentCruiserMountHit(start,end,ship,padding=0){
  }
  return Number.isFinite(nearest)?nearest:undefined;
 }
-export function segmentCruiserHullHit(start,end,ship){
- const s=localSegment(start,end,ship),v=CRUISER_COLLISION_TRIANGLES,{x:ox,y:oy,z:oz}=s.local,{x:dx,y:dy,z:dz}=s.direction;let nearest=Infinity;
- for(let i=0;i<v.length;i+=9){
+// The battery clearance mesh has a different surface from the ship collider.
+// Keep its original triangle order and build its bounds once for all cruisers.
+let batteryIndices;
+function prepareBatteryHull(){
+ if(!batteryIndices){
+  batteryIndices=new Uint16Array(CRUISER_COLLISION_TRIANGLES.length/3);
+  for(let i=0;i<batteryIndices.length;i++)batteryIndices[i]=i;
+  prepareMeshQueryIndex(CRUISER_COLLISION_TRIANGLES,batteryIndices);
+ }
+ return batteryIndices;
+}
+function testBatteryFaces(first,last,ray){
+ const v=CRUISER_COLLISION_TRIANGLES,{x:ox,y:oy,z:oz}=ray.origin,{x:dx,y:dy,z:dz}=ray.direction;
+ for(let i=first*3;i<last*3;i+=9){
   const ax=v[i],ay=v[i+1],az=v[i+2],ux=v[i+3]-ax,uy=v[i+4]-ay,uz=v[i+5]-az,vx=v[i+6]-ax,vy=v[i+7]-ay,vz=v[i+8]-az;
   const px=dy*vz-dz*vy,py=dz*vx-dx*vz,pz=dx*vy-dy*vx,det=ux*px+uy*py+uz*pz;if(Math.abs(det)<1e-9)continue;
   const inv=1/det,tx=ox-ax,ty=oy-ay,tz=oz-az,u=(tx*px+ty*py+tz*pz)*inv;if(u<0||u>1)continue;
   const qx=ty*uz-tz*uy,qy=tz*ux-tx*uz,qz=tx*uy-ty*ux,b=(dx*qx+dy*qy+dz*qz)*inv;if(b<0||u+b>1)continue;
-  const t=(vx*qx+vy*qy+vz*qz)*inv;if(t>=0&&t<=1)nearest=Math.min(nearest,t);
+  const t=(vx*qx+vy*qy+vz*qz)*inv;if(t>=0&&t<=1)ray.nearest=Math.min(ray.nearest,t);
  }
- return Number.isFinite(nearest)?nearest:undefined;
+}
+export function segmentCruiserHullHit(start,end,ship){
+ const s=localSegment(start,end,ship);
+ const ray=s.clearanceRay??={origin:s.local,direction:s.direction,nearest:Infinity};
+ ray.nearest=Infinity;
+ visitRayTriangleRanges(CRUISER_COLLISION_TRIANGLES,prepareBatteryHull(),ray,1,testBatteryFaces);
+ return Number.isFinite(ray.nearest)?ray.nearest:undefined;
 }
 function arc(ship,m,point,s){
  s.local.copy(point).sub(s.pivot).applyQuaternion(s.inverse);if(s.local.getComponent(m.axis)*m.side<-.20*s.local.length())return false;

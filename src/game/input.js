@@ -514,20 +514,14 @@ export class InputManager {
             this.addTouchListener(stick, 'lostpointercapture', releaseStick);
         }
     }
-    keyAxis(positive, negative) {
-        const pos = positive.some((code) => this.keys.has(code)) ? 1 : 0;
-        const neg = negative.some((code) => this.keys.has(code)) ? 1 : 0;
-        return pos - neg;
-    }
-    consumePressed(...codes) {
-        const hit = codes.some((code) => this.pressed.has(code));
-        codes.forEach((code) => this.pressed.delete(code));
-        return hit;
+    consumePressed(code, alternate) {
+        if (!this.pressed.size) return false;
+        const hit = this.pressed.delete(code);
+        // Consume both bindings even when the first one was pressed.
+        return alternate === undefined ? hit : this.pressed.delete(alternate) || hit;
     }
     consumeTouch(action) {
-        const hit = this.touchEdges.has(action);
-        this.touchEdges.delete(action);
-        return hit;
+        return this.touchEdges.delete(action);
     }
     gamepadEdge(buttonIndex, pressed) {
         const previous = this.gamepadButtons.get(buttonIndex) ?? false;
@@ -640,10 +634,15 @@ export class InputManager {
         const touchMissile = this.touchEdges.delete('missile');
         const touchDevice = this.touchEdges.delete('device');
         const gamepad = this.readGamepad();
-        const yawKeyboard = this.keyAxis(['KeyD', 'ArrowRight'], ['KeyA', 'ArrowLeft']);
-        const pitchKeyboard = this.keyAxis(['KeyS', 'ArrowDown'], ['KeyW', 'ArrowUp']);
-        const rollKeyboard = this.keyAxis(['KeyE'], ['KeyQ']);
-        const throttleKeyboard = this.keyAxis(['KeyR', 'Equal', 'NumpadAdd'], ['KeyF', 'Minus', 'NumpadSubtract']);
+        const keys = this.keys;
+        let yawKeyboard = 0, pitchKeyboard = 0, rollKeyboard = 0, throttleKeyboard = 0;
+        if (keys.size) {
+            yawKeyboard = Number(keys.has('KeyD') || keys.has('ArrowRight')) - Number(keys.has('KeyA') || keys.has('ArrowLeft'));
+            pitchKeyboard = Number(keys.has('KeyS') || keys.has('ArrowDown')) - Number(keys.has('KeyW') || keys.has('ArrowUp'));
+            rollKeyboard = Number(keys.has('KeyE')) - Number(keys.has('KeyQ'));
+            throttleKeyboard = Number(keys.has('KeyR') || keys.has('Equal') || keys.has('NumpadAdd'))
+                - Number(keys.has('KeyF') || keys.has('Minus') || keys.has('NumpadSubtract'));
+        }
         const tilt = this.tiltActive ? this.tiltSteering() : undefined;
         const tiltValid = Boolean(tilt && Number.isFinite(tilt.pitch) && Number.isFinite(tilt.yaw));
         const pitch = (this.joystickY || pitchKeyboard || gamepad.pitch || 0) * (this.tiltInvertPitch ? -1 : 1) || 0;

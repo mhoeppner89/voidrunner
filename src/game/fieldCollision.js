@@ -211,6 +211,15 @@ function segmentNearGate(fields,start,dx,dy,dz,size) {
     return false;
 }
 
+// Both endpoints must lie beyond the same face to reject the whole segment.
+// For a moving wreck use the face's old position at the start of the sweep.
+function outsideSegmentBounds(start, end, body, from) {
+    const r = body.losRadius + .0001;
+    return (start.x > from.x + r && end.x > body.x + r) || (start.x < from.x - r && end.x < body.x - r)
+        || (start.z > from.z + r && end.z > body.z + r) || (start.z < from.z - r && end.z < body.z - r)
+        || (start.y > from.y + r && end.y > body.y + r) || (start.y < from.y - r && end.y < body.y - r);
+}
+
 // These moving sections stay out of the segment grid. Filter them before
 // the ray walk so static terrain never pays for a debris test.
 function visitCover(session, callback, steering, start, end, sweep) {
@@ -223,13 +232,50 @@ function visitCover(session, callback, steering, start, end, sweep) {
         // visitors still need nearby pieces to plan a full-width corridor.
         // For moving cover use the OLD centre at the start of the sweep.
         if(sweep!==undefined){
-            const r=body.losRadius+.0001,from=sweep&&body.cover?body.prevPosition:body;
-            if(from&&((start.x>from.x+r&&end.x>body.x+r)||(start.x<from.x-r&&end.x<body.x-r)||
-                (start.z>from.z+r&&end.z>body.z+r)||(start.z<from.z-r&&end.z<body.z-r)||
-                (start.y>from.y+r&&end.y>body.y+r)||(start.y<from.y-r&&end.y<body.y-r)))continue;
+            const from=sweep&&body.cover?body.prevPosition:body;
+            if(from && outsideSegmentBounds(start,end,body,from))continue;
         }
         if (callback(body) === true) return true;
     }
+}
+
+// Keep one visitor per session for the many visibility and projectile
+// segments cast on each fixed step. A reported impact must still outlive it.
+function createSegmentQuery(session) {
+    const query = { start: undefined, end: undefined, ignoreId: undefined, anyHit: false,
+        sweepCover: false, visibilityOnly: false, best: undefined, obstacle: undefined };
+    query.visit = obstacle => {
+        const { start, end, ignoreId, anyHit, sweepCover, visibilityOnly, best } = query;
+        if (anyHit && best !== undefined) return true;
+        if (obstacle.id === ignoreId) return;
+        let hit;
+        if (obstacle.shape === 'ring') {
+            hit = obstacle.meshVerts ? segmentMeshHit(start, end, obstacle, anyHit) : session.segmentRingHit(start, end, obstacle);
+        } else if (obstacle.shape === 'engine') {
+            hit = obstacle.meshVerts ? segmentMeshHit(start, end, obstacle, anyHit) : session.segmentEngineHit(start, end, obstacle);
+        } else if (obstacle.meshVerts) {
+            // Use the rock's actual surface, not its enclosing box. For a
+            // drifting wreck, sweep in its frame so it can intercept a round.
+            const from = sweepCover && obstacle.cover
+                ? (session.coverSweepStart ??= new THREE.Vector3()).copy(start).sub(obstacle.prevPosition).add(obstacle.position) : start;
+            hit = segmentMeshHit(from, end, obstacle, anyHit, undefined, visibilityOnly);
+        } else if (obstacle.box) {
+            const from = sweepCover && obstacle.deltaZ ? (session.dockSweepStart ??= new THREE.Vector3()).copy(start) : start;
+            if (from !== start) from.z += obstacle.deltaZ;
+            hit = segmentBoxHit(from, end, obstacle);
+        } else {
+            const sx = start.x - obstacle.x, sy = start.y - obstacle.y, sz = start.z - obstacle.z;
+            const clearance = obstacle.losRadius + 1.5;
+            if (!obstacle.globe && sx * sx + sy * sy + sz * sz < clearance * clearance) return;
+            hit = segmentSphereHit(start, end, obstacle, obstacle.losRadius);
+        }
+        if (hit !== undefined && (best === undefined || hit < best)) {
+            query.best = hit;
+            query.obstacle = obstacle;
+            if (anyHit) return true;
+        }
+    };
+    return query;
 }
 
 // The flight session and the headless LAN authority use identical field queries.
@@ -787,6 +833,9 @@ export class FieldCollision {
                     const obstacle=bucket[i];
                     if (obstacle._queryStamp === stamp) continue;
                     obstacle._queryStamp = stamp;
+                    // A short shot often shares a grid cell with many rocks
+                    // it cannot reach. Keep the whole cell for steering probes.
+                    if (sweepCover !== undefined && obstacle.meshVerts && outsideSegmentBounds(start, end, obstacle, obstacle)) continue;
                     if (callback(obstacle) === true) return true;
                 }
             }
@@ -984,88 +1033,35 @@ export class FieldCollision {
         return this.firstObstacleHitInfo(start, end, ignoreId)?.t;
     }
     firstObstacleHitInfo(start, end, ignoreId, anyHit = false, sweepCover = false, lineTest) {
-        let best;
-        let bestObstacle;
         const visibilityOnly = Boolean(lineTest);
         const steering = lineTest === 'steering';
-        const test = (obstacle) => {
-            // Boolean visibility queries stop at the first real surface hit.
-            // Projectile callers retain the nearest-hit path and obstacle ID.
-            if (anyHit && best !== undefined) return true;
-            if (obstacle.id === ignoreId)
-                return;
-            if (obstacle.shape === 'ring') {
-                const hit = obstacle.meshVerts ? segmentMeshHit(start, end, obstacle, anyHit) : this.segmentRingHit(start, end, obstacle);
-                if (hit !== undefined && (best === undefined || hit < best)) {
-                    best = hit;
-                    bestObstacle = obstacle;
-                    if (anyHit) return true;
-                }
-                return;
-            }
-            if (obstacle.shape === 'engine') {
-                const hit = obstacle.meshVerts ? segmentMeshHit(start, end, obstacle, anyHit) : this.segmentEngineHit(start, end, obstacle);
-                if (hit !== undefined && (best === undefined || hit < best)) {
-                    best = hit;
-                    bestObstacle = obstacle;
-                    if (anyHit) return true;
-                }
-                return;
-            }
-            // Asteroids block line of sight on their ACTUAL surface (the
-            // deformed-icosahedron collision mesh), never the enclosing box —
-            // the box's corners stuck out past the visible rock and ate shots
-            // in open space. Debris pieces keep the box, which mirrors their
-            // rendered shape exactly.
-            if (obstacle.meshVerts) {
-                // A drifting wreck section moved this step: sweep the segment in
-                // its frame, or a surface that closed on a slow torpedo is missed.
-                const from = sweepCover && obstacle.cover ? (this.coverSweepStart ??= new THREE.Vector3()).copy(start).sub(obstacle.prevPosition).add(obstacle.position) : start;
-                const hit = segmentMeshHit(from, end, obstacle, anyHit, undefined, visibilityOnly);
-                if (hit !== undefined && (best === undefined || hit < best)) {
-                    best = hit;
-                    bestObstacle = obstacle;
-                    if (anyHit) return true;
-                }
-                return;
-            }
-            if (obstacle.box) {
-                const from = sweepCover && obstacle.deltaZ ? (this.dockSweepStart ??= new THREE.Vector3()).copy(start) : start;
-                if (from !== start) from.z += obstacle.deltaZ;
-                const hit = segmentBoxHit(from, end, obstacle);
-                if (hit !== undefined && (best === undefined || hit < best)) {
-                    best = hit;
-                    bestObstacle = obstacle;
-                    if (anyHit) return true;
-                }
-                return;
-            }
-            const sx = start.x - obstacle.x;
-            const sy = start.y - obstacle.y;
-            const sz = start.z - obstacle.z;
-            const clearance = obstacle.losRadius + 1.5;
-            if (!obstacle.globe && sx * sx + sy * sy + sz * sz < clearance * clearance)
-                return;
-            const hit = segmentSphereHit(start, end, obstacle, obstacle.losRadius);
-            if (hit !== undefined && (best === undefined || hit < best)) {
-                best = hit;
-                bestObstacle = obstacle;
-                if (anyHit) return true;
-            }
-        };
+        // All grid and cover visits are synchronous. Lend the visitor to this
+        // query only, so a nested segment gets its own inputs and result.
+        const query = this.segmentQuery ?? createSegmentQuery(this);
+        this.segmentQuery = undefined;
+        query.start = start;
+        query.end = end;
+        query.ignoreId = ignoreId;
+        query.anyHit = anyHit;
+        query.sweepCover = sweepCover;
+        query.visibilityOnly = visibilityOnly;
+        const test = query.visit;
         const dock = this.activeDockObstacle();
         if (dock){
             test(dock);
-            if (dock.id !== ignoreId && dock.stationCollider && !(anyHit && best !== undefined)) {
+            if (dock.id !== ignoreId && dock.stationCollider && !(anyHit && query.best !== undefined)) {
                 const hit = segmentStationHit(start, end, dock.stationCollider, anyHit);
-                if (hit !== undefined && (best === undefined || hit < best)) {
-                    best = hit;
-                    bestObstacle = dock;
+                if (hit !== undefined && (query.best === undefined || hit < query.best)) {
+                    query.best = hit;
+                    query.obstacle = dock;
                 }
             }
             visitCover(this, test, steering, start, end, sweepCover);
         }else
             this.forEachObstacleAlongSegment(start, end, test, steering, sweepCover);
+        let best = query.best, bestObstacle = query.obstacle;
+        query.start = query.end = query.obstacle = query.best = query.ignoreId = undefined;
+        this.segmentQuery = query;
         // Surface depots sit beyond the active pad, out in open space.
         if (!this.arena && (dock || !this.activeInstanceId) && this.renderer?.depotColliders instanceof Map) {
             for (const [id, surface] of this.renderer.depotColliders) {

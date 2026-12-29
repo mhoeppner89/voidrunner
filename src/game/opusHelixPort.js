@@ -293,7 +293,7 @@ export function buildPort({scene,camera,people,ship,look}){
         {cool:1,p:[-4.5,14,-33],i:120,r:34,soft:2,dir:[0,-.4,.9],inner:.6,outer:-.2},{cool:1,p:[-4.5,7,-36],i:60,r:26,soft:2},{cool:1,p:[-6,14,14],i:46,r:26,soft:2},{cool:1,p:[14,12,10],i:46,r:24,soft:2},
         {cool:1,p:[PAD[0],.7,PAD[1]],i:2.2,r:5,soft:.7},
     ];
-    look.light({min:[-22,0,-36],max:[23,15.4,18],cell:look.lowPower?.95:.8},b.solids,lights,{bounce:.4,ambient:[.012,.05]});
+    look.light({min:[-22,0,-36],max:[23,15.4,18],cell:look.lowPower?.95:.8},b.finishRoom(),lights,{bounce:.4,ambient:[.012,.05]});
     const u=look.uniforms;u.uOpen.value=0;u.uHaze.value=.00135;u.uFar.value=3.2;u.uFog.value.setRGB(.028,.066,.135);u.uGain.value=.66;
     look.accent(0,facade(0,6.8,2.8),6,.1,.35,.76);look.accent(1,facade(4.9,5.6,2),4,.05,.5,.45);look.accent(2,[PAD[0],.5,PAD[1]],5,.05,.22,.4);
 

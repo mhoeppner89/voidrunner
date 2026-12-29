@@ -187,20 +187,27 @@ function* paintGiant(data, recipe, {noise}, location, height) {
         const lat = 90 - i/(entries - 1)*180;
         const lane = noise(lat*.42 + 9, 3.5, 1.5) - .5, thread = noise(lat*1.35 + 40, 7.5, 2.5) - .5;
         let depth = .10 + .30*(noise(lat*.13 + 21, 5.5, 8.5) - .3) + .20*lane + .13*thread, edge = 0;
-        for (const [centre, half, weight] of recipe.belts) {
-            const d = Math.abs(lat - centre);
+        for (let j = 0; j < recipe.belts.length; j++) {
+            const band = recipe.belts[j], half = band[1], weight = band[2];
+            const d = Math.abs(lat - band[0]);
             depth += weight*(1 - step(half - 1, half + 1, d))*(.74 + .8*lane + .4*thread);
             edge = Math.max(edge, weight*(1 - step(0, 5, Math.abs(d - half))));
         }
         depth = clamp(depth);
-        let colour = depth < .62 ? blend(zone, belt, depth/.62) : blend(belt, deep, (depth - .62)/.38);
-        colour = blend(colour, accent, .42*step(.56, .78, noise(lat*.22 + 60, 1.5, 4.5)));
-        colour = blend(colour, pole, .78*step(50, 74, Math.abs(lat)));
-        lanes.set([...colour, edge], i*4);
+        const tint = .42*step(.56, .78, noise(lat*.22 + 60, 1.5, 4.5));
+        const frost = .78*step(50, 74, Math.abs(lat));
+        for (let c = 0; c < 3; c++) {
+            const base = depth < .62 ? mix(zone[c], belt[c], depth/.62) : mix(belt[c], deep[c], (depth - .62)/.38);
+            lanes[i*4 + c] = mix(mix(base, accent[c], tint), pole[c], frost);
+        }
+        lanes[i*4 + 3] = edge;
+        // A newly selected gate starts its first slice on the drive input frame.
+        if ((i & 127) === 127) yield;
     }
     const storms = recipe.storms.map(s => ({...s, core: asRgb(s.core), rim: asRgb(s.rim), shrink: Math.cos(s.lat*RAD)}));
     const aurora = location.id === 'bulwark:ward', bellows = location.id === 'torchline:bellows';
-    for (let y = 0; y < size; y++) {
+    // Keep the pixel loop out of the generator's saved state.
+    function paintRow(y) {
         const lat = 90 - (y + .5)/size*180, sine = Math.sin(lat*RAD), ring = Math.cos(lat*RAD)*.5;
         const active = storms.filter(s => Math.abs(lat - s.lat) < s.ry*3);
         const waveBand = Math.exp(-(((lat - festoon.lat)/(festoon.size*1.3))**2));
@@ -208,7 +215,8 @@ function* paintGiant(data, recipe, {noise}, location, height) {
         for (let x = 0; x < size; x++) {
             const lon = x/size*180, angle = lon*2*RAD;
             let bentLat = lat, bentAngle = angle, stormTone = 0, stormRim = 0, swirl = 0, strength = 0, core = null, rim = null;
-            for (const s of active) {
+            for (let j = 0; j < active.length; j++) {
+                const s = active[j];
                 let dx = lon - s.lon;
                 dx = (dx - Math.round(dx/180)*180)*s.shrink/s.rx;
                 const dy = (lat - s.lat)/s.ry, r = Math.sqrt(dx*dx + dy*dy);
@@ -260,7 +268,10 @@ function* paintGiant(data, recipe, {noise}, location, height) {
             data[i*4] = r*tone; data[i*4 + 1] = g*tone; data[i*4 + 2] = b*tone;
             height[i] = .5*curl*(.35 + edge) + .5*eddy + .3*streak + .35*stormTone + .04*swirl*stormTone;
         }
-        if ((y & 3) === 3) yield;
+    }
+    for (let y = 0; y < size; y++) {
+        paintRow(y);
+        if (y & 1) yield;
     }
 }
 

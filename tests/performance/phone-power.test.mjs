@@ -189,9 +189,17 @@ test('flight preparation does not run combat or submit flight frames under the l
     assert.ok(s.steps<=2,'loading time must not cause a simulation catch-up');
     assert.equal(s.draws.length,1,'flight starts rendering on the first ready frame');
 });
+test('High stays at full phone width even in a long fight',()=>{
+    const s=frameSession(true,'performance');
+    assert.equal(s.save.settings.quality,'high');
+    s.qualityScale=1;
+    s.renderer.setQualityScale=value=>assert.equal(value,1);
+    for(let i=0;i<1000;i++)s.sampleFlightQuality(i*50);
+    assert.equal(s.qualityScale,1);
+});
 test('phone resolution requires sustained pressure and recovers after headroom returns',()=>{
     const s=frameSession(true,'performance');
-    s.save.settings.quality='high';s.qualityScale=1;
+    s.save.settings.quality='auto';s.qualityScale=1;
     s.renderer.setQualityScale=value=>{s.renderer.lastQualityScale=value;};
     let now=0;
     const run=(frames,hz)=>{for(let i=0;i<frames;i++)s.sampleFlightQuality(now+=1000/hz);};
@@ -201,9 +209,26 @@ test('phone resolution requires sustained pressure and recovers after headroom r
     run(40,30);
     assert.equal(s.qualityScale,1,'a pause breaks consecutive slow windows');
     run(400,30);
-    assert.equal(s.qualityScale,.7,'sustained pressure respects the phone floor');
+    assert.equal(s.qualityScale,.9,'sustained pressure respects the phone floor');
     run(1600,60);
     assert.equal(s.qualityScale,1,'sustained headroom restores full width');
+});
+test('one long task per sampling window does not turn a sharp flight into a blurry one',()=>{
+    const s=frameSession(true,'performance');s.save.settings.quality='auto';s.qualityScale=1;
+    let now=0;
+    for(let i=0;i<1800;i++)s.sampleFlightQuality(now+=i%80===0?180:1000/60);
+    assert.equal(s.qualityScale,1);
+});
+test('a failed phone resolution increase backs off and still recovers',()=>{
+    const s=frameSession(true,'performance');
+    s.save.settings.quality='auto';
+    let now=0,changes=0,scale=1;
+    s.renderer.setQualityScale=value=>{if(scale!==value)changes++;scale=value;};
+    while(now<60000)s.sampleFlightQuality(now+=1000/(scale===1?45:60));
+    assert.ok(changes<=5,`reallocated ${changes} times in one minute`);
+    assert.equal(scale,.9);
+    while(now<120000)s.sampleFlightQuality(now+=1000/60);
+    assert.equal(scale,1);
 });
 test('observer flight uses the same adaptive quality sampling',()=>{
     const s=frameSession();s.save.settings.quality='auto';s.qualityScale=1;s.fpsFrames=0;s.arena={observer:true};

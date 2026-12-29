@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import * as THREE from '../../vendor/three.module.min.js';
 import {SpaceRenderer} from '../../src/game/render.js';
+import {FlightFlares} from '../../src/game/flightFlares.js';
 import {EntityStore} from '../../src/game/entityStore.js';
 import {GameSession} from '../../src/game/game.js';
 import {cargoCapacity,cargoMass} from '../../src/game/economy.js';
@@ -12,6 +13,65 @@ function fixture(){
  Object.assign(r,{projectileMeshes:new Map(),projectileSyncRevision:0,dynamicRoot:new THREE.Group(),tmpPrevPos:new THREE.Vector3(),forward:new THREE.Vector3(),tmpQuaternion:new THREE.Quaternion()});
  return {r,store,shot:(faction='player')=>{const slot=store.alloc();store.setPos(slot,1,2,-30);store.setVel(slot,0,0,-100);return{slot,kind:'pdc',faction};}};
 }
+test('intact frigate panels combine only for a draw, leaving all six targets and wreck hardware independent',async()=>{
+ const {createFrigateSystems,updateFrigateSystems}=await import('../../src/game/frigateComponents.js');
+ const {r}=fixture(),systems=createFrigateSystems('f',true),ship={capitalMountHull:[]};
+ r.scene=new THREE.Scene();r.scene.add(systems);r.scene.updateMatrixWorld(true);
+ assert.equal(updateFrigateSystems(systems,ship),true);
+ r.frigateBatches=[systems];
+ const visible=()=>{
+  const meshes=[];
+  systems.traverseVisible(o=>{if(o.isMesh&&o.layers.mask)meshes.push(o);});
+  return meshes;
+ };
+ const triangles=meshes=>meshes.reduce((n,m)=>n+(m.geometry.index?.count??m.geometry.attributes.position.count)/3,0);
+ const parts=visible();
+ assert.equal(parts.length,12);
+ r.renderer={render(){
+  const combined=visible();
+  assert.equal(combined.length,3);
+  assert.equal(triangles(combined),triangles(parts));
+  throw Error('interrupted draw');
+ }};
+ assert.throws(()=>r.drawFlightScene({}),/interrupted draw/);
+ assert.deepEqual(visible(),parts);
+ for(const [index,part] of systems.userData.components){
+  const direction=new THREE.Vector3(0,1,0).applyQuaternion(part.quaternion);
+  const start=part.position.clone().addScaledVector(direction,20);
+  const ray=new THREE.Raycaster(start,direction.negate());
+  const hits=ray.intersectObject(systems);
+  assert.ok(hits.some(hit=>hit.object.parent===part&&part.userData.targetMount===index));
+  assert.ok(hits.every(hit=>hit.object.parent!==systems.flightPanels));
+  ship.capitalMountHull[index]=0;
+  assert.equal(updateFrigateSystems(systems,ship),false);
+  assert.equal(part.userData.scars.visible,true);
+  ship.capitalMountHull[index]=1;
+  assert.equal(updateFrigateSystems(systems,ship),true);
+ }
+});
+
+test('the first covered frame binds jump depth once and real arrivals keep the same pass',()=>{
+ const {r}=fixture(),scene=r.scene=new THREE.Scene(),target={depthTexture:{}};
+ const warm=r.warmJumpRipple=new THREE.Mesh(),draws=[];
+ r.jumpDepth={value:null};r.ringAttachment={target:{}};
+ r.renderer={
+  autoClear:true,setRenderTarget(t){assert.equal(t,r.ringAttachment.target);},
+  render(object){
+   draws.push(object);
+   if(object!==scene){
+    assert.equal(this.autoClear,false);
+    assert.equal(r.jumpDepth.value,target.depthTexture);
+   }
+  },
+ };
+ r.drawFlightScene({});assert.equal(warm.visible,true,'no depth available yet');
+ r.drawFlightScene(target);r.drawFlightScene(target);
+ assert.deepEqual(draws,[scene,scene,warm,scene]);
+ const jumps=r.jumpRipples=new THREE.Group();jumps.add(new THREE.Group());
+ target.depthTexture={};r.drawFlightScene(target);
+ assert.equal(draws.at(-1),jumps);
+ assert.equal(r.renderer.autoClear,true);
+});
 test('only a matching Arena fighter can claim a warmed hull and its picking surfaces once',()=>{
  const r=Object.create(SpaceRenderer.prototype),mesh=new THREE.Group(),panel=new THREE.Mesh();
  mesh.userData.glb=true;mesh.add(panel);
@@ -101,6 +161,47 @@ test('a dense salvo batches opaque cores with their interpolated position and fa
     assert.equal(batch.visible, false);
     for (const source of r.projectileMeshes.values()) assert.equal(source.layers.test(r.camera.layers), true);
 });
+test('pulse salvos keep their heading, tinted streaks and heads as slots return to the pool',()=>{
+ const {r,store,shot}=fixture(),scene=new THREE.Scene(),jets=new FlightFlares(),warm=new THREE.Group();
+ const camera=r.camera=new THREE.PerspectiveCamera();
+ scene.add(r.dynamicRoot,warm);
+ const demo=r.createProjectileMesh({kind:'laser',faction:'player'});
+ r.laserFx.prepareBoltBatches(warm,demo);
+ r.syncProjectiles([],store);
+ assert.equal(warm.children.length,2);
+ assert.ok(warm.children.every(m=>m.visible && m.count===1 && m.instanceColor));
+ const shots=Array.from({length:38},(_,i)=>{
+  const p=shot(i%3?'pirates':'player');
+  store.setVel(p.slot,64,10,-70);store.setPos(p.slot,i,1,-125);
+  return {...p,kind:'laser',tint:i%2?0x53ff90:undefined};
+ });
+ r.syncProjectiles(shots,store);
+ const beams=r.laserFx.roundBatches.get('laser'),streaks=r.laserFx.roundBatches.get('laser-streak');
+ const matrix=new THREE.Matrix4(),color=new THREE.Color();
+ scene.updateMatrixWorld();
+ for(const [part,batch] of [beams,streaks].entries()){
+  assert.equal(batch.parent,r.dynamicRoot);assert.equal(batch.count,shots.length);
+  for(const [i,p] of shots.entries()){
+   const mesh=r.projectileMeshes.get(p.slot).children[part];
+   batch.getMatrixAt(i,matrix);matrix.premultiply(batch.matrixWorld);
+   assert.ok(matrix.elements.every((x,j)=>Math.abs(x-mesh.matrixWorld.elements[j])<.00001));
+   batch.getColorAt(i,color);assert.equal(color.getHex(),mesh.material.color.getHex());
+   assert.equal(mesh.layers.test(camera.layers),false);
+  }
+ }
+ jets.begin(scene,new Map(),r.laserBolts);
+ scene.onBeforeRender({},scene,camera,null);
+ const heads=[...jets.batches.values()];
+ assert.equal(heads.reduce((sum,o)=>sum+o.geometry.instanceCount,0),shots.length);
+ assert.ok(heads.every(o=>!o.material.fog&&!o.material.toneMapped));
+ jets.end(scene);
+ r.syncProjectiles([],store);
+ assert.ok(!beams.visible&&!streaks.visible);
+ assert.ok(warm.children.every(m=>m.visible && m.parent===warm));
+ r.syncProjectiles(shots.slice(0,2),store);
+ for(const b of r.laserBolts)assert.ok(b.children.every(m=>m.visible&&m.layers.test(camera.layers)));
+ jets.dispose();r.laserFx.dispose();
+});
 test('reuse resets close-camera scale and the heading of stationary ordnance',()=>{
  const {r,store,shot}=fixture(),a=shot();r.syncProjectiles([a],store);const mesh=r.projectileMeshes.get(a.slot);mesh.scale.setScalar(.15);mesh.quaternion.setFromAxisAngle(new THREE.Vector3(1,0,0),1);
  r.syncProjectiles([],store);store.setVel(a.slot,0,0,0);r.syncProjectiles([a],store);assert.deepEqual(mesh.scale.toArray(),[1,1,1]);assert.deepEqual(mesh.quaternion.toArray(),[0,0,0,1]);
@@ -146,4 +247,42 @@ test('steady entity maps skip retirement scans and still retire replaced or dupl
  assert.equal(r.projectileMeshes.has(replaced[1].slot),false);
  assert.equal(r.pickupMeshes.has(replaced[2].slot),false);
  assert.equal(entriesVisited,48,'only the retirement frame walks the maps');
+});
+
+test('fleet engine batches use interpolated ports, retain overflow and restore scene ownership',()=>{
+ const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(),ship=new THREE.Group(),jets=new FlightFlares();
+ const map=new THREE.Texture();map.userData.shared=true;
+ const material=new THREE.SpriteMaterial({map,opacity:.35,rotation:.5});
+ const ports=ship.userData.engineFlares=[];
+ for(let i=0;i<133;i++){
+  const port=new THREE.Sprite(material);
+  port.position.set(i,1,0);port.scale.set(2,4,1);port.center.x=.25;
+  ports.push(port);ship.add(port);
+ }
+ ports[0].visible=false;
+ scene.add(ship);ship.position.set(1,2,-30);camera.position.y=2;
+ let visits=0;
+ const prior=scene.onBeforeRender=function(){assert.equal(this,scene);visits++;};
+ const collect=()=>{
+  jets.begin(scene,new Map([['ship',ship]]));
+  scene.updateMatrixWorld();camera.updateMatrixWorld();
+  scene.onBeforeRender({},scene,camera,null);
+ };
+ collect();
+ const batch=jets.batches.get(map);
+ assert.equal(batch.geometry.instanceCount,128);
+ assert.equal(ports.filter(port=>port.visible).length,4,'overflow renders as the original sprites');
+ const data=batch.geometry.attributes.nozzlePosition.data;
+ assert.deepEqual([...data.array.slice(0,7)],[2,1,-30,2,4,.5,.25]);
+ assert.equal(data.array[10],Math.fround(.35));
+ jets.end(scene);
+ assert.equal(scene.onBeforeRender,prior);assert.equal(batch.parent,null);assert.equal(ports[0].visible,false);
+ assert.equal(ports.filter(port=>port.visible).length,132);
+ ship.visible=false;collect();assert.equal(batch.geometry.instanceCount,0);jets.end(scene);
+ ship.visible=true;ship.position.x+=2;collect();
+ assert.equal(jets.batches.get(map),batch);assert.equal(data.array[0],4);
+ jets.end(scene);assert.equal(visits,3);
+ let released=0;batch.geometry.addEventListener('dispose',()=>released++);
+ jets.dispose();assert.equal(released,1);
+ material.dispose();map.dispose();
 });

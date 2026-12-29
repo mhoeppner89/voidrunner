@@ -29,6 +29,8 @@ function attachHull(craft,source,lane){
         mount.scale.setScalar(DOCK_SCALE);
     }
     craft.add(mount);
+    // A covered room can stay still until a streamed hull needs its first draw.
+    lane.hullAdded=true;
     if(!lane.exhaust)return;
     const glb=mount.children[0].children[0];
     const ports=GLB_SHIP_CONFIG[SHIPS[craft.name].variant].enginePorts;

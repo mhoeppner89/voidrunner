@@ -542,24 +542,25 @@ const rawSlots = (source, key, mounts) => {
 /** Return a legal-shaped loadout. Invalid entries are dropped; call
  * validateLoadout first when the caller needs the rejection reason. */
 export const normalizeLoadout = (shipId, source = {}) => {
-    const result = emptyLoadout(shipId);
     const spec = specFor(shipId);
     if (!spec)
-        return result;
-    for (const key of LOADOUT_KEYS) {
+        return emptyLoadout(shipId);
+    // Build the final arrays once. The empty-fit factory would also create a
+    // set of drone bays and gun groups that every read immediately discards.
+    const slots = key => {
         const mounts = spec[key];
         const values = rawSlots(source, key, mounts);
-        result[key] = mounts.map((slot, index) => {
-            const id = values[index];
-            const item = itemFor(id);
+        return mounts.map((slot, index) => {
+            const item = itemFor(values[index]);
             return item && itemFitsMount(item, slot) ? item.id : null;
         });
-    }
-    // Every gun mount has a stable A/B assignment so the flight layer can
-    // resolve a fire group without inventing defaults at runtime.
-    result.fireGroups = normalizeFireGroups(shipId, source?.fireGroups);
-    result.droneBays = normalizeDroneBays(shipId, source?.droneBays);
-    return result;
+    };
+    return {
+        guns:slots('guns'), turrets:slots('turrets'), power:slots('power'),
+        launchers:slots('launchers'), drive:slots('drive'), defense:slots('defense'), utility:slots('utility'),
+        droneBays:normalizeDroneBays(shipId,source?.droneBays), mountSchema:5,
+        fireGroups:normalizeFireGroups(shipId,source?.fireGroups),
+    };
 };
 
 const standardFit = (shipId, loadout) => {
@@ -843,6 +844,12 @@ const validCanonicalOutfitting = (source) => {
     return true;
 };
 
+function currentMounts(source,raw,spec) {
+    return raw?.mountSchema === 5 && source.schema === OUTFITTING_SCHEMA &&
+        LOADOUT_KEYS.every(key => Array.isArray(raw[key]) && raw[key].length === spec[key].length &&
+            raw[key].every((id,i) => !id || itemFitsMount(id,spec[key][i])));
+}
+
 /** Normalize (and return) player.outfitting without trusting malformed save
  * data. The player object is mutated only at its `outfitting` property. */
 export const normalizeOutfitting = (player = {}) => {
@@ -855,9 +862,7 @@ export const normalizeOutfitting = (player = {}) => {
         const raw = source.loadouts[shipId];
         const flags = source.factory?.[shipId];
         const spec = specFor(shipId);
-        if (raw?.mountSchema === 5 && source.schema === OUTFITTING_SCHEMA &&
-            LOADOUT_KEYS.every(key => Array.isArray(raw[key]) && raw[key].length === spec[key].length &&
-                raw[key].every((id,i) => !id || itemFitsMount(id,spec[key][i])))) {
+        if (currentMounts(source,raw,spec)) {
             const fit = normalizeLoadout(shipId, raw);
             state.loadouts[shipId] = fit;
             state.factory[shipId] = conservativeFactoryFlags(shipId, fit, flags);
@@ -944,13 +949,21 @@ export const normalizeOutfitting = (player = {}) => {
 };
 
 export const loadoutFor = (player, shipId = player?.shipId) => {
+    // A read of a current, owned ship needs only its own mounts. Rebuilding
+    // every owned hull and the inventory ledger for each Arena offer or
+    // equipment preview is expensive on phones. Keep the migration path for
+    // damaged and older saves. Both paths give the caller a private copy.
+    const source=player?.outfitting, raw=source?.loadouts?.[shipId], spec=specFor(shipId);
+    if (spec && SHIPS[shipModel(shipId)] && (shipId===player?.shipId ||
+        (Array.isArray(player?.ownedShips) && player.ownedShips.includes(shipId))) &&
+        validCanonicalOutfitting(source) && currentMounts(source,raw,spec))
+        return normalizeLoadout(shipId,raw);
     const state = normalizeOutfitting({ ...player, outfitting: player?.outfitting ? clone(player.outfitting) : undefined });
     return state.loadouts[shipId] ? clone(state.loadouts[shipId]) : normalizeLoadout(shipId, {});
 };
 
 export const installedItemIds = (player, shipId = player?.shipId) => {
-    const loadout = loadoutFor(player, shipId);
-    return LOADOUT_KEYS.flatMap((key) => (loadout[key] ?? []).filter(Boolean));
+    return allItemsInLoadout(loadoutFor(player, shipId));
 };
 
 export const installedCounts = (player, shipId = player?.shipId) => {
@@ -960,7 +973,14 @@ export const installedCounts = (player, shipId = player?.shipId) => {
     return counts;
 };
 
-const allItemsInLoadout = (loadout) => LOADOUT_KEYS.flatMap((key) => (loadout?.[key] ?? []).filter(Boolean));
+function allItemsInLoadout(loadout) {
+    const items = [];
+    for (const key of LOADOUT_KEYS) {
+        const slots = loadout?.[key];
+        if (slots) for (const id of slots) if (id) items.push(id);
+    }
+    return items;
+}
 const itemCount = (ids) => ids.reduce((counts, id) => {
     counts[id] = (counts[id] ?? 0) + 1;
     return counts;
@@ -1017,9 +1037,12 @@ export const defaultLoadoutFor = (shipId) => {
 export const createDefaultLoadout = defaultLoadoutFor;
 
 export const outfittingUsage = (player, shipId = player?.shipId, draft) => {
-    const spec = specFor(shipId);
     const loadout = draft ? normalizeLoadout(shipId, draft) : loadoutFor(player, shipId);
-    const ids = allItemsInLoadout(loadout);
+    return usageForLoadout(shipId, loadout, allItemsInLoadout(loadout));
+};
+
+function usageForLoadout(shipId, loadout, ids) {
+    const spec = specFor(shipId);
     const cargoBonus = ids.reduce((sum, id) => sum + (OUTFIT_ITEMS[id]?.effects?.cargoCapacity ?? 0), 0);
     const energyPerVolley = { A: 0, B: 0 };
     for (const [index, mountValue] of (spec?.guns ?? []).entries()) {
@@ -1035,7 +1058,7 @@ export const outfittingUsage = (player, shipId = player?.shipId, draft) => {
         cargoCapacity: (SHIPS[shipModel(shipId)]?.cargo ?? 0) + cargoBonus,
         loadout,
     };
-};
+}
 
 const guildRank = (player, guild) => Number(player?.guildRank?.[guild] ?? player?.guildRep?.[guild] ?? 0);
 // Ordinary availability names the original dealers with bespoke ranges.
@@ -1128,15 +1151,18 @@ export const validateLoadout = (player = {}, shipId = player.shipId, draft = {},
             }
             if (!itemFitsMount(item, mounts[index]))
                 addError(errors, 'incompatible-mount', { itemId: id, slot: key, index, mount: mounts[index] });
-            if (normalized[key][index] !== id && itemFitsMount(item, mounts[index]))
+            else if (normalized[key][index] !== id)
                 addError(errors, 'invalid-item', { itemId: id, slot: key, index });
         }
     }
-    const usage = outfittingUsage(player, shipId, normalized);
+    // Every eligible Arena reward is validated before the draw. The draft
+    // above is already a private, normalized fit, including its drone bays.
+    const installed = allItemsInLoadout(normalized);
+    const usage = usageForLoadout(shipId, normalized, installed);
     const cargoMassValue = options.cargoMass ?? options.currentCargoMass ?? options.holdMass ?? player.cargoMass;
     if (Number.isFinite(Number(cargoMassValue)) && Number(cargoMassValue) > usage.cargoCapacity)
         addError(errors, 'cargo-over-capacity', { cargoMass: Number(cargoMassValue), capacity: usage.cargoCapacity });
-    const counts = itemCount(allItemsInLoadout(normalized).map(equipmentBaseId));
+    const counts = itemCount(installed.map(equipmentBaseId));
     if (normalized.utility.filter(id=>OUTFIT_ITEMS[id]?.activeDevice).length>1)
         addError(errors,'active-device-limit');
     for (const id of UNIQUE_OUTFIT_IDS)

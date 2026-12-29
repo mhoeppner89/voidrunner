@@ -1,6 +1,6 @@
 # Wild Wild Space
 
-A browser spaceflight game with career missions, equipment loot, Arena Run, co-op Squadron Run and spectator battles. The current release is **0.8.2vn**.
+A browser spaceflight game with career missions, equipment loot, Arena Run, co-op Squadron Run and spectator battles. The current release is **0.8.2vo**.
 
 Select **Check for updates** beside the version number on the main menu. When the download finishes, choose **Restart** to load the new build. Saved careers and settings stay on the device.
 
@@ -339,7 +339,7 @@ Shardbelt now resembles a fractured parent asteroid: ten large rock sections, co
 
 ## Verify changes
 
-The build and model-delivery tests use Python 3.10 or later and Pillow with WebP support. Install the pinned encoder with `python3 -m pip install -r tools/assets/requirements.txt` in your Python environment. The build packs the approved hulls and wrecks into `dist` and verifies their geometry, pixels and compressed contents.
+The build and model-delivery tests use Python 3.10 or later, Pillow with WebP support and Zopfli. Install the pinned encoders with `python3 -m pip install -r tools/assets/requirements.txt` in your Python environment. The build packs the approved hulls and wrecks into `dist` and verifies their geometry, pixels and compressed contents. It caches the slower compression step in `.workbench/hull-delivery`. Local builds without Zopfli use standard gzip for new archives.
 
 For download measurements, run `npm run build` and then `FULL_REPORT=1 npm run test:downloads`. This measures a new career through launch on a shared 9 Mbit/s connection, counts transfers that finish after launch and repeats the visit with the service worker installed. Use `MBIT=1.6` for the slower connection. Run `OFFLINE_REPLAY=1 npm run test:downloads` to clear the browser's HTTP cache and repeat the flight offline. The request lists and report are in `output/optimize/budget`.
 

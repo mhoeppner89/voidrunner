@@ -223,11 +223,21 @@ export function prepareStationSides(model, layout, data) {
 export function installStationDrawRanges(renderer,viewCamera){
     const original=renderer.renderBufferDirect;
     function draw(camera,scene,geometry,material,mesh,group){
-        const clip=mesh.userData.stationDrawRange;
-        if(!clip || camera!==viewCamera || group)return original.call(this,camera,scene,geometry,material,mesh,group);
+        const data=mesh.userData,pilot=camera===viewCamera;
+        if(pilot && data.asteroidViewCount!==undefined){
+            const count=mesh.count;
+            if(!data.asteroidViewCount)return;
+            try{
+                mesh.count=data.asteroidViewCount;
+                return original.call(this,camera,scene,geometry,material,mesh,group);
+            }finally{mesh.count=count;}
+        }
+        const clip=pilot ? data.stationDrawRange ?? data.terrainDrawRange
+            : material?.isMeshDepthMaterial && data.terrainShadowRange;
+        if(!clip || group)return original.call(this,camera,scene,geometry,material,mesh,group);
         const range=geometry.drawRange,start=range.start,count=range.count,index=geometry.index,canonical=index.count;
         try{
-            clip(camera,range);
+            clip(camera,range,this.info?.render?.frame,material);
             index.count=index.array.length;
             return original.call(this,camera,scene,geometry,material,mesh,group);
         }finally{index.count=canonical;range.start=start;range.count=count;}

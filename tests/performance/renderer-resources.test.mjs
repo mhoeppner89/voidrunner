@@ -11,6 +11,10 @@ const THREE = await import('three');
 const { VolumetricPass } = await import('../../src/game/volumetricPass.js');
 const { HullFlashes } = await import('../../src/game/flightArt.js');
 const { SpaceRenderer } = await import('../../src/game/render.js');
+const { capitalExhaustResources, createCapitalEngineExhaust } = await import('../../src/game/capitalEngineExhaust.js');
+const { addStationRadar } = await import('../../src/game/stationRadar.js');
+const { harnessSmokeSteps } = await import('../../src/game/cockpits/cockpitSmoke.js');
+const { installStationDrawRanges } = await import('../../src/game/stationLod.js');
 
 // Canvas drawing is irrelevant to ownership; keep actual Three textures,
 // geometries, materials, cloning and disposal events in these regressions.
@@ -30,6 +34,50 @@ function watch(resource) {
     resource.addEventListener('dispose', () => calls++);
     return () => calls;
 }
+test('returning to the title releases the flight’s shared graphics without disturbing another flight', () => {
+    const r=renderer();
+    const radar=()=>addStationRadar(new THREE.Group(),'helix').rotor;
+    const left=radar(), right=radar();
+    assert.equal(left.geometry,left.parent.geometry);
+    assert.notEqual(left.geometry,right.geometry);
+    const mast=watch(left.geometry), other=watch(right.geometry);
+    r.disposeObject(left.parent);
+    assert.ok(mast());
+    assert.equal(other(),0);
+    r.disposeObject(right.parent);
+
+    const effects=capitalExhaustResources();
+    const first=createCapitalEngineExhaust('concord-cruiser',effects);
+    const second=createCapitalEngineExhaust('caravan',effects);
+    const twin=createCapitalEngineExhaust('concord-cruiser',effects);
+    const counts=[effects.quad,effects.haloMap,first.geometry,second.geometry].map(watch);
+    assert.equal(first.geometry,twin.geometry);
+    assert.notEqual(first.material.uniforms.uPanel.value,twin.material.uniforms.uPanel.value);
+    assert.equal(first.children[0].userData.halo.geometry,second.children[0].userData.halo.geometry);
+    assert.equal(first.children[0].userData.halo.material.map,second.children[0].userData.halo.material.map);
+    r.disposeObject(first);
+    r.disposeObject(second);
+    r.disposeObject(twin);
+    assert.deepEqual(counts.map(read=>read()),[0,0,0,0]);
+    effects.dispose();
+    assert.deepEqual(counts.map(read=>read()),[1,1,1,1]);
+
+    function smoke(){
+        const steps=harnessSmokeSteps([]);
+        let step=steps.next();
+        while(!step.done)step=steps.next();
+        return step.value.mesh;
+    }
+    const a=smoke(), b=smoke();
+    const [one,two]=[a,b].map(mesh=>mesh.material.uniforms.grain.value);
+    assert.notEqual(one,two);
+    assert.equal(one.source,two.source);
+    const released=[one,two].map(watch);
+    r.disposeObject(a);
+    assert.deepEqual(released.map(read=>read()),[1,0]);
+    r.disposeObject(b);
+    assert.deepEqual(released.map(read=>read()),[1,1]);
+});
 const config = { scale: 1, enginePorts: [[0, 0, 0], [1, 0, 0]] };
 function fieldRenderer() {
     const r = renderer();
@@ -165,6 +213,27 @@ test('compacted asteroids retain raycast identity and natural colors when select
         assert.equal(b.mesh.instanceColor.version, version, 'selection and scanning need no color upload');
     }
 });
+test('asteroid culling keeps the same visible rocks and pick order as the camera sphere test', () => {
+    const r=fieldRenderer(), nodes=Array.from({length:80}, (_,i)=>({
+        ...piece([35*Math.cos(i), 22*Math.sin(2*i), i-40]),
+        scale:[1, 1.5, 0.8], radius:1+i%3,
+    }));
+    const b=batch(nodes);
+    b.kind='iron'; b.renderedEntries=[]; b.mesh.userData.nodeIndices=[];
+    b.entries=nodes.map((node,index)=>({node,index}));
+    r.asteroidMeshes=[b]; r._asteroidPalettes={iron:{base:0x123456}};
+    for (let i=0; i<16; i++) {
+        r.camera.rotation.set(i*.3, i*.7, i*.1);
+        const view=frustum(r.camera);
+        const expected=b.entries.filter(({node})=>view.intersectsSphere(new THREE.Sphere(
+            new THREE.Vector3().fromArray(node.position), b.originRadius * node.radius * 1.5 + 1
+        ))).map(entry=>entry.index);
+        r.updateAsteroidInstances(view, i%2===0);
+        const count=b.mesh.userData.asteroidViewCount ?? b.mesh.count;
+        assert.deepEqual(b.mesh.userData.nodeIndices.slice(0,count),expected);
+    }
+});
+
 test('cached shadow frames cull rocks but a shadow refresh includes off-camera casters', () => {
     const r = fieldRenderer(), nodes = [piece([0, 0, -10]), piece([0, 0, 20])];
     const b = batch(nodes);
@@ -172,7 +241,7 @@ test('cached shadow frames cull rocks but a shadow refresh includes off-camera c
     b.renderedEntries = []; b.mesh.userData.nodeIndices = [];
     Object.assign(r, { asteroidMeshes: [b], _asteroidPalettes: {iron: {base: 0xffffff}},
         qualityMode: 'low', atmosphereShells: [], viewProjection: new THREE.Matrix4(), viewFrustum: new THREE.Frustum(),
-        instanceRoots: new Map([['shardbelt', { visible: true }]]), sunLight: { shadow: {} },
+        activeInstanceId: 'shardbelt', instanceRoots: new Map([['shardbelt', { visible: true }]]), sunLight: { shadow: {} },
         renderer: {shadowMap: {enabled: true, autoUpdate: false, needsUpdate: false}},
         renderPixelScene() {}, skyTime: 5, asteroidShadowRefreshAt: 5.25 });
     r.render();
@@ -180,6 +249,23 @@ test('cached shadow frames cull rocks but a shadow refresh includes off-camera c
     r.skyTime = 5.25; r.render();
     assert.equal(r.sunLight.shadow.needsUpdate, true);
     assert.equal(b.mesh.count, 2, 'the rock behind the camera can still cast a shadow');
+    r.renderer.renderBufferDirect=(camera,scene,geometry,material,mesh)=>mesh.count;
+    const release=installStationDrawRanges(r.renderer,r.camera);
+    const draw=camera=>r.renderer.renderBufferDirect(camera,null,b.mesh.geometry,b.mesh.material,b.mesh);
+    assert.equal(draw(r.camera),1);
+    assert.equal(draw(new THREE.OrthographicCamera()),2);
+    assert.equal(b.mesh.count,2,'drawing the pilot view restores the complete shadow batch');
+    assert.equal(b.mesh.userData.nodeIndices[0],0);
+    r.camera.lookAt(0,0,20);
+    r.updateAsteroidInstances(frustum(r.camera),true);
+    assert.equal(draw(r.camera),1);
+    assert.deepEqual(b.mesh.userData.nodeIndices,[1,0]);
+    const transform=new THREE.Matrix4(),point=new THREE.Vector3();
+    for(let i=0;i<2;i++){
+        b.mesh.getMatrixAt(i,transform);
+        assert.deepEqual(point.setFromMatrixPosition(transform).toArray(),nodes[1-i].position);
+    }
+    release();
     r.renderer.shadowMap.needsUpdate = false; // the driver has consumed the new shadow map
     r.camera.lookAt(0, 0, 20); r.skyTime += .04; r.render();
     assert.equal(b.mesh.count, 1); assert.equal(b.mesh.userData.nodeIndices[0], 1);
@@ -307,6 +393,15 @@ test('renderer shutdown releases postprocessing and cached resources', () => {
     globalThis.window = { removeEventListener() {} };
     r.scene = new THREE.Scene();
     r.scene.environment = new THREE.Texture();
+    let closed=0;
+    r.galacticBandBlob = {};
+    r.galacticBandMaterial = { map:{ image:{ close(){closed++;} } } };
+    r.activeStationLods = [{}];
+    r.locationRoot = new THREE.Group();
+    r.locationRoot.add(new THREE.Group());
+    r.locationMeshes = new Map([['helix',r.locationRoot]]);
+    r.scene.add(r.locationRoot);
+    r.dockAtlasChange = r.canPickLocation = () => true;
     const sprite = new THREE.Sprite(new THREE.SpriteMaterial());
     r.scene.add(sprite);
     r.shipMeshes = new Map();
@@ -338,7 +433,8 @@ test('renderer shutdown releases postprocessing and cached resources', () => {
     const glow = r.radialTexture('#ffffff', '#123456');
     r.showCapitalCharge('siege-lance',new THREE.Vector3(),1);
     const charge=r.capitalCharges.get('siege-lance');
-    const resources = [charge.geometry,charge.material,sprite.geometry, sprite.material, glow, r.scene.environment, r.sunLight.shadow.map, r.bloomSceneTarget, ...r.bloomBlurTargets,
+    r.exhaustResources=capitalExhaustResources();
+    const resources = [r.exhaustResources.quad,r.exhaustResources.haloMap,charge.geometry,charge.material,sprite.geometry, sprite.material, glow, r.scene.environment, r.sunLight.shadow.map, r.bloomSceneTarget, ...r.bloomBlurTargets,
         r.bloomBrightMaterial, r.bloomBlurMaterial, r.bloomCompositeMaterial, r.bloomQuad.geometry,
         r.pixelSceneTarget,r.pixelResolveMaterial,r.pixelQuad.geometry,
         r.glbShipModels.get('talon').children[0].geometry];
@@ -353,6 +449,13 @@ test('renderer shutdown releases postprocessing and cached resources', () => {
     assert.equal(r.radialTextureCache.size, 0);
     assert.equal(r.stationColliders.size, 0);
     assert.equal(r.stationDockObstacles.size, 0);
+    assert.equal(closed,1);
+    assert.equal(r.galacticBandBlob,undefined);
+    assert.equal(r.activeStationLods.length,0);
+    assert.equal(r.locationRoot.children.length,0);
+    assert.equal(r.locationMeshes.size,0);
+    assert.equal(r.dockAtlasChange,undefined);
+    assert.equal(r.canPickLocation,undefined);
 });
 
 test('shared source materials are tinted once per ship and released once', () => {
@@ -418,6 +521,36 @@ test('environment shader preparation restores hidden regions and shadow settings
  Object.assign(r,{scene,camera:new THREE.PerspectiveCamera(),instanceRoots:new Map([['shardbelt',region]]),sunLight:{castShadow:false},isIOS:false,bloomSceneTarget:{},bloomEnabled:()=>true,prepareCombatWarmup:()=>new THREE.Group(),renderer:{shadowMap:{enabled:false,type:THREE.PCFShadowMap},getRenderTarget:()=>target,setRenderTarget:t=>{target=t;},compileAsync:async()=>{calls.push({region:region.visible,shadow:r.renderer.shadowMap.enabled,type:r.renderer.shadowMap.type});}}});
  await r.prepareActiveScene();assert.equal(calls.length,2);assert.ok(calls.every(c=>c.region));assert.ok(calls.some(c=>c.shadow&&c.type===THREE.PCFSoftShadowMap));
  assert.equal(region.visible,false);assert.equal(r.renderer.shadowMap.enabled,false);assert.equal(r.renderer.shadowMap.type,THREE.PCFShadowMap);assert.equal(r.sunLight.castShadow,false);assert.equal(target,originalTarget);
+});
+
+test('one Apple sun program covers the approach, entry and exit without drawing a distant shadow map', async () => {
+    const r = fieldRenderer(), region = new THREE.Group(), scene = new THREE.Scene();
+    region.visible = false;
+    scene.add(region);
+    const sun = new THREE.DirectionalLight();
+    sun.castShadow = true;
+    sun.shadow.autoUpdate = sun.shadow.needsUpdate = false;
+    scene.add(sun);
+    const shadow = {enabled: true, type: THREE.PCFSoftShadowMap, autoUpdate: false, needsUpdate: false};
+    const calls = [];
+    Object.assign(r, {scene, systemId: 'helios-verge', instanceRoots: new Map([['shardbelt', region]]),
+        sunLight: sun, stableSun: true, isIOS: true, bloomEnabled: () => false,
+        prepareCombatWarmup: () => new THREE.Group(), updateDistantInstanceVisibility() {},
+        renderer: {shadowMap: shadow, getRenderTarget: () => null, setRenderTarget() {},
+            compileAsync: async () => {calls.push([region.visible, shadow.enabled, sun.castShadow]);}}});
+    await r.compileFlightMaterials(null);
+    assert.deepEqual(calls, [[true, true, true]]);
+    assert.equal(region.visible, false);
+    assert.equal(shadow.needsUpdate, false);
+    r.setActiveInstance('shardbelt');
+    assert.ok(shadow.needsUpdate && sun.shadow.needsUpdate);
+    shadow.needsUpdate = sun.shadow.needsUpdate = false;
+    r.setActiveInstance('shardbelt');
+    assert.equal(shadow.needsUpdate, false, 'staying inside the belt must not invalidate the cached map');
+    shadow.needsUpdate = sun.shadow.needsUpdate = true;
+    r.setActiveInstance(undefined);
+    assert.ok(shadow.enabled && sun.castShadow);
+    assert.ok(!shadow.needsUpdate && !sun.shadow.needsUpdate);
 });
 
 test('capital charge resources retire with their ship and on effect reset',()=>{
@@ -525,10 +658,16 @@ test('flight batches preserve stock turret pivots and restore visibility even on
     guns[2].userData.coverage = .5;
     guns[3].userData.healthFraction = 0;
     const batches = new TurretBatches(), view = frustum(camera);
+    let updates = 0, calls = 0;
+    const update = guns[0].updateMatrixWorld;
+    guns[0].updateMatrixWorld = function(force) { updates++; update.call(this, force); };
+    const previous = scene.onBeforeRender = function() { assert.equal(this, scene); calls++; };
     assert.throws(() => batches.draw({ render() {
+        scene.updateMatrixWorld();
+        scene.onBeforeRender(this, scene, camera, null);
         assert.deepEqual(guns.map(g=>g.visible), [false,false,true,true]);
         assert.ok(batches.group.children.length > 0);
-        batches.group.updateMatrixWorld();
+        assert.equal(updates, 1);
         const matrix = new THREE.Matrix4();
         for (const mesh of batches.group.children) {
             assert.equal(mesh.count, 2);
@@ -540,6 +679,8 @@ test('flight batches preserve stock turret pivots and restore visibility even on
         throw Error('interrupted draw');
     }}, scene, camera, guns, view), /interrupted draw/);
     assert.ok(guns.every(g=>g.visible));
+    assert.equal(scene.onBeforeRender, previous);
+    assert.equal(calls, 1);
     assert.equal(batches.group.parent, null);
     assert.ok(batches.group.children.every(mesh=>!mesh.count));
     batches.dispose();
@@ -563,7 +704,11 @@ test('atlas-painted guns share draws only after their program was prepared', asy
     guns[4].userData.healthFraction = 0;
     const batches = new TurretBatches(), seen = () => {
         let state;
-        batches.draw({render() { state = {individual: guns.map(g => g.visible), counts: batches.group.children.map(m => m.count)}; }}, scene, camera, guns, view);
+        batches.draw({render() {
+            scene.updateMatrixWorld();
+            scene.onBeforeRender(this, scene, camera, null);
+            state = {individual: guns.map(g => g.visible), counts: batches.group.children.map(m => m.count)};
+        }}, scene, camera, guns, view);
         return state;
     };
     assert.deepEqual(seen(), {individual: [true, true, true, true, true], counts: []}, 'no unprepared program in flight');

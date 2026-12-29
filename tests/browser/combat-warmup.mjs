@@ -22,7 +22,10 @@ function auditCombatDraws() {
     const actors={fighter:false,seeker:false};
     renderer.renderBufferDirect=function(camera,scene,geometry,material,object,...rest) {
         const result=draw.call(this,camera,scene,geometry,material,object,...rest);
-        if(camera===view.camera && scene===view.scene && renderer.getRenderTarget()?.width!==1){
+        // The arrival flash draws after the hull, against the resolved
+        // scene depth. Its unlit program must also be ready on first use.
+        const jump=view.jumpRipples && object.parent?.parent===view.jumpRipples;
+        if(camera===view.camera && (scene===view.scene || jump) && renderer.getRenderTarget()?.width!==1){
             // The redesigned Scrapper GLB uses its display name (Balor).
             // Verify a live model draw, independent of exported node names.
             if(!actors.fighter && object.isMesh){

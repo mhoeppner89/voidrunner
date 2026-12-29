@@ -14,6 +14,18 @@ for(const [name,build,people] of [
 ])test('Helix '+name+' routes clear furniture and other people',()=>{
     const scene=new Scene(),look=new Look();
     const room=build({scene,camera:new PerspectiveCamera(),look,people:['crew','mara-vek','rin-vek','stock-traffic','lane-patron']});
+    // Lighting can blend between vertices, material IDs cannot. In
+    // particular a sleeve must never shade as leather between cloth and skin.
+    scene.traverse(mesh=>{
+        const surface=mesh.geometry?.attributes.aM;
+        if(!surface||!mesh.geometry.index)return;
+        const indices=mesh.geometry.index.array;
+        for(let i=0;i<indices.length;i+=3){
+            const kind=surface.getX(indices[i]);
+            if(surface.getX(indices[i+1])!==kind||surface.getX(indices[i+2])!==kind)
+                assert.fail('mixed material IDs in '+mesh.name+' at index '+i);
+        }
+    });
     const clear=clearance(scene.getObjectByName('architecture').geometry);
     const radius=name==='bar'?.26:.41;
     const pose={},prev={};

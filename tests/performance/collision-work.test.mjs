@@ -1,9 +1,34 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from '../../vendor/three.module.min.js';
-import { segmentMeshHit, invalidateMeshQueryCache } from '../../src/game/meshQueries.js';
+import { segmentMeshHit, invalidateMeshQueryCache, visitRayTriangleRanges } from '../../src/game/meshQueries.js';
+import { CRUISER_COLLISION_TRIANGLES } from '../../src/game/cruiserCollisionData.js';
+import { segmentCruiserHullHit } from '../../src/game/cruiserCombat.js';
 import { indexObstacleCells, visitObstacleCells } from '../../src/game/obstacleQueries.js';
 import { GameSession } from '../../src/game/game.js';
+
+test('cruiser batteries keep the nearest hull hit from either side while skipping distant faces', () => {
+    const points = CRUISER_COLLISION_TRIANGLES, indices = new Uint16Array(points.length/3);
+    for (let i=0;i<indices.length;i++) indices[i]=i;
+    const ship = {position:[0,0,0], rotation:[0,0,0,1]};
+    const a=new THREE.Vector3(), b=a.clone(), c=a.clone(), contact=a.clone();
+    let tested=0, total=0;
+    for (const z of [-500,-420,-200,0,200,300,480]) for (const side of [-1,1]) {
+        const start=new THREE.Vector3(side*250,0,z), end=new THREE.Vector3(-side*250,0,z);
+        const ray=new THREE.Ray(start,new THREE.Vector3(-side,0,0));
+        let nearest=Infinity;
+        for(let i=0;i<points.length;i+=9) {
+            if(ray.intersectTriangle(a.fromArray(points,i),b.fromArray(points,i+3),c.fromArray(points,i+6),false,contact))
+                nearest=Math.min(nearest,start.distanceTo(contact));
+        }
+        const hit=segmentCruiserHullHit(start,end,ship);
+        if(nearest>500) assert.equal(hit,undefined);
+        else assert.ok(Math.abs(hit*500-nearest)<1e-8);
+        visitRayTriangleRanges(points,indices,ray,500,(first,last)=>{tested+=last-first;});
+        total+=indices.length;
+    }
+    assert.ok(tested<total/3, `visited ${tested} of ${total} indices`);
+});
 
 function fixture() {
     // Many separated triangles on z=0, arranged in authored order.
@@ -105,7 +130,17 @@ test('inside-envelope exclusion and nearest-hit/any-hit semantics remain separat
     for (let i=2; i<o.meshVerts.length; i+=3) o.meshVerts[i] += 2.5;
     invalidateMeshQueryCache(o.meshVerts);
     assert.equal(segmentMeshHit(a, b, o), .125);
-    assert.equal(segmentMeshHit(a, b, o, true), .625);
+    const work = {};
+    assert.equal(segmentMeshHit(a, b, o, true, work), .625);
+    assert.equal(work.treeBuilds ?? 0, 0, 'ordered rays reuse the surface index');
+    // Visit nearer negative-Z faces first, but the first authored face
+    // lies in the last spatial leaf. Its hit must still win in order mode.
+    for (let i=2; i<o.meshVerts.length; i+=3) o.meshVerts[i] = i<9 ? 5 : -5;
+    invalidateMeshQueryCache(o.meshVerts);
+    o.shape = 'asteroid'; o.terrain = true;
+    assert.equal(segmentMeshHit(b, a, o), .25);
+    assert.equal(segmentMeshHit(b, a, o, true, work), .75);
+    assert.equal(work.treeBuilds ?? 0, 0);
 });
 
 function gridSession(obstacles) {
@@ -114,6 +149,34 @@ function gridSession(obstacles) {
     s.activeFieldObstacles = () => obstacles; s.activeDockObstacle = () => undefined;
     return s;
 }
+
+test('short weapon rays skip unreachable meshes but retain grazing faces and full steering corridors', () => {
+    const body = { x: 5, y: 4, z: 5, radius: 2, losRadius: 2, meshVerts: new Float32Array(9) };
+    const s = gridSession([{ ...body, id: 'outside', x: 8 }, { ...body, id: 'grazing' }]);
+    const a = { x: 3, y: 4, z: 4 }, b = { x: 3, y: 4, z: 6 };
+    const visit = (end, sweep) => {
+        const ids = [];
+        s.forEachObstacleAlongSegment(a, end, o => { ids.push(o.id); }, false, sweep);
+        return ids;
+    };
+    assert.deepEqual(visit(b, false), ['grazing']);
+    assert.deepEqual(visit(b, true), ['grazing']);
+    assert.deepEqual(visit({ ...b, x: 10 }, false), ['outside', 'grazing']);
+    assert.deepEqual(visit(b), ['outside', 'grazing']);
+});
+
+test('reused avoidance visitor snapshots its inputs and resets after a nearby obstacle', () => {
+    const s = gridSession([{ id: 'chip', x: 6, y: 0, z: 0, radius: 2, smallDebris: true }]);
+    s.tmpAvoidance = new THREE.Vector3(1, 0, 0);
+    const from = new THREE.Vector3();
+    const first = s.getAvoidanceVector(from, s.tmpAvoidance, 10).clone();
+    assert.ok(first.x < 0 && first.z < 0);
+    const visitor = s.avoidanceQuery.visit;
+    const direction = new THREE.Vector3(1, 0, 0);
+    assert.equal(s.getAvoidanceVector(from, direction, 10, 0, true).lengthSq(), 0);
+    assert.deepEqual(s.getAvoidanceVector(from, direction, 10), first);
+    assert.equal(s.avoidanceQuery.visit, visitor);
+});
 
 test('sparse box query retains exactly the old cell and bucket order', () => {
     const obstacles = Array.from({ length: 80 }, (_, i) => ({ id: String(i),
@@ -158,6 +221,25 @@ test('boolean LOS stops early; projectiles retain nearest obstacle and ignored I
     visits = 0;
     s.forEachObstacleAlongSegment(start, end, () => { visits++; });
     assert.equal(visits, 2);
+});
+
+test('a nested visibility check cannot replace a projectile impact or leave its visitor busy', () => {
+    const near = {id:'near', x:0, y:0, z:30, radius:3, losRadius:3};
+    const far = {id:'far', x:0, y:0, z:80, radius:3, losRadius:3};
+    const s = gridSession([near, far]), start = {x:0, y:0, z:0}, end = {x:0, y:0, z:200};
+    const walk = s.forEachObstacleAlongSegment;
+    const retained = s.firstObstacleHitInfo(start, end);
+    const visitor = s.segmentQuery.visit;
+    s.forEachObstacleAlongSegment = function (from, to, visit) {
+        this.forEachObstacleAlongSegment = walk;
+        visit(far);
+        assert.equal(this.lineBlocked(start, end), true);
+        visit(near);
+    };
+    assert.equal(s.firstObstacleHitInfo(start, end, 'near').obstacle, far);
+    assert.equal(s.segmentQuery.visit, visitor);
+    assert.equal(s.firstObstacleHitInfo(end, {x:0,y:0,z:240}), undefined);
+    assert.equal(retained.obstacle, near);
 });
 
 test('long departures keep the outermost obstacle and skip cells beyond the field', () => {

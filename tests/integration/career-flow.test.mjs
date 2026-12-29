@@ -37,6 +37,31 @@ function take(s, destination) {
     assert.ok(s.acceptMission(job.id).ok);
 }
 
+test('a career checkpoint renews the periodic save interval only after writing', async () => {
+    const s = docked();
+    await s.launch();
+    delete s.persistSave;
+    const data = new Map();
+    let writes = 0;
+    try {
+        s.save.world.time = 11.9;
+        assert.equal(s.persistSave(), false);
+        assert.equal(s.lastAutosaveAt, 0);
+        window.localStorage = {getItem: key => data.get(key) ?? null, setItem(key, value) {
+            writes++;
+            data.set(key, value);
+        }};
+        assert.equal(s.persistSave(), true);
+        assert.equal(s.lastAutosaveAt, 11.9);
+        s.save.world.time = 12.2;
+        s.updateSimulation(1/60, {});
+        assert.equal(writes, 1, 'no second write just after the checkpoint');
+        s.save.world.time = 24;
+        s.updateSimulation(1/60, {});
+        assert.equal(writes, 2, 'the periodic save still runs in quiet flight');
+    } finally { delete window.localStorage; }
+});
+
 test('launch locks a delivery once, and a cleared lock still prevents landing', async () => {
     const s = docked(), p = s.save.player;
     take(s, 'rook');

@@ -7,7 +7,7 @@ registerHooks({ resolve(specifier, context, next) {
 const { buildGlbScene } = await import('../../src/game/glbLoader.js');
 const THREE = await import('../../vendor/three.module.min.js');
 
-function fixture({ stride = 12, offset = 4, indexType = 5123, texture, clearcoat, occlusion, colors, contact, overlay } = {}) {
+function fixture({ stride = 12, offset = 4, indexType = 5123, texture, clearcoat, occlusion, colors, contact, overlay, pack } = {}) {
     const bin = new Uint8Array(128), view = new DataView(bin.buffer);
     const positions = [1.5, -2, 3, 4, 5.25, -6, 7, 8, 9];
     for (let i = 0; i < 3; i++) for (let k = 0; k < 3; k++)
@@ -53,6 +53,7 @@ function fixture({ stride = 12, offset = 4, indexType = 5123, texture, clearcoat
         json.asset.extras = {contactShadows: json.bufferViews.length};
         json.bufferViews.push({buffer: 0, byteOffset: 122, byteLength: 6});
     }
+    pack?.(json, bin);
     const text = Buffer.from(JSON.stringify(json)), jsonLength = Math.ceil(text.length / 4) * 4;
     const file = Buffer.alloc(12 + 8 + jsonLength + 8 + bin.length);
     file.writeUInt32LE(0x46546c67, 0); file.writeUInt32LE(2, 4); file.writeUInt32LE(file.length, 8);
@@ -98,6 +99,30 @@ for (const [name, texture, expected] of [
         map.dispose(); mesh.geometry.dispose(); mesh.material.dispose();
     } finally { globalThis.createImageBitmap = previous; }
 });
+test('a decoded meshopt buffer belongs to only one primitive even when both read the entire view', async () => {
+    const {MeshoptEncoder} = await import('meshoptimizer');
+    await MeshoptEncoder.ready;
+    const {buffer, positions} = fixture({offset:0, pack(json, bin) {
+        const bytes = MeshoptEncoder.encodeGltfBuffer(bin.slice(0,36), 3, 12, 'ATTRIBUTES');
+        assert.ok(bytes.length <= 96);
+        bin.set(bytes);
+        json.extensionsRequired = ['EXT_meshopt_compression'];
+        json.bufferViews[0].byteLength = 36;
+        json.bufferViews[0].extensions = {EXT_meshopt_compression:{
+            buffer:0, byteOffset:0, byteLength:bytes.length, count:3, byteStride:12, mode:'ATTRIBUTES',
+        }};
+        json.meshes[0].primitives.push(json.meshes[0].primitives[0]);
+    }});
+    const root = await buildGlbScene(buffer);
+    const [first, second] = root.children[0].children;
+    const data = first.geometry.attributes.position.array;
+    assert.deepEqual([...data], positions);
+    assert.equal(data.buffer.byteLength, data.byteLength);
+    data.fill(0);
+    assert.deepEqual([...second.geometry.attributes.position.array], positions);
+    first.geometry.dispose(); second.geometry.dispose(); first.material.dispose();
+});
+
 for (const stride of [12, 20]) for (const offset of [0, 4, 1]) for (const indexType of [5123, 5125]) {
     test(`GLB keeps packed/strided geometry exact (stride=${stride}, offset=${offset}, indices=${indexType})`, async () => {
         const { buffer, positions } = fixture({ stride, offset, indexType });

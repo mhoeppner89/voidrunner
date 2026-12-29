@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as THREE from 'three';
-import {customPaintFrames} from '../../src/game/customShipPaint.js';
+import {applyCustomShipPaint,customPaintFrames,restorePaintSources} from '../../src/game/customShipPaint.js';
 import {applyFleetPaint} from '../../src/game/fleetPaint.js';
 import {SHIPS} from '../../src/game/data.js';
 import {PAINT_LAYOUTS,PAINT_PATTERNS,paintPatternsForHull,normalizePaintDesign,samePaint,editablePaint,pilotPaintDesign,piratePortrait} from '../../src/game/paintDesign.js';
@@ -10,6 +10,33 @@ import {paintEntry} from '../../src/game/multiplayer/matchPaintView.js';
 import {SHIP_PAINT_MASKS} from '../../src/game/shipPaintMaskCatalog.js';
 import {resolveFleetPaint,fleetPaintPath} from '../../src/game/fleetPaintCatalog.js';
 const design={pattern:'stripes',colors:['#FF2211','#121aBC','#abcdef']};
+test('paint warm-up shares pixels while each material releases its own uniform textures',()=>{
+ function painted(){
+  const source=new THREE.MeshStandardMaterial({name:Object.keys(SHIP_PAINT_MASKS.wayfarer.surfaces)[0],map:new THREE.Texture()});
+  const body=new THREE.Mesh(new THREE.BoxGeometry(),source),root=new THREE.Group();
+  root.add(body);
+  assert.ok(applyCustomShipPaint(root,'wayfarer',design,{loadMasks:false}));
+  function compile(){
+   const shader={uniforms:{},vertexShader:'',fragmentShader:''};
+   body.material.onBeforeCompile(shader);
+   const {cpSurface,cpAtlas}=shader.uniforms;
+   assert.equal(cpSurface.value,cpAtlas.value);
+   return cpSurface.value;
+  }
+  const mask=compile();
+  assert.equal(compile(),mask);
+  return {mask,dispose(){
+   restorePaintSources(root);
+   body.geometry.dispose();source.map.dispose();source.dispose();
+  }};
+ }
+ const a=painted(),b=painted(),released=[];
+ assert.notEqual(a.mask,b.mask);
+ assert.equal(a.mask.source,b.mask.source);
+ for(const [id,p] of [a,b].entries())p.mask.addEventListener('dispose',()=>released.push(id));
+ a.dispose();assert.deepEqual(released,[0]);
+ b.dispose();assert.deepEqual(released,[0,1]);
+});
 test('every playable hull has four distinct authored plans and side profiles',()=>{
  assert.equal(PAINT_PATTERNS.length,4);
  for(const id of Object.keys(SHIPS).filter(id=>!SHIPS[id].npcOnly)){

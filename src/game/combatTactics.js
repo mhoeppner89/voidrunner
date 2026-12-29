@@ -138,14 +138,17 @@ export function tacticLegSpeed(cruise, alignment, acceleration, distance) {
 // Integrate four substeps per chord to include sideways drift during the turn.
 function advanceForecast(ship, goal, duration) {
     const stats = ship.combatFit.stats, dt = duration / 4;
+    // The thrust direction after a turn is also the next step's starting nose.
+    rolloutNose.copy(forward).applyQuaternion(rolloutRotation);
+    const precision = ship.pilot?.tier === 'ace' ? 3.6 : 1;
     for (let i=0;i<4;i++) {
         rolloutDelta.subVectors(goal, rolloutPosition);
         const distance = rolloutDelta.length();
-        rolloutDelta.normalize();
+        rolloutDelta.divideScalar(distance || 1);
         rolloutDesired.setFromUnitVectors(forward, rolloutDelta);
-        const alignment = rolloutNose.copy(forward).applyQuaternion(rolloutRotation).dot(rolloutDelta);
+        const alignment = rolloutNose.dot(rolloutDelta);
         const speed = tacticLegSpeed(ship.speed, alignment, stats.acceleration, distance);
-        steerFlightTurn(rolloutRotation,rolloutAngular,rolloutDesired,stats,true,false,dt,undefined,ship.pilot?.tier==='ace'?3.6:1);
+        steerFlightTurn(rolloutRotation,rolloutAngular,rolloutDesired,stats,true,false,dt,undefined,precision);
         rolloutNose.copy(forward).applyQuaternion(rolloutRotation);
         integrateFlightVelocity(rolloutVelocity,rolloutNose,speed,ship.speed,stats.acceleration,true,false,1,dt,stats.lateralMultiplier);
         rolloutPosition.addScaledVector(rolloutVelocity,dt);

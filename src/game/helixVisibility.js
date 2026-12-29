@@ -30,10 +30,10 @@ function outside(positions,origin,camera,travel,angle,reflection){
     return codes;
 }
 
-function viewIndices(geometry,origin,radius,codes,out,start){
+function markFaces(geometry,origin,radius,codes,faces,bit){
     const p=geometry.attributes.position.array,index=geometry.index.array;
     const moving=geometry.userData.expressionVertices;
-    let end=start;
+    let count=0;
     for(let i=0;i<index.length;i+=3){
         const a=index[i],b=index[i+1],c=index[i+2];
         if(codes&&(codes[a]&codes[b]&codes[c]))continue;
@@ -45,21 +45,46 @@ function viewIndices(geometry,origin,radius,codes,out,start){
         const dot=nx*(origin.x-x)+ny*(origin.y-y)+nz*(origin.z-z);
         if(dot<0&&dot*dot>radius*radius*(nx*nx+ny*ny+nz*nz)&&
             !(moving&&(moving[a]|moving[b]|moving[c])))continue;
-        out[end++]=a;out[end++]=b;out[end++]=c;
+        faces[i/3]|=bit;
+        count+=3;
     }
-    return end;
+    return count;
 }
 
-export function prepareRoomViews(scene,camera,mirror,travel){
+// A 16-bit list with an odd number of triangles ends halfway through
+// a word. Keep the next draw aligned for Metal without changing its
+// triangle order or the indices returned for the original mesh.
+function nextDraw(index,end){
+    return index.BYTES_PER_ELEMENT===2 && end%2 ? end+3 : end;
+}
+
+function packViews(full,faces,front,back,reflectedCount){
+    const packed=new full.constructor(nextDraw(full,back+reflectedCount));
+    packed.set(full);
+    for(let i=0,j=0;i<faces.length;i++,j+=3){
+        if(faces[i]&1){packed[front++]=full[j];packed[front++]=full[j+1];packed[front++]=full[j+2];}
+        if(faces[i]&2){packed[back++]=full[j];packed[back++]=full[j+1];packed[back++]=full[j+2];}
+    }
+    return packed;
+}
+
+// The bar and market can be prepared while another room is on screen.
+// Give their idle scheduler a chance to pause between the large passes.
+export function* roomViewSteps(scene,camera,mirror,travel){
     scene.updateMatrixWorld(true);camera.updateMatrixWorld();
     const start=camera.position.clone(),turn=camera.quaternion.clone();
     const angle=.06,fx=camera.projectionMatrix.elements[0],fy=camera.projectionMatrix.elements[5];
     const reflected=start.clone();reflected.y*=-1;
+    const meshes=[];
     scene.traverse(mesh=>{
         const set=mesh.name==='architecture';
         const g=mesh.geometry;
         if(!set&&(!mesh.material?.defines?.PERSON||!g?.index||g.isInstancedBufferGeometry||
             (!g.userData.expressionVertices&&g.attributes.position.usage!==T.StaticDrawUsage)||g.index.count<3000))return;
+        meshes.push(mesh);
+    });
+    for(const mesh of meshes){
+        const set=mesh.name==='architecture',g=mesh.geometry;
         const full=g.index.array,count=full.length;
         const main=start.clone(),under=reflected.clone();
         if(!set){
@@ -69,13 +94,20 @@ export function prepareRoomViews(scene,camera,mirror,travel){
         // A turning head can leave this cone. The exact local-eye check
         // below then selects the original mesh for that draw.
         const radius=set?travel:travel+main.length()*(g.userData.expressionVertices ? .32 : .18);
-        const both=new full.constructor(2*count);
+        // A byte per triangle replaces two temporary copies of the entire
+        // index buffer. Preserve the original winding and order in both views.
+        const faces=new Uint8Array(count/3);
         const codes=side=>set?outside(g.attributes.position.array,start,camera,travel,angle,side):null;
-        const split=viewIndices(g,main,radius,codes(false),both,0);
-        const end=viewIndices(g,under,radius,codes(true),both,split);
-        const packed=new full.constructor(count+end);
-        packed.set(full);packed.set(both.subarray(0,end),count);
-        g.setIndex(new T.BufferAttribute(packed,1));
+        const mainCodes=codes(false);
+        if(set)yield;
+        const split=markFaces(g,main,radius,mainCodes,faces,1);
+        if(set)yield;
+        const underCodes=codes(true);
+        if(set)yield;
+        const reflectedCount=markFaces(g,under,radius,underCodes,faces,2);
+        if(set)yield;
+        const front=nextDraw(full,count),back=nextDraw(full,front+split);
+        g.setIndex(new T.BufferAttribute(packViews(full,faces,front,back,reflectedCount),1));
         mesh.onBeforeRender=(renderer,stage,view)=>{
             const flipped=view===mirror.camera;
             let ok=(flipped?mirror.sourceCamera:view)===camera;
@@ -88,9 +120,10 @@ export function prepareRoomViews(scene,camera,mirror,travel){
                 ok=ok&&cameraInMesh(mesh,view,localEye).distanceToSquared(flipped?under:main)<=radius*radius;
             }
             if(!ok)g.setDrawRange(0,count);
-            else if(flipped)g.setDrawRange(count+split,end-split);
-            else g.setDrawRange(count,split);
+            else if(flipped)g.setDrawRange(back,reflectedCount);
+            else g.setDrawRange(front,split);
         };
         g.setDrawRange(0,count);
-    });
+        yield;
+    }
 }

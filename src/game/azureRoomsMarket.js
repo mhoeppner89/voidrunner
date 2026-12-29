@@ -166,7 +166,7 @@ export function* buildExchangeSteps({scene,camera,look}){
     yield;
     const lamps=[...[-1,1].flatMap(k=>[0,1,2,3].map(i=>({p:[k*(SPAN-.15),2.4,BACK+(i+.5)*BAY],i:4.2,r:5.5,soft:.6}))),{p:place(STALL,0,2.6,.7),i:4,r:5,soft:.6},{p:[BENCH[0],3.1,BENCH[1]+1.6],i:5,r:6,soft:.6},{p:place(SLIP,-.6,3.2,2.4),i:6,r:7,soft:.7},
         {cool:1,p:[0,16,-6],i:230,r:40,soft:6},{cool:1,p:[-3,6,14],i:85,r:30,soft:4}];
-    yield* look.lightSteps({min:[-11.4,0,-14],max:[11.4,8.6,9],cell:look.lowPower?.72:.55},b.solids,lamps,{bounce:.42,ambient:[.014,.16]});
+    yield* look.lightSteps({min:[-11.4,0,-14],max:[11.4,8.6,9],cell:look.lowPower?.72:.55},b.finishRoom(),lamps,{bounce:.42,ambient:[.014,.16]});
     u.uWarm.value.setRGB(1,.60,.29);u.uCool.value.setRGB(.42,.67,.91);u.uFog.value.setRGB(.44,.71,.79);u.uHaze.value=.0012;u.uFar.value=6.5;u.uGain.value=.66;
     look.accent(0,[BENCH[0],2.42,BENCH[1]-1.1],2.6,.05,.5,.46);
     for(const k of [-1,1])for(let i=0;i<4;i++)glow.add(k*(SPAN-.62),2.72,BACK+i*BAY,.95,0xffa850,.40,A.flame);for(let i=0;i<36;i++)glow.drift(r(-8,8),r(.4,3.5),r(-9,7),r(.010,.020),0xffe9b8,.45,r(.03,.09),r(2,3.4),.5);glow.mesh(look,scene);

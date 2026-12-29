@@ -1,9 +1,38 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {BoxGeometry,Group,Mesh,PerspectiveCamera,Scene,Vector3} from 'three';
-import {prepareRoomViews} from '../../src/game/helixVisibility.js';
+import {BoxGeometry,DataUtils,Group,Mesh,PerspectiveCamera,Scene,Vector3} from 'three';
+import {roomViewSteps} from '../../src/game/helixVisibility.js';
 import {displayHull,HelixTraffic} from '../../src/game/helixTraffic.js';
-import {Look,Mirror} from '../../src/game/opusHelixKit.js';
+import {Build,paint,finishBuild,Look,Mirror} from '../../src/game/opusHelixKit.js';
+
+test('room geometry preserves precision, winding and expression ranges across blocks',()=>{
+    const b=new Build(),coat=paint(0x3579b1,3,.5,.08);
+    const put=(x,y)=>b.v(x,y,0,0,0,1,.25,.75,coat);
+    for(let i=0;i<511;i++)put(i,i);
+    b.lightLift=.6;
+    const a=put(1,0),c=put(2,0),d=put(1,1);
+    assert.deepEqual([...b.positionsFrom(a*3)],[1,0,0,2,0,0,1,1,0]);
+    for(let i=0;i<1025;i++)b.tri(a,d,c);
+    const small=b.geometry();
+    assert.ok(small.index.array instanceof Uint16Array);
+    assert.equal(small.index.count,3075);
+    assert.deepEqual([...small.index.array.slice(-3)],[a,c,d]);
+    assert.equal(small.attributes.aM.getZ(c),2,'apply light before byte conversion');
+    assert.equal(small.attributes.aUv.getY(d),.75);
+    for(let i=b.count;i<65536;i++)put(i,i);
+    b.tri(a,c,put(1,1));
+    const full=b.geometry();
+    assert.ok(full.index.array instanceof Uint32Array);
+    assert.deepEqual([...full.index.array.slice(-3)],[a,c,65536]);
+    assert.equal(small.attributes.position.count,514);
+    b.solid(0,1,2,3,4,5);
+    const solids=b.finishRoom();
+    assert.equal(solids.length,1);
+    assert.equal(b.solids.length,0);
+    assert.deepEqual([b.pages.length,b.indexPages.length,b.page,b.indices],[0,0,undefined,undefined]);
+    assert.deepEqual([...full.index.array.slice(-3)],[a,c,65536]);
+    assert.equal(full.attributes.position.getX(a),1);
+});
 
 test('a late freighter waits off camera and the showroom is ready on first paint',async()=>{
     const manager=new HelixTraffic(),scene=new Scene(),camera=new PerspectiveCamera(60,2,.1,500);
@@ -31,6 +60,29 @@ test('a late freighter waits off camera and the showroom is ready on first paint
     assert.equal(craft.visible,true);
 });
 
+test('odd triangle counts keep all 16-bit view offsets word aligned without drawing padding',()=>{
+    const scene=new Scene(),camera=new PerspectiveCamera(65,1,.1,100);
+    camera.position.set(0,2,8);
+    const mirror={camera:new PerspectiveCamera(),sourceCamera:camera};
+    const g=new BoxGeometry().translate(0,1,0);
+    const face=y=>Array.from(g.index.array).filter(i=>g.attributes.normal.getY(i)===y);
+    const top=face(1).slice(0,3),bottom=face(-1);
+    g.clearGroups();
+    g.setIndex([...top,...bottom]);
+    const mesh=new Mesh(g);
+    mesh.name='architecture';
+    scene.add(mesh);
+    finishBuild(roomViewSteps(scene,camera,mirror,.2));
+    assert.ok(g.index.array instanceof Uint16Array);
+    for (const [view,wanted] of [[camera,top],[mirror.camera,bottom],[new PerspectiveCamera(),[...top,...bottom]]]) {
+        mesh.onBeforeRender(null,scene,view);
+        const {start,count}=g.drawRange;
+        assert.equal(start*g.index.array.BYTES_PER_ELEMENT%4,0);
+        assert.equal(start%3,0);
+        assert.deepEqual(Array.from(g.index.array.slice(start,start+count)),wanted);
+    }
+});
+
 test('room and reflection keep opposite faces, with a full mesh outside the camera bounds',()=>{
     const scene=new Scene(),camera=new PerspectiveCamera(65,1,.1,100);
     camera.position.set(0,2,8);
@@ -42,7 +94,7 @@ test('room and reflection keep opposite faces, with a full mesh outside the came
     // The room builder merges faces into a single draw.
     g.clearGroups();
     const original=Array.from(g.index.array);
-    prepareRoomViews(scene,camera,mirror,.2);
+    finishBuild(roomViewSteps(scene,camera,mirror,.2));
     function draw(view){
         camera.updateMatrixWorld();
         mesh.onBeforeRender(null,scene,view);
@@ -65,6 +117,22 @@ test('room and reflection keep opposite faces, with a full mesh outside the came
     assert.deepEqual(draw(camera),main);
     mirror.sourceCamera=new PerspectiveCamera();
     assert.deepEqual(draw(mirror.camera),original);
+});
+
+test('a broad lamp illuminates every depth slice once, including the last partial batch',()=>{
+    const look=new Look(),size=20,depth=23,center=depth/2;
+    const light={p:[10.5,10.5,center],r:32,i:4,soft:1};
+    look.light({min:[0,0,0],max:[size,size,depth],cell:1},[],[light],{bounce:0,ambient:[0,0]});
+    const {warm,cool}=look.volume;
+    for(let z=0;z<depth;z++){
+        const dz=center-(z+.5),d2=dz*dz;
+        const lightAtCell=light.i/(d2+1)*(1-d2*d2/light.r**4)**2;
+        const index=4*(10+size*(10+size*z));
+        assert.equal(warm.image.data[index+2],DataUtils.toHalfFloat(Math.sign(dz)*lightAtCell));
+        assert.equal(warm.image.data[index+3],DataUtils.toHalfFloat(Math.fround(lightAtCell)*.22));
+        assert.equal(cool.image.data[index+3],0,'unlit channel stays dark');
+    }
+    look.dispose();
 });
 
 test('lighting is reusable within a visit and stays separate for different seating',()=>{

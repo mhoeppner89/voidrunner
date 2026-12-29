@@ -46,9 +46,14 @@ function spine({slouch=0,tilt=0,twist=0}={}){
 }
 function settle(b,warp){
     const v=new THREE.Vector3(),n=new THREE.Vector3();
-    for(let i=0,j=0;i<b.pos.length;i+=3,j+=4){
-        v.fromArray(b.pos,i);n.fromArray(b.nor,j).divideScalar(127);warp(v,n);
-        b.pos[i]=v.x;b.pos[i+1]=v.y;b.pos[i+2]=v.z;b.nor[j]=n.x*127;b.nor[j+1]=n.y*127;b.nor[j+2]=n.z*127;
+    let remaining=b.count*3;
+    for(const {pos,nor} of b.pages){
+        const end=min(pos.length,remaining);
+        for(let i=0;i<end;i+=3){
+            v.fromArray(pos,i);n.fromArray(nor,i).divideScalar(127);warp(v,n);
+            v.toArray(pos,i);n.multiplyScalar(127).toArray(nor,i);
+        }
+        remaining-=end;
     }
 }
 // Cloth breaks slowly into a fold and turns over sharply.
@@ -217,10 +222,12 @@ class Arm {
         const fine=o.detail,rough=fine<.6;
         this.side=side;this.shoulder=o.at;
         const rows=this.rows=rough?22:28,seg=this.seg=rough?10:14,cap=3,b=new Build(side+11),{bulk=1,roll,bare}=o;
-        this.along=[];const radius=[];this.r=new Float32Array((rows+1)*(seg+1));this.lean=new Float32Array(this.r.length);
+        this.along=[];const radius=[],finishes=[];this.r=new Float32Array((rows+1)*(seg+1));this.lean=new Float32Array(this.r.length);
         for(let i=0;i<=rows;i++){
             // The first rings close the sleeve over the deltoid.
             const e=i/cap*PI/2,s=i<cap?-.05*cos(e):(i-cap)/(rows-cap)*(L1+L2),t=max(0,s)/(L1+L2),skin=roll&&t>roll;this.along.push(s);
+            const finish=skin?bare:o.paint(t);
+            finishes.push(finish);
             let r=spline(skin?[[.4,.046,0,0],[.62,.044,0,0],[.82,.032,0,0],[1,.027,0,0]]:[[0,.066],[.075,.075],[.21,.067],[.34,.060],[.48,.052],[.615,.057],[.76,.052],[.91,.042],[1,.037]].map(([a,q])=>[a,q,0,0]),t)[0]*(skin?1:bulk);
             if(i<cap)r*=sin(e);if(roll&&!skin)r+=.009*gauss(t-roll,.035);radius.push(r);
             for(let j=0;j<=seg;j++){
@@ -230,13 +237,33 @@ class Arm {
                 // gather each sleeve into a band at the cuff.
                 const bunch=skin?0:gauss(t-.56,.1)*pleat(t*54+.8*side*cos(w))+.65*gauss(t-.91,.04);
                 this.r[i*(seg+1)+j]=r+bulk*(.0072*d+.0048*bunch);
-                b.v(0,0,0,0,1,0,t*.55,j/seg*.35,skin?tint(bare,1.02-.12*inner):tint(o.paint(t),(1+.25*d+.14*bunch)*(1-.32*smooth(.25,1,cos(w)*-side)*smooth(.52,.11,t))));
+                b.v(0,0,0,0,1,0,t*.55,j/seg*.35,tint(finish,skin?1.02-.12*inner:(1+.25*d+.14*bunch)*(1-.32*smooth(.25,1,cos(w)*-side)*smooth(.52,.11,t))));
             }
-            if(i)for(let j=0;j<seg;j++){const a=(i-1)*(seg+1)+j,c=i*(seg+1)+j;b.idx.push(a,c,c+1,a,c+1,a+1);}
+        }
+        // Adjacent rings can meet at a leather cuff or bare skin. Split
+        // only the two corners that need the neighbouring material so a
+        // rolled sleeve never interpolates through an unrelated finish.
+        const seam=this.seam=[];
+        const corner=(source,finish)=>{
+            seam.push(source);
+            return b.v(0,0,0,0,1,0,0,0,finish);
+        };
+        for(let i=1;i<=rows;i++){
+            const prev=finishes[i-1],next=finishes[i],split=prev.k!==next.k||prev.w!==next.w;
+            for(let j=0;j<seg;j++){
+                const a=(i-1)*(seg+1)+j,c=i*(seg+1)+j;
+                b.addFace(split?corner(a,next):a,c,c+1);
+                b.addFace(a,split?corner(c+1,prev):c+1,a+1);
+            }
         }
         for(let i=0;i<=rows;i++)for(let j=0;j<=seg;j++){const a=max(0,i-1),c=min(rows,i+1);this.lean[i*(seg+1)+j]=max(-1.6,min(3,(this.r[c*(seg+1)+j]-this.r[a*(seg+1)+j])/(this.along[c]-this.along[a])));}
         this.mesh=b.mesh(material,parent);this.mesh.name=side>0?'left-sleeve':'right-sleeve';this.mesh.frustumCulled=false;
         this.pos=this.mesh.geometry.attributes.position;this.nor=this.mesh.geometry.attributes.normal;
+        const {aC,aUv}=this.mesh.geometry.attributes;
+        for(let i=0;i<seam.length;i++){
+            aC.copyAt(this.r.length+i,aC,seam[i]);
+            aUv.copyAt(this.r.length+i,aUv,seam[i]);
+        }
         this.pos.setUsage(THREE.DynamicDrawUsage);this.nor.setUsage(THREE.DynamicDrawUsage);
         const put=draw=>{if(!draw)return null;const k=new Build(side+31,fine);draw(k,side);return k.mesh(material,parent);};
         this.upper=put(o.upper);this.cuff=put(o.cuff);this.hand=put(k=>hand(k,side,o.hand));this.hand.name=side>0?'left-hand':'right-hand';
@@ -275,6 +302,10 @@ class Arm {
                 const w=TAU*j/seg,c=cos(w),e=sin(w),nx=H.x*c+N.x*e,ny=H.y*c+N.y*e,nz=H.z*c+N.z*e,R=this.r[g],k=this.lean[g],l=127/sqrt(1+k*k);
                 p[o++]=C.x+nx*R;p[o++]=C.y+ny*R;p[o++]=C.z+nz*R;n[q++]=(nx-T.x*k)*l;n[q++]=(ny-T.y*k)*l;n[q++]=(nz-T.z*k)*l;q++;
             }
+        }
+        for(let i=0;i<this.seam.length;i++){
+            this.pos.copyAt(this.r.length+i,this.pos,this.seam[i]);
+            this.nor.copyAt(this.r.length+i,this.nor,this.seam[i]);
         }
         this.pos.needsUpdate=this.nor.needsUpdate=true;
         const frame=(m,y,z,at)=>{Q.copy(y).normalize();P.copy(z).addScaledVector(Q,-z.dot(Q)).normalize();T.crossVectors(Q,P);M.makeBasis(T,Q,P);m.quaternion.setFromRotationMatrix(M);m.position.copy(at);};
@@ -439,7 +470,7 @@ export function buildFace(b,id,skin,hair,brim=0,features){
     // surface is available so brows and lips follow the cheeks in profile.
     const patches=[];
     function patch(start,channel,offset){
-        const open=new Float32Array(b.pos.slice(start)),delta=new Float32Array(open.length);
+        const open=b.positionsFrom(start),delta=new Float32Array(open.length);
         for(let i=0;i<open.length;i+=3){
             const x=open[i],y=open[i+1],[dx,dy]=offset(x,y);
             delta[i]=dx;delta[i+1]=dy;delta[i+2]=front(x+dx,y+dy)-front(x,y);
@@ -448,7 +479,7 @@ export function buildFace(b,id,skin,hair,brim=0,features){
     }
     for(const k of [-1,1]){
         // Brow ribbons taper at the temples. One raised arch for Mara.
-        const browStart=b.pos.length;
+        const browStart=b.count*3;
         b.sheet(22,3,(u,v)=>{
             const x=k*(.0115+.0455*u),arch=1-abs(u-.62)*1.28;
             const y=.0152+traits.brow[0]*arch+(k===1?traits.brow[2]:0)
@@ -469,7 +500,7 @@ export function buildFace(b,id,skin,hair,brim=0,features){
         const white=paint(0xcfc4b6,K.skin,.16);
         // The upper lid and both corners shade the eyeball.
         b.sheet(16,6,(u,v)=>{const s=2*u-1;return [...eyePoint(s,v),tint(white,(1-.42*smooth(.55,1,v))*(1-.30*s*s))];},white,true);
-        const iris=paint(traits.iris,K.skin,.12),pupilStart=b.pos.length;
+        const iris=paint(traits.iris,K.skin,.12),pupilStart=b.count*3;
         // Keep the pupil inside the lid contour even on an oblique view.
         for(const [radius,depth,p] of [[.0074,.00035,ink],[.0064,.00055,iris],[.0034,.00072,ink]]){
             b.sheet(12,2,(u,v)=>{
@@ -481,7 +512,7 @@ export function buildFace(b,id,skin,hair,brim=0,features){
         patch(pupilStart,'eyes',()=>[.0031,0]);
         for(const top of [true,false]){
             // Eyelid and lash vertices are contiguous in the head mesh.
-            const start=b.pos.length;
+            const start=b.count*3;
             b.sheet(16,4,(u,v)=>{
                 const s=u*2-1,q=eyePoint(s,top?1:0,.0007),edge=(top?1:-1)*.006*(1-s*s);
                 const y=q[1]+v*edge;
@@ -494,7 +525,7 @@ export function buildFace(b,id,skin,hair,brim=0,features){
                 if(top&&s>.72){q[0]+=k*.0022*(s-.72)/.28;q[1]+=.0016*(s-.72)/.28;}
                 return q;
             },top?ink:crease,true);
-            const end=b.pos.length,open=new Float32Array(b.pos.slice(start,end));
+            const open=b.positionsFrom(start);
             const delta=new Float32Array(open.length);
             for(let i=0;i<open.length;i+=3){
                 const s=(abs(open[i])-centre)/half;
@@ -513,7 +544,7 @@ export function buildFace(b,id,skin,hair,brim=0,features){
         },crease,true);
     }
     // Lips wrap around the muzzle. Both halves meet at the same seam.
-    const mouthStart=b.pos.length;
+    const mouthStart=b.count*3;
     for(const part of [-1,1,0]){
         b.sheet(22,4,(u,v)=>{
             const s=u*2-1,x=s*traits.mouth[0],t=1-s*s;

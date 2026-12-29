@@ -3,6 +3,7 @@ import { LOCATIONS } from './data.js';
 import { pick, randomBetween, randomInt, seededRandom } from './random.js';
 import { t } from './i18n.js';
 import { RACE_COURSES } from './racing.js';
+import { raceBoostLayout, raceLegGroups, outsideRaceGroup } from './raceDynamics.js';
 import {GRAVEYARD_MODEL_WRECKS,WRECK_SECTION_VARIANTS,WRECK_BREAK_ROUTES,wreckSectionDelta} from './graveyardLayout.js';
 export {GRAVEYARD_MODEL_WRECKS,WRECK_SECTION_VARIANTS,WRECK_BREAK_ROUTES,wreckSectionDelta};
 
@@ -10,10 +11,6 @@ export {GRAVEYARD_MODEL_WRECKS,WRECK_SECTION_VARIANTS,WRECK_BREAK_ROUTES,wreckSe
 // mission boards. Keep it free of render/collision-profile imports: save.js
 // reaches missions during title boot, long before a flight scene exists.
 
-// Fixed race courses reserve flyable corridors for mining claims and salvage
-// hotspots. This is the same corridor calculation used by worldData.js, kept
-// here so mission generation remains independent of the heavy collision data.
-const RACE_CORRIDOR_MARGIN = 12;
 const courseCorridorSegments = (course) => {
     const segments = [];
     const points = course?.localPoints ?? [];
@@ -31,19 +28,19 @@ const courseCorridorSegments = (course) => {
     }
     return segments;
 };
-const buildRaceCorridors = (zone) => {
-    const segments = [];
+let courseBounds;
+function buildCourseBounds() {
+    const groups = [];
     for (const course of Object.values(RACE_COURSES)) {
-        if (course.zone !== zone)
-            continue;
-        segments.push(...courseCorridorSegments(course));
+        if (course.zone !== 'mourning-line') continue;
+        groups.push(...raceLegGroups(courseCorridorSegments(course)));
+        const branches=[];
+        for (const p of raceBoostLayout(course.localPoints))
+            branches.push([p.approach,p.position],[p.position,p.rejoin]);
+        for (const group of raceLegGroups(branches)) groups.push({...group,boost:true});
     }
-    return segments;
-};
-const RACE_CORRIDORS = {
-    shardbelt: buildRaceCorridors('shardbelt'),
-    'mourning-line': buildRaceCorridors('mourning-line'),
-};
+    return groups;
+}
 const pointSegmentDistanceSq = (point, start, end) => {
     const dx = end[0] - start[0];
     const dy = end[1] - start[1];
@@ -57,13 +54,19 @@ const pointSegmentDistanceSq = (point, start, end) => {
     const oz = point[2] - (start[2] + dz * along);
     return ox * ox + oy * oy + oz * oz;
 };
-const intersectsRaceCorridor = (zone, local, reach) => {
-    const limitSq = (Math.max(0, reach) + (zone === 'mourning-line' ? 30 : RACE_CORRIDOR_MARGIN)) ** 2;
-    for (const [start, end] of RACE_CORRIDORS[zone] ?? [])
-        if (pointSegmentDistanceSq(local, start, end) <= limitSq)
-            return true;
+// Salvage nodes keep the original main and shortcut clearance. Physical
+// debris must also stay clear of both legs of every boost pickup.
+export function intersectsMourningCourse(local, reach, includeBoosts = false) {
+    const limit=Math.max(0,reach)+30, limitSq=limit*limit;
+    const x=local[0], y=local[1], z=local[2];
+    courseBounds ??= buildCourseBounds();
+    for (const group of courseBounds) {
+        if ((group.boost&&!includeBoosts) || outsideRaceGroup(x,y,z,group,limit)) continue;
+        for (const [start,end] of group.legs)
+            if (pointSegmentDistanceSq(local,start,end)<=limitSq) return true;
+    }
     return false;
-};
+}
 
 const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 const sphericalOffset = (rng, radius, inner = 0) => {
@@ -280,7 +283,7 @@ export const generateWreckNodes = (seed, depleted, scanned = []) => {
             modelLocal[2] = Math.max(bay.center[2] - bay.halfWidth + modelPadding, Math.min(bay.center[2] + bay.halfWidth - modelPadding, modelLocal[2]));
             const local = fieldLocalFromModel(site.wreck, modelLocal);
             node.position = add(center, local);
-            if (intersectsRaceCorridor('mourning-line', local, reach)
+            if (intersectsMourningCourse(local, reach)
                 || graveyardWreckInteriorAt(local, reach) !== site.wreck.id
                 || overlapsNode(node, 8))
                 continue;
@@ -305,7 +308,7 @@ export const generateWreckNodes = (seed, depleted, scanned = []) => {
                 site.wreck.local[2] + Math.sin(theta) * planar * radial,
             ];
             node.position = add(center, local);
-            if (Math.hypot(...local) > 5300 || intersectsRaceCorridor('mourning-line', local, nodeReach) || overlapsGraveyardModelWreck(local, nodeReach))
+            if (Math.hypot(...local) > 5300 || intersectsMourningCourse(local, nodeReach) || overlapsGraveyardModelWreck(local, nodeReach))
                 continue;
             if (overlapsNode(node))
                 continue;
@@ -324,7 +327,7 @@ export const generateWreckNodes = (seed, depleted, scanned = []) => {
         const length = Math.hypot(...direction), reach = wreckNodeCollisionRadius(recorder);
         for (const shift of [50, 40, 30, 20, 10]) {
             const candidate = local.map((value, i) => value - direction[i] / length * shift);
-            if (overlapsGraveyardModelWreck(candidate, reach) || intersectsRaceCorridor('mourning-line', candidate, reach)) continue;
+            if (overlapsGraveyardModelWreck(candidate, reach) || intersectsMourningCourse(candidate, reach)) continue;
             const world = add(center, candidate);
             if (nodes.some(other => other !== recorder && Math.hypot(...other.position.map((v,i) => v - world[i])) < reach + wreckNodeCollisionRadius(other) + 4)) continue;
             recorder.position = world;

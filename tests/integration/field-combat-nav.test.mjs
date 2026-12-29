@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {session} from '../helpers/session.mjs';
+import {fieldCombatSteering} from '../../src/game/fieldCombatNav.js';
 import * as THREE from '../../vendor/three.module.min.js';
 const {generateGraveyardPieces,generateAsteroidField}=await import('../../src/game/worldData.js');
 const {GameSession}=await import('../../src/game/game.js');
@@ -21,6 +22,32 @@ function fieldEncounter(seed,field,role,tier){
  const ship=s.spawnShip(role,enemyStart.toArray(),undefined,undefined,{tier,temperament:'steady'});ship.rotation=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,-1),new THREE.Vector3(...origin).sub(enemyStart).normalize()).toArray();ship.velocity=new THREE.Vector3(0,0,-40).applyQuaternion(new THREE.Quaternion(...ship.rotation)).toArray();ship.targetId='player';ship.combatFit.turrets=[];ship.combatFit.missiles=0;
  return {s,ship};
 }
+test('short steering probes track drifting debris every step and reconsider tiles after a displacement',()=>{
+ const {s,ship}=fieldEncounter(718,'asteroids','pirate','veteran');
+ const tile={x:253,y:0,z:0,radius:5,terrain:true};
+ const debris={x:0,y:0,z:265,radius:6};
+ s.activeDockObstacle=()=>undefined;
+ s.addNearbyFlightBodies=undefined;
+ s.largeSteeringObstacles=undefined;
+ s.forEachObstacleInBox=(...args)=>{const add=args.at(-1);add(tile);add(debris);};
+ ship.position=[0,0,0];ship.rotation=[0,0,0,1];ship.velocity=[0,0,-1];
+ const step=()=>{
+  fieldCombatSteering(s,ship,new THREE.Vector3(0,0,-500),new THREE.Vector3(0,0,-1),1/60,new THREE.Vector3());
+  s.save.world.time+=1/60;
+  return ship.fieldNav;
+ };
+ const nav=step();
+ assert.deepEqual(nav.closeIndices,[1]);
+ assert.equal(nav.obstacleDistances[1],259);
+ debris.z=49;
+ step();
+ assert.equal(nav.obstacleDistances[1],43);
+ ship.position[0]=81;
+ step();
+ assert.equal(nav.plans,1,'no new grid query yet');
+ assert.deepEqual(nav.closeIndices,[0,1]);
+ assert.equal(nav.obstacleDistances[0],167);
+});
 test('all six hull profiles keep moving in generated fields, with bounded turns and ace manoeuvres',()=>{
 const results=[];
 for(const seed of [718,941])for(const field of ['debris','asteroids'])for(const role of ['pirate','escort','bounty','patrol','trader','miner'])for(const tier of ['novice','veteran','ace']){

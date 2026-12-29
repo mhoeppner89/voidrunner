@@ -455,7 +455,7 @@ export function* buildVesperConcourseSteps({scene,camera,people=[],ship=null,loo
         // Pad perimeter bollards
         ...Array.from({length:8},(_,i)=>({p:[PAD[0]+sin(i*TAU/8)*8.6,.55,PAD[1]+cos(i*TAU/8)*8.6],i:1.1,r:4.5,soft:.45})),
     ];
-    yield* look.lightSteps({min:[-24,0,-22],max:[24,18,18],cell:look.lowPower?.98:.82},b.solids,lights,{bounce:.52,ambient:[.075,.095]});
+    yield* look.lightSteps({min:[-24,0,-22],max:[24,18,18],cell:look.lowPower?.98:.82},b.finishRoom(),lights,{bounce:.52,ambient:[.075,.095]});
     const u=look.uniforms;
     u.uWarm.value.setRGB(1.0,.72,.44);
     u.uCool.value.setRGB(.44,.60,.82);

@@ -9,7 +9,7 @@ import {FLEET_EQUIPMENT} from '../../src/game/fleetEquipmentData.js';
 import {createNewSave} from '../../src/game/save.js';
 import {segmentMeshHit} from '../../src/game/meshQueries.js';
 import {segmentShipColliderHit,segmentShipContactHullHit,shipVsSphere,PLAYER_CONTACT_SCALE} from '../../src/game/shipCollision.js';
-import {equipFrigate,segmentFrigateHullHit,segmentFrigateMountHit} from '../../src/game/capitalCombat.js';
+import {equipFrigate,segmentFrigateMountHit} from '../../src/game/capitalCombat.js';
 import {equipCruiser,segmentCruiserHullHit,segmentCruiserMountHit} from '../../src/game/cruiserCombat.js';
 
 globalThis.createImageBitmap=async()=>({width:1,height:1,close(){}});

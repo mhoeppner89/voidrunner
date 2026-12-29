@@ -27,6 +27,8 @@ function includeRuntimeAsset(path) {
     if (key.startsWith('assets/audio/score/')) return scoreFiles.has(key);
     if (recordingsOnly && key === 'assets/audio/music') return false;
     if (basename(path) === '.DS_Store' || key === 'art/title-cockpit.webp') return false;
+    // Keep the earlier sky bakes in the art tree only. Flight uses wide-alpha-v3.
+    if (/^art\/sky\/milky-way-(?:v1|alpha-v2|wide-v3)\.webp$/.test(key)) return false;
     if (/^art\/(locations|portraits)\/v\d+(\/|$)/.test(key)) return false;
     if (/^art\/portraits\/[^/]+\.webp$/.test(key) || /^art\/outfitting\/v2(\/|$)/.test(key)) return false;
     if (/^assets\/remaster\/(ship-isometric|landed-)/.test(key)) return false;
@@ -102,7 +104,7 @@ async function verifyOfflineShell(output,entries) {
             else if (name.startsWith('.') && name.endsWith('.js')) await checkShell(resolve(dirname(file),name));
         }
     }
-    await checkShell(join(output,'src/main.js'));
+    await checkShell(join(output,entries.get('src/main.js')));
     await checkShell(join(output,entries.get('src/game/i18n-de.js')));
 
     // Module workers have no import map. Verify the shipped graph after
@@ -127,13 +129,26 @@ async function verifyOfflineShell(output,entries) {
     await checkWorker(join(output,'src/game/cockpits/hestiaGloveWorker.js'));
 }
 
-// The shell and code live in the release cache. The worker activates an
-// exact set of media and binary archive revisions with that release.
-async function stampLargeMedia(output) {
+// The shell belongs to one release. Keep unchanged on-demand files available
+// across releases without making them part of the initial download.
+async function stampAssetRevisions(output) {
     const worker = join(output, 'sw.js');
     const source = await readFile(worker, 'utf8');
     const shell = source.match(/const CORE_ASSETS = \[([\s\S]*?)\];/)[1];
     const revisions = {};
+    const speakers = new Map();
+    // esbuild already fingerprints the complete module graph in these names.
+    // A null revision means the URL itself identifies the content.
+    for (const name of (await readdir(join(output,'src/game'))).sort()) {
+        const file = 'src/game/'+name;
+        if (/^[\w-]+-[A-Z0-9]{8}\.js$/.test(name) && !shell.includes("'./"+file+"'")) revisions[file] = null;
+    }
+    // These have stable public names. Give the worker a way to verify a
+    // locally installed copy without relying on CDN timestamps or an ETag.
+    const core = {};
+    for (const [,file] of shell.matchAll(/['"](\.\/(?:art|assets|vendor)\/[^'"]+|\.\/src\/[^'"/]+\.css)['"]/g)) {
+        core[file] = createHash('sha256').update(await readFile(join(output,file))).digest('hex').slice(0,32);
+    }
     for (const dir of ['art','assets']) {
         for (const path of (await readdir(join(output,dir), {recursive:true})).sort()) {
             const file = dir+'/'+path.split(sep).join('/');
@@ -141,12 +156,25 @@ async function stampLargeMedia(output) {
                 !/^assets\/audio\/banks\/[a-f0-9]{64}\.bin$/.test(file)) continue;
             if (shell.includes("'./"+file+"'")) continue;
             const full = join(output, file);
-            if ((await stat(full)).size < 64*1024) continue;
+            if ((await stat(full)).size < 64*1024) {
+                // Thousands of short recordings share a small directory index.
+                // Hash sorted names and fixed-size digests, including alternate
+                // takes. A recast in one language leaves the other untouched.
+                const speaker = /^assets\/audio\/voice\/([\w-]+\/[\w-]+)\/[^/]+\.mp3$/.exec(file)?.[1];
+                if (speaker) {
+                    if (!speakers.has(speaker)) speakers.set(speaker,createHash('sha256'));
+                    speakers.get(speaker).update(file).update('\0').update(createHash('sha256').update(await readFile(full)).digest());
+                }
+                continue;
+            }
             revisions[file] = createHash('sha256').update(await readFile(full)).digest('hex').slice(0,32);
         }
     }
-    if (!source.includes('MEDIA_REVISIONS = {}')) throw Error('Missing media manifest');
-    await writeFile(worker,source.replace('MEDIA_REVISIONS = {}','MEDIA_REVISIONS = '+JSON.stringify(revisions)));
+    const voices = Object.fromEntries([...speakers].map(([key,hash])=>[key,hash.digest('hex').slice(0,32)]));
+    if (!source.includes('MEDIA_REVISIONS = {}') || !source.includes('VOICE_REVISIONS = {}') || !source.includes('CORE_REVISIONS = {}')) throw Error('Missing media manifest');
+    await writeFile(worker,source.replace('MEDIA_REVISIONS = {}','MEDIA_REVISIONS = '+JSON.stringify(revisions))
+        .replace('VOICE_REVISIONS = {}','VOICE_REVISIONS = '+JSON.stringify(voices))
+        .replace('CORE_REVISIONS = {}','CORE_REVISIONS = '+JSON.stringify(core)));
 }
 
 async function packageRuntime(output) {
@@ -169,7 +197,7 @@ async function packageRuntime(output) {
     const modelSource = await readFile(delivery,'utf8');
     if (!modelSource.includes('WRECK_DEPENDENCIES = []')) throw Error('Missing wreck cache manifest');
     await writeFile(delivery, modelSource.replace('WRECK_DEPENDENCIES = []', 'WRECK_DEPENDENCIES = '+JSON.stringify([...sharedWreckAssets])));
-    for (const category of ['ships','capital','props'])
+    for (const category of ['ships','capital','props','stations','drones'])
         execFileSync('python3',['tools/assets/pack-hull-textures.py',join(output,'assets/models',category),category],{stdio:'inherit'});
     if (process.env.VR_KTX2_HULLS === '1') {
         execFileSync('python3',['tools/assets/pack-hull-ktx2.py',join(output,'assets/models/ships')],{stdio:'inherit'});
@@ -223,16 +251,20 @@ async function packageRuntime(output) {
     if (origin && !/^https:\/\/wild-wild-space-rooms\.[a-z0-9-]+\.workers\.dev$/.test(origin))
         throw Error('Unexpected room service origin.');
     const rooms = origin ? `<meta name="wws-rooms" content="${origin}/multiplayer">` : '';
+    const title = './'+entries.get('src/main.js');
     for (const name of ['game.html','index.html']) {
         const path = join(output,name);
         const html = await readFile(path,'utf8');
-        // Discover the actual title bundle early. A second async script
-        // evaluating the same language module can race its top-level await
-        // on WebKit, leaving the cockpit without a translation function.
+        // A cached entry shim could execute the previous game even while
+        // this page preloaded the new one. Use the same immutable URL for
+        // both. Keep a single execution of the language module on WebKit.
+        if (!html.includes('src="./src/main.js"')) throw Error('Missing game entry in '+name);
         await writeFile(path,html.replace('<head>', '<head>'+rooms).replace(/<html\b/,'<html data-packed-models')
-            .replace('</script>', `</script>\n    <link rel="modulepreload" href="./${entries.get('src/main.js')}" />`));
+            .replace('src="./src/main.js"', `src="${title}"`)
+            .replace('</script>', `</script>\n    <link rel="modulepreload" href="${title}" />`));
     }
-    await stampLargeMedia(output);
+    execFileSync('python3',['tools/assets/repack-archives.py',join(output,'assets')],{stdio:'inherit'});
+    await stampAssetRevisions(output);
     await verifyOfflineShell(output,entries);
     await verifyStationArchives(output);
 }

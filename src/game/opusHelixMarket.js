@@ -24,7 +24,7 @@ function rail(b,x,y,z,length){
         for(let i=0;i<=n;i++)b.box(x+i*length/n,y+.49,z,.055,1,.066,P.hullLight,0);
     });
 }
-function hall(b){
+function* hall(b){
     // Docking seal and the travelling bridge.
     b.box(-9,12.9,-16,20,3.8,1,P.hullDark,.1);
     for(const x of [-16,-1.7]){
@@ -77,9 +77,13 @@ function hall(b){
         }
         for(let i=0;i<3;i++)pipe(b,[[-9,7.61+i*.25,1.3],[8.6,7.61+i*.25,1.3]],.105,i?P.iron:P.copper,2);
     };
+    yield;
     b.at(7.7,0,-13,wall);
+    yield;
     b.at(14.86,0,-1.4,wall,-PI/2);
+    yield;
     b.at(-13,0,-.8,wall,PI/2);
+    yield;
     // A pressure riser separates the observation glass from the shops.
     for(const x of [-.85,9.1]){
         b.cyl(x,0,-10.54,.72,10,P.hullLight,16);
@@ -327,7 +331,8 @@ function* staff(scene,look){
 export function buildMarket(params){return finishBuild(buildMarketSteps(params));}
 export function* buildMarketSteps({scene,camera,look}){
     const b=new Build(170,look.lowPower ? .78 : 1);
-    hall(b);
+    yield* hall(b);
+    yield;
     crown(b,...sighted([0,3.84,12],-11.5,.3,250),20,.2);
     yield;
     freight(b);
@@ -335,11 +340,13 @@ export function* buildMarketSteps({scene,camera,look}){
     workshop(b);
     yield;
     showroom(b);
+    yield;
     serviceBridge(b,7.37,-2.16,7.24,6.12,P.amberPaint,P.ice);
     guardRail(b,5.55,1.64,4.87);
     cargo(b,-4.9,3.8,.46,1);
     cargo(b,8.6,4.7,-.4,0);
     cargo(b,-7.2,2.68,.46,0);
+    yield;
     for(let i=0;i<4;i++)cargo(b,-11+i*2.35,-8,.05,i%2);
     for(let i=0;i<3;i++)cargo(b,4+i*2.24,-7,-.08,i%2);
     b.ghost(()=>{
@@ -356,6 +363,7 @@ export function* buildMarketSteps({scene,camera,look}){
     });
     yield;
     b.mesh(look.surface,scene).name='architecture';
+    yield;
     orbitSky(look,scene,'helix','market');
     const deck=new Build(13);
     deck.quad([-20,0,18],[20,0,18],[20,0,-16],[-20,0,-16],paint(0x303c4d,K.deck,.81,0,0,.72));
@@ -372,7 +380,8 @@ export function* buildMarketSteps({scene,camera,look}){
         ...[1,5,8].flatMap(x=>[2.95,6.2].map(y=>({p:[x,y,-10.9],i:6,r:8,soft:.8}))),
         ...[-6,0,4].map(z=>({p:[9.6,3.35,z],i:6,r:8,soft:.9}))
     ];
-    yield* look.lightSteps({min:[-15,0,-17],max:[15,12,10],cell:look.lowPower ? .76 : .59},b.solids,lights,{bounce:.42,ambient:[.014,.042]});
+    yield* look.lightSteps({min:[-15,0,-17],max:[15,12,10],cell:look.lowPower ? .76 : .59},b.finishRoom(),lights,{bounce:.42,ambient:[.014,.042]});
+    yield;
     const u=look.uniforms;
     u.uOpen.value=0;u.uHaze.value=.003;u.uFar.value=3.2;
     u.uFog.value.setRGB(.028,.066,.135);u.uGain.value=.68;

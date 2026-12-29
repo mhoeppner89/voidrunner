@@ -1,9 +1,11 @@
 // One renderer for the three rooms of the active port. Keep the existing DOM controls and project
 // their hit areas from the same world transforms that draw the set.
+import {observeView, orientationNoticeVisible, releaseViewObserver} from './canvasSizeCache.js';
 import * as T from 'three';
 import {flightRenderSize,isAppleTouchDevice} from './render.js';
 import {createPixelSceneTarget,createPixelResolveMaterial,bindPixelResolve,pixelTargetSamples} from './pixelResolve.js';
-import {configureShaderDiagnostics,DockRendererSlot,prepareRenderScene} from './renderWork.js';
+import {compileScenePrograms,configureShaderDiagnostics,DockRendererSlot,dockPowerPreference,drawWarmupBuffers,prepareLinkedPrograms,prepareRenderScene} from './renderWork.js';
+import {yieldStartup} from './startupWork.js';
 import {SPACE_EXPOSURE} from './spaceLighting.js';
 import {carryScars} from './battleScars.js';
 import {HelixTraffic,displayHull} from './helixTraffic.js';
@@ -24,6 +26,23 @@ const selectors={
 };
 const clamp=T.MathUtils.clamp;
 const roomRenderer=new DockRendererSlot();
+
+// The bar can have hundreds of vertex buffers. Warm a few meshes per
+// refresh, keeping parents, lamps and world matrices in the original scene.
+// Restore the complete view before yielding so a tap can always take over.
+function uploadRoomSlice(renderer,stage,camera,target,meshes,first,end){
+    const old=renderer.getRenderTarget(),mirror=stage.onBeforeRender;
+    try{
+        stage.onBeforeRender=T.Scene.prototype.onBeforeRender;
+        for(let i=0;i<meshes.length;i++)if(i<first||i>=end)meshes[i].node.layers.mask=0;
+        renderer.setRenderTarget(target);
+        drawWarmupBuffers(renderer,stage,camera);
+    }finally{
+        for(const {node,mask} of meshes)node.layers.mask=mask;
+        stage.onBeforeRender=mirror;
+        renderer.setRenderTarget(old);
+    }
+}
 export class HelixRoom {
     constructor(port='helix',visit=0,barLevel,worldSeed,life){
         this.life=life;
@@ -31,7 +50,9 @@ export class HelixRoom {
         this.visit=visit;
         this.barLevel=barLevel;
         this.port=port;
-        this.renderer=roomRenderer.acquire(()=>new T.WebGLRenderer({antialias:false,powerPreference:'low-power',stencil:false}));
+        this.renderer=roomRenderer.acquire(()=>new T.WebGLRenderer({
+            antialias:false, powerPreference:dockPowerPreference(), stencil:false,
+        }));
         configureShaderDiagnostics(this.renderer);
         this.renderer.info.autoReset=false;
         this.traffic=new HelixTraffic();
@@ -46,7 +67,7 @@ export class HelixRoom {
         this.canvas.className='helix-stage';
         this.canvas.setAttribute('aria-hidden','true');
         this.point=new T.Vector3();
-        this.resize=new ResizeObserver(()=>{
+        this.resize=observeView(()=>{
             // The first notification follows the synchronous fit in mount.
             if(this.scene && (this.scene.clientWidth!==this.w || this.scene.clientHeight!==this.h))this.fit();
         });
@@ -96,6 +117,16 @@ export class HelixRoom {
         const room=opus?yield* sets.roomSteps(params):sets.createHelix(params);
         const lane=opus&&(this.port==='helix'||room.traffic)
             ?this.traffic.createLane(stage,key==='bar',key==='market',room.traffic,this.port,this.life):null;
+        // Three includes the light counts in its program key even for the
+        // room's custom shaders. Retain the concourse slots at zero power so
+        // opening the bar or market can reuse glass, walls and crew programs.
+        const concourse=this.rooms.get('concourse');
+        if(opus && concourse && key!=='concourse'){
+            let missing=0;
+            for(const light of concourse.stage.children)if(light.isDirectionalLight)missing++;
+            for(const light of stage.children)if(light.isDirectionalLight)missing--;
+            for(let i=0;i<missing;i++)stage.add(new T.DirectionalLight(0xffffff,0));
+        }
         const entry={stage,camera,room,model,ship,hull,origin,length,lane,opus,people:people.join(',')};
         this.rooms.set(key,entry);
         return entry;
@@ -139,6 +170,27 @@ export class HelixRoom {
         // Submit textures and wait for links away from the first tap. The
         // mirror and geometry also need a real draw, without the screen resolve.
         if(!await prepareRenderScene(this.renderer,stage,camera,this.target,{shouldCancel}))return;
+        // Don't build another room in the idle time immediately before an
+        // upload. The two jobs can otherwise use up an entire mobile frame.
+        this.cancelBuild?.();
+        this.cancelBuild=null;
+        try{await this.uploadNeighbour(stage,camera,shouldCancel);}
+        finally{this.scheduleBuild();}
+    }
+    async uploadNeighbour(stage,camera,shouldCancel){
+        if(matchMedia('(pointer:coarse)').matches||isAppleTouchDevice()){
+            const meshes=[];
+            stage.traverseVisible(node=>{
+                if(node.geometry && node.material && node.layers.test(camera.layers))
+                    meshes.push({node,mask:node.layers.mask});
+            });
+            const batch=24;
+            for(let first=0;first+batch<meshes.length;first+=batch){
+                await new Promise(resolve=>requestAnimationFrame(resolve));
+                if(shouldCancel()||document.hidden)return;
+                uploadRoomSlice(this.renderer,stage,camera,this.target,meshes,first,first+batch);
+            }
+        }
         await new Promise(resolve=>requestAnimationFrame(resolve));
         if(shouldCancel() || document.hidden)return;
         const old=this.renderer.getRenderTarget();
@@ -196,6 +248,28 @@ export class HelixRoom {
         });
         for(const r of resources)r.dispose();
     }
+    // On iOS the flight renderer and the room have separate contexts but
+    // share one GPU process. Let flight finish linking before the first
+    // reflection forces the room's shaders to finish synchronously. Take
+    // only a completed set, never wait on a hull or a room download here.
+    async warmOpening(){
+        const opening=this.opening;
+        if(!opening||document.hidden)return;
+        const {stage,camera}=opening.entry;
+        const shouldCancel=()=>this.opening!==opening||this.renderer.getContext().isContextLost();
+        if(shouldCancel())return;
+        try{
+            const programs=compileScenePrograms(this.renderer,stage,camera,this.target,stage);
+            await prepareLinkedPrograms(this.renderer,programs,{shouldCancel,timeoutMs:1500});
+        }catch(error){
+            // A failed warmup must not prevent a career from starting.
+            console.warn('Could not prepare opening room',error);
+        }
+    }
+    releaseOpening(){
+        this.opening?.resolve();
+        this.opening=null;
+    }
     async mount(scene,view){
         this.unmount();
         this.scene=scene;
@@ -206,6 +280,7 @@ export class HelixRoom {
         const opus=this.port!=='helix'||isMarket||new URLSearchParams(location.search).get('helix')!=='astra';
         const key=isBar?'bar':isMarket?'market':'concourse';
         const model=key==='concourse'?view?.model:null;
+        const cover=key==='concourse'&&!this.target&&opus&&document.querySelector('#loading-screen:not(.is-hidden)');
         let entry=this.rooms.get(key);
         if(entry&&(entry.model!==model||entry.opus!==opus||entry.people!==people.join(','))){
             this.rooms.delete(key);
@@ -226,12 +301,32 @@ export class HelixRoom {
                 if(opus)this.builders=sets;
                 steps=this.createRoom(key,scene.clientWidth/(scene.clientHeight||1),people,model,opus,sets,market);
             }
-            let result;
-            do {result=steps.next();} while(!result.done);
+            const sliced=cover&&(matchMedia('(pointer:coarse)').matches||isAppleTouchDevice());
+            let result,deadline=performance.now()+5;
+            do{
+                result=steps.next();
+                if(!result.done&&sliced&&performance.now()>=deadline){
+                    await yieldStartup();
+                    if(this.scene!==scene||!scene.isConnected)return;
+                    deadline=performance.now()+5;
+                }
+            }while(!result.done);
             entry=result.value;
         }
         if(entry.lane){
             await this.traffic.activate(entry.lane,this.renderer);
+            if(this.scene!==scene||!scene.isConnected)return;
+        }
+        if(opus&&!this.target){
+            const hdr=this.renderer.extensions.has('EXT_color_buffer_float');
+            this.target=createPixelSceneTarget(1,1,hdr?pixelTargetSamples(this.renderer):0);
+            if(!hdr)this.target.texture.type=T.UnsignedByteType;
+            this.resolve=new T.Mesh(new T.PlaneGeometry(2,2),createPixelResolveMaterial());
+            this.resolve.material.defines.HELIX_ROOM=1;
+            this.resolveCamera=new T.OrthographicCamera(-1,1,1,-1,0,1);
+        }
+        if(cover&&!cover.classList.contains('is-hidden')&&isAppleTouchDevice()){
+            await new Promise(resolve=>{this.opening={entry,resolve};});
             if(this.scene!==scene||!scene.isConnected)return;
         }
         this.stage=entry.stage;this.camera=entry.camera;this.room=entry.room;
@@ -243,14 +338,6 @@ export class HelixRoom {
         this.bar=isBar;
         this.market=isMarket;
         this.presentation=view?.flightPresentation;
-        if(opus&&!this.target){
-            const hdr=this.renderer.extensions.has('EXT_color_buffer_float');
-            this.target=createPixelSceneTarget(1,1,hdr?pixelTargetSamples(this.renderer):0);
-            if(!hdr)this.target.texture.type=T.UnsignedByteType;
-            this.resolve=new T.Mesh(new T.PlaneGeometry(2,2),createPixelResolveMaterial());
-            this.resolve.material.defines.HELIX_ROOM=1;
-            this.resolveCamera=new T.OrthographicCamera(-1,1,1,-1,0,1);
-        }
         this.controls=[];
         const prop=isBar && !!this.room.anchors.keepsake;
         if(isBar&&!prop)this.room.anchors.keepsake=this.room.anchors.message;
@@ -420,7 +507,13 @@ export class HelixRoom {
         const moving=this.view?.phase==='takeoff'||this.view?.phase==='landing';
         const interval=moving?1000/30:this.interval;
         if(this.canvas.hidden || now-this.last<interval-1 && this.last)return;
-        if(this.last&&(this.view?.transit||this.scene.closest('.is-hidden')||
+        const loading=document.getElementById('loading-screen');
+        const covered=loading&&!loading.classList.contains('is-hidden');
+        // Submit the room and any newly attached traffic once while the
+        // loading screen is opaque. Leave the GPU free for flight preparation
+        // instead of animating the deck and its reflection behind the cover.
+        if(this.last&&(orientationNoticeVisible()||(covered&&!moving&&!this.traffic.lane?.hullAdded)||
+            this.view?.transit||this.scene.closest('.is-hidden')||
             document.querySelector('#adventure-panel:not(.is-hidden),#map-panel:not(.is-hidden),#pause-panel:not(.is-hidden),#port-wire[open]'))){
             this.suspended=true;this.last=now;return;
         }
@@ -445,9 +538,8 @@ export class HelixRoom {
         this.renderer.info.reset();
         if(this.opus){
             if(this.traffic.lane){
-                const loading=document.getElementById('loading-screen');
-                this.traffic.admitTraffic(this.camera,this.view?.waitingArrival||
-                    (loading&&!loading.classList.contains('is-hidden')));
+                this.traffic.admitTraffic(this.camera,this.view?.waitingArrival||covered);
+                this.traffic.lane.hullAdded=false;
                 this.traffic.update(this.elapsed,this.bar,this.room.display);
             }
             this.room.wash?.(this.traffic.lane,this.passTraffic);
@@ -473,8 +565,10 @@ export class HelixRoom {
         this.project();
     };
     unmount(){
+        this.releaseOpening();
         cancelAnimationFrame(this.frame);
-        this.resize.disconnect();
+        if(this.disposed)releaseViewObserver(this.resize);
+        else this.resize.disconnect();
         this.scene?.removeEventListener('pointermove',this.move);
         this.scene?.removeEventListener('pointerleave',this.rest);
         this.scene?.classList.remove('helix-live');

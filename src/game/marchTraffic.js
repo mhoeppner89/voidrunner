@@ -8,7 +8,7 @@ import { deliverCargo } from './economy.js';
 import { getRoute, SYSTEMS } from './galaxy.js';
 import { careerPortId } from './sectorLocations.js';
 import { seededRandom } from './random.js';
-import { loadCivilianCollider, SHIP_COLLIDERS, MARCH_HULL_EXTENTS } from './shipCollision.js';
+import { loadCivilianCollider, SHIP_COLLIDERS, SHIP_COLLIDER_EXTENTS, MARCH_HULL_EXTENTS } from './shipCollision.js';
 import { NPC_CAPITAL_SCALE, npcShipScaleForVariant } from './render.js';
 import { reserveStationDock } from './stationTraffic.js';
 import { lighterRoute } from './transferFlight.js';
@@ -70,7 +70,7 @@ function transferAt(id, hull, patrol, variant) {
     const berth = getTransferApproach(location, patrol ? 'capital' : hull.berthClass, hull.length);
     if (patrol && berth) return {position: offset(berth.position, berth.outward, 500 + hull.length), outward: berth.outward};
     if(variant && berth?.rotation && location.berthClasses?.includes(hull.berthClass)){
-        const extent=MARCH_HULL_EXTENTS[variant] ?? SHIP_COLLIDERS[variant].extent.map(n=>n*npcShipScaleForVariant(variant));
+        const extent=MARCH_HULL_EXTENTS[variant] ?? SHIP_COLLIDER_EXTENTS[variant].map(n=>n*npcShipScaleForVariant(variant));
         return broadsideApproach(berth,variant,hull.berthClass,extent);
     }
     return berth;
@@ -113,7 +113,7 @@ export function makeTimetable(systemId, seed) {
         const id = careerPortId(watch.basePortId), period = 600 / watch.sortiesPerTenMinutes;
         const variant = watch.formation[0].hullId;
         const capital = watch.deployment === 'outbound-formation';
-        const hull = {length:capital ? 2 * SHIP_COLLIDERS[variant].extent[2] * NPC_CAPITAL_SCALE : 22};
+        const hull = {length:capital ? 2 * SHIP_COLLIDER_EXTENTS[variant][2] * NPC_CAPITAL_SCALE : 22};
         const berth = transferAt(id, hull, true);
         const key = systemId + '-watch-' + index;
         calls.push({watch, key, capital, id, hull, berth, period, slot:key,
@@ -231,9 +231,9 @@ export function sailingApproach(call) {
     return {target, range, exit, patrolStart, visitSeconds:Math.min(135,call.period*.65)};
 }
 
-function stageCall(session, call, departure, token) {
+function stageCall(session, call, departure, token, preview) {
     const {watch, service, hull, berth, incoming, id} = call;
-    if (hull.asset && !Object.hasOwn(SHIP_COLLIDERS,service.hullId)) {
+    if (!preview && hull.asset && !Object.hasOwn(SHIP_COLLIDERS,service.hullId)) {
         const state = session.marchTraffic;
         if (!state.loading.has(service.hullId)) {
             state.loading.add(service.hullId);
@@ -249,7 +249,7 @@ function stageCall(session, call, departure, token) {
     const isPad = !!berth.gate;
     if (gate) {
         const variant=watch?.formation[0].hullId ?? service.hullId;
-        const extent=SHIP_COLLIDERS[variant]?.extent;
+        const extent=MARCH_HULL_EXTENTS[variant] ?? SHIP_COLLIDER_EXTENTS[variant];
         if (extent && !fitsGate(zone,extent,npcShipScaleForVariant(variant))) return;
     }
     const approach = sailingApproach(call), berthTarget = approach.target;
@@ -263,6 +263,9 @@ function stageCall(session, call, departure, token) {
     if (combatants && !fleetRoom(session,combatants)) return;
     if (!stagingClear(session,pos,hull.length*.65) || escorts.some(escort => !stagingClear(session,escort.position,22))) return;
     const faction = watch?.factionId ?? service.operatorFactionId;
+    if (preview) {
+        return {lead:service.hullId, faction, escorts, escortFaction:service.escort?.factionId, capital:call.capital};
+    }
     let lead;
     if (watch) {
         const hullId = watch.formation[0].hullId;
@@ -363,15 +366,47 @@ export function stageLighter(session,port) {
 
 // Helios keeps its scripted lanes. The local spawner can spend one of its
 // available station slots on a scheduled ferry or frigate at this port.
+// A booked passenger liner or capital takes the first departure slot in
+// Helios. Predict only models for that visit. Use the same timetable, berth,
+// capacity and clearance checks without advancing the clock or spawning ships.
+export function forecastLocalSailing(session, localPortId, at) {
+    if (!localPortId || session.save.player.systemId!=='helios-verge') return;
+    return selectSailings(session, localPortId, at, true);
+}
+// A gate has one shared lane. Ask for the same winning call the arrival
+// would stage, without using the origin's ships, timetable or pilot counters.
+export function forecastGateSailing(world, exit, at) {
+    if (exit?.kind !== 'jump-point' || !stagesMarchTraffic(exit.systemId)) return;
+    const arrival = {save:{world, player:{systemId:exit.systemId, position:exit.position}}, ships:[]};
+    return selectSailings(arrival, exit.id, at, true);
+}
 export function stageMarchTraffic(session, localPortId) {
+    return selectSailings(session, localPortId, session.save.world.time, false);
+}
+// Carry only the route geometry and seeded phases across a gate. Recheck
+// the live time, occupied berths, active ships and completed calls on arrival.
+const approachTimetables = new WeakMap();
+function sailingCalls(world, systemId, gatePreview) {
+    const prepared = approachTimetables.get(world);
+    if (prepared?.systemId === systemId && prepared.seed === world.seed) {
+        if (!gatePreview) approachTimetables.delete(world);
+        return prepared.calls;
+    }
+    const calls = makeTimetable(systemId, world.seed);
+    if (gatePreview) approachTimetables.set(world, {systemId, seed:world.seed, calls});
+    return calls;
+}
+function selectSailings(session, localPortId, at, preview) {
     const {player,world} = session.save, systemId = player.systemId;
+    const gatePreview = preview && LOCATIONS[localPortId]?.kind === 'jump-point';
     if (!stagesMarchTraffic(systemId) && !(systemId === 'helios-verge' && localPortId)) return;
     let state = session.marchTraffic;
-    if (state?.systemId !== systemId) state = session.marchTraffic = {
-        systemId, calls:makeTimetable(systemId,world.seed), last:new Map(), loading:new Set(), next:0,
+    if (state?.systemId !== systemId) state = {
+        systemId, calls:sailingCalls(world,systemId,gatePreview), last:new Map(), loading:new Set(), next:0,
     };
-    if (state.next > world.time) return localPortId && state.loading.size > 0;
-    state.next = world.time + 4;
+    if (!preview) session.marchTraffic = state;
+    if (state.next > at) return !preview && localPortId && state.loading.size > 0;
+    if (!preview) state.next = at + 4;
     if (!localPortId) session.updateStationTraffic?.(true);
     const caps = MARCH_TRAFFIC_CAPS[MARCH_TRAFFIC_SYSTEMS[systemId].density];
     const active = session.ships.filter(ship => ship.schedule && ship.hull > 0);
@@ -391,18 +426,19 @@ export function stageMarchTraffic(session, localPortId) {
     const due = [];
     // Reuse the timetable and approach geometry for a distant return.
     // No collision hull, pilot or mesh until the usual staging boundary.
-    const gain=radarGain(session.playerStats?.());
-    state.distant=undefined;
+    const gain=preview ? 0 : radarGain(session.playerStats?.());
+    if(!preview)state.distant=undefined;
     for (const call of state.calls) {
-        if (localPortId && (call.id !== localPortId || !['passenger','capital'].includes(call.hull.berthClass))) continue;
+        if (localPortId && call.id !== localPortId) continue;
+        if (gatePreview ? !call.service : localPortId && !['passenger','capital'].includes(call.hull.berthClass)) continue;
         if (!call.berth || occupied.has(call.slot)) continue;
         const reach = distance(player.position,call.berth.gate ?? call.berth.position);
         if (reach > STAGING_RANGE && (localPortId || !call.capital && !call.watch)) continue;
-        const departure = Math.floor((world.time - call.phase) / call.period);
-        const age = world.time - (call.phase + departure * call.period);
+        const departure = Math.floor((at - call.phase) / call.period);
+        const age = at - (call.phase + departure * call.period);
         // A rare rotation occupies the airspace only during its actual sortie.
         // Ordinary vessels can already be on their leg when the pilot arrives.
-        if ((localPortId || call.watch || call.capital || call.period > 1200) && age > Math.min(150,call.period * .7)) continue;
+        if (((localPortId && !gatePreview) || call.watch || call.capital || call.period > 1200) && age > Math.min(150,call.period * .7)) continue;
         if (state.last.get(call) === departure) continue;
         const token = sailingToken(systemId,call.service?.id ?? call.key,call.reverse,call.index??0,departure);
         if (alreadyCompleted(session,token)) continue;
@@ -423,6 +459,11 @@ export function stageMarchTraffic(session, localPortId) {
             }
             const signature=combinedRange(sum,largest);
             if(distance(player.position,position)<=signature*gain)state.distant={position,signature};
+            continue;
+        }
+        if (preview) {
+            const sailing=stageCall(session,call,departure,token,true);
+            if (sailing) return sailing;
             continue;
         }
         const originalCount = session.ships.length;
@@ -470,6 +511,7 @@ function sailingHistory(session) {
     return session.completedSailings;
 }
 function alreadyCompleted(session, token) {
+    if (!session.save.world.marchTrafficCalls?.length) return false;
     const split = token.lastIndexOf('/');
     const index = sailingHistory(session).get(token.slice(0,split));
     if (index === undefined) return false;
@@ -481,9 +523,10 @@ function finishCall(session, token, targetId, cargo) {
     const world = session.save.world;
     if (targetId) deliverCargo(world.market,targetId,cargo,world.seed,world.economyClock, world);
     const key = token.slice(0,token.lastIndexOf('/'));
-    const index = session.completedSailings.get(key) ?? world.marchTrafficCalls.length;
+    const history = sailingHistory(session);
+    const index = history.get(key) ?? world.marchTrafficCalls.length;
     world.marchTrafficCalls[index] = token;
-    session.completedSailings.set(key,index);
+    history.set(key,index);
 }
 
 // Surrender or destruction ends this sailing before its other gate and market

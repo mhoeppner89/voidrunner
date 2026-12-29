@@ -56,5 +56,15 @@ export async function connectPixelTab(cdp,url,cleanup,wake,waitFor){
             document.readyState!=='loading'&&!!window.deviceProbe,next).catch(e=>{
             if(!/context|navigat/i.test(e.message))throw e;return false;
         }),'Android navigation');
+        if(process.env.FULL_PIXEL==='1'){
+            // A navigation leaves the previous document's fullscreen session.
+            // Enter again with user activation and wait for Chrome's bars to exit.
+            const {exceptionDetails}=await send('Runtime.evaluate',{
+                expression:'document.documentElement.requestFullscreen()',userGesture:true,awaitPromise:true});
+            if(exceptionDetails)throw Error('Pixel fullscreen: '+(exceptionDetails.exception?.description??exceptionDetails.text));
+            await waitFor(()=>evaluate(()=>!!document.fullscreenElement && !document.hidden &&
+                innerWidth>innerHeight && Math.abs(innerHeight-Math.min(screen.width,screen.height))<=1),
+                'landscape Pixel fullscreen',5000);
+        }
     },shot:async()=>Buffer.from((await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:false})).data,'base64')};
 }

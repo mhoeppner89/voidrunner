@@ -2,16 +2,26 @@
 // and any future code-split modules enter this cache when the app requests
 // them, instead of blocking the first service-worker install on every asset
 // in the game.
-const CACHE = 'voidrunner-v866-survey';
-// The build fingerprints large optional media. Retain only the exact published
-// bytes between releases, without copying a player's library on every update.
+const CACHE = 'voidrunner-v867-flight';
+// The build fingerprints optional media and lists the current lazy modules.
+// Retain those bytes without copying a player's library on every update.
 const MEDIA_REVISIONS = {};
+const VOICE_REVISIONS = {};
+const CORE_REVISIONS = {};
 const MEDIA_CACHE = 'wws-media-v1:' + new URL('.', self.location.href).pathname;
 const mediaKeys = new Map(Object.entries(MEDIA_REVISIONS).map(([file, revision]) => {
   const url = new URL(file, self.location.href);
-  return [url.href, url.href + '?asset=' + revision];
+  return [url.href, revision === null ? url.href : url.href + '?asset=' + revision];
 }));
-const assetStore = key => caches.open(mediaKeys.has(key) ? MEDIA_CACHE : CACHE);
+const voiceRoot = new URL('./assets/audio/voice/',self.location.href).href;
+function mediaKey(url) {
+  const exact = mediaKeys.get(url);
+  if (exact || !url.startsWith(voiceRoot) || !url.endsWith('.mp3')) return exact;
+  const speaker = url.slice(voiceRoot.length,url.lastIndexOf('/'));
+  const revision = VOICE_REVISIONS[speaker];
+  if (typeof revision === 'string') return url + '?asset=' + revision;
+}
+const assetStore = key => caches.open(mediaKey(key) ? MEDIA_CACHE : CACHE);
 
 // Static title imports and the first room for an offline return. Flight code
 // and optional models enter the release cache when a session requests them.
@@ -234,6 +244,18 @@ const releaseURL = path => {
 // control. Reuse those exact bytes from the HTTP cache, even on an upgrade.
 // Mutable URL entry points still use a release-specific network read.
 const immutable = path => /\/src\/game\/[\w-]+-[A-Z0-9]{8}\.js$|\/assets\/(?:models\/shared|audio\/banks)\/[a-f0-9]{64}\.[a-z0-9.]+$/.test(path);
+async function bodyRevision(response) {
+  const digest = await crypto.subtle.digest('SHA-256', await response.clone().arrayBuffer());
+  return Array.from(new Uint8Array(digest,0,16), b => b.toString(16).padStart(2,'0')).join('');
+}
+async function installedCore(cache, asset, hashed, revision) {
+  if (!cache || !(hashed || revision)) return;
+  try {
+    const response = await cache.match(asset);
+    if (response?.status === 200 && !isHtmlResponse(response) &&
+        (hashed || await bodyRevision(response) === revision)) return response;
+  } catch { /* An evicted or unreadable cache entry is a normal network miss. */ }
+}
 const cacheCoreAssets = async (firstVisit = false) => {
   const previous = !firstVisit && self.registration?.active;
   const requested = new URL(self.location.href).searchParams.get('release');
@@ -241,7 +263,10 @@ const cacheCoreAssets = async (firstVisit = false) => {
   const manual = requested && previous?.scriptURL !== self.location.href;
   if (manual && requested !== CACHE) throw new Error('Deployment changed during update');
   const upgrading = previous || manual;
-  const fresh = upgrading && !(await caches.keys()).includes(CACHE);
+  const keys = upgrading ? await caches.keys() : [];
+  const fresh = upgrading && !keys.includes(CACHE);
+  const previousName = keys.reverse().find(key => key.startsWith('voidrunner-') && key !== CACHE);
+  const installed = previousName && await caches.open(previousName).catch(() => undefined);
   const cache = await caches.open(CACHE);
   // Leave connections available for title controls and the pilot's next action.
   for (let i = 0; i < CORE_ASSETS.length; i += 4) {
@@ -251,9 +276,17 @@ const cacheCoreAssets = async (firstVisit = false) => {
     const batch = await Promise.allSettled(CORE_ASSETS.slice(i, i + 4).map(async asset => {
       const code = /\.(?:js|css)$/.test(asset);
       const hashed = immutable(asset);
-      const url = upgrading && code && !hashed ? releaseURL(asset) : asset;
-      const response = await fetch(url, {cache: hashed ? 'force-cache' : 'no-cache', priority: 'low', signal});
-      if (!response.ok || ((code || isArtAsset({url: new URL(asset, self.location.href).href})) && isHtmlResponse(response)))
+      const revision = CORE_REVISIONS[asset];
+      // Copy only an exact match. Keep the active cache intact until every
+      // changed entry is present and the new worker can take over offline.
+      const local = await installedCore(installed, asset, hashed, revision);
+      if (local) return cache.put(asset, local);
+      const url = upgrading && (code || revision) && !hashed ? releaseURL(asset) : asset;
+      const reuseHTTP = firstVisit && revision;
+      let response = await fetch(url, {cache: hashed || reuseHTTP ? 'force-cache' : 'no-cache', priority: 'low', signal});
+      if (reuseHTTP && (response.status !== 200 || await bodyRevision(response) !== revision))
+        response = await fetch(releaseURL(asset), {cache:'reload',priority:'low',signal});
+      if (response.status !== 200 || ((code || isArtAsset({url: new URL(asset, self.location.href).href})) && isHtmlResponse(response)))
         throw new Error('Missing offline asset: ' + asset);
       await cache.put(asset, response);
     }));
@@ -284,8 +317,11 @@ self.addEventListener('activate', (event) => {
     if (keys.includes(MEDIA_CACHE)) {
       try {
         const media = await caches.open(MEDIA_CACHE);
-        const keep = new Set(mediaKeys.values());
-        await Promise.all((await media.keys()).filter(req => !keep.has(req.url)).map(req => media.delete(req)));
+        const obsolete = (await media.keys()).filter(({url}) => {
+          const query = url.indexOf('?');
+          return mediaKey(query < 0 ? url : url.slice(0,query)) !== url;
+        });
+        await Promise.all(obsolete.map(req => media.delete(req)));
       } catch { /* A missing cache never blocks activation. New keys cannot hit old entries. */ }
     }
     await Promise.all(keys
@@ -322,11 +358,11 @@ async function trimOptionalArt() {
   lastStorageCheck = now;
   const {usage, quota} = await self.navigator.storage.estimate();
   if (!quota || usage < quota * 0.85) return;
-  for (const name of mediaKeys.size ? [CACHE, MEDIA_CACHE] : [CACHE]) {
+  for (const name of mediaKeys.size || Object.keys(VOICE_REVISIONS).length ? [CACHE, MEDIA_CACHE] : [CACHE]) {
     const cache = await caches.open(name);
     const optional = (await cache.keys()).filter(request => {
       const path = new URL(request.url).pathname;
-      return !corePaths.has(path) && /\/(?:models\/wrecks|art\/(?:locations|portraits))\//.test(path);
+      return !corePaths.has(path) && /\/(?:models\/wrecks|art\/(?:locations|portraits)|assets\/audio\/voice)\//.test(path);
     });
     for (const old of optional.slice(0, Math.ceil(optional.length / 3))) await cache.delete(old);
   }
@@ -336,7 +372,7 @@ const largeHulls = new Set(['lancer','torsas'].map(id =>
   new URL('./assets/models/ships/' + id + '.glb.gz', self.location.href).href));
 // A server can ignore Range and send a complete asset with Vary: Range.
 // Share that full response with ordinary and ranged requests during offline play.
-const assetCacheKey = request => mediaKeys.get(request.url) ??
+const assetCacheKey = request => mediaKey(request.url) ??
   (largeHulls.has(request.url) || request.headers?.get('range') ? request.url : request);
 
 // Return the response immediately while exposing the cache-write promise
@@ -373,10 +409,12 @@ const fetchAndCache = (request) => {
   const path = new URL(request.url).pathname;
   const code = /\/(?:src|vendor)\/.*\.(?:js|css)$/.test(path);
   const hashed = immutable(path);
-  // A new collider table must never receive the old archive under its
-  // new cache key. Give static hosts the same revision used for storage.
+  // Give static hosts the same revision used for storage. A changed line
+  // or collider table must not be refilled with a prior release's bytes.
   const archive = /\/assets\/(?:collision|station-lod)\/.*\.bin\.gz$/.test(path);
-  const input = archive ? mediaKeys.get(request.url) ?? releaseURL(request.url) :
+  const voice = request.url.startsWith(voiceRoot) && mediaKey(request.url);
+  const input = voice ? new Request(voice,{headers:request.headers,signal:request.signal}) :
+    archive ? mediaKeys.get(request.url) ?? releaseURL(request.url) :
     code && !hashed ? releaseURL(request.url) : request;
   const response = fetch(input, { cache: hashed ? 'force-cache' : 'no-cache' })
     .then((networkResponse) => {
@@ -483,8 +521,7 @@ async function retainStartup(urls) {
     const response = await fetch(request);
     if (response.status !== 200 || isHtmlResponse(response)) return;
     if (!immutable(url)) {
-      const digest = await crypto.subtle.digest('SHA-256', await response.clone().arrayBuffer());
-      const revision = Array.from(new Uint8Array(digest,0,16), b => b.toString(16).padStart(2,'0')).join('');
+      const revision = await bodyRevision(response);
       if (key !== url + '?asset=' + revision) return;
     }
     await cache.put(key,response);

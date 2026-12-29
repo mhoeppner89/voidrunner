@@ -6,8 +6,7 @@ import {addPaintTint,shipPaintFrames} from './shipLivery.js';
 // Only selected custom hulls load masks. Color/pattern changes reuse textures,
 // geometry and compiled materials; NPC faction paints keep their existing path.
 const textures=new Map(),ready=new Map();
-const protectedSurface=new THREE.DataTexture(new Uint8Array([255,0,0,255]),1,1);protectedSurface.needsUpdate=true;
-const mainPattern=new THREE.DataTexture(new Uint8Array([255,0,0,255]),1,1);mainPattern.needsUpdate=true;
+const neutralMask=new THREE.DataTexture(new Uint8Array([255,0,0,255]),1,1);
 function texture(file){
  if(!ready.has(file))ready.set(file,new Promise((resolve,reject)=>{
   new THREE.TextureLoader().load(new URL(`../../assets/paint/${file}`,import.meta.url).href,t=>{
@@ -80,13 +79,26 @@ export function applyCustomShipPaint(root,hull,value,{loadMasks=true}={}){
    const material=source.clone();material.color.set(0xffffff);
    material.userData.customPaint=true;
    const tint=addPaintTint(material);
+   // The decoded masks outlive a session. Bind clones so that a material
+   // can release its renderer listeners without evicting another ship's maps.
+   // Three shares the underlying Source and GPU storage between these views.
+   const maps=new Map();
+   function mask(name){
+    const source=textures.get(name)??neutralMask;
+    if(!maps.has(source))maps.set(source,source.clone());
+    return maps.get(source);
+   }
+   material.addEventListener('dispose',()=>{
+    for(const map of maps.values())map.dispose();
+    maps.clear();
+   });
    material.onBeforeCompile=shader=>{
     const uniforms={paintTint:{value:tint},cpMain:{value:new THREE.Color()},cpSecond:{value:new THREE.Color()},cpAccent:{value:new THREE.Color()},
-     cpPattern:{value:0},cpFrame:{value:frames.get(node)},cpNormalFrame:{value:frames.normals.get(node)},cpSurface:{value:textures.get(file)??protectedSurface},cpAtlas:{value:textures.get(masks.patterns)??mainPattern}};
+     cpPattern:{value:0},cpFrame:{value:frames.get(node)},cpNormalFrame:{value:frames.normals.get(node)},cpSurface:{value:mask(file)},cpAtlas:{value:mask(masks.patterns)}};
     updateUniforms(uniforms,state.design);Object.assign(shader.uniforms,uniforms);state.uniforms.push(uniforms);
     if(loadMasks&&(!textures.has(file)||!textures.has(masks.patterns)))void warmCustomPaint(hull).then(()=>{
-     if(root.customPaintState!==state)return;
-     uniforms.cpSurface.value=textures.get(file);uniforms.cpAtlas.value=textures.get(masks.patterns);
+     if(root.customPaintState!==state||!maps.size)return;
+     uniforms.cpSurface.value=mask(file);uniforms.cpAtlas.value=mask(masks.patterns);
     }).catch(error=>console.warn('Hull paint masks failed to load',error));
     shader.vertexShader='uniform mat4 cpFrame;uniform mat3 cpNormalFrame;varying vec3 cpPosition,cpNormal;\n'+shader.vertexShader;
     shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ncpPosition=(cpFrame*vec4(position,1.)).xyz;cpNormal=normalize(cpNormalFrame*normal);');

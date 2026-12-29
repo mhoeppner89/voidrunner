@@ -11,8 +11,9 @@ import json
 from pathlib import Path
 import struct
 import sys
+from tempfile import NamedTemporaryFile
 
-from PIL import Image, ImageChops
+from PIL import Image, ImageChops, features
 
 FIGHTERS = {'vanguard', 'jackal', 'maul', 'longshot', 'reaver'}
 # Use the same packing for all users of the naval and merchant panel sheets.
@@ -125,5 +126,59 @@ def pack_fleet(root):
         write_glb(path, scene, parts)
 
 
+@lru_cache(maxsize=128)
+def dense_webp(data):
+    # Do this *after* map selection and stencil generation. A different byte
+    # count must never affect which colours or normals the pilot sees.
+    if not 16000 <= len(data) < 2*1024*1024 or data[12:16] != b'VP8L':
+        return data
+    image = Image.open(BytesIO(data))
+    # Pillow supplies an animation background even on single-frame WebP.
+    if image.format != 'WEBP' or image.info.keys() - {'background', 'loop'}:
+        return data
+    cache = Path('.workbench/hull-delivery') / f'webp-{Image.__version__}-{features.version("webp")}'
+    path = cache / sha256(data).hexdigest()
+    if not path.exists():
+        cache.mkdir(parents=True, exist_ok=True)
+        buf = BytesIO()
+        image.save(buf, 'WEBP', lossless=True, quality=100, method=6, exact=True)
+        with NamedTemporaryFile(dir=cache, delete=False) as tmp:
+            tmp.write(min(data, buf.getvalue(), key=len))
+        Path(tmp.name).replace(path)
+    packed = path.read_bytes()
+    if len(packed) >= len(data):
+        return data
+    with Image.open(BytesIO(packed)) as decoded:
+        if decoded.size != image.size or decoded.mode != image.mode or decoded.tobytes() != image.tobytes():
+            raise ValueError('Lossless WebP round trip failed')
+    return packed
+
+
+def optimize_textures(root):
+    for folder in ('ships', 'capital', 'props', 'stations', 'drones'):
+        for path in sorted((root / folder).rglob('*.glb')):
+            scene, parts = read_glb(path)
+            changed = False
+            for image in scene.get('images', []):
+                if image['mimeType'] != 'image/webp':
+                    continue
+                i = image['bufferView']
+                packed = dense_webp(parts[i])
+                if packed != parts[i]:
+                    parts[i] = packed
+                    changed = True
+            if changed:
+                write_glb(path, scene, parts)
+    # The same station maps can be referenced by file or embedded in a hull.
+    # Keep both forms byte-identical so linkSharedTextures can share one URL.
+    for path in (root.parent / 'textures').rglob('*.webp'):
+        data = path.read_bytes()
+        packed = dense_webp(data)
+        if packed != data:
+            path.write_bytes(packed)
+
+
 if __name__ == '__main__':
-    pack_fleet(Path(sys.argv[1]))
+    models = Path(sys.argv[1])
+    pack_fleet(models)
+    optimize_textures(models)

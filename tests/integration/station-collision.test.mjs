@@ -99,3 +99,19 @@ test('streamed collision setup yields without changing any triangles, BVH nodes 
     let cancelled=false;
     assert.equal(await buildStationColliderAsync(model,origin,{budgetMs:0,shouldCancel:()=>cancelled,yieldTask:async()=>{cancelled=true;}}),null,'superseded sessions abandon partial colliders');
 });
+
+test('station splits keep stable face order at coincident and shared edges',()=>{
+    const model=new THREE.InstancedMesh(new THREE.BoxGeometry(2,2,2),new THREE.MeshBasicMaterial(),83);
+    for(let i=0;i<model.count;i++)model.setMatrixAt(i,new THREE.Matrix4().makeTranslation(i%5,i%3,i%9));
+    const {vertices,order,nodes}=buildStationCollider(model,[0,0,0]);
+    // Independent reference using a stable native sort on every branch.
+    const faces=Array.from(order,(_,i)=>i);
+    for(const {min,max,first,last,left} of nodes){
+        if(left<0)continue;
+        const spans=max.map((v,i)=>v-min[i]), k=spans.indexOf(Math.max(...spans));
+        const center=i=>vertices[i*9+k]+vertices[i*9+k+3]+vertices[i*9+k+6];
+        const sorted=faces.slice(first,last).sort((a,b)=>center(a)-center(b));
+        for(let i=first;i<last;i++)faces[i]=sorted[i-first];
+    }
+    assert.deepEqual([...order],faces);
+});

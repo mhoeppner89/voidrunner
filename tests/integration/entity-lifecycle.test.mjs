@@ -30,6 +30,24 @@ test('equal-count ship replacement removes old mesh and remains stable', () => {
     const current = r.shipMeshes.get('b'); r.syncShips([ship('b')]); assert.equal(r.shipMeshes.get('b'), current);
     r.syncShips([]); assert.equal(r.dynamicRoot.children.length, 0);
 });
+test('a system crossing releases the old ships once without scheduling departure effects', () => {
+    const r = renderer(), disposed = [];
+    Object.assign(r, {scene:new THREE.Scene(), effects:[], frigateBatches:[{}],
+        disposeGlbShip:mesh => disposed.push(['glb', mesh.name]),
+        disposeObject:mesh => disposed.push(['proxy', mesh.name]),
+        spawnShipArrival:() => assert.fail('the old system cannot draw a departure')});
+    for (const [id, glb] of [['freighter', true], ['escort', false]]) {
+        const mesh = new THREE.Group();
+        mesh.name = id;
+        Object.assign(mesh.userData, {glb, presented:true, departureColor:0xffffff});
+        r.dynamicRoot.add(mesh);
+        r.shipMeshes.set(id, mesh);
+    }
+    r.clearSystemShips();
+    r.clearSystemShips();
+    assert.deepEqual(disposed, [['glb','freighter'],['proxy','escort']]);
+    assert.equal(r.dynamicRoot.children.length + r.shipMeshes.size + r.effects.length + r.frigateBatches.length, 0);
+});
 test('equal-count projectile replacement pools the old slot visual for reuse', () => {
     const r = renderer();
     r.syncProjectiles([{ slot: 0, kind: 'pdc', faction: 'player' }], store);
@@ -89,6 +107,54 @@ test('clearing a reused scene preserves the LaserFx expiry list for later combat
         r.updateEffects(.1);r.updateEffects(.1);
         assert.equal(r.effects.length,0);assert.equal(flash.parent,null);
     }
+});
+test('only expired weapon effects lend their buffers to the next volley',()=>{
+    const r=renderer();
+    Object.assign(r,{scene:new THREE.Scene(),effects:[]});
+    const fx=r.laserFx=new LaserFx(r.scene,r.effects);
+    fx.flashMaterial=()=>new THREE.SpriteMaterial();
+    const hit=(x,tint)=>fx.weaponImpact({kind:'ion',position:[x,0,-12],normal:[0,0,1],shielded:true,heavy:true,tint});
+    hit(1,0x55ccff);
+    const first=r.effects.map(e=>e.object);
+    assert.equal(first.length,4,'flash, sparks, ring and ion arc');
+    let disposed=0;
+    for (const mesh of first) {
+        mesh.material.addEventListener('dispose',()=>disposed++);
+        if (!mesh.isSprite) mesh.geometry.addEventListener('dispose',()=>disposed++);
+    }
+    hit(2,0x55ccff);
+    const second=r.effects.slice(4).map(e=>e.object);
+    for (let i=0;i<4;i++) {
+        assert.notEqual(first[i].material,second[i].material);
+        if (!first[i].isSprite) assert.notEqual(first[i].geometry,second[i].geometry);
+    }
+    r.updateEffects(.01);
+    r.updateEffects(.05);
+    assert.ok(first[0].material.opacity<1);
+    assert.equal(first[1].material.uniforms.time.value,.05);
+    r.updateEffects(2);
+    assert.equal(r.effects.length,0);
+    assert.equal(r.scene.children.length,0);
+    assert.equal(disposed,0);
+    hit(3,0x55ccff);
+    for (const [i,{object}] of r.effects.entries()) {
+        assert.equal(object.material,first[i].material);
+        assert.equal(object.position.x,3);
+        assert.ok(object.id>second.at(-1).id,'transparent draw order follows the new impact');
+        if (object.isSprite) assert.equal(object.material.opacity,1);
+        else {
+            assert.equal(object.geometry,first[i].geometry);
+            assert.equal(Math.abs(object.material.uniforms.time.value),0);
+            if (object.geometry.attributes.dir) assert.equal(object.geometry.attributes.dir.version,1);
+        }
+    }
+    r.clearEffects();
+    hit(4,0xff7755);
+    assert.equal(r.effects[1].object.material.uniforms.cool.value.getHex(),0xff7755);
+    assert.notEqual(r.effects[0].object.material,first[0].material);
+    r.clearEffects();
+    fx.dispose();
+    assert.equal(disposed,7,'all four materials and three private geometries released');
 });
 test('salvage breakup uses temporary instanced solid fragments and shared resources',()=>{
     const r=renderer();Object.assign(r,{scene:new THREE.Scene(),effects:[]});const fx=r.laserFx=new LaserFx(r.scene,r.effects);

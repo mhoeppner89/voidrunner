@@ -177,6 +177,12 @@ test('keyboard axes, holds, edge actions, and browser-default prevention', () =>
         assert.equal(actions[key], expectedAxis, `${code} maps to ${key}`);
         emitKey(code, 'keyup');
     }
+    emitKey('KeyT');
+    emitKey('Tab');
+    assert.equal(input.getActions().targetNext, true);
+    assert.equal(input.getActions().targetNext, false, 'simultaneous target bindings only cycle once');
+    emitKey('KeyT', 'keyup');
+    emitKey('Tab', 'keyup');
     emitKey('KeyR');
     assert.equal(input.getActions().throttleDelta, 0.46);
     emitKey('KeyR', 'keyup');

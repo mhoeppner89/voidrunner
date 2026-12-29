@@ -3,7 +3,8 @@
 // depth. It is authored in seat space because the GLBs have no interiors.
 // Port / starboard select the two accessible cable chases on each frame.
 import {CX,enamel} from './flightDeckKit.js';
-import {createShell as assemble} from './hestiaOpus.js';
+import {createShellSteps as assemble} from './hestiaOpus.js';
+import {finishStartupWork} from '../startupWork.js';
 import {frameHull} from './fleetCanopies.js';
 import {dressStation, cabinetCorners, displayPlane, housing, linkCases, controlWing, endPanel, splitBank} from './fleetInstruments.js';
 
@@ -110,6 +111,10 @@ const decks={
 };
 
 export function createShell(id) {
+    return finishStartupWork(createShellSteps(id));
+}
+
+export function createShellSteps(id) {
     if(!Object.hasOwn(decks,id))throw Error('Missing flight deck for '+id);
     const style={id,...decks[id]};
     style.cap=enamel(style.cap,'cover');

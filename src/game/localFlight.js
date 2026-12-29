@@ -56,7 +56,9 @@ export class LocalFlight {
     }
     collect(session,eye){
         const {casters,carriers,surfaces}=this,s=this.field.sun;
-        casters.length=carriers.length=surfaces.length=0;
+        // The same hundreds of nearby rocks tend to be visible for many
+        // samples. Refill in place and drop only the stale tail.
+        let casterCount=0, surfaceCount=0, carrierCount=0;
         const list=session.gridObstacleList;
         if(list)for(let i=0;i<list.length;i++){
             const o=list[i];
@@ -64,10 +66,12 @@ export class LocalFlight {
             const x=o.x-eye.x,y=o.y-eye.y,z=o.z-eye.z,r=o.losRadius??o.radius;
             const d=x*x+y*y+z*z;
             if(d>(reach+640+r)**2)continue;
-            if(d<(r+100)**2)surfaces.push(o);
+            if(d<(r+100)**2)surfaces[surfaceCount++]=o;
             const t=clamp(x*s.x+y*s.y+z*s.z,0,reach);
-            if((x-s.x*t)**2+(y-s.y*t)**2+(z-s.z*t)**2<(640+r)**2)casters.push(o);
+            if((x-s.x*t)**2+(y-s.y*t)**2+(z-s.z*t)**2<(640+r)**2)casters[casterCount++]=o;
         }
+        casters.length=casterCount;
+        surfaces.length=surfaceCount;
         let closest=260**2,flyby;
         for(const mesh of session.renderer.shipMeshes.values()){
             const ship=mesh.presentationActor;
@@ -75,12 +79,13 @@ export class LocalFlight {
                 !(ship.playerSensorAwareness>=SENSOR_TRACK_THRESHOLD))continue;
             const distance=mesh.position.distanceToSquared(eye);
             if(ship.capitalClass){
-                if(distance<2700**2)carriers.push(mesh);
+                if(distance<2700**2)carriers[carrierCount++]=mesh;
             }else if(distance<closest && ship.velocity && this.casters.length &&
                 ship.velocity[0]**2+ship.velocity[1]**2+ship.velocity[2]**2>65**2){
                 closest=distance;flyby=mesh;
             }
         }
+        carriers.length=carrierCount;
         // One tracked flyby per sample. A silent contact leaves no trail.
         this.wake=false;
         if(flyby){

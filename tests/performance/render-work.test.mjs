@@ -6,8 +6,18 @@ registerHooks({ resolve(specifier, context, next) {
 } });
 const THREE = await import('three');
 const { FrameTextureUploads, prepareSceneTextures, skipHiddenWorldMatrices, markAttributeSpan, prepareRenderScene, drawWarmupBuffers, finishSubmittedPrograms } = await import('../../src/game/renderWork.js');
-const { CanvasSizeCache } = await import('../../src/game/canvasSizeCache.js');
+const { CanvasSizeCache, observeView, releaseViewObserver } = await import('../../src/game/canvasSizeCache.js');
 const { SpaceRenderer } = await import('../../src/game/render.js');
+
+test('all dock views match flight power on iOS without changing desktop or Android preferences',async()=>{
+    const {dockPowerPreference}=await import('../../src/game/renderWork.js');
+    for (const fallback of ['default','low-power']) {
+        assert.equal(dockPowerPreference(fallback,{platform:'iPhone'}),'high-performance');
+        assert.equal(dockPowerPreference(fallback,{platform:'MacIntel',maxTouchPoints:5}),'high-performance');
+        assert.equal(dockPowerPreference(fallback,{platform:'Linux',userAgent:'Android',maxTouchPoints:5}),fallback);
+        assert.equal(dockPowerPreference(fallback,{platform:'MacIntel',maxTouchPoints:0}),fallback);
+    }
+});
 
 test('WebKit context reuse covers desktop-mode Safari without changing Blink',async()=>{
     const {reuseWebGLContext}=await import('../../src/game/renderWork.js');
@@ -115,6 +125,30 @@ test('interleaved moving debris queues one upload and keeps static matrices unch
         else assert.equal(mesh.instanceMatrix.array[i * 16 + 13], 1);
     }
 });
+test('a late native observer delivery cannot reopen a retired view or reach a new one', () => {
+    class Observer {
+        constructor(callback) { this.deliver = callback; }
+        disconnect() { this.detached = true; }
+        observe(target) { this.detached = false; this.target = target; }
+    }
+    const canvas = {}, calls = [];
+    const room = observeView(entries => calls.push(entries[0]), Observer);
+    room.observe(canvas);
+    room.deliver(['room'], room);
+    room.disconnect();
+    room.observe(canvas);
+    room.deliver(['remount'], room);
+    releaseViewObserver(room);
+    assert.ok(room.detached);
+    const next = observeView(entries => calls.push(entries[0]), Observer);
+    next.observe(canvas);
+    assert.equal(room.deliver, next.deliver, 'the browser holds a shared callback with no view closure');
+    room.deliver(['stale'], room);
+    next.deliver(['next'], next);
+    releaseViewObserver(next);
+    assert.deepEqual(calls, ['room', 'remount', 'next']);
+});
+
 test('HUD sizing reads layout once, then handles resize, hidden state, and disconnect', () => {
     let callback, observed, disconnected = false, reads = 0;
     const canvas = { get clientWidth() { reads++; return 150; }, get clientHeight() { reads++; return 110; } };
@@ -274,6 +308,41 @@ test('a late streamed model waits once more on the original shader links, unless
         assert.equal(ready,mode==='late');
         assert.equal(flushed,mode==='cancel'?1:2);
         assert.equal(compiled,1);
+    }
+});
+
+test('exterior links share the real lights, yield with the canvas restored and stop with the film', async t => {
+    let ms=0;
+    t.mock.method(performance,'now',()=>ms);
+    for (const cancel of [false,true]) {
+        const scene=new THREE.Scene(), lamp=new THREE.PointLight(), ship=new THREE.Group();
+        const hull=new THREE.Mesh(), glass=new THREE.Mesh(), jet=new THREE.Sprite();
+        scene.add(lamp,ship); ship.add(hull,jet); hull.add(glass);
+        const view={}, exterior={}, links=[], uniforms=[], camera=new THREE.Camera();
+        let target=view, frames=0;
+        const renderer={
+            extensions:{has:()=>true}, getRenderTarget:()=>target, setRenderTarget:t=>{target=t;},
+            info:{programs:[]},
+            compile(batch,eye,lights) {
+                assert.equal(target,exterior);assert.equal(eye,camera);assert.equal(lights,scene);
+                const lamps=[];
+                const look=node=>{if(node.isLight)lamps.push(node);};
+                lights.traverseVisible(look);batch.traverseVisible(look);
+                assert.deepEqual(lamps,[lamp]);
+                batch.traverse(node=>{
+                    links.push(node); ms+=2;
+                    this.info.programs.push({isReady:()=>true,getUniforms:()=>uniforms.push(node)});
+                });
+            },
+        };
+        const ready=await prepareRenderScene(renderer,scene,camera,exterior,{
+            appleDriver:false,shouldCancel:()=>cancel && frames===2,
+            nextFrame:async()=>{frames++;assert.equal(target,view);assert.equal(glass.parent,hull);},
+        });
+        assert.equal(ready,!cancel);
+        assert.equal(frames,2);assert.equal(target,view);
+        assert.deepEqual(links,cancel?[hull,glass]:[hull,glass,jet]);
+        assert.deepEqual(uniforms,cancel?[]:links);
     }
 });
 
@@ -437,6 +506,76 @@ test('flight retains tangent, RGBA and instanced program layouts and shares ordi
     instanced.dispose();material.dispose();
 });
 
+test('a stalled cockpit import releases the loading screen and can still finish later',async t=>{
+    const {SHADER_WARMUP_TIMEOUT_MS}=await import('../../src/game/renderWork.js');
+    t.mock.timers.enable({apis:['setTimeout']});
+    const calls=[];
+    let resume;
+    const pending=new Promise(resolve=>{resume=resolve;});
+    const renderer={cockpitDesign:'opus',prepareInteriorRig:()=>pending};
+    const art={shipId:'speedster',ensurePainting(){calls.push('fallback');return new Promise(()=>{});}};
+    const ready=SpaceRenderer.prototype.prepareInterior.call(renderer,art);
+    t.mock.timers.tick(SHADER_WARMUP_TIMEOUT_MS-1);
+    assert.deepEqual(calls,[]);
+    t.mock.timers.tick(1);
+    await ready;
+    assert.deepEqual(calls,['fallback']);
+    resume({select:async(design,ship)=>calls.push([design,ship])});
+    await Promise.resolve();
+    assert.deepEqual(calls,['fallback',['opus','speedster']]);
+});
+
+test('a slow previous cockpit cannot switch the current seat to a painting',async t=>{
+    const {SHADER_WARMUP_TIMEOUT_MS}=await import('../../src/game/renderWork.js');
+    t.mock.timers.enable({apis:['setTimeout']});
+    const renderer={cockpitDesign:'opus',prepareInteriorRig:()=>new Promise(()=>{})};
+    const art={shipId:'speedster',ensurePainting(){assert.fail('stale fallback');}};
+    const ready=SpaceRenderer.prototype.prepareInterior.call(renderer,art);
+    renderer.interiorHull='scrapper';
+    t.mock.timers.tick(SHADER_WARMUP_TIMEOUT_MS);
+    await ready;
+});
+
+test('a fresh Arena picker prepares shared controls without building the default hull',async()=>{
+    const {GameSession}=await import('../../src/game/game.js');
+    const calls=[];
+    const run={wave:0,phase:'prepare',hullChosen:false};
+    const session={save:{arenaRun:run,player:{shipId:'wayfarer'}},arena:{run:true},ships:[],
+        ui:{cockpitArtwork:{shipId:'wayfarer'}},prepareRunRoom(){},
+        renderer:{cockpitDesign:'opus',prepareInteriorRig:async()=>calls.push('rig'),
+            prepareInterior:async art=>calls.push(art.shipId),updateCamera(){},syncShips(){},
+            syncProjectiles(){},syncPickups(){},async prepareActiveScene(){return false;},render(){}}};
+    await GameSession.prototype.prepareFlightScene.call(session);
+    assert.deepEqual(calls,['rig']);
+    run.hullChosen=true;
+    session.ui.cockpitArtwork.shipId=session.save.player.shipId='speedster';
+    await GameSession.prototype.prepareFlightScene.call(session);
+    assert.deepEqual(calls,['rig','speedster']);
+});
+
+test('leaving during the first scene compilation releases the renderer and cancels presentation',async t=>{
+    const {GameSession}=await import('../../src/game/game.js');
+    const cancel=globalThis.cancelAnimationFrame;
+    globalThis.cancelAnimationFrame=()=>{};
+    t.after(()=>{if(cancel)globalThis.cancelAnimationFrame=cancel;else delete globalThis.cancelAnimationFrame;});
+    let resume,started,disposals=0;
+    const waiting=new Promise(resolve=>{started=resolve;});
+    const compiled=new Promise(resolve=>{resume=resolve;});
+    const session={active:true,save:{player:{}},ships:[],ui:{},pdcAssignments:new Map(),
+        audio:{dispose(){}},clearCombatDebris(){},recallMiningDrones(){},recallPdcDrones(){},
+        renderer:{canvas:{removeEventListener(){}},updateCamera(){},syncShips(){},syncProjectiles(){},syncPickups(){},
+            prepareActiveScene(){started();return compiled;},
+            dispose(){disposals++;},render(){assert.fail('stale presentation');}}};
+    const preparation=GameSession.prototype.prepareFlightScene.call(session);
+    await waiting;
+    GameSession.prototype.dispose.call(session,{persist:false});
+    assert.equal(session.renderer,undefined);
+    assert.equal(disposals,1);
+    resume(true);
+    await preparation;
+    assert.ok(!session.flightPrepared);
+});
+
 test('a session that times out releases flight before its next visible render',async()=>{
     const {GameSession}=await import('../../src/game/game.js');
     let draws=0;
@@ -507,6 +646,46 @@ test('a reset during initial dock preparation finishes retained traffic before t
     await GameSession.prototype.prepareFlightScene.call(session);
     assert.deepEqual(events,['drover','recover','draw']);
     assert.ok(session.flightPrepared);
+});
+
+test('a late dock checks the GPU queue before diagnosing a silent iOS graphics failure',async()=>{
+    const r=Object.create(SpaceRenderer.prototype);
+    let target='original',released=0,reads=0,stalled=false,pixel=255;
+    const gl={
+        isContextLost:()=>false, fenceSync:()=>({}),flush(){},deleteSync(){},
+        ALREADY_SIGNALED:1, TIMEOUT_EXPIRED:2,
+        clientWaitSync(){return stalled?this.TIMEOUT_EXPIRED:this.ALREADY_SIGNALED;},
+        getParameter:()=>[true,true,true,true],FRAMEBUFFER_COMPLETE:1,checkFramebufferStatus:()=>1,
+        NO_ERROR:0,getError:()=>0,
+        clearBufferfv(_kind,_index,fill){assert.deepEqual([...fill],[1,0,1,1]);},
+        readPixels(x,y,w,h,_format,_type,out){
+            reads++;
+            assert.deepEqual([x,y,w,h,target.width,target.height],[0,0,1,1,1,1]);
+            out.set([pixel,0,pixel,255]);
+        }
+    };
+    r.renderer={getContext:()=>gl,getRenderTarget:()=>target,setRenderTarget(t){
+        if(t!=='original')t.addEventListener('dispose',()=>released++);
+        target=t;
+    }};
+    await r.checkDockGraphics(()=>true);
+    stalled=true;
+    await r.checkDockGraphics(()=>false);
+    assert.equal(reads,0,'a signalled queue or cancelled startup does not read back pixels');
+    await r.checkDockGraphics(()=>true);
+    pixel=0;
+    await assert.rejects(r.checkDockGraphics(()=>true),{name:'GraphicsStalledError'});
+    assert.equal(target,'original');assert.equal(reads,2);assert.equal(released,2);
+});
+
+test('an unresponsive iPhone startup returns to the title before repeating a failed GPU warmup',async()=>{
+    const {GameSession}=await import('../../src/game/game.js');
+    const session={save:{player:{dockedAt:'helix'}},ships:[],renderer:{isIOS:true,
+        updateCamera(){},syncShips(){},syncProjectiles(){},syncPickups(){},async prepareActiveScene(){return false;},
+        async checkDockGraphics(active){assert.ok(active());throw new Error('unresponsive');},
+        finishDockStartup(){assert.fail('never queue another sixteen seconds of work on a dead driver');}}};
+    await assert.rejects(GameSession.prototype.prepareFlightScene.call(session,{startup:true}),/unresponsive/);
+    assert.ok(!session.flightPrepared);
 });
 
 test('a dock with successful shader warmup finishes outstanding nearby hull uploads before release',async()=>{
@@ -580,6 +759,49 @@ test('parallel drivers can build flight effects while encounter assets load, and
     assert.deepEqual(calls,['effects']);
     r.scene.add(model);release();assert.equal(await ready,true);
     assert.deepEqual(calls,['effects','programs']);
+});
+
+test('a tap on a partly uploaded room gets all meshes and its mirror back, even after a failed draw', async t=>{
+    const {HelixRoom}=await import('../../src/game/helixRoom.js');
+    let frames=0,draws=0,target='live';
+    const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(),mirror=scene.onBeforeRender=()=>{};
+    const geometry=new THREE.BoxGeometry(),material=new THREE.MeshBasicMaterial();
+    for(let i=0;i<60;i++){
+        const mesh=new THREE.Mesh(geometry,material);
+        if(i%2)mesh.layers.enable(2);
+        scene.add(mesh);
+    }
+    const masks=()=>scene.children.map(m=>m.layers.mask);
+    const initial=masks();
+    const restored=()=>{
+        assert.deepEqual(masks(),initial);
+        assert.equal(scene.onBeforeRender,mirror);
+        assert.equal(target,'live');
+    };
+    for(const [key,value] of Object.entries({document:{hidden:false},matchMedia:()=>({matches:true}),
+        requestAnimationFrame:fn=>{restored();frames++;fn();}})){
+        const previous=Object.getOwnPropertyDescriptor(globalThis,key);
+        Object.defineProperty(globalThis,key,{configurable:true,value});
+        t.after(()=>previous?Object.defineProperty(globalThis,key,previous):delete globalThis[key]);
+    }
+    const room={target:'hidden',renderer:{
+        getRenderTarget:()=>target,setRenderTarget:t=>target=t,
+        render(){
+            draws++;
+            assert.equal(target,'hidden');
+            assert.notEqual(scene.onBeforeRender,mirror);
+            const count=masks().filter(Boolean).length;
+            assert.ok(count>0 && count<initial.length);
+            if(draws===2)throw Error('interrupted draw');
+        },
+    }};
+    const upload=HelixRoom.prototype.uploadNeighbour.bind(room,scene,camera);
+    await upload(()=>frames===2);
+    assert.equal(draws,1);
+    restored();
+    await assert.rejects(upload(()=>false),/interrupted draw/);
+    restored();
+    geometry.dispose();material.dispose();
 });
 
 test('hiding during texture upload stops subsequent uploads and program submission',async t=>{
@@ -660,11 +882,12 @@ test('a docked warrant prepares every group and waits for deferred racer cuts be
     const {GameSession} = await import('../../src/game/game.js');
     const renderer = Object.create(SpaceRenderer.prototype);
     const requested = [];
-    let release, cuts = 0, sites = 0;
+    let release, cuts = 0, sites = 0, cargo = 0;
     const pending = new Promise(resolve => { release = resolve; });
     Object.assign(renderer, {
         renderer:{}, contextGeneration:1, glbShipModels:new Map(), glbShipLoading:new Map(),
         forecastVariants:new Set(['lancer','mule']),
+        ensureCargoProps() { cargo++; },
         ensureGlbShipModel(id) {
             requested.push(id);
             this.glbShipLoading.set(id,Promise.resolve(id === 'lancer' ? {
@@ -683,6 +906,7 @@ test('a docked warrant prepares every group and waits for deferred racer cuts be
     await Promise.resolve();
     assert.deepEqual(requested,['lancer','scrapper']);
     assert.deepEqual([...renderer.forecastVariants],['mule']);
+    assert.equal(cargo,1,'the accepted bounty starts the loot atlas before launch');
     assert.equal(sites,1);
     assert.equal(cuts,1);
     assert.equal(ready,false);

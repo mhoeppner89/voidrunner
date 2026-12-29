@@ -11,7 +11,7 @@ const out = 'output/qol-b/' + profile;
 await mkdir(out, {recursive:true});
 const browser = await engine.launch({headless:true, ...(engine === chromium ? {
     executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-    args: ['--no-sandbox','--disable-gpu-sandbox','--mute-audio','--use-gl=angle','--use-angle=swiftshader'],
+    args: ['--no-sandbox','--disable-gpu-sandbox','--mute-audio','--use-gl=angle','--use-angle='+(process.env.VR_ANGLE??'swiftshader')],
 } : {})});
 try {
     const page = await browser.newPage({...device, serviceWorkers:'block', reducedMotion:'reduce'});
@@ -125,8 +125,20 @@ try {
     await page.evaluate(() => {
         const u=__VOID_PRIVATEER__.getRuntime().ui;
         u.switchToTerminal('bar','missions');
-        u.missionBoardTab='active';u.missionSelectedId='dovetail-run';u.renderDock();
+        u.setMissionBoardTab('active');
     });
+    // On a phone the list and the briefing share the same space. Open the
+    // row as the pilot would, and check that going back keeps the list anchored.
+    const contract = page.locator('[data-mission-select="dovetail-run"]');
+    await contract.click();
+    const back = page.locator('.contract-return');
+    if (await back.isVisible()) {
+        const scroll = await page.evaluate(()=>__VOID_PRIVATEER__.getRuntime().ui.missionScroll);
+        await back.click();
+        const actual = await page.locator('.mission-browser .sx-scroll').evaluate(el=>el.scrollTop);
+        assert.ok(Math.abs(actual-scroll)<=1,'the contract list keeps its scroll position');
+        await contract.click();
+    }
     await page.locator('[data-ui-command="map"][data-destination="dovetail-cooperative-plant"]').click();
     assert.match(await map.locator('h2').innerText(),/Dovetail/);
     assert.equal(await map.locator('.map-player-marker').count(),0);

@@ -1,13 +1,14 @@
 // Shared pilot station. Hestia keeps its original pressure frame. Each of
 // the other hulls supplies its own glazing, hardware and cabinet fittings.
 import * as THREE from 'three';
-import {harnessSmoke} from './cockpitSmoke.js';
+import {finishStartupWork} from '../startupWork.js';
+import {harnessSmokeSteps} from './cockpitSmoke.js';
 import {deckPainter} from './deckPaint.js';
 import {
     WIDTH, HEIGHT, FOCAL, CX, CY, MIRROR, rng, clamp,
     mix, rgb, dim, enamel, V, at, PAINT, PAINT_DARK, PAINT_DEEP,
     IVORY, IVORY_LIGHT, IVORY_DARK, STEEL, STEEL_DARK, BRASS, RUBBER, BLACK,
-    RED, OCHRE, AMBER, TEAL, GREEN, plateTexture, edgeTexture, ccw,
+    RED, OCHRE, AMBER, TEAL, GREEN, plateTextureSteps, edgeTexture, ccw,
     inset, lift, circle, cut, box, Deck, panel, indicator,
     boxAt, switchPanel, receiver,
 } from './flightDeckKit.js';
@@ -20,12 +21,13 @@ const MONITORS = [
 ];
 const FRONT = 874;
 
-function monitorBank(k, style) {
+function* monitorBank(k, style) {
     const loop = (x0, y0, x1, y1, c, d) => lift(cut(x0, y0, x1, y1, c).map(([x, y]) => { const p = at(x, 2 * CY - y, d); return [p.x, p.y]; }), -d);
     // cut() counts y upwards, so rows are mirrored about the view centre first.
     const rect = (x0, top, x1, bottom, c, d) => loop(x0, 2 * CY - bottom, x1, 2 * CY - top, c, d);
     const screens=k.screens={};
     for (const m of MONITORS) {
+        yield;
         const [trim,high,low] = (style?.bezel ?? [IVORY,IVORY_LIGHT,IVORY_DARK]).map(c=>enamel(c,'bezel'));
         const [gx0, gy0, gx1, gy1] = m.glass, bezel = (grow, d, c) => rect(gx0 - grow, gy0 - grow, gx1 + grow, gy1 + grow, c, d);
         const seat = bezel(22.5, FRONT, 11);
@@ -160,11 +162,12 @@ function annunciator(k, x) {
 }
 
 /** Canopy: sill, corner castings, raked pillars, header and roof members. */
-function canopy(k) {
+function* canopy(k) {
     const S = [x => x, x => MIRROR - x];
     k.beam(at(498, 543, 1062), at(1356, 543, 1062), 20, 20, {bevel: .32});
     for (const x of [640, 780, 935, 1090, 1230]) k.sleeve(at(498, 543, 1062), at(1356, 543, 1062), (x - 9 - 498) / 858, (x + 9 - 498) / 858, 18, {bolts: 1, height: 3});
-    S.forEach((m, side) => {
+    for(const [side,m] of S.entries()){
+        yield;
         const foot = at(m(497), 531, 1036), knee = at(m(22), 172, 652), brow = at(m(332), 78, 636);
         // Castings stand on two legs bolted to the bank.
         k.beam(at(m(503), 538, 998), at(m(441), 588, 878), 25, 18, {seal: false, bevel: .34});
@@ -206,8 +209,8 @@ function canopy(k) {
                 });
             });
         }
-    });
-
+    }
+    yield;
     // Header arch with the roof keel and two overhead panels behind it.
     const a = at(332, 78, 636), b = at(MIRROR - 332, 78, 636);
     k.beam(a, b, 24, 24, {bevel: .3});
@@ -291,7 +294,7 @@ function paneProjection(x,y,w,h){
 // Append damage to the metal batch in repair order. The clean shell draws
 // only its original vertices. Each broken wire supplies its own projected
 // spark origin to the cockpit's existing burst pool.
-function damagedHarness(k,mounts){
+function* damagedHarness(k,mounts){
     // Draw ranges count indices. Lever and paint spans still address vertices.
     const count=()=>k.parts.metal.indices.length,ends=[count()],seams=[];
     const foot=at(MIRROR-497,531,1036),knee=at(MIRROR-22,172,652);
@@ -364,6 +367,7 @@ function damagedHarness(k,mounts){
         jacket([V(-30,1,2),V(-19,3,7),V(-2,-5,10),V(25,-3,2)],2,0xed9b33);
     });
     ends.push(count());
+    yield;
     gouge(715,815,59,12,-.22);
     gouge(1364,606,88,10,-.04);
     gouge(396,690,68,13,1.61);
@@ -375,6 +379,7 @@ function damagedHarness(k,mounts){
         severed(tip,-1);
     });
     ends.push(count());
+    yield;
     rupture(1382,597,-.05,4);
     gouge(1160,813,115,13,-.09);
     gouge(806,651,55,9,1.59);
@@ -568,28 +573,40 @@ function rightControls(k, place, style) {
 // All hulls use the same bare metal. Only the immutable pixels are shared.
 // Each shell owns its own texture object and can release it independently.
 let metalPlate;
-function bareMetal(){
-    metalPlate ??= plateTexture(77, [226, 226, 226], {chips: 16, scratches: 46, chip: [150, 128, 104]});
+function* bareMetal(){
+    metalPlate ??= yield* plateTextureSteps(77, [226, 226, 226], {chips: 16, scratches: 46, chip: [150, 128, 104]});
     return metalPlate.clone();
 }
 
 /** Complete static interior. All geometry, materials and textures belong to the caller. */
 export function createShell(style) {
+    return finishStartupWork(createShellSteps(style));
+}
+
+// The first plate and frame are expensive on phones. Keep the same assembly
+// order for offline tools while the live picker can yield between sections.
+export function* createShellSteps(style) {
     const k = new Deck();
-    const canopyData=style ? style.build(k) : canopy(k);
+    const canopyData=yield* (style ? style.build(k) : canopy(k));
+    yield;
     glareshield(k);
     k.finish='cabinet';
-    monitorBank(k,style);
+    yield* monitorBank(k,style);
+    yield;
     k.finish='console';
-    wing(k, -1,style); wing(k, 1,style);
+    wing(k, -1,style);
+    yield;
+    wing(k, 1,style);
+    yield;
     style?.dress(k);
+    yield;
     k.finish='cabinet';
     const transponder = annunciator(k, 661), warning = annunciator(k, 1209);
     const paint = style?.paint ?? [77, 95, 126];
     const materials = {
-        paint: new THREE.MeshStandardMaterial({map: plateTexture(31, paint, style?.wear), vertexColors: true, roughness: .68, metalness: .12}),
+        paint: new THREE.MeshStandardMaterial({map: yield* plateTextureSteps(31, paint, style?.wear), vertexColors: true, roughness: .68, metalness: .12}),
         edge: new THREE.MeshStandardMaterial({map: edgeTexture(paint), vertexColors: true, roughness: .5, metalness: .16}),
-        metal: new THREE.MeshStandardMaterial({map: bareMetal(), vertexColors: true, roughness: .44, metalness: .23}),
+        metal: new THREE.MeshStandardMaterial({map: yield* bareMetal(), vertexColors: true, roughness: .44, metalness: .23}),
         print: new THREE.MeshBasicMaterial({map: k.sheet.texture(), vertexColors: true}),
         light: new THREE.MeshBasicMaterial({vertexColors: true, toneMapped: false}),
         // Premultiplied overlay: alpha darkens (contact shadow), colour adds (lamp glow).
@@ -615,10 +632,12 @@ export function createShell(style) {
         for(const [id,panel] of Object.entries(planes))screens[id]=panel.transform(sx,sy);
         return {xpdr,lock,hit,screens,legends};
     };
-    const {ends,seams,vents}=damagedHarness(k,canopyData?.mounts);
+    yield;
+    const {ends,seams,vents}=yield* damagedHarness(k,canopyData?.mounts);
+    yield;
     // Cracks are composited above WebGL. Reserve the full travel of
     // both grips even if the mask was sampled at neutral.
-    const smoke=harnessSmoke(vents);
+    const smoke=yield* harnessSmokeSteps(vents);
     group.userData.damageModel={seams,vents,smoke,paneProjection:canopyData?.project ?? paneProjection,clearance:[
         {x:0,y:442,width:405,height:408},
         {x:1446,y:442,width:405,height:408},
@@ -627,6 +646,7 @@ export function createShell(style) {
     const batches = {};
     let triangles = 0;
     for (const [kind, part] of Object.entries(k.parts)) {
+        yield;
         const geometry = new THREE.BufferGeometry(), size = kind === 'veil' ? 4 : 3;
         geometry.setIndex(part.indices);
         geometry.setAttribute('position', new THREE.Float32BufferAttribute(part.position, 3));
@@ -641,6 +661,9 @@ export function createShell(style) {
         triangles += part.indices.length / 3;
         group.add(mesh);
     }
+    // The panel keeps the typed attributes. Its lever callbacks also hold
+    // the builder, so release the much larger source arrays here.
+    k.parts = undefined;
     group.userData.triangles = triangles;
     group.userData.setPaint = deckPainter(k.finishes,batches,paint,materials,style?.id??'wayfarer');
     const drivePanel = panelDriver(k,batches,group.getObjectByName('hestia-metal').geometry,ends);

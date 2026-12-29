@@ -20,3 +20,35 @@ test('all hull turret bases follow the interpolated hull through motion, roll an
  }
 });
 test('hulls remain rigid and alpha zero renders the previous simulation pose',()=>{const r=renderer();const body=new THREE.Group();body.userData.variant='talon';body.userData.baseScale=1;r.shipMeshes.set('npc',body);r.glbShipModels.set('talon',null);const actor={id:'npc',variant:'talon',role:'pirate',position:[20,30,40],prevPosition:[19,28,37],rotation:[0,0,0,1],prevRotation:[0,0,0,1],hull:100,maxHull:100};for(const alpha of [0,.2,.8,1]){r.syncShips([actor],alpha);assert.deepEqual(body.scale.toArray(),[1,1,1]);assert.ok(body.position.distanceTo(new THREE.Vector3(19,28,37).lerp(new THREE.Vector3(20,30,40),alpha))<1e-10);}});
+
+test('fixed steps keep aim samples but only the displayed hull moves its mounted gun',()=>{
+ const r=renderer(),body=new THREE.Group(),q=new THREE.Quaternion();
+ const actor={id:'npc',position:[0,0,0],lifetime:0};
+ r.shipMeshes.set('npc',body);
+ const fire=(x,direction)=>{
+  actor.lifetime+=1/60;
+  actor.position[0]=x;
+  r.showTurret('npc-0',new THREE.Vector3(x,2,0),direction,'S','laser',q,1,0,1,1,actor,0);
+ };
+ fire(0,new THREE.Vector3(0,0,-1));
+ const gun=r.turretMeshes.get('npc-0');
+ r.syncTurretAttachments(1);
+ const yaw=gun.userData.yaw.rotation.y;
+ r.skyTime=1;
+ fire(5,new THREE.Vector3(1,0,0));
+ fire(10,new THREE.Vector3(0,0,1));
+ assert.equal(gun.position.x,0);
+ assert.equal(gun.userData.yaw.rotation.y,yaw);
+ assert.equal(gun.userData.expiresAt,1.25);
+ body.position.set(7.5,0,0);
+ r.syncTurretAttachments(.5);
+ assert.deepEqual(gun.position.toArray(),[7.5,2,0]);
+ assert.ok(Math.abs(gun.userData.yaw.rotation.y+3*Math.PI/4)<1e-10);
+ body.visible=false;
+ r.syncTurretAttachments(1);
+ fire(15,new THREE.Vector3(0,0,-1));
+ assert.equal(gun.visible,false);
+ body.visible=true;
+ r.syncTurretAttachments(1);
+ assert.equal(gun.visible,true);
+});

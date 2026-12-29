@@ -1,3 +1,4 @@
+import {observeView, orientationNoticeVisible, releaseViewObserver} from './canvasSizeCache.js';
 import {finishDisplayHull} from './battleScars.js';
 import {stabilizeMaterialNormals as stabilizeConcourseNormals} from './materialNormals.js';
 import {SPACE_EXPOSURE,createSpaceEnvironment} from './spaceLighting.js';
@@ -15,7 +16,7 @@ import {ConcourseReflection} from './concourseReflection.js';
 import {ConcourseDeck,concourseGroundFade} from './concourseDeck.js';
 import {CONCOURSE_LAYOUTS} from './concourseLayouts.js';
 import {pixelRenderSize} from './retroDisplay.js';
-import {configureShaderDiagnostics,prepareRenderScene,warmRenderBuffers,waitForRenderWork} from './renderWork.js';
+import {configureShaderDiagnostics,dockPowerPreference,FrameTextureUploads,prepareRenderScene,warmRenderBuffers,waitForRenderWork} from './renderWork.js';
 import {LOCATIONS,dockArtId} from './data.js';
 
 // One bounded renderer, reused between dock screens, draws the owned hull,
@@ -161,7 +162,7 @@ export class ConcourseShip {
   this.onMotion=()=>{this.reducedMotion=this.motionQuery.matches;if(!this.paused)this.resume();};this.motionQuery.addEventListener('change',this.onMotion);
   // The canvas receives only the final full-screen quad. The HDR scene and
   // reflection targets own their depth buffers; the canvas needs colour only.
-  this.renderer=new THREE.WebGLRenderer({alpha:true,antialias:false,depth:false,stencil:false,powerPreference:'low-power'});
+  this.renderer=new THREE.WebGLRenderer({alpha:true,antialias:false,depth:false,stencil:false,powerPreference:dockPowerPreference()});
   configureShaderDiagnostics(this.renderer);
   this.renderer.setPixelRatio(1);this.renderer.setClearColor(0,0);this.renderer.outputColorSpace=THREE.SRGBColorSpace;
   this.renderer.shadowMap.enabled=true;this.renderer.shadowMap.type=THREE.PCFShadowMap;this.renderer.shadowMap.autoUpdate=false;
@@ -186,7 +187,7 @@ export class ConcourseShip {
   this.hover=concoursePose('idle',0);
   this.quadCamera.matrixWorldAutoUpdate=false;
   this.sceneViewport=new THREE.Vector4();this.budget=new FrameBudget();this.bounds=new THREE.Box3();this.point=new THREE.Vector3();this.phase='idle';this.elapsed=0;this.glows=[];this.generation=0;this.paused=true;
-  this.resizeObserver=new ResizeObserver(()=>this.resize());
+  this.resizeObserver=observeView(()=>this.resize());
   // Mobile WebKit can report the old fixed-position box during rotation's
   // first observer delivery. Recheck after the visual viewport has settled.
   this.onViewportResize=()=>{if(this.resizeFrame)cancelAnimationFrame(this.resizeFrame);this.resizeFrame=requestAnimationFrame(()=>{this.resizeFrame=requestAnimationFrame(()=>{this.resizeFrame=0;this.resize();if(this.transit&&window.innerHeight>window.innerWidth)this.stop();else if(!this.paused)this.resume();});});};
@@ -472,6 +473,30 @@ export class ConcourseShip {
   }
  }
  prepareStation(location,worldSeed){this.stationView??=new StationTransit(stabilizeConcourseNormals,stationOccupantScale,this.renderer);return this.stationView.prepare(location,worldSeed);}
+ async warmStationExit(){
+  const shot=this.stationView,generation=this.transitGeneration;
+  if(!this.touchDevice||!this.helixScene||!shot?.ready||shot.id!==this.location)return;
+  // The room animates takeoff on its own canvas. The dock renderer can
+  // already link the exterior's lights and hull without moving the ship,
+  // borrowing the room's camera or asking for any extra models.
+  const stopped=()=>this.disposed||this.contextLost||this.phase!=='takeoff'||this.transitGeneration!==generation||
+   !this.helixScene||this.stationView!==shot||this.location!==shot.id||document.hidden;
+  if(!await shot.ready||stopped())return;
+  const frame=()=>new Promise(resolve=>requestAnimationFrame(resolve));
+  const options={shouldCancel:stopped,lightingScene:shot.scene,nextFrame:frame,uploads:new FrameTextureUploads()};
+  await frame();
+  if(stopped())return;
+  this.exteriorEnvironment=createSpaceEnvironment(LOCATIONS[this.location].systemId,this.exteriorEnvironment);
+  shot.scene.environment=this.exteriorEnvironment;
+  this.transitWarmupTarget??=new THREE.WebGLRenderTarget(1,1,{type:THREE.HalfFloatType});
+  for(const root of [shot.scene,this.pivot]){
+   if(!await prepareRenderScene(this.renderer,root,shot.camera,this.transitWarmupTarget,options))return;
+   await frame();
+   if(stopped())return;
+  }
+  const quad=new THREE.Mesh(this.quad.geometry,this.transitFinish);
+  await prepareRenderScene(this.renderer,quad,this.quadCamera,null,{shouldCancel:stopped});
+ }
  async playAtmosphere(host,direction,location,canStart,surface){return this.playExterior(host,direction,location,canStart,surface,false);}
  async playStation(host,direction,location,canStart,data){return this.playExterior(host,direction,location,canStart,data,true);}
  async playExterior(host,direction,location,canStart,data,station){
@@ -557,6 +582,12 @@ export class ConcourseShip {
  tick=now=>{
   this.raf=0;if(this.paused||this.disposed||!this.host?.isConnected||document.hidden||this.contextLost||!this.model||!this.host.classList.contains('has-model')||(this.transit&&window.innerHeight>window.innerWidth)){this.stopAnimationSound();return;}
   if(this.phase==='idle'&&(this.mapOpen||this.helixScene))return;
+  if(orientationNoticeVisible()){
+   // Keep the crossing pending. Do not complete or restart the film while
+   // the pilot is holding the phone upright.
+   this.stopAnimationSound();this.budget.reset();
+   this.raf=requestAnimationFrame(this.tick);return;
+  }
   const fps=this.phase==='idle'?(this.touchDevice?20:24):30;
   const dt=this.budget.take(now,fps);if(dt!==null){
    if(this.phaseStart===undefined&&(!this.canStart||this.canStart()))this.phaseStart=now;
@@ -576,7 +607,8 @@ export class ConcourseShip {
    if(this.reducedMotion&&this.phase==='idle')return;
   }this.raf=requestAnimationFrame(this.tick);
  };
- dispose(){if(this.disposed)return;this.disposed=true;this.pause();this.outputHost?.classList.remove('has-concourse-composite');this.generation++;this.resizeObserver.disconnect();if(this.resizeFrame)cancelAnimationFrame(this.resizeFrame);window.removeEventListener('resize',this.onViewportResize);window.visualViewport?.removeEventListener('resize',this.onViewportResize);document.removeEventListener('visibilitychange',this.onVisibility);this.motionQuery.removeEventListener('change',this.onMotion);this.canvas.removeEventListener('webglcontextlost',this.onLost);this.canvas.removeEventListener('webglcontextrestored',this.onRestored);
+ dispose(){if(this.disposed)return;this.disposed=true;this.pause();this.outputHost?.classList.remove('has-concourse-composite');this.generation++;releaseViewObserver(this.resizeObserver);this.resizeObserver=undefined;if(this.resizeFrame)cancelAnimationFrame(this.resizeFrame);window.removeEventListener('resize',this.onViewportResize);window.visualViewport?.removeEventListener('resize',this.onViewportResize);document.removeEventListener('visibilitychange',this.onVisibility);this.motionQuery.removeEventListener('change',this.onMotion);this.canvas.removeEventListener('webglcontextlost',this.onLost);this.canvas.removeEventListener('webglcontextrestored',this.onRestored);
+  this.inspectionEnvironment?.dispose();
   this.jets?.dispose();this.atmosphereView?.dispose();this.stationView?.dispose();this.exteriorEnvironment?.dispose();this.transitWarmupTarget?.dispose();this.reflection.dispose();for(const glow of this.glows)glow.material.dispose();if(this.model)disposeObject(this.model);this.ground.geometry.dispose();this.ground.material.dispose();this.sun.shadow.map?.dispose();this.scene.environment?.dispose();this.exhaustTexture?.dispose();this.backdropTexture?.dispose();this.target.dispose();this.finish.dispose();this.transitFinish.dispose();this.quad.geometry.dispose();this.renderer.dispose();this.canvas.remove();
  }
 }

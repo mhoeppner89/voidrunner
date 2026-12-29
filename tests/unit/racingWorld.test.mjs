@@ -18,6 +18,9 @@ import {
 } from '../../src/game/worldData.js';
 import { hullVsAsteroid, hullVsEngine, hullVsRing } from '../../src/game/hullCollision.js';
 import {RACE_HULLS} from '../../src/game/raceHulls.js';
+import {raceBoostLayout} from '../../src/game/raceDynamics.js';
+import {intersectsMourningCourse} from '../../src/game/missionWorldData.js';
+import {shardbeltRaceClear} from '../../src/game/asteroidFieldLayout.js';
 import {
     RACE_COURSES,
     createRaceRacers,
@@ -63,6 +66,23 @@ const shardCenter = LOCATIONS.shardbelt.position;
 const mourningCenter = LOCATIONS['mourning-line'].position;
 const shardSegments = corridorSegments('shardbelt');
 const mourningSegments = corridorSegments('mourning-line');
+// Compare the bounds shortcut with independent projections along the actual
+// route, including the legs on either side of every optional boost.
+const boostSegments = Object.values(RACE_COURSES).filter(c=>c.zone==='mourning-line')
+    .flatMap(c=>raceBoostLayout(c.localPoints).flatMap(p=>[[p.approach,p.position],[p.position,p.rejoin]]));
+for (const [legs,margin,hit] of [
+    [shardSegments,118,(p,r)=>!shardbeltRaceClear(p,r)],
+    [mourningSegments,30,(p,r)=>intersectsMourningCourse(p,r)],
+    [[...mourningSegments,...boostSegments],30,(p,r)=>intersectsMourningCourse(p,r,true)],
+]) {
+    for (const [i,[start,end]] of legs.entries()) {
+        const reach=i%61;
+        const p=start.map((v,axis)=>(i%2 ? (v+end[axis])/2 : v) + (axis===i%3 ? margin+reach+(i%7-3)*9 : 0));
+        const nearest=Math.min(...legs.map(([a,b])=>segmentDistanceSq(p,a,b)));
+        const limit=(reach+margin)**2;
+        if(Math.abs(nearest-limit)>1e-6)assert.equal(hit(p,reach),nearest<limit,`course clearance at leg ${i}`);
+    }
+}
 const randomFragment = /^(carrier-wake|impact-port|impact-starboard|cruiser-alpha-shatter|cruiser-beta-shatter|frigate-alpha-wake|frigate-beta-wake|escort-crossfire|outer-wake)-/;
 let checkedRocks = 0;
 let checkedFragments = 0;

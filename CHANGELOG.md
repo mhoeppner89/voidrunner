@@ -1,3 +1,11 @@
+## 0.8.2vo — Smoother flight on phones
+
+- High graphics keeps the full flight resolution, even in busy battles. Combat, cockpit effects and asteroid fields take less work to draw.
+- Jump gates prepare arriving ships and their escorts before you cross. Station visits release more memory when you return to the title screen.
+- Multiplayer keeps remote ships moving more smoothly when groups of packets arrive late. Your own steering still responds immediately.
+- Career saves and resumes spend less time processing unopened mission boards. Existing saves continue to work.
+- Smaller ship models, textures and collision files cut the first-flight download by about 10% in our browser test. Updates reuse unchanged files and fetch voice recordings as needed.
+
 ## 0.8.2vn — The wreck survey
 
 - Skip the opening lessons and take local jobs across Helios Verge. At 25,000 credits of net worth, meet Rin on Vesper to start charting. On this path, delivering the flight recorder to Mara opens travel to other systems.

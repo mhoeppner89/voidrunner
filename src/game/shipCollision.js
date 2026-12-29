@@ -15,16 +15,66 @@ function decode(value, Type) {
     for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
     return new Type(bytes.buffer);
 }
-function boxTree(boxes){
-    const nodes=[],order=Array.from({length:boxes.length/6},(_,i)=>i*6);
-    function build(first,end){
-        const n={minX:Infinity,minY:Infinity,minZ:Infinity,maxX:-Infinity,maxY:-Infinity,maxZ:-Infinity,first,end,leaf:end-first<=4,skip:0};nodes.push(n);
-        for(let i=first;i<end;i++){const b=order[i];n.minX=Math.min(n.minX,boxes[b]);n.minY=Math.min(n.minY,boxes[b+1]);n.minZ=Math.min(n.minZ,boxes[b+2]);n.maxX=Math.max(n.maxX,boxes[b+3]);n.maxY=Math.max(n.maxY,boxes[b+4]);n.maxZ=Math.max(n.maxZ,boxes[b+5]);}
-        if(!n.leaf){const span=[n.maxX-n.minX,n.maxY-n.minY,n.maxZ-n.minZ],axis=span.indexOf(Math.max(...span));
-            const sorted=order.slice(first,end).sort((a,b)=>boxes[a+axis]+boxes[a+axis+3]-boxes[b+axis]-boxes[b+axis+3]);
-            for(let i=0;i<sorted.length;i++)order[first+i]=sorted[i];const middle=(first+end)>>1;build(first,middle);build(middle,end);
-        }n.skip=nodes.length;
-    }build(0,order.length);return {nodes,order:Uint32Array.from(order)};
+function boxTree(boxes) {
+    const nodes = [], order = new Uint32Array(boxes.length / 6);
+    for (let i=0; i<order.length; i++) order[i] = i * 6;
+    // Stable centre order determines which equivalent cell is visited
+    // first. Sort in a single workspace shared by every split of the hull.
+    const scratch = new Uint32Array(order.length);
+    function compare(a, b) {
+        return boxes[a] + boxes[a+3] - boxes[b] - boxes[b+3];
+    }
+    function sort(first, end, axis) {
+        if (end-first <= 20) {
+            for (let i=first+1; i<end; i++) {
+                const b=order[i];
+                let j=i;
+                while (j>first && compare(b+axis,order[j-1]+axis)<0) {
+                    order[j]=order[j-1];
+                    j--;
+                }
+                order[j]=b;
+            }
+            return;
+        }
+        const mid=(first+end)>>1;
+        sort(first,mid,axis);
+        sort(mid,end,axis);
+        if (compare(order[mid-1]+axis,order[mid]+axis)<=0) return;
+        let l=first, r=mid, at=first;
+        while (l<mid && r<end) {
+            const a=order[l]+axis, b=order[r]+axis;
+            scratch[at++]=compare(a,b)<=0 ? order[l++] : order[r++];
+        }
+        // The unconsumed right tail, if any, is already in place.
+        while (l<mid) scratch[at++]=order[l++];
+        for(let i=first;i<at;i++) order[i]=scratch[i];
+    }
+    function build(first,end) {
+        const node = {minX:Infinity,minY:Infinity,minZ:Infinity,maxX:-Infinity,maxY:-Infinity,maxZ:-Infinity,
+            first,end,leaf:end-first<=4,skip:0};
+        nodes.push(node);
+        for (let i=first; i<end; i++) {
+            const b = order[i];
+            node.minX = Math.min(node.minX,boxes[b]);
+            node.minY = Math.min(node.minY,boxes[b+1]);
+            node.minZ = Math.min(node.minZ,boxes[b+2]);
+            node.maxX = Math.max(node.maxX,boxes[b+3]);
+            node.maxY = Math.max(node.maxY,boxes[b+4]);
+            node.maxZ = Math.max(node.maxZ,boxes[b+5]);
+        }
+        if (!node.leaf) {
+            const x=node.maxX-node.minX, y=node.maxY-node.minY, z=node.maxZ-node.minZ;
+            const axis = y>x ? (z>y ? 2 : 1) : (z>x ? 2 : 0);
+            sort(first,end,axis);
+            const middle=(first+end)>>1;
+            build(first,middle);
+            build(middle,end);
+        }
+        node.skip=nodes.length;
+    }
+    build(0,order.length);
+    return {nodes,order};
 }
 function decodeProfile(data){
     const meshVerts=decode(data.vertices,Float32Array),meshIndices=decode(data.indices,data.indexBytes===2?Uint16Array:Uint32Array),boxes=decode(data.boxes,Float32Array);
@@ -54,7 +104,12 @@ for (const [id, data] of Object.entries(SHIP_COLLISION_DATA)) {
 export function prepareFlightColliders(variants) {
     function* prepare() {
         for (const id of new Set(variants)) {
-            void SHIP_COLLIDERS[id];
+            // A scheduled liner can be alongside the player at launch. Start
+            // only its own import. A slow or offline request must never hold
+            // the departure screen open. The timetable can still retry it.
+            if (!Object.hasOwn(SHIP_COLLIDERS,id) && Object.hasOwn(CIVILIAN_COLLIDER_LOADERS,id)) {
+                loadCivilianCollider(id).then(() => { void SHIP_COLLIDERS[id]; }).catch(() => {});
+            } else void SHIP_COLLIDERS[id];
             yield;
         }
     }

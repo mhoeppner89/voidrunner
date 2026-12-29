@@ -338,7 +338,7 @@ export function* concourse({scene,camera,ship=null,look}){
         {p:[-9.5,6.5,5.5],i:34,r:14,soft:1.7},
         {p:[9.5,6.5,5.5],i:32,r:14,soft:1.7,cool:1}
     );
-    yield* look.lightSteps({min:[-22,0,-20],max:[22,17,18],cell:look.lowPower?.95:.76},b.solids,lights,{bounce:.42,ambient:[.030,.074]});
+    yield* look.lightSteps({min:[-22,0,-20],max:[22,17,18],cell:look.lowPower?.95:.76},b.finishRoom(),lights,{bounce:.42,ambient:[.030,.074]});
     const u=look.uniforms;
     u.uWarm.value.setRGB(1.0,.72,.38);
     u.uCool.value.setRGB(.28,.68,1.0);
@@ -640,7 +640,7 @@ export function* bar({scene,camera,people=[],seats={},look}){
         {cool:1,p:[2.2,2.8,-3.1],i:14,r:11,soft:1.2},
         {p:[.8,2.4,-2.9],i:6.5,r:7.5,soft:.9},
     ];
-    yield* look.lightSteps({min:[-6.2,0,-3.9],max:[6.2,4.0,7.0],cell:look.lowPower?.28:.22},b.solids,lights,{bounce:.42,ambient:[.030,.068]});
+    yield* look.lightSteps({min:[-6.2,0,-3.9],max:[6.2,4.0,7.0],cell:look.lowPower?.28:.22},b.finishRoom(),lights,{bounce:.42,ambient:[.030,.068]});
     const u=look.uniforms;
     u.uWarm.value.setRGB(1.0,.72,.40);
     u.uCool.value.setRGB(.32,.70,1.0);
@@ -852,7 +852,7 @@ export function* market({scene,camera,look}){
         {p:[6.2,6.0,2.2],i:30,r:13,soft:1.6},
         {cool:1,p:[0,7.5,-9.2],i:48,r:17,soft:2.2},
     ];
-    yield* look.lightSteps({min:[-14,0,-12],max:[14,11,10],cell:look.lowPower?.76:.58},b.solids,lights,{bounce:.44,ambient:[.038,.078]});
+    yield* look.lightSteps({min:[-14,0,-12],max:[14,11,10],cell:look.lowPower?.76:.58},b.finishRoom(),lights,{bounce:.44,ambient:[.038,.078]});
     const u=look.uniforms;
     u.uWarm.value.setRGB(1.0,.72,.40);
     u.uCool.value.setRGB(.30,.70,1.0);

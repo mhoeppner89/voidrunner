@@ -500,24 +500,38 @@ test('a failed local spawn rolls back and later traffic can use the same port', 
     assert.equal(log.mock.calls.length,1);
 });
 
-test('preparing departure hulls preserves the next three seeded lane ships', () => {
+for (const [port,seed,first] of [
+    ['helix',718,'jackal'], ['helix',1,'theia-alpha'], ['rook',3,'caravan'],
+    ['helix',3463409564,'drover'], ['cairn',130,'drover'], ['cairn',281,'kestrel'],
+]) test(`departure preview matches the next three traffic ticks without spawning ships (${port} ${seed})`, t => {
     const makeSession = () => {
         const game = session();
         game.arena = undefined;
-        game.save.world.seed = 718;
-        game.save.player.position = [...LOCATIONS.helix.position];
+        game.save.world.seed = seed;
+        game.save.player.position = [...LOCATIONS[port].position];
         game.stationTrafficCounter = 0;
-        game.currentDockLocationIds = () => ['helix'];
+        game.currentDockLocationIds = () => [port];
         return game;
     };
     const game = makeSession(), control = makeSession();
-    const predicted = game.departureTrafficHulls(LOCATIONS.helix);
-    assert.equal(predicted.length, 3);
+    const before = JSON.stringify(game.save);
+    const predicted = game.departureTrafficHulls(LOCATIONS[port]);
+    assert.equal(predicted[0].variant,first);
+    assert.deepEqual(game.departureTrafficHulls(LOCATIONS[port]),predicted);
+    assert.equal(JSON.stringify(game.save),before);
+    assert.equal(game.marchTraffic,undefined);
     assert.equal(game.entityCounter, 0);
     assert.equal(game.stationTrafficCounter, 0);
     assert.equal(game.ships.length, 0);
+    // Equipment serials are intentionally unique, even for an identical world seed.
+    let serial = 0;
+    t.mock.method(globalThis.crypto, 'randomUUID', () => String(++serial));
     for (let i=0; i<3; i++) {
+        game.save.world.time+=1/60;
+        control.save.world.time+=1/60;
+        const tickStart = serial;
         game.updateStationTraffic();
+        serial = tickStart;
         control.updateStationTraffic();
     }
     assert.deepEqual(game.ships.map(({variant,role,faction,hostile})=>({variant,role,faction,hostile})), predicted);

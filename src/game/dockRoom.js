@@ -1,5 +1,5 @@
 // Shared lighting, reflection and visibility setup for a single port visit.
-import {prepareRoomViews} from './helixVisibility.js';
+import {roomViewSteps} from './helixVisibility.js';
 import {barRoster} from './barCustomers.js';
 import {Look} from './opusHelixKit.js';
 import {CraftLight} from './roomCraftLight.js';
@@ -22,7 +22,7 @@ export function* buildRoom({scene,camera,room,people=[],ship=null,roomLights,roo
     const flight=set.flight&&((f,landing)=>{set.flight(f,landing);craft.flight(f,landing);});
     const resize=aspect=>{set.resize(aspect);};
     resize(camera.aspect||16/9);set.update(0,undefined);
-    prepareRoomViews(scene,camera,set.mirror,room==='bar'?.37:room==='market'?.69:1.06);
+    yield* roomViewSteps(scene,camera,set.mirror,room==='bar'?.37:room==='market'?.69:1.06);
     for(const c of customers)set.anchors[c.id]=c.anchor;
     return {customers,traffic:set.traffic,anchors:set.anchors,rin:set.rin,display:set.display,resize,update:set.update,...(flight?{flight}:{}),
         // Light from the ships in their current poses, once a frame.

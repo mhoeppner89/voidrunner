@@ -16,6 +16,7 @@ import {
     installedCounts,
     itemAvailable,
     itemFitsMount,
+    loadoutFor,
     migrateLegacyOutfitting,
     normalizeOutfitting,
     projectLegacyEquipment,
@@ -38,6 +39,29 @@ const capablePlayer = (overrides = {}) => ({
     outfitting: createOutfittingState(['wayfarer', 'talon', 'vanguard', 'prospector', 'lancer', 'atlas']),
     ...overrides,
 });
+
+// Reads must match a full save repair and stay safe for fitting previews.
+{
+    const player = capablePlayer();
+    const expected = normalizeOutfitting(clone(player));
+    const untouched = clone(player);
+    for (const id of player.ownedShips) {
+        const fit = loadoutFor(player,id);
+        assert.deepEqual(fit,expected.loadouts[id]);
+        fit.guns.fill(null);
+        fit.fireGroups.assignments.test = 'A';
+        for (const bay of fit.droneBays) bay.unitIds.fill('preview');
+    }
+    assert.deepEqual(player,untouched);
+    const fit = player.outfitting.loadouts.wayfarer;
+    fit.guns[0] = 'torpedo-launcher';
+    fit.fireGroups.activeGroup = 'invalid';
+    assert.deepEqual(loadoutFor(player),normalizeOutfitting(clone(player)).loadouts.wayfarer);
+    player.outfitting.schema = 3;
+    assert.deepEqual(loadoutFor(player),normalizeOutfitting(clone(player)).loadouts.wayfarer);
+    player.ownedShips = ['wayfarer'];
+    assert.equal(loadoutFor(player,'atlas').guns.some(Boolean),false,'an unowned ship cannot expose a stale outfit');
+}
 
 assert.equal(OUTFIT_ITEM_IDS.length, 40, 'registry includes the six tactical upgrades, Snare rack and three capital salvage modules');
 assert.equal(new Set(OUTFIT_ITEM_IDS).size, OUTFIT_ITEM_IDS.length, 'registry ids are unique');

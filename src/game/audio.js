@@ -98,6 +98,12 @@ const MUSIC_PREFETCH_QUIET_SECONDS = 15;
 const MUSIC_NETWORK_WAIT = 20;
 let softClipTable;
 
+// WebKit can leave resume pending until another gesture. Keep that wait
+// outside the mixer so a retired session can release its sample buffers.
+async function waitForAudio(resumed, mixReady) {
+    await Promise.all([resumed, mixReady]);
+}
+
 // Calibrated against the voiced dogfight and Helix scenes in audio:mix.
 const SPEECH_TRIM = .85;
 export class AudioManager {
@@ -124,10 +130,7 @@ export class AudioManager {
     pinkBuffer;
 
     async enable(firstPaint) {
-        if (this.context) {
-            await Promise.all([this.context.resume(), this.mixReady]);
-            return;
-        }
+        if (this.context) return waitForAudio(this.context.resume(), this.mixReady);
         const AudioContextCtor = window.AudioContext ?? window.webkitAudioContext;
         if (!AudioContextCtor) return;
         const context = this.context = new AudioContextCtor({ latencyHint: 'interactive' });
@@ -135,11 +138,14 @@ export class AudioManager {
         // tables and two reverbs can continue after the loading cover paints.
         const resumed = context.resume();
         this.mixReady = this.buildMix(context, firstPaint);
-        await Promise.all([resumed, this.mixReady]);
+        return waitForAudio(resumed, this.mixReady);
     }
 
     async buildMix(context, firstPaint) {
-        if (firstPaint) await firstPaint();
+        if (firstPaint) {
+            await firstPaint;
+            if (context !== this.context) return;
+        }
         const gain = (value, ...targets) => {
             const node = context.createGain();
             node.gain.value = value;
@@ -194,14 +200,20 @@ export class AudioManager {
         preDelay.delayTime.value = 0.03;
         const convolver = context.createConvolver();
         const tail = this.createImpulseResponse(2.8, 2.4, 1.1);
-        if (firstPaint) await yieldStartup();
+        if (firstPaint) {
+            await yieldStartup();
+            if (context !== this.context) return;
+        }
         convolver.buffer = tail;
         const lowCut = context.createBiquadFilter();
         lowCut.type = 'highpass'; lowCut.frequency.value = 130;
         this.reverbInput.connect(preDelay); preDelay.connect(convolver); convolver.connect(lowCut);
         lowCut.connect(gain(0.36, this.mixBus));
 
-        if (firstPaint) await yieldStartup();
+        if (firstPaint) {
+            await yieldStartup();
+            if (context !== this.context) return;
+        }
 
         // Short cockpit room: early reflections off the canopy and consoles.
         this.roomSend = gain(1);
@@ -365,6 +377,8 @@ export class AudioManager {
     }
 
     dispose() {
+        // A pending resume or decode must not retain the old flight and renderer.
+        this.networkQuiet = this.networkHold = undefined;
         if (!this.context)
             return;
         const context = this.context;

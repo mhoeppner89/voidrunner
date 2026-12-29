@@ -27,7 +27,7 @@ import {FLEET_PAINTS,fleetHullId} from './fleetPaintCatalog.js';
 import {PAINT_LAYOUTS,paintPatternsForHull,PAINT_PALETTES,editablePaint,normalizePaintDesign,samePaint,piratePortrait} from './paintDesign.js';
 import {SHIP_PAINT_MASKS} from './shipPaintMaskCatalog.js';
 import {GUILD_SHIP_PREFERENCES,HOSTILE_REPUTATION,ALLIED_REPUTATION,factionStanding} from './factions.js';
-import { CanvasSizeCache } from './canvasSizeCache.js';
+import { CanvasSizeCache, observeView, releaseViewObserver } from './canvasSizeCache.js';
 import {cockpitDamageMarkup,CANOPY_APERTURES} from './cockpitDamage.js';
 import {RUN_EQUIPMENT_RARITY,RUN_WAVES,OPENING_GUNS,HULL_STAGES,DECISION_STAGES,isPendingDecision,waveAct,readArenaRun,arenaRecord,runScore,runRewardPlan,runHullOffers,runWingmanOffers,WING_ORDERS,WING_ORDER_LABEL,WING_ORDER_SHORT,normalizeWingOrder,wingmanOrder} from './arenaRun.js';
 import {MAX_RUN_WINGMEN,PLAYER_FLYABLE_HULLS} from './shipPool.js';
@@ -1333,7 +1333,7 @@ const radarWarpFraction = (fraction, combat, scan, scanDisplay = 0.7, combatDisp
 };
 
 const livePort=id=>!!LOCATIONS[id]?.services?.market;
-const GAME_VERSION = '0.8.2vn';
+const GAME_VERSION = '0.8.2vo';
 const shipRoleLabel = role => ({allrounder:'All-rounder',industrial:'Industrial freighter',interceptor:'Interceptor',fighter:'Fighter',bomber:'Bomber',transport:'Transport'}[role] ?? role);
 // Local art review flags. `dev-dock` opens any concourse directly and
 // `dev-ship` selects the initial hull, so visual checks do not require a
@@ -3281,6 +3281,7 @@ export class GameUI {
         this.hasCareerSave = Boolean(hasSave);
         this.fullscreen?.sync();
         this.concourseGeneration=(this.concourseGeneration??0)+1;
+        this.disposeShipPreviews();
         this.helixRoom?.dispose();this.helixRoom=undefined;
         this.concourseShip?.dispose();this.concourseShip=undefined;
         this.concourseArrivalPending=false;
@@ -3354,7 +3355,6 @@ export class GameUI {
             this.touchGuidePending = !this.touchGuideShown;
         }
         this.root.querySelector('#hud')?.classList.remove('is-hidden');
-        this.updateOrientationNotice();
     }
     hideHud() {
         this.root.querySelector('#hud')?.classList.add('is-hidden');
@@ -3389,6 +3389,7 @@ export class GameUI {
     setLoading(active, message = t('LOADING CAREER')) {
         const retry = this.root.querySelector('#loading-retry');
         if (!active) {
+            this.helixRoom?.releaseOpening?.();
             clearTimeout(this.loadingTimer);
             this.loadingTimer = undefined;
             if (retry) retry.hidden = true;
@@ -3403,11 +3404,15 @@ export class GameUI {
         screen?.setAttribute('aria-busy', String(Boolean(active)));
         this.root.setAttribute?.('aria-busy', String(Boolean(active)));
     }
-    showStartupError(visible, graphicsUnavailable = false) {
+    showStartupError(visible, graphicsUnavailable = false, graphicsStalled = false) {
         const panel = this.root.querySelector('#title-startup-error');
         if (!panel) return;
         panel.classList.toggle('is-hidden', !visible);
-        if (visible) panel.querySelector('span').textContent = graphicsUnavailable
+        if (!visible) return;
+        panel.querySelector('button').hidden=graphicsStalled;
+        panel.querySelector('span').textContent = graphicsStalled
+            ? t('Graphics stopped responding. Close the game in the app switcher and reopen it.')
+            : graphicsUnavailable
             ? t('Flight needs WebGL 2. Enable hardware acceleration or try another browser.')
             : t('The game could not start. Check your connection and reload the page.');
     }
@@ -3463,7 +3468,6 @@ export class GameUI {
         this.root.querySelector('#dock-screen')?.classList.toggle('is-arrival-covered',this.concourseAtmosphereArrival&&!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
         this.root.querySelector('#dock-screen')?.classList.remove('is-hidden');
         this.renderDock();
-        this.updateOrientationNotice();
     }
     refreshDock(save) {
         this.save = save;
@@ -3567,7 +3571,11 @@ export class GameUI {
         this.vesperLaunchCleanup=({keepTransit=false}={})=>{cancelled=true;if(!keepTransit)this.cancelPlanetTransit();this.concourseShip?.pause();if(this.concourseShip?.model){this.concourseShip.resetPose();if(scene.isConnected&&!this.el('#dock-screen').classList.contains('is-hidden'))this.concourseShip.resume();}scene.classList.remove('is-launching');scene.querySelector('.scene-pointers')?.removeAttribute('inert');ship?.removeAttribute('disabled');};
         const locationId=this.dockLocation;
         void (async()=>{try{
-            if(!await this.concourseShip.animate('takeoff')||cancelled)return;
+            const takeoff=this.concourseShip.animate('takeoff');
+            // The exterior still prepares any missing work if this is
+            // interrupted, skipped or the phone is put to sleep.
+            void this.concourseShip.warmStationExit?.().catch(()=>{});
+            if(!await takeoff||cancelled)return;
             if(!await this.playPlanetTransit('exit',locationId)||cancelled)return;
             await this.launchFromDock();
         }finally{if(!cancelled)this.cancelVesperLaunchTransition();}})();
@@ -3709,23 +3717,23 @@ export class GameUI {
             return;
         // Leave the opening frames of each counter and room to the pilot.
         this.dockChangedAt=performance.now();
+        const dock = this.root.querySelector('#dock-screen');
+        // Read a retained pane before removing its canvas or controls. On
+        // navigation the replacement pane already starts at the top.
+        const preserveScroll = dock.dataset.tab === this.dockTab
+            && dock.dataset.terminal === this.dockTerminal
+            && (dock.dataset.currentMarketPoint ?? '') === (this.marketPoint ?? '')
+            && (dock.dataset.currentBarPanel ?? '') === (this.barPanel ?? '')
+            && (dock.dataset.currentBarPerson ?? '') === (this.barPersonId ?? '');
+        const oldBoard = preserveScroll && dock.querySelector('.mission-browser');
+        // The phone briefing hides the list, which resets its DOM scroll offset.
+        const boardScroll = oldBoard?.offsetWidth ? oldBoard.querySelector('.sx-scroll').scrollTop : this.missionScroll;
+        const prevScroll = preserveScroll && dock.querySelector('.dock-content')?.scrollTop;
         this.concourseShip?.pause();
         if(this.helixRoom?.port===this.dockLocation)this.helixRoom.unmount();
         else if(this.helixRoom){this.helixRoom.dispose();this.helixRoom=undefined;}
         this.disposeShipPreviews(this.dockTerminal==='services', this.dockTerminal==='market' && this.marketPoint==='equipment');
-        const dock = this.root.querySelector('#dock-screen');
         const location = LOCATIONS[this.dockLocation];
-        // Refreshes of the same dock screen (e.g. a market trade) must keep the
-        // scroll position; only actual navigation resets it to the top.
-        const prevTab = dock.dataset.tab;
-        const prevTerminal = dock.dataset.terminal;
-        const prevMarketPoint = dock.dataset.currentMarketPoint ?? '';
-        const prevBarPanel = dock.dataset.currentBarPanel ?? '';
-        const prevBarPerson = dock.dataset.currentBarPerson ?? '';
-        const oldBoard = dock.querySelector('.mission-browser');
-        // The phone briefing hides the list, which resets its DOM scroll offset.
-        const boardScroll = oldBoard?.offsetWidth ? oldBoard.querySelector('.sx-scroll').scrollTop : this.missionScroll;
-        const prevScroll = dock.querySelector('.dock-content')?.scrollTop ?? 0;
         dock.style.setProperty('--dock-accent', location.accent);
         dock.style.setProperty('--dock-secondary', location.secondary);
         dock.dataset.location = this.dockLocation;
@@ -3820,32 +3828,29 @@ export class GameUI {
         if(helixScene)helixScene.classList.add('helix-preparing');
         if (this.dockTerminal === 'concourse') void this.mountConcourseShip();
         if (this.storyOpen) this.renderStory();
-        const content = dock.querySelector('.dock-content');
         if(helixScene&&this.dockTerminal!=='concourse')void this.mountHelixRoom(helixScene);
-        const preserveScroll = prevTab === this.dockTab
-            && prevTerminal === this.dockTerminal
-            && prevMarketPoint === (this.marketPoint ?? '')
-            && prevBarPanel === (this.barPanel ?? '')
-            && prevBarPerson === (this.barPersonId ?? '');
-        if (content)
-            content.scrollTop = preserveScroll ? prevScroll : 0;
         const board = dock.querySelector('.mission-browser');
         this.missionScroll = preserveScroll && board && board.dataset.list===oldBoard?.dataset.list ? boardScroll : 0;
         if(this.missionScroll)board.querySelector('.sx-scroll').scrollTop=this.missionScroll;
         if (!preserveScroll)
             this.markEntering(dock);
-        const illustration = dock.querySelector('.dock-backdrop img');
-        illustration?.addEventListener('load', () => this.syncConcourseOverlay(), { once: true });
-        this.syncConcourseOverlay();
-        requestAnimationFrame(() => this.syncConcourseOverlay());
-        void document.fonts?.ready.then(() => {
-            if(dock.isConnected&&!dock.classList.contains('is-hidden'))this.syncConcourseOverlay();
-        });
-        if (this.dockTerminal === 'market' && this.marketPoint) {
-            this.renderMarketPoint(this.marketPoint);
-            if (content && preserveScroll)
-                content.scrollTop = prevScroll;
+        const scene = helixScene || dock.querySelector('.station-scene');
+        if (scene) {
+            const fit = () => {
+                if (scene.isConnected && !dock.classList.contains('is-hidden')) this.syncConcourseOverlay();
+            };
+            dock.querySelector('.dock-backdrop img')?.addEventListener('load', fit, {once:true});
+            fit();
+            requestAnimationFrame(() => {
+                if (!scene.isConnected || scene.matches('.helix-live,.helix-preparing')) return;
+                fit();
+                // Reading FontFaceSet.ready forces a layout. Only a painted
+                // backdrop needs another fit when its labels change size.
+                void document.fonts?.ready.then(fit);
+            });
         }
+        if (marketPointOpen) this.renderMarketPoint(this.marketPoint);
+        if (prevScroll) dock.querySelector('.dock-content').scrollTop = prevScroll;
     }
     // The receipt belongs to this visit only.
     commissionShip(id,first) {
@@ -5324,7 +5329,7 @@ export class GameUI {
         const changedPoint = this.marketPoint !== point;
         // Redraws of the same point (a selection, a trade, a quantity) keep
         // every scrolling pane where it was.
-        const scrolls = [...content.querySelectorAll('.sx-scroll, .inventory-detail-scroll, .trade-overview')].map((element) => element.scrollTop);
+        const scrolls = !changedPoint && [...content.querySelectorAll('.sx-scroll, .inventory-detail-scroll, .trade-overview')].map((element) => element.scrollTop);
         this.marketPoint = point;
         if (point !== 'shipyard')
             this.shipDetailId = undefined;
@@ -6375,8 +6380,7 @@ export class GameUI {
             .filter((container) => !container.querySelector('.ship-preview-canvas'));
         if (!containers.length)
             return;
-        // The broker/service turntable is independent of the concourse view and
-        // exists only while its own screen is open.
+        // The turntable can use the dormant concourse canvas on phones.
         let ShipPreview;
         try {
             ({ ShipPreview } = await import('./shipPreview.js'));
@@ -6399,7 +6403,7 @@ export class GameUI {
                 ((p.paintPreview&&options.paintPreview)||(p.options.hangar&&options.hangar)));
             if(retained){retained.options.damage=options.damage;retained.attach(container);if(options.paintPreview)void retained.setPaint(options.paint);}
             else{
-                const preview=new ShipPreview(container,variant,options);
+                const preview=new ShipPreview(container,variant,options,this.concourseShip);
                 preview.outfittingKey=JSON.stringify([options.fit,options.fleet]);
                 this.shipPreviews.push(preview);
                 if(this.dockMapOpen)preview.setMapOpen(true);
@@ -8268,11 +8272,9 @@ export class GameUI {
         this.hidePause();
         this.hideShipMenu();
         panel.classList.remove('is-hidden');
-        this.updateOrientationNotice();
     }
     hideChatLog() {
         this.root.querySelector('#chat-panel')?.classList.add('is-hidden');
-        this.updateOrientationNotice();
     }
     setMapView(view) {
         if (view !== 'sector' && view !== 'galaxy')
@@ -8443,13 +8445,12 @@ export class GameUI {
         this.hideShipMenu();
         panel.classList.remove('is-hidden');
         if(this.dockLocation)this.setDockMapOpen(true);
-        this.chartObserver?.disconnect();
+        releaseViewObserver(this.chartObserver);
         const chart=panel.querySelector('.sector-system-map');
-        this.chartObserver=new ResizeObserver(()=>placeChartLabels(chart));
+        this.chartObserver=observeView(()=>placeChartLabels(chart));
         this.chartObserver.observe(chart);
         this.setMapView(this.mapView);
         this.showGalaxySector(this.galaxySectorId ?? GALAXY_SECTORS[0].id);
-        this.updateOrientationNotice();
     }
     showGalaxySector(id) {
         const chart = this.galaxyChart;
@@ -8521,10 +8522,10 @@ export class GameUI {
     hideMap() {
         if (this.newPassageId && this.root.querySelector('#map-galaxy-view:not([hidden]) .new-passage'))
             this.newPassageId=undefined;
-        this.chartObserver?.disconnect();
+        releaseViewObserver(this.chartObserver);
+        this.chartObserver=undefined;
         this.setDockMapOpen(false);
         this.root.querySelector('#map-panel')?.classList.add('is-hidden');
-        this.updateOrientationNotice();
     }
     renderShipTutorial() {
         const content = this.renderTutorialNotice();
@@ -8704,12 +8705,10 @@ export class GameUI {
         this.hideMap();
         panel.classList.remove('is-hidden');
         if (wasHidden || prevPane !== tab) this.markEntering(panel);
-        this.updateOrientationNotice();
     }
     hideShipMenu() {
         this.inventoryView=false;this.shipMenuTab='flight';
         this.root.querySelector('#ship-panel')?.classList.add('is-hidden');
-        this.updateOrientationNotice();
     }
     // The settings sections shared by
     // the in-flight pause panel and the options panel on the title and dock
@@ -8843,7 +8842,6 @@ export class GameUI {
         this.hideShipMenu();
         panel.classList.remove('is-hidden');
         this.syncFullscreenButton();
-        this.updateOrientationNotice();
     }
     // Options panel on the title and dock screens: the same settings grid as
     // the pause panel (sound lives here — Music / Effects default to the
@@ -8862,19 +8860,16 @@ export class GameUI {
       </div>`;
         panel.classList.remove('is-hidden');
         this.syncFullscreenButton();
-        this.updateOrientationNotice();
     }
     hideOptions() {
         const panel = this.root.querySelector('#pause-panel');
         panel?.classList.add('is-hidden');
         panel?.replaceChildren();
-        this.updateOrientationNotice();
     }
     hidePause() {
         const panel = this.root.querySelector('#pause-panel');
         panel?.classList.add('is-hidden');
         panel?.replaceChildren();
-        this.updateOrientationNotice();
     }
     setRunInbound(point){
         let marker=this.root.querySelector('#run-inbound');
@@ -9060,7 +9055,7 @@ export class GameUI {
         if (this.warmImageSlots && run.wave===0 && run.openingPicks===0 && !run.hullChosen && navigator.onLine!==false)
             void this.preloadImageSet('arena-guns', OPENING_GUNS.map(id=>`./art/dock/equipment/${id}-1.webp`));
         else if (this.warmImageSlots?.has('arena-guns')) this.clearWarmImageSlot('arena-guns');
-        panel.classList.remove('is-hidden');this.updateOrientationNotice();
+        panel.classList.remove('is-hidden');
     }
 
     showArena() {
@@ -9090,12 +9085,10 @@ export class GameUI {
         </div>
       </div>`;
         panel.classList.remove('is-hidden');
-        this.updateOrientationNotice();
     }
     hideArena() {
         if (this.warmImageSlots?.has('arena-guns')) this.clearWarmImageSlot('arena-guns');
         this.root.querySelector('#arena-panel')?.classList.add('is-hidden');
-        this.updateOrientationNotice();
     }
     setObserverTray(tab,unitId,label) {
         const tray=this.root.querySelector('#observer-editor');
@@ -9167,11 +9160,11 @@ export class GameUI {
         this.setObserverTray('match');
         // Reading the toolbar after updating the clock and labels forces a
         // full layout every frame. Only a resize can move the legend.
-        this.observerToolbarSize?.disconnect();
+        releaseViewObserver(this.observerToolbarSize);
         const toolbar = panel.querySelector('.observer-toolbar');
         const legend = panel.querySelector('.observer-legend');
         if (toolbar && legend && typeof ResizeObserver !== 'undefined') {
-            this.observerToolbarSize = new ResizeObserver(() => {
+            this.observerToolbarSize = observeView(() => {
                 legend.style.top = `${toolbar.getBoundingClientRect().bottom - panel.getBoundingClientRect().top + 8}px`;
             });
             this.observerToolbarSize.observe(toolbar);
@@ -9179,10 +9172,9 @@ export class GameUI {
         }
         panel.dataset.observerEnvironment = config.environment ?? 'open';
         panel.classList.remove('is-hidden');
-        this.updateOrientationNotice();
     }
     hideObserverView() {
-        this.observerToolbarSize?.disconnect();
+        releaseViewObserver(this.observerToolbarSize);
         this.observerToolbarSize = undefined;
         const panel = this.root.querySelector('#observer-panel');
         this.observerNodes.clear();
@@ -9190,7 +9182,6 @@ export class GameUI {
             panel.classList.add('is-hidden');
             panel.innerHTML = '';
         }
-        this.updateOrientationNotice();
     }
     updateObserverView(model = {}) {
         const panel = this.root.querySelector('#observer-panel');
@@ -9425,6 +9416,9 @@ export class GameUI {
     // on the title screen, in the dock, and in flight — until the device is
     // flipped or the window widened. No dismiss: the game is built for
     // horizontal play.
+    // Only viewport changes and entering or leaving the title affect this
+    // permanent overlay. Reading innerHeight after replacing a menu would
+    // force layout of the new panel before the input handler can return.
     updateOrientationNotice = () => {
         const notice = this.root.querySelector('#rotate-notice');
         if (!notice)

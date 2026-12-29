@@ -11,7 +11,8 @@ const device=desktop?{viewport:{width:1440,height:900}}:devices[profile==='iphon
 const chrome='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const out='output/corvettes',base=process.env.VR_BASE_URL??'http://127.0.0.1:4212';
 await mkdir(out,{recursive:true});
-const browser=await engine.launch(engine===chromium?{...(existsSync(chrome)?{executablePath:chrome}:{}),args:['--mute-audio','--use-gl=angle','--use-angle=swiftshader']}:{}),errors=[],reports=[];
+const gpu=process.env.VR_GPU==='metal'?'metal':'swiftshader';
+const browser=await engine.launch(engine===chromium?{...(existsSync(chrome)?{executablePath:chrome}:{}),args:['--mute-audio','--use-gl=angle','--use-angle='+gpu]}:{}),errors=[],reports=[];
 try{
  const page=await browser.newPage({...device,serviceWorkers:'block'});page.setDefaultTimeout(120000);
  page.on('pageerror',error=>errors.push(String(error)));page.on('console',m=>{if(m.text().includes('Frame error'))errors.push(m.text());});
@@ -23,7 +24,10 @@ try{
  await page.evaluate(async()=>{
   const r=__VOID_PRIVATEER__.getRuntime();r.skipTutorial();await r.launch();
  });
- await page.waitForFunction(()=>__VOID_PRIVATEER__.getRuntime()?.ui.cockpitArtwork?.layout);
+ await page.waitForFunction(()=>{
+  const r=__VOID_PRIVATEER__.getRuntime();
+  return r?.ui.cockpitArtwork?.layout&&r.flightPrepared&&r.departurePresented&&!r.departureHandoff;
+ });
  await page.evaluate(async()=>{const r=__VOID_PRIVATEER__.getRuntime();await r.renderer.interiorLoading;r.ui.cockpitArtwork.invalidate();});
  await page.waitForTimeout(150);
  await page.evaluate(async()=>{
@@ -44,12 +48,29 @@ try{
    ship.position.splice(0,3,p.position[0]+x,p.position[1]+distance*.08,p.position[2]-distance);ship.velocity.fill(0);
    new T.Quaternion().setFromEuler(new T.Euler(.53,1.06,-.08,'YXZ')).toArray(ship.rotation);
    ship.hostile=variant==='ironjaw';ship.identifiedByPlayer=ship.scanned=true;ship.playerSensorAwareness=ship.playerAwareness=1;
-   r.save.world.time+=1;r.snapshotInterpolationState();review.draw();
-   await r.renderer.glbShipLoading.get(variant);r.renderer.syncShips(r.ships,1);
+   r.save.world.time+=1;r.selectTarget('ship',id);review.draw();
+   // A slow software driver can park a decoded hull while shaders link.
+   // With the regular frame loop stopped we must also drive its retry.
+   const view=r.renderer;
+   for(let attempt=0;attempt<3;attempt++){
+    await view.glbShipLoading.get(variant);
+    if(!view.unlinkedShipModels?.has(variant)||attempt===2)break;
+    await new Promise(resolve=>setTimeout(resolve,Math.max(0,view.glbRetryAt.get(variant)-performance.now())+1));
+    view.syncShips(r.ships,1);
+   }
+   view.syncShips(r.ships,1);
    review.draw(2);
-   if(!r.renderer.shipMeshes.get(id)?.userData.glb)throw Error('Missing live '+variant+' model');
+   const mesh=r.renderer.shipMeshes.get(id);
+   if(!mesh?.userData.glb)throw Error('Missing live '+variant+' model');
+   // The simulation is frozen for the review. Advance the arrival ripple
+   // before testing sightlines at the staged distance. A newly arrived
+   // capital is still up to 400 units away from that pose.
+   for(let i=0;i<60&&mesh.userData.jumpReveal&&!mesh.userData.jumpReveal.done;i++)
+    r.renderer.updateEffects(1/60);
+   review.draw();
+   if(mesh.position.distanceTo(new T.Vector3(...ship.position))>.001)throw Error('Unsettled '+variant+' arrival');
    updateCorvetteWeapons(r,ship,1/60);
-   r.selectTarget('ship',id);r.monitorStatusUntil=0;r.monitorStatus='';r.lastHudUpdate=0;review.draw(30);
+   r.monitorStatusUntil=0;r.monitorStatus='';r.lastHudUpdate=0;review.draw(30);
   };
  });
  async function stage(v,d,x=0){await page.evaluate(async args=>review.stage(...args),[v,d,x]);}
@@ -119,12 +140,28 @@ try{
   assert.ok(bolts);await shot('ironjaw-broadside',true);
   for(const variant of ['drover','ironjaw']){
    await stage(variant,140);
-   const wreck=await page.evaluate(()=>{
+   const wreck=await page.evaluate(async()=>{
+    const {advanceCover}=await import('/src/game/wreckCover.js');
     const {r,ship}=review;r.destroyShip(ship,'environment');r.ships=r.ships.filter(s=>s!==ship);r.clearTarget();
-    for(let i=0;i<70;i++)r.renderer.updateEffects(1/60);
-    review.draw(2);return r.renderer.effects.some(e=>e.combatWreck&&e.sections.length>0);
+    for(let i=0;i<70;i++){advanceCover(r,1/60,0);r.renderer.updateEffects(1/60);}
+    review.draw(2);
+    // A corvette may transfer every large piece out of the cosmetic
+    // effect. Those pieces now move with their physical cover bodies.
+    const fx=r.renderer.effects.find(e=>e.combatWreck);
+    const bodies=r.coverSections.filter(body=>body.id.startsWith('wreck-cover-'+ship.id+'-'));
+    const visible=root=>{
+     let drawn=false;
+     root?.traverseVisible(obj=>{if(obj.isMesh&&obj.geometry.attributes.position?.count&&obj.geometry.drawRange.count)drawn=true;});
+     return drawn;
+    };
+    return !!fx&&bodies.length>0&&bodies.every(body=>visible(r.renderer.coverVisuals.get(body)?.mesh))&&
+      fx.sections.every(section=>visible(section.group));
    });
    assert.ok(wreck);await shot(variant+'-breakup');
+   await page.evaluate(async()=>{
+    const {advanceCover}=await import('/src/game/wreckCover.js'),{r}=review;
+    advanceCover(r,600,0);r.renderer.syncCover(1,1);
+   });
   }
  }
  const formation=await page.evaluate(()=>{

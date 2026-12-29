@@ -73,7 +73,7 @@ test('carrier glow stays in the measured annuli, clears its nozzles and keeps th
  const ray=new THREE.Raycaster();ray.near=.01;ray.far=3600;
  for(const [i,e]of fx.children.entries()){
   const m=CARRIER_ENGINE_GLOWS[i];assert.deepEqual(e.position.toArray(),runtime.exhausts[i].runtimeGlowCenter);
-  assert.equal(e.userData.face.scale.x,m.radius*2);assert.equal(e.userData.face.material.uniforms.uInnerRadius.value,m.innerRadius);
+  assert.equal(e.userData.face.scale.x,m.radius*2);assert.equal(fx.material.uniforms.uPanel.value[4*i+3],Math.fround(m.innerRadius));
   assert.ok(m.innerRadius>.7);assert.equal(e.userData.halo.visible,false);assert.equal(e.userData.jets.length,0);
   for(let k=0;k<32;k++)for(const fraction of [.79,.85,.93]){
    const p=e.position.clone().add(new THREE.Vector3(Math.cos(k*Math.PI/16)*m.radius*fraction,Math.sin(k*Math.PI/16)*m.radius*fraction,0));

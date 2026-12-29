@@ -65,7 +65,9 @@ export async function bundleRuntime(root) {
         await mkdir(dirname(file),{recursive:true});
         await writeFile(file,(entry===title||entry===host||entry===squadWorker||entry===gloveWorker?'import ':'export * from ')+JSON.stringify('./'+path)+';\n');
     }
-    const shell=new Set([title,language,updates,host,imageWorker]);
+    // Both shipped pages start the fingerprinted title directly. Keep the
+    // src/main.js shim available for tooling, out of the installation.
+    const shell=new Set([language,updates,host,imageWorker]);
     function include(file){
         if(shell.has(file))return;
         shell.add(file);

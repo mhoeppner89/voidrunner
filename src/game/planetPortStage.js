@@ -83,18 +83,19 @@ export class Stage {
     *open(q){
         const {scene,look,climate,camera,u}=this;
         const set=this.b.mesh(look.surface,scene);set.name='architecture';set.frustumCulled=false;yield;
-        if(this.t.idx.length){const m=this.t.mesh(look.surface,scene);m.frustumCulled=false;m.name='fittings';if(q.castFittings)climate.cast(m);yield;}
-        if(this.soft.idx.length){const m=this.soft.mesh(climate.leaves,scene);m.frustumCulled=false;m.name='cloth';climate.cast(m);}
+        if(this.t.triangles){const m=this.t.mesh(look.surface,scene);m.frustumCulled=false;m.name='fittings';if(q.castFittings)climate.cast(m);yield;}
+        if(this.soft.triangles){const m=this.soft.mesh(climate.leaves,scene);m.frustumCulled=false;m.name='cloth';climate.cast(m);}
         yield;
         this.floor=this.deck.mesh(look.surface,scene);this.floor.frustumCulled=false;
         const mirror=this.mirror=new Mirror(look,this.floor,{scale:this.lite?.28:.44,wet:q.wet??.9});
         if(q.level!==false)climate.outdoors(scene,q.level??-7);
         yield;
-        if(this.city.idx.length){climate.skyline(this.city,scene,q.city);yield;}
-        if(this.pane.idx.length)climate.panes(this.pane,scene,q.glass,q.dirt);
-        if(this.beam.idx.length)climate.beams(this.beam,scene,q.beams);
+        if(this.city.triangles){climate.skyline(this.city,scene,q.city);yield;}
+        if(this.pane.triangles)climate.panes(this.pane,scene,q.glass,q.dirt);
+        if(this.beam.triangles)climate.beams(this.beam,scene,q.beams);
+        for(const builder of [this.t,this.soft,this.deck,this.city,this.pane,this.beam])builder.finishRoom();
         yield;
-        yield* look.lightSteps({min:q.volume[0],max:q.volume[1],cell:(q.cell??.9)*(this.lite?1.22:1)},this.b.solids,this.lamps,{bounce:q.bounce??.4,ambient:q.ambient??[.01,.32]});
+        yield* look.lightSteps({min:q.volume[0],max:q.volume[1],cell:(q.cell??.9)*(this.lite?1.22:1)},this.b.finishRoom(),this.lamps,{bounce:q.bounce??.4,ambient:q.ambient??[.01,.32]});
         if(q.gain)u.uGain.value=q.gain;if(q.haze!==undefined)u.uHaze.value=q.haze;if(q.fogFar!==undefined)u.uFar.value=q.fogFar;
         if(q.warm)u.uWarm.value.setRGB(...q.warm);if(q.cool)u.uCool.value.setRGB(...q.cool);
         if(this.glow.items.length)this.glow.mesh(look,scene);

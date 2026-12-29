@@ -3,7 +3,7 @@
 // and translation stay per-query, so drifting obstacles reuse the hierarchy.
 // Weak keys release it with the geometry; editing geometry in place requires
 // invalidateMeshQueryCache(vertices). No rendering or collision surface changes.
-import {invalidateSurfaceMeshIndex, prepareSurfaceMeshIndex} from './surfaceMeshCandidates.js';
+import {invalidateSurfaceMeshIndex, prepareSurfaceMeshIndex, rayPadding} from './surfaceMeshCandidates.js';
 
 const trees = new WeakMap();
 const LEAF_TRIANGLES = 12;
@@ -22,15 +22,22 @@ function meshTree(vertices, indices, stats) {
     let byIndex = trees.get(vertices);
     if (!byIndex) trees.set(vertices, byIndex = new WeakMap());
     let tree = byIndex.get(indices);
-    if (tree) return tree;
-    tree = [];
+    if (!tree) {
+        tree = buildMeshTree(vertices, indices);
+        byIndex.set(indices, tree);
+        if (stats) { stats.treeBuilds = (stats.treeBuilds ?? 0) + 1; stats.treeNodes = (stats.treeNodes ?? 0) + tree.length; }
+    }
+    return tree;
+}
+
+function buildMeshTree(vertices, indices) {
+    const tree = [];
     // Contiguous leaves retain authored triangle order, including ties. Build
     // bounds bottom-up once; no sorting or query-time traversal stack is needed.
     function build(first, end) {
-        const at = tree.length;
         const node = { minX: Infinity, minY: Infinity, minZ: Infinity,
             maxX: -Infinity, maxY: -Infinity, maxZ: -Infinity,
-            first, end, leaf: end - first <= LEAF_TRIANGLES * 3, skip: 0 };
+            first, end, leaf: end - first <= LEAF_TRIANGLES * 3, skip: 0, pad: 0.0 };
         tree.push(node);
         if (node.leaf) {
             for (let i = first; i < end; i++) {
@@ -45,25 +52,25 @@ function meshTree(vertices, indices, stats) {
         } else {
             const middle = first + Math.floor((end - first) / 6) * 3;
             const left = build(first, middle), right = build(middle, end);
-            for (const axis of ['X', 'Y', 'Z']) {
-                node['min' + axis] = Math.min(left['min' + axis], right['min' + axis]);
-                node['max' + axis] = Math.max(left['max' + axis], right['max' + axis]);
-            }
+            node.minX = Math.min(left.minX, right.minX);
+            node.minY = Math.min(left.minY, right.minY);
+            node.minZ = Math.min(left.minZ, right.minZ);
+            node.maxX = Math.max(left.maxX, right.maxX);
+            node.maxY = Math.max(left.maxY, right.maxY);
+            node.maxZ = Math.max(left.maxZ, right.maxZ);
         }
+        node.pad = rayPadding(node);
         node.skip = tree.length;
         return node;
     }
     build(0, indices.length);
-    byIndex.set(indices, tree);
-    if (stats) { stats.treeBuilds = (stats.treeBuilds ?? 0) + 1; stats.treeNodes = (stats.treeNodes ?? 0) + tree.length; }
     return tree;
 }
 
-function intersectsBounds(node, sx, sy, sz, dx, dy, dz, limit) {
+function intersectsBounds(node, sx, sy, sz, dx, dy, dz, limit, extra = 0) {
     // Expand conservatively for roundoff at shared edges and zero-width faces.
     // A box can admit extra triangles, but only the unchanged exact test hits.
-    const pad = 1e-7 * Math.max(1, Math.abs(node.minX), Math.abs(node.maxX),
-        Math.abs(node.minY), Math.abs(node.maxY), Math.abs(node.minZ), Math.abs(node.maxZ));
+    const pad = node.pad + extra;
     let near = 0, far = limit + 1e-9;
     if (dx === 0) {
         if (sx < node.minX - pad || sx > node.maxX + pad) return false;
@@ -92,6 +99,34 @@ function intersectsBounds(node, sx, sy, sz, dx, dy, dz, limit) {
     return true;
 }
 
+// A Shardbelt tile is axis-aligned. Walk its spatial tree once for the
+// whole swept hull. Each wing ray then tests just these leaves, shortening
+// its exact segment after each hit as before.
+export function terrainSweep(tile, x, y, z, direction, limit, reach, scratch) {
+    const tree = prepareSurfaceMeshIndex(tile.meshVerts, tile.meshIndices);
+    const sweep = scratch.tileSweep ??= {nodes:[], count:0, order:null};
+    sweep.count = 0;
+    sweep.order = tree.order;
+    for (let i=0; i<tree.nodes.length;) {
+        const node = tree.nodes[i];
+        if (!intersectsBounds(node,x,y,z,direction.x,direction.y,direction.z,limit,reach)) {
+            i = node.skip;
+            continue;
+        }
+        if (node.leaf) sweep.nodes[sweep.count++] = node;
+        i++;
+    }
+    return sweep;
+}
+
+export function terrainRayHit(start, end, tile, sweep) {
+    const x = start.x - tile.x, y = start.y - tile.y, z = start.z - tile.z;
+    if (x === 0 && y === 0 && z === 0) return undefined; // zero minReach
+    return localMeshHit(tile.meshVerts, tile.meshIndices, x, y, z,
+        (end.x - tile.x) - x, (end.y - tile.y) - y, (end.z - tile.z) - z,
+        false, undefined, sweep);
+}
+
 // Wreck interior placement needs the exact Three.js surface point, including
 // its edge handling. Share the broad phase with weapon rays, visiting the
 // surviving ranges in the same order as the original full mesh scan.
@@ -104,7 +139,7 @@ export function visitRayTriangleRanges(vertices, indices, ray, limit, visit) {
             i = node.skip;
             continue;
         }
-        if (node.leaf) visit(node.first, node.end);
+        if (node.leaf) visit(node.first, node.end, ray);
         i++;
     }
 }
@@ -118,9 +153,7 @@ export function visitRayTriangleRanges(vertices, indices, ray, limit, visit) {
 // local frame (translate + inverse rotation), then Möller–Trumbore tests each
 // triangle; t is preserved by the rigid transform.
 export const segmentMeshHit = (start, end, obstacle, anyHit = false, stats, unordered = false) => {
-    const mesh = obstacle.meshVerts;
-    const indices = obstacle.meshIndices;
-    if (!mesh || !indices)
+    if (!obstacle.meshVerts || !obstacle.meshIndices)
         return undefined;
     // Cheap reject: the segment must pass within the rock's bounding reach
     // (losRadius is the OBB corner reach, which contains the whole mesh).
@@ -150,6 +183,16 @@ export const segmentMeshHit = (start, end, obstacle, anyHit = false, stats, unor
     }
     if (closestSq > obstacle.losRadius * obstacle.losRadius)
         return undefined;
+    return hitInsideBounds(start,end,obstacle,anyHit,stats,unordered);
+};
+
+// Keep the common miss path small. A single light or visibility ray can
+// reject hundreds of casters before any local-space work is needed.
+function hitInsideBounds(start,end,obstacle,anyHit,stats,unordered){
+    const mesh = obstacle.meshVerts, indices = obstacle.meshIndices;
+    const ocx = start.x - obstacle.x;
+    const ocy = start.y - obstacle.y;
+    const ocz = start.z - obstacle.z;
     const box = obstacle.box;
     const qx = box.qx;
     const qy = box.qy;
@@ -165,9 +208,9 @@ export const segmentMeshHit = (start, end, obstacle, anyHit = false, stats, unor
     const m20 = 2 * (qx * qz - qy * qw);
     const m21 = 2 * (qy * qz + qx * qw);
     const m22 = 1 - 2 * (qx * qx + qy * qy);
-    const sx = m00 * (start.x - obstacle.x) + m10 * (start.y - obstacle.y) + m20 * (start.z - obstacle.z);
-    const sy = m01 * (start.x - obstacle.x) + m11 * (start.y - obstacle.y) + m21 * (start.z - obstacle.z);
-    const sz = m02 * (start.x - obstacle.x) + m12 * (start.y - obstacle.y) + m22 * (start.z - obstacle.z);
+    const sx = m00 * ocx + m10 * ocy + m20 * ocz;
+    const sy = m01 * ocx + m11 * ocy + m21 * ocz;
+    const sz = m02 * ocx + m12 * ocy + m22 * ocz;
     const ex = m00 * (end.x - obstacle.x) + m10 * (end.y - obstacle.y) + m20 * (end.z - obstacle.z);
     const ey = m01 * (end.x - obstacle.x) + m11 * (end.y - obstacle.y) + m21 * (end.z - obstacle.z);
     const ez = m02 * (end.x - obstacle.x) + m12 * (end.y - obstacle.y) + m22 * (end.z - obstacle.z);
@@ -185,24 +228,24 @@ export const segmentMeshHit = (start, end, obstacle, anyHit = false, stats, unor
     // points beyond it are still tested against the real surface.
     if (Number.isFinite(obstacle.minReach) && ocx * ocx + ocy * ocy + ocz * ocz <= obstacle.minReach * obstacle.minReach)
         return undefined;
-    // A nearest-distance ray is independent of face order. Reuse the hull
-    // contact index on wreck surfaces: its leaves are grouped by location,
-    // including across the interleaved authored faces of a torn wreck.
-    const spatial = (!anyHit || unordered) && obstacle.shape === 'wreck-mesh' && obstacle.surfaceOnly && indices.length > LEAF_TRIANGLES * 3
+    // Surface contacts, shots and visibility rays share one spatial index.
+    // Ordered first-hit queries still return the first authored face.
+    const spatial = (obstacle.shape === 'wreck-mesh' || obstacle.terrain) && obstacle.surfaceOnly && indices.length > LEAF_TRIANGLES * 3
         ? prepareSurfaceMeshIndex(mesh, indices) : undefined;
-    return localMeshHit(mesh, indices, sx, sy, sz, dx, dy, dz, anyHit, stats, spatial);
-};
+    return localMeshHit(mesh, indices, sx, sy, sz, dx, dy, dz, anyHit, stats, spatial, anyHit && !unordered && !!spatial);
+}
 
-function localMeshHit(mesh, indices, sx, sy, sz, dx, dy, dz, anyHit, stats, spatial) {
+function localMeshHit(mesh, indices, sx, sy, sz, dx, dy, dz, anyHit, stats, spatial, authored = false) {
     // Tiny colliders cost less to scan directly than to walk a hierarchy.
     const tree = spatial?.nodes ?? (indices.length > LEAF_TRIANGLES * 3 ? meshTree(mesh, indices, stats) : null);
-    let best;
-    for (let nodeIndex = 0; nodeIndex < (tree?.length ?? 1);) {
+    let best, firstFace = indices.length, limit = 1;
+    const count = spatial?.count ?? tree?.length ?? 1;
+    for (let nodeIndex = 0; nodeIndex < count;) {
         const node = tree?.[nodeIndex];
         if (node) {
             if (stats) stats.boundsTests = (stats.boundsTests ?? 0) + 1;
-            if (!intersectsBounds(node, sx, sy, sz, dx, dy, dz, best ?? 1)) {
-                nodeIndex = node.skip;
+            if (!intersectsBounds(node, sx, sy, sz, dx, dy, dz, limit)) {
+                nodeIndex = spatial?.count !== undefined ? nodeIndex+1 : node.skip;
                 continue;
             }
             nodeIndex++;
@@ -253,9 +296,13 @@ function localMeshHit(mesh, indices, sx, sy, sz, dx, dy, dz, anyHit, stats, spat
             if (v < 0 || u + v > 1)
                 continue;
             const tt = invDet * (e2x * qx2 + e2y * qy2 + e2z * qz2);
-            if (tt >= 0 && tt <= 1 && (best === undefined || tt < best)) {
-                if (anyHit) return tt;
-                best = tt;
+            if (tt >= 0 && tt <= 1) {
+                if (authored) {
+                    // A more distant triangle can have an earlier offset.
+                    // Leave the ray at full length until all leaves are tested.
+                    if (t < firstFace) { firstFace = t; best = tt; }
+                } else if (anyHit) return tt;
+                else if (best === undefined || tt < best) best = limit = tt;
             }
         }
     }

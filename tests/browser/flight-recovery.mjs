@@ -5,12 +5,12 @@ import assert from 'node:assert/strict';
 
 import {isolateBrowserProfiles} from '../helpers/browser-profiles.mjs';
 
-await isolateBrowserProfiles(import.meta.url,['iphone','career','arena','unsupported']);
+await isolateBrowserProfiles(import.meta.url,['iphone','career','arena','unsupported','stalled']);
 const out = 'output/pass-a', base = process.env.VR_BASE_URL ?? 'http://127.0.0.1:4233';
 await mkdir(out, {recursive:true});
 const chrome = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 async function verify(name) {
-    const phone = name === 'iphone';
+    const phone = name === 'iphone' || name === 'stalled';
     const browser = phone ? await webkit.launch() : await chromium.launch({
         executablePath:existsSync(chrome) ? chrome : undefined,
         args:['--mute-audio','--no-sandbox','--disable-gpu-sandbox','--use-gl=angle','--use-angle='+(process.env.VR_ANGLE ?? 'swiftshader')],
@@ -38,7 +38,27 @@ async function verify(name) {
         await page.goto(base+'/');
         await page.locator('#title-screen [data-ui-command=new]').waitFor();
         assert.equal(await page.locator('html').getAttribute('lang'),'en');
-        if (phone) {
+        if (name==='stalled') {
+            await page.setViewportSize({width:896,height:414});
+            // Reproduce a live WebKit context that accepts commands but
+            // neither completes its fences nor fills its framebuffer.
+            await page.evaluate(()=>{
+                const gl=WebGL2RenderingContext.prototype;
+                gl.clientWaitSync=function(){return this.TIMEOUT_EXPIRED;};
+                gl.readPixels=function(x,y,w,h,format,type,data){data.fill(0);};
+            });
+            await cmd('new');await cmd('skip-new-career');
+            await page.locator('#title-startup-error').waitFor();
+            assert.match(await page.locator('#title-startup-error').innerText(),/Graphics stopped responding/);
+            assert.ok(await page.locator('#title-startup-error button').isHidden());
+            assert.ok(await page.locator('#title-screen [data-ui-command=resume]').isVisible());
+            await snap('stalled');
+            await page.reload();
+            await cmd('resume');
+            await ready();
+            await page.locator('.concourse-screen.helix-live canvas.helix-stage').waitFor();
+            assert.ok(await page.locator('#title-startup-error').isHidden());
+        } else if (phone) {
             assert.ok(await page.locator('.rotation-help').isVisible());
             assert.ok(await page.locator('#rotate-notice [data-ui-command=fullscreen]').isHidden());
             await snap('portrait');

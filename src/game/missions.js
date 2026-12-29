@@ -10,7 +10,7 @@ import { defaultLoadoutFor, loadoutFor } from './outfitting.js';
 import {localNest} from './frontier.js';
 import {liveRegion, careerCombatHull, careerLootTier, TIER_II_DANGER, TIER_III_DANGER} from './careerDanger.js';
 import {PICKET_LOCKER,picketLocker,picketClaim} from './locations/minefieldSalvage.js';
-import { createMissionOfferRefresher } from './missionOfferRefresh.js';
+import { createMissionOfferRefresher, removeConflictingOffers } from './missionOfferRefresh.js';
 import { ALLIED_REPUTATION, earnStanding, FACTION_NAMES } from './factions.js';
 import { supplySponsor, COMMODITIES, DOCK_LOCATION_IDS, GUILD_NAMES, GUILD_RANK_NAMES, GUILD_RANK_THRESHOLDS, HYPERDRIVE_CRUISE_SPEED, HYPERDRIVE_SPOOL_SECONDS, ROUTE_DISTANCE_SCALE, LOCATIONS, SHIPS, MISSION_LOCATION_IDS, commodityIds, routeDistanceBetween } from './data.js';
 import { crucibleSalvage, generateWreckNodes, miningClaimCandidates, miningClaimName } from './missionWorldData.js';
@@ -1279,13 +1279,9 @@ export function activateMission(save, offered, locationId = offered?.origin) {
     offered.acceptedAt = save.world.time;
     save.activeMissions.push({ ...offered });
     if (combatSiteKey(offered)) {
-        for (const [port, board] of Object.entries(save.world.offers))
-            save.world.offers[port] = board.filter(m => !conflicts(offered,m));
+        removeConflictingOffers(save.world.offers, m => conflicts(offered, m));
     } else if (offered.claimNodeId && !offered.tutorial) {
-        for (const [port, board] of Object.entries(save.world.offers)) {
-            if (board.some(m => m.claimNodeId === offered.claimNodeId))
-                save.world.offers[port] = board.filter(m => m.claimNodeId !== offered.claimNodeId);
-        }
+        removeConflictingOffers(save.world.offers, m => m.claimNodeId === offered.claimNodeId);
     } else if (save.world.offers[locationId]) save.world.offers[locationId] = save.world.offers[locationId].filter(m => m.id !== offered.id);
     return { ok: true, message: t('Accepted: {title}', { title: missionTitle(offered) }), mission: offered };
 };

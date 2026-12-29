@@ -230,6 +230,12 @@ export const HULL_STAGES=Object.freeze(Object.fromEntries(
 ));
 export const HULL_STAGE_WAVES=Object.freeze(Object.keys(HULL_STAGES).map(Number));
 export const DECISION_WAVES=Object.freeze(Object.keys(DECISION_STAGES).map(Number).sort((a,b)=>a-b));
+// A new run inherits the career starter's id until the pilot picks a hull.
+// Neither the download queue nor the renderer should treat it as a choice.
+export function choosingArenaStarter({arena,save}) {
+ const run=arena?.run&&save.arenaRun;
+ return Boolean(run&&run.wave===0&&run.phase==='prepare'&&!run.hullChosen);
+}
 export function newArenaRun(hard=false,seed=Date.now()) {
  const save=createNewSave(seed,{arenaRun:true});save.arena={run:true};normalizeEquipmentInventory(save.player,{disabled:true});save.player.credits=0;save.player.cargo={};save.player.throttle=.35;
  for(const key of LOADOUT_KEYS){save.player.outfitting.loadouts[save.player.shipId][key].fill(null);save.player.outfitting.factory[save.player.shipId][key].fill(false);}

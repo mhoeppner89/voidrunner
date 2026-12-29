@@ -2,6 +2,7 @@
 // Distances are kilometres in Shardbelt-local coordinates. The old 2340 km
 // field boundary stays intact; only the distribution of rock changes.
 import { LOCATIONS } from './data.js';
+import { raceLegGroups, outsideRaceGroup } from './raceDynamics.js';
 import {SHARDBELT_PASSAGES,SHARD_RACE_LAYOUTS} from './asteroidRoutes.js';
 export {SHARDBELT_PASSAGES} from './asteroidRoutes.js';
 import { seededRandom, randomBetween, randomInt } from './random.js';
@@ -49,17 +50,25 @@ export const SHARDBELT_CRATERS = Object.freeze([
     return Object.freeze({center:Object.freeze([p[0]+nx/nl*radius*lift,p[1]+ny/nl*radius*lift,p[2]+nz/nl*radius*lift]),
         radius,stretch,roughness:4+index%4*2});
 }));
-// The normals and the terrain grid sample the craters hundreds of thousands
-// of times. Keep their authored order in each X slab so overlapping bowl and
-// rim calculations still run in exactly the same order.
-const craterSlabWidth = 192, craterSlabs = new Map();
-for (const crater of SHARDBELT_CRATERS) {
-    const extent = (crater.radius + 100) / crater.stretch + 1e-6;
-    const first = Math.floor((crater.center[0] - extent) / craterSlabWidth);
-    const last = Math.floor((crater.center[0] + extent) / craterSlabWidth);
-    for (let i = first; i <= last; i++) {
-        if (!craterSlabs.has(i)) craterSlabs.set(i, []);
-        craterSlabs.get(i).push(crater);
+// Keep the few craters and bore segments that overlap each local cell,
+// in authored order. Only terrain sampling needs these lookup tables.
+const cell=v=>Math.floor(v/192);
+const cellKey=(x,y,z)=>x+64*y+4096*z;
+function insert(grid, item, left, right, bottom, top, front, back){
+    for(let z=cell(front);z<=cell(back);z++)
+        for(let y=cell(bottom);y<=cell(top);y++)
+            for(let x=cell(left);x<=cell(right);x++){
+                const k=cellKey(x,y,z);
+                let list=grid.get(k);
+                if(!list)grid.set(k,list=[]);
+                list.push(item);
+            }
+}
+const craterCells=new Map();
+function indexCraters(){
+    for(const c of SHARDBELT_CRATERS){
+        const [x,y,z]=c.center,r=c.radius+100+1e-6;
+        insert(craterCells,c,x-r/c.stretch,x+r/c.stretch,y-r,y+r,z-r*c.stretch,z+r*c.stretch);
     }
 }
 export function parentSkinDistance(x, y, z, noise = rockNoise(x,y,z)) {
@@ -70,7 +79,8 @@ export function parentSkinDistance(x, y, z, noise = rockNoise(x,y,z)) {
 }
 export function parentRockDistance(x, y, z, noise = rockNoise(x,y,z)) {
     let skin=parentSkinDistance(x,y,z,noise),bowls=-Infinity;
-    const candidates = craterSlabs.get(Math.floor(x / craterSlabWidth));
+    if(!craterCells.size)indexCraters();
+    const candidates=craterCells.get(cellKey(cell(x),cell(y),cell(z)));
     if (!candidates) return skin;
     for(const crater of candidates){
         const dx=(x-crater.center[0])*crater.stretch,dy=y-crater.center[1],dz=(z-crater.center[2])/crater.stretch;
@@ -95,14 +105,19 @@ export const SHARDBELT_FRAGMENTS = Object.freeze(seeds.map((seed, index) => {
             return [...normal, normal.reduce((sum, v, i) => sum + v * (other[i] + seed[i]) * .5, 0)];
         }) };
 }));
-export function fragmentToWorld(f, x, y, z) {
+export function fragmentToWorld(f, x, y, z, out = []) {
     const dx = x - f.seed[0], dz = z - f.seed[2];
-    return [f.seed[0] + dx * f.c + dz * f.s + f.offset[0], y + f.offset[1],
-        f.seed[2] - dx * f.s + dz * f.c + f.offset[2]];
+    out[0] = f.seed[0] + dx * f.c + dz * f.s + f.offset[0];
+    out[1] = y + f.offset[1];
+    out[2] = f.seed[2] - dx * f.s + dz * f.c + f.offset[2];
+    return out;
 }
-export function worldToFragment(f, x, y, z) {
+export function worldToFragment(f, x, y, z, out = []) {
     const dx = x - f.seed[0] - f.offset[0], dz = z - f.seed[2] - f.offset[2];
-    return [f.seed[0] + dx * f.c - dz * f.s, y - f.offset[1], f.seed[2] + dx * f.s + dz * f.c];
+    out[0] = f.seed[0] + dx * f.c - dz * f.s;
+    out[1] = y - f.offset[1];
+    out[2] = f.seed[2] + dx * f.s + dz * f.c;
+    return out;
 }
 
 const segment = (a, b, radius, natural) => {
@@ -115,7 +130,21 @@ const bores=SHARDBELT_PASSAGES.flatMap(route=>{
     const points=[extend(p[0],p[1]),...p,extend(p.at(-1),p.at(-2))];
     return points.slice(1).map((v,i)=>segment(points[i],v,route.radius,true));
 });
-const raceCorridors=Object.values(SHARD_RACE_LAYOUTS).flatMap(route=>route.points.slice(1).map((v,i)=>segment(route.points[i],v,110,false)));
+// A gradient normal makes six short-range passage queries. Keep just the
+// segments that could affect a sample in each cell, in original order.
+// Erosion can reduce the distance by at most (40 + 10) * .28 = 14.
+const boreRange=128,boreCells=new Map();
+function indexBores(){
+    for(const b of bores){
+        const r=b.radius+boreRange+15;
+        insert(boreCells,b,b.minX-r,b.maxX+r,b.minY-r,b.maxY+r,b.minZ-r,b.maxZ+r);
+    }
+}
+const raceRadius=110;
+const raceCorridors=Object.values(SHARD_RACE_LAYOUTS).flatMap(({points})=>
+    raceLegGroups(points.slice(1).map((point,i)=>[points[i],point])).map(group=>({
+        ...group,legs:group.legs.map(([a,b])=>segment(a,b,raceRadius,false)),
+    })));
 function distanceToSegment(x, y, z, b) {
     const ox = x - b.a[0], oy = y - b.a[1], oz = z - b.a[2];
     const t = Math.max(0, Math.min(1, (ox * b.dx + oy * b.dy + oz * b.dz) * b.inv));
@@ -127,9 +156,15 @@ function segmentOutside(x,y,z,b,limit) {
     return limit < 0 || x < b.minX-limit || x > b.maxX+limit || y < b.minY-limit || y > b.maxY+limit || z < b.minZ-limit || z > b.maxZ+limit;
 }
 export function passageDistance(x, y, z, upperBound = Infinity) {
+    let segments=bores;
+    if(upperBound<=boreRange){
+        if(!boreCells.size)indexBores();
+        segments=boreCells.get(cellKey(cell(x),cell(y),cell(z)));
+        if(!segments)return upperBound;
+    }
     const erosion = rockNoise(x * 1.4, y * 1.4, z * 1.4) * .28;
     let distance = upperBound - erosion;
-    for (const bore of bores) {
+    for (const bore of segments) {
         if(segmentOutside(x,y,z,bore,distance+bore.radius))continue;
         distance = Math.min(distance, distanceToSegment(x, y, z, bore) - bore.radius);
     }
@@ -140,6 +175,7 @@ const wornIntersection=(a,b,width)=>{
     const blend=Math.max(0,width-Math.abs(a-b));
     return Math.max(a,b)+blend*blend/(4*width);
 };
+const passageSample = new Float64Array(3);
 export function fragmentDistance(f, x, y, z, parentDistance, fractureRoughness) {
     // Terrain generation samples the same coordinates for every fragment.
     // Its shared parent-rock values can be supplied without changing the SDF.
@@ -148,9 +184,12 @@ export function fragmentDistance(f, x, y, z, parentDistance, fractureRoughness) 
     const rough = fractureRoughness ?? noise * .52;
     // A narrow worn edge suppresses regular sawtooth tessellation where
     // fracture planes meet the crust, without sanding away the large breaks.
-    for (const p of f.planes) distance = wornIntersection(distance, x * p[0] + y * p[1] + z * p[2] - p[3] + 34 + rough, 44);
+    for (let i=0; i<f.planes.length; i++) {
+        const p = f.planes[i];
+        distance = wornIntersection(distance, x * p[0] + y * p[1] + z * p[2] - p[3] + 34 + rough, 44);
+    }
     if (distance > 90) return distance;
-    const w = fragmentToWorld(f, x, y, z);
+    const w = fragmentToWorld(f, x, y, z, passageSample);
     // A tunnel farther away than this cannot reach the 24 km blend band.
     // The extra kilometre also keeps rounding at the bound out of the blend.
     return wornIntersection(distance, -passageDistance(w[0], w[1], w[2], 25 - distance), 24);
@@ -172,10 +211,13 @@ export function shardbeltSolidDistance(x, y, z, limit = Infinity) {
 }
 export function shardbeltRaceClear(local, reach) {
     const [x,y,z]=local;
-    for(const b of raceCorridors){
-        const limit=reach+b.radius+8;
-        if(segmentOutside(x,y,z,b,limit))continue;
-        if(!(distanceToSegment(x,y,z,b)>limit))return false;
+    const limit=reach+raceRadius+8;
+    for(const group of raceCorridors){
+        if(outsideRaceGroup(x,y,z,group,limit))continue;
+        for(const b of group.legs){
+            if(segmentOutside(x,y,z,b,limit))continue;
+            if(!(distanceToSegment(x,y,z,b)>limit))return false;
+        }
     }
     return true;
 }

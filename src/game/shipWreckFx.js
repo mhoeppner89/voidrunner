@@ -209,17 +209,17 @@ function fillSurface(geometry,attributes) {
     return geometry;
 }
 const newGeometry=attributes=>fillSurface(new THREE.BufferGeometry(),attributes);
-function* geometryFor(triangles,origin,planes=[],size=new THREE.Vector3(1,1,1),allocate=newGeometry){
-    const length=Math.max(size.x,size.y,size.z),tearScale=Math.min(size.x,size.z)*.004;
-    const count=triangles.length*3;
-    const positions=new Float32Array(count*3),normals=new Float32Array(count*3),colors=new Float32Array(count*3);
-    const paintPositions=new Float32Array(count*3),paintNormals=new Float32Array(count*3),uvs=new Float32Array(count*2);
-    let index=0,processed=0;
-    for(const t of triangles){
+// Keep the arithmetic in a plain loop. The generator only carries the
+// output arrays and the next batch across idle callbacks.
+function writeCutFaces(triangles,start,end,origin,planes,length,tearScale,buffers){
+    const {positions,normals,colors,paintPositions,paintNormals,uvs}=buffers;
+    for(let i=start;i<end;i++){
+        const t=triangles[i];
         const recess=t.mat===-1?length*.012:0;
-        for(const v of t.v){
+        for(let j=0;j<3;j++){
+            const v=t.v[j],index=i*3+j;
             let near=Infinity;
-            for(const plane of planes)near=Math.min(near,Math.abs(distance(v,plane)));
+            for(let k=0;k<planes.length;k++)near=Math.min(near,Math.abs(distance(v,planes[k])));
             const edge=Math.max(0,1-near/(length*.018));
             const tear=near<length*1e-5?Math.sin((v.p[0]*4.7+v.p[1]*3.3+v.p[2]*4.1)/Math.max(.01,tearScale*30))*tearScale:0;
             const offset=index*3,shade=t.mat>=0?1-edge*.72:1;
@@ -227,14 +227,27 @@ function* geometryFor(triangles,origin,planes=[],size=new THREE.Vector3(1,1,1),a
             positions[offset]=v.p[0]+tear*.35-v.n[0]*recess-origin.x;
             positions[offset+1]=v.p[1]+tear*.8-v.n[1]*recess-origin.y;
             positions[offset+2]=v.p[2]+tear*.45-v.n[2]*recess-origin.z;
-            normals.set(v.n,offset);
-            paintPositions.set(v.pp??v.p,offset);
-            paintNormals.set(v.pn??v.n,offset);
-            uvs.set(v.uv,index*2);
-            for(let c=0;c<3;c++)colors[offset+c]=v.c[c]*shade;
-            index++;
+            const pp=v.pp??v.p,pn=v.pn??v.n;
+            for(let c=0;c<3;c++){
+                normals[offset+c]=v.n[c];
+                paintPositions[offset+c]=pp[c];
+                paintNormals[offset+c]=pn[c];
+                colors[offset+c]=v.c[c]*shade;
+            }
+            uvs[index*2]=v.uv[0];uvs[index*2+1]=v.uv[1];
         }
-        if((++processed&127)===0)yield;
+    }
+}
+function* geometryFor(triangles,origin,planes=[],size=new THREE.Vector3(1,1,1),allocate=newGeometry){
+    const length=Math.max(size.x,size.y,size.z),tearScale=Math.min(size.x,size.z)*.004;
+    const count=triangles.length*3;
+    const data=new Float32Array(count*17),span=count*3;
+    const positions=data.subarray(0,span),normals=data.subarray(span,2*span),colors=data.subarray(2*span,3*span);
+    const paintPositions=data.subarray(3*span,4*span),paintNormals=data.subarray(4*span,5*span),uvs=data.subarray(5*span);
+    const buffers={positions,normals,colors,paintPositions,paintNormals,uvs};
+    for(let i=0;i<triangles.length;i+=128){
+        writeCutFaces(triangles,i,Math.min(i+128,triangles.length),origin,planes,length,tearScale,buffers);
+        if(i+128<=triangles.length)yield;
     }
     return allocate({
         position:new THREE.BufferAttribute(positions,3),normal:new THREE.BufferAttribute(normals,3),
@@ -250,42 +263,66 @@ function* structureFor(triangles,origin,size,allocate,headerOnly){
     for(const t of triangles){
         if(++processed%128===0)yield;
         if(t.mat!==-1)continue;
-        const key=t.v[0].n.map(x=>Math.round(x*1e5)).join(',');
+        const n=t.v[0].n,key=Math.round(n[0]*1e5)+','+Math.round(n[1]*1e5)+','+Math.round(n[2]*1e5);
         if(!groups.has(key))groups.set(key,[]);
         groups.get(key).push(t);
     }
     const add=(p)=>positions.push(p.x-origin.x,p.y-origin.y,p.z-origin.z);
-    const quad=(a,b,c,d)=>{for(const p of [a,b,c,a,c,d])add(p);};
+    const quad=(a,b,c,d)=>{add(a);add(b);add(c);add(a);add(c);add(d);};
     const bar=(a,b,n)=>{const delta=b.clone().sub(a);if(delta.length()<width*4)return;const side=new THREE.Vector3().crossVectors(delta,n).normalize().multiplyScalar(width),thick=n.clone().multiplyScalar(width*1.6);
         a.addScaledVector(n,-depth*.45);b.addScaledVector(n,-depth*.45);
         const corners=[a.clone().sub(side).sub(thick),a.clone().add(side).sub(thick),b.clone().add(side).sub(thick),b.clone().sub(side).sub(thick),a.clone().sub(side).add(thick),a.clone().add(side).add(thick),b.clone().add(side).add(thick),b.clone().sub(side).add(thick)];
-        for(const ids of [[0,1,2,3],[4,7,6,5],[0,4,5,1],[3,2,6,7],[0,3,7,4],[1,5,6,2]])quad(...ids.map(i=>corners[i]));
+        const [p,q,r,s,t,u,v,w]=corners;
+        quad(p,q,r,s);quad(t,w,v,u);quad(p,t,u,q);
+        quad(s,r,v,w);quad(p,s,w,t);quad(q,u,v,r);
     };
     for(const ts of groups.values()){
         yield;const n=new THREE.Vector3(...ts[0].v[0].n),u=new THREE.Vector3().crossVectors(Math.abs(n.y)<.9?axisY:new THREE.Vector3(1,0,0),n).normalize(),v=new THREE.Vector3().crossVectors(n,u),d=n.dot(new THREE.Vector3(...ts[0].v[0].p)),edges=new Map();
-        const projected=[], lo=[Infinity,Infinity], hi=[-Infinity,-Infinity];
+        // A cap can contain thousands of triangles. Project each corner
+        // once and reuse the packed coordinates for all six frame cuts.
+        const projected=new Float64Array(ts.length*6),lo=[Infinity,Infinity],hi=[-Infinity,-Infinity];
         const coord=(x,y)=>u.clone().multiplyScalar(x).addScaledVector(v,y).addScaledVector(n,d);
-        const edgeKey=p=>p.toArray().map(x=>Math.round(x/(length*1e-6))).join(',');
+        const epsilon=length*1e-6,keys=[];
+        let cursor=0;
         for(const triangle of ts){
             if(++processed%64===0)yield;
-            const points=triangle.v.map(p=>new THREE.Vector3(...p.p));
-            const uv=points.map(p=>[p.dot(u),p.dot(v)]);
-            projected.push(uv);
+            const points=triangle.v;
             for(let i=0;i<3;i++){
-                for(let axis=0;axis<2;axis++){
-                    lo[axis]=Math.min(lo[axis],uv[i][axis]);
-                    hi[axis]=Math.max(hi[axis],uv[i][axis]);
-                }
-                const a=points[i],b=points[(i+1)%3],ka=edgeKey(a),kb=edgeKey(b);
+                const p=points[i].p;
+                const x=p[0]*u.x+p[1]*u.y+p[2]*u.z,y=p[0]*v.x+p[1]*v.y+p[2]*v.z;
+                projected[cursor++]=x;projected[cursor++]=y;
+                lo[0]=Math.min(lo[0],x);lo[1]=Math.min(lo[1],y);
+                hi[0]=Math.max(hi[0],x);hi[1]=Math.max(hi[1],y);
+                keys[i]=Math.round(p[0]/epsilon)+','+Math.round(p[1]/epsilon)+','+Math.round(p[2]/epsilon);
+            }
+            for(let i=0;i<3;i++){
+                const j=(i+1)%3,ka=keys[i],kb=keys[j];
                 const key=ka<kb?ka+'|'+kb:kb+'|'+ka;
-                if(edges.has(key))edges.delete(key);else edges.set(key,[a,b]);
+                if(!edges.delete(key))edges.set(key,[points[i].p,points[j].p]);
             }
         }
         if(headerOnly&&edges.size)return true; // every exposed rim emits a quad
-        for(const [a,b]of edges.values()){if(++processed%128===0)yield;quad(a,b,b.clone().addScaledVector(n,-depth),a.clone().addScaledVector(n,-depth));}
+        const a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3(),e=new THREE.Vector3();
+        for(const edge of edges.values()){
+            if(++processed%128===0)yield;
+            a.fromArray(edge[0]);b.fromArray(edge[1]);
+            quad(a,b,c.copy(b).addScaledVector(n,-depth),e.copy(a).addScaledVector(n,-depth));
+        }
         for(const axis of [0,1]){if(hi[axis]-lo[axis]<width*12)continue;
             for(let i=1;i<=3;i++){const at=lo[axis]+(hi[axis]-lo[axis])*i/4,intervals=[];
-                for(const t of projected){if(++processed%128===0)yield;const cuts=[];for(let j=0;j<3;j++){const a=t[j],b=t[(j+1)%3];if((a[axis]<=at&&b[axis]>at)||(b[axis]<=at&&a[axis]>at))cuts.push(a[1-axis]+(b[1-axis]-a[1-axis])*(at-a[axis])/(b[axis]-a[axis]));}if(cuts.length===2)intervals.push(cuts.sort((a,b)=>a-b));}
+                for(let first=0;first<projected.length;first+=6){
+                    if(++processed%128===0)yield;
+                    let hit;
+                    for(let j=0;j<6;j+=2){
+                        const from=first+j,to=first+(j+2)%6;
+                        const x=projected[from+axis],y=projected[to+axis];
+                        if((x<=at)===(y<=at))continue;
+                        const a=projected[from+1-axis],b=projected[to+1-axis];
+                        const cut=a+(b-a)*(at-x)/(y-x);
+                        if(hit===undefined)hit=cut;
+                        else intervals.push(hit<=cut?[hit,cut]:[cut,hit]);
+                    }
+                }
                 intervals.sort((a,b)=>a[0]-b[0]);const merged=[];for(const pair of intervals){const last=merged.at(-1);if(last&&pair[0]<=last[1]+width*.1)last[1]=Math.max(last[1],pair[1]);else merged.push([...pair]);}
                 for(const [a,b]of merged)bar(axis===0?coord(at,a):coord(a,at),axis===0?coord(at,b):coord(b,at),n);
             }
@@ -295,16 +332,30 @@ function* structureFor(triangles,origin,size,allocate,headerOnly){
     if(!positions.length)return null;
     return allocate({position:new THREE.Float32BufferAttribute(positions,3)});
 }
-function* compile(data,owned,allocate,headerOnly=false){
+// A three-element literal keeps a clipped vertex compact. Vector3.toArray()
+// without a destination grows an initially empty array for every triple.
+const point3=v=>[v.x,v.y,v.z];
+function writeHullVertices(vertices,start,end,a,matrix,normal,headerOnly){
+    const p=new THREE.Vector3(),n=new THREE.Vector3();
     const up=[0,1,0],white=[1,1,1],zero=[0,0];
-    const components=new Map(),p=new THREE.Vector3(),n=new THREE.Vector3();
-    for(let i=0;i<data.meshes.length;i++){const {geometry:g,matrix}=data.meshes[i],a=g.attributes,normal=new THREE.Matrix3().getNormalMatrix(matrix),vertices=[];
-        for(let j=0;j<a.position.count;j++){
-            if(j%2048===0)yield;
-            p.fromBufferAttribute(a.position,j).applyMatrix4(matrix);
-            if(headerOnly){vertices.push({p:p.toArray(),n:up,uv:zero,c:white});continue;}
-            if(a.normal)n.fromBufferAttribute(a.normal,j).applyMatrix3(normal).normalize();else n.set(0,1,0);
-            vertices.push({p:p.toArray(),n:n.toArray(),pp:[a.position.getX(j),a.position.getY(j),a.position.getZ(j)],pn:a.normal?[a.normal.getX(j),a.normal.getY(j),a.normal.getZ(j)]:[0,1,0],uv:a.uv?[a.uv.getX(j),a.uv.getY(j)]:[0,0],c:a.color?[a.color.getX(j),a.color.getY(j),a.color.getZ(j)]:[1,1,1]});
+    for(let j=start;j<end;j++){
+        p.fromBufferAttribute(a.position,j);
+        if(headerOnly){vertices[j]={p:point3(p.applyMatrix4(matrix)),n:up,uv:zero,c:white};continue;}
+        const pp=point3(p);
+        const pn=a.normal?point3(n.fromBufferAttribute(a.normal,j)):up;
+        const uv=a.uv?[a.uv.getX(j),a.uv.getY(j)]:zero;
+        const c=a.color?[a.color.getX(j),a.color.getY(j),a.color.getZ(j)]:white;
+        vertices[j]={p:point3(p.applyMatrix4(matrix)),n:a.normal?point3(n.applyMatrix3(normal).normalize()):up,pp,pn,uv,c};
+    }
+}
+function* compile(data,owned,allocate,headerOnly=false){
+    const components=new Map(),p=new THREE.Vector3();
+    for(let i=0;i<data.meshes.length;i++){
+        const {geometry:g,matrix}=data.meshes[i],a=g.attributes,normal=new THREE.Matrix3().getNormalMatrix(matrix);
+        const vertices=new Array(a.position.count);
+        for(let j=0;j<vertices.length;j+=2048){
+            yield;
+            writeHullVertices(vertices,j,Math.min(j+2048,vertices.length),a,matrix,normal,headerOnly);
         }
         const component=data.meshes[i].component;
         if(!components.has(component))components.set(component,[]);
@@ -360,16 +411,30 @@ function* compile(data,owned,allocate,headerOnly=false){
 // Paint can split or share materials on the same fighter. Clip once per GLB,
 // keeping the authored primitive slots until the dying ship supplies its paint.
 const fighterSurfaces=new WeakMap();
-export async function prepareFighterWreckSurfaces(model,variant,bounds,scale,stopped) {
-    if(!bounds)return;
+function nextCutSlice(speculative){
+    if(speculative?.()){
+        if(globalThis.requestIdleCallback && !globalThis.document?.hidden)
+            return new Promise(resolve=>globalThis.requestIdleCallback(resolve,{timeout:60}));
+        return yieldStartup();
+    }
+    return globalThis.scheduler?.yield?.() ?? yieldStartup();
+}
+export async function prepareFighterWreckSurfaces(model,variant,bounds,scale,stopped,speculative) {
+    if(!bounds||stopped?.())return;
+    if(speculative?.())await nextCutSlice(speculative);
+    if(stopped?.())return;
     // The first capital death can need its layout header while cuts are still
     // pending. Hash the original (pre-batching) geometry during model loading.
     const geometries=new Set();
     model.traverse(mesh=>{if(isSolid(mesh))geometries.add(fractureGeometry(mesh));});
-    let deadline=performance.now()+3;
+    let deadline=performance.now()+(speculative?.() ? 2 : 3);
     for(const geometry of geometries)for(const _ of hashGeometry(geometry)){
         if(stopped?.())return;
-        if(performance.now()>=deadline){await yieldStartup();deadline=performance.now()+3;}
+        if(performance.now()>=deadline){
+            await nextCutSlice(speculative);
+            if(stopped?.())return;
+            deadline=performance.now()+(speculative?.() ? 2 : 3);
+        }
     }
     if(bounds.getSize(new THREE.Vector3()).length()*scale>WRECK_FIGHTER_LENGTH)return;
     model.updateWorldMatrix(true,true);
@@ -381,19 +446,19 @@ export async function prepareFighterWreckSurfaces(model,variant,bounds,scale,sto
     // Keep CPU attributes only. Geometry objects (and their random UUIDs)
     // are still created in the original order when the wreck is instantiated.
     const build=compile(data,null,attributes=>attributes);
+    if(!speculative?.())deadline=performance.now()+4;
     try {
         do {
             if(stopped?.())return;
-            const until=performance.now()+4;
             do {
                 const result=build.next();
                 if(result.done){
                     fighterSurfaces.set(model,{key,sections:result.value.sections,size:result.value.size});
                     return;
                 }
-            } while(performance.now()<until);
-            if(globalThis.scheduler?.yield)await globalThis.scheduler.yield();
-            else await yieldStartup();
+            } while(performance.now()<deadline);
+            await nextCutSlice(speculative);
+            deadline=performance.now()+(speculative?.() ? 2 : 4);
         } while(true);
     } finally { build.return(); }
 }

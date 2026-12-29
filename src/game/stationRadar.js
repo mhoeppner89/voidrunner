@@ -55,8 +55,6 @@ const roofs = {
     'torchwell': [29, 11.19, -23, 1],
 };
 
-const cube = new THREE.BoxGeometry();
-cube.userData.shared = true;
 const steel = 0x536371, graphite = 0x293541, bone = 0xd8d7c8, ochre = 0xe69339;
 
 // A static tower and a balanced rotating head. One draw apiece, including
@@ -64,6 +62,9 @@ const steel = 0x536371, graphite = 0x293541, bone = 0xd8d7c8, ochre = 0xe69339;
 export function addStationRadar(root, id) {
     const roof = roofs[id];
     if (!roof) return;
+    // Both batches retire with this station. A global geometry would keep
+    // the disposal listeners of every previous flight renderer alive.
+    const cube = new THREE.BoxGeometry();
     const [x,y,z,scale] = roof;
     const panel = /fortress|garrison|stockade|rook|gatehouse|carrier|league-yard/.test(id);
     const paint = new THREE.MeshStandardMaterial({roughness:.65, metalness:.26});

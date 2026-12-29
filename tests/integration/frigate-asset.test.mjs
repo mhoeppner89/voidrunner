@@ -156,20 +156,22 @@ test('joined launcher and generator panels draw every separate face once with th
  const systems=createFrigateSystems('joined'),camera=new THREE.PerspectiveCamera(),v=new THREE.Vector3(),turn=new THREE.Matrix3();
  const faces=(meshes)=>meshes.flatMap(mesh=>{
   mesh.updateMatrix();turn.getNormalMatrix(mesh.matrix);
-  const {position,normal}=mesh.geometry.attributes,index=mesh.geometry.index,out=[];
+  const {position,normal,color}=mesh.geometry.attributes,index=mesh.geometry.index,out=[];
+  const {metalness,roughness,emissive,emissiveIntensity}=mesh.material;
   for(let i=0,n=index?.count??position.count;i<n;i+=3)out.push([0,1,2].map(j=>{
    const k=index?index.getX(i+j):i+j;
-   return [...v.fromBufferAttribute(position,k).applyMatrix4(mesh.matrix),...v.fromBufferAttribute(normal,k).applyMatrix3(turn).normalize()].map(x=>(Math.round(x*1e3)/1e3+0).toFixed(3)).join();
+   const tint=mesh.material.color.clone();
+   if(mesh.material.vertexColors)tint.multiply(new THREE.Color().fromBufferAttribute(color,k));
+   return [...v.fromBufferAttribute(position,k).applyMatrix4(mesh.matrix),...v.fromBufferAttribute(normal,k).applyMatrix3(turn).normalize(),
+    ...tint,metalness,roughness,...emissive,emissiveIntensity].map(x=>(Math.round(x*1e3)/1e3+0).toFixed(3)).join();
   }).join('|'));
   return out;
  }).sort();
  for(const index of [9,10,11]){
   const part=systems.userData.components.get(index),joined=part.children.filter(o=>o.userData.joinedPanels),panels=part.children.filter(o=>o.isMesh&&!o.userData.joinedPanels);
-  assert.equal(new Set(joined.map(o=>o.material)).size,joined.length);assert.ok(joined.length<=6&&panels.length>joined.length);
-  for(const mesh of joined){
-   assert.equal(mesh.layers.test(camera.layers),true);
-   assert.deepEqual(faces([mesh]),faces(panels.filter(o=>o.material===mesh.material)));
-  }
+  assert.equal(new Set(joined.map(o=>o.material)).size,joined.length);assert.ok(joined.length<=3&&panels.length>joined.length);
+  assert.ok(joined.every(o=>o.layers.test(camera.layers)));
+  assert.deepEqual(faces(joined),faces(panels));
   assert.ok(panels.every(o=>!o.layers.test(camera.layers)),'a panel is never drawn twice');
   const healthy=joined.map(o=>o.material);
   setFrigateComponentDamage(part,0,100);

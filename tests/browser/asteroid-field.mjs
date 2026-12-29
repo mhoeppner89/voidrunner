@@ -36,9 +36,20 @@ for(const [name,engine,device]of [['desktop',chromium,{viewport:{width:1440,heig
    }
    const before={...r.renderer.renderer.info.memory};for(let i=0;i<12;i++){r.syncRender(1/60,performance.now());r.renderer.render();}const after={...r.renderer.renderer.info.memory};timings.sort((a,b)=>a-b);
    const shadowRenderer=r.renderer,deadline=shadowRenderer.asteroidShadowRefreshAt;
-   shadowRenderer.render();const cached=shadowRenderer.asteroidShadowRefreshAt===deadline;
-   shadowRenderer.skyTime=deadline+.001;shadowRenderer.render();const refreshed=shadowRenderer.asteroidShadowRefreshAt>deadline;
-   shadowRenderer.setActiveInstance(undefined);const disabledOutside=!shadowRenderer.renderer.shadowMap.enabled&&!shadowRenderer.sunLight.castShadow;
+   const gl=shadowRenderer.renderer,sun=shadowRenderer.sunLight,setTarget=gl.setRenderTarget;
+   let draws=0;
+   gl.setRenderTarget=function(target,...rest){
+    if(target&&target===sun.shadow.map)draws++;
+    return setTarget.call(this,target,...rest);
+   };
+   shadowRenderer.render();const cached=shadowRenderer.asteroidShadowRefreshAt===deadline&&draws===0;
+   shadowRenderer.skyTime=deadline+.001;shadowRenderer.render();const refreshed=shadowRenderer.asteroidShadowRefreshAt>deadline&&draws===1;
+   shadowRenderer.setActiveInstance(undefined);
+   shadowRenderer.skyTime+=1;shadowRenderer.render();
+   const disabledOutside=draws===1&&!gl.shadowMap.needsUpdate&&!sun.shadow.needsUpdate&&
+    (!gl.shadowMap.enabled||shadowRenderer.asteroidTerrain.children.every(m=>!m.receiveShadow)
+       &&shadowRenderer.asteroidMeshes.every(b=>!b.mesh.receiveShadow));
+   gl.setRenderTarget=setTarget;
    return {cached,refreshed,disabledOutside,p95:timings[Math.floor(timings.length*.95)],max:timings.at(-1),before,after,draws:r.renderer.renderer.info.render.calls};
   });assert.deepEqual(perf.after,perf.before);assert.ok(perf.cached&&perf.refreshed&&perf.disabledOutside);assert.ok(perf.p95<20,JSON.stringify(perf));assert.deepEqual(errors,[]);
   reports.push({name,setup,routes,perf,errors});await writeFile(`${out}/game-checks.json`,JSON.stringify(reports,null,2));console.log(name,JSON.stringify(reports.at(-1)));

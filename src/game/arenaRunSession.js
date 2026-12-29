@@ -18,7 +18,8 @@ import {t} from './i18n.js';
 import {prepareAsteroidTerrain} from './asteroidTerrain.js';
 import {prepareFlightColliders} from './shipCollision.js';
 import {playerShipVariant} from './voxelModels.js';
-import {yieldStartup} from './startupWork.js';
+import {runStartupWork,yieldStartup} from './startupWork.js';
+import {prepareBreakup} from './wreckCover.js';
 import {arenaSite} from './arenaSites.js';
 import {LAUNCHERS} from './weapons.js';
 import {battleState,isRunCapital,objectiveKey,tickBattle} from './arenaBattle.js';
@@ -99,6 +100,27 @@ function selectArrival(session,ship){
  }
  session.selectTarget('ship',ship.id,'automatic');
 }
+// The player may launch before the next animation frame. Both paths use
+// the same request, including the first compilation of the chosen interior.
+function prepareRunCockpit(session) {
+ const player=session.save.player;
+ session.ui.setCockpitShip?.(player.shipId);
+ const art=session.ui.cockpitArtwork;
+ if(session.renderer?.cockpitDesign && art?.shipId===player.shipId)
+  return session.renderer.prepareInterior(art,player.shipPaints?.[player.shipId]);
+}
+// Spend the time in the ready room and under the existing launch cover on
+// collision pieces. Never hold the countdown for this. Once uncovered the
+// simulation picks up the same queue one slice at a time.
+function warmRunSections(session) {
+ if(!session.sectionJobs?.length || session.warmingRunSections)return;
+ const covered=()=>session.active && !session.renderer.contextLost && !globalThis.document?.hidden &&
+  (session.save.arenaRun?.phase==='prepare'||session.arenaWavePreparation);
+ session.warmingRunSections=yieldStartup().then(()=>runStartupWork(prepareBreakup(session,covered),2))
+  .catch(error=>console.warn('Wreck preparation interrupted.',error))
+  .finally(()=>{session.warmingRunSections=undefined;});
+}
+
 export const ArenaRunMethods={
  preloadRunWaveModels(){
   const r=this.save.arenaRun,wave=RUN_WAVES[r?.wave];if(!wave)return;
@@ -169,6 +191,7 @@ export const ArenaRunMethods={
   const p=this.save.player;
   renderer.updateCamera(p.position,p.prevPosition,p.rotation,p.prevRotation,p.angularVelocity,0,false,0,0);
   void renderer.prepareArenaWave(actors,site);
+  warmRunSections(this);
   const next=RUN_WAVES[run.wave+1];
   if(next){
    const upcoming=arenaSite(next.site);
@@ -203,9 +226,9 @@ export const ArenaRunMethods={
     if(typeof requestAnimationFrame==='function'){
      requestAnimationFrame(()=>requestAnimationFrame(()=>{
       if(this.active&&this.save===save&&r.phase==='prepare'&&save.player.shipId===shipId)
-       this.ui.setCockpitShip?.(shipId);
+       void prepareRunCockpit(this);
      }));
-    }else this.ui.setCockpitShip?.(shipId);
+    }else void prepareRunCockpit(this);
    }
    else this.ui.runFitNotice=t('That hull cannot take your forward guns. Choose another.');
   }
@@ -260,17 +283,21 @@ export const ArenaRunMethods={
     await yieldStartup();
     if(!this.active||renderer.contextLost||globalThis.document?.hidden)return;
     const p=this.save.player;
-    this.ui.setCockpitShip?.(p.shipId);
+    const cockpit=prepareRunCockpit(this);
     renderer.updateCamera(p.position,p.prevPosition,p.rotation,p.prevRotation,p.angularVelocity,0,false,0,0);
     renderer.syncShips(this.ships);
     const site=arenaSite(wave.site);
     // The starter picker can change hull after initial scene preparation.
     // Resolve lazy collision geometry under cover, before the first shot.
     await Promise.all([
+     cockpit,
      renderer.prepareArenaWave(actors,wave.site,true),
      prepareFlightColliders([playerShipVariant(p.shipId),...actors.map(actor=>actor.variant)]),
     ]);
     if(this.active&&!renderer.contextLost&&!globalThis.document?.hidden){
+     // Lay out the instruments once, on the selected glass, without
+     // measuring the painted fallback and immediately replacing it.
+     if(this.ui.prepareArenaHud)renderer.interior?.bindArtwork?.(this.ui.cockpitArtwork);
      await this.ui.prepareArenaHud?.(this.buildHudModel(),actors[0],t(wave.name),
       `${t(site.name)} · ${t(site.place)}`,()=>this.active&&this.arenaWavePreparation===task);
     }
@@ -287,6 +314,7 @@ export const ArenaRunMethods={
    }
   };
   const task=this.arenaWavePreparation=ready();
+  warmRunSections(this);
   return task;
  },
  // A hired wingman is a full allied fighter: pool hull, role-fitting equipment
@@ -553,7 +581,10 @@ export const ArenaRunMethods={
    if(variant==='concord-frigate')this.ui.pushEvent(text('Frigate entering. Lure it into the rocks, then torpedo its rear engines. Select systems on the target monitor.'),'warning',6000,text('FRIGATE INBOUND'));
    return ship;
   }
-  const ship=this.spawnShip(role,point.toArray(),undefined,undefined,{tier},{faction,hullId});
+  // Apply the wave overrides at spawn so the fighter and its resources are
+  // initialized only once, including when a whole flight arrives together.
+  const fit={...runEnemyFit(spec),missiles:spec.missiles??0};
+  const ship=this.spawnShip(role,point.toArray(),undefined,undefined,{tier},{faction,hullId,fit});
   ship.faction=faction;
   ship.hostile=ship.authorizedTarget=ship.arenaRunEnemy=!spec.ally;ship.dark=false;ship.mugCapable=false;ship.noSurrender=true;
   const wingTarget=spec.screenWing&&this.ships.find(ally=>ally.arenaRunWingman&&!ally.poweredDown&&ally.hull>0);
@@ -561,12 +592,6 @@ export const ArenaRunMethods={
   // Range control briefs an entering contact on the pilot's position: its
   // first search is fresh intel (arenaSweep.js marks it urgent).
   ship.arenaEntryIntelUntil=this.save.world.time+6;
-  // The opponent flies its hull's real stock fit unless the wave overrides a
-  // mount, so an Arena Run Concord Blade is the same Blade the career spawns.
-  ship.combatFit=createEnemyLoadout(ship,index,{...runEnemyFit(spec),missiles:spec.missiles??0});
-  ship.maxHull=ship.hull=ship.combatFit.stats.hull;
-  ship.maxShield=ship.shield=ship.combatFit.stats.shield;
-  ship.energy=ship.combatFit.stats.energyCapacity;
   ship.rotation=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,-1),origin.clone().sub(point).normalize()).toArray();
   if(spec.ally){
    ship.arenaAlly=true;

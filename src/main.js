@@ -3,7 +3,8 @@ import { PROBE_LANGUAGE_KEY } from './game/storageKeys.js';
 import {primeModelBytes,flightSkyBlob} from './game/modelDelivery.js';
 import { normalizeControllerBindings } from './game/controllerBindings.js';
 import {arenaSite} from './game/arenaSites.js';
-import {RUN_WAVES,newArenaRun,readArenaRun,writeArenaRun,arenaRecord} from './game/arenaRun.js';
+import {RUN_WAVES,choosingArenaStarter,newArenaRun,readArenaRun,writeArenaRun,arenaRecord} from './game/arenaRun.js';
+import {cockpitDesignFor} from './game/cockpitDefinitions.js';
 import { titleMusic } from './game/titleMusic.js';
 import { AudioManager } from './game/audio.js';
 import { TURRET_TEST_MODE, DRONE_TEST_MODE, LANDING_PREVIEW_ID, createNewSave, aimAssistMode, defaultSettings, loadGame, loadSettingsPreferences, saveGame, saveSettingsPreferences } from './game/save.js';
@@ -106,6 +107,11 @@ const facingNegativeZ = (x, y, z) => {
     return [qx, qy, qz, qw];
 };
 const ownedModelURL = shipId => `./assets/models/ships/${Object.hasOwn(SHIPS, shipId) ? shipId : 'wayfarer'}.glb`;
+// A blocked AudioContext.resume() can stay pending after leaving a game on
+// iOS. Its rejection handler must not capture beginSession's nextSession.
+function reportAudioStartError(error) {
+    console.warn('Audio startup was interrupted.', error);
+}
 const beginSession = (mode, arena, tutorial = true, playtest) => {
     if (sessionStarting)
         return sessionStarting;
@@ -133,7 +139,7 @@ const beginSession = (mode, arena, tutorial = true, playtest) => {
     // can load while the mixer and save prepare, after the veil has painted.
     // The awaited load below owns any errors.
     void ready.then(loadGameSession).catch(() => {});
-    void audioManager.enable(() => ready).catch(error => console.warn('Audio startup was interrupted.', error));
+    void audioManager.enable(ready).catch(reportAudioStartError);
     let nextSession;
     const starting = (async () => {
         // The generated audio buffers consume random numbers. Finish the mix
@@ -260,18 +266,28 @@ const beginSession = (mode, arena, tutorial = true, playtest) => {
         // Asset warm-up is opportunistic. It must not be part of session boot:
         // iOS Safari can leave an explicit image decode pending, and a slow
         // GLB/image request must never keep the loading veil on screen.
+        const choosingHull = choosingArenaStarter({arena,save});
+        // On slower connections a late module waterfall can trip the cockpit
+        // watchdog and fetch the painted set as well. Start only the code here.
+        // Loading hands, assembling geometry and the fallback stay with flight.
+        const deck = !arena?.observer && cockpitDesignFor(save.player.shipId);
+        if (deck) void import('./game/cockpits/hestiaFlight.js')
+            .then(module => choosingHull ? undefined : module.loadShellModule(deck, save.player.shipId))
+            .catch(() => {});
         void Promise.allSettled([
-            primeModelBytes(ownedModelURL(save.player.shipId)),
+            !choosingHull && primeModelBytes(ownedModelURL(save.player.shipId)),
             flightSkyBlob(true),
             ui.preloadSessionAssets(save, { priority: 'high', includeLocation: mode !== 'arena' && mode !== 'observer' }),
         ]);
-        const gameModule = await loadGameSession();
-        const {prepareAsteroidTerrain, approachingAsteroidTerrain, SHARDBELT_COLLISION_WARMUP} = await import('./game/asteroidTerrain.js');
         // Construct the renderer at the actual start. A disposable Arena
         // save may still name the career port or the previous wave's system.
         const firstSite = arena?.run ? arenaSite(RUN_WAVES[save.arenaRun.wave].site)
             : arena?.site ? arenaSite(arena.site) : undefined;
         if (firstSite) save.player.systemId = firstSite.systemId;
+        if (save.player.systemId === LOCATIONS.azure.systemId)
+            void import('./game/environmentDetail.js').then(module => module.primeHomeSurfaces()).catch(() => {});
+        const gameModule = await loadGameSession();
+        const {prepareAsteroidTerrain, approachingAsteroidTerrain, SHARDBELT_COLLISION_WARMUP} = await import('./game/asteroidTerrain.js');
         // The observer can switch maps immediately. A regular sortie only
         // needs the belt for its own starting field.
         const needsBelt = firstSite ? firstSite.instanceId === 'shardbelt'
@@ -303,6 +319,7 @@ const beginSession = (mode, arena, tutorial = true, playtest) => {
         if (!arena && save.player.dockedAt) {
             if (!await nextSession.prepareDockedFlightRuntime({ showLoading: false, startup: true }))
                 throw new Error('Flight preparation failed.');
+            await ui.helixRoom?.warmOpening();
         }
         else if (nextSession.renderer)
             await nextSession.prepareFlightScene();
@@ -326,7 +343,7 @@ const beginSession = (mode, arena, tutorial = true, playtest) => {
         session = undefined;
         gameSessionModulePromise = undefined;
         showTitleScreen();
-        ui.showStartupError(true, /WebGL2? (is unavailable|context)/i.test(error?.message));
+        ui.showStartupError(true, /WebGL2? (is unavailable|context)/i.test(error?.message),error?.name==='GraphicsStalledError');
         return undefined;
     }).finally(() => {
         ui.setLoading(false);

@@ -397,7 +397,7 @@ export function* buildVesperMarketSteps({scene,camera,look}){
         {cool:1,p:[8.03,3.7,-1.93],i:9.0,r:7.5,soft:1.0},
         {p:[6.4,5.8,2.2],i:30,r:12,soft:1.5},
     ];
-    yield* look.lightSteps({min:[-14,0,-12],max:[14,12,10],cell:look.lowPower?.78:.60},b.solids,lights,{bounce:.48,ambient:[.055,.085]});
+    yield* look.lightSteps({min:[-14,0,-12],max:[14,12,10],cell:look.lowPower?.78:.60},b.finishRoom(),lights,{bounce:.48,ambient:[.055,.085]});
     const u=look.uniforms;
     u.uWarm.value.setRGB(1.0,.70,.42);
     u.uCool.value.setRGB(.42,.60,.82);

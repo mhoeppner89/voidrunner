@@ -10,8 +10,8 @@ import {combatTargetEligible, tracksActivePlayer} from './combatTargeting.js';
 import {WEAPON_DAMAGE_SCALE,LAUNCHERS,CORVETTE_BROADSIDE,ROOKERY_BROADSIDE} from './weapons.js';
 import * as THREE from 'three';
 import {integrateFlightVelocity} from './flightDynamics.js';
-import {FRIGATE_MOUNTS,FRIGATE_CLEARANCE,FRIGATE_TORPEDO_MOUNTS,FRIGATE_TORPEDO_LAYOUT} from './frigateMounts.js';
-import {FRIGATE_COLLISION_TRIANGLES} from './frigateCollisionData.js';
+import {FLEET_TURRET_CLEARANCE} from './fleetTurretClearance.js';
+import {FRIGATE_MOUNTS,FRIGATE_TORPEDO_MOUNTS,FRIGATE_TORPEDO_LAYOUT} from './frigateMounts.js';
 import {clearTurretArc,shipBlocksRay,updateAutomaticTurrets} from './turrets.js';
 import {disruptionFactor} from './weaponDamage.js';
 import {relativeIntercept,beginRackLock,torpedoMobilityFactor} from './weaponFlight.js';
@@ -210,15 +210,20 @@ export function updateFrigateBatteries(session,ship,dt,targetPosition,targetVelo
  s.q.fromArray(ship.rotation);s.inverse.copy(s.q).invert();
  const target=targetPosition&&ship.targetId&&!ship.holdFire&&!ship.fleeing&&!ship.patrolMemoryActive;
  if(target)s.target.copy(targetPosition);
- const weapon=FRIGATE_GUN;
+ const weapon=FRIGATE_GUN,mounts=capitalHull(ship).mounts;
  let cycle;
  {
   cycle=s.cycle??={phase:'RECOVERING',until:now+4,serial:0};
-  const armed=capitalHull(ship).mounts.some(m=>m.kind==='battery'&&ship.capitalMountHull[m.index]>0);
+  let armed=false;
+  for(let j=0;j<mounts.length;j++){
+   const m=mounts[j];
+   if(m.kind==='battery'&&ship.capitalMountHull[m.index]>0){armed=true;break;}
+  }
   ship.capitalDisarmed=!armed;
   let visible=armed&&target&&s.target.distanceTo(s.position.fromArray(ship.position))<=weapon.range&&!session.lineBlocked(s.position,s.target,ship.id);
   if(armed&&target&&!visible){
-   for(const actor of session.ships){
+   for(let k=0;k<session.ships.length;k++){
+    const actor=session.ships[k];
     if(!secondaryEnemy(session,ship,actor))continue;
     s.target.fromArray(actor.position);
     if(s.target.distanceTo(s.position)<=weapon.range&&!session.lineBlocked(s.position,s.target,ship.id)){visible=true;break;}
@@ -237,14 +242,21 @@ export function updateFrigateBatteries(session,ship,dt,targetPosition,targetVelo
  ship.capitalTorpedoWarning=ship.combatFit.lock>0;
  ship.combatFit.warned=ship.capitalTorpedoWarning && ship.combatFit.lockTarget==='player';
  updateAutomaticTurrets(session,ship,ship.id,dt);
- for(const {kind,index:i} of capitalHull(ship).mounts)if(kind==='pdc'&&ship.capitalMountHull[i]<=0){frigateMountPosition(ship,i,s.position);session.renderer.showDisabledCapitalMount?.(`${ship.id}-${i}`,s.position,s.q,ship,i);}
- for(const {kind,index:i} of capitalHull(ship).mounts){
+ for(let j=0;j<mounts.length;j++){
+  const {kind,index:i}=mounts[j];
+  if(kind==='pdc'&&ship.capitalMountHull[i]<=0){
+   frigateMountPosition(ship,i,s.position);
+   session.renderer.showDisabledCapitalMount?.(`${ship.id}-${i}`,s.position,s.q,ship,i);
+  }
+ }
+ for(let j=0;j<mounts.length;j++){
+  const {kind,index:i}=mounts[j];
   if(kind!=='battery')continue;
   if(ship.capitalMountHull[i]<=0){frigateMountPosition(ship,i,s.position);session.renderer.showDisabledCapitalMount?.(`${ship.id}-main-${i}`,s.position,s.q,ship,i);continue;}
   const m=FRIGATE_MOUNTS[i],gun=s.mounts[i];
   frigateMountPosition(ship,i,s.position);if(m.normal)s.normal.fromArray(m.normal);else s.normal.set(0,0,0).setComponent(m.axis,m.side);s.normal.applyQuaternion(s.q);
   if(gun.direction.lengthSq()<.1)gun.direction.copy(s.normal);
-  s.clearance=FRIGATE_CLEARANCE[i];let solution=false;
+  s.clearance=FLEET_TURRET_CLEARANCE['concord-frigate'][i];let solution=false;
   let batteryId=ship.targetId,batteryVelocity=targetVelocity;
   if(target){
    s.target.copy(targetPosition);
@@ -252,7 +264,8 @@ export function updateFrigateBatteries(session,ship,dt,targetPosition,targetVelo
    // the shared warning/recovery cycle and the committed salvo solution.
    if(!clearTurretArc(ship,m,FRIGATE_EXTENTS,s.target,s)||session.lineBlocked(s.position,s.target,ship.id)){
     let nearest=weapon.range;
-    for(const actor of session.ships){
+    for(let k=0;k<session.ships.length;k++){
+     const actor=session.ships[k];
      if(!secondaryEnemy(session,ship,actor))continue;
      s.target.fromArray(actor.position);const d=s.position.distanceTo(s.target);
      if(d<nearest&&clearTurretArc(ship,m,FRIGATE_EXTENTS,s.target,s)&&!session.lineBlocked(s.position,s.target,ship.id)){
@@ -527,27 +540,6 @@ export function updateCapitalBroadsideAttack(session,ship,targetPosition,targetV
 const zeroVelocity=[0,0,0];
 const worldUp=new THREE.Vector3(0,1,0);
 
-// The small structural mesh is exported from Blender in the gameplay frame.
-// Möller–Trumbore intersection runs on numeric buffers, without per-shot objects.
-export function segmentFrigateHullHit(start,end,ship){
- if(ship.capitalClass!=='frigate'||TRAFFIC_HULLS[ship.variant])return undefined;
- const s=stateFor(ship);s.inverse.fromArray(ship.rotation).invert();
- s.local.copy(start).sub(s.scratch.fromArray(ship.position)).applyQuaternion(s.inverse);
- s.direction.copy(end).sub(start).applyQuaternion(s.inverse);
- const ox=s.local.x,oy=s.local.y,oz=s.local.z,dx=s.direction.x,dy=s.direction.y,dz=s.direction.z;
- if(Math.max(ox,ox+dx)<-38||Math.min(ox,ox+dx)>38||Math.max(oy,oy+dy)<-45||Math.min(oy,oy+dy)>44||Math.max(oz,oz+dz)<-102||Math.min(oz,oz+dz)>114)return undefined;
- const v=FRIGATE_COLLISION_TRIANGLES;let nearest=Infinity;
- for(let i=0;i<v.length;i+=9){
-  const e1x=v[i+3]-v[i],e1y=v[i+4]-v[i+1],e1z=v[i+5]-v[i+2],e2x=v[i+6]-v[i],e2y=v[i+7]-v[i+1],e2z=v[i+8]-v[i+2];
-  const px=dy*e2z-dz*e2y,py=dz*e2x-dx*e2z,pz=dx*e2y-dy*e2x,det=e1x*px+e1y*py+e1z*pz;
-  if(Math.abs(det)<1e-9)continue;
-  const tx=ox-v[i],ty=oy-v[i+1],tz=oz-v[i+2],u=(tx*px+ty*py+tz*pz)/det;if(u<0||u>1)continue;
-  const qx=ty*e1z-tz*e1y,qy=tz*e1x-tx*e1z,qz=tx*e1y-ty*e1x,w=(dx*qx+dy*qy+dz*qz)/det;if(w<0||u+w>1)continue;
-  const t=(e2x*qx+e2y*qy+e2z*qz)/det;if(t>=0&&t<=1&&t<nearest)nearest=t;
- }
- return Number.isFinite(nearest)?nearest:undefined;
-}
-
 // Exposed mount envelopes supplement the ordinary ellipsoid hull collision.
 export function segmentCapitalMountHit(start,end,ship,padding=0){
  if(!ship.capitalMountHull||ship.capitalClass==='cruiser')return undefined;
@@ -591,7 +583,7 @@ export function segmentCapitalMountHit(start,end,ship,padding=0){
 export function visibleFrigateBatteries(session,ship,observer){
  const s=stateFor(ship),indices=[];s.inverse.fromArray(ship.rotation).invert();
  const point=new THREE.Vector3().fromArray(observer);
- for(let i=0;i<FRIGATE_MOUNTS.length;i++){frigateMountPosition(ship,i,s.position);s.clearance=FRIGATE_CLEARANCE[i];
+ for(let i=0;i<FRIGATE_MOUNTS.length;i++){frigateMountPosition(ship,i,s.position);s.clearance=FLEET_TURRET_CLEARANCE['concord-frigate'][i];
   const m=FRIGATE_MOUNTS[i];
   const exposed=m.size?clearTurretArc(ship,m,FRIGATE_EXTENTS,point,s):s.local.copy(point).sub(s.position).applyQuaternion(s.inverse).getComponent(m.axis)*m.side>0;
   if(exposed&&!session.lineBlocked(s.position,point,ship.id))indices.push(i);

@@ -204,7 +204,7 @@ function* landingSteps({scene,camera,people,ship,look}){
     const lamps=[{p:face(.72,5.2,2.4),i:7,r:8,soft:.6},...[-.2,1.7].map(a=>({p:face(a,4.6,2.2),i:4,r:6,soft:.6})),...[-2.6,2.6].map(x=>({p:bay(x,4.2,-1.5),i:7,r:12,soft:.8})),
         ...[-4,0,4].map(x=>({p:[HALL[0]+x,3,HALL[1]+6],i:9,r:9,soft:.8})),{p:[-7,1.9,2.2],i:1.2,r:3},
         {cool:1,p:[-20,60,50],i:1100,r:260,soft:9},{cool:1,p:[30,50,20],i:800,r:260,soft:9}];
-    yield* look.lightSteps({min:[-34,0,-34],max:[26,15,24.5],cell:look.lowPower?1.1:.9},b.solids,lamps,{bounce:.4,ambient:[.01,.34]});
+    yield* look.lightSteps({min:[-34,0,-34],max:[26,15,24.5],cell:look.lowPower?1.1:.9},b.finishRoom(),lamps,{bounce:.4,ambient:[.01,.34]});
     u.uWarm.value.setRGB(1,.60,.29);u.uCool.value.setRGB(.42,.66,.92);u.uFog.value.setRGB(.44,.71,.79);
     u.uHaze.value=.0009;u.uFar.value=8.5;u.uGain.value=.64;
     glow.add(-13.6,6.4,-.4,2.6,0xffa050,.34,A.flame).add(...face(.72,4.6,4.05),2.4,0xff9a3a,.2,0,.4);for(const [x,z] of [[-1.75,.9],[-10.4,-8.6],[.7,-14.6],[-9.9,-24]])glow.add(x,3.38,z,.6,0xffb060,.5,A.flame);

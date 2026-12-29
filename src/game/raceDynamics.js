@@ -38,6 +38,27 @@ export function sweptBoostHit(a,b,p,radius=12){
  const t=length>0?clamp(((p[0]-a[0])*dx+(p[1]-a[1])*dy+(p[2]-a[2])*dz)/length,0,1):0;
  return (a[0]+dx*t-p[0])**2+(a[1]+dy*t-p[1])**2+(a[2]+dz*t-p[2])**2<=radius*radius;
 }
+
+// Consecutive legs are close together. Keep a conservative box around a
+// short run, so world generation only projects debris onto nearby legs.
+export function raceLegGroups(segments) {
+    const groups=[];
+    for (let i=0; i<segments.length; i+=8) {
+        const legs=segments.slice(i,i+8), min=[Infinity,Infinity,Infinity], max=[-Infinity,-Infinity,-Infinity];
+        for (const [a,b] of legs) for (let axis=0; axis<3; axis++) {
+            min[axis]=Math.min(min[axis],a[axis],b[axis]);
+            max[axis]=Math.max(max[axis],a[axis],b[axis]);
+        }
+        groups.push({legs,min,max});
+    }
+    return groups;
+}
+export function outsideRaceGroup(x,y,z,{min,max},limit) {
+    // Let the exact distance test decide endpoints near a rounding boundary.
+    const r=limit+1e-6;
+    return x+r<min[0] || x-r>max[0] || y+r<min[1] || y-r>max[1] || z+r<min[2] || z-r>max[2];
+}
+
 // Place the optional line beside a long straight, rather than on the apex of
 // a blind turn. The approach/rejoin and physical debris use this same data.
 export function raceBoostLayout(points){

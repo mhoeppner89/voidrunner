@@ -6,7 +6,8 @@ import {CargoInstances, mineralVein, oreModel, SALVAGE_MODELS} from '../../src/g
 import {combatWreckNode} from '../../src/game/careerLoot.js';
 import {pickupContainer,createLootVisualResources,createLootVisual,poseLoot,setLootVisualRarity} from '../../src/game/lootVisuals.js';
 import {salvageShape,generateWreckNodes, wreckNodeCollisionMesh} from '../../src/game/worldData.js';
-import {COMMODITIES} from '../../src/game/data.js';
+import {SpaceRenderer} from '../../src/game/render.js';
+import {COMMODITIES, LOCATIONS} from '../../src/game/data.js';
 
 test('cargo, mineral and salvage meshes share an atlas and fit the phone budgets',async()=>{
     const glb=await readFile(new URL('../../assets/models/props/cargo-salvage.glb',import.meta.url));
@@ -89,4 +90,25 @@ test('one growing container batch retains poses, painted bands, trade tints and 
     assert.deepEqual(batch.instanceColor.array.slice(0,3),new Float32Array(3));
     pool.begin();pool.end();
     assert.equal(batch.visible,false);
+});
+
+test('distant crates keep their signal without the cargo atlas until approach or drive staging',()=>{
+    const r=Object.create(SpaceRenderer.prototype);
+    let loads=0;
+    Object.assign(r,{scene:new THREE.Scene(),camera:new THREE.PerspectiveCamera(),systemId:'helios-verge',
+        renderer:{},stopDockForecast(){},warmGatePortraits(){},discardArrivalStation(){},discardGateScenery(){},
+        ensureStationModels(){},ensureCargoProps(){loads++;this.cargoProps={};}});
+    const node={id:'distant',position:[15000,0,0],systemId:r.systemId,radius:3,remaining:1,lootRarity:'rare'};
+    r.addCombatLootNode(node);r.updateCombatLootNodes();
+    assert.equal(loads,0);
+    assert.ok(r.combatLootMeshes.get(node.id).visible);
+    r.prepareDestination(node.position);
+    assert.equal(loads,1);
+    r.cargoProps=undefined;node.remaining=0;
+    r.prepareDestination(node.position);assert.equal(loads,1,'empty crate');
+    node.remaining=1;r.camera.position.x=10000;r.updateCombatLootNodes();r.updateCombatLootNodes();
+    assert.equal(loads,2,'a manual approach loads once');
+    r.cargoProps=undefined;node.remaining=0;
+    r.prepareDestination(LOCATIONS.shardbelt.position);
+    assert.equal(loads,3,'the mining field prepares ore without waiting for a pickup');
 });

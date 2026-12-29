@@ -18,6 +18,11 @@ test('traffic submits the full Three program key for both coverages of each pain
         material.name='Hull plating';
         template.add(new THREE.Mesh(geometry,material));
     }
+    // Same texture layout as the plating, but the glass draws a recessed
+    // cabin. The pilot can jump away while that ship is still fading in.
+    const glass=template.children[0].material.clone();
+    glass.name='VR_Canopy_demon';
+    template.add(new THREE.Mesh(geometry,glass));
     const scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0,0.001);
     const lights={directional:[{},{}],hemi:[{}],directionalShadowMap:[{}],
         point:[],spot:[],spotLightMap:[],rectArea:[],pointShadowMap:[],spotShadowMap:[],numSpotLightShadowsWithMaps:0,numLightProbes:0};
@@ -26,6 +31,7 @@ test('traffic submits the full Three program key for both coverages of each pain
     const maps={get:v=>v},programs=WebGLPrograms(renderer,maps,maps,{has:()=>false},{precision:'highp',vertexTextures:true},{},{numPlanes:0,numIntersection:0});
     const key=mesh=>programs.getProgramCacheKey(programs.getParameters(mesh.material,lights,[{}],scene,mesh));
     r.hullFlashes=new HullFlashes();
+    r.touchDevice=true;
     r.prepareTrafficWarmup(stage,[['demon',template]]);
     const submitted=new Set();
     r.renderer={render(){}};
@@ -45,7 +51,7 @@ test('traffic submits the full Three program key for both coverages of each pain
         setCoverage(live,coverage,true);
         for(const mesh of live.children){actual.add(key(mesh));assert.ok(submitted.has(key(mesh)));}
     }
-    assert.equal(actual.size,4);
+    assert.equal(actual.size,6);
     // Shared fixtures link with the initial scene, outside per-hull uploads.
     const shared=new Set(),turret=r.createMountedTurret('pdc','S');
     stage.traverse(mesh=>{
@@ -57,6 +63,37 @@ test('traffic submits the full Three program key for both coverages of each pain
             if(part.isMesh)assert.ok(shared.has(key(part)),'missing point defence program at '+coverage);
         });
     }
+    const drone=new THREE.Mesh(new THREE.BoxGeometry(),new THREE.MeshStandardMaterial());
+    setCoverage(drone,.5);
+    assert.ok(shared.has(key(drone)),'the drone proxy fade survives disposal of the first real proxy');
+    const map=new THREE.Texture();
+    const freighter=new THREE.Mesh(new THREE.BoxGeometry(),new THREE.MeshStandardMaterial({
+        vertexColors:true,map,normalMap:map,metalnessMap:map,roughnessMap:map,emissiveMap:map,
+    }));
+    freighter.geometry.setAttribute('color',new THREE.BufferAttribute(new Float32Array(24*3).fill(1),3));
+    finishHull(freighter.material,r.hullFlashes);
+    for (const opacity of [1,.5]){
+        setCoverage(freighter,opacity,true);
+        assert.ok(submitted.has(key(freighter)),'merchant paint without vertex tangents at '+opacity);
+    }
+});
+
+test('gate traffic loads one hull at a time and leaves the rest alone after disarming',async()=>{
+    const r=Object.create(SpaceRenderer.prototype), loads=[];
+    let done;
+    r.glbShipModels=new Map([['legionary',{}]]);
+    r.glbShipLoading=new Map();
+    r.armedJumpPointId='verge-meridian-point';
+    r.ensureGlbShipModel=(id,low)=>{
+        loads.push([id,low]);
+        r.glbShipLoading.set(id,new Promise(resolve=>{done=resolve;}));
+    };
+    const pending=r.prepareGateTraffic(r.armedJumpPointId,['legionary','aegir-beta','lancer']);
+    assert.deepEqual(loads,[['aegir-beta',true]]);
+    r.armedJumpPointId=undefined;
+    done();
+    await pending;
+    assert.deepEqual(loads,[['aegir-beta',true]]);
 });
 
 test('a linked Arena batch lets incoming hulls submit before its first native draw',async()=>{

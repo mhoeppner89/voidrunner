@@ -1,4 +1,5 @@
 import {cockpitDepthMaterial} from '../flightDepth.js';
+import {runStartupWork} from '../startupWork.js';
 import * as T from 'three';
 import { controls } from './hestiaControls.js';
 import { deckFinish } from './deckPaint.js';
@@ -206,7 +207,15 @@ export class HestiaFlight {
         if(!this.shells.has(id)){
             const module=await loadShellModule(id,hull);
             if(this.disposed||request!==this.request)return;
-            this.shells.set(id,module.createShell(hull==='wayfarer'?undefined:hull));
+            const variant = hull==='wayfarer' ? undefined : hull;
+            const shell = module.createShellSteps
+                ? await runStartupWork(module.createShellSteps(variant), this.view.touchDevice || this.view.isIOS ? 5 : 10)
+                : module.createShell(variant);
+            if (this.disposed || request!==this.request) {
+                release(shell);
+                return;
+            }
+            this.shells.set(id,shell);
         }
         if(this.current)this.scene.remove(this.current);
         this.current=this.shells.get(id);
@@ -388,6 +397,17 @@ export class HestiaFlight {
         return !!(this.coverMask && this.coverMask===this.mask && this.current && this.art===art &&
             art?.active && art.shipId===this.hull && !session.save.player.dockedAt && this.view.cockpit.visible);
     }
+    bindArtwork(art) {
+        if (!this.current || !art?.active || art.shipId!==this.hull ||
+            (this.art===art && art.interior===this && art.root.dataset.interior===this.id)) return false;
+        this.art=art;
+        art.interior=this;
+        art.root.dataset.interior=this.id;
+        art.damage.setModel(this.current.userData.damageModel);
+        art.invalidate();
+        if (this.mask) art.damage.setAlpha(this.mask);
+        return true;
+    }
     draw(session,dt){
         const v=this.view,art=session.ui.cockpitArtwork,p=session.save.player;
         if(!this.current||!art?.active||art.shipId!==this.hull||p.dockedAt||!v.cockpit.visible||v.contextLost){
@@ -402,17 +422,8 @@ export class HestiaFlight {
             }else v.ensureGlbShipModel(variant);
         }
         this.syncPaint(p);
-        if(this.art!==art||art.interior!==this||art.root.dataset.interior!==this.id){
-            this.art=art;
-            art.interior=this;
-            art.root.dataset.interior=this.id;
-            art.damage.setModel(this.current.userData.damageModel);
-            art.invalidate();
-            // Input laid out the previous seat before this draw. Seat the
-            // instruments on the new glass before the first frame is shown.
-            art.relayout();
-            if(this.mask)art.damage.setAlpha(this.mask);
-        }
+        // A newly attached seat has not yet been through the HUD layout.
+        if (this.bindArtwork(art)) art.relayout();
         const t=Math.min(.08,dt||0);
         this.updateLighting(t);
         const systems=this.current.userData.updatePanel?this.updateSystems(session,art,t):undefined;
@@ -444,6 +455,7 @@ export class HestiaFlight {
         this.glass.dispose();
         release(this.rigs.root);
         if(this.bow)release(this.bow);
+        this.current=this.bow=undefined;
         this.scene.clear();
     }
 }

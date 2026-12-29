@@ -159,6 +159,33 @@ test('Wi-Fi bursts with consecutive ticks earn the guest cushion and release it 
     assert.equal(guest.reserve,0);
 });
 
+test('recurring phone Wi-Fi queues do not repeatedly exhaust the last pose at 30 or 60 fps',()=>{
+    for (const fps of [30,60]) {
+        const guest = new MotionClock();
+        let tick = 0;
+        // Recreate the paired phones' roughly half-second cycle. Late
+        // packets arrive together in order, without losing a snapshot.
+        for (let frame=0; frame<20*fps; frame++) {
+            const now = frame*1000/fps;
+            while (true) {
+                const sent = tick*1000/60;
+                const phase = sent%524;
+                const arrival = sent + (sent<14000 && phase>=430 ? 524-phase : 0);
+                if (arrival > now) break;
+                guest.receive(tick,arrival);
+                tick += 3;
+            }
+            const previous = guest.cursor;
+            const cursor = guest.read(now);
+            assert.ok(cursor>=previous && cursor<=guest.tick && cursor>=guest.tick-9);
+            assert.ok(guest.reserve<=3.4);
+            if (now>3500 && now<14000)
+                assert.ok(cursor-previous >= .5*60/fps, 'keep moving through the next burst');
+        }
+        assert.equal(guest.reserve,0);
+    }
+});
+
 test('repeated packet gaps earn a temporary cushion without slowing the host or a clean link',()=>{
     const guest=new MotionClock(), host=new MotionClock(true);
     let stops=0;

@@ -462,7 +462,7 @@ export function* buildSetSteps(params){
     deck.quad([-32,0,20],[32,0,20],[32,0,end],[-32,0,end],profile?.deck??paint(rook?0x354763:0x484542,K.deck,rook?.82:.61,0,0,.8));
     const mirror=new Mirror(look,deck.mesh(look.surface,scene),{scale:look.lowPower?.31:.46,wet:profile?.wet??(rook&&portView?.7:rook?.84:.68)});
     const dim=portView?20:bar?7:12;
-    yield* look.lightSteps({min:[-dim,0,-dim],max:[dim,dim*.83,dim*.78],cell:dim*(look.lowPower?.051:.038)},b.solids,set.lights,{bounce:.39,ambient:[.026,.061]});
+    yield* look.lightSteps({min:[-dim,0,-dim],max:[dim,dim*.83,dim*.78],cell:dim*(look.lowPower?.051:.038)},b.finishRoom(),set.lights,{bounce:.39,ambient:[.026,.061]});
     const u=look.uniforms;
     // Both docks open away from Helios, which lights what lies ahead.
     u.uSun.value.set(rook?-.724:.35,.162,rook?.67:.923);u.uOpen.value=rook?0:1;

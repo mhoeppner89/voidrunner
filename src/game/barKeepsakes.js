@@ -543,7 +543,11 @@ const rooms={
 export function barKeepsake(port,memory,{b,glow,scene,anchors,interior,shadow}){
     const site=rooms[port],key=memory?.visits>0&&memory.path+(memory.visits>1?'Later':''),draw=site?.set[key];
     if(!draw)return;
-    const first=b.mat.length,[x,,z]=site.at;let mark;
+    const [x,,z]=site.at;let mark;
+    // The nearest props receive little lamplight. Apply their lift before
+    // packing the material bytes, leaving emissive parts untouched.
+    const previous=b.lightLift;
+    b.lightLift=site.lift*20;
     b.ghost(()=>{
         if(site.free?.includes(key)){mark=draw(b);if(key==='pilot')shadow?.(x,z,.42,.42,.7);}
         else if(site.table){
@@ -554,9 +558,7 @@ export function barKeepsake(port,memory,{b,glow,scene,anchors,interior,shadow}){
             shadow?.(x,z,site.w*.5,site.d*.62,.74);
         }
     });
-    // The nearest part of the room gets little of its lamplight. Raise the
-    // props slightly here so the lamps can stay as they are.
-    for(let i=first;i<b.mat.length;i+=4)if(b.mat[i]!==K.glow)b.mat[i+2]=min(255,b.mat[i+2]+site.lift*20);
+    b.lightLift=previous;
     if(!site.free?.includes(key))glow.add(mark[0],mark[1]-.16,mark[2]-.22,.62,site.glow,.13);
     const marker=new Object3D();marker.name='keepsake';marker.position.set(...mark);
     scene.add(marker);anchors.keepsake=marker;

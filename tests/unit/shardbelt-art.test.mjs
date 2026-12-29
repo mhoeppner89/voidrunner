@@ -7,6 +7,8 @@ import {
     getAsteroidTerrain,
 } from '../../src/game/asteroidTerrain.js';
 import { createRockMaterial } from '../../src/game/asteroidMaterials.js';
+import { installStationDrawRanges } from '../../src/game/stationLod.js';
+import { sunPositionForSystem } from '../../src/game/data.js';
 import { SHARDBELT_SHADER_KEY } from '../../src/game/shardbeltDetails.js';
 import { SHARDBELT_PASSAGES, shardbeltSolidDistance } from '../../src/game/asteroidFieldLayout.js';
 
@@ -163,4 +165,73 @@ test('anchored survey markers sit on real solid bore walls with zero floating la
     }
     assert.ok(litVerts > 200, `expected baked wall glow around markers, got ${litVerts} lit vertices`);
     assert.ok(warmSeamVerts > 1000 && coolStoneVerts > 1000, `expected contrasting warm mineral seams (${warmSeamVerts}) and cool stone (${coolStoneVerts})`);
+});
+
+test('Shardbelt culls only rear triangles, one fragment per view, and keeps the full inspection mesh', () => {
+    const group=createAsteroidTerrain(), camera=new THREE.PerspectiveCamera(), shadow=new THREE.OrthographicCamera();
+    const {fragments,triangles}=getAsteroidTerrain();
+    const tri=new THREE.Triangle(), normal=new THREE.Vector3(), eye=new THREE.Vector3();
+    const renderer={info:{render:{frame:0}},renderBufferDirect(view,scene,g) {
+        const {start,count}=g.drawRange;
+        assert.ok(start+count<=g.index.count);
+        return g.index.array.subarray(start,start+count);
+    }};
+    const release=installStationDrawRanges(renderer,camera);
+    const draw=(m,c=camera)=>renderer.renderBufferDirect(c,null,m.geometry,m.material,m,null);
+    group.updateMatrixWorld(true);
+    const sun=new THREE.Vector3().fromArray(sunPositionForSystem('helios-verge')).normalize();
+    const depth=new THREE.MeshDepthMaterial({side:THREE.BackSide});
+    const cast=m=>renderer.renderBufferDirect(shadow,null,m.geometry,depth,m,null);
+    shadow.position.copy(group.position).addScaledVector(sun,6500);
+    shadow.lookAt(group.position);shadow.updateMatrixWorld();
+    for(const [j,m] of group.children.entries()){
+        const src=fragments[j].geometry.index.array, indices=cast(m);
+        assert.ok(indices.length<src.length*.65);
+        let kept=0;
+        for(let i=0;i<src.length;i+=3){
+            if(src[i]===indices[kept]&&src[i+1]===indices[kept+1]&&src[i+2]===indices[kept+2]){
+                kept+=3;continue;
+            }
+            tri.setFromAttributeAndIndices(m.geometry.attributes.position,src[i],src[i+1],src[i+2]);
+            assert.ok(tri.getNormal(normal).dot(sun)>0,'back face missing from the solar depth pass');
+        }
+        assert.equal(kept,indices.length);
+    }
+    shadow.rotateY(.1);shadow.updateMatrixWorld();
+    assert.deepEqual(cast(group.children[0]),fragments[0].geometry.index.array,'another light uses the full mesh');
+    depth.dispose();
+    for(const point of [[0,0,3200],[60,0,3200],[-20800,500,700],...SHARDBELT_PASSAGES.map(p=>p.points[9])]){
+        eye.fromArray(point);
+        camera.position.copy(eye).add(group.position);camera.updateMatrixWorld();
+        for(let frame=0;frame<fragments.length;frame++){
+            renderer.info.render.frame++;
+            let changed=0;
+            for(const m of group.children){
+                const version=m.geometry.index.version;
+                draw(m);
+                if(m.geometry.index.version!==version)changed++;
+            }
+            assert.ok(changed<=1);
+        }
+        let removed=0;
+        for(const [j,m] of group.children.entries()){
+            const src=fragments[j].geometry.index.array, indices=draw(m);
+            assert.deepEqual(draw(m,shadow),src);
+            assert.equal(m.geometry.index.count,src.length);
+            assert.equal(m.geometry.drawRange.start,0);
+            let kept=0;
+            for(let i=0;i<src.length;i+=3){
+                if(src[i]===indices[kept]&&src[i+1]===indices[kept+1]&&src[i+2]===indices[kept+2]){
+                    kept+=3;continue;
+                }
+                tri.setFromAttributeAndIndices(m.geometry.attributes.position,src[i],src[i+1],src[i+2]);
+                tri.getNormal(normal);
+                assert.ok(normal.dot(eye)<normal.dot(tri.a),'front-facing rock removed');
+                removed++;
+            }
+            assert.equal(kept,indices.length,'order and winding are unchanged');
+        }
+        assert.ok(removed>triangles*.25);
+    }
+    release();
 });

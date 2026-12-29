@@ -114,10 +114,11 @@ function boxEdges(p){
 }
 
 function pack(geometry,selection,blocks){
-    const data=[],palettes=[];
-    function encode(n){
-        while(n>=128){data.push(128+(n&127));n>>>=7;}
-        data.push(n);
+    const data=[],coordinates=[],palettes=[];
+    let vertexCount=0,indexCount=0;
+    function encode(n,out=data){
+        while(n>=128){out.push(128+(n&127));n>>>=7;}
+        out.push(n);
     }
     for(const surface of selection){
         let vertex=0,part=-1;
@@ -149,6 +150,7 @@ function pack(geometry,selection,blocks){
         data.push(palettes.indexOf(part));
         const box=vertices && boxEdges(vertices);
         if(box){
+            vertexCount+=8;indexCount+=36;
             encode(0);
             for(const vector of box)for(const value of vector){
                 const q=Math.round(value*8);
@@ -156,8 +158,19 @@ function pack(geometry,selection,blocks){
             }
             continue;
         }
+        vertexCount+=count;indexCount+=indices.length;
         encode(count);encode(indices.length/3);
-        data.push(...packed);
+        // Keep the topology stream contiguous. Adjacent vertices on a rail
+        // often share one or two coordinates. A signed byte delta wraps
+        // exactly in the original 8-bit grid, even across a 255-unit jump.
+        for(let axis=0;axis<3;axis++){
+            let last=0;
+            for(let i=axis;i<packed.length;i+=3){
+                const delta=(packed[i]-last)<<24>>24;
+                coordinates.push((delta<<1)^(delta>>31));
+                last=packed[i];
+            }
+        }
         let last=0;
         for(const v of indices){
             const d=v-last;
@@ -165,7 +178,9 @@ function pack(geometry,selection,blocks){
             last=v;
         }
     }
-    return {palettes,mesh:Buffer.from(data).toString('base64')};
+    const header=[];
+    for(const n of [vertexCount,indexCount,data.length])encode(n,header);
+    return {palettes,mesh:Buffer.concat([Buffer.from(header),Buffer.from(data),Buffer.from(coordinates)]).toString('base64')};
 }
 
 const layouts={},paints={};

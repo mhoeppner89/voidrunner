@@ -104,7 +104,7 @@ import {checkpointCrew,spawnCrew,updateCrew,listenAtCrown,ejectCrew,withdrawCrew
 import {shareAward,startCrewSortie,crewAction,serviceCrew,refitStored} from './careerCrew.js';
 import {CampaignWingMethods, campaignWingUnlocked} from './campaignWing.js';
 import {flightScore, noteScoreContact, resetScoreContacts} from './scoreScenes.js';
-import {retryArenaCheckpoint, writeArenaRun} from './arenaRun.js';
+import {choosingArenaStarter, retryArenaCheckpoint, writeArenaRun} from './arenaRun.js';
 import { updateAutomaticTurrets } from './turrets.js';
 import {selectCombatFocus,fireCrossfireOpportunity,npcPlayerAttackWindow} from './combatAwareness.js';
 import { aceManeuver, maneuverHeading, maneuverSpeed, maneuverBank } from './aceManeuvers.js';
@@ -123,7 +123,8 @@ import { dealerOpen, dealerPrice, COMMODITIES, CONCORD_CAPITAL_CLASSES, DEFAULT_
 import { DRYDOCK, dockLight, dockSensorRange, closeInShadow, dockConceals, dockLockDistance, upperHuntPoint } from './locations/drydockLayout.js';
 import { advanceDock, dockSalvage } from './locations/drydock.js';
 import { MARCH_HULLS } from './marchTrafficData.js';
-import { cancelScheduledSailing, checkpointSailingCargo, settleUnloadedMarchFreight, stageMarchTraffic, stagesMarchTraffic, stageLighter } from './marchTraffic.js';
+import { cancelScheduledSailing, checkpointSailingCargo, forecastGateSailing, forecastLocalSailing, settleUnloadedMarchFreight, stageMarchTraffic, stagesMarchTraffic, stageLighter } from './marchTraffic.js';
+import { limitModelPrefetch } from './modelDelivery.js';
 import { SYSTEMS, routeAvailable, getRoute, hasSystem, jumpPiracyRisk, planRoute } from './galaxy.js';
 import {strengthenHostileFighter,careerLootTier,STATION_TRAFFIC_RANGE,STATION_TRAFFIC_TARGET,POLICE_RADIUS,encounterDistances,raidSpawnDistance,traderRaidChance,ambientEncounterCutoffs,DARK_ENCOUNTER_MULT,liveRegion,careerRegion,encounterDelay,careerRaidTier,careerGroupSize,careerPilotTier,pirateFighter, independentFighter, careerCombatHull,portPoliceStrength} from './careerDanger.js';
 import { tradeCommodity, marketLists, cargoCapacity, cargoFree, cargoMass, recordMarketVisit, refreshAllPrices, SYNDICATE_DEN_FAVOR, tickEconomy } from './economy.js';
@@ -132,8 +133,8 @@ import { fliesLane, warrantPilot, warrantHull, acceptMission, changeClaimTerms, 
 import { RACE_QUEST_ID, createRaceRacers, crossedRaceGate, generateRaceCourse, normalizeRaceRecord, raceCourseUnlocked, racePayout, raceRankLabel, raceRacerTarget, recordRaceResult, stageRaceRacers, updateRaceRacer, advanceRaceRacerGates } from './racing.js';
 import { hashString, hashUnsignedDecimal, mulberrySample, clamp, damp, formatCredits, formatNumber, pick, proceduralCallsign, proceduralVesselName, randomBetween, randomInt, seededRandom } from './random.js';
 import { EntityStore } from './entityStore.js';
-import {spawnCover,advanceCover,retireWreck,bumpCover,queueCapitalSections,advanceCapitalSections,WRECK_IMPACT} from './wreckCover.js';
-import { NPC_FIGHTER_SCALE, SpaceRenderer, npcShipScaleForVariant } from './render.js';
+import {spawnCover,advanceCover,retireWreck,bumpCover,queueCapitalSections,advanceCapitalSections,prepareBreakup,WRECK_IMPACT} from './wreckCover.js';
+import { NPC_FIGHTER_SCALE, SpaceRenderer, npcShipScaleForVariant, phoneQualityFloor } from './render.js';
 import { gunIntercept, observeFireControl } from './fireControl.js';
 import { PrecisionAim } from './precisionAim.js';
 import { aimAssistMode, saveGame } from './save.js';
@@ -894,6 +895,9 @@ const NPC_HULL_FLIGHT_STATS = Object.freeze(Object.fromEntries(Object.entries(HU
     hullHalfExtents: Object.freeze(stats.hullHalfExtents.map((extent) => extent * npcShipScaleForVariant(variant))),
 })])));
 const npcFlightVariant = (ship) => NPC_HULL_FLIGHT_STATS[ship?.variant] ? ship.variant : shipVariantForRole(ship?.role);
+const shipSeed = (world, index, time = world.time) => `${world.seed}:ship:${index}:${Math.floor(time)}`;
+const shipAiStream = (world, index, time = world.time) => seededRandom(`${world.seed}:ai:${index}:${Math.floor(time)}`);
+const escortCount = (caravan, draw) => (caravan ? 2 : 1) + (draw < .5 ? 0 : 1);
 const npcCollisionRadius = (ship) => NPC_HULL_FLIGHT_STATS[npcFlightVariant(ship)]?.collisionRadius ?? NPC_SHIP_RADIUS * NPC_FIGHTER_SCALE;
 const ATTACK_RESET_RANGE = 260;
 const ATTACK_SEPARATION = 44;
@@ -965,6 +969,12 @@ const quatTupleInto = (dst, value) => {
 const scaledHullRadii = Object.create(null);
 const scaledHullRadius = variant => scaledHullRadii[variant] ??= SHIP_COLLIDERS[variant].radius*npcShipScaleForVariant(variant);
 const sweepBounds = {minX:0,maxX:0,minY:0,maxY:0,minZ:0,maxZ:0};
+function findRoundShip(ships,id,liveOnly=false) {
+    for(let i=0;i<ships.length;i++){
+        const ship=ships[i];
+        if(ship.id===id && (!liveOnly || ship.hull>0))return ship;
+    }
+}
 function setSweepBounds(bounds,start,end) {
     bounds.minX=Math.min(start.x,end.x); bounds.maxX=Math.max(start.x,end.x);
     bounds.minY=Math.min(start.y,end.y); bounds.maxY=Math.max(start.y,end.y);
@@ -1005,6 +1015,46 @@ function engageConvoyEscort(escort,targetId,now){
     escort.hostile=targetId==='player';
     escort.standingDown=false;
     escort.combatThreatUntil=now+9;
+}
+
+// The capital and flight-assist sweeps share a synchronous visitor. Snapshot
+// both inputs before walking cells since the caller may pass a scratch result.
+function createAvoidanceQuery() {
+    const position = new THREE.Vector3(), desired = new THREE.Vector3(), sum = new THREE.Vector3();
+    const query = { position, desired, sum, range: 0, lookahead: 0, npc: false };
+    query.visit = obstacle => {
+        if (query.npc && obstacle.smallDebris) return;
+        const { x: px, y: py, z: pz } = position;
+        const ox = px - obstacle.x;
+        const oy = py - obstacle.y;
+        const oz = pz - obstacle.z;
+        const distSq = ox * ox + oy * oy + oz * oz;
+        const clearance = obstacle.radius + query.range + query.lookahead;
+        if (distSq >= clearance * clearance || distSq < 0.0001)
+            return;
+        const dist = Math.sqrt(distSq);
+        const inv = 1 / dist;
+        const ahead = (obstacle.x - px) * inv * desired.x + (obstacle.y - py) * inv * desired.y + (obstacle.z - pz) * inv * desired.z;
+        if (ahead < -0.1)
+            return;
+        const weight = (clearance - dist) / clearance * inv;
+        sum.x += ox * weight;
+        sum.y += oy * weight;
+        sum.z += oz * weight;
+        // Dead ahead: brake-and-push alone leaves a fast hull sitting in
+        // front of the rock grinding against it. Add a consistent-side
+        // tangent sweep so the ship banks a smooth orbit around the rock
+        // instead of bouncing off its face (the lateral push the radial
+        // term can't provide when the nose is pointed at the center).
+        if (ahead > 0.45) {
+            const tl = Math.hypot(ox, oz) || 1;
+            const tx = -oz / tl;
+            const tz = ox / tl;
+            sum.x += tx * weight * 1.7;
+            sum.z += tz * weight * 1.7;
+        }
+    };
+    return query;
 }
 
 export class GameSession extends FieldCollision {
@@ -1391,6 +1441,7 @@ export class GameSession extends FieldCollision {
         if (needsFlightRuntime)
             yield* this.buildFlightRuntime();
         yield;
+        if (!this.active) return;
         if (!arena && save.world.pendingJump)
             this.finishGalaxyJump(save.world.pendingJump, false, false);
         if (arena) {
@@ -1455,13 +1506,18 @@ export class GameSession extends FieldCollision {
         const initialVariant = playerShipVariant(this.save.player.shipId);
         const match = this.arena?.multiplayer;
         const pirateVariant = match ? undefined : shipVariantForRole('pirate');
-        const renderer = new SpaceRenderer(this.ui.viewport, this.save.world.seed, this.asteroids, this.graveyard, this.wreckNodes, this.save.settings.quality, this.save.player.systemId, this.regionalFields, match ? [] : [initialVariant, pirateVariant], true);
+        const variants = match ? [] : choosingArenaStarter(this) ? [pirateVariant] : [initialVariant, pirateVariant];
+        const renderer = new SpaceRenderer(this.ui.viewport, this.save.world.seed, this.asteroids, this.graveyard, this.wreckNodes, this.save.settings.quality, this.save.player.systemId, this.regionalFields, variants, true);
         renderer.canPickLocation = id => locationTargetable(LOCATIONS[id], this.save);
         renderer.arenaFlight = Boolean(this.arena);
         renderer.preparingArenaRun = Boolean(this.arena?.run || match);
         renderer.firstCombatVariant = pirateVariant;
         yield* renderer.scenePreparation;
         delete renderer.scenePreparation;
+        if (!this.active) {
+            renderer.dispose();
+            return;
+        }
         this.renderer = renderer;
         renderer.restoreDockView = () => {
             const port=this.save.player.dockedAt;
@@ -1535,15 +1591,24 @@ export class GameSession extends FieldCollision {
             if (shown) this.ui.setLoading?.(false);
         }
     }
-    async prepareFlightScene() {
+    async prepareFlightScene({startup=false}={}) {
         if (!this.renderer)
             return;
         if (this.arena || !this.save.player.dockedAt) {
             this.audio?.prepareFlightAudio?.(this.arenaStage?.siteId ?? this.arena?.site ?? this.activeInstanceId);
             this.voice?.prepareRadio?.();
         }
-        const interior=!this.arena?.observer && this.renderer.cockpitDesign && this.ui.cockpitArtwork?.shipId
-            ? this.renderer.prepareInterior(this.ui.cockpitArtwork,this.save.player.shipPaints?.[this.ui.cockpitArtwork.shipId]) : undefined;
+        let interior;
+        if(!this.arena?.observer && this.renderer.cockpitDesign && this.ui.cockpitArtwork?.shipId){
+            if(choosingArenaStarter(this)){
+                // Keep the default career hull out of the starter picker. The
+                // selected ship joins this job and owns the painted fallback.
+                this.renderer.prepareInteriorRig?.().catch(()=>{});
+            }else{
+                const art=this.ui.cockpitArtwork;
+                interior=this.renderer.prepareInterior(art,this.save.player.shipPaints?.[art.shipId]);
+            }
+        }
         const departures=this.departureTrafficHulls?.(LOCATIONS[this.save.player.dockedAt])??[];
         const forecast = departures.map(npcFlightVariant);
         if(!this.arena)for(const pilot of this.save.wing?.pilots??[]){
@@ -1562,14 +1627,13 @@ export class GameSession extends FieldCollision {
         } else {
             await prepareFlightColliders([...forecast,playerShipVariant(this.save.player.shipId), preferredNpcHull('pirates','pirate'), ...this.ships.map(npcFlightVariant)]);
         }
+        if (!this.renderer) return;
         for (const ship of this.ships) this.prepareCapitalSections?.(ship);
         if (this.renderer.firstCombatVariant) {
             const variant=this.renderer.firstCombatVariant, preparation={};
             queueCapitalSections(preparation,{},variant,npcShipScaleForVariant(variant));
-            function* prepareBreakup(){
-                while(preparation.sectionJobs?.length){advanceCapitalSections(preparation);yield;}
-            }
-            await runStartupWork(prepareBreakup());
+            await runStartupWork(prepareBreakup(preparation));
+            if (!this.renderer) return;
         }
         // Populate the visible scene before compiling so the warm-up includes
         // the actual traffic variants and the current local environment.
@@ -1599,12 +1663,17 @@ export class GameSession extends FieldCollision {
                 ready=await this.renderer.prepareArenaWave(this.preloadRunWaveModels(),this.arenaStage.siteId,false,true);
             }else ready=await this.renderer.prepareActiveScene?.({docked:Boolean(dock),departureStation:dock});
             if(interior)await interior;
+            if (!this.renderer) return;
             const interrupted = ready === false || generation !== this.renderer.contextGeneration;
+            if (startup && dock && interrupted && this.renderer.isIOS && generation === this.renderer.contextGeneration)
+                await this.renderer.checkDockGraphics(() => this.save.player.dockedAt === dock);
+            if (!this.renderer) return;
             const pendingHulls = dock && this.renderer.glbShipLoading && [...this.renderer.glbShipLoading.keys()]
                 .some(variant => !this.renderer.glbShipModels.has(variant));
             if (dock && (interrupted || pendingHulls)) {
                 ready = this.renderer.finishDockStartup
                     ? await this.renderer.finishDockStartup(dock, interrupted, () => this.save.player.dockedAt === dock) : false;
+                if (!this.renderer) return;
                 restoreDockView = !ready;
             }
             if (ready !== false && !restoreDockView && !globalThis.document?.hidden) {
@@ -1624,6 +1693,7 @@ export class GameSession extends FieldCollision {
             }
         }
         if (warrants && !dock) await this.waitForWarrantFlight(warrants);
+        if (!this.renderer) return;
         this.flightPrepared = true;
         if(this.arena?.run && this.save.arenaRun?.phase==='prepare')this.prepareRunRoom();
         if (restoreDockView) this.renderer.restoreDockView?.();
@@ -1729,7 +1799,11 @@ export class GameSession extends FieldCollision {
             checkpointPatrolInspection(this);
             if(this.save.world.rival)for(const ship of this.ships??[])if(ship.rival)checkpointRival(this,ship);
         }
-        return saveGame(this.save);
+        const written = saveGame(this.save);
+        // A mission, radio or manual checkpoint already contains the full
+        // career. Only a successful write starts a new autosave interval.
+        if (written) this.lastAutosaveAt = this.save.world.time;
+        return written;
     }
     tutorialSummary() {
         return tutorialCampaignSummary(this.save);
@@ -2998,6 +3072,13 @@ export class GameSession extends FieldCollision {
         // Autopilot also holds the controls during the short exit coast.
         const drive=this.autopilot && !this.galaxyJump ? this.hyperdriveDestination() : undefined;
         warmAsteroidTerrain(this.save.player.systemId, this.save.player.position, drive?.position);
+        // Start on the way to a mining field, or as combat draws near. This
+        // leaves time to decode the real drops before the first kill or vein.
+        if (this.renderer && !this.renderer.cargoProps && (this.renderer.combatHullPriority ||
+            approachingAsteroidTerrain(this.save.player.systemId, this.save.player.position, drive?.position, SHARDBELT_COLLISION_WARMUP) ||
+            this.ships.some(ship => ship.hostile && ship.hull > 0 &&
+                tupleDistanceSq(ship.position,this.save.player.position) < 8000**2)))
+            this.renderer.ensureCargoProps?.();
         // A gate assigns a default lock, sometimes hundreds of thousands
         // of kilometres away. Only predict a room along a real approach.
         const player=this.save.player, planned=this.save.world.plannedDestinationId;
@@ -3101,6 +3182,9 @@ export class GameSession extends FieldCollision {
         this.renderer?.canvas.removeEventListener('contextmenu', this.onObserverContextMenu);
         this.input?.dispose();
         this.renderer?.dispose();
+        // Browser work (especially a pending audio gesture) can still hold
+        // this session. The last shader polls own their renderer from here.
+        this.renderer = undefined;
         this.voice?.dispose();
         if(this.ui.voice===this.voice)this.ui.voice=undefined;
         this.audio.dispose();
@@ -3123,12 +3207,15 @@ export class GameSession extends FieldCollision {
             }
         }
         finally {
-            this.frameId = requestAnimationFrame(this.frame);
+            if (this.active) this.frameId = requestAnimationFrame(this.frame);
         }
     };
     frameBody = (now) => this.updateFrame(now);
     resetQualitySample() {
         this.slowQualityWindows = this.fastQualityWindows = 0;
+        this.qualityRetryWindows = 5;
+        this.qualityTrialWindows = 0;
+        this.longestQualityFrame = 0;
         this.fpsSampleAt = undefined;
         this.fpsFrames = 0;
     }
@@ -3477,7 +3564,7 @@ export class GameSession extends FieldCollision {
         } catch(error) {
             console.warn('Departure view preparation was interrupted.',error);
         } finally {
-            if (flying) this.renderer.beginDeparture?.(port);
+            if (flying && this.active) this.renderer.beginDeparture?.(port);
             this.departureHandoff=undefined;
             this.departurePresented=true;
             this.flightPrepared=true;
@@ -3753,10 +3840,12 @@ export class GameSession extends FieldCollision {
         if (!this.arena && this.save.world.time - this.lastMissionCheck > 0.8) {
             this.lastMissionCheck = this.save.world.time;
             failExpiredMissions(this.save).forEach((message) => this.ui.pushEvent(message, 'danger', 4800, t('CONTRACT EXPIRED')));
-        }
-        if (this.save.world.time - this.lastAutosaveAt > 12) {
-            this.lastAutosaveAt = this.save.world.time;
-            this.persistSave();
+            // Check the fallback save with the mission clock. Keep retries
+            // spaced out even if storage is unavailable or full.
+            if (this.save.world.time - this.lastAutosaveAt > 12) {
+                this.lastAutosaveAt = this.save.world.time;
+                this.persistSave();
+            }
         }
     }
     handleActions(actions) {
@@ -8003,6 +8092,19 @@ export class GameSession extends FieldCollision {
             // Give the destination archive the rest of the approach to load.
             if (!globalThis.navigator?.connection?.saveData)
                 this.renderer.prefetchStationSystem?.(jumpPoint.destinationSystemId, 'low');
+            // Only a pilot actually closing on the plane needs the scheduled
+            // freighter at the other mouth. Leave ships and cargo on the
+            // normal arrival tick, even if a forecast misses or gets cancelled.
+            const eta = axial * SIM_STEP / (previousAxial - axial);
+            if (eta > 0 && eta <= 10 && this.renderer.prepareGateTraffic && !limitModelPrefetch()) {
+                const exit = LOCATIONS[jumpPoint.destinationLocationId];
+                const sailing = forecastGateSailing(this.save.world, exit, this.save.world.time + eta + GATE_SETTLE_SECONDS);
+                if (sailing && MARCH_HULLS[sailing.lead]?.asset) {
+                    const variants = [sailing.lead];
+                    for (const {hullId} of sailing.escorts) variants.push(SHIPS[hullId]?.variant ?? hullId);
+                    void this.renderer.prepareGateTraffic(jumpPoint.id, variants, id=>prepareFlightColliders([id]));
+                }
+            }
         }
         this.enteredGateSphere = inside;
         if (!crossedPlane) {
@@ -8073,7 +8175,7 @@ export class GameSession extends FieldCollision {
         this.projectiles.length = 0;
         this.pickups.length = 0;
     }
-    clearTransientSpace() {
+    clearTransientSpace(changingSystem = false) {
         this.patrolReplyWindow=undefined;
         clearActivePatrolInspectionSnapshot(this);
         if(this.sideBeacon)endLead(this);
@@ -8123,7 +8225,8 @@ export class GameSession extends FieldCollision {
         // A system jump can replace one traffic population with another of the
         // same size. Reconcile the empty boundary now so the renderer's steady-
         // count fast path cannot retain meshes from the system we just left.
-        this.renderer.syncShips(this.ships);
+        if (changingSystem && this.renderer.clearSystemShips) this.renderer.clearSystemShips();
+        else this.renderer.syncShips(this.ships);
         this.renderer.syncProjectiles(this.projectiles, this.projStore);
         this.renderer.syncPickups(this.pickups, this.pickupStore);
         this.hyperdriveInterceptIds.clear();
@@ -8191,7 +8294,7 @@ export class GameSession extends FieldCollision {
         const tutorialArrival = isTutorialGuided(this.save);
         const birthJump=beforeMemoryJump(this);
         if(this.save.world.rival)this.save.world.rival.active=null;
-        this.clearTransientSpace();
+        this.clearTransientSpace(true);
         const player = this.save.player;
         this.abandonMiningDrones('system-jump');
         player.systemId = jump.toSystemId;
@@ -10721,19 +10824,42 @@ export class GameSession extends FieldCollision {
         const flightStats=this.npcFlightStats(ship);
         if(flightStats)observeIncomingFire(this,ship);
         if(flightStats&&!ship.capitalClass&&!ship.derelict)this.updateTurrets(ship,ship.id,dt);
+        const selectedMount = this.selectAttackMount(ship, targetPosition, dt);
+        // Keep aim, tactics and movement separate so a rare manoeuvre doesn't
+        // force the browser to recompile the entire attack loop. Like tmpA..L,
+        // this scratch belongs to one synchronous pilot update, never the save.
+        const run = this.tmpAttackRun ??= {};
+        this.solveAttackLead(ship, targetPosition, targetVelocity, flightStats, run);
+        this.planAttackHeading(ship, targetPosition, flightStats, dt, run);
+        this.flyAttackRun(ship, targetPosition, targetVelocity, flightStats, selectedMount, dt, run);
+    }
+    selectAttackMount(ship, targetPosition, dt) {
         let selectedMount;
         if (ship.combatFit && (ship.campaignCombat || !ship.tutorialEnemy && !ship.tutorialCompanion) && !ship.capitalClass) {
             const distance = targetPosition.distanceTo(this.tmpA.fromArray(ship.position));
             const fit=ship.combatFit;
             // Give the defining weapon an opportunity to recharge; cheaper
             // repeaters must not consume every regenerated point first.
-            const equippedIndex=fit.attackOrder?.find?.(i=>WEAPONS[fit.weapons?.[i]])??fit.weapons?.findIndex?.(id=>WEAPONS[id])??-1;
-            const index=fit.attackOrder?.find?.(i=>{
+            // Keep the first equipped fallback while looking for a ready
+            // mount. Busy guns do not need their outfit resolved every tick.
+            let index=-1;
+            const order=fit.attackOrder, now=this.save.world.time;
+            for(let slot=0;slot<(order?.length ?? 0);slot++){
+                const i=order[slot];
+                if(index===-1 && WEAPONS[fit.weapons?.[i]])index=i;
+                if(!(now >= fit.fireAt?.[i]))continue;
                 const weapon=weaponForOutfit(fit.guns?.[fit.gunIndices?.[i]??i]);
-                return Boolean(weapon) && this.save.world.time >= fit.fireAt?.[i] && distance < weaponRange(weapon);
-            }) ?? equippedIndex;
+                if(weapon && distance < weaponRange(weapon)){
+                    index=i;
+                    selectedMount=weapon;
+                    break;
+                }
+            }
+            if(index===-1)for(let i=0;i<(fit.weapons?.length ?? 0);i++){
+                if(WEAPONS[fit.weapons[i]]){ index=i; break; }
+            }
             ship.combatWeaponIndex=index;
-            selectedMount=weaponForOutfit(fit.guns?.[fit.gunIndices?.[index]??index]);
+            selectedMount??=weaponForOutfit(fit.guns?.[fit.gunIndices?.[index]??index]);
             if(selectedMount){
                 ship.projectileSpeed=selectedMount.speed;
                 ship.projectileLife=selectedMount.life;
@@ -10745,7 +10871,9 @@ export class GameSession extends FieldCollision {
             }
             this.updateNpcOrdnance(ship,targetPosition,dt);
         }
-        const aiRng = typeof ship.aiRng === 'function' ? ship.aiRng : FALLBACK_AI_RNG;
+        return selectedMount;
+    }
+    solveAttackLead(ship, targetPosition, targetVelocity, flightStats, run) {
         const position = this.tmpA.set(ship.position[0], ship.position[1], ship.position[2]);
         const velocity = this.tmpB.set(ship.velocity[0], ship.velocity[1], ship.velocity[2]);
         const orientation = this.tmpQ.set(ship.rotation[0], ship.rotation[1], ship.rotation[2], ship.rotation[3]);
@@ -10798,7 +10926,6 @@ export class GameSession extends FieldCollision {
         // Ordinary pilots hunt until pressure or clearance calls for a break.
         // Authored tutorial/capital actors retain their legacy pass geometry.
         const passRange = tactics ? pilotMod(ship, tactics.pass, 'passRangeMul') : ship.passRange ?? ATTACK_PASS_RANGE;
-        const resetRange = tactics ? pilotMod(ship, tactics.reset, 'resetRangeMul') : ship.resetRange ?? ATTACK_RESET_RANGE;
         // Aggressive pilots back their threats with action: while the press
         // window from a landed-hit threat lasts, the next pass commits deeper
         // (tighter standoff, 0.65x pass range) and the extend is abbreviated
@@ -10806,13 +10933,14 @@ export class GameSession extends FieldCollision {
         // without collapsing into the old short orbit around the player.
         const pressing = ship.pilot?.temperament === 'aggressive' && this.save.world.time < (ship.pressingUntil ?? 0);
         const effectivePassRange = pressing ? passRange * 0.65 : passRange;
-        const effectiveResetRange = pressing ? resetRange * 0.7 : resetRange;
         const closing=velocity.dot(direct)-(targetVelocity?.dot(direct)??0);
         if (flightStats) {
             planCombatFlight(this,ship,targetPosition,targetVelocity,lead,distance,closing);
             updateCombatIntent(ship,this.save.world.time,distance,closing);
         }
         else {
+            const resetRange = tactics ? pilotMod(ship, tactics.reset, 'resetRangeMul') : ship.resetRange ?? ATTACK_RESET_RANGE;
+            const effectiveResetRange = pressing ? resetRange * 0.7 : resetRange;
             if (!ship.attackPhase)
                 ship.attackPhase = 'approach';
             if (ship.attackPhase === 'approach' && distance < effectivePassRange)
@@ -10835,6 +10963,25 @@ export class GameSession extends FieldCollision {
         if (lateral.lengthSq() < 1e-4)
             lateral.set(1, 0, 0);
         lateral.normalize();
+        run.position = position;
+        run.velocity = velocity;
+        run.orientation = orientation;
+        run.toTarget = toTarget;
+        run.direct = direct;
+        run.lateral = lateral;
+        run.distance = distance;
+        run.closing = closing;
+        run.effectivePassRange = effectivePassRange;
+        run.aim = aim;
+        run.tactics = tactics;
+        run.intercept = intercept;
+        run.canIntercept = canIntercept;
+        run.predicted = predicted;
+        run.lead = lead;
+    }
+    planAttackHeading(ship, targetPosition, flightStats, dt, run) {
+        const { position, velocity, toTarget, direct, lateral, distance, effectivePassRange, aim, tactics, predicted, lead } = run;
+        const aiRng = typeof ship.aiRng === 'function' ? ship.aiRng : FALLBACK_AI_RNG;
         const hullRatio = ship.maxHull > 0 ? ship.hull / ship.maxHull : 1;
         const shieldFraction = ship.maxShield > 0 ? ship.shield / ship.maxShield : 1;
         // Reflex gates reaction: after taking fire the pilot waits out their
@@ -11049,6 +11196,18 @@ export class GameSession extends FieldCollision {
             const phase=this.save.world.time*2.6+(ship.passPhase??0);
             desired.copy(lead).addScaledVector(UP,Math.sin(phase)*.055).addScaledVector(lateral,Math.cos(phase)*.025).normalize();
         }
+        run.desired = desired;
+        run.offensiveHeading = offensiveHeading;
+        run.currentSpeed = currentSpeed;
+        run.committedShot = committedShot;
+        run.evading = evading;
+        run.evasive = evasive;
+        run.spiraling = spiraling;
+    }
+    flyAttackRun(ship, targetPosition, targetVelocity, flightStats, selectedMount, dt, run) {
+        const { position, velocity, orientation, distance, direct, tactics, lead, closing, evading, currentSpeed,
+            desired, offensiveHeading, intercept, canIntercept, committedShot, evasive } = run;
+        let { spiraling } = run;
         // Terrain-aware steering (npcNav.js): the sampled controller keeps the
         // combat intent (jinks, spirals, cover, extend, flee) but picks a clear
         // line through the field. Approach lines route around blocking rocks
@@ -11154,7 +11313,101 @@ export class GameSession extends FieldCollision {
             && !ship.fleeing && !ship.holdFire && !ship.pursuitHoldFire && !ship.combatPlan?.recovery?.active
             && fieldNav && !fieldNav.brakeOnly && sightMine(this,ship,position);
         if(mineTarget && !fieldNav.active && !shipAvoidance){desired.copy(this.minefield.aim);spiraling=false;}
-        // Smooth, no-roll turn toward the pursuit vector (this kills the old spin).
+
+        const headingChange = this.bankAttackRun(ship, flightStats, dt, run, spiraling, fieldNav, terrainMove, aceMove);
+        // Select throttle before applying thrust. Normal ships retain their
+        // entry momentum; authored tutorial and capital actors keep legacy motion.
+        const forward = this.tmpC.copy(FORWARD).applyQuaternion(orientation).normalize();
+        const fleeing = Boolean(ship.fleeing);
+        const now=this.save.world.time;
+        const fit=ship.combatFit;
+        const forwardWeapon=WEAPONS[fit?.weapons?.[ship.combatWeaponIndex]]??WEAPONS[fit?.weapons?.[fit?.attackOrder?.[0]]];
+        const fireRange=ship.attackRole && !this.arena && selectedMount ? weaponRange(selectedMount)
+            : pilotMod(ship,ship.fireRange??tactics?.range??ATTACK_FIRE_RANGE,'fireRangeMul');
+        const projectileLife=ship.projectileLife??tactics?.life??1.55;
+        const shotAvailable=!fleeing && (!ship.fieldTactic?.kind || ship.fieldTactic.firingUntil) && !ship.combatPlan?.recovery?.active && !ship.recoveryTargetHidden
+            && !ship.holdFire && !ship.pursuitHoldFire && ship.fireCooldown<=0 && distance<fireRange
+            && canIntercept && (ship.projectileSpeed>10000 || intercept<projectileLife)
+            && (!ship.combatPlan?.movingEngagement || now>=(ship.energyRecoverUntil??0));
+        const shotEnd=this.tmpNpcShotEnd??=new THREE.Vector3();
+        if (flightStats) {
+            const firingPass=(selectedMount?.id==='gauss'||selectedMount?.id==='mortar') && shotAvailable && ship.combatPlan?.aimingRun && ship.combatPlan.attackWindowOpen
+                && ship.gunDecisionTarget===ship.targetId && !ship.patrolMemoryActive
+                && now>=fit.fireAt[ship.combatWeaponIndex] && now>=(ship.gunBurstPauseUntil??0)
+                && now-(ship.gunAlignedSince??Infinity)>=npcGunneryProfile(ship).settle
+                && ship.energy>=selectedMount.energyCost*disruptionFactor(ship,now)
+                && forward.dot(lead)>Math.cos(npcTriggerCone(ship,forwardWeapon,now))
+                && !this.lineBlocked(position,shotEnd.copy(position).addScaledVector(lead,distance),ship.id)
+                && !friendlyFiringLaneBlocked(this,ship,position,lead,distance);
+            let desiredSpeed=combatThrottle(ship,this.save.world.time,distance,closing,targetVelocity?.dot(direct)??0,forward.dot(direct),tactics?.range??235,fieldNav.canBoost,headingChange,firingPass);
+            const gunSpeed=desiredSpeed;
+            if((aceMove?.kind==='boost-reversal'||aceMove?.kind==='immelmann')&&fieldNav.canBoost){ship.burning=true;desiredSpeed=ship.afterburnSpeed;}
+            const maneuverThrottle=maneuverSpeed(aceMove,this.save.world.time,desiredSpeed,ship.speed);
+            if(maneuverThrottle<desiredSpeed)ship.burning=false;
+            desiredSpeed=maneuverThrottle;
+            desiredSpeed=judgmentSpeed(judgment,this.save.world.time,desiredSpeed,ship.speed);
+            if(judgment?.kind==='late-brake'||judgment?.kind==='hesitate')ship.burning=false;
+            if(missileBreak && fieldNav.canBoost){ship.burning=true;desiredSpeed=ship.afterburnSpeed;}
+            if(terrainMove){desiredSpeed=Math.min(desiredSpeed,ship.speed*terrainMove.speedFactor);ship.burning=ship.burning&&terrainMove.canBoost;}
+            if(firingLane){ship.burning=false;desiredSpeed=ship.speed;}
+            const beforeTerrain=desiredSpeed;
+            desiredSpeed=Math.min(desiredSpeed,fieldNav.speedLimit);
+            const moveAge=aceMove?(this.save.world.time-aceMove.started)/(aceMove.durationScale??1):0;
+            // After rounding cover, keep the clear crossing velocity briefly
+            // while the nose tracks a slower target across the firing lane.
+            const trackingPass=fieldNav.openCoast && now-(fieldNav.lastBypass??-Infinity)<2
+                && !aceMove && !missileBreak && !judgment && !terrainMove && !shipAvoidance && !routed
+                && ship.combatIntent==='hunt' && ship.combatPlan.aimingRun && !ship.combatPlan.overshoot
+                && forward.dot(lead)>.85 && ship.combatPlan.targetVelocity.lengthSq()<ship.speed*ship.speed*.09
+                && distance>ship.combatPlan.clearance+currentSpeed*.6 && Math.abs(velocity.dot(direct))<currentSpeed*.8;
+            // A reversal passes through zero speed. Coasting there pins
+            // the fighter in place for the rest of the firing window.
+            const crossingShot=committedShot&&currentSpeed>ship.speed*.35&&ship.combatPlan.aimingRun
+                && !ship.combatPlan.overshoot && distance>ship.combatPlan.preferredRange*.55
+                && Math.abs(velocity.dot(direct))<currentSpeed*.85 && fieldNav.safeForManeuver && !shipAvoidance;
+            const drifting=trackingPass||coastShot||standoffSlide||!missileBreak&&!judgment&&!terrainMove&&(
+                crossingShot||aceMove?.kind==='drift-pass'||aceMove?.kind==='boost-reversal'&&moveAge>=.65&&moveAge<2.4);
+            const poweredDrift=!firingLane&&!coastShot&&!missileBreak&&!judgment&&!terrainMove&&offensiveHeading&&ship.pilot?.tier==='ace'&&ship.combatPlan?.crossfire?.outnumbered&&distance<600&&distance>60&&!ship.combatPlan?.finishing&&currentSpeed>ship.speed*.5&&fieldNav.safeForManeuver&&!shipAvoidance;
+            this.onNpcThrottle?.(ship,gunSpeed,beforeTerrain,firingPass,drifting||poweredDrift,routed,aceMove,judgment,terrainMove);
+            if (mineMove) this.integrateNpcFlight(ship,position,velocity,orientation,this.tmpQ2,Math.min(fieldNav.speedLimit,ship.mineHold?8:ship.speed*.85),false,true,dt);
+            else if (ambushAim) this.integrateNpcFlight(ship,position,velocity,orientation,this.tmpQ2,0,false,true,dt,true);
+            else if (flankAim) this.integrateNpcFlight(ship,position,velocity,orientation,this.tmpQ2,0,false,false,dt,true);
+            else this.integrateNpcFlight(ship,position,velocity,orientation,this.tmpQ2,poweredDrift?(velocity.dot(direct)<-currentSpeed*.25&&distance<350?0:desiredSpeed):drifting?0:desiredSpeed,ship.burning && (poweredDrift||!drifting),!drifting&&!poweredDrift,dt,coastShot||standoffSlide||!fieldNav.active&&(drifting||poweredDrift||!fieldNav.roundField&&ship.combatIntent==='hunt'));
+            forward.copy(FORWARD).applyQuaternion(orientation).normalize();
+        } else {
+            const desiredSpeed = this.scriptedAttackSpeed(ship, run, forward, headingChange, navBrake, fleeing);
+            const nextSpeed = damp(currentSpeed, desiredSpeed, evasive || fleeing || ship.burning ? 1.6 : 1.25, dt);
+            velocity.copy(forward).multiplyScalar(nextSpeed);
+            position.addScaledVector(velocity, dt);
+        }
+        tupleInto(ship.position, position);
+        tupleInto(ship.velocity, velocity);
+        quatTupleInto(ship.rotation, orientation);
+        const facing = forward.dot(lead);
+        // Only short pulse/scatter opportunities widen the trigger window;
+        // physical barrel direction and narrow aim assistance remain separate.
+        const triggerReady=npcTriggerReady(ship,forwardWeapon,facing,this.save.world.time);
+        if(mineTarget && mineShotReady(this) && ship.fireCooldown<=0 && forward.dot(this.minefield.aim)>Math.cos(npcTriggerCone(ship,fit.weaponDefinitions[ship.mineMount],now))){
+            if(now>=fit.fireAt[ship.mineMount]){
+                const attempt=ship.mineShot??={};
+                attempt.target=mineTarget;attempt.targetId=mineTarget.id;attempt.index=ship.mineMount;
+                this.fireNpcGun(ship,this.minefield.aim,attempt);
+            }
+            return;
+        }
+        // Track the trigger every tick, but only build a world-space firing ray
+        // if this mount can fire. Patrols can also shoot a fresh remembered track.
+        if (shotAvailable && triggerReady && facing > Math.cos(npcTriggerCone(ship, forwardWeapon, now))) {
+            const clear = ship.patrolMemoryActive
+                ? now - ship.patrolMemory.seenAt < 0.8 && forwardWeapon?.kind !== 'beam'
+                : !this.lineBlocked(position, shotEnd.copy(position).addScaledVector(lead, distance), ship.id);
+            if (clear && (!flightStats || !friendlyFiringLaneBlocked(this, ship, position, lead, distance)))
+                this.fireNpcGun(ship, lead);
+        }
+        if(flightStats&&!ship.fieldTactic?.kind)fireCrossfireOpportunity(this,ship);
+    }
+    bankAttackRun(ship, flightStats, dt, run, spiraling, fieldNav, terrainMove, aceMove) {
+        const { desired, direct, orientation } = run;
         const right = this.tmpJ.crossVectors(desired, UP);
         if (right.lengthSq() < 1e-6)
             right.set(1, 0, 0);
@@ -11197,11 +11450,12 @@ export class GameSession extends FieldCollision {
             orientation.slerp(this.tmpQ2, 1 - Math.exp(-ship.turnRate * dt));
             orientation.normalize();
         }
-        // Select throttle before applying thrust. Normal ships retain their
-        // entry momentum; authored tutorial and capital actors keep legacy motion.
-        const forward = this.tmpC.copy(FORWARD).applyQuaternion(orientation).normalize();
+        return headingChange;
+    }
+    // Pilots with a flight model already set speed and boost in combatThrottle.
+    scriptedAttackSpeed(ship, run, forward, headingChange, navBrake, fleeing) {
+        const { position, direct, distance, tactics, evasive } = run;
         const corner = clamp(0.8 + 0.2 * Math.exp(-headingChange * 1.5), 0.66, 1);
-        const fleeing = Boolean(ship.fleeing);
         const holdingCover = Boolean(ship.covering) && ship.coverPoint && this.tmpD.set(ship.coverPoint[0], ship.coverPoint[1], ship.coverPoint[2]).distanceTo(position) <= COVER_ARRIVE_DIST;
         // Afterburn: hostile fighters punch the throttle when the target sits on
         // their tail — a chase, an extension, or a rout — so they can outrun a
@@ -11210,109 +11464,20 @@ export class GameSession extends FieldCollision {
         // Aggressive pilots (afterburnMul > 1.2) burn afterburn in pursuit too,
         // not just when running or being chased.
         const burnInPursuit = (ship.pilot?.afterburnMul ?? 1) > 1.2 && ship.attackPhase === 'approach';
-        ship.burning = Boolean(ship.afterburnSpeed) && !holdingCover && !ship.covering && (fleeing || targetBehind || burnInPursuit || aceMove?.kind==='boost-reversal' || aceMove?.kind==='immelmann');
-        if(fieldNav){ship.burning=ship.burning&&fieldNav.canBoost;}
+        ship.burning = Boolean(ship.afterburnSpeed) && !holdingCover && !ship.covering && (fleeing || targetBehind || burnInPursuit);
         const cruise = ship.burning ? ship.afterburnSpeed : ship.speed;
         // Brake only when a collision is truly imminent (rock dead ahead and close);
         // steering avoidance handles the rest so ships keep their combat speed.
-        const brake = fieldNav?0:navBrake;
-        let desiredSpeed = cruise * (holdingCover ? 0.12 : ship.attackPhase === 'extend' || fleeing ? 1.02 : corner) * (evasive ? 1.08 : 1) * (fleeing ? 1.06 : 1) * (1 - brake);
+        let desiredSpeed = cruise * (holdingCover ? 0.12 : ship.attackPhase === 'extend' || fleeing ? 1.02 : corner) * (evasive ? 1.08 : 1) * (fleeing ? 1.06 : 1) * (1 - navBrake);
         // Gunships hold a firing position while their heavy cannon bears;
         // closing inside their minimum range forces a slow turn and an escape.
         if (tactics?.role === 'gunship' && ship.attackPhase === 'approach' && !ship.covering && !fleeing && distance < tactics.range * 0.85)
             desiredSpeed *= 0.7;
         // Keep speed through evasive moves and extensions. A deliberate firing
         // approach below can brake further while recovering its aim.
-        if (!holdingCover && (!flightStats || navBrake<0.15))
+        if (!holdingCover)
             desiredSpeed = Math.max(desiredSpeed, ship.speed * (tactics?.role === 'gunship' ? 0.5 : 0.65));
-        const now=this.save.world.time;
-        const fit=ship.combatFit;
-        const forwardWeapon=WEAPONS[fit?.weapons?.[ship.combatWeaponIndex]]??WEAPONS[fit?.weapons?.[fit?.attackOrder?.[0]]];
-        const fireRange=ship.attackRole && !this.arena && selectedMount ? weaponRange(selectedMount)
-            : pilotMod(ship,ship.fireRange??tactics?.range??ATTACK_FIRE_RANGE,'fireRangeMul');
-        const projectileLife=ship.projectileLife??tactics?.life??1.55;
-        const shotAvailable=!fleeing && (!ship.fieldTactic?.kind || ship.fieldTactic.firingUntil) && !ship.combatPlan?.recovery?.active && !ship.recoveryTargetHidden
-            && !ship.holdFire && !ship.pursuitHoldFire && ship.fireCooldown<=0 && distance<fireRange
-            && canIntercept && (ship.projectileSpeed>10000 || intercept<projectileLife)
-            && (!ship.combatPlan?.movingEngagement || now>=(ship.energyRecoverUntil??0));
-        let gunSpeed, firingPass;
-        const shotEnd=this.tmpNpcShotEnd??=new THREE.Vector3();
-        if (flightStats) {
-            firingPass=(selectedMount?.id==='gauss'||selectedMount?.id==='mortar') && shotAvailable && ship.combatPlan?.aimingRun && ship.combatPlan.attackWindowOpen
-                && ship.gunDecisionTarget===ship.targetId && !ship.patrolMemoryActive
-                && now>=fit.fireAt[ship.combatWeaponIndex] && now>=(ship.gunBurstPauseUntil??0)
-                && now-(ship.gunAlignedSince??Infinity)>=npcGunneryProfile(ship).settle
-                && ship.energy>=selectedMount.energyCost*disruptionFactor(ship,now)
-                && forward.dot(lead)>Math.cos(npcTriggerCone(ship,forwardWeapon,now))
-                && !this.lineBlocked(position,shotEnd.copy(position).addScaledVector(lead,distance),ship.id)
-                && !friendlyFiringLaneBlocked(this,ship,position,lead,distance);
-            desiredSpeed=combatThrottle(ship,this.save.world.time,distance,closing,targetVelocity?.dot(direct)??0,forward.dot(direct),tactics?.range??235,fieldNav.canBoost,headingChange,firingPass);
-            gunSpeed=desiredSpeed;
-            if((aceMove?.kind==='boost-reversal'||aceMove?.kind==='immelmann')&&fieldNav.canBoost){ship.burning=true;desiredSpeed=ship.afterburnSpeed;}
-            const maneuverThrottle=maneuverSpeed(aceMove,this.save.world.time,desiredSpeed,ship.speed);
-            if(maneuverThrottle<desiredSpeed)ship.burning=false;
-            desiredSpeed=maneuverThrottle;
-            desiredSpeed=judgmentSpeed(judgment,this.save.world.time,desiredSpeed,ship.speed);
-            if(judgment?.kind==='late-brake'||judgment?.kind==='hesitate')ship.burning=false;
-            if(missileBreak && fieldNav.canBoost){ship.burning=true;desiredSpeed=ship.afterburnSpeed;}
-            if(terrainMove){desiredSpeed=Math.min(desiredSpeed,ship.speed*terrainMove.speedFactor);ship.burning=ship.burning&&terrainMove.canBoost;}
-        }
-        if (flightStats) {
-            if(firingLane){ship.burning=false;desiredSpeed=ship.speed;}
-            const beforeTerrain=desiredSpeed;
-            desiredSpeed=Math.min(desiredSpeed,fieldNav.speedLimit);
-            const moveAge=aceMove?(this.save.world.time-aceMove.started)/(aceMove.durationScale??1):0;
-            // After rounding cover, keep the clear crossing velocity briefly
-            // while the nose tracks a slower target across the firing lane.
-            const trackingPass=fieldNav.openCoast && now-(fieldNav.lastBypass??-Infinity)<2
-                && !aceMove && !missileBreak && !judgment && !terrainMove && !shipAvoidance && !routed
-                && ship.combatIntent==='hunt' && ship.combatPlan.aimingRun && !ship.combatPlan.overshoot
-                && forward.dot(lead)>.85 && ship.combatPlan.targetVelocity.lengthSq()<ship.speed*ship.speed*.09
-                && distance>ship.combatPlan.clearance+currentSpeed*.6 && Math.abs(velocity.dot(direct))<currentSpeed*.8;
-            // A reversal passes through zero speed. Coasting there pins
-            // the fighter in place for the rest of the firing window.
-            const crossingShot=committedShot&&currentSpeed>ship.speed*.35&&ship.combatPlan.aimingRun
-                && !ship.combatPlan.overshoot && distance>ship.combatPlan.preferredRange*.55
-                && Math.abs(velocity.dot(direct))<currentSpeed*.85 && fieldNav.safeForManeuver && !shipAvoidance;
-            const drifting=trackingPass||coastShot||standoffSlide||!missileBreak&&!judgment&&!terrainMove&&(
-                crossingShot||aceMove?.kind==='drift-pass'||aceMove?.kind==='boost-reversal'&&moveAge>=.65&&moveAge<2.4);
-            const poweredDrift=!firingLane&&!coastShot&&!missileBreak&&!judgment&&!terrainMove&&offensiveHeading&&ship.pilot?.tier==='ace'&&ship.combatPlan?.crossfire?.outnumbered&&distance<600&&distance>60&&!ship.combatPlan?.finishing&&currentSpeed>ship.speed*.5&&fieldNav.safeForManeuver&&!shipAvoidance;
-            this.onNpcThrottle?.(ship,gunSpeed,beforeTerrain,firingPass,drifting||poweredDrift,routed,aceMove,judgment,terrainMove);
-            if (mineMove) this.integrateNpcFlight(ship,position,velocity,orientation,this.tmpQ2,Math.min(fieldNav.speedLimit,ship.mineHold?8:ship.speed*.85),false,true,dt);
-            else if (ambushAim) this.integrateNpcFlight(ship,position,velocity,orientation,this.tmpQ2,0,false,true,dt,true);
-            else if (flankAim) this.integrateNpcFlight(ship,position,velocity,orientation,this.tmpQ2,0,false,false,dt,true);
-            else this.integrateNpcFlight(ship,position,velocity,orientation,this.tmpQ2,poweredDrift?(velocity.dot(direct)<-currentSpeed*.25&&distance<350?0:desiredSpeed):drifting?0:desiredSpeed,ship.burning && (poweredDrift||!drifting),!drifting&&!poweredDrift,dt,coastShot||standoffSlide||!fieldNav.active&&(drifting||poweredDrift||!fieldNav.roundField&&ship.combatIntent==='hunt'));
-            forward.copy(FORWARD).applyQuaternion(orientation).normalize();
-        } else {
-            const nextSpeed = damp(currentSpeed, desiredSpeed, evasive || fleeing || ship.burning ? 1.6 : 1.25, dt);
-            velocity.copy(forward).multiplyScalar(nextSpeed);
-            position.addScaledVector(velocity, dt);
-        }
-        tupleInto(ship.position, position);
-        tupleInto(ship.velocity, velocity);
-        quatTupleInto(ship.rotation, orientation);
-        const facing = forward.dot(lead);
-        // Only short pulse/scatter opportunities widen the trigger window;
-        // physical barrel direction and narrow aim assistance remain separate.
-        const triggerReady=npcTriggerReady(ship,forwardWeapon,facing,this.save.world.time);
-        const fireGate = Math.cos(npcTriggerCone(ship,forwardWeapon,this.save.world.time));
-        // The pursuit hold-fire window (see the hunt-chase hook in shipAI) keeps
-        // a hunter from shooting during the short chase before the guns come up.
-        // predicted is a relative vector and may have been reused during a
-        // spiral. LOS must end on the actual world-space firing ray.
-        shotEnd.copy(position).addScaledVector(lead, distance);
-        if(mineTarget && mineShotReady(this) && ship.fireCooldown<=0 && forward.dot(this.minefield.aim)>Math.cos(npcTriggerCone(ship,fit.weaponDefinitions[ship.mineMount],now))){
-            if(now>=fit.fireAt[ship.mineMount]){
-                const attempt=ship.mineShot??={};
-                attempt.target=mineTarget;attempt.targetId=mineTarget.id;attempt.index=ship.mineMount;
-                this.fireNpcGun(ship,this.minefield.aim,attempt);
-            }
-            return;
-        }
-        if (shotAvailable && facing > fireGate && triggerReady && (ship.patrolMemoryActive ? this.save.world.time-ship.patrolMemory.seenAt<0.8 && forwardWeapon?.kind!=='beam' : !this.lineBlocked(position, shotEnd, ship.id)) && (!flightStats||!friendlyFiringLaneBlocked(this,ship,position,lead,distance))) {
-            this.fireNpcGun(ship, lead);
-        }
-        if(flightStats&&!ship.fieldTactic?.kind)fireCrossfireOpportunity(this,ship);
+        return desiredSpeed;
     }
     // Neutral distress crews park while the player works. Reusing the travel
     // AI with destination=own position made damaged ships chase a zero-length
@@ -12177,6 +12342,37 @@ export class GameSession extends FieldCollision {
         if(center.distanceToSquared(start)<=radius**2)return 0;
         return segmentSphereHit(start,end,center,radius)??Infinity;
     }
+    // Keep blast-only state out of the tight loop over ordinary rounds.
+    splashAtImpact(projectile, velocity, hitPosition, hitKind, hitShip, hitDrone, impactWeapon, squad, units) {
+        const radius = projectile.splashRadius ?? 18;
+        const amount = projectile.splashDamage ?? projectile.damage, minimum = projectile.splashMin ?? 0;
+        const blastOrigin = this.tmpBlastStart.copy(hitPosition).addScaledVector(velocity, -0.2 / Math.max(1, velocity.length()));
+        const splash = (actor, extents, isPlayer) => {
+            const nearest = closestHullPoint(hitPosition, actor, extents, this.tmpBlastEnd);
+            const distance = nearest.distanceTo(hitPosition);
+            if (distance >= radius || this.lineBlocked(blastOrigin, nearest)) return;
+            const damage = minimum + (amount - minimum) * (1 - distance / radius);
+            if (isPlayer) this.damagePlayer(damage, 'blast damage', true, impactWeapon, undefined, blastOrigin, projectile.ownerId);
+            else this.damageShip(actor, damage, projectile.ownerId, undefined, impactWeapon, undefined, true);
+        };
+        if (hitKind !== 'player' && !(squad && squadFriendly(this, projectile.ownerId, this.save.player)))
+            splash(this.save.player, this.turretHullExtents(this.save.player, 'player'), true);
+        for (const other of this.ships) {
+            if (other.hull > 0 && !other.race && other !== hitShip && !(squad && squadFriendly(this, projectile.ownerId, other)))
+                splash(other, this.npcHullExtents(other), false);
+        }
+        for (const id in units) {
+            const unit = units[id];
+            if (!DRONE_TYPES[unit.type] || unit === hitDrone || unit.hull <= 0 || !unit.position ||
+                unit.state === 'stowed' || unit.state === 'destroyed' || squad && squadDrone(this, projectile.ownerId, unit)) continue;
+            const point = this.tmpBlastEnd.fromArray(unit.position);
+            const distance = Math.max(0, point.distanceTo(hitPosition) - DRONE_TYPES[unit.type].collisionRadius);
+            if (distance >= radius || this.lineBlocked(blastOrigin, point)) continue;
+            const damage = minimum + (amount - minimum) * (1 - distance / radius);
+            if (unit.ownerId) damageNpcDrone(this, unit, damage);
+            else this.damagePdcDrone(unit.id, damage, 'blast damage');
+        }
+    }
     updateProjectiles(dt) {
         updateCountermeasures(this,dt);
         updateTacticalDevices(this,dt);
@@ -12236,7 +12432,7 @@ export class GameSession extends FieldCollision {
                     targetVelocity=player.velocity;
                 }
                 else {
-                    const targetShip = this.ships.find((entry) => entry.id === projectile.targetId && entry.hull > 0);
+                    const targetShip = findRoundShip(this.ships,projectile.targetId,true);
                     if (targetShip){
                         targetRotation=targetShip.capitalClass?undefined:targetShip.rotation;
                         targetVelocity=targetShip.velocity;
@@ -12302,7 +12498,7 @@ export class GameSession extends FieldCollision {
                         if (hit !== undefined && hit < bestT) {
                             // Only look up allegiance for a potential nearest impact.
                             if (unit.ownerId && projectile.ownerId !== 'player') {
-                                const owner = this.ships.find(s => s.id === unit.ownerId);
+                                const owner = findRoundShip(this.ships,unit.ownerId);
                                 if (!owner || !this.projectileCanHitShip(projectile,owner)) continue;
                             }
                             bestT = hit; hitKind = 'drone'; hitDrone = unit;
@@ -12397,23 +12593,7 @@ export class GameSession extends FieldCollision {
                     else if (hitKind === 'drone' && hitDrone)
                         hitDrone.ownerId?damageNpcDrone(this,hitDrone,projectile.damage):this.damagePdcDrone(hitDrone.id, projectile.damage, isMissile ? 'missile strike' : 'weapons fire');
                     if(projectile.kind==='mortar' || (projectile.kind==='missile'&&projectile.splashRadius>0)){
-                        const radius=projectile.splashRadius??18,amount=projectile.splashDamage??projectile.damage,minimum=projectile.splashMin??0;
-                        const blastOrigin=this.tmpBlastStart.copy(hitPosition).addScaledVector(velocity,-0.2/Math.max(1,velocity.length()));
-                        const splash=(actor,extents,isPlayer)=>{
-                            const nearest=closestHullPoint(hitPosition,actor,extents,this.tmpBlastEnd),distance=nearest.distanceTo(hitPosition);
-                            if(distance>=radius||this.lineBlocked(blastOrigin,nearest))return;
-                            const damage=minimum+(amount-minimum)*(1-distance/radius);
-                            if(isPlayer)this.damagePlayer(damage,'blast damage',true,impactWeapon,undefined,blastOrigin,projectile.ownerId);else this.damageShip(actor,damage,projectile.ownerId,undefined,impactWeapon,undefined,true);
-                        };
-                        if(hitKind!=='player'&&!(squad&&squadFriendly(this,projectile.ownerId,this.save.player)))splash(this.save.player,this.turretHullExtents(this.save.player,'player'),true);
-                        for(const other of this.ships)if(other.hull>0&&!other.race&&other!==hitShip&&!(squad&&squadFriendly(this,projectile.ownerId,other)))splash(other,this.npcHullExtents(other),false);
-                        for(const id in units){
-                            const unit=units[id];if(!DRONE_TYPES[unit.type]||unit===hitDrone||unit.hull<=0||!unit.position||unit.state==='stowed'||unit.state==='destroyed'||squad&&squadDrone(this,projectile.ownerId,unit))continue;
-                            const point=this.tmpBlastEnd.fromArray(unit.position),distance=Math.max(0,point.distanceTo(hitPosition)-DRONE_TYPES[unit.type].collisionRadius);
-                            if(distance>=radius||this.lineBlocked(blastOrigin,point))continue;
-                            const damage=minimum+(amount-minimum)*(1-distance/radius);
-                            if(unit.ownerId)damageNpcDrone(this,unit,damage);else this.damagePdcDrone(unit.id,damage,'blast damage');
-                        }
+                        this.splashAtImpact(projectile, velocity, hitPosition, hitKind, hitShip, hitDrone, impactWeapon, squad, units);
                     }
                     if (projectile.kind === 'mortar') {
                         this.renderer.spawnExplosion(tuple(hitPosition),false,1.15);
@@ -14396,7 +14576,7 @@ export class GameSession extends FieldCollision {
             }
         }
     }
-    portTrafficDraw(location,clearance,counter) {
+    portTrafficDraw(location,clearance,counter,allowFrigate=true) {
         const {id}=location;
         const rng = seededRandom(`${this.save.world.seed}:station-traffic:${id}:${counter}`);
         const role = location.guilds?.includes('bounty') && rng() < .25 ? 'bounty'
@@ -14404,23 +14584,65 @@ export class GameSession extends FieldCollision {
             : location.guilds?.includes('mining') && rng() < .5 ? 'miner' : 'trader';
         const direction = new THREE.Vector3(rng() - 0.5, (rng() - 0.5) * 0.5, rng() - 0.5).normalize();
         const position=tuple(vec(location.position).clone().addScaledVector(direction, clearance + randomBetween(rng, 60, 260)));
-        return {rng,role,position,options:this.leagueTrafficOptions(role,id,rng)};
+        return {rng,role,position,options:this.leagueTrafficOptions(role,id,rng,allowFrigate)};
     }
     departureTrafficHulls(location) {
         if (!location || location.stationTemplate || this.activeRace || this.activeFrigateEncounterNearby() ||
             (!isTutorialGuided(this.save) && stagesMarchTraffic(this.save.player.systemId))) return [];
         const existing=this.ships.filter(s=>s.hull>0 && s.stationTraffic===location.id).length;
-        const arrivals=[];
-        for (let i=0; i<STATION_TRAFFIC_TARGET-existing; i++) {
-            // Each lane slot has an independent seed. Preview only the hull
-            // from that draw; counters, pilots and spawns stay on their fixed tick.
-            const {role,options}=this.portTrafficDraw(location,location.dockRadius??location.radius,(this.stationTrafficCounter??0)+i+1);
-            if (options.convoy || options.patrolCapital) break;
-            const faction=options.faction;
-            const hull=options.hullId??preferredNpcHull(faction,role,this.entityCounter+i,options.guild);
+        const arrivals=[], world=this.save.world;
+        const add=(variant,role,faction)=>{
             const hostile=faction==='pirates'||(faction==='alliance'||role==='patrol'&&faction==='concord')&&
                 (this.save.player.reputation[faction]??0)<=HOSTILE_REPUTATION;
-            arrivals.push({variant:SHIPS[hull]?.variant??hull,role,faction,hostile});
+            arrivals.push({variant,role,faction,hostile});
+        };
+        let next=this.entityCounter, slots=STATION_TRAFFIC_TARGET-existing;
+        const sailing=slots>0 && !this.arena && !isTutorialGuided(this.save) &&
+            forecastLocalSailing(this,location.id,world.time+SIM_STEP);
+        if(sailing){
+            add(sailing.lead,'trader',sailing.faction);
+            for(const escort of sailing.escorts)
+                add(SHIPS[escort.hullId]?.variant??escort.hullId,'patrol',sailing.escortFaction);
+            if(sailing.capital)return arrivals;
+            slots--;
+            next+=1+sailing.escorts.length;
+        }
+        for (let i=0; i<slots; i++) {
+            // Each lane slot has an independent seed. Preview only the hull
+            // from that draw; counters, pilots and spawns stay on their fixed tick.
+            const allowFrigate=!arrivals.some(ship=>ship.hostile||TRAFFIC_HULLS[ship.variant]);
+            const {role,options,position}=this.portTrafficDraw(location,location.dockRadius??location.radius,(this.stationTrafficCounter??0)+i+1,allowFrigate);
+            const faction=options.faction;
+            const capital=options.convoy||options.patrolCapital;
+            // A whole convoy can be alongside the player at the first cockpit
+            // frame. Predict its meshes with independent streams. Never create
+            // actors here or consume any of the live pilots' random draws.
+            const capitalKey=capital && [location.systemId,capital,...position].join(':');
+            if(capital && !world.capitalTraffic?.[capitalKey]?.retired){
+                const spec=TRAFFIC_HULLS[capital], time=world.time+(i+(sailing?2:1))*SIM_STEP;
+                add(capital,spec.role,spec.faction);
+                next++;
+                if(spec.launch){
+                    add(spec.launch.fighter,'patrol',spec.faction);
+                    break;
+                }
+                const caravan=capital==='caravan';
+                const rng=shipAiStream(world,next,time);
+                const count=options.convoy?escortCount(caravan,rng()):2;
+                for(let j=0;j<count;j++){
+                    const hull=options.convoy
+                        ? independentFighter(careerLootTier(this.careerRegionAt(position)),seededRandom(shipSeed(world,next+1,time)+':hull')())
+                        : preferredNpcHull(spec.faction,'patrol',next);
+                    add(SHIPS[hull]?.variant??hull,options.convoy?'escort':'patrol',spec.faction);
+                    next++;
+                }
+                if(caravan&&rng()<FRIGATE_TRAFFIC.towChance)add('drover','trader',spec.faction);
+                if(caravan||options.patrolCapital)break;
+                continue;
+            }
+            const hull=options.hullId??preferredNpcHull(faction,role,next,options.guild);
+            next++;
+            add(SHIPS[hull]?.variant??hull,role,faction);
         }
         return arrivals;
     }
@@ -14629,7 +14851,7 @@ export class GameSession extends FieldCollision {
             (ship.hostile || TRAFFIC_HULLS[ship.variant]) &&
             tupleDistanceSq(ship.position, player) < ENCOUNTER_LOCK_RADIUS ** 2);
     }
-    leagueTrafficOptions(role,locationId,rng) {
+    leagueTrafficOptions(role,locationId,rng,allowFrigate=true) {
         const location=LOCATIONS[locationId],systemId=this.save.player.systemId;
         const owner=location?.faction ?? (systemId==='acheron'?'alliance':systemId==='redwake'?'pirates':systemId==='pale-ring'?'independents':'concord');
         const region=liveRegion(this.save.world,systemId,locationId);
@@ -14637,12 +14859,12 @@ export class GameSession extends FieldCollision {
         const league=!this.arena&&['patrol','trader'].includes(role)&&rng()<leagueTrafficChance(systemId,locationId);
         if(role==='patrol'&&!this.arena&&!isTutorialGuided(this.save)){
             const faction=league?'alliance':owner,variant=patrolCapital(faction,region,rng);
-            if(variant&&this.careerFrigateEncounterOpen())return {faction,patrolCapital:variant};
+            if(variant&&allowFrigate&&this.careerFrigateEncounterOpen())return {faction,patrolCapital:variant};
         }
         if(league)return{faction:'alliance',hullId:careerCombatHull('alliance',role,region,rng)};
         if(role==='patrol')return{faction:owner,guild:owner==='independents'?'bounty':undefined,hullId:careerCombatHull(owner,role,region,rng)};
         const guild=role==='miner'?'mining':(location?.guilds??[]).find(g=>['merchant','mining','salvage'].includes(g))??'merchant';
-        return{faction:'independents',guild,convoy:role==='trader'&&!this.arena&&!isTutorialGuided(this.save)&&convoyVariant(owner,region,rng,this.careerFrigateEncounterOpen())};
+        return{faction:'independents',guild,convoy:role==='trader'&&!this.arena&&!isTutorialGuided(this.save)&&convoyVariant(owner,region,rng,allowFrigate&&this.careerFrigateEncounterOpen())};
     }
     spawnInitialTraffic() {
         if(this.waveOwner?.force || this.save.world.distress?.active?.force?.members)return;
@@ -14741,7 +14963,7 @@ export class GameSession extends FieldCollision {
             if (!trader) return this.spawnShip(role,position,missionId,nameOverride,pilotOverride,{...fleetOptions,convoy:false});
             if(trader.convoyFormed)return trader;
             trader.convoyFormed=true;
-            const count=(caravan?2:1)+(trader.aiRng()<.5?0:1);
+            const count=escortCount(caravan,trader.aiRng());
             for(let i=0;i<count;i++){
                 const slot=[-1,1,-2][i],offset=this.tmpD.set(slot*45,10,55).applyQuaternion(this.tmpQ.fromArray(trader.rotation)).add(this.tmpE.fromArray(position));
                 const pilot=caravan && !this.arena ? {tier:'novice'} : undefined;
@@ -14756,7 +14978,7 @@ export class GameSession extends FieldCollision {
             return trader;
         }
         const index = ++this.entityCounter;
-        const spawnSeed = fleetOptions.fitSeed ?? `${this.save.world.seed}:ship:${index}:${Math.floor(this.save.world.time)}`;
+        const spawnSeed = fleetOptions.fitSeed ?? shipSeed(this.save.world,index);
         const rng = seededRandom(spawnSeed);
         const faction = canonicalFaction(fleetOptions.faction ?? (role==='pirate'||role==='escort'?'pirates':role==='patrol'?'concord':'independents'));
         const hostile = fleetOptions.hostile ?? (faction === 'pirates' || (faction === 'alliance' || role==='patrol' && faction==='concord') && (this.save.player.reputation[faction] ?? 0) <= HOSTILE_REPUTATION);
@@ -14767,7 +14989,7 @@ export class GameSession extends FieldCollision {
         const pilot = rollPilot(rng, this.spawnThreat(position, missionId), faction, regionalPilot);
         // Per-ship RNG for in-flight rolls (jinks, spirals, flee checks, shot
         // jitter): seeded like everything else so headless probes are exact.
-        const aiRng = seededRandom(`${this.save.world.seed}:ai:${index}:${Math.floor(this.save.world.time)}`);
+        const aiRng = shipAiStream(this.save.world,index);
         // A separate seeded stream for the proximity mutter, so the ambient
         // line never perturbs the combat roll stream (headless probes stay
         // exact on the calibrated scenarios).
@@ -14920,6 +15142,36 @@ export class GameSession extends FieldCollision {
                 ? seededRandom(`${this.save.world.seed}:routine-inspection:${index}`)() : undefined,
             routineInspectionDue: false,
             routineInspectionDone: false,
+
+            // Pilots acquire these fields in a different order as they fight.
+            // Allocate the hot slots together so the engine can keep one layout
+            // across fighters. Undefined preserves the first-use checks and
+            // keeps unused fields out of JSON saves.
+            // Flight and contact tracking.
+            prevPosition:undefined, prevRotation:undefined, flightAngularVelocity:undefined, burning:undefined, driveHeat:undefined,
+            combatFit:undefined, energy:undefined, task:undefined, destination:undefined, noSurrender:undefined, holdFire:undefined,
+            targetId:undefined, prevTargetId:undefined, resolvedTarget:undefined, npcTargetReason:undefined,
+            lastSeenAt:undefined, lastSeenPosition:undefined, playerTrackOccluded:undefined, inSensorGroup:undefined,
+            nextThreatScan:undefined, threatScan:undefined, combatAwareness:undefined, recoveryTargetHidden:undefined,
+            tailCheckAt:undefined, warnedTailId:undefined, wingmanTargetId:undefined, wingOrder:undefined,
+            // Fire control.
+            turretRuntime:undefined, turretTargetProbe:undefined, ordnanceAim:undefined, combatWeaponIndex:undefined,
+            projectileSpeed:undefined, projectileLife:undefined, fireRange:undefined, observedWeaponRange:undefined,
+            gunAim:undefined, gunDecisionAt:undefined, gunDecisionTarget:undefined, gunDecisionFacing:undefined,
+            gunAlignedSince:undefined, gunLastAlignedAt:undefined, gunBurstCount:undefined, gunBurstPauseUntil:undefined,
+            gunSpeculateUntil:undefined, gunSpeculateWeapon:undefined, gunSpeculateReadyAt:undefined, lastCombatShotAt:undefined,
+            fireCommitStarted:undefined, fireCommitUntil:undefined, fireCommitReadyAt:undefined, fireCommitPressure:undefined,
+            fireCommitDamageLimit:undefined, combatThreatId:undefined, combatThreatUntil:undefined,
+            combatPressure:undefined, combatPressureAt:undefined, flightTracking:undefined,
+            // Navigation and manoeuvres.
+            navWaypoint:undefined, fieldNav:undefined, fieldDirectRoute:undefined, combatRoute:undefined,
+            combatPlan:undefined, combatIntent:undefined, pilotJudgment:undefined, passBiasSign:undefined, repositionUntil:undefined,
+            terrainManeuver:undefined, fieldTactic:undefined, nextFieldFlank:undefined, flankShotUntil:undefined, flankShotTarget:undefined,
+            coverSearch:undefined, coverCheckAt:undefined, shadowCheckAt:undefined, combatBoostUntil:undefined, combatBoostReadyAt:undefined,
+            maneuverState:undefined, maneuverSide:undefined, breakUntil:undefined, jinkDuration:undefined, evasiveLatencyUntil:undefined, evasiveRecoveryUntil:undefined,
+            aceMove:undefined, aceMoveLastKind:undefined, aceMoveRepeatAt:undefined, aceMoveReadyAt:undefined,
+            aceClearanceAt:undefined, acePathClear:undefined, aceManeuverClearanceAt:undefined, aceManeuverPathClear:undefined,
+            missileBreak:undefined, missileBreakUntil:undefined, spiralT:undefined, spiralSign:undefined, spiralPhase:undefined, spiralCooldownUntil:undefined,
         };
         // Keep the original bounty roll and the Arena roster deterministic.
         if (!this.arena && ship.bountyValue > 0) {
@@ -16002,61 +16254,30 @@ export class GameSession extends FieldCollision {
         if(this.save.player.systemId==='sidereal')return avoidVeilArc(this,self,position,velocity,this.tmpShipAvoid);
     }
     getAvoidanceVector(position, desired, range, speed = 0, npc = false) {
-        let ax = 0;
-        let ay = 0;
-        let az = 0;
-        const px = position.x;
-        const py = position.y;
-        const pz = position.z;
-        const ddx = desired.x;
-        const ddy = desired.y;
-        const ddz = desired.z;
+        const query = this.avoidanceQuery ?? createAvoidanceQuery();
+        this.avoidanceQuery = undefined;
+        query.position.copy(position);
+        query.desired.copy(desired);
+        query.sum.set(0, 0, 0);
+        query.range = range;
+        query.npc = npc;
         // Fast ships look further ahead so they have room to turn before a rock.
-        const lookahead = speed * 1.05;
-        const accumulate = (obstacle) => {
-            if (npc && obstacle.smallDebris) return;
-            const ox = px - obstacle.x;
-            const oy = py - obstacle.y;
-            const oz = pz - obstacle.z;
-            const distSq = ox * ox + oy * oy + oz * oz;
-            const clearance = obstacle.radius + range + lookahead;
-            if (distSq >= clearance * clearance || distSq < 0.0001)
-                return;
-            const dist = Math.sqrt(distSq);
-            const inv = 1 / dist;
-            const ahead = (obstacle.x - px) * inv * ddx + (obstacle.y - py) * inv * ddy + (obstacle.z - pz) * inv * ddz;
-            if (ahead < -0.1)
-                return;
-            const weight = (clearance - dist) / clearance * inv;
-            ax += ox * weight;
-            ay += oy * weight;
-            az += oz * weight;
-            // Dead ahead: brake-and-push alone leaves a fast hull sitting in
-            // front of the rock grinding against it. Add a consistent-side
-            // tangent sweep so the ship banks a smooth orbit around the rock
-            // instead of bouncing off its face (the lateral push the radial
-            // term can't provide when the nose is pointed at the center).
-            if (ahead > 0.45) {
-                const tl = Math.hypot(ox, oz) || 1;
-                const tx = -oz / tl;
-                const tz = ox / tl;
-                ax += tx * weight * 1.7;
-                az += tz * weight * 1.7;
-            }
-        };
+        query.lookahead = speed * 1.05;
         const dock = this.activeDockObstacle();
         if (dock)
-            accumulate(dock);
+            query.visit(dock);
         else {
             let obstacleReach = MAX_FIELD_OBSTACLE_RADIUS;
             if (this.activeInstanceId === 'shardbelt' && this.forEachObstacleInBox === GameSession.prototype.forEachObstacleInBox) {
                 this.ensureObstacleGrid();
                 obstacleReach = Math.min(obstacleReach, this.fieldGridDrift?.maxReach ?? obstacleReach);
             }
-            const margin = range + lookahead + obstacleReach;
-            this.forEachObstacleInBox(px - margin, py - margin, pz - margin, px + margin, py + margin, pz + margin, accumulate);
+            const margin = range + query.lookahead + obstacleReach;
+            const { x: px, y: py, z: pz } = query.position;
+            this.forEachObstacleInBox(px - margin, py - margin, pz - margin, px + margin, py + margin, pz + margin, query.visit);
         }
-        return this.tmpAvoidance.set(ax, ay, az);
+        this.avoidanceQuery = query;
+        return this.tmpAvoidance.copy(query.sum);
     }
     findCoverPoint(position, threatPosition, requireCorridor = false, approach, maxDistance = Infinity) {
         const obstacles = npcFieldObstacles(this);
@@ -16190,12 +16411,14 @@ export class GameSession extends FieldCollision {
                 if (!this.active)
                     return false;
                 await this.initializeFlightRuntime(true);
+                if (!this.active) return false;
                 this.ensureInitialTraffic();
                 this.updateActiveInstance(true);
                 this.restoreTutorialRuntime();
                 this.ensureActiveRaceRestored();
                 this.renderer.setCockpitVisible(true);
-                await this.prepareFlightScene();
+                await this.prepareFlightScene({startup});
+                if (!this.active) return false;
                 if (this.save.player.dockedAt)
                     this.renderer.setCockpitVisible(false);
                 return true;
@@ -16275,11 +16498,13 @@ export class GameSession extends FieldCollision {
             }
             const warrants = this.prepareWarrantFlight?.();
             if (warrants) await this.waitForWarrantFlight(warrants);
+            if (this.active === false) return false;
             const location = LOCATIONS[locationId];
             // The authored berth is available offline. A station that is
             // still streaming can publish its fitted collider independently.
             this.impactLog = this.lastLoss = undefined;
             this.shieldBreakFeedbackAt = this.targetShieldFeedbackAt = undefined;
+            if (cargoMass(this.save.player)>0) this.renderer.ensureCargoProps?.();
             this.renderer.beginDeparture?.(locationId);
             if (stationApproach(locationId)) void this.renderer.ensureStationModels(location.systemId, locationId);
             // The prior sortie remains open while the pilot reviews the debrief and
@@ -17399,7 +17624,9 @@ export class GameSession extends FieldCollision {
     }
     sampleFlightQuality(now) {
         const phone = this.renderer.touchDevice || this.renderer.isIOS;
-        if (!(this.save.settings.quality === 'auto' || phone) || this.save.player.dockedAt || this.ui.isModalOpen || this.ui.planetTransitOverlay?.dataset.awaitingFlight === 'true') {
+        const quality = this.save.settings.quality;
+        if (phone ? quality === 'high' : quality !== 'auto') return;
+        if (this.save.player.dockedAt || this.ui.isModalOpen || this.ui.planetTransitOverlay?.dataset.awaitingFlight === 'true') {
             this.resetQualitySample();
             return;
         }
@@ -17412,9 +17639,13 @@ export class GameSession extends FieldCollision {
         }
         if (!Number.isFinite(this.fpsSampleAt) || now < this.fpsSampleAt) {
             this.fpsSampleAt = now;
+            this.lastQualityFrame = now;
+            this.longestQualityFrame = 0;
             this.fpsFrames = 0;
             return;
         }
+        this.longestQualityFrame = Math.max(this.longestQualityFrame, now - this.lastQualityFrame);
+        this.lastQualityFrame = now;
         this.fpsFrames += 1;
         const elapsed = (now - this.fpsSampleAt) / 1000;
         if (elapsed < 1.2) return;
@@ -17423,14 +17654,27 @@ export class GameSession extends FieldCollision {
         const fps = this.fpsFrames / elapsed;
         const scale = this.qualityScale ?? this.renderer.lastQualityScale ?? 1;
         if (phone) {
-            this.slowQualityWindows = fps < targetFps * .9 ? (this.slowQualityWindows ?? 0) + 1 : 0;
+            // A lone decode or GC pause is not sustained GPU pressure. Ignore
+            // only the worst interval for downscaling. Count it for recovery.
+            const sustained = this.fpsFrames > 2
+                ? (this.fpsFrames - 1) / (elapsed - this.longestQualityFrame / 1000)
+                : fps;
+            this.slowQualityWindows = sustained < targetFps * .9 ? (this.slowQualityWindows ?? 0) + 1 : 0;
             this.fastQualityWindows = fps > targetFps * .97 ? (this.fastQualityWindows ?? 0) + 1 : 0;
-            if (this.slowQualityWindows >= 2) {
-                this.qualityScale = Math.max(.7, scale - .1);
+            if (scale === 1 && this.slowQualityWindows >= 2) {
+                // If a larger framebuffer immediately overloads the phone,
+                // wait for a longer stable stretch before reallocating it.
+                this.qualityRetryWindows = this.qualityTrialWindows > 0
+                    ? Math.min(45, this.qualityRetryWindows * 3) : 5;
+                this.qualityTrialWindows = 0;
+                this.qualityScale = phoneQualityFloor(quality);
                 this.slowQualityWindows = 0;
-            } else if (this.fastQualityWindows >= 5) {
-                this.qualityScale = Math.min(1, Math.round((scale + .1) * 10) / 10);
+            } else if (scale < 1 && this.fastQualityWindows >= this.qualityRetryWindows) {
+                this.qualityScale = 1;
+                this.qualityTrialWindows = 3;
                 this.fastQualityWindows = 0;
+            } else if (this.qualityTrialWindows > 0 && --this.qualityTrialWindows === 0) {
+                this.qualityRetryWindows = 5;
             }
         } else if (fps < targetFps * 0.75)
             this.qualityScale = Math.max(0.5, scale - 0.15);
@@ -17438,6 +17682,7 @@ export class GameSession extends FieldCollision {
             this.qualityScale = Math.min(1, scale + 0.04);
         this.renderer.setQualityScale?.(this.qualityScale ?? scale);
         this.fpsSampleAt = now;
+        this.longestQualityFrame = 0;
         this.fpsFrames = 0;
     }
     leadRotation = new THREE.Quaternion();
@@ -17643,7 +17888,8 @@ export class GameSession extends FieldCollision {
         this.renderer.syncDrones?.(this.renderDroneFleet, this.miningDroneContext, alpha, this.save.player, dt);
         this.renderer.render(this);
         const view=this.renderer;
-        if(view.cockpitDesign && this.ui.cockpitArtwork?.shipId && view.interiorHull!==this.ui.cockpitArtwork.shipId)
+        if(view.cockpitDesign && this.ui.cockpitArtwork?.shipId && view.interiorHull!==this.ui.cockpitArtwork.shipId
+            && !choosingArenaStarter(this))
             void view.prepareInterior(this.ui.cockpitArtwork,this.save.player.shipPaints?.[this.ui.cockpitArtwork.shipId]);
         view.interior?.draw(this,dt);
         this.renderFrameCount = (this.renderFrameCount ?? 0) + 1;

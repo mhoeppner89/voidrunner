@@ -135,20 +135,95 @@ function material(kind, uniforms) {
     clone.userData.shared = false;
     return clone;
 }
-const color = (hex) => new THREE.Color(hex);
+
+// Keep only retired GPU resources, never a live burst or a hull reference.
+// Every size has its own VAO layout. Weapon counts are fixed by LaserFx.
+export class ImpactPool {
+    idle = new Map();
+    slots(key) {
+        let list = this.idle.get(key);
+        if (!list) this.idle.set(key, list = []);
+        return list;
+    }
+    streak(options) { return createStreakBurst(options, this.slots(options.count)); }
+    ring(options) { return createShockRing(options, this.slots('ring')); }
+    arc(options) { return createArcBurst(options, this.slots('arc-' + options.branches * (options.segments ?? 7))); }
+    dispose() {
+        for (const list of this.idle.values()) for (const {geometry, material} of list) {
+            geometry.dispose();
+            material.dispose();
+        }
+        this.idle.clear();
+    }
+}
+
+const RING_CORNERS = [-1, -1, 1, -1, 1, 1, -1, 1];
+function takeBuffers(idle, count, attribute) {
+    const buffers = idle?.pop();
+    if (buffers) {
+        // Keep the visual random stream in step with Three's geometry UUID
+        // draw before the particle samples and the material UUID after.
+        THREE.MathUtils.generateUUID();
+        if (attribute) {
+            buffers.geometry.attributes.dir.needsUpdate = true;
+            buffers.geometry.attributes[attribute].needsUpdate = true;
+        }
+        return buffers;
+    }
+    const geometry = attribute ? new THREE.InstancedBufferGeometry() : new THREE.BufferGeometry();
+    geometry.setIndex(QUAD_INDEX);
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(12), 3));
+    if (attribute) {
+        geometry.setAttribute('corner', new THREE.Float32BufferAttribute(QUAD_CORNERS, 2));
+        geometry.setAttribute('dir', new THREE.InstancedBufferAttribute(new Float32Array(count * 3), 3));
+        geometry.setAttribute(attribute, new THREE.InstancedBufferAttribute(new Float32Array(count * 4), 4));
+        geometry.instanceCount = count;
+    } else {
+        geometry.setAttribute('corner2', new THREE.Float32BufferAttribute(RING_CORNERS, 2));
+    }
+    geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3());
+    return {geometry, material: null, idle};
+}
+
+function burstMesh(buffers, kind, radius, position) {
+    if (buffers.material) THREE.MathUtils.generateUUID();
+    else {
+        const uniforms = {time: {}, opacity: {}};
+        if (kind === 'streak') Object.assign(uniforms, {drag: {}, lag: {}, widthScale: {}, nearClip: {},
+            hot: {value: new THREE.Color()}, cool: {value: new THREE.Color()}});
+        else {
+            Object.assign(uniforms, {life: {}, radius: {}, color: {value: new THREE.Color()}});
+            if (kind === 'ring') Object.assign(uniforms, {billboard: {}, thickness: {}});
+            else uniforms.strikes = {};
+        }
+        buffers.material = material(kind, uniforms);
+    }
+    // A fresh object id preserves the transparent draw order of flashes,
+    // sparks and smoke sharing the same impact point.
+    const mesh = new THREE.Mesh(buffers.geometry, buffers.material);
+    buffers.geometry.boundingSphere.radius = radius;
+    mesh.raycast = () => undefined;
+    mesh.position.fromArray(position);
+    return mesh;
+}
+
+function releaseBuffers(mesh, buffers) {
+    mesh.removeFromParent();
+    if (buffers.idle && buffers.idle.length < 8) buffers.idle.push(buffers);
+    else { buffers.geometry.dispose(); buffers.material.dispose(); }
+}
 
 // A spark burst. `direction(i, out)` fills each spark's unit direction; the
-// default is an even sphere. Returns { object, life, maxLife, update, dispose }.
+// default is an even sphere. The flight renderer may reuse idle weapon bursts
+// of the same size. Explosions and other standalone effects own their buffers.
 export function createStreakBurst({
     position = [0, 0, 0], count = 14, direction, speedMin = 18, speedMax = 40, drag = 2.6,
     lifeMin = .25, lifeMax = .55, delay = 0, width = .12, lag = .045, hot = 0xfff1c4, cool = 0xff6a1e, opacity = 1,
     velocity, random = Math.random, nearClip = 0,
-}) {
-    const geometry = new THREE.InstancedBufferGeometry();
-    geometry.setIndex(QUAD_INDEX);
-    geometry.setAttribute('corner', new THREE.Float32BufferAttribute(QUAD_CORNERS, 2));
-    geometry.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(12), 3));
-    const dirs = new Float32Array(count * 3), sparks = new Float32Array(count * 4);
+}, idle) {
+    const buffers = takeBuffers(idle, count, 'spark');
+    const {dir, spark} = buffers.geometry.attributes;
+    const dirs = dir.array, sparks = spark.array;
     let longest = 0;
     for (let i = 0; i < count; i++) {
         if (direction) direction(i, tmpA, random);
@@ -156,59 +231,61 @@ export function createStreakBurst({
         tmpA.normalize();
         dirs[i * 3] = tmpA.x; dirs[i * 3 + 1] = tmpA.y; dirs[i * 3 + 2] = tmpA.z;
         const life = lifeMin + (lifeMax - lifeMin) * random(), start = typeof delay === 'function' ? delay(i, random) : delay * random();
-        sparks.set([speedMin + (speedMax - speedMin) * random(), life, start, width * (.6 + random() * .8)], i * 4);
+        const k=i*4;
+        sparks[k]=speedMin + (speedMax - speedMin) * random();
+        sparks[k+1]=life;sparks[k+2]=start;sparks[k+3]=width * (.6 + random() * .8);
         longest = Math.max(longest, start + life);
     }
-    geometry.setAttribute('dir', new THREE.InstancedBufferAttribute(dirs, 3));
-    geometry.setAttribute('spark', new THREE.InstancedBufferAttribute(sparks, 4));
-    geometry.instanceCount = count;
-    const uniforms = {
-        time: { value: 0 }, drag: { value: drag }, lag: { value: lag }, widthScale: { value: 1 }, nearClip: { value: nearClip },
-        hot: { value: color(hot) }, cool: { value: color(cool) }, opacity: { value: opacity },
-    };
-    const mesh = new THREE.Mesh(geometry, material('streak', uniforms));
-    mesh.frustumCulled = false; mesh.raycast = () => undefined;
-    mesh.position.fromArray(position);
+    // Include the longest shader trajectory plus the camera-space ribbon
+    // at the minimum blast scale (.1). The CPU vertices sit at the origin.
+    const travel = drag > 0 ? -Math.expm1(-drag * lifeMax) / drag : lifeMax;
+    const mesh = burstMesh(buffers, 'streak', speedMax * travel + width * 14 + .01, position);
+    const uniforms = mesh.material.uniforms;
+    uniforms.time.value = 0;
+    uniforms.drag.value = drag;
+    uniforms.lag.value = lag;
+    uniforms.widthScale.value = 1;
+    uniforms.nearClip.value = nearClip;
+    uniforms.hot.value.set(hot);
+    uniforms.cool.value.set(cool);
+    uniforms.opacity.value = opacity;
     const drift = velocity ? new THREE.Vector3().fromArray(velocity) : undefined;
     return {
         object: mesh, life: longest, maxLife: longest,
         update(dt) { uniforms.time.value += dt; if (drift) mesh.position.addScaledVector(drift, dt); },
-        dispose() { mesh.removeFromParent(); geometry.dispose(); mesh.material.dispose(); },
+        dispose() { releaseBuffers(mesh, buffers); },
     };
 }
 
 // An expanding ring. With `normal` it lies in that plane; without, it faces
 // the camera. `radius` is the final radius in metres.
-export function createShockRing({ position = [0, 0, 0], normal, radius = 6, life = .4, thickness = .18, hex = 0xffd9a0, opacity = .8, delay = 0, velocity }) {
-    const geometry = new THREE.BufferGeometry();
-    geometry.setIndex(QUAD_INDEX);
-    geometry.setAttribute('corner2', new THREE.Float32BufferAttribute(new Float32Array([-1, -1, 1, -1, 1, 1, -1, 1]), 2));
-    geometry.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(12), 3));
-    const uniforms = {
-        time: { value: -delay }, life: { value: life }, radius: { value: radius }, billboard: { value: normal ? 0 : 1 },
-        color: { value: color(hex) }, opacity: { value: opacity }, thickness: { value: thickness },
-    };
-    const mesh = new THREE.Mesh(geometry, material('ring', uniforms));
-    mesh.frustumCulled = false; mesh.raycast = () => undefined;
-    mesh.position.fromArray(position);
+export function createShockRing({ position = [0, 0, 0], normal, radius = 6, life = .4, thickness = .18, hex = 0xffd9a0, opacity = .8, delay = 0, velocity }, idle) {
+    const buffers = takeBuffers(idle);
+    const mesh = burstMesh(buffers, 'ring', Math.SQRT2 * (radius + .01), position);
+    const uniforms = mesh.material.uniforms;
+    uniforms.time.value = -delay;
+    uniforms.life.value = life;
+    uniforms.radius.value = radius;
+    uniforms.billboard.value = normal ? 0 : 1;
+    uniforms.color.value.set(hex);
+    uniforms.opacity.value = opacity;
+    uniforms.thickness.value = thickness;
     if (normal) mesh.quaternion.setFromUnitVectors(tmpB.set(0, 0, 1), tmpC.fromArray(normal).normalize());
     mesh.visible = delay <= 0;
     const drift = velocity ? new THREE.Vector3().fromArray(velocity) : undefined;
     return {
         object: mesh, life: life + delay, maxLife: life + delay,
         update(dt) { uniforms.time.value += dt; mesh.visible = uniforms.time.value >= 0; if (drift) mesh.position.addScaledVector(drift, dt); },
-        dispose() { mesh.removeFromParent(); geometry.dispose(); mesh.material.dispose(); },
+        dispose() { releaseBuffers(mesh, buffers); },
     };
 }
 
 // Branching electric arcs around a point (ion strikes).
-export function createArcBurst({ position = [0, 0, 0], branches = 6, segments = 7, radius = 4, life = .38, hex = 0x6be6ff, opacity = 1, strikes = 24, random = Math.random, around }) {
+export function createArcBurst({ position = [0, 0, 0], branches = 6, segments = 7, radius = 4, life = .38, hex = 0x6be6ff, opacity = 1, strikes = 24, random = Math.random, around }, idle) {
     const count = branches * segments;
-    const geometry = new THREE.InstancedBufferGeometry();
-    geometry.setIndex(QUAD_INDEX);
-    geometry.setAttribute('corner', new THREE.Float32BufferAttribute(QUAD_CORNERS, 2));
-    geometry.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(12), 3));
-    const dirs = new Float32Array(count * 3), arcs = new Float32Array(count * 4);
+    const buffers = takeBuffers(idle, count, 'arc');
+    const {dir, arc} = buffers.geometry.attributes;
+    const dirs = dir.array;
     for (let b = 0; b < branches; b++) {
         const z = random() * 2 - 1, a = random() * Math.PI * 2, r = Math.sqrt(1 - z * z);
         tmpA.set(Math.cos(a) * r, Math.sin(a) * r, z);
@@ -217,21 +294,23 @@ export function createArcBurst({ position = [0, 0, 0], branches = 6, segments = 
         const reach = .55 + random() * .45, seed = random() * 100;
         for (let s = 0; s < segments; s++) {
             const i = b * segments + s;
-            dirs.set([tmpA.x, tmpA.y, tmpA.z], i * 3);
-            arcs.set([s, segments, seed, reach], i * 4);
+            tmpA.toArray(dirs, i * 3);
+            arc.setXYZW(i, s, segments, seed, reach);
         }
     }
-    geometry.setAttribute('dir', new THREE.InstancedBufferAttribute(dirs, 3));
-    geometry.setAttribute('arc', new THREE.InstancedBufferAttribute(arcs, 4));
-    geometry.instanceCount = count;
-    const uniforms = { time: { value: 0 }, life: { value: life }, radius: { value: radius }, strikes: { value: strikes }, color: { value: color(hex) }, opacity: { value: opacity } };
-    const mesh = new THREE.Mesh(geometry, material('arc', uniforms));
-    mesh.frustumCulled = false; mesh.raycast = () => undefined;
-    mesh.position.fromArray(position);
+    // Unit branch plus two orthogonal jitter components and its width.
+    const mesh = burstMesh(buffers, 'arc', radius * 1.5 + .01, position);
+    const uniforms = mesh.material.uniforms;
+    uniforms.time.value = 0;
+    uniforms.life.value = life;
+    uniforms.radius.value = radius;
+    uniforms.strikes.value = strikes;
+    uniforms.color.value.set(hex);
+    uniforms.opacity.value = opacity;
     return {
         object: mesh, life, maxLife: life,
         update(dt) { uniforms.time.value += dt; },
-        dispose() { mesh.removeFromParent(); geometry.dispose(); mesh.material.dispose(); },
+        dispose() { releaseBuffers(mesh, buffers); },
     };
 }
 

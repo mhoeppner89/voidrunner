@@ -11,70 +11,13 @@ import {raceBoostLayout} from './raceDynamics.js';
 import { RACE_COURSES } from './racing.js';
 import { GRAVEYARD_COLLISION_PROFILES } from './graveyardCollisionProfiles.js';
 import {prepareSurfaceMeshIndex} from './surfaceMeshCandidates.js';
-import {prepareMeshQueryIndex, visitRayTriangleRanges} from './meshQueries.js';
-import { wreckSectionDelta, GRAVEYARD_MODEL_WRECKS, generateWreckNodes, miningClaimCandidates, miningClaimName } from './missionWorldData.js';
+import {visitRayTriangleRanges} from './meshQueries.js';
+import { intersectsMourningCourse, wreckSectionDelta, GRAVEYARD_MODEL_WRECKS, generateWreckNodes, miningClaimCandidates, miningClaimName } from './missionWorldData.js';
 
 // Keep the historical worldData exports stable for game/render callers while
 // missions imports the lightweight generator directly.
 export { GRAVEYARD_MODEL_WRECKS, generateWreckNodes, miningClaimCandidates, miningClaimName };
 
-// Fixed race courses need fixed flyable corridors. The surrounding fields may
-// still vary by seed, but random rocks, fragments, and salvage nodes are never
-// placed through an authored main or shortcut line. Large authored wrecks are
-// left untouched: those are the meaningful obstacles the Mourning courses are
-// designed around.
-const RACE_CORRIDOR_MARGIN = 12;
-const courseCorridorSegments = (course) => {
-    const segments = [];
-    const points = course?.localPoints ?? [];
-    for (let index = 1; index < points.length; index += 1)
-        segments.push([points[index - 1], points[index]]);
-    for (const shortcut of course?.shortcuts ?? []) {
-        const shortcutPoints = shortcut.gates?.map((gate) => gate.localPosition) ?? [];
-        if (!shortcutPoints.length)
-            continue;
-        const entry = points[Math.max(0, Math.min(points.length - 1, shortcut.entryIndex))];
-        const exit = points[Math.max(0, Math.min(points.length - 1, shortcut.exitIndex + 1))];
-        const branch = [entry, ...shortcutPoints, exit].filter(Boolean);
-        for (let index = 1; index < branch.length; index += 1)
-            segments.push([branch[index - 1], branch[index]]);
-    }
-    return segments;
-};
-const buildRaceCorridors = (zone) => {
-    const segments = [];
-    for (const course of Object.values(RACE_COURSES)) {
-        if (course.zone !== zone)
-            continue;
-        segments.push(...courseCorridorSegments(course));
-        if(zone==='mourning-line')for(const p of raceBoostLayout(course.localPoints))segments.push([p.approach,p.position],[p.position,p.rejoin]);
-    }
-    return segments;
-};
-const RACE_CORRIDORS = {
-    shardbelt: buildRaceCorridors('shardbelt'),
-    'mourning-line': buildRaceCorridors('mourning-line'),
-};
-const pointSegmentDistanceSq = (point, start, end) => {
-    const dx = end[0] - start[0];
-    const dy = end[1] - start[1];
-    const dz = end[2] - start[2];
-    const lengthSq = dx * dx + dy * dy + dz * dz;
-    const along = lengthSq > 1e-8
-        ? Math.max(0, Math.min(1, ((point[0] - start[0]) * dx + (point[1] - start[1]) * dy + (point[2] - start[2]) * dz) / lengthSq))
-        : 0;
-    const ox = point[0] - (start[0] + dx * along);
-    const oy = point[1] - (start[1] + dy * along);
-    const oz = point[2] - (start[2] + dz * along);
-    return ox * ox + oy * oy + oz * oz;
-};
-const intersectsRaceCorridor = (zone, local, reach) => {
-    const limitSq = (Math.max(0, reach) + (zone === 'mourning-line' ? 30 : RACE_CORRIDOR_MARGIN)) ** 2;
-    for (const [start, end] of RACE_CORRIDORS[zone] ?? [])
-        if (pointSegmentDistanceSq(local, start, end) <= limitSq)
-            return true;
-    return false;
-};
 // Asteroid surfaces use detail-1/2 icosahedra whose vertices are pushed
 // radially by a per-variant distortion function, then scaled per axis by the
 // rock's radius × node.scale. That deformed mesh is the ONLY source of truth
@@ -258,9 +201,8 @@ const scaledColliderMesh = (profileName, sectionIndex, profile, scale) => {
         radiusSq = Math.max(radiusSq, x * x + y * y + z * z);
     }
     const indices = profile.indices;
-    // The carrier retains exact deck skins. Warm their acceleration structures
-    // during world loading, rather than on the first close fly-by or shot.
-    if(profileName==='carrier'){prepareSurfaceMeshIndex(vertices,indices);prepareMeshQueryIndex(vertices,indices);}
+    // Rays and hulls share the same index on the exact carrier deck skins.
+    if(profileName==='carrier')prepareSurfaceMeshIndex(vertices,indices);
     let minReach = Infinity;
     for (let index = 0; index < indices.length; index += 3) {
         const ia = indices[index] * 3;
@@ -966,7 +908,7 @@ export function* buildGraveyardPieces(seed) {
         ));
         const raceReach = Math.max(collisionRadius ?? 0, visualReach) + (moving ? 28 : 0);
         if (reserveRaceCorridor) {
-            if (intersectsRaceCorridor('mourning-line', local, raceReach) || overlapsGraveyardModelWreck(local, raceReach))
+            if (intersectsMourningCourse(local, raceReach, true) || overlapsGraveyardModelWreck(local, raceReach))
                 return false;
             for (const placed of looseDebrisClearances) {
                 const dx = local[0] - placed.local[0];
@@ -1167,7 +1109,7 @@ export function* buildGraveyardPieces(seed) {
         const world=local.clone().multiplyScalar(wreck.scale).applyQuaternion(rotation).add(new THREE.Vector3(...wreck.local));
         const orientation=rotation.clone().multiply(sectionRotation).multiply(partRotation),euler=new THREE.Euler().setFromQuaternion(orientation);
         const scale=dimensions.map(v=>v*wreck.scale),reach=Math.hypot(...scale)*.5;
-        if(intersectsRaceCorridor('mourning-line',world.toArray(),reach))return;
+        if(intersectsMourningCourse(world.toArray(), reach, true))return;
         if(wreck.interior) {
             const box=new THREE.Box3().setFromCenterAndSize(new THREE.Vector3(...point),new THREE.Vector3(...dimensions));
             const bay=wreck.interior,pad=14/wreck.scale;
@@ -1188,7 +1130,7 @@ export function* buildGraveyardPieces(seed) {
             if(passageBoxes(wreck).some(box=>bounds.intersectsBox(box)))return;
             const from=transform(a),to=transform(b),delta=to.clone().sub(from),mid=from.clone().add(to).multiplyScalar(.5);
             const reach=delta.length()*.5+width;
-            if(intersectsRaceCorridor('mourning-line',mid.toArray(),reach))return;
+            if(intersectsMourningCourse(mid.toArray(), reach, true))return;
             const q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,1),delta.normalize());
             const e=new THREE.Euler().setFromQuaternion(q);
             pushPiece({id:`structure-${wreck.id}-${id}`,kind:'girder',local:mid.toArray(),rotation:[e.x,e.y,e.z],scale:[width,width,from.distanceTo(to)],finish:'structure',attachedWreckId:wreck.id});
@@ -1278,7 +1220,7 @@ export function* buildGraveyardPieces(seed) {
             const bounds=new THREE.Box3().setFromCenterAndSize(local,new THREE.Vector3().setScalar(length/wreck.scale));
             if(passageBoxes(wreck).some(box=>bounds.intersectsBox(box)))continue;
             const point=local.multiplyScalar(wreck.scale).applyEuler(rotation).add(new THREE.Vector3(...wreck.local));
-            if(intersectsRaceCorridor('mourning-line',point.toArray(),length))continue;
+            if(intersectsMourningCourse(point.toArray(), length, true))continue;
             pushPiece({id:`command-break-scatter-${wreck.id}-${i}`,kind,local:point.toArray(),scale,rotation:[random()*Math.PI,random()*Math.PI,random()*Math.PI],finish:kind==='shard'?'metal':'structure',attachedWreckId:wreck.id});
         }
     }

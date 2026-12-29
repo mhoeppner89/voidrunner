@@ -98,17 +98,19 @@ export const CRAFT_AIR=`
 // White is open. Each room therefore projects its real frame and mullions.
 export function openingMask(solids,lo,hi){
     const w=hi[0]-lo[0],h=hi[1]-lo[1],nx=160,ny=max(48,min(128,ceil(nx*h/w)));
-    const boxes=[],corner=new T.Vector3();
+    const boxes=[],corner=new T.Vector3(),points=new Float64Array(solids.length*16);
     for(const s of solids){
         if(s.pane)continue;
-        const p=[];let z0=Infinity,z1=-Infinity,x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;
+        const base=boxes.length*16;
+        let z0=Infinity,z1=-Infinity,x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;
         for(let i=0;i<8;i++){
             corner.set(s.x+(i&1?1:-1)*s.hx,s.y+(i&2?1:-1)*s.hy,s.z+(i&4?1:-1)*s.hz).applyMatrix4(s.m);
-            const {x,y,z}=corner;p.push([x,y]);
+            const {x,y,z}=corner;
+            points[base+2*i]=x;points[base+2*i+1]=y;
             z0=min(z0,z);z1=max(z1,z);x0=min(x0,x);x1=max(x1,x);y0=min(y0,y);y1=max(y1,y);
         }
         if(z1<lo[2]-2||y1<=lo[1]||x1<=lo[0]||x0>=hi[0])continue;
-        boxes.push({p,z0,z1,face:max(0,min(x1,hi[0])-max(x0,lo[0]))*max(0,min(y1,hi[1])-max(y0,lo[1]))});
+        boxes.push({base,y0,y1,z0,z1,face:max(0,min(x1,hi[0])-max(x0,lo[0]))*max(0,min(y1,hi[1])-max(y0,lo[1]))});
     }
     // The end wall is the most built-up slice in the far half of the room.
     const step=.25,far=lo[2]-1,slices=ceil((lo[2]*.12-far)/step),area=new Float64Array(max(1,slices));
@@ -118,14 +120,17 @@ export function openingMask(solids,lo,hi){
     for(let i=1;i<area.length;i++)if(area[i]>area[best]*1.02)best=i;
     const z=far+(best+.5)*step;
     const data=new Uint8Array(nx*ny).fill(255);
-    for(const {p,z0,z1} of boxes){
+    for(const {base,y0,y1,z0,z1} of boxes){
         if(z0>z+.35||z1<z-.9)continue;
-        // Scan the outline of the projected block, row by row.
-        for(let j=0;j<ny;j++){
+        // Only rows crossed by this block can close the opening. Keep one
+        // spare row on either edge for corners exactly on cell boundaries.
+        const first=max(0,floor((y0-lo[1])/h*ny)-1),last=min(ny-1,floor((y1-lo[1])/h*ny)+1);
+        for(let j=first;j<=last;j++){
             const a=lo[1]+j*h/ny,b=a+h/ny;let l=Infinity,r=-Infinity;
             for(let e=0;e<12;e++){
                 const axis=e>>2,q=e&3,u=axis===0?q<<1:axis===1?(q&1)|(q&2)<<1:q;
-                const [ax,ay]=p[u],[bx,by]=p[u|1<<axis];
+                const start=base+2*u,end=base+2*(u|1<<axis);
+                const ax=points[start],ay=points[start+1],bx=points[end],by=points[end+1];
                 if(max(ay,by)<a||min(ay,by)>b)continue;
                 const d=by-ay,s=abs(d)<1e-6?0:min(1,max(0,(a-ay)/d)),t=abs(d)<1e-6?1:min(1,max(0,(b-ay)/d));
                 l=min(l,ax+(bx-ax)*s,ax+(bx-ax)*t);r=max(r,ax+(bx-ax)*s,ax+(bx-ax)*t);

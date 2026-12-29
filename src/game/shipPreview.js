@@ -1,3 +1,4 @@
+import {observeView, orientationNoticeVisible, releaseViewObserver} from './canvasSizeCache.js';
 import {FLEET_EQUIPMENT,equipmentHullId,droneDock} from './fleetEquipmentData.js';
 import {applyFleetPaint,paintFighterAtlas} from './fleetPaint.js';
 import {FIGHTER_PAINTS,fleetPaintPath,resolveFleetPaint} from './fleetPaintCatalog.js';
@@ -9,7 +10,7 @@ import {t} from './i18n.js';
 import { loadGlb,loadModelAtlas } from './glbLoader.js';
 import { GLB_SHIP_CONFIG } from './shipModels.js';
 import { FrameBudget } from './frameBudget.js';
-import { DockRendererSlot } from './renderWork.js';
+import { DockRendererSlot, dockPowerPreference, prepareRenderScene } from './renderWork.js';
 import { TURRET_LAYOUTS } from './turretLayouts.js';
 import { createTurretModel, paintFrigateTurret } from './turretModels.js';
 import {pixelRenderSize} from './retroDisplay.js';
@@ -26,12 +27,38 @@ export const previewCameraDistance = (radius, fov, aspect) => {
 
 const previewRenderer = new DockRendererSlot();
 
+// Concourse and counter are mutually exclusive. Moving the detached canvas
+// avoids creating and destroying a WebGL context on every phone menu change.
+// The dock's lights, geometry and render targets stay with the dock.
+function borrowDockRenderer(dock) {
+    if (!dock?.paused || dock.disposed || dock.contextLost || !dock.model || dock.dockPreparing ||
+        dock.transit || dock.transitPreparing || dock.host?.isConnected || dock.canvas.isConnected ||
+        dock.renderer.getRenderTarget()) return;
+    const {renderer,canvas}=dock;
+    const {toneMapping,toneMappingExposure}=renderer;
+    const shadows=renderer.shadowMap.enabled;
+    const {className}=canvas, style=canvas.style.cssText, scale=canvas.dataset.pixelScale;
+    canvas.style.cssText='';
+    renderer.shadowMap.enabled=false;
+    return {renderer, release() {
+        renderer.setRenderTarget(null);
+        renderer.toneMapping=toneMapping;
+        renderer.toneMappingExposure=toneMappingExposure;
+        renderer.shadowMap.enabled=shadows;
+        canvas.className=className;
+        canvas.style.cssText=style;
+        if (scale === undefined) delete canvas.dataset.pixelScale;
+        else canvas.dataset.pixelScale=scale;
+        // ConcourseShip.attach restores the exact viewport and output size.
+    }};
+}
+
 // A lightweight turntable renderer for the selected showroom hull. The old
 // card grid created several small WebGL contexts; the broker now keeps one
 // large preview alive and disposes it when the market re-renders or the player
 // launches. The selected flight model is shown once it has loaded.
 export class ShipPreview {
-    constructor(container, variant, options={}) {
+    constructor(container, variant, options={}, dock) {
         this.container = container;
         this.paintPreview = !!options.paintPreview;
         this.options=options;this.dirty=true;this.paintGeneration=0;
@@ -42,10 +69,11 @@ export class ShipPreview {
         const touchDevice = this.touchDevice = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
         this.motionQuery=matchMedia('(prefers-reduced-motion: reduce)');
         this.turntable=!this.paintPreview||container.hasAttribute('data-repaint-preview');
-        this.renderer = previewRenderer.acquire(() => new THREE.WebGLRenderer({
+        this.borrowed = touchDevice && borrowDockRenderer(dock);
+        this.renderer = this.borrowed?.renderer ?? previewRenderer.acquire(() => new THREE.WebGLRenderer({
             antialias: false,
             alpha: true,
-            powerPreference: touchDevice ? 'low-power' : 'default',
+            powerPreference: dockPowerPreference(touchDevice ? 'low-power' : 'default'),
             depth: false,
             stencil: false,
         }));
@@ -70,7 +98,8 @@ export class ShipPreview {
         this.pixelQuad.frustumCulled=false;this.pixelCamera=new THREE.Camera();this.pixelCamera.matrixWorldAutoUpdate=false;
         this.camera = new THREE.PerspectiveCamera(38, 1, 0.05, 1000);
         this.createLighting();
-        this.scene.environment = this.createEnvironment();
+        this.scene.environment = this.borrowed
+            ? (dock.inspectionEnvironment ??= this.createEnvironment()) : this.createEnvironment();
 
         this.status=document.createElement('div');
         this.status.className='ship-preview-status';this.status.setAttribute('role','status');
@@ -84,7 +113,7 @@ export class ShipPreview {
 
         // Swap in the real hull once it loads; it carries the same baked yaw +
         // scale the flight scene uses, so the showroom matches the ship you fly.
-        loadPreviewGlb(variant,options,this.renderer).then((glb) => {
+        loadPreviewGlb(variant,options,this.renderer).then(async (glb) => {
             if (this.disposed) {
                 if (glb)
                     disposeObject(glb);
@@ -94,12 +123,17 @@ export class ShipPreview {
                 this.status.textContent=t('Ship preview unavailable');
                 return;
             }
-            this.model = glb;
-            this.model.traverse(n=>{if(!n.isMesh)return;for(const m of Array.isArray(n.material)?n.material:[n.material]){
+            glb.traverse(n=>{if(!n.isMesh)return;for(const m of Array.isArray(n.material)?n.material:[n.material]){
                 for(const v of Object.values(m))if(v?.isTexture){v.magFilter=THREE.NearestFilter;v.minFilter=THREE.LinearMipmapLinearFilter;v.anisotropy=2;}
             }});
             finishDisplayHull(glb,this.options.damage);
             this.pivot.add(glb);
+            if(this.touchDevice){
+                await prepareRenderScene(this.renderer,this.scene,this.camera,this.pixelTarget,
+                    {shouldCancel:()=>this.disposed});
+                if(this.disposed)return;
+            }
+            this.model = glb;
             this.frameModel();
             this.status.remove();
             this.dirty=true;
@@ -109,13 +143,13 @@ export class ShipPreview {
             if(!this.disposed)this.status.textContent=t('Ship preview unavailable');
         });
 
-        this.resizeObserver = new ResizeObserver(() => this.resize());
+        this.resizeObserver = observeView(() => this.resize());
         this.resizeObserver.observe(container);
         if (typeof IntersectionObserver === 'function') {
-            this.visibilityObserver = new IntersectionObserver(entries => {
+            this.visibilityObserver = observeView(entries => {
                 this.visible = entries.some(entry => entry.isIntersecting);
                 this.frameBudget.reset();
-            });
+            }, IntersectionObserver);
             this.visibilityObserver.observe(container);
         }
         this.resize();
@@ -182,10 +216,22 @@ export class ShipPreview {
         // Bound actual surfaces, not the empty corners of a fighter's box.
         // This fixed sphere fits every inspection angle without shrinking a
         // thin swept hull unnecessarily. Cache points for the review tool too.
-        this.pivot.updateMatrixWorld(true);const points=[],point=new THREE.Vector3();let radiusSq=0;
-        this.pivot.traverse(n=>{const p=n.geometry?.attributes.position;if(!n.isMesh||!p)return;for(let i=0;i<p.count;i++){point.fromBufferAttribute(p,i).applyMatrix4(n.matrixWorld);points.push(point.x,point.y,point.z);radiusSq=Math.max(radiusSq,point.lengthSq());}});
+        this.pivot.updateMatrixWorld(true);
+        let count=0;
+        this.pivot.traverse(n=>{if(n.isMesh)count+=n.geometry?.attributes.position?.count??0;});
+        const points=new Float32Array(count*3),point=new THREE.Vector3();
+        let radiusSq=0,offset=0;
+        this.pivot.traverse(n=>{
+            const p=n.geometry?.attributes.position;
+            if(!n.isMesh||!p)return;
+            for(let i=0;i<p.count;i++){
+                point.fromBufferAttribute(p,i).applyMatrix4(n.matrixWorld).toArray(points,offset);
+                offset+=3;
+                radiusSq=Math.max(radiusSq,point.lengthSq());
+            }
+        });
         if(radiusSq>0)this.modelRadius=Math.sqrt(radiusSq);
-        this.paintFitPositions=new Float32Array(points);
+        this.paintFitPositions=points;
         this.pivot.quaternion.copy(rotation);
         this.updateCameraFraming();
     }
@@ -290,7 +336,7 @@ export class ShipPreview {
     tick = (now) => {
         if (this.disposed)
             return;
-        if (this.visible && !document.hidden && this.container.isConnected) {
+        if (this.model && this.visible && !document.hidden && this.container.isConnected && !orientationNoticeVisible()) {
             const rotating=Boolean(this.model)&&this.turntable&&!this.comparing&&!this.motionQuery.matches&&!this.drag&&now>=(this.rotateAfter??0);
             if(this.dirty||rotating){const dt=this.frameBudget.take(now,30);if(dt!==null){
                 if(rotating)this.pivot.rotation.y+=dt*.5;
@@ -312,15 +358,17 @@ export class ShipPreview {
             return;
         this.disposed = true;
         cancelAnimationFrame(this.rafId);
-        this.resizeObserver.disconnect();
-        this.visibilityObserver?.disconnect();
+        releaseViewObserver(this.resizeObserver);
+        releaseViewObserver(this.visibilityObserver);
+        this.resizeObserver = this.visibilityObserver = undefined;
         disposeObject(this.pivot);
-        this.scene.environment?.dispose?.();
+        if(!this.borrowed)this.scene.environment?.dispose?.();
         this.pixelTarget.dispose();this.pixelFinish.dispose();this.pixelQuad.geometry.dispose();
         const canvas=this.renderer.domElement;
         canvas.onpointerdown=canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=canvas.onpointermove=null;
         canvas.remove();
-        previewRenderer.release(this.renderer);
+        if(this.borrowed)this.borrowed.release();
+        else previewRenderer.release(this.renderer);
         this.status?.remove();
     }
 }

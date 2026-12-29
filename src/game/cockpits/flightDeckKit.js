@@ -59,7 +59,7 @@ function dataTexture(pixels, width, height, wrap) {
 }
 
 /** Tileable worn plate: blotches, brushing, scratches, chips and run marks. */
-function plateTexture(seed, base, {chips = 26, scratches = 30, chip = [190, 176, 150]} = {}) {
+function* plateTextureSteps(seed, base, {chips = 26, scratches = 30, chip = [190, 176, 150]} = {}) {
     const N = 256, random = rng(seed), px = new Float32Array(N * N * 3);
     const lattice = n => {
         const values = Float32Array.from({length: n * n}, random), s = n / N;
@@ -73,6 +73,7 @@ function plateTexture(seed, base, {chips = 26, scratches = 30, chip = [190, 176,
     };
     const broad = lattice(6), mid = lattice(22), fine = lattice(74);
     for (let y = 0; y < N; y++) {
+        if (y && !(y % 32)) yield;
         const brush = (random() - .5) * (base[0]>180 ? .095 : .035);
         for (let x = 0; x < N; x++) {
             let v = broad(x, y) * .5 + mid(x, y) * .33 + fine(x, y) * .17;
@@ -82,6 +83,7 @@ function plateTexture(seed, base, {chips = 26, scratches = 30, chip = [190, 176,
             px[i] = base[0] * k; px[i + 1] = base[1] * k; px[i + 2] = base[2] * (k * .96 + .03);
         }
     }
+    yield;
     // The alpha of these opaque plates records where a chip reaches metal.
     const out = new Uint8Array(N * N * 4).fill(255);
     const put = (x, y, c, a = 1, bare = false) => {
@@ -110,10 +112,17 @@ function plateTexture(seed, base, {chips = 26, scratches = 30, chip = [190, 176,
             else if (r < 1.35 && y < 0) put(x0 + x, y0 + y, dark, .6);
         }
     }
-    for (let i = 0; i < N * N; i++) {
-        for (let k = 0; k < 3; k++) out[i * 4 + k] = clamp(px[i * 3 + k], 0, 255);
-    }
+    yield;
+    packPlate(px, out);
     return dataTexture(out, N, N, true);
+}
+
+function packPlate(pixels, out) {
+    for (let i = 0, j = 0; i < pixels.length; i += 3, j += 4) {
+        out[j] = clamp(pixels[i], 0, 255);
+        out[j+1] = clamp(pixels[i+1], 0, 255);
+        out[j+2] = clamp(pixels[i+2], 0, 255);
+    }
 }
 
 /** Chamfer strip. Row 0 is the ridge beside the face, where paint wears first. */
@@ -749,7 +758,7 @@ export {
     WIDTH, HEIGHT, FOCAL, CX, CY, MIRROR, rng, clamp,
     mix, rgb, dim, enamel, V, at, PAINT, PAINT_DARK, PAINT_DEEP,
     IVORY, IVORY_LIGHT, IVORY_DARK, STEEL, STEEL_DARK, BRASS, RUBBER, BLACK,
-    RED, OCHRE, AMBER, TEAL, GREEN, plateTexture, edgeTexture, ccw,
+    RED, OCHRE, AMBER, TEAL, GREEN, plateTextureSteps, edgeTexture, ccw,
     inset, lift, circle, cut, box, Deck, panel, indicator,
     rocker, boxAt, switchPanel, receiver,
 };

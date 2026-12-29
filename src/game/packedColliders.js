@@ -1,10 +1,27 @@
 import {readGzipResponse} from './modelDelivery.js';
 
-// VRC3, followed by the little-endian collision payload.
-export const COLLISION_MAGIC = 0x33435256;
+// VRC5 groups coordinate bytes by significance. Reject old layouts before
+// applying an offset from another release to a cached file.
+export const COLLISION_MAGIC = 0x35435256;
 
-// The build writes exact Float32 bit patterns once per distinct coordinate in
-// each axis. A reference selects the original bits, including signed zero.
+export function collisionTables(bytes) {
+    const stride = new DataView(bytes.buffer,bytes.byteOffset,4).getUint32(0,true);
+    if (4+4*stride > bytes.length) throw Error('Truncated collision tables');
+    return {
+        body: bytes.subarray(4+stride*4),
+        read(offset, count, target) {
+            let previous = 0;
+            for (let i=0;i<count;i++) {
+                const at = 4+offset+i;
+                const word = bytes[at] | (bytes[at+stride]<<8) |
+                    (bytes[at+2*stride]<<16) | (bytes[at+3*stride]<<24);
+                previous += (word >>> 1) ^ -(word & 1);
+                target[i] = previous;
+            }
+        },
+    };
+}
+
 function decodeReferences(bytes, offset, target, axis=0, stride=1, dictionary) {
     let previous = 0;
     for (let i=axis;i<target.length;i+=stride) {
@@ -15,28 +32,45 @@ function decodeReferences(bytes, offset, target, axis=0, stride=1, dictionary) {
             shift += 7;
         } while (byte & 128);
         previous += (word >>> 1) ^ -(word & 1);
-        target[i] = dictionary ? dictionary[previous] : previous;
+        target[i] = dictionary ? dictionary[previous >>> 1] | (previous << 31) : previous;
     }
 }
-function expandAxes(buffer, axes, count) {
+function expandAxes(tables, axes, count) {
     const words = new Uint32Array(count * axes.length);
     for (const [axis, [dictionaryOffset, size, referenceOffset]] of axes.entries()) {
-        // The coordinate words are themselves delta-coded. Unsigned writes
-        // restore wraparound exactly, including the sign bit of negative zero.
+        // Each reference restores the exact sign, including negative zero.
         const dictionary = new Uint32Array(size);
-        decodeReferences(buffer,dictionaryOffset,dictionary);
-        decodeReferences(buffer,referenceOffset,words,axis,axes.length,dictionary);
+        tables.read(dictionaryOffset,size,dictionary);
+        decodeReferences(tables.body,referenceOffset,words,axis,axes.length,dictionary);
     }
     return new Float32Array(words.buffer);
 }
 
+// Reproduce bake-ship-colliders' arithmetic, including its single final
+// Float32 rounding. No resolution or collision surface is lost.
+function expandBoxes(buffer, {min,max,grid}, [offset,count]) {
+    const boxes = new Float32Array(count * 6);
+    for (let axis = 0; axis < 3; axis++) {
+        const base = min[axis], step = (max[axis] - base) / grid[axis];
+        for (let i = 0; i < count; i++) {
+            const at = offset + axis*count + i;
+            const cell = buffer[at];
+            boxes[i*6+axis] = base + cell*step;
+            boxes[i*6+axis+3] = base + (cell+buffer[at+3*count])*step;
+        }
+    }
+    return boxes;
+}
+
 export function unpackShipColliders(buffer, profiles) {
     if (buffer instanceof ArrayBuffer) buffer = new Uint8Array(buffer);
+    const tables = collisionTables(buffer);
     function restore(profile) {
         for (const key of ['vertices', 'boxes']) {
-            const [axes, count] = profile[key];
+            const layout = profile[key];
             Object.defineProperty(profile, key, {configurable:true, enumerable:true, get() {
-                const value = expandAxes(buffer, axes, count);
+                const value = key === 'boxes' ? expandBoxes(tables.body, profile, layout)
+                    : expandAxes(tables, layout[0], layout[1]);
                 Object.defineProperty(profile, key, {value});
                 return value;
             }});
@@ -45,7 +79,7 @@ export function unpackShipColliders(buffer, profiles) {
         const [offset, count] = profile.indices;
         Object.defineProperty(profile, 'indices', {configurable:true, enumerable:true, get() {
             const value = new Index(count);
-            decodeReferences(buffer,offset,value);
+            decodeReferences(tables.body,offset,value);
             Object.defineProperty(profile,'indices',{value});
             return value;
         }});
@@ -62,7 +96,9 @@ export async function loadCollisionBuffer(url) {
         const {gunzipSync} = await import('node:zlib');
         bytes = gunzipSync(await readFile(url));
     } else {
-        const response = await fetch(url);
+        // The worker has revisioned keys. Revalidate on the first uncontrolled
+        // visit too, where an HTTP cache can still contain the old layout.
+        const response = await fetch(url, {cache:'no-cache'});
         if (!response.ok) throw Error('Could not load collision data: ' + response.status);
         bytes = new Uint8Array(await readGzipResponse(response, COLLISION_MAGIC));
     }

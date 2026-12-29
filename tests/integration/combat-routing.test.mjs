@@ -12,6 +12,15 @@ const {LOCATIONS}=await import('../../src/game/data.js');
 const v=a=>new THREE.Vector3(...a);
 const built=(site,seed=718)=>{const s=fieldWorld(seed);s.stageArenaSite(site);for(let i=0;i<4000&&!s.fieldRoadmap?.ready;i++)advanceFieldRoadmap(s,50);return s;};
 
+test('an unreachable firing position does not flood the roadmap or poison the next search',()=>{
+ const s=built('shardbelt-chimney'),map=s.fieldRoadmap,target=v(s.save.player.position);
+ const start=v(s.arenaStage.entries.find(e=>s.lineBlocked(v(e.position),target)).position);
+ assert.equal(planCombatRoute(s,null,start,target,.001),undefined);
+ assert.ok(map.entered.includes(map.query),'the pilot has a clear entry');
+ assert.ok(!map.closed.includes(map.query),'no nodes expanded when every candidate is out of range');
+ assert.ok(planCombatRoute(s,null,start,target,450)?.length,'a normal pursuit still succeeds');
+});
+
 test('the roadmap builds for every field site and routes every hidden entry to a firing position',()=>{
  let routed=0;
  for(const site of ['shardbelt-chimney','shardbelt-rim','mourning-center','mourning-battleship','redwake-belt']){

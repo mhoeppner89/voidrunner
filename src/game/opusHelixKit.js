@@ -24,10 +24,24 @@ export const tint=(p,f)=>({...p,r:min(255,p.r*f),g:min(255,p.g*f),b:min(255,p.b*
 
 const v0=new THREE.Vector3(),v1=new THREE.Vector3(),v2=new THREE.Vector3(),v3=new THREE.Vector3(),e0=new THREE.Euler(),q0=new THREE.Quaternion(),s0=new THREE.Vector3(),m0=new THREE.Matrix4();
 
+// Grow scenery in fixed blocks. A large room has over 100,000 vertices.
+// Keep full precision for winding and for fitting clothes to a moving body.
+// UVs, colours and finishes can go straight into their final formats.
+const pageSize=512, indexPageSize=6*pageSize;
+function vertexPage(){
+    const buffer=new ArrayBuffer(pageSize*68);
+    return {
+        pos:new Float64Array(buffer,0,pageSize*3),
+        nor:new Float64Array(buffer,pageSize*24,pageSize*3),
+        uv:new Float32Array(buffer,pageSize*48,pageSize*3),
+        col:new Uint8Array(buffer,pageSize*60,pageSize*4),
+        mat:new Uint8Array(buffer,pageSize*64,pageSize*4)
+    };
+}
 export class Build {
     constructor(seed=7,detail=1){
         this.detail=detail;
-        this.pos=[];this.nor=[];this.uv=[];this.col=[];this.mat=[];this.idx=[];
+        this.pages=[];this.count=0;this.indexPages=[];this.indexCount=0;this.lightLift=0;
         this.solids=[];this.occlude=true;this.m=new THREE.Matrix4();this.nm=new THREE.Matrix3();
         this.rand=random(seed);this.seed=0;
     }
@@ -42,16 +56,28 @@ export class Build {
     ghost(fn){const o=this.occlude;this.occlude=false;fn(this);this.occlude=o;return this;}
     v(x,y,z,nx,ny,nz,u,w,p){
         v0.set(x,y,z).applyMatrix4(this.m);v1.set(nx,ny,nz).applyMatrix3(this.nm).normalize();
-        this.pos.push(v0.x,v0.y,v0.z);this.nor.push(v1.x*127,v1.y*127,v1.z*127,0);
-        this.uv.push(u,w,this.seed);
-        this.col.push(p.r,p.g,p.b,p.s*255);this.mat.push(p.k,p.a,min(255,p.e*20),p.w*255);
-        return this.pos.length/3-1;
+        const index=this.count++,slot=index%pageSize,i=slot*3,j=slot*4;
+        if(!slot)this.pages.push(this.page=vertexPage());
+        const {pos,nor,uv,col,mat}=this.page;
+        pos[i]=v0.x;pos[i+1]=v0.y;pos[i+2]=v0.z;
+        nor[i]=v1.x*127;nor[i+1]=v1.y*127;nor[i+2]=v1.z*127;
+        uv[i]=u;uv[i+1]=w;uv[i+2]=this.seed;
+        col[j]=p.r;col[j+1]=p.g;col[j+2]=p.b;col[j+3]=p.s*255;
+        mat[j]=p.k;mat[j+1]=p.a;mat[j+2]=min(255,p.e*20+(p.k===K.glow?0:this.lightLift));mat[j+3]=p.w*255;
+        return index;
     }
     tri(a,b,c){
-        const p=this.pos,n=this.nor;
-        const ax=p[a*3],ay=p[a*3+1],az=p[a*3+2],bx=p[b*3]-ax,by=p[b*3+1]-ay,bz=p[b*3+2]-az,cx=p[c*3]-ax,cy=p[c*3+1]-ay,cz=p[c*3+2]-az;
-        const d=(by*cz-bz*cy)*(n[a*4]+n[b*4]+n[c*4])+(bz*cx-bx*cz)*(n[a*4+1]+n[b*4+1]+n[c*4+1])+(bx*cy-by*cx)*(n[a*4+2]+n[b*4+2]+n[c*4+2]);
-        if(d>=0)this.idx.push(a,b,c);else this.idx.push(a,c,b);
+        const A=this.pages[floor(a/pageSize)],B=this.pages[floor(b/pageSize)],C=this.pages[floor(c/pageSize)];
+        const i=(a%pageSize)*3,j=(b%pageSize)*3,k=(c%pageSize)*3;
+        const ax=A.pos[i],ay=A.pos[i+1],az=A.pos[i+2],bx=B.pos[j]-ax,by=B.pos[j+1]-ay,bz=B.pos[j+2]-az,cx=C.pos[k]-ax,cy=C.pos[k+1]-ay,cz=C.pos[k+2]-az;
+        const d=(by*cz-bz*cy)*(A.nor[i]+B.nor[j]+C.nor[k])+(bz*cx-bx*cz)*(A.nor[i+1]+B.nor[j+1]+C.nor[k+1])+(bx*cy-by*cx)*(A.nor[i+2]+B.nor[j+2]+C.nor[k+2]);
+        if(d>=0)this.addFace(a,b,c);else this.addFace(a,c,b);
+    }
+    addFace(a,b,c){
+        const i=this.indexCount%indexPageSize;
+        if(!i)this.indexPages.push(this.indices=new Uint32Array(indexPageSize));
+        this.indices[i]=a;this.indices[i+1]=b;this.indices[i+2]=c;
+        this.indexCount+=3;
     }
     face(a,b,c,d){this.tri(a,b,c);this.tri(a,c,d);}
     next(){this.seed=this.rand();}
@@ -202,15 +228,50 @@ export class Build {
         }
         return this;
     }
-    get triangles(){return this.idx.length/3;}
+    get triangles(){return this.indexCount/3;}
+    // Called after the last mesh. Animated rooms can retain their builder
+    // through closures. The meshes own the finished attributes and only
+    // the lighting bake still needs the solids.
+    finishRoom(){
+        const solids=this.solids;
+        this.solids=[];
+        this.page=this.indices=undefined;
+        this.pages.length=this.indexPages.length=0;
+        this.count=this.indexCount=0;
+        return solids;
+    }
+    positionsFrom(start){
+        const data=new Float32Array(this.count*3-start);
+        for(let i=0;i<data.length;i++){
+            const offset=start+i;
+            data[i]=this.pages[floor(offset/(pageSize*3))].pos[offset%(pageSize*3)];
+        }
+        return data;
+    }
     geometry(){
-        const g=new THREE.BufferGeometry();
-        g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(this.pos),3));
-        g.setAttribute('normal',new THREE.BufferAttribute(new Int8Array(this.nor),4,true));
-        g.setAttribute('aUv',new THREE.BufferAttribute(new Float32Array(this.uv),3));
-        g.setAttribute('aC',new THREE.BufferAttribute(new Uint8Array(this.col),4,true));
-        g.setAttribute('aM',new THREE.BufferAttribute(new Uint8Array(this.mat),4));
-        g.setIndex(new THREE.BufferAttribute(this.pos.length/3>65535?new Uint32Array(this.idx):new Uint16Array(this.idx),1));
+        const g=new THREE.BufferGeometry(),n=this.count;
+        const pos=new Float32Array(n*3),nor=new Int8Array(n*4),uv=new Float32Array(n*3);
+        const col=new Uint8Array(n*4),mat=new Uint8Array(n*4);
+        for(let base=0;base<n;base+=pageSize){
+            const page=this.pages[base/pageSize],used=min(pageSize,n-base);
+            pos.set(page.pos.subarray(0,used*3),base*3);
+            uv.set(page.uv.subarray(0,used*3),base*3);
+            col.set(page.col.subarray(0,used*4),base*4);
+            mat.set(page.mat.subarray(0,used*4),base*4);
+            for(let i=0,j=base*4;i<used*3;i+=3,j+=4){
+                nor[j]=page.nor[i];nor[j+1]=page.nor[i+1];nor[j+2]=page.nor[i+2];
+            }
+        }
+        g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+        g.setAttribute('normal',new THREE.BufferAttribute(nor,4,true));
+        g.setAttribute('aUv',new THREE.BufferAttribute(uv,3));
+        g.setAttribute('aC',new THREE.BufferAttribute(col,4,true));
+        g.setAttribute('aM',new THREE.BufferAttribute(mat,4));
+        const indices=n>65535?new Uint32Array(this.indexCount):new Uint16Array(this.indexCount);
+        for(let i=0;i<indices.length;i+=indexPageSize){
+            indices.set(this.indexPages[i/indexPageSize].subarray(0,indices.length-i),i);
+        }
+        g.setIndex(new THREE.BufferAttribute(indices,1));
         return g;
     }
     mesh(material,parent){
@@ -228,8 +289,10 @@ export function curve(points,sub=6){
 // traced to every open cell once, which gives soft occluded light and light
 // shafts for two lookups per pixel, whatever the number of lamps. The two
 // volumes hold tungsten and starlight: xyz is the light vector, w the fill.
-function* bakeLightSteps({min:lo,max:hi,cell},solids,lights,{bounce=.5,ambient=[.02,.05]}={}){
-    const nx=Math.ceil((hi[0]-lo[0])/cell),ny=Math.ceil((hi[1]-lo[1])/cell),nz=Math.ceil((hi[2]-lo[2])/cell),n=nx*ny*nz;
+// Keep the inner loops out of the generator. Each batch visits adjacent
+// layers in the same order as the synchronous bake, including edge cells.
+function roomDensity({nx,ny,nz,lo,cell},solids){
+    const n=nx*ny*nz;
     const den=new Float32Array(n),p=new THREE.Vector3(),scale=new THREE.Vector3();
     for(const s of solids){
         scale.setFromMatrixScale(s.m);
@@ -246,66 +309,116 @@ function* bakeLightSteps({min:lo,max:hi,cell},solids,lights,{bounce=.5,ambient=[
         }
     }
     for(let i=0;i<n;i++)den[i]=min(1,den[i]);
-    const warm=new Float32Array(n*4),cool=new Float32Array(n*4),step=cell*.95;
-    for(const L of lights){
-        yield;
-        const [lx,ly,lz]=L.p,R=L.r,out=L.cool?cool:warm,soft=(L.soft??.25)**2;
-        const x0=max(0,floor((lx-R-lo[0])/cell)),x1=min(nx-1,floor((lx+R-lo[0])/cell)),y0=max(0,floor((ly-R-lo[1])/cell)),y1=min(ny-1,floor((ly+R-lo[1])/cell)),z0=max(0,floor((lz-R-lo[2])/cell)),z1=min(nz-1,floor((lz+R-lo[2])/cell));
-        for(let z=z0;z<=z1;z++)for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
-            const i=x+nx*(y+ny*z);if(den[i]>.96)continue;
-            const cx=lo[0]+(x+.5)*cell,cy=lo[1]+(y+.5)*cell,cz=lo[2]+(z+.5)*cell;
-            let dx=lx-cx,dy=ly-cy,dz=lz-cz;const d2=dx*dx+dy*dy+dz*dz;if(d2>R*R)continue;
-            const d=sqrt(d2)||.001;dx/=d;dy/=d;dz/=d;
-            let e=L.i/(d2+soft);const f=1-d2*d2/(R*R*R*R);e*=f*f;
-            if(L.dir){const c=-(dx*L.dir[0]+dy*L.dir[1]+dz*L.dir[2]);e*=(L.spill??.06)+(1-(L.spill??.06))*smooth(L.outer,L.inner,c);}
-            if(e<.0015)continue;
-            let T=1;
-            for(let t=step*.9;t<d-cell*(L.clear??.9);t+=step){
-                const a=floor((cx+dx*t-lo[0])/cell),b=floor((cy+dy*t-lo[1])/cell),c=floor((cz+dz*t-lo[2])/cell);
-                if(a<0||b<0||c<0||a>=nx||b>=ny||c>=nz)break;
-                T*=1-den[a+nx*(b+ny*c)];if(T<.03){T=0;break;}
+    return den;
+}
+
+function illuminate({nx,ny,nz,lo,cell,den},lamp,out,x0,x1,y0,y1,z0,z1){
+    const [lx,ly,lz]=lamp.p,R=lamp.r,limit=R*R,falloff=R*R*R*R;
+    const step=cell*.95,soft=(lamp.soft??.25)**2,clear=cell*(lamp.clear??.9),spill=lamp.spill??.06;
+    for(let z=z0;z<z1;z++)for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
+        const i=x+nx*(y+ny*z);if(den[i]>.96)continue;
+        const cx=lo[0]+(x+.5)*cell,cy=lo[1]+(y+.5)*cell,cz=lo[2]+(z+.5)*cell;
+        let dx=lx-cx,dy=ly-cy,dz=lz-cz;const d2=dx*dx+dy*dy+dz*dz;if(d2>limit)continue;
+        const d=sqrt(d2)||.001;dx/=d;dy/=d;dz/=d;
+        let e=lamp.i/(d2+soft);const f=1-d2*d2/falloff;e*=f*f;
+        if(lamp.dir){
+            const c=-(dx*lamp.dir[0]+dy*lamp.dir[1]+dz*lamp.dir[2]);
+            e*=spill+(1-spill)*smooth(lamp.outer,lamp.inner,c);
+        }
+        if(e<.0015)continue;
+        let T=1;
+        for(let t=step*.9;t<d-clear;t+=step){
+            const a=floor((cx+dx*t-lo[0])/cell),b=floor((cy+dy*t-lo[1])/cell),c=floor((cz+dz*t-lo[2])/cell);
+            if(a<0||b<0||c<0||a>=nx||b>=ny||c>=nz)break;
+            T*=1-den[a+nx*(b+ny*c)];if(T<.03){T=0;break;}
+        }
+        if(!T)continue;
+        e*=T;const o=i*4;out[o]+=dx*e;out[o+1]+=dy*e;out[o+2]+=dz*e;out[o+3]+=e;
+    }
+}
+
+function spreadLight({nx,ny,nz,line},src,r){
+    for(const [len,stride,a,sa,b,sb] of [[nx,1,ny,nx,nz,nx*ny],[ny,nx,nx,1,nz,nx*ny],[nz,nx*ny,nx,1,ny,nx]])
+        for(let i=0;i<a;i++)for(let j=0;j<b;j++){
+            const o=i*sa+j*sb;let sum=0;
+            for(let k=-r;k<=r;k++)sum+=src[o+min(len-1,max(0,k))*stride];
+            for(let k=0;k<len;k++){line[k]=sum/(2*r+1);sum+=src[o+min(len-1,k+r+1)*stride]-src[o+max(0,k-r)*stride];}
+            for(let k=0;k<len;k++)src[o+k*stride]=line[k];
+        }
+    return src;
+}
+
+// Let light cells bleed into walls so filtering never darkens a face.
+// Accumulate the six neighbours in place, without allocating per voxel.
+function bleedLight({nx,ny,nz,den},vol,threshold){
+    const plane=nx*ny;
+    for(let z=0;z<nz;z++)for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){
+        const i=x+nx*y+plane*z;if(den[i]<threshold)continue;
+        let w=0,a=0,b=0,c=0,d=0;
+        for(let face=0;face<6;face++){
+            let j;
+            switch(face){
+                case 0: if(x+1===nx)continue; j=i+1;break;
+                case 1: if(!x)continue; j=i-1;break;
+                case 2: if(y+1===ny)continue; j=i+nx;break;
+                case 3: if(!y)continue; j=i-nx;break;
+                case 4: if(z+1===nz)continue; j=i+plane;break;
+                case 5: if(!z)continue; j=i-plane;break;
             }
-            if(!T)continue;
-            e*=T;const o=i*4;out[o]+=dx*e;out[o+1]+=dy*e;out[o+2]+=dz*e;out[o+3]+=e;
+            const k=1.02-den[j],o=j*4;
+            a+=vol[o]*k;b+=vol[o+1]*k;c+=vol[o+2]*k;d+=vol[o+3]*k;w+=k;
+        }
+        if(w>.05){vol[i*4]=a/w;vol[i*4+1]=b/w;vol[i*4+2]=c/w;vol[i*4+3]=d/w;}
+    }
+}
+
+function bounceLight(vol,soft,near,wide,bounce,ambient){
+    for(let i=0;i<soft.length;i++){
+        const open=(1-near[i]*.75)*(1-min(.8,wide[i]*1.1));
+        vol[i*4+3]=vol[i*4+3]*.22+(soft[i]*bounce+ambient)*open;
+    }
+}
+
+function* bakeLightSteps({min:lo,max:hi,cell},solids,lights,{bounce=.5,ambient=[.02,.05]}={}){
+    const nx=Math.ceil((hi[0]-lo[0])/cell),ny=Math.ceil((hi[1]-lo[1])/cell),nz=Math.ceil((hi[2]-lo[2])/cell),n=nx*ny*nz;
+    const grid={nx,ny,nz,lo,cell,line:new Float32Array(max(nx,ny,nz))};
+    const den=grid.den=roomDensity(grid,solids);
+    const warm=new Float32Array(n*4),cool=new Float32Array(n*4);
+    for(const lamp of lights){
+        const [lx,ly,lz]=lamp.p,R=lamp.r;
+        const x0=max(0,floor((lx-R-lo[0])/cell)),x1=min(nx-1,floor((lx+R-lo[0])/cell));
+        const y0=max(0,floor((ly-R-lo[1])/cell)),y1=min(ny-1,floor((ly+R-lo[1])/cell));
+        const z0=max(0,floor((lz-R-lo[2])/cell)),z1=min(nz-1,floor((lz+R-lo[2])/cell));
+        if(x0>x1||y0>y1)continue;
+        const layers=max(1,floor(4096/((x1-x0+1)*(y1-y0+1))));
+        for(let z=z0;z<=z1;z+=layers){
+            yield;
+            illuminate(grid,lamp,lamp.cool?cool:warm,x0,x1,y0,y1,z,min(z+layers,z1+1));
         }
     }
-    const line=new Float32Array(max(nx,ny,nz)),spread=(src,r)=>{
-        for(const [len,stride,a,sa,b,sb] of [[nx,1,ny,nx,nz,nx*ny],[ny,nx,nx,1,nz,nx*ny],[nz,nx*ny,nx,1,ny,nx]])
-            for(let i=0;i<a;i++)for(let j=0;j<b;j++){
-                const o=i*sa+j*sb;let sum=0;
-                for(let k=-r;k<=r;k++)sum+=src[o+min(len-1,max(0,k))*stride];
-                for(let k=0;k<len;k++){line[k]=sum/(2*r+1);sum+=src[o+min(len-1,k+r+1)*stride]-src[o+max(0,k-r)*stride];}
-                for(let k=0;k<len;k++)src[o+k*stride]=line[k];
-            }
-        return src;
-    };
     yield;
-    const near=spread(den.slice(),1),wide=spread(den.slice(),3);
+    const near=spreadLight(grid,den.slice(),1);
+    yield;
+    const wide=spreadLight(grid,den.slice(),3),soft=new Float32Array(n);
     for(const [channel,vol] of [warm,cool].entries()){
         yield;
-        const soft=new Float32Array(n);for(let i=0;i<n;i++)soft[i]=vol[i*4+3];
-        spread(spread(soft,2),3);
-        for(let i=0;i<n;i++){
-            const open=(1-near[i]*.75)*(1-min(.8,wide[i]*1.1));
-            vol[i*4+3]=vol[i*4+3]*.22+(soft[i]*bounce+ambient[channel])*open;
-        }
-        // Let light cells bleed into walls so filtering never darkens a face.
-        for(let pass=0;pass<2;pass++)for(let z=0;z<nz;z++)for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){
-            const i=x+nx*(y+ny*z);if(den[i]<(pass?.97:.6))continue;
-            let w=0;const s=[0,0,0,0];
-            for(const [a,b,c] of [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]){
-                const X=x+a,Y=y+b,Z=z+c;if(X<0||Y<0||Z<0||X>=nx||Y>=ny||Z>=nz)continue;
-                const o=X+nx*(Y+ny*Z),k=1.02-den[o];for(let q=0;q<4;q++)s[q]+=vol[o*4+q]*k;w+=k;
-            }
-            if(w>.05)for(let q=0;q<4;q++)vol[i*4+q]=s[q]/w;
-        }
+        for(let i=0;i<n;i++)soft[i]=vol[i*4+3];
+        spreadLight(grid,soft,2);
+        yield;
+        spreadLight(grid,soft,3);
+        bounceLight(vol,soft,near,wide,bounce,ambient[channel]);
+        yield;
+        bleedLight(grid,vol,.6);
+        bleedLight(grid,vol,.97);
     }
     yield;
     const texture=data=>{
         const half=new Uint16Array(data.length);for(let i=0;i<half.length;i++)half[i]=THREE.DataUtils.toHalfFloat(data[i]);
         const t=new THREE.Data3DTexture(half,nx,ny,nz);t.format=THREE.RGBAFormat;t.type=THREE.HalfFloatType;t.minFilter=t.magFilter=THREE.LinearFilter;t.unpackAlignment=1;t.needsUpdate=true;return t;
     };
-    return {warm:texture(warm),cool:texture(cool),min:new THREE.Vector3(...lo),size:new THREE.Vector3(nx,ny,nz).multiplyScalar(cell),cell};
+    const warmTexture=texture(warm);
+    yield;
+    return {warm:warmTexture,cool:texture(cool),min:new THREE.Vector3(...lo),size:new THREE.Vector3(nx,ny,nz).multiplyScalar(cell),cell};
 }
 
 // Tiling wear map. R broad mottling, G directional scratches, B grain, A soft blotches.
@@ -322,9 +435,12 @@ function gritTexture(){
     const t=new THREE.DataTexture(data,N,N);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.needsUpdate=true;return t;
 }
 
+// Material IDs stay constant across a triangle. Avoid a flat varying here:
+// older iPhones otherwise allocate large temporary index buffers in these
+// rooms. Light intensity can blend across the vertices of a lamp.
 const VERT=`
 attribute vec3 aUv; attribute vec4 aC; attribute vec4 aM;
-varying vec3 vP,vN,vU; varying vec4 vC; flat varying vec4 vM;
+varying vec3 vP,vN,vU; varying vec4 vC,vM;
 #ifdef CROWD
 attribute vec4 iPose, iLook, iLeft, iRight; attribute vec3 iTint; attribute vec2 iStance;
 #endif
@@ -390,7 +506,7 @@ const FRAG=`
 uniform sampler3D tWarm,tCool; uniform sampler2D tGrit;
 uniform vec3 uLo,uInv,uWarm,uCool,uFog; uniform float uCell,uTime,uLite,uHaze,uGain,uOpen,uFar; uniform vec2 uRes;
 uniform vec4 uAccP[4]; uniform vec3 uAccC[4]; uniform vec3 uSun;
-varying vec3 vP,vN,vU; varying vec4 vC; flat varying vec4 vM;
+varying vec3 vP,vN,vU; varying vec4 vC,vM;
 ${CRAFT_UNIFORMS}
 ${GUIDE_GLSL}
 #ifdef MIRROR

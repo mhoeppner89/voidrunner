@@ -82,13 +82,19 @@ async function disconnect() {
     server.closeAllConnections();
     await stopped;
 }
-const chrome = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const chrome = process.env.VR_CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const browser = await chromium.launch({executablePath:existsSync(chrome)?chrome:undefined,
     args:['--mute-audio','--no-sandbox','--disable-gpu-sandbox','--use-angle='+(process.env.VR_ANGLE??'swiftshader')]});
 try {
     const context = await browser.newContext(devices['Pixel 7 landscape']);
     const page = await context.newPage();
     const cdp = await context.newCDPSession(page);
+    const graphicsErrors = new Set();
+    page.on('console', message => {
+        const text = message.text();
+        if (/\bGL_(?:INVALID_\w+|OUT_OF_MEMORY)\b|\bWebGL: (?:INVALID_\w+|OUT_OF_MEMORY)\b/.test(text))
+            graphicsErrors.add(text);
+    });
     // Fix only the two inputs to the normal new-career seed. Restore the clocks
     // before simulation, traffic generation and the loading screen run.
     await page.addInitScript(() => {
@@ -108,13 +114,15 @@ try {
         proto.texStorage2D=function(target,levels,format,width,height){
             const cube=target===this.TEXTURE_CUBE_MAP;
             const texture=this.getParameter(cube?this.TEXTURE_BINDING_CUBE_MAP:this.TEXTURE_BINDING_2D);
-            let pixels=0;
-            for(let i=0;i<levels;i++){
-                pixels+=width*height;width=Math.max(1,width>>1);height=Math.max(1,height>>1);
+            // addInitScript runs as a classic script. Reusing the parameter
+            // bindings here also shrinks the values in its arguments object.
+            let pixels=0,w=width,h=height;
+            for(let i=0;i<Math.trunc(levels);i++){
+                pixels+=w*h;w=Math.max(1,w>>1);h=Math.max(1,h>>1);
             }
             // RGBA8-equivalent estimate, including mip levels and cube faces.
             allocations.set(texture,pixels*(cube?6:1)*(format===this.RGBA16F?8:4));
-            return store.apply(this,arguments);
+            return store.call(this,target,levels,format,width,height);
         };
         proto.deleteTexture=function(texture){allocations.delete(texture);return release.call(this,texture);};
         window.textureBytes=()=>[...allocations.values()].reduce((a,b)=>a+b,0);
@@ -181,6 +189,7 @@ try {
         // Separate that traffic from requests made by the returning page.
         report[phase]={titleMs,titleBytes,titleRequests,ms:elapsed,bytes:total-bytes,requests:requests.length,requestBytes:requests.reduce((sum,r)=>sum+r.bytes,0),
             failures,...await memory()};
+        assert.deepEqual([...graphicsErrors], [], 'Invalid WebGL operations would invalidate the flight measurement');
         console.log(phase,report[phase]);
         await writeFile(join(out,phase+'-requests.json'),JSON.stringify(requests,null,2));
         await writeFile(join(out,'report.json'),JSON.stringify(report,null,2));

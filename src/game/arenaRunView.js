@@ -22,6 +22,7 @@ const esc=value=>String(value??'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;
 const ROMAN=['','I','II','III'];
 const CATEGORY={gun:'Gun',launcher:'Launcher',turret:'Turret',drone:'Drone'};
 const SERVICES=['repair','rearm','resupply'];
+const numberFormats=new Map();
 export function renderArenaRun(ui,save){
  const {view,ship,tally,stage,progress,notices,body,footer}=arenaRunParts(ui,save);
  return `<div class="modal-card run-card" data-run-view="${view}"><header class="run-head"><div class="run-title"><h2>${esc(t('Arena Run'))}</h2>${tally}</div>${stage}${ship}</header>${progress}<div class="run-scroll">${notices}${body}</div><footer class="run-actions">${footer}</footer></div>`;
@@ -35,7 +36,9 @@ export function renderArenaRun(ui,save){
 export function arenaRunParts(ui,save,squad){
  const r=save.arenaRun,p=save.player,stats=getEffectiveShipStats(p),wave=RUN_WAVES[r.wave],fit=loadoutFor(p),spec=HARDPOINT_SPECS[p.shipId];
  const done=r.phase==='won'||r.phase==='lost',pending=!done&&isPendingDecision(save);
- const formatter=new Intl.NumberFormat(getLanguage(),{maximumFractionDigits:1});
+ const language=getLanguage();
+ let formatter=numberFormats.get(language);
+ if(!formatter)numberFormats.set(language,formatter=new Intl.NumberFormat(language,{maximumFractionDigits:1}));
  const num=value=>formatter.format(Number(value)||0);
  const item=id=>OUTFIT_ITEMS[id];
  const quality=id=>item(id)?.rarity??RUN_EQUIPMENT_RARITY[id]??'common';
@@ -114,8 +117,8 @@ export function arenaRunParts(ui,save,squad){
   return (primary.length?`<span class="run-stats">${primary.map(row=>tile(row.label,row.after,unit(row),row.after-row.before,row.lowerBetter,row.key)).join('')}</span>`:'')+chips;
  };
 
- const totalsNow=runShipTotals(p);
- const shipAfter=(changes,id,heading)=>renderShipAfter(totalsNow,runShipTotals(p,previewOutfitting(p,changes,id)),{heading,format:formatter});
+ let totalsNow;
+ const shipAfter=(changes,id,heading)=>renderShipAfter(totalsNow??=runShipTotals(p),runShipTotals(p,previewOutfitting(p,changes,id)),{heading,format:formatter});
 
  const leave=squad?'':key('sx-btn-ghost run-leave',uiIcon('back',18),`data-ui-command="quit-title" aria-label="${esc(t('Save and leave'))}" title="${esc(t('Save and leave'))}"`);
  let body='',footer='',view=done?'result':pending?'hulls':!r.rewardChosen?'rewards':ui.runFitOpen?'fitting':'ready';
@@ -149,9 +152,11 @@ export function arenaRunParts(ui,save,squad){
   footer=squad?spacer:leave;
  }else if(!r.rewardChosen){
   const opening=r.wave===0&&r.openingPicks===0;
+  let chosen=false;
   body=`<div class="run-offers">${r.offers.map(id=>{
    const plan=runRewardPlan(save,id,fit);if(!plan)return '';
    const selected=r.selectedReward===id,mark='<span class="run-selected-mark" aria-hidden="true">✓</span>';
+   if(selected)chosen=true;
    if(SERVICES.includes(id)){
     const title=id==='resupply'?t('Recharge'):id==='rearm'?t('Reload missiles'):t('Field repairs');
     const blurb=t(id==='repair'?'Patch up half the hull damage and reload every launcher.':id==='rearm'?'Reload every launcher to full.':'Top up energy before the next wave.');
@@ -163,7 +168,7 @@ export function arenaRunParts(ui,save,squad){
    const label=`${plan.count}× ${name(id)} · ${t(EQUIPMENT_RARITIES[quality(id)].name)}`;
    return command('reward',id,`<span class="run-offer-head">${artPlate(id)}${titleBlock(id)}${ratingBadge(id,against)}</span>${statTiles(id,first,plan)}<span class="run-offer-mods">${modifiers(id)}</span>${shipAfter(plan.changes,id)}${swap}${mark}`,`class="run-offer ${selected?'is-selected':''}" ${paint(id)} title="${esc([equipmentName(item(id)),summary(id,true)].filter(Boolean).join(' — '))}" aria-label="${esc(label)}" aria-pressed="${selected}"`);
   }).join('')}</div>`;
-  const armed=fit.guns.some(Boolean),chosen=r.offers.includes(r.selectedReward)&&runRewardPlan(save,r.selectedReward,fit);
+  const armed=fit.guns.some(Boolean);
   footer=`${leave}${armed?command('skip','',`${esc(t('Skip draw'))}<small>${esc(t('+50% hull · rarity +1'))}</small>`,`class="sx-btn sx-btn-secondary" title="${esc(t('Repair 50% hull, refill missiles; next round rewards are one rarity higher.'))}"`):''}${spacer}${opening?'':command('equip','',esc(t('Fitting')),`class="sx-btn sx-btn-secondary" ${chosen?'':'disabled'}`)}${command('accept','',esc(t(squad?'CONTINUE':opening?'NEXT':'LAUNCH')),`class="sx-btn sx-btn-primary" ${chosen?'':'disabled'}`)}`;
  }else{
   const slots=['guns','launchers','turrets','utility'].flatMap(k=>spec[k].map((mount,index)=>({key:k,mount,index,id:fit[k][index]})));

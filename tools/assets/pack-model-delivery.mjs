@@ -1,4 +1,4 @@
-// Repack existing accessor layouts without moving vertices or changing triangle order.
+// Repack vertex streams without moving vertices or changing triangle order.
 import {readFile, writeFile, readdir, mkdir, unlink} from 'node:fs/promises';
 import {basename, dirname, join, relative} from 'node:path';
 import {deflateRawSync, gunzipSync} from 'node:zlib';
@@ -62,6 +62,44 @@ function geometryLayout(view, accessor, isIndex) {
     if (!stride || view.byteLength % stride || (mode === 'INDICES' ? stride !== 2 && stride !== 4 : stride % 4)) return;
     return {mode, byteStride:stride, count:view.byteLength / stride};
 }
+
+// An interleaved position/normal/UV record rarely repeats in its entirety,
+// whereas each column often does. The loader already separates them for
+// Three. Do that once here for full-width streams owned by just this model.
+// Preserve the original accessor ids, including those used by several parts.
+function separateAttributes(scene, views, shared) {
+    const groups = new Map();
+    for (const accessor of scene.accessors ?? []) {
+        const i = accessor.bufferView;
+        if (!(scene.bufferViews[i]?.byteStride > 16)) continue;
+        if (!groups.has(i)) groups.set(i, []);
+        groups.get(i).push(accessor);
+    }
+    for (const [i, attributes] of groups) {
+        const view = scene.bufferViews[i], source = views[i], stride = view.byteStride;
+        if (attributes.length < 2 || source.length < 16384 || view.extensions ||
+            (view.target && view.target !== 34962) || shared(i)) continue;
+        const count = source.length / stride;
+        attributes.sort((a,b) => (a.byteOffset ?? 0) - (b.byteOffset ?? 0));
+        let end = 0;
+        const widths = attributes.map(a => tupleSize[a.type] * componentSize[a.componentType]);
+        if (!attributes.every((a,k) => {
+            if (a.sparse || a.count !== count || (a.byteOffset ?? 0) !== end ||
+                !widths[k] || widths[k] % 4) return false;
+            end += widths[k];
+            return true;
+        }) || end !== stride) continue;
+        for (const [k, a] of attributes.entries()) {
+            const width = widths[k], bytes = Buffer.allocUnsafe(count * width);
+            for (let src = a.byteOffset ?? 0, dest = 0; dest < bytes.length; src += stride, dest += width)
+                source.copy(bytes, dest, src, src + width);
+            a.byteOffset = 0;
+            a.bufferView = k === 0 ? i : views.length;
+            views[a.bufferView] = bytes;
+            scene.bufferViews[a.bufferView] = {...view, byteLength:bytes.length, byteStride:width};
+        }
+    }
+}
 export async function packModelDelivery(root, {quantize = false, selection} = {}) {
     const quantizer = quantize ? await import('./quantize-model-geometry.mjs') : undefined;
     const reports = [];
@@ -115,11 +153,17 @@ export async function packModelDelivery(root, {quantize = false, selection} = {}
     let tableSaved=false;
     for (const name of files) {
         const {scene, views, data, indexViews} = await read(name);
+        // Wreck validation and the optional quantizer require the original
+        // view layout. Shared paint variants keep a single external stream.
+        const localTables = !quantize && !name.startsWith('wrecks/');
+        if (localTables) separateAttributes(scene, views, i =>
+            owners.get(meshKey(views[i], {mode:'ATTRIBUTES', byteStride:scene.bufferViews[i].byteStride}))?.size > 1);
         const streams=civilianStreams(name,scene),tables=[];
         if (/^(ships|stations|capital)\/[^/]+\.glb$/.test(name)) {
             const file = join(models, name.replace(/\.glb$/, '.ao'));
             const bake = await readFile(file);
-            const hash = name.startsWith('stations/') ? digest(data) : scene.asset.extras.sourceSha256;
+            // Contact shadows were baked before lossless texture packing.
+            const hash = scene.asset.extras?.sourceSha256 ?? digest(data);
             if (hash !== bake.subarray(0,32).toString('hex'))
                 throw Error('Stale contact shadows for '+name+' · rerun tools/assets/bake-contact-shadows.py');
             const bytes = bake.subarray(32);
@@ -161,8 +205,11 @@ export async function packModelDelivery(root, {quantize = false, selection} = {}
                 const users = owners.get(key);
                 const repeated = users?.has(name) && users.size > 1;
                 const meshopt=filter || (repeated && encoded.length + 128 < bytes.length) || smallerOnWire(encoded, bytes);
-                const candidate=streams?.has(i) && !repeated &&
-                    civilian.pack(streams.get(i),bytes,meshopt?encoded:bytes);
+                // Only civilian hulls use the cross-hull dictionary. Other
+                // models can use the same decoder with no additional request.
+                const spec = streams?.get(i) ?? (localTables && layout.mode==='ATTRIBUTES' &&
+                    layout.byteStride<=16 && bytes.length>=8192 && {width:layout.byteStride,count:layout.count});
+                const candidate=spec && !repeated && civilian.pack(spec,bytes,meshopt?encoded:bytes);
                 if(candidate){
                     const {table,encoded:packed}=candidate;
                     table.byteOffset=length;

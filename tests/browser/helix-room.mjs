@@ -15,7 +15,7 @@ try {
             locale:desktop?'en-US':'de-DE',deviceScaleFactor:1,serviceWorkers:'block'});
         p.setDefaultTimeout(45000);
         const errors=[];
-        p.on('console',e=>{if(/Helix room unavailable|Shader Error|GL_INVALID/.test(e.text()))errors.push(e.text());});
+        p.on('console',e=>{if(/(?:Helix|Dock) room unavailable|Could not prepare opening room|Shader Error|GL_INVALID/.test(e.text()))errors.push(e.text());});
         p.on('pageerror',e=>errors.push(e.message));
         // Exercise the dialog fallback used on iOS 16 as well as native popovers.
         if(apple)await p.addInitScript(()=>{delete HTMLElement.prototype.showPopover;});
@@ -84,8 +84,62 @@ try {
         await p.goto((process.env.VR_BASE_URL??'http://127.0.0.1:4233')+'/game.html'+(variant==='opus'?'':'?helix='+variant));
         await cmd('new');await cmd('skip-new-career');
         await p.waitForFunction(()=>window.__VOID_PRIVATEER__?.getRuntime()?.flightPrepared && document.querySelector('#loading-screen').classList.contains('is-hidden'));
-        await p.evaluate(()=>{window.r=__VOID_PRIVATEER__.getRuntime();r.ui.showDock(r.save,'helix');});
+        // Check the initial presentation before a second visit could mask a
+        // room still waiting on the flight renderer or the loading cover.
+        await p.evaluate(()=>{window.r=__VOID_PRIVATEER__.getRuntime();});
+        await ready('concourse-screen');
+        assert.equal(await p.evaluate(()=>!!r.ui.helixRoom.opening),false);
+        await p.evaluate(()=>r.ui.showDock(r.save,'helix'));
         await ready('concourse-screen');await shot('port');
+        if(variant==='opus')assert.deepEqual(await p.evaluate(()=>{
+            const room=r.ui.helixRoom,lane=room.traffic.lane;
+            const step=()=>{
+                cancelAnimationFrame(room.frame);
+                room.draw(room.last+100);
+                return room.suspended;
+            };
+            r.ui.setLoading(true);
+            try{
+                const still=step();
+                lane.hullAdded=true;
+                const arrival=step(),settled=step();
+                r.ui.setLoading(false);
+                const resumed=step();
+                return [still,arrival,settled,resumed,lane.exposed];
+            }finally{
+                r.ui.setLoading(false);
+                cancelAnimationFrame(room.frame);
+                room.last=0;
+                room.draw(performance.now());
+            }
+        }),[true,false,true,false,true],'covered rooms only redraw when a new hull arrives');
+        if(variant==='opus'&&!desktop){
+            const landscape=p.viewportSize();
+            await p.setViewportSize({width:landscape.height,height:landscape.width});
+            await p.locator('#rotate-notice').waitFor({state:'visible'});
+            await p.waitForFunction(()=>r.ui.helixRoom.suspended);
+            const covered=await p.evaluate(async()=>{
+                // This renderer also does a finite upload of the two neighbouring
+                // rooms. Only the live concourse has a continuous draw loop.
+                const room=r.ui.helixRoom,stage=room.stage,after=stage.onAfterRender;
+                let draws=0;
+                stage.onAfterRender=function(...args){draws++;return after.apply(this,args);};
+                try{
+                    const start=room.elapsed,now=performance.now();
+                    do await new Promise(resolve=>requestAnimationFrame(resolve));
+                    while(performance.now()-now<350);
+                    return {start,elapsed:room.elapsed,draws,frame:room.renderer.info.render.frame};
+                }finally{stage.onAfterRender=after;}
+            });
+            assert.equal(covered.elapsed,covered.start,'portrait cover freezes the room clock');
+            assert.equal(covered.draws,0,'portrait cover stops drawing the active room');
+            await p.setViewportSize(landscape);
+            await p.locator('#rotate-notice').waitFor({state:'hidden'});
+            await p.waitForFunction(({elapsed,frame})=>{
+                const room=r.ui.helixRoom;
+                return !room.suspended&&room.elapsed>elapsed&&room.renderer.info.render.frame>frame;
+            },covered);
+        }
         // Speed through the delivery, then leave while the next passenger
         // is on the way. Changing terminals mustn't replay the opening.
         if(variant==='opus')await p.evaluate(()=>{
@@ -105,12 +159,31 @@ try {
         await cmd('dock-concourse');await ready('concourse-screen');
         await click('.concourse-pointer-market');
         await ready('market-scene');await shot('market');
-        await p.evaluate(()=>{window.exchange=r.ui.helixRoom.stage;});
+        await p.evaluate(()=>{
+            window.exchange=r.ui.helixRoom.stage;
+            const renderer=r.ui.concourseShip.renderer;
+            window.dockSettings=()=>[renderer.toneMapping,renderer.toneMappingExposure,
+                renderer.shadowMap.enabled,renderer.domElement.className,renderer.domElement.style.cssText];
+            window.originalDock=JSON.stringify(dockSettings());
+        });
         for(const id of ['commodities','equipment','shipyard']){
             await click('.market-pointer-'+id+' .helix-body');
             await p.waitForFunction(point=>r.ui.marketPoint===point&&document.querySelector('#market-point-content')?.childElementCount>0,id);
+            if(id!=='commodities'){
+                await p.waitForFunction(()=>r.ui.shipPreviews[0]?.sceneDrawCalls>0);
+                const view=await p.evaluate(()=>{
+                    const preview=r.ui.shipPreviews[0], canvas=preview.renderer.domElement;
+                    return {shared:preview.renderer===r.ui.concourseShip.renderer,
+                        shown:canvas.isConnected && canvas.getBoundingClientRect().width>0 &&
+                            getComputedStyle(canvas).visibility==='visible' && !canvas.style.transform};
+                });
+                assert.ok(view.shown,'preview has no leftover dock crop or hidden state');
+                if(!desktop)assert.ok(view.shared,'reuse the paused dock context at '+id);
+            }
             await cmd('market-overview');
             await ready('market-scene');
+            assert.ok(await p.evaluate(()=>!r.ui.shipPreviews.length&&JSON.stringify(dockSettings())===originalDock),
+                'restore the dock renderer on leaving each counter');
             assert.ok(await p.evaluate(()=>r.ui.helixRoom.stage===exchange),'market survives counter visits');
         }
         await cmd('dock-concourse');await ready('concourse-screen');
@@ -124,13 +197,16 @@ try {
         await p.waitForSelector('#adventure-panel .adventure-choices button');
         await cmd('adventure-exit');
         await p.evaluate(()=>{
-            // Exercise the longest guest list without changing the saved campaign.
+            // Exercise all five contacts plus the regulars seated on this visit.
             r.ui.barMarketEvent=()=>({heard:{}});
             r.save.story.ch2.unlocked=true;
             r.ui.switchToTerminal('bar');
         });
         await ready('bar-scene');
-        assert.equal(await p.locator('[data-person-id]').count(),5);
+        const guests=await p.locator('[data-person-id]').evaluateAll(nodes=>nodes.map(node=>node.dataset.personId).sort());
+        assert.deepEqual(guests.filter(id=>!id.startsWith('regular-')),
+            ['crew','lane-patron','mara-vek','rin-vek','stock-traffic']);
+        assert.deepEqual(guests,await p.evaluate(()=>r.ui.barPeople().map(person=>person.id).sort()));
         await shot('crowded');
         await p.emulateMedia({reducedMotion:'reduce'});
         await p.evaluate(()=>{

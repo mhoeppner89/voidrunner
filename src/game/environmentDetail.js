@@ -350,6 +350,29 @@ export function prepareCloudDeck(owner,id){
     });
 }
 
+const firstGround = new Map();
+function readGround(id, kind) {
+    const url = new URL('../../assets/textures/worlds/' + id + '-' + kind + '.webp', import.meta.url);
+    return new THREE.TextureLoader().loadAsync(url.href);
+}
+
+// Both home worlds are always visible in a Helios session. Start their
+// ordinary image requests alongside terrain construction, without making
+// startup wait for the network. A late pair still feeds the regular loader.
+export function primeHomeSurfaces() {
+    for (const id of ['vesper', 'azure']) {
+        if (firstGround.has(id)) continue;
+        const pair = {color: readGround(id, 'color'), height: readGround(id, 'height')};
+        firstGround.set(id, pair);
+        Promise.all([pair.color, pair.height]).then(([map, bumpMap]) => {
+            pair.ready = {map, bumpMap};
+        }, () => { /* Keep the procedural fallback if either image is unavailable. */ });
+    }
+}
+export function preparedGround(id) {
+    return firstGround.get(id)?.ready;
+}
+
 export class WorldSurface {
     constructor(material, id, owner) {
         this.material = material;
@@ -361,13 +384,15 @@ export class WorldSurface {
             roughness: material.roughness, metalness: material.metalness, bumpScale: material.bumpScale, fog: material.fog,
         };
         this.maps = new Map();
+        this.initial = firstGround.get(id);
+        firstGround.delete(id);
     }
     loadMap(kind, cancel) {
         if(kind==='clouds')return prepareCloudDeck(this.owner,this.id).then(texture=>{
             if(texture&&!cancel())this.maps.set(kind,texture);
         });
-        const url = new URL('../../assets/textures/worlds/' + this.id + '-' + kind + '.webp', import.meta.url);
-        return new THREE.TextureLoader().loadAsync(url.href).then(async texture => {
+        const load = this.initial?.[kind] ?? readGround(this.id,kind);
+        return load.then(async texture => {
             try {
                 texture.name = this.id + '-' + kind;
                 // All relief and weather data use red alone. Uploading the
@@ -389,6 +414,7 @@ export class WorldSurface {
         const kind = planetaryRoughness(this.id, this.owner.isIOS);
         const kinds = ['color', 'height', ...(kind ? [kind] : [])];
         const loads = kinds.map(k => this.loadMap(k, cancel));
+        this.initial = undefined;
         // Ground and weather appear together. Without the mask the sky stays clear.
         if (this.material.cloudMap) loads.push(this.loadMap('clouds', cancel).catch(error => {
             if (!cancel()) console.warn('Cloud mask unavailable: ' + this.id, error);
@@ -404,8 +430,9 @@ export class WorldSurface {
             });
             // The procedural fallback can have been drawn while the images
             // streamed. Its canvas remains available for context loss/revisit.
-            this.fallback.map?.dispose();
-            if (this.fallback.bumpMap !== this.fallback.map) this.fallback.bumpMap?.dispose();
+            if (this.fallback.map !== this.material.map) this.fallback.map?.dispose();
+            if (this.fallback.bumpMap !== this.fallback.map && this.fallback.bumpMap !== this.material.bumpMap)
+                this.fallback.bumpMap?.dispose();
             this.ready = true;
             this.material.needsUpdate = true;
             this.owner.renderRevision = (this.owner.renderRevision ?? 0) + 1;

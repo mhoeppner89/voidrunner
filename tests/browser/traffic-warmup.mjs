@@ -19,7 +19,8 @@ scene.add(new T.HemisphereLight(0xffffff,0x404040,.7),new T.DirectionalLight(0xf
 const texture=new T.DataTexture(new Uint8Array([200,180,160,255]),1,1);texture.needsUpdate=true;
 const normals=new T.DataTexture(new Uint8Array([128,128,255,255]),1,1);normals.needsUpdate=true;
 const material=new T.MeshStandardMaterial({map:texture,normalMap:normals});material.name='Hull plating';
-const geometry=new T.BoxGeometry();geometry.computeTangents();const template=new T.Group();template.add(new T.Mesh(geometry,material));
+const geometry=new T.BoxGeometry();geometry.computeTangents();geometry.setAttribute('color',new T.Float32BufferAttribute(new Float32Array(geometry.attributes.position.count*4).fill(1),4));
+const template=new T.Group();template.add(new T.Mesh(geometry,material));
 const root=new T.Group();root.position.set(1e9,1e9,1e9);scene.add(root);
 const owner=Object.create(SpaceRenderer.prototype);owner.hullFlashes=new HullFlashes();owner.glbShipModels=new Map([['demon',template]]);owner.prepareTrafficWarmup(root);
 Object.assign(owner,{renderer,scene,camera});const target=owner.flightWarmupTarget();
@@ -48,14 +49,19 @@ setCoverage(live,.5,true);renderer.render(scene,camera);
 const fading=renderer.properties.get(ship.material).currentProgram;
 setCoverage(live,1);
 ship.material=wreckHullMaterial(ship.material);
-ship.geometry=geometry.clone();ship.geometry.deleteAttribute('tangent');
+ship.geometry=geometry.clone();
+ship.geometry.setAttribute('wreckSourcePosition',geometry.attributes.position);
+ship.geometry.setAttribute('wreckSourceNormal',geometry.attributes.normal);
+renderer.render(scene,camera);
+const preview=renderer.properties.get(ship.material).currentProgram;
+ship.geometry.deleteAttribute('tangent');
 const attrs=ship.geometry.attributes;
 ship.geometry.setAttribute('color',new T.Float32BufferAttribute(new Float32Array(attrs.position.count*3).fill(1),3));
 ship.geometry.setAttribute('wreckSourcePosition',attrs.position.clone());
 ship.geometry.setAttribute('wreckSourceNormal',attrs.normal.clone());
 renderer.render(scene,camera);
 const wreck=renderer.properties.get(ship.material).currentProgram;
-window.result={ready,uploaded,isolated,uploadTriangles,cutDrawn:drawn.has(wreck.cacheKey),prepared:drawn.has(program.cacheKey)&&drawn.has(fading.cacheKey)&&program.cacheKey!==fading.cacheKey,key:program.cacheKey,programs:renderer.info.programs.length};
+window.result={ready,uploaded,isolated,uploadTriangles,previewDrawn:drawn.has(preview.cacheKey)&&preview.cacheKey!==wreck.cacheKey,cutDrawn:drawn.has(wreck.cacheKey),prepared:drawn.has(program.cacheKey)&&drawn.has(fading.cacheKey)&&program.cacheKey!==fading.cacheKey,key:program.cacheKey,programs:renderer.info.programs.length};
 </script>`);
 
 for(const [name,engine,device] of [['desktop',chromium,{viewport:{width:800,height:600}}],['iphone',webkit,devices['iPhone 13 landscape']]]){
@@ -66,6 +72,7 @@ for(const [name,engine,device] of [['desktop',chromium,{viewport:{width:800,heig
   const page=await browser.newPage({...device,serviceWorkers:'block'}),errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
   await page.goto(`${base}/${out}/fixture.html`);await page.waitForFunction(()=>window.result,null,{timeout:60000});
   const result=await page.evaluate(()=>window.result);assert.ok(result.uploadTriangles>0 && result.uploadTriangles<=16,`${name}: upload uses at most one triangle per representative`);assert.ok(result.uploaded,`${name}: both vertex and index buffers reached WebGL`);assert.ok(result.isolated,`${name}: no unrelated geometry or first-use links in the upload`);assert.ok(result.ready,`${name}: warmup completed`);assert.ok(result.prepared,`${name}: first visible painted hull must reuse a prepared program: ${JSON.stringify(result)}`);
+  assert.ok(result.previewDrawn,name+': instant breakup reuses the exterior with tangents and RGBA colours');
   assert.ok(result.cutDrawn,name+': first breakup must reuse a submitted cut-paint program');
   assert.deepEqual(errors,[]);await writeFile(`${out}/${name}.json`,JSON.stringify(result,null,2));console.log(name,JSON.stringify(result));
  }finally{await browser.close();}

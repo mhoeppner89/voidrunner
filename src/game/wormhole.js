@@ -90,13 +90,24 @@ export class GateSkies {
             const renderer=f.renderer, previous=renderer.getRenderTarget();
             const shadows=renderer.shadowMap;
             const update=shadows.needsUpdate;
+            let captured=false;
             try {
                 shadows.needsUpdate=false;
                 camera.update(renderer,scene);
+                captured=true;
             } finally {
                 renderer.setRenderTarget(previous);
                 shadows.needsUpdate=update;
-                for(const layer of scene.children)layer.material.dispose();
+                // Disposing the last owner releases the sky-only programs.
+                // Hold the cloned paints with their two cubes, so the next
+                // capture can reuse them without linking in visible flight.
+                for(const paint of target.skyPaints??[])paint.dispose();
+                if(captured)target.skyPaints=scene.children.map(layer=>layer.material);
+                else{
+                    this.targets.delete(id);
+                    for(const layer of scene.children)layer.material.dispose();
+                    target.dispose();
+                }
             }
         }
         this.targets.delete(id);this.targets.set(id,target);
@@ -120,7 +131,10 @@ export class GateSkies {
         this.capture(point.destinationSystemId);
     }
     dispose(){
-        for(const target of this.targets.values())target.dispose();
+        for(const target of this.targets.values()){
+            for(const paint of target.skyPaints??[])paint.dispose();
+            target.dispose();
+        }
         this.targets.clear();
     }
 }

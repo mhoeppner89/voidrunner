@@ -6,6 +6,12 @@ import {FRIGATE_ENGINE_MOUNTS,FRIGATE_TORPEDO_LAYOUT} from './frigateMounts.js';
 const colors={navy:0x203852,armor:0xa7b4c2,steel:0x495c6e,gold:0xb79956,dark:0x101b26,char:0x543c2a,cyan:0x62d9ff};
 const materials=Object.fromEntries(Object.entries(colors).map(([k,c])=>[k,new THREE.MeshStandardMaterial({color:c,metalness:k==='dark'?.45:.72,roughness:.55,emissive:k==='cyan'?0x20b8ff:0,emissiveIntensity:k==='cyan'?.65:0})]));
 for(const m of Object.values(materials))m.userData.shared=true;
+// These panels have the same finish. Carry their linear paint colours on
+// the vertices so the four paints need only one submission per component.
+const paint=new Set([materials.steel,materials.navy,materials.armor,materials.gold]);
+const paintedMetal=materials.steel.clone();
+paintedMetal.color.set(0xffffff);
+paintedMetal.vertexColors=true;
 const geometryCache=new Map();
 function geom(key,make){if(!geometryCache.has(key)){const g=make();g.userData.shared=true;geometryCache.set(key,g);}return geometryCache.get(key);}
 function mesh(root,g,mat,x=0,y=0,z=0){const m=new THREE.Mesh(g,materials[mat]);m.position.set(x,y,z);root.add(m);return m;}
@@ -34,33 +40,39 @@ function scars(root,w,d,y){
 // The panels stay separate for damage, geometry checks and wrecks. In flight
 // one joined mesh per finish draws them. Only the joined mesh is on the camera
 // and picking layer.
-function joinPanels(root,key){
+function joinPanels(root,key,assembly){
  const finishes=new Map();
- for(const panel of root.children){
+ for(const panel of assembly??root.children){
   if(!panel.isMesh)continue;
-  panel.updateMatrix();
-  if(!finishes.has(panel.material))finishes.set(panel.material,[]);
-  finishes.get(panel.material).push(panel);
+  if(!assembly)panel.updateMatrix();
+  const finish=paint.has(panel.material)?paintedMetal:panel.material;
+  if(!finishes.has(finish))finishes.set(finish,[]);
+  finishes.get(finish).push(panel);
  }
  for(const [material,panels] of finishes){
   const joined=new THREE.Mesh(geom(`joined-${key}-${material.color.getHex()}`,()=>{
-   const position=[],normal=[],p=new THREE.Vector3(),turn=new THREE.Matrix3();
-   for(const {geometry,matrix} of panels){
+   const position=[],normal=[],color=[],p=new THREE.Vector3(),turn=new THREE.Matrix3();
+   for(const panel of panels){
+    const {geometry,material:source}=panel, matrix=assembly?panel.matrixWorld:panel.matrix;
     const points=geometry.attributes.position,normals=geometry.attributes.normal,index=geometry.index;
+    const rgb=geometry.attributes.color;
     turn.getNormalMatrix(matrix);
     for(let i=0,n=index?.count??points.count;i<n;i++){
      const v=index?index.getX(i):i;
      position.push(...p.fromBufferAttribute(points,v).applyMatrix4(matrix));
      normal.push(...p.fromBufferAttribute(normals,v).applyMatrix3(turn).normalize());
+     if(rgb)color.push(rgb.getX(v),rgb.getY(v),rgb.getZ(v));
+     else if(material.vertexColors)color.push(source.color.r,source.color.g,source.color.b);
     }
    }
    const geometry=new THREE.BufferGeometry();
    geometry.setAttribute('position',new THREE.Float32BufferAttribute(position,3));
    geometry.setAttribute('normal',new THREE.Float32BufferAttribute(normal,3));
+   if(color.length)geometry.setAttribute('color',new THREE.Float32BufferAttribute(color,3));
    return geometry;
   }),material);
   joined.name='joined-panels';joined.userData.joinedPanels=true;root.add(joined);
-  for(const panel of panels)panel.layers.disableAll();
+  if(!assembly)for(const panel of panels)panel.layers.disableAll();
  }
 }
 function generator(){
@@ -95,7 +107,7 @@ function engine(radius){
  scars(r,radius*1.2,radius*1.2,.55);return r;
 }
 export function orientFrigateComponent(root,m){if(m.normal)root.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3().fromArray(m.normal));else if(m.axis===0)root.rotation.z=-m.side*Math.PI/2;else if(m.axis===2)root.rotation.x=m.side*Math.PI/2;else if(m.side<0)root.rotation.x=Math.PI;}
-export function createFrigateSystems(ownerId){
+export function createFrigateSystems(ownerId,flight=false){
  const root=new THREE.Group();root.name='frigate-systems';root.userData.components=new Map();
  for(const m of CAPITAL_HULLS['concord-frigate'].mounts){
   if(m.kind!=='generator'&&m.kind!=='torpedo'&&m.kind!=='engine')continue;
@@ -106,7 +118,29 @@ export function createFrigateSystems(ownerId){
  }
  // Fittings never move against their hull.
  root.traverse(o=>{o.updateMatrix();o.matrixAutoUpdate=false;});
+ if(flight){
+  // Bake just the intact surfaces in ship space while the root is still at
+  // the origin. Keep the individual fittings for picking, damage and wrecks.
+  root.updateMatrixWorld(true);
+  const surfaces=[];
+  root.traverseVisible(o=>{if(o.isMesh&&o.layers.mask)surfaces.push(o);});
+  const batch=new THREE.Group();
+  joinPanels(batch,'assembly',surfaces);
+  batch.visible=false;
+  batch.raycast=()=>false;
+  batch.traverse(o=>{o.matrixAutoUpdate=false;});
+  root.add(batch);
+  root.flightPanels=batch;
+ }
  return root;
+}
+// Swap only for the flight draw. Fading and damaged mounts draw separately.
+export function showFrigatePanels(root,combined){
+ root.flightPanels.visible=combined;
+ for(let i=0;i<root.children.length;i++){
+  const part=root.children[i];
+  if(part!==root.flightPanels)part.visible=!combined;
+ }
 }
 export function setFrigateComponentDamage(root,health,maxHealth){
  const fraction=Math.max(0,Math.min(1,health/maxHealth));if(root.userData.healthFraction===fraction)return;
@@ -125,7 +159,15 @@ export function setFrigateComponentDamage(root,health,maxHealth){
  if(root.userData.soot)root.userData.soot.visible=destroyed;
  if(root.userData.deadCap)root.userData.deadCap.visible=destroyed;
 }
-export function updateFrigateSystems(root,ship){for(const [i,part] of root.userData.components){const max=CAPITAL_HULLS['concord-frigate'].mounts[i].hull;setFrigateComponentDamage(part,ship.capitalMountHull[i]??max,max);}}
+export function updateFrigateSystems(root,ship){
+ let intact=true;
+ for(const [i,part] of root.userData.components){
+  const max=CAPITAL_HULLS['concord-frigate'].mounts[i].hull,health=ship.capitalMountHull[i]??max;
+  setFrigateComponentDamage(part,health,max);
+  if(health<=0)intact=false;
+ }
+ return intact;
+}
 export function frigateEngineFraction(ship, flareIndex) {
  const mount = CAPITAL_HULLS['concord-frigate'].mounts[FRIGATE_ENGINE_MOUNTS[flareIndex]];
  // Voxel placeholders can have additional cosmetic flares until the GLB arrives.

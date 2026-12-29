@@ -16,6 +16,24 @@ export function higherTierLoadFraction(itemTier,hullTier){
     const gap=Math.max(0,(itemTier??1)-(hullTier??1));
     return .125*gap*(gap+1);
 }
+// Most fits have zero or one modifier per stat. Only duplicate modules
+// need the full diminishing-returns sort, including separate penalties.
+function fittedBonus(effects, key, additive = false) {
+    let first, values;
+    for (const effect of effects) {
+        const value = effect[key];
+        if (value == null) continue;
+        if (first === undefined) first = value;
+        else (values ??= [first]).push(value);
+    }
+    if (values) return additive ? stackedBonus(values) : stackedMultiplier(values);
+    if (additive) return first > 0 ? first : 0;
+    // Use the same signed delta and rounding as stackedMultiplier.
+    return first === undefined ? 1 : Math.max(.2, 1 + (first - 1));
+}
+function strongest(previous, value) {
+    return Number.isFinite(value) ? Math.max(previous ?? -Infinity, value) : previous;
+}
 export const getEffectiveShipStats = (player) => {
     const base = SHIPS[shipModel(player.shipId)];
     if (!base)
@@ -25,55 +43,61 @@ export const getEffectiveShipStats = (player) => {
     // unit probes that construct a minimal player object by hand.
     const hasOutfitting = Boolean(player?.outfitting?.loadouts?.[player.shipId] && HULL_HARDPOINTS[shipModel(player.shipId)]);
     const installed = hasOutfitting ? installedItemIds(player, player.shipId) : (player?.equipment ?? []);
-    const count = (id) => installed.reduce((total, installedId) => total + (equipmentBaseId(installedId) === id ? 1 : 0), 0);
-    const has = (id) => count(id) > 0;
-    const effect = (id, key, fallback = 0) => {
-        const values=installed.map(i=>OUTFIT_ITEMS[i]).filter(item=>equipmentBaseId(item?.id)===id).map(item=>item.effects?.[key]).filter(Number.isFinite);
-        return values.length ? Math.max(...values) : OUTFIT_ITEMS[id]?.effects?.[key] ?? fallback;
-    };
-    const radarMultiplier = effect('radar-mk2', 'radarMultiplier', 1.5);
-    const scanMultiplier = effect('radar-mk2', 'scanMultiplier', 1.5);
-    const cargoBonus = hasOutfitting
-        ? installed.reduce((total, id) => total + (OUTFIT_ITEMS[id]?.effects?.cargoCapacity ?? 0), 0)
-        : (has('cargo-pods') ? 18 : 0);
-    // Missile capacity belongs entirely to fitted racks. Lightweight callers
-    // without an outfitting record therefore have no launcher and no storage;
-    // save/runtime boundaries migrate legacy careers before resolving stats.
-    const missileCapacity = missileCapacityForPlayer(player);
-    const salvageRate = has('salvage-mk2') ? effect('salvage-mk2', 'salvageRate', 1.7) : 1;
-    const salvageRange = has('salvage-mk2') ? effect('salvage-mk2', 'salvageRange', 170) : 100;
-    // A single computer supplies both convergence and the motion model.
-    let computer;
+    // A card can show the same fit in several projections. Read each
+    // installed item's data once, including legacy names and affixed gear.
+    let radar = false, salvage = false, vector = false, pods = false;
+    let radarMultiplier, scanMultiplier, salvageRate, salvageRange, vectorThrust;
+    let cargoCapacity = 0, equipmentMass = 0, overTierLevels = 0, overTierPenalty = 0;
+    let computer, activeDevice, tracker, decoyChance = 0, lootRange = 0;
+    const effects = [];
     for (const id of installed) {
-        const item = OUTFIT_ITEMS[id];
-        if ((item?.effects?.assistMultiplier ?? 1) > (computer?.effects.assistMultiplier ?? 1)) computer = item;
+        const item = OUTFIT_ITEMS[id], e = item?.effects;
+        equipmentMass += item?.mass ?? 0;
+        cargoCapacity += e?.cargoCapacity ?? 0;
+        if (item?.activeDevice && !activeDevice) activeDevice = item;
+        if (e) {
+            effects.push(e);
+            if ((e.assistMultiplier ?? 1) > (computer?.effects.assistMultiplier ?? 1)) computer = item;
+            if (e.trackingCone && !tracker) tracker = e;
+            decoyChance = Math.max(decoyChance, e.decoyChance ?? 0);
+            lootRange = Math.max(lootRange, e.lootRange ?? 0);
+        }
+        switch (equipmentBaseId(id)) {
+            case 'radar-mk2':
+                radar = true;
+                radarMultiplier = strongest(radarMultiplier, e?.radarMultiplier);
+                scanMultiplier = strongest(scanMultiplier, e?.scanMultiplier);
+                break;
+            case 'salvage-mk2':
+                salvage = true;
+                salvageRate = strongest(salvageRate, e?.salvageRate);
+                salvageRange = strongest(salvageRange, e?.salvageRange);
+                break;
+            case 'vector-thrusters':
+                vector = true;
+                vectorThrust = strongest(vectorThrust, e?.vectorThrust);
+                break;
+            case 'cargo-pods': pods = true; break;
+        }
+        // One tier too high costs 25% of base output, two cost 75%.
+        overTierLevels += Math.max(0, (item?.tier ?? 1) - (base.tier ?? 1));
+        overTierPenalty += higherTierLoadFraction(item?.tier, base.tier);
     }
-    const selectedEffects=installed.map(id=>OUTFIT_ITEMS[id]?.effects??{});
-    const activeDevice=OUTFIT_ITEMS[installed.find(id=>OUTFIT_ITEMS[id]?.activeDevice)];
-    const tracker = selectedEffects.find(e=>e.trackingCone) ?? TRACKING_LIMITS[0];
-    const product=key=>stackedMultiplier(selectedEffects.flatMap(e=>e[key]==null?[]:[e[key]]));
-    const capacity=key=>stackedBonus(selectedEffects.map(e=>e[key]??0));
-    const equipmentMass=installed.reduce((n,id)=>n+(OUTFIT_ITEMS[id]?.mass??0),0);
-    // Normal equipment is an upgrade; fitting technology above the hull's tier
-    // instead places a visible, cumulative load on its power distribution.
-    let overTierLevels=0,overTierPenalty=0;
-    for(const id of installed){
-        const gap=Math.max(0,(OUTFIT_ITEMS[id]?.tier??1)-(base.tier??1));
-        overTierLevels+=gap;
-        // One tier too high costs 25% of the hull's base output; two cost
-        // 75%. Each fitted item adds its load, including oversized reactors.
-        overTierPenalty+=higherTierLoadFraction(OUTFIT_ITEMS[id]?.tier,base.tier);
-    }
-    const grossOutput=base.reactorOutput*product('outputMultiplier');
+    tracker ??= TRACKING_LIMITS[0];
+    const cargoBonus = hasOutfitting ? cargoCapacity : pods ? 18 : 0;
+    const missileCapacity = missileCapacityForPlayer(player);
+    const product = key => fittedBonus(effects, key);
+    const capacity = key => fittedBonus(effects, key, true);
+    const speed = product('speedMultiplier'), burn = product('burnEnergyMultiplier'), recharge = product('rechargeMultiplier');
+    const grossOutput = base.reactorOutput * product('outputMultiplier');
     const reactorOutput=Math.max(base.reactorOutput*.1, grossOutput-base.reactorOutput*overTierPenalty);
     const overTierLoad=grossOutput-reactorOutput;
-    const handling=1;
     return {
         ...base,
-        maxSpeed: base.maxSpeed * product('speedMultiplier') * handling,
-        afterburnSpeed: base.afterburnSpeed * product('speedMultiplier') * handling,
-        acceleration: base.acceleration * product('accelerationMultiplier') * handling,
-        angularAcceleration: base.angularAcceleration * product('turnMultiplier') * handling,
+        maxSpeed: base.maxSpeed * speed,
+        afterburnSpeed: base.afterburnSpeed * speed,
+        acceleration: base.acceleration * product('accelerationMultiplier'),
+        angularAcceleration: base.angularAcceleration * product('turnMultiplier'),
         shield: (base.shield + capacity('shieldCapacity'))*product('shieldMultiplier'),
         hull: base.hull + capacity('hullCapacity'),
         reactorOutput,
@@ -82,33 +106,35 @@ export const getEffectiveShipStats = (player) => {
         // The afterburner draws energy: the hull's base reactor output plus
         // 1/BURN_SECONDS of its base capacity, so on its own a full capacitor
         // feeds about 15 s of burn. Reactor and capacitor upgrades lengthen it.
-        burnEnergy:(base.reactorOutput+base.energyCapacity/BURN_SECONDS)*product('burnEnergyMultiplier'),
-        burnEnergyMultiplier:product('burnEnergyMultiplier'),lateralMultiplier:(base.lateralMultiplier??1)*product('lateralMultiplier'),shieldRechargeMultiplier:product('rechargeMultiplier'),
-        shieldRegeneration:(base.shieldRegen??5)*product('rechargeMultiplier'),
+        burnEnergy:(base.reactorOutput+base.energyCapacity/BURN_SECONDS)*burn,
+        burnEnergyMultiplier: burn,
+        lateralMultiplier: (base.lateralMultiplier ?? 1) * product('lateralMultiplier'),
+        shieldRechargeMultiplier: recharge,
+        shieldRegeneration:(base.shieldRegen??5)*recharge,
         cargo: base.cargo + cargoBonus,
         // Pulse Mk II's multiplier lives on its projectile definition. Keeping
         // the hull's base gunDamage untouched prevents an installed gun from
         // silently buffing every other active mount.
         gunDamage: base.gunDamage,
         equipmentMass,
-        vectorThrust:has('vector-thrusters')?effect('vector-thrusters','vectorThrust'):0,
+        vectorThrust: vector ? vectorThrust ?? OUTFIT_ITEMS['vector-thrusters']?.effects?.vectorThrust ?? 0 : 0,
         shieldPulse:activeDevice?.effects.shieldPulse??0,
         decoySeconds:activeDevice?.effects.decoySeconds??0,
         missileCapacity,
         // Radar (sensor) range decides what appears as a selectable target. A
         // locked ship, asteroid, or wreck resolves automatically within the
         // active scan range.
-        radarRange: has('radar-mk2') ? PLAYER_RADAR_RANGE * radarMultiplier : PLAYER_RADAR_RANGE,
-        scanRange: has('radar-mk2') ? 500 * scanMultiplier : 500,
+        radarRange: radar ? PLAYER_RADAR_RANGE * (radarMultiplier ?? OUTFIT_ITEMS['radar-mk2']?.effects?.radarMultiplier ?? 1.5) : PLAYER_RADAR_RANGE,
+        scanRange: radar ? 500 * (scanMultiplier ?? OUTFIT_ITEMS['radar-mk2']?.effects?.scanMultiplier ?? 1.5) : 500,
         miningRange: 100,
-        salvageRate,
-        salvageRange,
+        salvageRate: salvage ? salvageRate ?? OUTFIT_ITEMS['salvage-mk2']?.effects?.salvageRate ?? 1.7 : 1,
+        salvageRange: salvage ? salvageRange ?? OUTFIT_ITEMS['salvage-mk2']?.effects?.salvageRange ?? 170 : 100,
         assistMultiplier: computer?.effects.assistMultiplier ?? 1,
         trackingCone: tracker.trackingCone,
         trackingAuthority: tracker.trackingAuthority,
         fireControlTier: computer ? (computer.tier ?? 1) : 0,
-        decoyChance: selectedEffects.reduce((best,e)=>Math.max(best,e.decoyChance??0),0),
-        lootRange: selectedEffects.reduce((range,e)=>Math.max(range,e.lootRange??0),0),
+        decoyChance,
+        lootRange,
     };
 };
 export const repairCost = (player) => {

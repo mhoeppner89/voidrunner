@@ -151,10 +151,13 @@ export function hub(k,p,r,color,light=false){
 
 // A member carries local accessories while its ends remain exactly on the
 // structural nodes. Depth changes along the post give real foreshortening.
-export function rails(k,style,detail) {
+// Every fleet canopy ends its header build here. Let the picker paint
+// between the header, each structural rail and its individual fittings.
+export function* rails(k,style,detail) {
     const {profile,width,cap}=style;
     const random=rng(508+profile[0][0]),mounts={};
     for(const side of [-1,1]){
+        yield;
         const stations=profile.map(p=>point(p,side));
         const [i,t]=side<0?style.port:style.starboard;
         for(let n=0;n<stations.length-1;n++){
@@ -175,6 +178,7 @@ export function rails(k,style,detail) {
                 mounts[side<0?'port':'starboard']=m;
             }
         }
+        yield;
         detail(side,stations);
     }
     return {mounts,project:glazing(style)};

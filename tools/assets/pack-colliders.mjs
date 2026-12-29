@@ -17,59 +17,105 @@ function compressArchive(chunks) {
     return gzipDelivery(Buffer.concat([header, ...chunks]));
 }
 
-function packProfiles(profiles) {
-    const chunks = [];
-    let length = 0;
-    function append(bytes) {
-        const padding = (4 - length % 4) % 4;
-        chunks.push(Buffer.alloc(padding), bytes);
-        length += padding + bytes.length;
-        return length - bytes.length;
-    }
-    function packReferences(values) {
-        const words = [];
-        for (let i=0;i<values.length;i++) {
-            const delta = values[i] - (values[i-1] ?? 0);
-            let word = ((delta << 1) ^ (delta >> 31)) >>> 0;
-            while (word >= 128) {
-                words.push(128 | (word & 127));
-                word >>>= 7;
+// Keep each byte of a coordinate delta beside bytes of the same significance.
+// High bytes usually change slowly. Separate tables keep ship, box and triangle
+// patterns inside deflate's 32 KiB history instead of displacing one another.
+function coordinateTables() {
+    const planes = [[],[],[],[]];
+    return {
+        store(values) {
+            const offset = planes[0].length;
+            let previous = 0;
+            for (const value of values) {
+                const delta = value - previous;
+                const word = (delta << 1) ^ (delta >> 31);
+                for (let i=0;i<4;i++) planes[i].push((word >>> (8*i)) & 255);
+                previous = value;
             }
-            words.push(word);
+            return [offset, planes[0].length - offset];
+        },
+        bytes() {
+            const header = Buffer.alloc(4);
+            header.writeUInt32LE(planes[0].length);
+            return Buffer.concat([header,...planes.map(p=>Buffer.from(p))]);
+        },
+    };
+}
+
+function packReferences(words, values, deltas = false) {
+    const offset = words.length;
+    let previous = 0;
+    for (const value of values) {
+        const delta = deltas ? value : value - previous;
+        let word = ((delta << 1) ^ (delta >> 31)) >>> 0;
+        while (word >= 128) {
+            words.push(128 | (word & 127));
+            word >>>= 7;
         }
-        return append(Buffer.from(words));
+        words.push(word);
+        previous = value;
+    }
+    return offset;
+}
+
+function packProfiles(profiles) {
+    const tables = coordinateTables(), references = [], triangles = [], boxesByHull = [];
+    let cellBytes = 0;
+    function packVertices(profile) {
+        const bytes = Buffer.from(profile.vertices, 'base64');
+        const bits = new Uint32Array(bytes.buffer, bytes.byteOffset, bytes.length / 4);
+        const axes = [];
+        for (let axis = 0; axis < 3; axis++) {
+            // Bilateral hulls reuse magnitudes. Store the sign bit on each
+            // reference so mirrored vertices and negative zero round-trip.
+            const dictionary = new Map(), ids = [];
+            for (let i = axis; i < bits.length; i += 3) {
+                const magnitude = bits[i] & 0x7fffffff;
+                if (!dictionary.has(magnitude)) dictionary.set(magnitude, dictionary.size);
+                ids.push(dictionary.get(magnitude)*2 + (bits[i] >>> 31));
+            }
+            axes.push([...tables.store(dictionary.keys()), packReferences(references, ids)]);
+        }
+        return [axes, bits.length / 3];
+    }
+    function packBoxes({boxes,min,max,grid}) {
+        // The baker merged occupied grid cells into boxes. Store the integer
+        // origins and widths in separate planes. Long runs of width 1 and
+        // repeated layers compress much better than float dictionaries.
+        const bytes = Buffer.from(boxes, 'base64');
+        const bounds = new Float32Array(bytes.buffer, bytes.byteOffset, bytes.length / 4);
+        const cells = Buffer.alloc(bounds.length), count = bounds.length / 6;
+        for (let axis = 0; axis < 3; axis++) {
+            const step = (max[axis] - min[axis]) / grid[axis];
+            for (let i = 0; i < count; i++) {
+                const start = Math.round((bounds[6*i+axis] - min[axis]) / step);
+                const end = Math.round((bounds[6*i+axis+3] - min[axis]) / step);
+                if (!(start >= 0 && end > start && end <= 255)) throw Error('Invalid collision grid');
+                cells[axis*count+i] = start;
+                cells[(axis+3)*count+i] = end-start;
+            }
+        }
+        boxesByHull.push(cells);
+        cellBytes += cells.length;
+        return [cellBytes - cells.length, count];
     }
     function pack(profile) {
-        const result = {...profile};
-        for (const [key, stride] of [['vertices', 3], ['boxes', 6]]) {
-            const bytes = Buffer.from(profile[key], 'base64');
-            const bits = new Uint32Array(bytes.buffer, bytes.byteOffset, bytes.length / 4);
-            const axes = [];
-            for (let axis = 0; axis < stride; axis++) {
-                // Box coordinates cluster along planes. Sort those bit
-                // patterns, but keep vertex dictionaries in traversal order.
-                const dictionary = new Map(), references = [];
-                for (let i = axis; i < bits.length; i += stride)
-                    if (!dictionary.has(bits[i])) dictionary.set(bits[i], dictionary.size);
-                const values = Uint32Array.from(dictionary.keys());
-                if (key === 'boxes') {
-                    values.sort();
-                    values.forEach((value,i) => dictionary.set(value,i));
-                }
-                for (let i = axis; i < bits.length; i += stride) references.push(dictionary.get(bits[i]));
-                axes.push([packReferences(values), values.length, packReferences(references)]);
-            }
-            result[key] = [axes, bits.length / stride];
-        }
+        const result = {...profile, vertices:packVertices(profile), boxes:packBoxes(profile)};
         const indices = Buffer.from(profile.indices, 'base64');
         const Index = profile.indexBytes === 2 ? Uint16Array : Uint32Array;
         const values = new Index(indices.buffer, indices.byteOffset, indices.length / profile.indexBytes);
-        result.indices = [packReferences(values), values.length];
+        result.indices = [packReferences(triangles, values), values.length];
         if (profile.parts) result.parts = Object.fromEntries(Object.entries(profile.parts).map(([id, part]) => [id, pack(part)]));
         return result;
     }
     const metadata = Object.fromEntries(Object.entries(profiles).map(([id, profile]) => [id, pack(profile)]));
-    const compressed = compressArchive(chunks);
+    function setOffsets(profile) {
+        profile.indices[0] += references.length;
+        profile.boxes[0] += references.length + triangles.length;
+        for (const part of Object.values(profile.parts ?? {})) setOffsets(part);
+    }
+    for (const profile of Object.values(metadata)) setOffsets(profile);
+    const compressed = compressArchive([tables.bytes(), Buffer.from(references), Buffer.from(triangles), ...boxesByHull]);
     const raw = gunzipSync(compressed).subarray(4);
     const decoded = unpackShipColliders(raw, structuredClone(metadata));
     function compare(original, restored) {
@@ -84,35 +130,51 @@ function packProfiles(profiles) {
 }
 
 async function packWreckProfiles(game, dir) {
-    const chunks = [];
-    let length = 0;
-    function encode(array, start, stride, scale) {
-        const bytes = [];
-        let previous = 0;
-        for (let i = start; i < array.length; i += stride) {
-            const value = Math.round(array[i] * scale);
-            const delta = value - previous;
-            let word = ((delta << 1) ^ (delta >> 31)) >>> 0;
-            while (word >= 128) {
-                bytes.push(128 | (word & 127));
-                word >>>= 7;
+    const tables = coordinateTables(), codes = [], escapes = [];
+    // An order usually introduces the next consecutive entry or reuses
+    // a recent corner. Use the same stream for the coordinate references.
+    function packOrder(indices) {
+        const offset = codes.length, jumps = [];
+        let next = 0;
+        for (let i = 0; i < indices.length; i++) {
+            if (indices[i] === next) {
+                codes.push(1);
+                next++;
+                continue;
             }
-            bytes.push(word);
-            previous = value;
+            let code = 0;
+            for (let back = 1; back <= Math.min(i,16); back++) {
+                const delta = indices[i]-indices[i-back];
+                if (Math.abs(delta) > 1) continue;
+                code = 3*(back-1) + 2 + ((delta << 1) ^ (delta >> 31));
+                break;
+            }
+            codes.push(code);
+            if (!code) jumps.push(indices[i] - (indices[i-1] ?? 0));
         }
-        chunks.push(Buffer.from(bytes));
-        length += bytes.length;
-        return [length - bytes.length, bytes.length];
+        return [offset,packReferences(escapes,jumps,true)];
+    }
+    function packAxis(vertices,axis) {
+        const dictionary = new Map(), ids = [];
+        for (let i=axis;i<vertices.length;i+=3) {
+            const value = Math.round(vertices[i]*1e6);
+            if (!dictionary.has(value)) dictionary.set(value,dictionary.size);
+            ids.push(dictionary.get(value));
+        }
+        return [...tables.store(dictionary.keys()),packOrder(ids)];
     }
     const metadata = {};
     for (const [id, sections] of Object.entries(GRAVEYARD_COLLISION_PROFILES)) {
         metadata[id] = sections.map(({vertices, indices, ...part}) => ({
-            ...part, vertexCount:vertices.length / 3, indexCount:indices.length,
-            axes:[0,1,2].map(axis => encode(vertices, axis, 3, 1e6)),
-            order:encode(indices, 0, 1, 1),
+            ...part, vertexCount:vertices.length / 3, indexCount:indices.length, order:packOrder(indices),
+            axes:[0,1,2].map(axis => packAxis(vertices,axis)),
         }));
     }
-    const compressed = compressArchive(chunks);
+    for (const sections of Object.values(metadata)) for (const section of sections) {
+        section.order[1] += codes.length;
+        for (const axis of section.axes) axis[2][1] += codes.length;
+    }
+    const compressed = compressArchive([tables.bytes(),Buffer.from(codes),Buffer.from(escapes)]);
     const raw = gunzipSync(compressed).subarray(4);
     deepStrictEqual(unpackWreckProfiles(structuredClone(metadata), raw), GRAVEYARD_COLLISION_PROFILES);
     await writeFile(join(dir, 'wrecks.bin.gz'), compressed);

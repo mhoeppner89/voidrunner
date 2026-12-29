@@ -247,7 +247,9 @@ export class TurretBatches {
         }
         let batch = entry.batches.get(kind);
         if (!batch) {
-            batch = this.createBatch(meshes.map(({geometry}) => ({geometry, material: entry.material})));
+            // The single seat only needs a part list when the batch is built.
+            const parts = kind === 'seat' ? [meshes] : meshes;
+            batch = this.createBatch(parts.map(({geometry}) => ({geometry, material: entry.material})));
             this.group.add(...batch);
             entry.batches.set(kind, batch);
         }
@@ -290,38 +292,50 @@ export class TurretBatches {
         e[12] -= eye.x; e[13] -= eye.y; e[14] -= eye.z;
         mesh.setMatrixAt(mesh.count++, matrix);
     }
-    draw(renderer, scene, camera, turrets, frustum) {
+    // Three updates the gun pivots before calling scene.onBeforeRender, even
+    // for hidden objects. Read them here so each mount is transformed once.
+    collect = (renderer, scene, camera, target) => {
+        this.previous.call(scene, renderer, scene, camera, target);
+        const {turrets, frustum} = this;
         const eye = camera.position;
         this.group.position.copy(eye);
-        try {
-            for (const root of turrets.values()) {
-                const stock = unpaintedTurrets.get(root), source = stock ?? paintedTurrets.get(root);
-                if (!source || !root.visible || (stock && root.userData.pedestal) || root.userData.healthFraction === 0 ||
-                    root.userData.livery === 'custom' || (root.userData.coverage ?? 1) !== 1) continue;
-                // A fleet livery can replace the finish on single guns.
-                if (!stock && !(this.atlases.has(source.finish.map) && intactPaint(source))) continue;
-                const batch = stock ? this.stockBatch(stock.kind) : this.paintedBatch(source.finish, source.kind, source.meshes);
-                const seats = source.support && this.paintedBatch(source.finish, 'seat', [source.support]);
-                if (!batch.every(hasRoom) || (seats && !seats.every(hasRoom))) continue;
-                root.updateMatrixWorld();
-                for (let i = 0; i < batch.length; i++) this.submit(batch[i], source.meshes[i], eye, frustum);
-                if (seats) this.submit(seats[0], source.support, eye, frustum);
-                this.hidden.push(root);
-                root.visible = false;
-            }
-            if (this.hidden.length) {
-                for (const mesh of this.group.children) {
-                    mesh.visible = mesh.count > 0;
-                    if (mesh.visible) {
-                        mesh.instanceMatrix.clearUpdateRanges();
-                        mesh.instanceMatrix.addUpdateRange(0, mesh.count * 16);
-                        mesh.instanceMatrix.needsUpdate = true;
-                    }
+        for (const root of turrets.values()) {
+            const stock = unpaintedTurrets.get(root), source = stock ?? paintedTurrets.get(root);
+            if (!source || !root.visible || (stock && root.userData.pedestal) || root.userData.healthFraction === 0 ||
+                root.userData.livery === 'custom' || (root.userData.coverage ?? 1) !== 1) continue;
+            // A fleet livery can replace the finish on single guns.
+            if (!stock && !(this.atlases.has(source.finish.map) && intactPaint(source))) continue;
+            const batch = stock ? this.stockBatch(stock.kind) : this.paintedBatch(source.finish, source.kind, source.meshes);
+            const seats = source.support && this.paintedBatch(source.finish, 'seat', source.support);
+            if (!batch.every(hasRoom) || (seats && !seats.every(hasRoom))) continue;
+            for (let i = 0; i < batch.length; i++) this.submit(batch[i], source.meshes[i], eye, frustum);
+            if (seats) this.submit(seats[0], source.support, eye, frustum);
+            this.hidden.push(root);
+            root.visible = false;
+        }
+        if (this.hidden.length) {
+            for (const mesh of this.group.children) {
+                mesh.visible = mesh.count > 0;
+                if (mesh.visible) {
+                    mesh.instanceMatrix.clearUpdateRanges();
+                    mesh.instanceMatrix.addUpdateRange(0, mesh.count * 16);
+                    mesh.instanceMatrix.needsUpdate = true;
                 }
-                scene.add(this.group);
             }
+            scene.add(this.group);
+            this.group.updateMatrixWorld();
+        }
+    };
+    draw(renderer, scene, camera, turrets, frustum) {
+        this.turrets = turrets;
+        this.frustum = frustum;
+        this.previous = scene.onBeforeRender;
+        scene.onBeforeRender = this.collect;
+        try {
             renderer.render(scene, camera);
         } finally {
+            scene.onBeforeRender = this.previous;
+            this.previous = this.frustum = this.turrets = undefined;
             this.group.removeFromParent();
             for (const root of this.hidden) root.visible = true;
             this.hidden.length = 0;

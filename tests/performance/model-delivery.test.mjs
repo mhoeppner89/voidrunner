@@ -278,6 +278,42 @@ test('station and ordnance textures only use shared URLs for byte-identical imag
     assert.ok((await readFile(root+'/src/game/ordnanceModels.js','utf8')).includes(keys[1]+'.png'));
 });
 
+test('the offline starter unpacks separate columns to the exact original attributes with no external table',async t=>{
+    const {copyFile,readFile}=await import('node:fs/promises');
+    const {gunzipSync}=await import('node:zlib');
+    const {packModelDelivery}=await import('../../tools/assets/pack-model-delivery.mjs');
+    const {buildGlbScene}=await import('../../src/game/glbLoader.js');
+    const root=await deliveryDirectory(t),base='assets/models/ships/wayfarer';
+    await mkdir(root+'/assets/models/ships',{recursive:true});
+    for (const ext of ['.glb','.ao']) await copyFile(base+ext,root+'/'+base+ext);
+    await packModelDelivery(root);
+    const original=await readFile(base+'.glb'),contact=(await readFile(base+'.ao')).subarray(32);
+    const packed=gunzipSync(await readFile(root+'/'+base+'.glb.gz'));
+    const json=JSON.parse(packed.toString('utf8',20,20+packed.readUInt32LE(12)));
+    assert.ok(json.bufferViews.some(v=>v.extensions?.VR_vertex_table));
+    assert.ok(json.buffers.every(b=>!b.uri));
+    assert.ok(json.images.every(image=>!image.uri));
+    t.mock.method(globalThis,'fetch',async()=>{throw Error('The offline starter requested another asset');});
+    const old=Object.getOwnPropertyDescriptor(globalThis,'createImageBitmap');
+    Object.defineProperty(globalThis,'createImageBitmap',{configurable:true,value:async blob=>({size:blob.size})});
+    t.after(()=>old?Object.defineProperty(globalThis,'createImageBitmap',old):delete globalThis.createImageBitmap);
+    const geometry=async (bytes,contact)=>{
+        const model=await buildGlbScene(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.length),null,{contact});
+        const meshes=[];
+        model.traverse(o=>{
+            if(!o.isMesh)return;
+            const attrs={...o.geometry.attributes,index:o.geometry.index};
+            meshes.push(Object.fromEntries(Object.entries(attrs).map(([name,attr])=>{
+                const a=attr.array;
+                return [name,[a.constructor.name,attr.normalized,attr.itemSize,Buffer.from(a.buffer,a.byteOffset,a.byteLength)]];
+            })));
+        });
+        assert.ok(meshes.length);
+        return meshes;
+    };
+    assert.deepEqual(await geometry(packed),await geometry(original,contact));
+});
+
 test('civilian variants share repeated directions and keep exact local seams and vertex order',async()=>{
     const {CivilianTables,civilianStreams}=await import('../../tools/assets/civilian-vertex-tables.mjs');
     const {expandVertexTable}=await import('../../src/game/vertexTable.js');

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {PerspectiveCamera,Quaternion,Vector3,Group,Matrix4} from 'three';
 import {LocalFlight} from '../../src/game/localFlight.js';
 import {BlastPool,destructionPattern} from '../../src/game/explosionFx.js';
+import {createStreakBurst,createArcBurst,createShockRing} from '../../src/game/impactFx.js';
 import {HullFlashes} from '../../src/game/flightArt.js';
 import {engineOutput} from '../../src/game/capitalEngineExhaust.js';
 import {FrameTextureUploads} from '../../src/game/renderWork.js';
@@ -38,6 +39,27 @@ test('terrain shadow and flyby use the triangle, ease in and reset during travel
     session.renderer.reducedHyperdriveMotion=true;
     camera.position.set(0,0,0);update();
     assert.equal(shake.length,1);
+});
+
+test('a fresh light sample drops departing ships and terrain without moving the camera',()=>{
+    const {camera,session,light,shipMeshes}=flight();
+    const rock=session.gridObstacleList[0], carrier=new Group();
+    carrier.presentationActor={capitalClass:'frigate',hull:200,playerSensorAwareness:1};
+    shipMeshes.set('escort',carrier);
+    session.gridObstacleList.push({...rock,z:-300});
+    light.collect(session,camera.position);
+    assert.deepEqual(light.carriers,[carrier]);
+    assert.deepEqual(light.casters,session.gridObstacleList);
+    assert.deepEqual(light.surfaces,[rock]);
+    carrier.visible=false;
+    session.gridObstacleList.shift();
+    light.collect(session,camera.position);
+    assert.deepEqual(light.carriers,[]);
+    assert.deepEqual(light.casters,session.gridObstacleList);
+    assert.deepEqual(light.surfaces,[]);
+    session.gridObstacleList.length=0;
+    light.collect(session,camera.position);
+    assert.equal(light.sample(camera.position),1);
 });
 
 test('a dark pilot cannot reveal their position by kicking up dust',()=>{
@@ -80,6 +102,9 @@ test('recycled blasts reset momentum, hardware, delays and travelling reflection
     const options={variant:'chain',capital:.75,length:64,velocity:[3,0,0]};
     const a=pool.acquire([0,0,0],7,options),b=pool.acquire([0,0,0],7,options);
     assert.notEqual(a.object,b.object);
+    const cloud=a.object.children[0].geometry.boundingSphere;
+    const firstRadius=cloud.radius;
+    assert.ok(firstRadius>=64*.76/7+15);
     scene.add(a.object);lights.add(a);a.update(.45);a.life-=.45;
     lights.update(new Matrix4());assert.ok(lights.uniform.value[0].z<-40);
     a.update(8);a.followObject=scene;a.presented=true;a.dispose();
@@ -88,7 +113,23 @@ test('recycled blasts reset momentum, hardware, delays and travelling reflection
     assert.equal(next.life,next.maxLife);assert.ok(next.object.children.every(o=>o.visible));
     next.update(.5);assert.equal(next.object.position.x,4);
     assert.ok(Math.abs(next.centres[1][2]*7+32*.76)<.01);
+    assert.ok(cloud.radius>=32*.76/7+15 && cloud.radius<firstRadius,'recompute bounds for the new keel');
     next.dispose();b.dispose();pool.dispose();assert.equal(pool.idle.length,0);
+});
+
+test('shader-driven effects stay visible at the edge until their farthest spark leaves the view',()=>{
+    const spark=createStreakBurst({speedMax:120,drag:2.2,lifeMax:.42,width:.15,random:()=>.9999});
+    const arc=createArcBurst({radius:5}),ring=createShockRing({radius:8});
+    const pool=new BlastPool(),flak=pool.acquire([0,0,0],2,{variant:'flak'});
+    for(const [mesh,extent] of [
+        [spark.object,120*(1-Math.exp(-.42*2.2))/2.2+1.4*.15],
+        [ring.object,8*Math.SQRT2],[arc.object,5*(1+Math.SQRT2*.32+.035)],
+        [flak.object.children[0],56*(.28+.07*3.8+.45*Math.SQRT2)/2],
+    ]){
+        assert.ok(mesh.frustumCulled);
+        assert.ok(mesh.geometry.boundingSphere.radius>=extent);
+    }
+    spark.dispose();arc.dispose();ring.dispose();flak.dispose();pool.dispose();
 });
 
 test('a turn under power raises exhaust without requiring a change of speed',()=>{

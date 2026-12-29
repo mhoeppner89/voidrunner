@@ -39,19 +39,40 @@ function rayDistance(o,p,d,reach,limit,s,wreckTurn=false){
 }
 // A plan casts many short rays near the same hull. Record a lower bound
 // on the distance to each surface once per update, after debris has moved.
-function cacheObstacleDistances(s,position){
- const distances=s.obstacleDistances??=[];
+// A Shardbelt pilot may see hundreds of stationary tiles in the grid.
+// Keep moving debris in the active set on every step. Distant tiles stay
+// outside the short-ray envelope until the hull moves beyond the reserve.
+const TILE_RESERVE=64;
+function cacheObstacleDistances(s,position,planDue,look,reach){
+ const obstacles=s.obstacles,distances=s.obstacleDistances??=[];
+ const active=s.closeIndices??=[];
+ const rebuild=planDue || !s.tileOrigin || position.distanceToSquared(s.tileOrigin)>TILE_RESERVE**2;
+ if(rebuild){
+  (s.tileOrigin??=new THREE.Vector3()).copy(position);
+  s.closeRange=Math.max(140,look+4*reach+25);
+  active.length=0;
+ }
  let nearest=Infinity;
- for(let i=0;i<s.obstacles.length;i++){
-  const obstacle=s.obstacles[i],box=obstacle.box;
+ const count=rebuild?obstacles.length:active.length;
+ for(let j=0;j<count;j++){
+  const i=rebuild?j:active[j],obstacle=obstacles[i],box=obstacle.box;
   const radius=obstacle.radius??obstacle.collisionRadius;
   // The half-diagonal encloses the box at any rotation.
   const bound=box&&!obstacle.terrain?Math.max(radius??0,Math.sqrt(box.hx*box.hx+box.hy*box.hy+box.hz*box.hz)):radius;
   const dx=position.x-obstacle.x,dy=position.y-obstacle.y,dz=position.z-obstacle.z;
-  distances[i]=Math.sqrt(dx*dx+dy*dy+dz*dz)-bound;
-  nearest=Math.min(nearest,distances[i]);
+  const distance=Math.sqrt(dx*dx+dy*dy+dz*dz)-bound;
+  if(rebuild){
+   if(obstacle.terrain && distance>s.closeRange+TILE_RESERVE){
+    // Longer probes and the contact forecast can still inspect the full list.
+    distances[i]=distance-TILE_RESERVE;
+    continue;
+   }
+   active.push(i);
+  }
+  distances[i]=distance;
+  nearest=Math.min(nearest,distance);
  }
- s.nearest=nearest;
+ s.nearest=active.length===obstacles.length?nearest:Math.min(nearest,s.closeRange);
  s.useObstacleDistances=true;
 }
 function clearDistance(s,p,d,reach,limit,wreckTurn=false){
@@ -62,7 +83,10 @@ function clearDistance(s,p,d,reach,limit,wreckTurn=false){
  const allowance=distances?Math.sqrt(3)*reach+(s.safetyProbe?s.forwardReach:0)+.001+
   (p===origin?0:Math.abs(p.x-origin.x)+Math.abs(p.y-origin.y)+Math.abs(p.z-origin.z)):0;
  if(distances&&s.nearest>limit+allowance)return limit;
- for(let i=0;i<s.obstacles.length;i++){
+ const active=distances&&limit+allowance<=s.closeRange?s.closeIndices:undefined;
+ const count=active?active.length:s.obstacles.length;
+ for(let j=0;j<count;j++){
+  const i=active?active[j]:j;
   if(distances&&distances[i]>best+allowance)continue;
   tested++;
   best=rayDistance(s.obstacles[i],p,d,reach,best,s,wreckTurn);
@@ -220,7 +244,8 @@ export function fieldCombatSteering(session,ship,goal,desired,dt,out,combat=true
  s.grazeObstacle=graze?.active&&graze.kind==='cover-graze'&&now<graze.until&&(ship.combatBumpAt??-Infinity)<graze.started?graze.grazeObstacle:undefined;
  s.grazeReach=graze?.grazeReach??0;
  s.q.fromArray(ship.rotation);s.nose.copy(forward).applyQuaternion(s.q);v.copy(speed>1?v.multiplyScalar(1/speed):s.nose);
- const reach=Math.max(...session.npcHullExtents(ship))+2;
+ const extents=session.npcHullExtents(ship);
+ const reach=Math.max(extents[0],extents[1],extents[2])+2;
  const motion=turnModel(s,stats,speed,ship.burning);
  // Look as far ahead as this hull needs to turn away, not just to stop: a
  // heavy fighter at combat speed needs ~2.5 s to divert, which the old
@@ -246,7 +271,7 @@ export function fieldCombatSteering(session,ship,goal,desired,dt,out,combat=true
    }
   }
  }
- cacheObstacleDistances(s,p);
+ cacheObstacleDistances(s,p,planDue,look,reach);
  if(planDue){
   // Keep all broadphase candidates for immediate danger; route alternatives
   // use five waypoints around the closest blocker in debris. Round asteroid

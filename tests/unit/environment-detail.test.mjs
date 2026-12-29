@@ -1,7 +1,47 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import {lightWorld,prepareCloudDeck,WorldSurface, StationSurfaceDetail, castRingShadow, cloudDriftAt} from '../../src/game/environmentDetail.js';
+import {lightWorld,prepareCloudDeck,primeHomeSurfaces,preparedGround,WorldSurface, StationSurfaceDetail, castRingShadow, cloudDriftAt} from '../../src/game/environmentDetail.js';
+
+test('Helios uses complete ground maps immediately, and shares incomplete requests with the ordinary loader',async t=>{
+    const owner={renderer:{capabilities:{getMaxAnisotropy:()=>8}}};
+    let deliver;
+    const load=t.mock.method(THREE.TextureLoader.prototype,'loadAsync',async url=>{
+        if(url.endsWith('azure-height.webp'))await new Promise(resolve=>{deliver=resolve;});
+        return new THREE.Texture();
+    });
+    primeHomeSurfaces();
+    primeHomeSurfaces();
+    await new Promise(resolve=>setImmediate(resolve));
+    assert.equal(load.mock.callCount(),4);
+    const ground=preparedGround('vesper');
+    assert.ok(ground?.map && ground.bumpMap);
+    assert.equal(preparedGround('azure'),undefined);
+    const dispose=t.mock.method(ground.map,'dispose');
+    const material=new THREE.MeshStandardMaterial(ground);
+    const early=new WorldSurface(material,'vesper',owner);
+    assert.equal(preparedGround('vesper'),undefined);
+    await early.activate();
+    assert.equal(early.ready,true);
+    assert.equal(material.map,ground.map);
+    assert.equal(material.bumpMap,ground.bumpMap);
+    assert.equal(material.map.colorSpace,THREE.SRGBColorSpace);
+    assert.equal(material.bumpMap.format,THREE.RedFormat);
+    assert.equal(dispose.mock.callCount(),0,'keep the active upload');
+    const fallback=new THREE.Texture(),fallbackDispose=t.mock.method(fallback,'dispose');
+    const late=new WorldSurface(new THREE.MeshStandardMaterial({map:fallback}),'azure',owner);
+    const pending=late.activate();
+    assert.equal(late.material.map,fallback);
+    deliver();
+    await pending;
+    assert.equal(late.material.map.name,'azure-color');
+    assert.equal(late.material.bumpMap.name,'azure-height');
+    assert.equal(fallbackDispose.mock.callCount(),1);
+    assert.equal(load.mock.callCount(),5,'only Azure roughness was missing');
+    early.release();
+    late.release();
+    assert.equal(dispose.mock.callCount(),1);
+});
 
 test('Apple world surfaces retain authored relief and stream variable roughness with hysteresis', async () => {
     for (const [id, scale, variable] of [['azure',1,true], ['meridian-prime',1,true], ['blackglass',2.5,false], ['boreal',2,false], ['vesper',1,false]]) {

@@ -49,6 +49,17 @@ try{
             if(error)throw new Error(label+' GL error '+error);
             return ms;
         }
+        // The intermediate silhouettes should already have been built while
+        // closing on Meridian, but cannot draw or block the departure side.
+        const gate=LOCATIONS['verge-meridian-point'];
+        const port='aperture-exchange';
+        r.prepareGateArrival(gate);
+        await wait(()=>r.locationMeshes.get(port)?.stationLod?.horizon,port);
+        const skyline=r.locationMeshes.get(port);
+        if(skyline.visible || r.stationColliders.has(port))throw new Error('Remote station leaked into flight');
+        rt.save.player.systemId=gate.destinationSystemId;
+        r.setSystem(gate.destinationSystemId);
+        if(!skyline.visible || skyline!==r.locationMeshes.get(port))throw new Error('Rebuilt skyline during gate crossing');
         for(const [exit,port,site] of [
             ['torchline--triskel-point','torchline-torchline-gasworks','thunderhead-deck'],
             ['sidereal--longwatch-point','sidereal-sidereal-laboratory','sidereal:the-veil'],
@@ -77,6 +88,15 @@ try{
             const nearMs=draw(site,eye,position);
             if(!pass.composite.uniforms.uEnabled.value)throw new Error('No visible volume at '+site);
             const depth=pass.depthCopy;
+            // High intentionally keeps the full phone grid. Verify that
+            // protection before exercising a real depth resize in Auto.
+            if(storm && r.touchDevice){
+                r.setQualityMode('high');
+                const width=r.renderer.domElement.width;
+                r.setQualityScale(.65);
+                if(r.renderer.domElement.width!==width)throw new Error('High lost its native phone grid');
+                r.setQualityMode('auto');
+            }
             r.setQualityScale(storm ? .65 : 1);
             draw('resized '+site,eye,position);
             if(depth===pass.depthCopy || !pass.composite.uniforms.uEnabled.value)

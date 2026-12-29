@@ -10,6 +10,7 @@ import * as THREE from 'three';
 // GLTFLoader addon would be dead weight. Geometry construction is deliberately
 // synchronous after the embedded textures finish decoding.
 const COMPONENT_SIZE = { 5120: 1, 5121: 1, 5122: 2, 5123: 2, 5125: 4, 5126: 4 };
+const COMPONENT_ARRAY = {5120:Int8Array,5121:Uint8Array,5122:Int16Array,5123:Uint16Array,5125:Uint32Array,5126:Float32Array};
 const TYPE_COUNT = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 };
 const LITTLE_ENDIAN = new Uint8Array(new Uint32Array([1]).buffer)[0] === 1;
 
@@ -510,37 +511,51 @@ export async function buildGlbScene(arrayBuffer, imageBatch, { omitDetailMaps = 
         return material;
     });
 
+    // Meshopt and vertex tables already unpack to private buffers. Give a
+    // whole one to its first consumer. Never retain the GLB or share mutable
+    // attributes between primitives, even if they reuse an accessor.
+    const claimed = new Set();
+    const readAccessor = (index) => {
+        const accessor = json.accessors[index];
+        const bufferView = json.bufferViews[accessor.bufferView];
+        const bin = views[accessor.bufferView];
+        const byteOffset = accessor.byteOffset ?? 0;
+        const componentSize = COMPONENT_SIZE[accessor.componentType] ?? 4;
+        const itemSize = TYPE_COUNT[accessor.type] ?? 1;
+        const stride = bufferView.byteStride ?? componentSize * itemSize;
+        const ArrayType = COMPONENT_ARRAY[accessor.componentType];
+        const length = accessor.count * itemSize;
+        const absoluteOffset = bin.byteOffset + byteOffset;
+        if (length && byteOffset + (accessor.count - 1) * stride + itemSize * componentSize > bin.byteLength)
+            throw new RangeError('Geometry accessor exceeds its buffer view');
+        if (LITTLE_ENDIAN && absoluteOffset % componentSize === 0 && stride % componentSize === 0) {
+            const step = stride / componentSize;
+            if (step === itemSize) {
+                const input = new ArrayType(bin.buffer, absoluteOffset, length);
+                if (input.byteLength !== bin.buffer.byteLength || bin.buffer === arrayBuffer || claimed.has(bin.buffer))
+                    return input.slice();
+                claimed.add(bin.buffer);
+                return input;
+            }
+            const input = new ArrayType(bin.buffer, absoluteOffset, length ? (accessor.count-1)*step + itemSize : 0);
+            const out = new ArrayType(length);
+            for (let src = 0, dest = 0; dest < length; src += step)
+                for (let k = 0; k < itemSize; k++) out[dest++] = input[src + k];
+            return out;
+        }
+        const out = new ArrayType(length);
+        const dataView = new DataView(bin.buffer, bin.byteOffset, bin.byteLength);
+        const readers = {5120:o=>dataView.getInt8(o),5121:o=>dataView.getUint8(o),5122:o=>dataView.getInt16(o,true),5123:o=>dataView.getUint16(o,true),5125:o=>dataView.getUint32(o,true),5126:o=>dataView.getFloat32(o,true)};
+        const reader = readers[accessor.componentType];
+        for (let i = 0; i < accessor.count; i += 1) {
+            const base = byteOffset + i * stride;
+            for (let k = 0; k < itemSize; k += 1)
+                out[i * itemSize + k] = reader(base + k * componentSize);
+        }
+        return out;
+    };
     const buildGeometry = (primitive, decodeNode) => {
         const geometry = new THREE.BufferGeometry();
-        const readAccessor = (index) => {
-            const accessor = json.accessors[index];
-            const bufferView = json.bufferViews[accessor.bufferView];
-            const bin = views[accessor.bufferView];
-            const byteOffset = accessor.byteOffset ?? 0;
-            const componentSize = COMPONENT_SIZE[accessor.componentType] ?? 4;
-            const itemSize = TYPE_COUNT[accessor.type] ?? 1;
-            const stride = bufferView.byteStride ?? componentSize * itemSize;
-            const ArrayType = ({5120:Int8Array,5121:Uint8Array,5122:Int16Array,5123:Uint16Array,5125:Uint32Array,5126:Float32Array})[accessor.componentType];
-            const out = new ArrayType(accessor.count * itemSize);
-            const absoluteOffset = bin.byteOffset + byteOffset;
-            if (LITTLE_ENDIAN && stride === componentSize * itemSize
-                && absoluteOffset % componentSize === 0
-                && COMPONENT_SIZE[accessor.componentType]) {
-                // Copy, rather than retain a view into the multi-megabyte GLB:
-                // this preserves independent geometry buffers and frees BIN.
-                out.set(new out.constructor(bin.buffer, absoluteOffset, out.length));
-                return out;
-            }
-            const dataView = new DataView(bin.buffer, bin.byteOffset, bin.byteLength);
-            const readers = {5120:o=>dataView.getInt8(o),5121:o=>dataView.getUint8(o),5122:o=>dataView.getInt16(o,true),5123:o=>dataView.getUint16(o,true),5125:o=>dataView.getUint32(o,true),5126:o=>dataView.getFloat32(o,true)};
-            const reader = readers[accessor.componentType];
-            for (let i = 0; i < accessor.count; i += 1) {
-                const base = byteOffset + i * stride;
-                for (let k = 0; k < itemSize; k += 1)
-                    out[i * itemSize + k] = reader(base + k * componentSize);
-            }
-            return out;
-        };
         let position = readAccessor(primitive.attributes.POSITION);
         if (decodeNode?.scale) {
             const restored = new Float32Array(position.length);

@@ -17,6 +17,9 @@ test('tunnel and race clearance broadphase matches exhaustive segment distances'
   let expected=Infinity;for(const bore of bores)expected=Math.min(expected,distance(x,y,z,bore)-bore.radius);
   expected+=rockNoise(x*1.4,y*1.4,z*1.4)*.28;
   assert.equal(passageDistance(x,y,z),expected,`tunnel distance at ${[x,y,z]}`);
+  for(const cap of [-7,0,25,128,129]){
+   assert.ok(Math.abs(passageDistance(x,y,z,cap)-Math.min(expected,cap))<1e-10,`capped tunnel distance at ${[x,y,z]} for ${cap}`);
+  }
   for(const reach of [0,40,140])assert.equal(shardbeltRaceClear([x,y,z],reach),courses.every(b=>distance(x,y,z,b)>reach+b.radius+8),`race clearance at ${[x,y,z]}, ${reach}`);
  }
 });

@@ -426,8 +426,12 @@ function lounge({scene,people},mat,metal,anchors,costume){
     for(const x of [50,175,300])glow(scene,0xff6515,182,242,.12).position.set(x,134,-405);
     const slots={'rin-vek':[-146,-327,.75],'mara-vek':[127,-296,-.32],
         crew:[-425,-474,.84],'stock-traffic':[304,-277,-.92],'lane-patron':[1,-401,.46]};
+    // The alternate set has no card table. Keep its four possible visiting
+    // regulars in separate gaps along the aisle, clear of the service cast.
+    const aisle=[[-275,-414,.94],[-78,-435,-.88],[131,-72,-1.15],[213,-45,-1.53]];
+    let visitor=0;
     const cast=people.map(id=>{
-        const f=placeActor(scene,costume,id,...(slots[id]??slots['lane-patron']));
+        const f=placeActor(scene,costume,id,...(slots[id]??aisle[visitor++]??slots['lane-patron']));
         anchors[id]=group(f.root,0,id==='rin-vek'?173:184,id==='rin-vek'?14:4);
         return f;
     });

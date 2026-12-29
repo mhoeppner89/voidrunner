@@ -48,12 +48,14 @@ export function collectSteeringObstacles(session, state, x, y, z, margin) {
 
 const FORWARD = new THREE.Vector3(0, 0, -1);
 const UP = new THREE.Vector3(0, 1, 0);
+// These rotations never change with a ship's pose.
+const rotation = angle => ({ c: Math.cos(angle), s: Math.sin(angle) });
 // Candidate yaw offsets around the ship's up axis (radians).
-const YAW_ANGLES = [-1.2, -0.8, -0.5, 0.5, 0.8, 1.2];
+const YAW_ANGLES = [-1.2, -0.8, -0.5, 0.5, 0.8, 1.2].map(rotation);
 // Candidate pitch offsets around the ship's right axis.
-const PITCH_ANGLES = [-0.7, -0.35, 0.35, 0.7];
+const PITCH_ANGLES = [-0.7, -0.35, 0.35, 0.7].map(rotation);
 // Steep vertical escapes (climb/descend out of the field plane).
-const VERTICAL_ANGLES = [-1.5, 1.5];
+const VERTICAL_ANGLES = [-1.5, 1.5].map(rotation);
 // How far ahead the controller looks (seconds of flight at current speed).
 const DEFAULT_HORIZON = 2.0;
 const COMBAT_HORIZON = 1.4;
@@ -119,6 +121,7 @@ const ensureScratch = (session) => {
         return session.navScratch;
     session.navScratch = {
         obstacles: [],
+        scoreResult: {score: 0, minClear: Infinity},
         forward: new THREE.Vector3(),
         up: new THREE.Vector3(),
         candidate: new THREE.Vector3(),
@@ -143,8 +146,7 @@ const rotateVec = (qx, qy, qz, qw, x, y, z, out) => {
 };
 // Rotate a unit vector around an arbitrary axis (Rodrigues).
 const rotateAround = (x, y, z, ax, ay, az, angle, out) => {
-    const c = Math.cos(angle);
-    const s = Math.sin(angle);
+    const {c, s} = angle;
     const t = 1 - c;
     out.x = (c + ax * ax * t) * x + (ax * ay * t - az * s) * y + (ax * az * t + ay * s) * z;
     out.y = (ay * ax * t + az * s) * x + (c + ay * ay * t) * y + (ay * az * t - ax * s) * z;
@@ -246,32 +248,19 @@ const rayBoxHit = (px, py, pz, cx, cy, cz, obstacle, shipClearance, scratch) => 
     const hz = box.hz + shipClearance;
     let tmin = 0;
     let tmax = Infinity;
-    const slab = (o, d, h) => {
+    for (let axis = 0; axis < 3; axis++) {
+        const o = axis === 0 ? ox : axis === 1 ? oy : oz;
+        const d = axis === 0 ? dx : axis === 1 ? dy : dz;
+        const h = axis === 0 ? hx : axis === 1 ? hy : hz;
         if (Math.abs(d) < 1e-9) {
-            if (o < -h || o > h)
-                return false;
+            if (o < -h || o > h) return undefined;
+            continue;
         }
-        else {
-            let t1 = (-h - o) / d;
-            let t2 = (h - o) / d;
-            if (t1 > t2) {
-                const tmp = t1;
-                t1 = t2;
-                t2 = tmp;
-            }
-            tmin = Math.max(tmin, t1);
-            tmax = Math.min(tmax, t2);
-            if (tmin > tmax)
-                return false;
-        }
-        return true;
-    };
-    if (!slab(ox, dx, hx))
-        return undefined;
-    if (!slab(oy, dy, hy))
-        return undefined;
-    if (!slab(oz, dz, hz))
-        return undefined;
+        const t1 = (-h - o) / d, t2 = (h - o) / d;
+        tmin = Math.max(tmin, Math.min(t1, t2));
+        tmax = Math.min(tmax, Math.max(t1, t2));
+        if (tmin > tmax) return undefined;
+    }
     return tmin >= 0 ? tmin : 0;
 };
 // Ray vs a ring's solid tube, in the obstacle's local frame. Returns the entry
@@ -339,7 +328,8 @@ const rayObstacleClearance = (px, py, pz, cx, cy, cz, obstacle, lookahead, shipC
     }
     if (obstacle.shape === 'ring') {
         let best = Infinity;
-        for (const f of PATH_SAMPLES) {
+        for (let sample = 0; sample < PATH_SAMPLES.length; sample++) {
+            const f = PATH_SAMPLES[sample];
             const clear = obstacleClearanceAt(px + cx * lookahead * f, py + cy * lookahead * f, pz + cz * lookahead * f, obstacle, shipClearance, scratch);
             if (clear < best)
                 best = clear;
@@ -360,7 +350,8 @@ const rayObstacleClearance = (px, py, pz, cx, cy, cz, obstacle, lookahead, shipC
         if (hit !== undefined && hit <= lookahead)
             return -10;
         let best = Infinity;
-        for (const f of PATH_SAMPLES) {
+        for (let sample = 0; sample < PATH_SAMPLES.length; sample++) {
+            const f = PATH_SAMPLES[sample];
             const clear = obstacleClearanceAt(px + cx * lookahead * f, py + cy * lookahead * f, pz + cz * lookahead * f, obstacle, shipClearance, scratch);
             if (clear < best)
                 best = clear;
@@ -386,13 +377,17 @@ const rayObstacleClearance = (px, py, pz, cx, cy, cz, obstacle, lookahead, shipC
 // Score a candidate direction against the obstacle list. Returns
 // { score, minClear }; score is -Infinity when the path would collide.
 const scoreCandidate = (cx, cy, cz, gx, gy, gz, fx, fy, fz, px, py, pz, lookahead, obstacles, shipClearance, scratch, goalWeight, smoothWeight) => {
+    const result = scratch.scoreResult;
     let minClear = Infinity;
     for (let i = 0; i < obstacles.length; i += 1) {
         const clear = rayObstacleClearance(px, py, pz, cx, cy, cz, obstacles[i], lookahead, shipClearance, scratch);
         if (clear < minClear) {
             minClear = clear;
-            if (minClear < 0)
-                return { score: -Infinity, minClear };
+            if (minClear < 0) {
+                result.score = -Infinity;
+                result.minClear = minClear;
+                return result;
+            }
         }
     }
     const goalScore = cx * gx + cy * gy + cz * gz;
@@ -403,7 +398,9 @@ const scoreCandidate = (cx, cy, cz, gx, gy, gz, fx, fy, fz, px, py, pz, lookahea
         penalty = (1 - minClear / safeClearance) * 0.9;
     // Prefer a path the ship can actually fly over a goal-aligned full stop.
     const progress = clamp(minClear / BRAKE_WINDOW, 0, 1);
-    return { score: goalWeight * (goalScore > 0 ? goalScore * progress : goalScore) + smoothWeight * smoothScore - penalty, minClear };
+    result.score = goalWeight * (goalScore > 0 ? goalScore * progress : goalScore) + smoothWeight * smoothScore - penalty;
+    result.minClear = minClear;
+    return result;
 };
 // Min clearance at a world point over obstacles in a box around it.
 const clearanceAtPoint = (px, py, pz, session, shipClearance, scratch) => {

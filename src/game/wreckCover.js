@@ -77,6 +77,12 @@ export function advanceCapitalSections(session){
     const job=session.sectionJobs[0];
     if(profiles.has(job.key)||job.work.next(true).done)session.sectionJobs.shift();
 }
+export function* prepareBreakup(session, canContinue) {
+    while (session.sectionJobs?.length && (!canContinue || canContinue())) {
+        advanceCapitalSections(session);
+        yield;
+    }
+}
 export function sectionProfiles(variant,collisionVariant,scale,queue){
     const key=collisionVariant+':'+scale;
     if(profiles.has(key))return profiles.get(key);

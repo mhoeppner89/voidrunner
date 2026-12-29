@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { Vector3 } from 'three';
+import { terrainFlightDistance } from '../../src/game/asteroidTerrain.js';
 import { prepareSurfaceMeshIndex, invalidateSurfaceMeshIndex, surfaceMeshCandidates } from '../../src/game/surfaceMeshCandidates.js';
 
 function field(count = 512) {
@@ -111,4 +113,25 @@ test('alternating vertex-heavy and index-heavy meshes never shrink scratch capac
         assert.equal(surfaceMeshCandidates(pos, hull, vertexHeavy, scratch), expanded);
         assert.equal(surfaceMeshCandidates(pos, hull, indexHeavy, scratch), expanded);
     }
+});
+
+test('a shared tile sweep agrees with individual rays at edges, wing-only hits and narrow misses', () => {
+    const tile = {...field(), terrain:true, minReach:0, radius:800, losRadius:800, x:-15000, y:20000, z:7};
+    const ordinary = {...tile, terrain:false};
+    const scratch = {}, ref = {};
+    for (const [x,y,z,reach] of [[1,1,11,0], [9,1,11,8], [0,4,10,0], [25,31,9,.01], [13,4,2,7], [5,3,300,11]]) {
+        const start = new Vector3(x+tile.x,y+tile.y,z+tile.z);
+        for (const ray of [new Vector3(0,0,-1), new Vector3(1,-1,-5).normalize(), new Vector3(0,1,0)]) {
+            assert.equal(terrainFlightDistance(tile,start,ray,reach,143.6,scratch,2.1),
+                terrainFlightDistance(ordinary,start,ray,reach,143.6,ref,2.1));
+        }
+    }
+    assert.ok(scratch.tileSweep);
+    assert.ok(!ref.tileSweep);
+    const start = new Vector3(tile.x+9,tile.y+1,tile.z+11);
+    assert.equal(terrainFlightDistance(tile,start,new Vector3(0,0,-1),8,22,scratch),11);
+    tile.box = {qx:0,qy:.6,qz:0,qw:.8};
+    const rotated = {};
+    terrainFlightDistance(tile,start,new Vector3(0,0,-1),8,22,rotated);
+    assert.ok(!rotated.tileSweep);
 });

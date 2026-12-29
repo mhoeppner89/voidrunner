@@ -260,7 +260,7 @@ export function* buildCanteenSteps({scene,camera,people=[],look,seats:guests,lif
     yield;
     const lamps=[...lit.map(p=>({p:[p[0],p[1]-.05,p[2]],i:2.4,r:4.6,soft:.35})),{p:[TABLE[0]-.05,1.02,TABLE[1]],i:1.1,r:3,soft:.25},{p:[-3.35,1.0,.05],i:.7,r:2.4,soft:.25},...[PI*1.0,PI*.868].map(a=>({p:rim(a,4.95,2.5),i:1.6,r:3,soft:.4})),
         {p:[COL[0]-.2,1.8,COL[1]+1.05],i:2.4,r:3.6,cool:1,soft:.6},{p:[COL[0]-1.1,1.8,COL[1]-.1],i:1.6,r:3.2,cool:1,soft:.6},{cool:1,p:[-9,5,-8],i:62,r:26,soft:4},{cool:1,p:[-8,6,6],i:46,r:26,soft:4},{cool:1,p:[4,7,9],i:16,r:18,soft:3}];
-    yield* look.lightSteps({min:[-6.4,0,-6.6],max:[6.8,4.6,8],cell:look.lowPower?.36:.29},b.solids,lamps,{bounce:.4,ambient:[.016,.12]});
+    yield* look.lightSteps({min:[-6.4,0,-6.6],max:[6.8,4.6,8],cell:look.lowPower?.36:.29},b.finishRoom(),lamps,{bounce:.4,ambient:[.016,.12]});
     u.uWarm.value.setRGB(1,.60,.29);u.uCool.value.setRGB(.42,.68,.90);u.uFog.value.setRGB(.44,.71,.79);u.uHaze.value=.0012;u.uFar.value=5;u.uGain.value=.70;
     look.accent(0,[COL[0],1.8,COL[1]],3.4,.05,.42,.42);
     glow.add(COL[0],2.0,COL[1],2.1,0x2ac8c0,.20,0,1.3);

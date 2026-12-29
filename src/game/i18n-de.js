@@ -2034,6 +2034,7 @@ export const DE_CATALOG = {
     'SAVE LATER': 'SPÄTER SICHERN',
     'Save after the transfer finishes.': 'Warte mit dem Speichern bis zum Ende des Transfers.',
     'Restoring graphics': 'Grafik wird wiederhergestellt',
+    'Graphics stopped responding. Close the game in the app switcher and reopen it.': 'Die Grafik reagiert nicht mehr. Schließe das Spiel im App-Umschalter und öffne es erneut.',
     'The match is still live. Controls will return when graphics recover.': 'Die Partie läuft weiter. Sobald die Grafik wieder da ist, kannst du weitersteuern.',
     'Flight paused. If the picture does not return, reload to resume from your last save.': 'Flug pausiert. Bleibt der Bildschirm dunkel, lade die Seite neu, um beim letzten Spielstand fortzufahren.',
     'Flight needs WebGL 2. Enable hardware acceleration or try another browser.': 'Zum Fliegen brauchst du WebGL 2. Aktiviere die Hardwarebeschleunigung oder wechsle den Browser.',

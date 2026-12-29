@@ -103,7 +103,14 @@ test('both mouths photograph the sky each side flies under, and leave the live o
     const before=r.skyLayers.map(look);
     const gate=new GateSkies(r,Object.fromEntries(ids.map(id=>[id,{clear:systemSky(id).clear}])));
     const pairs=[['meridian','argent'],['acheron','verdant'],['dovetail','tripoint']];
-    for(const id of pairs.flat())gate.capture(id);
+    const retired=new Set();
+    for (const [i,id] of pairs.flat().entries()) {
+        gate.capture(id);
+        for(const layer of scenes[i].children)
+            layer.material.addEventListener('dispose',()=>retired.add(i));
+        assert.ok(gate.targets.size<=2);
+        assert.deepEqual([...retired],Array.from({length:Math.max(0,i-1)},(_,n)=>n));
+    }
     assert.equal(scenes.length,6);
     assert.deepEqual(r.skyLayers.map(look),before,'photographing a destination changed the live sky');
     pairs.flat().forEach((id,i)=>{
@@ -115,6 +122,8 @@ test('both mouths photograph the sky each side flies under, and leave the live o
         if(id==='acheron')assert.equal(disc,undefined);
         else assert.deepEqual(disc.position.toArray(),sunPositionForSystem(id));
     });
+    gate.dispose();
+    assert.equal(retired.size,6);
 });
 test("Acheron's lens keeps the painted clouds already on the GPU",()=>{
     const r=flight('acheron'),cloud=r.skyLayers.find(l=>l.userData.sky.kind==='nebula'),lens=createLensLayer(cloud);

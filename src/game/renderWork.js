@@ -29,6 +29,13 @@ export const isAppleTouchDevice = (platform = typeof navigator !== 'undefined' ?
         || (platform.platform === 'MacIntel' && Number(platform.maxTouchPoints) > 1);
 };
 
+// Keep every canvas used during a visit on the same GPU preference as flight
+// on iOS. Switching to a low-power canvas stalled presentation for five
+// seconds on iPhone 11, even for an already compiled room or ship preview.
+export function dockPowerPreference(fallback = 'low-power', platform = globalThis.navigator) {
+    return isAppleTouchDevice(platform) ? 'high-performance' : fallback;
+}
+
 // WebKit counts reachable canvases even after loseContext(). Desktop Safari
 // and mobile WebKit on Mac can both report zero touch points. Keep this
 // separate from device classification, which also controls image quality.
@@ -165,6 +172,11 @@ export class FrameTextureUploads {
         this.pressure+=((slow?1:0)-this.pressure)*(1-Math.exp(-dt*(slow?3:.65)));
     }
     get sliceMs(){return 2.5-this.pressure*1.9;}
+    // Let CPU preparation use a frame that has no large upload. A task
+    // yield alone can run repeatedly before the browser paints on Android.
+    nextFrame(cancel) {
+        return this.enqueue(() => {},cancel);
+    }
     enqueue(upload, cancel, held) {
         return new Promise((resolve,reject) => {
             this.jobs.push({upload,cancel,held,resolve,reject});
@@ -244,12 +256,15 @@ export function prepareSceneTextures(renderer, scene, shouldCancel = () => false
 // Prepare the exact render-target/lighting variant before its animation clock
 // starts. Restore the target before awaiting the driver, so cancellation or a
 // concurrently visible view cannot inherit a temporary framebuffer.
-export async function prepareRenderScene(renderer, scene, camera, target, {timeoutMs = 2500, shouldCancel = () => false, lightingScene = scene, appleDriver = isAppleTouchDevice(), fieldShadowLight, uploads, holdUploads, retryLink = false} = {}) {
+export async function prepareRenderScene(renderer, scene, camera, target, {timeoutMs = 2500, shouldCancel = () => false, lightingScene = scene, appleDriver = isAppleTouchDevice(), fieldShadowLight, uploads, holdUploads, retryLink = false, nextFrame} = {}) {
     const interrupted=()=>shouldCancel()||Boolean(globalThis.document?.hidden);
     if (interrupted()) return false;
     const uploaded = prepareSceneTextures(renderer, scene, interrupted, uploads, holdUploads);
     if ((uploaded !== true && !await uploaded) || interrupted()) return false;
-    let programs = compileScenePrograms(renderer, scene, camera, target, lightingScene);
+    let programs = nextFrame && !fieldShadowLight
+        ? await compileAcrossFrames(renderer, scene, camera, target, lightingScene, nextFrame, interrupted)
+        : compileScenePrograms(renderer, scene, camera, target, lightingScene);
+    if (!programs || interrupted()) return false;
     if (fieldShadowLight) {
         // A station can still be in sight when the Shardbelt shadow map turns
         // on or off. Link both variants before publishing the streamed model.
@@ -270,6 +285,35 @@ export async function prepareRenderScene(renderer, scene, camera, target, {timeo
     // buys one more wait on the same links, without reloading the model,
     // re-submitting its textures or blocking a launch or a jump.
     return prepareLinkedPrograms(renderer,programs,options);
+}
+
+// On a phone, submitting all exterior materials together can stall the
+// takeoff animation on the other canvas, even with parallel shader linking.
+// Compile a few at a time against the real lights, without reparenting or
+// changing visibility on either scene. Restore the framebuffer at each yield.
+async function compileAcrossFrames(renderer, root, camera, target, lights, nextFrame, cancelled) {
+    const surfaces = [], links = new Set();
+    root.traverse(node => {
+        if (node.isMesh || node.isLine || node.isPoints || node.isSprite) surfaces.push(node);
+    });
+    let cursor = 0;
+    const batch = {
+        traverseVisible(visit) {
+            if (root !== lights) root.traverseVisible(visit);
+        },
+        traverse(visit) {
+            const end = performance.now() + 3;
+            do { visit(surfaces[cursor++]); }
+            while (cursor < surfaces.length && performance.now() < end);
+        },
+    };
+    while (cursor < surfaces.length) {
+        await nextFrame();
+        if (cancelled()) return;
+        const programs = compileScenePrograms(renderer, batch, camera, target, lights);
+        for (const program of programs) links.add(program);
+    }
+    return [...links];
 }
 
 export function compileScenePrograms(renderer, scene, camera, target, lightingScene) {

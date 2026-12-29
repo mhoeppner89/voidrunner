@@ -3,6 +3,7 @@
 // DEVICES=pixel,iphone  SCENES=open,shardbelt,dogfight,station,thunderhead,veil,breakup,concourse
 // SCENES=hyperdrive,gatecrossing,gateapproach,gateentry,gateidle. Append base for the same pose without lensing.
 // FLIGHT_CHECK=1 POWER_MODE=battery (or performance) logs simulation and render costs on both phones.
+// Add FULL_PIXEL=1 for actual fullscreen after every Android flight navigation.
 // With FLIGHT_CHECK, omit SCENES for seven standard flights plus the following battles:
 // SCENES=skirmish3,portraid3,arena25,spectator,kestrel,courier,bounty-swarm,burst
 // SOAK=1 SCENES=spectator runs five minutes with NPC damage refilled before each tick.

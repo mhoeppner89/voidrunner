@@ -76,32 +76,47 @@ export function fillStationHorizon(geometry,site,seed){
         const n=next();
         return (n>>>1)^-(n&1);
     }
-    const positions=[],colors=[],indices=[],edges=new Float32Array(12);
-    while(offset<data.length){
+    const vertexCount=next(),indexCount=next(),topologyBytes=next();
+    const positions=new Float32Array(vertexCount*3),colors=new Uint8Array(vertexCount*3);
+    const indices=vertexCount>65535?new Uint32Array(indexCount):new Uint16Array(indexCount);
+    const edges=new Float32Array(12),end=offset+topologyBytes;
+    let coord=end,base=0,index=0;
+    while(offset<end){
         const color=palette[data.charCodeAt(offset++)],count=next();
-        let vertex=positions.length/3;
+        let vertex=base/3;
         const r=Math.round(color.r*255),g=Math.round(color.g*255),b=Math.round(color.b*255);
+        for(let i=base,n=base+3*(count||8);i<n;i+=3){
+            colors[i]=r;colors[i+1]=g;colors[i+2]=b;
+        }
         if(!count){
             for(let i=0;i<12;i++)edges[i]=signed()*.125;
             for(let v=0;v<8;v++){
-                for(let j=0;j<3;j++)positions.push(edges[j]+(v&1?edges[3+j]:0)+(v&2?edges[6+j]:0)+(v&4?edges[9+j]:0));
-                colors.push(r,g,b);
+                for(let j=0;j<3;j++)positions[base++]=edges[j]+(v&1?edges[3+j]:0)+(v&2?edges[6+j]:0)+(v&4?edges[9+j]:0);
             }
-            for(const i of boxIndices)indices.push(vertex+i);
+            for(const i of boxIndices)indices[index++]=vertex+i;
             continue;
         }
         const triangles=next();
-        for(let i=0;i<count;i++){
-            for(let axis=0;axis<3;axis++)positions.push((data.charCodeAt(offset++)<<24>>24)*horizonScale);
-            colors.push(r,g,b);
+        // Each surface starts three independent signed-byte delta runs.
+        // Wrap on the same grid the station baker used before scaling.
+        for(let axis=0;axis<3;axis++){
+            let value=0;
+            for(let i=0;i<count;i++){
+                const delta=data.charCodeAt(coord++);
+                value=(value+((delta>>>1)^-(delta&1)))<<24>>24;
+                positions[base+3*i+axis]=value*horizonScale;
+            }
         }
+        base+=3*count;
         for(let i=0;i<triangles*3;i++){
             vertex+=signed();
-            indices.push(vertex);
+            indices[index++]=vertex;
         }
     }
-    geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
-    geometry.setAttribute('color',new THREE.Uint8BufferAttribute(colors,3,true));
-    geometry.setIndex(indices);
+    if(offset!==end||coord!==data.length||base!==positions.length||index!==indexCount)
+        throw Error('Invalid distant station mesh for '+layout);
+    geometry.setAttribute('position',new THREE.BufferAttribute(positions,3));
+    geometry.setAttribute('color',new THREE.BufferAttribute(colors,3,true));
+    geometry.setIndex(new THREE.BufferAttribute(indices,1));
     geometry.computeBoundingSphere();
 }

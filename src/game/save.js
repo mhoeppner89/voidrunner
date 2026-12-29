@@ -27,6 +27,7 @@ import { createInitialMarket, normalizeMarketIntel, refreshAllPrices } from './e
 import { DEFAULT_NAV_LOCATION_BY_SYSTEM, DOCK_LOCATION_IDS, LOCATIONS, MISSION_LOCATION_IDS, SHIPS, commodityIds, navLocationIdsForSystem } from './data.js';
 import { SYSTEM_IDS, getRoute, hasSystem, routeAvailable } from './galaxy.js';
 import { addMemberOffers, pinWarrant, refreshMissionOffers } from './missions.js';
+import { postedBoardsJSON, trackNewBoards } from './missionOfferRefresh.js';
 import { normalizeRaceRecord } from './racing.js';
 import { clamp } from './random.js';
 import { getEffectiveShipStats } from './shipStats.js';
@@ -301,7 +302,10 @@ export const createNewSave = (seed = (Date.now() ^ Math.floor(Math.random() * 0x
         startTutorialCampaign(save, save.world.time);
     else if (options.freeStart && !options.arenaRun)
         save.story.awaitingSurvey = true;
-    if (!options.arenaRun) refreshMissionOffers(save, true);
+    if (!options.arenaRun && !options.restoringBoards) {
+        refreshMissionOffers(save, true);
+        trackNewBoards(save.world.offers);
+    }
     return save;
 };
 const storageAvailable = () => {
@@ -464,6 +468,17 @@ const backupBeforeDroneMigration = (raw, parsed = raw ? JSON.parse(raw) : null) 
         window.localStorage.setItem(DRONE_MIGRATION_BACKUP_KEY, raw);
 };
 export const saveGame = save => !save?.arena && reportSave(save, writeCareer(save));
+// Hundreds of unopened postings dominate the cost of a flight checkpoint.
+// Keep the same single JSON document and synchronous storage write. Only
+// splice complete JSON values encoded by the platform, never game text.
+function careerJSON(save) {
+    const offers = postedBoardsJSON(save.world?.offers);
+    if (!offers) return JSON.stringify(save);
+    const head = JSON.stringify({...save, world:undefined});
+    const world = JSON.stringify({...save.world, offers:undefined});
+    return head.slice(0,-1) + ',"world":' + world.slice(0,-1)
+        + (world === '{}' ? '' : ',') + '"offers":' + offers + '}}';
+}
 const writeCareer = (save) => {
     // The combat simulator uses an in-memory arena save and must never touch
     // the career autosave slot.
@@ -493,7 +508,7 @@ const writeCareer = (save) => {
         delete persist.player.turretRuntime;
         const previous = window.localStorage.getItem(SAVE_KEY);
         if (previous !== lastWrittenCareer) backupBeforeDroneMigration(previous);
-        const raw = JSON.stringify(persist);
+        const raw = careerJSON(persist);
         window.localStorage.setItem(SAVE_KEY, raw);
         lastWrittenCareer = persist.version >= 15 ? raw : undefined;
         return true;
@@ -763,10 +778,12 @@ export const hydrateSave = (candidate, {arenaRun = false} = {}) => {
     // Older Arena checkpoints included every career board and market. Drop
     // them before cloning. The actual draft is stored in arenaRun.offers.
     if (arenaRun) candidate = {...candidate, world: {...candidate.world, market: {}, offers: {}}};
+    // Imported saves can still belong to a live caller.
+    return hydrateOwnedSave(JSON.parse(JSON.stringify(candidate)), arenaRun);
+};
+function hydrateOwnedSave(candidate, arenaRun = false) {
     const parsedVersion = Number(candidate.version ?? 1);
     const sourceVersion = Number.isFinite(parsedVersion) ? parsedVersion : 1;
-    // Copy the input: hydration must never mutate an imported save.
-    candidate = JSON.parse(JSON.stringify(candidate));
     migrateFactionTags(candidate);
     // Preserve progress in careers saved before the tutorial map-step rename.
     for (const quest of Array.isArray(candidate.quests) ? candidate.quests : [])
@@ -798,7 +815,10 @@ export const hydrateSave = (candidate, {arenaRun = false} = {}) => {
             if (unit.payload) unit.payload.unitMass = 1;
         }
     }
-    const fallback = createNewSave(candidate.world?.seed, {arenaRun});
+    // A complete save already carries every port's current quote. Generating
+    // a second galaxy of postings just to overwrite it delays every resume.
+    const restoringBoards = MISSION_LOCATION_IDS.every(id => Array.isArray(candidate.world?.offers?.[id]));
+    const fallback = createNewSave(candidate.world?.seed, {arenaRun, restoringBoards});
     const save = {
         ...fallback,
         ...candidate,
@@ -1214,8 +1234,9 @@ export const hydrateSave = (candidate, {arenaRun = false} = {}) => {
         player.currentTargetId = player.navTargetId;
     if (world.plannedDestinationId && !locationTargetable(LOCATIONS[world.plannedDestinationId], save))
         world.plannedDestinationId = null;
+    if (!arenaRun) trackNewBoards(world.offers);
     return save;
-};
+}
 export const loadGame = (onRetiredCareer) => {
     if (!storageAvailable())
         return undefined;
@@ -1232,7 +1253,9 @@ export const loadGame = (onRetiredCareer) => {
             onRetiredCareer?.();
             return undefined;
         }
-        return hydrateSave(parsed);
+        // JSON.parse just allocated the complete document for this call.
+        // Do not stringify and parse the whole galaxy again on every resume.
+        return hydrateOwnedSave(parsed);
     }
     catch (error) {
         console.warn('Unable to load save.', error);

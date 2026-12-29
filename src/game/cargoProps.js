@@ -129,6 +129,24 @@ export class CargoInstances {
     }
 }
 
+// Link the real cargo shader and vertex layout during flight preparation.
+// An empty hold at a quiet port needs neither the freight atlas nor its meshes.
+export function cargoWarmup() {
+    const geometry = new THREE.BoxGeometry();
+    const count = geometry.attributes.position.count;
+    geometry.setAttribute('color',new THREE.BufferAttribute(new Uint16Array(count*4).fill(65535),4,true));
+    geometry.setAttribute('finishType',new THREE.BufferAttribute(new Uint8Array(count).fill(1),1));
+    const map = new THREE.DataTexture(new Uint8Array([255,255,255,255]),1,1);
+    map.colorSpace = THREE.SRGBColorSpace;
+    map.needsUpdate = true;
+    const paint = new THREE.MeshStandardMaterial({map,vertexColors:true});
+    freightPaint(paint,{value:0});
+    paint.userData.shared = false;
+    const crate = new THREE.InstancedMesh(geometry,paint,1);
+    crate.setColorAt(0,new THREE.Color(0));
+    return crate;
+}
+
 export class CargoProps {
     time = {value:0};
     matrix = new THREE.Matrix4();

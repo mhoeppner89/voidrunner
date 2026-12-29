@@ -76,12 +76,19 @@ test('compact Arena checkpoints keep the opening draft and discard legacy career
 test('wave preparation freezes the clock and reveals the full countdown after the covered draw',async()=>{
  storage();
  const s=runSession(6),events=[];
- let linked,started;
+ let linked,started,cabinReady;
+ const cabin=new Promise(resolve=>{cabinReady=resolve;});
  const linking=new Promise(resolve=>{linked=resolve;});
  const submitted=new Promise(resolve=>{started=resolve;});
  s.active=true;
  s.renderer.updateCamera=()=>{};s.renderer.syncShips=()=>{};
  s.renderer.prepareArenaWave=()=>{started();return linking;};
+ s.ui.cockpitArtwork={shipId:s.save.player.shipId};
+ s.renderer.cockpitDesign='opus';
+ s.renderer.prepareInterior=art=>{assert.equal(art,s.ui.cockpitArtwork);return cabin;};
+ s.renderer.interior={bindArtwork:art=>{assert.equal(art,s.ui.cockpitArtwork);events.push('fit');}};
+ s.ui.prepareArenaHud=async()=>events.push('hud');
+ s.buildHudModel=()=>({});
  s.renderer.finishArenaFrame=async()=>events.push('fence');
  s.syncRender=()=>events.push('draw');
  s.ui.setLoading=visible=>events.push(visible?'cover':'uncover');
@@ -89,13 +96,18 @@ test('wave preparation freezes the clock and reveals the full countdown after th
  const task=s.startRunWave();
  assert.equal(s.startRunWave(),task);
  await submitted;
+ assert.ok(s.warmingRunSections);
+ await s.warmingRunSections;
+ assert.equal(s.sectionJobs.length,0,'collision pieces finish while the shaders are still linking');
  const countdown=s.save.arenaRun.countdown,clock=s.save.world.time;
  s.updateFrame(performance.now()+5000);
  assert.equal(s.save.world.time,clock);
  assert.equal(s.save.arenaRun.countdown,countdown);
  assert.deepEqual(events,['cover']);
- linked(true);await task;
- assert.deepEqual(events,['cover','draw','fence','uncover',3]);
+ linked(true);await Promise.resolve();await Promise.resolve();
+ assert.deepEqual(events,['cover'],'the countdown stays covered while the chosen cockpit is loading');
+ cabinReady();await task;
+ assert.deepEqual(events,['cover','fit','hud','draw','fence','uncover',3]);
  assert.equal(s.arenaWavePreparation,undefined);
 });
 
@@ -699,7 +711,12 @@ test('arena opponents fly the fit their hull authors, and the run ends on the fr
  assert.equal(RUN_WAVES[RUN_WAVES.length-1].enemies[0].role,'frigate','the final wave is the frigate');storage();
  for(let wave=0;wave<RUN_WAVES.length;wave++)for(const [i,spec] of RUN_WAVES[wave].enemies.entries()){
   if(spec.capital)continue;
-  const s=runSession(wave);assert.ok(s.spawnRunEnemy(spec,i),`wave ${wave} enemy ${i}`);const ship=s.ships.at(-1),fit=ship.combatFit;
+  const s=runSession(wave),spawn=s.spawnShip;let initialFit;
+  s.spawnShip=function(...args){const ship=spawn.apply(this,args);initialFit=ship.combatFit;return ship;};
+  assert.ok(s.spawnRunEnemy(spec,i),`wave ${wave} enemy ${i}`);const ship=s.ships.at(-1),fit=ship.combatFit;
+  assert.equal(fit,initialFit,'wave equipment was applied during spawn');
+  assert.equal(ship.energy,fit.stats.energyCapacity);
+  assert.equal(fit.resources.shield,ship.shield);
   assert.equal(ship.hull,fit.stats.hull);assert.equal(ship.maxHull,fit.stats.hull);
   assert.equal(ship.shield,fit.stats.shield);assert.equal(ship.maxShield,fit.stats.shield);
   const mounts=HULL_HARDPOINTS[spec.hullId],authoredGuns=runEnemyFit(spec).guns.filter(Boolean);
