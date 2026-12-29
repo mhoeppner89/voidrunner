@@ -1,5 +1,5 @@
 import {Vector3} from '../../../vendor/three.module.min.js';
-import {BEARING_RANGE, LOOT_RANGE, PULSE_RANGE, SWEEP_RANGE, GATE_PICKUP_RANGE, TUG_BASELINE, baseline, dist2} from './driftRules.js';
+import {BEARING_RANGE, WORK_RANGE, LOOT_RANGE, PULSE_RANGE, SWEEP_RANGE, GATE_PICKUP_RANGE, TUG_BASELINE, baseline, dist2} from './driftRules.js';
 
 const eye=new Vector3(),point=new Vector3();
 const rounded=(p,step)=>p.map(v=>Math.round(v/step)*step);
@@ -173,6 +173,11 @@ export class DriftSurvey {
             const detected=d<=reach*reach && clear(o.position,o.id);
             if(detected){
                 visible.add(o.id);
+                // Public logs are passive. Only a clear, close approach can
+                // copy one, even when another pilot opened the hardware.
+                if (o.open && !this.pilot.bot && d <= WORK_RANGE**2 &&
+                    ((o.kind === 'relay' && !this.story) || (o.kind === 'tug' && this.story?.phase !== 'resolved')))
+                    this.raid.salvage.read(o,actor,this);
                 if(o.site)this.remember(o.site);
                 if(o.kind==='bay')this.raid.director?.observeBay(this);
                 else if(o.kind)this.raid.director?.inspected(this,o);

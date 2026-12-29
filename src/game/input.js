@@ -315,28 +315,59 @@ export class InputManager {
         const invalidatePads = () => { throttleRect = stickRect = undefined; };
         this.addTouchListener(window, 'resize', invalidatePads);
         if (window.visualViewport) this.addTouchListener(window.visualViewport, 'resize', invalidatePads);
-        const thumb = this.root.querySelector('[data-touch-throttle-thumb]');
-        if (throttle && thumb) {
-            const update = (event) => {
+        if (throttle) {
+            // Capture on the glove. A touch alone never moves the throttle.
+            // Lock the first deliberate axis until release, even over FIRE.
+            let startX, startY, started, axis, value, lastY;
+            const update = event => {
+                if (event.pointerId !== this.activeThrottlePointer) return;
+                const x = event.clientX, y = event.clientY;
+                const dx = Math.abs(x - startX), dy = Math.abs(y - startY);
+                if (!axis) {
+                    if (Math.max(dx, dy) < 6) return;
+                    if (dx > dy * 1.5) axis = 'flick';
+                    else if (dy >= dx) axis = 'thrust';
+                    else return;
+                }
+                if (axis === 'flick') {
+                    if (dx >= 24 && dx > dy * 1.5 && event.timeStamp - started <= 300) {
+                        axis = 'done';
+                        if (throttle.dataset.coast === 'ready' && !this.touchEdges.has('coast')) {
+                            this.throttleSet = undefined;
+                            this.touchEdges.add('coast');
+                            if (this.vibrationEnabled) navigator.vibrate?.(16);
+                        }
+                    }
+                    return;
+                }
+                if (axis !== 'thrust' || y === lastY) return;
                 const rect = throttleRect ??= throttle.getBoundingClientRect();
-                const value = clamp(1 - (event.clientY - rect.top) / rect.height, 0, 1);
-                this.throttleSet = value;
-                thumb.style.bottom = `${value * 100}%`;
+                const travel = Math.min(110, rect.height * .8);
+                if (!travel) return;
+                // Rebase at each sample so reversing at a stop responds immediately.
+                const next = clamp(value + (lastY - y) / travel, 0, 1);
+                lastY = y;
+                if (next !== value && (next === 0 || next === 1) && this.vibrationEnabled)
+                    navigator.vibrate?.(8);
+                this.throttleSet = value = next;
             };
-            this.addTouchListener(throttle, 'pointerdown', (event) => {
+            this.addTouchListener(throttle, 'pointerdown', event => {
                 if (this.activeThrottlePointer !== undefined) return;
-                throttleRect = undefined;
+                throttleRect = throttle.getBoundingClientRect();
+                startX = event.clientX;
+                startY = lastY = event.clientY;
+                started = event.timeStamp;
+                value = this.throttleSet ?? this.readThrottle?.() ?? 0;
+                axis = undefined;
                 this.activeThrottlePointer = event.pointerId;
                 throttle.setPointerCapture(event.pointerId);
-                update(event);
             });
-            this.addTouchListener(throttle, 'pointermove', (event) => {
-                if (event.pointerId === this.activeThrottlePointer)
-                    update(event);
-            });
-            const release = (event) => {
-                if (event.pointerId === this.activeThrottlePointer)
-                    this.activeThrottlePointer = undefined;
+            this.addTouchListener(throttle, 'pointermove', update);
+            const release = event => {
+                if (event.pointerId !== this.activeThrottlePointer) return;
+                // A very quick swipe can arrive without a pointermove.
+                if (event.type === 'pointerup') update(event);
+                this.activeThrottlePointer = undefined;
             };
             this.addTouchListener(throttle, 'pointerup', release);
             this.addTouchListener(throttle, 'pointercancel', release);
@@ -386,7 +417,14 @@ export class InputManager {
                 button._activeTouchAction = action;
                 button.setPointerCapture(event.pointerId);
                 button.classList.add('is-active');
-                if (action==='targetNext' && (event.pointerType==='touch'||this.squadCalls)) {
+                // A quick tap can end before the next paint. Keep only the
+                // switch lamp on briefly, never the launch command.
+                if (action==='missile') {
+                    clearTimeout(button._missileLampTimer);
+                    button.classList.add('is-tapped');
+                    button._missileLampTimer=setTimeout(()=>button.classList.remove('is-tapped'),115);
+                }
+                if (action==='targetNext') {
                     targetPointer=event.pointerId;
                     button.classList.add('target-hold');
                     targetTimer=setTimeout(()=>{
@@ -405,6 +443,7 @@ export class InputManager {
                     }
                 }
                 else {
+                    if (action === 'autopilot') this.touchHeld.add(action);
                     this.touchEdges.add(action);
                 }
                 if (this.vibrationEnabled && navigator.vibrate && (navigator.userActivation?.hasBeenActive ?? true))
@@ -603,6 +642,8 @@ export class InputManager {
             targetNext: edge('targetNext'),
             capitalSubtarget: edge('capitalSubtarget'),
             autopilot: edge('autopilot'),
+            autopilotHeld: held('autopilot'),
+            coast: edge('coast'),
             radarPulse: edge('radarPulse'),
             transponder: edge('transponder'),
             jettison: edge('jettison'),
@@ -681,6 +722,8 @@ export class InputManager {
             targetNext: this.consumePressed('KeyT', 'Tab') || this.consumeTouch('targetNext') || Boolean(gamepad.targetNext),
             targetNearestHostile: this.consumePressed('KeyH') || this.consumeTouch('targetNearestHostile') || Boolean(gamepad.targetNearestHostile),
             navNext: this.consumePressed('KeyN') || this.consumeTouch('navNext') || Boolean(gamepad.navNext),
+            coast: this.consumePressed('KeyI') || this.consumeTouch('coast') || Boolean(gamepad.coast),
+            autopilotHeld: keys.has('KeyJ') || this.touchHeld.has('autopilot') || Boolean(gamepad.autopilotHeld),
             autopilot: this.consumePressed('KeyJ') || this.consumeTouch('autopilot') || Boolean(gamepad.autopilot) || Boolean(this.squadCalls && gamepad.navNext),
             squadForm: Boolean(this.squadCalls && (this.consumePressed('KeyO') || gamepad.transponder)),
             transponder: this.consumePressed('KeyB') || this.consumeTouch('transponder') || Boolean(gamepad.transponder),

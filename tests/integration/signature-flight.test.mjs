@@ -1,9 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {advanceScope, radarWarpFraction} from '../../src/game/radarScope.js';
 import {career} from '../helpers/crew.mjs';
 import {createNewSave,hydrateSave} from '../../src/game/save.js';
 import {physicalSignatureRangeValues,stepDriveHeat,baseSignatureForVariant,formationReturns,interceptReach,pulseReach} from '../../src/game/sensors.js';
 import {pingRadar,updateFormationSensors} from '../../src/game/sensorFlight.js';
+import {center as veilCenter, radarLimit} from '../../src/game/locations/veil.js';
 import {planSilentPatrol,advanceSilentPatrol,checkpointSilentPatrol,stalk} from '../../src/game/silentPatrol.js';
 import {stepReceivers,resetReceiver,receiverView} from '../../src/game/multiplayer/matchSensors.js';
 
@@ -23,14 +25,14 @@ test('standard passive ranges, drive heat, independent gun flash and radar reach
         assert.equal(physicalSignatureRangeValues('talon',heat,0,false,false,0,1,false),range);
         assert.equal(physicalSignatureRangeValues('talon',heat,400),range/4+400);
     }
-    assert.deepEqual([pulseReach(500),pulseReach(4000),pulseReach(4000,1.5),interceptReach(),interceptReach(1.5)],[1000,2000,3000,8000,12000]);
+    assert.deepEqual([pulseReach(500),pulseReach(4000),pulseReach(4000,1.5),interceptReach(),interceptReach(1.5)],[2000,4000,6000,8000,12000]);
 });
 
 test('formation returns have hysteresis and no identities or targeting data',()=>{
     const groups=new Map();
     const returns=gap=>formationReturns([{id:'a',signature:500,position:[0,0,0]},{id:'b',signature:500,position:[gap,0,0]}],groups);
     assert.deepEqual(returns(401),[]);
-    assert.deepEqual(returns(400),[{position:[200,0,0],range:1000}]);
+    assert.deepEqual(returns(400),[{position:[200,0,0],range:1000,strength:1}]);
     assert.equal(returns(600).length,1);
     assert.deepEqual(returns(601),[]);
 });
@@ -45,6 +47,7 @@ test('an active sweep leaves only a frozen echo and costs ten seconds, even afte
     assert.equal(s.canTargetShip(h),false);
     assert.equal(p.energy,energy);
     assert.equal(s.save.world.pulseReadyAt,70);
+    assert.equal(s.save.world.pulseExposure,8000);
     h.position[0]+=100;
     assert.equal(s.pulseEchoes[0].position[0],-29200);
     s.save.world.time=64;updateFormationSensors(s);
@@ -55,6 +58,22 @@ test('an active sweep leaves only a frozen echo and costs ten seconds, even afte
     s.lineBlocked=()=>true;
     assert.equal(pingRadar(s),true);
     assert.deepEqual(s.pulseEchoes,[]);
+    assert.equal(s.save.world.pulseExposure,8000);
+});
+
+test('pulse exposure uses the transmitter at emission, even with no listeners',()=>{
+    const s=flight(), {player,world}=s.save;
+    s.playerStats=()=>({radarRange:3000});
+    assert.equal(pingRadar(s),true);
+    assert.equal(world.pulseExposure,12000);
+    player.systemId='sidereal';
+    player.position=[...veilCenter];
+    player.position[0]+=500;
+    assert.equal(pingRadar(s),false);
+    assert.equal(world.pulseExposure,12000);
+    world.time+=10;
+    assert.equal(pingRadar(s),true);
+    assert.equal(world.pulseExposure,radarLimit);
 });
 
 test('silent pirates cross the same space before and after reload without arrival flares or resurrection',()=>{
@@ -95,18 +114,22 @@ test('host filters hidden actors, sends only bearings within the emitting radar 
     step(1);
     const view=receiverView(world,{actors:actors.map(({id})=>({id}))},'a');
     assert.deepEqual(view.actors,[{id:'a'}]);
+    assert.equal(view.sensor.pulseExposure,8000);
+    assert.equal(c.receiver.pulseExposure,undefined);
     assert.deepEqual(view.sensor.echoes,[{position:[900,0,0],size:1,until:5}]);
     assert.deepEqual(c.receiver.warning,{direction:[-1,0,0],until:5});
     assert.equal(d.receiver.warning,undefined);
     b.position[0]=2000;
     step(10.99);
     assert.equal(a.receiver.readyAt,11);
+    assert.equal(a.receiver.pulseExposure,undefined);
     assert.equal(c.receiver.warning,undefined);
     a.stats.radarRange=3000;
     step(11);
     assert.equal(d.receiver.warning.until,15);
     assert.equal(e.receiver.warning,undefined);
     assert.equal(a.receiver.readyAt,21);
+    assert.equal(a.receiver.pulseExposure,12000);
 });
 
 test('dark wings mirror the lead, add their own signature and give only a search area away',()=>{
@@ -169,4 +192,154 @@ test('the multiplayer HUD keeps sweep, warning and anonymous returns without exp
     f.decorateHud(model);
     assert.deepEqual(model.contacts.map(c=>c.type),types);
     assert.equal(model.target.subtitle,'No ID');
+});
+
+test('the scope holds a close fight, sweeps for the echo lifetime and resets on a new flight clock',()=>{
+    const s={};
+    assert.equal(advanceScope(s,0,0),5000);
+    s.nearest=950;
+    assert.equal(advanceScope(s,.1,0),5000);
+    const mid=advanceScope(s,.5,0);
+    assert.ok(mid>2000 && mid<5000);
+    assert.equal(advanceScope(s,1,0),2000);
+    s.nearest=1350;
+    assert.equal(advanceScope(s,2.5,0),2000);
+    assert.equal(advanceScope(s,4,0),2000);
+    assert.equal(advanceScope(s,4,10),2000);
+    assert.equal(advanceScope(s,4.6,9.4),10000);
+    s.nearest=400;
+    assert.equal(advanceScope(s,7.99,6.01),10000);
+    assert.equal(advanceScope(s,8,6),10000);
+    assert.equal(advanceScope(s,9,5),2000);
+    advanceScope(s,11.1,2.9);
+    assert.equal(advanceScope(s,12,2),5000);
+    assert.equal(advanceScope(s,0,0),5000);
+    for(const range of [2000,3000,5000,7100,10000]){
+        for(const scan of [500,750]){
+            const project=km=>radarWarpFraction(km/range,200/range,scan/range);
+            assert.ok(Math.abs(project(150)-.3375)<1e-8);
+            assert.equal(project(range),1);
+            for(let d=0;d<range;d+=50)assert.ok(project(d+50)>project(d));
+        }
+    }
+});
+
+test('scaling the scope reveals no hidden actors and cannot lose a long echo',()=>{
+    const s=flight(),scope={range:10000,nearest:Infinity};
+    const h=s.spawnShip('pirate',[-25100,200,-30000],undefined,undefined,{tier:'novice'},{physical:true,hullId:'talon'});
+    Object.assign(h,{dark:true,hostile:true,playerSensorAwareness:0,identifiedByPlayer:true});
+    s.pulseEchoes=[{position:[...h.position],size:1,until:64}];
+    s.formationReturns=[{position:[-22000,200,-30000],strength:3}];
+    const contacts=s.radarContacts([],scope);
+    assert.equal(contacts.find(c=>c.type==='echo').x,.49);
+    assert.equal(contacts.find(c=>c.type==='formation').x,.8);
+    assert.equal(contacts.find(c=>c.type==='formation').strength,3);
+    assert.ok(!contacts.some(c=>c.type==='hostile'));
+    scope.range=2000;
+    assert.ok(s.radarContacts([],scope).find(c=>c.type==='echo').beyond);
+    h.position[0]=-29800;
+    s.radarContacts([],scope);
+    assert.equal(scope.nearest,Infinity);
+    h.playerSensorAwareness=1;
+    s.radarContacts([],scope);
+    assert.equal(scope.nearest,200);
+    s.save.world.time=64;
+    assert.ok(!s.radarContacts([],scope).some(c=>c.type==='echo'));
+});
+
+test('Silent Sweep and a pulse reach a dark fighter at 3200 km without a lock, through clear space only',()=>{
+    const actors=['pilot','edge','far','covered'].map((id,i)=>{
+        const a={id,life:1,variant:'talon',position:[[0,3200,3201,-3100][i],0,0],velocity:[0,0,0],
+            speed:50,hull:100,maxHull:100,stats:{radarRange:2000}};
+        resetReceiver(a,true);return a;
+    });
+    const world={tick:60,bots:new Map(),session:{save:{world:{time:1}},lineBlocked:(a,b)=>a.x<0||b.x<0},
+        drift:{traffic:new Map(),radarFactor:a=>a.id==='pilot'?1.6:1,returns(){},pulse(){}},
+        match:{players:new Map(actors.map(a=>[a.id,{alive:true,actor:a}]))}};
+    stepReceivers(world,actors,new Map([['pilot',{radarPulse:true}]]),1,1/60);
+    const view=receiverView(world,{actors:actors.map(({id})=>({id})),projectiles:[]},'pilot');
+    assert.deepEqual(view.actors,[{id:'pilot'}]);
+    assert.deepEqual(view.sensor.echoes,[{position:[3200,0,0],size:1,until:5}]);
+    assert.equal(view.sensor.readyAt,11);
+    assert.equal(view.sensor.pulseExposure,12800);
+    const s=flight();
+    s.save.player.position.fill(0);s.save.world.time=1;
+    s.pulseEchoes=view.sensor.echoes;
+    assert.equal(s.radarContacts([],{range:10000}).find(c=>c.type==='echo').x,.32);
+});
+
+test('a dark listener can investigate without disclosing its bearing on the scope or chart',()=>{
+    const s=flight();
+    const h=s.spawnShip('pirate',[-24000,200,-30000],undefined,undefined,{tier:'novice'},{physical:true,hullId:'talon'});
+    Object.assign(h,{dark:true,hostile:true,targetId:'player',driveHeat:0,playerSensorAwareness:0,playerAwareness:0});
+    assert.ok(pingRadar(s));
+    assert.ok(h.search);
+    assert.deepEqual(s.pulseEchoes,[]);
+    const check=count=>{
+        assert.equal(s.searchRings(10000).length,count);
+        assert.equal(s.buildNavigationMapModel().searchRings.length,count);
+    };
+    check(0);
+    h.position[0]=-29700;
+    Object.assign(h,{playerSensorAwareness:.6,identifiedByPlayer:false,scanned:false});
+    check(0);
+    assert.ok(s.radarContacts([]).some(c=>c.type==='unknown'));
+    h.identifiedByPlayer=true;
+    check(1);
+    s.lineBlocked=()=>true;
+    check(0);
+});
+
+test('crew and multiplayer teammates are wing contacts, patrols and traders stay separate',()=>{
+    const s=flight();
+    const ship={id:'pilot',position:[-29800,200,-30000],hull:50,role:'escort',identifiedByPlayer:true,playerSensorAwareness:1};
+    s.ships=[ship];
+    const contact=()=>s.radarContacts([])[0];
+    assert.equal(contact().type,'neutral');
+    ship.crewPilot={};
+    assert.equal(contact().type,'friendly');
+    assert.equal(contact().wing,true);
+    delete ship.crewPilot;
+    ship.role='patrol';
+    assert.equal(contact().type,'friendly');
+    assert.equal(contact().wing,false);
+    Object.assign(ship,{team:'red',matchPilot:true});
+    assert.equal(contact().wing,true);
+    ship.hostile=true;
+    assert.equal(contact().type,'hostile');
+    assert.equal(contact().wing,false);
+});
+
+test('a live track does not mask a second anonymous pulse echo at almost the same position',()=>{
+    const s=flight();
+    const a={id:'a',position:[-29200,200,-30000],hull:50,variant:'talon',dark:true,playerSensorAwareness:1};
+    const b={...a,id:'b',position:[-29199,200,-30000],playerSensorAwareness:0};
+    s.ships=[a,b];
+    s.save.player.currentTargetId=b.id;
+    b.playerLockOccludedUntil=s.save.world.time-1;
+    assert.ok(pingRadar(s));
+    assert.deepEqual(s.pulseEchoes,[{position:b.position,size:1,until:64}]);
+    b.position[0]+=200;
+    assert.equal(s.pulseEchoes[0].position[0],-29199);
+});
+
+test('both multiplayer HUD filters retain live incoming missiles and torpedoes',async()=>{
+    const {MatchFlight}=await import('../../src/game/multiplayer/matchFlight.js');
+    const {SquadFlight}=await import('../../src/game/multiplayer/squadFlight.js');
+    const s=flight();
+    for(const kind of ['missile','torpedo']){
+        const slot=s.projStore.alloc();
+        s.projStore.setPos(slot,-29970,200,-30100);
+        s.projectiles.push({slot,kind,life:2,targetId:'player'});
+    }
+    const ctx={session:s,signals:{},wave:{},center:s.save.player.position,
+        controller:{state:{settings:{}},remainingSeconds:60,localPilot:()=>({})}};
+    for(const mode of [MatchFlight,SquadFlight]){
+        const model={contacts:s.radarContacts([])};
+        mode.prototype.decorateHud.call(ctx,model);
+        assert.deepEqual(model.contacts.map(c=>c.type),['missile','missile']);
+    }
+    s.projectiles[0].lostTrack=true;
+    s.projectiles[1].life=0;
+    assert.equal(s.radarContacts([]).filter(c=>c.type==='missile').length,0);
 });

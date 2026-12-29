@@ -1,10 +1,11 @@
 import { Vector3 } from 'three';
 export { MatchFlight } from './matchFlight.js';
+import { FlightInteraction } from '../flightInteraction.js';
 import { t } from '../i18n.js';
 import { paintCourseGate } from '../courseGates.js';
 import { createLootVisual, createLootVisualResources, poseLoot } from '../lootVisuals.js';
 import { GATE_RADIUS } from './blackBox.js';
-import { CONTACT_RANGE, HOLD, WORK_RANGE, GATE_CHARGE, SLIP_CHARGE, CORE_SECONDS, inStorm, dist2, km,
+import { CONTACT_RANGE, HARDWARE_RADIUS, HOLD, WORK_RANGE, GATE_CHARGE, SLIP_CHARGE, CORE_SECONDS, inStorm, dist2, km,
     cacheCommand, gateCommand, gateSeconds, isSlip, GATE_PICKUP_RANGE, workSeconds, cargoValue, replaceable } from './driftRules.js';
 import { DRIFT_CARGO } from './driftHangar.js';
 import { courseTo, nearestSite, rejoinLeg } from './driftCourse.js';
@@ -17,7 +18,7 @@ import { approachHint, commandLabel, gateName, incidentName, objectName, signalN
 
 const axis = new Vector3(0,0,1), tmp = new Vector3(), nextPoint = new Vector3();
 const ink = {common:'#ffdb83',uncommon:'#7bf6a7',rare:'#8fc6ff',epic:'#d5a5ff'};
-const executable = new Set(['power','unlock','read','call','rush','burn','slip','restart']);
+const executable = new Set(['power','unlock','call','rush','burn','slip','restart']);
 const messages = {
     exposed:'GATE ALERT',hail:'TRANSMITTING',friendly:'HOLD FIRE',rally:'RENDEZVOUS',answer:'COPY · HOLDING FIRE',
     call:'GATE CHARGING',burn:'CORE SPENT',rush:'CORE SPENT',slip:'KEY ACCEPTED',retire:'GATE CLOSED',final:'LAST EXIT',
@@ -28,9 +29,9 @@ const messages = {
 };
 const alerts = {aim:'radar-jam',restart:'gateArm',exposed:'radar-jam',call:'gateArm',slip:'gateArm',out:'gateCross',take:'reward',fix:'scan',heard:'radar-jam',
     breach:'reward',log:'scan',incident:'scan',manifest:'reward',clamp:'hit',retire:'gateSwell',final:'gateSwell'};
-const validLog = (obj,story) => obj.kind==='relay'&&!story || obj.kind==='tug'&&story?.phase!=='resolved';
-
+const paid = new Set(['unlock','burn','rush','slip']);
 export class DriftFlight {
+    control = new FlightInteraction();
     static prepareField = prepareDriftField;
     constructor(session) {
         this.session = session;
@@ -248,49 +249,65 @@ export class DriftFlight {
         }
     }
 
+    // Work and navigation are independent of weapon tracking. Pilot choices
+    // outrank proximity. Never turn a remembered silhouette into a sensor fix.
     nearby(localId) {
-        const {gates,objects,loot,story}=this.sector;
-        const {position:pos}=this.me;
-        this.gate=undefined;
+        const {gates,objects,loot}=this.sector;
+        const pos=this.me.position;
+        const contacts=this.contacts??=[];
+        contacts.length=0;
         this.near=this.blocked=false;
-        this.action=this.target=undefined;
+        this.action=this.target=this.gate=undefined;
         this.seconds=0;
-        let range=Infinity;
-        for(const gate of gates) {
-            const d=dist2(pos,gate.position);
-            if(d>CONTACT_RANGE**2 || d>=range)continue;
-            range=d;
-            this.gate=gate;
-        }
-        if(this.gate) {
-            const gate=this.gate;
-            this.near=true;
-            this.target=gate;
-            this.blocked=this.session.lineBlocked(tmp.fromArray(gate.position),this.position);
-            this.action=gateCommand(gate,this.remaining,this.cargo);
-            if(gate.cycle || gate.restart)this.seconds=gateSeconds(gate.cycle??gate.restart,this.tick);
-            return;
-        }
-        // Prefer actionable hardware in reach. Otherwise show a single local
-        // contact, chosen by aim and distance. Never mark it through a wall.
-        let best=Infinity;
+        let best=Infinity, obstructed, hiddenSelection;
         const look=this.forward;
-        for(const list of [loot,objects])for(const o of list) {
+        for(const list of [gates,objects,loot])for(const o of list){
+            if(o.open || o.kind==='decoy')continue;
+            const selected=this.selectedId===o.id;
+            if(o.contact===false){
+                if(selected)hiddenSelection=o;
+                continue;
+            }
+            const gate=list===gates;
             const d=dist2(pos,o.position);
-            if(o.kind==='decoy'||o.contact===false)continue;
-            const read=o.open&&validLog(o,story);
-            if(o.open&&!read)continue;
-            const command=o.item?'take':read?'read':cacheCommand(o,this.cargo,localId);
-            const actionable=d<=WORK_RANGE**2 && executable.has(command);
-            const zoom=tmp.fromArray(o.position).sub(this.position).normalize().dot(look);
-            const score=command==='working'?-1e6:actionable?d-3e4:d*(1.55-zoom);
-            if(score>=best||this.session.lineBlocked(tmp.fromArray(o.position),this.position,o.id))continue;
+            const near=d<=(gate?CONTACT_RANGE:WORK_RANGE)**2;
+            if(gate && !near && d>GATE_PICKUP_RANGE**2 && !selected)continue;
+            if(this.session.lineBlocked(tmp.fromArray(o.position),this.position,o.id)){
+                if(selected)hiddenSelection=o;
+                else if(gate && near)obstructed=o;
+                continue;
+            }
+            contacts.push(o);
+            const action=gate?gateCommand(o,this.remaining,this.cargo):o.item?'take':cacheCommand(o,this.cargo,localId);
+            // Distant rings are navigation points. Keep the chosen course
+            // visible until a pilot selects one or flies into call range.
+            if(gate && !near && !selected)continue;
+            const alignment=tmp.fromArray(o.position).sub(this.position).normalize().dot(look);
+            const score=selected?-1e8:action==='working'||action==='restarting'&&o.restart.mine?-1e7:
+                near && executable.has(action)?d-1e6:
+                near && gate && o.cycle?d-1e5:d*(1.55-alignment);
+            if(score>=best)continue;
             this.target=o;
-            this.near=d<=WORK_RANGE**2;
-            this.action=command;
+            this.gate=gate?o:undefined;
+            this.near=near;
+            this.action=action;
             best=score;
         }
-        if(this.target?.working)this.seconds=gateSeconds(this.target,this.tick);
+        // A temporary obstruction must never switch a held action onto a
+        // neighbouring object. Keep the choice, suppress its fix and disarm J.
+        if(hiddenSelection){
+            this.blocked=true;
+            this.target=hiddenSelection;
+            this.gate=gates.includes(hiddenSelection)?hiddenSelection:undefined;
+            this.near=false;
+            this.action=undefined;
+        }else if(this.target?.id!==this.selectedId)this.selectedId=undefined;
+        if(!this.target && obstructed){
+            this.blocked=true;
+            this.target=this.gate=obstructed;
+        }
+        const timer=this.gate?.cycle??this.gate?.restart??(this.target?.working?this.target:null);
+        if(timer)this.seconds=gateSeconds(timer,this.tick);
         this.full=this.target?.item && this.cargo.length>=HOLD && replaceable(this.cargo,this.target.item)<0;
     }
 
@@ -298,11 +315,81 @@ export class DriftFlight {
         return this.session.renderer.camera.getWorldDirection(this.look??=new Vector3());
     }
 
-    press(controller) {
-        if(!this.sector)return;
-        if(this.blocked)return controller.flightMenu();
-        if(this.near && executable.has(this.action))controller.gate(this.target.id,this.action);
-        else controller.flightMenu();
+    select(contact, match) {
+        this.selectedId=contact.id;
+        match.pendingActions.targetId=null;
+        this.nearby(match.controller.localId);
+    }
+
+    pick(x,y,match) {
+        const {renderer}=this.session;
+        const rect=renderer.renderer.domElement.getBoundingClientRect();
+        if(!rect.width || !rect.height)return false;
+        const px=(x-rect.left)*renderer.viewportWidth/rect.width;
+        const py=(y-rect.top)*renderer.viewportHeight/rect.height;
+        let best=Infinity, hit;
+        for(const contact of this.contacts??[]){
+            const p=renderer.projectToScreen(contact.position);
+            if(!p.visible)continue;
+            const d=Math.hypot(p.x-px,p.y-py);
+            const radius=renderer.viewportHeight/(2*Math.tan(renderer.camera.fov*Math.PI/360))
+                *(this.sector.gates.includes(contact)?GATE_RADIUS:HARDWARE_RADIUS[contact.kind]??8)
+                /Math.max(1,km(this.me.position,contact.position));
+            if(d<=Math.max(22,radius) && d<best){best=d;hit=contact;}
+        }
+        if(hit){
+            this.select(hit,match);
+            return true;
+        }
+        // The large derelicts are scenery, not individual loot sockets.
+        // Trace the same solid sections as the flight simulation, including
+        // gaps and intervening debris, and plot the wreck's safe approach.
+        const camera=renderer.camera;
+        const end=tmp.set(2*px/renderer.viewportWidth-1,1-2*py/renderer.viewportHeight,.5)
+            .unproject(camera).sub(camera.position).setLength(this.chart.limit*2).add(camera.position);
+        const section=this.session.firstObstacleHitInfo(camera.position,end);
+        if(!section?.obstacle.modelWreckId)return false;
+        const point=end.lerp(camera.position,1-section.t).toArray();
+        const site=nearestSite(this.chart,point);
+        if(!site || !this.setCourse(site.id))return false;
+        this.selectedId=undefined;
+        this.session.setOwnMonitorStatus(siteName(site.id));
+        return true;
+    }
+
+    cycleCourse() {
+        if(!this.chart || !this.sector)return;
+        const options=[...this.chart.sites,...this.courseNodes];
+        if(this.sector.story?.phase==='fix')options.push(this.destination('tug'));
+        const active=options.filter(o=>!o.closed && !o.spent);
+        if(active.length)this.setCourse(active[(active.findIndex(o=>o.id===this.dest)+1)%active.length].id);
+    }
+
+    radar(add) {
+        if(!this.arrived && this.nextPoint && !(this.finalLeg && this.selectedId===this.dest && this.gate))
+            add(this.nextPoint,'drift',false,0,true);
+        for(const c of this.contacts??[]){
+            const gate=this.sector.gates.includes(c);
+            if(gate && c.id===this.dest && !this.arrived && this.finalLeg && c.id!==this.selectedId)continue;
+            const mark=add(c.position,c.item?'pickup':gate?'location':'wreck',c.id===this.selectedId);
+            if(mark){
+                mark.surveyed=true;
+                if(c.item)mark.lootRarity=DRIFT_CARGO[c.item].rarity;
+            }
+        }
+    }
+
+    get available() {
+        return this.near && !this.blocked && executable.has(this.action)?this.action:undefined;
+    }
+
+    interact(controller, actions, now) {
+        const verb=this.available;
+        if(this.control.update(actions.autopilot, actions.autopilotHeld, now, this.target?.id, verb)){
+            controller.gate(this.target.id,verb);
+        }else if(actions.autopilot && !verb && !this.target){
+            this.session.setOwnMonitorStatus(t('No interaction in range'),1400);
+        }
     }
 
     useTool(controller) {
@@ -318,8 +405,17 @@ export class DriftFlight {
     hud(model,time) {
         if(!this.me)return;
         const {action,target,me}=this;
-        const active=this.near||this.gate;
-        model.wingCall=this.blocked?t('BLOCKED'):commandLabel(active?action:null,target,this.seconds);
+        const verb=this.available;
+        this.control?.show(target?.id,verb,paid.has(verb));
+        model.canCoast=true;
+        model.coasting=this.coasting;
+        const tool=this.sortie?.tool;
+        model.device=tool && !this.sortie.toolUsed ? {tool,ready:true,steps:0} : undefined;
+        model.wingCall=verb?commandLabel(verb,target,this.seconds):undefined;
+        model.confirmProgress=this.control?.progress??0;
+        model.disabledCall=this.blocked?t('BLOCKED'):this.near && commandLabel(action,target,this.seconds)
+            || (this.coasting?t('COAST'):t('JUMP OFF'));
+        if(action==='burn')model.interactionStatus=t('GATE {gate} {s}s',{gate:target.id,s:this.seconds});
         const activity=this.sector?.activity;
         const radiation=activity?.kind==='radiation' && dist2(me.position,activity.position)<=activity.radius**2;
         const exposed=radiation && !this.sector.sheltered;
@@ -338,7 +434,9 @@ export class DriftFlight {
                 inStorm(me.position,this.sector?.activity)?time+' · '+t('RADAR WEAK'):
                 time+' · '+this.cargo.length+'/'+HOLD+' · '+coast;
         }else if(model.ownMonitorStatus===this.notice)model.ownMonitorSummary=this.notice;
-        if(model.target?.kind==='ship')return;
+        if(model.interactionStatus && !exposed && !(this.sector?.sentryUntil>this.tick))
+            model.ownMonitorSummary=model.ownMonitorStatus=model.interactionStatus;
+        if(model.target?.kind==='ship' && !this.selectedId)return;
         const pos=target?.position??this.nextPoint;
         if(!pos)return;
         const name=target?this.gate?gateName(target):objectName(target):this.nextName;
@@ -353,7 +451,7 @@ export class DriftFlight {
         if(!this.me)return 0;
         const {target,action}=this;
         let n=0;
-        if(target) {
+        if(target && !this.blocked) {
             const label=this.gate?gateName(target):objectName(target);
             const color=target.item?ink[DRIFT_CARGO[target.item].rarity]:action==='cross'?'#69ffae':'#ffce79';
             signals.point(n++,target.position,label,color);

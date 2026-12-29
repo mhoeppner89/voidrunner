@@ -503,7 +503,7 @@ export class MatchWorld {
                 shield: actor.shield, maxShield: actor.stats.shield, hull: actor.hull, maxHull: actor.stats.hull,
                 energy: actor.energy, weaponId: actor.weaponId, group: actor.activeGroup, missiles: actor.missiles,
                 targetId: actor.targetId, lockProgress: actor.lockProgress ?? 0,
-                rack: rack ? { mountId, rounds: rack.rounds } : undefined,
+                rack: rack ? { mountId, rounds: rack.rounds, ready: actor.rackReady } : undefined,
             };
         });
         const projectiles = this.combat.projectiles.map(shot => ({

@@ -453,7 +453,7 @@ function driftView(model) {
             footer:button('drift-forfeit',t(closing?'Close raid':'Leave'))+button('drift-stay',t('Stay'),{primary:true})};
     }
     if(screen==='score' && model.flight?.signals?.drift?.chart)
-        return driftChartView(model,{html,literal,button,back,matchClock});
+        return driftChartView(model,{html,literal,button,back,matchClock,hullArt});
     const sortie = pilot?.sortie;
     const practice=!!state?.settings.driftPractice;
     const report = Boolean(sortie?.outcome);
@@ -473,7 +473,7 @@ function driftView(model) {
         `<div>${hullArt(p.shipId, p.paint)}<span>${html(p.name)}</span><b>${literal(p.sortie?labels[p.sortie.outcome]??'In flight':p.starterReady?'Ready':'Fitting')}</b></div>`).join('')}</div>` : '';
     const touch=globalThis.matchMedia?.('(pointer:coarse)').matches;
     const guide = `<div class="drift-guide">
-        <p><b>01</b>${literal(touch?'Your transponder is off. Follow the blue marker to the wreck. Tap Chart to plot a new course.':'Your transponder is off. Follow the blue marker to the wreck. Press K to plot a new course.')}</p>
+        <p><b>01</b>${literal(touch?'Your transponder is off. Follow the blue marker to the wreck. Tap the radar to plot a new course.':'Your transponder is off. Follow the blue marker to the wreck. Press K to plot a new course.')}</p>
         <p><b>02</b>${literal(touch?'Fly within 50 km to collect cargo. Shoot the clamps or tap Power up beside a relay.':'Fly within 50 km to collect cargo. Shoot the clamps or press J beside a relay to power it.')}</p>
         <p><b>03</b>${literal(touch?'Tap Call within 260 km of a gate. Nearby pilots can hear you. After 30 seconds, fly through on green.':'Press J within 260 km of a gate. Nearby pilots can hear you. After 30 seconds, fly through on green.')}</p></div>`;
     const lost = report && !earned;

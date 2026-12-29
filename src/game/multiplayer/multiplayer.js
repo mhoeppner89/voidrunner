@@ -230,13 +230,15 @@ export class Multiplayer {
         } else this.leave();
     }
 
-    flightMenu() {
+    flightMenu(panel='course') {
         if (!this.flight) return false;
         if (['flight', 'score'].includes(this.screen)) {
             this.confirmLeave=false;
+            this.dropItem=undefined;
             if(this.screen==='flight' && this.flight.signals?.drift){
                 this.driftSelection=this.flight.signals.drift.dest;
-                this.driftPanel='course';
+                this.driftPanel=panel;
+                if(panel==='log')this.flight.signals.drift.unread=false;
             }
             this.screen = this.screen === 'score' ? 'flight' : 'score';
             this.status = '';
@@ -342,9 +344,13 @@ export class Multiplayer {
                 this.driftSelection=key;
                 this.driftPanel='course';
             }else if(action==='drift-panel'){
+                this.dropItem=undefined;
                 this.driftPanel=key;
                 if(key==='log')drift.unread=false;
-            }else if(action==='drift-drop')this.gate(key,'drop');
+            }else if(action==='drift-drop'){
+                if(this.dropItem!==key)this.dropItem=key;
+                else {this.dropItem=undefined;this.gate(key,'drop');}
+            }
             else if(action==='drift-hail')this.gate(key??'','hail');
             else if(action==='drift-plot'){
                 if(drift.setCourse(this.driftSelection,key==='covered'))return this.flightMenu();
@@ -354,8 +360,8 @@ export class Multiplayer {
             }else if(action==='drift-tool'){
                 drift.useTool(this);
                 return this.flightMenu();
-            }else if(action==='drift-scan'){
-                this.flight.pendingActions.radarPulse=true;
+            }else if(action==='drift-xpdr'){
+                this.flight.pendingActions.transponder=true;
                 return this.flightMenu();
             }
             return this.render();

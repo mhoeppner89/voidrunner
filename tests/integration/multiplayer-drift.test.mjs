@@ -136,7 +136,9 @@ test('Drift cockpit withholds power and core burn behind cover until the host si
     const sector = {gates:[{id:'A', position:[8,0,0],axis:[1,0,0],closesAt:0}], loot:[],objects:[]};
     let blocked = true, probes = 0;
     const flight = Object.create(DriftFlight.prototype);
-    flight.session={renderer:{camera:{getWorldDirection:v=>v}},lineBlocked(from,to) {
+    const {FlightInteraction}=await import('../../src/game/flightInteraction.js');
+    flight.control=new FlightInteraction();
+    flight.session={setOwnMonitorStatus(){},renderer:{camera:{getWorldDirection:v=>v}},lineBlocked(from,to) {
         assert.equal(from.x,8);
         assert.equal(to.x,0);
         probes++;
@@ -154,7 +156,12 @@ test('Drift cockpit withholds power and core burn behind cover until the host si
         flight.position.set(x,0,0);
         flight.tick=0;
         flight.nearby('host');
-        flight.press(controller);
+        flight.hud({},'0:01');
+        const before=requests.length;
+        flight.interact(controller,{autopilot:true,autopilotHeld:true},0);
+        if(flight.action==='burn')assert.equal(requests.length,before);
+        flight.interact(controller,{autopilotHeld:true},700);
+        flight.interact(controller,{},701);
     };
     press(5000);
     assert.equal(probes,0);

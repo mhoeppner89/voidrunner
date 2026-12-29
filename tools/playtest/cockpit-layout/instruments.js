@@ -38,7 +38,6 @@ export function mountInstruments(host,definition,shell,toggleTransponder){
         ui.drawRadar(state.scene==='combat'?contacts:contacts.slice(0,2),[.2,.5,1]);
         ui.drawHullOutline(ui.ownHullCanvas,SHIPS[definition.id].variant,0,'rgba(111,216,236,.9)',false,state.missiles,4);
         ui.setWingTactics([{index:0,name:'Rin',order:['defensive','aggressive','breakoff'][state.wing],shield:100,maxShield:100,hull:100,maxHull:100}],1);
-        root.querySelector('[data-touch-throttle-thumb]').style.bottom=`${state.throttle*100}%`;root.querySelector('.touch-throttle-fill').style.height=`${state.throttle*100}%`;
         root.querySelector('#touch-missile-count').textContent=state.missiles;
         root.querySelector('#touch-drone-label').classList.remove('is-hidden');root.querySelector('#touch-drone-label').textContent='FIRE';
         root.querySelector('#touch-fire').classList.toggle('is-active',state.firing);

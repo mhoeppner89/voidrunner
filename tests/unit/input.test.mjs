@@ -62,10 +62,9 @@ class FakeElement extends FakeEventTarget {
 }
 
 class FakeRoot {
-    constructor({ throttle, throttleThumb, stick, stickKnob, touchButtons = [] } = {}) {
+    constructor({ throttle, stick, stickKnob, touchButtons = [] } = {}) {
         this.elements = new Map([
             ['[data-touch-throttle]', throttle],
-            ['[data-touch-throttle-thumb]', throttleThumb],
             ['[data-touch-stick]', stick],
             ['[data-touch-stick-knob]', stickKnob],
         ]);
@@ -119,7 +118,6 @@ const emitKey = (code, type = 'keydown') => {
 
 const makeTouchRoot = () => {
     const throttle = new FakeElement({ rect: { left: 10, top: 100, width: 40, height: 200 } });
-    const throttleThumb = new FakeElement();
     const fire = new FakeElement({ dataset: { touchAction: 'fire' } });
     const missile = new FakeElement({ dataset: { touchAction: 'missile' } });
     const launcher = new FakeElement({ dataset: { touchAction: 'launcherCycle' } });
@@ -127,9 +125,8 @@ const makeTouchRoot = () => {
     const stick = new FakeElement({ rect: { left: 0, top: 0, width: 100, height: 100 }, offsetWidth: 100 });
     const stickKnob = new FakeElement({ offsetWidth: 20 });
     return {
-        root: new FakeRoot({ throttle, throttleThumb, stick, stickKnob, touchButtons: [fire, missile, launcher, scan] }),
+        root: new FakeRoot({ throttle, stick, stickKnob, touchButtons: [fire, missile, launcher, scan] }),
         throttle,
-        throttleThumb,
         fire,
         missile,
         launcher,
@@ -235,7 +232,7 @@ test('C no longer exposes a manual activity action',()=>{
     emitKey('KeyC','keyup');input.dispose();
 });
 
-test('touch holds, touch edges, throttle slider, joystick, and vibration', () => {
+test('touch holds, touch edges, relative thrust, joystick, and vibration', () => {
     vibrationCalls.length = 0;
     const controls = makeTouchRoot();
     const input = createInput(controls.root);
@@ -275,13 +272,15 @@ test('touch holds, touch edges, throttle slider, joystick, and vibration', () =>
     controls.fire.emit('pointerleave', event({ pointerId: 4, buttons: 0 }));
     assert.equal(input.getActions().fire, false, 'leaving with no buttons releases a held action');
 
-    controls.throttle.emit('pointerdown', event({ pointerId: 10, clientY: 150 }));
+    input.readThrottle=()=>.25;
+    controls.throttle.emit('pointerdown', event({ pointerId: 10, clientX:20, clientY: 210 }));
     assert.equal(controls.throttle.capturedPointer, 10);
-    assert.equal(input.throttleSet, 0.75);
-    assert.equal(controls.throttleThumb.style.bottom, '75%');
-    controls.throttle.emit('pointermove', event({ pointerId: 99, clientY: 300 }));
-    assert.equal(input.throttleSet, 0.75, 'another pointer cannot hijack throttle');
-    controls.throttle.emit('pointermove', event({ pointerId: 10, clientY: 300 }));
+    assert.equal(input.throttleSet, undefined, 'touching the glove leaves thrust unchanged');
+    controls.throttle.emit('pointermove', event({ pointerId: 10, clientX:20, clientY: 155 }));
+    assert.equal(input.throttleSet, .75);
+    controls.throttle.emit('pointermove', event({ pointerId: 99, clientX:20, clientY: 300 }));
+    assert.equal(input.throttleSet, .75, 'another pointer cannot hijack throttle');
+    controls.throttle.emit('pointermove', event({ pointerId: 10, clientX:60, clientY: 300 }));
     assert.equal(input.throttleSet, 0);
     assert.equal(input.getActions().throttleSet, 0);
     assert.equal(input.getActions().throttleSet, undefined, 'throttle set is an edge value');
@@ -298,6 +297,47 @@ test('touch holds, touch edges, throttle slider, joystick, and vibration', () =>
     input.dispose();
 });
 
+test('glove recognises quick horizontal flicks both ways and keeps a drag on its first axis', () => {
+    const {root,throttle}=makeTouchRoot(),input=createInput(root);
+    input.readThrottle=()=>.5;
+    const send=(type,x,y,timeStamp=0)=>throttle.emit(type,event({type,clientX:x,clientY:y,pointerId:1,timeStamp}));
+    throttle.dataset.coast='ready';
+    vibrationCalls.length=0;
+    for(const dx of [-32,32]){
+        send('pointerdown',60,180);
+        send('pointermove',61,182,12);
+        send('pointermove',60+dx,184,80);
+        assert.equal(input.getActions().coast,true);
+        send('pointerup',60+dx,100,100);
+        assert.equal(input.throttleSet,undefined);
+        assert.equal(input.getActions().coast,false);
+    }
+    assert.deepEqual(vibrationCalls,[16,16]);
+    for(const mode of ['off','active','ready']){
+        throttle.dataset.coast=mode;
+        send('pointerdown',60,180);
+        send('pointerup',20,180,mode==='ready'?450:95);
+        assert.equal(input.getActions().coast,false);
+    }
+    send('pointerdown',60,180);
+    send('pointermove',61,164,50);
+    send('pointermove',110,161,80);
+    assert.equal(input.getActions().coast,false,'vertical drag cannot turn into coast');
+    send('pointermove',110,90,120);
+    assert.equal(input.getActions().throttleSet,1);
+    send('pointermove',110,60,130);
+    send('pointermove',110,220,170);
+    assert.equal(input.getActions().throttleSet,0);
+    assert.deepEqual(vibrationCalls,[16,16,8,8]);
+    send('pointercancel',110,220,180);
+    input.vibrationEnabled=false;
+    send('pointerdown',60,180);
+    send('pointerup',100,180,50);
+    assert.equal(input.getActions().coast,true);
+    assert.equal(vibrationCalls.length,4);
+    input.dispose();
+});
+
 test('simultaneous painted stick and throttle drags measure once, then follow a resize', () => {
     const {root,stick,stickKnob,throttle} = makeTouchRoot();
     const input = createInput(root);
@@ -308,7 +348,8 @@ test('simultaneous painted stick and throttle drags measure once, then follow a 
     const drag = (target, type, id, x, y) => target.emit(type,event({pointerId:id, pointerType:'touch',clientX:x,clientY:y}));
     drag(stick,'pointerdown',1,21,31);
     assert.equal(input.joystickX,0);
-    drag(throttle,'pointerdown',2,0,100);
+    input.readThrottle=()=>1;
+    drag(throttle,'pointerdown',2,0,145);
     drag(throttle,'pointerdown',3,0,200);
     for(let i=0;i<120;i++){
         drag(stick,'pointermove',1,41,31);
@@ -319,10 +360,10 @@ test('simultaneous painted stick and throttle drags measure once, then follow a 
     assert.ok(input.joystickX>0 && input.joystickX<.5);
     assert.ok(!stickKnob.style.left?.includes('calc'));
     stick.rect.width=50;
-    throttle.rect.top=150;
+    throttle.rect.height=100;
     windowFake.emit('resize');
     drag(stick,'pointermove',1,41,31);
-    drag(throttle,'pointermove',2,0,200);
+    drag(throttle,'pointermove',2,0,180);
     assert.equal(reads,4);
     assert.equal(input.throttleSet,.75);
     assert.equal(input.joystickX,1);
@@ -330,6 +371,33 @@ test('simultaneous painted stick and throttle drags measure once, then follow a 
     drag(stick,'pointercancel',1,41,31);
     assert.equal(input.activeThrottlePointer,undefined);
     assert.equal(input.joystickX,0);
+    input.dispose();
+});
+
+test('mouse and touch both cycle on release and reserve a hold for the nearest hostile',()=>{
+    gamepads=[];
+    const {root}=makeTouchRoot();
+    const target=new FakeElement({dataset:{touchAction:'targetNext'}});
+    root.touchButtons.push(target);
+    const input=createInput(root);
+    for(const pointerType of ['mouse','touch']){
+        const dispatch=type=>target.emit(type,event({pointerId:1,type,pointerType}));
+        dispatch('pointerdown');
+        assert.equal(input.getActions(false,true).targetNext,false);
+        dispatch('pointerup');
+        assert.equal(input.getActions(false,true).targetNext,true);
+        const timer=globalThis.setTimeout;
+        let hold;
+        try{
+            globalThis.setTimeout=fn=>{hold=fn;return 1;};
+            dispatch('pointerdown');
+        }finally{globalThis.setTimeout=timer;}
+        hold();
+        dispatch('pointerup');
+        const actions=input.getActions(false,true);
+        assert.equal(actions.targetNearestHostile,true);
+        assert.equal(actions.targetNext,false);
+    }
     input.dispose();
 });
 

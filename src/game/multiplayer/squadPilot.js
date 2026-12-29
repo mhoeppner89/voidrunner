@@ -126,7 +126,7 @@ function createFlight(session, ship, save, stats) {
         // inherited code would read and extend the host's.
         gunCooldown: 0, collisionMessageCooldown: 0, gunFairStart: 0, gunFairNext: 0, mountFireAt: {}, launcherReadyAt: {},
         groupFireAt: undefined, groupFireHull: undefined, firedGunSounds: [], scatterSeed: undefined, scatterRandom: undefined,
-        rackLocks: new Map(), rackProgress: 0, capitalSubtarget: undefined, fireControlTrack: undefined,
+        rackLocks: new Map(), rackProgress: 0, rackReady: false, capitalSubtarget: undefined, fireControlTrack: undefined,
         precisionAim: { projectileTarget: undefined }, miningMissileHeld: false, lockOccludedUntil: undefined,
         lostTargetId: undefined, lostTargetWasHostile: false, targetReacquireAfter: 0, targetCycle: undefined, targetClipUntil: 0,
         monitorStatus: '', monitorStatusTone: undefined, monitorStatusUntil: 0, ownMonitorStatus: '', ownMonitorSummary: '',
@@ -313,6 +313,7 @@ function stand(flight) {
     p.currentTargetId = ship.targetId = flight.publishedTarget = undefined;
     ship.targetPart = flight.capitalSubtarget = undefined;
     ship.rackProgress = flight.rackProgress = 0;
+    flight.rackReady = false;
     ship.burning = flight.afterburning = p.afterburning = false;
     ship.throttle = p.throttle = 0;
     ship.energy = p.energy = flight.energyAt = 0;

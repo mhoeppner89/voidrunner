@@ -11,7 +11,7 @@ for(const [name,engine,device,invitePaul] of profiles){
   const page=await browser.newPage({...device,serviceWorkers:'block'});page.setDefaultTimeout(60000);const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400)errors.push(`${r.status()} ${r.url()}`);});
   await page.exposeFunction('pickEncounterRaider', encounter=>selectTutorialRaider(page,device,encounter));
   await page.addInitScript(tutorialFlightSteps);
-  await page.addInitScript(()=>{localStorage.setItem('wws-touch-guide-v1','1');localStorage.setItem('void-privateer-settings-v1',JSON.stringify({music:0,effects:0,voices:0}));const A=window.AudioContext??window.webkitAudioContext;if(A)A.prototype.resume=async function(){await this.suspend();};});
+  await page.addInitScript(()=>{localStorage.setItem('wws-touch-guide-v2','1');localStorage.setItem('void-privateer-settings-v1',JSON.stringify({music:0,effects:0,voices:0}));const A=window.AudioContext??window.webkitAudioContext;if(A)A.prototype.resume=async function(){await this.suspend();};});
   await page.goto(`${process.env.VR_BASE_URL??'http://127.0.0.1:4192'}/game.html?revision=0.8.2gc&startup-probe=1`);await page.waitForFunction(()=>window.__VOID_PRIVATEER__?.newGame);
   // Use the same field on each profile. This probe parks beside the deposit
   // during the return jump, and a random rock can occlude its raider.

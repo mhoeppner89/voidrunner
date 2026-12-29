@@ -38,7 +38,7 @@ export async function driftBrowser({profile='desktop',seed=718,driftSeed=seed,pr
     const click=(key,id)=>control(key,id).click();
     const chart=page.locator('#raid-chart');
     const panel=key=>click('drift-panel',key);
-    const interaction=()=>page.locator('#hyperdrive-card').click();
+    const interaction=(hold=false)=>page.locator('#hyperdrive-card').click({delay:hold?900:0});
     const checkInstrument=async()=>{
         const overflow=await page.locator('#hyperdrive-card').evaluate(node=>{
             const b=node.querySelector('b'), frame=node.getBoundingClientRect();

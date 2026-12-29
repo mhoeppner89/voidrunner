@@ -18,7 +18,7 @@ test('afterburner learning starts only during the Vesper approach, and does not 
  session.handleTutorialEvent('docked',{locationId:'vesper'});assert.equal(quest.stepId,'sell-supplies');
 });
 test('flight lessons remain in the ordinary comms field and never open a modal',()=>{
- const {save,session,lines}=tutorialFixture('flight-checks');save.player.dockedAt=undefined;session.playStoryLine=()=>assert.fail('flight instruction must not open a conversation');session.updateTutorialCampaignRuntime();assert.ok(lines.some(l=>/thrust slider/.test(l[1])));assert.equal(session.ui.isModalOpen,false);
+ const {save,session,lines}=tutorialFixture('flight-checks');save.player.dockedAt=undefined;session.playStoryLine=()=>assert.fail('flight instruction must not open a conversation');session.updateTutorialCampaignRuntime();assert.ok(lines.some(l=>/Swipe up over the right glove/.test(l[1])));assert.equal(session.ui.isModalOpen,false);
 });
 test('Paul calls at the frigate, waits at the next cruiser through a jump and joins there exactly once',()=>{
  const {save,quest,session:s,lines}=tutorialFixture('survey-graveyard'),p=save.player;

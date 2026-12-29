@@ -1,6 +1,6 @@
 import {Vector3} from '../../vendor/three.module.min.js';
 import {PULSE_COOLDOWN, bearingAt, combinedRange, distanceSq, echoAt, formationReturns,
-    interceptReach, isWing, pulseReach, radarGain, SENSOR_CONTACT_THRESHOLD} from './sensors.js';
+    interceptReach, isWing, pulseReach, radarGain, SENSOR_CONTACT_THRESHOLD,SENSOR_TRACK_THRESHOLD} from './sensors.js';
 import {inGas,radarLimit} from './locations/veil.js';
 import {radarOffline,hiddenByCloud,sensorFactor} from './locations/thunderheadWeather.js';
 import {dockConceals} from './locations/drydockLayout.js';
@@ -19,6 +19,13 @@ export function clearSignal(session,observer,source,range) {
 }
 
 export const npcGain = ship => radarGain(ship.combatFit?.stats ?? ship.stats);
+// Snapshot the transmitter's maximum reach when it fires. Cover and weather
+// at the receiving end may shorten it, but must never reveal a listener.
+export function pulseExposureAt(session, emitter, gain) {
+    const p = emitter.position;
+    const factor = session.deckWeather ? sensorFactor(p,p,session.deckWeather) : 1;
+    return Math.min(interceptReach(gain) * factor, inGas(session,p) ? radarLimit : Infinity);
+}
 // Range ambiguity is intentional. Save a search waypoint on the bearing,
 // at a fixed distance from the listener, rather than the emitter's position.
 function investigate(session,ship,fix) {
@@ -42,6 +49,7 @@ export function pingRadar(s) {
         radarOffline(s,p) || world.pulseReadyAt>now)return false;
     const gain=radarGain(s.playerStats());
     world.pulseReadyAt=now+PULSE_COOLDOWN;
+    world.pulseExposure=pulseExposureAt(s,p,gain);
     s.pulseEchoes=[];
     // The survey ships pass directly across the open hangar. A real pulse
     // escapes through the opening even if a strut masks a particular escort.
@@ -49,7 +57,10 @@ export function pingRadar(s) {
     s.audio?.play?.('scan',.7);
     for(const ship of s.ships){
         if(ship.hull<=0 || ship.jumpPursuit || isWing(ship) || ship.derelict)continue;
-        if(clearSignal(s,p,ship,pulseReach(s.shipSignature(ship),gain))){
+        // A selected but lost target can still produce a new anonymous fix.
+        const live=ship.playerSensorAwareness>=SENSOR_TRACK_THRESHOLD ||
+            (ship.id===p.currentTargetId && s.canTargetShip(ship));
+        if(!live && clearSignal(s,p,ship,pulseReach(s.shipSignature(ship),gain))){
             s.pulseEchoes.push(echoAt(ship.position,ship.variant,now));
         }
         if(!canInvestigate(s,ship)||!clearSignal(s,ship,p,interceptReach(gain)))continue;
@@ -116,6 +127,6 @@ export function updateFormationSensors(s) {
     s.formationReturns=formationReturns(candidates,s.sensorGroups??=new Map(),gain)
         .filter(group=>distanceSq(p.position,group.position)<=group.range**2);
     const distant=s.marchTraffic?.distant;
-    if(distant && clearSignal(s,p,distant,distant.signature*gain))s.formationReturns.push({position:distant.position});
+    if(distant && clearSignal(s,p,distant,distant.signature*gain))s.formationReturns.push({position:distant.position,strength:1});
     if(s.pulseEchoes?.length && s.pulseEchoes[0].until<=now)s.pulseEchoes=[];
 }

@@ -27,9 +27,120 @@ for(const [name,engine,device] of [['android',chromium,devices['Pixel 7 landscap
   const steering=await page.evaluate(()=>{const r=__VOID_PRIVATEER__.getRuntime(),a=r.input.getActions(),before=[...r.save.player.rotation];for(let i=0;i<12;i++)r.updatePlayer(1/60,a);return {yaw:a.yaw,pitch:a.pitch,turned:before.some((v,i)=>Math.abs(v-r.save.player.rotation[i])>1e-5)};});assert.ok(steering.yaw>.3&&steering.pitch<-.3&&steering.turned,JSON.stringify(steering));
   await page.screenshot({path:`${out}/${name}-steering.png`});
   if(cdp)await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});else await page.mouse.up();
+  // Drive the real throttle while the flight clock is frozen. Chrome gets
+  // hardware-style touch events, WebKit uses its captured mouse pointer.
+  const pad=await throttle.boundingBox(),fire=await page.locator('#touch-fire').boundingBox();
+  const boost=await page.locator('.touch-boost-right').boundingBox();
+  const monitor=await page.locator('.cockpit-screen-target').boundingBox();
+  assert.ok(pad.x>=monitor.x+monitor.width && pad.width>64 && pad.y+pad.height<=screen.height,JSON.stringify({pad,monitor}));
+  assert.ok(fire.y+fire.height<pad.y && boost.y>0);
+  assert.equal(await page.locator('#touch-coast,.painted-throttle-rail').count(),0);
+  await page.evaluate(()=>{
+    const r=__VOID_PRIVATEER__.getRuntime();
+    document.querySelector('.flight-guide')?.remove();
+    r.ui.showTouchGuide();
+  });
+  await page.screenshot({path:out+'/'+name+'-guide.png',scale:'css'});
+  await page.evaluate(()=>document.querySelector('.flight-guide')?.remove());
+  const tx=pad.x+pad.width/2,ty=pad.y+pad.height*.65;
+  const gesture=async(x,y,ex,ey)=>{
+    if(cdp){
+      await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y,id:2}]});
+      await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:ex,y:ey,id:2}]});
+    }else{
+      await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(ex,ey);
+    }
+    const result=await page.evaluate(()=>{
+      const r=__VOID_PRIVATEER__.getRuntime(),a=r.input.getActions();
+      r.handleActions(a);
+      return {thrust:r.save.player.throttle,coast:r.coasting,fire:a.fire,boost:a.afterburner,missile:a.missile};
+    });
+    if(cdp)await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    else await page.mouse.up();
+    return result;
+  };
+  await page.evaluate(()=>{__VOID_PRIVATEER__.getRuntime().save.player.throttle=.25;});
+  const mid=await gesture(tx,ty,tx,ty-Math.min(110,pad.height*.8)*.5);
+  assert.ok(Math.abs(mid.thrust-.75)<.025,JSON.stringify(mid));
+  const full=await gesture(tx,ty,tx,fire.y+fire.height/2);
+  assert.ok(full.thrust===1 && !full.fire && !full.boost && !full.missile,JSON.stringify(full));
+  const power=await gesture(boost.x+boost.width/2,fire.y+fire.height/2,boost.x+boost.width/2,boost.y+boost.height/2);
+  assert.ok(power.fire && power.boost,JSON.stringify(power));
+  for(const sign of [-1,1]){
+    const coast=await gesture(tx,ty,tx+32*sign,ty);
+    assert.ok(coast.coast && coast.thrust===0 && !coast.fire,JSON.stringify(coast));
+    const resume=await gesture(tx,ty,tx,ty-35);
+    assert.ok(!resume.coast && resume.thrust>0,JSON.stringify(resume));
+  }
+  await page.screenshot({path:out+'/'+name+'-glove.png',scale:'css'});
+  // A fast missile tap may begin and end between two input samples.
+  const key=await page.locator('#touch-missile').boundingBox();
+  const mx=key.x+key.width/2,my=key.y+key.height/2;
+  const sampleMissile=()=>page.evaluate(()=>{
+    const input=__VOID_PRIVATEER__.getRuntime().input,a=input.getActions();
+    return [a.touchMissile,a.missile,input.getActions().missile,a.fire];
+  });
+  await sampleMissile();
+  for(const [tx,ty] of [[mx,my],[key.x+key.width+1,my],[mx,key.y+key.height+4],[mx,key.y-3]]){
+    await page.touchscreen.tap(tx,ty);
+    assert.deepEqual(await sampleMissile(),[true,true,false,false],name+' missile tap at '+[tx,ty]);
+  }
+  if(cdp){
+    const gun={x:fire.x+fire.width/2,y:fire.y+fire.height/2,id:1};
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[gun]});
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[gun,{x:mx,y:my,id:2}]});
+    assert.deepEqual(await sampleMissile(),[true,true,false,true]);
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    assert.deepEqual(await sampleMissile(),[false,false,false,false]);
+  }
+  // The disabled single-rack selector is also the pilot's live ammo counter.
+  const switches=await page.evaluate(async()=>{
+    const u=__VOID_PRIVATEER__.getRuntime().ui;
+    const missile=document.querySelector('#touch-missile'),rack=document.querySelector('#touch-launcher-cycle');
+    const src=getComputedStyle(missile).backgroundImage.match(/^url\(["']?([^"']+)["']?\)$/)?.[1];
+    if(!src)throw Error('Missing cockpit switch art');
+    const image=new Image();image.src=src;await image.decode();
+    const model=u.lastHud;
+    u.lastHud={...model,launcher:{current:4,capacity:4,count:1,shortCode:'SKR'}};
+    u.updateWeaponButtons('ship');
+    const loaded=getComputedStyle(missile).backgroundPosition;
+    u.lastHud.launcher.ready=true;u.updateWeaponButtons('ship');
+    if(!missile.classList.contains('is-ready'))throw Error('Missing missile ready light');
+    u.lastHud.launcher.ready=false;u.updateWeaponButtons('ship');
+    if(missile.classList.contains('is-ready'))throw Error('Stale missile ready light');
+    const readable=rack.disabled && getComputedStyle(rack).opacity==='1' && rack.querySelector('b').textContent==='4';
+    u.lastHud.launcher.current=0;
+    u.updateWeaponButtons('ship');
+    const spent=getComputedStyle(missile).backgroundPosition!==loaded;
+    u.updateWeaponButtons('asteroid','combat',{phase:'recalling',action:{ok:false}});
+    const label=missile.querySelector('.touch-utility-label');
+    const fits=label.offsetWidth>0 && label.offsetWidth<=missile.clientWidth;
+    u.lastHud=model;u.updateWeaponButtons(model.target);
+    return {readable,spent,fits};
+  });
+  assert.deepEqual(switches,{readable:true,spent:true,fits:true});
+  if(cdp){
+    // Browser bars and a camera cutout can leave little space beside the monitor.
+    const inset=46;
+    await cdp.send('Emulation.setSafeAreaInsetsOverride',{insets:{right:inset}});
+    await page.setViewportSize({width:740,height:247});
+    await page.evaluate(async()=>{
+      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+      __VOID_PRIVATEER__.getRuntime().ui.cockpitArtwork.relayout();
+    });
+    const boxes=await page.evaluate(()=>['[data-touch-throttle]','.touch-boost-right','#touch-fire','#touch-missile','#touch-launcher-cycle'].map(selector=>{
+      const el=document.querySelector(selector),b=el.getBoundingClientRect();
+      return {selector,top:b.top,right:innerWidth-b.right,width:b.width,bottom:b.bottom,
+        hit:el.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2))};
+    }));
+    for(const b of boxes)assert.ok(b.hit && b.top>=0 && b.bottom<=247 && b.right>=inset && b.width>=44,JSON.stringify(b));
+    assert.ok(boxes[0].top>boxes[3].bottom);
+    await cdp.send('Emulation.setSafeAreaInsetsOverride',{insets:{}});
+    await page.setViewportSize(screen);
+  }
   if(!process.env.VR_FAST){await page.evaluate(()=>__VOID_PRIVATEER__.getRuntime().persistSave());await page.reload();await page.waitForFunction(()=>window.__VOID_PRIVATEER__?.resume);await page.evaluate(()=>void __VOID_PRIVATEER__.resume());await page.waitForFunction(()=>__VOID_PRIVATEER__.getRuntime()?.flightPrepared&&document.querySelector('#loading-screen').classList.contains('is-hidden'));
    assert.ok(await stick.isVisible(),'joystick remains visible after reloading an in-flight save');assert.equal(await page.evaluate(()=>__VOID_PRIVATEER__.getRuntime().save.settings.steering),'stick');}
   assert.deepEqual(errors,[]);
-  console.log(name,'legacy tilt migration, visible joystick, steering and reload passed',JSON.stringify(steering));
+  console.log(name,'steering, relative thrust, bidirectional coasting and fire-to-boost passed',JSON.stringify(steering));
  }finally{await browser.close();}
 }

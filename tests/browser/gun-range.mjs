@@ -14,7 +14,7 @@ try{
     const page=await browser.newPage({...profile,deviceScaleFactor:1,serviceWorkers:'block'}),errors=[];
     page.on('pageerror',e=>errors.push(e.message));
     await page.addInitScript(()=>{
-        localStorage.setItem('wws-touch-guide-v1','1');
+        localStorage.setItem('wws-touch-guide-v2','1');
         localStorage.setItem('void-privateer-settings-v1',JSON.stringify({music:0,effects:0,voices:0,vibration:false}));
         const A=window.AudioContext??window.webkitAudioContext;
         if(A)A.prototype.resume=async function(){await this.suspend();};

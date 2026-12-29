@@ -64,8 +64,7 @@ try{
     await capture('approach');
     await click('drift-plot','direct');
     await chart.waitFor({state:'hidden'});
-    await menu();
-    await click('drift-scan');
+    await page.locator('#radar').click({delay:800});
     await page.waitForFunction(()=>window.__VOID_PRIVATEER__.getRuntime().arena.multiplayer.signals.drift
         .sector.objects.some(o=>o.kind==='bay' && o.moving));
     await capture('opening',2250);
@@ -153,10 +152,10 @@ try{
     await launch('drift-practice');
     assert.deepEqual(await saved(),equipped);
     assert.ok(await page.evaluate(()=>window.__VOID_PRIVATEER__.getRuntime().arena.multiplayer.controller.state.settings.driftPractice));
-    await menu();
-    await click('drift-tool');
+    await page.keyboard.press('u');
     await page.waitForFunction(()=>window.__VOID_PRIVATEER__.getRuntime().arena.multiplayer.signals.drift.sortie.toolUsed);
-    await menu();
+    await page.keyboard.press('Escape');
+    await page.locator('#raid-options').waitFor();
     await click('leave');
     await click('drift-forfeit');
     await chart.waitFor({state:'hidden'});

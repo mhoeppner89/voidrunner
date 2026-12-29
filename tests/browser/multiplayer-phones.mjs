@@ -155,9 +155,16 @@ try{
             const b=el.getBoundingClientRect();
             return [3,b.height/2,b.height-3].every(y=>el.contains(document.elementFromPoint(b.x+b.width/2,b.y+y)));
         }),'Throttle is reachable from idle to full thrust with the address bar visible');
-        await tap(p,throttle.x+.5*throttle.width,throttle.y+3);
+        const dragThrust=async(fraction,dy)=>{
+            const x=throttle.x+throttle.width/2,y=throttle.y+fraction*throttle.height;
+            await press(p,x,y);
+            if(p===pixel?.page)await pixel.touch('touchMove',x,y+dy);
+            else await p.mouse.move(x,y+dy);
+            await release(p);
+        };
+        await dragThrust(.9,-throttle.height);
         await p.waitForFunction(()=>__VOID_PRIVATEER__.getRuntime().arena.multiplayer.me?.throttle>.9,null,{timeout:5000});
-        await tap(p,throttle.x+.5*throttle.width,throttle.y+.65*throttle.height);
+        await dragThrust(.1,Math.min(110,throttle.height*.8)*.65);
         const {x,y,width,height}=await p.locator('[data-touch-stick]').boundingBox();
         await press(p,x+width/2,y+height/2);
         if(p===pixel?.page)await pixel.touch('touchMove',x+.74*width,y+.41*height);

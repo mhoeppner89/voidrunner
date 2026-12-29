@@ -42,7 +42,7 @@ for(const [name,engine,device]of profiles){
    const cdp=await page.context().newCDPSession(page);
    const positions=()=>page.evaluate(()=>{
     const box=selector=>document.querySelector(selector).getBoundingClientRect();
-    return {throttle:box('[data-touch-throttle]').left,rail:box('.painted-throttle-rail').left,
+    return {throttle:innerWidth-box('[data-touch-throttle]').right,
      boost:innerWidth-box('.touch-boost-right').right,fire:innerWidth-box('.touch-fire').right,
      stick:box('[data-touch-stick]').x,base:box('.painted-stick-mount image').x,screen:box('.cockpit-screen-target').x};
    });
@@ -50,8 +50,7 @@ for(const [name,engine,device]of profiles){
    for(const insets of [{left:62,right:0},{left:0,right:62}]){
     await cdp.send('Emulation.setSafeAreaInsetsOverride',{insets});
     const p=await positions();
-    assert.equal(p.throttle,Math.max(original.throttle,insets.left));
-    assert.equal(p.rail-p.throttle,original.rail-original.throttle);
+    assert.equal(p.throttle,Math.max(original.throttle,insets.right));
     assert.equal(p.boost,Math.max(original.boost,insets.right));
     assert.equal(p.fire,Math.max(original.fire,insets.right));
     for(const part of ['stick','base','screen'])assert.equal(p[part],original[part],part);
@@ -61,7 +60,7 @@ for(const [name,engine,device]of profiles){
   }
   const geometry=await page.evaluate(()=>{
    const r=__VOID_PRIVATEER__.getRuntime(),c=r.ui.cockpitArtwork,box=s=>{const e=document.querySelector(s),b=e.getBoundingClientRect();return {x:b.x,y:b.y,w:b.width,h:b.height,right:b.right,bottom:b.bottom};};
-   return {hull:r.save.player.shipId,underlap:c.definition.glassUnderlap??3,source:c.definition.shell,layout:structuredClone(c.layout),frame:box('.painted-cockpit-frame'),screens:Object.fromEntries(['own','radar','target'].map(k=>[k,box('.cockpit-screen-'+k)])),hand:box('.painted-pilot-hand'),jump:box('#hyperdrive-card'),rail:box('.painted-throttle-rail'),throttle:box('[data-touch-throttle]'),stick:box('[data-touch-stick]'),base:box('.painted-stick-mount image'),baseSource:document.querySelector('.painted-stick-mount image').getAttribute('href'),baseShapes:document.querySelectorAll('.painted-stick-mount path,.painted-stick-mount ellipse').length,mask:document.querySelector('.canopy-art-mask').getAttribute('href'),touch:document.querySelector('#game-shell').dataset.cockpitTouch,damage:(()=>{for(let y=2;y<110;y++)for(let x=70;x<300;x++)if(c.alpha[y*371+x]>240)return r.ui.cockpitPointVisible(c.layout.left+(x+.5)/371*c.layout.width,c.layout.top+(y+.5)/170*c.layout.height);throw Error('No opaque canopy sample');})(),glass:r.ui.cockpitPointVisible(innerWidth*.5,innerHeight*.38),monitor:r.ui.cockpitPointVisible(innerWidth*.5,innerHeight*.85),loadError:c.loadError};
+   return {hull:r.save.player.shipId,underlap:c.definition.glassUnderlap??3,source:c.definition.shell,layout:structuredClone(c.layout),frame:box('.painted-cockpit-frame'),screens:Object.fromEntries(['own','radar','target'].map(k=>[k,box('.cockpit-screen-'+k)])),hand:box('.painted-pilot-hand'),jump:box('#hyperdrive-card'),throttle:box('[data-touch-throttle]'),stick:box('[data-touch-stick]'),base:box('.painted-stick-mount image'),baseSource:document.querySelector('.painted-stick-mount image').getAttribute('href'),baseShapes:document.querySelectorAll('.painted-stick-mount path,.painted-stick-mount ellipse').length,mask:document.querySelector('.canopy-art-mask').getAttribute('href'),touch:document.querySelector('#game-shell').dataset.cockpitTouch,damage:(()=>{for(let y=2;y<110;y++)for(let x=70;x<300;x++)if(c.alpha[y*371+x]>240)return r.ui.cockpitPointVisible(c.layout.left+(x+.5)/371*c.layout.width,c.layout.top+(y+.5)/170*c.layout.height);throw Error('No opaque canopy sample');})(),glass:r.ui.cockpitPointVisible(innerWidth*.5,innerHeight*.38),monitor:r.ui.cockpitPointVisible(innerWidth*.5,innerHeight*.85),loadError:c.loadError};
   });
   const hullLayer=await page.evaluate(()=>{
    const r=__VOID_PRIVATEER__.getRuntime(),c=r.ui.cockpitArtwork,l=c.layout;
@@ -106,7 +105,9 @@ for(const [name,engine,device]of profiles){
   await page.screenshot({path:`${out}/${name}-steering.png`});await page.mouse.up();
   if(name!=='desktop'){
    const boost=await page.locator('.touch-boost-right').boundingBox();await page.mouse.move(boost.x-14,boost.y-14);await page.mouse.down();await page.waitForTimeout(100);assert.equal(await page.evaluate(()=>__VOID_PRIVATEER__.getRuntime().input.touchHeld.has('afterburner')),true);await page.mouse.up();
-   const throttle=await page.locator('[data-touch-throttle]').boundingBox();await page.mouse.click(throttle.x+3,throttle.y+throttle.height*.2);await page.waitForFunction(()=>Math.abs(__VOID_PRIVATEER__.getRuntime().save.player.throttle-.8)<.04,null,{timeout:5000});
+   const throttle=await page.locator('[data-touch-throttle]').boundingBox();await page.mouse.move(throttle.x+10,throttle.y+throttle.height*.9);
+   await page.mouse.down();await page.mouse.move(throttle.x+10,throttle.y-20);await page.mouse.up();
+   await page.waitForFunction(()=>__VOID_PRIVATEER__.getRuntime().save.player.throttle===1,null,{timeout:5000});
   }
   await page.waitForFunction(()=>{const i=__VOID_PRIVATEER__.getRuntime().input;return !i.gamepadBlocked&&!i.gamepadNeedsNeutral;});
   await page.evaluate(()=>{testPad.axes[0]=-.8;testPad.axes[1]=.8;});

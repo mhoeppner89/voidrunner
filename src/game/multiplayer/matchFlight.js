@@ -8,6 +8,7 @@ import { Vector3, Quaternion } from 'three';
 import { SHIP_MOUNT_ANCHORS } from '../shipMounts.js';
 import { arenaSite } from '../arenaSites.js';
 import { SHIPS } from '../data.js';
+import { coastInput } from '../flightDynamics.js';
 import { FrameBudget } from '../frameBudget.js';
 import { t } from '../i18n.js';
 import { LAUNCHERS, WEAPONS, mountedGunEntries } from '../weapons.js';
@@ -18,7 +19,7 @@ import { ARENA_LIMIT, MATCH_STEP } from './matchTiming.js';
 import { createPilotFitting } from './pilotFitting.js';
 import { matchClock } from './multiplayerView.js';
 
-const RADAR_CONTACTS = new Set(['friendly','hostile','unknown','unresolved','formation','echo','intercept']);
+const RADAR_CONTACTS = new Set(['friendly','hostile','unknown','unresolved','formation','echo','intercept','missile','drift']);
 const INPUT_EDGE_KEYS = ['throttleSet', 'weaponSelect', 'weaponCycle', 'launcherCycle', 'missile', 'radarPulse', 'transponder'];
 const EVENT_POSITION = new Vector3();
 const MUZZLE_ROTATION = new Quaternion();
@@ -110,7 +111,10 @@ export class MatchFlight {
 
     selectTarget(id) {
         const ship = this.session?.ships.find(entry => entry.id === id && entry.hull > 0);
-        if (ship) this.pendingActions.targetId = id;
+        if (ship) {
+            if(this.signals.drift)this.signals.drift.selectedId=undefined;
+            this.pendingActions.targetId = id;
+        }
     }
 
     acquireTrack() {
@@ -158,6 +162,7 @@ export class MatchFlight {
                 session.setMonitorStatus(t('RADAR SWEEP DETECTED'),2200);
             }
             world.pulseReadyAt=sensor.readyAt;
+            world.pulseExposure=sensor.pulseExposure;
             session.radarWarning=sensor.warning;
             session.pulseEchoes=sensor.echoes;
             session.formationReturns=sensor.returns;
@@ -300,6 +305,7 @@ export class MatchFlight {
             player.launcherMagazines[me.rack.mountId].rounds = me.rack.rounds;
         }
         session.rackProgress = me.lockProgress;
+        session.rackReady = me.rack?.ready === true;
         session.afterburning = me.afterburning;
         session.renderer.setTarget?.(player.currentTargetId);
     }
@@ -366,9 +372,21 @@ export class MatchFlight {
         const distance = ship => Math.hypot(...ship.position.map((value, index) => value - player.position[index]));
         const candidates = this.targets(nearest).filter(ship => ship.hull > 0 && distance(ship) <= session.playerStats().radarRange * 1.45);
         candidates.sort((a, b) => Number(b.hostile) - Number(a.hostile) || distance(a) - distance(b));
+        const drift=this.signals.drift;
+        if(nearest){
+            if(!candidates[0]?.hostile)return session.setMonitorStatus?.(t('NO HOSTILE IN SENSOR RANGE'));
+            if(drift)drift.selectedId=undefined;
+            this.pendingActions.targetId=candidates[0].id;
+            return;
+        }
+        const ships=candidates.length;
+        if(drift?.contacts)candidates.push(...drift.contacts);
         if (!candidates.length) return;
-        const index = candidates.findIndex(ship => ship.id === (this.pendingActions.targetId ?? player.currentTargetId));
-        this.pendingActions.targetId = candidates[nearest ? 0 : (index + 1) % candidates.length].id;
+        const current=drift?.selectedId ?? this.pendingActions.targetId ?? player.currentTargetId;
+        const index = (candidates.findIndex(c => c.id === current)+1)%candidates.length;
+        if(index>=ships)return drift.select(candidates[index],this);
+        if(drift)drift.selectedId=undefined;
+        this.pendingActions.targetId=candidates[index].id;
     }
 
     frame(session, now) {
@@ -379,20 +397,20 @@ export class MatchFlight {
         const modal = session.ui.isModalOpen;
         session.input.setGamepadBlocked(modal || session.ui.controller?.blocksFlight || !this.me);
         const actions = session.input.getActions(false, true);
-        if (actions.pause || (!modal && this.me && (actions.shipMenu || actions.map || actions.controllerDisconnected)))
-            this.controller.flightMenu();
+        const drift=this.signals.drift;
+        if (actions.pause || (!modal && this.me && (actions.shipMenu || actions.map || actions.controllerDisconnected || drift && actions.jettison)))
+            this.controller.flightMenu(actions.pause||actions.controllerDisconnected?'options':actions.map?'course':'hold');
         const flying = this.controller.live && this.me && !(this.me.deployTicks > 0)
             && !session.ui.isModalOpen && document.hasFocus();
+        if(!flying)drift?.control.cancel();
         if (flying) {
             session.ui.updateCockpitKit(dt, actions);
-            const drift=this.signals.drift;
             if(drift){
-                if(actions.wingOrder)this.toggleCoast();
+                if(coastInput(drift.coasting,actions)!==Boolean(drift.coasting))this.toggleCoast();
                 if(actions.device)drift.useTool(this.controller);
-                if(actions.afterburner || actions.throttleDelta || actions.throttleSet!=null)drift.coasting=false;
-            }
-            if(actions.autopilot && drift)drift.press(this.controller);
-            else if(actions.autopilot && this.me.team){
+                if(actions.navNext)drift.cycleCourse();
+                drift.interact(this.controller,actions,now);
+            }else if(actions.autopilot && this.me.team){
                 this.controller.radio(this.signals.reply(this.me));
             }
             if(this.signals.box?.carrier===this.me.id)actions.afterburner=false;
@@ -660,7 +678,7 @@ export class MatchFlight {
         model.navDistance = this.signals.drift?model.target?.distance??0:0;
         model.hyperdriveReady = false;
         model.hyperdriveStatus = undefined;
-        model.contacts = model.contacts.filter(contact => RADAR_CONTACTS.has(contact.type));
+        model.contacts = model.contacts.filter(contact => RADAR_CONTACTS.has(contact.type) || contact.surveyed);
         if (model.target?.kind === 'ship') {
             const target = this.shipsById.get(player.currentTargetId) ?? session.ships.find(ship => ship.id === player.currentTargetId);
             if (target?.identifiedByPlayer) {

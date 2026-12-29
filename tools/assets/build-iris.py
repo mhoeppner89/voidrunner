@@ -5,6 +5,7 @@ the paint masks, colliders, HUD profile and sortie portrait after geometry edits
 from pathlib import Path
 import io
 import json
+import math
 import random
 import struct
 import numpy as np
@@ -149,19 +150,27 @@ block(0,.74,1.48,.236,.043,.66,grille)
 for j in range(3):
     block(0,.635-j*.035,2.38+j*.25,.31,.046,.065,alloy)
 plate(0,-.055,4.858,.26,.135,grille)
+
+# The outer panels start at the engine fairings. Keep the planform and
+# measure the 20-degree anhedral at the wing centreline, on either side.
+def wing_height(span):
+    return -.14 - (span - 2.34) * math.tan(math.radians(20))
+
+
 for side in [-1,1]:
     def wing(x,front,back,y,h):
         return [(side*x,y+a*h,b) for a,b in [(0,front),(1,front+.16),(.72,back-.08),(-.5,back),(-1,front+.19)]]
 
     # Long delta panels, rusty victory bands, dark trailing flaps and pin lights.
-    loft([wing(*args) for args in [(.74,-2.14,3.8,-.04,.42),(2.34,-.9,3.95,-.14,.25),
-                                  (3.91,1.05,4.32,-.24,.17),(4.73,2.07,4.51,-.29,.135),
-                                  (5.91,3.55,4.79,-.36,.1),(6.13,3.86,4.82,-.36,.08)]],
+    panels = [(2.34,-.9,3.95,.25),(3.91,1.05,4.32,.17),(4.73,2.07,4.51,.135),
+              (5.91,3.55,4.79,.1),(6.13,3.86,4.82,.08)]
+    loft([wing(.74,-2.14,3.8,-.04,.42)] + [wing(x,f,b,wing_height(x),h) for x,f,b,h in panels],
          [(alloy,ivory,carbon,blue,carbon),(alloy,ivory,carbon,ivory,blue),
           (ivory,red,carbon,red,blue),(alloy,ivory,carbon,blue,carbon),blue],(blue,carbon),
          tiles={(1,1):0, (2,1):4, (3,1):4})
-    loft([wing(*args) for args in [(2.43,3.35,4.17,-.05,.12),(3.85,3.91,4.54,-.17,.085)]],blue,(carbon,carbon))
-    block(side*6.11,-.35,4.37,.065,.09,.16,flame)
+    loft([wing(2.43,3.35,4.17,wing_height(2.43)+.096,.12),
+          wing(3.85,3.91,4.54,wing_height(3.85)+.066,.085)],blue,(carbon,carbon))
+    block(side*6.11,wing_height(6.11)+.01,4.37,.065,.09,.16,flame)
     # Forward induction fairings and boxed twin exhausts.
     x=side*1.76
     spine(x,[(-1.04,-.075,.46,.39),(-.54,-.045,.62,.52),(.53,.04,.68,.63),

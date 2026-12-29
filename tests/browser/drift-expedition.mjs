@@ -32,7 +32,10 @@ try{
     await page.keyboard.down('r');
     await page.waitForFunction(()=>window.__VOID_PRIVATEER__.getRuntime().arena.multiplayer.me.throttle>.4);
     await page.keyboard.up('r');
-    await interaction();
+    assert.ok(await page.locator('#hyperdrive-card').isDisabled());
+    await page.keyboard.press('j');
+    assert.equal(await chart.isVisible(),false,'idle plate leaves the cockpit clear');
+    await page.locator('#radar').click();
     await chart.waitFor();
     await checkPlot();
     await capture('chart');
@@ -40,13 +43,33 @@ try{
     await capture('carrier');
     await panel('log');
     await capture('log');
-    await click('drift-coast');
+    await resume();
+    if(profile==='desktop')await page.keyboard.press('i');
+    else {
+        const {x,y,width,height}=await page.locator('[data-touch-throttle]').boundingBox();
+        const from=x+width/2, mid=y+height/2;
+        await page.mouse.move(from,mid);
+        await page.mouse.down();
+        await page.mouse.move(from+(profile==='pixel'?32:-32),mid);
+        await page.mouse.up();
+    }
     await page.waitForFunction(()=>{
         const f=window.__VOID_PRIVATEER__.getRuntime().arena.multiplayer;
         return f.signals.drift.coasting && f.me.dark && f.me.throttle===0 && Math.hypot(...f.me.velocity)>1;
     });
-    await menu();
-    await click('drift-tool');
+    await capture('coast');
+    await page.locator('.cockpit-screen-own').click();
+    await page.locator('#raid-chart [data-match-id="hold"][aria-pressed=true]').waitFor();
+    await resume();
+    await page.locator('#comms-bar').click();
+    await page.locator('#raid-chart [data-match-id="log"][aria-pressed=true]').waitFor();
+    await resume();
+    await page.locator('.pause-button').click();
+    await page.locator('#raid-options').waitFor();
+    await capture('options');
+    await page.locator('#raid-options [data-ui-command="multiplayer-back"]').click();
+    if(profile==='desktop')await page.keyboard.press('u');
+    else await page.locator('#touch-device').tap();
     await page.waitForFunction(()=>window.__VOID_PRIVATEER__.getRuntime().arena.multiplayer.signals.drift.sortie.toolUsed);
     console.log(profile,'hangar, dark launch, chart, signals, coasting and decoy');
     const worker=page.workers().find(w=>w.url().includes('matchHostWorker'));
@@ -80,6 +103,11 @@ try{
     await approach('pallet',76,'northwest');
     await waitForAction('shoot');
     await capture('clamps');
+    const center=await page.locator('#game-shell').boundingBox();
+    const tap=[center.x+center.width/2,center.y+center.height/2];
+    if(profile==='desktop')await page.mouse.click(...tap);
+    else await page.touchscreen.tap(...tap);
+    await page.waitForFunction(()=>window.__VOID_PRIVATEER__.getRuntime().arena.multiplayer.signals.drift.selectedId==='pallet-northwest');
     await page.keyboard.down('Space');
     try{await page.waitForFunction(()=>window.__VOID_PRIVATEER__.getRuntime().arena.multiplayer.signals.drift.sector.objects
         .some(o=>o.id==='pallet-northwest' && o.open));}
@@ -110,10 +138,16 @@ try{
     await approach('vault',84);
     await waitForAction('unlock');
     await capture('vault');
+    await checkInstrument();
     await interaction();
+    await waitForAction('unlock');
+    await interaction(true);
     await approach('vault',52);
     await page.waitForFunction(()=>window.__VOID_PRIVATEER__.getRuntime().arena.multiplayer.signals.drift.cargo.includes('blackbox'));
-    await menu();await panel('hold');await capture('hold');await resume();
+    await menu();await panel('hold');await capture('hold');
+    await click('drift-drop','blackbox');
+    assert.match(await control('drift-drop','blackbox').textContent(),/Confirm drop|Abwurf bestätigen/);
+    await resume();
     console.log(profile,'breach, covered course, relay, tug, key and black box');
     await approach('freighter',245);
     await capture('freighter');
@@ -140,7 +174,8 @@ try{
     });
     if(await page.evaluate(()=>window.__VOID_PRIVATEER__.getRuntime().arena.multiplayer.signals.drift.cargo.includes('core'))){
         await waitForAction('burn');
-        await interaction();
+        await checkInstrument();
+        await interaction(true);
     }
     await waitForAction('charging');
     await capture('arming');

@@ -1,0 +1,40 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {projectMarks,radarAltitudeTick} from '../../src/game/radarMarks.js';
+
+test('paint order protects threats and selection without capping a fleet or changing sensor order',()=>{
+    const fighters=Array.from({length:20},(_,i)=>({type:'hostile',x:i/30,y:.1}));
+    const contacts=[{type:'missile'},...fighters,{type:'location',selected:true},{type:'wreck'},{type:'unknown'}];
+    const pool=[];
+    projectMarks(pool,contacts,34,()=>1);
+    assert.equal(pool[0].contact.type,'wreck');
+    assert.equal(pool.at(-1).contact.type,'missile');
+    assert.equal(pool.at(-2).contact.selected,true);
+    assert.equal(pool.filter(m=>m.contact.type==='hostile').length,20);
+    assert.equal(contacts[0].type,'missile');
+    projectMarks(pool,[fighters[0]],34,()=>1);
+    assert.equal(pool.length,1);
+});
+
+test('only multiple nearby, overlapping pulse returns share the formation mark',()=>{
+    const fix={type:'formation',x:.2,y:.2,fix:[1000,0,1000]};
+    const echo={type:'echo',x:.2,y:.2,fix:[1010,0,1010]};
+    const high={...echo,fix:[1000,900,1000]};
+    const wide={...echo,x:.55};
+    const pool=[];
+    projectMarks(pool,[fix,echo,high,wide],34,()=>1);
+    assert.ok(pool.every(m=>!m.folded));
+    projectMarks(pool,[fix,echo,high,wide,{...echo,x:.21}],34,()=>1);
+    assert.deepEqual(pool.filter(m=>!m.folded).map(m=>m.contact),[high,wide]);
+    projectMarks(pool,[echo],34,()=>1);
+    assert.equal(pool[0].folded,false);
+});
+
+test('height stems ignore shallow pitch and stay short across pixel densities',()=>{
+    for(const ratio of [1,2])for(const direction of [-1,1]){
+        const cue=magnitude=>radarAltitudeTick({y:0,ratio,direction,magnitude,canvasHeight:78*ratio});
+        assert.equal(cue(.20),undefined);
+        assert.ok(cue(.5).startY*direction>0);
+        assert.equal(cue(1).length,7*ratio);
+    }
+});

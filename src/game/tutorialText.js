@@ -106,7 +106,7 @@ export const TUTORIAL_TRANSLATIONS = {
     "Your Own Course": "Dein eigener Kurs",
     "The Black Box": "Die Blackbox",
     "Raise thrust and get moving.": "Erhöhe den Schub und setze dich in Bewegung.",
-    "Drag the thrust slider on the left upward.": "Ziehe den Schubregler links nach oben.",
+    "Swipe up over the right glove or press R to increase thrust.": "Wische über dem rechten Handschuh nach oben oder drücke R, um mehr Schub zu geben.",
     "Turn the ship.": "Wende das Schiff.",
     "Try the afterburner.": "Probier den Nachbrenner aus.",
     "Set full thrust, then hold the gold afterburner button for two seconds. Afterburner uses energy.": "Stelle vollen Schub ein und halte die goldene Nachbrennertaste zwei Sekunden gedrückt. Der Nachbrenner verbraucht Energie.",

@@ -64,7 +64,7 @@ export function npcPhysicalSignatureRange({variant,speed,maxSpeed,emissionHeat,b
 
 export const PULSE_COOLDOWN = 10;
 export const ECHO_SECONDS = 4;
-export const pulseReach = (signature, gain=1) => Math.min(2000, 2 * signature) * gain;
+export const pulseReach = (signature, gain=1) => Math.min(4000, 4 * signature) * gain;
 export const interceptReach = (gain=1) => 8000 * gain;
 export const combinedRange = (sum, largest) => Math.max(largest, Math.min(8000,sum));
 export const isWing = ship => Boolean(ship.crewPilot || ship.arenaRunWingman || ship.practiceWingman || ship.tutorialCompanion && !ship.awaitingRescue && !ship.hostile);
@@ -109,7 +109,9 @@ export function formationReturns(candidates, previous, gain=1) {
         if(g.count<2 || !g.sum)continue;
         const p=g.position;
         for(let i=0;i<3;i++)p[i]/=g.sum;
-        returns.push({position:p,range:combinedRange(g.sum,g.largest)*gain});
+        // Keep only a coarse signal strength. No roster or hull count goes on the wire.
+        returns.push({position:p,range:combinedRange(g.sum,g.largest)*gain,
+            strength:g.sum>=8000 ? 3 : g.sum>=4000 ? 2 : 1});
     }
     return returns;
 }

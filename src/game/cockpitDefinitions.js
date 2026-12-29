@@ -78,7 +78,7 @@ export const cockpitManifest=id=>{
 };
 // Geometry shared by live flight and the authoring view. Measurements are the
 // shipping DOM controls in local HUD pixels, after removing previous stick sizing.
-export function cockpitLayout(c,W,H,{jumpHeight,baseline,throttle,corners}){
+export function cockpitLayout(c,W,H,{jumpHeight,baseline,corners}){
     const monitors=Object.fromEntries(Object.entries(c.monitors).map(([id,a])=>[id,{x:a.x/c.width*W,y:a.y/c.height*H,width:a.width/c.width*W,height:a.height/c.height*H}]));
     // Hardware faces are measured in the original painting. The XPDR touch
     // extension grows upwards from the bezel, away from the monitor glass.
@@ -107,7 +107,9 @@ export function cockpitLayout(c,W,H,{jumpHeight,baseline,throttle,corners}){
     const centred = face.x+(face.width-width)/2;
     const hitX = strip ? strip.x/c.width*W : face.x < hyper.x ? Math.min(centred, hyper.x-width) : Math.max(centred, hyper.x+hyper.width);
     hardware.hit = {x:hitX, y:face.y+face.height-height, width, height};
-    const edge=(c.stickClearanceX??c.monitors.own.x)/c.width*W-W*.012,stickSize=Math.max(baseline.width,Math.min(230,edge-24,baseline.width+Math.max(0,throttle.y-corners.bottom-8)));
+    const edge=(c.stickClearanceX??c.monitors.own.x)/c.width*W-W*.012;
+    // Keep the glove on whole CSS pixels across slightly different painted bezels.
+    const stickSize=Math.max(baseline.width,Math.floor(Math.min(230,edge-24,baseline.y+baseline.height-corners.bottom-8)));
     return {monitors,hardware,hyper,stickSize,stickTranslate:(edge-stickSize)/2-baseline.x,bleed:Math.max(1.5,(c.glassUnderlap??3)*Math.max(W/c.width,H/c.height))};
 }
 

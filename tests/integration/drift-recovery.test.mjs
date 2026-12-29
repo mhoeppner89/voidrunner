@@ -207,9 +207,10 @@ test('relay requires continuous power, a second bearing locates the tug and its 
     assert.equal(story.phase,'signal');
     assert.equal(story.position,undefined);
     assert.equal(story.site,undefined);
-    assert.equal(scan(w,g).story,undefined);
-    r.activate(g.id,generator.id,'read');
-    assert.equal(scan(w,g).story.phase,'signal');
+    approach(g.actor,generator,145);
+    assert.equal(scan(w,g).story,undefined,'the open relay still requires a close approach');
+    approach(g.actor,generator,76);
+    assert.equal(scan(w,g).story.phase,'signal','a second pilot automatically copies the open log');
     const line=v(story.direction).normalize();
     h.actor.position=v(story.origin).addScaledVector(line,550).toArray();
     assert.equal(scan(w,h).story.phase,'signal');

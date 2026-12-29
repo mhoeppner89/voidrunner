@@ -41,6 +41,7 @@ export function initPilotCombat(actor) {
     });
     actor.targetId = null;
     actor.lockProgress = 0;
+    actor.rackReady = false;
     actor.activeGroup = groups.activeGroup;
     delete actor.turretRuntime;
     return actor;
@@ -170,6 +171,7 @@ function fireGuns(combat, actor, life, target, factor, input) {
 
 function updateLocks(combat, actor, life, target, dt) {
     actor.lockProgress = 0;
+    actor.rackReady = false;
     if (life.target !== target) life.locks.clear();
     life.target = target;
     if (!target || !life.racks.length) return;
@@ -181,8 +183,11 @@ function updateLocks(combat, actor, life, target, dt) {
     bearing.divideScalar(distance);
     targetNose.set(0, 0, -1).applyQuaternion(targetRotation.fromArray(target.rotation));
     const alignment = nose.dot(bearing), aspect = targetNose.dot(bearing);
-    let together = Infinity;
-    for (const { mount, launcher } of life.racks) {
+    let together = Infinity, cost = Infinity, first = 0;
+    const racks = life.racks;
+    while (first < racks.length && racks[first].mount.id !== actor.activeLauncherMountId) first++;
+    for (let offset = 0; offset < racks.length; offset++) {
+        const { mount, launcher } = racks[(first + offset) % racks.length];
         const id = mount.id, selected = id === actor.activeLauncherMountId;
         if (!actor.launcherMagazines[id].rounds || (!selected && actor.launcherFireMode === 'single')) {
             life.locks.delete(id);
@@ -193,10 +198,15 @@ function updateLocks(combat, actor, life, target, dt) {
         const progress = rackLockProgress(previous, launcher, null, distance, alignment, aspect, dt, mobility);
         life.locks.set(id, progress);
         if (selected) actor.lockProgress = progress;
-        if (actor.launcherFireMode === 'together' && distance <= launcher.lockRange && combat.time >= (life.readyAt[id] ?? 0))
+        if (distance > launcher.lockRange || combat.time < (life.readyAt[id] ?? 0)) continue;
+        if (actor.launcherFireMode === 'together') {
             together = Math.min(together, progress);
+            cost = Math.min(cost, launcher.energyCost);
+        } else if (cost === Infinity && progress === 1) cost = launcher.energyCost;
     }
     if (actor.launcherFireMode === 'together') actor.lockProgress = Number.isFinite(together) ? together : 0;
+    actor.rackReady = first < racks.length && (actor.launcherFireMode !== 'together' || together === 1)
+        && actor.energy + 1e-9 >= cost * disruptionFactor(actor, combat.time);
     return distance;
 }
 
@@ -239,6 +249,7 @@ function fireRacks(combat, actor, life, target, distance, factor) {
         launchRack(combat, actor, target, rack, salvo);
         actor.launcherMagazines[id].rounds--;
         actor.missiles--;
+        actor.rackReady = false;
         life.readyAt[id] = combat.time + rack.launcher.cooldown * factor;
         if (mode === 'alternating') actor.activeLauncherMountId = racks[(index + 1) % racks.length].mount.id;
     }

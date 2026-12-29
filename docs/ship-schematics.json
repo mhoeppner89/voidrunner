@@ -90,7 +90,7 @@
   {
     "variant": "iris",
     "path": "assets/models/ships/iris.glb",
-    "sha256": "5299e71d45b834180bc6d76795b47f260588f9a1e26bd0029aebddbbddfd3daa",
+    "sha256": "a21906c1d052ccdd6def62d67ee9b8b97af0fe0cbf4d8007e6423590090d48fe",
     "contourVertices": 60,
     "glassContours": 8,
     "aspect": 1.1770857142857143

@@ -259,6 +259,10 @@ test('some scavengers leave early, others stay and take the bigger risk',() => {
         const r = raid(seed), {world,match} = r;
         const rivals = ['bot:latch','bot:flint'].map(r.pilot);
         while (match.phase==='playing' && rivals.some(p=>!p.sortie.outcome)) {
+            // A long-range sweep can find the idle human and end the raid
+            // early, marking every surviving bot stranded. Keep the observer
+            // alive so only the exit clock can strand a scavenger.
+            r.actor('host').hull=r.actor('host').maxHull;
             world.step();
             match.tick(1/60);
             for (const e of world.events) if (e.type==='drift' && e.action==='out') departures.push(900-match.remainingSeconds);

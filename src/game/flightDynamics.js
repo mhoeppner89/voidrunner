@@ -5,6 +5,13 @@ const delta = new THREE.Quaternion(), euler = new THREE.Euler();
 const error = new THREE.Quaternion();
 const npcAxes = new THREE.Vector3();
 
+// Coasting temporarily releases thrust and damping. Zero throttle still
+// means brake with assist on, even if the previous frame was coasting.
+export function coastInput(coasting, actions) {
+    if (actions.afterburner || actions.throttleDelta || actions.throttleSet != null) return false;
+    return actions.coast ? !coasting : Boolean(coasting);
+}
+
 // Both pilots use these integrators. Inputs are bounded local thrust/rotation
 // commands; steering never replaces a velocity vector with a new heading.
 export function integrateFlightTurn(orientation, angularVelocity, x, y, z, acceleration, damping, assisted, burning, dt) {

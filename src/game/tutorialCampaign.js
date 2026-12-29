@@ -66,7 +66,7 @@ export function tutorialGuide(step, prompt) {
     return 'Rin Vek';
 }
 export const TUTORIAL_FLIGHT_LESSONS = [
-    {id:'thrust',objective:'Raise thrust and get moving.',detail:'Drag the thrust slider on the left upward.'},
+    {id:'thrust',objective:'Raise thrust and get moving.',detail:'Swipe up over the right glove or press R to increase thrust.'},
     {id:'target-monitor',objective:'Try the target monitor.',detail:'Tap the right monitor to cycle contacts. It shows your target and its distance.'},
     {id:'ship-monitor',objective:'Open your ship monitor.',detail:'Tap the left monitor to see your equipment, cargo and mission. Close it to return to flight.'},
 ];

@@ -1,3 +1,19 @@
+## 0.8.2vu — Cockpit radar and flight controls
+
+- Tap the radar for the chart, the left monitor for cargo and the comms log for signals in The Drift. Use the fitted device from the cockpit. Pause opens settings and the option to leave.
+- Select salvage directly, approach accessible logs to download them and hold the action above the radar to spend a core or key. A gate can charge while you track a fighter.
+- Drag vertically over the right glove to change thrust. Coast in Career and The Drift with I or a sideways flick over the glove. Throttle changes and boost end coasting.
+- The new cockpit switches give quick taps visible feedback. The missile button has a larger touch area and lights up green when a missile can launch.
+- Iris’s side wings now slope down 20°.
+
+- Red diamonds mark hostiles, blue chevrons mark wingmen and white corners mark your selection. Cargo and background locations dim during combat.
+- Unknown ships have their own amber marker. Pulse echoes no longer duplicate live tracks, and contacts stay bright when they fly below you.
+- Incoming missile and torpedo markers now reach the multiplayer radar. The scope and chart hide search areas belonging to undetected ships.
+- The scope switches smoothly between combat, cruising and active sweep ranges. The scale appears inside the instrument. Close contacts keep their spacing.
+- Active pulses reach twice as far against ships. The cooldown and the distance at which others hear the pulse stay the same.
+- Distinguish formations from lone returns and see distant echoes from Silent Sweep in The Drift.
+- A dashed amber ring shows how far your pulse can be heard. Outward arrows indicate that it extends beyond the scope.
+
 ## 0.8.2vt — Expeditions
 
 - The Drift reshuffles the wrecks, approaches, cover and exits for each raid. Practice keeps the fixed chart and protects your hangar.

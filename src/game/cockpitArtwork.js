@@ -66,8 +66,6 @@ export class PaintedCockpit {
         this.poseLayer=svg('g',{class:'painted-hand-pose'});this.rig.append(this.poseLayer);
         this.crop=svg('svg',{overflow:'hidden',preserveAspectRatio:'none',width:724,height:724});this.poseLayer.append(this.crop);
         this.handImage=svg('image',{preserveAspectRatio:'none'});this.crop.append(this.handImage);
-        const throttle=this.root.querySelector('[data-touch-throttle]');
-        this.rail=document.createElement('div');this.rail.className='painted-throttle-rail';this.rail.setAttribute('aria-hidden','true');this.rail.append(...throttle.childNodes);throttle.append(this.rail);
     }
     bindSwitch() {
         const button = this.switch;
@@ -366,11 +364,11 @@ export class PaintedCockpit {
         const rect=selector=>{const r=this.root.querySelector(selector).getBoundingClientRect();return {x:(r.x-origin.x)/sx,y:(r.y-origin.y)/sy,width:r.width/sx,height:r.height/sy,bottom:(r.bottom-origin.y)/sy,right:(r.right-origin.x)/sx};};
         const stick=this.root.querySelector('[data-touch-stick]');this.remember(stick,['width','height','translate']);
         for(const k of ['width','height','translate'])stick.style.removeProperty(k);
-        const baseline=rect('[data-touch-stick]'),throttle=rect('[data-touch-throttle]'),corners=rect('.hud-corner-buttons');
+        const baseline=rect('[data-touch-stick]'),corners=rect('.hud-corner-buttons');
         // All modelled display cassettes share the same manufactured glass.
         // Painted frames keep their individually measured cut-outs.
         const layout=this.interior?STARTER_COCKPIT:this.definition;
-        const {monitors,hardware:paintedHardware,hyper,stickSize,stickTranslate,bleed}=cockpitLayout(layout,W,H,{jumpHeight:rect('#hyperdrive-card').height,baseline,throttle,corners});
+        const {monitors,hardware:paintedHardware,hyper,stickSize,stickTranslate,bleed}=cockpitLayout(layout,W,H,{jumpHeight:rect('#hyperdrive-card').height,baseline,corners});
         const hardware=this.interior?.current?.userData.layoutHardware?.(W,H)??paintedHardware;
         this.setRoofLegends(hardware.legends);
         // On short viewports the bottom of the sight can land on the drive
@@ -407,7 +405,12 @@ export class PaintedCockpit {
         for(const el of this.root.querySelectorAll('.touch-right,[data-touch-throttle]'))el.inert=!touch;
         this.style(this.root,{'--painted-top':`${corners.y}px`,'--painted-top-height':`${corners.height}px`});
         const wing=rect('#hud-wing-tactics'),rightLimit=wing.width?wing.x-12:W-84;
-        this.style(this.root,{'--painted-comms-max':`${Math.max(120,2*Math.min(W/2-corners.right-12,rightLimit-W/2))}px`});
+        this.style(this.root,{
+            '--painted-comms-max':`${Math.max(120,2*Math.min(W/2-corners.right-12,rightLimit-W/2))}px`,
+            '--objective-left':`${corners.right+8}px`,
+            '--radio-inset':`${wing.width?W-rightLimit:0}px`,
+        });
+        this.style(this.root,{'--throttle-clearance':Math.max(0,W-monitors.target.x-monitors.target.width-bleed-4)+'px'});
         const area=rect('[data-touch-stick]'),vw=area.width*.92,vh=vw*.75;
         const hand={x:area.x+area.width*.5-vw*.5+(this.definition.handOffsetX??0)/this.definition.width*W,y:H-vh*.96,width:vw,height:vh};
         const handTop=Math.max(0,Math.floor(hand.y-6)),handWidth=Math.ceil(monitors.own.x),handHeight=H-handTop;

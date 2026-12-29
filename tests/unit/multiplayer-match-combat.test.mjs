@@ -124,8 +124,10 @@ test('a loaded rack needs a visible target, correct aspect, sufficient energy an
     blocked = false;
     for (let i = 0; i < 60; i++) arena.step();
     assert.equal(a.lockProgress, 1);
+    assert.equal(a.rackReady, true);
     a.energy = 0;
     assert.equal(arena.step({ a: { missile: true } }).some(e => e.kind === 'missile'), false);
+    assert.equal(a.rackReady, false);
     a.energy = a.stats.energyCapacity;
     const events = arena.step({ a: { missile: true } });
     const salvo = arena.combat.projectiles;
@@ -134,10 +136,13 @@ test('a loaded rack needs a visible target, correct aspect, sufficient energy an
     assert.equal(new Set(salvo.map(p => p.salvo)).size, 1);
     assert.equal(a.launcherMagazines[a.activeLauncherMountId].rounds, loaded - 1);
     assert.equal(a.missiles, loaded - 1);
+    assert.equal(a.rackReady, false);
     assert.equal(arena.step({ a: { missile: true } }).some(e => e.type === 'shot'), false);
+    assert.equal(a.rackReady, false);
     let hits = 0;
     for (let i = 0; i < 150; i++) hits += arena.step().filter(e => e.type === 'hit' && e.weaponId === 'swarm').length;
     assert.equal(hits, 4);
+    assert.equal(a.rackReady, true);
     assert.equal(a.missiles, loaded - 1);
     b.position = [0, 0, 400];
     arena.step();

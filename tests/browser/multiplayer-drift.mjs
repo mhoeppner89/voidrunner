@@ -345,7 +345,7 @@ async function pair(){
             }
         };
     });
-    await guest.locator('#hyperdrive-card',{hasText:'USE KEY'}).click();
+    await guest.locator('#hyperdrive-card',{hasText:'HOLD · KEY'}).click({delay:900});
     await Promise.all([screen(host,'ended'),screen(guest,'ended')]);
     assert.match(await guest.locator('.drift-manifest').innerText(),/Salvage value/);
     assert.equal(await guest.locator('.drift-record .escaped').textContent(),'E');

@@ -25,7 +25,7 @@ for(const [name,engine,device] of [['android',chromium,devices['Pixel 7 landscap
    return stick.contains(document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2));
   });
   const report=await page.evaluate(()=>{
-   const selectors=['.painted-xpdr','.painted-xpdr .dash-face','.painted-lock','[data-touch-stick]','[data-touch-stick-knob]','[data-touch-throttle]','[data-touch-throttle-thumb]','.touch-fire','.touch-missile','.touch-boost','.painted-hand-layer','.painted-hand-layer image','.painted-cockpit-frame','#screen-target-readout','canvas'];
+   const selectors=['.painted-xpdr','.painted-xpdr .dash-face','.painted-lock','[data-touch-stick]','[data-touch-stick-knob]','[data-touch-throttle]','.touch-fire','.touch-missile','.touch-boost','.painted-hand-layer','.painted-hand-layer image','.painted-cockpit-frame','#screen-target-readout','canvas'];
    const bad=[];
    for(const selector of selectors)for(const el of document.querySelectorAll(selector)){
     const cs=getComputedStyle(el),tap=cs.webkitTapHighlightColor??cs.getPropertyValue('-webkit-tap-highlight-color');

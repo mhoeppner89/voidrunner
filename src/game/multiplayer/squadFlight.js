@@ -24,7 +24,7 @@ import { SHIP_MOUNT_ANCHORS } from '../shipMounts.js';
 import { HULL_HARDPOINTS } from '../outfitting.js';
 
 const start=new Vector3(),end=new Vector3(),muzzle=new Vector3(),attitude=new Quaternion();
-const radarTypes=new Set(['friendly','hostile','unknown','unresolved','formation','echo','intercept','mine','armed-mine']);
+const radarTypes=new Set(['friendly','hostile','unknown','unresolved','formation','echo','intercept','mine','armed-mine','missile']);
 const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
 
 export class SquadFlight extends MatchFlight {

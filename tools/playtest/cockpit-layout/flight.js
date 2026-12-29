@@ -27,7 +27,7 @@ document.title=`${definition.name} · Cockpit layout review`;
 
 const state={yaw:0,pitch:0,roll:0,handX:0,handY:0,throttle:.25,speed:0,energy:100,scene:'navigation',target:0,ownPage:0,navPage:0,transponder:true,wing:0,weapon:0,missiles:4,jumping:false,paused:false,firing:false,flash:0,shot:0,elapsed:0,messageUntil:0,lastInput:'keyboard/touch',shotsFired:0};
 let preferences={};try{preferences=JSON.parse(localStorage.getItem('void-privateer-settings-v1'))??{};}catch{}
-const input=new InputManager(cockpit);input.configureGamepad({...preferences,controllerBindings:normalizeControllerBindings(preferences.controllerBindings)});
+const input=new InputManager(cockpit);input.readThrottle=()=>state.throttle;input.configureGamepad({...preferences,controllerBindings:normalizeControllerBindings(preferences.controllerBindings)});
 input.vibrationEnabled=false;input.tiltEnabled=false;input.tiltInvertPitch=Boolean(preferences.tiltInvertPitch);input.tiltInvertYaw=Boolean(preferences.tiltInvertYaw);
 // Nothing is written to career saves or global controller preferences.
 let apertureInfo,previousTime=0,lastHud=-1,frameId,backgroundWidth=0,backgroundHeight=0;

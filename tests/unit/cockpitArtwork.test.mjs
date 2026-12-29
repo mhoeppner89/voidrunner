@@ -42,7 +42,7 @@ test('approved Loki frame is selected and warmed with the separate shared pilot 
 test('shared layout preserves source apertures, jump edge and stick centering at desktop and phone sizes',async()=>{
  const {getCockpitDefinition,cockpitLayout}=await import('../../src/game/cockpitDefinitions.js');
  for(const [W,H]of [[1440,900],[844,390],[667,375]]){
-  const measurements={jumpHeight:32,baseline:{x:8,width:118},throttle:{y:110},corners:{bottom:70}};
+  const measurements={jumpHeight:32,baseline:{x:8,y:H-126,width:118,height:118},corners:{bottom:70}};
   const a=cockpitLayout(STARTER_COCKPIT,W,H,measurements),b=cockpitLayout(getCockpitDefinition('talon',{review:true}),W,H,measurements);
   assert.ok(Math.abs(a.stickSize-b.stickSize)<.1);assert.ok(Math.abs(a.stickTranslate-b.stickTranslate)<.15);
   assert.ok(b.monitors.radar.y>a.monitors.radar.y);

@@ -214,6 +214,31 @@
 }
 #game-shell.in-drift .cockpit-instruments #hyperdrive-card b {
     letter-spacing:0;
-    font-size:clamp(9px,11cqi,14px);
+    font-size:clamp(9px,10cqi,14px);
 }
 .raid-leader { stroke:#c2dcec;stroke-width:1;fill:#9ac8de;opacity:.72; }
+/* The gate and salvage clocks are readouts while the switch is disabled. */
+#game-shell.in-drift .cockpit-instruments #hyperdrive-card:disabled {
+    opacity:1;color:#9bc4cf;cursor:default;
+}
+#game-shell.in-drift .cockpit-instruments #hyperdrive-card:disabled b {
+    font-size:clamp(9px,11.5cqi,14px);
+}
+#game-shell.in-drift .cockpit-instruments #hyperdrive-card::after {
+    content:"";position:absolute;left:0;bottom:0;height:3px;pointer-events:none;
+    width:var(--commit-fill,0%);background:var(--sx-phosphor);
+}
+.raid-hold .raid-systems {
+    display:flex;flex-direction:column;justify-content:center;align-items:center;
+    border-left:1px solid #264869;gap:10px;background:radial-gradient(ellipse at 50% 30%,#103854,#020f21 76%);
+}
+.raid-systems > div { display:flex;flex-wrap:wrap;gap:6px;justify-content:center; }
+#multiplayer-panel .raid-systems .match-ship { width:100%;height:min(24vh,195px);object-fit:contain; }
+@media(max-width:625px){.raid-hold .raid-systems {border-left:0;border-top:1px solid #264869}}
+#multiplayer-panel #raid-options { width:min(600px,100%); }
+#raid-options .raid-clock { color:var(--sx-phosphor);margin-left:auto; }
+.raid-settings label { display:grid;grid-template-columns:1fr 40% 4em;align-items:center;min-height:40px;border-top:1px solid #25415c; }
+.raid-settings input { accent-color:var(--sx-phosphor);min-width:0; }
+.raid-settings [type=checkbox] { justify-self:start;width:20px;height:20px; }
+.raid-settings output { text-align:right;color:var(--sx-phosphor); }
+.raid-settings p { margin:0 0 8px;color:#ffce72; }

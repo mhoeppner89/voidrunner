@@ -3506,3 +3506,47 @@ Fullscreen phone performance and first flight, 2026-12-28 to 2026-12-29
 - All 200 distinct targeted checks passed across the focused runs after fixing the scenario fixtures and the debrief for a loss near a gate. The final rescue tests cover both orders and pilots helping one another. The build passed and the cold first-flight download was 11,045,248 bytes with no failures.
 - Run `VR_BASE_URL=http://127.0.0.1:4367/ VR_ANGLE=metal npm run test:browser:drift` against the packaged multiplayer server. Checks used desktop Chrome, Android-sized Chrome in German and iPhone-sized WebKit. `VR_DRIFT_SEATS=4` exercised four private holds, eight live ships and all four pilots crossing on one gate charge. Two-client WebRTC runs covered a guest repairing an exit, truce and betrayal, and retained discoveries. All browsers ran on one Mac. No physical phone or WAN measurements.
 - The separate `drift-flight.mjs` probe flew uninterrupted sorties. The encounter checks and the muted review clip staged the approaches and event timing. The captures, 128 matched field diagrams and review clip are under ignored `output/drift-proc/`. This is a local review build.
+
+### Cockpit radar — 0.8.2vu
+- The cockpit now eases between 5,000 km in cruise, 2,000 km near a threat and 10,000 km during an active pulse. The inner 200 km stay fixed. Only contacts already available to the pilot can trigger combat scale. Formation marks show broad strength without giving away the roster.
+- Doubled active ship detection to a maximum of 4,000 km on standard radar and 6,000 km on Mk II. Kept the pulse exposure, four-second frozen echoes, ten-second cooldown, cover rules and separate salvage and mission clue ranges. Fixed the old display cutoff that hid valid distant echoes.
+- Build and 108 focused automated tests passed across the radar, multiplayer, Drift, navigation and performance runs. Packaged browser checks passed on desktop Chrome, Android-sized Chrome (DE) and iPhone-sized WebKit (EN) on Mac. A staged dark fighter at 3,140 km produced an echo without a live lock. No physical devices tested.
+- Reproduce with `VR_BASE_URL=http://127.0.0.1:4367/ VR_ANGLE=metal VR_CAPTURE=1 VR_OUTPUT_DIR=output/radar npm run test:browser:radar` against the packaged multiplayer server. Local review captures and the muted radar recording are under ignored `output/radar/`.
+
+### Pulse exposure on the cockpit radar
+- A dashed amber ring and TX distance mark the maximum intercept range of the last pulse for the four-second echo window. Beyond the rim, paired outward chevrons leave the scale and TX readings clear. The solid passive ring is independent.
+- Snapshot the range at emission, including local gas and cloud limits. The multiplayer host supplies only the transmitter's own range, including Drift modifiers. No listener data is used. Interception, cover, cooldown and lock rules stay unchanged.
+- 28 focused signature, multiplayer and HUD tests passed. The browser test checks a 12,800 km boosted pulse, disappearance during cooldown, an 8,000 km standard pulse and chart access. Use the radar command above with VR_OUTPUT_DIR=output/pulse for the new captures.
+
+### Radar contact clarity — local review
+- Added distinct hostile, wing, patrol, neutral and anonymous marks with small selection corners and a directional missile warning. The dial paints threats above background traffic and salvage. Height stems use a 0.22 elevation deadband. Combat dimming follows the existing combat hold, including during a pulse. The Drift shows one local interaction or route point.
+- Suppress live-track duplicates at pulse time. The scope folds overlapping echoes at a nearby formation into a cyan centre without sharing identities. Both multiplayer filters now retain incoming rounds. The radar and chart require an identified contact before showing search areas.
+- 116 focused checks passed across runs. Updated a stale wreck test to use the second tutorial Balor that carries recoverable gear. Packaged browser checks passed on desktop Chrome, Android-sized Chrome and iPhone-sized WebKit on Mac. Reproduce with VR_BASE_URL=http://127.0.0.1:4367/ VR_OUTPUT_DIR=output/contacts VR_CAPTURE=1 VR_ANGLE=metal npm run test:browser:radar. The sweep uses a live Drift host with staged ships. Dogfight, identity and salvage captures use fixed contacts on the game renderer. No physical device testing.
+
+### Iris wing angle
+- Set both outer wing centrelines to 10° below horizontal from the engine fairings, including the flaps and navigation lights. Preserved span, weapon positions and engines. Regenerated the model, contact shadows, collision data, schematics, wreck layout and both portraits.
+- Measured the angle on both sides of the exported mesh. Verified front, rear, side and three-quarter views in the Chrome showroom renderer (output/iris-wing). All 91 focused Iris, collision, schematic and wreck tests passed.
+
+### Shared flight controls and Iris at 20°
+- The Drift uses the radar, comms log, ship monitor, device and pause controls. The chart keeps route choices and a single Resume action. The hold shows systems and confirms jettison. J and the centre plate use the same interaction, with a 650 ms hold for cores and keys. Accessible logs copy on approach. Selection survives temporary occlusion and cannot spend an item on a different target.
+- Career and Drift share Coast on I and the throttle switch. Explicit zero brakes with assist on. Throttle and boost cancel coasting. No changes to Career progression or rewards.
+- Measured the rebuilt Iris mesh at four stations on each wing. All eight slope readings are 20° below horizontal. All 91 focused ship checks passed.
+- Focused input, radar, interaction, translation, salvage and raid simulations passed after fixes. The traffic fixture now keeps its idle human alive so a longer radar pulse cannot terminate a test of scavenger exits. Chrome desktop encounters, Pixel and iPhone landscape browser raids, packaged local WebRTC crew and rivals, and npm run build passed. No physical devices used. Captures and logs in output/drift-controls/.
+
+### Top-edge objective meters
+- Aligned Arena boss and mission meters with the top safe edge beside the pause and fullscreen keys. Active comms reflow alongside the meter and leave room for wing orders. The opaque panel keeps painted cockpit labels from showing through.
+- tests/browser/objective-strip.mjs passed in desktop Chrome, Android Chrome and iPhone WebKit emulation, including a 640×300 layout with wing orders. Captures in output/objective-strip/. No physical devices used.
+
+### Right-hand touch throttle
+- Replaced the left slider and Coast button with relative vertical drags over the right glove. A fast horizontal flick either way engages Coast in Career and Drift. Throttle and boost still cancel it. A captured gesture stays on its initial control, with optional vibration at idle, full thrust and coast.
+- Raised the combat controls, kept Fire-to-boost sliding and left the target monitor clear. Compact landscape layouts reserve room for the cutout and wing orders. Updated the one-time guide, help and Rin's first-flight text in English and German. Both old left-slider recordings fail exact text matching as intended. No new audio recorded.
+- Verified input, cockpit geometry and tutorial flight tests. Chrome and WebKit phone layouts passed both flick directions, simultaneous input coverage, resume and weapon separation. Checked 740×247 Chrome with a 46px right inset, 640×300 with wing orders, and a complete browser Drift expedition. See output/phone-joystick and output/glove. No physical devices tested.
+
+### Mobile cockpit switches
+- Following Opus 5.6's review, mounted the weapon switches on a narrow rail and paired pause and fullscreen on one overhead panel. Recessed faces, lamps, a legible single-launcher count and an empty indicator use a 2,552-byte sheet drawn by tools/assets/cockpit-switches.py. German drone commands use the full secondary row in mining mode.
+- Reviewed loaded, empty, held, device, wing orders, mining, salvage and racing states. The build and packaged phone-joystick checks passed in Android Chrome and iPhone WebKit emulation, including switch artwork, ammo states, fire-to-boost and throttle gestures. Captures under output/switches. No physical device testing.
+
+### Missile switch responsiveness
+- Reproduced misses at the extreme right in Chrome and below the key in both phone browser profiles. Extended the guided missile hit area into free space and kept its pressed lamp visible for 115 ms even on taps between frames.
+- Green now means a guided rack can launch. The lock chevrons track the seeker independently through reload. Career, Arena and multiplayer check ammunition, range, lock, reload and energy. A rejected tap does not queue a shot. Launcher messages clear on readiness.
+- Focused input, ordnance, squad, multiplayer and wire tests passed. Chrome and WebKit phone layouts passed edge taps, with simultaneous held fire tested in Chrome. The packaged game passed a real seeker launch, blocked second tap, cooldown and fresh launch in both browser profiles (output/switches/launch.mjs). No physical device testing.

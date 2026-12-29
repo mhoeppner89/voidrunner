@@ -42,7 +42,7 @@ function actor(session,ship,seat){
         Object.assign(a,{ack:seat.input.sequence,energy:ship.energy,angularVelocity:ship.angularVelocity??player.angularVelocity??[0,0,0],
             weaponId:ship.weaponId??player.weaponId,group:lead?session.activeFireGroup():ship.fireGroup,
             missiles:ship.missiles??player.missiles,cm:player.countermeasureCooldown??0,
-            rack:rack?{mountId,rounds:rack.rounds}:undefined,
+            rack:rack?{mountId,rounds:rack.rounds,ready:control.rackReady===true}:undefined,
             targetPart:lead?(control.capitalSubtarget&&control.capitalSubtarget.id===target?control.capitalSubtarget.index:undefined):ship.targetPart,
             knockedOut:!!ship.poweredDown,revives:seat.save.arenaRun.revives,rescue:seat.rescue/240,
             recoverable:seat.recoverable,rescuer:seat.rescuer?.id,away:seat.away});

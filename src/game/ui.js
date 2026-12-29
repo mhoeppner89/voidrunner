@@ -33,7 +33,10 @@ import {RUN_EQUIPMENT_RARITY,RUN_WAVES,OPENING_GUNS,HULL_STAGES,DECISION_STAGES,
 import {MAX_RUN_WINGMEN,PLAYER_FLYABLE_HULLS} from './shipPool.js';
 import { dealerOpen, dealerPrice, COMMODITIES, CONCORD_CAPITAL_CLASSES, DOCK_LOCATION_IDS, EQUIPMENT, FACTION_NAMES, GUILD_NAMES, GUILD_RANK_NAMES, guildStanding, dockArtId, LOCATIONS, SHIPS, SYSTEM_MAP_EXTENT, commodityIds, displaySpeed, navLocationIdsForSystem, routeDistanceBetween, ROUTE_DISTANCE_SCALE } from './data.js';
 import { GALAXY_SECTORS, JUMP_ROUTES, SYSTEMS, planRoute, routeAvailable } from './galaxy.js';
-import { baseSignatureForVariant, PULSE_COOLDOWN } from './sensors.js';
+import { radarWarpFraction } from './radarScope.js';
+import { drawRadarMarks } from './radarMarks.js';
+export { radarAltitudeTick } from './radarMarks.js';
+import { baseSignatureForVariant, ECHO_SECONDS, PULSE_COOLDOWN } from './sensors.js';
 import { cargoCapacity, cargoFree, cargoMass, currentProfitableRoutes, denPrice, knownMarketQuotes, liveBid, marketLists, quoteCommodityTrade, SYNDICATE_DEN_FAVOR } from './economy.js';
 import { clamp, formatCredits, formatDuration, formatNumber } from './random.js';
 import { equipmentUnlocked, getEffectiveShipStats, dockServiceQuote, repaintCost } from './shipStats.js';
@@ -1282,58 +1285,8 @@ export const commsSenderLabel = (callsign) => {
     const chars=Array.from(name),short=chars.length>12?chars.slice(0,11).join('')+'…':name;
     return handles.length>1?`${short} +${handles.length-1}`:short;
 };
-// Radar altitude tick geometry. The caller picks the direction sign (-1 = up
-// the screen, +1 = down); magnitude is the contact's elevation ratio (sin of
-// the angle, distance-aware — see radarContacts), and the tick grows toward
-// 40% of the ring for an overhead target while being normalised to the room
-// left before the rim so a contact near the edge never spills off the
-// readable disc. A rim-pinned
-// contact (the race gathering beyond the horizon) has no in-disc room on its
-// outward side; the tick then keeps its direction and extends past the rim
-// toward the canvas edge instead of vanishing — the disc is inset from the
-// canvas, so the above/below cue still reads. Returns undefined only when no
-// legible tick fits anywhere on the glass.
-export const radarAltitudeTick = ({ x, y, radius, ratio = 1, direction, magnitude, size = 3.2, canvasHeight }) => {
-    const gap = (size + 1.5) * ratio;
-    const startY = y + direction * gap;
-    const half = Math.sqrt(Math.max(0, radius * radius - x * x));
-    const room = direction < 0 ? startY + half : half - startY;
-    // Ticks stay short: a full-range climb reads as a stub, not a spike —
-    // capped at half the ring so above/below never dominates the blip.
-    const desired = Math.max(3, magnitude * radius * 0.4) * ratio;
-    const inward = room - 2 * ratio;
-    let length;
-    if (inward >= 1.5 * ratio) {
-        length = Math.min(desired, inward);
-    }
-    else {
-        const limit = direction < 0 ? -(canvasHeight ?? radius * 2) * 0.5 : (canvasHeight ?? radius * 2) * 0.5;
-        const outward = direction < 0 ? startY - limit : limit - startY;
-        length = Math.min(desired, Math.max(0, outward - ratio));
-    }
-    return length >= 1.5 * ratio ? { startY, length } : undefined;
-};
-// Radar radial warp: almost all combat happens inside ~200 km (the guns' real
-// range sits around 140 km), a thin sliver of the 1000 km horizon — so the
-// inner zone is expanded on a steeper scale and a dogfight reads on the disc.
-// Piecewise-linear through fixed anchors, monotone so no blip can ever
-// overshoot the rim:
-//   (0,0) → (combat, combatDisplay) → (scan, 0.7) → (1,1)
-// The 200 km combat mark renders at combatDisplay (0.45) of the disc on every
-// radar fit — combat is physical, so it owns the same glass regardless of the
-// horizon — and the scan-range ring (500 km) renders at 0.7, so the near/scan
-// zone owns most of the disc and the far band (scan → horizon) compresses
-// into the outer rim.
-const radarWarpFraction = (fraction, combat, scan, scanDisplay = 0.7, combatDisplay = 0.45) => {
-    if (fraction <= combat)
-        return fraction * (combatDisplay / combat);
-    if (fraction <= scan)
-        return combatDisplay + (fraction - combat) * ((scanDisplay - combatDisplay) / (scan - combat));
-    return scanDisplay + (fraction - scan) * ((1 - scanDisplay) / (1 - scan));
-};
-
 const livePort=id=>!!LOCATIONS[id]?.services?.market;
-const GAME_VERSION = '0.8.2vt';
+const GAME_VERSION = '0.8.2vu';
 const shipRoleLabel = role => ({allrounder:'All-rounder',industrial:'Industrial freighter',interceptor:'Interceptor',fighter:'Fighter',bomber:'Bomber',transport:'Transport'}[role] ?? role);
 // Local art review flags. `dev-dock` opens any concourse directly and
 // `dev-ship` selects the initial hull, so visual checks do not require a
@@ -2263,22 +2216,18 @@ export class GameUI {
           <div class="comms-channel"><button type="button" id="comms-bar" class="comms-bar" data-ui-command="open-chat" role="button" tabindex="0" aria-label="${t('Open comms log')}"></button>
           <button type="button" id="patrol-reply-chip" class="patrol-reply-chip is-hidden" data-ui-command="patrol-reply" role="button" tabindex="0" aria-label="${t('Reply to the patrol greeting')}">${t('REPLY')} <em id="patrol-reply-timer"></em></button></div>
           <div class="touch-controls" aria-label="${t('Touch flight controls')}">
+            <div class="touch-throttle" data-touch-throttle aria-label="${t('THRUST')}"></div>
             <div class="touch-left">
-              <div class="touch-throttle" data-touch-throttle>
-                <div class="touch-throttle-fill"></div>
-                <div class="touch-throttle-thumb" data-touch-throttle-thumb></div>
-                <span class="touch-throttle-label" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 2.5v19"/><path d="M5.5 8.5H12"/><circle cx="16.8" cy="8.5" r="2.4"/></svg></span>
-              </div>
               <div class="touch-stick" data-touch-stick aria-label="${t('Steering stick')}"><div class="touch-stick-rings" aria-hidden="true"></div><div class="touch-stick-knob" data-touch-stick-knob></div></div>
               <button class="touch-boost touch-boost-left" data-touch-action="afterburner" aria-label="${t('Afterburner — hold')}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" fill-rule="evenodd"><path d="M12 2.2C7.9 7.5 5.4 10.3 5.4 14a6.6 6.6 0 0 0 13.2 0c0-3.7-2.5-6.5-6.6-11.8Zm0 7c-2 2.6-2.8 3.8-2.8 5.3a2.8 2.8 0 0 0 5.6 0c0-1.5-.8-2.7-2.8-5.3Z"/></svg></button>
             </div>
             <div class="touch-right">
               <button type="button" class="touch-device" id="touch-device" data-touch-action="device" hidden>
-                ${uiIcon('shieldPulse',26)}${uiIcon('radarDecoy',26)}<span></span>
+                ${uiIcon('shieldPulse',26)}${uiIcon('radarDecoy',26)}${uiIcon('repair',26)}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12 20 4"/><circle cx="8" cy="9" r="1"/></svg><span></span>
               </button>
-              <button class="touch-boost touch-boost-right" data-touch-action="afterburner" aria-label="${t('Afterburner — hold')}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" fill-rule="evenodd"><path d="M12 2.2C7.9 7.5 5.4 10.3 5.4 14a6.6 6.6 0 0 0 13.2 0c0-3.7-2.5-6.5-6.6-11.8Zm0 7c-2 2.6-2.8 3.8-2.8 5.3a2.8 2.8 0 0 0 5.6 0c0-1.5-.8-2.7-2.8-5.3Z"/></svg></button>
+              <button class="touch-boost touch-boost-right" data-touch-action="afterburner" aria-label="${t('Afterburner — hold')}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M3 9 12 2l9 7v4l-9-7-9 7zM3 16l9-7 9 7v4l-9-7-9 7z"/><path opacity=".6" d="M8 19l4-3 4 3v3l-4-3-4 3z"/></svg></button>
               <button id="touch-fire" class="touch-fire" data-touch-action="fire" aria-label="${t('Fire — hold')}"><svg data-icon="fire" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.6"/><path d="M12 3v3.2M12 17.8V21M3 12h3.2M17.8 12H21"/></svg><svg data-icon="brake" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="is-hidden" aria-hidden="true"><path d="M3 6l5 6-5 6M21 6l-5 6 5 6M10 5v14M14 5v14"/></svg><svg data-icon="mine" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="is-hidden"><path d="M20.9 3.4 17.3 7.4 13.8 11.9"/><path d="M13.8 11.9 5.6 20.4"/></svg><svg data-icon="salvage" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="is-hidden"><path d="M17.4 3.2a5 5 0 0 1 0 10"/><path d="M17.4 3.2l-2.7 2.7"/><path d="M17.4 13.2l-2.7-2.7"/><path d="M14.7 10.5 6.2 19"/></svg><svg data-icon="scan" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="is-hidden"><circle cx="12" cy="12" r="6.2"/><path d="M12 5.8V12l4.2 2.4M4.8 4.8 3.4 3.4M19.2 4.8l1.4-1.4M4.8 19.2l-1.4 1.4M19.2 19.2l1.4 1.4"/></svg><span id="touch-drone-label" class="is-hidden"></span></button>
-              <div class="touch-secondary-row"><button type="button" id="touch-launcher-cycle" class="touch-launcher-cycle" data-touch-action="launcherCycle" aria-label="${t('Cycle launcher — press L or tap')}"><span id="touch-launcher-code">SKR</span><b id="touch-missile-count">0</b></button><button id="touch-missile" class="touch-missile" data-touch-action="missile" aria-label="${t('Missile')}">${hiddenTouchIcon('proxCharge',26)}<svg data-icon="missile" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2.4 9.3 8.8h5.4Z"/><path d="M9.3 8.8h5.4v6.4H9.3Z"/><path d="M9.3 15.2 6.8 21M14.7 15.2l2.5 5.8"/></svg><svg data-icon="scan" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="is-hidden"><circle cx="12" cy="12" r="6.2"/><path d="M12 5.8V12l4.2 2.4"/><path d="M4.8 4.8 3.4 3.4M19.2 4.8l1.4-1.4M4.8 19.2l-1.4 1.4M19.2 19.2l1.4 1.4"/></svg><svg data-icon="mine" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="is-hidden"><path d="M20.9 3.4 17.3 7.4 13.8 11.9"/><path d="M13.8 11.9 5.6 20.4"/></svg><svg data-icon="salvage" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="is-hidden"><path d="M17.4 3.2a5 5 0 0 1 0 10"/><path d="M17.4 3.2l-2.7 2.7"/><path d="M17.4 13.2l-2.7-2.7"/><path d="M14.7 10.5 6.2 19"/></svg></button></div>
+              <div class="touch-secondary-row"><button type="button" id="touch-launcher-cycle" class="touch-launcher-cycle" data-touch-action="launcherCycle" aria-label="${t('Cycle launcher — press L or tap')}"><span id="touch-launcher-code">SKR</span><b id="touch-missile-count">0</b></button><button id="touch-missile" class="touch-missile" data-touch-action="missile" aria-label="${t('Missile')}">${hiddenTouchIcon('proxCharge',26)}<svg data-icon="missile" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M21 3l-1 6-7 7-5-5 7-7zM7 12l5 5-2 2-5-5zM7 11H2l3-3h5zm6 6v5l3-3v-5zM3 18l2-2 3 3-2 2H3z"/></svg><svg data-icon="scan" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="is-hidden"><circle cx="12" cy="12" r="6.2"/><path d="M12 5.8V12l4.2 2.4"/><path d="M4.8 4.8 3.4 3.4M19.2 4.8l1.4-1.4M4.8 19.2l-1.4 1.4M19.2 19.2l1.4 1.4"/></svg><svg data-icon="mine" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="is-hidden"><path d="M20.9 3.4 17.3 7.4 13.8 11.9"/><path d="M13.8 11.9 5.6 20.4"/></svg><svg data-icon="salvage" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="is-hidden"><path d="M17.4 3.2a5 5 0 0 1 0 10"/><path d="M17.4 3.2l-2.7 2.7"/><path d="M17.4 13.2l-2.7-2.7"/><path d="M14.7 10.5 6.2 19"/></svg></button></div>
             </div>
           </div>
           <div class="hud-corner-buttons">
@@ -2408,8 +2357,12 @@ export class GameUI {
         };
         let touchActionStart;
         this.root.addEventListener('pointerdown', (event) => {
-            if (event.pointerType === 'mouse')
+            if (event.pointerType === 'mouse') {
+                // A captured touch can finish without a compatibility click.
+                // Its hit test must not veto a later mouse gesture.
+                touchActionStart = undefined;
                 return;
+            }
             // Mobile Chrome expands small touch targets by retargeting a tap
             // from nearby empty space onto a control. Record the literal hit
             // under the finger so a compatibility click is accepted only when
@@ -2990,7 +2943,7 @@ export class GameUI {
                 break;
             case 'open-chat':
                 if(this.commsMessage?.voice)this.voice?.stop(this.commsMessage.voice);
-                this.openChatLog();
+                if(!this.actions?.openSignals?.()) this.openChatLog();
                 break;
             case 'patrol-reply':
                 this.actions?.patrolReply?.();
@@ -3098,6 +3051,10 @@ export class GameUI {
                 this.controller?.cancelBinding('');this.actions?.setSetting('controllerBindings',defaultControllerBindings());this.renderControllerBindings();this.controllerBindingStatus(t('Default controller buttons restored.'));break;
             case 'test-vibration':
                 void this.testControllerVibration(element);
+                break;
+            case 'coast-toggle':
+                this.hideShipMenu();
+                this.actions?.coast?.();
                 break;
             case 'transponder-toggle':
                 this.actions?.toggleTransponder?.();
@@ -3331,16 +3288,26 @@ export class GameUI {
         guide.className = 'flight-guide';
         for (const [i, [, text, anchor]] of cues.entries()) {
             const box = rects[i], label = document.createElement('span');
-            label.textContent = text;
+            if (anchor === 'thrust') {
+                const cue = (axis, caption) => {
+                    const row = document.createElement('b');
+                    row.innerHTML = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 8h12M6 4l-4 4 4 4M10 4l4 4-4 4"/></svg>';
+                    if (axis === 'vertical') row.firstChild.style.transform = 'rotate(90deg)';
+                    row.append(caption);
+                    label.append(row);
+                };
+                cue('vertical', text);
+                if (this.lastHud?.canCoast) cue('horizontal', t('COAST'));
+            } else label.textContent = text;
             label.className = 'guide-' + anchor;
-            label.style.left = (anchor === 'thrust' ? box.right + 8 : box.left + box.width / 2) + 'px';
-            label.style.top = (anchor === 'thrust' ? box.top + box.height * .35 : anchor === 'stick'
+            label.style.left = (anchor === 'thrust' ? box.right - 4 : box.left + box.width / 2) + 'px';
+            label.style.top = (anchor === 'thrust' ? box.top + 2 : anchor === 'stick'
                 ? box.bottom - box.height * .8 : box.top - 10) + 'px';
             guide.append(label);
         }
         hud.append(guide);
         this.touchGuideShown = true;
-        try { localStorage.setItem('wws-touch-guide-v1', '1'); } catch {}
+        try { localStorage.setItem('wws-touch-guide-v2', '1'); } catch {}
         const close = () => {
             guide.remove();
             window.removeEventListener('resize', close);
@@ -3351,7 +3318,7 @@ export class GameUI {
     }
     showHud() {
         if (!this.touchGuideShown && globalThis.matchMedia?.('(pointer: coarse)').matches && !this.save?.arena?.observer) {
-            try { this.touchGuideShown = localStorage.getItem('wws-touch-guide-v1') === '1'; } catch {}
+            try { this.touchGuideShown = localStorage.getItem('wws-touch-guide-v2') === '1'; } catch {}
             this.touchGuidePending = !this.touchGuideShown;
         }
         this.root.querySelector('#hud')?.classList.remove('is-hidden');
@@ -6601,11 +6568,18 @@ export class GameUI {
         const setText = (selector, value) => setHudText(this.el(selector), value);
         const setBar = (selector, value) => setHudBar(this.el(selector), value);
         // A fixed label and footprint keep drive activity out of the canopy.
+        setHudAttribute(this.el('[data-touch-throttle]'), 'data-coast',
+            !model.canCoast ? 'off' : model.coasting ? 'active' : 'ready');
         const card = this.el('#hyperdrive-card');
         if (card) {
             setHudAttribute(card, 'data-hyperdrive-ready', !model.raceControl && model.hyperdriveReady ? 'true' : 'false');
             const driveDisabled = Boolean(model.raceControl || (model.multiplayer && !model.wingCall));
             if (card.disabled !== driveDisabled) card.disabled = driveDisabled;
+            const progress = Math.round((model.confirmProgress || 0)*100);
+            if (this.confirmProgress !== progress) {
+                this.confirmProgress = progress;
+                card.style.setProperty('--commit-fill',progress+'%');
+            }
             setText('#hyperdrive-card b', model.raceControl ? t(model.raceControl) : model.multiplayer ? model.wingCall??model.disabledCall??t('JUMP OFF') : 'HYPERDRIVE');
             setHudAttribute(card, 'aria-label', model.raceControl ? t(model.raceControl) : model.multiplayer ? model.wingCall??model.disabledCall??t('Hyperdrive disabled') : t('Hyperdrive: engage jump to nav point'));
         }
@@ -6815,7 +6789,7 @@ export class GameUI {
             else
                 setHudTitle(standoff, '');
         }
-        this.drawRadar(model.contacts, model.radarRings, model.searchRings, model.radarWarp, model.pulseRemaining);
+        this.drawRadar(model.contacts, model.radarRings, model.searchRings, model.radarWarp, model.pulseRemaining, model.radarScale, model.pulseExposure, model.radarCombat);
         setBar('#screen-own-shield', percent(model.shield, model.maxShield));
         setBar('#screen-own-energy', percent(model.energy, model.maxEnergy));
         setBar('#screen-own-hull', percent(model.hull, model.maxHull));
@@ -6827,13 +6801,6 @@ export class GameUI {
         if(marker){marker.classList.toggle('is-hidden',!model.raceVector);if(model.raceVector){marker.style.left=`${model.raceVector.x}px`;marker.style.top=`${model.raceVector.y}px`;marker.style.transform=`translate(-50%,-50%) rotate(${model.raceVector.angle}deg)`;marker.classList.toggle('is-edge',model.raceVector.edge);}}
         const boostLabel = t(model.raceControl ? 'Thrust — hold' : 'Afterburner — hold');
         for (const button of this.boostButtons) setHudAttribute(button, 'aria-label', boostLabel);
-        const throttleThumb = this.el('[data-touch-throttle-thumb]');
-        const throttleFill = this.el('.touch-throttle-fill');
-        const throttlePosition = `${model.throttle * 100}%`;
-        if (throttleThumb && throttleThumb.style.bottom !== throttlePosition)
-            throttleThumb.style.bottom = throttlePosition;
-        if (throttleFill && throttleFill.style.height !== throttlePosition)
-            throttleFill.style.height = throttlePosition;
     }
     updateMissionMarkers(markers=[]) {
         const layer=this.el('#mission-markers');
@@ -6917,7 +6884,7 @@ export class GameUI {
             bracket.classList.toggle('subsystem',Number.isInteger(target?.capitalMount));
             bracket.classList.toggle('guns-in-range',Boolean(target?.gunRange));
             bracket.classList.toggle('guns-full-range',target?.gunRange==='full');
-            const gap=Math.round((1-progress)*28);
+            const gap=progress===1 ? 0 : Math.max(1,Math.round((1-progress)*28));
             if(this.rackLockGap!==gap){bracket.style.setProperty('--lock-gap',gap+'px');this.rackLockGap=gap;}
             bracket.classList.toggle('rack-locking',progress>0);
             bracket.classList.toggle('rack-locked',progress===1);
@@ -7077,12 +7044,12 @@ export class GameUI {
     updateDevice(device) {
         const button=this.el('#touch-device');
         if(!button)return;
-        const kind=!device?'':device.shield?'shield':'decoy';
+        const kind=!device?'':device.tool??(device.shield?'shield':'decoy');
         if(button.dataset.device!==kind){
             button.dataset.device=kind;
             button.hidden=!kind;
             this.el('#screen-device').hidden=!kind;
-            if(kind)button.setAttribute('aria-label',device.shield?t('Emergency Shield Capacitor'):t('Radar Decoy'));
+            if(kind)button.setAttribute('aria-label',kind==='repair'?t('Field Repair'):kind==='array'?t('Silent Sweep'):device.shield?t('Emergency Shield Capacitor'):t('Radar Decoy'));
             this.cockpitArtwork?.invalidate();
         }
         const pulsing=!!device?.surge;
@@ -7096,9 +7063,9 @@ export class GameUI {
             button.style.setProperty('--ready-angle',((48-device.steps)*7.5)+'deg');
         }
         const seconds=device.seconds?device.seconds+'s':'';
-        setHudText(button.querySelector('span'),seconds);
+        setHudText(button.querySelector('span'),device.tool?'1':seconds);
         if(button.dataset.ready!==String(device.ready))button.dataset.ready=String(device.ready);
-        setHudText(this.el('#screen-device'),'U · '+(seconds || (device.shield?t('SHIELD'):t('DECOY'))));
+        setHudText(this.el('#screen-device'),'U · '+(seconds || (kind==='repair'?t('REPAIR'):kind==='array'?t('SWEEP'):device.shield?t('SHIELD'):t('DECOY'))));
     }
     updateWeaponButtons(target, mode = this.lastHud?.mode ?? 'combat', hudDrones) {
         const fire = this.el('#touch-fire');
@@ -7125,11 +7092,12 @@ export class GameUI {
         const missileCurrent = Math.max(0, Math.floor(Number(launcher?.current) || 0));
         const missileCapacity = Math.max(0, Math.floor(Number(launcher?.capacity) || 0));
         const missileAction = !utility;
+        const missileReady = (kind==='ship' || kind==='drone') && launcher?.ready===true && launcher.id!=='prox';
         // Target motion and radar sweeps need fresh HUD frames; these controls
         // change only with their action, magazine, drone state or language.
         // Compare values rather than snapshot identity (each HUD model is new).
         const state = [fire, missile, kind, salvage, drones.phase, droneAction?.ok, droneAction?.label,
-            missileCurrent, missileCapacity,
+            missileCurrent, missileCapacity, missileReady,
             launcher?.name, launcher?.displayCode, launcher?.shortCode, launcher?.index, launcher?.count,
             Boolean(this.save?.player.raceReturn), getLanguage()];
         if (this.weaponButtonState?.length === state.length && state.every((value, index) => value === this.weaponButtonState[index])) return;
@@ -7141,7 +7109,8 @@ export class GameUI {
         missile.classList.toggle('is-mining', mining);
         missile.classList.toggle('is-salvage', salvage);
         missile.classList.toggle('is-recalling', droneMining && drones.phase === 'recalling');
-        missile.classList.toggle('is-empty', missileAction && missileCurrent <= 0);
+        missile.classList.toggle('is-empty', missileAction && missileCurrent <= 0 && !missileReady);
+        missile.classList.toggle('is-ready', missileReady);
         fire.dataset.touchAction = 'fire';
         const charge=launcher?.id==='prox' && !utility;
         missile.dataset.touchAction = droneMining ? 'miningDrones' : charge?'dropCharge':'missile';
@@ -7562,7 +7531,41 @@ export class GameUI {
             else ctx.fill();
         }
     }
-    drawRadar(contacts, rings, searchRings = [], warpCombat = 0.2, pulseRemaining = 0) {
+    drawPulseExposure(ctx, radius, ratio, distance, fraction, remaining, right, top, unit) {
+        ctx.save();
+        ctx.strokeStyle = ctx.fillStyle = '#ffbd58';
+        ctx.globalAlpha = Math.min(1, remaining / .65);
+        ctx.textAlign = 'right';
+        ctx.fillText(String(Math.round(distance)), right, top);
+        ctx.fillText('TX', right, top + unit);
+        // Keep the passive signature and the cyan cooldown arc visible.
+        // Beyond the rim, four outward chevrons distinguish an off-scale
+        // transmission from a ring that ends at the instrument limit.
+        const beyond = fraction > 1;
+        const r = radius * (beyond ? 1.045 : fraction);
+        ctx.lineWidth = 1.35 * ratio;
+        ctx.beginPath();
+        if (beyond) {
+            const tip = r + 4 * ratio;
+            // Side pairs clear the five-digit readouts on narrow displays.
+            const angle = Math.PI / 9;
+            ctx.rotate(Math.PI / 2 - angle);
+            for (let i=0; i<4; i++) {
+                ctx.moveTo(-3*ratio, r);
+                ctx.lineTo(0, tip);
+                ctx.lineTo(3*ratio, r);
+                ctx.rotate(i % 2 ? Math.PI - 2*angle : 2*angle);
+            }
+            ctx.stroke();
+        }
+        ctx.globalAlpha *= .82;
+        ctx.beginPath();
+        ctx.setLineDash([4*ratio, 3*ratio]);
+        ctx.arc(0, 0, r, 0, Math.PI*2);
+        ctx.stroke();
+        ctx.restore();
+    }
+    drawRadar(contacts, rings, searchRings = [], warpCombat = 0.1, pulseRemaining = 0, range = 2000, pulseExposure = 0, inCombat = false) {
         const canvas = this.radarContext.canvas;
         const ratio = this.monitorRatio ??= monitorRasterRatio();
         if (ratio !== this.radarPixelRatio)
@@ -7589,14 +7592,11 @@ export class GameUI {
         const cx = width / 2;
         const cy = height / 2;
         const radius = Math.min(width, height) * 0.44;
-        // Calibrated range rings as fractions of the outer ring (radarRange):
-        // the mid ring marks scan range and the warm inner ring marks the
-        // dark-detection line — the "invisible past here" threshold. The scan
-        // ring renders at 0.7 of the disc (see radarWarpFraction) so the
-        // near/scan band owns most of the glass.
+        // Exposure and equipment scan distance are measured on the same
+        // changing scale as contacts. The 10,000 km sweep reaches .02 here.
         const ringFractions = rings && rings.length === 3 ? rings : [0.2, 0.5, 1];
         const scanFraction = ringFractions[1] ?? 0.5;
-        const combat = Math.min(0.35, Math.max(0.05, warpCombat));
+        const combat = Math.min(0.35, Math.max(0.02, warpCombat));
         const warp = (fraction) => radarWarpFraction(fraction, combat, scanFraction);
         const radialScale = (x, y) => {
             const r = Math.hypot(x, y);
@@ -7604,19 +7604,33 @@ export class GameUI {
         };
         const graduated=this.cockpitArtwork?.interior?.id==='opus';
         let dial = this.radarDial;
-        const changed = !dial || dial.graduated !== graduated || dial.width !== width || dial.height !== height || dial.ratio !== ratio
-            || dial.combat !== combat || dial.inner !== ringFractions[0] || dial.scan !== scanFraction
-            || dial.outer !== ringFractions[2];
-        if (changed) {
-            dial = this.radarDial = {width, height, ratio, combat, graduated,
-                inner: ringFractions[0], scan: scanFraction, outer: ringFractions[2],
-                paths: typeof Path2D === 'function' ? {} : undefined,
-                font: `${Math.max(10, Math.floor(10.5 * ratio))}px "Courier New", monospace`};
+        if (!dial || dial.graduated !== graduated || dial.width !== width || dial.height !== height || dial.ratio !== ratio) {
+            const unit = Math.round(Math.max(10, Math.min(13, height / ratio * .085)) * ratio);
+            dial = this.radarDial = {width, height, ratio, graduated, unit,
+                scaleFont: `bold ${unit}px "Courier New", monospace`,
+                paths: typeof Path2D === 'function' ? {} : undefined, marks: []};
+        }
+        // The animated rings share the fixed ticks, crosshair and own ship.
+        // Changes to the pilot's heat alone only invalidate the exposure ring.
+        if (dial.combat !== combat || dial.scan !== scanFraction || dial.inner !== ringFractions[0]) {
+            if (dial.paths) {
+                if (dial.combat !== combat || dial.scan !== scanFraction) dial.paths[1] = undefined;
+                dial.paths[0] = undefined;
+            }
+            dial.combat = combat;
+            dial.scan = scanFraction;
+            dial.inner = ringFractions[0];
+            dial.empty = false;
+        }
+        const label = Math.round(range/100)*100;
+        if (dial.label !== label) {
+            dial.label = label;
+            dial.scaleText = String(label);
+            dial.empty = false;
         }
         const empty = !contacts.length && !searchRings.length && !pulseRemaining && !this.radarPress;
         if (empty && dial.empty && !resized) return;
         dial.empty = empty;
-        const radarTextFont = dial.font;
         ctx.clearRect(0, 0, width, height);
         ctx.save();
         ctx.translate(cx, cy);
@@ -7642,6 +7656,20 @@ export class GameUI {
             ctx.stroke(dial.paths.ticks);
         }
         this.drawRadarDial(ctx, radius, ratio, ringFractions, combat, dial.paths);
+        // A second line keeps the units clear of contacts at eleven o'clock.
+        const left = Math.round(-cx + 3*ratio), top = Math.round(-cy + 2*ratio);
+        ctx.font = dial.scaleFont;
+        ctx.fillStyle = '#a4ede1';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText(dial.scaleText, left, top);
+        ctx.fillStyle = '#72bcb3';
+        ctx.fillText('km', left, top + dial.unit);
+        const echoRemaining = pulseRemaining - (PULSE_COOLDOWN - ECHO_SECONDS);
+        if (pulseExposure > 0 && echoRemaining > 0) {
+            this.drawPulseExposure(ctx, radius, ratio, pulseExposure, warp(pulseExposure / range),
+                echoRemaining, -left, top, dial.unit);
+        }
         const now = performance.now();
         if(pulseRemaining>0 || this.radarPress){
             ctx.save();
@@ -7662,245 +7690,20 @@ export class GameUI {
             }
             ctx.restore();
         }
-        // Active searches: a dashed ring at the last-known-position anchor,
-        // scaled to the sweep radius — blue for a Concord patrol, red for a
-        // hostile — so a hunt near the pilot shows on the disc, not just as a
-        // sensor-log note. The ring pulses slowly so it reads as a live sweep,
-        // and a small cross marks the anchor. Drawn before the contact blips so
-        // they stay on top.
-        const sweepPulse = 0.65 + 0.35 * Math.sin(now / 260);
+        // Reserve dashes for TX. A known search area is a quiet tint
+        // beneath contacts, without a second reticle or distance label.
         for (const ring of searchRings) {
-            const scale = radialScale(ring.x, ring.y);
-            const x = ring.x * scale * radius;
-            const y = ring.y * scale * radius;
-            const r = Math.max(3 * ratio, warp(ring.fraction) * radius);
-            const stroke = ring.color === 'red' ? 'rgba(255, 90, 67, 0.9)' : 'rgba(108, 200, 228, 0.9)';
-            ctx.globalAlpha = sweepPulse;
-            ctx.strokeStyle = stroke;
-            ctx.lineWidth = Math.max(1.6, 1.8 * ratio);
-            ctx.setLineDash([7 * ratio, 5 * ratio]);
+            const scale = radialScale(ring.x,ring.y) * radius;
+            ctx.fillStyle = ctx.strokeStyle = ring.color === 'red' ? '#ff5a43' : '#6cc8e4';
+            ctx.lineWidth = ratio;
             ctx.beginPath();
-            ctx.arc(x, y, r, 0, Math.PI * 2);
-            ctx.stroke();
-            ctx.setLineDash([]);
-            ctx.strokeStyle = ring.color === 'red' ? 'rgba(255, 90, 67, 0.65)' : 'rgba(108, 200, 228, 0.65)';
-            ctx.lineWidth = Math.max(1, ratio);
-            const cross = Math.max(3 * ratio, r * 0.12);
-            ctx.beginPath();
-            ctx.moveTo(x - cross, y);
-            ctx.lineTo(x + cross, y);
-            ctx.moveTo(x, y - cross);
-            ctx.lineTo(x, y + cross);
-            ctx.stroke();
-            // A search clamped in from past the horizon carries its distance,
-            // tucked just inside the ring toward the disc center.
-            if (ring.beyond) {
-                ctx.fillStyle = ring.color === 'red' ? '#ff9a7a' : '#a8e2f2';
-                ctx.font = radarTextFont;
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
-                ctx.fillText(`${ring.distance}`, x * 0.8, y * 0.8);
-            }
-            ctx.globalAlpha = 1;
+            ctx.arc(ring.x*scale,ring.y*scale,Math.max(3*ratio,warp(ring.fraction)*radius),0,Math.PI*2);
+            ctx.globalAlpha = .1; ctx.fill();
+            ctx.globalAlpha = .5; ctx.stroke();
         }
-        for (const contact of contacts) {
-            // Race checkpoints on the disc match the in-world ring colors: the
-            // next gate GREEN with a slow pulse, the one after it YELLOW, an
-            // available shortcut PURPLE, and the travel gathering marker TEAL.
-            // Beyond-horizon gates clamp to the rim and carry their distance.
-            const waypoint = contact.raceGate ?? contact.waypoint;
-            if (waypoint) {
-                const scale = radialScale(contact.x, contact.y);
-                const x = contact.x * scale * radius;
-                const y = contact.y * scale * radius;
-                const state = waypoint.state;
-                const color = contact.type === 'objective' ? '#ffd24a' : contact.raceGathering ? '#5be4d0' : state === 'next' ? '#3dff6e' : state === 'upcoming' ? '#ffd24a' : state === 'shortcut' ? '#c894ff' : '#9fb0bd';
-                const gateSize = 4.2 * ratio;
-                ctx.strokeStyle = color;
-                ctx.lineWidth = Math.max(1.2, 1.5 * ratio);
-                ctx.globalAlpha = 1;
-                ctx.beginPath();
-                ctx.arc(x, y, gateSize, 0, Math.PI * 2);
-                ctx.stroke();
-                if (state === 'next') {
-                    const pulse = 0.45 + 0.35 * Math.sin(now / 300);
-                    ctx.globalAlpha = pulse;
-                    ctx.beginPath();
-                    ctx.arc(x, y, gateSize + 3.2 * ratio, 0, Math.PI * 2);
-                    ctx.stroke();
-                }
-                if (contact.selected) {
-                    ctx.globalAlpha = 0.85;
-                    ctx.strokeRect(x - gateSize * 2, y - gateSize * 2, gateSize * 4, gateSize * 4);
-                }
-                // Out-of-plane tick, same language as the other contacts: a stub
-                // pointing up when the gate rides above the ecliptic, down when
-                // below — at race speed the climb/dive cue matters. Drawn before
-                // the distance label so a rim-pinned gate's tick never runs
-                // through its own readout.
-                ctx.globalAlpha = 0.8;
-                const gateAltitudeRatio = Math.max(-1, Math.min(1, contact.altitude || 0));
-                const gateAltitudeMagnitude = Math.abs(gateAltitudeRatio);
-                if (gateAltitudeMagnitude > 0.02) {
-                    const gateDirection = gateAltitudeRatio > 0 ? -1 : 1;
-                    const gateTick = radarAltitudeTick({ x, y, radius, ratio, direction: gateDirection, magnitude: gateAltitudeMagnitude, size: gateSize, canvasHeight: height });
-                    if (gateTick) {
-                        ctx.beginPath();
-                        ctx.moveTo(x, gateTick.startY);
-                        ctx.lineTo(x, gateTick.startY + gateDirection * gateTick.length);
-                        ctx.stroke();
-                    }
-                }
-                if (waypoint.beyond) {
-                    ctx.globalAlpha = 0.9;
-                    ctx.fillStyle = color;
-                    ctx.font = radarTextFont;
-                    ctx.textAlign = 'center';
-                    ctx.textBaseline = 'middle';
-                    ctx.fillText(`${waypoint.distance}`, x * 0.8, y * 0.8);
-                }
-                ctx.globalAlpha = 1;
-                continue;
-            }
-            const scale = radialScale(contact.x, contact.y);
-            const x = contact.x * scale * radius;
-            const y = contact.y * scale * radius;
-            if(contact.surveyFlyby){
-                // Compact returns keep the screen and the three large hulls
-                // distinct even on the phone's small scope.
-                const size=(contact.capitalClass?3.5:2)*ratio;
-                const left=Math.round(x-size/2),top=Math.round(y-size/2);
-                ctx.fillStyle='#280e19';
-                ctx.fillRect(left-ratio,top-ratio,size+2*ratio,size+2*ratio);
-                ctx.fillStyle=contact.capitalClass?'#ff6046':'#ffaf83';
-                ctx.fillRect(left,top,size,size);
-                continue;
-            }
-            if(contact.type==='formation'||contact.type==='unresolved'||contact.type==='echo'||contact.type==='intercept'){
-                const echo=contact.type==='echo', intercept=contact.type==='intercept';
-                ctx.save();
-                ctx.strokeStyle=echo?'#76faff':intercept?'#ff965a':'#ffc150';
-                ctx.globalAlpha=echo?Math.max(.15,(pulseRemaining-6)/4):.72+.26*Math.sin(now/210);
-                ctx.lineWidth=1.3*ratio;
-                if(intercept){
-                    const a=Math.atan2(y,x);
-                    ctx.lineWidth=3*ratio;
-                    ctx.beginPath();ctx.arc(0,0,radius*.9,a-.19,a+.19);ctx.stroke();
-                }else if(echo){
-                    const r=(2+contact.strength)*ratio;
-                    ctx.strokeRect(x-r,y-r,2*r,2*r);
-                }else{
-                    ctx.beginPath();ctx.arc(x,y,4*ratio,0,2*Math.PI);ctx.stroke();
-                }
-                ctx.restore();
-                continue;
-            }
-            if(contact.type==='mine'||contact.type==='armed-mine'){
-                const armed=contact.type==='armed-mine',size=(armed?2.5:1.75)*ratio;
-                ctx.strokeStyle=armed?'#ff785f':'#bd6e62';
-                ctx.lineWidth=Math.max(1,ratio);
-                ctx.strokeRect(x-size,y-size,size*2,size*2);
-                continue;
-            }
-            if(contact.type==='missile'){
-                ctx.fillStyle='#ff9b55';
-                ctx.fillRect(x-2*ratio,y-2*ratio,4*ratio,4*ratio);
-                continue;
-            }
-            const size = (contact.selected ? 5.5 : 3.2) * ratio;
-            const color = contact.lootRarity ? (EQUIPMENT_RARITIES[contact.lootRarity]?.color ?? EQUIPMENT_RARITIES.common.color) : contact.type === 'hostile' ? '#ff5a43' : contact.type === 'friendly' ? '#6cc8e4' : contact.type === 'signal' ? '#e6b271' : contact.type === 'location' ? '#e6b95f' : contact.type === 'resource' ? '#b8c97b' : contact.type === 'wreck' ? '#87b5aa' : contact.type === 'pickup' ? '#f2df91' : contact.type === 'distress' ? '#ff9442' : '#c9cbc6';
-            // A distress beacon from beyond the horizon (see radarContacts): a
-            // pulsing diamond at the disc rim aimed at the source, with a
-            // distance readout tucked just inside it.
-            if (contact.distress) {
-                const pulse = 0.7 + 0.3 * Math.sin(now / 150);
-                ctx.save();
-                ctx.translate(x, y);
-                ctx.rotate(Math.PI / 4);
-                ctx.globalAlpha = pulse;
-                ctx.fillStyle = color;
-                const s = size * 1.6;
-                ctx.fillRect(-s, -s, s * 2, s * 2);
-                ctx.restore();
-                ctx.globalAlpha = 1;
-                ctx.strokeStyle = 'rgba(255, 148, 66, 0.75)';
-                ctx.lineWidth = Math.max(1, ratio);
-                ctx.beginPath();
-                ctx.arc(x, y, size * 2.5, 0, Math.PI * 2);
-                ctx.stroke();
-                ctx.fillStyle = '#ffab6b';
-                ctx.font = radarTextFont;
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
-                ctx.fillText(`${contact.distance}`, x * 0.82, y * 0.82);
-                continue;
-            }
-            // A lost contact: the last-known position of a signal the dish just
-            // stopped resolving — a cross, not a dashed circle. Solid for the
-            // hold window, then fading out over the fade window (the alpha is
-            // precomputed in game.js radarContacts).
-            if (contact.ghost) {
-                ctx.strokeStyle = color;
-                ctx.lineWidth = Math.max(1.4, 1.7 * ratio);
-                ctx.globalAlpha = contact.lostAlpha ?? 0.9;
-                const cross = size * 2.2;
-                ctx.beginPath();
-                ctx.moveTo(x - cross, y);
-                ctx.lineTo(x + cross, y);
-                ctx.moveTo(x, y - cross);
-                ctx.lineTo(x, y + cross);
-                ctx.stroke();
-                ctx.globalAlpha = 1;
-                continue;
-            }
-            ctx.fillStyle = color;
-            ctx.strokeStyle = color;
-            if (contact.lootPulse !== undefined) {
-                ctx.globalAlpha = .25 + .75 * contact.lootPulse;
-                ctx.lineWidth = Math.max(1, 1.6 * ratio);
-                ctx.beginPath();
-                ctx.arc(x, y, size * (3.8 - 2.2 * contact.lootPulse), 0, Math.PI * 2);
-                ctx.stroke();
-            }
-            ctx.globalAlpha = contact.altitude > 0 ? 1 : 0.62;
-            if (contact.type === 'location') {
-                ctx.strokeRect(x - size, y - size, size * 2, size * 2);
-            }
-            else if (contact.faint) {
-                // A weak return has position but no firing-quality track yet:
-                // hollow and gently pulsing instead of pretending it is a
-                // resolved solid contact.
-                ctx.globalAlpha = 0.34 + 0.28 * (0.5 + 0.5 * Math.sin(now / 220));
-                ctx.lineWidth = Math.max(1.2, 1.35 * ratio);
-                ctx.beginPath();
-                ctx.arc(x, y, size * 1.25, 0, Math.PI * 2);
-                ctx.stroke();
-            }
-            else {
-                ctx.beginPath();
-                ctx.arc(x, y, size, 0, Math.PI * 2);
-                ctx.fill();
-            }
-            if (contact.selected) {
-                ctx.globalAlpha = 0.85;
-                ctx.strokeRect(x - size * 2, y - size * 2, size * 4, size * 4);
-            }
-            ctx.globalAlpha = 0.35;
-            const altitudeRatio = Math.max(-1, Math.min(1, contact.altitude || 0));
-            const altitudeMagnitude = Math.abs(altitudeRatio);
-            if (altitudeMagnitude > 0.02) {
-                // Cockpit intuition: above the plane points up, below points down.
-                const direction = altitudeRatio > 0 ? -1 : 1;
-                const tick = radarAltitudeTick({ x, y, radius, ratio, direction, magnitude: altitudeMagnitude, size, canvasHeight: height });
-                if (tick) {
-                    ctx.beginPath();
-                    ctx.moveTo(x, tick.startY);
-                    ctx.lineTo(x, tick.startY + direction * tick.length);
-                    ctx.stroke();
-                }
-            }
-            ctx.globalAlpha = 1;
-        }
+        if (contacts.length)
+            drawRadarMarks(ctx,dial.marks,contacts,radius,ratio,radialScale,inCombat,echoRemaining);
+        else dial.marks.length = 0;
         ctx.restore();
     }
     clearStatusMessages() {
@@ -8676,6 +8479,7 @@ export class GameUI {
             <strong>${t('HULL')} · ${Math.ceil(100*player.hull/stats.hull)}%</strong>
           </div>
           <section class="ship-flight-controls"><h3>${t('FLIGHT SYSTEMS')}</h3>
+            ${this.lastHud?.canCoast?`<button type="button" data-ui-command="coast-toggle" aria-pressed="${!!this.lastHud.coasting}">${t(this.lastHud.coasting?'Stop coasting':'Coast')}</button>`:''}
             <button type="button" data-ui-command="transponder-toggle" aria-pressed="${player.transponder!==false}">${t(player.transponder!==false?'TRANSPONDER ON':'TRANSPONDER OFF')}</button>
             ${loadoutFor(player).turrets?.some(Boolean)?`<button type="button" data-ui-command="turret-toggle" aria-pressed="${!player.turretsHeld}">${t(player.turretsHeld?'TURRETS HOLD FIRE':'TURRETS ACTIVE')}</button>`:''}
             ${sensorDetails}
@@ -8800,7 +8604,7 @@ export class GameUI {
             ['L', 'Cycle launcher'], ['M', 'Missile / charge / mining drones'], ['U', 'Activate fitted device'],
             ['T / Tab', 'Cycle target'], ['H', 'Nearest hostile'],
             ['V', 'Cycle capital subsystem'], ['Y / Z', 'Cycle wing order'], ['N', 'Cycle navigation destination'],
-            ['J', 'Hyperdrive'], ['K', 'Navigation map'], ['C', 'Radar pulse'], ['B', 'Toggle transponder'], ['G', 'Drop cargo'], ['Esc / P', 'Pause'],
+            ['I', 'Coast'], ['J', 'Hyperdrive / interact'], ['K', 'Navigation map'], ['C', 'Radar pulse'], ['B', 'Toggle transponder'], ['G', 'Drop cargo'], ['Esc / P', 'Pause'],
         ];
         return `<dl class="flight-key-list">${bindings.map(([keys, action]) =>
             `<div><dt>${t(keys)}</dt><dd>${t(action)}</dd></div>`).join('')}</dl>`;
@@ -8819,7 +8623,7 @@ export class GameUI {
             <label><span>${t('Easy mode · 50% damage taken')}</span><input type="checkbox" data-setting="easyMode" ${settings.easyMode ? 'checked' : ''}></label></section></div></div>
         <div class="settings-pane" id="settings-audio-pane" data-settings-pane="audio" role="tabpanel" aria-labelledby="settings-audio-tab" ${selected==='audio'?'':'hidden'}><div class="pause-grid"><section><label><span>${t('Music')}</span><input type="range" min="0" max="1" step="0.05" value="${settings.music}" data-setting="music"><output>${Math.round((settings.music)*100)}%</output></label><label><span>${t('Effects')}</span><input type="range" min="0" max="1" step="0.05" value="${settings.effects}" data-setting="effects"><output>${Math.round((settings.effects)*100)}%</output></label><label><span>${t('Voices')}</span><input type="range" min="0" max="1" step="0.05" value="${settings.voices ?? 1}" data-setting="voices"><output>${Math.round((settings.voices ?? 1)*100)}%</output></label></section></div></div>
         <div class="settings-pane" id="settings-display-pane" data-settings-pane="display" role="tabpanel" aria-labelledby="settings-display-tab" ${selected==='display'?'':'hidden'}><div class="pause-grid"><section>${choices('powerMode','Power use',settings.powerMode??'auto',[['auto',t('Automatic')],['battery','30 FPS'],['performance','60 FPS']])}<label><span>${t('Reduced damage effects')}</span><input type="checkbox" data-setting="reducedDamageEffects" ${settings.reducedDamageEffects ? 'checked' : ''}></label><label data-fullscreen-control><span>${t('Fullscreen')}</span><button type="button" class="fullscreen-switch" data-ui-command="toggle-fullscreen" role="switch" aria-label="${t('Toggle fullscreen')}" aria-checked="false">⛶</button></label><label data-fullscreen-auto><span>${t('Full screen on start')}</span><input type="checkbox" data-setting="fullscreenOnStart" ${settings.fullscreenOnStart ? 'checked' : ''}></label></section><section>${choices('language','Language',settings.language??'de',[['de','Deutsch'],['en','English']])}<div class="career-file-keys">${careerFileKeys()}</div></section></div></div>
-        <div class="settings-pane" id="settings-controls-pane" data-settings-pane="controls" role="tabpanel" aria-labelledby="settings-controls-tab" ${selected==='controls'?'':'hidden'}><div class="pause-grid"><section><label><span>${t('Haptics')}</span><input type="checkbox" data-setting="vibration" ${settings.vibration ? 'checked' : ''}></label><label><span>${t('Touch scale')}</span><input type="range" min="0.8" max="1.3" step="0.05" value="${settings.touchScale}" data-setting="touchScale"><output>${Math.round((settings.touchScale)*100)}%</output></label><label><span>${t('Invert pitch')}</span><input type="checkbox" data-setting="tiltInvertPitch" ${settings.tiltInvertPitch ? 'checked' : ''}></label><label><span>${t('Invert yaw')}</span><input type="checkbox" data-setting="tiltInvertYaw" ${settings.tiltInvertYaw ? 'checked' : ''}></label><p class="settings-help">${t('Inversion applies to the joystick, keyboard and controller.')}</p><p class="settings-help">${this.adventureLabel('Rechten Monitor antippen, um Ziele zu wechseln. Halten, um den nächsten Gegner zu erfassen.','Tap the right monitor to cycle targets. Hold to lock the nearest hostile.')}</p></section><section class="controller-settings"><h3>${t('Controller')}</h3><p class="settings-help" data-controller-status aria-live="polite">${t('Connect a controller and press a button.')}</p><button type="button" data-ui-command="test-vibration">${t('Test vibration')}</button><p class="settings-help" data-vibration-status aria-live="polite"></p><label><span>${t('Stick deadzone')}</span><input type="range" min="0.05" max="0.35" step="0.01" value="${settings.controllerDeadzone ?? 0.13}" data-setting="controllerDeadzone"><output>${Math.round((settings.controllerDeadzone ?? 0.13)*100)}%</output></label><label><span>${t('Stick sensitivity')}</span><input type="range" min="0.5" max="1.8" step="0.05" value="${settings.controllerSensitivity ?? 1}" data-setting="controllerSensitivity"><output>${Math.round((settings.controllerSensitivity ?? 1)*100)}%</output></label><p class="settings-help">${t('Menus: left stick navigate · {confirm} confirm · {back} back · {next} next control · right stick scroll.',{confirm:this.controllerButtonLabel((settings.controllerBindings??defaultControllerBindings()).menus.confirm),back:this.controllerButtonLabel((settings.controllerBindings??defaultControllerBindings()).menus.back),next:this.controllerButtonLabel((settings.controllerBindings??defaultControllerBindings()).menus.nextControl)})}</p></section></div><details class="ui-details controller-binding-editor"><summary>${t('Button assignments')}</summary><div data-controller-bindings>${this.controllerBindingMarkup(settings)}</div></details><section class="controls-reference"><details class="ui-details"><summary>${t('KEYBOARD / CONTROLLER')}</summary>${this.keyboardReference()}<p>${t('Controller: left stick steer · right stick roll / throttle. See Button assignments for your current buttons.')}</p></details></section></div>
+        <div class="settings-pane" id="settings-controls-pane" data-settings-pane="controls" role="tabpanel" aria-labelledby="settings-controls-tab" ${selected==='controls'?'':'hidden'}><div class="pause-grid"><section><label><span>${t('Haptics')}</span><input type="checkbox" data-setting="vibration" ${settings.vibration ? 'checked' : ''}></label><label><span>${t('Touch scale')}</span><input type="range" min="0.8" max="1.3" step="0.05" value="${settings.touchScale}" data-setting="touchScale"><output>${Math.round((settings.touchScale)*100)}%</output></label><label><span>${t('Invert pitch')}</span><input type="checkbox" data-setting="tiltInvertPitch" ${settings.tiltInvertPitch ? 'checked' : ''}></label><label><span>${t('Invert yaw')}</span><input type="checkbox" data-setting="tiltInvertYaw" ${settings.tiltInvertYaw ? 'checked' : ''}></label><p class="settings-help">${t('Inversion applies to the joystick, keyboard and controller.')}</p><p class="settings-help">${t('Drag up or down over the right glove to adjust thrust. In Career and The Drift, flick left or right there to coast.')}</p><p class="settings-help">${this.adventureLabel('Rechten Monitor antippen, um Ziele zu wechseln. Halten, um den nächsten Gegner zu erfassen.','Tap the right monitor to cycle targets. Hold to lock the nearest hostile.')}</p></section><section class="controller-settings"><h3>${t('Controller')}</h3><p class="settings-help" data-controller-status aria-live="polite">${t('Connect a controller and press a button.')}</p><button type="button" data-ui-command="test-vibration">${t('Test vibration')}</button><p class="settings-help" data-vibration-status aria-live="polite"></p><label><span>${t('Stick deadzone')}</span><input type="range" min="0.05" max="0.35" step="0.01" value="${settings.controllerDeadzone ?? 0.13}" data-setting="controllerDeadzone"><output>${Math.round((settings.controllerDeadzone ?? 0.13)*100)}%</output></label><label><span>${t('Stick sensitivity')}</span><input type="range" min="0.5" max="1.8" step="0.05" value="${settings.controllerSensitivity ?? 1}" data-setting="controllerSensitivity"><output>${Math.round((settings.controllerSensitivity ?? 1)*100)}%</output></label><p class="settings-help">${t('Menus: left stick navigate · {confirm} confirm · {back} back · {next} next control · right stick scroll.',{confirm:this.controllerButtonLabel((settings.controllerBindings??defaultControllerBindings()).menus.confirm),back:this.controllerButtonLabel((settings.controllerBindings??defaultControllerBindings()).menus.back),next:this.controllerButtonLabel((settings.controllerBindings??defaultControllerBindings()).menus.nextControl)})}</p></section></div><details class="ui-details controller-binding-editor"><summary>${t('Button assignments')}</summary><div data-controller-bindings>${this.controllerBindingMarkup(settings)}</div></details><section class="controls-reference"><details class="ui-details"><summary>${t('KEYBOARD / CONTROLLER')}</summary>${this.keyboardReference()}<p>${t('Controller: left stick steer · right stick roll / throttle. See Button assignments for your current buttons.')}</p></details></section></div>
         </div>`;
     }
     showPause() {
@@ -8902,13 +8706,23 @@ export class GameUI {
     // keys while the job lasts. Repainted only when a shown value changes.
     setObjectiveStrip(model){
         let el=this.root.querySelector('#objective-strip');
-        if(!model){if(el){el.classList.add('is-hidden');el.dataset.key='';}return;}
+        if(!model){
+            if(el && !el.classList.contains('is-hidden')){
+                el.classList.add('is-hidden');
+                el.dataset.key='';
+                if(this.commsMessage)this.scheduleCommsFit();
+            }
+            return;
+        }
         if(!el){(this.root.querySelector('#hud')??this.root).insertAdjacentHTML('beforeend','<div id="objective-strip" class="objective-strip is-hidden" role="status"><div class="objective-strip-head"><b></b><span></span></div><div class="objective-strip-bars"><i class="is-shield"><em></em></i><i class="is-hull"><em></em></i><i class="is-progress"><em></em></i></div></div>');el=this.root.querySelector('#objective-strip');}
         const pct=v=>v==null?-1:Math.round(Math.max(0,Math.min(1,v))*100);
         const shield=pct(model.shield),hull=pct(model.hull),progress=pct(model.progress);
         const key=`${model.name}|${model.status}|${model.tone}|${shield}|${hull}|${progress}`;
-        el.classList.remove('is-hidden');
         if(el.dataset.key===key)return;
+        if(el.classList.contains('is-hidden')){
+            el.classList.remove('is-hidden');
+            if(this.commsMessage)this.scheduleCommsFit();
+        }
         el.dataset.key=key;el.dataset.tone=model.tone??'friendly';
         const [name,status]=el.firstElementChild.children;name.textContent=model.name;status.textContent=model.status??'';
         const [shieldBar,hullBar,progressBar]=el.lastElementChild.children;
@@ -8951,7 +8765,7 @@ export class GameUI {
                     await settleWarmupPromise(portrait.decode(),false,250);
                 }
                 this.updateSight({x:x+16,y,inRange:true,solution:true,relation:'hostile'});
-                this.drawRadar([...model.contacts,{x:.12,y:.15,type:'hostile',selected:true}],model.radarRings,model.searchRings,model.radarWarp);
+                this.drawRadar([...model.contacts,{x:.12,y:.15,type:'hostile',selected:true}],model.radarRings,model.searchRings,model.radarWarp,0,model.radarScale);
             }
             await settleWarmupPromise(new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))),false,350);
         }finally{

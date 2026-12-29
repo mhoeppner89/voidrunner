@@ -103,8 +103,10 @@ test('combat loot keeps its rarity on radar even outside salvage mode',()=>{
  assert.equal(session.radarContacts().find(c=>c.type==='wreck')?.lootRarity,'uncommon');node.systemId='meridian';assert.equal(session.radarContacts().some(c=>c.type==='wreck'),false);
 });
 test('new loot drifts briefly, persists its motion and settles; legacy loot stays put',()=>{
- const {session,save}=tutorialFixture('defeat-raider');save.player.dockedAt=undefined;
- const ship=session.ensureTutorialEnemy();ship.velocity.splice(0,3,120,-30,80);ship.position.splice(0,3,0,100000,0);
+ const {session,save,quest}=tutorialFixture('defeat-raider');save.player.dockedAt=undefined;
+ // Only the second Balor carries recoverable equipment.
+ quest.flags['defeated-mining-0']=true;
+ const ship=session.ensureTutorialEnemy();assert.equal(ship.tutorialIndex,1);ship.velocity.splice(0,3,120,-30,80);ship.position.splice(0,3,0,100000,0);
  const wreck=makeCareerWreck(session,ship);assert.ok(wreck);assert.ok(Math.hypot(...wreck.velocity)>0);assert.deepEqual(wreck.position,ship.position);
  const restored=hydrateSave(JSON.parse(JSON.stringify(save))).world.combatWrecks[wreck.id];assert.equal(restored.driftActive,true);assert.deepEqual(restored.velocity,wreck.velocity);
  const old=JSON.parse(JSON.stringify(save));delete old.world.combatWrecks[wreck.id].driftActive;old.world.combatWrecks[wreck.id].velocity=[120,-30,80];assert.deepEqual(hydrateSave(old).world.combatWrecks[wreck.id].velocity,[0,0,0]);

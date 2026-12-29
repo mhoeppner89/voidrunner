@@ -20,7 +20,8 @@ export const FLIGHT_CONTROLLER_BINDINGS = Object.freeze({
     "rollRight": null,
     "jettison": null,
     "radarPulse": 10,
-    "device": null
+    "device": null,
+    "coast": null
 });
 export const MENU_CONTROLLER_BINDINGS = Object.freeze({
     "confirm": 0,
@@ -40,9 +41,9 @@ export const MENU_CONTROLLER_BINDINGS = Object.freeze({
 export const CONTROLLER_ACTIONS = Object.freeze({
     flight: [
         ['fire','Primary fire'],['secondary','Missile / mining drones'],['afterburner','Boost / afterburner'],
-        ['device','Activate fitted device'],
+        ['device','Activate fitted device'],['coast','Coast'],
         ['targetNext','Cycle target'],['capitalSubtarget','Cycle capital subsystem'],['targetNearestHostile','Nearest hostile'],['weaponCycle','Cycle fire group'],
-        ['launcherCycle','Cycle launcher'],['autopilot','Hyperdrive'],['shipMenu','Ship / cargo menu'],
+        ['launcherCycle','Cycle launcher'],['autopilot','Hyperdrive / interact'],['shipMenu','Ship / cargo menu'],
         ['map','Navigation map'],['pause','Pause'],['navNext','Cycle navigation destination'],['wingOrder','Cycle wing order'],
         ['transponder','Toggle transponder'],['radarPulse','Radar pulse'],['rollLeft','Roll left'],['rollRight','Roll right'],['jettison','Drop cargo'],
     ],

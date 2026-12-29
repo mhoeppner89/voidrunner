@@ -95,7 +95,8 @@ test('four-pilot snapshots read live rack counts without resolving the full fit 
         const mountId = actor.activeLauncherMountId;
         assert.ok(mountId);
         const rounds = --actor.launcherMagazines[mountId].rounds;
-        expected.push({ mountId, rounds });
+        actor.rackReady = expected.length===0;
+        expected.push({ mountId, rounds, ready:actor.rackReady });
         const outfit = actor.outfitting;
         Object.defineProperty(actor, 'outfitting', { get() { outfitReads++; return outfit; } });
     }

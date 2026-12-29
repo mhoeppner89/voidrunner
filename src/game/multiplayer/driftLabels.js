@@ -24,28 +24,27 @@ export function commandLabel(action,target,seconds) {
     case 'restart': return t('RESTART {gate}',{gate:target.id});
     case 'restarting': return t('RESTART {s}s',{s:seconds});
     case 'call': return t('CALL {gate}',{gate:target.id});
-    case 'burn': return t('USE CORE {s}s',{s:seconds});
-    case 'rush': return t('BURN CORE');
-    case 'slip': case 'unlock': return t('USE KEY');
+    case 'burn': case 'rush': return t('HOLD · CORE');
+    case 'slip': case 'unlock': return t('HOLD · KEY');
     case 'power': return target.kind==='sentry'?t('DISARM'):target.kind==='pod'?t('RESCUE'):
         target.kind==='wreckage'?t('SEARCH'):target.kind==='tug'?t('READ LOG'):target.kind==='freighter'?t('LEND POWER'):t('POWER UP');
     case 'read': return t('READ LOG');
-    case 'working': return t('HOLD {s}s',{s:seconds});
+    case 'working': return t('WORK · {s}s',{s:seconds});
     case 'charging': return t('GATE {gate} {s}s',{gate:target.id,s:seconds});
     case 'cross': return t('EXIT {gate} {s}s',{gate:target.id,s:seconds});
-    default: return t('Chart').toUpperCase();
+    default: return '';
     }
 }
 
 export function approachHint(target,action,full,near) {
-    if(target.item)return full?t('Hold full · open chart'):t('Fly within 50 km');
+    if(target.item)return full?t('Hold full · check cargo'):t('Fly within 50 km');
     switch(action){
     case 'empty': return t('Already opened');
     case 'shoot': return target.kind==='vault'?t('Fire or use a key'):t('Shoot the clamps');
     case 'busy': return t('In use');
     case 'working': return t('Stay within 110 km');
     case 'opening': return t('Wait for the door');
-    case 'sealed': return t('See Signals on chart');
+    case 'sealed': return t('Check the comms log');
     case 'restart': return t('Restart · stay 6 s');
     case 'restarting': return target.restart.mine?t('Stay within 260 km'):t('Restart in progress');
     case 'power':
@@ -54,8 +53,9 @@ export function approachHint(target,action,full,near) {
     case 'read': return near?t('Read the log'):t('Close to 110 km');
     case 'unlock': return t('Key or gunfire');
     case 'slip': return t('One key · solo exit');
-    case 'call': return target.surge?t('Fast charge · 15 s'):t('Call within 260 km');
-    case 'burn': case 'rush': return t('Spend core to hurry');
+    case 'call': return !near?t('Call within 260 km'):t('Broadcast · {s}s charge',{s:target.surge?15:30});
+    case 'burn': return t('1 core · save up to 15 s');
+    case 'rush': return t('Call now · costs 1 core');
     case 'charging': return t('Wait for green');
     case 'cross': return t('Fly through the ring');
     case 'late': return t('Too late to call');

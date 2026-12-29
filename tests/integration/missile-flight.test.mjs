@@ -257,6 +257,26 @@ test('cover, an absent target and either active drive phase cancel acquisition a
   s.updatePlayerRackLocks(10);assert.equal(s.rackProgress,0,block);
  }
 });
+test('the missile switch needs power and a ready rack even when the seeker stays locked',()=>{
+ const s=session(),p=s.save.player,enemy=s.spawnShip('pirate',[0,0,-200]);
+ enemy.rotation=[0,0,0,1];p.currentTargetId=enemy.id;
+ p.outfitting.loadouts[p.shipId].launchers[0]='seeker-launcher';
+ const [rack]=fillLauncherMagazines(p);
+ s.getTargetRef=()=>({kind:'ship',id:enemy.id});
+ p.energy=0;s.updatePlayerRackLocks(2);
+ assert.equal(s.rackProgress,1);assert.equal(s.rackReady,false);
+ p.energy=100;s.updatePlayerRackLocks(0);assert.equal(s.rackReady,true);
+ s.fireMissile(true);assert.equal(s.rackReady,false);
+ s.save.world.time+=rack.launcher.cooldown-.01;s.updatePlayerRackLocks(.1);
+ assert.equal(s.rackProgress,1);assert.equal(s.rackReady,false);
+ s.fireMissile(true);assert.equal(s.projectiles.length,1);
+ assert.ok(s.monitorStatusUntil>s.save.world.time);
+ s.save.world.time+=.02;s.updatePlayerRackLocks(.02);assert.equal(s.rackReady,true);
+ assert.ok(s.monitorStatusUntil<=s.save.world.time);
+ assert.equal(s.projectiles.length,1,'a blocked tap never queues a later shot');
+ s.fireMissile(true);assert.equal(s.projectiles.length,2);
+});
+
 test('Together holds the salvo for the slowest eligible rack and skips empty mounts',()=>{
  for(const empty of [false,true]){
   const s=session(),p=s.save.player; p.shipId='vanguard';
@@ -267,7 +287,7 @@ test('Together holds the salvo for the slowest eligible rack and skips empty mou
   if(empty)p.launcherMagazines[torpedo.mount.id].rounds=0;
   const ship=s.spawnShip('pirate',[0,0,-200]);ship.position[2]=-200;ship.rotation=[0,0,0,1];p.currentTargetId=ship.id;
   s.getTargetRef=()=>({kind:'ship',id:ship.id});s.updatePlayerRackLocks(.5);
-  assert.equal(s.rackProgress,empty?1:1/3);
+  assert.equal(s.rackProgress,empty?1:1/3);assert.equal(s.rackReady,empty);
   s.fireMissile();assert.equal(s.projectiles.length,empty?4:0);
   if(!empty){s.updatePlayerRackLocks(1);s.fireMissile();assert.equal(s.projectiles.length,5);assert.equal(new Set(s.projectiles.map(p=>p.salvo)).size,1);}
  }

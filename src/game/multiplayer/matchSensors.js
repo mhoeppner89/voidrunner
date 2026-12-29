@@ -1,8 +1,8 @@
 import {addEmissionHeat,bearingAt,distanceSq,echoAt,formationReturns,interceptReach,physicalSignatureRangeValues,
     pulseReach,radarGain,stepDriveHeat,stepEmissionHeat,stepSensorAwareness,
-    PULSE_COOLDOWN,SENSOR_TRACK_THRESHOLD,SENSOR_CONTACT_THRESHOLD,SENSOR_IDENTIFY_THRESHOLD} from '../sensors.js';
+    PULSE_COOLDOWN,ECHO_SECONDS,SENSOR_TRACK_THRESHOLD,SENSOR_CONTACT_THRESHOLD,SENSOR_IDENTIFY_THRESHOLD} from '../sensors.js';
 import {radarOffline} from '../locations/thunderheadWeather.js';
-import {clearSignal} from '../sensorFlight.js';
+import {clearSignal,pulseExposureAt} from '../sensorFlight.js';
 
 const sameWing=(a,b)=>a.team && a.team===b.team;
 export function resetReceiver(actor,drift=false){
@@ -25,16 +25,19 @@ function ping(world,actor,actors,now){
     const rx=actor.receiver,gain=radarGain(actor.stats)*(world.drift?.radarFactor(actor)??1);
     if(now<rx.readyAt || radarOffline(world.session,actor))return;
     rx.readyAt=now+PULSE_COOLDOWN;
+    rx.pulseExposure=pulseExposureAt(world.session,actor,gain);
     world.drift?.pulse(actor);
     rx.echoes=[];
+    // Decide at transmission time, before anonymous echoes go on the wire.
+    // Bots still use the full sweep for their own investigation and pursuit.
+    const bot=world.bots.get(actor.id);
     for(const other of actors){
         if(actor===other || sameWing(actor,other))continue;
-        if(clearSignal(world.session,actor,other,pulseReach(signature(other),gain)))
+        if((bot || !rx.tracks.has(other.id)) && clearSignal(world.session,actor,other,pulseReach(signature(other),gain)))
             rx.echoes.push(echoAt(other.position,other.variant,now));
         if(clearSignal(world.session,other,actor,interceptReach(gain)))
             other.receiver.warning=bearingAt(other.position,actor.position,now);
     }
-    const bot=world.bots.get(actor.id);
     if(world.drift && rx.echoes.length)world.drift.traffic.get(actor.id)?.investigate(rx.echoes[0].position,26,2);
     if(bot?.target && rx.echoes.length && actor.patrolMemoryActive){
         const fix=rx.echoes.find(e=>distanceSq(e.position,bot.target.position)<1);
@@ -71,9 +74,10 @@ function sample(world,actor,actors,now){
     }
     rx.returns=formationReturns(candidates,rx.groups,gain)
         .filter(g=>distanceSq(actor.position,g.position)<=g.range**2)
-        .map(g=>({position:g.position.map(x=>Math.round(x/100)*100)})).concat(faint);
+        .map(g=>({position:g.position.map(x=>Math.round(x/100)*100),strength:g.strength})).concat(faint);
     world.drift?.returns(actor,actors,rx);
     if(rx.warning?.until<=now)rx.warning=undefined;
+    if(rx.pulseExposure && now>=rx.readyAt-PULSE_COOLDOWN+ECHO_SECONDS)rx.pulseExposure=undefined;
     if(rx.echoes[0]?.until<=now)rx.echoes=[];
     rx.sampled=true;
 }
@@ -136,6 +140,7 @@ export function receiverView(world,snapshot,id){
         });
     const sensor={readyAt:rx.readyAt,echoes:rx.echoes,warning:rx.warning,returns:rx.returns,
         exposure:signature(a)};
+    if(rx.pulseExposure)sensor.pulseExposure=rx.pulseExposure;
     if(world.drift){
         const projectiles=snapshot.projectiles.filter(p=>p.ownerId===id || p.kind==='missile' && p.targetId===id ||
             rx.tracks.has(p.ownerId) || distanceSq(a.position,p.position)<650**2);

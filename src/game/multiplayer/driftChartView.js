@@ -392,41 +392,66 @@ function coursePanel(drift,dest,short,covered,{html,literal,matchClock}){
         ${fixes?`<div class="raid-fixes">${fixes}</div>`:''}
         ${details}
         <div class="raid-keys"><kbd>K</kbd> ${literal('Chart')} <kbd>J</kbd> ${literal('Interact')}
-            <kbd>Y</kbd> ${literal('Coast')} <kbd>C</kbd> ${literal('Pulse')}
+            <kbd>I</kbd> ${literal('Coast')} <kbd>C</kbd> ${literal('Pulse')}
             ${drift.sortie.tool&&!drift.sortie.toolUsed?`<kbd>U</kbd> ${literal(DRIFT_TOOLS[drift.sortie.tool].name)}`:''}</div>`;
 }
 
-function manifest(drift,{html,literal}){
+function flightOptions(drift,{literal,matchClock,button,back}){
+    const settings=drift.session.save.settings;
+    const volume=(key,name)=>`<label><span>${literal(name)}</span>
+        <input type="range" min="0" max="1" step=".05" value="${settings[key]??1}" data-setting="${key}">
+        <output>${Math.round((settings[key]??1)*100)}%</output></label>`;
+    return {
+        live:true,id:'raid-options',title:t('Options'),
+        lead:`<span class="raid-clock">${literal('Live')} · ${matchClock(drift.remaining)}</span>`,
+        body:`<div class="raid-settings">
+            <p>${literal('Your ship keeps flying while this screen is open.')}</p>
+            <label><span>${literal('Flight assist')}</span><input type="checkbox" data-setting="flightAssist" ${settings.flightAssist?'checked':''}></label>
+            ${volume('music','Music')}${volume('effects','Effects')}${volume('voices','Voices')}
+        </div>`,
+        footer:button('leave',t('Leave'))+back(t('Resume')),
+    };
+}
+
+function manifest(drift,{literal,hullArt},dropItem){
     const {cargo,sortie}=drift;
     const tool=DRIFT_TOOLS[sortie.tool];
-    const slots=cargo.map((id,i)=>`<div class="raid-entry" data-key="item-${i}"><strong>${literal(DRIFT_CARGO[id].name)}</strong>${DRIFT_CARGO[id].price} cr${control('drop',id,literal('Jettison'))}</div>`).join('');
-    return `<strong>${literal('In the hold')} · ${drift.value} cr</strong>
-        ${slots||`<p>${literal('Empty hold')}</p>`}
-        ${tool?`<p>${literal(tool.name)} · ${literal(sortie.toolUsed?'Used':'Ready')}</p>`:''}
-        <p>${literal('More valuable finds replace cheaper cargo. Your last core and cipher key stay in the hold unless you spend or drop them.')}</p>`;
+    const slots=cargo.map((id,i)=>`<div class="raid-entry" data-key="item-${i}"><strong>${literal(DRIFT_CARGO[id].name)}</strong>${DRIFT_CARGO[id].price} cr${control('drop',id,literal(dropItem===id?'Confirm drop':'Jettison'))}</div>`).join('');
+    return `<div class="raid-console raid-hold" data-key="hold">
+        <section class="raid-log">
+        <strong>${literal('In the hold')} · ${drift.value} cr</strong>
+        ${slots||`<p>${literal('No cargo aboard')}</p>`}
+        <p>${literal('More valuable finds replace cheaper cargo. Your last core and cipher key stay in the hold unless you spend or drop them.')}</p>
+        </section>
+        <section class="raid-log raid-systems">
+            ${hullArt(drift.me.shipId,drift.me.paint)}
+            <div>
+            ${control('coast','',literal(drift.coasting?'Stop coasting':'Coast'))}
+            ${control('xpdr','',literal(drift.me.dark?'XPDR ON':'XPDR OFF'))}
+            ${tool?control('tool',sortie.tool,literal(tool.name)+(sortie.toolUsed?' · '+literal('Used'):''),sortie.toolUsed?'disabled':''):''}
+            </div>
+        </section></div>`;
 }
 
 export function driftChartView(model,ui){
-    const {html,literal,button,back,matchClock}=ui;
+    const {html,literal,back,matchClock}=ui;
     const drift=model.flight.signals.drift;
     const panel=model.driftPanel??'course';
-    const {me,chart,sortie}=drift;
-    const dest=drift.destination(model.driftSelection)??drift.destination(drift.dest)??chart.sites[0];
-    const short=courseTo(chart,me.position,dest,false,drift.courseNodes??drift.sector.gates);
-    const covered=short.choice?courseTo(chart,me.position,dest,true,drift.courseNodes??drift.sector.gates):null;
+    if(panel==='options')return flightOptions(drift,ui);
+    const {me,chart}=drift;
     const tab=(key,label)=>control('panel',key,html(label),`aria-pressed="${panel===key}"`);
-    const tool=DRIFT_TOOLS[sortie.tool];
-    const scan=Math.ceil((drift.session.save.world.pulseReadyAt??0)-drift.tick/60);
     const log=drift.unread && panel!=='log';
-    return {
+    const view={
         live:true,id:'raid-chart',title:t('The Drift'),
         lead:`<span class="raid-clock">${literal('Live')} · ${matchClock(drift.remaining)}</span>
             <nav>${tab('course',t('Course'))}${tab('log',t('Signals')+(log?' ◆':''))}${tab('hold',t('Cargo')+' '+drift.cargo.length+'/'+HOLD)}</nav>`,
-        body:`<section class="raid-console">${chartMap(drift,dest.id,short,covered,html)}
-            <section class="raid-log" data-key="panel-${panel}">${panel==='hold'?manifest(drift,ui):panel==='log'?fieldReport(drift,dest,html,literal,matchClock):coursePanel(drift,dest,short,covered,ui)}</section></section>`,
-        footer:button('leave',t('Leave'))+
-            control('coast','',literal(drift.coasting?'Stop coasting':'Coast'))+
-            control('scan','',literal('Pulse')+(scan>0?' '+scan+'s':''),scan>0?'disabled':'')+
-            (tool&&!sortie.toolUsed?control('tool',sortie.tool,literal(tool.name)):'')+back(t('Resume')),
+        footer:back(t('Resume')),
     };
+    if(panel==='hold')return {...view,body:manifest(drift,ui,model.dropItem)};
+    const dest=drift.destination(model.driftSelection)??drift.destination(drift.dest)??chart.sites[0];
+    const short=courseTo(chart,me.position,dest,false,drift.courseNodes??drift.sector.gates);
+    const covered=short.choice?courseTo(chart,me.position,dest,true,drift.courseNodes??drift.sector.gates):null;
+    view.body=`<section class="raid-console" data-key="plot">${chartMap(drift,dest.id,short,covered,html)}
+        <section class="raid-log" data-key="panel-${panel}">${panel==='log'?fieldReport(drift,dest,html,literal,matchClock):coursePanel(drift,dest,short,covered,ui)}</section></section>`;
+    return view;
 }
