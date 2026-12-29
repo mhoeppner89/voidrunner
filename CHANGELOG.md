@@ -1,3 +1,8 @@
+## 0.8.2vq — Weapon impacts
+
+- Fixed white squares that could appear when shots hit other ships on iPad. Sparks keep their glow with anti-aliasing enabled.
+- Rock fragments and dust from wrecks now have shaped edges and fade from their original brightness.
+
 ## 0.8.2vp — Ship destruction
 
 - When your ship is destroyed, the camera pulls back to show its engines fail and its hull break apart. In solo flight, the camera follows the wreckage for six seconds after the explosion.

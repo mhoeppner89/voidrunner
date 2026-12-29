@@ -108,6 +108,32 @@ test('clearing a reused scene preserves the LaserFx expiry list for later combat
         assert.equal(r.effects.length,0);assert.equal(flash.parent,null);
     }
 });
+test('rock and wreck hits share masked dust and fade from their own opacity',()=>{
+    const r=renderer();
+    Object.assign(r,{scene:new THREE.Scene(),effects:[]});
+    const fx=r.laserFx=new LaserFx(r.scene,r.effects);
+    fx.rockImpact([0,0,1],[0,0,0]);
+    fx.salvageImpact([0,0,1],[0,0,0]);
+    const [chip,dust,soot]=r.effects.map(e=>e.points.material);
+    assert.equal(dust.map,soot.map);
+    assert.notEqual(chip.map,dust.map);
+    let disposed=0;
+    for(const map of [chip.map,dust.map]){
+        const {data,width,height}=map.image;
+        const alpha=(x,y)=>data[(y*width+x)*4+3];
+        assert.ok(alpha(width/2,height/2)>0);
+        for(const x of [0,width-1])for(const y of [0,height-1])assert.equal(alpha(x,y),0);
+        map.addEventListener('dispose',()=>disposed++);
+    }
+    r.updateEffects(0);
+    r.updateEffects(.4);
+    assert.equal(dust.opacity,.2);
+    assert.ok(soot.opacity>0&&soot.opacity<.32);
+    r.updateEffects(1);
+    assert.equal(disposed,0);
+    fx.dispose();
+    assert.equal(disposed,2);
+});
 test('only expired weapon effects lend their buffers to the next volley',()=>{
     const r=renderer();
     Object.assign(r,{scene:new THREE.Scene(),effects:[]});

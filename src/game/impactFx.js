@@ -49,10 +49,14 @@ const STREAK_FRAGMENT = `
 uniform vec3 hot; uniform vec3 cool; uniform float opacity;
 varying float vHeat; varying float vAlong; varying float vAlive;
 void main(){
-  float heat=pow(vHeat,0.7);
+  // With MSAA a covered sample can have its pixel centre outside a thin
+  // spark. Extrapolated negative inputs to pow would spread NaNs into bloom.
+  float along=clamp(vAlong,0.0,1.0);
+  float remaining=clamp(vHeat,0.0,1.0);
+  float heat=pow(remaining,0.7);
   vec3 color=mix(cool,hot,heat);
-  color=mix(color,vec3(1.0,0.97,0.9),smoothstep(0.7,1.0,heat)*vAlong);
-  float alpha=vAlive*pow(vAlong,1.3)*pow(vHeat,0.6)*opacity;
+  color=mix(color,vec3(1.0,0.97,0.9),smoothstep(0.7,1.0,heat)*along);
+  float alpha=vAlive*pow(along,1.3)*pow(remaining,0.6)*opacity;
   gl_FragColor=vec4(color*alpha,alpha);
 }`;
 const RING_VERTEX = `
@@ -75,8 +79,9 @@ void main(){
   float r=length(vUv);
   float band=(r-(1.0-thickness))/thickness;
   float ring=exp(-band*band*4.0)*step(r,1.0);
-  float inner=smoothstep(1.0,0.0,r)*0.18*(1.0-vAge);
-  float alpha=(ring+inner)*pow(1.0-vAge,1.6)*opacity;
+  float remaining=clamp(1.0-vAge,0.0,1.0);
+  float inner=(1.0-smoothstep(0.0,1.0,r))*0.18*remaining;
+  float alpha=(ring+inner)*pow(remaining,1.6)*opacity;
   gl_FragColor=vec4(color*alpha,alpha);
 }`;
 const ARC_VERTEX = `

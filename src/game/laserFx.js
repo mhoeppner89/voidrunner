@@ -641,13 +641,13 @@ export class LaserFx {
     rockImpact(position, rockCenter) {
         const tuning = LASER_FX_TUNING;
         this.rockBurst(position, rockCenter, tuning.chipColor, tuning.chipCount, tuning.chipSpeedMin, tuning.chipSpeedMax, tuning.chipLife, tuning.chipSize, 0.95, tuning.chipDamping);
-        this.rockBurst(position, rockCenter, tuning.dustColor, tuning.dustCount, tuning.dustSpeedMin, tuning.dustSpeedMax, tuning.dustLife, tuning.dustSize, 0.4, tuning.dustDamping);
+        this.rockBurst(position, rockCenter, tuning.dustColor, tuning.dustCount, tuning.dustSpeedMin, tuning.dustSpeedMax, tuning.dustLife, tuning.dustSize, 0.4, tuning.dustDamping, 'dust');
     }
     // Fine soot and metal flecks, pushed away from the struck surface.
     salvageImpact(position, center) {
         // The ordinary weapon impact already supplies sparks; one muted dust
         // batch avoids allocating two particle systems for each hit.
-        this.rockBurst(position,center,0x817b70,9,1,6,.75,2,.32,4);
+        this.rockBurst(position,center,0x817b70,9,1,6,.75,2,.32,4,'dust');
     }
     // A released cargo pod leaves a few solid, thick pieces of plating behind.
     // One instanced draw call per release; the actual collectible stays still.
@@ -678,7 +678,7 @@ export class LaserFx {
         };
         update(0);this.scene.add(mesh);this.effects.push({object:mesh,life,maxLife:life,update});
     }
-    rockBurst(position, rockCenter, colorHex, count, speedMin, speedMax, life, size, opacity, damping) {
+    rockBurst(position, rockCenter, colorHex, count, speedMin, speedMax, life, size, opacity, damping, kind = 'chip') {
         const geometry = new THREE.BufferGeometry();
         const positions = new Float32Array(count * 3);
         const velocities = new Float32Array(count * 3);
@@ -715,7 +715,16 @@ export class LaserFx {
             velocities[index * 3 + 2] = (vz / len) * speed;
         }
         geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        // Bare GL points are solid squares up close. Share the plume mask for
+        // dust and give solid chips a chipped, angular silhouette.
+        const map = kind === 'dust' ? this.cloudTexture('smoke') : this.textureFor('chip', () =>
+            pixelTexture(32, 32, (u, v, rgba) => {
+                const edge = Math.max(Math.abs(u + .18*v), Math.abs(v - .22*u), .66*Math.abs(u - v), .8*(u + v));
+                rgba[0] = rgba[1] = rgba[2] = 255;
+                rgba[3] = (.78 - edge) * 12;
+            }));
         const material = new THREE.PointsMaterial({
+            map,
             color: colorHex,
             size,
             sizeAttenuation: true,
@@ -728,7 +737,7 @@ export class LaserFx {
         const points = new THREE.Points(geometry, material);
         points.position.set(position[0], position[1], position[2]);
         this.scene.add(points);
-        this.effects.push({ object: points, points, velocities, life, maxLife: life, damping });
+        this.effects.push({ object: points, points, velocities, life, maxLife: life, damping, initialOpacity: opacity });
     }
     dispose() {
         for (const idle of this.idleFlashes.values()) for (const material of idle) material.dispose();
@@ -783,7 +792,7 @@ export function stepTransientEffect(effect, dt, ratio) {
         }
         positions.needsUpdate = true;
         const material = effect.points.material;
-        if (material instanceof THREE.PointsMaterial) material.opacity = ratio;
+        if (material instanceof THREE.PointsMaterial) material.opacity = ratio * (effect.initialOpacity ?? 1);
         return;
     }
     if (effect.streak) {
