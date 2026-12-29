@@ -1,6 +1,6 @@
 # Wild Wild Space
 
-A browser spaceflight game with career missions, equipment loot, Arena Run, co-op Squadron Run and spectator battles. The current release is **0.8.2vr**.
+A browser spaceflight game with career missions, equipment loot, Arena Run, co-op Squadron Run and spectator battles. The current build is **0.8.2vt**.
 
 Select **Check for updates** beside the version number on the main menu. When the download finishes, choose **Restart** to load the new build. Saved careers and settings stay on the device.
 
@@ -234,15 +234,21 @@ Open `http://127.0.0.1:4192/game.html`. Spectator mode: `game.html?mode=observer
 
 ### The Drift
 
-Open **Multiplayer → The Drift** for a ten-minute salvage raid in the Mourning Line. Choose **Fly solo** to race Latch, or **Host raid** for up to four pilots. Guests use the normal multiplayer join screen. **Rivals** can fight over salvage. Switch to **Crew** to fly together with friendly fire off. Each pilot keeps their own haul.
+Open **Multiplayer → The Drift**. **Fly solo** puts you up against scavengers and Red Talon patrols. **Host raid** seats up to four people. Choose **Crew** for friendly fire off and shared rendezvous, or **Rivals** for competing pilots. Each pilot keeps a separate hold. The host needs to stay connected until everyone is out.
 
-Fly within 50 km of salvage to collect it. The hold keeps the four most valuable items. Red Talons guard the wreck. A destroyed ship spills its haul and fitted upgrades. Use the flight menu to check the manifest while the raid continues.
+**Each expedition is different.** The wrecks, clear passages, pockets of cover, entry points and exits move. Your first contact might be a call for help, an ambush or a deal between two ships. A room cycles through eight openings. Choose **Practice** for the fixed training field. Practice uses your current loadout and leaves your hangar unchanged.
 
-Within 260 km of a blue gate, press **J** or tap **POWER**. Only one gate can charge at a time. The amber signal draws attention for 25 seconds. Spend a reactor core worth 450 cr to cut 15 seconds. Anyone can fly through the green ring in either direction for the next 20 seconds. A final gate opens for the last 45 seconds. The host must keep the room open until everyone is out.
+**Find a route.** You have 15 minutes in the 9,600 km Mourning Line. Your transponder starts off. Follow the cyan marker to the first wreck, or open **Chart** with **K**. The map shows altitude, distance, gates and closing times. Compare the solid direct route with the longer dashed route through cover. Your ship keeps flying with the chart open. Accelerate, then press **Y** or **Z** to cut thrust and coast. Changing throttle or boosting restores normal controls. **B** toggles the transponder.
 
-Your hangar lives on this device, separate from Career and Arena. Sell cargo, fit recovered equipment or buy a ship. Only the Hestia hull is insured. Destruction, abandoning a raid and missing the last gate cost you your deployed ship, fitted upgrades and unbanked cargo. Stored gear stays safe. The host decides recoveries and exits. As in other local modes, play with people you trust. There is no account service to verify local inventory.
+**Listen and search.** The violet bearing gives a direction without a distance. **C** sends a radar pulse that reaches farther and gives away your bearing. Patrols investigate noise. Gunfire, machinery, distress calls and gate calls can bring other pilots to the same wreck. The Signals tab holds recordings and requests. A ceasefire request offers no protection against weapons fire. A strong drive burn after looting can leave a trail at the wreck for three minutes. The bearing records the departure only. A second pilot can turn away after leaving.
 
-The raid report lists cargo, its value, the ship and any fitted upgrades you kept or lost. Extracted cargo goes to your hangar. Sell it there for credits. Recovered equipment can be fitted immediately.
+**Follow the evidence.** Look in **Signals** for the cargo docket, distress calls and instructions for the carrier bay. Choose a signal to plot an approach. A close radar pulse can identify a recorded distress call. A storm weakens sensors. Solid cover stops a sentry and shields you from radiation. A relay sweep can give away a dark ship.
+
+**Recover cargo.** Fly within 50 km of loose cargo. Shoot the clamps to open sealed pallets. Hold position within 110 km of machinery and press **J** or tap the action above the radar. A flight relay can lead to a missing tug and a black box. A cipher opens a vault quietly or powers a private exit. The four-slot hold replaces cheaper salvage first and protects your last core and key. Use **Cargo** to drop an item. Use a fitted tool once from the chart or with **U**. Take a decoy, field repair or Silent Sweep. Recover a prototype from a carrier bay or exchange to fit Silent Sweep. It boosts sensors for 20 seconds without a radar transmission.
+
+**Get out.** Check the chart for the changing closure order. In a normal raid the first gate closes around minute four, the second around minute nine and the last at 15 minutes. A gate with no power needs a six-second restart within 260 km before anyone can call it. Coast dark on final approach. A hot drive or live transponder can give you away inside 1,400 km. Within 260 km press **J** or tap the call sign. A dark ship broadcasts for three seconds, then goes dark again. Anyone nearby can hear the gate charging. You can hide during the 30-second charge or spend a core to save 15 seconds. Fly through the green aperture from either side within 25 seconds, before the gate shuts. A hidden exit charges in six seconds for the pilot who spent the key.
+
+**Keep what you bring home.** The report traces your own flight. Sell the haul or save components for a Balor, a Loki or specialist equipment. Bring back three black boxes to earn the Flight Recorder paint. Only the Hestia hull is insured. Destruction, abandoning a raid and missing the last gate cost you your deployed ship, fitted upgrades, tool and unbanked cargo. Hangar stock and field notes survive. Learn rescue frequencies, carrier schematics and sentry codes in the field. These help identify false distress calls, start a carrier search sooner and buy more time to break a sentry lock. The hangar lives on this device, separate from Career and Arena. The host decides recoveries and exits. Play with people you trust, as no account service verifies local inventory.
 
 ### Multiplayer
 

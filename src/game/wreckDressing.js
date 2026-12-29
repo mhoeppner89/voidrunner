@@ -43,9 +43,9 @@ export function wreckLampUniform(file, centre, length) {
 }
 
 // Placement of every rupture relative to the field centre.
-export function wreckDressingPlacements() {
+export function wreckDressingPlacements(wrecks = GRAVEYARD_MODEL_WRECKS) {
     const placements = [];
-    for (const config of GRAVEYARD_MODEL_WRECKS) {
+    for (const config of wrecks) {
         const wreck = new THREE.Matrix4().compose(new THREE.Vector3(...config.local),
             new THREE.Quaternion().setFromEuler(new THREE.Euler(...config.rotation)), new THREE.Vector3().setScalar(config.scale));
         for (const [i, site] of (WRECK_DRESSING_SITES[config.file] ?? []).entries()) {
@@ -205,8 +205,8 @@ function createCoolantVents(placements) {
     return mesh;
 }
 
-export function createWreckDressing(center) {
-    const group = new THREE.Group(), placements = wreckDressingPlacements();
+export function createWreckDressing(center, wrecks) {
+    const group = new THREE.Group(), placements = wreckDressingPlacements(wrecks);
     group.name = 'Mourning Line wreck dressing';
     group.position.fromArray(center);
     group.add(createRuptures(placements), createCoolantVents(placements));

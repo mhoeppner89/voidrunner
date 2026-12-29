@@ -19,6 +19,7 @@ export class MatchField extends FieldCollision {
         this.asteroids = data.asteroids;
         this.asteroidTerrainObstacles = data.terrain;
         this.graveyard = data.graveyard;
+        this.driftField = data.driftField;
         this.wreckNodes = data.wreckNodes;
         this.regionalFields = new Map();
         if (data.regional.length) this.regionalFields.set(data.instanceId, data.regional);

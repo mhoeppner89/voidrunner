@@ -15,7 +15,12 @@ export class MatchHost {
     receive(message) {
         const {type, id, round} = message;
         if (type === 'open') {
-            this.match = createMultiplayerMatch({hostId:HOST, hostName:message.name, seed:message.seed, settings:message.drift ? {mode:'drift',siteId:'mourning-carrier',durationMinutes:10,friendlyFire:true} : {}});
+            const practice=message.drift && message.solo && message.driftPractice===true;
+            this.match = createMultiplayerMatch({hostId:HOST, hostName:message.name, seed:practice?718:message.seed,
+                settings:message.drift ? {mode:'drift',siteId:'mourning-carrier',friendlyFire:true,driftPractice:practice} : {}});
+            // Peers reconstruct the physical field from the public seed.
+            // Hidden cargo, events and radio stories use a separate host draw.
+            if(message.drift && !practice && Number.isInteger(message.driftSeed))this.match.driftSeed=message.driftSeed>>>0;
             this.match.selectPaint(HOST, message.paint ?? 0);
             if (message.solo && !message.drift) this.match.addBot(HOST, 'brick');
             this.publishState();
@@ -32,6 +37,14 @@ export class MatchHost {
             this.publishState();
             return;
         }
+        // A sleeping phone can cross the ring under autopilot on the last
+        // tick. Its private receipt stays available until the next lobby.
+        if(type==='handoff' && !message.away && match.drift && match.phase==='ended'
+            && round===match.round && this.world?.absent.has(id)){
+            this.world.handoff(id,false);
+            this.publishState();
+            return;
+        }
         if(type==='handoff' && this.live && match.phase==='playing' && id!==HOST && round===match.round){
             const pilot=match.players.get(id);
             if(!pilot?.connected || pilot.bot)return;
@@ -44,7 +57,9 @@ export class MatchHost {
         }
         if (type === 'disconnect') {
             if(this.world?.absent?.has(id))this.world.handoff(id,false);
-            this.world?.drift?.depart(id);
+            // A loadout isn't at risk until launch. A loading disconnect
+            // must not drop copies of gear still owned by that pilot.
+            if(this.live)this.world?.drift?.depart(id);
             if (!match.removePlayer(id).ok) return;
             if (this.tryRematch()) return;
             this.publishState();
@@ -77,7 +92,7 @@ export class MatchHost {
         }
         if (!match.players.get(id)?.connected || match.players.get(id).bot) return;
         if(match.players.get(id).away)return;
-        if(type==='gate' && round===match.round && this.live)this.world.drift?.activate(id,message.gate,message.burn);
+        if(type==='gate' && round===match.round && this.live)this.world.drift?.activate(id,message.gate,message.verb);
         if(!match.drift && type==='radio' && round===match.round && this.live)this.world.radio(id, message.reply);
         if (type === 'command') this.command(id, message.action, message.args ?? {});
         if (round !== match.round || match.phase !== 'playing') return;
@@ -167,7 +182,7 @@ export class MatchHost {
 
     publishState() {
         if (this.match.phase !== 'playing') this.stop();
-        if (this.match.phase === 'ended' && this.world?.absent?.size) {
+        if (this.match.phase === 'ended' && !this.match.drift && this.world?.absent?.size) {
             for (const id of this.world.absent.keys()) {
                 this.world.handoff(id, false);
                 this.match.removePlayer(id);
@@ -175,11 +190,25 @@ export class MatchHost {
         }
         const shops = Object.fromEntries(this.match.connectedHumans().map(pilot =>
             [pilot.id, this.match.drift ? null : this.match.shopFor(pilot.id)]));
-        this.emit({type:'state', state:this.match.snapshot(), shops});
+        // The public roster and the private receiver must agree at the first
+        // frame, after a handoff, and on the frame that settles the hangar.
+        const raid=this.match.drift && this.world?.drift;
+        const state=this.match.snapshot(HOST,raid?.view?.(HOST));
+        // The guest already needs its own starter fitting and empty hold
+        // before any page can load the field and the host can stage a raid.
+        const guestStates=this.match.drift && Object.fromEntries(this.match.connectedHumans().filter(p=>p.id!==HOST)
+            .map(p=>[p.id,this.match.snapshot(p.id,raid?.view(p.id))]));
+        this.emit({type:'state',state,shops,guestStates});
     }
 
     publishWorld(force) {
         if (force) this.publishState();
+        else if(this.world.drift){
+            for(const p of this.match.connectedHumans()){
+                if(!p.alive || p.away || !this.world.drift.surveys.get(p.id)?.dirty)continue;
+                this.emit({type:'survey',id:p.id,round:this.match.round,sector:this.world.drift.view(p.id)});
+            }
+        }
         const frame=this.world.snapshot();
         if(!frame.actors)return this.emit({type:'world',round:this.match.round,snapshot:frame,force});
         const views=this.match.connectedHumans().filter(p=>p.id!==HOST && !p.away)
@@ -192,7 +221,13 @@ export class MatchHost {
         const round=this.match.round;
         // A radio event can name an opponent. Apply the same sensor boundary
         // as the matching bearing, before the event reaches a guest.
-        if (events.some(e=>e.type==='radio')) {
+        if(this.world?.drift){
+            for(const p of this.match.connectedHumans()){
+                if(p.away)continue;
+                const heard=events.filter(e=>this.world.drift.heard(e,p.id));
+                if(heard.length)this.emit({type:'events',round,id:p.id,events:heard});
+            }
+        } else if (events.some(e=>e.type==='radio')) {
             for (const pilot of this.match.connectedHumans()) {
                 if (pilot.away) continue;
                 const heard=events.filter(e=>{

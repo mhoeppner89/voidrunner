@@ -18,8 +18,9 @@ import { MultiplayerView, matchClock } from './multiplayerView.js';
 
 import { MotionReader, MotionWriter, packBolts } from './motion.js';
 import { internetOffer, inviteLink, newToken, roomEndpoint, onlineRooms, roomRequest } from './peerSignal.js';
+import { DRIFT_FINISH } from './driftRules.js';
 import { abandonDrift, driftLoadout, driftTrade, launchDrift, loadDriftHangar, saveDriftHangar, settleDrift } from './driftHangar.js';
-export const PROTOCOL = 8;
+export const PROTOCOL = 10;
 const HOST = 'host';
 const COMMAND_ERRORS = {
     'not-enough-pilots': 'More pilots are needed to start.',
@@ -233,6 +234,10 @@ export class Multiplayer {
         if (!this.flight) return false;
         if (['flight', 'score'].includes(this.screen)) {
             this.confirmLeave=false;
+            if(this.screen==='flight' && this.flight.signals?.drift){
+                this.driftSelection=this.flight.signals.drift.dest;
+                this.driftPanel='course';
+            }
             this.screen = this.screen === 'score' ? 'flight' : 'score';
             this.status = '';
             this.render();
@@ -255,7 +260,8 @@ export class Multiplayer {
             const shipId = this.screen === 'drift' || this.state.settings.mode === 'drift'
                 ? this.hangar.shipId : this.localPilot().starterShipId;
             this.status = '';
-            this.paintBay = { shipId, draft: this.localPilot()?.paint ?? this.paint };
+            const paint=this.localPilot()?.paint;
+            this.paintBay = { shipId, draft: paint===DRIFT_FINISH ? this.paint : paint ?? this.paint };
             return this.render();
         }
         if (action === 'paint-select' && this.paintBay) {
@@ -264,6 +270,8 @@ export class Multiplayer {
             return this.render();
         }
         if (action === 'paint-apply' && this.paintBay) {
+            if(this.hangar?.paint && (this.screen==='drift'||this.state?.settings.mode==='drift'))
+                this.saveHangar(driftTrade(this.hangar,{type:'paint',id:null}));
             this.paint = this.paintBay.draft;
             saveMatchPaint(this.paint);
             this.paintBay = undefined;
@@ -313,6 +321,7 @@ export class Multiplayer {
             this.status='';
             return this.render();
         }
+        if (action==='drift-practice' && this.screen==='drift') return this.hostRoom(true,true,undefined,true);
         if (action==='drift-solo' || action==='drift-host') return this.hostRoom(action==='drift-solo',true);
         if (action==='drift-ready') return this.command(action,{...driftLoadout(this.hangar),ready:!this.localPilot().starterReady});
         if (action==='drift-mode') return this.command('configure',{patch:{friendlyFire:!this.state.settings.friendlyFire}});
@@ -324,6 +333,31 @@ export class Multiplayer {
         }
         if (action==='drift-trade' && this.screen==='drift-shop') {
             this.saveHangar(driftTrade(this.hangar,{type:args.type,id:args.matchId??null,slot:args.matchSlot}));
+            return this.render();
+        }
+        if (this.screen==='score' && this.flight?.signals?.drift && action.startsWith('drift-') && !this.confirmLeave) {
+            const drift=this.flight.signals.drift;
+            const key=args.matchId;
+            if(action==='drift-select' && drift.destination(key)){
+                this.driftSelection=key;
+                this.driftPanel='course';
+            }else if(action==='drift-panel'){
+                this.driftPanel=key;
+                if(key==='log')drift.unread=false;
+            }else if(action==='drift-drop')this.gate(key,'drop');
+            else if(action==='drift-hail')this.gate(key??'','hail');
+            else if(action==='drift-plot'){
+                if(drift.setCourse(this.driftSelection,key==='covered'))return this.flightMenu();
+            }else if(action==='drift-coast'){
+                this.flight.toggleCoast();
+                return this.flightMenu();
+            }else if(action==='drift-tool'){
+                drift.useTool(this);
+                return this.flightMenu();
+            }else if(action==='drift-scan'){
+                this.flight.pendingActions.radarPulse=true;
+                return this.flightMenu();
+            }
             return this.render();
         }
         if (action==='drift-stay') {
@@ -542,7 +576,7 @@ export class Multiplayer {
         return link;
     }
 
-    hostRoom(localOnly = false, drift = false, squad) {
+    hostRoom(localOnly = false, drift = false, squad, driftPractice = false) {
         if (this.authority) return;
         this.closeLink();
         const link = localOnly ? undefined : this.makeLink('host');
@@ -556,7 +590,8 @@ export class Multiplayer {
             reason => { if (this.authority === authority) this.hostFailure(reason); },
             new URLSearchParams(location.search).get('multiplayer-test') === '1',
         );
-        authority.send({type:'open', name:this.name, paint:this.paint, seed:Math.floor(Math.random() * 0x100000000), solo:localOnly, drift,...squad});
+        authority.send({type:'open', name:this.name, paint:this.paint, seed:Math.floor(Math.random() * 0x100000000), solo:localOnly, drift,
+            ...(drift?{driftPractice,driftSeed:Math.floor(Math.random()*0x100000000)}:{}),...squad});
     }
 
     openRoomLink(link) {
@@ -666,7 +701,9 @@ export class Multiplayer {
                     return;
                 }
                 const slot=message.seat&&[...(this.seats??[])].find(([,s])=>s.token===message.seat&&!s.peer);
-                if(this.state?.phase==='playing'){
+                const receipt=slot && this.state?.phase==='ended' && this.state.settings.mode==='drift'
+                    && this.state.players.some(p=>p.id===slot[0]&&p.away);
+                if(this.state?.phase==='playing'||receipt){
                     if(!slot || !this.state.players.some(p=>p.id===slot[0]&&p.connected)){
                         this.link.send(id,{v:PROTOCOL,type:'error',text:t('This round has already started.')});
                         return;
@@ -693,7 +730,7 @@ export class Multiplayer {
                 const writer=this.pilotWriters?.get(id);
                 if (writer) writer.pressure=message.level;
             }
-            if(message.type==='gate')this.authority.send({type:'gate',id,round:message.round,gate:message.gate,burn:message.burn});
+            if(message.type==='gate')this.authority.send({type:'gate',id,round:message.round,gate:message.gate,verb:message.verb});
             if(message.type==='radio')this.authority.send({type:'radio',id,round:message.round,reply:message.reply});
             if (message.type === 'command') this.authority.send({type:'command', id, action:message.action, args:message.args});
             if (message.type === 'ready') {
@@ -783,6 +820,7 @@ export class Multiplayer {
         } else if (this.state?.round === message.round && this.flight) {
             if (message.type === 'fit') this.flight.setFitting(message.fit);
             if (this.suspended || this.waitingFrame!=null && message.wake!==this.waitingFrame) return;
+            if(message.type==='survey')this.applySurvey(message.sector);
             if(message.type==='bolts')this.motionReader?.receiveBursts(message.bursts);
             if(message.type==='world' && message.snapshot.tick>this.flight.matchTick) {
                 if (this.waitingFrame!=null) {
@@ -804,7 +842,17 @@ export class Multiplayer {
 
     command(action, args = {}) {
         this.status = '';
-        if (this.host) this.authority.send({type:'command', id:HOST, action, args});
+        if (this.host) {
+            if(action==='rematch' && this.state?.phase==='ended' && this.state.settings.mode==='drift'){
+                // Keep connected background tabs. Only release absent seats
+                // without a transport once the host leaves the debrief.
+                for(const [id,seat] of this.seats??[])if(!seat.peer){
+                    this.seats.delete(id);
+                    this.authority.send({type:'disconnect',id});
+                }
+            }
+            this.authority.send({type:'command', id:HOST, action, args});
+        }
         else this.send(HOST, { type: 'command', action, args });
     }
 
@@ -885,7 +933,7 @@ export class Multiplayer {
             for (const peer of this.link?.peerIds ?? []) {
                 if (this.state !== state) break;
                 const pilot=this.pilotId(peer);
-                if (Object.hasOwn(shops, pilot)) this.send(pilot, {type, state, shop:shops[pilot]});
+                if (Object.hasOwn(shops, pilot)) this.send(pilot, {type,state:message.guestStates?.[pilot]??state,shop:shops[pilot]});
                 else if (this.seats?.get(pilot)?.peer === peer) {
                     this.send(pilot, {type:'expired'});
                     this.seats.delete(pilot);
@@ -914,6 +962,11 @@ export class Multiplayer {
                 clearTimeout(this.loadTimeout);
                 this.authority.send({type:'clock',round});
             }
+            return;
+        }
+        if(type==='survey'){
+            if(id===HOST)this.applySurvey(message.sector);
+            else this.send(id,{type,round,sector:message.sector});
             return;
         }
         if (type === 'fit') {
@@ -990,9 +1043,9 @@ export class Multiplayer {
         if (state.settings.mode==='drift') {
             this.openHangar();
             const sortie=this.localPilot().sortie;
-            if (sortie?.outcome && this.hangar.pending) {
+            if (!state.settings.driftPractice && sortie?.outcome && this.hangar.pending) {
                 this.saveHangar(settleDrift(this.hangar,{runId:state.runId,playerId:this.localId,
-                    extracted:sortie.outcome==='extracted',cargo:sortie.cargo}));
+                    extracted:sortie.outcome==='extracted',cargo:sortie.cargo,toolUsed:sortie.toolUsed,intel:sortie.intel}));
             }
         }
         this.remainingSeconds = state.remainingSeconds;
@@ -1030,15 +1083,31 @@ export class Multiplayer {
     }
 
     async loadFlightClass() {
-        const mode=this.state?.settings.mode==='squad'?'squad':'arena';
-        const Flight=mode==='squad'?(await import('./squadFlight.js')).SquadFlight:(await import('./matchFlight.js')).MatchFlight;
-        if(mode===(this.state?.settings.mode==='squad'?'squad':'arena')){this.Flight=Flight;this.flightMode=mode;}
+        const mode=this.state?.settings.mode;
+        // A solo launch can arrive one task after its lobby. Let both await
+        // the same graph. Some WebKit versions expose uninitialised exports
+        // on a second concurrent import of a still-loading class.
+        if(!this.importingFlight || this.importingFlight.mode!==mode){
+            const ready=mode==='squad'?import('./squadFlight.js'):
+                mode==='drift'?import('./driftFlight.js'):import('./matchFlight.js');
+            this.importingFlight={mode,ready};
+        }
+        const loading=this.importingFlight;
+        try{
+            const flight=await loading.ready;
+            if(mode!==this.state?.settings.mode)return;
+            this.Flight=mode==='squad'?flight.SquadFlight:flight.MatchFlight;
+            this.DriftFlight=flight.DriftFlight;
+            this.flightMode=mode==='squad'||mode==='drift'?mode:'arena';
+        }finally{
+            if(this.importingFlight===loading)this.importingFlight=undefined;
+        }
     }
 
     async prepareRound(state) {
         if (this.pendingRound) return;
         const squad=state.settings.mode==='squad';
-        if (!this.Flight||(this.flightMode??'arena')!==(squad?'squad':'arena')) {
+        if (!this.Flight||(this.flightMode??'arena')!==(squad?'squad':state.settings.mode==='drift'?'drift':'arena')) {
             // State snapshots may arrive repeatedly while loading. An ended
             // round, a rematch or leaving the room invalidates this start.
             this.pendingRound = state;
@@ -1062,6 +1131,8 @@ export class Multiplayer {
         this.squadReader=undefined;
         this.squadWake=undefined;
         const flight = new this.Flight(this);
+        this.driftSelection=undefined;
+        this.driftPanel='course';
         this.flight = flight;
         this.screen = 'preparing';
         this.render();
@@ -1090,6 +1161,12 @@ export class Multiplayer {
             return;
         }
         flight.attach(session);
+        // Wait for solid raid hardware before signalling that we can fly.
+        // On slower devices construction yields between individual parts.
+        if (flight.signals?.drift) {
+            await flight.signals.drift.ready;
+            if(this.flight!==flight || this.state?.phase!=='playing')return;
+        }
         if (this.host) {
             this.loadTimeout = setTimeout(() => this.authority?.send({type:'timeout', round:state.round}), 90_000);
             this.authority.send({type:'prepare', round:state.round, field:squad?undefined:matchFieldData(session)});
@@ -1097,9 +1174,9 @@ export class Multiplayer {
     }
 
     applyWorld(snapshot) {
-        if (!this.live && this.state.phase==='playing' && this.localPilot()?.sortie && !this.hangar.pending) {
+        if (!this.live && this.state.phase==='playing' && !this.state.settings.driftPractice && this.localPilot()?.sortie && !this.hangar.pending) {
             const pilot=this.localPilot(), h=this.hangar;
-            if (pilot.shipId!==h.shipId || pilot.starterGear.guns!==h.gear.guns || pilot.starterGear.utility!==h.gear.utility) return this.leave();
+            if (pilot.shipId!==h.shipId || pilot.starterGear.guns!==h.gear.guns || pilot.starterGear.utility!==h.gear.utility || pilot.sortie.tool!==h.tool) return this.leave();
             if (!pilot.sortie.outcome) this.saveHangar(launchDrift(h,{runId:this.state.runId,playerId:this.localId}));
         }
         const wakingHidden=!this.live && !this.host && this.canWake && document.hidden;
@@ -1124,13 +1201,20 @@ export class Multiplayer {
         if (jumpChanged && !document.hidden && !session.ui.isModalOpen) session.syncRender(0, now);
         if (this.screen === 'score' || this.screen==='drift-result') {
             const displayedTime = matchClock(this.remainingSeconds);
-            if (this.state.settings.mode !== 'blackbox' && displayedTime !== this.displayedTime) this.view.setClock(displayedTime);
+            if (this.screen==='score' && this.flight.signals?.drift && displayedTime !== this.displayedTime && !this.confirmLeave)this.render();
+            else if (this.state.settings.mode !== 'blackbox' && displayedTime !== this.displayedTime) this.view.setClock(displayedTime);
             this.displayedTime = displayedTime;
         }
     }
 
-    gate(gate,burn) {
-        const message={type:'gate',round:this.state.round,gate,burn};
+    applySurvey(sector){
+        if(!sector || this.state?.settings.mode!=='drift' || !this.localPilot()?.alive)return;
+        this.state.sector=sector;
+        this.localPilot().sortie.intel=sector.intel;
+    }
+
+    gate(gate,verb) {
+        const message={type:'gate',round:this.state.round,gate,verb};
         if(this.host)this.authority.send({...message,id:HOST});
         else this.send(HOST,message);
     }
@@ -1224,7 +1308,7 @@ export class Multiplayer {
 
     leave() {
         this.pendingRound = undefined;
-        if (this.hangar?.pending) this.saveHangar(abandonDrift(this.hangar));
+        if (this.hangar?.pending) this.saveHangar(abandonDrift(this.hangar,{intel:this.localPilot()?.sortie?.intel}));
         this.confirmLeave=false;
         this.qr=false;
         this.seat=this.seats=this.rejoinRoom=undefined;

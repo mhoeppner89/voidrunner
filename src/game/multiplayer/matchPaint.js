@@ -1,3 +1,5 @@
+import { DRIFT_PAINT } from './driftHangar.js';
+import { DRIFT_FINISH } from './driftRules.js';
 import { PAINT_PALETTES, PAINT_PATTERNS } from '../paintDesign.js';
 
 // One small integer in the reliable roster. Zero is the factory finish.
@@ -10,7 +12,7 @@ const designs = ['original', ...patterns.flatMap(({ id }) =>
     finishes.map(({ colors }) => ({ pattern: id, colors })))];
 
 export const validPaint = id => Number.isInteger(id) && id >= 0 && id < designs.length;
-export const matchPaint = id => validPaint(id) ? designs[id] : 'original';
+export const matchPaint = id => id===DRIFT_FINISH ? DRIFT_PAINT.design : validPaint(id) ? designs[id] : 'original';
 export const paintIndex = (palette, pattern) => 1 + pattern * finishes.length + palette;
 export const paletteIndex = id => (id - 1) % finishes.length;
 export const patternIndex = id => Math.floor((id - 1) / finishes.length);

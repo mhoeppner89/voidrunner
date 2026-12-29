@@ -1416,6 +1416,7 @@ export class GameSession extends FieldCollision {
         this.initializeDistress();
         this.wreckNodes = generateWreckNodes(save.world.seed, save.world.depletedWrecks, save.world.scannedNodes);
         this.wreckNodes.push(crucibleSalvage(save.world.depletedWrecks,save.world.scannedNodes));
+        if (arena?.multiplayer?.controller?.state?.settings?.mode === 'drift') arena.multiplayer.controller.DriftFlight.prepareField(this,arena.multiplayer.controller.state);
         for(const node of this.wreckNodes){const point=save.world.salvageImpactFaces?.[node.id];if(Array.isArray(point)&&point.length===3&&point.every(Number.isFinite)&&Math.hypot(...point)<3)node.salvageImpactLocal=point;}
         if(!save.arena)for(const wreck of Object.values(save.world.combatWrecks??{}))if(wreck.contents?.length||wreck.derelict)this.wreckNodes.push(combatWreckNode(wreck,save.world.distress?.active));
         this.input = this.squad?.input ?? new InputManager(ui.root);
@@ -1510,6 +1511,7 @@ export class GameSession extends FieldCollision {
         const pirateVariant = match ? undefined : shipVariantForRole('pirate');
         const variants = match ? [] : choosingArenaStarter(this) ? [pirateVariant] : [initialVariant, pirateVariant];
         const renderer = new SpaceRenderer(this.ui.viewport, this.save.world.seed, this.asteroids, this.graveyard, this.wreckNodes, this.save.settings.quality, this.save.player.systemId, this.regionalFields, variants, true);
+        if (this.driftField?.wrecks) renderer.graveyardWrecks = this.driftField.wrecks;
         renderer.canPickLocation = id => locationTargetable(LOCATIONS[id], this.save);
         renderer.arenaFlight = Boolean(this.arena);
         renderer.preparingArenaRun = Boolean(this.arena?.run || match);

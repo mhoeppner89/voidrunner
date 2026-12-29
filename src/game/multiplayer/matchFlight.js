@@ -1,7 +1,6 @@
 import { QUICK_RESPAWN_SECONDS } from './matchRoles.js';
 import {confirmImpact, recordImpact, shieldCollapse} from '../combatFeedback.js';
 import { matchPaint } from './matchPaint.js';
-import { DriftFlight } from './driftFlight.js';
 import { FlightSignals, LocalTurn } from './flightSignals.js';
 import { FlareSalvo } from '../countermeasures.js';
 import { hullExtents } from './matchProjectiles.js';
@@ -83,7 +82,9 @@ export class MatchFlight {
         this.signals=new FlightSignals(session);
         this.center = [...session.save.player.position];
         session.save.player.mode = 'combat';
-        session.save.player.transponder = true;
+        const drift=this.controller.state?.settings?.mode==='drift';
+        session.save.player.transponder = !drift;
+        if(drift && this.controller.DriftFlight)this.signals.drift=new this.controller.DriftFlight(session);
     }
 
     clearControls() {
@@ -104,6 +105,7 @@ export class MatchFlight {
 
     setFitting(fit) {
         this.fit = fit;
+        if(fit.chart)this.center=fit.chart.center;
     }
 
     selectTarget(id) {
@@ -163,7 +165,7 @@ export class MatchFlight {
         }
         this.signals.update(snapshot.box,snapshot.tick);
         this.signals.updateCalls(snapshot.calls,me);
-        if (controller.state.sector) (this.signals.drift ??= new DriftFlight(session)).update(controller,snapshot.tick,me);
+        this.signals.drift?.update(controller,snapshot.tick,me);
         if(me && this.fittingLife===me.life)this.turn.reconcile(me,session.playerStats(),time);
         const oldShips = this.oldShips ??= new Map();
         const ships = session.ships;
@@ -383,12 +385,18 @@ export class MatchFlight {
             && !session.ui.isModalOpen && document.hasFocus();
         if (flying) {
             session.ui.updateCockpitKit(dt, actions);
-            if(actions.autopilot && this.signals.drift)this.signals.drift.press(this.controller);
+            const drift=this.signals.drift;
+            if(drift){
+                if(actions.wingOrder)this.toggleCoast();
+                if(actions.device)drift.useTool(this.controller);
+                if(actions.afterburner || actions.throttleDelta || actions.throttleSet!=null)drift.coasting=false;
+            }
+            if(actions.autopilot && drift)drift.press(this.controller);
             else if(actions.autopilot && this.me.team){
                 this.controller.radio(this.signals.reply(this.me));
             }
             if(this.signals.box?.carrier===this.me.id)actions.afterburner=false;
-            actions.flightAssist=session.save.settings.flightAssist;
+            actions.flightAssist=!drift?.coasting && session.save.settings.flightAssist;
             session.precisionAim.update(session, actions, dt);
             actions.enhancedAim = session.precisionAim.projectileTarget !== undefined;
             this.turn.draw(session.save.player,session.playerStats(),actions,now,dt);
@@ -431,6 +439,7 @@ export class MatchFlight {
 
     sampleMotion(now) {
         const tick = this.clock.read(now);
+        this.signals?.drift?.animate(tick);
         const {session} = this;
         if (this.me && this.fittingLife === this.me.life)
             this.cameraTrack.sample(tick, session.save.player.position);
@@ -441,7 +450,16 @@ export class MatchFlight {
         session.simAccumulator = MATCH_STEP;
     }
 
+    toggleCoast() {
+        const drift=this.signals.drift;
+        if(!drift)return;
+        drift.coasting=!drift.coasting;
+        if(drift.coasting)this.pendingActions.throttleSet=0;
+        this.nextInputAt=0;
+    }
+
     sendInput(actions, settings, now) {
+        const flightAssist=this.signals?.drift?.coasting?false:settings.flightAssist;
         if (actions.targetNext || actions.targetNearestHostile) this.cycleTarget(actions.targetNearestHostile);
         const edges = this.pendingActions;
         for (let i = 0; i < INPUT_EDGE_KEYS.length; i++) {
@@ -485,12 +503,12 @@ export class MatchFlight {
         const packet = hasEdge ? {
             life: this.me.life, sequence: this.sequence++, ...edges,
             pitch: actions.pitch, yaw: actions.yaw, roll: actions.roll, throttleDelta: actions.throttleDelta,
-            fire: actions.fire, afterburner: actions.afterburner, flightAssist: settings.flightAssist,
+            fire: actions.fire, afterburner: actions.afterburner, flightAssist,
             aimAssist: actions.enhancedAim ? 'enhanced' : settings.aimAssist !== 'off' && settings.aimAssist !== false,
         } : {
             life: this.me.life, sequence: this.sequence++,
             pitch: actions.pitch, yaw: actions.yaw, roll: actions.roll, throttleDelta: actions.throttleDelta,
-            fire: actions.fire, afterburner: actions.afterburner, flightAssist: settings.flightAssist,
+            fire: actions.fire, afterburner: actions.afterburner, flightAssist,
             aimAssist: actions.enhancedAim ? 'enhanced' : settings.aimAssist !== 'off' && settings.aimAssist !== false,
         };
         this.turn?.sent(packet,now);
@@ -558,6 +576,9 @@ export class MatchFlight {
                 session.cockpitFlash('blast',event.position,1.35);
                 if(local)this.controller.lossAt=performance.now();
                 if (own && event.points) session.setOwnMonitorStatus(t('+{points} POINTS', { points: event.points }), 2400);
+            } else if (event.type==='rupture' && event.position) {
+                session.renderer.spawnExplosion(event.position,true,2.4);
+                session.playWorldSound('explosion',.95,...event.position);
             } else if (event.type === 'beam' || event.type === 'shot') {
                 if (event.type === 'beam' && event.end) {
                     session.renderer.showCombatBeam(`${event.ownerId}:${event.mountId}`, EVENT_POSITION.set(x, y, z),
@@ -579,9 +600,10 @@ export class MatchFlight {
                 if(!session.ships.some(s=>s.id===event.targetId) && event.targetId!==this.controller.localId)
                     session.renderer.spawnImpact(event.position, 0xffc36a, Boolean(LAUNCHERS[event.weaponId]));
             } else if (event.type === 'hit' && event.targetId === this.controller.localId) {
-                const from = session.ships.find(a=>a.id===event.ownerId)?.position;
+                const from = session.ships.find(a=>a.id===event.ownerId)?.position ?? event.origin;
                 if(event.hull)session.cockpitHullHit(event.hull,event.position,from);
                 if(event.shield)session.cockpitFlash('shield',from??event.position,event.shield);
+                if(event.cause==='sentry')session.setOwnMonitorStatus(t('SENTRY HIT'),1300);
                 if(event.disrupted)session.setOwnMonitorStatus(t('WEAPONS DISRUPTED'),1500);
                 const amount = event.shield + event.hull;
                 session.kickCamera((amount - 6) / 34);
@@ -593,6 +615,7 @@ export class MatchFlight {
                 const cause = event.collision ? 'collision' : LAUNCHERS[event.weaponId] ? 'missile strike' : 'weapons fire';
                 const loss = recordImpact(session,event.shield,event.hull,cause,weapon,event.ownerId,event.killed);
                 if (loss) {
+                    if(event.cause==='sentry'||event.cause==='radiation')loss.kind=event.cause;
                     loss.attacker = this.controller.state.players.find(p=>p.id===event.ownerId)?.name ?? loss.attacker;
                     this.controller.loss = loss;
                 }
@@ -632,9 +655,9 @@ export class MatchFlight {
             const ours=score(team),theirs=score(team==='red'?'blue':'red');
             model.ownMonitorStatus ||= (box ? t('BOX') : matchClock(controller.remainingSeconds))+' · '+ours+' / '+theirs;
         }
-        model.zone = t(site.name);
-        model.navName = t(site.name);
-        model.navDistance = 0;
+        model.zone = this.signals.drift?t('The Drift'):t(site.name);
+        model.navName = this.signals.drift?.destinationName??model.zone;
+        model.navDistance = this.signals.drift?model.target?.distance??0:0;
         model.hyperdriveReady = false;
         model.hyperdriveStatus = undefined;
         model.contacts = model.contacts.filter(contact => RADAR_CONTACTS.has(contact.type));
@@ -652,7 +675,7 @@ export class MatchFlight {
         const distance = Math.hypot(pp[0] - cc[0], pp[1] - cc[1], pp[2] - cc[2]);
         const time = matchClock(controller.remainingSeconds);
         const points = controller.localPilot()?.score ?? 0;
-        model.ownMonitorStatus ||= distance > ARENA_LIMIT - 150
+        model.ownMonitorStatus ||= distance > (this.fit?.chart?.limit??ARENA_LIMIT) - 150
             ? t('ARENA EDGE · {time}', { time }) : t('{time} · {points} PTS', { time, points });
     }
 }

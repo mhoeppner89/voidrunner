@@ -123,6 +123,8 @@ export class MatchBot {
         this.end = new Vector3();
         this.goal = new Vector3();
         this.navHeading = new Vector3();
+        this.passSide = new Vector3();
+        this.passUntil = 0;
         this.side = new Vector3();
         this.up = new Vector3();
         this.angular = new Vector3();
@@ -142,9 +144,9 @@ export class MatchBot {
         for (const other of env.ships) {
             if (actor.receiver && !botSenses(actor,other))continue;
             if (other === actor || other.faction === actor.faction || other.hull <= 0) continue;
+            if (env.world.drift?.traffic.get(actor.id)?.pact(other.id)) continue;
             end.fromArray(other.position);
             const distance = position.distanceTo(end);
-            if (env.world.drift && distance>550 && other!==current && other.id!==actor.combatThreatId) continue;
             // Defend against a visible pursuer or a recent attacker from this life.
             // A radio order never bypasses the bot's own sight and sensor checks.
             const hit = covering && covering.damageLog.get(other.id);
@@ -188,6 +190,58 @@ export class MatchBot {
         if (actor.gunAim) actor.gunAim.visible = false;
     }
 
+    // At rest next to a pallet we can pivot without flying at it. A safe
+    // travel bearing can point well past the clamps. Check the actual hull
+    // halfway through the turn and at the firing angle before using it.
+    faceClamp(nav, clamp) {
+        const {actor,position,nose,end,pose,desiredPose,rollPose} = this;
+        end.fromArray(clamp.position).sub(position).normalize();
+        if (nav?.noExit) return;
+        if (nav?.obstacles.length && nose.dot(end)<.9999) {
+            desiredPose.setFromUnitVectors(nose,end).multiply(pose);
+            rollPose.copy(pose).slerp(desiredPose,.5);
+            for (const obstacle of nav.obstacles) {
+                if (shipVsObstacle(position,rollPose,actor.variant,actor.scale,obstacle,nav.departureContact)
+                    || shipVsObstacle(position,desiredPose,actor.variant,actor.scale,obstacle,nav.departureContact)) return;
+            }
+        }
+        this.heading.copy(end);
+    }
+
+    // A hull wedged in a wreck bay has no exit with the usual margin, and the
+    // steering then holds still. After three seconds creep along the longest
+    // clear line instead. Contacts still count.
+    easeOut(env, time, dt, currentSpeed, nav, blocker, advancing) {
+        if (time < this.easeUntil) return true;
+        // Two ships can brake to a standstill facing each other. In that
+        // case pull aside promptly instead of waiting for the other pilot.
+        // A planned turn can also pin the throttle at zero even when the
+        // planner has a route. A deliberate hold at a cache or gate is fine.
+        const pinned = nav.noExit || advancing && nav.speedLimit < 3 || blocker;
+        this.wedged = pinned && currentSpeed < 3 ? (this.wedged ?? 0) + dt : 0;
+        if (this.wedged < (blocker ? .5 : 3)) return false;
+        this.wedged = 0;
+        const { position, nose, end, side } = this;
+        let best = 0;
+        for (let i = 0; i < 26; i++) {
+            const y = 1 - (2 * i + 1) / 26, r = Math.sqrt(1 - y * y), turn = i * 2.39996;
+            side.set(Math.cos(turn) * r, y, Math.sin(turn) * r);
+            if (blocker && side.dot(end.fromArray(blocker.position).sub(position)) > 0) continue;
+            let clear = 0;
+            for (const reach of [30, 80, 180]) {
+                if (env.lineBlocked(position, end.copy(position).addScaledVector(side, reach), this.actor.id)) break;
+                clear = reach;
+            }
+            const score = clear && clear + nose.dot(side) * 20;
+            if (score <= best) continue;
+            best = score;
+            (this.wayOut ??= new Vector3()).copy(side);
+        }
+        if (!best) return false;
+        this.easeUntil = time + 5;
+        return true;
+    }
+
     actions(env, time, dt) {
         const { actor, command, pose, nose, position, velocity, heading, goal, travel, end } = this;
         const stats = actor.stats;
@@ -211,12 +265,13 @@ export class MatchBot {
         command.fire = false;
         command.missile = false;
         let speed = stats.maxSpeed, burn = false, assisted = true, bank = 0, track = false;
-        let move, nav;
+        let move, nav, settling;
         actor.botTravelGoal = null;
         const box=env.world.box;
         const assigned = actor.markUntil > time && box?.state.carrier !== actor.id;
         let objective = !assigned && box?.goal(actor,env.ships,goal);
-        if(env.world.drift)objective=env.world.drift.goal(actor,goal,target);
+        const raid=env.world.drift?.traffic.get(actor.id);
+        if(env.world.drift)objective=env.world.drift.goal(actor,goal,target,command);
         if (assigned && actor.coverId && !(this.onAssignment && visible)) {
             const friend=env.ships.find(a=>a.id===actor.coverId);
             if(friend && position.distanceToSquared(end.fromArray(friend.position))>380**2)objective=goal.copy(end);
@@ -228,6 +283,39 @@ export class MatchBot {
             if(route){goal.copy(route);heading.copy(goal).sub(position).normalize();}
             speed=Math.min(stats.maxSpeed,Math.max(35,Math.sqrt(stats.acceleration*distance)));
             burn=!route && distance>450 && heading.dot(nose)>.91;
+            if(env.world.drift){
+                const hold=raid?.hold??0;
+                if(distance<250+hold && !route)speed=Math.min(speed,Math.max(0,distance-5-hold)*.8);
+                if(raid)speed=Math.min(speed,stats.maxSpeed*raid.pace);
+                // Turn on the spot beside salvage. Braking on the way there kept a
+                // hull circling between two rocks.
+                if(heading.dot(nose)<.6 && distance<400 && !route)speed=Math.min(speed,stats.maxSpeed*.32);
+                // A pilot under pursuit also burns the long legs of a detour.
+                if(raid?.running && route && actor.combatRoute.leg>260 && heading.dot(nose)>.91)burn=true;
+                // Talons cruise dark on routine patrol. A public gate call
+                // gives away the exit for thirty seconds. Burn down the long
+                // approach in plain sight, never through an obstacle.
+                if(actor.team==='talons'){
+                    const intercept=raid?.priority===3 && raid.leg===0 && env.world.tick<raid.until;
+                    burn=intercept && (!route || actor.combatRoute.leg>500) && distance>550
+                        && heading.dot(nose)>.94 && actor.energy>actor.stats.energyCapacity*.18;
+                    if(burn)speed=stats.afterburnSpeed;
+                }else if(raid){
+                    // A scavenger cruises dark until pursued. On a clear escape
+                    // leg it needs actual boost speed, not a hot engine at cruise.
+                    burn=burn && raid.running && actor.energy>0;
+                    if(burn)speed=stats.afterburnSpeed;
+                }
+                // Ordinary shots along the nose, like a pilot at a clamp.
+                if(raid?.clamp && !route){
+                    settling=currentSpeed<3 && speed<3;
+                    if(nose.dot(heading)>raid.clampCone){
+                        command.fire=true;
+                        command.targetId=null;
+                        command.gunAim=null;
+                    }
+                }
+            }
             if(!assigned && !route && box?.state.sealed && distance<500 && nose.dot(heading)>.996){
                 command.fire=true;
                 command.targetId=null;
@@ -397,10 +485,62 @@ export class MatchBot {
             speed = stats.maxSpeed * .8;
         }
         if (env.activeInstanceId && !nav) nav = fieldCombatSteering(env, actor, goal, heading, dt, heading, false);
+        const advancing = speed > 8;
         if (nav) {
             speed = Math.min(speed, nav.speedLimit);
             burn = burn && nav.canBoost;
             bank += nav.bank;
+        }
+        if (settling) this.faceClamp(nav,raid.clamp);
+        // A runner can brake at the ring, or cross a pursuit between two
+        // other ships. Reserve stopping room on converging paths only. The
+        // pilot can still fire, and can complete a clear crossing pass.
+        let blocker;
+        if (raid && actor.receiver.tracks.size) {
+            for (const other of env.ships) {
+                if (other === actor || other.hull <= 0 || !actor.receiver.tracks.has(other.id)) continue;
+                end.fromArray(other.position).sub(position);
+                const rangeSq = end.lengthSq();
+                if (rangeSq > 190*190 || rangeSq < .0001) continue;
+                const range = Math.sqrt(rangeSq);
+                end.multiplyScalar(1/range);
+                if (nose.dot(end) < .55) continue;
+                const drift = this.side.fromArray(other.velocity);
+                const radial = drift.dot(end);
+                const closing = velocity.dot(end) - radial;
+                const lateralSq = velocity.distanceToSquared(drift) - closing*closing;
+                const approach = Math.max(closing, stats.maxSpeed*.6);
+                if (lateralSq*rangeSq >= 32*32*approach*approach) continue;
+                // Braking alone leaves us in the path of an oncoming ship.
+                // Keep the side we're already passing on, or break right
+                // when exactly head-on. Only attempt this in clear space.
+                if (radial < -10 && range < closing*2.1 && time >= this.passUntil && nav?.safeForManeuver) {
+                    const pass = this.passSide.copy(velocity).sub(drift).addScaledVector(end,-closing);
+                    if (pass.lengthSq() < 9) pass.crossVectors(end,UP);
+                    if (pass.lengthSq() > .001 && !env.lineBlocked(position,
+                        this.up.copy(position).addScaledVector(pass.normalize(),130),actor.id)) this.passUntil = time+2;
+                }
+                const margin = Math.sqrt(1.5 * stats.acceleration * Math.max(0,range-32));
+                const safe = Math.max(0,radial+margin);
+                if (safe < 3 && range < 45 && drift.lengthSq() < 36) blocker = other;
+                if (safe < speed || closing > margin && !assisted) {
+                    speed = Math.min(speed,safe);
+                    burn = false;
+                    assisted = true;
+                }
+            }
+        }
+        if (time < this.passUntil && nav?.safeForManeuver && !blocker) {
+            heading.copy(this.passSide);
+            speed = nose.dot(heading) > .6 ? Math.min(stats.maxSpeed*.75,nav.speedLimit) : 0;
+            burn = track = false;
+            assisted = true;
+        }
+        if (raid && nav && this.easeOut(env, time, dt, currentSpeed, nav, blocker, advancing)) {
+            heading.copy(this.wayOut);
+            speed = nose.dot(heading) > .9 ? 12 : 0;
+            burn = track = false;
+            assisted = true;
         }
         if (heading.lengthSq() < 1e-6) heading.copy(nose);
         const turnSign = Math.sign(this.side.crossVectors(heading, nose).y);

@@ -234,7 +234,7 @@ const scaledColliderMesh = (profileName, sectionIndex, profile, scale) => {
     return cached;
 };
 
-function* buildGraveyardModelColliders() {
+function* buildGraveyardModelColliders(wrecks = GRAVEYARD_MODEL_WRECKS) {
     const center = new THREE.Vector3(...LOCATIONS['mourning-line'].position);
     const configQuaternion = new THREE.Quaternion();
     const sectionCenter = new THREE.Vector3();
@@ -242,7 +242,7 @@ function* buildGraveyardModelColliders() {
     const colliderQuaternion = new THREE.Quaternion();
     const worldCenter = new THREE.Vector3();
     const colliders = [];
-    for (const wreck of GRAVEYARD_MODEL_WRECKS) {
+    for (const wreck of wrecks) {
         const profiles = GRAVEYARD_COLLISION_PROFILES[wreck.modelKey??wreck.class] ?? [];
         configQuaternion.setFromEuler(new THREE.Euler(...wreck.rotation, 'XYZ'));
         for (const [sectionIndex, profile] of profiles.entries()) {
@@ -281,6 +281,14 @@ function* buildGraveyardModelColliders() {
 export const GRAVEYARD_MODEL_COLLIDERS = typeof window === 'undefined'
     ? finishStartupWork(buildGraveyardModelColliders())
     : await runStartupWork(buildGraveyardModelColliders());
+// Only Drift changes whole-wreck poses. The worker receives the short list
+// of poses and shares the same immutable section meshes as an ordinary raid.
+const placedColliders = new WeakMap();
+export function graveyardCollidersFor(wrecks) {
+    if (!wrecks || wrecks === GRAVEYARD_MODEL_WRECKS) return GRAVEYARD_MODEL_COLLIDERS;
+    if (!placedColliders.has(wrecks)) placedColliders.set(wrecks,finishStartupWork(buildGraveyardModelColliders(wrecks)));
+    return placedColliders.get(wrecks);
+}
 export const GRAVEYARD_MODEL_COLLIDER_MAX_RADIUS = GRAVEYARD_MODEL_COLLIDERS.reduce((largest, collider) => Math.max(largest, collider.collisionRadius), 0);
 // Open graveyard forms keep their real profile in the simulation too. A box
 // around a ring or engine would fill the visible hole and turn it into an

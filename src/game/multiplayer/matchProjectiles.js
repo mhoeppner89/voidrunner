@@ -47,6 +47,7 @@ export function fireMatchBeam(combat, owner, weapon, mountId, muzzle, direction)
     end.copy(muzzle).addScaledVector(direction, weapon.range);
     let hit = traceMatchShot(muzzle, end, owner, combat.actors, combat);
     if(combat.box)hit=combat.box.trace(muzzle,end,hit);
+    if(combat.drift)hit=combat.drift.salvage.trace(muzzle,end,hit,owner);
     if(hit?.box)combat.box.release(owner);
     if (hit) end.lerpVectors(muzzle, end, hit.t);
     const position = muzzle.toArray(), endpoint = end.toArray();
@@ -169,6 +170,7 @@ function sweepProjectile(combat, shot, dt) {
     for (;;) {
         let hit = traceProjectile(combat, shot, source, start, end);
         if(combat.box)hit=combat.box.trace(start,end,hit);
+        if(combat.drift)hit=combat.drift.salvage.trace(start,end,hit,source.owner);
         if(hit?.box)combat.box.release(source.owner);
         if (!hit) {
             end.toArray(shot.position);

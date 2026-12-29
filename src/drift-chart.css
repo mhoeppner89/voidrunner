@@ -1,0 +1,219 @@
+/* The live instrument uses the match card's own controls and focus order.
+   The plot never scrolls away on a phone while reading a transmission. */
+#multiplayer-panel #raid-chart { width:min(1060px,100%);height:min(710px,100%); }
+#multiplayer-panel #raid-chart header { display:flex;align-items:center;gap:14px; }
+#raid-chart nav { display:flex;gap:4px;margin-left:auto; }
+#multiplayer-panel #raid-chart nav [aria-pressed=true] {
+    color:var(--sx-phosphor);background:#103344;border-color:#76decf;box-shadow:inset 0 -2px #76decf;
+}
+#raid-chart .raid-clock { color:var(--sx-phosphor);font:400 18px var(--pixel-font);white-space:nowrap; }
+#raid-chart .match-scroll { padding:0;overflow:hidden; }
+.raid-console { display:grid;grid-template-columns: minmax(0,1.58fr) minmax(310px,1fr);height:100%; }
+.raid-map {
+    position:relative; isolation:isolate;overflow:hidden; background:
+        repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),#6398af1c calc(10% - 1px) 10%),
+        repeating-linear-gradient(0deg,transparent 0 calc(10% - 1px),#6398af1c calc(10% - 1px) 10%),
+        radial-gradient(ellipse,#061930ad,#020c1bde 85%), url('../art/dock/arenas/mourning-center.webp') center/cover;
+    box-shadow:inset 0 0 42px #000b;border-right:1px solid #344d70;
+}
+.raid-grid { width:100%;height:100%;position:absolute;inset:0;stroke:#679ab558;stroke-width:1.75; }
+.raid-lane { stroke:#55adcc60;stroke-dasharray:3 5;stroke-width:1; }
+.raid-short { stroke:#ffc657;stroke-width:2; }
+.raid-sheltered { stroke:#61e5e3;stroke-width:2;stroke-dasharray:5 4; }
+.raid-trace,.raid-danger { stroke:#d4a3ff;stroke-width:2;stroke-dasharray:2 6; }
+.raid-danger { stroke:#ff8157; }
+.raid-wake { stroke:#85dec9;stroke-width:2;stroke-dasharray:6 5;opacity:.8; }
+.raid-storm { stroke:#c19bff;stroke-width:1;stroke-dasharray:1 3;fill:#9d6feb24; }
+.raid-radar { stroke:#ffbc688c;stroke-width:1;stroke-dasharray:5 5;fill:#f4af5010; }
+.raid-scale { position:absolute;bottom:10px;left:14px;display:grid;min-width:9.3%;font:400 13px/1.2 var(--pixel-font);color:#89b5c8; }
+.raid-scale::before { content:"";height:4px;border:1px solid;border-top:0; }
+#multiplayer-panel #raid-chart .raid-pin {
+    padding:0; border:0; background:none;box-shadow:none;
+    color:#aad0ec; width:48px; height:45px; min-height:0;
+    position:absolute; transform:translate(-50%,-50%);display:grid;place-items:center;
+    font:400 15px/1.1 var(--pixel-font); overflow:visible; cursor:pointer;
+}
+#multiplayer-panel #raid-chart .raid-pin[data-lit=true] { color:#8cf0cf; }
+#multiplayer-panel #raid-chart .raid-pin[aria-pressed=true],
+#multiplayer-panel #raid-chart .raid-pin:hover { color:#ffdc7f; z-index:2; }
+.raid-pin[aria-pressed=true]::before {
+    content:"";position:absolute;inset:3px;border:1px solid;transform:rotate(45deg);
+    box-shadow:inset 0 0 14px #fbb02329,0 0 12px #fbb02329;
+}
+.raid-pin span { position:absolute;top:calc(50% + 13px);padding:1px 5px;color:inherit;background:#051020e8;white-space:nowrap;pointer-events:none; }
+.raid-pin span:empty { display:none; }
+.raid-pin svg { width:37px;fill:currentColor;filter:drop-shadow(0 1px 2px #000); }
+.raid-pin .keel { stroke:#0b2236;stroke-width:1.6; }
+.raid-escort svg { width:27px;transform:rotate(-30deg); }
+.raid-escort span { background:transparent;color:inherit;text-shadow:0 2px 2px #000; }
+.raid-exit b { display:grid;place-items:center;width:34px;height:34px;box-shadow:0 0 12px #53eaff41,inset 0 0 8px #48a8e95e;
+    background:#031528;border:2px solid;border-radius:50%;font:400 21px/1 var(--pixel-font); }
+.raid-exit span { top:calc(50% + 20px); }
+.raid-slip b { border-style:dashed; }
+#multiplayer-panel #raid-chart .raid-exit { color:#71e1ff; }
+#multiplayer-panel #raid-chart .raid-exit.retired { color:#b28079;text-decoration:line-through; }
+#multiplayer-panel #raid-chart .raid-exit.ready b { background:#134030;border-color:#8effb4; }
+.raid-you,.raid-ping { position:absolute;pointer-events:none;translate:-50% -50%;width:30px;height:30px;z-index:3; }
+.raid-you { transform:rotate(var(--heading));filter:drop-shadow(0 1px 2px #001) drop-shadow(0 0 4px #2affca); }
+@supports (transform: rotate(atan2(1cqw,1cqh))) {
+    .raid-map { container-type:size; }
+    .raid-you { transform:rotate(atan2(var(--dx) * 1cqw,var(--dz) * 1cqh)); }
+}
+.raid-you::before { content:"";position:absolute;inset:5px 7px;background:#d1fff1;clip-path:polygon(50% 0,100% 100%,50% 77%,0 100%); }
+.raid-ping { width:65px;height:65px;border:1px dashed #ff9651;box-shadow:inset 0 0 15px #ff875445;border-radius:50%;z-index:0; }
+.raid-ping.distress { border-color:#cea5ff;box-shadow:inset 0 0 15px #cea5ff59; }
+.raid-log {
+    color:#bbd1e8; background:linear-gradient(180deg,#0d213d,#08172e 48%,#050f21);
+    padding:clamp(16px,2.4vw,27px); overflow:auto;overscroll-behavior:contain;
+    font-size:clamp(17px,1.45vw,21px);line-height:1.32;
+}
+.raid-log > strong,.raid-report > b { color:#fcdb90;font:400 clamp(18px,2vw,25px)/1.2 var(--pixel-font); }
+.raid-alt { margin:8px 0 0; color:var(--sx-cyan);font:400 17px/1.25 var(--pixel-font); }
+.raid-alt span { display:block;color:#ffbe7b; }
+.raid-log p { margin:12px 0; }
+.raid-log p.raid-late { color:#ffb68f; }
+.raid-entry { display:flex;gap:10px;align-items:center;border-bottom:1px solid #25415c;padding-block:6px; }
+.raid-entry strong { margin-right:auto; }
+.raid-routes { display:grid;gap:8px; }
+#multiplayer-panel #raid-chart .raid-routes .match-button {
+    display:flex;align-items:center; justify-content:space-between;gap:6px;
+    background:#33271c;border-color:#fac35c;color:#ffda8b;min-height:48px;
+}
+#multiplayer-panel #raid-chart .raid-routes [data-match-id=covered] { color:#90f4ec;background:#0e303e;border-color:#5fcdc6; }
+.raid-routes span { white-space:nowrap; }
+.raid-report + .raid-report { padding-top:14px;border-top:1px solid #344d70; }
+.raid-report button { display:block;margin-top:8px; }
+#multiplayer-panel #raid-chart footer [data-match-action=leave] { margin-right:auto;color:#ffbba4;background:none; }
+#multiplayer-panel #raid-chart footer [data-ui-command=multiplayer-back] { color:#7effcf; }
+.wing-bearing.signal-only i { border-style:dashed; }
+@media(max-height:550px),(max-width:900px) {
+    #multiplayer-panel #raid-chart :is(header,footer) { gap:6px;padding:5px 10px; }
+    #multiplayer-panel #raid-chart h2 { font-size:18px; }
+    #raid-chart .raid-clock { font-size:15px; }
+    #multiplayer-panel #raid-chart .match-button { padding:5px 9px;min-height:36px;font-size:14px; }
+    .raid-console { grid-template-columns:minmax(0,1.46fr) minmax(275px,1fr); }
+    #multiplayer-panel #raid-chart .raid-pin { width:39px;height:36px;font-size:12px; }
+    .raid-pin span { top:calc(50% + 9px);padding:0 2px; }
+    .raid-exit span { top:calc(50% + 14px); }
+    .raid-exit b { width:26px;height:26px;font-size:17px; }
+    .raid-pin svg { width:29px; }
+    .raid-escort svg { width:23px; }
+    .raid-scale { font-size:11px;bottom:5px;left:6px; }
+    .raid-pin[aria-pressed=true]::before { inset:4px; }
+    .raid-log { padding:11px 13px;font-size:15px;line-height:1.2; }
+    .raid-log p { margin:7px 0; }
+    .raid-alt { font-size:14px;margin-top:4px; }
+    #multiplayer-panel #raid-chart .raid-routes .match-button { min-height:36px; }
+    .raid-routes { gap:5px; }
+    .raid-entry { gap:6px;padding-block:3px; }
+}
+@media(max-width:625px) {
+    .raid-console { grid-template-columns:minmax(0,1fr);height:auto; }
+    #raid-chart .match-scroll { overflow:auto; }
+    .raid-map { min-height:285px; }
+    #multiplayer-panel #raid-chart h2 { position:absolute;clip-path:inset(100%); }
+    #multiplayer-panel #raid-chart .match-button { font-size:13px;padding:4px 6px; }
+}
+.raid-report>div { margin-top:9px; }
+.raid-report blockquote {
+    margin:10px 0; color:#e4d7ff; padding:2px 0 2px 12px; border-left:2px solid #bc94f9;
+}
+.raid-fix { display:flex; align-items:center; gap:9px; margin:9px 0; color:#dfc4ff; }
+.raid-fix progress { flex:1; min-width:0; width:0; accent-color:#cc98ff; height:12px; }
+.raid-preview { display:none; }
+.raid-times {
+    display:flex; align-items:center; justify-content:space-between; gap:6px; white-space:nowrap;
+    margin-top:18px; padding-top:13px;border-top:1px solid #324a66;color:#bfdaec;font-size:.95em;
+}
+.raid-times small { color:#9cb7ca; }
+.raid-times b { color:#6ee6ff; margin-right:4px; }
+.raid-times .retired,.raid-times .retired b { color:#9c8583; }
+.raid-times .closing,.raid-times .closing b { color:#ffc177; }
+@media(min-height:660px) and (min-width:901px){
+    .raid-preview { display:block;height:clamp(82px,14vh,130px);background:center/cover;margin-bottom:19px;
+        border:1px solid #425f81;box-shadow:inset 0 0 20px #0007;image-rendering:pixelated; }
+    .raid-preview-battleship {background-image:url('../art/dock/arenas/mourning-battleship.webp');}
+    .raid-preview-carrier {background-image:url('../art/dock/arenas/mourning-carrier.webp');}
+    .raid-preview-center {background-image:url('../art/dock/arenas/mourning-center.webp');}
+}
+@media(max-height:550px),(max-width:900px){
+    .raid-times {margin-top:10px;padding-top:7px;}
+}
+@media(max-height:410px) {
+    .raid-log {padding-block:7px;line-height:1.15;}
+    .raid-log p {margin:5px 0;}
+    .raid-times {margin-top:7px;padding-top:5px;}
+    .raid-routes {gap:4px;}
+    .raid-alt span {display:inline;margin-left:10px;}
+}
+
+.raid-keys { display:none; }
+@media (min-height:660px) and (min-width:901px) and (hover:hover) and (pointer:fine) {
+    .raid-keys { display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:18px;color:#95b3cf;font-size:15px; }
+    .raid-keys kbd { padding:2px 6px;border:1px solid #476485;box-shadow:0 2px #223957;
+        font:400 14px/1.1 var(--pixel-font);color:#e5f4ff;background:#0d233e; }
+}
+/* The flight recorder replaces the hull portrait at debrief. */
+.drift-record {
+    --trace:#8ff0dc; display:grid;grid-template-rows:minmax(160px,1fr) auto;min-width:0;
+    background:#031023;border-right:1px solid #354b68;
+}
+.drift-record[data-returned=false] { --trace:#ff9b80; }
+.drift-record .raid-map { min-height:0;border:0; }
+.drift-record .raid-map :is(i,b) { position:absolute;translate:-50% -50%; }
+.record-site { width:13px;height:7px;background:#48607c;clip-path:polygon(0 40%,24% 40%,24% 18%,63% 18%,68% 0,95% 0,100% 80%,46% 80%,46% 100%,0 100%); }
+.record-site.seen { background:#90ccdc; }
+.record-line { stroke:var(--trace);stroke-width:2;stroke-linejoin:round;stroke-linecap:round; }
+.record-gate,.record-start { border:1px solid;border-radius:50%;background:#030e21; }
+.record-gate { width:22px;height:22px;display:grid;place-items:center;color:#82b5ce;font:400 14px/1 var(--pixel-font); }
+.record-gate.escaped { color:#071827;background:var(--trace);border-color:#e4fffd;box-shadow:0 0 14px #51ffd1a3;z-index:2; }
+.record-gate.lost { z-index:2; color:#ffe2c4; border-color:var(--trace); background:#4d1f1b; box-shadow:0 0 7px #ff875475; }
+.record-start { width:10px;height:10px;color:#d0f9ff; }
+.record-find { width:8px;height:8px;transform:rotate(45deg);background:#ffd878;box-shadow:0 0 9px #ffa028a1;border:1px solid #573100; }
+.record-end { width:22px;height:22px;rotate:45deg; }
+.record-end::before,.record-end::after { content:"";position:absolute;inset:9px 0;background:#ff8862;box-shadow:0 0 5px #34130e; }
+.record-end::after { rotate:90deg; }
+.record-time { display:flex;align-items:center;gap:6px;justify-content:space-between;padding:12px 16px;
+   border-top:1px solid #284062;color:var(--trace);font:400 18px/1.1 var(--pixel-font); }
+.record-time time { color:#a0c3e4; }
+@media(prefers-reduced-motion:no-preference){
+    .record-line { stroke-dasharray:1; animation:drift-plot .85s ease-out both; }
+    @keyframes drift-plot { from {stroke-dashoffset:1;} to {stroke-dashoffset:0;} }
+}
+@media(max-height:520px), (max-width:620px) {
+    .drift-record {grid-template-rows:minmax(124px,1fr) auto;}
+    .record-time {padding:8px 10px;font-size:15px;}
+    .drift-manifest div {padding-block:3px;}
+    .drift-manifest p {margin:6px 0 0;}
+    .record-gate {width:18px;height:18px;font-size:12px;}
+}
+
+/* Threats, local readings and recovered route fixes share the same chart. */
+.raid-radiation {stroke:#ff8355;stroke-width:1.75;fill:#ff6d322e;}
+.raid-warning {stroke:#ffd184;stroke-width:1.5;stroke-dasharray:6 4;fill:#ff95411a;}
+.raid-ping.lead {border-color:#bda2ff;box-shadow:inset 0 0 16px #ab87ec4a;}
+.raid-ping.objective {width:23px;height:23px;rotate:45deg;border:2px solid #ffdc7f;border-radius:1px;}
+.raid-ping.freight {width:49px;height:49px;border-color:#ffd560;box-shadow:inset 0 0 15px #ffd56030;}
+.raid-report time {font:400 15px var(--pixel-font);color:#89dbeb;float:right;margin-left:12px;}
+.raid-report + .raid-report {margin-top:16px;}
+.raid-fixes {display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+.raid-access {margin-top:8px;color:#a6c2dd;font-size:.95em;}
+#multiplayer-panel #raid-chart .raid-exit.fault {color:#ff9367;}
+#multiplayer-panel #raid-chart .raid-exit.boost b {border-color:#9bfffc;box-shadow:0 0 9px #67fff7ba;}
+@media(max-height:550px),(max-width:900px){
+  .raid-ping.lead,.raid-ping.freight {width:42px;height:42px;}
+  .raid-report + .raid-report {margin-top:10px;padding-top:10px;}
+  .raid-report time {font-size:13px;}
+}
+/* Even a two-digit countdown must fit above the scanner. Size to the
+   physical console, which can be narrow on a tall or ultrawide screen. */
+#game-shell.in-drift .cockpit-instruments #hyperdrive-card {
+    container-type:inline-size;
+    padding-inline:4px;
+    white-space:nowrap;
+}
+#game-shell.in-drift .cockpit-instruments #hyperdrive-card b {
+    letter-spacing:0;
+    font-size:clamp(9px,11cqi,14px);
+}
+.raid-leader { stroke:#c2dcec;stroke-width:1;fill:#9ac8de;opacity:.72; }

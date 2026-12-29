@@ -43,12 +43,12 @@ function createCrown(close){
 // All fourteen distant hulks share one draw. Keep the low vertices and the
 // canonical index list immutable. Only a change of visible ships updates the
 // short index buffer used for display, never collision or picking.
-function createWreckField(){
+function createWreckField(configs = GRAVEYARD_MODEL_WRECKS){
     const wrecks=new Map(),vertices=[],slots=[],indices=[],models=new Map();
-    const weight=new Float32Array(GRAVEYARD_MODEL_WRECKS.length);
+    const weight=new Float32Array(configs.length);
     const point=new THREE.Vector3(),rotation=new THREE.Quaternion();
     const origin=new THREE.Vector3(...LOCATIONS['mourning-line'].position);
-    for(const config of GRAVEYARD_MODEL_WRECKS){
+    for(const config of configs){
         const key=config.modelKey??config.class;
         if(!models.has(key))models.set(key,unpack(key));
         const source=models.get(key);
@@ -113,9 +113,9 @@ export class FieldHorizon{
     root=new THREE.Group();
     close={value:0};
     crown=createCrown(this.close);
-    field=createWreckField();
     finishes=new WeakMap();
-    constructor(terrain,looseRocks){
+    constructor(terrain,looseRocks,wrecks){
+        this.field=createWreckField(wrecks);
         this.root.name='field-horizons';
         this.root.add(this.crown,this.field.mesh);
         const materials=new Set(looseRocks.map(batch=>batch.mesh.material));

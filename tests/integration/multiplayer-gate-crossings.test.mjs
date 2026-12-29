@@ -13,7 +13,8 @@ function fly(mode, steps) {
     const route = {origin:[0,0,0], red:[800,0,0], blue:[-800,0,0]};
     const game = mode === 'drift' ? new Drift(world) : new BlackBox(world,route);
     if (mode === 'drift') {
-        game.sector = {active:{id:'A', open:true, until:1000}, gates:[{id:'A',position:route.red,axis:[-1,0,0]}], loot:[]};
+        game.sector = {gates:[{id:'A',position:route.red,axis:[-1,0,0],cycle:{open:true,until:1000}}]};
+        game.exits.stage([]);
     } else {
         game.release(actor);
         game.step([actor]);
@@ -21,8 +22,10 @@ function fly(mode, steps) {
     for (const [x,y,open=true] of steps) {
         actor.position[0] = 800+x;
         actor.position[1] = y;
-        if (game.sector) game.sector.active.open = open;
-        game.step([actor]);
+        if (game.sector) {
+            game.sector.gates[0].cycle.open=open;
+            if (pilot.actor) game.exits.fly(actor,pilot);
+        } else game.step([actor]);
         world.tick++;
     }
     return world.events.filter(e=>e.action === (mode === 'drift' ? 'out' : 'score')).length;

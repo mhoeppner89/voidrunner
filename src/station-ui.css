@@ -1,4 +1,5 @@
 @import './drift-shop.css';
+@import './drift-chart.css';
 /* Station and ship menus — 0.8.2pc overhaul (approved style frames in
    tools/playtest/menu-review). Loaded after style.css; tokens live in its
    single :root block.

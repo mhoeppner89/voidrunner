@@ -1,30 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Vector3 } from 'three';
-import { fieldWorld } from '../helpers/field-world.mjs';
-import { finishMatchDeployment } from '../helpers/multiplayer.mjs';
-import { createMultiplayerMatch } from '../../src/game/multiplayer/matchRules.js';
-import { MatchWorld } from '../../src/game/multiplayer/matchWorld.js';
 import { MotionWriter } from '../../src/game/multiplayer/motion.js';
-
-function raid(count=1, seed=718, rivals=true) {
-    const session = fieldWorld(seed, {arena:true});
-    session.renderer.updateWorld = () => {};
-    session.stageArenaSite('mourning-carrier');
-    const match = createMultiplayerMatch({hostId:'host',seed,settings:{mode:'drift',siteId:'mourning-carrier',friendlyFire:rivals}});
-    for (let n=1;n<count;n++) assert.ok(match.addPlayer('g'+n,'Pilot '+n).ok);
-    for(const pilot of match.connectedHumans()) assert.ok(match.driftReady(pilot.id,{shipId:'wayfarer',gear:{guns:null,utility:null},ready:true}).ok);
-    assert.ok(match.start('host').ok);
-    const world = new MatchWorld(match,session,()=>{},()=>{});
-    for(const actor of world.actors()) assert.ok(world.spawn(actor));
-    assert.ok(world.drift.stage());
-    finishMatchDeployment(world);
-    world.step();
-    return world;
-}
-function approach(actor,gate,distance) {
-    new Vector3().fromArray(gate.position).addScaledVector(new Vector3().fromArray(gate.axis),distance).toArray(actor.position);
-}
+import { raid, approach } from '../helpers/drift-world.mjs';
 
 test('solo recovery, optional core burn and actual green aperture crossing',()=>{
     const world = raid();
@@ -32,26 +10,28 @@ test('solo recovery, optional core burn and actual green aperture crossing',()=>
     const [pilot] = match.connectedHumans();
     const {actor,sortie} = pilot;
     const gate = match.sector.gates[0];
-    const core = match.sector.loot.find(l=>l.item==='core');
+    assert.ok(actor.dark);
+    const core=drift.drop('core',actor.position);
     assert.ok(core);
-    actor.position = [...core.position];
     drift.step([actor]);
     assert.deepEqual(sortie.cargo,['core']);
     approach(actor,gate,500);
-    drift.activate('host','A');
-    assert.equal(match.sector.active,null);
+    drift.activate('host','A','call');
+    assert.equal(gate.cycle,undefined);
     approach(actor,gate,50);
-    drift.activate('host','A');
-    drift.activate('host','A');
+    drift.activate('host','A','call');
+    drift.activate('host','A','call');
     assert.equal(sortie.cargo.length,1);
-    drift.activate('host','A',true);
+    assert.equal(gate.cycle.until,world.tick+1800);
+    assert.equal(actor.dark,false);
+    drift.activate('host','A','burn');
     assert.equal(sortie.cargo.length,0);
-    assert.equal(match.sector.active.until,world.tick+600);
+    assert.equal(gate.cycle.until,world.tick+900);
     drift.step([actor]);
     approach(actor,gate,-5);
     drift.step([actor]);
     assert.equal(sortie.outcome,null);
-    world.tick+=600;
+    world.tick+=900;
     drift.step([actor]);
     assert.equal(sortie.outcome,null);
     approach(actor,gate,1);
@@ -66,7 +46,7 @@ test('solo recovery, optional core burn and actual green aperture crossing',()=>
 test('four rival pilots plus guards, shared exit and no mid-raid refits',()=>{
     const world=raid(4,175);
     const {match,drift}=world;
-    assert.equal(world.actors().length,6);
+    assert.equal(world.actors().length,8);
     assert.ok(match.canDamage('host','g1'));
     const bytes=JSON.stringify(new MotionWriter().encode(world.snapshot()).motion).length;
     assert.ok(bytes<8192,bytes);
@@ -78,14 +58,14 @@ test('four rival pilots plus guards, shared exit and no mid-raid refits',()=>{
     assert.ok(match.sector.loot.some(l=>l.item==='cipher'));
     const gate=match.sector.gates[1];
     for(const p of [host,third])approach(p.actor,gate,10);
-    drift.activate(third.id,'B');
-    world.tick+=1500;
+    drift.activate(third.id,'B','call');
+    world.tick+=1800;
     drift.step([host.actor,third.actor]);
     approach(host.actor,gate,-1);
     drift.step([host.actor]);
     assert.equal(host.sortie.outcome,'extracted');
     assert.equal(match.phase,'playing');
-    match.tick(601);
+    match.tick(901);
     assert.equal(last.sortie.outcome,'stranded');
     assert.equal(host.sortie.outcome,'extracted');
 });
@@ -100,24 +80,33 @@ test('crew fire protection and last call for a solo survivor',()=>{
     assert.equal(match.phase,'playing');
     match.remainingSeconds=44;
     world.step();
-    assert.ok(match.sector.active.final);
+    assert.ok(drift.exits.lastCall);
+    assert.equal(match.sector.gates.filter(g=>!g.closed).length,1);
+    assert.ok(!match.sector.gates.some(g=>g.cycle?.open));
     world.recordDeath('host','bot:wisp');
     assert.equal(match.phase,'ended');
 });
 
-test('solo rival recovers cargo, buys an early exit with a core and leaves the room running',()=>{
+test('a wounded scavenger collects its own cargo, burns a core at the gate and leaves the room running',()=>{
     const world=raid(1,175);
     const rival=world.match.players.get('bot:latch');
-    let powered=false, spent=false;
+    const door=world.match.sector.gates.find(g=>!g.closesAt);
+    approach(rival.actor,door,370);
+    rival.actor.velocity.fill(0);
+    rival.actor.hull=rival.actor.maxHull*.4;
+    for(const item of ['circuits','core'])world.drift.drop(item,rival.actor.position);
+    let called,spent,opened;
     for(let i=0;i<60*75 && !rival.sortie.outcome;i++) {
         world.step();
-        const active=world.match.sector.active;
-        powered ||= Boolean(active);
-        spent ||= Boolean(active?.burnt);
+        world.match.tick(1/60);
+        if(door.cycle)called??=world.tick;
+        if(door.cycle?.burnt)spent??=world.tick;
+        if(door.cycle?.open)opened??=world.tick;
     }
-    assert.ok(powered && spent);
+    assert.ok(spent>called);
+    assert.equal(opened-called,15*60);
     assert.equal(rival.sortie.outcome,'extracted');
-    assert.ok(rival.sortie.cargo.length);
+    assert.deepEqual(rival.sortie.cargo,['circuits']);
     assert.equal(world.match.phase,'playing');
 });
 
@@ -127,7 +116,7 @@ test('hold auto-upgrades, short handoff preserves cargo and a wreck spills it on
     const [,guest]=match.connectedHumans();
     const cargo=guest.sortie.cargo;
     cargo.push('cells','core','circuits','cipher');
-    const box=match.sector.loot.find(l=>l.item==='blackbox');
+    const box=drift.drop('blackbox',guest.actor.position);
     guest.actor.position=[...box.position];
     drift.step([guest.actor]);
     assert.deepEqual(cargo,['core','circuits','cipher','blackbox']);
@@ -144,26 +133,33 @@ test('hold auto-upgrades, short handoff preserves cargo and a wreck spills it on
 
 test('Drift cockpit withholds power and core burn behind cover until the host sight test clears', async () => {
     const {DriftFlight} = await import('../../src/game/multiplayer/driftFlight.js');
-    const sector = {gates:[{id:'A', position:[8,0,0]}], loot:[]};
+    const sector = {gates:[{id:'A', position:[8,0,0],axis:[1,0,0],closesAt:0}], loot:[],objects:[]};
     let blocked = true, probes = 0;
-    const flight = new DriftFlight({lineBlocked(from,to) {
+    const flight = Object.create(DriftFlight.prototype);
+    flight.session={renderer:{camera:{getWorldDirection:v=>v}},lineBlocked(from,to) {
         assert.equal(from.x,8);
         assert.equal(to.x,0);
         probes++;
         return blocked;
-    }});
+    }};
+    flight.position=new Vector3();
+    flight.remaining=80;
+    flight.chart={center:[0,0,0],limit:4800};
     flight.sector = sector;
     flight.cargo = ['core'];
     const requests = [];
-    const controller = {state:{sector},gate:(...args)=>requests.push(args)};
+    const controller = {state:{sector},flightMenu(){},gate:(...args)=>requests.push(args)};
     const press = x => {
-        flight.update(controller, 0, {position:[x,0,0]});
+        flight.me={position:[x,0,0]};
+        flight.position.set(x,0,0);
+        flight.tick=0;
+        flight.nearby('host');
         flight.press(controller);
     };
     press(5000);
     assert.equal(probes,0);
     for (const active of [null, {id:'A',until:120}]) {
-        sector.active = active;
+        sector.gates[0].cycle = active;
         blocked = true;
         press(0);
         assert.equal(flight.blocked,true);
@@ -173,7 +169,7 @@ test('Drift cockpit withholds power and core burn behind cover until the host si
         blocked = false;
         press(0);
     }
-    assert.deepEqual(requests,[['A',false],['A',true]]);
+    assert.deepEqual(requests,[['A','call'],['A','burn']]);
 });
 
 test('Latch drops his fitted recovery shield once, never a factory gun or stale lobby gear', () => {

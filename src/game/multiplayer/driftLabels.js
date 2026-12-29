@@ -1,0 +1,75 @@
+import { t } from '../i18n.js';
+import { DRIFT_INTEL, DRIFT_CARGO } from './driftHangar.js';
+import { isSlip, workSeconds } from './driftRules.js';
+
+const shortSites={northwest:'NW frigate',northeast:'NE frigate',southwest:'SW frigate',southeast:'SE frigate'};
+export const shortSiteName=id=>shortSites[id]?t(shortSites[id]):siteName(id);
+export const siteName=id=>DRIFT_INTEL[id]?t(DRIFT_INTEL[id].name):t('Gate {id}',{id});
+export const gateName=gate=>isSlip(gate)?t('Slip {id}',{id:gate.id}):siteName(gate.id);
+export const objectName=obj=>obj.item ? t(DRIFT_CARGO[obj.item].name) : t({
+    relay:'Flight relay', vault:'Armoured vault', pallet:'Cargo clamps', tug:'Recovery tug',
+    freighter:'Stricken freighter', decoy:'Decoy', pod:'Escape pod', wreckage:'Hull fragment',
+    sentry:'Sentry gun', bay:'Carrier bay',
+}[obj.kind]);
+export const incidentName=kind=>t({distress:'Distress call',reactor:'Reactor restart',storm:'Ion storm',radiation:'Radiation leak',sweep:'Radar sweep'}[kind]);
+export const signalName=kind=>t({
+    shot:'Gunfire', hail:'Open channel', approach:'Gate traffic', call:'Gate call', breach:'Hull breach', cut:'Cutting torch', decoy:'Engine noise',
+    pod:'Life signs', wreckage:'Cargo beacon', sentry:'Sentry gun',bay:'Carrier bay',
+    slip:'Faint beacon', tug:'Tow signal', freighter:'Distress beacon', relay:'Lost transmission',
+    distress:'Distress call', reactor:'Reactor restart', cargo:'Cargo signal', vault:'Faint signal', pallet:'Cargo signal',
+}[kind]??'Faint signal');
+
+export function commandLabel(action,target,seconds) {
+    switch(action){
+    case 'restart': return t('RESTART {gate}',{gate:target.id});
+    case 'restarting': return t('RESTART {s}s',{s:seconds});
+    case 'call': return t('CALL {gate}',{gate:target.id});
+    case 'burn': return t('USE CORE {s}s',{s:seconds});
+    case 'rush': return t('BURN CORE');
+    case 'slip': case 'unlock': return t('USE KEY');
+    case 'power': return target.kind==='sentry'?t('DISARM'):target.kind==='pod'?t('RESCUE'):
+        target.kind==='wreckage'?t('SEARCH'):target.kind==='tug'?t('READ LOG'):target.kind==='freighter'?t('LEND POWER'):t('POWER UP');
+    case 'read': return t('READ LOG');
+    case 'working': return t('HOLD {s}s',{s:seconds});
+    case 'charging': return t('GATE {gate} {s}s',{gate:target.id,s:seconds});
+    case 'cross': return t('EXIT {gate} {s}s',{gate:target.id,s:seconds});
+    default: return t('Chart').toUpperCase();
+    }
+}
+
+export function approachHint(target,action,full,near) {
+    if(target.item)return full?t('Hold full · open chart'):t('Fly within 50 km');
+    switch(action){
+    case 'empty': return t('Already opened');
+    case 'shoot': return target.kind==='vault'?t('Fire or use a key'):t('Shoot the clamps');
+    case 'busy': return t('In use');
+    case 'working': return t('Stay within 110 km');
+    case 'opening': return t('Wait for the door');
+    case 'sealed': return t('See Signals on chart');
+    case 'restart': return t('Restart · stay 6 s');
+    case 'restarting': return target.restart.mine?t('Stay within 260 km'):t('Restart in progress');
+    case 'power':
+        if(target.kind==='sentry')return near?t('Disarm or fire'):t('Shoot or approach dark');
+        return near?t('Hold position · {s} s',{s:workSeconds(target.kind)}):t('Close to 110 km');
+    case 'read': return near?t('Read the log'):t('Close to 110 km');
+    case 'unlock': return t('Key or gunfire');
+    case 'slip': return t('One key · solo exit');
+    case 'call': return target.surge?t('Fast charge · 15 s'):t('Call within 260 km');
+    case 'burn': case 'rush': return t('Spend core to hurry');
+    case 'charging': return t('Wait for green');
+    case 'cross': return t('Fly through the ring');
+    case 'late': return t('Too late to call');
+    case 'locked': return t('Cipher key required');
+    case 'closed': return t('Gate closed');
+    default: return t('Search the wreck');
+    }
+}
+
+export const towLogs=[
+    ['“Tow Two, we counted the pods twice. Who went back aboard?”',
+        '“I did. The bridge recorder caught the order to fire. I locked it in the vault.”'],
+    ['“Tow Two, you can’t pull a cruiser with that rig. Cut the cable!”',
+        '“Cable’s gone. So’s the cruiser. I stashed the black box in the vault.”'],
+    ['“Tow Two, they wiped the convoy log. Did you keep a copy?”',
+        '“Check the vault. They forgot about the black box.”'],
+];

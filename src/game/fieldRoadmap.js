@@ -68,7 +68,7 @@ const HALF_NEIGHBOURS = (() => {
 const RAYS = Object.freeze([[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]].map((d) => new THREE.Vector3(...d)));
 
 // Bores and open wreck interiors: free space the lattice is too coarse for.
-function portalPoints(instanceId) {
+function portalPoints(instanceId, wrecks = GRAVEYARD_MODEL_WRECKS) {
     if(instanceId===CRUCIBLE){
         const origin=LOCATIONS[instanceId].position;
         const chains=[main,[main[0],...west,main[4],...main.slice(5)],
@@ -82,7 +82,7 @@ function portalPoints(instanceId) {
     }
     if (instanceId === 'mourning-line') {
         const field = LOCATIONS['mourning-line'].position, chains = [];
-        for (const wreck of GRAVEYARD_MODEL_WRECKS) {
+        for (const wreck of wrecks) {
             if (!wreck.interior) continue;
             const rotation = new THREE.Quaternion().setFromEuler(new THREE.Euler(...wreck.rotation, 'XYZ'));
             const center = new THREE.Vector3(...wreck.interior.center).multiplyScalar(wreck.scale).applyQuaternion(rotation)
@@ -159,7 +159,7 @@ export function requestFieldRoadmap(session, center, recenter = false) {
         if (!recenter && now - siblings[oldest].askedAt <= ROADMAP_DEMAND) return null;
         siblings.splice(oldest, 1);
     }
-    const portals = portalPoints(instanceId);
+    const portals = portalPoints(instanceId,session.driftField?.wrecks);
     if (nearGate) {
         // The lattice spacing can skip the entire bore. The usual hull
         // rays validate these links, including any intervening wreckage.

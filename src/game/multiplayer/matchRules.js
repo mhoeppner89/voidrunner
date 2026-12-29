@@ -1,5 +1,7 @@
 import { isFreeForAll, MAX_PILOTS, pilotLimit, TEAM_SIZES } from './matchCapacity.js';
 import { defaultRole, isQuickMode, MATCH_ROLES, QUICK_KILL_POINTS, roleFit } from './matchRoles.js';
+import { DRIFT_FINISH, RAID_MINUTES } from './driftRules.js';
+import { DRIFT_INTEL, DRIFT_TOOLS } from './driftHangar.js';
 import { validPaint } from './matchPaint.js';
 import { newToken } from './peerSignal.js';
 import { ARENA_SITE_IDS } from '../arenaSites.js';
@@ -27,7 +29,7 @@ const pilotName = (name, slot) => (typeof name === 'string' && name.replace(/[\u
     || `Pilot ${slot + 1}`;
 const legalSettings = settings => MULTIPLAYER_MODES.includes(settings.mode)
     && TEAM_SIZES.includes(settings.teamSize)
-    && MULTIPLAYER_DURATIONS.includes(settings.durationMinutes)
+    && (settings.mode === 'drift' ? settings.durationMinutes===RAID_MINUTES : MULTIPLAYER_DURATIONS.includes(settings.durationMinutes))
     && typeof settings.friendlyFire === 'boolean'
     && ARENA_SITE_IDS.includes(settings.siteId);
 
@@ -35,6 +37,11 @@ function settingsWithPatch(settings, patch) {
     const next = { ...settings };
     for (const key of Object.keys(next)) if (Object.hasOwn(patch, key)) next[key] = patch[key];
     if (isQuickMode(next.mode)) next.friendlyFire = false;
+    if (next.mode === 'drift') {
+        if (patch.driftPractice===true) next.driftPractice=true;
+        next.durationMinutes = RAID_MINUTES;
+        next.siteId = 'mourning-carrier';
+    }
     return legalSettings(next) ? Object.freeze(next) : null;
 }
 
@@ -80,13 +87,22 @@ function spawnPilot(pilot) {
     return pilot.actor;
 }
 
-function pilotSnapshot(pilot) {
+function pilotSnapshot(pilot, viewer, drift) {
     const { id, name, slot, team, starterShipId, shipId, credits, score, kills, deaths, connected, alive, life } = pilot;
+    // The Drift has no score table. A public seat needs the hull and paint
+    // for warmup, never another pilot’s equipped modules or recovered items.
+    if(drift) return {
+        id,name,slot,team,shipId,connected,alive,life,paint:pilot.paint??0,
+        away:pilot.away,starterReady:pilot.starterReady,bot:pilot.bot?true:undefined,
+        starterShipId:id===viewer?starterShipId:undefined,
+        starterGear:id===viewer?{...pilot.starterGear}:undefined,
+        sortie:pilot.sortie && (id===viewer ? { ...pilot.sortie,cargo:[...pilot.sortie.cargo],intel:[...pilot.sortie.intel] }
+            : {outcome:pilot.sortie.outcome}),
+    };
     const points = alive ? pilot.pointsByLife[life] : killValue(pilot);
     return {
         id, name, slot, team, shipId, credits, score, kills, deaths, connected, alive, life,
         paint: pilot.paint ?? 0,
-        sortie: pilot.sortie && { outcome:pilot.sortie.outcome, cargo:[...pilot.sortie.cargo] },
         again:pilot.again, assists:pilot.assists, saves:pilot.saves, deliveries:pilot.deliveries, loss:pilot.loss, away:pilot.away,
         ...(pilot.roleId ? { roleId: pilot.roleId, starterShipId: shipId } : { starterShipId, starterGear: { ...pilot.starterGear } }),
         starterReady: pilot.starterReady,
@@ -117,22 +133,31 @@ class MultiplayerMatch {
     get drift() { return this.settings.mode === 'drift'; }
 
     // Wardens have ordinary combat actors but no network seat or hangar.
-    addRaider(characterId, name, rival = false) {
+    addRaider(seatId, name, rival = false, difficulty = 'novice') {
+        const {characterId} = BOT_SEATS[seatId];
         const profile = BOT_CHARACTERS[characterId];
-        const pilot = { id:'bot:'+characterId, slot:this.players.size, name, team:rival ? null : 'talons', connected:true,
-            bot:{characterId,difficulty:'novice'}, starterShipId:rival ? 'speedster' : profile.starterShipId,
+        const pilot = { id:'bot:'+seatId, slot:this.players.size, name, team:rival ? null : 'talons', connected:true,
+            bot:{characterId,difficulty}, starterShipId:rival && seatId==='latch' ? 'speedster' : profile.starterShipId,
             starterGear:rival ? {guns:null,utility:'recovery-shield'} : {...profile.starterGear} };
         clearPilotRound(pilot);
-        if (rival) pilot.sortie={cargo:[],outcome:null};
+        if (rival) pilot.sortie={cargo:[],outcome:null,intel:[],tool:null,toolUsed:false};
         this.players.set(pilot.id,pilot);
     }
 
-    driftReady(id, {shipId,gear,ready}) {
+    driftReady(id, {shipId,gear,ready,tool=null,intel=[],paint=null}) {
         const pilot=this.players.get(id);
         if (!this.drift || this.phase !== 'lobby' || !pilot?.connected || pilot.bot
             || !['wayfarer','scrapper','speedster'].includes(shipId) || !gear
+            || (tool!==null && (typeof tool!=='string' || !Object.hasOwn(DRIFT_TOOLS,tool)))
+            || !Array.isArray(intel) || intel.length>Object.keys(DRIFT_INTEL).length
+            || !intel.every(key=>typeof key==='string' && Object.hasOwn(DRIFT_INTEL,key))
             || !Object.entries(STARTER_GEAR).every(([slot,ids])=>gear[slot]===null || ids.includes(gear[slot])))
             return fail('invalid-starter');
+        pilot.driftKit={tool,intel:[...new Set(intel)]};
+        if(paint==='recorder'){
+            if(pilot.paint!==DRIFT_FINISH)pilot.basePaint=pilot.paint;
+            pilot.paint=DRIFT_FINISH;
+        }else if(pilot.paint===DRIFT_FINISH)pilot.paint=pilot.basePaint??0;
         pilot.starterShipId=shipId;
         pilot.starterGear={guns:gear.guns,utility:gear.utility};
         clearPilotRound(pilot);
@@ -372,10 +397,14 @@ class MultiplayerMatch {
         this.round += 1;
         if (this.drift) {
             this.runId=newToken();
-            for (const p of this.connectedHumans()) p.sortie={cargo:[],outcome:null};
-            if (this.connectedHumans().length>1) this.addRaider('brick','Rook');
-            this.addRaider('wisp','Kite');
-            if (this.connectedHumans().length===1) this.addRaider('latch','Latch',true);
+            const pilots=this.connectedHumans();
+            for (const p of pilots) p.sortie={cargo:[],outcome:null,tool:p.driftKit?.tool??null,toolUsed:false,intel:[...p.driftKit?.intel??[]]};
+            if (pilots.length<3) this.addRaider('latch','Latch',true);
+            if (pilots.length===1) this.addRaider('flint','Flint',true);
+            this.addRaider('wisp','Kite',false,'veteran');
+            this.addRaider('brick','Rook');
+            this.addRaider('quill','Quill',false,'veteran');
+            this.addRaider('comet','Comet',false,'veteran');
         }
         this.deliveries = {red:0,blue:0};
         this.remainingSeconds = this.settings.mode==='blackbox' ? 0 : this.settings.durationMinutes * 60;
@@ -500,14 +529,14 @@ class MultiplayerMatch {
         return pass();
     }
 
-    snapshot() {
-        const players = [...this.players.values()].map(pilotSnapshot);
+    snapshot(viewer=this.hostId,sector) {
+        const players = [...this.players.values()].map(p=>pilotSnapshot(p,viewer,this.drift));
         players.sort((a, b) => a.slot - b.slot);
         return {
-            sector:this.sector && structuredClone(this.sector), runId:this.runId, hostId: this.hostId, seed: this.seed, round: this.round, phase: this.phase,
+            sector, runId:this.runId, hostId: this.hostId, seed: this.seed, round: this.round, phase: this.phase,
             settings: { ...this.settings }, players, remainingSeconds: this.remainingSeconds,
             canStart: this.canStart(), hasEnoughPilots: this.hasEnoughPilots(),
-            standings: { players: [...players].sort((a, b) => b.deliveries - a.deliveries || b.score - a.score), teams: this.teamStandings() },
+            standings: this.drift ? undefined : { players: [...players].sort((a, b) => b.deliveries - a.deliveries || b.score - a.score), teams: this.teamStandings() },
             result: this.result && {
                 reason: this.result.reason, winnerIds: [...this.result.winnerIds], winnerTeams: [...this.result.winnerTeams],
             },

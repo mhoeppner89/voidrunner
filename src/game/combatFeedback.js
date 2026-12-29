@@ -41,10 +41,13 @@ export function recordImpact(session, shield, hull, source, weapon, attackerId, 
 export function lossReport(report, escape, showCause = true) {
     if (!report) return '';
     const kind = report.kind;
-    const weapon = kind === 'collision' ? t('Collision') : kind === 'flak' ? t('Flak burst')
+    const weapon = kind === 'sentry' ? t('Sentry gun') : kind === 'radiation' ? t('Radiation leak')
+        : kind === 'collision' ? t('Collision') : kind === 'flak' ? t('Flak burst')
         : kind === 'lance' ? t('Bow lance') : report.weapon ? t(report.weapon)
         : kind === 'missile' ? t('Missile') : kind === 'beam' ? t('Beam fire') : t('Gunfire');
-    const hint = kind === 'collision' ? t('Brake before turning. Your ship keeps drifting sideways.')
+    const hint = kind === 'sentry' ? t('Coast with your transponder off. Get behind a wreck or shoot the sentry.')
+        : kind === 'radiation' ? t('Get 900 km from the marked source or shelter behind a wreck.')
+        : kind === 'collision' ? t('Brake before turning. Your ship keeps drifting sideways.')
         : kind === 'flak' ? t('Turn hard at BREAK. Destroy the dish to weaken the next salvo.')
         : kind === 'lance' ? t('At BREAK the lance stops tracking. Boost across its path.')
         : kind === 'missile' ? t('At BREAK, turn hard and hold the turn. Boost if the missile is close.')

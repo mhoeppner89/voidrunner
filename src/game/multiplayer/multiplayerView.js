@@ -4,9 +4,11 @@ import {internetOffer,roomCodeFrom,roomTokenFromUrl} from './peerSignal.js';
 import {lossReport} from '../combatFeedback.js';
 import { paintedPortrait, paintEntry, paintView, syncPaintPreview } from './matchPaintView.js';
 import { piratePortrait } from '../paintDesign.js';
-import { driftShopView } from './driftShopView.js';
-import { DRIFT_CARGO } from './driftHangar.js';
-import { cargoValue } from './drift.js';
+import { driftPaintPortrait, driftShopView } from './driftShopView.js';
+import { dispatch } from './driftDispatch.js';
+import { DRIFT_CARGO, DRIFT_INTEL, DRIFT_TOOLS } from './driftHangar.js';
+import { cargoValue, DRIFT_FINISH, RAID_MINUTES } from './driftRules.js';
+import { driftChartView, driftDebrief } from './driftChartView.js';
 import { WEAPONS, LAUNCHERS } from '../weapons.js';
 import { ARENA_SITES } from '../arenaSites.js';
 import { runShipTotals } from '../equipmentStatPresentation.js';
@@ -53,7 +55,7 @@ function dial(key, label, value, options, { id, disabled = false, compact = fals
         ${compact ? '' : `<small>${html(label)}</small>`}<b>${html(current)}</b></button>`;
 }
 
-const hullArt = (id, paint, pirate = false) => paintedPortrait(id, paint) || (Object.hasOwn(SHIPS, id) && globalThis.navigator?.onLine !== false
+const hullArt = (id, paint, pirate = false) => (paint===DRIFT_FINISH?driftPaintPortrait(id):paintedPortrait(id, paint)) || (Object.hasOwn(SHIPS, id) && globalThis.navigator?.onLine !== false
     ? `<img class="match-ship" src="./art/dock/hulls/${html(pirate ? piratePortrait(id) : id)}.webp" alt="">` : '');
 const hardware = (item, cls) => (globalThis.navigator?.onLine === false ? equipmentIcon : dockEquipmentIcon)(item, cls);
 
@@ -447,10 +449,13 @@ function driftView(model) {
     if (model.confirmLeave) {
         const closing = host && !model.localOnly;
         return {title:t(closing?'Close raid':'Leave'),
-            body:`<p>${literal(closing?'Close the raid? Pilots still flying will lose their ships and cargo.':'Abandon this raid? You will lose your cargo and uninsured gear.')}</p>`,
+            body:`<p>${literal(state?.settings.driftPractice?'End this practice flight? Your hangar will stay as it was.':closing?'Close the raid? Pilots still flying will lose their ships and cargo.':'Abandon this raid? You will lose your cargo and uninsured gear.')}</p>`,
             footer:button('drift-forfeit',t(closing?'Close raid':'Leave'))+button('drift-stay',t('Stay'),{primary:true})};
     }
+    if(screen==='score' && model.flight?.signals?.drift?.chart)
+        return driftChartView(model,{html,literal,button,back,matchClock});
     const sortie = pilot?.sortie;
+    const practice=!!state?.settings.driftPractice;
     const report = Boolean(sortie?.outcome);
     const lobby = screen==='lobby';
     const ready = lobby && pilot.starterReady;
@@ -458,34 +463,45 @@ function driftView(model) {
     const labels = {extracted:'Extracted',destroyed:'Ship destroyed',stranded:'Stranded',lost:'Lost contact'};
     const craft = sortie ? pilot.shipId : h.shipId;
     const earned = sortie?.outcome==='extracted';
-    const risk = [h.shipId!=='wayfarer' && SHIPS[h.shipId].name,...Object.values(h.gear).map(id=>id && t(OUTFIT_ITEMS[id].name))].filter(Boolean);
+    const recorder=model.flight?.signals?.drift;
+    const event=report && dispatch(recorder?.sector?.opening?.id);
+    const knowledge=sortie?.intel.filter(id=>DRIFT_INTEL[id]?.group==='file' && !recorder?.launchIntel?.has(id))??[];
+    const locations=sortie?.intel.filter(id=>DRIFT_INTEL[id]?.group!=='file').length??0;
+    const risk = [h.tool && t(DRIFT_TOOLS[h.tool].name),h.shipId!=='wayfarer' && SHIPS[h.shipId].name,...Object.values(h.gear).map(id=>id && t(OUTFIT_ITEMS[id].name))].filter(Boolean);
     const pilots = state?.players.filter(p=>!p.bot) ?? [];
     const roster = pilots.length>1 || lobby && !model.localOnly ? `<div class="drift-roster">${pilots.map(p=>
         `<div>${hullArt(p.shipId, p.paint)}<span>${html(p.name)}</span><b>${literal(p.sortie?labels[p.sortie.outcome]??'In flight':p.starterReady?'Ready':'Fitting')}</b></div>`).join('')}</div>` : '';
+    const touch=globalThis.matchMedia?.('(pointer:coarse)').matches;
     const guide = `<div class="drift-guide">
-        <p><b>01</b>${literal('Fly close to scoop salvage. Your hold keeps the four most valuable finds.')}</p>
-        <p><b>02</b>${literal('Near a gate, tap POWER or press J. Everyone sees it charge. A reactor core cuts 15 seconds.')}</p>
-        <p><b>03</b>${literal('Fly through the green ring to keep your haul. Anyone can use it.')}</p></div>`;
+        <p><b>01</b>${literal(touch?'Your transponder is off. Follow the blue marker to the wreck. Tap Chart to plot a new course.':'Your transponder is off. Follow the blue marker to the wreck. Press K to plot a new course.')}</p>
+        <p><b>02</b>${literal(touch?'Fly within 50 km to collect cargo. Shoot the clamps or tap Power up beside a relay.':'Fly within 50 km to collect cargo. Shoot the clamps or press J beside a relay to power it.')}</p>
+        <p><b>03</b>${literal(touch?'Tap Call within 260 km of a gate. Nearby pilots can hear you. After 30 seconds, fly through on green.':'Press J within 260 km of a gate. Nearby pilots can hear you. After 30 seconds, fly through on green.')}</p></div>`;
     const lost = report && !earned;
     const equipment = Object.values(pilot?.starterGear ?? {}).filter(id=>id && OUTFIT_ITEMS[id]).map(id=>t(OUTFIT_ITEMS[id].name));
-    const fate = lost && craft !== 'wayfarer' ? t('Hull lost · Hestia insured') : lost ? t('Insured hull returned') : t('Hull returned');
+    const fate = practice ? t('Practice ended · Your hangar is unchanged.') : lost && craft !== 'wayfarer' ? t('Hull lost · Hestia insured') : lost ? t('Insured hull returned') : t('Hull returned');
     const manifest = sortie ? `<div class="drift-manifest">
+        ${event?`<small class="drift-opener">${html(event.title)}</small>`:''}
         <strong class="${lost?'is-lost':''}">${literal(earned?'Salvage value':report?'Lost cargo':'In the hold')} · ${html(formatCredits(cargoValue(sortie.cargo)))}</strong>
         ${sortie.cargo.map(id=>`<div><span>${literal(DRIFT_CARGO[id].name)}${earned&&id.includes(':')?' · '+literal('Equipment'):''}</span><b>${html(formatCredits(DRIFT_CARGO[id].price))}</b></div>`).join('') || `<p>${literal('Empty hold')}</p>`}
         ${report ? `<p class="drift-fate" data-lost="${lost}">${html(fate)}</p>
-           ${equipment.length?`<p>${literal(lost?'Gear lost':'Gear returned')} · ${html(equipment.join(' · '))}</p>`:''}
-           ${earned && sortie.cargo.length?`<p>${literal('Sell cargo in the hangar for credits. Recovered gear is ready to fit.')}</p>`:''}
+           ${!practice && sortie.tool?`<p>${literal(DRIFT_TOOLS[sortie.tool].name)} · ${literal(sortie.toolUsed?'Used':lost?'Lost':'Returned')}</p>`:''}
+           ${!practice && knowledge.length?`<p class="drift-note">${literal('New field notes')} · ${html(knowledge.map(id=>t(DRIFT_INTEL[id].name)).join(' · '))}</p>`:''}
+           ${!practice && locations?`<p>${html(t('{count} locations on file',{count:locations}))}</p>`:''}
+           ${!practice && equipment.length?`<p>${literal(lost?'Gear lost':'Gear returned')} · ${html(equipment.join(' · '))}</p>`:''}
+           ${!practice && earned && sortie.cargo.length?`<p>${literal('Sell cargo in the hangar for credits. Recovered gear is ready to fit.')}</p>`:''}
            ${lost?lossReport(model.loss,html):''}` : ''}
         </div>` : '';
-    const title = report ? t(labels[sortie.outcome]) : t('The Drift');
+    const title = (practice ? t('Practice')+' · ' : '') + (report ? t(labels[sortie.outcome]) : t('The Drift'));
     const mode = state?.settings.friendlyFire?'Rivals':'Crew';
+    const record = report && driftDebrief(model.flight,sortie,{html,matchClock});
     const banner = `<section class="drift-brief">
-        <div class="drift-scene">${hullArt(craft, pilot?.paint ?? model.paint)}
-        <div><small>${literal('Mourning Line')} · ${playing?`<span class="match-result">${html(matchClock(model.remainingSeconds))}</span>`:report?html(matchClock(state.remainingSeconds)):'10:00'}</small>
-        <strong>${literal('Dead Watch')}</strong></div></div>
+        ${record||`<div class="drift-scene">${hullArt(craft, h.paint && !report ? DRIFT_FINISH : pilot?.paint ?? model.paint)}
+        <div><small>${literal('Mourning Line')} · ${playing?`<span class="match-result">${html(matchClock(model.remainingSeconds))}</span>`:report?html(matchClock(state.remainingSeconds)):matchClock(RAID_MINUTES*60)}</small>
+        <strong>${literal(practice?'Dead Watch':'Uncharted wrecks')}</strong></div>
+        ${screen==='drift'?button('drift-practice',t('Practice · No stakes')):''}</div>`}
         <div class="drift-copy"><div class="drift-ledger"><b>${html(SHIPS[craft].name)}</b><strong>${html(formatCredits(h.credits))}</strong></div>
         ${manifest || guide}
-        ${!sortie?`<aside>${risk.length?literal('At risk')+' · '+html(risk.join(' · ')):literal('Insured hull · No upgrades at risk')}</aside>`:''}</div></section>`;
+        ${!sortie?`<aside>${practice?literal('Practice · No stakes'):risk.length?literal('At risk')+' · '+html(risk.join(' · ')):literal('Insured hull · No upgrades at risk')}</aside>`:''}</div></section>`;
     const shop = button('drift-shop',t('Hangar'));
     let footer;
     if (screen==='drift') footer=back(t('Back'))+shop+button('drift-host',t('Host raid'))+button('drift-solo',t('Fly solo'),{primary:true});
@@ -493,11 +509,11 @@ function driftView(model) {
         +(host?button('start',t('Launch'),{primary:true,disabled:!state.canStart}):'');
     else if (screen==='score') footer=button('leave',t('Leave'))+back(t('Resume'));
     else if (playing) footer=button('leave',t(host?'Close raid':'Leave'));
-    else footer=back(t('Leave'))+shop+(host?button('rematch',t('Next raid'),{primary:true}):'');
+    else footer=back(t('Leave'))+shop+(host?button('rematch',t(practice?'Practice again':'Next raid'),{primary:true}):'');
     const setup = lobby && !model.localOnly ? `<div class="drift-mode">${host?button('drift-mode',t(mode)+' ↔'):`<b>${literal(mode)}</b>`}
         <span>${literal(mode==='Crew'?'Fly together. Friendly fire is off.':'Other pilots can shoot you and take your haul.')}</span></div>` : '';
     const hint = playing && report ? t('Pilots are still flying. Keep the room open until they get out.')
-        : screen==='drift'?t('Your Drift hangar stays on this device. Career and Arena saves are separate.')
+        : screen==='drift'?t('Each raid has a new layout. Practice uses a fixed chart and leaves your hangar untouched.')
         : screen==='score'?t('The raid continues while this screen is open.'):'';
     return {title,body:(lobby?roomCode(model):'')+banner+setup+roster+(lobby || playing && pilots.some(p=>p.away)?invitation(model):'')
         +(screen==='score'?guide:''),footer,hint};
@@ -608,7 +624,8 @@ export class MultiplayerView {
         const focus = document.activeElement;
         const field = previous === screen && this.panel.contains(focus) && focus.dataset.matchField;
         const keepControl = this.panel.contains(focus) && (
-            screen === 'loadout' && focus.matches('[data-match-action="starter"], [data-match-action="starter-gear"]')
+            screen === 'drift-shop' && focus.matches('[data-match-action="drift-tab"], [data-match-action="drift-trade"]')
+            || screen === 'loadout' && focus.matches('[data-match-action="starter"], [data-match-action="starter-gear"]')
             || screen === 'lobby' && focus.matches('[data-match-setting], [data-match-action=toggle-ready], [data-match-action=role]')) ? focus.dataset : undefined;
         const selection = field ? [focus.selectionStart, focus.selectionEnd, focus.selectionDirection] : undefined;
         this.panel.dataset.screen = screen;
@@ -687,7 +704,7 @@ export class MultiplayerView {
             if (keepControl) {
                 const replacement = [...this.panel.querySelectorAll('[data-match-action], [data-match-setting]')].find(({ dataset }) =>
                     dataset.matchAction === keepControl.matchAction && dataset.matchSetting === keepControl.matchSetting
-                    && dataset.matchId === keepControl.matchId && dataset.matchSlot === keepControl.matchSlot);
+                    && dataset.matchId === keepControl.matchId && dataset.matchSlot === keepControl.matchSlot && dataset.type === keepControl.type);
                 replacement?.focus({ preventScroll: true });
             }
             // The chosen card is gone once a stage advances.

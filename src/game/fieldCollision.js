@@ -5,7 +5,7 @@ import { clamp } from './random.js';
 import { segmentStationHit } from './stationCollision.js';
 import { segmentMeshHit } from './meshQueries.js';
 import { addOrderedObstacle, removeObstacleFromCell, addObstacleToSegmentGrid, hullObstacleReach, indexObstacleCells, visitObstacleCells } from './obstacleQueries.js';
-import { asteroidCollisionMesh, ASTEROID_COLLISION_FACTOR, graveyardCollisionMesh, wreckNodeCollisionMesh, GRAVEYARD_GEOMETRY_PROFILES, GRAVEYARD_MODEL_COLLIDERS } from './worldData.js';
+import { asteroidCollisionMesh, ASTEROID_COLLISION_FACTOR, graveyardCollisionMesh, wreckNodeCollisionMesh, GRAVEYARD_GEOMETRY_PROFILES, graveyardCollidersFor } from './worldData.js';
 import {finishStartupWork, yieldStartup} from './startupWork.js';
 import { getAsteroidTerrain, prepareAsteroidTerrain } from './asteroidTerrain.js';
 import { shardbeltSolidDistance } from './asteroidFieldLayout.js';
@@ -426,7 +426,7 @@ export class FieldCollision {
         if (instanceId === 'mourning-line') {
             const obstacles = this.graveyard.filter(piece => piece.collidable !== false)
                 .map(piece => this.graveyardPieceObstacle(piece));
-            for (const collider of GRAVEYARD_MODEL_COLLIDERS) {
+            for (const collider of graveyardCollidersFor(this.driftField?.wrecks)) {
                 const [hx, hy, hz] = collider.halfExtents;
                 const [qx, qy, qz, qw] = collider.quaternion;
                 obstacles.push({
@@ -1023,6 +1023,7 @@ export class FieldCollision {
         return true;
     }
     lineBlocked(start, end, ignoreId, solidsOnly=false, steering=false) {
+        if(this.driftBay && ignoreId!=='bay-carrier' && this.driftBay.blocks(start,end))return true;
         if(!solidsOnly && this.save?.player?.systemId==='sidereal' && dustBlocks(start,end))return true;
         return this.firstObstacleHitInfo(start, end, ignoreId, true, false, steering ? 'steering' : 'sight') !== undefined;
     }

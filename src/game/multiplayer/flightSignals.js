@@ -169,7 +169,7 @@ export class FlightSignals {
         cage.visible=box.sealed;
         pod.scale.setScalar(box.sealed?4:3);
     }
-    point(i,position,label,color,radio=false){
+    point(i,position,label,color,radio=false,bearingOnly=false){
         const s=this.session,r=s.renderer,p=r.projectToScreen(position,SCREEN,true);
         let marker=this.markers[i];
         if(!marker){
@@ -182,16 +182,23 @@ export class FlightSignals {
         const w=r.viewportWidth,h=r.viewportHeight;
         let x=p.x-w/2,y=p.y-h/2;
         if(p.behind){x=-x;y=-y;if(Math.abs(x)+Math.abs(y)<1)y=-1;}
-        // The Drift always points to an exit. Keep rear and low bearings
+        // The Drift uses surveyed bearings. Keep rear and low bearings
         // inside the windscreen, above the dashboard and clear of touch keys.
         const scale=this.drift || radio
             ? Math.max(Math.abs(x)/(w*.345),Math.abs(y)/(h*(y>0 ? .065 : .23)),.001)
             : Math.max(Math.abs(x)/(w*.39),Math.abs(y)/(h*.29),.001);
+        // A solid ring, console or salvage pod under the reticle is
+        // already described on the right monitor. Keep the hardware clear.
+        if(this.drift && !bearingOnly && !radio && !p.behind && Math.abs(x)<w*.035 && Math.abs(y)<h*.055
+            && r.camera.position.distanceToSquared(POINT.fromArray(position))<280**2) {
+            if(!marker.hidden)marker.hidden=true;
+            return;
+        }
         const edge=p.behind||scale>1;
         const invScale = edge ? scale : 1;
         marker.signalX=x/invScale;
         marker.signalY=y/invScale;
-        if (!radio && marker.labelOffset!=null) {
+        if (!radio && !this.drift && marker.labelOffset!=null) {
             marker.labelOffset=marker._labelTop=undefined;
             marker.lastChild.style.left=marker.lastChild.style.top='';
         }
@@ -206,7 +213,9 @@ export class FlightSignals {
             }
             for (let j=0;j<i;j++) {
                 const earlier=this.markers[j];
-                if (!earlier.hidden && Math.abs(earlier.signalX-px)<128 && Math.abs(earlier.signalY-py)<38) {
+                const closeX=Math.abs(earlier.signalX-px)<(this.drift?166:128);
+                const closeY=Math.abs(earlier.signalY-py)<(this.drift?72:38);
+                if (!earlier.hidden && closeX && closeY) {
                     if (!marker.hidden) marker.hidden=true;
                     return;
                 }
@@ -237,13 +246,15 @@ export class FlightSignals {
             marker.firstChild.style.transform=rot;
         }
         const distance=Math.round(r.camera.position.distanceTo(POINT.fromArray(position)));
-        const caption=label+' · '+distance+(radio?' km':'');
-        if (radio) {
+        const caption=bearingOnly?label:label+' · '+distance+(radio?' km':'');
+        marker.classList.toggle('signal-only',bearingOnly);
+        if (radio || this.drift) {
             // Keep the text beside the sight and inside the touch controls.
             // Use font metrics rather than forcing a layout read during flight.
             const half=7+caption.length*Math.max(10,Math.min(15,w*.013))*.33;
             const limit=Math.max(0,w*.5-half-(r.touchDevice?88:28));
-            const offset=Math.min(limit,Math.max(half+54,Math.abs(marker.signalX)));
+            const gap=this.drift?Math.min(112,w*.104):54;
+            const offset=Math.min(limit,Math.max(half+gap,Math.abs(marker.signalX)));
             // Keep a side while crossing the centre so small changes of aim
             // don't repeatedly flip the label across the gunsight.
             if (!marker.labelSide || Math.abs(marker.signalX)>36)

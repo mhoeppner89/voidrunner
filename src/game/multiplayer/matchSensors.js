@@ -5,8 +5,9 @@ import {radarOffline} from '../locations/thunderheadWeather.js';
 import {clearSignal} from '../sensorFlight.js';
 
 const sameWing=(a,b)=>a.team && a.team===b.team;
-export function resetReceiver(actor){
-    actor.dark=false;
+export function resetReceiver(actor,drift=false){
+    actor.dark=drift;
+    actor.raidPilot=drift;
     actor.driveHeat=actor.emissionHeat=0;
     actor.receiver={tracks:new Set(),levels:new Map(),groups:new Map(),returns:[],echoes:[],readyAt:0};
 }
@@ -14,16 +15,17 @@ export function resetReceiver(actor){
 export function botSenses(actor,target){
     // Bots already test cover on the fire tick. Avoid a 100 ms delay on
     // opening sightlines for a live transponder.
-    return target.dark ? actor.receiver.tracks.has(target.id) :
+    return target.dark || actor.raidPilot ? actor.receiver.tracks.has(target.id) :
         distanceSq(actor.position,target.position)<=(signature(target)*radarGain(actor.stats))**2;
 }
 function signature(a){
     return physicalSignatureRangeValues(a.variant,a.driveHeat,a.emissionHeat,false,false,1-a.hull/a.maxHull,1,a.dark);
 }
 function ping(world,actor,actors,now){
-    const rx=actor.receiver,gain=radarGain(actor.stats);
+    const rx=actor.receiver,gain=radarGain(actor.stats)*(world.drift?.radarFactor(actor)??1);
     if(now<rx.readyAt || radarOffline(world.session,actor))return;
     rx.readyAt=now+PULSE_COOLDOWN;
+    world.drift?.pulse(actor);
     rx.echoes=[];
     for(const other of actors){
         if(actor===other || sameWing(actor,other))continue;
@@ -33,6 +35,7 @@ function ping(world,actor,actors,now){
             other.receiver.warning=bearingAt(other.position,actor.position,now);
     }
     const bot=world.bots.get(actor.id);
+    if(world.drift && rx.echoes.length)world.drift.traffic.get(actor.id)?.investigate(rx.echoes[0].position,26,2);
     if(bot?.target && rx.echoes.length && actor.patrolMemoryActive){
         const fix=rx.echoes.find(e=>distanceSq(e.position,bot.target.position)<1);
         if(fix)bot.lastSeen.fromArray(fix.position);
@@ -40,7 +43,7 @@ function ping(world,actor,actors,now){
 }
 
 function sample(world,actor,actors,now){
-    const rx=actor.receiver, gain=radarGain(actor.stats);
+    const rx=actor.receiver, gain=radarGain(actor.stats)*(world.drift?.radarFactor(actor)??1);
     const candidates=[], faint=[];
     const dt=rx.sampled ? Math.min(.1,Math.max(0,now-rx.sampledAt)) : .1;
     rx.sampledAt=now;
@@ -49,7 +52,9 @@ function sample(world,actor,actors,now){
         if(other===actor)continue;
         if(sameWing(actor,other)){rx.tracks.add(other.id);continue;}
         const sig=signature(other),d=Math.sqrt(distanceSq(actor.position,other.position));
-        if(!clearSignal(world.session,actor,other,Math.max(8000,sig)*gain)){
+        // A distant solo contact cannot form an aggregate return. Avoid the
+        // long mesh ray unless another hull is inside the grouping radius.
+        if(world.drift && d>sig*gain && !other.raidGroup || !clearSignal(world.session,actor,other,Math.max(8000,sig)*gain)){
             rx.levels.delete(other.id);
             continue;
         }
@@ -67,6 +72,7 @@ function sample(world,actor,actors,now){
     rx.returns=formationReturns(candidates,rx.groups,gain)
         .filter(g=>distanceSq(actor.position,g.position)<=g.range**2)
         .map(g=>({position:g.position.map(x=>Math.round(x/100)*100)})).concat(faint);
+    world.drift?.returns(actor,actors,rx);
     if(rx.warning?.until<=now)rx.warning=undefined;
     if(rx.echoes[0]?.until<=now)rx.echoes=[];
     rx.sampled=true;
@@ -78,11 +84,23 @@ export function stepReceivers(world,actors,actions,now,dt){
     let sampleDue=world.tick%6===0;
     for(const a of actors){
         const input=actions.get(a.id);
-        if(input?.transponder){a.dark=!a.dark;sampleDue=true;}
+        if(a.raidHandshake && world.tick>=a.raidHandshake){
+            a.raidHandshake=0;
+            a.dark=true;
+            sampleDue=true;
+        }
+        if(input?.transponder && !a.raidHandshake){a.dark=!a.dark;sampleDue=true;}
         const v=a.velocity;
-        a.driveHeat=stepDriveHeat(a.driveHeat,Math.hypot(v[0],v[1],v[2])/a.speed,a.afterburning,dt);
+        const coasting=world.drift && input?.flightAssist===false && a.throttle===0;
+        a.driveHeat=stepDriveHeat(a.driveHeat,coasting?0:Math.hypot(v[0],v[1],v[2])/a.speed,a.afterburning,dt);
         a.emissionHeat=stepEmissionHeat(a.emissionHeat,dt);
         if(!a.receiver.sampled)sampleDue=true;
+    }
+    if(sampleDue && world.drift){
+        for(const a of actors){
+            a.raidGroup=false;
+            for(const b of actors)if(a!==b && distanceSq(a.position,b.position)<=600**2){a.raidGroup=true;break;}
+        }
     }
     for(const a of actors){
         if(sampleDue)sample(world,a,actors,now);
@@ -94,6 +112,7 @@ export function stepReceivers(world,actors,actions,now,dt){
 export function shotEmission(world,event){
     if(event.type!=='shot' && event.type!=='beam')return;
     const a=world.match.players.get(event.ownerId)?.actor;
+    world.drift?.shot(a);
     if(a)a.emissionHeat=addEmissionHeat(a.emissionHeat,event.launcherId || event.kind==='missile'?900:420);
 }
 
@@ -117,6 +136,11 @@ export function receiverView(world,snapshot,id){
         });
     const sensor={readyAt:rx.readyAt,echoes:rx.echoes,warning:rx.warning,returns:rx.returns,
         exposure:signature(a)};
+    if(world.drift){
+        const projectiles=snapshot.projectiles.filter(p=>p.ownerId===id || p.kind==='missile' && p.targetId===id ||
+            rx.tracks.has(p.ownerId) || distanceSq(a.position,p.position)<650**2);
+        return {...snapshot,actors,projectiles,sensor};
+    }
     const calls=world.squadron?.view(a);
     return calls ? {...snapshot,actors,sensor,calls} : {...snapshot,actors,sensor};
 }

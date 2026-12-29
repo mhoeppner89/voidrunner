@@ -1,3 +1,19 @@
+## 0.8.2vt — Expeditions
+
+- The Drift reshuffles the wrecks, approaches, cover and exits for each raid. Practice keeps the fixed chart and protects your hangar.
+- Follow intercepted calls and freight records across eight openings. Scavengers and patrols pursue their own objectives. Look for a fresh drive trail where another ship stripped a wreck.
+- Rescue stranded crews, investigate suspicious transmissions and find a way into the carrier bay. Ion storms, radar sweeps, sentries, reactor bursts and failing gates can change a route mid-flight.
+- Keep field notes after a loss. Extract platinum or fit a rescued prototype for a silent scan. Each receiver sees its own cargo, discoveries and threats.
+- A pilot who crosses the last gate while away can recover the private result while the host stays on the debrief. Disconnecting before launch no longer drops equipment.
+
+## 0.8.2vs — The Drift
+
+- Explore the full Mourning Line in a 15-minute salvage raid. Launch with the transponder off, cut thrust to coast and choose between direct routes and cover in the wrecks.
+- Follow imperfect signals, recover a tug’s log, open cargo clamps and raid vaults. Rescue calls, reactor restarts and ion storms can change your route. Scavengers and Talons hunt for the same opportunities.
+- Call a public gate and hide during the charge, or spend a cipher key on a private escape. The three public gates close in a different order each raid.
+- Review your flight path and carry discoveries into your next sortie. Recovered components unlock hulls and equipment. Take a single-use decoy or repair kit and earn a paint scheme by extracting three black boxes.
+- Multiplayer pilots need matching builds. The host sends each pilot their own contacts, clues and inventory.
+
 ## 0.8.2vr — Missile evasion
 
 - The BREAK cue for guided missiles comes 0.18 seconds earlier. The initial lock warning no longer tells you to turn immediately.

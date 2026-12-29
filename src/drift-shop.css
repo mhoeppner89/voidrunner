@@ -5,6 +5,7 @@
   gap:6px; padding:10px 0; margin-bottom:10px; background:#061227; border-bottom:1px solid #344d70;
 }
 .drift-tabs strong { margin-left:auto; color:var(--sx-gold); font:400 18px/1.2 var(--pixel-font); }
+#multiplayer-panel .drift-tabs .match-button { display:inline-flex; align-items:center; justify-content:center; gap:7px; }
 #multiplayer-panel .drift-tabs .match-button[aria-pressed=true] {
   background:#123b48; border-color:var(--sx-phosphor); color:var(--sx-phosphor);
   box-shadow:inset 0 -2px var(--sx-phosphor);
@@ -29,6 +30,60 @@
 }
 #multiplayer-panel .drift-item .match-button { padding:5px 8px; font-size:14px; }
 .drift-empty { display:grid; justify-items:center; gap:12px; padding:36px 0; color:var(--sx-text-2); }
+/* Build requirements: stock over need, amber until it is covered. */
+.drift-parts { display:flex; flex-wrap:wrap; gap:4px; margin-top:5px; }
+.drift-parts i {
+  display:inline-flex; align-items:center; gap:4px; padding:2px 6px 2px 3px; font:600 13px/1.2 var(--ui-text-font);
+  color:#ffd18a; background:#2b1f12; border:1px solid #6b4c24;
+}
+.drift-parts i[data-met=true] { color:#a8f0d4; background:#0c2f30; border-color:#2b6d66; }
+.drift-parts em { font-style:normal; }
+.drift-parts b { font-weight:700; font-variant-numeric:tabular-nums; }
+.drift-parts svg { width:18px; height:18px; flex:none; }
+.run-hull-card .drift-parts { margin-top:0; }
+#multiplayer-panel .drift-shop .run-hull-card.is-short { --item-color:#8a6a3a; }
+#multiplayer-panel .drift-shop .run-hull-card { gap:9px; }
+#multiplayer-panel .sortie-hull img.match-painted { width:100%; height:100%; object-fit:contain; }
+#multiplayer-panel .drift-shop .match-button:disabled { opacity:1; color:#93a9c0; }
+
+.drift-livery {
+  display:grid; grid-template-columns:100px minmax(0,1fr) auto auto; align-items:center; gap:8px 16px;
+  margin-top:10px; padding:4px 12px; border:1px solid #344d70; border-left:3px solid #d2540f;
+  background:linear-gradient(90deg,#1c1a1d,#0b1a31 45%);
+}
+.drift-livery.is-fitted { border-color:var(--sx-phosphor); }
+.drift-livery-art { height:60px; }
+.drift-livery-art .match-ship { width:100%; height:100%; object-fit:contain; image-rendering:pixelated; }
+.drift-livery[data-unlocked=false] .drift-livery-art { filter:saturate(.35) brightness(.7); }
+.drift-livery small { display:block; color:#b5ccdf; font-size:13px; }
+.drift-livery div > b { font:400 17px/1.2 var(--pixel-font); color:var(--sx-text); }
+.drift-boxes { display:flex; align-items:center; gap:5px; }
+.drift-boxes i { display:grid; place-items:center; width:32px; height:32px; background:#071629; border:1px solid #344d70; }
+.drift-boxes i svg { width:26px; height:26px; }
+.drift-boxes i[data-met=false] svg { opacity:.22; filter:grayscale(1); }
+.drift-boxes i[data-met=true] { border-color:#d9601f; background:#2c1a14; }
+.drift-boxes b { margin-left:4px; color:var(--sx-gold); }
+
+.drift-tools { grid-column:1/-1; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px 14px; }
+.drift-tools h3 { grid-column:1/-1; }
+.drift-tools .drift-item { margin-top:0; }
+.drift-hold .drift-item { grid-template-columns:74px minmax(0,1fr) auto auto; }
+.drift-hold .drift-item > .match-button { grid-column:4; }
+.drift-uses { display:flex !important; align-items:center; gap:5px; }
+.drift-uses svg { flex:none; }
+.drift-kept { padding:3px 8px; color:#a8f0d4; background:#0c2f30; border:1px solid #2b6d66; font:600 13px/1.2 var(--ui-text-font); white-space:nowrap; }
+
+.drift-chart { border:1px solid #344d70; background:linear-gradient(0deg,#051024e6,#0510248c),url('../art/dock/arenas/mourning-carrier.webp') center/cover; }
+.drift-chart header { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:10px 14px; border-bottom:1px solid #344d70; }
+#multiplayer-panel .drift-chart header { background:none; }
+.drift-chart header :is(b,strong) { font:400 17px/1.2 var(--pixel-font); color:var(--sx-text); }
+.drift-chart header strong { color:var(--sx-gold); }
+.drift-chart > div { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; padding:12px 14px 16px; }
+.drift-chart-group h3 { margin:0 0 7px; color:var(--sx-cyan); font:700 13px/1.2 var(--ui-text-font); letter-spacing:.06em; }
+.drift-chart-group p { display:flex; align-items:center; gap:9px; min-height:38px; margin:0 0 5px; padding:5px 10px; background:#0d323ae0; border-left:3px solid var(--sx-phosphor); }
+.drift-chart-group p svg { flex:none; color:var(--sx-phosphor); }
+.drift-chart-group p[data-known=false] { color:#8ea6bf; background:#0b1a31c9; border-left-style:dashed; border-color:#476586; }
+.drift-chart-group p[data-known=false] svg { color:#5b7797; }
 @media (max-width:760px) {
   #multiplayer-panel .drift-shop .match-gear-pickers { grid-template-columns:1fr; }
   .drift-tabs { gap:4px; flex-wrap:wrap; }
@@ -36,18 +91,33 @@
   .drift-tabs strong { font-size:15px; }
   .drift-item { grid-template-columns:50px minmax(0,1fr) auto; font-size:14px; gap:5px; padding:5px; }
   #multiplayer-panel .drift-shop .drift-art { width:50px; height:40px; }
+  .drift-tools { grid-template-columns:1fr; }
+  .drift-hold .drift-item { grid-template-columns:50px minmax(0,1fr) auto auto; }
+  .drift-livery { grid-template-columns:80px minmax(0,1fr) auto auto; }
+  .drift-livery-art { height:48px; }
 }
+@media (max-width:570px) { .drift-chart > div { grid-template-columns:1fr; } }
 @media (max-height:540px) {
   .drift-tabs { padding:3px 0; margin-bottom:5px; }
   #multiplayer-panel .drift-tabs .match-button { min-height:34px; }
-  #multiplayer-panel .drift-shop .run-hull-card .run-hull-plate { flex-basis:64px; }
+  #multiplayer-panel .drift-shop .run-hull-card .run-hull-plate { flex-basis:50px; min-height:50px; }
+  #multiplayer-panel .drift-shop .run-hull-card { gap:4px; }
 }
 @media (min-width:620px) and (max-height:540px) {
   #multiplayer-panel .drift-shop .match-gear-pickers { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
   .drift-shop .drift-item { grid-template-columns:46px minmax(0,1fr) auto; gap:5px; padding:3px; font-size:13px; }
   #multiplayer-panel .drift-shop .drift-art { width:46px; height:37px; }
   .drift-shop .drift-item + .drift-item { margin-top:0; }
-  .drift-shop .drift-item small { font-size:11px; }
+  .drift-shop .drift-item small { font-size:12px; margin-top:1px; }
+  .drift-shop .drift-hold .drift-item { grid-template-columns:46px minmax(0,1fr) auto auto; }
+  .drift-shop .drift-tools { grid-template-columns:repeat(2,minmax(0,1fr)); gap:3px 8px; }
+  .drift-parts { margin-top:3px; gap:3px; }
+  .drift-parts i { font-size:12px; padding:1px 4px 1px 2px; gap:3px; }
+  .drift-parts svg { width:15px; height:15px; }
+  .drift-livery { margin-top:8px; padding:5px 8px; gap:4px 12px; }
+  .drift-chart header { padding:6px 10px; }
+  .drift-chart > div { padding:8px 10px; gap:10px; }
+  .drift-chart-group p { min-height:32px; padding:3px 8px; margin-bottom:4px; }
   #multiplayer-panel .drift-shop .drift-item .match-button { padding:4px; min-height:36px; font-size:13px; }
 }
 
@@ -61,6 +131,11 @@
 .drift-entry:hover,.drift-entry:focus-visible { border-color:var(--sx-gold); }
 .drift-brief { display:grid; grid-template-columns:45% 1fr; border:1px solid #354b68; background:#051024; }
 .drift-scene { display:grid; position:relative; isolation:isolate; align-items:end; min-height:235px; border:0; background-image:linear-gradient(0deg,#030c1f 0%,transparent 55%),url('../art/dock/arenas/mourning-carrier.webp'); }
+.drift-scene [data-match-action="drift-practice"] {
+  position:absolute; top:7px; left:7px; width:auto; padding:6px 11px; min-height:36px;
+  color:#b5dbef; background:#051024e8; font:600 15px var(--ui-text-font); text-transform:none;
+}
+.drift-scene [data-match-action="drift-practice"]:is(:hover,:focus-visible) { color:var(--sx-gold); border-color:currentColor; }
 .drift-scene .match-ship { position:absolute; width:87%; height:72%; left:6%; top:1%; object-fit:contain; image-rendering:pixelated; filter:drop-shadow(3px 8px 8px #000b); z-index:-1; }
 .drift-scene div { padding:18px; text-shadow:1px 2px 3px #010613; }
 .drift-scene small,.drift-copy aside { font:600 15px var(--ui-text-font); color:#78ecdf; letter-spacing:.06em; }
@@ -91,3 +166,10 @@
   .drift-entry strong { font-size:15px; }
 }
 @media(max-width:570px) { .drift-brief { grid-template-columns:1fr; } }
+.drift-opener {display:block;margin-bottom:8px;color:var(--sx-cyan);letter-spacing:.04em;font:400 17px var(--pixel-font);}
+.drift-manifest .drift-note {color:var(--sx-phosphor);}
+.drift-chart-group[data-group=file] {grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 12px;}
+.drift-chart-group[data-group=file] h3 {grid-column:1/-1;}
+.drift-chart-group small {display:block;color:#b1cddd;font-size:.93em;line-height:1.2;margin:3px 0;}
+.drift-item[data-rarity=epic] b {color:#d5a5ff;}
+@media(max-width:570px){.drift-chart-group[data-group=file]{grid-template-columns:1fr;}}

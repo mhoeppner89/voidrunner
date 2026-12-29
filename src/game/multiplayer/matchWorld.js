@@ -1,6 +1,7 @@
 import { Squadron } from './squadron.js';
 import { QUICK_RESPAWN_SECONDS } from './matchRoles.js';
 import {resetReceiver,stepReceivers,shotEmission} from './matchSensors.js';
+import { createDriftLayout, DRIFT_CENTER, DRIFT_RADIUS } from './driftLayout.js';
 import { Drift } from './drift.js';
 import { BlackBox, extractionRoute } from './blackBox.js';
 import { Matrix4, Quaternion, Vector3 } from '../../../vendor/three.module.min.js';
@@ -49,7 +50,8 @@ export class MatchWorld {
         this.pendingRespawns = new Map();
         this.rosterDirty = false;
         this.site = arenaSite(match.settings.siteId);
-        this.center = new Vector3().fromArray(session.save.player.position);
+        this.center = new Vector3().fromArray(match.drift ? DRIFT_CENTER : session.save.player.position);
+        this.limit = match.drift ? DRIFT_RADIUS : ARENA_LIMIT;
         this.position = new Vector3();
         this.otherPosition = new Vector3();
         this.velocity = new Vector3();
@@ -72,8 +74,9 @@ export class MatchWorld {
             isBot: id => Boolean(match.players.get(id)?.bot),
             canHit: (shooter, target) => match.canDamage(shooter.id, target.id),
         });
-        this.spawnOptions = this.makeSpawnOptions();
-        if(match.drift)this.drift=new Drift(this);
+        if (match.drift) {
+            this.drift = this.combat.drift = new Drift(this,createDriftLayout(this));
+        } else this.spawnOptions = this.makeSpawnOptions();
         if(match.settings.mode==='blackbox'){
             const route=extractionRoute(this);
             if(route)this.box=this.combat.box=new BlackBox(this,route);
@@ -101,6 +104,10 @@ export class MatchWorld {
     }
 
     chooseSpawn(actor) {
+        if(this.drift) {
+            const start=this.drift.startFor(actor);
+            return start && new Vector3().fromArray(start.position);
+        }
         const others = this.actors().filter(other => other.id !== actor.id && this.inputs.has(other.id));
         const allies = [], enemies = [];
         const radius = contactRadius(actor);
@@ -120,7 +127,6 @@ export class MatchWorld {
         const blocked = (from, to) => this.site.instanceId && this.session.lineBlocked(from, to);
         for (const candidate of this.spawnOptions) {
             const centerDistance = candidate.distanceTo(this.center);
-            if (this.drift && actor.team!=='talons' && centerDistance<650) continue;
             if (centerDistance > ARENA_LIMIT - Math.max(80, radius)) continue;
             if (occupied.some(pilot => candidate.distanceToSquared(pilot.position) < pilot.gap ** 2)) continue;
             if (!this.session.siteSpotClear(this.site, candidate, obstacles, Math.max(36, radius + 12))) continue;
@@ -156,7 +162,8 @@ export class MatchWorld {
         if (!point) return false;
         this.lastSpawn.set(actor.id, point);
         point.toArray(actor.position);
-        this.normal.copy(this.center).sub(point);
+        if(this.drift)this.normal.fromArray(this.drift.startFor(actor).aim).sub(point);
+        else this.normal.copy(this.center).sub(point);
         const surface = this.session.arenaLandscape;
         if (surface?.up) {
             if (this.normal.lengthSq() < 1) this.normal.copy(FORWARD).applyQuaternion(surface.rotation);
@@ -174,11 +181,11 @@ export class MatchWorld {
         actor.maxShield = actor.stats.shield;
         actor.deployUntilTick = this.tick + DEPLOYMENT_TICKS;
         initPilotCombat(actor);
-        resetReceiver(actor);
+        resetReceiver(actor,Boolean(this.drift));
         const bot = this.match.players.get(actor.id)?.bot ?? this.absent.get(actor.id)?.bot;
         if (bot) {
             this.botEnvironment ??= new MatchBotEnvironment(this);
-            this.bots.set(actor.id, new MatchBot(actor, bot, `${this.match.seed}:${this.match.round}`, ARENA_LIMIT));
+            this.bots.set(actor.id, new MatchBot(actor, bot, `${this.match.seed}:${this.match.round}`, this.limit));
         }
         // Continue rejecting stale packets across respawns and accept input
         // only with the life number of this actor.
@@ -201,7 +208,7 @@ export class MatchWorld {
             this.absent.set(id,{bot,expires:this.tick+60*60});
             if(actor){
                 this.botEnvironment??=new MatchBotEnvironment(this);
-                this.bots.set(id,new MatchBot(actor,bot,this.match.seed,ARENA_LIMIT));
+                this.bots.set(id,new MatchBot(actor,bot,this.match.seed,this.limit));
             }
         }else{
             this.absent.delete(id);
@@ -418,11 +425,12 @@ export class MatchWorld {
                 damage = Math.max(damage, Math.min(actor.stats.hull / 4, (inward - 3) * 1.65));
             });
         }
+        if (this.drift) damage = Math.max(damage,this.drift.contact(position,velocity,contactRadius(actor),normal));
         normal.copy(position).sub(this.center);
         const distance = normal.length();
-        if (distance > ARENA_LIMIT) {
+        if (distance > this.limit) {
             normal.multiplyScalar(1 / distance);
-            position.addScaledVector(normal, ARENA_LIMIT - distance);
+            position.addScaledVector(normal, this.limit - distance);
             velocity.addScaledVector(normal, -Math.max(0, velocity.dot(normal)) * 1.5);
         }
         position.toArray(actor.position);
@@ -463,6 +471,15 @@ export class MatchWorld {
         }
     }
 
+    fieldHit(actor, damage, cause, origin) {
+        const pilot=this.match.players.get(actor.id);
+        if(!pilot?.alive || pilot.actor!==actor)return;
+        const applied=applyPilotWeaponHit(actor,damage,ENVIRONMENT,this.tick*MATCH_STEP);
+        this.events.push({type:'hit',targetId:actor.id,position:[...actor.position],cause,
+            origin,collapsed:applied.shield>0 && actor.shield<=0,...applied});
+        if(applied.killed)this.recordDeath(actor.id,null,actor.life);
+    }
+
     collisionDamage(actor, damage, ownerId, time) {
         const applied = applyPilotWeaponHit(actor, damage, ENVIRONMENT, time);
         this.events.push({ type: 'hit', targetId: actor.id, ownerId, position: [...actor.position], collision:true, collapsed:applied.shield>0 && actor.shield<=0, ...applied });
@@ -499,6 +516,11 @@ export class MatchWorld {
 
     fittingFor(id) {
         const actor = this.match.players.get(id)?.actor;
-        if (actor) return { life: actor.life, outfitting: actor.outfitting };
+        if (!actor) return;
+        const fit = {life:actor.life,outfitting:actor.outfitting};
+        // A pilot can plot before reaching the first marked wreck. Send
+        // their own entry lane, never the positions of the other spawns.
+        if(this.drift)fit.chart={...this.drift.chart,entry:this.drift.startFor(actor)};
+        return fit;
     }
 }

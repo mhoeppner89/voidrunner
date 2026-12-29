@@ -16,6 +16,7 @@ export function matchFieldData(session) {
         asteroids:id === 'shardbelt' ? shapes(session.asteroids) : [],
         terrain:id === 'shardbelt' ? session.asteroidTerrainObstacles : undefined,
         graveyard:id === 'mourning-line' ? shapes(session.graveyard) : [],
+        driftField:session.driftField,
         wreckNodes:shapes(session.wreckNodes?.filter(node => (node.instanceId ?? 'mourning-line') === id)),
         regional:session.arenaLandscape?.replacesField ? [] : shapes(regional),
         minefield:session.minefield && {obstacles:session.minefield.obstacles},

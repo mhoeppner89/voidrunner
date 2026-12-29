@@ -1,6 +1,6 @@
 // The Pages build stamps this identifier and the worker cache together.
 // A release can contain several deployments with the same menu version.
-export const GAME_BUILD = 'voidrunner-v870-evasion';
+export const GAME_BUILD = 'voidrunner-v872-expeditions';
 
 export function registerGameWorker() {
     const workers = navigator.serviceWorker;

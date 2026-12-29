@@ -96,7 +96,7 @@ import { TransferModels, createTransferFixtures, addMooringShoes } from './trans
 import { LOCATIONS, SUN_POSITION, JUMP_POINT_ACTIVATION_RADIUS, sunPositionForSystem } from './data.js';
 import { createVoxelShipModel, paletteForFaction, shipVariantForRole } from './voxelModels.js';
 import { clamp, seededRandom } from './random.js';
-import { GRAVEYARD_MODEL_COLLIDERS, GRAVEYARD_MODEL_WRECKS, getAsteroidBaseMeshes, getGraveyardGeometry, getWreckNodeGeometry, getDamagedWreckNodeGeometry, salvageImpactFace, salvageShape, recorderMount, wreckNodeVisualScale } from './worldData.js';
+import { graveyardCollidersFor, GRAVEYARD_MODEL_WRECKS, getAsteroidBaseMeshes, getGraveyardGeometry, getWreckNodeGeometry, getDamagedWreckNodeGeometry, salvageImpactFace, salvageShape, recorderMount, wreckNodeVisualScale } from './worldData.js';
 import {fieldModelURL,modelNetworkBusy,limitModelPrefetch,flightSkyBlob,primeModelBytes,WRECK_DEPENDENCIES} from './modelDelivery.js';
 import {MOURNING_LANDMARK} from './graveyardLayout.js';
 import { decodeModelImage,loadGlb,loadModelAtlas,readModelAtlas,modelLoaderBusy } from './glbLoader.js';
@@ -685,7 +685,7 @@ export class SpaceRenderer {
         this.createAsteroids();
         yield;
         this.createGraveyard();
-        this.fieldHorizon=new FieldHorizon(this.asteroidTerrain,this.asteroidMeshes);
+        this.fieldHorizon=new FieldHorizon(this.asteroidTerrain,this.asteroidMeshes,this.graveyardWrecks);
         this.stationLights=new StationLights(STATION_ASSET_IDS.length);
         this.scene.add(this.fieldHorizon.root,this.stationLights);
         this.createWreckNodes();
@@ -2860,7 +2860,7 @@ export class SpaceRenderer {
         const frustum = new THREE.Frustum().setFromProjectionMatrix(
             new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse),camera.coordinateSystem,this.camera.reversedDepth);
         const scores = new Map();
-        for (const wreck of GRAVEYARD_MODEL_WRECKS) {
+        for (const wreck of this.graveyardWrecks ?? GRAVEYARD_MODEL_WRECKS) {
             const point = new THREE.Vector3(...wreck.local).add(new THREE.Vector3(...origin));
             const visible = frustum.intersectsSphere(new THREE.Sphere(point, wreck.clearanceRadius));
             // Rank by angular size, allowing for the first turn after a
@@ -2878,14 +2878,16 @@ export class SpaceRenderer {
         if (this.graveyardRetryAt && (globalThis.navigator?.onLine === false || performance.now() < this.graveyardRetryAt)) return;
         const root = this.instanceRoots.get('mourning-line');
         const center = LOCATIONS['mourning-line'].position;
+        const wrecks = this.graveyardWrecks ?? GRAVEYARD_MODEL_WRECKS;
         if (!this.graveyardPlating) {
             this.graveyardPlating = createGraveyardPlating();
             this.pixelTextures.add(this.graveyardPlating);
             this.graveyardSheet.value = this.graveyardPlating;
-            this.graveyardDressing = freezeStaticTransforms(createWreckDressing(center));
+            this.graveyardDressing = freezeStaticTransforms(createWreckDressing(center,wrecks));
             root.add(this.graveyardDressing);
-            for (const config of GRAVEYARD_MODEL_WRECKS) {
-                const wreck = createCollisionWreck(config, center, GRAVEYARD_MODEL_COLLIDERS, this.graveyardPlating);
+            const colliders = graveyardCollidersFor(wrecks);
+            for (const config of wrecks) {
+                const wreck = createCollisionWreck(config, center, colliders, this.graveyardPlating);
                 // The first stand-in replaces nothing. It must already stand
                 // in the field when an Arena fly-in or a jump arrives there.
                 wreck.userData.revealAt=-Infinity;
@@ -2895,7 +2897,7 @@ export class SpaceRenderer {
             }
             this.updateGraveyardModelVisibility();
         }
-        const pending = GRAVEYARD_MODEL_WRECKS.filter((_,i) => this.graveyardModelMeshes[i].userData.collisionWreck);
+        const pending = wrecks.filter((_,i) => this.graveyardModelMeshes[i].userData.collisionWreck);
         // On an instant arrival the camera can still be at the last dock.
         const cameraAtField = this.camera.position.distanceTo(new THREE.Vector3(...center)) <= MOURNING_ROOT_VISIBILITY_RANGE;
         const arrival = position ?? (cameraAtField ? this.camera.position.toArray() : center);
