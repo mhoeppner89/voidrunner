@@ -22,9 +22,9 @@ function run(seconds,at){
 const round=(launch,t)=>{const age=t-launch;return age>=0&&age<3?{threat:.25+.25*age,cue:Math.abs(age-2)<dt/2,committed:age>=2-dt/2}:{threat:0};};
 const merge=(...rounds)=>t=>rounds.map(r=>r(t)).reduce((a,b)=>({threat:Math.max(a.threat,b.threat),cue:a.cue||b.cue,committed:a.committed||b.committed}),{threat:0,cue:false,committed:false});
 
-test('the break cue sits mid-window, early by the reaction time, for every rack',()=>{
+test('guided missiles allow extra time to turn while torpedoes retain their timing',()=>{
     for(const rack of [LAUNCHERS.seeker,LAUNCHERS.swarm,LAUNCHERS.torpedo]){
-        const at=breakCueTime(rack),turn=at-BREAK_REACTION;
+        const at=breakCueTime(rack),turn=at-BREAK_REACTION-(rack.trackRate ? .18 : 0);
         assert.ok(Math.abs(turn-(breakCueEnd(rack)+breakCueStart(rack))/2)<1e-9,rack.id);
         assert.ok(turn>breakCueEnd(rack)&&turn<breakCueStart(rack),`${rack.id}: the reacting pilot turns inside the window`);
     }

@@ -211,7 +211,7 @@ test('a pirate prefers Snare in pursuit, warns through the rack lock and launche
 });
 
 test('Snare BREAK falls inside the measured dodge window with or without power, and flares can divert it',()=>{
-    assert.equal(breakCueTime(snare),1.2375);
+    assert.ok(Math.abs(breakCueTime(snare)-1.4175)<1e-9);
     assert.ok(snare.lockRange>LAUNCHERS.seeker.lockRange);
     assert.ok(snare.speed*snare.life>LAUNCHERS.seeker.speed*LAUNCHERS.seeker.life);
     for(const unpowered of [false,true]){

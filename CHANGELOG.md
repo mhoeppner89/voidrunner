@@ -1,3 +1,8 @@
+## 0.8.2vr — Missile evasion
+
+- The BREAK cue for guided missiles comes 0.18 seconds earlier. The initial lock warning no longer tells you to turn immediately.
+- A sharp, sustained turn can shake a guided missile in Career, Arena and multiplayer. Afterburner helps at close range. A missile that loses lock can still hit you.
+
 ## 0.8.2vq — Weapon impacts
 
 - Fixed white squares that could appear when shots hit other ships on iPad. Sparks keep their glow with anti-aliasing enabled.

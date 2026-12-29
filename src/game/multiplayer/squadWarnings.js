@@ -28,7 +28,7 @@ export function writeSquadWarning(session, ship, actor) {
         actor.lockCue = ship.bargeLaunch.phase === 'warning'
             ? guided ? 'BARRAGE LAUNCH' : 'BARRAGE LAUNCH — BREAK LOCK'
             : guided ? 'BARRAGE LOCK' : 'BARRAGE LOCK · CROSS FAST';
-    } else actor.lockCue = ship.capitalTorpedoWarning ? 'TORPEDO LOCK · EVADE' : 'MISSILE LOCK — BREAK AWAY';
+    } else actor.lockCue = ship.capitalTorpedoWarning ? 'TORPEDO LOCK · EVADE' : 'MISSILE LOCK';
 }
 
 export function syncSquadWarnings(flight, snapshot) {

@@ -12092,7 +12092,7 @@ export class GameSession extends FieldCollision {
         fit.lock=fieldRackProgress(this,ship,victim,fit,Math.min(1,fit.lock??0),launcher,ship.pilot?.tier,dockLockDistance(this,victim?.position,distance),alignment,aspect,dt,mobility);
         if(distance<80 || !fit.lock || this.lineBlocked(start,targetPosition,ship.id)){fit.lock=0;fit.warned=false;return;}
         if(targetId==='player'){
-            this.warnPlayerLock(t('MISSILE LOCK — BREAK AWAY'),!fit.warned);
+            this.warnPlayerLock(t('MISSILE LOCK'),!fit.warned);
             if(!fit.warned){
                 fit.warned=true;fit.warnedAt=time;
                 return;
@@ -12438,16 +12438,18 @@ export class GameSession extends FieldCollision {
             }
             if(projectile.decoySerial!==undefined && !projectile.lostTrack)guideToDecoy(this,projectile,start,velocity,stepDt);
             if (isMissile && projectile.targetId && !projectile.lostTrack) {
-                let targetPosition,targetVelocity,targetRotation;
+                let targetPosition,targetVelocity,targetRotation,pilotSpin;
                 if (projectile.targetId === 'player') {
                     targetPosition = this.tmpP4.copy(playerPos);
                     targetRotation=player.rotation;
+                    pilotSpin=player.angularVelocity;
                     targetVelocity=player.velocity;
                 }
                 else {
                     const targetShip = findRoundShip(this.ships,projectile.targetId,true);
                     if (targetShip){
                         targetRotation=targetShip.capitalClass?undefined:targetShip.rotation;
+                        if(targetShip.squadId)pilotSpin=targetShip.angularVelocity;
                         targetVelocity=targetShip.velocity;
                         targetPosition = Number.isInteger(projectile.targetMount)&&targetShip.capitalMountHull?.[projectile.targetMount]>0
                             ?capitalMountPosition(targetShip,projectile.targetMount,this.tmpP4):vec(targetShip.position,this.tmpP4);
@@ -12465,7 +12467,7 @@ export class GameSession extends FieldCollision {
                     if(this.deckWeather)this.deckWeather.guidanceBreaks++;
                 }else if (!targetPosition)projectile.lostTrack=true;
                 else {
-                    projectile.lostTrack=!guideMissile(velocity,targetPosition.sub(start),projectile,stepDt,targetVelocity&&this.tmpP5.fromArray(targetVelocity),targetRotation);
+                    projectile.lostTrack=!guideMissile(velocity,targetPosition.sub(start),projectile,stepDt,targetVelocity&&this.tmpP5.fromArray(targetVelocity),targetRotation,pilotSpin);
                     this.projStore.setVelV(projectile.slot, velocity);
                 }
             }

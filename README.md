@@ -1,6 +1,6 @@
 # Wild Wild Space
 
-A browser spaceflight game with career missions, equipment loot, Arena Run, co-op Squadron Run and spectator battles. The current release is **0.8.2vq**.
+A browser spaceflight game with career missions, equipment loot, Arena Run, co-op Squadron Run and spectator battles. The current release is **0.8.2vr**.
 
 Select **Check for updates** beside the version number on the main menu. When the download finishes, choose **Restart** to load the new build. Saved careers and settings stay on the device.
 
@@ -22,7 +22,7 @@ At Helix, Azure and Rookhaven, check the bar for personal calls. Some callers le
 
 The twin-engine ship on the title screen is the **Iris TX-4S Ring Scout**. Buy it at Meridian Prime or Nacre Station for 210,000 cr. Its cockpit follows the octagonal canopy. Compared with Mercury, it trades a gun and some armour for speed and cargo space.
 
-In combat, cyan hits confirm shield damage and gold hits confirm hull damage. Watch the target monitor for the Barrage’s flak countdown and Heimdall’s lance countdown. A **BREAK** cue tells you when to turn. After an emergency tow, an Arena defeat or a multiplayer loss, check the last few seconds of damage and the suggested evasive manoeuvre.
+In combat, cyan hits confirm shield damage and gold hits confirm hull damage. Watch the target monitor for the Barrage’s flak countdown and Heimdall’s lance countdown. For guided missiles, **MISSILE LOCK** is the early warning. At **BREAK**, make a hard turn and hold it until the missile passes. If you’re already circling, change direction. Afterburner helps at close range. A missile that loses lock can still hit you. After an emergency tow, an Arena defeat or a multiplayer loss, check the last few seconds of damage and the suggested evasive manoeuvre.
 
 In Spectator, tap a ship’s name to follow it. Tap it again or use **◎** to return to the fleet. After the battle, compare survivors and kills or restart with the same fleets.
 

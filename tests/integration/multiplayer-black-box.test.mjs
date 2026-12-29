@@ -108,6 +108,28 @@ test('autopilot releases controls to the same pilot and expires after 60 seconds
     assert.equal(world.bots.has('guest'), false);
 });
 
+test('the match host resolves a fresh turn and keeps a broken seeker in physical flight', () => {
+    const world = round();
+    const [owner, target] = world.actors();
+    target.stats = {...target.stats, decoyChance:0};
+    const muzzle = new Vector3().fromArray(target.position);
+    muzzle.z -= 260;
+    const shot = fireMatchRound(world.combat, owner, LAUNCHERS.seeker, 'rack', muzzle,
+        new Vector3(0,0,1), target);
+    world.step();
+    assert.equal(shot.lostTrack,false);
+    for(let i=0;i<30;i++){
+        world.receiveInput(target.id,{life:target.life,sequence:i+1,yaw:1,throttle:1});
+        world.step();
+    }
+    assert.equal(shot.lostTrack,true);
+    assert.ok(shot.life>0);
+    const heading=shot.velocity.slice(),position=shot.position.slice();
+    world.step();
+    assert.deepEqual(shot.velocity,heading);
+    assert.notDeepEqual(shot.position,position);
+});
+
 test('countermeasures divert an incoming seeker and respect the dispenser cooldown', () => {
     const world = round();
     const [owner, target] = world.actors();

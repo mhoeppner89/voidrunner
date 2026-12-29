@@ -47,7 +47,7 @@ export function lossReport(report, escape, showCause = true) {
     const hint = kind === 'collision' ? t('Brake before turning. Your ship keeps drifting sideways.')
         : kind === 'flak' ? t('Turn hard at BREAK. Destroy the dish to weaken the next salvo.')
         : kind === 'lance' ? t('At BREAK the lance stops tracking. Boost across its path.')
-        : kind === 'missile' ? t('Turn across the missile’s path and put cover between you and it.')
+        : kind === 'missile' ? t('At BREAK, turn hard and hold the turn. Boost if the missile is close.')
         : kind === 'beam' ? t('Break line of sight to cut off the beam.')
         : t('Change direction between bursts. Use cover to let your shields recharge.');
     return `<section class="impact-report">${showCause?`<strong>${escape([report.attacker,weapon].filter(Boolean).join(' · '))}</strong>`:''}

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Vector3,Quaternion} from '../../vendor/three.module.min.js';
-import {MISSILE_PADDING,guideMissile,rackLockProgress,torpedoMobilityFactor} from '../../src/game/weaponFlight.js';
+import {MISSILE_PADDING,guideMissile,updateMissileWarning,rackLockProgress,torpedoMobilityFactor} from '../../src/game/weaponFlight.js';
 import {LAUNCHERS,fillLauncherMagazines,launcherMagazineEntries} from '../../src/game/weapons.js';
 import {missileTrial,missileCells,npcFixture,steadyFlights} from '../helpers/missile-flight.mjs';
 import {CRUISER_MOUNTS} from '../../src/game/cruiserModelData.js';
@@ -329,11 +329,10 @@ test('swarm refunds follow physical magazines through hydration, installation an
 });
 
 test('the closest live round cues the break once, at its best moment, and once per salvo',async()=>{
- const {updateMissileWarning}=await import('../../src/game/weaponFlight.js');
  const s=session(),flight={},scan=()=>updateMissileWarning(flight,s.projectiles,s.projStore,s.save.player);
  const slot=s.projStore.alloc(),shot={slot,kind:'missile',targetId:'player',life:5,hitWeapon:LAUNCHERS.seeker};
  s.projectiles.push(shot);s.projStore.setVel(slot,0,0,300);
- // 300 km/s closing: 600 km is early, 360 km crosses the seeker's 1.3 s cue, 120 km is past it.
+ // 300 km/s closing: 600 km is early, 360 km crosses the seeker's 1.605 s cue, 120 km is past it.
  for(const [distance,breaking,committed] of [[600,false,false],[360,true,true],[350,false,true],[120,false,true]]){
   s.projStore.setPos(slot,0,0,-distance);scan();assert.ok(flight.missileThreat>0);assert.equal(flight.missileBreak,breaking,`${distance}`);assert.equal(flight.missileCommitted,committed);
  }
@@ -406,4 +405,51 @@ test('NPC tubes prefer a lockable enemy capital or transport while guns keep the
   assert.equal(s.projectiles[0].launcherId,'torpedo');assert.equal(s.projectiles[0].targetId,mark.id);
   assert.equal(fit.racks[0].missiles,1);
  }
+});
+
+// Drive a stock Hestia from the live receiver. No perfect impact-time knowledge,
+// preselected turn duration or reversal, and a moving launch platform.
+function flyBreak(id,controls,{range=400,aspect=0,reaction=.3,latency=0}={}){
+ const s=session(),p=s.save.player,rack=LAUNCHERS[id],flight={},dt=1/60;
+ s.resolvePlayerCollisions=()=>{};
+ s.readyJumpPoint=()=>undefined;
+ p.shipId='wayfarer';p.throttle=1;
+ const stats=s.playerStats();s.playerStats=()=>stats;
+ const pose=new Quaternion().setFromAxisAngle(new Vector3(0,1,0),aspect);
+ pose.toArray(p.rotation);
+ new Vector3(0,0,-stats.maxSpeed).applyQuaternion(pose).toArray(p.velocity);
+ let hits=0,cues=0,turnAt=Infinity;
+ s.damagePlayer=()=>hits++;
+ for(let i=0;i<rack.volley;i++){
+  const slot=s.projStore.alloc(),a=2*Math.PI*(i+.5)/rack.volley;
+  s.projStore.setPos(slot,1,0,-range);
+  const v=new Vector3(rack.spreadRad*Math.cos(a),rack.spreadRad*Math.sin(a),1).normalize().multiplyScalar(rack.speed);
+  v.z+=35;s.projStore.setVelV(slot,v);
+  s.projectiles.push({kind:'missile',salvo:1,targetId:'player',ownerId:'pirate',launcherId:id,slot,life:rack.life,
+   damage:rack.damage,homingTurn:rack.homingTurn,homingSpeed:rack.homingSpeed,acceleration:rack.acceleration,hitWeapon:rack});
+ }
+ const axes={yaw:0,pitch:0,roll:0,throttleDelta:0};
+ for(let tick=0;tick<rack.life*60;tick++){
+  s.save.world.time+=dt;
+  if(tick>=turnAt)Object.assign(axes,controls);
+  s.updatePlayer(dt,axes);s.updateProjectiles(dt);
+  updateMissileWarning(flight,s.projectiles,s.projStore,p,latency);
+  if(flight.missileBreak){turnAt=tick+Math.ceil((reaction+latency)/dt);cues++;}
+  if(s.projectiles.every(m=>m.life<=0))break;
+ }
+ return {hits,cues};
+}
+
+test('holding a turn on BREAK defeats guided salvos without a reversal or compulsory boost',()=>{
+ for(const id of ['seeker','swarm','shield-seeker','shield-swarm','snare']){
+  for(const [controls,options] of [
+   [{yaw:1},{reaction:.4}],
+   [{pitch:-1},{aspect:Math.PI/2,latency:.15}],
+   [{pitch:1,afterburner:true},{range:300}],
+  ])assert.deepEqual(flyBreak(id,controls,options),{hits:0,cues:1},id+JSON.stringify(controls));
+ }
+});
+test('straight flight, rolling, gentle steering or boosting alone cannot shake a seeker',()=>{
+ for(const controls of [{},{roll:1},{yaw:.15},{afterburner:true}])
+  assert.deepEqual(flyBreak('seeker',controls),{hits:1,cues:1},JSON.stringify(controls));
 });

@@ -23,14 +23,11 @@ export function breakCueStart(rack){
     const start=rack?.id==='snare'?1.25:(rack?.volley??1)>1?1.5:1.75;
     return Math.max(1,start/Math.max(1,rack?.gunneryAccuracy??1));
 }
-// Seconds between hearing the break cue and the ship actually turning: a
-// simple auditory reaction plus moving the stick. The device's measured audio
-// output latency is added on top at runtime (updateMissileWarning).
+// Allow time to react, then to build pitch or yaw on the stick. Torpedoes
+// use their own slow turn limit. The audio path adds device latency separately.
 export const BREAK_REACTION=.3;
-// The best moment to break: the middle of the window in which a hard break
-// defeats this rack (measured with tests/helpers/missile-flight.mjs), early
-// by the pilot's reaction time. NPC pilots time their breaks the same way.
-export const breakCueTime=rack=>(breakCueEnd(rack)+breakCueStart(rack))/2+BREAK_REACTION;
+const TURN_LEAD=.18, MAX_AUDIO_LEAD=.2;
+export const breakCueTime=rack=>(breakCueEnd(rack)+breakCueStart(rack))/2+BREAK_REACTION+(rack?.trackRate?TURN_LEAD:0);
 // Fighters and capital tubes keep the receiver reading with the rack itself.
 export function beginRackLock(fit, target, rack, time, dt) {
     if (fit.lockTarget !== target || fit.lockRack !== rack || time - (fit.lockCheckedAt ?? time) > dt + .001) {
@@ -112,9 +109,29 @@ export function updateMissileWarning(flight,projectiles,store,player,latency=0){
     flight.missileBreak=nearest>=breakCueEnd(urgent.hitWeapon);
     for(const shot of projectiles)if(shot===urgent || urgent.salvo!==undefined && shot.salvo===urgent.salvo)shot.breakCued=true;
 }
+// A piloted ship can pull a terminal seeker off the hull even on a crossing
+// shot that never acquired a precise plume lock. Sample the turn before the
+// earliest possible cue, independent of sound, frame rate or network display.
+// Only a fresh, sustained pitch/yaw change counts. Rolling, easing the stick
+// back to centre and holding a steady circle are not new breaks.
+function pilotBreakTime(missile,rack,spin,time,dt){
+    if(time<=0 || time>breakCueTime(rack)+MAX_AUDIO_LEAD){
+        missile.breakHold=0;
+        return 0;
+    }
+    const pitch=spin[0],yaw=spin[1];
+    missile.breakPitch??=pitch;
+    missile.breakYaw??=yaw;
+    const dx=pitch-missile.breakPitch,dy=yaw-missile.breakYaw;
+    const threshold=.29*(rack.gunneryAccuracy??1); // radians per second
+    const turning=pitch*pitch+yaw*yaw>=threshold*threshold;
+    const changed=dx*dx+dy*dy>=threshold*threshold && pitch*dx+yaw*dy>0;
+    missile.breakHold=turning && changed ? (missile.breakHold??0)+dt : 0;
+    return missile.breakHold;
+}
 // The plume starts on the hull intercept. Turning after lock swings the
 // apparent spot by the change in the ship's local +Z axis in world space.
-export function guideMissile(velocity,offset,missile,dt,targetVelocity,targetRotation) {
+export function guideMissile(velocity,offset,missile,dt,targetVelocity,targetRotation,pilotSpin) {
     if(missile.lostTrack)return false;
     const rack=missile.hitWeapon??missile;
     const speed=velocity.length(),cruise=missile.homingSpeed??260,distance=offset.length();
@@ -126,8 +143,10 @@ export function guideMissile(velocity,offset,missile,dt,targetVelocity,targetRot
         relative.copy(velocity).sub(targetVelocity);
         const closing=relative.dot(to);
         if(transverse.crossVectors(to,relative).length()>distance*rack.trackRate*radians)return false;
+        const time=distance*closing/Math.max(1,relative.lengthSq());
+        const turn=pilotSpin && targetRotation ? pilotBreakTime(missile,rack,pilotSpin,time,dt) : 0;
+        if(turn>=.15)return false; // Coast on the last heading. Hull collisions still apply.
         if(missile.plumeOffset===undefined){
-            const time=distance*closing/Math.max(1,relative.lengthSq());
             const aligned=time>0 && transverse.copy(offset).addScaledVector(relative,-time).lengthSq()<.4**2;
             missile.alignedTime=aligned?(missile.alignedTime??0)+dt:0;
             if(distance<=rack.terminalRange && missile.alignedTime>=.15){
@@ -148,6 +167,13 @@ export function guideMissile(velocity,offset,missile,dt,targetVelocity,targetRot
         to.copy(offset).addScaledVector(motion,lead);
         if(trackingPlume)
             to.addScaledVector(aftAxis.sub(missile.lockAxis),missile.plumeOffset);
+        // Briefly follow the sweeping exhaust before losing lock. The local
+        // aft axis rotates toward (yaw, -pitch, 0). Keep the normal missile
+        // turn limit below, and taper the offset at low speed and close range.
+        if(turn>=.05 && (trackingPlume || readAftAxis(targetRotation))){
+            transverse.set(pilotSpin[1],-pilotSpin[0],0).applyQuaternion(q);
+            to.addScaledVector(transverse,Math.min(distance*.26,12)*Math.min(1,targetVelocity.length()/40));
+        }
         to.normalize();
     }
     const angle=from.angleTo(to),step=(missile.homingTurn??1.8)*dt;

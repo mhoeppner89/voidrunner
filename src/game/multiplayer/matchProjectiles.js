@@ -132,7 +132,7 @@ function advanceOrdnance(combat, shot, source, dt) {
     }else if (!shot.lostTrack) {
         shot.lostTrack = !target || target.hull <= 0 || !combat.actors.includes(target)
             || !guideMissile(velocity, offset.fromArray(target.position).sub(start), source.guidance,
-                dt, targetVelocity.fromArray(target.velocity), target.rotation);
+                dt, targetVelocity.fromArray(target.velocity), target.rotation, target.angularVelocity);
     }
     velocity.toArray(shot.velocity);
     start.addScaledVector(velocity, dt).toArray(shot.position);
