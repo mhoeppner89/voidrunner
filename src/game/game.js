@@ -134,6 +134,7 @@ import { RACE_QUEST_ID, createRaceRacers, crossedRaceGate, generateRaceCourse, n
 import { hashString, hashUnsignedDecimal, mulberrySample, clamp, damp, formatCredits, formatNumber, pick, proceduralCallsign, proceduralVesselName, randomBetween, randomInt, seededRandom } from './random.js';
 import { EntityStore } from './entityStore.js';
 import {spawnCover,advanceCover,retireWreck,bumpCover,queueCapitalSections,advanceCapitalSections,prepareBreakup,WRECK_IMPACT} from './wreckCover.js';
+import { PILOT_LOSS_SECONDS, preparePilotExterior } from './pilotLoss.js';
 import { NPC_FIGHTER_SCALE, SpaceRenderer, npcShipScaleForVariant, phoneQualityFloor } from './render.js';
 import { gunIntercept, observeFireControl } from './fireControl.js';
 import { PrecisionAim } from './precisionAim.js';
@@ -725,6 +726,7 @@ const TARGET_CYCLE_WINDOW_MS = 2000;
 // deterministic. Leftover frame time is carried in simAccumulator and the render
 // interpolates between the previous and current sim states by that fraction.
 const SIM_STEP = 1 / 60;
+const DEATH_DRIFT_SECONDS = 2.1;
 const MAX_SIM_STEPS = 6;
 // Strafing-run dogfight pacing (WW2 fighter / Privateer jousting): close in, fire,
 // blow past, then extend before turning back. No point-blank hugging, no endless circles.
@@ -1695,6 +1697,8 @@ export class GameSession extends FieldCollision {
         if (warrants && !dock) await this.waitForWarrantFlight(warrants);
         if (!this.renderer) return;
         this.flightPrepared = true;
+        if (!dock && !this.arena)
+            preparePilotExterior(this,playerShipVariant(shipModel(this.save.player.shipId)));
         if(this.arena?.run && this.save.arenaRun?.phase==='prepare')this.prepareRunRoom();
         if (restoreDockView) this.renderer.restoreDockView?.();
         if (dock) this.renderer.preloadDockedAtlases?.(()=>this.ui?.dockChangedAt);
@@ -3642,6 +3646,15 @@ export class GameSession extends FieldCollision {
         this.audio.play('signal-ping');
     }
     updateSimulation(dt, actions) {
+        // Only the picture keeps moving after the normal drone recall window.
+        // Watching the wreck must not spend mission time or move the recovery point.
+        if (this.deathTimer > 0 && this.deathTimer <= PILOT_LOSS_SECONDS - DEATH_DRIFT_SECONDS + 1e-8
+            && this.renderer.pilotLoss?.outside) {
+            this.renderer.updateWorld(dt, 1, true);
+            this.deathTimer = Math.max(0, this.deathTimer - dt);
+            if (!this.deathTimer) this.recoverPlayer();
+            return;
+        }
         if (this.sectionJobs?.length) advanceCapitalSections(this);
         // The combat roadmap builds in slices, also during an Arena countdown.
         if (this.fieldRoadmap) {
@@ -13763,7 +13776,7 @@ export class GameSession extends FieldCollision {
             if (this.squad) return this.knockOut('host');
             // Arm recovery before any kill chatter, drone events or effects can fail.
             this.save.player.hull = 0;
-            this.deathTimer = 2.1;
+            this.deathTimer = DEATH_DRIFT_SECONDS;
             if (attackerId){
                 const killer=this.ships.find(ship=>ship.id===attackerId && ship.hull>0);
                 if(!this.arena)rememberPilot(this,killer,'killed-player');
@@ -13771,9 +13784,18 @@ export class GameSession extends FieldCollision {
             }
             this.abandonMiningDrones('ship-destroyed');
             this.recallPdcDrones('ship-destroyed');
-            this.renderer.spawnExplosion(this.save.player.position, false, 1.55);
+            const pilot = this.save.player;
+            const exterior = this.renderer.beginPilotLoss?.(this,{
+                id:'player', faction:'player', matchPilot:true, variant:playerShipVariant(shipModel(pilot.shipId)),
+                livery:pilot.shipPaints?.[pilot.shipId] ?? 'original', position:pilot.position,
+                velocity:pilot.velocity, rotation:pilot.rotation
+            });
+            if (exterior) this.deathTimer = PILOT_LOSS_SECONDS;
+            else {
+                this.renderer.spawnExplosion(pilot.position,false,1.55);
+                this.audio.play('explosion',1.6);
+            }
             this.ui.pushEvent(t('SHIP LOST: {source}. Emergency beacon transmitting.', { source }), 'danger', 6500, t('SHIP LOST'));
-            this.audio.play('explosion', 1.6);
             this.audio?.stinger?.('death');
         }
     }
@@ -13829,6 +13851,7 @@ export class GameSession extends FieldCollision {
         return {fee, cargoLost: cargoBeforeTow - cargoMass(player), missilesLost, hullPercent: 35};
     }
     recoverPlayer() {
+        this.renderer?.endPilotLoss?.();
         // The death drift is the full recall window. The tug collects any
         // surviving support drones still outside, even without a usable bay.
         const {player, world} = this.save;
@@ -16520,6 +16543,7 @@ export class GameSession extends FieldCollision {
             checkWarrantCargo(this.save);
             this.positionForLaunch(locationId);
             this.save.player.dockedAt = undefined;
+            preparePilotExterior(this,playerShipVariant(shipModel(this.save.player.shipId)));
             this.clearStationLandingGuidance();
             this.lostTargetId = undefined;
             this.flightDialogueAfter = this.save.world.time + 3;
@@ -17854,7 +17878,8 @@ export class GameSession extends FieldCollision {
         this.renderer.updateCamera(this.save.player.position, this.save.player.prevPosition, this.save.player.rotation, this.save.player.prevRotation, this.save.player.angularVelocity, clamp(speed / Math.max(1, stats.afterburnSpeed), 0, 2), this.afterburning, dt, alpha, this.galaxyJump?.entrySign ? 'none' : fxState.fx);
         const progress = this.galaxyJump?.entrySign && dt > 0
             ? Math.max(0, fxState.progress - (1 - alpha) * SIM_STEP / GATE_SETTLE_SECONDS) : fxState.progress;
-        this.renderer.setHyperdriveFx(fxState.fx, progress, dt, this.galaxyJump, this.save.world.arrivalGateId);
+        this.renderer.pilotLoss?.updateHull(this.renderer,this,dt);
+        this.renderer.setHyperdriveFx(this.renderer.pilotLoss?.outside ? 'none' : fxState.fx, progress, dt, this.galaxyJump, this.save.world.arrivalGateId);
         this.renderer.flightLighting?.local?.update(this,dt,speed,fxState.fx);
         if(!this.save.settings.reducedDamageEffects && this.shakeStrength>0){
             const age=this.save.world.time-this.shakeAt, fade=Math.max(0,1-age/.24);
@@ -17888,6 +17913,10 @@ export class GameSession extends FieldCollision {
         this.renderer.syncDrones?.(this.renderDroneFleet, this.miningDroneContext, alpha, this.save.player, dt);
         this.renderer.render(this);
         const view=this.renderer;
+        if (view.pilotLoss?.outside) {
+            this.renderFrameCount = (this.renderFrameCount ?? 0) + 1;
+            return;
+        }
         if(view.cockpitDesign && this.ui.cockpitArtwork?.shipId && view.interiorHull!==this.ui.cockpitArtwork.shipId
             && !choosingArenaStarter(this))
             void view.prepareInterior(this.ui.cockpitArtwork,this.save.player.shipPaints?.[this.ui.cockpitArtwork.shipId]);

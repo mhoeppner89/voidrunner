@@ -1,3 +1,9 @@
+## 0.8.2vp — Ship destruction
+
+- When your ship is destroyed, the camera pulls back to show its engines fail and its hull break apart. In solo flight, the camera follows the wreckage for six seconds after the explosion.
+- The extra viewing time leaves mission deadlines and drone recovery unchanged. Multiplayer keeps its usual respawn timing, and co-op pilots can still revive a disabled teammate.
+- Reduced motion and reduced damage effects keep the shorter cockpit sequence.
+
 ## 0.8.2vo — Smoother flight on phones
 
 - High graphics keeps the full flight resolution, even in busy battles. Combat, cockpit effects and asteroid fields take less work to draw.

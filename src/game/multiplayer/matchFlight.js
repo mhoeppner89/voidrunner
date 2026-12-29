@@ -253,6 +253,7 @@ export class MatchFlight {
         }
         const newLife = this.fittingLife !== me.life;
         if (newLife && this.fit?.life === me.life) {
+            session.renderer.endPilotLoss?.();
             const fitting = createPilotFitting(me.shipId, this.fit.outfitting);
             if (fitting) {
                 Object.assign(player, fitting.player);
@@ -416,6 +417,12 @@ export class MatchFlight {
             }
             if (mode === 'auto') budget.observe(now, performance.now() - workStart, renderDt !== null, touch);
         }
+        const loss = session.renderer.pilotLoss;
+        if (drew && loss?.outside && loss.age > 1 && this.controller.localPilot()?.roleId) {
+            const shell = session.renderer.shell;
+            const status = this.relaunchStatus(now);
+            if (shell && shell.dataset.relaunch !== status) shell.dataset.relaunch = status;
+        }
         const showSignals = !session.ui.isModalOpen && !this.me?.deployTicks && !!this.me;
         if (drew || this.showSignals !== showSignals) this.signals.display(this.me,showSignals);
         this.showSignals = showSignals;
@@ -543,9 +550,11 @@ export class MatchFlight {
                     position: event.position, rotation: event.rotation ?? victim?.rotation,
                     velocity: event.velocity ?? victim?.velocity,
                 };
-                const explosion = session.renderer.spawnExplosion(ship.position, !own, 1.35, ship.velocity);
-                explosion.followObject = session.renderer.spawnPilotWreck(ship, 1.35);
-                session.playWorldSound('explosion', 1, x, y, z);
+                if (!local || !session.renderer.beginPilotLoss?.(session,ship,true)) {
+                    const explosion = session.renderer.spawnExplosion(ship.position, !own, 1.35, ship.velocity);
+                    explosion.followObject = session.renderer.spawnPilotWreck(ship, 1.35);
+                    session.playWorldSound('explosion', 1, x, y, z);
+                }
                 session.cockpitFlash('blast',event.position,1.35);
                 if(local)this.controller.lossAt=performance.now();
                 if (own && event.points) session.setOwnMonitorStatus(t('+{points} POINTS', { points: event.points }), 2400);
@@ -598,6 +607,11 @@ export class MatchFlight {
         }
     }
 
+    relaunchStatus(now) {
+        const seconds = Math.ceil(QUICK_RESPAWN_SECONDS - (now - this.controller.lossAt) / 1000);
+        return seconds > 0 ? t('RELAUNCH IN {seconds} S', { seconds }) : t('RELAUNCHING');
+    }
+
     decorateHud(model) {
         const { controller, session } = this;
         const site = arenaSite(controller.state.settings.siteId);
@@ -605,8 +619,7 @@ export class MatchFlight {
         model.multiplayer = true;
         const pilot = controller.localPilot();
         if (pilot?.roleId && !pilot.alive) {
-            const seconds = Math.ceil(QUICK_RESPAWN_SECONDS - (performance.now() - controller.lossAt) / 1000);
-            model.ownMonitorStatus = seconds > 0 ? t('RELAUNCH IN {seconds} S', { seconds }) : t('RELAUNCHING');
+            model.ownMonitorStatus = this.relaunchStatus(performance.now());
         }
         const team=pilot?.team;
         const box=this.signals.box;

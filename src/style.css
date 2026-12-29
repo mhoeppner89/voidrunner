@@ -258,6 +258,18 @@ button.compact {
 }
 
 /* Cockpit HUD */
+#game-shell.pilot-loss #hud { display: none; }
+#game-shell.pilot-loss[data-relaunch]::after {
+  content: attr(data-relaunch);
+  position: absolute;
+  bottom: max(8%, var(--safe-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--void-gold);
+  font: clamp(16px, 3vh, 23px) var(--pixel-font);
+  text-shadow: 0 2px 3px #000, 0 0 10px #000;
+  pointer-events: none;
+}
 .hud {
   position: absolute;
   inset: 0;

@@ -18,6 +18,7 @@ import {t} from './i18n.js';
 import {prepareAsteroidTerrain} from './asteroidTerrain.js';
 import {prepareFlightColliders} from './shipCollision.js';
 import {playerShipVariant} from './voxelModels.js';
+import {preparePilotExterior} from './pilotLoss.js';
 import {runStartupWork,yieldStartup} from './startupWork.js';
 import {prepareBreakup} from './wreckCover.js';
 import {arenaSite} from './arenaSites.js';
@@ -284,6 +285,7 @@ export const ArenaRunMethods={
     if(!this.active||renderer.contextLost||globalThis.document?.hidden)return;
     const p=this.save.player;
     const cockpit=prepareRunCockpit(this);
+    preparePilotExterior(this,playerShipVariant(p.shipId));
     renderer.updateCamera(p.position,p.prevPosition,p.rotation,p.prevRotation,p.angularVelocity,0,false,0,0);
     renderer.syncShips(this.ships);
     const site=arenaSite(wave.site);

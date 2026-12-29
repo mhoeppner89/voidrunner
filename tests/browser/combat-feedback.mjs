@@ -26,7 +26,47 @@ for(const [name,engine,device] of [['desktop',chromium,{viewport:{width:1440,hei
    r.ui.updateHud(r.buildHudModel());const ticker=document.querySelector('#screen-event-ticker .ticker-line');return{calls,status:r.ownMonitorStatus,title:ticker.title,fits:ticker.scrollWidth<=ticker.clientWidth+1};
   });
   assert.deepEqual(empty.calls,['capacitorEmpty']);assert.equal(empty.title,empty.status);assert.ok(empty.fits);assert.deepEqual(errors,[]);
-  report.push({name,collapse,empty,errors});console.log(name,'combat feedback stays on cockpit monitors; muted');
+  const loss=await page.evaluate(async()=>{
+   const r=__VOID_PRIVATEER__.getRuntime(),v=r.renderer,p=r.save.player;
+   // This test skips the whole deployment in one synchronous loop. Give
+   // the starter exterior its normal chance to finish loading first.
+   await v.glbShipLoading.get('kestrel');
+   while(r.deploymentRemaining>0)r.updateSimulation(1/60,{});
+   let blasts=0;
+   r.audio.play=cue=>{if(cue==='explosion')blasts++;};
+   const advance=steps=>{
+    for(let i=0;i<steps;i++)r.updateSimulation(1/60,{});
+    r.syncRender(steps/60,performance.now());
+   };
+   const hidden=()=>getComputedStyle(document.querySelector('#hud')).display==='none';
+   p.shield=0;
+   r.damagePlayer(10000,'weapons fire',true);
+   const timer=r.deathTimer;
+   advance(2);
+   const cockpit=!hidden();
+   advance(12);
+   const shot=v.pilotLoss,hull=shot?.hull;
+   if(!shot)throw Error('Missing exterior: '+JSON.stringify({timer,hull:p.shipId,models:[...v.glbShipModels.keys()],lost:v.contextLost,reduced:r.save.settings.reducedDamageEffects,motion:v.motionPreference?.matches}));
+   const exterior=hidden() && hull?.parent===v.scene && v.camera.position.distanceTo(hull.position)>shot.radius;
+   advance(27);
+   const pieces=shot?.anchor?.userData.wreckSections?.length;
+   const fractured=hidden() && !hull?.parent && pieces>1;
+   advance(30);
+   advance(56);
+   const clock=r.save.world.time;
+   const before=shot.remnant.group.position.clone();
+   // Almost six seconds after the breakup. Debris moves, deadlines do not.
+   for(let i=0;i<9;i++)advance(29);
+   const lingering=hidden() && shot.remnant.group.position.distanceTo(before)>0
+    && shot.remnant.group.getWorldPosition(before).distanceTo(shot.centre)<.001
+    && r.save.world.time===clock && r.deathTimer>0;
+   advance(11);
+   const recovered=!hidden() && !v.pilotLoss && !r.deathTimer && r.save.player.hull>0;
+   return {timer,cockpit,exterior,fractured,lingering,blasts,recovered};
+  });
+  assert.deepEqual(loss,{timer:6.62,cockpit:true,exterior:true,fractured:true,lingering:true,blasts:1,recovered:true});
+  assert.deepEqual(errors,[]);
+  report.push({name,collapse,empty,loss,errors});console.log(name,'combat feedback stays on cockpit monitors; muted');
  } finally {await browser.close();}
 }
 await writeFile(`${out}/report.json`,JSON.stringify(report,null,2));

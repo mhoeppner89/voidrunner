@@ -1,3 +1,5 @@
+import {PilotLoss} from './pilotLoss.js';
+import {SHIP_COLLIDER_EXTENTS} from './shipCollision.js';
 import {observeView, releaseViewObserver} from './canvasSizeCache.js';
 import {FlightFlares,exhaustSprite,flareBatch} from './flightFlares.js';
 import { advanceAsteroids, advancePaleRocks, advanceDebris } from './fieldMotion.js';
@@ -4488,6 +4490,8 @@ export class SpaceRenderer {
         };
         entities.forEach(syncShip);
         flyby?.forEach(syncShip);
+        const loss = this.pilotLoss;
+        if (damageFx && loss?.outside && loss.hull) damageFx.syncShip(loss.hull,loss.ship,1);
         if(damageFx && this.pickupFx)this.pickupFx.update(dt,damageFx);
         syncSurveyMarkers(this,damageFx);
         damageFx?.end();
@@ -6465,6 +6469,22 @@ export class SpaceRenderer {
         const effect=createDetachedPod(pod,ship,mount.normal[0]);
         pod.visible=false;this.scene.add(effect.object);this.effects.push(effect);
     }
+    beginPilotLoss(session, ship, online = false) {
+        const {variant} = ship;
+        const model = this.glbShipModels.get(variant);
+        const half = SHIP_COLLIDER_EXTENTS[variant];
+        if (!this.camera || !model || !half || !ship.rotation || !ship.velocity || this.contextLost ||
+            session.save.settings.reducedDamageEffects || this.motionPreference?.matches) return false;
+        this.endPilotLoss();
+        const hull = this.createGlbShipMesh(ship,model,GLB_SHIP_CONFIG[variant],variant);
+        hull.scale.setScalar(hull.userData.baseScale / npcShipScaleForVariant(variant));
+        this.pilotLoss = new PilotLoss(ship,hull,half,online,this.skyTime);
+        return true;
+    }
+    endPilotLoss() {
+        this.pilotLoss?.dispose(this);
+        this.pilotLoss = undefined;
+    }
     spawnPilotWreck(ship, explosionScale) {
         // A world snapshot can remove the victim before the reliable death
         // event arrives. The local pilot also has no exterior mesh in flight.
@@ -7058,6 +7078,7 @@ export class SpaceRenderer {
         this.coverVisuals.clear();
     }
     clearEffects() {
+        this.endPilotLoss();
         this.hullFlashes?.clear();
         this.clearSideBeacon();
         this.clearFlares();
@@ -7120,7 +7141,7 @@ export class SpaceRenderer {
         }
         if(retiredHulls)for(const effect of retiredHulls)effect.dispose();
     }
-    updateWorld(step, steps=1) {
+    updateWorld(step, steps=1, visualsOnly=false) {
         const dt=step*steps;
         // Collision geometry advances at the fixed simulation rate, regardless
         // of the presentation budget. Cosmetic updates are batched per render.
@@ -7129,6 +7150,7 @@ export class SpaceRenderer {
             this.distantLandmark.material.opacity = .52 + .42 * Math.max(0, Math.sin(this.skyTime * 5.4)) ** 6;
         }
         this.pendingWorldVisualDt = (this.pendingWorldVisualDt ?? 0) + dt;
+        if (visualsOnly) return;
         const shardbeltVisible = Boolean(this.instanceRoots.get('shardbelt')?.visible);
         if (shardbeltVisible) {
             this.driftingAsteroids ??= this.asteroids.filter(node => node.moving);
@@ -8592,13 +8614,14 @@ export class SpaceRenderer {
         }
     }
     render(flightSession) {
-        this.coverFlight=flightSession && this.interior?.canCover?.(flightSession);
         this.startTrafficLinks?.();
         this.updateCombatLootNodes();
         if (this.contextLost)
             return;
         if (this.resizePending) this.applyResize();
         this.updateWorldVisuals();
+        if (flightSession && this.pilotLoss) this.pilotLoss.draw(this,flightSession);
+        this.coverFlight=flightSession && !this.pilotLoss?.outside && this.interior?.canCover?.(flightSession);
         this.flightLighting?.updateView(this);
         if(this.combatLootResources)pulseLootHalos(this.combatLootResources,this.skyTime??0,this.viewportHeight);
         if(this.gateSkies) updateWormholes(this,this.gateJump,this.arrivalGateId);

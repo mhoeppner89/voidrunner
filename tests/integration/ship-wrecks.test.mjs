@@ -4,7 +4,7 @@ import * as T from '../../vendor/three.module.min.js';
 import {HullFlashes} from '../../src/game/flightArt.js';
 import {ShipWreckFactory} from '../../src/game/shipWreckFx.js';
 import {SpaceRenderer,GLB_SHIP_CONFIG,npcShipScaleForVariant} from '../../src/game/render.js';
-import {createHullDebris} from '../../src/game/explosionFx.js';
+import {BlastPool,createHullDebris} from '../../src/game/explosionFx.js';
 import {buildGlbScene} from '../../src/game/glbLoader.js';
 import {readFile} from 'node:fs/promises';
 import {paintShipMaterial} from '../../src/game/shipLivery.js';
@@ -14,6 +14,60 @@ const actor={id:'wreck-test',position:[40,70,-90],velocity:[5,-2,7]};
 const source=()=>{const root=new T.Group(),texture=new T.DataTexture(new Uint8Array([150,190,210,255]),1,1),material=new T.MeshStandardMaterial({color:0x5678ab,map:texture});root.add(new T.Mesh(new T.BoxGeometry(8,3,18),material));root.position.fromArray(actor.position);root.rotation.set(.2,.4,-.1);return root;};
 const disposer={deferShaderDisposal:()=>false};
 const dispose=o=>SpaceRenderer.prototype.disposeObject.call(disposer,o);
+test('local death uses a clear camera angle and returns control on the next multiplayer life', () => {
+    const model = source(), sounds = [];
+    const renderer = Object.assign(Object.create(SpaceRenderer.prototype), {
+        scene:new T.Scene(), skyRoot:new T.Group(), camera:new T.PerspectiveCamera(), skyTime:0,
+        effects:[], hullFlashes:new HullFlashes(), blasts:new BlastPool(), shipMeshes:new Map(),
+        glbShipModels:new Map([['kestrel',model]]), radialTexture:()=>new T.Texture(),
+    });
+    const ship = {...actor, faction:'player', variant:'kestrel', rotation:[0,0,0,1], velocity:[0,0,-10]};
+    const flight = new MatchFlight({localId:ship.id,state:{players:[]},localPilot:()=>null});
+    const session = flight.session = {
+        renderer, ships:[], audio:{play:cue=>sounds.push(cue)}, cockpitFlash(){}, ui:{setCockpitShip(){}},
+        save:{settings:{}, player:{prevPosition:new Float32Array(3),prevRotation:new Float32Array(4)}},
+        lineBlocked:()=>false, firstObstacleHit:(start,end)=>end.x>start.x ? .15 : undefined,
+    };
+    assert.equal(renderer.beginPilotLoss(session,{...ship,variant:'absent'}),false);
+    renderer.motionPreference = {matches:true};
+    assert.equal(renderer.beginPilotLoss(session,ship),false);
+    renderer.motionPreference.matches=false;
+    session.save.settings.reducedDamageEffects=true;
+    assert.equal(renderer.beginPilotLoss(session,ship),false);
+    session.save.settings.reducedDamageEffects=false;
+    flight.presentEvents([{...ship,type:'death',targetId:ship.id}]);
+    const shot=renderer.pilotLoss;
+    shot.updateHull(renderer,session,.2);
+    shot.draw(renderer,session);
+    assert.ok(renderer.camera.position.x<ship.position[0]);
+    assert.equal(shot.hull.position.z,ship.position[2]-2);
+    // A wall closing in shortens the boom. A direct hit stops the wreck alone.
+    session.firstObstacleHit=()=>.8;
+    session.lineBlocked=()=>true;
+    shot.updateHull(renderer,session,.3);
+    shot.draw(renderer,session);
+    assert.ok(renderer.camera.position.distanceTo(shot.centre)<shot.radius*1.9);
+    assert.equal(shot.hull.position.z,ship.position[2]-2);
+    shot.updateHull(renderer,session,.2);
+    shot.draw(renderer,session);
+    shot.draw(renderer,session);
+    assert.deepEqual(sounds,['explosion']);
+    assert.equal(renderer.effects[0].followObject,shot.anchor);
+    assert.deepEqual(ship.velocity,[0,0,-10]);
+    flight.setFitting({life:2});
+    flight.updateLocalPilot({...ship,shipId:'wayfarer',life:2,hull:100});
+    assert.equal(renderer.pilotLoss,undefined);
+    assert.equal(session.save.player.hull,100);
+    assert.ok(renderer.beginPilotLoss(session,ship));
+    const interrupted=renderer.pilotLoss;
+    renderer.clearEffects();
+    assert.equal(interrupted.hull,undefined);
+    assert.equal(renderer.pilotLoss,undefined);
+    renderer.wreckFactory.dispose();
+    renderer.blasts.dispose();
+    dispose(model);
+});
+
 test('multiplayer wreck follows the death packet even after a snapshot removes the victim', () => {
     const victim = {...actor, damageLog: new Map(), position: [...actor.position], variant: 'kestrel', rotation: [0, 1, 0, 0]};
     const world = Object.assign(Object.create(MatchWorld.prototype), {
