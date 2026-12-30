@@ -1,3 +1,4 @@
+import {propPose} from './portPropPose.js';
 // Vesper Colony Bar ("THE PIT"): a shaded copper-and-iron refinery veranda
 // saloon bolted beneath towering cream-and-rust silos, opening straight onto
 // the sunlit desert landing apron, terracotta shade sails, and red mesas.
@@ -516,7 +517,8 @@ export function* buildVesperBarSteps({scene,camera,people=[],look,seats}){
                 axis.set(.8,0,-.55).applyQuaternion(cup.quaternion).toArray(palm);
                 g.right.reach(wrist.x,wrist.y,wrist.z,fingers,palm);
                 g.restHand(g.left,.28,1.14,-.18,[.88,-.1,-.26],[0,-1,.1]);
-            }
+            },
+            ...propPose(look,'sip')
         });
         f.left.bend.set(.24,-.78,-1.05);
         cup=f.hold(q=>{tumbler(q,0,-.045,0,1.05);},look.surface);
@@ -533,7 +535,8 @@ export function* buildVesperBarSteps({scene,camera,people=[],look,seats}){
                 slate.position.set(.03,y,.33);slate.rotation.set(-.90+.22*g.turn,.12,.05);
                 g.left.reach(.135,y-.05,.27,[-.45,.35,.75],[-.6,.55,.1]);
                 g.right.reach(-.155+.06*tap,y+.10-.028*tap,.21+.016*tap,[.62,-.28-.12*tap,.75],[.25,-1,.2]);
-            }
+            },
+            ...propPose(look,'read')
         });
         slate=f.hold(q=>{
             q.box(0,0,0,.25,.18,.016,V.ironDark,.008);q.box(0,0,.01,.22,.15,.004,P.hullDark);
@@ -550,7 +553,8 @@ export function* buildVesperBarSteps({scene,camera,people=[],look,seats}){
                 mug.position.set(0,y,.33-lift*.05);mug.rotation.x=-lift*.48;
                 g.right.reach(-.085,y-.01,.285-lift*.04,[.6,.05,.6],[.75,0,-.2]);
                 g.left.reach(.17,1.0,.36,[-.35,-.25,.9],[-.2,-1,.2]);
-            }
+            },
+            ...propPose(look,'mug')
         },-.13);
         mug=f.hold(q=>{q.lathe(0,-.055,0,[[0,0],[.042,0],[.044,.01],[.044,.105],[.039,.105],[.038,.085],[0,.085,V.timberDark]],14,V.steel);},look.surface);
         anchors['stock-traffic']=f.mark;
@@ -575,7 +579,7 @@ export function* buildVesperBarSteps({scene,camera,people=[],look,seats}){
         const slot=EXTRA_SLOTS[idx%EXTRA_SLOTS.length];
         const rig=id==='mara-vek'?'mara-vek':slot.rig;
         const f=put(rig,slot.x,slot.z,slot.yaw,{
-            legs:slot.legs,phase:2+idx*2.3,spine:{slouch:.14,twist:.06},gaze:{yaw:.12,pitch:.06,meet:0},
+            contact:id,legs:slot.legs,phase:2+idx*2.3,spine:{slouch:.14,twist:.06},gaze:{yaw:.12,pitch:.06,meet:0},
             hands:[.6,.5],
             dress:rig==='mara-vek'?undefined:{
                 bare:slot.bare,coat:paint(slot.coat,K.cloth,.18),sleeve:slot.coat,

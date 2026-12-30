@@ -89,7 +89,7 @@ body.expanded{grid-template-rows:1fr}
     </nav>
     <nav aria-label="Version"><button data-helix="astra">Astra</button><button data-helix="opus">Opus</button></nav>
     <nav aria-label="Flight"><button id="hull">Dealer hull</button><button id="flight" aria-label="Fly out and back">Fly<span> out &amp; back</span></button></nav>
-    <nav aria-label="Customers" hidden><button id="shift" title="Change customers">Next shift</button></nav>
+    <nav aria-label="Customers" hidden><button id="cast"></button><button id="shift" title="Change customers">Next shift</button></nav>
     <nav aria-label="Room"><button data-room="concourse">Concourse</button><button data-room="bar">Bar</button><button data-room="market">Market</button></nav>
 </header>
 <main id="dock-screen">
@@ -103,11 +103,22 @@ body.expanded{grid-template-rows:1fr}
 </main>
 <script type="module">
 import * as T from 'three';
+import {CAST,regularId,STAY,whereIs} from './src/game/barRegulars.js';
 import {HelixRoom} from './src/game/helixRoom.js';
 import {loadPreviewGlb,disposeObject} from './src/game/shipPreview.js';
 import {finishHull} from './src/game/flightArt.js';
 import {SHIPS,LOCATIONS} from './src/game/data.js';
 
+const cast=document.querySelector('#cast');
+const casts=new Map([['rebuilt','Astra'],['opus','Opus'],['original','Original']]);
+const requestedCast=new URLSearchParams(location.search).get('cast');
+let nextCast;
+cast.onclick=()=>{
+    const url=new URL(location.href);
+    url.searchParams.set('cast',nextCast);
+    location.replace(url);
+};
+let wardrobe;
 let stage;
 const dock=document.querySelector('main'),status=document.querySelector('output');
 const hull=document.querySelector('#hull'),flight=document.querySelector('#flight');
@@ -214,7 +225,14 @@ async function show(){
     document.querySelector('[aria-label="Version"]').hidden=port!=='helix';
     document.querySelector('[data-room="bar"]').textContent=port==='cairn'?'Race desk':!LOCATIONS[port].services.bar?'Desk':'Bar';
     const market=q.get('room')==='market',bar=q.get('room')==='bar',opus=q.get('helix')!=='astra';
-    shift.parentElement.hidden=!bar||!opus;
+    const choices=bar&&port==='helix'?[...casts.keys()]:['opus','original'];
+    const currentCast=choices.includes(requestedCast)?requestedCast:'opus';
+    nextCast=choices[(choices.indexOf(currentCast)+1)%choices.length];
+    cast.textContent=casts.get(currentCast)+' cast ↻';
+    cast.title='Switch to '+casts.get(nextCast)+' cast';
+    shift.parentElement.hidden=!opus;
+    shift.hidden=!bar;
+    cast.hidden=!opus;
     shift.textContent=['Quiet','Regular','Busy'][level]+' ↻';
     shift.setAttribute('aria-label','Next shift, currently '+shift.textContent.slice(0,-2));
     flight.disabled=true;
@@ -229,7 +247,12 @@ async function show(){
     const scene=document.createElement('section');
     scene.style.visibility='hidden';
     scene.className=bar?'bar-scene':market?'market-scene':'concourse-screen';
-    if(bar)for(const id of remote||base?[...(LOCATIONS[port].people??[]).map(p=>p.id),'crew','stock-traffic']:port==='helix'?['mara-vek','rin-vek','crew']:['crew','stock-traffic']){
+    const clock={world:{time:visit*STAY}};
+    const guests=bar&&opus?CAST.filter(key=>whereIs(clock,key)===port).map(regularId):[];
+    const leads=port==='cairn'?['rin-vek','paul']:port==='vesper'?['rin-vek']:[];
+    const contacts=[...(LOCATIONS[port].people??[]).map(p=>p.id),...leads,'crew'];
+    if(port!=='helix'&&contacts.length<3)contacts.push('stock-traffic');
+    if(bar)for(const id of [...contacts,...guests]){
         const marker=document.createElement('span');
         marker.dataset.personId=id;marker.hidden=true;scene.append(marker);
     }
@@ -238,6 +261,14 @@ async function show(){
     dock.prepend(scene);
     status.textContent='Preparing port…';
     try{
+        // Exercise the same lazy load as the game for the default cast.
+        stage.wardrobe=opus&&currentCast==='opus'?undefined:null;
+        if(opus&&currentCast==='rebuilt'){
+            wardrobe??=import('./src/game/portCast/rider.js').then(m=>m.loadCast());
+            const factory=await wardrobe;
+            if(!scene.isConnected)return;
+            stage.wardrobe=factory;
+        }
         const view=bar||market?null:await (ship??=starter(id));
         if(!scene.isConnected)return;
         if(view)view.phase='idle';

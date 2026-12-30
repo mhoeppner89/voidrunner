@@ -1,3 +1,9 @@
+## 0.8.2wa — Faces at the bar
+
+- Meet 39 regulars, local contacts, visitors and rescued captains with new dialogue portraits and matching 3D models. Look for Kit’s brass goggles, Cass’s headband and Amos’s peaked cap.
+- Bar guests now grip cards and glasses more naturally. Long braids rest on the shoulders when a guest turns to talk.
+- Dock workers and passengers have more varied faces, clothing and hairstyles across ports.
+
 ## 0.8.2vz — Companion radio and phone controls
 
 - Rin and Paul give short English and German radio calls when you need help with mining, buoy departures, salvage or combat. They wait while you’re already acting on the advice.

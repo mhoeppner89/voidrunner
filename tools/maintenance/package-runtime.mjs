@@ -24,6 +24,7 @@ const recordingsOnly = liveScore.every(piece => piece.track && !piece.instrument
 const cockpitFiles = new Set(Object.keys(COCKPITS).flatMap(id => paintedCockpitAssets(id)).map(url => fileURLToPath(url)));
 function includeRuntimeAsset(path) {
     const key = relative(process.cwd(), resolve(path)).split(sep).join('/');
+    if (key === 'art/portraits/regulars') return false;
     if (key.startsWith('assets/audio/score/')) return scoreFiles.has(key);
     if (recordingsOnly && key === 'assets/audio/music') return false;
     if (basename(path) === '.DS_Store' || key === 'art/title-cockpit.webp') return false;

@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <base href="../../../">
 <link rel="icon" href="favicon.svg">
-<title>Helios Verge · Bar regulars</title>
+<title>Wild Wild Space · Port cast</title>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 <style>
 @font-face{font-family:VGA;src:url(assets/fonts/void-vga-text.ttf)}
 *{box-sizing:border-box}
 body{margin:0;min-height:100dvh;background:#050d19;color:#c1def2;display:grid;place-items:center;font:clamp(14px,2.1vw,22px) VGA,monospace}
-main{width:min(100%,165dvh,1280px);padding:0 max(6px,env(safe-area-inset-left),env(safe-area-inset-right))}
+main{width:min(100%,148dvh,1280px);padding:0 max(6px,env(safe-area-inset-left),env(safe-area-inset-right))}
 header,nav,#names{display:flex;align-items:center;gap:6px;justify-content:center}
 header{justify-content:space-between;margin-bottom:8px}
 strong{font-weight:normal;letter-spacing:.08em;color:#ffcb6a}
@@ -19,9 +19,10 @@ button,a{font:inherit;color:inherit;background:#0d2038;border:1px solid #405671;
 button:active{color:#091731;background:#ffcf74}
 canvas{display:block;width:100%;image-rendering:pixelated}
 #names{gap:0;background:#0d2038;border-block:1px solid #405671}
-#names span{flex:1;text-align:center;padding:8px 2px;color:#ffdb98}
+#names img{height:min(12vh,96px);vertical-align:middle;margin-right:.65em}#names span{flex:1;text-align:center;padding:8px 2px;color:#ffdb98}
 output{min-width:4em;text-align:center}
-@media(orientation:portrait){strong{display:none}header{justify-content:center}main{max-width:70dvh}}
+@media(max-height:460px){strong{display:none}header{justify-content:center}#names img{height:10dvh}}
+@media(orientation:portrait){#names img{height:auto;width:68%;display:block;margin:0 auto 6px}strong{display:none}header{justify-content:center}main{max-width:70dvh}}
 </style>
 </head>
 <body>
@@ -41,10 +42,32 @@ output{min-width:4em;text-align:center}
 <script type="module">
 import * as T from 'three';
 import {barFigure,regulars} from './src/game/barCustomers.js';
+import {LOCATIONS} from './src/game/data.js';
+import {barPortrait} from './src/game/barPortraitArt.js';
+import {regularKey} from './src/game/barRegulars.js';
 import {Look} from './src/game/opusHelixKit.js';
 import {PLANT} from './src/game/opusHelixPeople.js';
 import {createPixelSceneTarget,createPixelResolveMaterial,bindPixelResolve} from './src/game/pixelResolve.js';
 import {SPACE_EXPOSURE} from './src/game/spaceLighting.js';
+
+const cast=new URLSearchParams(location.search).get('cast')??'opus';
+const fitted=cast==='rebuilt'||cast==='opus';
+const wardrobe=fitted?await (cast==='opus'?import('./src/game/portCast/opus/rider.js')
+    :import('./src/game/portCast/rider.js')).then(m=>m.loadCast()):null;
+if(fitted){
+    document.querySelector('strong').textContent=(cast==='opus'?'OPUS':'ASTRA')+' · PORT CAST';
+    document.querySelector('header a').href+='&cast='+cast;
+}
+const roster=cast==='rebuilt'?regulars.filter(p=>regularKey(p.id)):regulars.slice();
+if(cast==='opus'){
+    const {contactProfile}=await import('./src/game/portCast/opus/contacts.js');
+    const contacts=Object.values(LOCATIONS).flatMap(s=>s.people??[]);
+    const jobs={'ira-venn':'Ira Venn','juno-reed':'Juno Reed','tamsin-orl':'Tamsin Orl','relay-clerk':'Duty clerk','lane-patron':'Bar patron',crew:'Flight broker','stock-traffic':'Freighter pilot',paul:'Paul'};
+    for(let i=0;i<6;i++)jobs['captain-'+i+'-demo']='Captain '+(i+1);
+    const leads=contacts.concat(Object.entries(jobs).filter(([id])=>!contacts.some(p=>p.id===id)).map(([id,name])=>({id,name}))).map(({id,name})=>({id,name,...contactProfile(id)}));
+    roster.unshift(...leads);
+    roster.sort((a,b)=>Number(!!barPortrait(b.id))-Number(!!barPortrait(a.id)));
+}
 
 const portrait=matchMedia('(orientation:portrait)');
 const renderer=new T.WebGLRenderer({canvas:document.querySelector('canvas'),powerPreference:'low-power'});
@@ -59,10 +82,10 @@ look.light({min:[-2,.1,-1],max:[2,2.6,2],cell:.16},[],[
     {p:[-.85,2.55,1.6],i:4,r:6,soft:.8},{p:[1.2,2.1,1.3],i:2.1,r:5,soft:.7,cool:1},
     {p:[0,2.36,-.9],i:5,r:5,soft:.6,cool:1}
 ],{ambient:[.05,.05]});
-look.uniforms.uGain.value=.68;
+look.uniforms.uHaze.value=.0038;look.uniforms.uGain.value=.59;
 const names=document.querySelector('#names'),page=document.querySelector('output');
 let figures=[],start=0,angle=0;
-const size=()=>portrait.matches?2:5;
+const size=()=>portrait.matches?2:fitted?3:5;
 function draw(){
     for(const f of figures)f.root.rotation.y=angle;
     renderer.setRenderTarget(target);renderer.render(scene,camera);
@@ -74,17 +97,21 @@ function show(step=0){
         f.root.traverse(o=>o.geometry?.dispose());
     }
     names.replaceChildren();
-    const count=size(),pages=Math.ceil(regulars.length/count);
+    const count=size(),pages=Math.ceil(roster.length/count);
     const group=(Math.floor(start/count)+step+pages)%pages;
     start=group*count;
     page.textContent=(group+1)+' / '+pages;
-    const w=256*count,h=400;
+    const w=256*count,h=344;
     renderer.setSize(w,h,false);target.setSize(w,h);
     camera.aspect=w/h;camera.updateProjectionMatrix();
     bindPixelResolve(resolve.material,target.texture,target,camera,SPACE_EXPOSURE);
-    figures=regulars.slice(start,start+count).map((guest,i,group)=>{
+    figures=roster.slice(start,start+count).map((guest,i,group)=>{
         const el=document.createElement('span');el.textContent=guest.name;names.append(el);
-        const actor=barFigure(look,{...guest},{legs:PLANT,phase:i,lean:[0,0,0],gaze:{yaw:0,pitch:0},hands:[.5,.5],
+        const src=barPortrait(guest.id);
+        if(src){
+            const pic=new Image();pic.src=src;pic.alt='';el.prepend(pic);
+        }
+        const actor=barFigure(look,guest.rig?{...guest}:guest.id,{model:wardrobe?.(guest),legs:PLANT,phase:i,lean:[0,0,0],gaze:{yaw:0,pitch:0},hands:[.5,.5],
             move(g){
                 g.right.reach(-.21,.86,.12,[0,-1,.3],[1,0,0]);
                 g.left.reach(.21,.86,.12,[0,-1,.3],[-1,0,0]);

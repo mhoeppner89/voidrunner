@@ -1,6 +1,6 @@
 # Wild Wild Space
 
-A browser spaceflight game with career missions, equipment loot, Arena Run, co-op Squadron Run and spectator battles. The current build is **0.8.2vz**.
+A browser spaceflight game with career missions, equipment loot, Arena Run, co-op Squadron Run and spectator battles. The current build is **0.8.2wa**.
 
 Select **Check for updates** beside the version number on the main menu. When the download finishes, choose **Restart** to load the new build. Saved careers and settings stay on the device.
 
@@ -15,6 +15,8 @@ On the galaxy chart, select a dated report to plot a course. On touchscreens, ta
 Flight, hangar views and menu portraits share the same stepped hull lighting. Arena and multiplayer previews show each battleground with its in-flight shading. Cloud bands follow the weather on inhabited worlds. Look for the moving bars outside projected gates and the chequered line at the end of a race.
 
 Watch the heat shimmer behind a passing engine and the light travel across the station as the ship goes by. Look for an open deck behind a damaged capital’s armour. In Career, hull impacts stay visible when you return to the hangar. A full repair clears them.
+
+At the bar, look for familiar faces from the radio. Regulars, local contacts and rescued captains keep their features and clothing when you meet them at another table.
 
 On the way down to Azure, follow the greenhouse terraces over the lagoon. Vesper’s conveyors and mine towers are visible on final approach. The departure path at Meridian Prime climbs past the city skyline.
 

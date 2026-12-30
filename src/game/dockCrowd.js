@@ -86,23 +86,26 @@ function folk(look,kind){
         }
         // Head: jaw, cranium, nose and hair, then whatever is worn on top.
         const face=skin(0);
-        b.sheet(16,10,(u,v)=>{
-            const a=u*TAU,y=mix(-.118,.118,v),e=sqrt(max(0,1-(y/.119)**2));
-            const jaw=smooth(.02,-.10,y),s=sin(a),c=cos(a);
-            return [s*.080*(.35*jaw+e*(1-.35*jaw))*(1-.22*jaw),1.632+y,
-                c*.095*(.5*jaw+e*(1-.5*jaw))+.012*jaw+.006];
-        },face);
-        // Keep features broad enough to survive the flight pixel resolve.
-        const shadow=tint(face,.48);
-        for(const k of [-1,1]){
-            b.ball(k*.080,1.622,0,.010,.024,.016,face,6);
-            b.at(k*.033,1.64,.092,()=>{
-                b.box(0,.014,0,.046,.009,.009,gear(hair,0,K.hair),0);
-                b.box(0,-.002,0,.032,.009,.009,rubber,0);
-            },k*.43,0,k*.093);
+        if(look.crowdHead)look.crowdHead(b,kind,face,gear(hair,0,K.hair));
+        else{
+            b.sheet(16,10,(u,v)=>{
+                const a=u*TAU,y=mix(-.118,.118,v),e=sqrt(max(0,1-(y/.119)**2));
+                const jaw=smooth(.02,-.10,y),s=sin(a),c=cos(a);
+                return [s*.080*(.35*jaw+e*(1-.35*jaw))*(1-.22*jaw),1.632+y,
+                    c*.095*(.5*jaw+e*(1-.5*jaw))+.012*jaw+.006];
+            },face);
+            // Keep features broad enough to survive the flight pixel resolve.
+            const shadow=tint(face,.48);
+            for(const k of [-1,1]){
+                b.ball(k*.080,1.622,0,.010,.024,.016,face,6);
+                b.at(k*.033,1.64,.092,()=>{
+                    b.box(0,.014,0,.046,.009,.009,gear(hair,0,K.hair),0);
+                    b.box(0,-.002,0,.032,.009,.009,rubber,0);
+                },k*.43,0,k*.093);
+            }
+            b.rod([0,1.645,.097],[0,1.607,.113],.008,face,6,.013);
+            b.box(0,1.587,.100,.042,.006,.007,shadow,0);
         }
-        b.rod([0,1.645,.097],[0,1.607,.113],.008,face,6,.013);
-        b.box(0,1.587,.100,.042,.006,.007,shadow,0);
         if(loader||traveller){
             const lens=gear(loader?0x324359:0x274448,0,K.glass);
             for(const k of [-1,1])b.at(k*.036,1.635,.103,()=>{

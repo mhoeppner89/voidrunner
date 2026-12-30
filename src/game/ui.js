@@ -2,6 +2,7 @@ import {independentFlight} from './pilotLog.js';
 import {renderPilotLog, dockReaction, guildBenefit, settlementDetail, missedBonus, raceClock} from './pilotLogView.js';
 import {capitalWarning, lossReport} from './combatFeedback.js';
 import {communityStory,endingText,storyDecision,keepsake} from './sideStories.js';
+import {barPortrait} from './barPortraitArt.js';
 import {CAST,castAt,regularId,regularKey,NAMES,ROLES} from './barRegulars.js';
 import {chooseRegular,meetRegular,regularConversation} from './barTales.js';
 import {frontierReports} from './frontierReports.js';
@@ -1050,7 +1051,6 @@ const ORIGINAL_NPC_PORTRAIT_BY_ID = Object.freeze({
     'halden-ree': './art/portraits/v3/halden-ree-hd-v1.webp',
 });
 const ACTIVE_NPC_PORTRAIT_BY_ID = Object.freeze({
-    ...Object.fromEntries(CAST.map(key=>[regularId(key),`./art/portraits/regulars/${regularId(key)}.webp`])),
     ...Object.fromEntries(Object.entries(ORIGINAL_NPC_PORTRAIT_BY_ID).map(([personId, path]) => [
         personId,
         `./art/portraits/${portraitDirectory}/${path.split('/').at(-1).replace(/\.(png|webp)$/i, '.webp')}`,
@@ -1328,7 +1328,7 @@ export const commsSenderLabel = (callsign) => {
 // The ship's silent instructions share the display, without a radio callsign.
 const commsPrefix=callsign=>callsign==='Wanderer'?'':commsSenderLabel(callsign)+': ';
 const livePort=id=>!!LOCATIONS[id]?.services?.market;
-const GAME_VERSION = '0.8.2vz';
+const GAME_VERSION = '0.8.2wa';
 const shipRoleLabel = role => ({allrounder:'All-rounder',industrial:'Industrial freighter',interceptor:'Interceptor',fighter:'Fighter',bomber:'Bomber',transport:'Transport'}[role] ?? role);
 // Local art review flags. `dev-dock` opens any concourse directly and
 // `dev-ship` selects the initial hull, so visual checks do not require a
@@ -4741,7 +4741,7 @@ export class GameUI {
         const knownPerson = Object.values(LOCATIONS).flatMap(location => location.people ?? []).find(person => person.name === name)
             ?? { id: conversationId?.startsWith('exploration-')||conversationId?.startsWith('distress-')||name==='Sera'||name==='Lantern'?'exploration-signal':name === 'Rin Vek' ? 'rin-vek' : name==='Paul'?'paul':'', name };
         const person = faction ? { ...knownPerson, portraitFaction: faction, portraitIndex } : knownPerson;
-        this.commsLog.push({callsign:name,line:text,relation,story:true,portrait:NPC_PORTRAIT_BY_ID[person.id]??this.commsPortrait(name,faction,portraitIndex)});
+        this.commsLog.push({callsign:name,line:text,relation,story:true,portrait:barPortrait(person.id)??NPC_PORTRAIT_BY_ID[person.id]??this.commsPortrait(name,faction,portraitIndex)});
         if (this.commsLog.length > 40) this.commsLog.shift();
         const script = distressDialogue(conversationId,this.save) ?? explorationDialogue(conversationId,this.save) ?? (conversationId === 'rin-first-flight' ? ADVENTURE_DIALOGUES.flight
             : ADVENTURE_DIALOGUES[conversationId?.replace(/^tutorial-/, '')]);
@@ -6555,7 +6555,7 @@ export class GameUI {
     `;
     }
     portraitImage(personId, personName, faction, portraitIndex) {
-        const source = NPC_PORTRAIT_BY_ID[personId] ?? this.encounterPortraitSource(faction, personName, portraitIndex);
+        const source = barPortrait(personId) ?? NPC_PORTRAIT_BY_ID[personId] ?? this.encounterPortraitSource(faction, personName, portraitIndex);
         if (!source) {
             const initials = personName.split(/\s+/).slice(0, 2).map((part) => part[0] ?? '').join('').toUpperCase();
             return `<span class="avatar generated-avatar" aria-label="${t('Portrait of {name}', { name: escapeHtml(personName) })}">${escapeHtml(initials)}</span>`;
@@ -7933,7 +7933,7 @@ export class GameUI {
     }
     commsPortrait(identity,faction,portraitIndex) {
         const id=COMMS_PORTRAIT_IDS.get(String(identity).split(' · ')[0]);
-        return NPC_PORTRAIT_BY_ID[id]??this.encounterPortraitSource(faction,identity,portraitIndex);
+        return barPortrait(id)??NPC_PORTRAIT_BY_ID[id]??this.encounterPortraitSource(faction,identity,portraitIndex);
     }
     renderCommsMessage(bar,callsign,line,story=false,faction,portraitIndex,portraitIdentity=callsign) {
         if(this.commsMessage?.voice)this.voice?.stop(this.commsMessage.voice);

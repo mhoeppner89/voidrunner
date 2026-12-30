@@ -19,9 +19,9 @@ const BUILD={
     m:[[.80,.148,.112,0],[.88,.156,.116,-.004],[.96,.149,.111,0],[1.05,.146,.110,.003],[1.14,.158,.114,.005],[1.24,.175,.122,.006],[1.32,.187,.124,.003],[1.385,.194,.112,-.005],[1.425,.168,.099,-.010],[1.455,.114,.075,-.012],[1.49,.064,.064,-.012],[1.56,.059,.060,-.004]]
 };
 // A chest: point(theta,y,lift). Theta 0 is the sternum and grows to the left.
-function chest({sex='m',wide=1,deep=1,bust=0,belly=0}={}){
+function chest({sex='m',rows=BUILD[sex],wide=1,deep=1,bust=0,belly=0}={}){
     return (a,y,lift=0)=>{
-        const [w,d,z]=spline(BUILD[sex],y),s=sin(a),c=cos(a),gut=belly*gauss(y-1.05,.085);
+        const [w,d,z]=spline(rows,y),s=sin(a),c=cos(a),gut=belly*gauss(y-1.05,.085);
         const W=w*wide+lift+gut*.45,D=d*deep+lift+(c>0?bust*gauss(y-1.262,.046)*gauss(abs(a>PI?a-TAU:a)-.5,.36)+gut*c:0);
         return [sign(s)*abs(s)**.86*W,y,sign(c)*abs(c)**.86*D+z];
     };
@@ -149,7 +149,7 @@ function harness(b,f,p,at=.52,metal=steel){
 }
 // Trousers and boots. The seat is one piece, folds gather at the hip, behind
 // the knee and on the boot, and the boot has a shaft, welt, heel and toe cap.
-function legs(b,pose,{pant,boot,sole=dark,pad,pocket,strapped,lace,girth=1,tuck:shaftTop=.25}){
+function legs(b,pose,{pant,boot,sole=dark,pad,pocket,strapped,lace,girth=1,tuck:shaftTop=.25},fit){
     b.sheet(30,9,(u,v)=>{
         const a=u*TAU,y=mix(1.0,.795,v),s=sin(a),c=cos(a),shut=v>.62?sqrt(max(0,1-((v-.62)/.38)**2)):1;
         const w=mix(.142,.160,smooth(0,.5,v))*girth*shut,d=mix(.106,.116,smooth(0,.5,v))*girth*shut*(c<0?1.09:1);
@@ -157,7 +157,9 @@ function legs(b,pose,{pant,boot,sole=dark,pad,pocket,strapped,lace,girth=1,tuck:
     },pant,false,2);
     if(pose!==SIT&&pose!==PERCH){b.tube([[0,.985,.108],[.004,.93,.117],[0,.87,.1]],.0035,4,tint(pant,.6));for(const k of [-1,1])b.tube([[k*.07,.985,.1],[k*.115,.955,.082],[k*.142,.93,.04]],.0036,4,tint(pant,.6));}
     for(const k of [1,-1]){
-        const {hip,knee,ankle,toe=0,tip=0}=pose[k>0?'left':'right'],sit=hip[2]<knee[2]-.2,H=new THREE.Vector3(...hip),N=new THREE.Vector3(...knee),A=new THREE.Vector3(...ankle);
+        const {hip,knee,ankle:foot,toe=0,tip=0}=pose[k>0?'left':'right'];
+        const ankle=fit&&pose===SIT?[foot[0],.494,foot[2]]:foot;
+        const sit=hip[2]<knee[2]-.2,H=new THREE.Vector3(fit?k*fit.hip:hip[0],hip[1],hip[2]),N=new THREE.Vector3(...knee),A=new THREE.Vector3(...ankle);
         const line=new THREE.CatmullRomCurve3([H,H.clone().lerp(N,.5).add(new THREE.Vector3(k*.008,sit?.006:.004,sit?0:.014)),N,N.clone().lerp(A,.40).add(new THREE.Vector3(k*.007,0,-.022)),A],false,'centripetal'),n=34,seg=16;
         const at=new THREE.Vector3(),tan=new THREE.Vector3(),side=new THREE.Vector3(),fwd=new THREE.Vector3(),rows=[],hint=new THREE.Vector3(1,0,0);b.next();
         for(let i=0;i<=n;i++){
@@ -317,8 +319,9 @@ class Arm {
 const [A,B,C,H,U,F,T,P,Q,N]=Array.from({length:10},()=>new THREE.Vector3()),M=new THREE.Matrix4();
 // A tapered palm with a thumb pad, knuckles on an arc and fingers that close
 // one after the other. Palm faces +Z, fingers run along +Y.
-function hand(b,side,{skin,curl=.5,spread=.00115,glove,tipless}={}){
-    if(typeof curl==='function')return curl(b,side,{skin,glove,tipless});
+function hand(b,side,{skin,curl=.5,spread=.00115,glove,tipless,fitted}={}){
+    if(typeof curl==='function')return curl(b,side,{skin,glove,tipless,fitted});
+    if(fitted)return fitted(b,side,{skin,glove,tipless},curl<=.25?'rest':curl<.6?'relax':'curl');
     const t=-side,p=glove??skin,fat=glove?1.13:1,tip=tipless?skin:p,ease=max(.15,curl);
     b.sheet(16,8,(u,v)=>{
         const a=u*TAU,s=sin(a),c=cos(a),w=mix(.0265,.0425,smooth(.05,.75,v))*fat*(v>.86?sqrt(1-((v-.86)/.16)**2):1),d=mix(.0215,.0145,smooth(0,.8,v))*fat;
@@ -826,6 +829,12 @@ function visitorJacket(b,f,l){
             },k*.46,PI/2);
             b.box(k*.073,1.24,-.151,.103,.25,.082,trim,.017);
             b.box(k*.073,1.25,-.195,.078,.147,.009,dark,.004);
+            if(l.frame.rows){
+                // Finned heat exchanger and a pair of pressure indicators.
+                for(let j=0;j<7;j++)b.box(k*.073,1.201+j*.017,-.202,.059,.006,.008,steel);
+                for(const y of [1.145,1.349])b.box(k*.073,y,-.191,.113,.016,.017,flap,.003);
+                b.box(k*.073,1.17,-.195,.034,.009,.007,paint(0x64efff,K.screen,.2,1.5));
+            }
         }
         band(b,f,1.018,1.073,.03,trim);
     }else if(outfit==='bomber'){
@@ -870,7 +879,7 @@ function visitorJacket(b,f,l){
     }
 }
 
-function dress(b,id,l,sit){
+export function dress(b,id,l,sit){
     const f=chest(l.frame),webbing=cloth(0x6a7048,.15),leather=hide(0x6a4428,.45),bare=!!l.portrait||id==='mara-vek'||id==='rin-vek'||id==='drifter'||id==='docker'||id==='stock-traffic'&&!l.masked;
     const shirt={'mara-vek':cloth(0x2a2d38),'rin-vek':cloth(0x3b4250),crew:cloth(0x6e7446),drifter:cloth(0x46505f),'stock-traffic':cloth(0x8b8466),docker:cloth(0x2b313d)}[id]??l.coat;
     // A continuous surface from the neckline to the jaw. Splitting
@@ -902,7 +911,7 @@ function dress(b,id,l,sit){
             const e=[];for(let i=0;i<=8;i++)e.push(f(a+(i/8-.5)*.5,1.165,.033));b.tube(e,.0038,5,gilt);
         }
     }else if(id==='rin-vek'){
-        jacket(b,f,{body:l.coat,yoke:cloth(0x4074a4,.22),open:y=>.42+.34*smooth(1.0,1.36,y)-.05*smooth(1.38,1.45,y),hem:.85,flare:.024,collar:{h:.074,flare:.050,gap:.84,paint:cloth(0x39598c,.24)},lapel:.46,lapelPaint:cloth(0x4478a8,.24)});
+        jacket(b,f,{body:l.coat,yoke:cloth(0x4074a4,.22),open:y=>.42+.34*smooth(1.0,1.36,y)-.05*smooth(1.38,1.45,y),hem:l.frame.rows?.928:.85,flare:.024,collar:{h:.074,flare:.050,gap:.84,paint:cloth(0x39598c,.24)},lapel:.46,lapelPaint:cloth(0x4478a8,.24)});
         epaulet(b,hide(0x3b557c,.4),gilt);
         // A heavy leather utility sling with a metal catch and enamel pin.
         strap(b,Array.from({length:18},(_,i)=>{
@@ -922,6 +931,16 @@ function dress(b,id,l,sit){
         // Stitching on the ribbed undershirt.
         for(const y of [1.207,1.221,1.235])band(b,f,y,y+.005,.002,cloth(0x4a5262),-.52,.52,12,1);
         b.tube(Array.from({length:15},(_,i)=>{const k=mix(-.74,.74,i/14);return f(k<0?k+TAU:k,1.366+.085*(k/.75)**2,.003);}),.005,5,cloth(0x2b303b));
+        if(l.frame.rows){
+            // Exposed ribbing and a small enamel unit badge at the lapel.
+            for(let i=0;i<6;i++)band(b,f,1.056+i*.011,1.060+i*.011,.003,cloth(0x252c39),-.38,.38,10,1);
+            const [pin]=out(f,.914,1.302,.039);
+            b.at(...pin,()=>{
+                b.box(0,0,0,.052,.034,.007,gilt,.004);
+                b.box(0,0,.004,.046,.026,.004,cloth(0x143457));
+                for(const k of [-1,1])b.rod([0,-.006,.009],[k*.018,.006,.009],.0025,gilt,5);
+            },.49);
+        }
         // Triangle pendant.
         for(const k of [1,-1])b.tube([[k*.055,1.47,.02],[k*.046,1.42,.082],[k*.022,1.36,.112],[0,1.318,.128]],.0022,5,gilt,undefined,1,5);
         for(let i=0;i<3;i++){const a=i*TAU/3+PI/2,c=a+TAU/3;b.rod([cos(-a)*.017,1.302+sin(-a)*.017,.133],[cos(-c)*.017,1.302+sin(-c)*.017,.133],.0028,gilt,5);}
@@ -1007,9 +1026,9 @@ function createHead(parent,material,id,{skin=LOOKS[id].skin,detail=1,...o}={}){
     const moving=mesh.geometry.userData.expressionVertices=new Uint8Array(pos.count);
     for(const {start,open} of lids)moving.fill(1,start/3,(start+open.length)/3);
     const expression={blink:0,lower:0,eyes:0,brow:0,smile:0};
-    function updateLids(p,eyes=0,brow=0,smile=0){
+    function updateLids(p,eyes=0,brow=0,smile=0,close=0){
         const cycle=(p+.4*sin(p*.31))%4.3;
-        expression.blink=smooth(0,.085,cycle)*(1-smooth(.11,.23,cycle));
+        expression.blink=max(close,smooth(0,.085,cycle)*(1-smooth(.11,.23,cycle)));
         expression.eyes=eyes;expression.brow=brow;expression.smile=smile;
         // A real smile lifts the lower lids too.
         expression.lower=max(expression.blink,.55*smile);
@@ -1030,20 +1049,37 @@ function createHead(parent,material,id,{skin=LOOKS[id].skin,detail=1,...o}={}){
 const VEKS=new Set(['mara-vek','rin-vek']);
 export class Figure {
     constructor(look,id,o={}){
-        const l={...LOOKS[id],...o.dress},m=look.people??=look.material({PERSON:1}),pose=o.legs??STAND,sit=pose===SIT||pose===PERCH;this.id=id;this.root=new THREE.Group();this.root.name="helix-actor";this.phase=o.phase??(id.charCodeAt(0)*.71+id.length*1.37)%13;
+        const model=o.model??look.wardrobe?.(o.person??id,o);
+        const l={...LOOKS[model?.rig??id],...o.dress},m=look.people??=look.material({PERSON:1}),pose=o.legs??STAND,sit=pose===SIT||pose===PERCH;this.id=id;this.root=new THREE.Group();this.root.name="helix-actor";this.phase=o.phase??(id.charCodeAt(0)*.71+id.length*1.37)%13;
         this.seated=sit;
+        if(o.fit){
+            l.frame={rows:o.fit.rows};
+            l.at=o.fit.shoulder;
+            l.girth=o.girth??l.girth;
+            l.bulk=o.bulk??l.bulk;
+            l.roll=o.roll??l.roll;
+        }
+        this.fittedCast=!!model;
+        if(model)this.root.userData.castId=model.identity??o.contact??o.person?.id??id;
+        if(model)Object.assign(l,model.look);
         this.attention=o.attention;
+        this.respond=o.respond;
+        if(o.fixedSupport){this.fixedSupport=true;this.supportUp=[];this.supportPalm=[];}
         const trim=VEKS.has(id),fine=o.detail??(look.lowPower?.5:.66),warp=spine({...l.spine,...o.spine});
         this.torso=new THREE.Group();this.root.add(this.torso);
         const hip=this.hip=.93;this.torso.position.y=hip;if(pose===STAND)this.torso.position.x=-.010;this.inner=new THREE.Group();this.inner.position.y=-hip;this.torso.add(this.inner);
-        const lower=new Build(id.length+3,fine);legs(lower,pose,l);
-        if(l.skirt)skirt(lower,l.coat,{...l.skirt,sit,...(sit?{open:1.32,hem:.50,flare:.8}:{})});lower.mesh(m,this.root);
-        const body=new Build(id.length+5,fine);dress(body,id,l,sit);
+        if(o.walkRig)this.walkRig=o.walkRig(this.root,m,l);
+        else{
+            const lower=new Build(id.length+3,fine);(model?.legs??legs)(lower,pose,l,o.fit);
+            if(!model&&l.skirt)skirt(lower,l.coat,{...l.skirt,sit,...(sit?{open:1.32,hem:.50,flare:.8}:{})});
+            lower.mesh(m,this.root);
+        }
+        const body=new Build(id.length+5,fine);if(model)model.dress(body,l,sit);else dress(body,id,l,sit);
         this.neck=new THREE.Group();warp(this.neck.position.set(0,1.5,-.004));this.inner.add(this.neck);
-        const scale=o.head??(trim?1.065:1.04);
-        const {mesh,updateLids}=createHead(this.neck,m,id,{skin:l.skin,detail:trim?1:min(1,fine*1.25),masked:l.masked,bare:l.bare,headgear:l.headgear,portrait:l.portrait});
+        const scale=o.head??(o.fit||model?1:trim?1.065:1.04);
+        const {mesh,updateLids}=model?model.head(this.neck,m,id,l,look.lowPower):createHead(this.neck,m,id,{skin:l.skin,detail:trim?1:min(1,fine*1.25),masked:l.masked,bare:l.bare,headgear:l.headgear,portrait:l.portrait});
         this.head=mesh;this.updateLids=updateLids;
-        this.head.position.set(0,.106*scale,.022);this.head.scale.setScalar(scale);
+        this.head.position.set(0,(model?.082:.106)*scale,.022);this.head.scale.setScalar(scale);
         const sleeve=cloth(l.sleeve,.2),leather=id==='stock-traffic'||id==='drifter'?hide(l.sleeve,.3,.7):sleeve;
         const patchy=t=>{
             if(id==='crew')return t>.13&&t<.29?cloth(0xc59341):t>.64&&t<.83?cloth(0x515e55):leather;
@@ -1055,16 +1091,16 @@ export class Figure {
         // Let the upper arms hang from the slope of the shoulder instead
         // of squaring both shoulders at the top of the jacket.
         // Each hand uses a curl amount or a specialised grip builder.
-        const arm=(k,grip)=>new Arm(this.inner,m,k,{paint:patchy,detail:fine,bulk,roll:l.roll,bare:l.skin,at:warp(new THREE.Vector3(k*reach,1.36-k*.009,.004)),hand:{skin:l.skin,curl:grip,glove:l.glove,tipless:l.tipless},
-            upper:trim?(b,s)=>{
+        const arm=(k,grip)=>new Arm(this.inner,m,k,{paint:patchy,detail:fine,bulk,roll:l.roll,bare:l.skin,at:warp(new THREE.Vector3(k*reach,1.36-k*.009,.004)),hand:{fitted:model?.hand,skin:l.skin,curl:grip,glove:l.glove,tipless:l.tipless},
+            upper:model?model.badge:trim?(b,s)=>{
                 // Shoulder badge and buckled band, as in the portraits.
                 b.at(0,-.125,.062,()=>{b.box(0,0,0,.060,.078,.014,paint(0xb0742f,K.leather,.45),.004);b.box(0,.02,.007,.046,.020,.006,dark,.002);b.box(0,-.014,.007,.042,.030,.005,paint(0xd89a48,K.leather,.5),.002);});
                 b.lathe(0,-.2,0,[[.048,0],[.054,.005],[.054,.019],[.048,.024]],14,hide(0x2a2621));b.box(0,-.188,.054,.026,.028,.008,gilt,.003);
-            }:id==='docker'?b=>b.lathe(0,-.185,0,[[.056,0],[.064,.004],[.064,.030],[.056,.034]],14,paint(0xf0dca0,K.cloth,.5,.28)):undefined,
-            cuff:l.roll?(id==='docker'&&k>0?b=>{b.lathe(0,.030,0,[[.028,0],[.032,.004],[.032,.022],[.028,.026]],12,dark);b.box(0,.043,.031,.034,.036,.010,steel,.004);b.box(0,.043,.037,.024,.026,.003,paint(0x54dfff,K.screen,.6,1.4,0,.3),.001);}:undefined):(b,s)=>{
+            }:id==='docker'?b=>b.lathe(0,-.185,0,[[.056,0],[o.walkRig?.072:.064,.004],[o.walkRig?.072:.064,.030],[.056,.034]],14,paint(0xf0dca0,K.cloth,.5,.28)):undefined,
+            cuff:l.roll&&model?(b,s)=>model.rolledCuff(b,s,l.roll):model?.gauntlet??(l.roll?(id==='docker'&&k>0?b=>{b.lathe(0,.030,0,[[.028,0],[.032,.004],[.032,.022],[.028,.026]],12,dark);b.box(0,.043,.031,.034,.036,.010,steel,.004);b.box(0,.043,.037,.024,.026,.003,paint(0x54dfff,K.screen,.6,1.4,0,.3),.001);}:undefined):(b,s)=>{
                 b.lathe(0,.006,0,[[0,.004],[.036,.004],[.0405,.0],[.0425,.006],[.0425,.034],[.038,.038]],14,trim?hide(0x2a2621):l.glove?tint(l.glove,.8):tint(leather,.7));if(trim)b.lathe(0,.003,0,[[.036,0],[.0425,.002],[.043,.005],[.04,.008]],14,gilt);
                 if(l.glove&&!l.tipless)b.lathe(0,-.004,0,[[.036,.05],[.046,.012],[.048,-.022],[.044,-.024]],14,l.glove);
-                if(id==='crew'||id==='rin-vek'&&s<0){b.box(0,.06,.05,.05,.07,.016,dark,.005);b.box(0,.06,.0585,.038,.05,.004,paint(0x54dfff,K.screen,.6,1.4,0,.3),.001);}}});
+                if(id==='crew'||id==='rin-vek'&&s<0){b.box(0,.06,.05,.05,.07,.016,dark,.005);b.box(0,.06,.0585,.038,.05,.004,paint(0x54dfff,K.screen,.6,1.4,0,.3),.001);}})});
         // Fills the armhole behind the moving sleeve.
         for(const k of [-1,1])body.ball(k*(reach-.030),1.354-k*.009,-.002,.066*bulk,.066*bulk,.076*bulk,tint(patchy(0),.85),12);
         settle(body,warp);body.mesh(m,this.inner);
@@ -1081,7 +1117,12 @@ export class Figure {
         A.set(x,y,z).sub(this.torso.position);
         A.applyMatrix4(M.makeRotationFromQuaternion(this.torso.quaternion).transpose());
         A.sub(this.inner.position).divide(this.inner.scale);
-        arm.reach(A.x,A.y,A.z,fingers,palm);
+        if(this.fixedSupport){
+            // A braced hand keeps its orientation as well as its position.
+            const up=C.fromArray(fingers).transformDirection(M).toArray(this.supportUp);
+            const normal=N.fromArray(palm).transformDirection(M).toArray(this.supportPalm);
+            arm.reach(A.x,A.y,A.z,up,normal);
+        }else arm.reach(A.x,A.y,A.z,fingers,palm);
     }
     // Hold a prop in chest space.
     hold(draw,material,seed=3){const b=new Build(seed);b.ghost(draw);const g=b.mesh(material,this.inner);(this.held??=[]).push(g);return g;}
@@ -1096,7 +1137,8 @@ export class Figure {
         const weight=mix(sin(beat*1.71),sin((beat+1)*1.71),smooth(.6,.95,u));
         const dt=this.lastTime==null?0:max(0,t-this.lastTime);
         this.lastTime=t;
-        this.look+=((engaged?1:0)-this.look)*(1-Math.exp(-11*dt));
+        const turn=this.respond?this.respond(this,t,engaged):engaged;
+        this.look+=((turn?1:0)-this.look)*(1-Math.exp(-11*dt));
         const k=this.look,base=this.base;
         this.inner.scale.set(1+breath*.0018,1,1+breath*.007);
         const shift=this.seated?.009:.019;
@@ -1110,6 +1152,6 @@ export class Figure {
         this.attention?.(this,t,p);
         this.neck.rotation.set(mix(this.pitch,-.025,k),mix(this.yaw,base.meet??base.yaw,k),this.tilt*(1-k*.65),'YXZ');
         this.pose(this,t,p,k);
-        this.updateLids?.(p,mix(eyes-.48*glance,0,k),mix(this.brow,.85,k),mix(this.smile,.78,k));
+        this.updateLids?.(p,mix(eyes-.48*glance,0,k),mix(this.brow,.85,k),mix(this.smile,.78,k),this.closeEyes);
     }
 }

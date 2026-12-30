@@ -1,10 +1,13 @@
 import test from 'node:test';
+import {readFileSync} from 'node:fs';
+import {withCastAssets} from '../helpers/port-cast.mjs';
 import assert from 'node:assert/strict';
 import {Matrix4,PerspectiveCamera,Scene,Vector3} from 'three';
 import {Look} from '../../src/game/opusHelixKit.js';
 import {buildPort} from '../../src/game/opusHelixPort.js';
 import {buildMarket} from '../../src/game/opusHelixMarket.js';
-import {barRoster} from '../../src/game/barCustomers.js';
+import {barRoster,barFigure,regulars} from '../../src/game/barCustomers.js';
+import {CAST,regularId} from '../../src/game/barRegulars.js';
 import {buildBar} from '../../src/game/opusHelixBar.js';
 import {portPeople,marketPeople,porterTrip,samplePerson,legPose,tugX,TUG_Z} from '../../src/game/helixMotion.js';
 import {clearance} from '../helpers/room-clearance.mjs';
@@ -104,10 +107,39 @@ test('Helix boots stay planted during the support phase',()=>{
 });
 
 // Exercise both dealers, both opponents and all four third-seat rigs.
-for(const visit of [0,3,7,9])test('Helix card grips, palms and Rin’s glass on visit '+visit,()=>{
+import {loadCast} from '../../src/game/portCast/opus/rider.js';
+import {loadHeads} from '../../src/game/portCast/opus/head.js';
+const portCast=await withCastAssets(loadCast);
+const data=readFileSync(new URL('../../src/game/portCast/opus/heads.bin',import.meta.url));
+const lipVertex=(await withCastAssets(loadHeads)).source.indexOf(data.readInt16LE(8));
+assert.ok(lipVertex>=0);
+test('Helix portraits keep the amber lenses on Mara and the respirator on Kit',()=>{
+    const look=new Look({lowPower:true});
+    for(const id of ['rin-vek','mara-vek',...CAST.map(regularId)]){
+        const person=regulars.find(guest=>guest.id===id)??id;
+        const model=portCast(person);
+        const actor=barFigure(look,typeof person==='string'?person:{...person},{model,move(){}});
+        const lenses=actor.head.getObjectByName('amber-lenses');
+        assert.equal(!!lenses,id==='mara-vek');
+        assert.equal(typeof actor.updateLids==='function',id!=='regular-kit');
+        if(lenses){
+            assert.equal(lenses.parent,actor.head);
+            assert.ok(lenses.material.transparent&&!lenses.material.depthWrite);
+        }
+        actor.update(1,true);
+        actor.update(1.3,true);
+        actor.root.traverse(node=>{
+            const points=node.geometry?.attributes.position;
+            if(points)assert.ok(points.array.every(Number.isFinite),id+' has invalid vertices');
+        });
+    }
+    look.dispose();
+});
+
+for(const [visit,wardrobe] of [[0],[3],[7],[9],[0,portCast],[3,portCast],[7,portCast],[9,portCast]])test('Helix card grips, palms and Rin’s glass on visit '+visit+(wardrobe?' with port cast':''),()=>{
     const scene=new Scene(),look=new Look();
     const people=['mara-vek','rin-vek'];
-    const room=buildBar({scene,camera:new PerspectiveCamera(),look,people,seats:barRoster('helix',people,visit,2)});
+    const room=buildBar({scene,camera:new PerspectiveCamera(),look,people,wardrobe,seats:barRoster('helix',people,visit,2)});
     const head=scene.getObjectByName('rin-vek-head'),cup=scene.getObjectByName('rin-glass');
     const lip=new Vector3(),rim=new Vector3(),v=new Vector3();
     const actors=scene.children.filter(o=>o.name==='helix-actor');
@@ -129,6 +161,8 @@ for(const visit of [0,3,7,9])test('Helix card grips, palms and Rin’s glass on 
         }
         return y;
     }
+    const axis=new Vector3(),forearm=new Vector3();
+    const lipIndex=lipVertex;
     let near=Infinity,far=0;
     for(let i=0;i<100;i++){
         room.update(i*.2);
@@ -137,6 +171,15 @@ for(const visit of [0,3,7,9])test('Helix card grips, palms and Rin’s glass on 
         // in torso space, including while she tips the glass.
         for(let j=0;j<sleeve.count;j++){
             if(sleeve.getY(j)<1.36)assert.ok(sleeve.getX(j)<-.05,'elbow pulled across chest');
+        }
+        if(wardrobe){
+            for(const arm of [room.rin.left,room.rin.right]){
+                if(arm===room.rin.left)axis.set(0,1,0);
+                else axis.set(.026,.019,.082);
+                axis.applyQuaternion(arm.hand.quaternion);
+                forearm.subVectors(arm.W,arm.E);
+                assert.ok(axis.angleTo(forearm)<Math.PI/3,'Rin bent her wrist too far at '+i*.2);
+            }
         }
         for(const cards of fans){
             const grip=cards.parent;
@@ -157,10 +200,16 @@ for(const visit of [0,3,7,9])test('Helix card grips, palms and Rin’s glass on 
         assert.ok(y>=1.078&&y<1.097,'palm on the bar at '+y);
         for(const hand of hands){
             const h=lowest(hand,true);
-            assert.ok(h>=.74&&h<.775,'fingers on felt at '+h);
+            assert.ok(wardrobe?Math.abs(h-.746)<.002:h>=.74&&h<.775,'fingers on felt at '+h);
         }
-        lip.set(0,-.067,.096).applyMatrix4(head.matrixWorld);
-        rim.set(0,.051,-.041).applyMatrix4(cup.matrixWorld);
+        if(wardrobe)lip.fromBufferAttribute(head.geometry.attributes.position,lipIndex);
+        else lip.set(0,-.067,.096);
+        lip.applyMatrix4(head.matrixWorld);
+        // Find the closest point on the circular rim even if the glass
+        // turns in her hand.
+        rim.copy(lip).applyMatrix4(local.copy(cup.matrixWorld).invert());
+        rim.y=0;
+        rim.setLength(.041).setY(.051).applyMatrix4(cup.matrixWorld);
         near=Math.min(near,rim.distanceTo(lip));far=Math.max(far,rim.distanceTo(lip));
     }
     assert.ok(near<.003&&far>.25,'lift, sip and lower');
@@ -202,5 +251,94 @@ test('Helix shoppers tap the glass and clear both angled screens',()=>{
         }
     }
     assert.ok(checks.every(c=>c.touched),'both customers touch the active display');
+    room.mirror.dispose();look.dispose();
+});
+
+for(const wardrobe of [undefined,portCast])test('Busy Helix shift — an arrival plants each step and Rin finishes drinking before turning'+(wardrobe?' with port cast':''),()=>{
+    const scene=new Scene(),look=new Look({lowPower:true});
+    const room=buildBar({scene,camera:new PerspectiveCamera(),look,wardrobe,people:['crew','mara-vek','rin-vek']});
+    const visitor=scene.children.find(o=>o.userData.arrival);
+    const clear=clearance(scene.getObjectByName('architecture').geometry);
+    const boots=visitor.children.filter(o=>o.name==='boot');
+    assert.equal(boots.length,2);
+    const last=boots.map(()=>new Vector3()),now=new Vector3(),tip=new Vector3();
+    const support=room.rin.left.hand;
+    const chips=scene.getObjectByName('dealer-stake');
+    const dealer=scene.children.find(o=>o.position.x===-2.42);
+    const hand=dealer.getObjectByName('left-hand');
+    function lowest(mesh){
+        const points=mesh.geometry.attributes.position;
+        let y=Infinity;
+        for(let i=0;i<points.count;i++)
+            y=Math.min(y,tip.fromBufferAttribute(points,i).applyMatrix4(mesh.matrixWorld).y);
+        return y;
+    }
+    const start=visitor.position.z;
+    for(let i=0;i<=260;i++){
+        const t=i/20;
+        room.update(t,t>10?'rin-vek':null);
+        scene.updateMatrixWorld(true);
+        const {x,z}=visitor.position;
+        clear(x,.10,z,.25,1.67,.24,'arriving pilot');
+        let planted=false;
+        for(const [j,boot] of boots.entries()){
+            const y=lowest(boot);
+            assert.ok(y>=-.0001,'sole through deck at '+t);
+            now.setFromMatrixPosition(boot.matrixWorld);
+            if(y<.0001&&now.distanceTo(last[j])<.0001)planted=true;
+            last[j].copy(now);
+        }
+        if(i)assert.ok(planted,'no planted boot at '+t);
+        assert.ok(Math.abs(lowest(support)-1.08)<.003,'hand left counter at '+t);
+        if(t>=2.42&&t<=3.35){
+            const vertices=hand.geometry.attributes.position;
+            let gap=Infinity;
+            for(let j=0;j<vertices.count;j++){
+                tip.fromBufferAttribute(vertices,j).applyMatrix4(hand.matrixWorld);
+                if(tip.y<.783)gap=Math.min(gap,Math.hypot(tip.x-chips.position.x,tip.z-chips.position.z)-.022);
+            }
+            assert.ok(Math.abs(gap)<(wardrobe?.002:.009),'dealer lost the chips at '+t);
+        }
+        if(t>10&&t<11.4)assert.ok(room.rin.sip>.99&&room.rin.look<.01);
+    }
+    assert.ok(room.rin.look>.99&&room.rin.sip===0);
+    const stop=visitor.position.z;
+    assert.ok(start-stop>4);
+    room.update(90);
+    assert.equal(visitor.position.z,stop);
+    room.update(0);
+    room.update(7,'rin-vek');
+    room.update(10,'rin-vek');
+    assert.equal(room.rin.sip,0,'skip drink if already facing player');
+    room.mirror.dispose();look.dispose();
+});
+
+
+test('Helix cast — tablet faces the reader and fingers touch the screen without crossing it',()=>{
+    const scene=new Scene(),look=new Look();
+    const room=buildBar({scene,camera:new PerspectiveCamera(),look,wardrobe:portCast,people:['crew']});
+    const slate=scene.getObjectByName('crew-slate'),tip=new Vector3(),local=new Matrix4();
+    for(const t of [0,.8,1.66,4,9.5,10,16]){
+        room.update(t);
+        scene.updateMatrixWorld(true);
+        assert.ok(tip.set(0,0,1).applyQuaternion(slate.quaternion).z<0);
+        for(const side of ['left','right']){
+            const mesh=slate.parent.getObjectByName(side+'-hand'),pts=mesh.geometry.attributes.position;
+            local.copy(slate.matrixWorld).invert().multiply(mesh.matrixWorld);
+            let z=Infinity,gap=Infinity;
+            for(let j=0;j<pts.count;j++){
+                tip.fromBufferAttribute(pts,j).applyMatrix4(local);
+                const x=Math.abs(tip.x),y=Math.abs(tip.y);
+                if(x<.11&&y<.078)z=Math.min(z,tip.z);
+                gap=Math.min(gap,Math.max(x-.125,y-.09,Math.abs(tip.z)-.008),
+                    Math.max(x-.135,y-.015,Math.abs(tip.z-.008)-.006),
+                    Math.max(x-.111,y-.078,Math.abs(tip.z-.011)-.0025));
+            }
+            assert.ok(gap>=-.0001,'fingers through tablet at '+t);
+            if(side==='left')assert.ok(gap<.001,'supporting hand lost contact at '+t);
+            else if(t===0||t===4||t===16)assert.ok(z>.04,'finger above display');
+            else assert.ok(Math.abs(z-.0135)<.001,'finger on display at '+t);
+        }
+    }
     room.mirror.dispose();look.dispose();
 });
