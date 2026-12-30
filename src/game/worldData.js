@@ -1,6 +1,9 @@
 import {finishStartupWork,runStartupWork} from './startupWork.js';
 import * as THREE from '../../vendor/three.module.min.js';
 import { generateShardbeltDeposits } from './asteroidFieldLayout.js';
+import { buildMiningField, prospectCrown } from './deepMining.js';
+import { CRUCIBLE } from './locations/crucibleLayout.js';
+export { miningNodes } from './deepMining.js';
 import {getPaleBergMeshes} from './paleIceGeometry.js';
 import {coreNodes} from './locations/thunderheadLayout.js';
 import {paleIceBergs} from './paleRingBands.js';
@@ -655,12 +658,16 @@ export const graveyardZoneAt = (position) => {
 };
 export const graveyardZoneLabel = (zoneId) => t(GRAVEYARD_ZONE_DEFINITIONS.find((zone) => zone.id === zoneId)?.label ?? 'FIELD LANES / OPEN DEBRIS');
 // Mining boards and the live field use one lightweight, deterministic layout.
-export const generateAsteroidField = generateShardbeltDeposits;
+export function generateAsteroidField(seed, depleted, scanned, career=true) {
+    const nodes=generateShardbeltDeposits(seed,depleted,scanned);
+    return career ? prospectCrown(nodes,seed) : nodes;
+}
 
-// These secondary fields are environmental terrain rather than mining nodes.
+// Regional fields mix environmental terrain and career mining outcrops.
 // They still use the exact same deformed base meshes as Shardbelt so their
 // visible surfaces and hard collision stay in lockstep.
 export const REGIONAL_ASTEROID_FIELD_IDS = Object.freeze([
+    CRUCIBLE,
     'thunderhead-deck',
     'foundry-lanes',
     'redwake-belt',
@@ -729,8 +736,9 @@ function quarryRocks(location) {
     }
     return nodes;
 }
-export const generateRegionalAsteroidField = (seed, locationId, arena=false) => {
+export const generateRegionalAsteroidField = (seed, locationId, arena=false, world) => {
     const location = LOCATIONS[locationId];
+    if(locationId===CRUCIBLE) return arena ? [] : buildMiningField(location,[],seed,world);
     if(locationId==='thunderhead-deck')return coreNodes(location);
     if(locationId==='pale-rings')return paleIceBergs(location,LOCATIONS[location.parentId],seededRandom(seed+':pale-ring-ice'));
     const profile = REGIONAL_FIELD_PROFILES[locationId] ?? chartedFieldProfiles[location?.bodyKind];
@@ -837,7 +845,7 @@ export const generateRegionalAsteroidField = (seed, locationId, arena=false) => 
         radius:260,scale:[.33,1.92,.91],rotation:[.14,-.22,.09],shape:1,landmark:true,
         velocity:[0,0,0],rotationSpeed:[0,0,0],moving:false,
     });
-    return nodes;
+    return arena ? nodes : buildMiningField(location,nodes,seed,world);
 };
 // The rendered rock is a distorted icosahedron scaled by node.scale on each
 // axis, so the widest axis — not the nominal node.radius — is what a ship

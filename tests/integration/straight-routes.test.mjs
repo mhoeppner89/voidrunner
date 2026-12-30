@@ -9,7 +9,7 @@ import {gateNormal} from '../../src/game/gateGeometry.js';
 import {playerBerths} from '../../src/game/playerDocking.js';
 import {buildStationCollider, segmentStationHit} from '../../src/game/stationCollision.js';
 
-const landmarks = new Set(['wardline-minefield', 'wardline:picket-recorder', 'keelworks:battleship-berth', 'coppercut:crucible']);
+const landmarks = new Set(['wardline-minefield', 'wardline:picket-recorder', 'keelworks:battleship-berth', 'coppercut:crucible','keelworks:outer-ice-belt','kestrel-gap:kestrel-belt']);
 const isDeparture = site => DOCK_LOCATION_IDS.includes(site.id) || site.kind === 'jump-point';
 
 // A straight departure from a pad or gate may be needed to clear the hull

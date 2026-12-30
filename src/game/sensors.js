@@ -30,6 +30,18 @@ export const baseSignatureForVariant = variant => HULL_SIGNATURES[variant] ?? 10
 const clamp01 = value => Math.max(0, Math.min(1, Number.isFinite(value) ? value : 0));
 export const radarGain = stats => (stats?.radarRange || SENSOR_HORIZON) / SENSOR_HORIZON;
 
+// Both sides lose the debris return as they leave the dense core. In the
+// Keelworks slot, overlapping ice shelves scatter more of the return. Fade
+// the extra masking over the shelf ends and above/below their open sides.
+export function fieldSignatureMask(field,position) {
+    if (!field || (field.kind!=='field' && field.kind!=='rings' && field.kind!=='graveyard')) return 1;
+    const dx=position[0]-field.position[0],dy=position[1]-field.position[1],dz=position[2]-field.position[2];
+    if (dx*dx+dy*dy+dz*dz>=field.radius*field.radius) return 1;
+    if (field.id!=='keelworks:outer-ice-belt') return .84;
+    const depth=Math.min((2150-Math.abs(dx))/1000,(1500-Math.abs(dy))/800,(5500-Math.abs(dz))/1050);
+    return .84-.2*clamp01(depth);
+}
+
 // 300 heat units add one base signature. Acceleration is immediately audible.
 // Cutting power cannot shed the previous burn in a single simulation tick.
 export function stepDriveHeat(current, speedFraction, afterburning, dt) {

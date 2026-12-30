@@ -4,6 +4,10 @@ import {storyDestination} from './storyCampaign.js';
 import {isTutorialActive, tutorialStep} from './tutorialCampaign.js';
 
 const ports = new Set(DOCK_LOCATION_IDS);
+// Permanent mining and recovery grounds remain charted when a particular
+// job or historic wreck is exhausted. Most other belts are scenery.
+const fields = new Set(['shardbelt','mourning-line','coppercut:crucible','keelworks:outer-ice-belt','kestrel-gap:kestrel-belt']);
+export const expeditionSite = id => fields.has(id);
 // Quarries also name an anchor in the chart. Only a planet or moon with
 // separate surface ports is a shortcut to a landing pad.
 export const isSurfaceHost = site => site?.kind === 'planet' && !site.dockRadius && !!site.surfaceLandingPortIds?.length;
@@ -15,9 +19,8 @@ export const locationCharted = (site, save) => !!site && (!site.discoveryRouteId
 export function locationTargetable(site, save) {
     if (!locationCharted(site, save)) return false;
     const {id} = site, {world} = save;
-    if (ports.has(id) || isSurfaceHost(site) || site.kind === 'jump-point' || id === 'shardbelt' || id === 'mourning-line') return true;
+    if (ports.has(id) || isSurfaceHost(site) || site.kind === 'jump-point' || expeditionSite(id)) return true;
     if (unresolvedSignal(save, site)) return true;
-    if (id === 'coppercut:crucible' && world.depletedWrecks?.['crucible-drive-spindle'] !== 0) return true;
     if ((id === 'wardline-minefield' || id === 'wardline:picket-recorder')
         && world.depletedWrecks?.['wardline:picket-recorder'] !== 0) return true;
     if (id === 'keelworks:battleship-berth' && (!world.drydockPalletsIssued ||

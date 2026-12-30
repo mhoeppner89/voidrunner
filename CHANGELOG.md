@@ -1,3 +1,10 @@
+## 0.8.2vx — Career expeditions
+
+- Fly through wreck corridors at Mourning Line or follow sheltered routes into Shattered Crown, the Crucible, the Keelworks ice belt and Kestrel Gap. The richest finds lie deep inside.
+- Eight new encounters can turn up between trips. Follow a distress call from Quiet Marta or race a salvage crew to a missing test fighter.
+- Jump in beside a charted navigation buoy. On the way out, return to a known buoy or use a radar pulse to find a hidden one. An eight-second charge opens a 20-second jump window and can draw patrols.
+- Skip the buoy by flying beyond the interference. Even straight up or down, the outer debris stretches another 20,400 km with little cover.
+
 ## 0.8.2vw — Station traffic and planetary approaches
 
 - All 80 stations now have working machinery. At 25 stations, passenger ferries shuttle between boarding bridges, braking as they approach the platform.

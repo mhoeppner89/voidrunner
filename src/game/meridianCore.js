@@ -18,7 +18,7 @@ const bodyPoses = {
     'keelworks:scarf': [-74, 3, -108, 11900],
     'keelworks:tenon': [-45, 6, -90, 5900],
     'keelworks:yoke': [-113, -8, -75, 4800],
-    'keelworks:outer-ice-belt': [126, -17, 92, 4200],
+    'keelworks:outer-ice-belt': [126, -17, 92, 7200],
     'spindle:fallow': [-117, 12, 67, 8600],
     'spindle:main-belt': [68, 1, -79, 4500],
     'spindle:the-spindle': [74, 2, -80, 2400],

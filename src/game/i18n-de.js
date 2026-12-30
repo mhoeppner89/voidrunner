@@ -2128,6 +2128,8 @@ export const DE_CATALOG = {
  'Frigate entering. Watch its battery charge.': 'Fregatte im Anflug. Achte auf das Ladeleuchten der Geschütze.',
  'Reduced damage effects': 'Reduzierte Schadenseffekte',
 
+    '1 DRONE · +{inbound} ORE': '1 DROHNE · +{inbound} ERZ',
+    'CLOSE TO {range} km': 'AUF {range} km NÄHERN',
     '{count} DRONES · +{inbound} ORE': '{count} DROHNEN · +{inbound} ERZ',
     'Cost breakdown': 'Kostenübersicht',
     'Higher-paying mining contracts': 'Besser bezahlte Bergbauaufträge',
@@ -2597,6 +2599,9 @@ export const DE_CATALOG = {
     'TRANSPONDER ON': 'TRANSPONDER AN',
     'TRANSPONDER OFF': 'TRANSPONDER AUS',
     'OPEN SPACE': "FREIES ALL",
+    'SPARSE COVER': 'WENIG DECKUNG',
+    'BUOY CHARTED': 'BOJE KARTIERT',
+    'NAV BUOYS': 'NAV-BOJEN',
     'Transponder — press B': 'Transponder — B drücken',
     'Open navigation map': "NAV-KARTE öffnen",
     'Target status display; tap to cycle targets': 'Zielstatusanzeige; antippen, um Ziele zu wechseln',

@@ -14,6 +14,8 @@ import { mineState } from './locations/crucibleFlight.js';
 import { DRYDOCK } from './locations/drydockLayout.js';
 import { createDockState } from './locations/drydock.js';
 import { FIELD as WARDLINE_FIELD } from './locations/minefieldLayout.js';
+import { beaconObstacles, fieldLanes, FIELD_FRINGE } from './fieldLanes.js';
+import { fieldFringe, FRINGE_FIELDS } from './fieldFringe.js';
 import { marchSiteObstacles } from './marchSiteFixtures.js';
 import { dustBlocks } from './locations/veil.js';
 import { basinClear } from './locations/ternBasin.js';
@@ -278,6 +280,8 @@ function createSegmentQuery(session) {
     return query;
 }
 
+const FRINGE_REACH_SQ = 7000 ** 2;
+
 // The flight session and the headless LAN authority use identical field queries.
 export class FieldCollision {
     asteroidFieldObstacles(nodes = []) {
@@ -367,6 +371,34 @@ export class FieldCollision {
             });
         }
     }
+    fringeObstacles(instanceId) {
+        const pieces = fieldFringe(instanceId);
+        if (!pieces.length) return pieces;
+        // The layout is shared; query stamps belong to this session's grid.
+        this.fringeSolids ??= new Map();
+        let solids = this.fringeSolids.get(instanceId);
+        if (!solids) {
+            solids = pieces.map(piece => Object.assign(piece.kind ? this.graveyardPieceObstacle(piece) : this.asteroidFieldObstacle(piece), {fringe: true}));
+            this.fringeSolids.set(instanceId, solids);
+        }
+        return solids;
+    }
+    // The field whose outskirts a ship in open space, or at a port among them,
+    // is about to meet. Other fields refresh their own drifting rocks, and
+    // every outskirt stays clear of them. A running drive never loads debris
+    // on its way past.
+    nearbyFringe() {
+        const active = this.activeInstanceId, site = LOCATIONS[active], p = this.save.player.position;
+        if (this.autopilot && this.hyperdriveFx !== 'spooling' || site?.kind === 'field' || site?.kind === 'graveyard' || site?.kind === 'rings'
+            || this.regionalFields?.has(active) || this.regionalFields?.has(site?.anchorId)) return this.nearFringe = undefined;
+        for (const id of FRINGE_FIELDS) {
+            const field = LOCATIONS[id];
+            if (field.systemId !== this.save.player.systemId) continue;
+            const c = field.position, reach = field.radius + FIELD_FRINGE + (this.nearFringe === id ? 4000 : 3000);
+            if ((p[0]-c[0])**2 + (p[1]-c[1])**2 + (p[2]-c[2])**2 < reach*reach) return this.nearFringe = id;
+        }
+        return this.nearFringe = undefined;
+    }
     activeFieldObstacles(instanceId = this.activeInstanceId, looseRocks, steering = false, wholeSystem = false) {
         const derelicts = [];
         if (instanceId === this.activeInstanceId && this.coverSections) {
@@ -403,6 +435,20 @@ export class FieldCollision {
                 (wholeSystem || (p[0]-o.x)**2 + (p[1]-o.y)**2 + (p[2]-o.z)**2 < 8000**2)) derelicts.push(o);
         }
         if (this.marchFixtureObstacles?.length) derelicts.push(...this.marchFixtureObstacles);
+        if (this.careerFields && fieldLanes(instanceId).length) {
+            this.exitMasts ??= new Map();
+            if (!this.exitMasts.has(instanceId)) this.exitMasts.set(instanceId, beaconObstacles(instanceId));
+            derelicts.push(...this.exitMasts.get(instanceId));
+        }
+        // The grid holds the whole outskirts. Lists for spawns and local routes
+        // only need the pilot's surroundings, and the coarse NPC route grid
+        // must not stretch across them.
+        if (this.careerFields && !steering) {
+            const p = this.save.player.position;
+            const outskirts = instanceId === this.activeInstanceId ? this.nearbyFringe() ?? instanceId : instanceId;
+            for (const o of this.fringeObstacles(outskirts))
+                if (wholeSystem || (o.x-p[0])**2 + (o.y-p[1])**2 + (o.z-p[2])**2 < FRINGE_REACH_SQ) derelicts.push(o);
+        }
         for(const entry of this.renderer?.derelictCollisionObstacles?.values()??[])if(entry.systemId===systemId)derelicts.push(...entry.obstacles);
         if (instanceId === 'shardbelt') {
             // Geometry is shared; query stamps belong to this session's grid.
@@ -411,7 +457,7 @@ export class FieldCollision {
         }
         if(instanceId===CRUCIBLE){
             this.crucible ??= mineState(LOCATIONS[instanceId].position);
-            const obstacles=[...this.crucible.obstacles,...derelicts];
+            const obstacles=[...this.crucible.obstacles,...this.asteroidFieldObstacles(this.regionalFields?.get(instanceId)),...derelicts];
             this.addSalvageObstacles(obstacles,instanceId);
             return obstacles;
         }
@@ -458,7 +504,7 @@ export class FieldCollision {
         }
         return derelicts;
     }
-    entryPositionClear(position, obstacles, clearance = this.playerSpawnClearance(), includesTerrain = obstacles.at(-1)?.terrain) {
+    entryPositionClear(position, obstacles, clearance = this.playerSpawnClearance(), includesTerrain) {
         const basin = this.arenaLandscape;
         if (basin?.tiles) {
             // The crust is a thin triangle sheet. Points below it, even those
@@ -470,11 +516,6 @@ export class FieldCollision {
             const o=this.crucible.origin;
             if(rockDistance(position.x-o[0],position.y-o[1],position.z-o[2])<clearance+12)return false;
         }
-        if (includesTerrain) {
-            const origin = LOCATIONS.shardbelt.position;
-            if (shardbeltSolidDistance(position.x-origin[0],position.y-origin[1],position.z-origin[2],clearance) < clearance)
-                return false;
-        }
         // Class fields initialize these in the real constructor, but headless
         // harnesses build sessions via Object.create — keep the box path robust
         // to whatever the caller left on the instance.
@@ -484,6 +525,9 @@ export class FieldCollision {
         const clearanceSq = clearance * clearance;
         const padding = Math.abs(clearance) + 1e-6;
         for (const obstacle of obstacles) {
+            // Fixed hardware may follow the terrain. Row queries that omit
+            // the terrain pass this flag explicitly from their full list.
+            if (includesTerrain===undefined && obstacle.terrain) includesTerrain=true;
             if (obstacle.crust && basin?.globe) continue;
             if(obstacle.mineSurface && this.activeInstanceId===CRUCIBLE)continue;
             const ox = position.x - obstacle.x;
@@ -513,12 +557,17 @@ export class FieldCollision {
                     return false;
             }
         }
+        if (includesTerrain) {
+            const origin = LOCATIONS.shardbelt.position;
+            return shardbeltSolidDistance(position.x-origin[0],position.y-origin[1],position.z-origin[2],clearance) >= clearance;
+        }
         return true;
     }
     ensureObstacleGrid() {
         const now = this.save.world.time;
         const revision = this.renderer?.staticObstacleRevision ?? 0;
-        const sameField = this.obstacleGrid && this.obstacleGridInstance === this.activeInstanceId
+        const outskirts = this.careerFields ? this.nearbyFringe() : undefined;
+        const sameField = this.obstacleGrid && this.obstacleGridInstance === this.activeInstanceId && this.obstacleGridFringe === outskirts
             && this.obstacleGridRevision === revision && this.obstacleGridSystem === this.save.player?.systemId;
         const changedCover = this.coverGridDirty;
         if (sameField && !changedCover && now - this.obstacleGridBuiltAt < 0.5) return;
@@ -536,7 +585,12 @@ export class FieldCollision {
         const paleRings = this.activeInstanceId === 'pale-rings';
         const drydock = this.activeInstanceId === DRYDOCK;
         if (drydock) this.drydock ??= createDockState(LOCATIONS[DRYDOCK].position);
-        const nodes = this.activeInstanceId===CRUCIBLE || this.arenaLandscape ? (this.staticFieldNodes ??= []) : drydock ? this.drydock.obstacles : shardbelt ? this.asteroids : mourning ? this.graveyard : paleRings ? this.regionalFields?.get('pale-rings') : undefined;
+        // The large shelves and arches never drift. Keep their grid between
+        // refreshes, just like the stationary walls of the crusher.
+        // Nor do the outskirts of a field met in open space.
+        const fixed = this.activeInstanceId===CRUCIBLE || this.arenaLandscape || outskirts ||
+            this.activeInstanceId==='keelworks:outer-ice-belt' || this.activeInstanceId==='kestrel-gap:kestrel-belt';
+        const nodes = fixed ? (this.staticFieldNodes ??= []) : drydock ? this.drydock.obstacles : shardbelt ? this.asteroids : mourning ? this.graveyard : paleRings ? this.regionalFields?.get('pale-rings') : undefined;
         const wreckNodes = mourning ? this.wreckNodes : undefined;
         const drift = this.fieldGridDrift;
         if (sameField && drift && drift.nodes === nodes && drift.count === nodes.length
@@ -545,6 +599,7 @@ export class FieldCollision {
             && (!changedCover || drift.coverTail !== undefined)) {
             if (changedCover) this.replaceCoverTail(drift, size);
             this.refreshDriftingObstacles(drift, size, changedCover);
+            this.widenForFringe();
             this.coverGridDirty = false;
             this.obstacleGridBuiltAt = now;
             return;
@@ -560,11 +615,23 @@ export class FieldCollision {
         } else {
             Object.assign(this,finishStartupWork(this.buildObstacleGrid(this.activeInstanceId,nodes,wreckNodes,size,systemId)));
         }
+        this.widenForFringe();
         this.coverGridDirty = false;
         this.obstacleGridInstance = this.activeInstanceId;
+        this.obstacleGridFringe = outskirts;
         this.obstacleGridRevision = revision;
         this.obstacleGridSystem = systemId;
         this.obstacleGridBuiltAt = now;
+    }
+    // The few huge pieces outside a field need wide avoidance queries. Keep
+    // the narrow ones for flights through the dense core.
+    widenForFringe() {
+        const drift = this.fieldGridDrift, site = LOCATIONS[this.activeInstanceId];
+        if (!drift?.fringeReach || !site) return;
+        drift.coreReach ??= drift.maxReach;
+        const p = this.save.player.position, c = site.position, near = site.radius - 1800;
+        const outside = (p[0]-c[0])**2 + (p[1]-c[1])**2 + (p[2]-c[2])**2 > near*near;
+        drift.maxReach = outside ? Math.max(drift.coreReach, drift.fringeReach) : drift.coreReach;
     }
     async prepareShardbeltGrid() {
         if (this.activeInstanceId === 'shardbelt' || !this.asteroids || this.approachGrid ||
@@ -629,7 +696,8 @@ export class FieldCollision {
                 // enclose their vertices. Keep an enclosing field-wide bound.
                 const reach = Math.max(obstacle.radius, obstacle.maxReach ?? obstacle.losRadius);
                 if (obstacle.cover) drift.terrainReach ??= drift.maxReach;
-                drift.maxReach = Math.max(drift.maxReach, reach);
+                if (obstacle.fringe) drift.fringeReach = Math.max(drift.fringeReach ?? 0, reach);
+                else drift.maxReach = Math.max(drift.maxReach, reach);
             }
             // Keep the center-cell index for physical collision and steering
             // queries. Their box padding already accounts for obstacle radius,

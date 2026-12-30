@@ -107,7 +107,7 @@ function measureMiners(hull, limit) {
  Object.assign(node, { position: [0, 0, 0], moving: false, scanned: true, remaining: 1000 });
  save.player.currentTargetId = node.id;
  const rt = Object.create(GameSession.prototype);
- Object.assign(rt, { save, asteroids: [node], deathTimer: 0, playerStats: () => ({ cargo: 1000 }) });
+ Object.assign(rt, { save, activeInstanceId: 'shardbelt', asteroids: [node], deathTimer: 0, playerStats: () => ({ cargo: 1000 }) });
  let ctx = rt.prepareMiningDroneContext();
  assert.equal(ctx.unitIds.length, limit ?? droneBayLayoutFor(hull).length);
  assert.equal(new Set(ctx.unitIds.map(id => ctx.bayAnchors[id].launch.position.join(','))).size, ctx.unitIds.length);

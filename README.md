@@ -1,6 +1,6 @@
 # Wild Wild Space
 
-A browser spaceflight game with career missions, equipment loot, Arena Run, co-op Squadron Run and spectator battles. The current build is **0.8.2vw**.
+A browser spaceflight game with career missions, equipment loot, Arena Run, co-op Squadron Run and spectator battles. The current build is **0.8.2vx**.
 
 Select **Check for updates** beside the version number on the main menu. When the download finishes, choose **Restart** to load the new build. Saved careers and settings stay on the device.
 
@@ -17,6 +17,10 @@ Watch the heat shimmer behind a passing engine and the light travel across the s
 On the way down to Azure, follow the greenhouse terraces over the lagoon. Vesper’s conveyors and mine towers are visible on final approach. The departure path at Meridian Prime climbs past the city skyline.
 
 Fly close to the rocks in the Shardbelt to see mineral seams and impact craters. Passing through shadow dims the cockpit and nearby ships. In a fight, watch for spinning wreckage after an engine hit. Large broken sections can shield you from incoming fire.
+
+In Career free flight, jumps to Mourning Line, Shattered Crown, the Crucible, the Keelworks ice belt and Kestrel Gap bring you to a navigation buoy. A radar pulse can reveal hidden buoys deeper in the field.
+
+To leave, select a destination and press **J** or tap the hyperdrive switch to find a buoy. Use the same control near the buoy to start its eight-second charge. Stay close, face your destination and engage the drive during the 20-second window. Patrols can hear the signal. You can also fly beyond the interference in any direction, but the long crossing offers little cover.
 
 At Helix, Azure and Rookhaven, check the bar for personal calls. Some callers leave things out until you ask. On the board, look for the story title in gold. A lead in flight can open another choice later. Visit the bar again to find out what happened.
 

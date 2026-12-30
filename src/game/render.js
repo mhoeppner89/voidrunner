@@ -89,6 +89,9 @@ import { DRYDOCK } from './locations/drydockLayout.js';
 import { createDockMesh } from './locations/drydock.js';
 import {CourseGates,paintCourseGate,syncTimingGates} from './courseGates.js';
 import {BeaconModels} from './beacons.js';
+import {fieldLanes} from './fieldLanes.js';
+import {FringeView, fieldFringe, KEELWORKS_ICE_TINT} from './fieldFringe.js';
+import {FieldBuoyLights} from './fieldBuoyLights.js';
 import {beaconKind} from './beaconLayout.js';
 import { siteFixtureMesh } from './marchSiteFixtures.js';
 import { createChartedBody,ChartedSurface,createCometTail } from './marchScenery.js';
@@ -659,6 +662,7 @@ export class SpaceRenderer {
         // Charted locations use locationRoot. Only field dust, Shardbelt rock
         // and salvage batches need a separate scene branch for their instance.
         const fields = new Set(['shardbelt', 'mourning-line']);
+        for (const id of regionalFields.keys()) if (fieldLanes(id).length) fields.add(id);
         for (const node of wreckNodes)
             if (!node.combatLoot && node.instanceId) fields.add(node.instanceId);
         for (const id of Object.keys(LOCATIONS)) {
@@ -1560,6 +1564,7 @@ export class SpaceRenderer {
         const rng = seededRandom(`generic-location:${id}`);
         if(id===CRUCIBLE){
             this.crucibleView=createCrucible(group,this.touchDevice || this.sceneQuality==='low');
+            this.createRegionalAsteroidField(group, id, location, accent, secondary);
         }
         else if (id === DRYDOCK) {
             const dock = createDockMesh(this.touchDevice);
@@ -2162,6 +2167,9 @@ export class SpaceRenderer {
         if (!nodes.length)
             return;
         const style = {
+            [CRUCIBLE]: { color: 0x685149, ore: 0xfe7a28, metalness: .23, dust: 0xd89562 },
+            'keelworks:outer-ice-belt': { color: KEELWORKS_ICE_TINT, ore: 0x75dafa, metalness: .025, dust: 0x82d0ff },
+            'kestrel-gap:kestrel-belt': { color: 0x90725e, ore: 0xc36a31, metalness: .08, dust: 0xd5a878 },
             'foundry-lanes': { color: 0x33394d, ore: 0xff9023, metalness: 0.2, dust: 0xb88a57 },
             'redwake-belt': { color: 0x502f3c, ore: 0xe65a20, metalness: 0.05, dust: 0x8a3c36 },
             'thunderhead-deck': {},
@@ -2199,6 +2207,7 @@ export class SpaceRenderer {
         byShape.forEach((entries, shape) => {
             const mesh = new THREE.InstancedMesh(geometries[shape % geometries.length], material, entries.length);
             mesh.name = `${id}-terrain-${shape}`;
+            if (entries.some(node => node.resource)) mesh.userData.deposits = entries;
             entries.forEach((node, index) => {
                 this.tmpPosition.set(
                     node.position[0] - location.position[0],
@@ -2211,6 +2220,7 @@ export class SpaceRenderer {
                 mesh.setMatrixAt(index, this.tmpMatrix.compose(this.tmpPosition, this.tmpQuaternion, this.tmpScale));
                 if(style.color !== undefined && !quarry) {
                     tint.setHex(style.color).offsetHSL((index % 5 - 2) * 0.006, 0, (index % 7 - 3) * 0.018 + (node.landmark ? 0.045 : 0));
+                    if (node.resource) tint.setHex(node.richGold ? 0xffc460 : 0xe7d2a7);
                     mesh.setColorAt(index, tint);
                 }
             });
@@ -2673,8 +2683,9 @@ export class SpaceRenderer {
             const palette = palettes[kind] ?? palettes.iron;
             let count = 0, tail = entries.length;
             let matrixStart = Infinity, matrixEnd = 0;
-            // All slots in this batch use the same finish. Compaction only
-            // changes their transforms and pick IDs, never their colors.
+            // A seam keeps its ochre face when culling moves it between
+            // slots. A scan or a selection never causes a colour upload.
+            let colorStart=Infinity, colorEnd=0;
             if (batch.renderTint !== palette.base) {
                 color.setHex(palette.base);
                 for (let i = 0; i < entries.length; i++) mesh.setColorAt(i, color);
@@ -2705,9 +2716,15 @@ export class SpaceRenderer {
                     matrixStart = Math.min(matrixStart, slot * 16);
                     matrixEnd = Math.max(matrixEnd, (slot + 1) * 16);
                 }
+                if (reassigned && (!!node.richGold !== !!batch.renderedEntries[slot]?.node.richGold)) {
+                    mesh.setColorAt(slot, color.setHex(node.richGold ? 0xffb543 : palette.base));
+                    colorStart=Math.min(colorStart,slot*3);
+                    colorEnd=Math.max(colorEnd,slot*3+3);
+                }
                 batch.renderedEntries[slot] = entry;
                 mesh.userData.nodeIndices[slot] = entry.index;
             }
+            markAttributeSpan(mesh.instanceColor,colorStart,colorEnd);
             mesh.userData.asteroidViewCount = includeCasters ? count : undefined;
             if (includeCasters) count = entries.length;
             if (matrixEnd > matrixStart || mesh.count !== count)
@@ -3113,6 +3130,9 @@ export class SpaceRenderer {
             const reveal=Math.min(1,(now-(wreck.userData.revealAt??-Infinity))/.65);
             this.fieldHorizon.approachWreck(wreck,distanceSq,focal,close,reveal);
         }
+    }
+    invalidateGraveyardInstances() {
+        for (const batch of this.graveyardBatches) batch.renderedPieces.length=0;
     }
     updateGraveyardInstances(frustum) {
         const cam = this.camera.position;
@@ -5958,6 +5978,7 @@ export class SpaceRenderer {
                 if (root) {root.updateMatrix();root.matrixAutoUpdate=false;skipHiddenWorldMatrices(root);}
             }
         }
+        this.showFieldFringes();
         this.discardArrivalStation();
         this.discardGateScenery();
         this.driveStationId=undefined;
@@ -6004,6 +6025,28 @@ export class SpaceRenderer {
         if (this.selectedLocationId && LOCATIONS[this.selectedLocationId]?.systemId !== this.systemId)
             this.selectedLocationId = undefined;
         this.setActiveInstance(undefined);
+    }
+    // Loose rock and wreckage outside each career field. A view stays resident
+    // after its first visit, and borrows the finishes of the field itself.
+    showFieldFringes() {
+        if (this.arenaFlight !== false || !this.regionalFields) return;
+        const fringes = this.fieldFringes ??= new Map();
+        for (const fringe of fringes.values()) fringe.root.visible = false;
+        for (const id of SYSTEMS[this.systemId]?.locations ?? []) {
+            if (!fieldLanes(id).length || !fieldFringe(id).length) continue;
+            let fringe = fringes.get(id);
+            if (!fringe) {
+                fringe = new FringeView(id, {geometry: instanceGeometryView, phone: this.touchDevice});
+                fringe.root.visible = false;
+                skipHiddenWorldMatrices(fringe.root);
+                fringes.set(id, fringe);
+                this.scene.add(fringe.root);
+            }
+            const core = id === 'mourning-line' ? this.graveyardBatches.map(batch => batch.mesh)
+                : id === 'shardbelt' ? this.asteroidMeshes.map(batch => batch.mesh)
+                : this.regionalAsteroidMeshes.filter(visual => visual.id === id).map(visual => visual.mesh);
+            fringe.dress(finish => (core.find(mesh => mesh.name.endsWith(finish)) ?? core[0])?.material);
+        }
     }
     retireSystemLocations(systemId) {
         if (this.arenaScenery?.systemId === systemId) this.setArenaLandscape();
@@ -6160,10 +6203,27 @@ export class SpaceRenderer {
         field.add(freezeStaticTransforms(root));
         this.arenaScenery={root,hidden,systemId:this.systemId};
     }
+    updateFieldBuoys(site, charge, now) {
+        this.instanceRoots.get(site)?.exitBeacons?.update(charge, now);
+    }
     setActiveInstance(id) {
         if (LOCATIONS[id]?.kind === 'station') void this.ensureStationModels(this.systemId, id);
         const previous = this.activeInstanceId;
         this.activeInstanceId = LOCATIONS[id]?.systemId === this.systemId ? id : undefined;
+        const fieldRoot = this.instanceRoots.get(this.activeInstanceId);
+        if (previous !== this.activeInstanceId) this.updateFieldBuoys(previous, undefined, 0);
+        if (!this.arenaFlight && fieldRoot && !fieldRoot.exitBeacons && fieldLanes(id).length) {
+            const masts = [];
+            for (const route of fieldLanes(id)) for (const mark of route.marks) {
+                const mast = this.beaconModel('Nav', LOCATIONS[id], fieldRoot);
+                mast.position.fromArray(mark.position);
+                mast.quaternion.copy(mark.quaternion);
+                fieldRoot.add(mast);
+                masts.push(mast);
+            }
+            fieldRoot.exitBeacons = new FieldBuoyLights(fieldLanes(id), masts, this.beacons);
+            fieldRoot.add(fieldRoot.exitBeacons);
+        }
         this.instanceRoots.forEach((root, rootId) => {
             root.visible = rootId === this.activeInstanceId && LOCATIONS[rootId]?.systemId === this.systemId;
         });
@@ -6254,6 +6314,9 @@ export class SpaceRenderer {
         }
         const hits = this.raycaster.intersectObjects(targets, true);
         for (const hit of hits) {
+            const deposit = hit.object.userData.deposits?.[hit.instanceId];
+            if (deposit?.fieldId === this.activeInstanceId && deposit?.remaining > 0)
+                return { kind: 'asteroid', id: deposit.id };
             const asteroidBatch = this.asteroidMeshes.find(({ mesh }) => mesh === hit.object);
             if (asteroidBatch && hit.instanceId !== undefined) {
                 const node = this.asteroids[asteroidBatch.mesh.userData.nodeIndices[hit.instanceId]];
@@ -8697,6 +8760,8 @@ export class SpaceRenderer {
             this.updateWreckNodeInstances(this.wreckDelta??0,this.viewFrustum);
         this.wreckDelta=0;
         if(this.fieldHorizon?.root.visible)this.fieldHorizon.field.draw(this.viewFrustum);
+        if (this.fieldFringes) for (const [id, fringe] of this.fieldFringes)
+            if (LOCATIONS[id].systemId === this.systemId) fringe.update(cam, this.viewFrustum, focalHeight / 2);
         if(this.orbitalRing?.parent.visible) {
             this.orbitalRing.userData.update(cam,this.skyTime,this.qualityMode,this.lastQualityScale,this.viewFrustum);
         }

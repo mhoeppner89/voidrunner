@@ -8,7 +8,7 @@ const colors = {
     hostile:'#ff604b', friendly:cyan, neutral:'#c1ccce', unknown:amber,
     unresolved:amber, formation:amber, echo:'#78f5fa', intercept:'#ffa063',
     missile:'#ffb45c', mine:'#c17164', 'armed-mine':'#ff7765',
-    location:'#83a9b0', signal:gold, resource:'#c4d985', wreck:'#a8d7c8',
+    location:'#83a9b0', exit:'#79edd7', gap:'#d4b7ff', signal:gold, resource:'#c4d985', wreck:'#a8d7c8',
     pickup:'#f2df91', distress:'#ff9d51', objective:gold, drift:gold,
 };
 
@@ -41,7 +41,7 @@ function opacity(c, combat, echoLife) {
     if (!combat || c.selected || c.objective || c.missionShip) return 1;
     switch (c.type) {
         case 'neutral': return .52;
-        case 'location': case 'resource': case 'wreck': case 'pickup':
+        case 'exit': case 'gap': case 'location': case 'resource': case 'wreck': case 'pickup':
             return c.lootRarity && c.lootRarity !== 'common' ? .74 : .34;
         default: return 1;
     }
@@ -177,6 +177,13 @@ function glyph(ctx,mark,echoLife) {
             break;
         case 'mine': case 'armed-mine':
             diamond(ctx,x,y,2.5,c.type==='armed-mine');
+            break;
+        case 'exit': case 'gap':
+            // Paired posts echo the real buoys, even at phone scale.
+            ctx.beginPath();
+            ctx.moveTo(x-2.2,y+2.6);ctx.lineTo(x-2.2,y-2.6);
+            ctx.moveTo(x+2.2,y+2.6);ctx.lineTo(x+2.2,y-2.6);
+            ctx.stroke();
             break;
         case 'location': case 'signal':
             diamond(ctx,x,y,2.7,c.type==='signal'||c.selected);

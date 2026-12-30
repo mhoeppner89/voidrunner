@@ -54,7 +54,7 @@ const bodyPoses = {
     'horizon-drift:vela': [-77, 13, 121, 4800],
     'horizon-drift:shale-green': [146, -14, -83, 8900],
     'kestrel-gap:karst': [-136, -6, -79, 6600],
-    'kestrel-gap:kestrel-belt': [92.5, 5, 71.9, 4100],
+    'kestrel-gap:kestrel-belt': [92.5, 5, 71.9, 6600],
     'kestrel-gap:outer-fork': [64, 5, 68, 2500],
     'kestrel-gap:inner-fork': [69.3, 5.5, 68.8, 2200],
     'latchkey:warder': [61, -5, -112, 18300],

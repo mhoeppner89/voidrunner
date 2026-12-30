@@ -216,7 +216,7 @@ function buildFieldRoadmap(session, map, budgetMs, maxBatches) {
     let rowY, rowZ;
     const layer = scratch.layer ??= [], reaches = scratch.reaches ??= [];
     const row = scratch.row ??= [];
-    const includesTerrain = map.obstacles.at(-1)?.terrain;
+    const includesTerrain = map.obstacles.some(o=>o.terrain);
     const nodeFree = (point) => {
         if (rowZ !== point.z) {
             rowZ = point.z;

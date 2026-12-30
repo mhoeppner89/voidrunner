@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <base href="../../../">
+  <title>Wild Wild Space · Field flights</title>
+  <link rel="icon" href="favicon.svg">
+  <link rel="stylesheet" href="src/style.css">
+  <link rel="stylesheet" href="src/station-ui.css">
+  <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+  <style>
+    #dispatch{position:fixed;inset:0;z-index:200000;background:linear-gradient(100deg,#030812fc,#070f22e6 63%,#0a1a2bc2),url(art/sky/pale-rings.webp) center/cover;overflow:auto;touch-action:pan-y;color:#dce7ef;padding:clamp(16px,4.2vw,58px) max(env(safe-area-inset-left),6vw);font:18px/1.35 'Barlow Semi Condensed',sans-serif}
+    #dispatch section{max-width:1070px;margin:auto}
+    #dispatch[hidden]{display:none}
+    #dispatch header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    #dispatch small,#dispatch a.lang{font:16px 'Void VGA Text',monospace;letter-spacing:.13em;color:#78e3e3}
+    #dispatch a.lang{padding:10px 0 10px 12px}
+    #dispatch h1,#dispatch h2,#dispatch b{font-family:'Void VGA',monospace;font-weight:normal}
+    #dispatch h1{font-size:clamp(25px,4.3vw,49px);margin:.26em 0;letter-spacing:-.02em;color:#ffd47d}
+    #dispatch p{margin:8px 0 16px;max-width:790px}
+    #dispatch h2{color:#87e8e8;margin:24px 0 10px;font-size:clamp(17px,2.1vw,22px)}
+    #dispatch nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:7px}
+    #dispatch nav a{padding:14px 15px;color:#c1d9e8;background:linear-gradient(115deg,#14263eec,#091127ed);border:1px solid #335571;border-left:3px solid #469697;text-decoration:none}
+    #dispatch nav a:focus-visible,#dispatch nav a:hover{border-color:#ffc754;color:white}
+    #dispatch b{color:#ffdc91;display:block;font-size:18px;margin:0 0 5px}
+    #dispatch [hidden]{display:none}
+    @media(max-height:500px){#dispatch{padding-block:12px;font-size:16px}#dispatch h1{font-size:26px}#dispatch nav a{padding:10px}#dispatch h2{margin-top:12px}}
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <div id="dispatch"><section><header><small>WILD WILD SPACE</small><a class="lang"></a></header><h1></h1><p id="guide"></p><div id="flights"></div></section></div>
+  <script type="module" src="tools/playtest/expedition-review/boot.js"></script>
+</body>
+</html>

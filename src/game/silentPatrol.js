@@ -17,14 +17,14 @@ function clear(s,v,obstacles) {
 }
 // Stage every hull in real occlusion, or abandon this placement. Check the
 // edges as well as the centre to avoid silhouettes appearing at a rock's rim.
-function behindCover(s,obstacles,eye,count){
+function behindCover(s,obstacles,eye,count,watch){
     const v=new Vector3(), offset=new Vector3(), side=new Vector3(), up=new Vector3();
     let tried=0;
     for(const o of obstacles){
         if(!(o.radius>40) || o.radius>550 || o.cover)continue;
         v.set(o.x,o.y,o.z);
         const d=eye.distanceTo(v);
-        if(d<700 || d>2200 || ++tried>36)continue;
+        if(d<700 || d>2200 || watch && v.distanceToSquared(watch)>1300**2 || ++tried>36)continue;
         heading.subVectors(v,eye).normalize();
         v.addScaledVector(heading,o.radius+80);
         side.set(-heading.z,0,heading.x).normalize();
@@ -41,26 +41,49 @@ function behindCover(s,obstacles,eye,count){
     }
 }
 
-export function planSilentPatrol(s,roster) {
+// A patrol in the sparse outer field flies a single crossing, far enough
+// off centre that a cold, dark pilot can slip past. Its course is fixed
+// before it sees anyone, including when leaving above or below the core.
+export function planFringePatrol(s,roster,origin,rng) {
+    const eye=new Vector3(...s.save.player.position);
+    const out=eye.clone().sub(new Vector3(...origin)).normalize();
+    const side=new Vector3(...(Math.abs(out.y)>.9 ? [1,0,0] : [0,1,0])).cross(out).normalize();
+    const bearing=rng()*Math.PI*2;
+    for (let n=0;n<4;n++) {
+        const across=side.clone().applyAxisAngle(out,bearing+n*Math.PI*.5);
+        const start=eye.clone().addScaledVector(out,4600).addScaledVector(across,1250);
+        const destination=eye.clone().addScaledVector(out,1450).addScaledVector(across,490);
+        if (planSilentPatrol(s,roster,undefined,{start,destination,across})) return true;
+    }
+    return false;
+}
+
+export function planSilentPatrol(s,roster,lane,crossing) {
     const {world,player:p}=s.save;
     if(world.silentPatrol || !fleetRoom(s,roster.length))return false;
     const eye=new Vector3().fromArray(p.position), obstacles=s.activeFieldObstacles();
-    const hidden=behindCover(s,obstacles,eye,roster.length);
+    // Some flights search the surveyed buoy line. Their destination is the
+    // shipping lane, even when the pilot is heading for a different exit.
+    const watch=lane && new Vector3(...lane.position).addScaledVector(new Vector3(...lane.axis),lane.length*.42);
+    const hidden=!crossing && behindCover(s,obstacles,eye,roster.length,watch);
     // Fly a crossing course toward the last reported lane, never track the
     // player's exact position from outside sensor range.
     const forward=nose.clone().applyQuaternion(new Quaternion().fromArray(p.rotation));
-    const anchor=eye.clone().addScaledVector(forward,hidden?0:750);
-    const side=new Vector3(1,0,0).applyQuaternion(new Quaternion().fromArray(p.rotation));
-    const start=eye.clone().addScaledVector(forward,4800).addScaledVector(side,450);
+    const anchor=crossing?.destination ?? watch ?? eye.clone().addScaledVector(forward,hidden?0:750);
+    const side=crossing?.across ?? new Vector3(1,0,0).applyQuaternion(new Quaternion().fromArray(p.rotation));
+    const start=crossing ? crossing.start : watch ? watch.clone().addScaledVector(new Vector3(...lane.axis),4800)
+        : eye.clone().addScaledVector(forward,4800).addScaledVector(side,450);
+    if(watch)side.set(-lane.axis[2],0,lane.axis[0]).normalize();
     const flight=[];
     for(const [i,spec] of roster.entries()){
         const v=hidden?new Vector3().fromArray(hidden[i]):start.clone().addScaledVector(side,i*680);
-        if(!hidden && (!clear(s,v,obstacles)||s.planetBlocksSignal?.(v,anchor)||s.lineBlocked(v,anchor)))return false;
-        const destination=anchor.clone().addScaledVector(side,i*100);
+        const destination=anchor.clone().addScaledVector(side,crossing ? i*300 : watch ? (i-(roster.length-1)/2)*50 : i*100);
+        if(!hidden && (!clear(s,v,obstacles) || crossing && !clear(s,destination,obstacles) ||
+            s.planetBlocksSignal?.(v,destination) || s.lineBlocked(v,destination)))return false;
         const velocity=destination.clone().sub(v).normalize().multiplyScalar((SHIPS[spec.hullId]?.maxSpeed??40)*.5);
         flight.push({...spec,position:v.toArray(),velocity:velocity.toArray(),destination:destination.toArray()});
     }
-    world.silentPatrol={system:p.systemId,flight,hidden:!!hidden,at:world.time,expires:world.time+190};
+    world.silentPatrol={system:p.systemId,flight,hidden:!!hidden,watch:lane?.id,at:world.time,expires:world.time+190};
     advanceSilentPatrol(s);
     return true;
 }
@@ -112,7 +135,7 @@ export function advanceSilentPatrol(s,restoring=false){
         const h=s.spawnShip(i?'escort':'pirate',position,undefined,undefined,{tier},
             {hullId,fitSeed,placed:true,physical:true});
         Object.assign(h,{silentPatrol:true,stalking:true,dark:true,arrivalSignatureUntil:0,
-            jumpArrivalAt:undefined,mugCapable:false,shouldWait:state.hidden,targetId:'player',
+            jumpArrivalAt:undefined,mugCapable:false,shouldWait:state.hidden&&!state.watch,targetId:'player',
             destination,holdFire:false,task:{kind:'hunt',anchor:destination}});
         new Quaternion().setFromUnitVectors(nose,heading.fromArray(velocity).normalize()).toArray(h.rotation);
         for(let axis=0;axis<3;axis++)h.velocity[axis]=state.hidden?0:velocity[axis];

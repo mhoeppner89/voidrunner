@@ -128,10 +128,10 @@ export const ExplorationMethods={
   }
   this.persistSave();
  },
- explorationWaypoint(){
-  if(this.save.player.currentTargetId!==FREIGHTER_WRECK_ID||this.save.player.systemId!==SYSTEM||this.save.player.dockedAt||this.arena||this.activeRace)return;
+ explorationWaypoint(id=this.save.player.currentTargetId){
+  if(id!==FREIGHTER_WRECK_ID||this.save.player.systemId!==SYSTEM||this.save.player.dockedAt||this.arena||this.activeRace)return;
   const node=this.wreckNodes?.find(n=>n.id===FREIGHTER_WRECK_ID&&n.remaining>0);
-  if(this.save.player.currentTargetId===FREIGHTER_WRECK_ID&&node&&state(this).finale!=='locked')return {id:node.id,kind:'waypoint',exploration:true,position:node.position,name:node.name,shortName:node.name,radius:0};
+  if(node&&state(this).finale!=='locked')return {id:node.id,kind:'waypoint',exploration:true,position:node.position,name:node.name,shortName:node.name,radius:0};
  },
  chooseExploration(choice){
   const q=state(this),p=this.save.player;if(!eligible(this)||p.systemId!==SYSTEM||p.dockedAt)return {ok:false};

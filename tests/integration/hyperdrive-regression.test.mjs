@@ -7,6 +7,7 @@ const {GameSession}=await import('../../src/game/game.js');
 const {createNewSave}=await import('../../src/game/save.js');
 const {getEffectiveShipStats}=await import('../../src/game/shipStats.js');
 const {LOCATIONS,hyperdriveArrivalRadius}=await import('../../src/game/data.js');
+import {entryBuoy} from '../../src/game/fieldBuoys.js';
 import {flight} from '../helpers/hyperdrive-flight.mjs';
 import {tutorialFixture} from '../helpers/tutorial.mjs';
 import {SpaceRenderer} from '../../src/game/render.js';
@@ -188,7 +189,7 @@ test('entering a passage by hand starts full destination preparation before the 
     assert.ok(Math.abs(s.galaxyJump.completeAt-s.galaxyJump.startedAt-.52)<.00001);
 });
 
-test('a Mourning Line jump prepares the actual arrival view before the battleship fills the screen',()=>{
+test('a free Mourning Line jump preloads the actual wrecks seen at the inbound buoy',()=>{
     const s=flight(),p=s.save.player,nav=LOCATIONS['mourning-line'];
     const start=[30000,-8000,-212000],marker=new THREE.Vector3(...nav.position);
     const outward=new THREE.Vector3(...start).sub(marker).normalize();
@@ -204,12 +205,15 @@ test('a Mourning Line jump prepares the actual arrival view before the battleshi
     assert.deepEqual(p.position,start);
     const drop=marker.clone();
     s.setMourningEntryPosition(drop,outward,new THREE.Quaternion());
-    assert.ok(drop.distanceTo(marker)>100);
+    const lane=entryBuoy(nav.id,start);
+    assert.equal(s.hyperdriveWaypoint.buoyId,lane.id);
+    assert.deepEqual(drop.toArray(),lane.arrival);
+    assert.ok(new THREE.Vector3(0,0,-1).applyQuaternion(preview.facing).dot(new THREE.Vector3(...lane.axis))<-.9999);
     assert.deepEqual(preview.eye,drop.toArray());
     const r=Object.create(SpaceRenderer.prototype);
     r.camera=new THREE.PerspectiveCamera(60,2,1,1e6);
     const files=r.orderedWreckFiles(preview.eye,preview.facing);
-    assert.match(files[0],/battleship/);
+    assert.ok(files.slice(0,3).some(f=>/carrier/.test(f)));
     assert.ok(files.slice(0,4).every(f=>/battleship|carrier|cruiser/.test(f)),files.join(', '));
     assert.equal(new Set(files).size,files.length);
 });

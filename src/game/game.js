@@ -33,6 +33,13 @@ import { normalizeControllerBindings } from './controllerBindings.js';
 import { Haptics } from './haptics.js';
 import { connectedGamepad } from './gamepad.js';
 import {ExplorationMethods} from './exploration.js';
+import {fieldLanes} from './fieldLanes.js';
+import {FRINGE_FIELDS} from './fieldFringe.js';
+import {buildMourningCorridors} from './mourningCorridors.js';
+import {buoyApproach, entryBuoy, interferenceRadius, liveCharge, localField, remainingDistance, voyageSite} from './fieldBuoys.js';
+import {rimBearing} from './fieldRoute.js';
+import {approachRadius, checkpointDeparture, departureIntent, endFieldVisit, fieldBlock, fieldControl, fieldEcho, fieldEnabled, fieldReadout, exitTarget, laneLabel, laneName, restoreDeparture, scanPassages, selectExit, surveyedLanes, updateFieldTravel} from './fieldTravel.js';
+import {FieldIncidentMethods} from './fieldIncidents.js';
 import {NightMailMethods} from './nightMail.js';
 import {DistressMethods} from './distressEvents.js';
 import {boardDistressPod} from './distressScenes.js';
@@ -165,22 +172,22 @@ import { quoteDroneService, commitDroneService } from './droneService.js';
 import {PICKET_LOCKER,picketLocker} from './locations/minefieldSalvage.js';
 import {enterMinefield, tickMinefield, burstMine, mineAvoidance, minePressure, sightMine, mineShotReady, minefieldArrival, patrolSweep} from './locations/minefield.js';
 import {FIELD as WARDLINE_FIELD} from './locations/minefieldLayout.js';
-import { asteroidCollisionMesh, asteroidCollisionRadius, generateAsteroidField, buildGraveyardPieces, generateRegionalAsteroidField, generateWreckNodes, graveyardZoneAt, graveyardZoneLabel, GRAVEYARD_MODEL_COLLIDER_MAX_RADIUS, GRAVEYARD_MODEL_WRECKS, REGIONAL_ASTEROID_FIELD_IDS, wreckNodeCollisionRadius } from './worldData.js';
+import { miningNodes, asteroidCollisionMesh, asteroidCollisionRadius, generateAsteroidField, buildGraveyardPieces, generateRegionalAsteroidField, generateWreckNodes, graveyardZoneAt, graveyardZoneLabel, GRAVEYARD_MODEL_COLLIDER_MAX_RADIUS, GRAVEYARD_MODEL_WRECKS, REGIONAL_ASTEROID_FIELD_IDS, wreckNodeCollisionRadius } from './worldData.js';
 import { npcFieldObstacles, npcPathBlocked, steerToward } from './npcNav.js';
 import { steerRacePilot } from './raceNavigation.js';
 import {approachCall} from './approachRadio.js';
 import {hitDistress, groupRadio, cutPilotRadio, canSpeak, defending, sampleContact, updateCombatRadio, hurtLines, holdingOwn, openingRange, terrainNear} from './combatRadio.js';
 import { PILOT_LINES, pilotMod, rollPilot, TIER_LABELS } from './pilots.js';
-import { setLanguage, t } from './i18n.js';
+import { getLanguage, setLanguage, t } from './i18n.js';
 import { MUG_CHANCE, SMUGGLE_CHANCE, createSmuggleTask, createTask, rebasePatrolTask, rollNpcCargo, updateShipAI } from './shipAI.js';
 import {leagueTrafficChance,factionsOpposed} from './leagueContent.js';
 import { PLAYER_FLYABLE_HULLS, observerRoleFor } from './shipPool.js';
 import { paletteForFaction, playerShipVariant, shipVariantForRole } from './voxelModels.js';
-import {advanceSilentPatrol, checkpointSilentPatrol, hearDistantPulse, planSilentPatrol} from './silentPatrol.js';
+import {advanceSilentPatrol, checkpointSilentPatrol, hearDistantPulse, planFringePatrol, planSilentPatrol} from './silentPatrol.js';
 import { PATROL_INSPECTION_RANGE, PATROL_INSPECTION_SPEED, PATROL_INSPECTION_SCAN_SECONDS, patrolInspectionSeconds, checkpointPatrolInspection, applyPatrolSmuggleBust, buildPatrolInspectionScript, canNegotiatePatrolInspection, clearActivePatrolInspectionSnapshot, closeInspectionAdventureIfOpen, completePatrolScan, createPatrolInspection, evaluateRoutineInspection, executePatrolNegotiation, inspectionHailSensorMessage, patrolCanInspect, patrolInspectionBriefing, resolvePatrolRefusal, restorePatrolInspection, selectInspectionHailLine, syncActivePatrolInspection } from './patrolNegotiation.js';
 import { advanceScope, CRUISE_SCALE } from './radarScope.js';
 import { npcGain, pingRadar, updateFormationSensors } from './sensorFlight.js';
-import { isWing, radarGain, PULSE_COOLDOWN, SENSOR_CLOSE_VISUAL_RANGE, SENSOR_CONTACT_THRESHOLD, SENSOR_HORIZON, SENSOR_IDENTIFY_THRESHOLD, SENSOR_TRACK_THRESHOLD, addEmissionHeat, awarenessState, npcPhysicalSignatureRangeValues, physicalSignatureRangeValues, signatureBand, stepDriveHeat, stepEmissionHeat, stepSensorAwareness } from './sensors.js';
+import { isWing, radarGain, fieldSignatureMask, PULSE_COOLDOWN, SENSOR_CLOSE_VISUAL_RANGE, SENSOR_CONTACT_THRESHOLD, SENSOR_HORIZON, SENSOR_IDENTIFY_THRESHOLD, SENSOR_TRACK_THRESHOLD, addEmissionHeat, awarenessState, npcPhysicalSignatureRangeValues, physicalSignatureRangeValues, signatureBand, stepDriveHeat, stepEmissionHeat, stepSensorAwareness } from './sensors.js';
 // Location kinds that carry their own music when you fly near them.
 const MUSIC_REGION_CONTEXT = Object.freeze({ planet: 'planet', field: 'field', rings: 'field', graveyard: 'graveyard' });
 const DEFAULT_GUN_ANCHOR = [0, -.6, -2.8];
@@ -1351,6 +1358,7 @@ export class GameSession extends FieldCollision {
     }
     *buildSession(save, ui, onQuit, arena = null, tiltPermission = undefined, audioManager = undefined) {
         this.arena = arena;
+        this.careerFields = !arena;
         this.ui = ui;
         this.onQuit = onQuit;
         this.save = save;
@@ -1408,8 +1416,8 @@ export class GameSession extends FieldCollision {
         // weaponId before the first HUD tick or trigger edge.
         this.syncWeaponProjection();
         this.ui.attachSave(save);
-        this.asteroids = generateAsteroidField(save.world.seed, save.world.depletedAsteroids, save.world.scannedNodes);
-        this.regionalFields = new Map(REGIONAL_ASTEROID_FIELD_IDS.map((id) => [id, generateRegionalAsteroidField(save.world.seed, id, Boolean(arena && !arena.observer))]));
+        this.asteroids = generateAsteroidField(save.world.seed, save.world.depletedAsteroids, save.world.scannedNodes, !arena);
+        this.regionalFields = new Map(REGIONAL_ASTEROID_FIELD_IDS.map((id) => [id, generateRegionalAsteroidField(save.world.seed, id, Boolean(arena && !arena.observer), arena ? undefined : save.world)]));
         yield;
         this.graveyard = yield* buildGraveyardPieces(save.world.seed);
         yield;
@@ -1418,6 +1426,10 @@ export class GameSession extends FieldCollision {
         this.initializeDistress();
         this.wreckNodes = generateWreckNodes(save.world.seed, save.world.depletedWrecks, save.world.scannedNodes);
         this.wreckNodes.push(crucibleSalvage(save.world.depletedWrecks,save.world.scannedNodes));
+        if (!arena) {
+            yield;
+            this.graveyard = yield* buildMourningCorridors(this.graveyard, this.wreckNodes, save);
+        }
         if (arena?.multiplayer?.controller?.state?.settings?.mode === 'drift') arena.multiplayer.controller.DriftFlight.prepareField(this,arena.multiplayer.controller.state);
         for(const node of this.wreckNodes){const point=save.world.salvageImpactFaces?.[node.id];if(Array.isArray(point)&&point.length===3&&point.every(Number.isFinite)&&Math.hypot(...point)<3)node.salvageImpactLocal=point;}
         if(!save.arena)for(const wreck of Object.values(save.world.combatWrecks??{}))if(wreck.contents?.length||wreck.derelict)this.wreckNodes.push(combatWreckNode(wreck,save.world.distress?.active));
@@ -1473,6 +1485,7 @@ export class GameSession extends FieldCollision {
             }
             save.world.shardbeltLayoutVersion = SHARDBELT_LAYOUT_VERSION;
         }
+        if (!arena && save.world.fieldLayoutVersion !== 1) this.clearLegacyFieldPositions();
         if (!arena)
             this.restoreTutorialRuntime();
         if(!this.arena) {
@@ -1802,6 +1815,8 @@ export class GameSession extends FieldCollision {
             checkpointEjections(this);
             this.checkpointStory();
             this.checkpointRegulars();
+            this.checkpointFieldIncidents();
+            checkpointDeparture(this);
             if(this.tutorialFleet)checkpointSurveyFleet(this);
             checkpointFrigateEncounter(this);
             checkpointSilentPatrol(this);
@@ -3021,13 +3036,18 @@ export class GameSession extends FieldCollision {
         let nearestDistance = Number.POSITIVE_INFINITY;
         for (const id of this.chartedLocationIds()) {
             if (LOCATIONS[id].kind === 'waypoint' && LOCATIONS[id].anchorId) continue;
+            // Keelward is an ungated passage inside the graveyard. Its own
+            // proximity check stays live without unloading the surrounding hulls.
+            if (id==='helios-verge--keelward-point' && tupleDistanceSq(player,LOCATIONS[WRECKS].position)<=locationInstanceRadius(WRECKS)**2) continue;
             const distance = Math.sqrt(tupleDistanceSq(player, LOCATIONS[id].position));
             if (distance <= locationInstanceRadius(id) && distance < nearestDistance) {
                 next = id;
                 nearestDistance = distance;
             }
         }
-        return next;
+        // Neighbouring ports retain their own solids. On a manual escape
+        // keep the same persistent debris field loaded until clear space.
+        return next ?? voyageSite(this,player);
     }
     updateActiveInstance(force = false) {
         const next = this.nearestInstance(this.save.player.position);
@@ -3042,6 +3062,7 @@ export class GameSession extends FieldCollision {
         }
         this.activeInstanceId = next;
         this.renderer.setActiveInstance(next);
+        if (!this.arena && !this.save.player.dockedAt) restoreDeparture(this);
         if (next === DRYDOCK && !this.arena && !this.save.arenaRun && !this.save.world.drydockPalletsIssued) {
             const wrecks = this.save.world.combatWrecks ??= {};
             for (const pallet of dockSalvage(LOCATIONS[DRYDOCK].position)) {
@@ -3055,7 +3076,7 @@ export class GameSession extends FieldCollision {
         }
         const current = this.getTargetRef(false);
         const tutorialTarget = this.tutorialFieldTarget();
-        if (current?.kind === 'asteroid' && next !== 'shardbelt' && current.id !== tutorialTarget?.id)
+        if (current?.kind === 'asteroid' && next !== (current.fieldId ?? 'shardbelt') && current.id !== tutorialTarget?.id)
             this.clearTarget();
         if (current?.kind === 'wreck' && !current.combatLoot && next !== (current.instanceId ?? 'mourning-line') && current.id !== tutorialTarget?.id)
             this.clearTarget();
@@ -3503,7 +3524,10 @@ export class GameSession extends FieldCollision {
         const missileThreat=flight.missileThreat;
         // Opening the pause menu, map or ship console in flight steps out of the cockpit.
         const modalOpen = flying && Boolean(this.ui.isModalOpen);
-        if (modalOpen || !flying) this.mailHold?.cancel();
+        if (modalOpen || !flying) {
+            this.mailHold?.cancel();
+            this.fieldIncidentHold?.cancel();
+        }
         this.ui.cockpitArtwork?.setHardware(flight.lockState, this.save.player.transponder !== false,
             flying && !observerActive, !modalOpen && this.save.player.hull > 0);
         if (modalOpen !== Boolean(this.audioModalOpen)) {
@@ -3659,7 +3683,7 @@ export class GameSession extends FieldCollision {
         this.signalSitesHeard.add(nearest.id);
         const line = t('UNIDENTIFIED SIGNAL · {distance} km', {distance:Math.round(distance)});
         this.ui.pushSensor(line, 'info', undefined, t('SIGNAL DETECTED'));
-        if (this.mailWaypoint()) this.setOwnMonitorStatus(line, 3800);
+        if (this.mailWaypoint() || this.save.world.fieldIncidents?.active || this.fieldCourse) this.setOwnMonitorStatus(line, 3800);
         else this.setMonitorStatus(line, 5500, 'signal');
         this.audio.play('signal-ping');
     }
@@ -3843,6 +3867,8 @@ export class GameSession extends FieldCollision {
                 for (const message of completeSiteWork(this.save,'patrol')) this.ui.showToast(message,'success', undefined, t('PATROL COMPLETE'));
             }
             this.updateExploration();
+            this.updateFieldIncidents();
+            updateFieldTravel(this);
             this.updateNightMail();
             this.updateDistress();
             // The debris escort needs 60 Hz for the trail and the corridor tube;
@@ -3900,6 +3926,7 @@ export class GameSession extends FieldCollision {
         if (actions.radarPulse && pingRadar(this)) {
             hearDistantPulse(this);
             listenAtCrown(this);
+            scanPassages(this,true);
         }
         if (actions.transponder)
             this.toggleTransponder();
@@ -3917,7 +3944,7 @@ export class GameSession extends FieldCollision {
             this.scanTarget();
         if (actions.jettison)
             this.jettisonCargo(this.activeMugCargoCommodity() ?? 'gold');
-        if (!this.handleMailPress(actions) && actions.autopilot)
+        if (!this.handleFieldIncidentPress(actions) && !this.handleMailPress(actions) && actions.autopilot)
             this.toggleHyperdrive(actions);
         if (actions.weaponSelect)
             this.switchWeapon(actions.weaponSelect);
@@ -3938,7 +3965,7 @@ export class GameSession extends FieldCollision {
         } else if (actions.missile) {
             const target = this.getTargetRef(false);
             const asteroid = target?.kind === 'asteroid'
-                || this.asteroids?.some(node => node.id === this.save.player.currentTargetId);
+                || miningNodes(this).some(node => node.id === this.save.player.currentTargetId);
             if (target?.kind !== 'ship' && (asteroid || this.save.player.mode === 'mining')) {
                 if (missileEdge) this.toggleMiningDrones();
             }
@@ -4964,7 +4991,7 @@ export class GameSession extends FieldCollision {
             // Predictive drop: settle exactly on the arrival sphere this frame instead of
             // overshooting it by up to a full frame step at 50000 u/s cruise.
             const nav = this.hyperdriveDestination();
-            const arrivalRadius = nav.surfaceArrival ? 0 : hyperdriveArrivalRadius(nav);
+            const arrivalRadius = nav.surfaceArrival ? 0 : approachRadius(this,nav);
             const navPos = this.tmpD.fromArray(nav.surfaceArrival ?? nav.position);
             const approach = position.distanceTo(navPos);
             // Include the arrival tolerance below for gates too. Otherwise a
@@ -4983,7 +5010,7 @@ export class GameSession extends FieldCollision {
                     position.copy(navPos);
                     outward.fromArray(nav.surfaceNormal);
                     orientation.setFromUnitVectors(FORWARD, this.tmpF.copy(outward).negate());
-                    this.ensurePlayerEntryClearance(position, nav.mail ? nav.destinationId : nav.id, outward);
+                    this.ensurePlayerEntryClearance(position, nav.buoyDrop ?? (nav.mail ? nav.destinationId : nav.id), outward);
                 }
                 else if (nav.kind === 'field' || nav.kind === 'graveyard' || nav.kind === 'rings')
                     this.setFieldEntryPosition(position, nav.id, outward, orientation);
@@ -5023,7 +5050,7 @@ export class GameSession extends FieldCollision {
         const nav = this.hyperdriveDestination();
         const np = nav.position;
         const navDistance = Math.hypot(position.x - np[0], position.y - np[1], position.z - np[2]);
-        const arrivalRadius = hyperdriveArrivalRadius(nav);
+        const arrivalRadius = this.autopilot ? approachRadius(this,nav) : 0;
         if (this.autopilot && (hyperdriveDropped || !nav.surfaceArrival && navDistance <= arrivalRadius + 10)) {
             hyperdriveArrived = true;
             if (!hyperdriveDropped) {
@@ -5036,6 +5063,12 @@ export class GameSession extends FieldCollision {
                 quatTupleInto(this.save.player.rotation, orientation);
             }
             this.autopilot = false;
+            // A completed, licensed jump has cleared the source field, even
+            // if the new port happens to sit within its interference radius.
+            const trip=this.save.world.fieldVoyage;
+            if (trip && nav.id!==trip.field && (nav.kind!=='waypoint' ||
+                tupleDistanceSq(nav.position,LOCATIONS[trip.field].position)>LOCATIONS[trip.field].radius**2))
+                delete this.save.world.fieldVoyage;
             this.hyperdriveEncounterAt = null;
             this.approachGrid = undefined;
             this.hyperdriveFx = 'drop';
@@ -6513,7 +6546,7 @@ export class GameSession extends FieldCollision {
     appendCrewMiners(context,count,dt) {
         const player=this.save.player, fleet=player.droneFleet;
         const node=fleet.controller.phase==='idle'
-            ? this.asteroids?.find(n=>n.id===player.currentTargetId)
+            ? miningNodes(this).find(n=>n.id===player.currentTargetId)
             : context.node;
         const limit=node ? asteroidCollisionRadius(node)+DRONE_RULES.operatingRange : 0;
         const unsafe=this.ships.some(s=>s.hull>0 && s.hostile && tupleDistanceSq(s.position,player.position)<1200**2);
@@ -6645,19 +6678,20 @@ export class GameSession extends FieldCollision {
         if (fitChanged && count === 0 && fleet.controller.phase === 'running') this.recallMiningDrones('fit-changed');
         // Keep the original node through recall/delivery; selecting another
         // rock can never transfer an outstanding job to it.
+        const deposits = miningNodes(this);
         if (!context.node && fleet.controller.targetNodeKey) {
             const prefix = `${this.save.world.seed}:${player.systemId}:asteroid:`;
             if (fleet.controller.targetNodeKey.startsWith(prefix)) {
-                context.node = this.asteroids?.find(node => node.id === fleet.controller.targetNodeKey.slice(prefix.length)) ?? null;
+                context.node = deposits.find(node => node.id === fleet.controller.targetNodeKey.slice(prefix.length)) ?? null;
                 context.targetNodeKey = fleet.controller.targetNodeKey;
                 context.systemId = player.systemId;
             }
         }
         if (fleet.controller.phase === 'idle') {
-            const node = context.selectionId === player.currentTargetId && context.asteroids === this.asteroids
-                ? context.node : this.asteroids?.find(entry => entry.id === player.currentTargetId) ?? null;
+            const node = context.selectionId === player.currentTargetId && context.asteroids === deposits
+                ? context.node : deposits.find(entry => entry.id === player.currentTargetId) ?? null;
             context.selectionId = player.currentTargetId;
-            context.asteroids = this.asteroids;
+            context.asteroids = deposits;
             if (context.node !== node || context.systemId !== player.systemId) {
                 context.node = node;
                 context.systemId = player.systemId;
@@ -6678,7 +6712,7 @@ export class GameSession extends FieldCollision {
         context.validity = player.dockedAt ? 'docking' : this.deathTimer > 0 ? 'ship-destroyed'
             : this.autopilot || this.galaxyJump ? 'hyperdrive'
             : context.systemId !== player.systemId ? 'system-changed'
-            : node && !this.asteroids?.includes(node) ? 'target-lost' : true;
+            : node && !deposits.includes(node) ? 'target-lost' : true;
         if (node) {
             const dx = player.position[0] - node.position[0];
             const dy = player.position[1] - node.position[1];
@@ -6813,7 +6847,7 @@ export class GameSession extends FieldCollision {
             this.ui.queueSpacePickup?.({kind:'cargo',commodity:event.commodityId,quantity:event.units});
             const nodeId = event.targetNodeKey.slice(event.targetNodeKey.lastIndexOf(':') + 1);
             this.handleTutorialEvent('extracted', { nodeId, commodityId: event.commodityId,
-                amount: event.units, source: 'mining', instanceId: 'shardbelt' });
+                amount: event.units, source: 'mining', instanceId: this.miningDroneContext?.node?.fieldId ?? 'shardbelt' });
         } else if (event.code === 'miner-destroyed') {
             for (const loadout of Object.values(player.outfitting?.loadouts ?? {})) {
                 for (const bay of loadout.droneBays ?? []) {
@@ -6965,9 +6999,9 @@ export class GameSession extends FieldCollision {
     }
     strikeGoldPocket(node) {
         const rng = seededRandom(`${this.save.world.seed}:gold-pocket:${node.id}`);
-        if (rng() >= GOLD_POCKET_CHANCE)
+        if (!node.richGold && rng() >= GOLD_POCKET_CHANCE)
             return;
-        const amount = randomInt(rng, GOLD_POCKET_MIN, GOLD_POCKET_MAX);
+        const amount = node.richGold || randomInt(rng, GOLD_POCKET_MIN, GOLD_POCKET_MAX);
         const space = Math.max(0, Math.floor(cargoFree(this.save.player) / COMMODITIES.gold.mass));
         const grant = Math.min(amount, space);
         if (amount > grant) this.spawnPickup('gold', this.save.player.position, 'mining', amount - grant);
@@ -7102,6 +7136,7 @@ export class GameSession extends FieldCollision {
         if(live){live.remaining+=1;live.lootRarity=highestLootRarity(drop.contents);}
     }
     triggerSalvageAmbush(node) {
+        if (node.fieldIncidentLocker || this.save.world.fieldIncidents?.active?.id === node.id) return;
         if (isTutorialGuided(this.save) || this.arena || this.activeRace
             || !this.careerFrigateEncounterOpen())
             return;
@@ -7345,6 +7380,12 @@ export class GameSession extends FieldCollision {
     // The cockpit has no manual SCAN control anymore: a selected ship, asteroid,
     // or wreck is resolved automatically the moment the ship closes to scan
     // range. Out-of-range status is rendered on the target monitor.
+    // Rin's marked deposit stays locked across the entire approach, even
+    // while no mineable field is loaded. It still belongs to the Crown.
+    asteroidForTarget(id) {
+        const nodes=miningNodes(this);
+        return nodes.find(n=>n.id===id) ?? (nodes!==this.asteroids ? this.asteroids?.find(n=>n.id===id) : undefined);
+    }
     autoScanTarget() {
         if (this.scanCooldown > 0)
             return;
@@ -7367,7 +7408,7 @@ export class GameSession extends FieldCollision {
             return;
         const entity = target.kind === 'ship'
             ? this.ships.find((entry) => entry.id === target.id)
-            : (target.kind === 'asteroid' ? this.asteroids : this.wreckNodes).find((entry) => entry.id === target.id);
+            : target.kind === 'asteroid' ? this.asteroidForTarget(target.id) : this.wreckNodes.find((entry) => entry.id === target.id);
         if (!entity || entity.scanned)
             return;
         // A dark contact can only be resolved inside the dark-detection line,
@@ -7451,7 +7492,8 @@ export class GameSession extends FieldCollision {
             }
         }
         if (target.kind === 'asteroid') {
-            const node = this.asteroids.find((entry) => entry.id === target.id);
+            const node = this.asteroidForTarget(target.id);
+            if (!node) return;
             node.scanned = true;
             if(node.combatLoot && this.save.world.combatWrecks?.[node.id])this.save.world.combatWrecks[node.id].scanned=true;
             if (!this.save.world.scannedNodes.includes(node.id))
@@ -7612,8 +7654,8 @@ export class GameSession extends FieldCollision {
         for (const entry of this.ships)
             if (!entry.hostile && entry.hull > 0 && shipSeen(entry))
                 others.push({ kind: 'ship', id: entry.id, position: entry.position, name: entry.name });
-        if (this.activeInstanceId === 'shardbelt') {
-            for (const node of this.asteroids)
+        {
+            for (const node of miningNodes(this))
                 if (node.remaining > 0 && player.distanceTo(vec(node.position)) - asteroidCollisionRadius(node) < stats.radarRange)
                     others.push({ kind: 'asteroid', id: node.id, position: node.position, name: t(node.tunnelPart ? 'Rock Crown Deposit' : 'Asteroid Deposit'), scanned: node.scanned });
         }
@@ -7636,6 +7678,10 @@ export class GameSession extends FieldCollision {
             others.push({ kind: 'location', id, position: location.position, name: location.name });
         }
         this.mailContacts(site => others.push(this.mailWaypoint(site.id)));
+        const fieldSignal = this.fieldIncidentContact();
+        if (fieldSignal && !others.some(c=>c.id===fieldSignal.id)) others.push(fieldSignal);
+        const echo=fieldEcho(this);
+        if (echo && !others.some(c=>c.id===echo.id)) others.push({kind:echo.kind,id:echo.id,name:echo.name,position:echo.position});
         others.sort((a, b) => Number(Boolean(b.scanned)) - Number(Boolean(a.scanned)) || byDistance(a, b));
         return [...opponents, ...goals, ...others.filter(entry=>!goals.some(goal=>goal.id===entry.id))];
     }
@@ -7646,6 +7692,9 @@ export class GameSession extends FieldCollision {
             const name=this.storyPaul?.name??t(this.save.story.ch1.paulDead?"Paul's survey log":'Frigate wreck');
             return {kind:'location',id:WRECKS,position:this.storyPaul?.position??storySite(this.save),storyFix:true,name};
         }
+        const approach=buoyApproach(this,location);
+        if (approach.buoyDrop) return {kind:'location',id:location.id,position:approach.surfaceArrival,
+            name:location.name,entryBuoy:approach.buoyId};
         return {kind:'location',id:location.id,position:location.position,name:location.name};
     }
     localNavigationTarget(destinationId) {
@@ -7734,6 +7783,7 @@ export class GameSession extends FieldCollision {
             return true;
         }
         if (kind === 'waypoint') {
+            if (id?.startsWith('field-exit-')) return selectExit(this,id);
             if (this.selectMail(id)) return true;
             if (this.distressSelect(id)) { if (source === 'map') this.updateAssetWarmup(true); return; }
         }
@@ -7786,8 +7836,8 @@ export class GameSession extends FieldCollision {
             }
         }
         else if (kind === 'asteroid') {
-            const node = this.asteroids.find((entry) => entry.id === id && entry.remaining > 0);
-            if (node && this.activeInstanceId === 'shardbelt') {
+            const node = miningNodes(this).find((entry) => entry.id === id && entry.remaining > 0);
+            if (node) {
                 this.save.player.mode = 'mining';
                 target = { kind, id, position: node.position, name: t(node.tunnelPart ? 'Rock Crown Deposit' : 'Asteroid Deposit') };
             }
@@ -7811,7 +7861,7 @@ export class GameSession extends FieldCollision {
                 target = gateTarget;
         }
         else {
-            const node = this.wreckNodes.find((entry) => entry.id === id && (entry.remaining > 0 || !entry.combatLoot));
+            const node = this.wreckNodes.find((entry) => entry.id === id && (entry.remaining > 0 || !entry.combatLoot || this.fieldIncidentHazard(id)));
             if (node && (node.combatLoot ? node.systemId === this.save.player.systemId : this.activeInstanceId === (node.instanceId ?? 'mourning-line'))) {
                 this.save.player.mode = 'salvage';
                 target = { kind, id, position: node.position, name: node.name };
@@ -7890,7 +7940,8 @@ export class GameSession extends FieldCollision {
         this.lostTargetId = undefined;
         // Known mission coordinates survive beyond the sensor horizon, as race
         // gathering markers do. Scanning and extraction still require range.
-        if (id === this.tutorialFieldTarget()?.id || id === this.explorationWaypoint()?.id || id === this.distressWaypoint()?.id || this.mailWaypoint(id)) return;
+        if (id === this.tutorialFieldTarget()?.id || id === this.explorationWaypoint()?.id || id === this.distressWaypoint()?.id || this.mailWaypoint(id) || exitTarget(this,id) || fieldEcho(this)?.id===id ||
+            this.save.world.fieldIncidents?.active && this.fieldIncidentContact()?.id===id) return;
         const stats = this.playerStats();
         const player = vec(this.save.player.position);
         const ship = this.ships.find((entry) => entry.id === id && entry.hull > 0);
@@ -7916,13 +7967,13 @@ export class GameSession extends FieldCollision {
         }
         // Only ordinary salvage and resources lose their lock at the
         // sensor horizon. Depletion still invalidates an objective normally.
-        const asteroid = this.asteroids.find((entry) => entry.id === id && entry.remaining > 0);
-        if (asteroid && this.activeMiningClaim(id)) return;
-        if (asteroid && this.activeInstanceId === 'shardbelt' && player.distanceTo(vec(asteroid.position)) > stats.radarRange) {
+        const asteroid = miningNodes(this).find((entry) => entry.id === id && entry.remaining > 0);
+        if (asteroid && (this.activeMiningClaim(id) || this.fieldIncidentSeam(id))) return;
+        if (asteroid && player.distanceTo(vec(asteroid.position)) > stats.radarRange) {
             this.clearTarget();
             return;
         }
-        const wreck = this.wreckNodes.find((entry) => entry.id === id && (entry.remaining > 0 || !entry.combatLoot));
+        const wreck = this.wreckNodes.find((entry) => entry.id === id && (entry.remaining > 0 || !entry.combatLoot || this.fieldIncidentHazard(id)));
         if (wreck && (this.activeSalvageClaim(id) || missionWreck(this,id))) return;
         if (wreck && (wreck.combatLoot || this.activeInstanceId === (wreck.instanceId ?? 'mourning-line')) && player.distanceTo(vec(wreck.position)) > stats.radarRange) {
             this.clearTarget();
@@ -7965,6 +8016,8 @@ export class GameSession extends FieldCollision {
             return undefined;
         const tutorialTarget = this.tutorialFieldTarget();
         if (tutorialTarget?.id === id) return tutorialTarget;
+        const fieldTarget = exitTarget(this,id);
+        if (fieldTarget) return fieldTarget;
         const mailTarget = this.mailWaypoint(id);
         if (mailTarget) return mailTarget;
         const distressTarget = this.distressWaypoint();
@@ -7988,11 +8041,11 @@ export class GameSession extends FieldCollision {
         const pickup = this.pickups.find((entry) => entry.id === id && entry.life > 0 && !(entry.launch?.age<0));
         if (pickup)
             return { kind: 'pickup', id, position: tuple(this.pickupStore.getPos(pickup.slot, this.tmpP0)), name: this.pickupLabel(pickup) };
-        const asteroid = this.asteroids.find((entry) => entry.id === id && entry.remaining > 0);
-        if (asteroid && (!clearInvalid || this.activeInstanceId === 'shardbelt')) {
-            return { kind: 'asteroid', id, position: asteroid.position, name: asteroid.tunnelPart ? 'Rock Crown Deposit' : 'Asteroid Deposit' };
+        const asteroid = miningNodes(this).find((entry) => entry.id === id && entry.remaining > 0);
+        if (asteroid) {
+            return { kind: 'asteroid', id, fieldId: asteroid.fieldId, position: asteroid.position, name: asteroid.tunnelPart ? 'Rock Crown Deposit' : 'Asteroid Deposit' };
         }
-        const wreck = this.wreckNodes.find((entry) => entry.id === id && (entry.remaining > 0 || !entry.combatLoot));
+        const wreck = this.wreckNodes.find((entry) => entry.id === id && (entry.remaining > 0 || !entry.combatLoot || this.fieldIncidentHazard(id)));
         if (wreck && (wreck.combatLoot ? wreck.systemId === this.save.player.systemId : !clearInvalid || this.activeInstanceId === (wreck.instanceId ?? 'mourning-line')))
             return { kind: 'wreck', id, position: wreck.position, name: wreck.name, instanceId:wreck.instanceId, combatLoot:Boolean(wreck.combatLoot) };
         const gate = this.raceGateTarget(id);
@@ -8537,7 +8590,7 @@ export class GameSession extends FieldCollision {
         // Entering the graveyard must not retarget an existing location jump.
         if(this.autopilot)return this.hyperdriveWaypoint??LOCATIONS[this.save.player.navTargetId];
         const nav=LOCATIONS[this.save.player.navTargetId];
-        const local=this.mailWaypoint()??this.distressWaypoint()??this.explorationWaypoint()??this.tutorialLocalWaypoint();
+        const local=this.mailWaypoint()??this.distressWaypoint()??this.explorationWaypoint()??this.tutorialLocalWaypoint()??departureIntent(this);
         if(!local && nav?.id===WRECKS && this.save.story?.ch1.step===6)
             return {...this.locationTarget(nav),kind:'waypoint',destinationId:WRECKS,systemId:HOME};
         return local??nav;
@@ -8557,8 +8610,9 @@ export class GameSession extends FieldCollision {
             this.disengageHyperdrive();
             return;
         }
+        const nav = buoyApproach(this,this.hyperdriveDestination());
+        if (fieldControl(this,nav,true)) return;
         if (this.denyDuringDriveRecovery()) return;
-        const nav = this.hyperdriveDestination();
         if (this.armedJumpPointId === nav.id) {
             // Gates are physical fly-through links, not another drive toggle.
             // Keep the proximity lock live if the player taps the monitor or
@@ -8580,7 +8634,7 @@ export class GameSession extends FieldCollision {
         const block = this.hyperdriveBlockReason(nav);
         if (block) {
             const leavingWrecks=this.activeInstanceId===WRECKS && this.save.story?.ch1.step===7 && nav.id==='helix' && block.kind==='danger';
-            const exit=this.activeInstanceId && (leavingWrecks || this.ships.some(h=>h.hostile && h.hull>0)) &&
+            const exit=block.kind!=='interference' && block.kind!=='debris' && this.activeInstanceId && (leavingWrecks || this.ships.some(h=>h.hostile && h.hull>0)) &&
                 this.fieldExit(vec(nav.position).sub(vec(this.save.player.position)).normalize());
             const message=exit && exit.id!==nav.id ? t('Clear exit toward {name}.',{name:exit.shortName}) : block.message;
             this.setHyperdriveStatus(message, block.duration ?? 3000, t('DRIVE BLOCKED'));
@@ -8597,11 +8651,11 @@ export class GameSession extends FieldCollision {
         this.lostTargetId = undefined;
         const pitch=actions.pitch??0,yaw=actions.yaw??0,roll=actions.roll??0;
         this.hyperdriveEntrySteering=Math.max(Math.abs(pitch),Math.abs(yaw),Math.abs(roll))>0.35?{pitch,yaw,roll}:undefined;
-        this.hyperdriveWaypoint=nav.kind==='waypoint'?nav:undefined;
+        this.hyperdriveWaypoint=nav.kind==='waypoint'||nav.buoyDrop ? nav : undefined;
         this.warmMailArt(nav.position);
         warmAsteroidTerrain(this.save.player.systemId, this.save.player.position, nav.position);
         const wreckWaypoint = nav.kind === 'waypoint' && (nav.destinationId ?? nav.anchorId ?? nav.id) === WRECKS;
-        if ((nav.id === WRECKS || wreckWaypoint) && this.renderer?.prepareDestination) {
+        if ((nav.id === WRECKS || nav.buoyDrop===WRECKS || wreckWaypoint) && this.renderer?.prepareDestination) {
             // The navigation marker is between the wrecks. Forecast the
             // actual drop instead, without moving the pilot or the recorder.
             const eye = new THREE.Vector3().fromArray(nav.position);
@@ -8695,22 +8749,41 @@ export class GameSession extends FieldCollision {
         }
         return best;
     }
+    driveAligned(nav) {
+        const p=this.save.player;
+        const aim=nav.buoyDrop ? nav.surfaceArrival : nav.position;
+        const heading=this.tmpDriveHeading??=new THREE.Vector3();
+        const course=this.tmpDriveCourse??=new THREE.Vector3();
+        const orientation=this.tmpDriveOrientation??=new THREE.Quaternion();
+        heading.copy(FORWARD).applyQuaternion(orientation.fromArray(p.rotation)).normalize();
+        course.set(aim[0]-p.position[0],aim[1]-p.position[1],aim[2]-p.position[2]).normalize();
+        return heading.dot(course)>=HYPERDRIVE_ALIGNMENT;
+    }
     hyperdriveBlockReason(nav = this.hyperdriveDestination(), checkRouteOnly=false) {
         const player = vec(this.save.player.position);
         const recovery=driveRecoveryRemaining(this);
         if (recovery>0) return {message:t('DRIVE RECOVERY · {seconds}s',{seconds:Math.ceil(recovery)}),kind:'info'};
-        const arrivalRadius = hyperdriveArrivalRadius(nav);
+        nav=buoyApproach(this,nav);
+        const restricted = fieldBlock(this,nav);
+        if (restricted) return restricted;
+        const arrivalRadius = approachRadius(this,nav);
         if (nav.kind==='waypoint'&&player.distanceTo(vec(nav.position))<=SURVEY_JUMP_MIN_DISTANCE)return {message:t('Too close for hyperdrive.'),kind:'info'};
         if (nav.kind === 'jump-point' && player.distanceTo(vec(nav.position)) <= JUMP_POINT_ACTIVATION_RADIUS + 0.5)
             return null;
-        if (player.distanceTo(vec(nav.position)) < arrivalRadius + 12)
+        const aim=nav.buoyDrop ? nav.surfaceArrival : nav.position;
+        if (player.distanceTo(vec(aim)) < arrivalRadius + 12)
             return { message: t('Already inside the selected nav drop zone.'), kind: 'info' };
-        const toNav = vec(nav.position).sub(player);
-        const forward = FORWARD.clone().applyQuaternion(quat(this.save.player.rotation)).normalize();
-        if (!checkRouteOnly && forward.dot(toNav.clone().normalize()) < HYPERDRIVE_ALIGNMENT)
+        const toNav = vec(aim).sub(player);
+        if (!checkRouteOnly && !this.driveAligned(nav))
             return { message: t('Ship not aligned with jump target.'), kind: 'warning', duration: 3800 };
+        return this.driveObstruction(nav,player,toNav,arrivalRadius);
+    }
+    // Exit guidance uses exactly the same segment as a jump. Test from a
+    // prospective launch point without rotating or moving the actual ship.
+    driveObstruction(nav,player,toNav=vec(nav.position).sub(player),arrivalRadius=approachRadius(this,nav)) {
         // We stop at the arrival shell, not at the station/planet core or
         // field center. Obstacles beyond that shell cannot obstruct this leg.
+        if (!nav.buoyDrop && !nav.surfaceArrival && (fieldLanes(nav.id).length || nav.discoveryRouteId)) nav=buoyApproach(this,nav,player.toArray());
         const pathEnd = nav.surfaceArrival ? vec(nav.surfaceArrival)
             : toNav.multiplyScalar(Math.max(0, 1 - arrivalRadius / toNav.length())).add(player);
         // The local obstacle grid only knows the active instance. A long leg
@@ -9735,9 +9808,7 @@ export class GameSession extends FieldCollision {
     shipSignature(ship) {
         const heat=ship.driveHeat ?? stepDriveHeat(0,(ship.velocity?npcSpeed(ship.velocity):0)/Math.max(1,ship.speed||1),ship.burning,0);
         const damage=ship.maxHull ? 1-ship.hull/ship.maxHull : 0;
-        const field=LOCATIONS[this.activeInstanceId];
-        const mask=field && (field.kind==='field'||field.kind==='rings'||field.kind==='graveyard') &&
-            tupleDistanceSq(ship.position,field.position)<field.radius**2 ? .84 : 1;
+        const mask=fieldSignatureMask(LOCATIONS[this.activeInstanceId],ship.position);
         return physicalSignatureRangeValues(ship.variant,heat,ship.emissionHeat,!!ship.burn,false,damage,mask,ship.dark===true);
     }
     npcSignatureRange(ship) {
@@ -14020,6 +14091,7 @@ export class GameSession extends FieldCollision {
         delete player.fighterDamage;
         player.energy = stats.energyCapacity * (guided ? 1 : .35);
         world.combatDriveReadyAt = player.snaredUntil = 0;
+        endFieldVisit(this);
         player.dockedAt = player.lastDockedAt = dock;
         player.systemId = location.systemId;
         this.lostTargetId = undefined;
@@ -14282,6 +14354,30 @@ export class GameSession extends FieldCollision {
         }
         return null;
     }
+    crossingPatrol(trip) {
+        // Use the ordinary encounter exclusions. Crossing the same boundary
+        // repeatedly cannot summon more ships, even across a checkpoint.
+        const {player,world}=this.save;
+        const id=trip.field, site=LOCATIONS[id];
+        if (trip.swept || !trip.outward || id!==this.activeInstanceId || this.autopilot ||
+            !fieldEnabled(this,id) || this.save.activeMissions.length || this.liveFleet || this.waveOwner ||
+            this.flightCase || this.tutorialFleet || this.sideBeacon || this.playerDocking) return false;
+        const remaining=remainingDistance(this,id);
+        if (remaining<5100 || tupleDistanceSq(player.position,site.position)<(site.radius+250)**2) return false;
+        trip.swept=true;
+        const pos=vec(player.position);
+        if (this.hostilesNear(pos,ENCOUNTER_LOCK_RADIUS) || this.policePresence(pos)>.5 ||
+            this.ships.some(h=>h.silentPatrol && h.hull>0)) return false;
+        const seed=world.seed+':crossing:'+id+':'+Math.floor(world.time/180);
+        const rng=seededRandom(seed), region=this.careerRegionAt(pos);
+        const roster=Array.from({length:rng()<.5 ? 2 : 1},(_,i)=>{
+            const tier=careerPilotTier(region,rng);
+            return {tier,hullId:careerCombatHull('pirates',i?'escort':'pirate',region,rng,tier),fitSeed:seed+':'+i};
+        });
+        if (!planFringePatrol(this,roster,site.position,rng)) return false;
+        this.nextEncounterAt=Math.max(this.nextEncounterAt??0,world.time+encounterDelay(region,rng));
+        return true;
+    }
     updateDynamicEncounters() {
         // The combat simulator drives its own roster; ambient traffic stays out.
         if (this.arena)
@@ -14310,7 +14406,7 @@ export class GameSession extends FieldCollision {
             this.updateStationTraffic(stagesMarchTraffic(this.save.player.systemId));
         }
         if(this.activeFrigateEncounterNearby())return;
-        if (this.warrantVisit() || this.storyPaul && tupleDistanceSq(this.storyPaul.position,this.save.player.position)<3000**2) {
+        if (this.fieldIncidentBusy() || this.warrantVisit() || this.storyPaul && tupleDistanceSq(this.storyPaul.position,this.save.player.position)<3000**2) {
             this.nextEncounterAt = Math.max(this.nextEncounterAt, this.save.world.time + 18);
             this.beamAmbushNextAt = this.save.world.time + 4;
             return;
@@ -14325,6 +14421,8 @@ export class GameSession extends FieldCollision {
             advanceSilentPatrol(this);
             if(this.save.world.silentPatrol)return;
         }
+        const trip=this.save.world.fieldVoyage;
+        if (trip?.outward && !trip.swept && this.crossingPatrol(trip)) return;
         if (this.save.world.time < this.nextEncounterAt || this.ships.filter((entry) => entry.hull > 0).length > 16)
             return;
         // Jumps roll their own encounters; the ambient timer only applies to manual flight.
@@ -14533,7 +14631,9 @@ export class GameSession extends FieldCollision {
                     return {tier,hullId:careerCombatHull('pirates',i?'escort':'pirate',region,rng,tier),
                         fitSeed:`${this.save.world.seed}:patrol:${this.save.world.time}:${i}`};
                 });
-                if(planSilentPatrol(this,roster)){
+                const routes=localField(this) && !trip?.outward ? fieldLanes(this.activeInstanceId).filter(l=>!l.secluded) : [];
+                const watch=routes.length ? routes[Math.floor(this.save.world.time/90)%routes.length] : undefined;
+                if(planSilentPatrol(this,roster,watch)){
                     this.nextEncounterAt=this.save.world.time+encounterDelay(region,rng);
                     return;
                 }
@@ -15654,14 +15754,7 @@ export class GameSession extends FieldCollision {
         const hullDamage = stats.hull > 0 ? 1 - clamp(this.save.player.hull / stats.hull, 0, 1) : 0;
         const active = LOCATIONS[this.activeInstanceId];
         const player = this.save.player.position;
-        let environmentMask = 1;
-        if (active?.kind === 'field' || active?.kind === 'rings' || active?.kind === 'graveyard') {
-            const dx = player[0] - active.position[0];
-            const dy = player[1] - active.position[1];
-            const dz = player[2] - active.position[2];
-            if (dx * dx + dy * dy + dz * dz < active.radius * active.radius)
-                environmentMask = 0.84;
-        }
+        const environmentMask=fieldSignatureMask(active,player);
         return physicalSignatureRangeValues(
             playerShipVariant(shipModel(this.save.player.shipId)),
             this.playerDriveHeat,
@@ -16080,18 +16173,36 @@ export class GameSession extends FieldCollision {
         if (instanceId === 'mourning-line') {
             return this.setMourningEntryPosition(position, preferredDirection, orientation);
         }
+        return this.setFieldRimPosition(position, location, preferredDirection, orientation);
+    }
+    setFieldRimPosition(position, location, preferredDirection, orientation) {
+        const instanceId = location.id;
         const direction = this.tmpEntryPreferredDirection.copy(preferredDirection ?? FORWARD);
         if (direction.lengthSq() < 1e-8)
             direction.copy(FORWARD);
         direction.normalize();
+        if (fieldEnabled(this,instanceId)) {
+            const from=vec(location.position).addScaledVector(direction,interferenceRadius(instanceId));
+            const lane=entryBuoy(instanceId,from.toArray());
+            if (lane) {
+                position.fromArray(lane.arrival);
+                direction.fromArray(lane.axis);
+                orientation?.setFromUnitVectors(FORWARD,direction.clone().negate());
+                this.ensurePlayerEntryClearance(position,instanceId,direction);
+                return true;
+            }
+        }
         const obstacles = this.activeFieldObstacles(instanceId);
-        let entryRadius = hyperdriveArrivalRadius(location);
+        let entryRadius = approachRadius(this,location);
         // The configured radius is the normal cloud edge. Extend it only for
         // objects that actually cross this arrival ray; using the furthest
         // object anywhere in the field left every other approach floating far
         // outside the visible debris instead of dropping at its edge.
         const clearance = this.playerSpawnClearance();
         for (const obstacle of obstacles) {
+            // The sparse outer pieces are independent of the scripted drop
+            // shell. The final hull clearance check still includes them.
+            if (obstacle.fringe) continue;
             const dx = obstacle.x - location.position[0];
             const dy = obstacle.y - location.position[1];
             const dz = obstacle.z - location.position[2];
@@ -16128,6 +16239,7 @@ export class GameSession extends FieldCollision {
         if (this.setTutorialSalvageEntryPosition(position, preferredDirection, preview ? orientation : undefined))
             return true;
         const location = LOCATIONS['mourning-line'];
+        if (fieldEnabled(this, WRECKS)) return this.setFieldRimPosition(position, location, preferredDirection, orientation);
         const landmark = MOURNING_LANDMARK;
         if (!location || !landmark)
             return this.setFieldArenaPosition(position, 'mourning-line');
@@ -16215,10 +16327,41 @@ export class GameSession extends FieldCollision {
         this.ensurePlayerEntryClearance(position, instanceId, FORWARD);
         return false;
     }
-    ensurePlayerEntryClearance(position, instanceId, preferredDirection = FORWARD) {
-        if (!instanceId)
-            return false;
-        const obstacles = this.activeFieldObstacles(instanceId);
+    clearLegacyFieldPositions() {
+        const {player,world}=this.save;
+        // An older checkpoint may also be in open space near a field or at
+        // a neighbouring port. Protect the ship even without a loaded core.
+        const id=fieldLanes(this.activeInstanceId).length ? this.activeInstanceId : this.nearbyFringe();
+        if (!player.dockedAt && id) {
+            const pos=vec(player.position), obstacles=this.activeFieldObstacles(id);
+            if (!this.entryPositionClear(pos,obstacles,.01,id==='shardbelt')) {
+                this.ensurePlayerEntryClearance(pos,id,FORWARD,obstacles);
+                tupleInto(player.position,pos);
+                this.resetPlayerInterpolation(true);
+            }
+        }
+        // Old drops share their tuples with the live wreck nodes. Keep the
+        // contents and move only items embedded in new outer solids.
+        for (const wreck of Object.values(world.combatWrecks??{})) {
+            if (!wreck.position || wreck.derelict) continue;
+            for (const field of FRINGE_FIELDS) {
+                const site=LOCATIONS[field];
+                if (site.systemId!==wreck.systemId) continue;
+                const d=tupleDistanceSq(wreck.position,site.position);
+                if (d<site.radius**2 || d>interferenceRadius(field)**2) continue;
+                const position=vec(wreck.position), pieces=this.fringeObstacles(field);
+                if (this.entryPositionClear(position,pieces,.01,false)) continue;
+                this.ensurePlayerEntryClearance(position,field,FORWARD,pieces);
+                tupleInto(wreck.position,position);
+                const node=this.wreckNodes.find(node=>node.id===wreck.id);
+                if (node?.prevPosition) tupleInto(node.prevPosition,position);
+            }
+        }
+        world.fieldLayoutVersion=1;
+    }
+    ensurePlayerEntryClearance(position, instanceId, preferredDirection = FORWARD, existingObstacles) {
+        if (!instanceId) return false;
+        const obstacles = existingObstacles ?? this.activeFieldObstacles(instanceId);
         if (obstacles.length === 0)
             return false;
         this.tmpEntryAnchor.copy(position);
@@ -16292,7 +16435,7 @@ export class GameSession extends FieldCollision {
         if (!target)
             return 0;
         if (target.kind === 'asteroid') {
-            const node = this.asteroids.find((entry) => entry.id === target.id);
+            const node = this.asteroidForTarget(target.id);
             return node ? asteroidCollisionRadius(node) : 0;
         }
         if (target.kind === 'wreck') {
@@ -16300,7 +16443,7 @@ export class GameSession extends FieldCollision {
             return node?.combatLoot ? 0 : node ? wreckNodeCollisionRadius(node) : 0;
         }
         if (target.kind === 'location') {
-            if (target.storyFix)return 0;
+            if (target.storyFix || target.entryBuoy) return 0;
             const location = LOCATIONS[target.id];
             return location
                 ? location.kind === 'station' ? stationVisualSurfaceRadius(target.id) : this.locationCollisionRadius(location)
@@ -16482,6 +16625,7 @@ export class GameSession extends FieldCollision {
         const inspecting=this.playerInspectionPatrol();
         if(inspecting)this.clearPatrolInspection(inspecting);
         clearActivePatrolInspectionSnapshot(this);
+        endFieldVisit(this);
         this.save.player.dockedAt = locationId;
         if (LOCATIONS[locationId].surfaceHostId) this.save.player.position = [...LOCATIONS[locationId].position];
         this.lostTargetId = undefined;
@@ -18025,6 +18169,8 @@ export class GameSession extends FieldCollision {
         const allowDistantPrefetch = dt > 0 && !this.launchPreparing && this.renderFrameCount - this.flightStartFrame >= 2;
         this.renderer.surveyMissions = this.save.activeMissions;
         this.renderer.syncShips(this.ships, alpha, arrivalTime, dt, this.deckWeather, allowDistantPrefetch, this.tutorialFleet?.ships);
+        if (this.careerFields && fieldLanes(this.activeInstanceId).length)
+            this.renderer.updateFieldBuoys?.(this.activeInstanceId,liveCharge(this),this.save.world.time);
         this.syncMailArt();
         this.renderer.syncDistressBeacons?.(this.distressBeaconView());
         this.renderer.syncDistressPocket?.(this.distressPocketView(),dt);
@@ -18152,6 +18298,7 @@ export class GameSession extends FieldCollision {
         const drones = this.miningDroneHud();
         let hudTarget, mailControl;
         if (!target?.mail && this.mailHold?.id) this.mailHold.show();
+        if (target?.kind!=='wreck' && this.fieldIncidentHold?.id) this.fieldIncidentHold.show();
         if (target) {
             // Project the exact rendered transform. Moving contacts are drawn
             // between sim steps; using their newer raw state made the bracket
@@ -18233,7 +18380,7 @@ export class GameSession extends FieldCollision {
                     readout:lockJammed(this,this.save.player,unit)?t('JAMMED'):owner?.name, distance, ...screen};
             }
             else if (target.kind === 'asteroid') {
-                const node = this.asteroids.find((entry) => entry.id === target.id);
+                const node = this.asteroidForTarget(target.id) ?? {id:target.id,scanned:false};
                 const claim = this.activeMiningClaim(node.id);
                 const scanStatus = node.scanned
                     ? claim
@@ -18242,7 +18389,8 @@ export class GameSession extends FieldCollision {
                     : distance > stats.scanRange
                         ? t('OUT OF RANGE · {current}/{max} km', { current: Math.round(distance), max: stats.scanRange })
                         : t('SCANNING…');
-                hudTarget = { kind: 'asteroid', name: target.name, subtitle: node.scanned ? (claim ? t('MINING CLAIM') : t('ORE')) : t('MINERAL SIGNATURE'), distance, scanned: node.scanned, readout: this.utilityReadout || scanStatus, ...screen };
+                const deposit = node.scanned && node.richGold ? (getLanguage()==='de' ? 'GOLDADER' : 'GOLD VEIN') : target.name;
+                hudTarget = { kind: 'asteroid', name: deposit, subtitle: node.scanned ? (claim ? t('MINING CLAIM') : t('ORE')) : t('MINERAL SIGNATURE'), distance, scanned: node.scanned, readout: scanStatus, ...screen };
             }
             else if (target.kind === 'wreck') {
                 const node = this.wreckNodes.find((entry) => entry.id === target.id);
@@ -18264,6 +18412,13 @@ export class GameSession extends FieldCollision {
                     detail: recorder ? '' : claim || node.salvage === 'scrap' ? t('{amount} PIECES LEFT', {amount: Math.ceil(node.remaining)}) : t('{amount} PIECES · SCRAP POSSIBLE', {amount: Math.ceil(node.remaining)}),
                 } : undefined;
                 hudTarget = { kind: 'wreck', combatLoot:Boolean(node.combatLoot), name: node.name, subtitle: node.combatLoot ? t('Loot') : node.scanned ? (claim ? t('SALVAGE CLAIM') : t(commodity)) : t('UNRESOLVED WRECK'), distance, scanned: node.scanned, contents, readout: node.combatLoot ? (node.locked?(distance>2000?t('ACTIVATE HYPERDRIVE'):t('SALVAGE CLAIM')):cargoFree(this.save.player)<1?t('CARGO FULL'):stats.lootRange>0?t('AUTO COLLECTION · {range} km',{range:stats.lootRange}):t('FLY OVER TO COLLECT')) : scanStatus, ...screen };
+                const incident = this.fieldIncidentHud(node);
+                if (incident) {
+                    hudTarget.incident = true;
+                    hudTarget.readout = incident.info;
+                    hudTarget.subtitle = incident.subtitle;
+                    mailControl = incident;
+                }
             }
             else if (target.kind === 'pickup') {
                 const pickup = this.pickups.find((entry) => entry.id === target.id);
@@ -18280,7 +18435,10 @@ export class GameSession extends FieldCollision {
                 };
             }
             else if (target.kind === 'waypoint') {
-                if (target.mail) {
+                if (target.fieldExit) {
+                    hudTarget = {kind:'waypoint', fieldExit:true, name:target.name, distance, objectKind:'waypoint',
+                        subtitle:target.subtitle, readout:target.readout, ...screen};
+                } else if (target.mail) {
                     mailControl = this.mailHud(target,distance);
                     hudTarget = { kind: 'waypoint', mail: target.mail, name: target.name, distance, objectKind: 'waypoint',
                         subtitle: distressText(['FUNKSIGNAL','SIGNAL']), readout: mailControl.info, ...screen };
@@ -18343,7 +18501,10 @@ export class GameSession extends FieldCollision {
                 const location = LOCATIONS[target.id];
                 // The selected wreck has its own bearing and range inside the
                 // graveyard. Its monitor must not show the charted passage.
-                const signal = target.storyFix ? undefined : signalDetails(this.save, location);
+                const survey = target.storyFix ? undefined : signalDetails(this.save, location);
+                // Unresolved signals retain their scan range and instructions.
+                // After a fix, give the monitor back to the actual flight.
+                const signal = survey?.state!=='unknown' && (target.entryBuoy || localField(this)===location.id) ? undefined : survey;
                 const range = signal ? signalScanDistance(location, this.save.player.position) : distance;
                 hudTarget = {
                     kind: 'location',
@@ -18363,7 +18524,10 @@ export class GameSession extends FieldCollision {
                     scanned: this.save.player.discovered.includes(location.id),
                     ...screen,
                 };
-                // POIs carry no readout card — the target monitor shows name and distance.
+                if (!signal && !target.storyFix && !hudTarget.readout) {
+                    const arrival=target.entryBuoy && entryBuoy(location.discoveryRouteId ? WRECKS : location.id,this.save.player.position);
+                    hudTarget.readout=fieldReadout(this,location) ?? (arrival ? laneName(arrival).toUpperCase() : undefined);
+                }
             }
         }
         const dock = this.arena ? undefined : this.dockCandidate();
@@ -18416,7 +18580,7 @@ export class GameSession extends FieldCollision {
             && this.save.player.currentTargetId!==this.armedJumpPointId
             && this.hyperdriveStatus===t('GATE LIVE · FLY THROUGH THE APERTURE');
         const showMonitorStatus = this.save.world.time < this.monitorStatusUntil
-            && !((hudTarget?.signalMark || target?.mail) && this.monitorStatusTone === 'signal');
+            && !((hudTarget?.signalMark || target?.mail || target?.fieldExit || hudTarget?.incident) && this.monitorStatusTone === 'signal');
         const cargo = cargoMass(this.save.player);
         const signatureRange = dockSensorRange(dockLight(this,this.save.player.position),this.playerPhysicalSignatureRange());
         const goals = missionGoals(this);
@@ -18427,6 +18591,7 @@ export class GameSession extends FieldCollision {
         const contacts = this.radarContacts(goals, scope);
         const exposure = inGas(this,this.save.player.position) ? radarLimit : this.formationExposure ?? this.playerExposureRange();
         const driveDestination = !this.autopilot && this.hyperdriveFx === 'none' ? this.hyperdriveDestination() : undefined;
+        const fieldPlate = !mailControl?.plate && fieldControl(this,driveDestination);
         return {
             device: deviceReadout(this.save,stats),
             cmStatus: stats.decoyChance ? (this.save.player.countermeasureCooldown>COUNTERMEASURE_COOLDOWN-1 ? 'flares' : Math.ceil(this.save.player.countermeasureCooldown||0)) : undefined,
@@ -18482,9 +18647,9 @@ export class GameSession extends FieldCollision {
             // immediately after breaking the drive; threat state alone would
             // otherwise produce READY and INTERRUPTED on the same card.
             gateArmed: Boolean(this.armedJumpPointId),
-            interaction: mailControl?.plate,
+            interaction: mailControl?.plate ?? (fieldPlate || undefined),
             confirmProgress: mailControl?.progress,
-            hyperdriveReady: mailControl?.plate ? Boolean(mailControl.verb) : Boolean(driveDestination && this.armedJumpPointId !== driveDestination.id && !this.hyperdriveBlockReason(driveDestination)),
+            hyperdriveReady: mailControl?.plate ? Boolean(mailControl.verb) : Boolean(fieldPlate || driveDestination && this.armedJumpPointId !== driveDestination.id && !this.hyperdriveBlockReason(driveDestination)),
             loadPercent: Math.round((cargo / Math.max(1, stats.cargo)) * 100),
             // Handling reflects the cargo-load penalty on turn/acceleration.
             handlingPercent: Math.round(this.flightLoadScale(cargo) * 100),
@@ -18667,11 +18832,17 @@ export class GameSession extends FieldCollision {
                 contacts.push(contact);
             }
         }
-        if (this.activeInstanceId === 'shardbelt') {
+        const returnSignal=fieldEcho(this);
+        if (returnSignal && !objectIds.has(returnSignal.id)) {
+            contacts.push(buildContact(returnSignal.kind,returnSignal.id,returnSignal.name,distressText(['RADARIMPULS','RADAR PULSE']),
+                returnSignal.position,MAP_CLAIM_CONTACT_RANGE,false,false,true));
+            objectIds.add(returnSignal.id);
+        }
+        if (miningNodes(this).length) {
             const claimNodes = new Set(this.activeMiningClaims().map((mission) => mission.claimNodeId));
-            const resources = this.asteroids
-                .filter((node) => node.remaining > 0 && !claimNodes.has(node.id) && node.id !== tutorialTarget?.id)
-                .map((node) => buildContact('asteroid', node.id, node.tunnelPart ? 'Rock Crown Deposit' : 'Asteroid Deposit', node.scanned ? 'ORE' : 'UNSCANNED MINERAL', node.position, resourceRange, false, node.scanned))
+            const resources = miningNodes(this)
+                .filter((node) => node.remaining > 0 && !claimNodes.has(node.id) && !objectIds.has(node.id) && node.id !== tutorialTarget?.id)
+                .map((node) => buildContact('asteroid', node.id, node.scanned && node.richGold ? (getLanguage()==='de' ? 'Goldader' : 'Gold vein') : node.tunnelPart ? 'Rock Crown Deposit' : 'Asteroid Deposit', node.scanned ? 'ORE' : 'UNSCANNED MINERAL', node.position, resourceRange, false, node.scanned))
                 .filter((contact) => Boolean(contact))
                 .sort(prioritize)
                 .slice(0, upgradedRadar ? MAP_RESOURCE_CONTACT_LIMIT + 16 : MAP_RESOURCE_CONTACT_LIMIT);
@@ -18679,6 +18850,11 @@ export class GameSession extends FieldCollision {
         }
         {
             const claimNodes = new Set(this.activeSalvageClaims().map((mission) => mission.targetNodeId));
+            const signal = this.fieldIncidentContact();
+            if (signal) {
+                claimNodes.add(signal.id);
+                contacts.push(buildContact('wreck', signal.id, signal.name, distressText(['FUNKSIGNAL','SIGNAL']), signal.position, MAP_CLAIM_CONTACT_RANGE, false, false, true));
+            }
             const wrecks = this.wreckNodes
                 .filter((node) => node.remaining > 0 && !claimNodes.has(node.id) && !objectIds.has(node.id) && node.id !== tutorialTarget?.id)
                 .filter(node=>node.combatLoot?node.systemId===this.save.player.systemId&&(!node.sensorRange||node.id===this.save.player.currentTargetId||player.distanceTo(vec(node.position))<node.sensorRange):this.activeInstanceId===(node.instanceId ?? 'mourning-line'))
@@ -18703,6 +18879,15 @@ export class GameSession extends FieldCollision {
             const contact = buildContact('waypoint', site.id, target.name, distressText(['ENTDECKUNG','DISCOVERY']), site.position, MAP_CLAIM_CONTACT_RANGE, false, false, true);
             if (contact) contacts.push(contact);
         },true);
+        for (const lane of surveyedLanes(this)) {
+            contacts.push(buildContact('waypoint', lane.id, laneName(lane), laneLabel(lane), lane.position, MAP_CLAIM_CONTACT_RANGE, false, false,true));
+        }
+        const field=localField(this);
+        if (field) {
+            const rim=rimBearing(this,field);
+            if (rim) contacts.push(buildContact('waypoint',rim.id,laneName(rim),
+                distressText(['WENIG DECKUNG','SPARSE COVER']),rim.position,MAP_CLAIM_CONTACT_RANGE,false,false,true));
+        }
         // A logged distress signal is a real navigation contact even before
         // the player closes to sensor range, so the map can select it.
         const distress = this.save.world.distress?.active;
@@ -18829,7 +19014,7 @@ export class GameSession extends FieldCollision {
             const horizontal = Math.hypot(relative.x, relative.z);
             const distance = horizontal - surfaceOffset;
             const km = relative.length();
-            const navigation=objective||type==='formation'||type==='unresolved'||type==='signal'||(type==='location'||type==='wreck')&&selected;
+            const navigation=objective||type==='exit'||type==='gap'||type==='formation'||type==='unresolved'||type==='signal'||(type==='location'||type==='wreck')&&selected;
             if(gas && !navigation && km-surfaceOffset>radarLimit)return;
             if (!ghost && distance>sensorRange*1.45 && type!=='echo' && type!=='hostile' && type!=='friendly' && type!=='neutral' && type!=='unknown' && !navigation)
                 return;
@@ -18964,15 +19149,33 @@ export class GameSession extends FieldCollision {
                 id === this.save.player.currentTargetId, site.radius, !!goal);
             if (contact) contact.id = id;
         }
+        const returnSignal=fieldEcho(this);
+        if (returnSignal) {
+            const mark=add(returnSignal.position,'signal',returnSignal.id===this.save.player.currentTargetId);
+            if (mark) mark.id=returnSignal.id;
+        }
         if (this.save.player.mode === 'mining') {
-            for (const node of this.asteroids)
-                if (node.remaining > 0 && node.id !== tutorialTarget?.id && (node.scanned || node.id === this.save.player.currentTargetId)) {
+            for (const node of miningNodes(this))
+                if (node.remaining > 0 && node.id!==returnSignal?.id && node.id !== tutorialTarget?.id && (node.scanned || node.id === this.save.player.currentTargetId)) {
                     const contact = add(node.position, 'resource', node.id === this.save.player.currentTargetId);
                     if (contact) contact.objective = goals.some(g=>g.kind==='asteroid' && g.id===node.id);
                 }
         }
         this.mailContacts((site,selected) => add(site.position,'wreck',selected));
+        const bearing = exitTarget(this);
+        for (const lane of surveyedLanes(this)) {
+            const selected = bearing?.id === lane.id;
+            const mark=add(selected ? bearing.position : lane.position, lane.secluded ? 'gap' : 'exit', selected);
+            if (mark) mark.id=lane.id;
+        }
+        if (bearing?.id==='field-exit-rim') add(bearing.position,'exit',true);
+        const fieldSignal = this.fieldIncidentContact();
+        if (fieldSignal) {
+            const mark=add(fieldSignal.position,'signal',fieldSignal.id===this.save.player.currentTargetId);
+            if (mark) mark.id=fieldSignal.id;
+        }
         for (const node of this.wreckNodes) {
+            if (node.id===fieldSignal?.id || node.id===returnSignal?.id) continue;
             if (!(node.combatLoot ? node.systemId === this.save.player.systemId : this.save.player.mode === 'salvage' && this.activeInstanceId === (node.instanceId ?? 'mourning-line'))
                 || (node.remaining <= 0 && node.id !== this.save.player.currentTargetId) || node.id === tutorialTarget?.id
                 || (node.sensorRange&&node.id!==this.save.player.currentTargetId&&Math.hypot(node.position[0]-this.save.player.position[0],node.position[1]-this.save.player.position[1],node.position[2]-this.save.player.position[2])>node.sensorRange)
@@ -19108,4 +19311,4 @@ Object.assign(GameSession.prototype,ArenaRunMethods,ArenaStagingMethods);
 Object.assign(GameSession.prototype,CampaignWingMethods,StoryRuntimeMethods,RegularRuntimeMethods);
 Object.assign(GameSession.prototype,TutorialRuntimeMethods);
 
-Object.assign(GameSession.prototype,ExplorationMethods,NightMailMethods,DistressMethods);
+Object.assign(GameSession.prototype,ExplorationMethods,NightMailMethods,DistressMethods,FieldIncidentMethods);

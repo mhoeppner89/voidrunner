@@ -1287,7 +1287,7 @@ export const commsSenderLabel = (callsign) => {
     return handles.length>1?`${short} +${handles.length-1}`:short;
 };
 const livePort=id=>!!LOCATIONS[id]?.services?.market;
-const GAME_VERSION = '0.8.2vw';
+const GAME_VERSION = '0.8.2vx';
 const shipRoleLabel = role => ({allrounder:'All-rounder',industrial:'Industrial freighter',interceptor:'Interceptor',fighter:'Fighter',bomber:'Bomber',transport:'Transport'}[role] ?? role);
 // Local art review flags. `dev-dock` opens any concourse directly and
 // `dev-ship` selects the initial hull, so visual checks do not require a
@@ -6868,7 +6868,7 @@ export class GameUI {
         this.targetLayout?.classList.toggle('has-capital-target',capital);
         this.targetScreen?.classList.toggle('has-capital-target',capital);
         this.targetScreen?.classList.toggle('has-passage-signal', !!target?.signalMark);
-        this.targetScreen?.classList.toggle('has-discovery', Boolean(target?.mail));
+        this.targetScreen?.classList.toggle('has-discovery', Boolean(target?.mail || target?.incident || target?.fieldExit));
         this.targetScreen?.classList.toggle('is-charted', target?.signalMark === '✓');
         this.targetScreen?.classList.toggle('has-corvette-target',Boolean(target?.trafficCapital));
         this.targetScreen?.classList.toggle('has-capital-controls',!!target?.capitalSubtarget);
@@ -7026,8 +7026,9 @@ export class GameUI {
         this.el('#screen-drone-telemetry')?.classList.toggle('is-hidden', !visible);
         const setText = (selector, text) => setHudText(this.el(selector), text);
         if (visible) {
-            setText('#screen-drone-bays', t('{count} DRONES · +{inbound} ORE', { count: drones.operational ?? 0, inbound: drones.inboundCargo ?? 0 }));
-            setText('#screen-drone-state', drones.phase === 'idle' && !drones.action?.ok ? drones.action?.label || t('READY TO MINE') : t(drones.phase === 'running' ? 'MINING' : drones.phase === 'recalling' ? 'RETURNING TO BAY' : 'READY TO MINE'));
+            setText('#screen-drone-bays', t(drones.operational===1 ? '1 DRONE · +{inbound} ORE' : '{count} DRONES · +{inbound} ORE', { count: drones.operational ?? 0, inbound: drones.inboundCargo ?? 0 }));
+            const request = drones.action?.code === 'out-of-range' ? t('CLOSE TO {range} km', {range:drones.action.range}) : drones.action?.label;
+            setText('#screen-drone-state', drones.phase === 'idle' && !drones.action?.ok ? request || t('READY TO MINE') : t(drones.phase === 'running' ? 'MINING' : drones.phase === 'recalling' ? 'RETURNING TO BAY' : 'READY TO MINE'));
             setText('#screen-drone-cargo', t('HOLD {cargo}/{capacity}', { cargo: Math.round(model.cargo ?? 0), capacity: model.cargoCapacity ?? '—' }));
             setText('#screen-drone-losses', '');
             setHudTitle(this.el('#screen-drone-telemetry'), `${t('DRONE BAYS')} · M: ${t('MINING')} · P: PDC\n${drones.readout ?? ''}\n${t('Inbound cargo reserves hold space until delivery.')}`);
@@ -7043,7 +7044,7 @@ export class GameUI {
         const minersActive = !visible && (drones.phase === 'running' || drones.phase === 'recalling');
         pdc?.classList.toggle('is-hidden', !pdcBays && !minersActive);
         if (minersActive && !pdcBays) {
-            setText('#screen-own-drone-pdc', t('{count} DRONES · +{inbound} ORE', { count: drones.operational ?? 0, inbound: drones.inboundCargo ?? 0 }));
+            setText('#screen-own-drone-pdc', t(drones.operational===1 ? '1 DRONE · +{inbound} ORE' : '{count} DRONES · +{inbound} ORE', { count: drones.operational ?? 0, inbound: drones.inboundCargo ?? 0 }));
             this.el('#screen-own-weapon')?.classList.add('is-visible');
         }
         if (pdcBays) {

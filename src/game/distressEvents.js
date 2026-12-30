@@ -2316,11 +2316,11 @@ export const DistressMethods = {
         };
     },
 
-    distressWaypoint() {
+    distressWaypoint(id=this.save.player.currentTargetId) {
         const active = activeState(this);
         const player = this.save.player;
         if (!active || !player || player.dockedAt || this.arena || this.activeRace) return undefined;
-        if (player.systemId !== active.systemId || player.currentTargetId !== active.id) return undefined;
+        if (player.systemId !== active.systemId || id !== active.id) return undefined;
         if (active.instanceId && this.activeInstanceId && active.instanceId !== this.activeInstanceId) return undefined;
         const title = distressText(distressLabel(active));
         return {

@@ -9,7 +9,7 @@ import {RELAY} from '../../src/game/storyCampaign.js';
 test('free flight offers only ports, public jumps, scans, race fields and salvage sites', () => {
     const save = createNewSave(718, {tutorial:false});
     const sites = new Set(['shardbelt','mourning-line','wardline-minefield','wardline:picket-recorder',
-        'coppercut:crucible','keelworks:battleship-berth']);
+        'coppercut:crucible','keelworks:battleship-berth','keelworks:outer-ice-belt','kestrel-gap:kestrel-belt']);
     for (const system of SYSTEM_IDS) {
         const ids = targetIdsForSystem(system, save);
         assert.ok(ids.includes(DEFAULT_NAV_LOCATION_BY_SYSTEM[system]), system);
@@ -55,7 +55,8 @@ test('a live objective can promote scenery without revealing an undiscovered pas
     save.world.depletedWrecks['wardline:picket-recorder'] = 0;
     save.world.depletedWrecks['crucible-drive-spindle'] = 0;
     save.world.drydockPalletsIssued = true;
-    for (const id of ['wardline:picket-recorder','wardline-minefield','coppercut:crucible','keelworks:battleship-berth'])
+    assert.ok(can('coppercut:crucible'), 'the industrial belt still has mineable seams');
+    for (const id of ['wardline:picket-recorder','wardline-minefield','keelworks:battleship-berth'])
         assert.ok(!can(id), id);
 });
 
