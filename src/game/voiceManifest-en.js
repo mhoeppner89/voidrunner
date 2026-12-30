@@ -20112,14 +20112,6 @@ export const voiceManifest = {
     "speaker": "rin",
     "context": "radio"
   },
-  "rin.tutorialcampaign.flightlesson.thrust": {
-    "file": "assets/audio/voice/en/rin/tutorialcampaign.flightlesson.thrust.mp3",
-    "hash": "5946057bc188a6f1eb6e750f72e46a45246f2573ce6bbad599cfc3f438cc88e7",
-    "text": "Drag the thrust slider on the left upward.",
-    "duration": 2.769,
-    "speaker": "rin",
-    "context": "radio"
-  },
   "rin.tutorialcampaign.tutorialdialogue.rin-vek.launch-black-box": {
     "file": "assets/audio/voice/en/rin/tutorialcampaign.tutorialdialogue.rin-vek.launch-black-box.mp3",
     "hash": "b079e35097b92752324c0c1e2c329be9c16125b21b176529c3466c8d23a7b6ac",

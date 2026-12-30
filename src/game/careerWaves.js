@@ -87,7 +87,7 @@ export function interruptedBattle(save) {
     for (const m of save.activeMissions)
         if (m.battle && m.battle.suspendedAt == null) return m;
 }
-const scalarFields = ['hull','shield','energy','snaredUntil','driveWear','gunWear','shieldDelay','fireCooldown','missileCooldown',
+const scalarFields = ['hull','shield','energy','snaredUntil','driveWear','driveSide','radarWear','gunWear','shieldDelay','fireCooldown','missileCooldown',
     'playerHullDamage','bountyValue','lifetime','gunBurstPauseUntil'];
 const flags = ['surrendered','fleeing','poweredDown','gunsDamaged','crippled','walletPaid','cargoEjected'];
 

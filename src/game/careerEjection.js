@@ -17,7 +17,7 @@ export function canEject(session, ship) {
         !ship.poweredDown && !ship.unmarked && ship.hull > 0 && !!ship.pilot;
 }
 
-export function launchPod(session, ship, tutorial = false) {
+export function launchPod(session, ship, tutorial = false, playerKill = false) {
     const half=session.npcHullExtents(ship);
     const q=new Quaternion().fromArray(ship.rotation);
     const point=new Vector3(0,half[1],-half[2]*.45).applyQuaternion(q).add(new Vector3().fromArray(ship.position));
@@ -33,6 +33,9 @@ export function launchPod(session, ship, tutorial = false) {
     pod.life = 60;
     pod.name = ship.name;
     pod.recognitionName = ship.recognitionName ?? ship.name;
+    // Whose side comes looking, and whether the pilot has a stake in it.
+    pod.faction = ship.faction;
+    pod.playerClaim = playerKill || ship.playerHullDamage > 0;
     pod.bonus = Math.round((ship.bountyValue ?? 0) * (CAPTURE_BOUNTY_MULTIPLIER - 1));
     // The pilot's voice outlives the hull. Checkpoint the pending call with
     // the pod, including one seeded draw so retries never reroll the line.
@@ -55,7 +58,13 @@ export function launchPod(session, ship, tutorial = false) {
     return pod;
 }
 
-export function escapePodExpired(session, pod) {
+// `aboard` when a comrade has already pulled the pod in.
+export function escapePodExpired(session, pod, aboard = false) {
+    if (!aboard && session.pickupStore) {
+        const store = session.pickupStore, i = pod.slot * 3;
+        // The pod's one-shot jump cell. Leave through the shared ripple.
+        session.renderer?.spawnHyperdriveStreak?.([...store.pos.subarray(i, i + 3)], [0, 0, 0], undefined, pod.id);
+    }
     if (session.save.player.currentTargetId===pod.id) session.clearTarget();
     if (pod.escapee) rememberPilot(session,pod.escapee,'fled',{escapedPod:true});
 }

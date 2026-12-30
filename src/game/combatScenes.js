@@ -86,6 +86,8 @@ add('veilWarrant',2,'hideout',{site:VEIL_ID,point:[40,35,910]});
 add('deckWarrant',3,'hideout',{site:'thunderhead-deck',point:[0,90,960]});
 add('oldPlan1',2,'bounty',{version:1});
 add('oldPlan2',2,'bounty',{version:2});
+// Nothing left to fight. Not part of the scorecard.
+add('aftermath',2);
 
 function equip(save,scene){
     const tier=scene.tier, model=tier===3?'lancer':tier===2?'talon':'wayfarer';
@@ -151,6 +153,26 @@ function board(s,d){
     }else if(job.laneFrom)s.laneDrop=job;
     s.updateBountySpawns();
     return job;
+}
+
+// The fight is over: two empty pirate hulls, a Concord pilot adrift and three
+// survivors. The hurt one goes home, one collects the pod, one looks around.
+function aftermath(s){
+    const p=s.save.player,now=s.save.world.time;
+    const actor=(role,point,tier,hull,velocity)=>{
+        const h=s.spawnShip(role,offset(p.position,point),undefined,undefined,{tier,temperament:'steady'},{placed:true});
+        Object.assign(h,{shield:0,hull:h.maxHull*hull,velocity,lastCombatShotAt:now});
+        return h;
+    };
+    const survivors=[actor('patrol',[-150,30,-470],'ace',.8,[0,0,12]),actor('patrol',[190,-10,-430],'veteran',.65,[-10,0,0]),
+        actor('patrol',[30,90,-560],'novice',.22,[6,0,8])];
+    const lost=actor('patrol',[60,-25,-300],'veteran',.16,[5,1,-3]);
+    const raiders=[actor('pirate',[-45,12,-210],'novice',.14,[-4,1,2]),actor('pirate',[-210,45,-420],'novice',.2,[3,0,5])];
+    raiders[0].crippled=true;
+    for(const h of raiders)s.ejectPilot(h,survivors[0].id);
+    s.ejectPilot(lost,raiders[1].id);
+    s.save.world.inspectionHoldUntil=now+30;
+    return {survivors,lost,raiders};
 }
 
 function raiders(s,d,rng){
@@ -284,6 +306,7 @@ export function stageCombat(s,{d,seed,site}){
         }
     }else if(kind==='story')s.updateStory(dt);
     else if(kind==='call')run.call=call(s,d,seed);
+    else if(kind==='aftermath')run.aftermath=aftermath(s);
     else if(kind==='hyper')s.spawnHyperdriveIntercept();
     else if(kind==='gate'){
         p.cargo.gold=2;
@@ -300,7 +323,7 @@ export function stageCombat(s,{d,seed,site}){
         }
     }else if(kind==='hunters')spawnPatrol(s,false,null,rng,'concord');
     else if(kind==='rival'){
-        world.rival={callsign:'Return',tier:'veteran',temperament:'steady',hull:'demon',lastKind:'fled',meetings:2,
+        world.rival={callsign:'Ash Moth',tier:'veteran',temperament:'steady',hull:'demon',lastKind:'fled',meetings:1,losses:1,
             lastSystem:p.systemId,gun:{baseId:'pulse-cannon',tier:1,rarity:'common',affixes:[]}};
         run.rival=spawnRival(s,s.encounterPosition(rng,1700));
     }else if(kind==='trader'){

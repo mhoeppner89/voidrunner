@@ -26,8 +26,8 @@ try {
     await page.waitForSelector('main li a');
     const links = await page.locator('main li a').evaluateAll(nodes =>
         nodes.map(a => [a.textContent,a.href,a.parentNode.textContent]));
-    assert.equal(new Set(links.map(([id])=>id)).size,100);
-    assert.equal(links.length,100);
+    assert.equal(new Set(links.map(([id])=>id)).size,103);
+    assert.equal(links.length,103);
     for (const [id,href,label] of links) {
         assert.equal(href, base + '/game.html?test=combat&scene=' + id + '&seed=1501');
         assert.doesNotMatch(label,/undefined/);

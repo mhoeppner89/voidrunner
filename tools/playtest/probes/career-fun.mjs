@@ -429,7 +429,7 @@ function simulate(d,seed,ace,escape=false){
 const dir='output/combat-fun'+(process.env.PANEL?'/'+process.env.PANEL.replace(/[^a-z0-9_-]/gi,''):'');
 mkdirSync(dir,{recursive:true});
 const ids=process.env.SCENES?.split(','),seeds=(process.env.SEEDS??'718,1501,9007').split(',').map(Number);
-const selected=ids?ids.map(id=>scenes.find(d=>d.id===id)??assert.fail(id)):scenes;
+const selected=ids?ids.map(id=>scenes.find(d=>d.id===id)??assert.fail(id)):scenes.filter(d=>d.kind!=='aftermath');
 assert(seeds.length&&seeds.every(Number.isSafeInteger)&&new Set(seeds).size===seeds.length);
 assert.equal(new Set(selected.map(d=>d.id)).size,selected.length);
 const file=dir+'/'+(ids||process.env.SEEDS?'sample':'runs')+'.jsonl';

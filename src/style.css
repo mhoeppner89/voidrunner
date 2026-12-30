@@ -9246,6 +9246,14 @@ dealer's tabs, or its two-column showroom) used to stretch the whole dock to
 .ship-console p { font:400 14px/1.5 var(--ui-font); }
 .flight-signature { display:grid; gap:3px; margin-top:8px; color:var(--cyan,#89e4ec); font:inherit; }
 .flight-signature b { color:#f5cf7a; }
+.ship-flight-controls .system-report {
+    display:grid; gap:4px; padding:6px 9px; margin-bottom:6px;
+    color:#d5e0eb; background:#0b1528; border-left:2px solid #ee9665;
+    font-size:16px; line-height:1.16; text-transform:none; letter-spacing:normal;
+}
+.ship-flight-controls .system-report b { color:#ffb47c; }
+.ship-flight-controls .system-report[data-bypass="true"] { border-color:#68d7c5; }
+.ship-flight-controls .system-report[data-bypass="true"] b { color:#89e4ec; }
 .flight-signature small { color:#b3c9dc; }
 #radar { touch-action:none; -webkit-touch-callout:none; }
 .ship-console .ship-flight-controls > button { display:block; width:100%; margin-bottom:8px; text-align:left; }
@@ -10161,3 +10169,30 @@ dealer's tabs, or its two-column showroom) used to stretch the whole dock to
 #game-shell .touch-device[data-device=repair] svg:nth-of-type(3),
 #game-shell .touch-device[data-device=array] svg:nth-of-type(4) {display:block}
 #game-shell.in-drift .touch-device span {align-self:end;justify-self:end;padding:2px 4px;color:#ffda8b}
+
+/* The drive plate doubles as the local hardware switch. Its enlarged touch
+   area lives on the button, so only the label carries the hold indicator. */
+#game-shell .cockpit-instruments #hyperdrive-card[data-interaction="true"] {
+    container-type:inline-size; white-space:nowrap; padding-inline:4px;
+}
+#game-shell .cockpit-instruments #hyperdrive-card[data-interaction="true"] b {
+    color:inherit; letter-spacing:0; font-size:clamp(8px,9cqi,16px);
+}
+#game-shell .cockpit-instruments #hyperdrive-card[data-interaction="true"]:disabled {
+    color:#9bc4cf; opacity:1; cursor:default; border-color:var(--console-edge);
+    box-shadow:0 2px 2px #000,inset 0 2px 4px #000;
+}
+#hyperdrive-card[data-interaction="true"] b::after {
+    content:""; position:absolute; left:0; bottom:0; height:3px; pointer-events:none;
+    width:var(--commit-fill,0%); background:var(--sx-phosphor);
+}
+#ship-panel .ship-journal .ship-menu-missions.ship-discoveries {grid-column:1/-1;}
+#ship-panel .ship-discoveries details {padding:4px 12px 6px; border-left:2px solid #4d899b;}
+#ship-panel .ship-discoveries .discovery-entry {display:flex; align-items:center; gap:12px; justify-content:space-between;}
+#ship-panel .discovery-entry > div:not(:empty) {display:grid; flex:0 0 min(34%,300px); gap:4px;}
+@media (max-width:570px) {
+    #ship-panel .ship-discoveries .discovery-entry {display:block;}
+}
+#ship-panel .ship-discoveries summary {cursor:pointer; color:var(--console-brass-light); padding:4px 0;}
+#ship-panel .ship-discoveries p {margin:6px 0 10px; line-height:1.35; max-width:67ch;}
+#ship-panel .ship-discoveries button {margin:1px 0; white-space:normal; height:auto; text-align:left; padding-inline:9px;}

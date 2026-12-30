@@ -169,7 +169,13 @@ test('uncredited ejection and wreck retirement never pay the player',()=>{
   s.ejectPilot(h,'patrol');
   assert.equal(s.save.player.credits,before);assert.equal(s.save.player.stats.kills,0);
   h.velocity.fill(0);if(range)h.position[0]=3001;
-  s.updateShip(h,range?.01:600,s.tmpShipPlayer);assert.ok(h.hull<0);assert.equal(s.blasts,0);
+  else{
+   // Ten minutes are up, but nothing vanishes in front of the pilot.
+   h.derelictAge=600;
+   s.updateShip(h,.01,s.tmpShipPlayer);assert.ok(h.hull>0);
+   s.save.player.rotation=[0,1,0,0];
+  }
+  s.updateShip(h,.01,s.tmpShipPlayer);assert.ok(h.hull<0);assert.equal(s.blasts,0);
  }
 });
 test('traders and miners announce each concession and can plead once more on approach',()=>{

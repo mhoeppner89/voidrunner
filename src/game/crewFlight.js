@@ -1,6 +1,7 @@
 import {settleCrewStory,shiftSignal} from './crewStories.js';
 import {independentFlight} from './pilotLog.js';
 import {restoreFighterDrive} from './weaponFlight.js';
+import {crewWear, fighterWearSnapshot} from './fighterWear.js';
 import {shipModel} from './shipInstances.js';
 import {crewAvailable, crewHull, serviceCrew} from './careerCrew.js';
 import {loadoutFor} from './outfitting.js';
@@ -60,7 +61,7 @@ export function spawnCrew(session,arrival=false) {
             shieldDelay:berth.wear?.shieldDelay??0});
         const combat=ship.combatFit;
         combat.stats=stats;combat.resources={...stats};
-        restoreFighterDrive(ship,berth.wear);
+        restoreFighterDrive(ship,crewWear(berth));
         // The NPC controller owns flight poses. Only installed, surviving
         // units supply those poses and their damage follows the owned unit.
         combat.crewBays=[];
@@ -96,7 +97,7 @@ export function checkpointCrew(session) {
         syncLauncherMissileTotal(hull);captureEquipmentAmmo(hull);
         Object.assign(berth.resources,{hull:s.hull,shield:s.shield,energy:s.energy,ammo:{...s.ammo},
             missiles:hull.missiles,launcherMagazines:hull.launcherMagazines});
-        berth.wear={snaredUntil:s.snaredUntil,driveWear:s.driveWear,gunWear:s.gunWear,crippled:s.crippled,gunsDamaged:s.gunsDamaged,shieldDelay:s.shieldDelay};
+        berth.wear={...fighterWearSnapshot(s),shieldDelay:s.shieldDelay};
         Object.assign(pilot.flight,{position:[...s.position],rotation:[...s.rotation],velocity:[...s.velocity]});
     }
 }

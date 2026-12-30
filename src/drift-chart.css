@@ -205,26 +205,80 @@
   .raid-report + .raid-report {margin-top:10px;padding-top:10px;}
   .raid-report time {font-size:13px;}
 }
-/* Even a two-digit countdown must fit above the scanner. Size to the
-   physical console, which can be narrow on a tall or ultrawide screen. */
+.raid-leader { stroke:#c2dcec;stroke-width:1;fill:#9ac8de;opacity:.72; }
+
+/* Ranges and names belong to the target CRT. Only intercepted bearings,
+   which have no range or lock, need a caption on the glass. */
+#game-shell.in-drift .wing-bearing:not(.signal-only) b {display:none}
+#game-shell.in-drift .wing-bearing:not(.edge) i {
+    width:clamp(11px,1.8vh,16px);height:clamp(11px,1.8vh,16px);
+}
+/* Use the space normally occupied by a ship's damage gauges. Long names
+   and instructions can each use two lines on the smallest monitor. */
+:is(#game-shell.in-drift .cockpit-screen-target,#game-shell .cockpit-screen-target.has-discovery):has(.no-bars) .screen-heading {
+    height:auto;min-height:25%;align-items:center;
+}
+:is(#game-shell.in-drift .cockpit-screen-target,#game-shell .cockpit-screen-target.has-discovery):has(.no-bars) #screen-target-name,
+:is(#game-shell.in-drift .cockpit-screen-target,#game-shell .cockpit-screen-target.has-discovery):has(.no-bars) #screen-target-readout {
+    white-space:normal;overflow-wrap:anywhere;line-height:1.15;
+    letter-spacing:0;text-wrap:balance;
+}
+:is(#game-shell.in-drift .cockpit-screen-target,#game-shell .cockpit-screen-target.has-discovery):has(.no-bars) #screen-target-readout {
+    height:auto;min-height:25%;padding-block:3px;color:#a6e8d9;
+}
+:is(#game-shell.in-drift .cockpit-screen-target,#game-shell .cockpit-screen-target.has-discovery):has(.no-bars) #screen-target-readout.is-alert {color:#ff9c8b}
+#game-shell.in-drift .cockpit-screen-target #screen-target-contents {
+    flex-direction:row;align-items:center;gap:0;
+}
+#game-shell.in-drift .cockpit-screen-own .screen-ship-layout {
+    grid-template-rows:auto auto minmax(0,1fr) auto;
+}
+#game-shell.in-drift .cockpit-screen-own #screen-event-ticker {
+    height:auto;padding:0;opacity:1;letter-spacing:0;
+}
+#game-shell.in-drift.drift-warning #screen-event-ticker {
+    color:#ff9c8b;border-color:#ad5145;text-shadow:0 0 5px #ff604e61;
+}
+#game-shell.in-drift .cockpit-screen-own #screen-event-ticker .ticker-line {
+    white-space:pre-wrap;overflow-wrap:anywhere;
+}
+@media(max-height:520px), (max-width:900px), (pointer:coarse) {
+    :is(#game-shell.in-drift .cockpit-screen-target,#game-shell .cockpit-screen-target.has-discovery):has(.no-bars) :is(.screen-heading,#screen-target-readout) {
+        padding:1px 3px;text-align:center;justify-content:center;
+    }
+    :is(#game-shell.in-drift .cockpit-screen-target,#game-shell .cockpit-screen-target.has-discovery):has(.no-bars) #screen-target-name {
+        width:100%;font-size:clamp(9px,8cqw,12px);
+    }
+    #game-shell.in-drift .cockpit-screen-own #screen-event-ticker {
+        font-size:9px;line-height:10px;
+    }
+}
+/* Same physical switch, with separate lamps for a command, a running
+   clock and the green crossing window. Keep the extended touch surface. */
 #game-shell.in-drift .cockpit-instruments #hyperdrive-card {
     container-type:inline-size;
     padding-inline:4px;
     white-space:nowrap;
+    color:var(--console-brass-light);
+    box-shadow:0 2px 2px #000,inset 0 0 8px #f1c97842,0 0 8px #f1c97855;
 }
 #game-shell.in-drift .cockpit-instruments #hyperdrive-card b {
     letter-spacing:0;
-    font-size:clamp(9px,10cqi,14px);
+    color:inherit;
+    font-size:clamp(9px,10cqi,16px);
 }
-.raid-leader { stroke:#c2dcec;stroke-width:1;fill:#9ac8de;opacity:.72; }
-/* The gate and salvage clocks are readouts while the switch is disabled. */
 #game-shell.in-drift .cockpit-instruments #hyperdrive-card:disabled {
-    opacity:1;color:#9bc4cf;cursor:default;
+    opacity:1;color:#9bc4cf;cursor:default;border-color:var(--console-edge);
+    box-shadow:0 2px 2px #000,inset 0 2px 4px #000;
 }
 #game-shell.in-drift .cockpit-instruments #hyperdrive-card:disabled b {
-    font-size:clamp(9px,11.5cqi,14px);
+    font-size:clamp(9px,11.5cqi,16px);
 }
-#game-shell.in-drift .cockpit-instruments #hyperdrive-card::after {
+#game-shell.in-drift[data-drift-plate="timer"] #hyperdrive-card:disabled {color:#c4f7ff}
+#game-shell.in-drift[data-drift-plate="exit"] #hyperdrive-card:disabled {
+    color:#69ffae;border-color:#469b78;text-shadow:0 0 6px #49e89a70;
+}
+#game-shell.in-drift .cockpit-instruments #hyperdrive-card b::after {
     content:"";position:absolute;left:0;bottom:0;height:3px;pointer-events:none;
     width:var(--commit-fill,0%);background:var(--sx-phosphor);
 }

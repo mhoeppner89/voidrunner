@@ -1,6 +1,8 @@
+import {fighterWearSnapshot} from './fighterWear.js';
 // Named pilots share the normal traffic, combat, warrant and salvage paths.
 import {tickCaptains} from './captainFlight.js';
 import {LOCATIONS, SHIPS} from './data.js';
+import {fleetRoom} from './fleet.js';
 import {SYSTEMS} from './galaxy.js';
 import {trafficTier,liveRegion} from './careerDanger.js';
 import {isTutorialActive, tutorialGateOpen} from './tutorialCampaign.js';
@@ -106,6 +108,8 @@ export function rememberPilot(s,ship,kind,{escapedPod=false}={}) {
     ship.rival=true;ship.rivalDeparted=true;
     r.seenAt=world.time;r.lastSystem=s.save.player.systemId;r.zone=targetZone(s);r.lastKind=kind;
     r.drive=!!ship.crippled;r.guns=!!ship.gunsDamaged;r.active=null;
+    // Someone who had to run doesn't come back alone.
+    if(kind==='fled')r.losses=Math.min(9,(r.losses??0)+1);
     if(kind==='fled' && warrant)warrant.escapedVisit=true;
     if(!escapedPod && kind==='fled')transmit(s,ship,pickLine(s,ship,'escape'));
     world.localContractOffersDirty=true;
@@ -154,7 +158,7 @@ export function memoryEncounterOpen(s) {
     }
     return true;
 }
-const escortPoint=(s,lead)=>s.visibleSpawnPosition(s.tmpD.fromArray(lead.position).add(s.tmpE.set(70,20,45))).toArray();
+const escortPoint=(s,lead,side=1)=>s.visibleSpawnPosition(s.tmpD.fromArray(lead.position).add(s.tmpE.set(70*side,20,45))).toArray();
 export function spawnPatrol(s,isBackup,attacker,rng,faction=SYSTEMS[s.save.player.systemId].faction) {
     const options={faction,hostile:!isBackup,arrival:!isBackup};
     const lead=s.spawnShip('patrol',s.encounterPosition(rng,isBackup?400:1700),undefined,undefined,undefined,options);
@@ -177,6 +181,13 @@ export function growRivalGun(gun,region) {
         const rank=RARITY_ORDER.indexOf(gun.rarity);
         if(rank>=0 && rank+1<ceiling)gun.rarity=RARITY_ORDER[rank+1];
     }
+}
+// A posted warrant names its own escort. Otherwise each lost fight brings one
+// more pilot, and nobody brings two into the quiet regions.
+export function rivalWing(r,region,mission) {
+    if(mission?.escortCount!==undefined)return mission.escortCount?1:0;
+    const owed=Math.max(r.losses??0,r.meetings>=3?1:0);
+    return Math.min(owed,trafficTier(region)>1?2:1);
 }
 export function spawnRival(s,position,mission,restoring=false) {
     const {world}=s.save,r=world.rival;
@@ -216,13 +227,20 @@ export function spawnRival(s,position,mission,restoring=false) {
         if(snapshot.rotation){lead.rotation=[...snapshot.rotation];lead.prevRotation?.set(lead.rotation);}
         restoreFighterDrive(lead,snapshot);
     }
-    if(snapshot ? snapshot.wingAlive : (mission?.escortCount ?? (r.meetings >= 3))){
-        // Older checkpoints only recorded whether the escort survived.
-        const escort=s.spawnShip('escort',escortPoint(s,lead),undefined,undefined,undefined,{
-            arrival:true,hullId:snapshot?.wingHull,livery:snapshot?.wingPaint,drawVersion:snapshot ? 4 : undefined,
+    // Older checkpoints only recorded whether one escort survived.
+    const wing=snapshot ? snapshot.wing ?? (snapshot.wingAlive ? [{hullId:snapshot.wingHull,paint:snapshot.wingPaint}] : [])
+        : Array(rivalWing(r,s.careerRegionAt(position),mission)).fill({});
+    for(const [i,saved] of wing.entries()){
+        if(!fleetRoom(s))break;
+        const escort=s.spawnShip('escort',escortPoint(s,lead,i?-1:1),undefined,undefined,undefined,{
+            arrival:true,hullId:saved.hullId,livery:saved.paint,drawVersion:snapshot ? 4 : undefined,
         });
-        lead.rivalEscort=escort;wingmen.push(escort);
+        if(saved.hull>0)escort.hull=Math.min(escort.maxHull,saved.hull);
+        if(saved.shield>=0)escort.shield=Math.min(escort.maxShield,saved.shield);
+        if (snapshot) restoreFighterDrive(escort,saved);
+        wingmen.push(escort);
     }
+    lead.rivalWing=wingmen;
     s.stageHunterGroup(lead,wingmen,{restoring});
     if(!restoring){
         let line=pickLine(s,lead,r.lastKind,{system:SYSTEMS[r.lastSystem].name});
@@ -240,9 +258,10 @@ export function checkpointRival(s,lead) {
     if(!r || !lead.rival || lead.rivalDeparted || r.meetings<2 || lead.hull<=0 || s.save.player.dockedAt)return;
     r.active={system:s.save.player.systemId,position:[...lead.position],velocity:[...lead.velocity],rotation:[...lead.rotation],
         hull:lead.hull,shield:lead.shield,escapeAt:lead.escapeAt,
-        snaredUntil:lead.snaredUntil,driveWear:lead.driveWear,crippled:lead.crippled,gunWear:lead.gunWear,gunsDamaged:lead.gunsDamaged,
-        gunTier:primary(lead)?.item.tier,playerHullDamage:lead.playerHullDamage??0,wingAlive:!!(lead.rivalEscort?.hull>0),
-        wingHull:lead.rivalEscort?.hullId,wingPaint:lead.rivalEscort && resolveFleetPaint(lead.rivalEscort.hullId,lead.rivalEscort),
+        ...fighterWearSnapshot(lead),
+        gunTier:primary(lead)?.item.tier,playerHullDamage:lead.playerHullDamage??0,
+        wing:(lead.rivalWing??[]).filter(ship=>ship.hull>0 && !ship.surrendered && !ship.captured)
+            .map(ship=>({hullId:ship.hullId,paint:resolveFleetPaint(ship.hullId,ship),hull:ship.hull,shield:ship.shield,...fighterWearSnapshot(ship)})),
         missionId:lead.missionId};
 }
 export function endRival(s,ship,attackerId) {

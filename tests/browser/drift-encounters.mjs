@@ -70,6 +70,8 @@ try{
     await capture('opening',2250);
     await page.waitForFunction(()=>window.__VOID_PRIVATEER__.getRuntime().arena.multiplayer.signals.drift.sector.loot
         .some(o=>o.item==='prototype'));
+    await page.locator('#screen-target-contents b').filter({hasText:'1450 cr'}).waitFor();
+    await checkInstrument();
     await capture('open');
     await pose('bay',-8);
     await page.waitForFunction(()=>window.__VOID_PRIVATEER__.getRuntime().arena.multiplayer.signals.drift.cargo.includes('prototype'));
@@ -96,6 +98,9 @@ try{
     await interaction();
     await report('ambush');
     await pose('trap',125);
+    await page.locator('.drift-warning #screen-target-readout').filter({hasText:/FIRE OR EVADE|FEUERN ODER AUSWEICHEN/}).waitFor();
+    assert.match(await page.locator('#screen-event-ticker').textContent(),/SENTRY LOCK|GESCHÜTZ ZIELT/);
+    await checkInstrument();
     await capture('sentry',600);
     await pose('trap',94);
     await waitForAction('power');

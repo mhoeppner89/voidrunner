@@ -2,7 +2,29 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Vector3 } from 'three';
 import { MotionWriter } from '../../src/game/multiplayer/motion.js';
+import { t } from '../../src/game/i18n.js';
+import { DriftFlight } from '../../src/game/multiplayer/driftFlight.js';
 import { raid, approach } from '../helpers/drift-world.mjs';
+
+test('the first frame with flight controls live also accepts one use of Silent Sweep',()=>{
+    const world=raid();
+    const {actor,sortie}=world.match.players.get('host');
+    sortie.tool='array';
+    const remaining=()=>world.snapshot().actors.find(a=>a.id==='host').deployTicks;
+    actor.deployUntilTick=world.tick+1;
+    assert.equal(remaining(),1);
+    world.drift.activate('host','array','tool');
+    assert.equal(sortie.toolUsed,false);
+    world.step();
+    assert.equal(remaining(),0);
+    world.drift.activate('host','array','tool');
+    assert.equal(sortie.toolUsed,true);
+    const until=world.tick+20*60;
+    assert.equal(actor.arrayUntil,until);
+    world.step();
+    world.drift.activate('host','array','tool');
+    assert.equal(actor.arrayUntil,until,'a duplicate press must not refresh the sweep');
+});
 
 test('solo recovery, optional core burn and actual green aperture crossing',()=>{
     const world = raid();
@@ -131,8 +153,54 @@ test('hold auto-upgrades, short handoff preserves cargo and a wreck spills it on
     assert.equal(guest.sortie.outcome,'destroyed');
 });
 
+test('Drift cockpit keeps the raid clock, the correct physical action and a live exit window',()=>{
+    const gate={id:'A',position:[0,0,-400],axis:[0,0,1],closesAt:240,cycle:{open:true,until:1500}};
+    const flight=Object.assign(Object.create(DriftFlight.prototype),{
+        me:{position:[0,0,0],dark:true},chart:{center:[0,0,0],limit:4800},
+        session:{ui:{root:{dataset:{}}}},sector:{gates:[gate]},dest:'A',nextPoint:gate.position,
+        finalLeg:true,nextName:'A',remaining:247.4,tick:0,cargo:['core'],
+    });
+    const hud=(model={})=>{flight.hud(model,'4:08');return model};
+    const exit=hud({ownMonitorStatus:'notice'});
+    assert.equal(exit.disabledCall,t('EXIT {gate} {s}s',{gate:'A',s:8}));
+    assert.equal(exit.target.readout,t('Fly through the ring').toUpperCase());
+    assert.match(exit.ownMonitorSummary,/4:08.*notice/);
+    assert.equal(flight.session.ui.root.dataset.driftPlate,'exit');
+    Object.assign(flight,{target:gate,gate,near:true,action:'burn',remaining:300});
+    gate.cycle.open=false;
+    const burn=hud();
+    assert.equal(burn.wingCall,t('HOLD · CORE'));
+    assert.equal(burn.target.contents.material,t('GATE {gate} {s}s',{gate:'A',s:25}));
+    flight.sector.sentryUntil=60;
+    const hostile={kind:'ship',name:'Pilot'};
+    const tracking=hud({target:hostile});
+    assert.equal(tracking.target,hostile);
+    assert.ok(tracking.ownMonitorSummary.includes(t('SENTRY · BREAK AWAY')));
+    assert.ok(tracking.ownMonitorSummary.includes('4:08'));
+    Object.assign(flight,{target:{id:'sentry',kind:'sentry',position:[0,0,-125]},gate:undefined,near:false,action:'power'});
+    const underFire=hud();
+    assert.equal(underFire.target.readout,t('Fire or evade').toUpperCase());
+    assert.ok(underFire.ownMonitorSummary.includes(t('SENTRY LOCK')));
+    flight.near=true;
+    const disarm=hud();
+    assert.equal(disarm.wingCall,t('DISARM'));
+    assert.equal(disarm.target.readout,t('Disarm or fire').toUpperCase());
+    assert.ok(disarm.ownMonitorSummary.includes(t('SENTRY LOCK')));
+    flight.near=false;
+    flight.tick=61;
+    assert.equal(hud().target.readout,t('Shoot or approach dark').toUpperCase());
+    Object.assign(flight,{target:{id:'pod',item:'cells',position:[0,0,-75]},near:true,action:'take'});
+    const loot=hud();
+    assert.equal(loot.wingCall,undefined);
+    assert.equal(loot.disabledCall,t('CARGO')+' 1/4');
+    assert.equal(loot.target.readout,t('Fly within 50 km').toUpperCase());
+    assert.equal(loot.target.contents.material,'120 cr');
+    flight.me.targetId='rival';
+    flight.near=false;
+    assert.equal(flight.display({}),0,'a distant pickup and course stay off the gunsight during a lock');
+});
+
 test('Drift cockpit withholds power and core burn behind cover until the host sight test clears', async () => {
-    const {DriftFlight} = await import('../../src/game/multiplayer/driftFlight.js');
     const sector = {gates:[{id:'A', position:[8,0,0],axis:[1,0,0],closesAt:0}], loot:[],objects:[]};
     let blocked = true, probes = 0;
     const flight = Object.create(DriftFlight.prototype);

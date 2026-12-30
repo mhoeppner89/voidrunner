@@ -33,6 +33,7 @@ import { interruptFieldTactic, releaseUnavailablePilot, flyFieldTactic, tryField
 import { continueShieldRecovery } from './combatRecovery.js';
 import { continueStandoff } from './standoffTactics.js';
 import { continueTerrainManeuver } from './terrainManeuvers.js';
+import { flyAftermath } from './combatAftermath.js';
 
 // How close a ship must be to its waypoint before the task advances (matches
 // updateTravelAI's arrival distance).
@@ -250,7 +251,7 @@ export function updateShipAI(session, ship, dt) {
         // Hostility records the attack/reputation consequence; it must not
         // make a rescued freighter turn back and hunt the player afterwards.
         ship.targetId = undefined;
-        if (!updateCivilianEscape(session, ship, dt, threat)) {
+        if (!updateCivilianEscape(session, ship, dt, threat) && !flyAftermath(session, ship, dt)) {
             tickTask(ship, session, threat);
             if (!flyTransfer(ship,dt) && !updateStationDock(session, ship, dt)) session.updateTravelAI(ship, dt);
         }
@@ -323,6 +324,8 @@ export function updateShipAI(session, ship, dt) {
         return;
     }
     if(ship.explorationGroup||ship.distressActor){session.updateTravelAI(ship,dt);return;}
+    // An ordinary fight just ended: regroup, rescue, look around or pull out.
+    if (flyAftermath(session, ship, dt)) return;
     // Task layer: what the ship wants right now, yielding the travel waypoint.
     tickTask(ship, session);
     if (!flyTransfer(ship,dt) && !updateStationDock(session, ship, dt)) session.updateTravelAI(ship, dt);

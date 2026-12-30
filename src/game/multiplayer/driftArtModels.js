@@ -528,21 +528,30 @@ export const MODELS = {
 // Built once per page. The arrays are plain data, so every flight can wrap
 // them in its own GPU buffers.
 const built = new Map();
-// One part per step, so preparation can hand the thread back in between.
-export function* buildModel(kind) {
-    const { parts, fields = {} } = MODELS[kind], solids = {};
+// Every part ends a step, so preparation can hand the thread back in between.
+// A part that outlasts the budget is paused and resumed. Large drawings are
+// generators, so they can stop halfway too.
+const SLICE = 5; // Milliseconds.
+export function* buildModel(kind, model = MODELS[kind]) {
+    const { parts, fields = {} } = model, solids = {};
+    let started = performance.now();
     for (const [name, [draw, cell]] of Object.entries(parts)) {
-        const forge = new Forge(kind + name, cell);
-        draw(forge);
-        solids[name] = forge.bake();
+        const forge = new Forge(kind + name, cell), drawing = draw(forge);
+        if (drawing?.next) while (!drawing.next().done) if (performance.now() - started > SLICE) { yield; started = performance.now(); }
+        for (const steps = forge.bakeSteps(); ;) {
+            const { done, value } = steps.next();
+            if (done) { solids[name] = value; break; }
+            if (performance.now() - started > SLICE) { yield; started = performance.now(); }
+        }
         yield;
+        started = performance.now();
     }
     const sheets = {};
     for (const [name, make] of Object.entries(fields)) sheets[name] = make();
     if (!built.has(kind)) built.set(kind, { solids, fields: sheets });
 }
 export const modelReady = kind => built.has(kind);
-export function driftModel(kind) {
-    if (!built.has(kind)) for (const _ of buildModel(kind));
+export function driftModel(kind, model) {
+    if (!built.has(kind)) for (const _ of buildModel(kind, model));
     return built.get(kind);
 }

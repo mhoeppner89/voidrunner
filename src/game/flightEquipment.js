@@ -60,6 +60,7 @@ export function releaseCharge(s,entry) {
     if(!dropProximityCharge(s,launcher))return false;
     spendEnergy(p,launcher.energyCost);
     rack.rounds--;
+    s.lastWingFire=now;
     syncLauncherMissileTotal(p);
     (s.launcherReadyAt??={})[key]=now+launcher.cooldown;
     s.addPlayerEmission(900);

@@ -4,7 +4,7 @@ import {seededRandom} from './random.js';
 import {K,paint} from './opusHelixKit.js';
 import {customerPortrait} from './barPortraits.js';
 import {Figure} from './opusHelixPeople.js';
-import {castSeats,regularKey} from './barRegulars.js';
+import {CAPTAIN_RIGS,castSeats,regularKey} from './barRegulars.js';
 
 // Rig controls the grip and posture. Outfit and hairstyle are independent.
 // A null style retains the original sculpt for that part of the costume.
@@ -49,19 +49,34 @@ export const regulars=[
     id:'regular-'+key,name,rig,style,outfit,coat,trim,skin,hair,masked:key==='kit'
 }));
 
+// Rescued captains in the clothes and hair of their cockpit portraits.
+const captains=[
+    ['watchcap','bomber',0x5a4331,0xa8482c,0xb17b53,0xb9b2a4],
+    ['shaved','flight',0xc6b695,0x5a6238,0x8a5a3c,0x2b211c],
+    ['coils','rigging',0x2f5558,0x6a6a3a,0xc08a5e,0x2a1d18],
+    ['braid','flight',0x5f5646,0x8c8671,0xd09a76,0xa93c1c],
+    ['turban','wrap',0x4d4b37,0x6b6a3b,0xa06a48,0xcfcac0],
+    ['bun','bomber',0x2f3f60,0xd9c9a2,0xb9794f,0xb3221b],
+].map(([style,outfit,coat,trim,skin,hair],i)=>({rig:CAPTAIN_RIGS[i],style,outfit,coat,trim,skin,hair,masked:false}));
+function captainLook(id){
+    const look=captains[/^captain-([0-5])-/.exec(id)?.[1]];
+    return look&&{id,name:'',...look};
+}
+
 // Reserve service and campaign positions first. Paired activities are
 // indivisible and no empty seat instantiates a rig or an animated prop.
 export function barRoster(port,contacts,visit,level){
     // The six with their own stories appear only when they are really in port.
     const cast=regulars.filter(person=>regularKey(person.id)&&contacts.includes(person.id));
     // Promoting someone already here to a speaking role cannot displace them.
-    contacts=contacts.filter(id=>!regulars.some(person=>person.id===id));
+    const captain=captainLook(contacts.find(id=>id.startsWith('captain-')));
+    contacts=contacts.filter(id=>id!==captain?.id&&!regulars.some(person=>person.id===id));
     const roll=seededRandom(port+':bar:'+visit);
-    const held=castSeats(port,contacts,cast,person=>person.rig);
+    const held=castSeats(port,contacts,cast,person=>person.rig,captain);
     const tables={third:2,listener:2,dealer:1,opponent:1,storyteller:1,sheller:1,bettor:1};
     const busy=Math.max(level??Math.floor(roll()*3),...Object.keys(held).map(slot=>tables[slot]??0));
     const seats={},others=regulars.filter(person=>!regularKey(person.id));
-    const pool=others.filter(person=>!cast.some(guest=>guest.rig===person.rig));
+    const pool=others.filter(person=>person.rig!==captain?.rig&&!cast.some(guest=>guest.rig===person.rig));
     function fill(slot,rigs,drinking=false){
         if(held[slot]){
             seats[slot]={...held[slot],slot};
@@ -106,7 +121,7 @@ export function barRoster(port,contacts,visit,level){
         if(held.counter||!contacts.includes('lane-patron')&&busy!==1)fill('counter',all);
     }else{
         // The small lounges share four positions with the visiting contacts.
-        const count=Math.min(4-contacts.length,Math.max(cast.length,busy+(contacts.length<2?1:0)));
+        const count=Math.min(4-contacts.length,Math.max(Object.keys(held).length,busy+(contacts.length<2?1:0)));
         for(let i=0;i<count;i++)fill('lounge'+(i+contacts.length),all);
     }
     return seats;

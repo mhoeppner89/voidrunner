@@ -9,6 +9,7 @@ import {isSurfaceHost, locationCharted, locationTargetable} from './locationTarg
 import {warrantRisk} from './warrantPlan.js';
 import {shipModel,shipNumber} from './shipInstances.js';
 import {marketReport, marketLine} from './marketEvents.js';
+import {captainContact, captainConversation} from './captainVisits.js';
 import {barStory} from './worldDeeds.js';
 import { passageRumour, signalDetails, sitesByRoute } from './passageDiscovery.js';
 import {CAPITAL_MARKER_COUNT, ORDNANCE_MARKER_LIMIT} from './capitalMarkerCount.js';
@@ -1286,7 +1287,7 @@ export const commsSenderLabel = (callsign) => {
     return handles.length>1?`${short} +${handles.length-1}`:short;
 };
 const livePort=id=>!!LOCATIONS[id]?.services?.market;
-const GAME_VERSION = '0.8.2vu';
+const GAME_VERSION = '0.8.2vv';
 const shipRoleLabel = role => ({allrounder:'All-rounder',industrial:'Industrial freighter',interceptor:'Interceptor',fighter:'Fighter',bomber:'Bomber',transport:'Transport'}[role] ?? role);
 // Local art review flags. `dev-dock` opens any concourse directly and
 // `dev-ship` selects the initial hull, so visual checks do not require a
@@ -4169,7 +4170,7 @@ export class GameUI {
         }
     }
     renderPortWire() {
-        const wire=portWire(this.save,this.dockLocation);
+        const wire=portWire(this.save,this.dockLocation,this.barPeople().find(person=>person.captain)?.captain);
         if (!wire) return '';
         const {lead,notes,news,sector}=wire;
         const privateLead=notes.includes(lead);
@@ -4304,6 +4305,8 @@ export class GameUI {
         if(allowGuests)
             for(const key of castAt(this.save,locationId,contacts.map(p=>p.id)))
                 contacts.push({id:regularId(key),name:NAMES[key],role:ROLES[key],relationship:ROLES[key],portraitFaction:'independents'});
+        const captain=allowGuests && captainContact(this.save,locationId,contacts.map(p=>p.id));
+        if(captain) contacts.push(captain);
         return contacts;
     }
     openBarMessage(id) {
@@ -4321,7 +4324,7 @@ export class GameUI {
     }
     renderBar() {
         const people = this.barPeople();
-        const known = person => person.report ? person.report.heard.patron !== undefined : this.save.world.npcMemory?.[person.id]?.met;
+        const known = person => person.captain || (person.report ? person.report.heard.patron !== undefined : this.save.world.npcMemory?.[person.id]?.met);
         const messages = barMessagesAt(this.save, this.dockLocation);
         const memory=communityStory(this.save,this.dockLocation);
         const lene=memory?.icon==='stool' && memory.visits>0 && ['crew','partners'].includes(memory.path);
@@ -4406,6 +4409,11 @@ export class GameUI {
             const script=regularConversation(this.save,regular,this.dockLocation);
             meetRegular(this.save,regular,script.greeting);
             this.startAdventure(person,script);
+            this.adventure.greetingPending=false;
+            return;
+        }
+        if(person.captain){
+            this.startAdventure(person,captainConversation(this.save,person.captain));
             this.adventure.greetingPending=false;
             return;
         }
@@ -6573,15 +6581,16 @@ export class GameUI {
         const card = this.el('#hyperdrive-card');
         if (card) {
             setHudAttribute(card, 'data-hyperdrive-ready', !model.raceControl && model.hyperdriveReady ? 'true' : 'false');
-            const driveDisabled = Boolean(model.raceControl || (model.multiplayer && !model.wingCall));
+            setHudAttribute(card, 'data-interaction', model.interaction ? 'true' : 'false');
+            const driveDisabled = Boolean(model.raceControl || (model.multiplayer && !model.wingCall) || (model.interaction && !model.hyperdriveReady));
             if (card.disabled !== driveDisabled) card.disabled = driveDisabled;
             const progress = Math.round((model.confirmProgress || 0)*100);
             if (this.confirmProgress !== progress) {
                 this.confirmProgress = progress;
                 card.style.setProperty('--commit-fill',progress+'%');
             }
-            setText('#hyperdrive-card b', model.raceControl ? t(model.raceControl) : model.multiplayer ? model.wingCall??model.disabledCall??t('JUMP OFF') : 'HYPERDRIVE');
-            setHudAttribute(card, 'aria-label', model.raceControl ? t(model.raceControl) : model.multiplayer ? model.wingCall??model.disabledCall??t('Hyperdrive disabled') : t('Hyperdrive: engage jump to nav point'));
+            setText('#hyperdrive-card b', model.interaction ?? (model.raceControl ? t(model.raceControl) : model.multiplayer ? model.wingCall??model.disabledCall??t('JUMP OFF') : 'HYPERDRIVE'));
+            setHudAttribute(card, 'aria-label', model.interaction ?? (model.raceControl ? t(model.raceControl) : model.multiplayer ? model.wingCall??model.disabledCall??t('Hyperdrive disabled') : t('Hyperdrive: engage jump to nav point')));
         }
         // The own monitor shows the latest recorder entry or an active warning.
         const renderTicker = (selector, entry) => {
@@ -6796,7 +6805,7 @@ export class GameUI {
         this.updateMissionMarkers(model.missionMarkers);
         this.updateTarget(model.target, model.mode, this.droneHud, model);
         this.updateDroneTelemetry(model);
-        this.drawHullOutline(this.ownHullCanvas, model.playerVariant ?? 'kestrel', 0, 'rgba(111, 216, 236, 0.9)', false, model.missiles, model.maxMissiles);
+        this.drawHullOutline(this.ownHullCanvas, model.playerVariant ?? 'kestrel', 0, 'rgba(111, 216, 236, 0.9)', false, model.missiles, model.maxMissiles, model.systemFault, model.onBypass);
         const marker=this.el('#race-flight-vector');
         if(marker){marker.classList.toggle('is-hidden',!model.raceVector);if(model.raceVector){marker.style.left=`${model.raceVector.x}px`;marker.style.top=`${model.raceVector.y}px`;marker.style.transform=`translate(-50%,-50%) rotate(${model.raceVector.angle}deg)`;marker.classList.toggle('is-edge',model.raceVector.edge);}}
         const boostLabel = t(model.raceControl ? 'Thrust — hold' : 'Afterburner — hold');
@@ -6859,6 +6868,7 @@ export class GameUI {
         this.targetLayout?.classList.toggle('has-capital-target',capital);
         this.targetScreen?.classList.toggle('has-capital-target',capital);
         this.targetScreen?.classList.toggle('has-passage-signal', !!target?.signalMark);
+        this.targetScreen?.classList.toggle('has-discovery', Boolean(target?.mail));
         this.targetScreen?.classList.toggle('is-charted', target?.signalMark === '✓');
         this.targetScreen?.classList.toggle('has-corvette-target',Boolean(target?.trafficCapital));
         this.targetScreen?.classList.toggle('has-capital-controls',!!target?.capitalSubtarget);
@@ -7337,7 +7347,7 @@ export class GameUI {
             }
         }
     }
-    drawHullOutline(canvas, variant, heading = 0, accent = 'rgba(111, 216, 236, 0.9)', hostile = false, missiles = 0, missileCapacity = 0) {
+    drawHullOutline(canvas, variant, heading = 0, accent = 'rgba(111, 216, 236, 0.9)', hostile = false, missiles = 0, missileCapacity = 0, fault, bypass = false) {
         if (!canvas)
             return;
         if (this.objectOutlineCanvas===canvas)this.objectOutlineCanvas=undefined;
@@ -7353,6 +7363,7 @@ export class GameUI {
         if (previous && previous.variant === variant && previous.heading === heading
             && previous.accent === accent && previous.hostile === hostile
             && previous.missiles === missiles && previous.capacity === missileCapacity
+            && previous.zone === fault?.kind && previous.side === fault?.side && previous.bypass === bypass
             && previous.ratio === ratio && canvas.width === width && canvas.height === height)
             return;
         const profile = shipTopDownProfile(variant ?? 'kestrel');
@@ -7400,6 +7411,23 @@ export class GameUI {
             if (paths) {
                 ctx.fill(paths.outline, 'evenodd');
                 ctx.stroke(paths.outline);
+                // Repaint just the affected part of the existing schematic.
+                // Cache by circuit and bypass state, never by countdown tick.
+                if (fault?.kind) {
+                    const nose = mapZ(profile.minZ), stern = mapZ(profile.maxZ);
+                    const span = stern - nose, radar = fault.kind === 'radar';
+                    const start = fault.kind === 'guns' ? nose : radar ? nose + .32*span : stern - .37*span;
+                    const x = fault.side === 1 ? -ratio : -cx;
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.rect(x,start-ratio, fault.side ? cx+ratio : width, (.37*span)+2*ratio);
+                    ctx.clip();
+                    ctx.fillStyle = bypass ? 'rgba(255,180,69,.52)' : 'rgba(255,65,41,.8)';
+                    ctx.strokeStyle = bypass ? '#ffd67b' : '#ff9967';
+                    ctx.fill(paths.outline, 'evenodd');
+                    ctx.stroke(paths.outline);
+                    ctx.restore();
+                }
             } else {
                 ctx.beginPath();
                 trace(ctx, profile.contours);
@@ -7495,6 +7523,7 @@ export class GameUI {
         const key = previous ?? {};
         key.variant = variant; key.heading = heading; key.accent = accent; key.hostile = hostile;
         key.missiles = missiles; key.capacity = missileCapacity; key.ratio = ratio;
+        key.zone = fault?.kind; key.side = fault?.side; key.bypass = bypass;
         if (!previous) outlines.set(canvas, key);
     }
     drawRadarDial(ctx, radius, ratio, ringFractions, combat, paths) {
@@ -8467,6 +8496,7 @@ export class GameUI {
             <small>${t('Tap for map · Hold for radar pulse (C)')}</small>
             <small>${t('Pulse heard up to {range} km away · 10 s cooldown',{range:Math.round(stats.radarRange*4)})}</small>
         </div>`:'';
+        const damage = this.actions?.damageReport?.();
         const flightPanel=`<div class="ship-console-grid flight-stations">
           <div class="deck-schematic" data-damage="${player.hull<stats.hull*.5?'critical':player.hull<stats.hull?'worn':'clear'}">
             <img src="./art/dock/hulls/${shipModel(player.shipId)}.webp" alt="">
@@ -8479,6 +8509,11 @@ export class GameUI {
             <strong>${t('HULL')} · ${Math.ceil(100*player.hull/stats.hull)}%</strong>
           </div>
           <section class="ship-flight-controls"><h3>${t('FLIGHT SYSTEMS')}</h3>
+            ${damage ? `<div class="system-report" data-bypass="${damage.bypass}">
+                <b>${escapeHtml(damage.title)}</b>
+                <span>${escapeHtml(damage.effect)}</span>
+                <span>${escapeHtml(damage.advice)}</span>
+            </div>` : ''}
             ${this.lastHud?.canCoast?`<button type="button" data-ui-command="coast-toggle" aria-pressed="${!!this.lastHud.coasting}">${t(this.lastHud.coasting?'Stop coasting':'Coast')}</button>`:''}
             <button type="button" data-ui-command="transponder-toggle" aria-pressed="${player.transponder!==false}">${t(player.transponder!==false?'TRANSPONDER ON':'TRANSPONDER OFF')}</button>
             ${loadoutFor(player).turrets?.some(Boolean)?`<button type="button" data-ui-command="turret-toggle" aria-pressed="${!player.turretsHeld}">${t(player.turretsHeld?'TURRETS HOLD FIRE':'TURRETS ACTIVE')}</button>`:''}
@@ -8486,8 +8521,15 @@ export class GameUI {
           </section>
           ${wingSection}
         </div>`;
-        const explorationRows=explorationJournal(this.save);
-        const explorationSection=explorationRows.length?`<section class="ship-menu-missions"><h3>${escapeHtml(explorationText(['ENTDECKUNGEN','DISCOVERIES']))}</h3>${explorationRows.map(row=>`<details><summary>${escapeHtml(row.title)}</summary><p>${escapeHtml(row.text)}</p>${row.action&&!player.dockedAt?`<button type="button" data-ui-command="exploration-journal" data-exploration-action="${row.action}">${escapeHtml(explorationText(row.action==='navigate'?['Wrack anvisieren','Target wreck']:['Notruf beantworten','Answer distress call']))}</button>`:''}</details>`).join('')}</section>`:'';
+        const explorationRows = [...(this.actions?.mailJournal?.() ?? []), ...explorationJournal(this.save)];
+        const explorationSection = explorationRows.length ? `<section class="ship-menu-missions ship-discoveries">
+            <h3>${escapeHtml(explorationText(['ENTDECKUNGEN','DISCOVERIES']))}</h3>
+            ${explorationRows.map(row => {
+                const actions = row.actions ?? (row.action ? [{ id: row.action, label: explorationText(row.action === 'navigate'
+                    ? ['Wrack anvisieren', 'Target wreck'] : ['Notruf beantworten', 'Answer distress call']) }] : []);
+                return `<details${row.open ? ' open' : ''}><summary>${escapeHtml(row.title)}</summary><div class="discovery-entry"><p>${escapeHtml(row.text)}</p><div>
+                    ${player.dockedAt && !row.inPort ? '' : actions.map(a => `<button type="button" data-ui-command="exploration-journal" data-exploration-action="${escapeHtml(a.id)}">${escapeHtml(a.label)}</button>`).join('')}</div></div></details>`;
+            }).join('')}</section>` : '';
         const distressRows=distressJournal(this.save);
         const distressSection=distressRows.length?`<section class="ship-menu-missions"><h3>${escapeHtml(distressText(['NOTRUFE','DISTRESS CALLS']))}</h3>${distressRows.map(row=>`<details><summary>${escapeHtml(row.title)}</summary><p>${escapeHtml(row.text)}</p>${!player.dockedAt&&row.actions?.length?`<div class="ship-menu-actions">${row.actions.map(action=>`<button type="button" data-ui-command="distress-journal" data-distress-action="${action.id}">${escapeHtml(distressText(action.label))}</button>`).join('')}</div>`:''}</details>`).join('')}</section>`:'';
         const journalPanel=`<div class="ship-console-grid ship-journal${missions.length && independentFlight(this.save)?' active-jobs':''}">
@@ -8499,7 +8541,7 @@ export class GameUI {
           </div>`;
         const prevPane=panel.querySelector('.ship-console')?.dataset.shipPane,wasHidden=panel.classList.contains('is-hidden');
         panel.innerHTML=`<div class="ship-console" data-ship-pane="${tab}">
-          <header class="ship-console-header"><div class="ship-console-title"><span class="sx-label">${escapeHtml(t(shipRoleLabel(ship?.role ?? '')))}${ship?.tier ? ` · T${ship.tier}` : ''}</span><h2>${escapeHtml(ship?.name??'VOIDRUNNER')}</h2></div><div class="sx-chip ship-console-credits">${uiIcon('credits', 18)}<span><small>${t('CREDIT')}</small><b>${formatCredits(player.credits)}</b></span></div><button type="button" class="primary sx-btn sx-btn-primary" data-ui-command="close-ship">${t('Resume flight')}</button></header>
+          <header class="ship-console-header"><div class="ship-console-title"><span class="sx-label">${escapeHtml(t(shipRoleLabel(ship?.role ?? '')))}${ship?.tier ? ` · T${ship.tier}` : ''}</span><h2>${escapeHtml(ship?.name??'VOIDRUNNER')}</h2></div><div class="sx-chip ship-console-credits">${uiIcon('credits', 18)}<span><small>${t('CREDIT')}</small><b>${formatCredits(player.credits)}</b></span></div><button type="button" class="primary sx-btn sx-btn-primary" data-ui-command="close-ship">${t(player.dockedAt ? 'Close' : 'Resume flight')}</button></header>
           ${standoffBanner}
           <nav class="ship-console-tabs" role="tablist" aria-label="${t('Ship sections')}">${tabs.map(([id,label])=>`<button type="button" role="tab" class="sx-tab ${id===tab?'is-active':''}" data-ui-command="ship-section" data-ship-section="${id}" aria-selected="${id===tab}" aria-current="${id===tab?'page':'false'}">${uiIcon({flight:'flight',weapons:'weapons',equipment:'cargo',drones:'drones',journal:'journal'}[id]??'info')}<span>${t(label)}</span></button>`).join('')}</nav>
           ${tab==='flight'?`<div class="ship-status-strip">${statusCells}</div>`:''}

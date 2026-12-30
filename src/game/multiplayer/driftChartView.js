@@ -1,9 +1,9 @@
 import { t } from '../i18n.js';
 import { DRIFT_CARGO, DRIFT_TOOLS } from './driftHangar.js';
-import { HOLD, MAJOR_SITES, RAID_MINUTES, TUG_BASELINE, STORM_RADIUS, GATE_PICKUP_RANGE, dist2, baseline, gateCommand, gateSeconds, isSlip, remainingGateTime, km } from './driftRules.js';
+import { HOLD, MAJOR_SITES, RAID_MINUTES, TUG_BASELINE, STORM_RADIUS, GATE_PICKUP_RANGE, dist2, baseline, gateCommand, isSlip, remainingGateTime, km } from './driftRules.js';
 import { courseTo, pathLength } from './driftCourse.js';
 import { dispatch } from './driftDispatch.js';
-import { gateName, objectName, incidentName, signalName, siteName, shortSiteName, towLogs } from './driftLabels.js';
+import { exitSeconds, gateName, objectName, incidentName, signalName, siteName, shortSiteName, towLogs } from './driftLabels.js';
 
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 const bearings={northwest:'NW',northeast:'NE',southwest:'SW',southeast:'SE'};
@@ -167,7 +167,7 @@ function chartMap(drift,selected,short,covered,html) {
     });
     for(const g of sector.gates){
         const cls='raid-exit '+(isSlip(g)?'raid-slip ':'')+(g.closed?'retired':g.fault?'fault':g.cycle?.open?'ready':g.surge?'boost':'');
-        pins.push(plot(g,`<b>${g.id}</b>`,g.cycle?gateSeconds(g.cycle,tick)+'s':g.fault?'!':g.surge?'15s':'',cls,Boolean(g.cycle)));
+        pins.push(plot(g,`<b>${g.id}</b>`,g.cycle?exitSeconds(g,tick,drift.remaining)+'s':g.fault?'!':g.surge?'15s':'',cls,Boolean(g.cycle)));
     }
     const activity=sector.activity;
     const task=sector.job?.id==='cleared'?null:sector.job;

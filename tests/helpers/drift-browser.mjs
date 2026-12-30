@@ -3,12 +3,17 @@ import {mkdir} from 'node:fs/promises';
 import {chromium,webkit,devices} from 'playwright';
 
 export async function driftBrowser({profile='desktop',seed=718,driftSeed=seed,prefix=''}={}) {
-    const german=profile==='pixel', ios=profile==='ios';
+    const pixel=profile==='pixel', ios=profile==='ios';
+    const german=process.env.VR_DRIFT_LANGUAGE?process.env.VR_DRIFT_LANGUAGE==='de':pixel;
     const url=new URL('game.html?multiplayer-test=1',process.env.VR_BASE_URL??'http://127.0.0.1:4233/');
     const browser=await (ios?webkit:chromium).launch(ios?{headless:true}:{channel:'chrome',args:[
         '--mute-audio','--no-sandbox','--disable-gpu-sandbox',...(process.env.VR_ANGLE?['--use-angle='+process.env.VR_ANGLE]:[])]});
-    const page=await browser.newPage({...(ios?devices['iPhone 11 landscape']:german?devices['Pixel 7 landscape']:
+    const page=await browser.newPage({...(ios?devices['iPhone 11 landscape']:pixel?devices['Pixel 7 landscape']:
         {viewport:{width:1366,height:768}}),deviceScaleFactor:1,serviceWorkers:'block'});
+    if(process.env.VR_DRIFT_VIEWPORT){
+        const [width,height]=process.env.VR_DRIFT_VIEWPORT.split('x').map(Number);
+        await page.setViewportSize({width,height});
+    }
     const errors=[];
     const out=process.env.VR_OUTPUT_DIR??'output/drift-proc';
     await mkdir(out,{recursive:true});
@@ -50,6 +55,23 @@ export async function driftBrowser({profile='desktop',seed=718,driftSeed=seed,pr
                 return {call:b.textContent,text:t.toJSON(),frame:frame.toJSON()};
         });
         assert.ok(!overflow,'cockpit action fits on a single line '+JSON.stringify(overflow));
+        const clipped=await page.evaluate(()=>{
+            const issues=[];
+            for(const selector of ['#screen-target-name','#screen-target-readout','#screen-event-ticker .ticker-line']){
+                const node=document.querySelector(selector);
+                const frame=node.closest('.cockpit-screen').getBoundingClientRect();
+                const range=document.createRange();
+                range.selectNodeContents(node);
+                const r=range.getBoundingClientRect();
+                if(r.left<frame.left-1 || r.right>frame.right+1 || r.top<frame.top-1 || r.bottom>frame.bottom+1 ||
+                    node.scrollWidth>node.clientWidth+1 || node.scrollHeight>node.clientHeight+1)
+                    issues.push([selector,node.textContent]);
+            }
+            return issues;
+        });
+        assert.deepEqual(clipped,[],'monitor names, instructions and notices fit');
+        assert.match(await page.locator('#screen-event-ticker').innerText(),/\d+:\d\d/,'raid clock stays in view');
+        assert.equal(await page.locator('.wing-bearing:not(.signal-only) b:visible').count(),0,'no duplicate target caption on the glass');
     };
     const menu=async()=>{await page.keyboard.press('k');await chart.waitFor()};
     const resume=async()=>{await page.locator('#raid-chart [data-ui-command="multiplayer-back"]').click();await chart.waitFor({state:'hidden'})};

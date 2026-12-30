@@ -8,6 +8,7 @@ import {planCrossfire,npcPlayerAttackWindow} from './combatAwareness.js';
 import {advanceCoverSearches,planTerrainFlank,planApproachAmbush} from './combatTactics.js';
 import {planShieldRecovery} from './combatRecovery.js';
 import {observeCamper} from './standoffTactics.js';
+import {planIntercept} from './factionTactics.js';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const UP=new THREE.Vector3(0,1,0),FORWARD=new THREE.Vector3(0,0,-1);
 // Short tactical breaks belong to the same fight. A prolonged pause in combat
@@ -266,6 +267,7 @@ export function planCombatFlight(session,ship,targetPosition,targetVelocity,lead
    s.offset.copy(s.teamAxis).multiplyScalar(Math.cos(phase)*Math.min(110,preferred*.4)).addScaledVector(s.teamUp,Math.sin(phase)*Math.min(90,preferred*.35));
   }
  }
+ s.interceptRole=planIntercept(session,ship,s,team,target,distance);
  return s;
 }
 
@@ -278,6 +280,8 @@ export function combatPursuitDirection(ship,targetPosition,lead,distance,out) {
  if(ship.gunsDamaged && !ship.crippled && ship.pilot?.temperament !== 'aggressive'
     && s.targetNose.dot(s.direct) < -.65 && distance < preferred * 2)
   return out.addScaledVector(s.right, .8).normalize();
+ if((s.interceptRole==='cutoff' && distance>ship.fireRange) || (s.interceptRole==='contain' && ship.holdFire))
+  return out.copy(s.teamAxis);
  if(s.aimingRun&&!s.supportApproach)return out;
  if(ship.attackRole==='flank'&&distance>preferred*1.6&&s.teamRole!=='pressure'){
   // Cross off the leader's nose, then roll onto the same lead solution.

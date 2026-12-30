@@ -579,13 +579,31 @@ test('leaving during the first scene compilation releases the renderer and cance
 test('a session that times out releases flight before its next visible render',async()=>{
     const {GameSession}=await import('../../src/game/game.js');
     let draws=0;
-    const session={save:{player:{}},ships:[],renderer:{updateCamera(){},syncShips(){},syncProjectiles(){},syncPickups(){},
+    const session={save:{player:{},settings:{}},ships:[],renderer:{updateCamera(){},syncShips(){},syncProjectiles(){},syncPickups(){},
         async prepareActiveScene(){return false;},render(){draws++;}}};
     await GameSession.prototype.prepareFlightScene.call(session);
     assert.ok(session.flightPrepared);
     assert.equal(draws,0);
     session.renderer.prepareActiveScene=async()=>true;
     await GameSession.prototype.prepareFlightScene.call(session);assert.equal(draws,1);
+});
+
+test('a saved flight inside a discovery draws the stand-in without waiting for a stalled download',async()=>{
+    const {GameSession}=await import('../../src/game/game.js');
+    const order=[];
+    const position=[42,7,17];
+    const session={save:{player:{position},settings:{}},ships:[],mailSolids:[],
+        warmMailArt(location){
+            assert.equal(location,position);
+            this.mailArtReady=new Promise(()=>{});
+            order.push('stream');
+        },
+        syncMailArt(){order.push('silhouette');},
+        renderer:{updateCamera(){order.push('camera');},syncShips(){},syncProjectiles(){},syncPickups(){},
+            async prepareActiveScene(){order.push('compile');return true;},render(){order.push('draw');}}};
+    await GameSession.prototype.prepareFlightScene.call(session);
+    assert.ok(session.flightPrepared);
+    assert.deepEqual(order,['stream','camera','silhouette','compile','draw']);
 });
 
 test('multiplayer prepares the selected arena and finishes its first frame before reporting ready',async()=>{

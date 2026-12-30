@@ -66,7 +66,7 @@ export function normalizeWing(save, raw) {
 }
 export function crewHull(player,id) {
     const berth=player.storedShips[id];
-    return {...player,shipId:id,...berth.resources,ammo:{...berth.resources.ammo},
+    return {...player,shipId:id,fighterDamage:undefined,hullImpacts:undefined,...berth.resources,ammo:{...berth.resources.ammo},
         launcherMagazines:structuredClone(berth.resources.launcherMagazines??{}),missiles:berth.resources.missiles??0};
 }
 export function eligibleHulls(player) {
@@ -101,6 +101,7 @@ export function serviceCrew(save,id) {
         ammo:hull.ammo,missiles:hull.missiles,launcherMagazines:hull.launcherMagazines});
     delete berth.wear;
     delete berth.resources.hullImpacts;
+    delete berth.resources.fighterDamage;
     return true;
 }
 export const deductible = id => Math.round(SHIPS[shipModel(id)].price/4);

@@ -356,7 +356,7 @@ export class HelixRoom {
                 }
                 // A second row below the visiting pilots keeps the silhouettes
                 // clear when all five contacts are at the bar together.
-                const below=person&&people.length>3&&(id==='lane-patron'||id==='stock-traffic'||id.startsWith('regular-'));
+                const below=person&&people.length>3&&(id==='lane-patron'||id==='stock-traffic'||id.startsWith('regular-')||id.startsWith('captain-'));
                 el.classList.toggle('helix-below',below);
                 const souvenir=id==='keepsake'&&prop&&!person;
                 el.classList.toggle('on-prop',souvenir);

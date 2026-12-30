@@ -1,6 +1,13 @@
 import { t } from '../i18n.js';
 import { DRIFT_INTEL, DRIFT_CARGO } from './driftHangar.js';
-import { isSlip, workSeconds } from './driftRules.js';
+import { gateSeconds, isSlip, remainingGateTime, workSeconds } from './driftRules.js';
+
+// An exit may retire before the nominal green window ends. The chart and
+// the switch must agree on how many seconds are actually left to cross.
+export function exitSeconds(gate,tick,remaining) {
+    const seconds=gateSeconds(gate.cycle,tick);
+    return gate.cycle.open?Math.min(seconds,Math.max(0,Math.ceil(remainingGateTime(gate,remaining)))):seconds;
+}
 
 const shortSites={northwest:'NW frigate',northeast:'NE frigate',southwest:'SW frigate',southeast:'SE frigate'};
 export const shortSiteName=id=>shortSites[id]?t(shortSites[id]):siteName(id);
@@ -40,22 +47,22 @@ export function approachHint(target,action,full,near) {
     if(target.item)return full?t('Hold full · check cargo'):t('Fly within 50 km');
     switch(action){
     case 'empty': return t('Already opened');
-    case 'shoot': return target.kind==='vault'?t('Fire or use a key'):t('Shoot the clamps');
+    case 'shoot': return target.kind==='vault'?t('SHOOT TO RELEASE CARGO'):t('Shoot the clamps');
     case 'busy': return t('In use');
     case 'working': return t('Stay within 110 km');
     case 'opening': return t('Wait for the door');
     case 'sealed': return t('Check the comms log');
-    case 'restart': return t('Restart · stay 6 s');
+    case 'restart': return near?t('Restart · stay 6 s'):t('Stay within 260 km');
     case 'restarting': return target.restart.mine?t('Stay within 260 km'):t('Restart in progress');
     case 'power':
         if(target.kind==='sentry')return near?t('Disarm or fire'):t('Shoot or approach dark');
         return near?t('Hold position · {s} s',{s:workSeconds(target.kind)}):t('Close to 110 km');
     case 'read': return near?t('Read the log'):t('Close to 110 km');
-    case 'unlock': return t('Key or gunfire');
-    case 'slip': return t('One key · solo exit');
+    case 'unlock': return near?t('Key or gunfire'):t('Close to 110 km');
+    case 'slip': return near?t('One key · solo exit'):t('Call within 260 km');
     case 'call': return !near?t('Call within 260 km'):t('Broadcast · {s}s charge',{s:target.surge?15:30});
-    case 'burn': return t('1 core · save up to 15 s');
-    case 'rush': return t('Call now · costs 1 core');
+    case 'burn': return near?t('1 core · save up to 15 s'):t('Wait for green');
+    case 'rush': return near?t('Call now · costs 1 core'):t('Call within 260 km');
     case 'charging': return t('Wait for green');
     case 'cross': return t('Fly through the ring');
     case 'late': return t('Too late to call');

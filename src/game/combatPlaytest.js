@@ -8,6 +8,7 @@ const groups = {
     'Patrols, guards and rivals': ['guard','security','backup','hunters','rival','relay'],
     'Distress and route calls': ['call'],
     'Convoys and capitals': ['capital'],
+    'After the fight': ['aftermath'],
     'Prologue': ['tutorial'],
     'Chapter 1': ['story'],
 };
@@ -36,6 +37,7 @@ const labels = {
     'corvette-njord':'Duel a Red Njord', 'corvette-barrage':'Duel a Red Njord Barrage',
     barge:'Red Njord Barrage', rookery:'Red Brigid raid', siege:'Heimdall patrol',
     picket:'Tacita patrol', skidbladnir:'Skidbladnir carrier group',
+    aftermath:'Watch the survivors and the wrecks',
     ash:'Face Ash Moth with Rin', rescue:'Rescue Paul', recorderRin:'Recover the black box with Rin',
     recorderPaul:'Recover the black box with Paul and Rin', redwake:'Hide from the Redwake fleet with Paul',
     kestrel:'Escape Corne’s fleet', paul:'Ambush with Paul', courier:'Recover the courier’s key',

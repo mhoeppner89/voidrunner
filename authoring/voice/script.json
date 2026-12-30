@@ -95785,27 +95785,25 @@
       }
     },
     {
-      "id": "rin.tutorialcampaign.flightlesson.thrust",
+      "id": "rin.tutorialcampaign.flightlesson.thrust.hint",
       "speaker": "rin",
       "context": "radio",
       "register": "calm",
       "source": {
         "file": "src/game/tutorialCampaign.js",
-        "key": "flightLesson.thrust"
+        "key": "flightLesson.thrust.hint"
       },
       "text": {
-        "en": "Drag the thrust slider on the left upward.",
-        "de": "Ziehe den Schubregler links nach oben."
+        "en": "Swipe up over the right glove or press R to increase thrust.",
+        "de": "Wische über dem rechten Handschuh nach oben oder drücke R, um mehr Schub zu geben."
       },
       "hash": {
-        "en": "5946057bc188a6f1eb6e750f72e46a45246f2573ce6bbad599cfc3f438cc88e7",
-        "de": "dc307f6c3da57c101c3d768a5a9c9f02ca0f72d9784b80d7995a4cf23051d623"
+        "en": "e35c6013c8a901faebd5e96da1f1ac16b1198dbe4def6b0495026349780af3be",
+        "de": "0879e4817ad2267a3016cf34bbad347c0a76d8a8871742dacccfbdc9f03536d2"
       },
       "flags": [],
-      "spoken": {
-        "de": "Ziehe den Schubregler links nach oben.",
-        "en": "Drag the thrust slider on the left upward."
-      }
+      "silent": true,
+      "reason": "objective or step hint"
     },
     {
       "id": "rin.tutorialcampaign.tutorialdialogue.rin-vek.launch-black-box",

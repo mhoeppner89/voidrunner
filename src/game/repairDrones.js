@@ -136,7 +136,10 @@ export function applyDroneRepair(session,owner,unit,dt,state){
   ((owner.energy??0)-stats.energyCapacity*.2)/DRONE_TYPES.repair.energyPerHull));
  if(amount>0){
   target.hull+=amount;
-  if(target.hullImpacts && target.hull>=maximum(session,target)-.001)delete target.hullImpacts;
+  if((target.hullImpacts || target.fighterDamage) && target.hull>=maximum(session,target)-.001) {
+   delete target.hullImpacts;
+   delete target.fighterDamage;
+  }
   spendEnergy(owner,amount*DRONE_TYPES.repair.energyPerHull);unit.repairing=true;
  }
  return amount;

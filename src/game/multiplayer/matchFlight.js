@@ -372,7 +372,7 @@ export class MatchFlight {
         const distance = ship => Math.hypot(...ship.position.map((value, index) => value - player.position[index]));
         const candidates = this.targets(nearest).filter(ship => ship.hull > 0 && distance(ship) <= session.playerStats().radarRange * 1.45);
         candidates.sort((a, b) => Number(b.hostile) - Number(a.hostile) || distance(a) - distance(b));
-        const drift=this.signals.drift;
+        const drift=this.signals?.drift;
         if(nearest){
             if(!candidates[0]?.hostile)return session.setMonitorStatus?.(t('NO HOSTILE IN SENSOR RANGE'));
             if(drift)drift.selectedId=undefined;
@@ -397,7 +397,7 @@ export class MatchFlight {
         const modal = session.ui.isModalOpen;
         session.input.setGamepadBlocked(modal || session.ui.controller?.blocksFlight || !this.me);
         const actions = session.input.getActions(false, true);
-        const drift=this.signals.drift;
+        const drift=this.signals?.drift;
         if (actions.pause || (!modal && this.me && (actions.shipMenu || actions.map || actions.controllerDisconnected || drift && actions.jettison)))
             this.controller.flightMenu(actions.pause||actions.controllerDisconnected?'options':actions.map?'course':'hold');
         const flying = this.controller.live && this.me && !(this.me.deployTicks > 0)
@@ -469,7 +469,7 @@ export class MatchFlight {
     }
 
     toggleCoast() {
-        const drift=this.signals.drift;
+        const drift=this.signals?.drift;
         if(!drift)return;
         drift.coasting=!drift.coasting;
         if(drift.coasting)this.pendingActions.throttleSet=0;

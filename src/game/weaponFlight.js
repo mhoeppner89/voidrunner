@@ -1,5 +1,7 @@
 import * as THREE from '../../vendor/three.module.min.js';
 import {interceptTime} from './combatTactics.js';
+import {FAILURE_WEAR} from './fighterWear.js';
+import {hitSide, struckSystem} from './fighterImpact.js';
 export const MISSILE_PADDING=.25;
 const q=new THREE.Quaternion(),identity=new THREE.Quaternion(),from=new THREE.Vector3(),to=new THREE.Vector3();
 const relative=new THREE.Vector3(),transverse=new THREE.Vector3();
@@ -190,26 +192,27 @@ export function relativeIntercept(position,targetPosition,velocity,targetVelocit
     if(!Number.isFinite(time))return Infinity;
     out.set(rx+vx*time,ry+vy*time,rz+vz*time);return time;
 }
-// The incoming flight direction points with the fighter's nose on a tail hit.
-export function wearFighterDrive(ship,damage,position,origin) {
+export function wearFighterDrive(ship,damage,position,origin,extended=false) {
     if (!ship.combatFit?.stats || ship.capitalClass || ship.tutorialCompanion || ship.tutorialEnemy && !ship.campaignCombat ||
         ship.race || ship.surrendered || ship.captured || ship.role==='trader' || ship.role==='miner' || !(damage>0) || !origin || !position) return;
-    from.set(origin.x??origin[0],origin.y??origin[1],origin.z??origin[2]);
-    const shot=to.fromArray(position).sub(from).normalize();
-    from.set(0,0,-1).applyQuaternion(q.fromArray(ship.rotation));
-    const alignment = shot.dot(from);
-    if (alignment <= -.65 && !ship.gunsDamaged) {
+    const zone = struckSystem(ship, position, origin);
+    if (extended && zone === 'radar')
+        ship.radarWear = Math.min(1, (ship.radarWear ?? 0) + damage / ship.maxHull);
+    if (zone === 'guns' && !ship.gunsDamaged) {
         ship.gunWear = (ship.gunWear ?? 0) + damage / ship.maxHull;
-        if (ship.gunWear >= .18) { ship.gunsDamaged = true; return 'guns'; }
+        if (ship.gunWear >= FAILURE_WEAR) { ship.gunsDamaged = true; return 'guns'; }
     }
-    if (alignment < .65 || ship.crippled) return;
+    if (zone !== 'drive' || ship.crippled) return;
+    if (extended) ship.driveSide = hitSide();
     ship.driveWear=(ship.driveWear??0)+damage/ship.maxHull;
-    if(ship.driveWear<.18)return;
+    if(ship.driveWear<FAILURE_WEAR)return;
     crippleDrive(ship);
     return 'drive';
 }
 export function restoreFighterDrive(ship,snapshot) {
     if (Number.isFinite(snapshot?.snaredUntil)) ship.snaredUntil=snapshot.snaredUntil;
+    if (Number.isFinite(snapshot?.radarWear) && snapshot.radarWear>0) ship.radarWear = snapshot.radarWear;
+    if (snapshot?.driveSide===-1 || snapshot?.driveSide===1) ship.driveSide = snapshot.driveSide;
     if(Number.isFinite(snapshot?.driveWear) && snapshot.driveWear>0)ship.driveWear=snapshot.driveWear;
     if(Number.isFinite(snapshot?.gunWear) && snapshot.gunWear>0)ship.gunWear=snapshot.gunWear;
     ship.gunsDamaged=snapshot?.gunsDamaged===true;

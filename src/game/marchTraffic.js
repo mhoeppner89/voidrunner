@@ -297,7 +297,7 @@ function stageCall(session, call, departure, token, preview) {
         patrol:!!watch, phase:watch ? 'sweep' : incoming ? 'approach' : 'depart', exit:destination,
         terminal:incoming && call.index === call.route?.length - 1, hullId:service?.hullId,
         incoming, isPad, gate, visitUntil:session.save.world.time + approach.visitSeconds,
-        airspace:watch?.airspace};
+        airspace:watch?.airspace, escorted:escorts.length > 0};
     if (service?.cadence.basis === 'round-trip' && !call.reverse) schedule.roundTrip = true;
     if (incoming && schedule.roundTrip) {
         schedule.returnManifest = sailingManifest(service.backhaul);

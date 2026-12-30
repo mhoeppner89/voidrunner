@@ -63,7 +63,7 @@ function createVentPlume(root,anchors,name,sparks=false){
         flames[i]=particle>=6?2:particle===0?1:0;
     }
     geometry.setAttribute('origin',new THREE.InstancedBufferAttribute(origins,3));geometry.setAttribute('direction',new THREE.InstancedBufferAttribute(directions,3));geometry.setAttribute('phase',new THREE.InstancedBufferAttribute(phases,1));geometry.setAttribute('flame',new THREE.InstancedBufferAttribute(flames,1));geometry.instanceCount=count;
-    const time={value:0},material=createFlightEffectMaterial({uniforms:{time},transparent:true,depthWrite:false,
+    const time={value:0},material=createFlightEffectMaterial({uniforms:{time,power:{value:1}},transparent:true,depthWrite:false,
         vertexShader:`attribute vec3 origin;attribute vec3 direction;attribute float phase;attribute float flame;uniform float time;varying vec2 puffUv;varying float age;varying float seed;
         void main(){age=mix(mod(time+phase,3.),.12+.035*sin(time*11.+phase*7.),flame);seed=phase;puffUv=position.xy;
             vec3 centre=origin+direction*age*(3.+phase*.4);centre+=vec3(sin(phase*4.+age),cos(phase*3.+age*.7),sin(age*.9))*age*.65;
@@ -74,12 +74,12 @@ function createVentPlume(root,anchors,name,sparks=false){
                 size=.16*(1.-travel);age=.16;
             }
             vec4 view=modelViewMatrix*vec4(centre,1.);view.xy+=position.xy*size*length(modelMatrix[0].xyz);gl_Position=projectionMatrix*view;}`,
-        fragmentShader:`precision highp float;varying vec2 puffUv;varying float age;varying float seed;
+        fragmentShader:`precision highp float;uniform float power;varying vec2 puffUv;varying float age;varying float seed;
         float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec4 h=fract(sin(vec4(dot(i,vec2(127.1,311.7)),dot(i+vec2(1,0),vec2(127.1,311.7)),dot(i+vec2(0,1),vec2(127.1,311.7)),dot(i+vec2(1,1),vec2(127.1,311.7))))*43758.5453);return mix(mix(h.x,h.y,f.x),mix(h.z,h.w,f.x),f.y);}
         void main(){float r=length(puffUv);if(r>1.)discard;float n=noise(puffUv*3.+seed+age*.5);
             float shape=1.-smoothstep(.1,1.,r+(n-.5)*.35),hot=(1.-smoothstep(.18,.9,age))*(.7+n*.3);
             vec3 smoke=mix(vec3(.055,.065,.075),vec3(.3,.31,.32),n),fire=mix(vec3(.9,.14,.015),vec3(1.,.65,.13),n);
-            float fade=smoothstep(0.,.08,age)*(1.-smoothstep(1.5,3.,age));gl_FragColor=vec4(mix(smoke,fire,hot),shape*fade*(.48+hot*.4));}`});
+            float fade=smoothstep(0.,.08,age)*(1.-smoothstep(1.5,3.,age));gl_FragColor=vec4(mix(smoke,fire,hot),shape*fade*(.48+hot*.4)*power);}`});
     const object=new THREE.Mesh(geometry,material);object.name=name;object.frustumCulled=sparks;if(sparks)geometry.boundingSphere=new THREE.Sphere(anchors[0].position.clone(),26);object.raycast=()=>undefined;root.add(object);
     return {object,anchors,update(dt){time.value=(time.value+dt)%300;},dispose(){object.removeFromParent();geometry.dispose();material.dispose();}};
 }

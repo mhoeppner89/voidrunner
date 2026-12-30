@@ -108,6 +108,24 @@ function checkEntry(s,group,n=2){
     for(const h of group)assert.ok(range(s,h)>1498 && range(s,h)<2002,range(s,h));
 }
 
+test('a head-on approach to Breakwater brings in the whole courier group clear of the gate', async()=>{
+    const {createCombatStart,scenes,isolateCombat,stageCombat}=await import('../../src/game/combatScenes.js');
+    const start=createCombatStart(scenes.find(d=>d.id==='courier'),718);
+    const s=rig(start.save);
+    isolateCombat(s,start);
+    stageCombat(s,start);
+    checkEntry(s,s.storyGroup,4);
+    const eye=new Vector3(...s.save.player.position);
+    for(const h of s.storyGroup){
+        const point=new Vector3(...h.position);
+        assert.equal(!!s.lineBlocked(eye,point),false,h.id);
+        assert.ok(s.entryPositionClear(point,s.activeFieldObstacles(),80),h.id);
+    }
+    const [courier,escort]=s.storyGroup;
+    assert.ok(new Vector3(...courier.position).distanceTo(new Vector3(...escort.position))>190);
+    assert.equal(s.save.player.currentTargetId,courier.id);
+});
+
 test('the Heimdall guards the courier when the pilot stays out of sensor range',async()=>{
     const s=rig(createNewSave(4242,{tutorial:false}));
     await s.startStoryStep(8);

@@ -1,4 +1,5 @@
 // VR_BASE_URL=http://127.0.0.1:4367/ VR_ANGLE=metal node tests/browser/drift-expedition.mjs [desktop|pixel|ios]
+// VR_DRIFT_VIEWPORT=667x375 VR_DRIFT_LANGUAGE=de exercises a short phone cockpit.
 // A real browser and host worker. Set up approaches in the worker instead of
 // flying several thousand km between checks. All actions go through the UI.
 import assert from 'node:assert/strict';
@@ -29,6 +30,8 @@ try{
     });
     assert.deepEqual(start,[true,0,8,3]);
     await capture('flight');
+    await page.locator('#hyperdrive-card b').filter({hasText:/0\/4/}).waitFor();
+    await checkInstrument();
     await page.keyboard.down('r');
     await page.waitForFunction(()=>window.__VOID_PRIVATEER__.getRuntime().arena.multiplayer.me.throttle>.4);
     await page.keyboard.up('r');
@@ -103,6 +106,8 @@ try{
     await approach('pallet',76,'northwest');
     await waitForAction('shoot');
     await capture('clamps');
+    await page.locator('#screen-target-readout').filter({hasText:/Shoot the clamps|Klammern zerschiessen/i}).waitFor();
+    await checkInstrument();
     const center=await page.locator('#game-shell').boundingBox();
     const tap=[center.x+center.width/2,center.y+center.height/2];
     if(profile==='desktop')await page.mouse.click(...tap);
@@ -124,6 +129,8 @@ try{
     await interaction();
     await waitForAction('working');
     await capture('transfer');
+    await page.locator('#hyperdrive-card:disabled b').filter({hasText:/\ds/i}).waitFor();
+    await checkInstrument();
     await waitForClue('signal');
     await menu();await panel('log');await capture('signal');await resume();
     await approach('tug',103);
@@ -151,6 +158,8 @@ try{
     console.log(profile,'breach, covered course, relay, tug, key and black box');
     await approach('freighter',245);
     await capture('freighter');
+    await page.locator('#screen-target-name').filter({hasText:/freighter|Frachter/i}).waitFor();
+    await checkInstrument();
     await approach('slip',178,'E');
     await approach('slip',178,'D');
     await capture('slip');
@@ -189,6 +198,8 @@ try{
     await worker.evaluate(()=>{const w=self.matchAuthority.world;w.match.sector.gates[0].cycle.until=w.tick+2});
     await waitForAction('cross');
     await capture('green');
+    await page.locator('[data-drift-plate="exit"] #hyperdrive-card:disabled').waitFor();
+    await checkInstrument();
     await page.keyboard.down('r');
     try{
         await page.waitForFunction(()=>JSON.parse(localStorage.getItem('voidrunner.drift.hangar.v1'))?.cargo?.blackbox===1);

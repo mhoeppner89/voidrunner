@@ -190,7 +190,10 @@ export function flightGuidance(add) {
         add('tutorialRuntime','praise',who,text,{urgent:true});
     for (const [key,,v] of literal(declaration('tutorialRuntime','hidingConversation')))
         add('tutorialRuntime','hidingConversation.'+key,'paul',v);
-    for (const l of TUTORIAL_FLIGHT_LESSONS.filter(l=>l.id!=='ship-monitor')) add('tutorialCampaign','flightLesson.'+l.id,'rin',l.detail);
+    // Input-specific instructions are silent. No cockpit recording should
+    // direct a player to controls that are absent on their device.
+    for (const l of TUTORIAL_FLIGHT_LESSONS.filter(l=>l.id!=='ship-monitor'))
+        add('tutorialCampaign','flightLesson.'+l.id+(l.id==='thrust'?'.hint':''),'rin',l.detail);
     const station = {context:'station'};
     add('tutorialCampaign','fit-pdc.detail','rin',TUTORIAL_STEPS['fit-pdc'].detail,station);
     for (const {node} of walk(declaration('tutorialCampaign','tutorialDialogue'))) {

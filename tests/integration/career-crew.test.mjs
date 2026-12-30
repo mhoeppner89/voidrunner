@@ -4,7 +4,7 @@ import {career,hire} from '../helpers/crew.mjs';
 import {crewAction,crewOffers,deductible,shareAward,crewShare,startCrewSortie} from '../../src/game/careerCrew.js';
 import {checkpointCrew} from '../../src/game/crewFlight.js';
 import {hydrateSave} from '../../src/game/save.js';
-import {quoteShipTrade} from '../../src/game/shipTrade.js';
+import {quoteShipTrade,commitShipTrade} from '../../src/game/shipTrade.js';
 
 test('local hire reserves a single hull and charges once',()=>{
     const {save}=career(), p=save.player;
@@ -309,4 +309,37 @@ test('the contract preview deducts exactly what the assigned crew will earn',()=
     startCrewSortie(save,save.player.dockedAt);
     shareAward(save,1279,mission);
     assert.equal(save.wing.pay,quote);
+});
+
+test('changing pilots or reloading never repairs an unserviced fighter for free',async()=>{
+    for (const kind of ['drive','guns','radar']) {
+        const s=career(),p=s.save.player,pilot=hire(s.save);
+        const stored=p.storedShips.wayfarer.resources;
+        if (kind!=='drive') {
+            stored.hull=Math.floor(stored.hull*.48);
+            stored.fighterDamage={kind,drive:.08,guns:0,radar:0,quiet:5,side:-1,mount:0};
+        }
+        await s.launch();
+        const wing=s.ships.find(a=>a.crewPilot);
+        if (kind==='drive') {
+            wing.hull=wing.maxHull*.49;
+            Object.assign(wing,{crippled:true,driveWear:.2,driveSide:-1});
+        } else {
+            assert.equal(wing.driveWear,.08);
+            if(kind==='radar')assert.ok(wing.radarWear>=.18);
+            if(kind==='guns')assert.equal(wing.gunsDamaged,true);
+        }
+        p.credits=0;
+        s.dockAt('helix',true);
+        assert.equal(p.storedShips.wayfarer.reason,'Insufficient credits');
+        const restored=hydrateSave(JSON.parse(JSON.stringify(s.save)));
+        assert.ok(crewAction(restored,'bench',pilot.id));
+        const active=restored.player;
+        assert.ok(commitShipTrade(active,quoteShipTrade(active,'wayfarer')).ok);
+        assert.equal(active.fighterDamage.kind,kind);
+        if(kind==='drive')assert.equal(active.fighterDamage.side,-1);
+        if(kind==='guns')assert.equal(active.fighterDamage.mount,0);
+        assert.equal(active.fighterDamage.quiet,kind==='drive'?0:5);
+        assert.equal(active.credits,0);
+    }
 });

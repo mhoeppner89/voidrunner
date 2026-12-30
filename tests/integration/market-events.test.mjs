@@ -125,8 +125,8 @@ test('legacy saves schedule from now and invalid or duplicate records cannot inj
 test('convoy losses use the scheduled or original destination and a rescue protects one sector once', () => {
     const s = {save:fresh()};
     s.save.player.dockedAt = undefined;
-    const njord = {variant:'drover', role:'trader', task:{kind:'flee', prior:{port:'azure'}}};
-    const brigid = {variant:'caravan', role:'trader', schedule:{destinationId:'meridian-prime'}};
+    const njord = {variant:'drover', role:'trader', name:'Njord', cargo:{machinery:9}, task:{kind:'flee', prior:{port:'azure'}}};
+    const brigid = {variant:'caravan', role:'trader', name:'Brigid', cargo:{food:14}, schedule:{destinationId:'meridian-prime'}};
     assert.equal(convoyLost({...s,arena:{}}, njord), undefined);
     assert.equal(convoyLost(s, {...njord, captured:true}), undefined);
     protectConvoy(s.save);

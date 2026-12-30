@@ -7,6 +7,7 @@ import {steerFlightTurn, integrateFlightVelocity} from './flightDynamics.js';
 import {DRYDOCK,dockLight} from './locations/drydockLayout.js';
 import {veilCoverAvailable,veilCoverDirection,lanes} from './locations/veil.js';
 import {wingOrderGate} from './wingOrders.js';
+import {piratePartner} from './factionTactics.js';
 
 // Hull roles govern engagement geometry and weapons; pilot skill governs execution.
 // Shared immutable profiles keep the 60 Hz combat loop allocation-free.
@@ -386,9 +387,12 @@ export function planTerrainFlank(session, ship, plan, team, target, now) {
     ship.nextFieldFlank = now + 30;
 }
 
-function ambusherAvailable(session, ship) {
-    if (ship.ambushTried || ship.passPhase >= Math.PI * 2 * .4 || !ship.hostile || ship.targetId !== 'player'
+function ambusherAvailable(session, ship, partner) {
+    if (ship.ambushTried || !ship.hostile || ship.targetId !== 'player'
         || (!session.activeInstanceId && !hasLargeWreckCover(session)) || !eligible(ship) || ship.arenaRunWingman || ship.crewPilot || ship.fieldTactic?.kind) return false;
+    // On a coordinated raid leave one set of guns in view. A concealed
+    // escort takes the opportunity regardless of its solo ambush roll.
+    if (partner ? ship.attackRole !== 'flank' && ship.role !== 'escort' : ship.passPhase >= Math.PI * 2 * .4) return false;
     for (const other of session.ships) {
         if (other.fieldTactic?.kind === 'ambush' && activeFieldTactic(session, other)) return false;
     }
@@ -399,7 +403,10 @@ function ambusherAvailable(session, ship) {
 // Both the way in and the shot out must be clear on the observed trajectory.
 export function planApproachAmbush(session, ship, plan, target, now) {
     if (!plan.visible || plan.recovery.active || plan.targetVelocity.lengthSq() < 15 ** 2
-        || now < (ship.ambushCheckAt ?? 0) || !ambusherAvailable(session, ship)) return;
+        || now < (ship.ambushCheckAt ?? 0) || ship.ambushTried) return;
+    const partner = piratePartner(session, ship);
+    if (partner) ship.ambushCheckAt = now + .5;
+    if (!ambusherAvailable(session, ship, partner)) return;
     ship.ambushCheckAt = now + 1;
     approach.copy(target).addScaledVector(plan.targetVelocity, 3);
     // The chosen shadow must be within 2 s of cruise or one 60-unit
@@ -456,7 +463,10 @@ export function planApproachAmbush(session, ship, plan, target, now) {
 // lane. Only a real sensor track can spring the trap.
 export function tryFieldAmbush(session, ship, now) {
     if (ship.search?.kind !== 'hostile' || !ship.playerTrackOccluded
-        || now < (ship.shadowCheckAt ?? 0) || !ambusherAvailable(session, ship)) return;
+        || now < (ship.shadowCheckAt ?? 0) || ship.ambushTried) return;
+    const partner = piratePartner(session, ship);
+    if (partner) ship.shadowCheckAt = now + .5;
+    if (!ambusherAvailable(session, ship, partner)) return;
     ship.shadowCheckAt = now + 1;
     point.fromArray(ship.search.anchor);
     position.fromArray(ship.position);
@@ -473,12 +483,16 @@ export function tryFieldAmbush(session, ship, now) {
     let peek;
     if (sightBlocked(session,stoppingPoint, approach)) {
         let fastest = 3;
+        if (partner) pressureAxis.fromArray(partner.position).sub(approach).normalize();
         for (const direction of directions) {
             candidate.copy(stoppingPoint).addScaledVector(direction,60);
             const eta = departureTime(ship,stoppingPoint,candidate);
-            if (eta >= fastest || sightBlocked(session,candidate,approach)
+            // Spend up to a second for a crossfire instead of emerging into
+            // the caller's line. The mark is still the last observed track.
+            const score = partner ? eta - (1 - radial.subVectors(candidate, approach).normalize().dot(pressureAxis)) * .5 : eta;
+            if (eta >= 3 || score >= fastest || sightBlocked(session,candidate,approach)
                 || !corridorClear(session,stoppingPoint,candidate) || !corridorClear(session,position,candidate)) continue;
-            fastest = eta;
+            fastest = score;
             peek = best.copy(candidate);
         }
         if (!peek) return;
@@ -487,7 +501,7 @@ export function tryFieldAmbush(session, ship, now) {
     const tactic = startTactic(session, ship, 'ambush', directRoute(ship, stoppingPoint), point, now);
     approach.toArray(tactic.look ??= [0,0,0]);
     if (peek) peek.toArray(tactic.route[0]);
-    tactic.peekAt = peek ? now + 1 : Infinity;
+    tactic.peekAt = peek ? now + (partner && now - partner.lastCombatShotAt < 1 ? .35 : 1) : Infinity;
     tactic.holdUntil = now + AMBUSH_HOLD;
     tactic.until = peek ? tactic.peekAt + 4 : tactic.holdUntil;
 }

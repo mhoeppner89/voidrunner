@@ -46,6 +46,7 @@ import {CRUISER_MOUNTS} from './cruiserModelData.js';
 import {createCruiserTurret,createCruiserPdc,createCruiserEngineDamage,updateCruiserEngineDamage} from './cruiserModels.js';
 import { BlastPool,createShipExplosion,createHullDebris } from './explosionFx.js';
 import {derelictSurfaceObstacles,createDerelictVents,createDriveLeak} from './derelictFx.js';
+import {EMBER_SECONDS,derelictLamp,derelictSeed} from './derelictHull.js';
 import {ShipDamageFx,driveStutter,driveBlowout,createShipDamageWarmup} from './shipDamageFx.js';
 import {fractureBounds} from './wreckCover.js';
 import {ShipWreckFactory,prepareFighterWreckSurfaces,wreckHullMaterial,wreckInteriorMaterial,wreckStructureMaterial} from './shipWreckFx.js';
@@ -371,7 +372,12 @@ function syncEngineFlares(mesh, entity, camera, coverage, drive, exhaustTime) {
         const flare=flares[flareIndex];
         const engine=entity.capitalClass==='cruiser'?capitalHull(entity).engines[flareIndex]:undefined;
         const output=entity.capitalClass==='frigate'?frigateEngineFraction(entity,flareIndex):engine?(entity.capitalMountHull?.[engine.index]??engine.hull)/engine.hull:1;
-        flare.material.opacity = entity.stationDock?.phase === "docked" ? 0 : baseOpacity * boost * intensity * output * (entity.crippled ? .24+.22*Math.sin(exhaustTime*31+flareIndex) : data.driveWearLevel > 0 ? driveStutter(data.driveWearLevel, exhaustTime, flareIndex) : 1);
+        // A hit on one bank shouldn't extinguish the intact exhausts. The
+        // centre nozzle (or a legacy hit without a side) still stutters.
+        const healthyBank = entity.driveSide && flare.position.x * entity.driveSide < -.05;
+        const response = healthyBank ? 1 : entity.crippled ? .24+.22*Math.sin(exhaustTime*31+flareIndex)
+            : data.driveWearLevel > 0 ? driveStutter(data.driveWearLevel, exhaustTime, flareIndex) : 1;
+        flare.material.opacity = entity.stationDock?.phase === "docked" ? 0 : baseOpacity * boost * intensity * output * response;
         flare.material.opacity *= coverage*portLight;
         flare.material.visible = flare.material.opacity !== 0;
         const size=baseSize*(.76+.54*drive)*(1+.24*clarity*aft);
@@ -4441,8 +4447,10 @@ export class SpaceRenderer {
             const emissiveMaterials = mesh.userData.emissiveMaterials;
             if (emissiveMaterials) {
                 if (data.glb) balanceShipPaint(mesh, emissiveMaterials, this.systemId);
-                // An abandoned or shut-down hull has no power for its lamps.
-                const lit = !entity.poweredDown && !entity.derelict;
+                // A shut-down hull has no power for its lamps. On an abandoned
+                // one the reserve cell still catches now and then.
+                const power = entity.derelict ? derelictLamp(entity.derelictAge, data.derelictSeed ??= derelictSeed(entity.id))
+                    : entity.poweredDown ? 0 : 1;
                 if (entity.derelict && !data.vacated) {
                     for (const material of emissiveMaterials) vacateCanopy(material);
                     data.vacated = true;
@@ -4450,7 +4458,7 @@ export class SpaceRenderer {
                 for (let i=0; i<emissiveMaterials.length; i++) {
                     const material=emissiveMaterials[i];
                     lightHullPaint(material,day,clarity,data.glint??0);
-                    material.emissiveIntensity = Math.max(lit ? material.userData.minimumEmissiveIntensity ?? 0 : 0, entity.capitalClass==='cruiser'&&material.emissiveMap?Math.max(.7,emissiveIntensity):emissiveIntensity);
+                    material.emissiveIntensity = Math.max(power * (material.userData.minimumEmissiveIntensity ?? 0), entity.capitalClass==='cruiser'&&material.emissiveMap?Math.max(.7,emissiveIntensity):emissiveIntensity);
                 }
             }
             const rotor=mesh.userData.rotor;
@@ -4487,6 +4495,12 @@ export class SpaceRenderer {
             if(entity.crippled){
                 const leak=mesh.userData.driveLeak??=createDriveLeak(mesh);
                 leak.object.material.uniforms.time.value=exhaustTime%300;
+                // Nobody feeds the fire on an empty hull. It starves in place.
+                if(entity.derelict){
+                    const left=Math.max(0,1-(entity.derelictAge??0)/EMBER_SECONDS);
+                    leak.object.visible=left>0;
+                    leak.object.material.uniforms.power.value=left;
+                }
             }
             syncEngineFlares(mesh, entity, this.camera, coverage, drive, exhaustTime);
         };

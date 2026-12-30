@@ -100,6 +100,8 @@ test('a rescued captain answers a pulse once, keeps damage on reload and can be 
     const saved=ally(s);
     assert.equal(saved.portraitIndex,3);
     saved.hull=28;saved.shield=4;
+    const healthySpeed=saved.combatFit.stats.maxSpeed;
+    Object.assign(saved,{driveSide:-1,driveWear:.2,crippled:true,radarWear:.24,gunWear:.1});
     checkpointCaptain(s);
     const resumed=flight(restore(s.save));
     hunter(resumed);
@@ -109,6 +111,10 @@ test('a rescued captain answers a pulse once, keeps damage on reload and can be 
     assert.deepEqual(ally(resumed).position,saved.position);
     assert.equal(ally(resumed).hull,28);
     assert.equal(ally(resumed).shield,4);
+    assert.equal(ally(resumed).driveSide,-1);
+    assert.equal(ally(resumed).combatFit.stats.maxSpeed,healthySpeed*.5);
+    assert.equal(ally(resumed).radarWear,.24);
+    assert.equal(ally(resumed).gunWear,.1);
     assert.deepEqual(ally(resumed).velocity,saved.velocity);
     assert.equal(ally(resumed).jumpArrivalAt,undefined);
     resumed.destroyShip(ally(resumed),'environment');

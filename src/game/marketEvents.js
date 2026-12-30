@@ -1,8 +1,9 @@
-import {COMMODITIES, LOCATIONS, MARKET_LOCATION_IDS} from './data.js';
+import {COMMODITIES, LOCATIONS, MARKET_LOCATION_IDS, marketLocationIdsForSystem} from './data.js';
 import {SYSTEMS} from './galaxy.js';
 import {marketPrice} from './economy.js';
 import {clamp, pick, randomInt, seededRandom} from './random.js';
 import {getLanguage, t} from './i18n.js';
+import {independentFlight} from './pilotLog.js';
 
 const FADE = 300;
 const SECTOR_DELAY = 120;
@@ -28,8 +29,12 @@ export function goodsAt(port, kind) {
     }
 }
 
-function room(state, port) {
-    return state.active.length < 2 && !state.active.some(e => sector(e.port) === sector(port));
+// Reports come on a schedule. A freighter lost in flight doesn't wait for one,
+// so it has its own two places. No sector has more than one of each.
+function room(state, port, lost = false) {
+    const same = state.active.filter(e => !!e.good === lost);
+    return same.length < 2 && !same.some(e => sector(e.port) === sector(port))
+        && !state.active.some(e => e.port === port);
 }
 
 // A derived value like lastPrice. Rebuild both on load and as the effect
@@ -48,6 +53,17 @@ export function createMarketEvents(seed, now = 0) {
     return {active: [], protectedSectors: [], nextAt: nextStart(seed, now)};
 }
 
+// What the buyer at the other end was really waiting for. Gold and contraband
+// never leave a shortage, and neither do goods the port sells itself.
+const awaited = (port, id) => !!COMMODITIES[id]?.legal && id !== 'gold' && !((LOCATIONS[port].marketBias?.[id] ?? 0) > 0);
+
+function addEvent(state, event) {
+    // A loss is what people talk about first.
+    if (event.good) state.active.unshift(event);
+    else state.active.push(event);
+    return event;
+}
+
 export function restoreMarketEvents(world, raw) {
     const now = world.time;
     const state = world.marketEvents = createMarketEvents(world.seed, now);
@@ -58,11 +74,14 @@ export function restoreMarketEvents(world, raw) {
     if (Array.isArray(raw.protectedSectors))
         state.protectedSectors = [...sectors].filter(id => raw.protectedSectors.includes(id));
     if (!Array.isArray(raw.active)) return;
-    for (const entry of raw.active.slice(0, 2)) {
-        const {kind, port, at, until} = entry ?? {};
-        if (!MARKET_LOCATION_IDS.includes(port) || !room(state, port) || !Number.isFinite(at) || at < 0 || at > now
-            || !Number.isFinite(until) || until < at + 1200 || until > at + 2400 || until + FADE <= now) continue;
-        const goods = goodsAt(port, kind);
+    for (const entry of raw.active.slice(0, 4)) {
+        const {kind, port, at, until, good, units, net, vessel} = entry ?? {};
+        const lost = kind === 'convoy' && good !== undefined;
+        if (!MARKET_LOCATION_IDS.includes(port) || !room(state, port, lost) || !Number.isFinite(at) || at < 0 || at > now
+            || !Number.isFinite(until) || until < at + (lost ? 0 : 1200) || until > at + 2400 || until + FADE <= now) continue;
+        if (lost && (typeof good !== 'string' || !awaited(port, good) || !Number.isInteger(units) || units < 1 || units > 200
+            || !Number.isInteger(net) || typeof vessel !== 'string')) continue;
+        const goods = lost ? {[good]: .30} : goodsAt(port, kind);
         if (!goods) continue;
         const heard = {};
         for (const channel of ['traffic', 'patron']) {
@@ -70,10 +89,20 @@ export function restoreMarketEvents(world, raw) {
             if (Number.isFinite(when) && when >= at && when <= now) heard[channel] = when;
         }
         const event = {kind, port, goods, at, until, heard};
+        if (lost) Object.assign(event, {good, units, net, vessel:vessel.slice(0, 64)});
         if (entry.supplier === true) event.supplier = true;
-        state.active.push(event);
-        reprice(world, event);
+        reprice(world, addEvent(state, event));
     }
+}
+
+const duration = (seed, at) => 60 * randomInt(seededRandom(seed + ':market-duration:' + at), 20, 40);
+
+// A convoy the pilot saved covers the next loss in the same sector.
+function spared(state, port) {
+    const protection = state.protectedSectors.indexOf(sector(port));
+    if (protection < 0) return false;
+    state.protectedSectors.splice(protection, 1);
+    return true;
 }
 
 export function startMarketEvent(world, kind, port) {
@@ -83,19 +112,13 @@ export function startMarketEvent(world, kind, port) {
     if (!goods) return;
     const at = Math.floor(world.time);
     state.nextAt = nextStart(world.seed, at);
-    const protection = state.protectedSectors.indexOf(sector(port));
-    if (kind === 'convoy' && protection >= 0) {
-        state.protectedSectors.splice(protection, 1);
-        return;
-    }
-    const rng = seededRandom(world.seed + ':market-duration:' + at);
-    const event = {kind, port, goods, at, until: at + 60 * randomInt(rng, 20, 40), heard: {}};
+    if (kind === 'convoy' && spared(state, port)) return;
+    const event = {kind, port, goods, at, until: at + duration(world.seed, at), heard: {}};
     if (kind === 'strike') {
         const item = world.market[port].ore;
         item.supply = Math.floor(item.supply / 2);
     }
-    state.active.push(event);
-    reprice(world, event);
+    reprice(world, addEvent(state, event));
     return event;
 }
 
@@ -109,7 +132,7 @@ export function tickMarketEvents(save) {
         if (world.time >= event.until + FADE) active.splice(i, 1);
     }
     // A due report waits for a slot, including the last five minutes of fade.
-    if (world.time < nextAt || active.length >= 2) return;
+    if (world.time < nextAt || active.filter(event => !event.good).length >= 2) return;
     const rng = seededRandom(world.seed + ':market-news:' + nextAt);
     const open = MARKET_LOCATION_IDS.filter(port => room(world.marketEvents, port));
     const local = open.filter(port => sector(port) === SYSTEMS[player.systemId].sectorId);
@@ -120,12 +143,53 @@ export function tickMarketEvents(save) {
     return startMarketEvent(world, kind, pick(rng, candidates));
 }
 
-export function convoyLost(session, ship) {
-    if (session.arena || session.activeRace || session.save.player.raceReturn || session.save.player.dockedAt || ship.captured
-        || ship.role !== 'trader' || !['drover', 'caravan'].includes(ship.variant)) return;
+// Convoys and escorted freighters carry goods somebody ordered. A distress
+// call fails with its last freighter, which was on its way to a port nearby.
+function consignment(session, ship) {
+    if (ship.role !== 'trader' && ship.role !== 'miner') return;
     const lead = ship.convoyLeader ?? ship;
-    const port = lead.schedule?.destinationId ?? lead.task?.port ?? lead.task?.prior?.port;
-    return startMarketEvent(session.save.world, 'convoy', port);
+    if (ship.distressVariant === 'convoy') {
+        if (session.ships.some(other => other !== ship && other.distressEventId === ship.distressEventId
+            && other.distressRole !== 'pirate' && other.hull > 0)) return;
+        return marketLocationIdsForSystem(session.save.player.systemId);
+    }
+    if (!['drover', 'caravan'].includes(ship.variant) && !ship.schedule?.escorted) return;
+    return [lead.schedule?.destinationId ?? lead.task?.port ?? lead.task?.prior?.port];
+}
+
+// The port goes without exactly what this ship had aboard. Pods the crew lost
+// earlier are already out of its hold, and an empty ship leaves nobody short.
+export function convoyLost(session, ship) {
+    const {save} = session, {world} = save;
+    if (session.arena || session.activeRace || !independentFlight(save) || save.player.raceReturn || save.player.dockedAt
+        || ship.captured || ship.storyRole || ship.regularShip) return;
+    const aboard = Object.entries(ship.cargo ?? {}).filter(([, units]) => units >= 1).sort((a, b) => b[1] - a[1]);
+    const state = world.marketEvents;
+    for (const [good, count] of aboard) {
+        const port = consignment(session, ship)?.find(id => MARKET_LOCATION_IDS.includes(id) && awaited(id, good));
+        if (!port) continue;
+        if (!room(state, port, true) || spared(state, port)) return;
+        const at = Math.floor(world.time), units = Math.floor(count);
+        const event = {kind: 'convoy', port, goods: {[good]: .30}, good, units, net: 0, vessel: ship.name,
+            at, until: at + duration(world.seed, at), heard: {}};
+        const item = world.market[port][good];
+        item.supply -= Math.min(units, Math.floor(item.supply / 2));
+        reprice(world, addEvent(state, event));
+        return event;
+    }
+}
+
+export const stillShort = event => clamp(event.units - event.net, 0, event.units);
+
+// Replacement cargo counts against what was lost. Purchases at the counter
+// count the other way, so the same crates can't be delivered twice. Prices
+// settle back over the usual five minutes once the order is filled.
+export function relieveShortage(save, {locationId, commodityId, kind, quantity}) {
+    const {world} = save;
+    const event = world.marketEvents.active.find(e => e.port === locationId && e.good === commodityId && world.time <= e.until);
+    if (!event) return;
+    event.net += kind === 'sell' ? quantity : -quantity;
+    if (!stillShort(event)) event.until = world.time;
 }
 
 export function protectConvoy(save) {

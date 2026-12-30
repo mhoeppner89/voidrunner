@@ -1,3 +1,4 @@
+import {fighterWearSnapshot} from './fighterWear.js';
 import {normalizeCaptains} from './captains.js';
 import {normalizePatrolNegotiation} from './patrolRecords.js';
 import {restorePilotLog} from './pilotLog.js';
@@ -56,10 +57,13 @@ export function normalizeRival(raw) {
     const active=a && hasSystem(a.system) && Array.isArray(a.position) && a.position.length===3 && a.position.every(Number.isFinite)
         && positive(a.hull)>0 ? {system:a.system,position:[...a.position],hull:a.hull,shield:positive(a.shield),
             velocity:vector(a.velocity,3),rotation:vector(a.rotation,4),escapeAt:Number.isFinite(a.escapeAt)?positive(a.escapeAt):undefined,
-            snaredUntil:positive(a.snaredUntil),driveWear:positive(a.driveWear),gunWear:positive(a.gunWear),crippled:a.crippled===true,gunsDamaged:a.gunsDamaged===true,
+            ...fighterWearSnapshot(a),
             gunTier:positive(a.gunTier) ? Math.min(3,Math.floor(a.gunTier)) : undefined,
             playerHullDamage:positive(a.playerHullDamage),wingAlive:a.wingAlive===true,
             wingHull:Object.hasOwn(SHIPS,a.wingHull)?a.wingHull:undefined,wingPaint:typeof a.wingPaint==='string'?a.wingPaint:undefined,
+            wing:Array.isArray(a.wing) ? a.wing.filter(w=>typeof w?.hullId==='string' && Object.hasOwn(SHIPS,w.hullId)).slice(0,2)
+                .map(w=>({hullId:w.hullId,paint:typeof w.paint==='string'?w.paint:undefined,hull:positive(w.hull),
+                    shield:Number.isFinite(w.shield)?positive(w.shield):undefined,...fighterWearSnapshot(w)})) : undefined,
             missionId:typeof a.missionId==='string'?a.missionId:undefined} : null;
     return {voiceId:typeof raw.voiceId==='string' && /^[a-z0-9-]{1,80}$/.test(raw.voiceId)?raw.voiceId:null,
         voiceSeed:typeof raw.voiceSeed==='string'?raw.voiceSeed.slice(0,200):undefined,
@@ -68,6 +72,8 @@ export function normalizeRival(raw) {
         lastKind:raw.lastKind,lastSystem:raw.lastSystem,zone:raw.zone,
         ...(Number.isFinite(raw.seenAt)&&raw.seenAt>=0?{seenAt:raw.seenAt}:{}),
         originalWarrant:typeof raw.originalWarrant==='string'?raw.originalWarrant:null,active,drive:raw.drive===true,guns:raw.guns===true,
+        // Careers from before this count remember only the last escape.
+        losses:Math.min(9,Number.isFinite(raw.losses) ? Math.floor(positive(raw.losses)) : raw.lastKind==='fled' ? 1 : 0),
         meetings:Math.max(1,Math.floor(positive(raw.meetings))),jumps:Math.floor(positive(raw.jumps)),
         lastReturn:raw.lastReturn==null?null:positive(raw.lastReturn),
         gun:{baseId:g.baseId,tier:Math.min(3,Math.max(1,Math.floor(positive(g.tier)))),

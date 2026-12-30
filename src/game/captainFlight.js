@@ -1,3 +1,5 @@
+import {restoreFighterDrive} from './weaponFlight.js';
+import {fighterWearSnapshot} from './fighterWear.js';
 import {Vector3, Quaternion} from '../../vendor/three.module.min.js';
 import {nearbyCaptain, severContact, finishCaptainFlight} from './captains.js';
 import {fighting, fleetRoom} from './fleet.js';
@@ -17,7 +19,7 @@ export const CAPTAIN_CALLS = {
 // or a THREE object into world state. Reacquire from the live contacts on load.
 function snapshot(c,ship,system) {
     c.flight={system,position:[...ship.position],velocity:[...ship.velocity],rotation:[...ship.rotation],
-        hull:ship.hull,shield:ship.shield,announced:!!ship.captainHailed};
+        hull:ship.hull,shield:ship.shield,announced:!!ship.captainHailed,...fighterWearSnapshot(ship)};
 }
 
 export function checkpointCaptain(s) {
@@ -70,6 +72,7 @@ function join(s,c,threat) {
         ship.shield=ship.combatFit.resources.shield=Math.min(ship.maxShield,f.shield);
         ship.rotation=[...f.rotation];
         ship.velocity=[...f.velocity];
+        restoreFighterDrive(ship,f);
         ship.jumpArrivalAt=undefined;
         ship.arrivalSignatureUntil=0;
     } else {

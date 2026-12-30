@@ -9,6 +9,7 @@ import {nearbyCaptain} from './captains.js';
 import {communityStory} from './sideStories.js';
 import {getLanguage,t} from './i18n.js';
 import {liveBid} from './economy.js';
+import {stillShort} from './marketEvents.js';
 
 const incidents={
     'crew-freed':['Two rescued from Cold Harbor','A pilot picked up both escape pods before the reactor exploded.',
@@ -51,7 +52,23 @@ const trade={
         'Volle Lager drücken die Preise','Die Händler senken die Preise, um Platz für die nächste Lieferung zu schaffen.']
 };
 
-export function portWire(save,port) {
+// The journal retains the reply after it drops off the wire. A private
+// delivery can never put a family's words in a public edition.
+export function mailFollowUp(q, now) {
+    if (!q?.archive || !q.recorder || !Number.isFinite(q.filedAt) || (q.filed!=='rook' && q.filed!=='cairn')) return;
+    const at=q.filedAt+180;
+    if (now<at) return;
+    const de=getLanguage()==='de', published=q.filed==='rook';
+    return {from:LOCATIONS[q.filed].name, at, where:q.filed,
+        title:published ? (de?'Rookhaven berichtigt Iva Sens Akte':'Rookhaven clears Iva Sen')
+            : (de?'Eine Antwort für dich aus Cairn':'A reply for you from Cairn'),
+        body:published ? (de?'Iva Sen gilt nun als im Dienst verschollen. Drei Familien haben die Tonaufnahmen sperren lassen. Für die ersten Kopien kam der Antrag zu spät.'
+            :'Iva Sen is now listed as missing on duty. Three families had the recordings taken down. Copies were already circulating.')
+            : (de?'Cairn hat alle 46 Nachrichten einzeln zugestellt. Eine Familie hat dir geantwortet. „Wir hatten ganz vergessen, wie Papa gelacht hat.“ In Iva Sens Akte steht weiter „Fahnenflucht“.'
+            :'Cairn delivered all 46 messages privately. One family wrote back. “We’d forgotten what Dad’s laugh sounded like.” Iva Sen is still listed as a deserter.')};
+}
+
+export function portWire(save,port,guest) {
     if (!independentFlight(save) || save.player.raceReturn || !LOCATIONS[port]) return;
     const {world}=save, system=LOCATIONS[port].systemId, sector=SYSTEMS[system]?.sectorId, now=world.time;
     const de=getLanguage()==='de', say=(en,ger)=>de?ger:en;
@@ -74,9 +91,22 @@ export function portWire(save,port) {
             body:letter.preview,action:'letter',pilot:mail.id});
     }
     for (const note of letters) if (note !== query) notes.push(note);
+    const reply=mailFollowUp(world.nightMail,now);
+    if (reply && now-reply.at<900) {
+        if (reply.where==='cairn') notes.push(reply);
+        else if (visible(LOCATIONS.rook.systemId,reply.at)) news.push({...reply,priority:2});
+    }
     const friend=nearbyCaptain(save);
-    if(friend) notes.push({from:friend.vessel,title:say(`${friend.name} offers cover`,`${friend.name} bietet dir Deckung an`),
-        body:say('Thanks for saving us. If pirates attack you in this sector, keep your transponder on so I can find you. A radar pulse helps me get there faster.',
+    // Keep the captain in the room for the rest of the stop, but retire
+    // the invitation once the player has already talked to them.
+    const invite=guest && guest.heard?.rescue!==now && guest.heard?.cover!==now;
+    const meetFriend=invite && guest===friend;
+    if(invite && guest!==friend) notes.push({from:guest.vessel,title:say(`${guest.person} is in the bar`,`${guest.person} sitzt in der Bar`),
+        body:say('Saw you come in. I’ve got a table and an hour to kill. Come and have a drink with me.',
+            'Ich hab dich landen sehen. Ich hab einen Tisch und eine Stunde Zeit. Komm rüber und trink was mit mir.'),action:'bar'});
+    if(friend) notes.push({from:friend.vessel,title:say(`${friend.person??friend.name} offers cover`,`${friend.person??friend.name} bietet dir Deckung an`),
+        ...(meetFriend?{action:'bar'}:{}),
+        body:(meetFriend?say('I’m in the bar if you’ve got a minute. ','Ich bin in der Bar, falls du kurz Zeit hast. '):'')+say('Thanks for saving us. If pirates attack you in this sector, keep your transponder on so I can find you. A radar pulse helps me get there faster.',
             'Danke, dass du uns gerettet hast. Wenn dich hier im Sektor Piraten angreifen, lass den Transponder an. Mit einem Radarimpuls hilfst du mir, dich schneller zu finden.')});
     let last;
     for(const c of world.captains??[]) {
@@ -101,6 +131,16 @@ export function portWire(save,port) {
         const quantity=world.market?.[e.port]?.[id];
         const more=quantity && COMMODITIES[id] ? t(COMMODITIES[id].name)+' · '+
             (e.goods[id]>0?say('Port buys at ','Hafen kauft für ')+liveBid(world,e.port,id):say('Port sells at ','Hafen verkauft für ')+quantity.lastPrice)+' cr' : '';
+        if (e.good) {
+            const name=t(COMMODITIES[e.good].name), left=stillShort(e), en=name.toLowerCase();
+            add([`${e.vessel} lost on the way to ${site.name}`,
+                `The ship was carrying ${e.units} ${e.units===1?'unit':'units'} of ${en}. The depot needs supplies. Even small loads help.`,
+                `${e.vessel} auf dem Weg nach ${site.name} verloren`,
+                `An Bord ${e.units===1?'war eine Einheit':`waren ${e.units} Einheiten`} ${name}. Die Vorräte werden knapp. Auch kleine Lieferungen helfen.`],
+                e.port,e.at,(e.supplier?say('Your shipment reached the depot. ','Deine Lieferung ist im Lager angekommen. '):'')
+                    +more+say(` · ${left} still missing`,left===1?' · 1 fehlt noch':` · ${left} fehlen noch`),e.port===port?'market':'map',3);
+            continue;
+        }
         const supply=e.supplier?say('Your shipment reached the depot. ','Deine Lieferung ist im Lager angekommen. '):'';
         add(trade[e.kind],e.port,e.at,supply+more,e.port===port?'market':'map',3);
     }
@@ -124,6 +164,13 @@ export function portWire(save,port) {
             'Flugleitung · '+deed.name,'Die Patrouille hat die Suche nach diesem Piloten eingestellt.'];
         add(copy,deed.system,deed.at);
     }
+    // Other crews hear a beaten pirate ask around. Once the hunt is on, it's
+    // too late for a warning.
+    const rival=world.rival;
+    if(rival?.lastKind==='fled' && rival.losses && !rival.active && now-rival.seenAt>=300 && now-rival.seenAt<1800 && visible(rival.lastSystem,rival.seenAt))
+        add([`${rival.callsign} is looking for wingmen`,`A freighter crew picked up the call on an open channel. The pirate lost a fight in ${SYSTEMS[rival.lastSystem].name} and doesn’t want to fly the next one alone.`,
+            `${rival.callsign} sucht Flügelleute`,`Eine Frachtercrew hat den Funkspruch mitgehört. Wer da ruft, hat in ${SYSTEMS[rival.lastSystem].name} einen Kampf verloren und will den nächsten nicht allein fliegen.`],
+            rival.lastSystem,rival.seenAt,'',undefined,2);
     if(port==='helix')for(const p of save.wing?.pilots??[]) {
         if(p.story?.choice==='class')add(['How pilots stay calm under fire',`Helix flight students can now hear how ${p.name} counts each breath to keep a steady hand in combat.`,
             'Ruhig bleiben unter Beschuss',`Die Flugschule auf Helix nutzt eine Aufnahme von ${p.name}. Darauf ist zu hören, wie das Zählen der Atemzüge im Kampf hilft.`],port,0);
@@ -146,7 +193,7 @@ export function portWire(save,port) {
     }
     news.sort((a,b)=>b.priority-a.priority || b.at-a.at);
     if(!news.length && !notes.length)return;
-    const lead=query || mail || letters.length ? notes[0] : news[0]??notes[0];
+    const lead=query || mail || letters.length || notes.includes(reply) ? notes[0] : news[0]??notes[0];
     return {sector:GALAXY_SECTORS.find(s=>s.id===sector)?.name??SYSTEMS[system].name,lead,notes,news:news.slice(0,6)};
 }
 

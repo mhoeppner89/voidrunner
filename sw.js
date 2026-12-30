@@ -2,7 +2,7 @@
 // and any future code-split modules enter this cache when the app requests
 // them, instead of blocking the first service-worker install on every asset
 // in the game.
-const CACHE = 'voidrunner-v875-contacts';
+const CACHE = 'voidrunner-v876-frontier';
 // The build fingerprints optional media and lists the current lazy modules.
 // Retain those bytes without copying a player's library on every update.
 const MEDIA_REVISIONS = {};
@@ -205,6 +205,7 @@ const CORE_ASSETS = [
   './src/game/radarScope.js',
   './src/game/worldDeeds.js',
   './src/game/captains.js',
+  './src/game/captainVisits.js',
   './src/game/pilotLog.js',
   './src/game/pilotLogView.js',
   './src/game/frontierReports.js',
@@ -218,6 +219,7 @@ const CORE_ASSETS = [
   './src/game/shipTopDownProfile.js',
   './src/game/shipStats.js',
   './src/game/shipTrade.js',
+  './src/game/fighterWear.js',
   './src/game/storyCampaign.js',
   './src/game/tutorialCampaign.js',
   './src/game/tutorialText.js',

@@ -4,6 +4,7 @@ import {SHIP_COLLIDERS} from './shipCollision.js';
 import {prepareSurfaceMeshIndex} from './surfaceMeshCandidates.js';
 import {fractureLeaves} from './shipWreckFx.js';
 import {seededRandom} from './random.js';
+import {inPilotView} from './derelictHull.js';
 import {hullVsAsteroid,hullVsBox,hullVsSphere} from './hullCollision.js';
 
 export const retireWreck=(age,distanceSq)=>age>=600 || distanceSq>3000**2;
@@ -188,8 +189,12 @@ export function advanceCover(session,dt,margin){
     for(let i=active.length-1;i>=0;i--){
         const b=active[i],p=b.position;
         b.age+=dt;
-        if(!session.arena&&retireWreck(b.age,p.distanceToSquared(axis.fromArray(session.save.player.position)))){
-            retire(session,i);continue;
+        // Co-op views drift their copies without a save.
+        if(!session.arena){
+            const range=p.distanceToSquared(axis.fromArray(session.save.player.position));
+            if(retireWreck(b.age,range)&&(range>3000**2||!inPilotView(session,p))){
+                retire(session,i);continue;
+            }
         }
         b.prevPosition.copy(p);b.prevRotation.copy(b.rotation);
         const elapsed=b.age-b.hold;

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <base href="../../../">
+  <title>Wild Wild Space · Test flights</title>
+  <link rel="icon" href="favicon.svg">
+  <link rel="stylesheet" href="src/style.css">
+  <link rel="stylesheet" href="src/station-ui.css">
+  <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+  <style>
+    #dispatch {position:fixed;inset:0;z-index:200000;background:linear-gradient(100deg,#030812fc,#070f22ef 60%,#0a1a2bab),url(art/sky/pale-rings.webp) center/cover;overflow:auto;touch-action:pan-y;color:#dce7ef;padding:clamp(20px,5vw,70px) max(env(safe-area-inset-left),7vw);font:18px/1.35 'Barlow Semi Condensed',sans-serif}
+    #dispatch section {max-width:980px;margin:auto}
+    #dispatch small {letter-spacing:.18em;color:#78e3e3;font:16px 'Void VGA Text',monospace}
+    #dispatch h1,#dispatch h2 {font-family:'Void VGA',monospace}
+    #dispatch h2 {grid-column:1/-1;color:#87e8e8;margin:14px 0 2px;font-size:clamp(16px,2.1vw,22px)}
+    #dispatch[hidden] {display:none}
+    #dispatch h1 {font-size:clamp(25px,4.2vw,52px);margin:.35em 0;letter-spacing:-.02em;color:#ffd47d}
+    #dispatch p {font-size:17px;margin:6px 0 16px}
+    #dispatch nav {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:10px}
+    #dispatch a {color:#cedae9;font-size:16px;padding:12px 17px;background:#071a31ee;border:1px solid #264a70;text-decoration:none}
+    #dispatch a:hover,#dispatch a:focus-visible {border-color:#72e8ef;background:#0d2f47}
+    #dispatch b {display:block;color:#ffdb91;font-size:19px;margin-bottom:4px}
+    #dispatch footer {margin-top:24px;color:#91aac3;font-size:15px}
+    @media (orientation:landscape) and (max-height:520px) {
+      #dispatch {padding:16px max(16px,env(safe-area-inset-right)) 30px max(16px,env(safe-area-inset-left))}
+      #dispatch nav {grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+      #dispatch a {font-size:15px;padding:8px 11px}
+      #dispatch h2 {margin-top:5px}
+      #dispatch b {font-size:17px}
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <div id="dispatch"><section><small>WILD WILD SPACE</small><h1>Test flights</h1><p id="ready">Preparing flight…</p><nav></nav><footer></footer></section></div>
+  <script type="module" src="tools/playtest/frontier-review/boot.js"></script>
+</body>
+</html>

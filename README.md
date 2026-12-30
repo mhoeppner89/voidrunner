@@ -1,6 +1,6 @@
 # Wild Wild Space
 
-A browser spaceflight game with career missions, equipment loot, Arena Run, co-op Squadron Run and spectator battles. The current build is **0.8.2vu**.
+A browser spaceflight game with career missions, equipment loot, Arena Run, co-op Squadron Run and spectator battles. The current build is **0.8.2vv**.
 
 Select **Check for updates** beside the version number on the main menu. When the download finishes, choose **Restart** to load the new build. Saved careers and settings stay on the device.
 
@@ -19,6 +19,10 @@ On the way down to Azure, follow the greenhouse terraces over the lagoon. Vesper
 Fly close to the rocks in the Shardbelt to see mineral seams and impact craters. Passing through shadow dims the cockpit and nearby ships. In a fight, watch for spinning wreckage after an engine hit. Large broken sections can shield you from incoming fire.
 
 At Helix, Azure and Rookhaven, check the bar for personal calls. Some callers leave things out until you ask. On the board, look for the story title in gold. A lead in flight can open another choice later. Visit the bar again to find out what happened.
+
+In Career free flight, look for the missing courier **Pipit** near Cairn Yard. Follow the debris and fly within 145 km to copy its recorder. Check the journal for leads in **After the Tone**. To power a relay or open a sealed container, hold **J** or the switch above the radar.
+
+If a hit damages a drive, gun or radar, open the left monitor to check the fault. Avoid hull hits and leave the weapons and afterburner idle for five seconds to let the emergency bypass engage. A full hull repair restores normal performance.
 
 The twin-engine ship on the title screen is the **Iris TX-4S Ring Scout**. Buy it at Meridian Prime or Nacre Station for 210,000 cr. Its cockpit follows the octagonal canopy. Compared with Mercury, it trades a gun and some armour for speed and cargo space.
 

@@ -32,8 +32,12 @@ const SEATS = {
     vesper: {counter:['lane-patron'], bettor:table, opponent:table},
 };
 
+// A rescued captain takes a chair with its own prop, or joins a card game.
+const guestSeat = (port, slot, rig) => slot.startsWith('lounge') || ['rail', 'third', 'bettor'].includes(slot)
+    || slot === 'counter' && !(port === 'azure' && rig === 'crew');
+
 // Find a place for each of the cast around the other contacts in the room.
-export function castSeats(port, contacts, cast, rigOf) {
+export function castSeats(port, contacts, cast, rigOf, guest) {
     const free = SEATS[port] ? Object.entries(SEATS[port]).filter(([slot]) =>
             !(contacts.includes('lane-patron') && ['counter', 'rail'].includes(slot))
             && !(port === 'azure' && slot === 'counter' && contacts.includes('stock-traffic')))
@@ -49,7 +53,9 @@ export function castSeats(port, contacts, cast, rigOf) {
         place(index + 1, seats);
     }
     place(0, {});
-    return best;
+    // A visitor takes what is left and never moves anybody.
+    const chair = guest && free.find(([slot]) => !best[slot] && guestSeat(port, slot, guest.rig));
+    return chair ? {...best, [chair[0]]:guest} : best;
 }
 
 export function regularState(save) {
@@ -166,7 +172,8 @@ export function castAt(save, port, contacts = []) {
     const seated = Object.values(castSeats(port, contacts, state.here.cast, key => RIGS[key]));
     return state.here.cast.filter(key => seated.includes(key));
 }
-// Match the costumes in barCustomers.js.
+// Match the costumes in barCustomers.js. Captains are listed by portrait.
+export const CAPTAIN_RIGS = ['drifter', 'docker', 'docker', 'crew', 'drifter', 'stock-traffic'];
 export const RIGS = {gage:'drifter', suki:'stock-traffic', pearl:'lane-patron', amos:'drifter', kit:'stock-traffic', cass:'crew'};
 
 export const metRegular = (save, key) => save.world.npcMemory?.[regularId(key)]?.met === true;

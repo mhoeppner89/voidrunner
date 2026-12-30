@@ -1,4 +1,6 @@
 import {shipModel} from './shipInstances.js';
+import {inheritedDamage} from './fighterWear.js';
+import {getEffectiveShipStats} from './shipStats.js';
 import {normalizeEquipmentInventory,captureEquipmentAmmo} from './equipmentInventory.js';
 import {cargoMass as inventoryCargoMass} from './economy.js';
 import { dealerPrice, dealerOpen, COMMODITIES, LOCATIONS, SHIPS, commodityIds } from './data.js';
@@ -24,7 +26,7 @@ const actualCargoMass = (player = {}) => {
     return Math.max(mass,inventoryCargoMass(player), Math.max(0, finite(player.cargoMass)));
 };
 const resolvedCargoMass = (player, requested) => Math.max(actualCargoMass(player), Math.max(0, finite(requested)));
-export const shipResources = player => Object.fromEntries(['shield','hull','hullImpacts','energy','ammo','missiles','launcherMagazines','activeLauncherMountId','launcherFireMode'].filter(k=>player[k]!==undefined).map(k=>[k,clone(player[k])]));
+export const shipResources = player => Object.fromEntries(['shield','hull','hullImpacts','fighterDamage','energy','ammo','missiles','launcherMagazines','activeLauncherMountId','launcherFireMode'].filter(k=>player[k]!==undefined).map(k=>[k,clone(player[k])]));
 const context = (player, cargoMass) => ({
     credits: finite(player?.credits),
     shipId: player?.shipId ?? null,
@@ -135,7 +137,8 @@ export const commitShipTrade = (player, quote, options = {}) => {
         return { ok: false, code: 'stale-quote' };
     captureEquipmentAmmo(player);
     if(player.inventory&&!fresh.keepCurrent)for(const [id,item] of Object.entries(player.inventory.items))if(item.location.kind==='installed'&&item.location.shipId===player.shipId){if(item.factory)delete player.inventory.items[id];else item.location={kind:'station',stationId:player.dockedAt};}
-    const targetState = fresh.switching ? clone(player.storedShips[fresh.targetShipId].resources) : null;
+    const berth = fresh.switching ? player.storedShips[fresh.targetShipId] : null;
+    const targetState = berth ? clone(berth.resources) : null;
     player.storedShips = {...(player.storedShips ?? {})};
     if (fresh.keepCurrent) player.storedShips[player.shipId] = {locationId:player.dockedAt,resources:shipResources(player)};
     else delete player.storedShips[player.shipId];
@@ -164,7 +167,13 @@ export const commitShipTrade = (player, quote, options = {}) => {
     player.weaponId = fresh.weaponId;
     delete player.shipStates;
     delete player.hullImpacts;
+    delete player.fighterDamage;
     if (targetState) Object.assign(player,targetState);
     if(player.inventory)normalizeEquipmentInventory(player);
+    if (berth?.wear) {
+        const d = inheritedDamage(berth.wear,player.fighterDamage,player.hull,getEffectiveShipStats(player).hull,
+            player.outfitting.loadouts[model]?.guns);
+        if (d) player.fighterDamage = d;
+    }
     return { ok: true, code: 'traded', quote: fresh };
 };

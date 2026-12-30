@@ -22,6 +22,9 @@ function clean(entry, now) {
     switch (kind) {
         case 'rescue':
             return {...base, name: typeof entry.name === 'string' ? entry.name.trim().slice(0,64) : ''};
+        case 'mail':
+            if (id==='night-mail' && (port==='cairn' || port==='rook') && LOCATIONS[port].systemId===system) return {...base,id,port};
+            break;
         case 'passage':
             if (getRoute(id)?.kind==='ungated' && getRoute(id).id===id) return {...base,id};
             break;

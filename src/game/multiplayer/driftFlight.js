@@ -14,17 +14,17 @@ import { DriftWeather } from './driftWeather.js';
 import { DriftArt } from './driftArt.js';
 import { prepareDriftField } from './driftLayout.js';
 import { dispatch } from './driftDispatch.js';
-import { approachHint, commandLabel, gateName, incidentName, objectName, signalName, shortSiteName, siteName, towLogs } from './driftLabels.js';
+import { approachHint, commandLabel, exitSeconds, gateName, incidentName, objectName, signalName, shortSiteName, siteName, towLogs } from './driftLabels.js';
 
 const axis = new Vector3(0,0,1), tmp = new Vector3(), nextPoint = new Vector3();
 const ink = {common:'#ffdb83',uncommon:'#7bf6a7',rare:'#8fc6ff',epic:'#d5a5ff'};
 const executable = new Set(['power','unlock','call','rush','burn','slip','restart']);
 const messages = {
     exposed:'GATE ALERT',hail:'TRANSMITTING',friendly:'HOLD FIRE',rally:'RENDEZVOUS',answer:'COPY · HOLDING FIRE',
-    call:'GATE CHARGING',burn:'CORE SPENT',rush:'CORE SPENT',slip:'KEY ACCEPTED',retire:'GATE CLOSED',final:'LAST EXIT',
+    burn:'CORE SPENT',rush:'CORE SPENT',slip:'KEY ACCEPTED',retire:'GATE CLOSED',final:'LAST EXIT',
     out:'EXTRACTED',log:'TUG SIGNAL · SEE CHART',fix:'TUG LOCATED',manifest:'BLACK BOX LOCATED',
-    work:'HOLD POSITION',clamp:'CLAMP HIT',breach:'CARGO RELEASED',unlock:'VAULT OPEN',interrupted:'OUT OF REACH',
-    trail:'DRIVE TRAIL · SIGNALS',restart:'RESTARTING GATE',array:'SILENT SWEEP · 20 s',
+    clamp:'CLAMP HIT',breach:'CARGO RELEASED',unlock:'VAULT OPEN',interrupted:'OUT OF REACH',
+    trail:'DRIVE TRAIL · SIGNALS',
     repair:'REPAIRING HULL',decoy:'DECOY DEPLOYED',drop:'CARGO RELEASED',
 };
 const alerts = {aim:'radar-jam',restart:'gateArm',exposed:'radar-jam',call:'gateArm',slip:'gateArm',out:'gateCross',take:'reward',fix:'scan',heard:'radar-jam',
@@ -353,7 +353,8 @@ export class DriftFlight {
         const site=nearestSite(this.chart,point);
         if(!site || !this.setCourse(site.id))return false;
         this.selectedId=undefined;
-        this.session.setOwnMonitorStatus(siteName(site.id));
+        // A lock or nearby hardware still owns the right monitor.
+        if(this.me.targetId || this.target)this.session.setOwnMonitorStatus(shortSiteName(site.id));
         return true;
     }
 
@@ -413,43 +414,65 @@ export class DriftFlight {
         model.device=tool && !this.sortie.toolUsed ? {tool,ready:true,steps:0} : undefined;
         model.wingCall=verb?commandLabel(verb,target,this.seconds):undefined;
         model.confirmProgress=this.control?.progress??0;
-        model.disabledCall=this.blocked?t('BLOCKED'):this.near && commandLabel(action,target,this.seconds)
-            || (this.coasting?t('COAST'):t('JUMP OFF'));
-        if(action==='burn')model.interactionStatus=t('GATE {gate} {s}s',{gate:target.id,s:this.seconds});
+        // The switch is a readout between actions. A visible exit can close
+        // before the nominal green window ends, even on a selected course.
+        const destination=this.dest && this.destination(this.dest);
+        const gate=this.gate ?? (!target && destination?.axis ? destination : undefined);
+        const cycle=gate?.cycle;
+        const gateClock=cycle && commandLabel(cycle.open?'cross':'charging',gate,exitSeconds(gate,this.tick,this.remaining));
+        model.disabledCall=gateClock || (this.blocked?t('BLOCKED'):this.near && commandLabel(action,target,this.seconds))
+            || t('CARGO')+' '+this.cargo.length+'/'+HOLD;
+        const root=this.session.ui?.root;
+        const plate=cycle?.open?'exit':cycle||action==='working'||action==='restarting'?'timer':'idle';
+        if(root && root.dataset.driftPlate!==plate)root.dataset.driftPlate=plate;
         const activity=this.sector?.activity;
         const radiation=activity?.kind==='radiation' && dist2(me.position,activity.position)<=activity.radius**2;
         const exposed=radiation && !this.sector.sheltered;
-        const coast=this.coasting?t('COAST'):me.dark?t('DARK'):t('XPDR');
-        if(exposed || this.sector?.sentryUntil>this.tick){
-            model.ownMonitorStatus=model.ownMonitorSummary=exposed?t('RADIATION · TAKE COVER'):t('SENTRY · BREAK AWAY');
-        }else if(!model.ownMonitorStatus) {
-            const urgent=km(me.position,this.chart.center)>this.chart.limit-180;
-            const door=this.dest && this.destination(this.dest);
-            const d=door?.axis&&!door.cycle&&!isSlip(door)?km(me.position,door.position):0;
+        const sentry=this.sector?.sentryUntil>this.tick;
+        const turnBack=!exposed && !sentry && km(me.position,this.chart.center)>this.chart.limit-180;
+        this.warning=exposed || sentry || turnBack;
+        root?.classList?.toggle('drift-warning',this.warning);
+        const tracking=model.target?.kind==='ship' && !this.selectedId;
+        // When the gun is already on the right display, keep the left warning factual.
+        // Up close, disarming it also breaks the track.
+        const facingSentry=sentry && !tracking && target?.kind==='sentry' && action==='power' && !this.blocked;
+        let status=model.ownMonitorStatus && (model.ownMonitorSummary || model.ownMonitorStatus);
+        if(exposed)status=t('RADIATION · TAKE COVER');
+        else if(sentry)status=facingSentry?t('SENTRY LOCK'):t('SENTRY · BREAK AWAY');
+        else if(turnBack)status=t('TURN BACK · {time}',{time});
+        else if(tracking && verb==='burn')status=gateClock;
+        else if(!status) {
+            const d=destination?.axis&&!destination.cycle&&!isSlip(destination)?km(me.position,destination.position):0;
             const hot=!me.dark || !this.coasting && me.throttle>.85;
-            model.ownMonitorStatus=model.ownMonitorSummary=urgent?t('TURN BACK · {time}',{time}):
-                hot && d>GATE_PICKUP_RANGE && d<GATE_PICKUP_RANGE+540?t(me.dark?'GATE RADAR · COAST':'GATE RADAR · XPDR OFF'):
+            status=hot && d>GATE_PICKUP_RANGE && d<GATE_PICKUP_RANGE+540?t(me.dark?'GATE RADAR · COAST':'GATE RADAR · XPDR OFF'):
                 radiation?t('IN COVER · {s}s',{s:Math.max(0,Math.ceil(this.remaining-activity.endsAt))}):
                 this.sector?.arrayUntil>this.tick?t('SILENT SWEEP · {s}s',{s:Math.ceil((this.sector.arrayUntil-this.tick)/60)}):
-                inStorm(me.position,this.sector?.activity)?time+' · '+t('RADAR WEAK'):
-                time+' · '+this.cargo.length+'/'+HOLD+' · '+coast;
-        }else if(model.ownMonitorStatus===this.notice)model.ownMonitorSummary=this.notice;
-        if(model.interactionStatus && !exposed && !(this.sector?.sentryUntil>this.tick))
-            model.ownMonitorSummary=model.ownMonitorStatus=model.interactionStatus;
-        if(model.target?.kind==='ship' && !this.selectedId)return;
+                inStorm(me.position,activity)?t('RADAR WEAK'):
+                this.coasting?t('COAST'):me.dark?t('DARK'):t('XPDR ON');
+        }
+        model.ownMonitorStatus=model.ownMonitorSummary=turnBack?status:time+'  '+status;
+        if(tracking)return;
         const pos=target?.position??this.nextPoint;
         if(!pos)return;
         const name=target?this.gate?gateName(target):objectName(target):this.nextName;
-        const hint=this.blocked?t('MOVE INTO CLEAR SIGHT'):target?approachHint(target,action,this.full,this.near):
+        const hint=this.blocked?t('MOVE INTO CLEAR SIGHT'):
+            facingSentry && !this.near?t('Fire or evade'):
+            target?approachHint(target,action,this.full,this.near):
             !this.finalLeg?this.destinationName:this.dest==='tug'?t('Search for the tug'):
             this.dest==='bay'?t(this.sector.job?.id==='cleared'?'Bay searched':'Look for the bay door'):
-            this.destination(this.dest)?.axis?t('Approach the gate'):this.signal?this.signalText:t('Search the wreck');
-        model.target={name,distance:km(me.position,pos),kind:'drift',objectKind:this.gate?'jump':'wreck',readout:hint.toUpperCase()};
+            cycle?approachHint(gate,cycle.open?'cross':'charging'):gate?t('Approach the gate'):t('Search the wreck');
+        model.target={name,distance:km(me.position,pos),kind:'drift',objectKind:gate?'jump':'wreck',readout:hint.toUpperCase()};
+        if(target?.item)model.target.contents={material:DRIFT_CARGO[target.item].price+' cr'};
+        if(verb==='burn')model.target.contents={material:gateClock};
     }
 
     display(signals) {
         if(!this.me)return 0;
         const {target,action}=this;
+        // While tracking a ship, leave course and survey contacts on radar.
+        // Keep the approach cue for a live extraction or a nearby control.
+        const tracking=this.me.targetId && !this.selectedId;
+        if(tracking && !this.near)return 0;
         let n=0;
         if(target && !this.blocked) {
             const label=this.gate?gateName(target):objectName(target);
@@ -457,9 +480,11 @@ export class DriftFlight {
             signals.point(n++,target.position,label,color);
         }
         const nearby=this.arrived||target && dist2(target.position,this.nextPoint??target.position)<420**2;
-        if(this.nextPoint && !nearby && !this.near && !this.gate)
+        if(this.nextPoint && !nearby && !this.near && !this.gate && !this.selectedId)
             signals.point(n++,this.nextPoint,this.nextName,'#7ae1fb');
-        if(this.signal && n<2 && !this.near && (!target||this.signal.until) && !this.me.targetId)
+        // A passive lead or engine echo can wait while the pilot evades.
+        // Keep the bearing of incoming gunfire available.
+        if(this.signal && (!this.warning || this.signal.kind==='shot') && n<2 && !this.near && (!target||this.signal.until) && !tracking)
             signals.point(n++,this.bearing,this.signalText,this.signal.until?'#ff8b67':'#e2b9ff',false,true);
         return n;
     }
@@ -479,6 +504,12 @@ export class DriftFlight {
     receive(event,controller) {
         const {action,gate,kind,item}=event;
         if(action==='chart'||action==='salvage')return;
+        // The receiver already shows live work, scan and gate state. A
+        // timed copy would outlive an interruption or a change of target.
+        if(action==='call'||action==='restart'||action==='work'||action==='array'){
+            if(alerts[action])this.session.audio.play(alerts[action],.47);
+            return;
+        }
         if(action==='aim'){
             this.session.audio.play(alerts.aim,.47);
             return;
@@ -516,8 +547,8 @@ export class DriftFlight {
             if(action==='friendly')line(from.name,t('“Hold your fire. I’m just passing through.”'));
             if(action==='answer')line(from.name,t('“Copy. I’ll hold my fire.”'));
         }
-        this.notice=[from?.name,text,gate].filter(Boolean).join(' · ');
-        this.session.setOwnMonitorStatus(this.notice,action==='take'?1550:2600);
+        const notice=[from?.name,text,gate].filter(Boolean).join(' · ');
+        this.session.setOwnMonitorStatus(notice,action==='take'?1550:2600,cargo?'+'+t(cargo.name):text+(gate?' '+gate:''));
         if(action==='heard' && event.direction){
             // Preserve the angle but hide the range. Each intercepted
             // signal has a recognisable sound even with the chart closed.
@@ -529,7 +560,8 @@ export class DriftFlight {
     }
 
     dispose() {
-        this.session.ui?.root?.classList?.remove('in-drift');
+        this.session.ui?.root?.classList?.remove('in-drift','drift-warning');
+        if(this.session.ui?.root)delete this.session.ui.root.dataset.driftPlate;
         this.session.driftBay=undefined;
         this.art?.dispose();
         this.weather?.dispose();

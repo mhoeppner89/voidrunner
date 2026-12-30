@@ -67,7 +67,8 @@ test('rival birth and return gates survive save import and never reroll the pinn
     scheduleMemoryArrival(s,false,()=>0);assert.equal(w.memoryArrival.kind,'rival');
     s.missionCommsActive=()=>true;tickMemory(s);assert.equal(w.rival.meetings,1);
     s.missionCommsActive=()=>false;scheduleMemoryArrival(s,false,()=>0);tickMemory(s);
-    const lead=s.ships.at(-1);assert.ok(lead.rival && lead.noSurrender && !lead.rivalEscort);
+    const lead=s.ships.find(pilot=>pilot.rival && pilot.hull>0);assert.ok(lead.noSurrender);
+    assert.equal(lead.rivalWing.length,1,'a pilot who had to run comes back with help');
     assert.equal(w.rival.gun.tier,2,'the saved prize still progresses');
     assert.ok(lead.equipmentRecords.every(e=>e.item.tier===1),'the fitted prize respects the Balor hull cap');
     assert.equal(lead.voiceId,ship.voiceId);assert.equal(lead.hullId,ship.hullId);assert.equal(lead.portraitIndex,ship.portraitIndex);assert.match(s.lines.at(-1)[1],/Meridian/);
@@ -109,12 +110,12 @@ test('a returning warrant has the same pilot and pays once with the actual fitte
     s.save.player.position=[...zone.position];
     if(zone.kind==='station')s.save.player.position[0]+=stationVisualSurfaceRadius(zone.id)+300;
     s.updateBountySpawns();
-    const third=s.ships.find(pilot=>pilot.rival && pilot.hull>0);assert.ok(third.rivalEscort);
+    const third=s.ships.find(pilot=>pilot.rival && pilot.hull>0);assert.equal(third.rivalWing.length,1);
     checkpointRival(s,third);
     const resumed=flight();resumed.save=hydrateSave(structuredClone(s.save));
-    const wing=spawnRival(resumed,third.position,undefined,true).rivalEscort;
-    assert.equal(wing.hullId,third.rivalEscort.hullId);
-    assert.equal(wing.livery,w.rival.active.wingPaint);
+    const wing=spawnRival(resumed,third.position,undefined,true).rivalWing[0];
+    assert.equal(wing.hullId,third.rivalWing[0].hullId);
+    assert.equal(wing.livery,w.rival.active.wing[0].paint);
     const fitted=third.equipmentRecords.find(e=>e.key==='guns').item;
     const balance=s.save.player.credits;
     s.destroyShip(third,'player');

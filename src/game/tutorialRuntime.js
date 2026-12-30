@@ -506,7 +506,7 @@ export const TutorialRuntimeMethods={
                     refreshInventoryProjection(player);
                     if(store){
                         player.inventory.items[droneInventoryId(id)].location={kind:'station',stationId:'vesper'};
-                        this.ui.pushEvent(t('Hold full. Your PDC drone is in storage on Vesper.'),'info');
+                        this.ui.pushEvent(t('Hold full. Your PDC drone is in storage on Vesper.'),'info',4200,t('PDC AT VESPER'));
                     }
                 }
                 q.flags.pdcProvided=true;

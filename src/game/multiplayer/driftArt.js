@@ -147,7 +147,8 @@ class Flares {
 }
 
 export class DriftArt {
-    constructor(scene) {
+    constructor(scene, models = MODELS) {
+        this.models = models;
         this.root = new THREE.Group();
         this.root.name = 'Drift hardware';
         this.root.matrixAutoUpdate = false;
@@ -173,13 +174,13 @@ export class DriftArt {
     // Build the models in slices and link the programs before anything shows.
     // `view` is the flight renderer (renderer, scene, camera and its HDR
     // target). Without this call the first update builds what it needs.
-    async prepare(view, kinds = Object.keys(MODELS)) {
+    async prepare(view, kinds = Object.keys(this.models)) {
         this.preparing = true;
         this.prepareUntil = performance.now() + PREPARE_LIMIT * 1000;
         const alive = () => !this.disposed && !view?.disposed && !view?.contextLost;
         try {
             for (const kind of kinds) {
-                const steps = modelReady(kind) ? null : buildModel(kind);
+                const steps = modelReady(kind) ? null : buildModel(kind, this.models[kind]);
                 do {
                     await new Promise(resolve => setTimeout(resolve, 0));
                     if (!alive()) return false;
@@ -202,9 +203,9 @@ export class DriftArt {
     kind(id) {
         let entry = this.kinds.get(id);
         if (entry) return entry;
-        const spec = MODELS[id];
+        const spec = this.models[id];
         if (!spec) return null;
-        const model = driftModel(id), batches = {};
+        const model = driftModel(id, spec), batches = {};
         for (const [name, source] of Object.entries(model.solids)) batches[name] = new Batch(this.root, id + ' ' + name, source, this.material);
         for (const [name, source] of Object.entries(model.fields)) batches[name] = new Batch(this.root, id + ' ' + name, source, this.field, true);
         entry = { spec, batches };
@@ -243,7 +244,7 @@ export class DriftArt {
 
     discover(object, { spec, batches }, viewer, time) {
         const seed = hashString(object.id + object.kind) / 4294967296;
-        const view = { id: object.id, kind: object.kind, spec, batches, seed: seed * Math.PI * 2, fresh: true, reveal: 0,
+        const view = { id: object.id, kind: object.kind, spec, batches, seed: seed * Math.PI * 2, fresh: true, reveal: object.present ? 1 : 0,
             position: new THREE.Vector3(), base: new THREE.Quaternion(), axis: new THREE.Vector3(NaN), matrix: new THREE.Matrix4(),
             ink: new THREE.Color(), open: 0, work: 0, power: 0, level: 0, live: 0, meter: 0, progress: 0,
             phase: seed * 40, turn: seed * 20, time, lookYaw: 0, lookPitch: 0,
@@ -267,7 +268,7 @@ export class DriftArt {
 
     // Ease towards the state the host reports.
     follow(view, object, dt, jump) {
-        const { spec } = view, state = MODELS[object.kind].ink[object.state] ? object.state : 'idle';
+        const { spec } = view, state = spec.ink[object.state] ? object.state : 'idle';
         const snap = view.fresh || jump, working = state === 'working', open = state === 'open';
         const progress = open ? 1 : clamp(object.progress ?? 0, 0, 1);
         view.position.fromArray(object.position);

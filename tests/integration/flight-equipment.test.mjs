@@ -94,8 +94,15 @@ test('no target needed to drop a charge, no stale missile input can drop one, re
  const s=setup(),p=s.save.player;fit(p,'prox-launcher','launcher-0');fillLauncherMagazines(p);
  p.dockedAt=undefined;p.energy=70;
  assert.equal(s.fireMountedMissiles(true),false);
+ p.fighterDamage={kind:'drive',quiet:4.99};
  assert.equal(s.fireMountedMissiles(),true);
+ assert.equal(s.lastWingFire,s.save.world.time);
+ s.updateDamageControl(1/60);
+ assert.equal(p.fighterDamage.quiet,0);
+ const lastShot=s.lastWingFire;
+ s.save.world.time+=.1;
  assert.equal(s.fireMountedMissiles(),false);assert.equal(p.missiles,3);
+ assert.equal(s.lastWingFire,lastShot,'a rejected request is not a shot');
  assert.equal(s.save.world.regulars?.facts['used-charge'],undefined);
  for(let i=0;i<2;++i){s.save.world.time+=2;assert.ok(s.fireMountedMissiles());}
  const energy=p.energy;s.save.world.time+=2;assert.equal(s.fireMountedMissiles(),false);

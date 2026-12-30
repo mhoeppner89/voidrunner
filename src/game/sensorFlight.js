@@ -5,6 +5,7 @@ import {inGas,radarLimit} from './locations/veil.js';
 import {radarOffline,hiddenByCloud,sensorFactor} from './locations/thunderheadWeather.js';
 import {dockConceals} from './locations/drydockLayout.js';
 import {t} from './i18n.js';
+import {radarDamaged,receiverSweep} from './fighterWear.js';
 
 const eye=new Vector3(), point=new Vector3();
 export function clearSignal(session,observer,source,range) {
@@ -18,7 +19,9 @@ export function clearSignal(session,observer,source,range) {
     return !dockConceals(session,b,a) && !session.planetBlocksSignal?.(eye,point) && !session.lineBlocked?.(eye,point,source.id);
 }
 
-export const npcGain = ship => radarGain(ship.combatFit?.stats ?? ship.stats);
+// An active pulse uses the intact transmitter. A passive receiver can lose a sweep.
+export const npcGain = (ship,time) => radarGain(ship.combatFit?.stats ?? ship.stats) *
+    (time != null && radarDamaged(ship) ? receiverSweep(time) : 1);
 // Snapshot the transmitter's maximum reach when it fires. Cover and weather
 // at the receiving end may shorten it, but must never reveal a listener.
 export function pulseExposureAt(session, emitter, gain) {
@@ -51,6 +54,7 @@ export function pingRadar(s) {
     world.pulseReadyAt=now+PULSE_COOLDOWN;
     world.pulseExposure=pulseExposureAt(s,p,gain);
     s.pulseEchoes=[];
+    s.updateNightMail?.(true);
     // The survey ships pass directly across the open hangar. A real pulse
     // escapes through the opening even if a strut masks a particular escort.
     if(s.tutorialFleet && !s.tutorialFleet.departing)s.tutorialFleet.pulsed=true;
@@ -116,12 +120,12 @@ export function updateFormationSensors(s) {
     // A wing can advertise a formation, but never confer a firing solution.
     if(wings.length)for(const ship of s.ships){
         if(ship.hull<=0 || !canInvestigate(s,ship) || ship.search ||
-            !clearSignal(s,ship,p,s.formationExposure*npcGain(ship)))continue;
+            !clearSignal(s,ship,p,s.formationExposure*npcGain(ship,s.save.world.time)))continue;
         let signal=s.playerExposureRange(),peak=signal;
-        for(const wing of wings)if(clearSignal(s,ship,wing.ship,s.formationExposure*npcGain(ship))){
+        for(const wing of wings)if(clearSignal(s,ship,wing.ship,s.formationExposure*npcGain(ship,s.save.world.time))){
             signal+=wing.range;peak=Math.max(peak,wing.range);
         }
-        if(distanceSq(ship.position,p.position)<=(combinedRange(signal,peak)*npcGain(ship))**2)
+        if(distanceSq(ship.position,p.position)<=(combinedRange(signal,peak)*npcGain(ship,s.save.world.time))**2)
             investigate(s,ship,p.position.map(n=>Math.round(n/200)*200));
     }
     s.formationReturns=formationReturns(candidates,s.sensorGroups??=new Map(),gain)

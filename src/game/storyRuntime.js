@@ -14,6 +14,7 @@ import {Vector3,Quaternion} from 'three';
 import {LOCATIONS} from './data.js';
 import {isTutorialActive} from './tutorialCampaign.js';
 import {memoryEncounterOpen} from './careerMemory.js';
+import {HOSTILE_ENTRY} from './combatTravel.js';
 import {formation,snapshot,restoreShip,startBattle,release} from './careerWaves.js';
 import {normalizeStory,storyObjective,storyDestination,CLERK,ambush,CALL_DELAY,COPY,HOME,READ_SECONDS,RELAY,STORY_LINES,KEY,TAG_READ,WRECKS,MEETING,EXTRACTION,SPOOL,YARD,SURVEY,MEETING_CALLS,CONTACT_CALL} from './storyCampaign.js';
 import {getLanguage,t} from './i18n.js';
@@ -317,10 +318,20 @@ function stationCapital(s,variant,position){
     return ship;
 }
 
+// Put the courier just off the pilot's nose, clear of the gate on the usual
+// approach. Use the capital formation width and orient its line across the
+// arrival bearing, so the end ships stay in range on a side approach too.
+function courierEntry(s){
+    const p=s.save.player;
+    const bearing=new Vector3(.55,.12,-1).setLength(HOSTILE_ENTRY)
+        .applyQuaternion(new Quaternion().fromArray(p.rotation)).add(a.fromArray(p.position));
+    return formation(s,5,bearing,null,null,null,true);
+}
+
 function beginScene(s,c){
     if(s.save.world.time<(s.waveRetry??0) || !memoryEncounterOpen(s) || s.distressSectorBusy())return;
     const flagship=c.step===5;
-    const entry=flagship?blockade(s):formation(s,5);
+    const entry=flagship?blockade(s):courierEntry(s);
     if(!entry)return;
     const points=entry.points;
     const group=[];

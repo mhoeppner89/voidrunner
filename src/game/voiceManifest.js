@@ -23128,14 +23128,6 @@ export const voiceManifest = {
     "speaker": "rin",
     "context": "radio"
   },
-  "rin.tutorialcampaign.flightlesson.thrust": {
-    "file": "assets/audio/voice/de/rin/tutorialcampaign.flightlesson.thrust.mp3",
-    "hash": "dc307f6c3da57c101c3d768a5a9c9f02ca0f72d9784b80d7995a4cf23051d623",
-    "text": "Ziehe den Schubregler links nach oben.",
-    "duration": 2.220417,
-    "speaker": "rin",
-    "context": "radio"
-  },
   "rin.tutorialcampaign.tutorialdialogue.rin-vek.launch-black-box": {
     "file": "assets/audio/voice/de/rin/tutorialcampaign.tutorialdialogue.rin-vek.launch-black-box.mp3",
     "hash": "27f9b57f44829ec98dcac3e716dd89df8bae834fad6959987b4892a787cb226a",

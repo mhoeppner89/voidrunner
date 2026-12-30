@@ -77,6 +77,11 @@ test('career retires sections at 3 km or ten minutes and serializes only career 
         assert.ok(saveGame(s.save));assert.doesNotMatch(stored,/wreck-cover-|coverSections|meshVerts/);
     }finally{globalThis.window=old;}
     bodies[0].position.x=3100;bodies[1].age=600;
+    const player=s.save.player,sight=bodies[1].position.clone().sub(new T.Vector3().fromArray(player.position)).normalize();
+    player.rotation=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,0,-1),sight).toArray();
+    advanceCover(s,1/60,400);
+    assert.equal(s.coverSections.length,bodies.length-1,'an old section stays while the pilot looks at it');
+    player.rotation=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,0,1),sight).toArray();
     advanceCover(s,1/60,400);
     assert.equal(s.coverSections.length,bodies.length-2);
     s.arena={};s.coverSections[0].age=601;s.coverSections[1].position.x=5000;

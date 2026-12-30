@@ -1,3 +1,12 @@
+## 0.8.2vv — After the Tone and Career combat
+
+- Investigate a lost courier, restore power to Larkspur Observatory and search a carrier wreck. Decide who receives the 46 messages you recover.
+- Meet rescued captains in port, face escaped pirates who bring reinforcements and deliver supplies to ports that lost a shipment.
+- Hits on a badly damaged fighter can affect a drive, an individual gun or the radar. The cockpit shows the fault and the automatic emergency bypass.
+- Pirates flank during a shakedown, Concord patrols cut off escape routes and League pilots protect wounded allies. After a fight, survivors can recover escape pods, inspect wrecks, regroup or withdraw.
+- The Drift puts destination, cargo and action prompts on the cockpit instruments. The first input now works as the deployment countdown ends.
+- Fixed a delay in the courier encounter at the Breakwater gate and corrected the first-flight throttle instructions.
+
 ## 0.8.2vu — Cockpit radar and flight controls
 
 - Tap the radar for the chart, the left monitor for cargo and the comms log for signals in The Drift. Use the fitted device from the cockpit. Pause opens settings and the option to leave.

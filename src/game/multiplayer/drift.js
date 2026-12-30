@@ -170,7 +170,9 @@ export class Drift {
     activate(id,target,verb){
         const {match,tick}=this.world;
         const pilot=match.players.get(id);
-        if(match.phase!=='playing'|| !pilot?.actor || !pilot.sortie || pilot.actor.deployUntilTick>=tick || !pilot.alive)return;
+        // A snapshot at deployUntilTick already shows zero. Accept a switch
+        // press on that frame, just like MatchWorld.receiveInput.
+        if(match.phase!=='playing'|| !pilot?.actor || !pilot.sortie || pilot.actor.deployUntilTick>tick || !pilot.alive)return;
         if(verb==='tool')return this.useTool(pilot,target);
         if(verb==='hail')return this.hail(pilot,target);
         if(verb==='drop'){

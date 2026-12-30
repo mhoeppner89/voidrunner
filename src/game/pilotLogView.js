@@ -66,6 +66,7 @@ function describe(entry) {
         case 'rescue': return [t('Rescue'),entry.name || t('Freighter crew'),place];
         case 'promotion': return [t('NEW RANK'),t(GUILD_RANK_NAMES[entry.id][entry.rank]),t(GUILD_NAMES[entry.id])];
         case 'supply': return [t('Relief delivery'),t(COMMODITIES[entry.id].name),place];
+        case 'mail': return [t('After the Tone'),t(entry.port==='rook'?'Radio log published':'Private delivery'),place];
         case 'passage': {
             const route=getRoute(entry.id);
             return [t('Passage charted'),SYSTEMS[route.fromSystemId].name+' ↔ '+SYSTEMS[route.toSystemId].name,''];

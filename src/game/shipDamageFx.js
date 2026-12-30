@@ -8,6 +8,7 @@ import {createFlightEffectMaterial} from './flightDepth.js';
 import {createStreakBurst, createShockRing, coneDirections} from './impactFx.js';
 import {capitalHull} from './capitalHulls.js';
 import {syncScars} from './battleScars.js';
+import {EMBER_SECONDS, derelictLamp, derelictSeed, derelictVent} from './derelictHull.js';
 
 export const DRIVE_CRIPPLE_WEAR = .18; // weaponFlight.js wearFighterDrive
 // Hull fraction below which each damage stage starts.
@@ -383,7 +384,7 @@ export class ShipDamageFx {
         if (mesh.visible) syncScars(mesh, entity, dt, hullDamageStage(fraction), this.phone);
         const emitting = mesh.visible && coverage > .05 && entity.stationDock?.phase !== 'docked' && !entity.surrendered && (!entity.dark || entity.gunWear && !entity.poweredDown);
         if (!(dt > 0) || !emitting || !this.camera) return blowout;
-        if (!stage && !wear && !entity.gunWear && !entity.gunsDamaged && !entity.capitalClass && !blowout) return false;
+        if (!stage && !wear && !entity.gunWear && !entity.gunsDamaged && !entity.capitalClass && !entity.derelict && !blowout) return false;
         const distanceSq = mesh.position.distanceToSquared(this.camera.position);
         if (distanceSq > DAMAGE_EMIT_RANGE ** 2) return blowout;
         if (!this.viewReady) this.prepareView();
@@ -394,6 +395,7 @@ export class ShipDamageFx {
         const far = Math.min(1, Math.sqrt(distanceSq) / DAMAGE_EMIT_RANGE);
         const thin = 1 - far * .55, grow = (1 + far * .8) * (this.phone ? 1.25 : 1);
         if (entity.capitalClass) { this.syncCapital(mesh, entity, data, velocity, thin, grow); return blowout; }
+        if (entity.derelict) { this.syncDerelict(mesh, entity, data, velocity, thin, grow); return blowout; }
         const guns = driveWearLevel(entity.gunWear, entity.gunsDamaged);
         if (guns > 0) {
             const nose = data.damageGun ??= new THREE.Vector3(0, .25, -Math.abs(this.nozzle(mesh)?.z ?? 4));
@@ -431,6 +433,40 @@ export class ShipDamageFx {
             }
         }
         return blowout;
+    }
+    // An empty hull burns out within seconds, then only breathes: cabin air
+    // from the torn plates and a spark whenever a circuit catches.
+    syncDerelict(mesh, entity, data, velocity, thin, grow) {
+        const age = entity.derelictAge ?? 0, seed = data.derelictSeed ??= derelictSeed(entity.id);
+        const sites = this.sites(mesh), site = sites[0], k = (this.phone ? .5 : 1) * thin;
+        const ember = Math.max(0, 1 - age / EMBER_SECONDS);
+        if (ember) {
+            this.stream(mesh, data, 6, 15 * ember * k, KIND.fire, site.position, site.normal, velocity, 2.4, grow * .42);
+            this.stream(mesh, data, 3, 7 * ember * k, KIND.dark, site.position, site.normal, velocity, 1.5, grow * .8);
+        }
+        const air = derelictVent(age, seed);
+        if (air > .18) {
+            // A narrow jet, so it reads as pressure behind a small hole. It
+            // swings with the tumbling hull.
+            const breach = sites[1] ?? site, due = (data.derelictAir ?? 0) + 38 * air * k * this.dt, puffs = Math.floor(due);
+            data.derelictAir = due - puffs;
+            if (puffs) {
+                const from = this.toWorld(mesh, breach.position, this.world);
+                const out = this.out.copy(breach.normal).applyQuaternion(mesh.quaternion);
+                for (let i = 0; i < puffs; i++) {
+                    const v = this.drift.set(velocity[0], velocity[1], velocity[2]).addScaledVector(out, 13 + 9 * this.random() * air);
+                    v.x += (this.random() - .5) * 3; v.y += (this.random() - .5) * 3; v.z += (this.random() - .5) * 3;
+                    this.emit(KIND.coldGas, from, v, this.random() * this.dt, grow * .18);
+                }
+            }
+        }
+        const lit = derelictLamp(age, seed) > 0;
+        if (lit && !data.derelictLit) {
+            const live = sites[Math.floor(this.random() * sites.length)];
+            this.burst(mesh, KIND.arc, 3, live.position, live.normal, velocity, 9, .8);
+            if (age < 120) this.burst(mesh, KIND.spark, this.phone ? 2 : 4, live.position, live.normal, velocity, 11, .8);
+        }
+        data.derelictLit = lit;
     }
     // Destroyed or badly hurt engines and generators smoke from their mounts.
     syncCapital(mesh, entity, data, velocity, thin, grow) {

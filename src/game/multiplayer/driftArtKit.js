@@ -193,7 +193,7 @@ export class Forge {
             n.copy(normals[k]).transformDirection(this.frame);
             this.position.push(a.x, a.y, a.z);
             this.normal.push(n.x, n.y, n.z);
-            this.color.push(...coat.color);
+            this.color.push(coat.color[0], coat.color[1], coat.color[2]);
             this.skin.push(uv[k][0], uv[k][1], coat.skin);
             this.lamp.push(coat.lamp, coat.order, coat.gain, coat.metal);
         }
@@ -373,11 +373,19 @@ export class Forge {
         return this;
     }
     bake() {
+        const steps = this.bakeSteps();
+        for (;;) { const { done, value } = steps.next(); if (done) return value; }
+    }
+    // The same bake with frequent places to pause. The caller watches the clock.
+    *bakeSteps() {
         const position = new Float32Array(this.position), normal = new Float32Array(this.normal);
+        yield;
         const color = new Float32Array(this.color), count = position.length / 3;
-        occlude(position, normal, color, this.lamp, count);
+        yield;
+        yield* occlude(position, normal, color, this.lamp, count);
         let radius = 0;
         for (let i = 0; i < position.length; i += 3) radius = Math.max(radius, Math.hypot(position[i], position[i + 1], position[i + 2]));
+        yield;
         const mesh = { position, normal, color, skin: new Float32Array(this.skin), lamp: new Float32Array(this.lamp), flares: this.flares, radius, count };
         this.position = this.normal = this.color = this.skin = this.lamp = null;
         return mesh;
@@ -386,14 +394,18 @@ export class Forge {
 
 // Occlusion from a coarse occupancy grid. Cheap enough to run while the
 // sector prepares, and it seats every bolted part on its hull.
-const GRID = 36, REACH = [1.7, 3, 4.6];
-const rays = Array.from({ length: 18 }, (_, i) => {
+const GRID = 36, REACH = [1.7, 3, 4.6], PAUSE = 768; // Vertices between two pauses.
+const rays = new Float64Array(Array.from({ length: 18 }, (_, i) => {
     const y = 1 - (i + .5) / 9, r = Math.sqrt(1 - y * y), t = i * 2.399963;
     return [Math.cos(t) * r, y, Math.sin(t) * r];
-});
-function occlude(position, normal, color, lamp, count) {
+}).flat());
+function* occlude(position, normal, color, lamp, count) {
     const low = [Infinity, Infinity, Infinity], high = [-Infinity, -Infinity, -Infinity];
-    for (let i = 0; i < position.length; i++) { low[i % 3] = Math.min(low[i % 3], position[i]); high[i % 3] = Math.max(high[i % 3], position[i]); }
+    for (let k = 0; k < 3; k++) {
+        let least = Infinity, most = -Infinity;
+        for (let i = k; i < position.length; i += 3) { const v = position[i]; if (v < least) least = v; if (v > most) most = v; }
+        low[k] = least; high[k] = most;
+    }
     const cell = Math.max(high[0] - low[0], high[1] - low[1], high[2] - low[2]) / (GRID - 8) || 1;
     const solid = new Uint8Array(GRID ** 3);
     const index = (x, y, z) => {
@@ -401,33 +413,48 @@ function occlude(position, normal, color, lamp, count) {
         return i < 0 || j < 0 || k < 0 || i >= GRID || j >= GRID || k >= GRID ? -1 : (k * GRID + j) * GRID + i;
     };
     for (let t = 0; t < count; t += 3) {
-        const o = t * 3, p = k => position[o + k];
-        const long = Math.max(Math.hypot(p(3) - p(0), p(4) - p(1), p(5) - p(2)), Math.hypot(p(6) - p(0), p(7) - p(1), p(8) - p(2)));
+        if (t % PAUSE === 0) yield;
+        const o = t * 3;
+        const x0 = position[o], y0 = position[o + 1], z0 = position[o + 2], x1 = position[o + 3], y1 = position[o + 4], z1 = position[o + 5];
+        const x2 = position[o + 6], y2 = position[o + 7], z2 = position[o + 8];
+        // Sit just inside the solid, so a face doesn't shade itself.
+        const ix = normal[o] * cell * .3, iy = normal[o + 1] * cell * .3, iz = normal[o + 2] * cell * .3;
+        const long = Math.max(Math.hypot(x1 - x0, y1 - y0, z1 - z0), Math.hypot(x2 - x0, y2 - y0, z2 - z0));
         const steps = Math.min(12, Math.ceil(long / cell * 1.5));
         for (let i = 0; i <= steps; i++) for (let j = 0; j <= steps - i; j++) {
             const u = i / steps, v = j / steps, w = 1 - u - v;
-            // Sit just inside the solid, so a face doesn't shade itself.
-            const at = k => p(k) * w + p(k + 3) * u + p(k + 6) * v - normal[o + k] * cell * .3;
-            const g = index(at(0), at(1), at(2));
+            const g = index(x0 * w + x1 * u + x2 * v - ix, y0 * w + y1 * u + y2 * v - iy, z0 * w + z1 * u + z2 * v - iz);
             if (g >= 0) solid[g] = 1;
         }
     }
+    // Plain indexed loops: WebKit runs destructuring here several times slower.
+    const near = REACH[0] * cell, middle = REACH[1] * cell, far = REACH[2] * cell, shade = new Float64Array(count).fill(-1);
     for (let i = 0; i < count; i++) {
+        if (i % PAUSE === 0) yield;
         if (lamp[i * 4] > 0) continue;
-        const o = i * 3, nx = normal[o], ny = normal[o + 1], nz = normal[o + 2];
-        let total = 0, blocked = 0;
-        for (const [x, y, z] of rays) {
-            const facing = x * nx + y * ny + z * nz;
-            if (facing < .2) continue;
-            total += facing;
-            for (let s = 0; s < 3; s++) {
-                const r = REACH[s] * cell;
-                const g = index(position[o] + nx * cell * .5 + x * r, position[o + 1] + ny * cell * .5 + y * r, position[o + 2] + nz * cell * .5 + z * r);
-                if (g >= 0 && solid[g]) { blocked += facing * (1 - s * .27); break; }
-            }
+        const o = i * 3, nx = normal[o], ny = normal[o + 1], nz = normal[o + 2], px = position[o], py = position[o + 1], pz = position[o + 2];
+        // Two of a quad's six corners repeat. They share their shade.
+        let open = -1;
+        for (let t = i - 1; t >= 0 && t >= i - 5; t--) {
+            const q = t * 3;
+            if (position[q] === px && position[q + 1] === py && position[q + 2] === pz && normal[q] === nx && normal[q + 1] === ny && normal[q + 2] === nz) { open = shade[t]; break; }
         }
-        const open = 1 - .74 * blocked / (total || 1);
-        for (let k = 0; k < 3; k++) color[o + k] *= open;
+        if (open < 0) {
+            const bx = px + nx * cell * .5, by = py + ny * cell * .5, bz = pz + nz * cell * .5;
+            let total = 0, blocked = 0;
+            for (let k = 0; k < rays.length; k += 3) {
+                const x = rays[k], y = rays[k + 1], z = rays[k + 2], facing = x * nx + y * ny + z * nz;
+                if (facing < .2) continue;
+                total += facing;
+                for (let s = 0; s < 3; s++) {
+                    const r = s === 0 ? near : s === 1 ? middle : far, g = index(bx + x * r, by + y * r, bz + z * r);
+                    if (g >= 0 && solid[g]) { blocked += facing * (1 - s * .27); break; }
+                }
+            }
+            open = 1 - .74 * blocked / (total || 1);
+        }
+        shade[i] = open;
+        color[o] *= open; color[o + 1] *= open; color[o + 2] *= open;
     }
 }
 

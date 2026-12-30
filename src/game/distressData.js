@@ -712,6 +712,8 @@ export function normalizeDistressActors(candidate) {
             gunsDamaged: raw.gunsDamaged === true,
             snaredUntil: finite(raw.snaredUntil, 0),
             driveWear: Math.max(0, finite(raw.driveWear, 0)),
+            driveSide: Math.sign(finite(raw.driveSide, 0)),
+            radarWear: Math.max(0, finite(raw.radarWear, 0)),
             crippled: raw.crippled === true,
             destroyed: raw.destroyed === true,
             captured: raw.captured === true,
