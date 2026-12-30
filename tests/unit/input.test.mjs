@@ -276,7 +276,7 @@ test('touch holds, touch edges, relative thrust, joystick, and vibration', () =>
     controls.throttle.emit('pointerdown', event({ pointerId: 10, clientX:20, clientY: 210 }));
     assert.equal(controls.throttle.capturedPointer, 10);
     assert.equal(input.throttleSet, undefined, 'touching the glove leaves thrust unchanged');
-    controls.throttle.emit('pointermove', event({ pointerId: 10, clientX:20, clientY: 155 }));
+    controls.throttle.emit('pointermove', event({ pointerId: 10, clientX:20, clientY: 175 }));
     assert.equal(input.throttleSet, .75);
     controls.throttle.emit('pointermove', event({ pointerId: 99, clientX:20, clientY: 300 }));
     assert.equal(input.throttleSet, .75, 'another pointer cannot hijack throttle');
@@ -349,7 +349,7 @@ test('simultaneous painted stick and throttle drags measure once, then follow a 
     drag(stick,'pointerdown',1,21,31);
     assert.equal(input.joystickX,0);
     input.readThrottle=()=>1;
-    drag(throttle,'pointerdown',2,0,145);
+    drag(throttle,'pointerdown',2,0,165);
     drag(throttle,'pointerdown',3,0,200);
     for(let i=0;i<120;i++){
         drag(stick,'pointermove',1,41,31);
@@ -360,10 +360,10 @@ test('simultaneous painted stick and throttle drags measure once, then follow a 
     assert.ok(input.joystickX>0 && input.joystickX<.5);
     assert.ok(!stickKnob.style.left?.includes('calc'));
     stick.rect.width=50;
-    throttle.rect.height=100;
+    throttle.rect.height=75;
     windowFake.emit('resize');
     drag(stick,'pointermove',1,41,31);
-    drag(throttle,'pointermove',2,0,180);
+    drag(throttle,'pointermove',2,0,185);
     assert.equal(reads,4);
     assert.equal(input.throttleSet,.75);
     assert.equal(input.joystickX,1);

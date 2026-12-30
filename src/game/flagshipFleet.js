@@ -2,6 +2,7 @@
 // The six warships switch from flyby poses to combat on detection. The two
 // salvage tugs stay on their original course and clear the engagement.
 import {Euler,Quaternion,Vector3} from 'three';
+import {TRAFFIC_HULLS} from './corvetteMounts.js';
 import {LOCATIONS,SHIPS} from './data.js';
 import {GRAVEYARD_MODEL_WRECKS} from './graveyardLayout.js';
 import {graveyardWreckInteriorAt} from './worldData.js';
@@ -37,24 +38,44 @@ const warshipCount=slots.findIndex(([id])=>id===tug);
 const scratch=new Vector3(),eye=new Vector3();
 const seed=(s,index)=>s.save.world.seed+'-survey-'+index;
 
+// No speed change when the frigate breaks formation to pursue.
+const CRUISE=TRAFFIC_HULLS.rookery.speed;
+const RESOLVE_RANGE=1550;
 function positionFleet(fleet,now){
     const f=fleet.flags;
-    // Ease towards the near end of the crossing while the pilot finds the bay.
-    // Once underway the pass never rewinds, even if the pilot breaks cover.
-    const start=f.fleetPassAt??now;
-    const approach=290*Math.exp(-Math.max(0,start-f.fleetArrivedAt)/12);
-    const speed=f.fleetPassAt==null?approach/12:26+approach/20;
-    const x=-185-approach+(now-start)*speed;
+    // The formation keeps its course while the pilot enters the bay, hides
+    // and leaves. Elapsed simulation time also restores the same pose on load.
+    const speed=CRUISE;
+    const x=fleet.along=(now-f.fleetArrivedAt)*speed-(f.fleetRunIn??1600);
     for(const ship of fleet.ships){
         scratch.copy(ship.station).addScaledVector(direction,x).toArray(ship.position);
         scratch.copy(direction).multiplyScalar(speed).toArray(ship.velocity);
     }
 }
 
-export function ensureSurveyFleet(s,flags){
+export function ensureSurveyFleet(s,flags,approaching=false,routeKm){
     if(s.tutorialFleet)return;
     const now=s.save.world.time;
     // Legacy hide saves can already be partway through Paul's conversation.
+    // Start the whole formation beyond even an upgraded receiver. Keep
+    // this origin across reloads, regardless of subsequent pilot motion.
+    if(approaching && flags.fleetRunIn==null){
+        const range=s.playerStats().radarRange;
+        const pilot=eye.fromArray(s.save.player.position);
+        // Schedule the pass from two legs out. Leave time to reach the bay
+        // at the pilot's current cruising speed, even at partial throttle.
+        const km=routeKm??pilot.distanceTo(scratch.fromArray(SURVEY_LOOKOUT));
+        const approach=Math.max(25,Math.hypot(...s.save.player.velocity));
+        let runIn=Math.max(1550,CRUISE*(km/approach+31));
+        // Intersect each ship's track with the edge of the pilot's radar.
+        for(const [,x,y,z] of slots){
+            const offset=local(x,y+14,z-743).sub(pilot);
+            const along=offset.dot(direction);
+            const reachSq=(range+80)**2-(offset.lengthSq()-along*along);
+            if(reachSq>0)runIn=Math.max(runIn,along+Math.sqrt(reachSq));
+        }
+        flags.fleetRunIn=runIn;
+    }
     flags.fleetArrivedAt??=flags.hiddenSince??now;
     flags.fleetPassAt??=flags.hiddenSince;
     const ships=slots.map(([hullId,x,y,z,capitalClass],i)=>({
@@ -63,7 +84,8 @@ export function ensureSurveyFleet(s,flags){
         role:'escort',faction:'pirates',livery:'original',surveyFlyby:true,
         station:local(x,y+14,z-743),position:[],rotation:heading.toArray(),velocity:[],hull:1,maxHull:1,
     }));
-    const fleet=s.tutorialFleet={flags,ships,guards:[]};
+    const fleet=s.tutorialFleet={flags,ships,guards:[],approaching:approaching&&flags.fleetResolvedAt==null,
+        phase:approaching?(flags.surveyIndex<5?'survey':'wait'):'pass'};
     positionFleet(fleet,now);
     if(flags.fleetAlertAt!=null)engageFleet(s,fleet);
     if(flags.fleetGone)ships.length=0;
@@ -205,6 +227,30 @@ export function advanceSurveyFleet(s){
     positionFleet(fleet,now);
     // A single simulation step can give us away, even between sensor scans.
     // Turning to watch the convoy is safe. Once settled, thrust or ID is not.
+    if(fleet.approaching){
+        // A single bearing until the front rank is near enough to separate.
+        // Paul can also resolve it from the carrier if the player flew away.
+        eye.fromArray(p.position);
+        let nearest=Infinity;
+        fleet.contact=undefined;
+        for(const ship of ships){
+            const d=scratch.fromArray(ship.position).distanceToSquared(eye);
+            if(d<nearest){nearest=d;fleet.contact=ship.position;}
+        }
+        if(nearest>s.playerStats().radarRange**2)fleet.contact=undefined;
+        const nearCarrier=fleet.phase==='wait' && fleet.along>=-1100;
+        if(!nearCarrier && nearest>RESOLVE_RANGE**2 && !(fleet.contact&&(fleet.fired||fleet.pulsed||s.afterburning))){
+            fleet.fired=fleet.pulsed=false;
+            return;
+        }
+        fleet.approaching=false;
+        flags.fleetResolvedAt=now;
+    }
+    // Don't fly past cover just to tick off the old observation point.
+    if(fleet.phase==='wait'||fleet.phase==='survey'&&flags.surveyIndex===4){
+        fleet.phase='pass';
+        s.handleTutorialEvent('patrol-arrived');
+    }
     const signal=fleet.fired || s.lastPlayerGunAt===now || s.afterburning || fleet.pulsed;
     const exposed=!fleet.departing && flags.fleetAlertAt==null && (signal ||
         (flags.hiddenSince!=null && (!surveyStopped(p) || p.transponder!==false)));
@@ -215,7 +261,7 @@ export function advanceSurveyFleet(s){
         updatePursuit(s,fleet,now,signal);
         // Resolve on the step that earns the escape. Contact on the next
         // step must not undo it while waiting for the next radio update.
-        if(flags.fleetLostAt!=null && now-flags.fleetLostAt>=SURVEY_HIDE_SECONDS){
+        if(fleet.phase==='pass' && flags.fleetLostAt!=null && now-flags.fleetLostAt>=SURVEY_HIDE_SECONDS){
             finishSurveyPatrol(s,flags,true);
             return;
         }
@@ -227,21 +273,21 @@ export function advanceSurveyFleet(s){
     if(!fleet.departing && (exposed || flags.hiddenSince!=null && !quiet(s)))flags.hiddenSince=undefined;
     if(!exposed && now<fleet.nextScan)return;
     fleet.nextScan=now+.25;
-    if(!ships.length)return;
+    if(!ships.length){if(fleet.departing)s.tutorialFleet=undefined;return;}
     eye.fromArray(p.position);
-    // Keep the distant hulls out of reach, including on a deliberate rush.
-    // Removing them through syncShips gives visible hulls their usual jump out.
+    // A close approach alerts the guards. The tugs keep flying, even
+    // when pursued. Retire only out of sight, never with a jump effect.
     const close=ships.some(ship=>scratch.fromArray(ship.position).distanceToSquared(eye)<350**2);
-    const passed=now-flags.fleetPassAt>46;
+    const passed=fleet.along>2700 && ships.every(ship=>scratch.fromArray(ship.position).distanceToSquared(eye)>2700**2);
     if(fleet.departing){
-        if(close || passed || s.activeInstanceId!=='mourning-line')s.tutorialFleet=undefined;
+        if(passed || s.activeInstanceId!=='mourning-line')s.tutorialFleet=undefined;
         return;
     }
     if(flags.fleetAlertAt==null){
         const range=s.playerExposureRange();
         // A dark approach gets time to brake. Broadcasting in clear view
         // is detectable from the moment the fleet arrives.
-        const approachingDark=p.transponder===false && flags.fleetPassAt==null && now-flags.fleetArrivedAt<20;
+        const approachingDark=p.transponder===false && flags.fleetPassAt==null && now-(flags.fleetResolvedAt??flags.fleetArrivedAt)<20;
         const seen=!approachingDark && !surveyHidden(s) && ships.some((ship,index)=>index<warshipCount &&
             scratch.fromArray(ship.position).distanceToSquared(eye)<range*range && !s.lineBlocked(scratch,eye));
         if(exposed || close || seen){
@@ -249,7 +295,7 @@ export function advanceSurveyFleet(s){
             s.warnSurveyFleet();
         }
     }
-    if(close || passed){
+    if(passed){
         flags.fleetGone=true;
         ships.length=0;
     }

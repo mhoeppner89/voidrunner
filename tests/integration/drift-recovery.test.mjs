@@ -310,7 +310,30 @@ test('tools, one-use charges, private jettison lockout and protected hold slots'
     assert.ok(s.cargo.every(id=>Object.hasOwn(DRIFT_CARGO,id)));
 });
 
-test('gate receiver picks up hot engines, a real cut keeps velocity as heat bleeds off and shields it',()=>{
+test('Drift host keeps burn velocity and reports idle exposure on the first coast step',()=>{
+    const w=raid(),a=w.match.players.get('host').actor;
+    const exposure=()=>receiverView(w,{actors:[a],projectiles:[]},a.id).sensor.exposure;
+    const command=(sequence,input)=>{
+        w.receiveInput(a.id,{life:a.life,sequence,...input});
+        w.step();
+    };
+    a.throttle=1;
+    a.velocity=[0,0,-a.stats.afterburnSpeed];
+    a.rotation=[0,0,0,1];
+    a.dark=true;
+    const cold=exposure();
+    command(1,{afterburner:true});
+    const velocity=[...a.velocity];
+    assert.ok(Math.hypot(...velocity)>a.stats.maxSpeed*1.06);
+    assert.ok(exposure()>cold);
+    command(2,{throttleSet:0,flightAssist:false,yaw:.7});
+    assert.deepEqual(a.velocity,velocity);
+    assert.equal(exposure(),cold);
+    command(3,{flightAssist:false,afterburner:true});
+    assert.ok(exposure()>cold);
+});
+
+test('gate receiver picks up hot engines, a cut immediately silences the drive and keeps boosted velocity',()=>{
     const w=raid(2),r=w.drift;
     const [h,g]=w.match.connectedHumans();
     const [door]=r.sector.gates;
@@ -318,13 +341,14 @@ test('gate receiver picks up hot engines, a real cut keeps velocity as heat blee
     approach(a,door,1150);approach(g.actor,door,1800);
     w.session.lineBlocked=()=>false;
     a.throttle=0;
-    a.velocity=[40,0,0];
-    a.driveHeat=440;
+    a.velocity=[a.stats.afterburnSpeed,0,0];
+    a.driveHeat=450;
     for(let i=0;i<55;i++){
-        stepPilotFlight(a,a.stats,{flightAssist:false,throttleSet:0},.1);
+        stepPilotFlight(a,a.stats,{flightAssist:false,throttleSet:0,yaw:.4},.1,true);
         tickReceivers(w,[a],{host:{flightAssist:false}});
+        assert.equal(a.driveHeat,0);
     }
-    assert.ok(Math.abs(Math.hypot(...a.velocity)-40)<.01);
+    assert.deepEqual(a.velocity,[a.stats.afterburnSpeed,0,0]);
     assert.equal(a.driveHeat,0);
     scan(w,h);
     assert.ok(!w.events.some(e=>e.action==='exposed'));

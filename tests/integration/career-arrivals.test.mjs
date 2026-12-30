@@ -1,3 +1,4 @@
+import {SURVEY_FIXES} from '../../src/game/mourningCorridors.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Euler, Vector3, Group, PerspectiveCamera} from 'three';
@@ -30,8 +31,13 @@ function check(s,label,ships = s.ships.filter(h => h.hostile)) {
     assert.ok(ships.length,label);
     for (const h of ships) {
         const d = new Vector3(...h.position).distanceTo(new Vector3(...s.save.player.position));
-        assert.ok(d >= 1500 && d <= 2000, label+' at '+d);
-        assert.ok(takeShipJumpArrival(h,s.save.world.time),label+' jump');
+        if(label==='rescue-paul'){
+            assert.ok(d>=2000 && d<2100);
+            assert.ok(!takeShipJumpArrival(h,s.save.world.time));
+        }else{
+            assert.ok(d >= 1500 && d <= 2000, label+' at '+d);
+            assert.ok(takeShipJumpArrival(h,s.save.world.time),label+' jump');
+        }
         if (h.capitalClass) continue;
         assert.equal(h.maxShield,h.combatFit.stats.shield*(h.role === 'miner' ? 1 : 1.5),label);
         assert.equal(h.maxHull,h.combatFit.stats.hull,label);
@@ -117,12 +123,13 @@ test('fresh hostile contacts enter in radar with a drive cue and stronger fitted
         job.plan=warrantPlan(job,4242,1);
         assert.ok(startBattle(s,job));
         check(s,kind);
-        assert.equal(driveRecoveryRemaining(s),30,kind);
+        assert.equal(driveRecoveryRemaining(s),kind==='rescue-paul'?0:30,kind);
     }
     for (const step of ['defeat-raider','rescue-paul','black-box-fight']) {
         const s=flight(true);
         s.activeInstanceId='mourning-line';
         getTutorialQuest(s.save).stepId=step;
+        if(step==='rescue-paul')s.save.player.position=[...SURVEY_FIXES[1]];
         s.ensureTutorialEnemy();
         check(s,step);
     }
@@ -245,7 +252,7 @@ test('civilian, friendly and Arena fits retain their shields and position', () =
     }
 });
 
-test('jumping hunters track a moving pilot beyond sensor range until local contact, then lose contact behind cover', () => {
+test('incoming hunters track a moving pilot beyond sensor range until local contact, then lose contact behind cover', () => {
     for (const kind of ['bounty','rescue-paul','black-box-fight','story','ambient']) {
         const tutorial = kind === 'rescue-paul' || kind === 'black-box-fight';
         const s=flight(tutorial);
@@ -269,7 +276,7 @@ test('jumping hunters track a moving pilot beyond sensor range until local conta
         }
         const attackers=s.ships.filter(h=>h.hostile);
         assert.ok(attackers.length,kind);
-        assert.equal(driveRecoveryRemaining(s),30,kind);
+        assert.equal(driveRecoveryRemaining(s),kind==='rescue-paul'?0:30,kind);
         s.lineBlocked=()=>true;
         for(const h of attackers){
             assert.equal(h.targetId,'player',kind);
@@ -383,7 +390,7 @@ test('the pass is visible on passive radar and a single mistake gives the lookou
         s.updateTutorialCampaignRuntime();
         assert.equal(q.flags.hiddenSince,world.time);
         s.lineBlocked=()=>true;
-        world.time+=19.99;
+        world.time+=120.99;
         advanceSurveyFleet(s);
         const marks=()=>s.radarContacts([]).filter(c=>c.surveyFlyby);
         const before=marks();
@@ -469,7 +476,8 @@ test('the Redwake playtest stages the carrier approach and a real shot interrupt
     assert.equal(r.effects.length,0,'no second jump');
     for(let i=0;i<180;i++)s.updateSimulation(1/60,{throttleSet:0});
     assert.equal(q.flags.hiddenSince,undefined,'the fleet stays hostile after the weapon signature fades');
-    for(let i=0;i<330;i++)s.updateSimulation(1/60,{throttleSet:0});
+    // The convoy is still on its inbound leg at the alarm.
+    for(let i=0;i<690;i++)s.updateSimulation(1/60,{throttleSet:0});
     s.updateTutorialCampaignRuntime();s.updateSimulation(1/60,{throttleSet:0});
     assert.equal(s.tutorialMusicContext(),'combat');
     assert.equal(q.flags.hiddenSince,undefined,'sitting still after discovery cannot restart the hide timer');

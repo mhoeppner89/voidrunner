@@ -2984,6 +2984,38 @@ export const voiceManifest = {
     "speaker": "paul",
     "context": "radio"
   },
+  "paul.tutorialruntime.fieldlessons.coast": {
+    "file": "assets/audio/voice/de/paul/tutorialruntime.fieldlessons.coast.mp3",
+    "hash": "bff4ba20e8a67301857b5bee4cff31da339e7077f56b80c2a904c869d4e48c02",
+    "text": "Lass dich mal treiben. Dann kannst du dich umdrehen und nach hinten schauen, ohne vom Kurs abzukommen. Gib wieder Schub, wenn du den Kurs ändern willst.",
+    "duration": 8.019583,
+    "speaker": "paul",
+    "context": "radio"
+  },
+  "paul.tutorialruntime.fieldlessons.contact": {
+    "file": "assets/audio/voice/de/paul/tutorialruntime.fieldlessons.contact.mp3",
+    "hash": "6e54faec0b68f618433dd8cb17fc76c20a968eca09396617b9cfc41428335a30",
+    "text": "Ich hab da was auf dem Radar. Keine Kennung. Kommt auf uns zu.",
+    "duration": 3.761625,
+    "speaker": "paul",
+    "context": "radio"
+  },
+  "paul.tutorialruntime.fieldlessons.hidden": {
+    "file": "assets/audio/voice/de/paul/tutorialruntime.fieldlessons.hidden.mp3",
+    "hash": "6d8f803ea567abbe19af86bae469361d4207eb3a725b03adbc84bb0729d69894",
+    "text": "Früher hatten wir hier beim Hangar eine Wartungsboje. Schick mal einen Radarimpuls raus. Vielleicht ist sie noch da.",
+    "duration": 6.164917,
+    "speaker": "paul",
+    "context": "radio"
+  },
+  "paul.tutorialruntime.fieldlessons.slow": {
+    "file": "assets/audio/voice/de/paul/tutorialruntime.fieldlessons.slow.mp3",
+    "hash": "a3071d85eecaf8b1c3a05c3c6e60788fc285cd812e6a9e614b3d9c4dce02153f",
+    "text": "Nimm etwas Schub raus. Siehst du die Öffnung im Träger? Das ist der alte Hangar.",
+    "duration": 4.832667,
+    "speaker": "paul",
+    "context": "radio"
+  },
   "paul.tutorialruntime.hidingconversation.hidedebt": {
     "file": "assets/audio/voice/de/paul/tutorialruntime.hidingconversation.hidedebt.mp3",
     "hash": "6aba4c97613e420f02aa628862393692cbaef4644391a4394aa32d7d833862fe",
@@ -3018,9 +3050,9 @@ export const voiceManifest = {
   },
   "paul.tutorialruntime.pauldrivewarning.showpilotline.1": {
     "file": "assets/audio/voice/de/paul/tutorialruntime.pauldrivewarning.showpilotline.1.mp3",
-    "hash": "2c765ee31a40a81e7636d07a386f2ee1abdbd250f6fef7da4bbc38f2349bae83",
-    "text": "Warte. Schalt vor dem Sprung den Transponder aus. Ich will nicht schon wieder Piraten am Heck haben.",
-    "duration": 5.329958,
+    "hash": "3366801f42de515b48695c5b31e8dd2ec12369516a1c5a3ddf23f2ff83c93a1a",
+    "text": "Dein Transponder ist noch an. Schalt ihn lieber aus, bevor wir näher ranfliegen.",
+    "duration": 3.9445,
     "speaker": "paul",
     "context": "radio"
   },
@@ -22730,9 +22762,9 @@ export const voiceManifest = {
   },
   "rin.adventuredialogues.survey-ready.nodes.survey.text": {
     "file": "assets/audio/voice/de/rin/adventuredialogues.survey-ready.nodes.survey.text.mp3",
-    "hash": "a7e3940e5d76a0b7f956e95c28bd4c8a42bcab7f5f14687f860325ed51c8cc2c",
-    "text": "Alles eingebaut? Gut. Jetzt zur Kartierung: Flieg zur Mourning Line und flieg bis auf unter 100 km an jeden markierten Wegpunkt heran. Der Scan läuft dann automatisch. Wenn die Wracks weit auseinander sind, kannst du bei mehr als 2000 km Abstand auch deinen Hyperdrive nutzen.",
-    "duration": 18.504,
+    "hash": "07e9d9f9a4c4cb4825cb1d6d67b208291ae22218ddf9ee030686188d16dc5865",
+    "text": "Alles eingebaut? Gut. Flieg zur Mourning Line. Sobald du bis auf einhundert Kilometer an eine Markierung ran bist, läuft der Scan von allein. Zwischen den Wracks musst du mit normalem Antrieb fliegen.",
+    "duration": 10.814708,
     "speaker": "rin",
     "context": "station"
   },
@@ -23154,9 +23186,9 @@ export const voiceManifest = {
   },
   "rin.tutorialruntime.applytutorialtransition.showpilotline.0": {
     "file": "assets/audio/voice/de/rin/tutorialruntime.applytutorialtransition.showpilotline.0.mp3",
-    "hash": "eabda5592f4be45750ecc19e9907891dd5384d863042f558e565d525b1da73a4",
-    "text": "Das reicht für den Auftrag. Wir können nach Vesper zurück, sobald du bereit bist.",
-    "duration": 4.257958,
+    "hash": "06ba93b043eb3d97e06c2303c541525932999be15ad36aedefdd26dfa4846c81",
+    "text": "Das reicht an Erz. Nimm Kurs auf Vesper. Mit dem Hyperantrieb findest du den Weg zurück zur Boje.",
+    "duration": 5.668583,
     "speaker": "rin",
     "context": "radio"
   },
@@ -23165,6 +23197,30 @@ export const voiceManifest = {
     "hash": "7750bf4f9af05e53fd3aeb2c0073ef5a4f6e5fff452be2e9ad458a88fe1d193a",
     "text": "Ich sehe mir die nächste Spur an. Halte auch die Augen offen; wir vergleichen unsere Notizen, wenn Mara den Rekorder entschlüsselt hat.",
     "duration": 6.948583,
+    "speaker": "rin",
+    "context": "radio"
+  },
+  "rin.tutorialruntime.fieldlessons.buoy": {
+    "file": "assets/audio/voice/de/rin/tutorialruntime.fieldlessons.buoy.mp3",
+    "hash": "a230f08b3b1c22334bda7292a5f9a23b9df048f961a1b516677c64d4ff3c3c6c",
+    "text": "Bei all den Felsen hier findet der Hyperantrieb keinen sicheren Kurs. Dafür ist die Boje da. Schick ihr mit dem Antrieb ein Signal.",
+    "duration": 7.549417,
+    "speaker": "rin",
+    "context": "radio"
+  },
+  "rin.tutorialruntime.fieldlessons.charge": {
+    "file": "assets/audio/voice/de/rin/tutorialruntime.fieldlessons.charge.mp3",
+    "hash": "c146641445b2aeab5455d99938cd0fe048d626e83760b6cb77ec6301034f4472",
+    "text": "Achte auf die Lichter. Sobald sie blau leuchten, haben wir zwanzig Sekunden für den Sprung.",
+    "duration": 5.093875,
+    "speaker": "rin",
+    "context": "radio"
+  },
+  "rin.tutorialruntime.fieldlessons.seam": {
+    "file": "assets/audio/voice/de/rin/tutorialruntime.fieldlessons.seam.mp3",
+    "hash": "793bb4e6a5f738289f350bf940715796c8adbfd7b443ebe79d0c87d3ce6ddbb3",
+    "text": "Weiter drin in der Krone findest du Gold. Dummerweise wissen das die Piraten auch.",
+    "duration": 4.832667,
     "speaker": "rin",
     "context": "radio"
   },

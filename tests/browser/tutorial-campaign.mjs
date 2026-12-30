@@ -44,7 +44,7 @@ for(const [name,engine,device,invitePaul] of profiles){
    r.ui.setDockTab?.('bar');r.ui.talkToPerson('mara-vek');
   });await page.screenshot({path:`${output}/${name}-helix-dialogue.png`});
   const opening=await page.evaluate(async()=>{
-   const r=__VOID_PRIVATEER__.getRuntime(),c=tutorialCheck;c.finish();c.talk('rin-vek');c.step('buy-supplies');const credits=r.save.player.credits;
+   const r=__VOID_PRIVATEER__.getRuntime(),c=tutorialCheck;c.finish();c.step('buy-supplies');const credits=r.save.player.credits;
    const bought=r.trade('buy','food',999);window.tutorialPurchased=bought.quantity;if(!bought.ok||bought.total!==bought.quantity*80)throw Error('First purchase failed');c.step('launch-helix');c.finish();await window.launchTutorialFlight(r);c.step('plot-vesper');
    r.selectTarget('location','vesper','map');c.step('flight-checks');r.save.player.position.splice(0,3,...r.save.player.position.map((v,i)=>v+(i===1?1500:0)));r.save.player.throttle=1;r.save.player.velocity.splice(0,3,0,0,-r.playerStats().maxSpeed);r.updateTutorialFlightChecks(1,{yaw:.4});r.afterburning=true;r.updateTutorialFlightChecks(2,{});r.afterburning=false;r.cycleTarget();r.openShipMenu();r.ui.hideShipMenu();c.step('fly-vesper');r.save.world.time+=2;r.updateTutorialCampaignRuntime();c.paint();return {credits,purchase:bought.total,step:r.tutorialSummary().stepId};
   });await page.screenshot({path:`${output}/${name}-flight-instructions.png`});
@@ -68,7 +68,14 @@ for(const [name,engine,device,invitePaul] of profiles){
    const node=r.asteroids.find(n=>n.id===r.save.quests.find(q=>q.id==='the-spare-key').flags.oreTargetId);
    if(!node)throw Error('Mining deposit missing');const {asteroidCollisionRadius}=await import('/src/game/worldData.js');r.activeInstanceId='shardbelt';r.save.player.position.splice(0,3,...node.position.map((v,i)=>v+(i===1?asteroidCollisionRadius(node)+40:0)));r.save.player.velocity.fill(0);r.save.player.throttle=0;r.selectTarget('asteroid',node.id);r.scanTarget();const deployed=r.toggleMiningDrones();if(!deployed.ok)throw Error('Miners cannot deploy: '+deployed.code);
    for(let i=0;i<10800&&r.tutorialSummary().stepId==='mine-shardbelt';i++){r.save.world.time+=1/60;r.updateMiningDrones(1/60);}c.step('return-mining');if((r.save.player.cargo.ore??0)<6)throw Error('Drone ore did not reach cargo');r.recallMiningDrones('tutorial-return');for(let i=0;i<3600&&r.save.player.droneFleet.controller.phase==='recalling';i++){r.save.world.time+=1/60;r.updateMiningDrones(1/60);}if(r.save.player.droneFleet.controller.phase==='recalling')throw Error('Miners cannot return');
-   r.autopilot=true;r.hyperdriveFx='active';r.save.player.navTargetId='vesper';r.updateTutorialCampaignRuntime();c.step('raider-standoff');const enemy=r.ships.find(s=>s.tutorialEncounter==='mining');if(!enemy.holdFire)throw Error('No standoff');r.save.world.time+=9;r.updateTutorialCampaignRuntime();c.step('defeat-raider');if(r.ui.adventure?.conversationId!=='tutorial-combat')throw Error('No paused combat briefing');c.finish();
+   r.autopilot=true;r.hyperdriveFx='active';r.save.player.navTargetId='vesper';
+   // Check both sides of the interference boundary. The dedicated mining
+   // scenario drives the entire trip and times the actual buoy charge.
+   r.updateTutorialCampaignRuntime();c.step('return-mining');
+   const {interferenceRadius}=await import('/src/game/fieldBuoys.js');
+   r.save.player.position.splice(0,3,...tutorialLocations.shardbelt.position);
+   r.save.player.position[1]+=interferenceRadius('shardbelt')+1;r.updateActiveInstance(true);
+   r.updateTutorialCampaignRuntime();c.step('raider-standoff');const enemy=r.ships.find(s=>s.tutorialEncounter==='mining');if(!enemy.holdFire)throw Error('No standoff');r.save.world.time+=9;r.updateTutorialCampaignRuntime();c.step('defeat-raider');if(r.ui.adventure?.conversationId!=='tutorial-combat')throw Error('No paused combat briefing');c.finish();
    await window.pickEncounterRaider('mining');
    r.damageShip(enemy,100000,'player',enemy.position);
    window.finishMiningFight(r,enemy);
@@ -92,8 +99,10 @@ for(const [name,engine,device,invitePaul] of profiles){
     if(reserve.length!==3)throw Error('Missing rescue reinforcements');
     for(const wing of reserve)r.damageShip(wing,100000,'player',wing.position);
    }
-   r.updateTutorialCampaignRuntime();c.step('talk-paul');if(r.ui.adventure?.conversationId!=='tutorial-paul-rescue')throw Error('Missing Paul rescue call');c.finish();c.step('survey-carrier');
-   for(let i=0;i<2;i++){const marker=r.tutorialFieldTarget();r.save.player.position.splice(0,3,...marker.position);r.updateActiveInstance(true);r.updateTutorialCampaignRuntime();}c.step('carrier-wait');r.save.world.time+=11;r.updateTutorialCampaignRuntime();c.step('hide-patrol');c.paint();return {paulHull:paul.hull,fleet:r.tutorialFleet.ships.length,minersInCargo:miners.length};
+   r.save.world.time=Math.max(r.save.world.time,r.flightDialogueAfter??0);r.updateTutorialCampaignRuntime();r.refreshStoryLine();c.step('talk-paul');if(r.ui.adventure?.conversationId!=='tutorial-paul-rescue')throw Error('Missing Paul rescue call');c.finish();c.step('survey-carrier');
+   for(let i=0;i<2;i++){const marker=r.tutorialFieldTarget();r.save.player.position.splice(0,3,...marker.position);r.updateActiveInstance(true);r.updateTutorialCampaignRuntime();}c.step('carrier-wait');r.save.player.transponder=false;r.save.player.throttle=0;r.save.player.velocity.fill(0);
+   const {advanceSurveyFleet}=await import('/src/game/flagshipFleet.js');
+   for(let i=0;i<65&&r.tutorialFleet.approaching;i++){r.save.world.time++;advanceSurveyFleet(r);r.updateTutorialCampaignRuntime();}c.step('hide-patrol');c.paint();return {paulHull:paul.hull,fleet:r.tutorialFleet.ships.length,minersInCargo:miners.length};
   });assert.equal(survey.fleet,8);await page.screenshot({path:`${output}/${name}-carrier-fleet.png`});
   if(process.env.VR_TUTORIAL_FLIGHT_ONLY){assert.deepEqual(errors,[]);console.log(name,'mining fight and PDC survey launch passed');continue;}
   const hiding=await page.evaluate(async()=>{
@@ -101,7 +110,7 @@ for(const [name,engine,device,invitePaul] of profiles){
    // Check the real collision proxies and real occlusion; no mocked sight checks.
    r.updateTutorialCampaignRuntime();c.finish();const clear=r.tutorialHidingPositionClear(new T.Vector3(...goal));
    p.position.splice(0,3,...goal);r.updateActiveInstance(true);p.velocity.fill(0);p.throttle=0;p.transponder=false;r.playerEmissionHeat=0;r.utilityActive=false;r.updateTutorialCampaignRuntime();
-   const q=r.save.quests.find(q=>q.id==='the-spare-key');if(q.flags.hiddenSince===undefined)throw Error(`Carrier hiding rejected (collision-clear=${clear}, goal=${goal}, blocked=${r.ships.filter(s=>s.tutorialPatrol).map(s=>r.lineBlocked(new T.Vector3(...s.position),new T.Vector3(...goal),s.id))})`);r.save.world.time+=21;r.updateTutorialCampaignRuntime();c.step('return-helix');p.transponder=true;c.land('helix');c.talk('mara-vek');c.step('earn-standing');return {clear,hidden:true};
+   const q=r.save.quests.find(q=>q.id==='the-spare-key');if(q.flags.hiddenSince===undefined)throw Error(`Carrier hiding rejected (collision-clear=${clear}, goal=${goal}, blocked=${r.ships.filter(s=>s.tutorialPatrol).map(s=>r.lineBlocked(new T.Vector3(...s.position),new T.Vector3(...goal),s.id))})`);r.save.world.time+=125;(await import('/src/game/flagshipFleet.js')).advanceSurveyFleet(r);r.updateTutorialCampaignRuntime();c.step('return-helix');p.transponder=true;c.land('helix');c.talk('mara-vek');c.step('earn-standing');return {clear,hidden:true};
   });
   const ending=await page.evaluate(async invite=>{
    const r=__VOID_PRIVATEER__.getRuntime(),c=tutorialCheck;r.save.player.credits=100000;r.queueTutorialMaraCall();c.step('meet-cairn');c.finish();c.land('cairn');c.talk('rin-vek');c.step('launch-black-box');

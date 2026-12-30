@@ -1,3 +1,4 @@
+import {SURVEY_FIXES} from '../../src/game/mourningCorridors.js';
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {tutorialFixture} from '../helpers/tutorial.mjs';
@@ -91,7 +92,7 @@ test('entering Paul’s rescue advances navigation while preserving an obscured 
  assert.equal(save.player.currentTargetId,undefined);
 });
 test('Paul never repeats the targeting lesson, including after a kill',()=>{
- const {save,quest,session}=tutorialFixture('rescue-paul');save.player.dockedAt=undefined;
+ const {save,quest,session}=tutorialFixture('rescue-paul');save.player.dockedAt=undefined;save.player.position=[...SURVEY_FIXES[1]];
  const first=session.ensureTutorialEnemy();
  assert.equal(save.player.currentTargetId,undefined);
  const hints=[];session.ui.setTutorialHint=(speaker,text)=>hints.push(text);
@@ -153,7 +154,10 @@ test('Paul rescue and the full recorder wing call three complete flights with fi
     assert.equal(live().length,1);
     defeat(live()[0]);s.ensureTutorialEnemy();
    }
-   assert.equal(quest.flags['reserve-'+encounter].warning.at,save.world.time+5);
+   if(encounter==='rescue'){
+    assert.equal(quest.flags['reserve-rescue'],undefined);
+    assert.ok(live().length===4&&live().every(h=>h.jumpArrivalAt==null));
+   }else assert.equal(quest.flags['reserve-'+encounter].warning.at,save.world.time+5);
    save.world.time+=5;
    s.ensureTutorialEnemy();
    assert.equal(live().length,size+(size===3?1:0));

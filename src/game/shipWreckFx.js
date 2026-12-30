@@ -810,7 +810,7 @@ export class ShipWreckFactory {
         if(this.useTimer)clearTimeout(this.task);else globalThis.cancelIdleCallback?.(this.task);
         this.task=undefined;
     }
-    create(source,ship,externalHardware=[],layouts,{awaitGeometry=false}={}){
+    create(source,ship,externalHardware=[],layouts,{awaitGeometry=false,debris}={}){
         const prepared=this.prepare(source,layouts);if(!prepared)return null;
         const {template,data}=prepared,root=new THREE.Group();source.getWorldPosition(root.position);source.getWorldQuaternion(root.quaternion);source.getWorldScale(root.scale);
         const random=seededRandom(`${ship.id}:${ship.position.join(':')}:fracture`),materials=new Map(),ownedHardware=new Set();
@@ -842,6 +842,7 @@ export class ShipWreckFactory {
             const speed=length*(.45+random()*.55)*Math.min(2.6,smallness*.6)*heft*(1-.4*settle),velocity=direction.multiplyScalar(speed);
             const spinAxis=new THREE.Vector3(random()-.5,random()-.5,random()-.5).normalize(),spinRate=(.4+random()**2*2.2)*Math.min(3,smallness*.6)*spinScale;
             const part={key:section.key,group,origin:section.origin,velocity,spinAxis,spinRate,mass:section.mass};parts.push(part);momentum.addScaledVector(velocity,part.mass);mass+=part.mass;
+            if(debris)part.clearance=section.radius*Math.max(root.scale.x,root.scale.y,root.scale.z);
         }
         let pending=prepared.pending, reveal, stopPreview;
         if(pending){
@@ -946,8 +947,17 @@ export class ShipWreckFactory {
             owners++;
             return {mesh,dispose:release,cool};
         },object:root,combatWreck:true,life:180,maxLife:180,sections:parts,update(dt){
-            age+=dt;root.position.addScaledVector(drift,dt);const elapsed=eased(Math.max(0,age-hold));
-            for(const p of parts){p.group.position.copy(p.origin).addScaledVector(p.velocity,elapsed);q.setFromAxisAngle(p.spinAxis,p.spinRate*elapsed);p.group.quaternion.copy(q);p.group.scale.setScalar(Math.min(1,Math.max(0,(180-age)/8)));}
+            age+=dt;
+            if(debris)debris.advance(root,drift,dt);
+            else root.position.addScaledVector(drift,dt);
+            const elapsed=eased(Math.max(0,age-hold));
+            for(const p of parts){
+                p.group.position.copy(p.origin).addScaledVector(p.velocity,elapsed);
+                const spin=debris?debris.place(root,p,p.group.position,p.clearance,elapsed):elapsed;
+                q.setFromAxisAngle(p.spinAxis,p.spinRate*spin);
+                p.group.quaternion.copy(q);
+                p.group.scale.setScalar(Math.min(1,Math.max(0,(180-age)/8)));
+            }
             cool(age);
         },dispose(){
             if(disposed)return;disposed=true;release();

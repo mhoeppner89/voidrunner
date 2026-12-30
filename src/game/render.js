@@ -4182,6 +4182,7 @@ export class SpaceRenderer {
         data.presented = old.presented;
         data.cloudCoverage = old.cloudCoverage;
         data.entryCoverage = old.entryCoverage;
+        data.enteredField = old.enteredField;
         glbMesh.presentationActor = entity;
         carryScars(voxelMesh, glbMesh);
         this.dynamicRoot.remove(voxelMesh);
@@ -4291,7 +4292,7 @@ export class SpaceRenderer {
         if (!this.scene || !mesh.visible || !mesh.userData.presented) { dispose(); return; }
         const run = ship?.escortRun ?? ship?.escapeRun ?? ship?.schedule?.run;
         const crossing = reason === 'exit' && run?.aligned && run.along >= 0;
-        const jump = reason === 'exit' && !ship?.carrierLaunch && (!ship?.launchOwner || mesh.userData.departureColor) && !ship?.stationDock && this.inJumpView(mesh, ship);
+        const jump = reason === 'exit' && !ship?.surveyFlyby && !ship?.tutorialPatrol && !ship?.fieldApproach && !ship?.carrierLaunch && (!ship?.launchOwner || mesh.userData.departureColor) && !ship?.stationDock && this.inJumpView(mesh, ship);
         const duration = reason === 'model' ? .4 : reason === 'destroy' ? .18 : jump ? .55 : 1.1;
         const initial = mesh.userData.coverage ?? 1;
         if (jump) this.spawnShipArrival(mesh, ship, true);
@@ -4423,7 +4424,7 @@ export class SpaceRenderer {
                     data.awaitingGate = false;
                 }
             } else data.awaitingGate = false;
-            const physical = entity.surveyFlyby || entity.tutorialPatrol || entity.lighter || entity.carrierLaunch || entity.launchOwner || entity.stationDock || entity.race;
+            const physical = entity.fieldApproach || entity.surveyFlyby || entity.tutorialPatrol || entity.lighter || entity.carrierLaunch || entity.launchOwner || entity.stationDock || entity.race;
             if (!flight && (cue || (first && arrivalTime !== undefined && !physical)))
                 data.jumpReveal = this.spawnShipArrival(mesh, entity, false, cue && entity.careerJump);
             if (first) data.entryCoverage = 0;
@@ -4451,7 +4452,15 @@ export class SpaceRenderer {
             }
             // The volume pass covers hulls in gas per pixel. The CPU estimate
             // only fades what draws over the gas: jump ripples and plumes.
-            const hullCoverage = data.entryCoverage * (data.swapCoverage ?? 1);
+            // Inbound fighters and the passing column fly out of the haze
+            // under power. Radar may see them before individual hulls resolve.
+            let hullCoverage = data.entryCoverage * (data.swapCoverage ?? 1);
+            if(entity.surveyFlyby || entity.fieldApproach){
+                const range=this.camera.position.distanceTo(mesh.position);
+                if(range<=1100)data.enteredField=true;
+                const limit=data.enteredField?2700:1500;
+                hullCoverage*=Math.min(1,Math.max(0,(limit-range)/400));
+            }
             const coverage = hullCoverage * (data.cloudCoverage ?? 1);
             mesh.visible = hullCoverage > .01;
             setCoverage(mesh, hullCoverage, true);
@@ -6594,9 +6603,9 @@ export class SpaceRenderer {
             if (temporary) this.disposeGlbShip(temporary);
         }
     }
-    spawnShipWreck(ship, variant, explosionScale, sections=[], source=this.shipMeshes?.get(ship.id)) {
+    spawnShipWreck(ship, variant, explosionScale, sections=[], source=this.shipMeshes?.get(ship.id), debris) {
         if (source) source.userData.destroyed = true;
-        const fragments=createHullDebris(ship.position,Math.max(.5,explosionScale*.65),ship.velocity,ship.capitalClass?1:0,this.shardTemplate);
+        const fragments=createHullDebris(ship.position,Math.max(.5,explosionScale*.65),ship.velocity,ship.capitalClass?1:0,this.shardTemplate,debris);
         this.scene.add(fragments.object);this.effects.push(fragments);
         // Retire older cosmetic wrecks before debris-heavy battles accumulate
         // draw calls. Stationary salvage nodes remain entirely separate.
@@ -6609,7 +6618,7 @@ export class SpaceRenderer {
             this.syncCapitalParts(source,ship);
             this.wreckFactory??=new ShipWreckFactory();
             const hardware=[...(this.turretMeshes?.values()??[])].filter(mesh=>mesh.visible&&mesh.userData.attachment?.ownerId===ship.id);
-            effect=this.wreckFactory.create(source,ship,hardware,this.wreckLayouts??{});
+            effect=this.wreckFactory.create(source,ship,hardware,this.wreckLayouts??{},{debris});
             if(effect){this.scene.add(effect.object);this.effects.push(effect);}
         }
         for(const body of sections){

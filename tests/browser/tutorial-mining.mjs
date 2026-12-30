@@ -21,6 +21,26 @@ for(const [name,engine,device]of [['desktop',chromium,{viewport:{width:1280,heig
    const away=new T.Vector3(...LOCATIONS.vesper.position).sub(new T.Vector3(...node.position)).normalize(),position=new T.Vector3(...node.position).addScaledVector(away,asteroidCollisionRadius(node)+40);r.ensurePlayerEntryClearance(position,'shardbelt',away);p.position.splice(0,3,...position.toArray());p.velocity.fill(0);p.angularVelocity.fill(0);p.throttle=0;r.updateActiveInstance(true);r.selectTarget('asteroid',node.id);r.scanTarget();r.resetPlayerInterpolation(true);const deployed=r.toggleMiningDrones();if(!deployed.ok)throw Error('Cannot deploy '+JSON.stringify(deployed));
    return{node:node.id,quantity:offer.quantity,reward:offer.reward,range:Math.hypot(...node.position.map((v,i)=>v-q.flags.miningEntryPosition[i]))};
   });assert.equal(setup.quantity,6);assert.equal(setup.reward,3000);assert.ok(setup.range>=750&&setup.range<=1250);
+  const instrument=async (label,expected)=>{
+   const reading=await page.evaluate(()=>{
+    const r=__VOID_PRIVATEER__.getRuntime();r.lastHudUpdate=-Infinity;r.syncRender(0,performance.now());
+    const panel=document.querySelector('#screen-drone-telemetry');
+    const clipped=[...panel.children].filter(e=>e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+1).map(e=>[e.className,e.textContent]);
+    return {amount:panel.querySelector('#ore-amount').textContent,complete:panel.classList.contains('is-complete'),clipped};
+   });
+   assert.equal(reading.amount,expected);assert.deepEqual(reading.clipped,[]);assert.equal(reading.complete,expected==='6');
+   await page.screenshot({path:`${out}/${name}-${label}.png`});
+  };
+  await instrument('claim-start','0');
+  await page.evaluate(()=>{
+   const r=__VOID_PRIVATEER__.getRuntime(),q=r.save.quests.find(q=>q.id==='the-spare-key');
+   for(let i=0;i<1600;i++){
+    r.updateSimulation(1/60,{pitch:0,yaw:0,roll:0,throttleDelta:0});
+    if(q.flags.oreRecovered===2&&r.droneFleetSummary().inboundCargo>0)return;
+   }
+   throw Error('No inbound load');
+  });
+  await instrument('ore-inbound','2');
   const mined=await page.evaluate(()=>{
    const r=__VOID_PRIVATEER__.getRuntime(),p=r.save.player,q=r.save.quests.find(q=>q.id==='the-spare-key'),rock=q.flags.oreTargetId,minerVisuals=new Map();let handoff;
    // Drive the complete frame loop, including HUD, interpolation, rendering and
@@ -38,7 +58,7 @@ for(const [name,engine,device]of [['desktop',chromium,{viewport:{width:1280,heig
    if(r.ui.isModalOpen)throw Error('Unexpected modal blocked flight');if(r.ui.tutorialHint)throw Error('Repeated travel instructions immediately after mining');
    if(minerVisuals.size<1)throw Error('The single miner must participate in the retention check');
    return{handoff,cargo:p.cargo.ore,time:r.save.world.time,position:[...p.position],rotation:[...p.rotation],retainedMiners:minerVisuals.size};
-  });assert.equal(mined.handoff.target,setup.node);assert.equal(mined.handoff.phase,'running');assert.equal(mined.handoff.nav,'shardbelt');await page.screenshot({path:`${out}/${name}-continue-mining.png`});
+  });assert.equal(mined.handoff.target,setup.node);assert.equal(mined.handoff.phase,'running');assert.equal(mined.handoff.nav,'shardbelt');await instrument('continue-mining','6');
   if(name==='desktop')await page.keyboard.down('w');
   await page.evaluate(async mobile=>{
    const r=__VOID_PRIVATEER__.getRuntime();
@@ -50,7 +70,14 @@ for(const [name,engine,device]of [['desktop',chromium,{viewport:{width:1280,heig
   if(name==='desktop')await page.keyboard.up('w');
   const turned=await page.evaluate(()=>__VOID_PRIVATEER__.getRuntime().save.player.rotation);assert.ok(turned.some((v,i)=>Math.abs(v-mined.rotation[i])>.001),'Steering stopped working after the ore threshold');
   const departure=await page.evaluate(async()=>{
-   const r=__VOID_PRIVATEER__.getRuntime(),p=r.save.player,q=r.save.quests.find(q=>q.id==='the-spare-key'),{LOCATIONS}=await import('/src/game/data.js'),T=await import('/vendor/three.module.min.js');r.selectTarget('location','vesper','map');const direction=new T.Vector3(...LOCATIONS.vesper.position).sub(new T.Vector3(...p.position)).normalize();p.rotation.splice(0,4,...new T.Quaternion().setFromUnitVectors(new T.Vector3(0,0,-1),direction).toArray());p.angularVelocity.fill(0);r.toggleHyperdrive();const queued=!!r.pendingDroneDeparture;
+   const r=__VOID_PRIVATEER__.getRuntime(),p=r.save.player,q=r.save.quests.find(q=>q.id==='the-spare-key'),{LOCATIONS}=await import('/src/game/data.js'),T=await import('/vendor/three.module.min.js');r.selectTarget('location','vesper','map');
+   r.toggleHyperdrive();const lane=r.fieldCourse?.lane;
+   if(!lane||r.autopilot)throw Error('Crown did not route to a buoy: '+r.hyperdriveStatus);
+   p.position.splice(0,3,...lane.arrival);p.throttle=0;p.velocity.fill(0);p.angularVelocity.fill(0);
+   const tick=seconds=>{for(let i=0;i<seconds*60;i++)r.updateSimulation(1/60,{pitch:0,yaw:0,roll:0,throttleDelta:0});};
+   tick(.5);r.toggleHyperdrive();tick(8.1);
+   if(!r.save.world.fieldVoyage?.charge)throw Error('Crown buoy did not charge');
+   const direction=new T.Vector3(...LOCATIONS.vesper.position).sub(new T.Vector3(...p.position)).normalize();p.rotation.splice(0,4,...new T.Quaternion().setFromUnitVectors(new T.Vector3(0,0,-1),direction).toArray());p.angularVelocity.fill(0);r.toggleHyperdrive();const queued=!!r.pendingDroneDeparture;
    if(!queued&&!r.autopilot)throw Error('Departure neither queued nor started: '+JSON.stringify({seed:r.save.world.seed,block:r.hyperdriveBlockReason(),step:q.stepId,nav:p.navTargetId,report:r.hyperdriveStatus}));
    for(let i=0;i<600&&q.stepId==='return-mining';i++){r.lastFrame=performance.now()-100;r.frame(performance.now());cancelAnimationFrame(r.frameId);}
    if(q.stepId!=='raider-standoff')throw Error('Recall or departure stuck at '+q.stepId);

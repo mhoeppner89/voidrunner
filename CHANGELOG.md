@@ -1,3 +1,10 @@
+## 0.8.2vy — Flight training and story retries
+
+- Meet Mara and Rin in one conversation at Helix. Rin explains mining deeper in Shattered Crown and charging a buoy for the trip home. The first Balor drops the launcher and the second pilot ejects.
+- Fly the shorter survey legs in Mourning Line, answer Paul’s distress call and watch the convoy approach on radar. Paul points you to the carrier hangar when he identifies the fleet. New guidance is voiced in English and German.
+- A tow restarts the failed story flight. Paul’s survey returns to the first marker. During the death camera, hull fragments stop at the carrier deck and walls.
+- Coast straight out of afterburn to carry your speed with the engines quiet. Touch controls leave more room for system gestures. New unidentified radar contacts flash briefly, and the mining monitor shows only the information needed for the current stage.
+
 ## 0.8.2vx — Career expeditions
 
 - Fly through wreck corridors at Mourning Line or follow sheltered routes into Shattered Crown, the Crucible, the Keelworks ice belt and Kestrel Gap. The richest finds lie deep inside.

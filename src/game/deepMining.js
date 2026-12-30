@@ -22,6 +22,31 @@ function segmentDistanceSq(p,a,b) {
     return (p[0]-a[0]-t*x)**2 + (p[1]-a[1]-t*y)**2 + (p[2]-a[2]-t*z)**2;
 }
 
+// The first claim sits near the rim, about a thousand kilometres along
+// from the Vesper buoy. Select once at the board, before the field is active.
+export function crownTrainingDeposit(nodes,entry) {
+    const origin=LOCATIONS.shardbelt.position, rim=Math.sqrt(distanceSq(entry,origin));
+    let best,score=Infinity;
+    for(const node of nodes){
+        if(node.moving || node.remaining<=0 || node.richGold || node.resource!=='ore')continue;
+        const end=node.position,range=Math.sqrt(distanceSq(entry,end));
+        const fit=Math.abs(range-1000)+.35*Math.abs(Math.sqrt(distanceSq(end,origin))-rim);
+        if(fit>=score)continue;
+        if(nodes.some(o=>o!==node && segmentDistanceSq(o.position,entry,end)<(o.radius*Math.max(...o.scale)+28)**2))continue;
+        const steps=Math.ceil(range/24);
+        let clear=true;
+        for(let i=1;i<steps;i++){
+            const t=i/steps;
+            if(shardbeltSolidDistance(entry[0]+(end[0]-entry[0])*t-origin[0],
+                entry[1]+(end[1]-entry[1])*t-origin[1],entry[2]+(end[2]-entry[2])*t-origin[2],38)<38){
+                clear=false;break;
+            }
+        }
+        if(clear){score=fit;best=node;}
+    }
+    return best;
+}
+
 // Prospect from the bores, looking out into the fractures. Test a straight
 // run to the near face with room to brake, rather than rewarding a rock
 // behind a wall. Never use remaining stock to choose a seam on reload.

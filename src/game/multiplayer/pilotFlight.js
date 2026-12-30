@@ -6,10 +6,16 @@ const angularVelocity = new Vector3();
 const velocity = new Vector3();
 const forward = new Vector3();
 
+// Drift already sends coast as zero thrust with flight assist released.
+// Both host movement and receivers must agree on when the drive is off.
+export function driftCoasting(actor, input) {
+    return input?.flightAssist === false && actor.throttle === 0 && !actor.afterburning;
+}
+
 // The host and client prediction both call this once per fixed simulation step.
 // The caller supplies resolved ship stats and sanitized controls. All persistent
 // state lives on the actor, including the four pose arrays used by the renderer.
-export function stepPilotFlight(actor, stats, input, dt) {
+export function stepPilotFlight(actor, stats, input, dt, allowCoast = false) {
     const throttle = input.throttleSet ?? actor.throttle;
     actor.throttle = Math.max(0, Math.min(1, throttle + (input.throttleDelta ?? 0) * dt));
     actor.afterburning = Boolean(input.afterburner);
@@ -29,7 +35,7 @@ export function stepPilotFlight(actor, stats, input, dt) {
     const canBoostSpeed = actor.afterburning && actor.energy > 0 && velocity.length() >= 0.9 * stats.maxSpeed;
     const ceiling = canBoostSpeed ? stats.afterburnSpeed : stats.maxSpeed;
     const correction=vectorCorrection(stats,velocity,forward,assisted,actor.afterburning,actor.energy);
-    integrateFlightVelocity(velocity, forward, actor.throttle * ceiling, ceiling, stats.acceleration,
+    if (!(allowCoast && driftCoasting(actor, input))) integrateFlightVelocity(velocity, forward, actor.throttle * ceiling, ceiling, stats.acceleration,
         assisted, actor.afterburning, actor.throttle, dt, (stats.lateralMultiplier ?? 1)*(1+correction));
     velocity.toArray(actor.velocity);
     actor.position[0] += velocity.x * dt;

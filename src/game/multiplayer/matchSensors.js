@@ -3,6 +3,7 @@ import {addEmissionHeat,bearingAt,distanceSq,echoAt,formationReturns,interceptRe
     PULSE_COOLDOWN,ECHO_SECONDS,SENSOR_TRACK_THRESHOLD,SENSOR_CONTACT_THRESHOLD,SENSOR_IDENTIFY_THRESHOLD} from '../sensors.js';
 import {radarOffline} from '../locations/thunderheadWeather.js';
 import {clearSignal,pulseExposureAt} from '../sensorFlight.js';
+import {driftCoasting} from './pilotFlight.js';
 
 const sameWing=(a,b)=>a.team && a.team===b.team;
 export function resetReceiver(actor,drift=false){
@@ -95,8 +96,8 @@ export function stepReceivers(world,actors,actions,now,dt){
         }
         if(input?.transponder && !a.raidHandshake){a.dark=!a.dark;sampleDue=true;}
         const v=a.velocity;
-        const coasting=world.drift && input?.flightAssist===false && a.throttle===0;
-        a.driveHeat=stepDriveHeat(a.driveHeat,coasting?0:Math.hypot(v[0],v[1],v[2])/a.speed,a.afterburning,dt);
+        const coasting=world.drift && driftCoasting(a,input);
+        a.driveHeat=coasting?0:stepDriveHeat(a.driveHeat,Math.hypot(v[0],v[1],v[2])/a.speed,a.afterburning,dt);
         a.emissionHeat=stepEmissionHeat(a.emissionHeat,dt);
         if(!a.receiver.sampled)sampleDue=true;
     }

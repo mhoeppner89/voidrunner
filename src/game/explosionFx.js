@@ -288,7 +288,7 @@ function shardGeometry() {
     const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));geometry.setIndex(indices);geometry.computeVertexNormals();
     return geometry;
 }
-export function createHullDebris(position, scale = 1, velocity = [0,0,0], calm = 0, template) {
+export function createHullDebris(position, scale = 1, velocity = [0,0,0], calm = 0, template, debris) {
     const random=seededRandom(position.join(':')+':hull-shards');
     const root=new THREE.Group();root.position.fromArray(position);
     const inheritedVelocity=new THREE.Vector3().fromArray(velocity);
@@ -314,10 +314,14 @@ export function createHullDebris(position, scale = 1, velocity = [0,0,0], calm =
     }
     let age=0;
     const effect={object:root,life:14,maxLife:14,update(dt){
-        age+=dt;root.position.addScaledVector(inheritedVelocity,dt);const fade=Math.min(1,Math.max(0,(14-age)/3));
+        age+=dt;
+        if(debris)debris.advance(root,inheritedVelocity,dt);
+        else root.position.addScaledVector(inheritedVelocity,dt);
+        const fade=Math.min(1,Math.max(0,(14-age)/3));
         for(let i=0;i<parts.length;i++) {const p=parts[i];
             matrix.position.set(p.velocity[0]*age,p.velocity[1]*age,p.velocity[2]*age);
-            matrix.rotation.set(p.spin[0]*age,p.spin[1]*age,p.spin[2]*age);
+            const spin=debris?debris.place(root,p,matrix.position,Math.max(p.size[0],p.size[2]),age):age;
+            matrix.rotation.set(p.spin[0]*spin,p.spin[1]*spin,p.spin[2]*spin);
             matrix.scale.set(p.size[0]*fade,p.size[1]*fade,p.size[2]*fade);matrix.updateMatrix();chunks.setMatrixAt(i,matrix.matrix);
         }chunks.instanceMatrix.needsUpdate=true;
     }};effect.update(0);return effect;

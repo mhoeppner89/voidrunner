@@ -342,7 +342,9 @@ export class InputManager {
                 }
                 if (axis !== 'thrust' || y === lastY) return;
                 const rect = throttleRect ??= throttle.getBoundingClientRect();
-                const travel = Math.min(110, rect.height * .8);
+                // A full stroke fits above the OS gesture strip. A second
+                // short stroke can always finish the adjustment.
+                const travel = Math.min(70, rect.height * .8);
                 if (!travel) return;
                 // Rebase at each sample so reversing at a stop responds immediately.
                 const next = clamp(value + (lastY - y) / travel, 0, 1);
@@ -514,7 +516,7 @@ export class InputManager {
                         scale: width > 0 && rect.width > 0 ? rect.width / width : 1,
                         cx: origin ? origin[0] : rect.left + rect.width / 2,
                         cy: origin ? origin[1] : rect.top + rect.height / 2,
-                        halfTravel: travel > 0 ? travel : Math.max(1, (width - knob.offsetWidth) / 2),
+                        halfTravel: travel > 0 ? travel : Math.max(1, Math.min(origin ? 40 : Infinity, (width - knob.offsetWidth) / 2)),
                     };
                 }
                 const { scale, cx, cy, halfTravel } = stickRect;

@@ -16,6 +16,60 @@ export function preparePilotExterior(session, variant) {
         renderer.ensureGlbShipModel?.(variant,true);
 }
 
+// Only the local death shot needs collision work. Sweep the actual path,
+// including the ship's inherited velocity, across thin decks between frames.
+export class PilotDebris {
+    constructor(session) {
+        this.session=session;
+        this.end=new Vector3();
+        this.next=new Vector3();
+        this.inverse=new Quaternion();
+    }
+
+    hit(from,to) {
+        const s=this.session;
+        let t=s.firstObstacleHit(from,to,'player');
+        if(s.driftBay)t=s.driftBay.trace(from,to,t??Infinity);
+        for(const h of s.ships){
+            if(!h.capitalClass || h.hull<=0)continue;
+            const contact=s.shipSurfaceHit(h,from,to);
+            if(contact!==undefined && (t===undefined || contact<t))t=contact;
+        }
+        return Number.isFinite(t)?t:undefined;
+    }
+
+    sweep(from,to,radius) {
+        const distance=from.distanceTo(to);
+        if(distance<1e-8)return false;
+        this.end.subVectors(to,from).multiplyScalar(1+radius/distance).add(from);
+        const t=this.hit(from,this.end);
+        if(t===undefined)return false;
+        to.lerpVectors(from,this.end,Math.max(0,t-radius/(distance+radius)));
+        return true;
+    }
+
+    advance(root,velocity,dt) {
+        this.next.copy(root.position).addScaledVector(velocity,dt);
+        if(this.session && this.sweep(root.position,this.next,.35))velocity.setScalar(0);
+        root.position.copy(this.next);
+        this.inverse.copy(root.quaternion).invert();
+    }
+
+    // Fractured sections live in rotated model space. The small instanced
+    // plates use an unrotated root. A landed piece stays put in world space
+    // even while its siblings and their common parent keep drifting.
+    place(root,part,local,radius,age) {
+        const last=part.lastWorld??=root.position.clone();
+        if(part.landedAt===undefined){
+            this.next.copy(local).multiply(root.scale).applyQuaternion(root.quaternion).add(root.position);
+            if(this.session && this.sweep(last,this.next,radius))part.landedAt=age;
+            last.copy(this.next);
+        }
+        if(part.landedAt!==undefined)local.copy(last).sub(root.position).applyQuaternion(this.inverse).divide(root.scale);
+        return part.landedAt??age;
+    }
+}
+
 export class PilotLoss {
     constructor(ship, hull, half, online, time) {
         this.ship = {...ship, crippled:true, hull:0, maxHull:1, position:[...ship.position], rotation:[...ship.rotation], velocity:[...ship.velocity]};
@@ -84,6 +138,7 @@ export class PilotLoss {
         if (age < CUT) return;
         const {ship,hull} = this;
         if (hull) {
+            this.debris??=new PilotDebris(session);
             // Fly with the real drift until fracture. In a match the server
             // has already removed the victim, so coast from the final packet.
             if (!this.stopped) {
@@ -91,7 +146,8 @@ export class PilotLoss {
                 else this.eye.copy(view.camera.position);
                 // Keep the visual wreck on this side of the impact surface.
                 // The simulation's drone recall and recovery positions stay untouched.
-                if (session.lineBlocked(this.centre,this.eye,'player',true)) {
+                if (this.debris.sweep(this.centre,this.eye,this.radius)) {
+                    this.centre.copy(this.eye);
                     this.stopped = true;
                     ship.velocity = [0,0,0];
                 } else {
@@ -121,7 +177,7 @@ export class PilotLoss {
             const blast = view.spawnExplosion(ship.position,false,this.scale,ship.velocity,{
                 variant:'chain',rotation:ship.rotation,length:this.radius
             });
-            this.anchor = view.spawnShipWreck(ship,ship.variant,this.scale,[],hull);
+            this.anchor = view.spawnShipWreck(ship,ship.variant,this.scale,[],hull,this.debris);
             blast.followObject = this.anchor;
             if (!this.online) {
                 // Keep the tumbling pieces together in the shot without changing
@@ -154,6 +210,7 @@ export class PilotLoss {
     }
 
     dispose(view) {
+        if(this.debris)this.debris.session=undefined;
         if (this.hull) this.releaseHull(view);
         if (this.outside) {
             view.shell?.classList.remove('pilot-loss');

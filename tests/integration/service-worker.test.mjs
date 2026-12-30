@@ -291,3 +291,30 @@ test('first claim retains only cached, release-matching flight resources from th
  assert.equal(w.requests.length,3);
  assert.equal((await w.fetch(changed,'cors')).ok,false);
 });
+
+test('local source edits replace cached code and styles, including for the next offline visit',async()=>{
+  for(const scope of ['http://127.0.0.1:4327/','http://localhost:4192/','http://[::1]:4192/']){
+    const w=workerFixture(scope);
+    for(const file of ['src/main.js','src/game/ui.js','src/style.css']){
+      await w.cache.put(file,new Response('old'));
+      w.online(true);
+      w.respondWith(new Response('edited'));
+      assert.equal(await (await w.fetch(file,'cors')).text(),'edited');
+      assert.equal(w.modes.at(-1),'no-cache');
+      w.online(false);
+      assert.equal(await (await w.fetch(file,'cors')).text(),'edited');
+    }
+    await w.cache.put('vendor/three.module.min.js',new Response('vendor'));
+    w.online(true);
+    assert.equal(await (await w.fetch('vendor/three.module.min.js','cors')).text(),'vendor');
+  }
+});
+
+test('release code stays cache-first on both Pages and a local packaged preview',async()=>{
+  for(const w of [workerFixture(),workerFixture('http://127.0.0.1:4327/',{},new Map(),{'./src/style.css':'revision'})]){
+    await w.cache.put('src/game/ui.js',new Response('release'));
+    w.online(true);
+    assert.equal(await (await w.fetch('src/game/ui.js','cors')).text(),'release');
+    assert.equal(w.requests.length,0);
+  }
+});

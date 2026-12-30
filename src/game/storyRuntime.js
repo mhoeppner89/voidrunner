@@ -692,6 +692,42 @@ export const StoryRuntimeMethods={
         banner(this,c.foundKey?'Key aboard':c.outboundVector?'Outbound vector recorded':'Key lost',storyObjective(this.save));
         this.persistSave();
     },
+    restartStoryEncounter(){
+        // A tow is not a successful escape. In particular, leaveFlagship and
+        // finishCourier would both advance the story and save it mid-recovery.
+        const {player,story}=this.save,c=story?.ch1;
+        if(!c)return;
+        if(c.step===3){
+            for(const ship of this.relayPatrol??[])if(ship)ship.hull=-1;
+            this.relayPatrol=undefined;
+            delete c.patrol;
+            c.read=0;
+            c.cleared=false;
+        }else if(c.step===7 && c.tag){
+            c.tagRead=0;
+        }else if((c.step===5 || c.step===8) && c.scene){
+            for(const ship of this.storyGroup??[])ship.hull=-1;
+            if(c.step===8){
+                const key=this.pickups.find(p=>p.id===c.scene.keyId);
+                if(key)key.life=0;
+                delete c.cargo[KEY];
+                c.foundKey=false;
+            }
+            clearScene(this,c);
+        }else if(c.step===6){
+            // Preserve permanent story choices, including Paul's fate and
+            // surrendering the copy, but discard all suspended wave state.
+            if(this.storyPaul)this.storyPaul.hull=-1;
+            this.storyPaul=undefined;
+            for(const key of ['raid','demandUntil','paul','warned','radioAt','clearSeconds','escortDistance','relocate'])delete c[key];
+            c.clearedRaid=c.enginesOut=false;
+            c.meeting=c.paulDead?MEETING_CALLS.length:0;
+        }else return this.leaveStorySite();
+        this.storyDisplayAt=0;
+        player.currentTargetId=undefined;
+        const destination=storyDestination(this.save);
+        if(destination && LOCATIONS[destination].systemId===player.systemId)player.navTargetId=destination;
+    },
     leaveStorySite(){
         if(this.storyDepartures){
             for(const h of this.storyDepartures)if(h.hull>0)h.hull=-1;

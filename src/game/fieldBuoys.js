@@ -5,7 +5,6 @@ import {Vector3} from 'three';
 import {getLanguage,t} from './i18n.js';
 import {LOCATIONS} from './data.js';
 import {expeditionSite} from './locationTargets.js';
-import {isTutorialGuided} from './tutorialCampaign.js';
 import {fieldLanes,laneDistance,BUOY_CHARGE,BUOY_WINDOW,FIELD_FRINGE} from './fieldLanes.js';
 import {distanceSq} from './sensors.js';
 
@@ -17,7 +16,7 @@ export function fieldEnabled(s,id=s.activeInstanceId) {
     if (!expeditionSite(id) || s.arena || s.squad || s.activeRace || s.save.player.raceReturn ||
         s.save.player.dockedAt || LOCATIONS[id].systemId!==s.save.player.systemId) return false;
     const c=s.save.story?.ch1;
-    return !isTutorialGuided(s.save) && !(id===WRECKS && (c?.step===5 || c?.step===6 || c?.step===7 && !c.briefed));
+    return !(id===WRECKS && (c?.step===5 || c?.step===6 || c?.step===7 && !c.briefed));
 }
 
 // Loading the outer reaches is separate from imposing interference. A ship

@@ -33,6 +33,8 @@ for(const [name,engine,device] of [['android',chromium,devices['Pixel 7 landscap
   const boost=await page.locator('.touch-boost-right').boundingBox();
   const monitor=await page.locator('.cockpit-screen-target').boundingBox();
   assert.ok(pad.x>=monitor.x+monitor.width && pad.width>64 && pad.y+pad.height<=screen.height,JSON.stringify({pad,monitor}));
+  assert.ok(box.x>=21 && screen.width-pad.x-pad.width>=21,JSON.stringify({box,pad,screen}));
+  for(const area of [box,pad])assert.ok(screen.height-area.y-area.height>=31,JSON.stringify({area,screen}));
   assert.ok(fire.y+fire.height<pad.y && boost.y>0);
   assert.equal(await page.locator('#touch-coast,.painted-throttle-rail').count(),0);
   await page.evaluate(()=>{
@@ -60,7 +62,7 @@ for(const [name,engine,device] of [['android',chromium,devices['Pixel 7 landscap
     return result;
   };
   await page.evaluate(()=>{__VOID_PRIVATEER__.getRuntime().save.player.throttle=.25;});
-  const mid=await gesture(tx,ty,tx,ty-Math.min(110,pad.height*.8)*.5);
+  const mid=await gesture(tx,ty,tx,ty-Math.min(70,pad.height*.8)*.5);
   assert.ok(Math.abs(mid.thrust-.75)<.025,JSON.stringify(mid));
   const full=await gesture(tx,ty,tx,fire.y+fire.height/2);
   assert.ok(full.thrust===1 && !full.fire && !full.boost && !full.missile,JSON.stringify(full));

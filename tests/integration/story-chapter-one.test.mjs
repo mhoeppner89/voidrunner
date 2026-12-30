@@ -16,7 +16,7 @@ import {capitalHull,COURIER_BAY} from '../../src/game/capitalHulls.js';
 import {frigateMountHitPosition} from '../../src/game/capitalCombat.js';
 import {Quaternion,Vector3} from 'three';
 import {barMessagesAt,refreshMissionOffers} from '../../src/game/missions.js';
-import {COPY,SURVEY,SCRIP,KEY,YARD,RELAY,WRECKS,MEETING,EXTRACTION,SPOOL,paulAvailable,storyObjective,storyConversation,finishStoryScene,STORY_LINES} from '../../src/game/storyCampaign.js';
+import {COPY,SURVEY,SCRIP,KEY,YARD,RELAY,WRECKS,MEETING,EXTRACTION,SPOOL,paulAvailable,storyDestination,storyObjective,storyConversation,finishStoryScene,STORY_LINES} from '../../src/game/storyCampaign.js';
 
 const dt=1/60;
 function rig(save,lines=[],banners=[]){
@@ -194,9 +194,11 @@ test('the bay marker follows the mount, then a single loose canister beyond rada
     assert.equal(s.save.player.currentTargetId,guard.id);
     s.save.player.hull=0;
     s.recoverPlayer();
-    s=reload(s,9);
+    s=reload(s,8);
     assert.ok(s.save.player.dockedAt);
-    assert.equal(s.save.story.ch1.cargo[KEY],1);
+    assert.equal(s.save.story.ch1.cargo[KEY],undefined);
+    assert.equal(s.save.story.ch1.foundKey,false);
+    assert.equal(s.save.story.ch1.scene,undefined);
     assert.ok(!s.save.story.ch1.outboundVector);
 });
 
@@ -1029,7 +1031,7 @@ test('the blockade stays on station, resumes a warning and a physical launch, an
     assert.ok(!s.ships.some(h=>h.storyRole&&h.hull>0));
 });
 
-for(const tow of [false,true])test('the core is lost on '+(tow?'a tow':'leaving the wreck field'),async()=>{
+for(const tow of [false,true])test(tow?'a tow restarts the flagship encounter':'leaving the wreck field loses the core',async()=>{
     let s=rig(mercury(createNewSave(4242,{tutorial:false})));
     await s.startStoryStep(5);
     awaitFleet(s);
@@ -1041,8 +1043,9 @@ for(const tow of [false,true])test('the core is lost on '+(tow?'a tow':'leaving 
         park(s,WRECKS,5800);
         tick(s);
     }
-    s=reload(s,6);
+    s=reload(s,tow?5:6);
     assert.ok(!s.storyGroup);
+    assert.ok(!s.save.story.ch1.scene);
 });
 
 test('legacy mid-ambush migration preserves a kill and does not roll a second copy',async()=>{
@@ -1141,4 +1144,21 @@ test('recovering the log under fire keeps it through reload and leaves the remai
     assert.equal(s.save.story.ch1.step,7);
     assert.equal(s.save.story.ch1.cargo[SURVEY],1);
     assert.ok(!s.lines.includes(STORY_LINES.engines.text.en) && !s.lines.includes(STORY_LINES.thanks.text.en));
+});
+
+test('a tow during the ambush restarts the meeting with Paul and clears suspended pirates',async()=>{
+    let s=rig(mercury(createNewSave(4242,{tutorial:false})));
+    await s.startStoryStep(6,{part:'raid'});
+    tick(s);
+    assert.ok(s.refuseCopy());
+    assert.ok(s.waveOwner && s.storyPaul);
+    s.save.player.hull=0;
+    s.recoverPlayer();
+    assert.ok(!s.waveOwner && !s.storyPaul);
+    s=reload(s,6);
+    const c=s.save.story.ch1;
+    assert.ok(!c.raid && !c.clearedRaid && !c.paul && !c.enginesOut);
+    assert.equal(c.meeting,0);
+    assert.equal(storyDestination(s.save),WRECKS);
+    assert.equal(c.cargo[COPY],1);
 });

@@ -1,4 +1,5 @@
 import {Vector3} from 'three';
+import {isTutorialGuided} from './tutorialCampaign.js';
 import {getLanguage,t} from './i18n.js';
 import {LOCATIONS, hyperdriveArrivalRadius, JUMP_POINT_ACTIVATION_RADIUS} from './data.js';
 import {buoyApproach, fieldEnabled, localField, nearbyBuoy, chargedBuoy, liveCharge, remainingDistance,
@@ -33,6 +34,7 @@ export function laneLabel(lane) {
 }
 
 function localException(s,nav,id) {
+    if (nav.chartFix) return false;
     if (nav.kind==='jump-point' && distanceSq(s.save.player.position,nav.position)<=(JUMP_POINT_ACTIVATION_RADIUS+.5)**2) return true;
     // Keep an authored rescue leg *within* the same site. Distant signals
     // must use exactly the same extraction as a flight back to port.
@@ -43,6 +45,7 @@ function localException(s,nav,id) {
 export function fieldBlock(s,nav) {
     const id=localField(s);
     if (!id || !nav || localException(s,nav,id)) return;
+    if (nav.chartFix) return {kind:'debris',message:tr('Fly to the marker on main engines.','Flieg mit normalem Antrieb zur Markierung.')};
     const jam=s.fieldIncidentJam?.();
     if (jam) return {kind:'interference',message:jam};
     if (nav.id===KEELWARD && id===WRECKS) return {kind:'debris',message:
@@ -148,11 +151,18 @@ export function fieldControl(s,nav,press=false) {
     if (!nav) return;
     const id=localField(s);
     if (!id || localException(s,nav,id)) return;
+    if (nav.chartFix) return press ? undefined : tr('MAIN ENGINES','NORMALER ANTRIEB');
     if (id===WRECKS && nav.id===KEELWARD) return press ? undefined : tr('FLY TO PASSAGE','ZUM DURCHGANG');
     const p=s.save.player, q=liveCharge(s), now=s.save.world.time;
     const lane=nearbyBuoy(s,id);
     if (!lane && !chargedBuoy(s,id)) {
-        if (press) return plotNext(s,nav);
+        if (press) {
+            const handled=plotNext(s,nav);
+            // Locking a port leaves the miners working. Plotting the way
+            // out calls them home while the pilot flies back to the buoy.
+            if (s.fieldCourse && p.droneFleet?.controller?.phase==='running') s.recallMiningDrones('hyperdrive');
+            return handled;
+        }
         if (p.currentTargetId?.startsWith('field-exit-')) return tr('NEXT BUOY','NÄCHSTE BOJE');
         return tr('FIND BUOY','BOJE SUCHEN');
     }
@@ -206,6 +216,7 @@ export function fieldControl(s,nav,press=false) {
 export function fieldReadout(s,nav) {
     const id=localField(s);
     if (!id || s.autopilot || !nav || localException(s,nav,id)) return;
+    if (nav.chartFix) return tr('FLY TO MARKER','ZUR MARKIERUNG FLIEGEN');
     if (id===WRECKS && nav.id===KEELWARD) return tr('FLY TO PASSAGE','ZUM DURCHGANG FLIEGEN');
     const q=liveCharge(s), lane=nearbyBuoy(s,id);
     if (chargedBuoy(s,id)) return s.driveAligned(buoyApproach(s,nav)) ? tr('JUMP WINDOW OPEN','SPRUNG MÖGLICH')
@@ -308,7 +319,7 @@ export function updateFieldTravel(s) {
     if (!(world.time<s.nextPassageScan)) {
         s.nextPassageScan=world.time+.25;
         scanPassages(s);
-        if (!world.fieldExitTip && !world.fieldIncidents?.active && !s.save.activeMissions?.length) {
+        if (!world.fieldExitTip && !isTutorialGuided(s.save) && !world.fieldIncidents?.active && !s.save.activeMissions?.length) {
             world.fieldExitTip=true;
             s.ui?.pushSensor?.(tr('For a jump, select your destination and charge a buoy. A radar pulse can find hidden buoys.',
                 'Wähle dein Sprungziel und lade eine Boje auf. Ein Radarimpuls kann verborgene Bojen aufspüren.'),'info',8000,t('NAV BUOYS'));

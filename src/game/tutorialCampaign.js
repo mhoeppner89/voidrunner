@@ -18,7 +18,7 @@ export const RESCUE_RAIDERS = Object.freeze(Array(3).fill(['scrapper','scrapper'
 export const tutorialMiningQuantity = save => save?.activeMissions?.find(m=>m.id===TUTORIAL_MINING_CONTRACT_ID)?.quantity ?? getTutorialQuest(save)?.flags?.miningQuantity ?? TUTORIAL_MINING_QUANTITY;
 // Story progress is separate from the restrictions used during guided lessons.
 const definitions = [
-    ['meet-family',1,'The Family Ship','Meet Mara and Rin in the Helix bar.','Talk to both of them before buying your first cargo.','helix'],
+    ['meet-family',1,'The Family Ship','Meet Mara and Rin in the Helix bar.','Select Mara or Rin to start the conversation.','helix'],
     ['buy-supplies',1,'The Family Ship','Buy the maximum Protein at Helix.','Select Protein in {ui.trade}, then choose {ui.buyMax}.','helix'],
     ['launch-helix',1,'The Family Ship','Launch from Helix.','The cargo is aboard. Rin will meet you outside.','vesper'],
     ['plot-vesper',2,'First Flight','Select Vesper on the navigation map.','Open the centre radar, select VESPER and close the map.','vesper'],
@@ -28,19 +28,19 @@ const definitions = [
     ['fit-upgrade',2,'First Flight','Install the gifted reactor.','Open {ui.equipment}, select the Reactor Upgrade and tap {ui.install} to fit it in a free utility mount.','vesper'],
     ['mining-contract',3,'Blood in the Belt','Talk to Rin, then accept the mining contract.','Talk to Rin, then accept the marked mining contract on the bar’s mission board.','vesper'],
     ['mine-shardbelt',3,'Blood in the Belt','Mine 6 units of ore from the marked deposit.','Fly to the Shattered Crown. Select the marked deposit, wait for its scan, then deploy your miners.','shardbelt'],
-    ['return-mining',3,'Blood in the Belt','Return to Vesper with the ore.','Select Vesper and engage HYPERDRIVE. Your drones return automatically.','vesper'],
+    ['return-mining',3,'Blood in the Belt','Return to Vesper with the ore.','Select Vesper. Use HYPERDRIVE to locate a buoy, charge it nearby, then jump when it turns blue.','vesper'],
     ['raider-standoff',3,'Blood in the Belt','Face the pirate intercept.','Keep moving. Rin is checking the pirate’s ship.','vesper'],
     ['defeat-raider',3,'Blood in the Belt','Defeat Ash Moth.','Tap or click a ship to target it, or cycle with the right monitor. Hold Space or the right FIRE button to shoot. Press Y or tap Rin’s upper-right display to change her orders.','vesper'],
     ['land-mining',3,'Blood in the Belt','Land at Vesper and collect your contract payment.','Select Vesper and approach slowly. Your mining contract settles on landing.','vesper'],
     ['salvage-briefing',4,'The Wrecks Remember','Talk to Rin in Vesper’s bar.','Rin has a survey job for you before she leaves to gather information.','vesper'],
     ['fit-pdc',4,'The Wrecks Remember','Switch your drone bay to PDC drones.','Open {ui.equipment}, select the PDC drone in cargo and install it in {ui.droneBay} 1.','vesper'],
     ['survey-graveyard',4,'The Wrecks Remember','Chart the major wrecks in Mourning Line.','Fly alone to Mourning Line. Fly within 100 km of each survey marker to chart it.','mourning-line'],
-    ['paul-sos',4,'The Wrecks Remember','Answer the distress call at the cruiser.','Use hyperdrive to reach Paul or fly within 100 km of the signal.','mourning-line'],
+    ['paul-sos',4,'The Wrecks Remember','Answer the distress call at the cruiser.','Fly to Paul at the cruiser. The pirates are closing in.','mourning-line'],
     ['rescue-paul',4,'The Wrecks Remember','Help Paul fight off the Balors.','Paul’s Freya is under attack beside the cruiser. Destroy the pirate ships.','mourning-line'],
     ['talk-paul',4,'The Wrecks Remember','Answer Paul’s transmission.','Paul wants to thank you. Open his comms message.','mourning-line'],
     ['survey-carrier',4,'The Wrecks Remember','Chart the remaining wrecks with Paul.','Switch off your transponder and follow the survey markers to the carrier.','mourning-line'],
     ['carrier-wait',4,'The Wrecks Remember','Stay near the carrier with Paul.','Keep close to the carrier while Paul checks the old flight deck.','mourning-line'],
-    ['hide-patrol',4,'The Wrecks Remember','Switch off your transponder and hide inside the carrier.','Switch off your transponder. Stop inside the marked hangar for 20 seconds. Firing, boosting or sending a radar pulse will give you away.','mourning-line'],
+    ['hide-patrol',4,'The Wrecks Remember','Switch off your transponder and hide inside the carrier.','Switch off your transponder. Stay still inside the marked hangar until the convoy passes. Firing, boosting or sending a radar pulse will give you away.','mourning-line'],
     ['return-helix',4,'The Wrecks Remember','Return to Helix and dock.','Switch your transponder ON, select Helix and slow down near the station.','helix'],
     ['mara-debrief',4,'The Wrecks Remember','Talk to Mara at Helix.','Mara is waiting in the bar.','helix'],
     ['earn-standing',5,'Your Own Course','Earn and equip your ship.','Trade, mine and take contracts in the starting system. Mara will call when your ship and equipment are ready. The jump gate is closed for repairs.','helix'],
@@ -190,7 +190,7 @@ export const advanceTutorialCampaign=(save,event={})=>{
     if(s==='return-mining'&&type==='hyperdrive-intercept')return next('raider-standoff');
     if(s==='raider-standoff'&&type==='standoff-ended')return next('defeat-raider');
     if(['raider-standoff','defeat-raider'].includes(s)&&type==='ship-defeated'&&event.tutorialEncounter==='mining'){
-        if(event.wreckId && (event.tutorialIndex===1 || f.firstRaiderEjected))f.tutorialLootWreckId??=event.wreckId;
+        if(event.wreckId)f.tutorialLootWreckId??=event.wreckId;
         if(!f['defeated-mining-0']||!f['defeated-mining-1'])return s==='raider-standoff'?next('defeat-raider'):{changed:true,quest:q,fromStepId:s,stepId:s};
         f.tutorialEnemyDefeated=true;
         return next('land-mining');
@@ -214,7 +214,8 @@ export const advanceTutorialCampaign=(save,event={})=>{
     if(s==='rescue-paul'&&type==='encounter-cleared'&&event.encounter==='rescue'){f.paulRescued=true;return next('talk-paul');}
     if(s==='talk-paul'&&type==='conversation-completed'&&event.id==='paul-rescue')return next('survey-carrier');
     if(s==='survey-carrier'&&type==='waypoint-reached'){f.surveyIndex=integer(f.surveyIndex)+1;if(event.last)return next('carrier-wait');}
-    if(s==='carrier-wait'&&type==='patrol-arrived')return next('hide-patrol');
+    // The hangar becomes the last survey destination as soon as the patrol resolves.
+    if(type==='patrol-arrived' && (s==='carrier-wait'||s==='survey-carrier'&&f.surveyIndex===4))return next('hide-patrol');
     if(s==='hide-patrol'&&type==='patrol-passed')return next('return-helix');
     if(s==='return-helix'&&dock('helix'))return next('mara-debrief');
     if(s==='mara-debrief'&&talked('mara-vek','helix')){f.openWorld=true;save.world.campaignUnlocked=true;return next('earn-standing');}
@@ -287,7 +288,7 @@ const CARD_COPY = Object.freeze({
     "fit-upgrade": ["Install the gifted reactor.", "{ui.equipment} → Reactor Upgrade → {ui.install}."],
     "mining-contract": ["Talk to Rin in the bar.", ""],
     "mine-shardbelt": ["Mine 6 units of ore at the marked deposit.", "Scan the rock, then tap MINE."],
-    "return-mining": ["Return to Vesper.", ""],
+    "return-mining": ["Return to Vesper.", "Select Vesper. Use HYPERDRIVE to locate a buoy, charge it nearby, then jump when it turns blue."],
     "raider-standoff": ["Read the pirate’s message.", ""],
     "defeat-raider": ["Defeat Ash Moth.", "Tap or click a target, or cycle the right monitor. Give Rin orders with Y or her upper-right display."],
     "land-mining": ["Land at Vesper.", "Approach slowly; landing is automatic."],
@@ -335,7 +336,7 @@ export const tutorialCardContent = save => {
         instruction = campaign.detail;
     } else if (campaign.stepId === 'hide-patrol' && save.player.transponder === false) {
         objective = 'Hide inside the marked carrier hangar.';
-        instruction = 'Hold still for 20 seconds. No weapons, boost or radar pulse.';
+        instruction = 'Hold still until the convoy passes. No weapons, boost or radar pulse.';
     }
     return {objective, instruction, progress: campaign.progress, stepId: campaign.stepId};
 };

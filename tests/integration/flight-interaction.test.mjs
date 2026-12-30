@@ -46,6 +46,41 @@ test('Career coast keeps the velocity vector, explicit zero brakes, and boost ov
     assert.equal(s.save.settings.flightAssist,true);
 });
 
+test('a cut after boost preserves speed and heading through a turn, with only the drive going silent',()=>{
+    for(const transponder of [false,true]){
+        const s=flight(),p=s.save.player,stats=s.playerStats();
+        s.save.settings.flightAssist=true;
+        p.throttle=1;p.velocity=[0,0,-stats.maxSpeed];p.transponder=transponder;
+        p.hull=stats.hull;p.energy=100;
+        const idleRange=s.playerPhysicalSignatureRange();
+        const tick=(controls={})=>{
+            const actions={pitch:0,yaw:0,roll:0,throttleDelta:0,...controls};
+            s.handleActions(actions);
+            s.updatePlayer(1/60,actions);
+            s.updatePlayerSignature(1/60);
+        };
+        for(let i=0;i<120;i++)tick({afterburner:true});
+        const boosted=[...p.velocity],energy=p.energy;
+        assert.ok(-boosted[2]>stats.maxSpeed*1.06);
+        assert.equal(s.playerPhysicalSignatureRange(),idleRange*2.5);
+        // Flick before letting go of boost, as well as after release.
+        tick({coast:true,afterburner:transponder});
+        assert.equal(s.playerPhysicalSignatureRange(),idleRange);
+        assert.equal(s.afterburning,false);
+        for(let i=0;i<300;i++)tick({yaw:.7,afterburner:transponder&&i<5});
+        assert.deepEqual(p.velocity,boosted);
+        assert.notEqual(p.rotation[1],0);
+        assert.equal(p.energy,energy);
+        assert.equal(s.playerDriveHeat,0);
+        s.addPlayerEmission(420);
+        tick();
+        assert.ok(s.playerPhysicalSignatureRange()>idleRange);
+        tick({throttleSet:.5});
+        assert.equal(s.coasting,false);
+        assert.notDeepEqual(p.velocity,boosted);
+    }
+});
+
 test('manual salvage selection survives cover and never transfers to an adjacent gate',()=>{
     const relay={id:'relay-1',kind:'relay',position:[0,0,-88]};
     const gate={id:'A',position:[60,0,0],closesAt:0};

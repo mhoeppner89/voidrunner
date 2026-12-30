@@ -330,7 +330,7 @@ function fieldReport(drift,dest,html,literal,matchClock){
     if(!messages)messages=report(literal('Dead Watch'),literal('The carrier and battleship each have a flight relay. Power one to pick up the trail of a missing recovery tug.'));
     const channel=radio(drift,dest,html,literal);
     const incoming=drift.sector.hail?.until>drift.tick;
-    return (incoming?channel+messages:messages+channel)+report(literal('Quiet running'),literal('Build speed, then coast to cool your engines. Throttle up to resume powered flight. Switching on your transponder tells other pilots who you are.'));
+    return (incoming?channel+messages:messages+channel)+report(literal('Quiet running'),literal('Coast after a burn to keep your speed and cut your engine signature. Apply thrust to steer. Your transponder still broadcasts your identity if it’s on.'));
 }
 
 function coursePanel(drift,dest,short,covered,{html,literal,matchClock}){

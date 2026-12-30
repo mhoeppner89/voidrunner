@@ -1,4 +1,16 @@
 export const TUTORIAL_TRANSLATIONS = {
+    "Ease off the throttle. See that opening in the carrier? That’s our way in.":"Nimm etwas Schub raus. Siehst du die Öffnung im Träger? Das ist der alte Hangar.",
+    "I’ve got something on radar. No ID. Coming this way.":"Ich hab da was auf dem Radar. Keine Kennung. Kommt auf uns zu.",
+    'SWIPE THROTTLE ↔':'SCHUB ↔ WISCHEN',
+    'COAST · I':'GLEITFLUG · I',
+    'HOLD RADAR':'RADAR HALTEN',
+    'RADAR PULSE · C':'RADARIMPULS · C',
+    "There’s gold deeper in the Crown. Trouble is, the pirates know it too.": "Weiter drin in der Krone findest du Gold. Dummerweise wissen das die Piraten auch.",
+    "All this rock throws off the hyperdrive. The buoy can plot us a way out. Give it a signal with your drive.": "Bei all den Felsen hier findet der Hyperantrieb keinen sicheren Kurs. Dafür ist die Boje da. Schick ihr mit dem Antrieb ein Signal.",
+    "Watch the lights. Once they turn blue, we’ve got twenty seconds to jump.": "Achte auf die Lichter. Sobald sie blau leuchten, haben wir zwanzig Sekunden für den Sprung.",
+    "Try coasting. You can turn to check your tail and keep drifting the same way. Give it some thrust when you want to steer again.": "Lass dich mal treiben. Dann kannst du dich umdrehen und nach hinten schauen, ohne vom Kurs abzukommen. Gib wieder Schub, wenn du den Kurs ändern willst.",
+    "We used to have a service buoy near this hangar. Try a radar pulse. See if it’s still there.": "Früher hatten wir hier beim Hangar eine Wartungsboje. Schick mal einen Radarimpuls raus. Vielleicht ist sie noch da.",
+
     'Net worth: {current} / {goal}': 'Gesamtvermögen: {current} / {goal}',
     'Trade, mine or take jobs in Helios Verge. Your credits, ships, equipment and cargo count toward Rin’s wreck survey.': 'Treib Handel, bau Erz ab oder nimm Aufträge in Helios Verge an. Zum Gesamtvermögen zählen dein Guthaben, deine Schiffe, deine Ausrüstung und deine Fracht. Beim Zielwert beginnt Rins Kartierungsauftrag.',
     'Stay in Helios Verge. Rin’s survey starts at {goal} net worth.': 'Bleib in Helios Verge. Rins Kartierungsauftrag beginnt bei {goal} Gesamtvermögen.',
@@ -24,7 +36,7 @@ export const TUTORIAL_TRANSLATIONS = {
     "{remaining} remaining until Mara calls.": "Noch {remaining}, bis Mara sich meldet.",
     "Wreck survey": "Wracks kartieren",
     "Meet Mara and Rin in the Helix bar.": "Triff Mara und Rin in der Helix-Bar.",
-    "Talk to both of them before buying your first cargo.": "Sprich mit beiden, bevor du deine erste Fracht kaufst.",
+    "Select Mara or Rin to start the conversation.": "Wähle Mara oder Rin aus, um das Gespräch zu beginnen.",
     "Buy 16 Protein at Helix.": "Kaufe 16 Einheiten Protein auf Helix.",
     "Open {ui.trade} and buy 16 Protein. Vesper pays more for them.": "Öffne {ui.trade} und kaufe 16 Einheiten Protein. Vesper bezahlt mehr dafür.",
     "Launch from Helix.": "Starte von Helix.",
@@ -44,7 +56,7 @@ export const TUTORIAL_TRANSLATIONS = {
     "Mine 6 units of ore from the marked deposit.": "Baue 6 Einheiten Erz aus der markierten Lagerstätte ab.",
     "Fly to the Shattered Crown. Select the marked deposit, wait for its scan, then deploy your miners.": "Fliege zur Shattered Crown. Wähle die markierte Lagerstätte, warte den Scan ab und starte die Abbaudrohnen.",
     "Return to Vesper with the ore.": "Bringe das Erz nach Vesper.",
-    "Select Vesper and engage HYPERDRIVE. Your drones return automatically.": "Wähle Vesper und aktiviere HYPERDRIVE. Deine Drohnen kehren automatisch zurück.",
+    "Select Vesper. Use HYPERDRIVE to locate a buoy, charge it nearby, then jump when it turns blue.": "Wähle Vesper. Mit HYPERDRIVE findest du eine Boje. Lade sie vor Ort auf und spring, wenn sie blau leuchtet.",
     "Face the pirate intercept.": "Stelle dich dem Piraten.",
     "Keep moving. Rin is checking the pirate’s ship.": "Bleib in Bewegung. Rin prüft das Piratenschiff.",
     "Defeat Ash Moth.": "Besiege Ash Moth.",
@@ -59,8 +71,8 @@ export const TUTORIAL_TRANSLATIONS = {
     "Open {ui.equipment}, select the PDC drone in cargo and install it in {ui.droneBay} 1.": "Öffne {ui.equipment}, wähle die PDC-Drohne in der Fracht und baue sie in {ui.droneBay} 1 ein.",
     "Chart the major wrecks in Mourning Line.": "Kartiere die großen Wracks in der Mourning Line.",
     "Answer the distress call at the cruiser.": "Folge dem Notruf zum Kreuzer.",
-    "Use hyperdrive to reach Paul or fly within 100 km of the signal.": "Spring mit dem Hyperantrieb zu Paul oder flieg bis auf 100 km an das Signal heran.",
-    "Hold on. Switch off your transponder before we jump. I don’t want another pack of pirates on our tail.": "Warte. Schalt vor dem Sprung den Transponder aus. Ich will nicht schon wieder Piraten am Heck haben.",
+    "Fly to Paul at the cruiser. The pirates are closing in.": "Flieg zu Paul am Kreuzer. Die Piraten kommen näher.",
+    "Your transponder’s still on. Let’s go dark before we get any closer.": "Dein Transponder ist noch an. Schalt ihn lieber aus, bevor wir näher ranfliegen.",
     "Wait. Turn your transponder back on. Helix patrol will stop us if we go in dark.": "Warte. Schalt deinen Transponder wieder ein. Ohne Kennung hält uns die Helix-Patrouille an.",
     "Have it your way...": "Mach wie du denkst...",
     "Helix Patrol": "Helix-Patrouille",
@@ -260,7 +272,7 @@ Object.assign(TUTORIAL_TRANSLATIONS, {
     "She is in the bar.": "Sie ist in der Bar.",
     "Explore on your own terms.": "Erkunde auf eigene Faust.",
     "Hide inside the marked carrier hangar.": "Verstecke dich im markierten Trägerhangar.",
-    'Hold still for 20 seconds. No weapons, boost or radar pulse.': 'Halte 20 Sekunden still. Keine Waffen, kein Nachbrenner, kein Radarimpuls.',
+    'Hold still until the convoy passes. No weapons, boost or radar pulse.': 'Halte still, bis der Konvoi vorbei ist. Keine Waffen, kein Nachbrenner, kein Radarimpuls.',
 });
 
 Object.assign(TUTORIAL_TRANSLATIONS, {
@@ -280,7 +292,7 @@ Object.assign(TUTORIAL_TRANSLATIONS, {
 
 Object.assign(TUTORIAL_TRANSLATIONS, {
     'Mine six units from the marked Shattered Crown deposit and bring them back to Vesper. Bought ore does not count.':'Baue sechs Einheiten an der markierten Lagerstätte in der Shattered Crown ab und bringe sie nach Vesper. Gekauftes Erz zählt nicht.',
-    'That covers the contract. We can return to Vesper whenever you are ready.':'Das reicht für den Auftrag. Wir können nach Vesper zurück, sobald du bereit bist.',
+    "That’s enough ore. Set a course for Vesper and use the hyperdrive to find our way back to the buoy.": "Das reicht an Erz. Nimm Kurs auf Vesper. Mit dem Hyperantrieb findest du den Weg zurück zur Boje.",
 });
 
 Object.assign(TUTORIAL_TRANSLATIONS, {
@@ -295,7 +307,7 @@ Object.assign(TUTORIAL_TRANSLATIONS, {
  'Fly within 100 km of the survey marker.':'Nähere dich dem Vermessungsmarker auf unter 100 km.',
  'Fly within 100 km of the star. Local jumps need over 2,000 km.':'Nähere dich dem Stern auf unter 100 km. Lokale Sprünge brauchen mehr als 2.000 km Abstand.',
  'WITHIN 100 KM':'AUF UNTER 100 KM NÄHERN',
-    'Switch off your transponder. Stop inside the marked hangar for 20 seconds. Firing, boosting or sending a radar pulse will give you away.': 'Schalte den Transponder aus. Bleib 20 Sekunden im markierten Hangar stehen. Schüsse, Nachbrenner oder ein Radarimpuls verraten dich.',
+    'Switch off your transponder. Stay still inside the marked hangar until the convoy passes. Firing, boosting or sending a radar pulse will give you away.': 'Schalte den Transponder aus. Bleib im markierten Hangar stehen, bis der Konvoi vorbei ist. Schüsse, Nachbrenner oder ein Radarimpuls verraten dich.',
  'A Concord carrier. Still huge, even as a wreck.':'Ein Concord-Träger. Selbst als Wrack ist er noch riesig.',
  'Good. Their sensors cannot see us through this hull.':'Gut. Durch diese Hülle können ihre Sensoren uns nicht sehen.',
  'They brought two tugs. What are they here to haul away?':'Die haben zwei Schlepper dabei. Was wollen die hier wegschaffen?',

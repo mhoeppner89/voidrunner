@@ -1,3 +1,4 @@
+import {tutorialFlightSteps} from '../helpers/tutorial-browser.mjs';
 import {chromium,webkit,devices} from 'playwright';
 import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
@@ -6,15 +7,15 @@ await isolateBrowserProfiles(import.meta.url,['desktop','android','iphone']);
 const out='output/mining-navigation';await mkdir(out,{recursive:true});
 for(const[name,engine,device]of [['desktop',chromium,{viewport:{width:1280,height:800}}],['android',chromium,devices['Pixel 7 landscape']],['iphone',webkit,devices['iPhone 13 landscape']]]){
  if(!process.env.VR_PROFILES?.split(',').includes(name))continue;
- const browser=await engine.launch({headless:true,...(engine===chromium?{executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',args:['--no-sandbox','--disable-gpu-sandbox','--mute-audio','--use-gl=angle','--use-angle=swiftshader']}:{})});
+ const browser=await engine.launch({headless:true,...(engine===chromium?{executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',args:['--no-sandbox','--disable-gpu-sandbox','--mute-audio','--use-gl=angle','--use-angle='+(process.env.VR_ANGLE??'swiftshader')]}:{})});
  try{
   const page=await browser.newPage({...device,serviceWorkers:'block'}),errors=[],report=[];page.setDefaultTimeout(90000);
   page.on('pageerror',e=>{errors.push(e.stack);console.error(name,e.stack);});page.on('console',m=>{if(m.type()==='error'){errors.push(m.text());console.error(name,m.text());}});
-  await page.addInitScript(()=>{localStorage.setItem('void-privateer-settings-v1',JSON.stringify({music:0,effects:0}));const A=window.AudioContext??window.webkitAudioContext;if(A)A.prototype.resume=async function(){await this.suspend();};});
-  await page.goto(`${process.env.VR_BASE_URL??'http://127.0.0.1:4192'}/game.html`);await page.waitForFunction(()=>window.__VOID_PRIVATEER__?.newGame);await page.evaluate(()=>__VOID_PRIVATEER__.newGame());
-  await page.waitForFunction(()=>__VOID_PRIVATEER__.getRuntime()?.flightPrepared&&document.querySelector('#loading-screen').classList.contains('is-hidden'));
+  await page.addInitScript(tutorialFlightSteps);
+  await page.addInitScript(()=>{localStorage.setItem('wws-touch-guide-v2','1');localStorage.setItem('void-privateer-settings-v1',JSON.stringify({music:0,effects:0,voices:0}));const A=window.AudioContext??window.webkitAudioContext;if(A)A.prototype.resume=async function(){await this.suspend();};});
+  await page.goto(`${process.env.VR_BASE_URL??'http://127.0.0.1:4192'}/game.html?startup-probe=1`);await page.waitForFunction(()=>window.__VOID_PRIVATEER__?.newGame);await page.evaluate(()=>__VOID_PRIVATEER__.newGame());
   const mining=await page.evaluate(async()=>{
-   const r=__VOID_PRIVATEER__.getRuntime(),p=r.save.player,q=r.save.quests.find(q=>q.id==='the-spare-key'),{asteroidCollisionRadius}=await import('/src/game/worldData.js');r.audio.setVolumes(0,0);cancelAnimationFrame(r.frameId);r.ui.hideStory();q.stepId='mining-contract';q.flags.miningExplained=true;p.dockedAt='vesper';r.ui.showDock(r.save,'vesper');r.ensureTutorialMiningContract();r.acceptMission('tutorial-vesper-mining');await r.launch();cancelAnimationFrame(r.frameId);
+   const r=__VOID_PRIVATEER__.getRuntime(),p=r.save.player,q=r.save.quests.find(q=>q.id==='the-spare-key'),{asteroidCollisionRadius}=await import('/src/game/worldData.js');r.audio.setVolumes(0,0);cancelAnimationFrame(r.frameId);r.ui.hideStory();q.stepId='mining-contract';q.flags.miningExplained=true;p.dockedAt='vesper';r.ui.showDock(r.save,'vesper');r.ensureTutorialMiningContract();r.acceptMission('tutorial-vesper-mining');await window.launchTutorialFlight(r);
    const {LOCATIONS}=await import('/src/game/data.js'),T=await import('/vendor/three.module.min.js'),n=r.asteroids.find(n=>n.id===q.flags.oreTargetId),away=new T.Vector3(...LOCATIONS.vesper.position).sub(new T.Vector3(...n.position)).normalize();n.remaining=80;p.position.splice(0,3,...new T.Vector3(...n.position).addScaledVector(away,asteroidCollisionRadius(n)+40).toArray());p.rotation.splice(0,4,...new T.Quaternion().setFromUnitVectors(new T.Vector3(0,0,-1),away.clone().negate()).toArray());p.angularVelocity.fill(0);p.velocity.fill(0);p.throttle=0;r.activeInstanceId='shardbelt';r.selectTarget('asteroid',n.id);n.scanned=true;r.resetPlayerInterpolation(true);r.toggleMiningDrones();
    for(let i=0;i<600&&!Object.values(p.droneFleet.unitsById).some(u=>u.state==='mining');i++){r.lastFrame=performance.now()-100;r.frame(performance.now());cancelAnimationFrame(r.frameId);}
    const unit=Object.values(p.droneFleet.unitsById).find(u=>u.state==='mining');if(!unit)throw Error('No working miner');r.ui.updateHud(r.buildHudModel());return{node:n.id,unit:unit.id,key:p.droneFleet.controller.targetNodeKey,time:r.save.world.time,ore:p.cargo.ore??0};
@@ -52,17 +53,29 @@ for(const[name,engine,device]of [['desktop',chromium,{viewport:{width:1280,heigh
   });assert.ok(navigation.distance>navigation.range*1.45);assert.ok(Math.abs(navigation.radius-1)<1e-6&&navigation.selected);report.push({navigation});
   await page.evaluate(async()=>{const r=__VOID_PRIVATEER__.getRuntime(),p=r.save.player,T=await import('/vendor/three.module.min.js'),{LOCATIONS}=await import('/src/game/data.js');for(let i=0;i<300&&!Object.values(p.droneFleet.unitsById).some(u=>u.payload);i++){r.lastFrame=performance.now()-100;r.frame(performance.now());cancelAnimationFrame(r.frameId);}const direction=new T.Vector3(...LOCATIONS.vesper.position).sub(new T.Vector3(...p.position)).normalize();p.rotation.splice(0,4,...new T.Quaternion().setFromUnitVectors(new T.Vector3(0,0,-1),direction).toArray());p.angularVelocity.fill(0);r.resetPlayerInterpolation(true);r.syncRender(0,performance.now());});
   if(name==='desktop')await page.keyboard.press('j');else await page.locator('#hyperdrive-card').tap();
-  const departure=await page.evaluate(()=>{const r=__VOID_PRIVATEER__.getRuntime(),before=r.save.world.time;let queued=false;for(let i=0;i<400;i++){r.lastFrame=performance.now()-100;r.frame(performance.now());cancelAnimationFrame(r.frameId);queued||=!!r.pendingDroneDeparture;if(queued&&r.dronesSafelyStowed()&&!r.pendingDroneDeparture)break;}const result={queued,stowed:r.dronesSafelyStowed(),pending:!!r.pendingDroneDeparture,time:r.save.world.time-before,error:r.frameErrorAt??null};if(r.autopilot)r.disengageHyperdrive();r.ui.closeAdventure(false);return result;});
-  assert.ok(departure.queued&&departure.stowed&&!departure.pending&&departure.time>0);assert.equal(departure.error,null);report.push({departure});
+  const departure=await page.evaluate(()=>{
+   const r=__VOID_PRIVATEER__.getRuntime(),p=r.save.player;
+   r.handleActions(r.input.getActions());
+   if(!r.fieldCourse||r.autopilot||p.navTargetId!=='vesper')throw Error('Missing buoy course');
+   const phase=p.droneFleet.controller.phase;
+   for(let i=0;i<2400&&!r.dronesSafelyStowed();i++)r.updateSimulation(1/60,{throttleSet:0});
+   return {phase,stowed:r.dronesSafelyStowed(),error:r.frameErrorAt??null};
+  });
+  assert.equal(departure.phase,'recalling');assert.ok(departure.stowed);assert.equal(departure.error,null);report.push({departure});
   // Every actual cockpit plate must hide the cue only through its transparent
   // window; a target behind the live console or opaque paint keeps its arrow.
   for(const hull of ['wayfarer','vanguard','talon','prospector','lancer','atlas','speedster','legionary','andromeda','torsas','astra']){
-   await page.evaluate(async hull=>{const r=__VOID_PRIVATEER__.getRuntime();r.save.player.shipId=hull;r.ui.setCockpitShip(hull);await Promise.all([...r.ui.warmImageRecords.values()].map(v=>v.promise));r.ui.cockpitVisibilityDirty=true;},hull);
+   await page.evaluate(async hull=>{const r=__VOID_PRIVATEER__.getRuntime();r.save.player.shipId=hull;r.ui.setCockpitShip(hull);await Promise.all([...r.ui.warmImageRecords.values()].map(v=>v.promise));r.ui.cockpitVisibilityDirty=true;
+    const art=r.ui.cockpitArtwork;
+    if(art?.active){await r.renderer.prepareInterior(art,r.save.player.shipPaints?.[hull]);art.relayout();}
+    r.syncRender(0,performance.now());await new Promise(requestAnimationFrame);
+   },hull);
+   await page.waitForFunction(()=>{const art=__VOID_PRIVATEER__.getRuntime().ui.cockpitArtwork;return !art?.interior||!!art.interior.mask;},null,{timeout:10000});
    const result=await page.evaluate(()=>{
     const r=__VOID_PRIVATEER__.getRuntime(),u=r.ui,w=r.renderer.viewportWidth,h=r.renderer.viewportHeight,box=document.querySelector('.cockpit-screen-own').getBoundingClientRect();const p={x:box.left+box.width/2,y:box.top+box.height/2,visible:true,behind:false};
-    if(!r.targetEdge(p))throw Error('Target behind console lost its arrow');let opening,paint;
-    for(let y=.12;y<.65;y+=.04)for(let x=.12;x<.9;x+=.04){const sx=w*x,sy=h*y,visible=u.cockpitPointVisible(sx,sy);if(visible&&!opening)opening={x:sx,y:sy,visible:true,behind:false};if(!visible&&!paint)paint={x:sx,y:sy,visible:true,behind:false};}
-    if(!opening||!paint||r.targetEdge(opening)||!r.targetEdge(paint))throw Error('Cockpit glass/paint visibility mismatch');
+    if(!r.targetEdge(p)||r.targetEdge(p,true))throw Error('Console visibility mismatch '+JSON.stringify([u.cockpitShipId,box,u.cockpitArtwork?.layout?.blockers]));let opening,paint;
+    for(let y=.02;y<.65;y+=.01)for(let x=.03;x<.97;x+=.01){const sx=w*x,sy=h*y,visible=u.cockpitPointVisible(sx,sy);if(visible&&!opening)opening={x:sx,y:sy,visible:true,behind:false};if(!visible&&!paint)paint={x:sx,y:sy,visible:true,behind:false};}
+    if(!opening||!paint||r.targetEdge(opening)||!r.targetEdge(paint))throw Error('Cockpit glass/paint visibility mismatch '+JSON.stringify([u.cockpitShipId,opening,paint,w,h]));
     if(!r.targetEdge({x:w+1,y:h/2,visible:true,behind:false}))throw Error('Arrow vanished outside viewport');
     return{hull:u.cockpitShipId,opening,paint,console:p};
    });report.push(result);

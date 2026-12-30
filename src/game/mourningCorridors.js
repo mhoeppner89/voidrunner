@@ -34,7 +34,17 @@ export const MOURNING_EXITS = Object.freeze([
     exit('north', [0, -520, -4350], [0, -.119, -.993]),
     exit('southeast', [3150, 1060, 2770], [.728, .245, .639]),
     exit('hollow', [1900, -1700, -1650], [.43, -.15, -.89], true),
+    exit('service', [-1650, 1150, -2790], [-.65, .24, -.72], true),
 ]);
+// Scan stations are viewing positions, independent of the salvagers' drill
+// sites. The frigate, Paul and the incoming lead pilot are 1,000 km apart.
+export const SURVEY_ROUTE = [
+    [1350,-100,-3150], [3020,430,-2600], [2660,1230,-2120],
+    [760,1060,-1740], on('carrier',[0,.21,.36]),
+];
+export const SURVEY_FIXES = SURVEY_ROUTE.map(toWorld);
+const pirates = [2300,2030,-1640];
+export const RESCUE_ENTRY = toWorld(pirates);
 // The open lanes also run a thousand units back into the field.
 export const EXIT_CLEARANCE = 260, EXIT_LANE_RADIUS = 175, EXIT_LANE_OUT = 450;
 const exitLaneIn = ({ secluded }) => secluded ? 300 : 1000;
@@ -93,8 +103,7 @@ export function mourningReserves() {
         keep('arrival', beyond(p, d, 1500), beyond(p, d, 2080), 395);
         keep('arrival view', beyond(p, d, 1500), p, 170);
     }
-    // The prologue survey, Paul's rescue at the cruiser and the drive lines
-    // that lead to them. Each one can also be the target of a fresh jump.
+    // Retain legacy checkpoint corridors for careers already en route.
     const fixes = ['battleship', 'frigate-beta', 'cruiser-alpha', 'cruiser-beta', 'carrier']
         .map(name => on(name, [0, .3, .55]));
     for (const [i, p] of fixes.entries()) {
@@ -108,7 +117,7 @@ export function mourningReserves() {
         return new Vector3(x, y, z).applyQuaternion(rotation(turn)).add(vec(local)).toArray();
     };
     const lookout = deck(0, 115, -185);
-    keep('fleet pass', deck(-820, 14, -743), deck(1450, 14, -743), 310);
+    keep('fleet pass', deck(-2150, 14, -743), deck(3500, 14, -743), 310);
     for (const x of [-560, -180, 200, 620]) keep('fleet view', lookout, deck(x, 14, -743), 120);
 
     // The Last Call. The drop, the screen of capitals and the cutters above
@@ -167,11 +176,19 @@ export function mourningReserves() {
     return reserved;
 }
 
+const surveyLanes = [
+    ...SURVEY_ROUTE.map((b,i)=>({id:'survey flight',a:i?SURVEY_ROUTE[i-1]:[0,-480,-4015],b,r:105})),
+    {id:'rescue flight',a:pirates,b:SURVEY_ROUTE[2],r:205},
+    {id:'rescue fight',a:SURVEY_ROUTE[2],b:SURVEY_ROUTE[2],r:350},
+    {id:'hangar approach',a:SURVEY_ROUTE[4],b:on('carrier',[-.55,.125,-.2]),r:80},
+    {id:'carrier service',a:on('carrier',[-.55,.125,-.2]),b:MOURNING_EXITS[3].local,r:90},
+];
 let lanes;
 export function mourningLanes() {
     if (lanes) return lanes;
     lanes = [];
     const keep = (id, a, b, r) => lanes.push({ id, a: vec(toWorld(a)), b: vec(toWorld(b)), r });
+    for(const lane of surveyLanes)keep(lane.id,lane.a,lane.b,lane.r);
     for (const { id, points, covered } of MOURNING_RUNS)
         for (let i = 1; i < points.length; i++) keep(id, points[i - 1], points[i], covered ? COVERED : OPEN);
     for (const gate of MOURNING_EXITS) {
@@ -347,6 +364,12 @@ export function landmarks() {
         return frameOn(vec(local).addScaledVector(vec(axis), distance), vec(axis), side);
     };
     const [north, southeast, hollow] = MOURNING_EXITS;
+    // A separated drive and a broken section of the second cruiser frame
+    // the two survey stops between the intact landmarks.
+    pieces.push(...bells('survey-drive', frameOn(vec(SURVEY_ROUTE[0]),vec([1,0,.4]).normalize(),[0,-1,0]),
+        seededRandom('survey-drive'), {lift:340,size:105,count:2}));
+    pieces.push(...shell('survey-hull', frameOn(vec(SURVEY_ROUTE[3]),vec([-1,0,.12]).normalize(),[0,1,0]),
+        seededRandom('survey-hull'), {radius:320,arc:155,length:530,rows:2,bare:.03}));
     // Half a bow curves over the northern lane and stops short of the buoys.
     pieces.push(...shell('north-bow', atExit(north, -640, [.92, -.38, .05]), seededRandom('north-bow'),
         { radius: 330, arc: 150, length: 760, rows: 2, bare: .05 }));

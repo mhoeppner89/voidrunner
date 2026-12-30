@@ -406,7 +406,7 @@ export class MatchFlight {
         if (flying) {
             session.ui.updateCockpitKit(dt, actions);
             if(drift){
-                if(coastInput(drift.coasting,actions)!==Boolean(drift.coasting))this.toggleCoast();
+                if(coastInput(drift,actions)!==Boolean(drift.coasting))this.toggleCoast();
                 if(actions.device)drift.useTool(this.controller);
                 if(actions.navNext)drift.cycleCourse();
                 drift.interact(this.controller,actions,now);

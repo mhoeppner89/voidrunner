@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {tutorialFixture} from '../helpers/tutorial.mjs';
 import {GameSession} from '../../src/game/game.js';
+import {entryBuoy} from '../../src/game/fieldBuoys.js';
 import {LOCATIONS} from '../../src/game/data.js';
 import {generateAsteroidField} from '../../src/game/worldData.js';
 import {tutorialMiningQuantity,TUTORIAL_MINING_CONTRACT_ID} from '../../src/game/tutorialCampaign.js';
@@ -14,10 +15,12 @@ test('the six-ore handoff preserves the selected asteroid, flight controls, work
  session.handleTutorialEvent('extracted',{source:'mining',nodeId:node.id,instanceId:'shardbelt',amount:1});assert.equal(quest.stepId,'return-mining');assert.equal(p.currentTargetId,node.id);assert.equal(p.navTargetId,'shardbelt');assert.equal(p.throttle,.25);assert.equal(p.droneFleet.controller.phase,'running');assert.deepEqual(rin.position,[500,600,700]);
 });
 test('new contracts pay 3000 for six ore and choose a static deposit around 1000 km from the real Vesper arrival',()=>{
- for(const seed of [1,91,73201,314159]){
+ for(const seed of [1,91,4242,73201,314159]){
   const {session,save,quest}=tutorialFixture('mining-contract');save.world.seed=seed;session.asteroids=generateAsteroidField(seed,{},[]);session.activeFieldObstacles=GameSession.prototype.activeFieldObstacles;
   session.ensureTutorialMiningContract();const node=session.asteroids.find(n=>n.id===quest.flags.oreTargetId),offer=save.world.offers.vesper.find(m=>m.id===TUTORIAL_MINING_CONTRACT_ID),entry=quest.flags.miningEntryPosition;
   assert.equal(offer.quantity,6);assert.equal(offer.reward,3000);assert.equal(node.moving,false);assert.ok(node.remaining>=12);
+  assert.deepEqual(entry,entryBuoy('shardbelt',LOCATIONS.vesper.position).arrival);
+  assert.ok(Math.hypot(...node.position.map((v,i)=>v-LOCATIONS.shardbelt.position[i]))>900);
   const range=Math.hypot(...node.position.map((v,i)=>v-entry[i]));assert.ok(range>=750&&range<=1250,`seed ${seed}: ${range} km`);
   const id=node.id;session.ensureTutorialMiningContract();assert.equal(quest.flags.oreTargetId,id);assert.equal(save.world.offers.vesper.filter(m=>m.id===offer.id).length,1);
  }

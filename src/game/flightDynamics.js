@@ -7,7 +7,13 @@ const npcAxes = new THREE.Vector3();
 
 // Coasting temporarily releases thrust and damping. Zero throttle still
 // means brake with assist on, even if the previous frame was coasting.
-export function coastInput(coasting, actions) {
+export function coastInput(state, actions) {
+    const coasting = state.coasting;
+    // A flick can arrive just before the pilot releases the boost button.
+    // Cut that burn and let the next distinct press resume powered flight.
+    state.coastCutBoost = !!actions.afterburner && !actions.throttleDelta && actions.throttleSet == null
+        && (coasting ? !!state.coastCutBoost : !!actions.coast);
+    if (state.coastCutBoost) actions.afterburner = false;
     if (actions.afterburner || actions.throttleDelta || actions.throttleSet != null) return false;
     return actions.coast ? !coasting : Boolean(coasting);
 }

@@ -27,9 +27,12 @@ for(const [name,device]of [['desktop',{viewport:{width:1280,height:800}}],['andr
     finish(){let n=0;while(r.ui.adventure&&n++<30){const choices=r.ui.adventureNode().choices;r.ui.advanceAdventure(choices?Math.max(0,choices.findIndex(c=>c.complete)):0);}r.refreshStoryLine();},
    };
    // Enter through the real tutorial handoff, intercept, ejection and pod recovery.
-   p.position.splice(0,3,...q.flags.miningEntryPosition);p.velocity.fill(0);p.throttle=.3;r.updateActiveInstance(true);p.cargo.ore=6;
+   p.position.splice(0,3,...q.flags.miningEntryPosition);p.velocity.fill(0);p.throttle=0;r.updateActiveInstance(true);p.cargo.ore=6;
    r.handleTutorialEvent('extracted',{source:'mining',nodeId:q.flags.oreTargetId,instanceId:'shardbelt',amount:6});r.selectTarget('location','vesper','map');returnCheck.aim();r.toggleHyperdrive();
-   for(let i=0;i<300&&q.stepId==='return-mining';i++)returnCheck.step();for(let i=0;i<150&&q.stepId==='raider-standoff';i++)returnCheck.step();returnCheck.finish();
+   if(!r.save.world.fieldVoyage?.charge)throw Error('Missing Crown buoy charge at entry');
+   for(let i=0;i<490;i++)r.updateSimulation(1/60,{pitch:0,yaw:0,roll:0,throttleDelta:0});
+   returnCheck.aim();r.toggleHyperdrive();
+   for(let i=0;i<600&&q.stepId==='return-mining';i++)returnCheck.step();for(let i=0;i<150&&q.stepId==='raider-standoff';i++)returnCheck.step();returnCheck.finish();
    const enemy=r.ships.find(s=>s.tutorialEncounter==='mining'&&s.hull>0);enemy.shield=0;r.damageShip(enemy,100000,'player',enemy.position);
    window.finishMiningFight(r,enemy);
    returnCheck.finish();window.recoverMiningPod(r);
@@ -38,7 +41,7 @@ for(const [name,device]of [['desktop',{viewport:{width:1280,height:800}}],['andr
    // The two scripted kills can finish before the combat drive has cooled.
    const deadline=r.save.world.time+31;
    while(r.save.world.time<r.save.world.combatDriveReadyAt && r.save.world.time<deadline)returnCheck.step();
-   r.selectTarget('location','vesper','map');returnCheck.aim();if(r.hyperdriveBlockReason())throw Error(JSON.stringify(r.hyperdriveBlockReason()));r.ui.updateHud(r.buildHudModel());r.renderer.render();
+   r.selectTarget('location','vesper','map');returnCheck.aim();if(r.hyperdriveBlockReason())throw Error(JSON.stringify(r.hyperdriveBlockReason()));r.ui.updateHud(r.buildHudModel());
    return {step:q.stepId,drones:Object.keys(p.droneFleet.unitsById),throttle:p.throttle};
   });
   let cdp,touches;

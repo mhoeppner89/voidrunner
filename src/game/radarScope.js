@@ -39,3 +39,38 @@ export function radarWarpFraction(fraction, combat, scan) {
         return .45 + (fraction - combat) * ((scanDisplay - .45) / (scan - combat));
     return scanDisplay + (fraction - scan) * ((1 - scanDisplay) / (1 - scan));
 }
+
+// Observe the finished HUD list, after mode filtering. A track survives
+// momentary occlusion and the change from a weak return to a solid fix.
+export function sampleAcquisitions(scope,contacts,now) {
+    if (!scope.tracks || now < scope.sampleAt) {
+        scope.tracks = new Map();
+        scope.firstSample = scope.nextPing = now;
+        scope.pruneAt = now + 45;
+    }
+    const tracks = scope.tracks;
+    scope.sampleAt = now;
+    if (now >= scope.pruneAt) {
+        for (const [id,track] of tracks) if (now-track.last >= 45) tracks.delete(id);
+        scope.pruneAt = now + 15;
+    }
+    let ping = false;
+    for (const mark of contacts) {
+        if (mark.trackId == null || mark.ghost) continue;
+        const unknown = mark.type==='unknown' || mark.type==='unresolved';
+        let track = tracks.get(mark.trackId);
+        if (!track || now-track.last >= 45) {
+            const fresh = unknown && now > scope.firstSample;
+            track = {last:now, start:fresh ? now : -Infinity};
+            tracks.set(mark.trackId,track);
+            if (fresh && now >= scope.nextPing) {
+                scope.nextPing = now+8;
+                ping = true;
+            }
+        }
+        track.last = now;
+        if (!unknown) track.start = -Infinity;
+        if (now-track.start < 1.6) mark.arrivalAge = now-track.start;
+    }
+    return ping;
+}

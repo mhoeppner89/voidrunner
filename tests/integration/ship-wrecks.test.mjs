@@ -1,6 +1,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from '../../vendor/three.module.min.js';
+import {PilotDebris} from '../../src/game/pilotLoss.js';
+import {fieldWorld} from '../helpers/field-world.mjs';
 import {HullFlashes} from '../../src/game/flightArt.js';
 import {ShipWreckFactory} from '../../src/game/shipWreckFx.js';
 import {SpaceRenderer,GLB_SHIP_CONFIG,npcShipScaleForVariant} from '../../src/game/render.js';
@@ -42,8 +44,7 @@ test('local death uses a clear camera angle and returns control on the next mult
     assert.ok(renderer.camera.position.x<ship.position[0]);
     assert.equal(shot.hull.position.z,ship.position[2]-2);
     // A wall closing in shortens the boom. A direct hit stops the wreck alone.
-    session.firstObstacleHit=()=>.8;
-    session.lineBlocked=()=>true;
+    session.firstObstacleHit=(start,end)=>end.x===start.x ? .1 : .8;
     shot.updateHull(renderer,session,.3);
     shot.draw(renderer,session);
     assert.ok(renderer.camera.position.distanceTo(shot.centre)<shot.radius*1.9);
@@ -245,4 +246,52 @@ test('closed wrecks evict the least recent cuts while released cover pins its ge
     assert.equal(releases,0);assert.equal(factory.cache.size,7);
     cover.dispose();assert.equal(releases,1);assert.equal(factory.cache.size,6);
     factory.dispose();assert.equal(releases,1);dispose(root);
+});
+
+test('player wreckage crosses the open carrier bay but cannot tunnel through the deck',()=>{
+ const s=fieldWorld(718);s.stageArenaSite('mourning-carrier');
+ const {center,axis}=s.carrierBayAxis(),motion=new PilotDebris(s);
+ const along=center.clone().addScaledVector(axis,175);
+ assert.equal(motion.sweep(center,along,8),false);
+ const down=new T.Vector3(0,-1,0),end=center.clone().addScaledVector(down,400);
+ const hit=s.firstObstacleHitInfo(center,end,'player');
+ assert.equal(hit.obstacle.modelWreckId,'concord-carrier-wreck');
+ const start=center.clone().lerp(end,hit.t).addScaledVector(down,-24);
+ const root=source(),factory=new ShipWreckFactory();
+ root.position.copy(start);root.scale.setScalar(.85);
+ const pilot={...actor,position:start.toArray(),velocity:[0,-240,0]};
+ const wreck=factory.create(root,pilot,[],{},{debris:motion});
+ const fragments=createHullDebris(pilot.position,1,pilot.velocity,0,undefined,motion);
+ const point=new T.Vector3(),matrix=new T.Matrix4(),chips=fragments.object.children[0];
+ for(const dt of [.06,.42,.1,.4,1,2,2]){
+    wreck.update(dt);fragments.update(dt);
+    for(const effect of [wreck,fragments])assert.equal(s.firstObstacleHit(start,effect.object.position,'player'),undefined);
+    for(const p of wreck.sections){
+        p.group.getWorldPosition(point);
+        assert.equal(s.firstObstacleHit(start,point,'player'),undefined,p.key);
+    }
+    for(let i=0;i<chips.count;i++){
+        chips.getMatrixAt(i,matrix);point.setFromMatrixPosition(matrix).add(fragments.object.position);
+        assert.equal(s.firstObstacleHit(start,point,'player'),undefined,'chip '+i);
+    }
+ }
+ assert.ok(wreck.sections.some(p=>p.landedAt!==undefined));
+ assert.ok(wreck.object.position.distanceTo(start)>20);
+ wreck.dispose();factory.dispose();dispose(root);dispose(fragments.object);
+});
+
+test('a fragment stays against a thin wall while the parent passes alongside it',()=>{
+ const motion=new PilotDebris({ships:[],firstObstacleHit:(a,b)=>a.x<5&&b.x>=5?(5-a.x)/(b.x-a.x):undefined});
+ const root=new T.Group(),part={},velocity=new T.Vector3(0,3,0);
+ root.rotation.z=Math.PI/2;root.scale.setScalar(2);
+ const step=age=>{
+    motion.advance(root,velocity,age?1:0);
+    const local=new T.Vector3(0,-age*6,0);
+    motion.place(root,part,local,1,age);
+    return root.localToWorld(local);
+ };
+ step(0);
+ const hit=step(1);
+ assert.ok(hit.x>3.9 && hit.x<4.1);
+ assert.ok(step(2).distanceTo(hit)<1e-8);
 });

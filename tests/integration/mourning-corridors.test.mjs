@@ -132,7 +132,7 @@ test('each exit keeps its lane, and only the hollow stays out of sight', () => {
                 const from = at(local).addScaledVector(new Vector3(...axis), n), to = from.clone().addScaledVector(d, 6000);
                 assert.ok(!s.lineBlocked(from, to) || world(seed, false).lineBlocked(from, to), `${seed}: ${id} +${n} cannot leave for ${port}`);
             }
-            if (secluded) for (const p of middle) assert.ok(s.lineBlocked(at(p), at(local)), `${seed}: ${p} sees the hollow`);
+            if (id==='hollow') for (const p of middle) assert.ok(s.lineBlocked(at(p), at(local)), `${seed}: ${p} sees the hollow`);
         }
     }
 });

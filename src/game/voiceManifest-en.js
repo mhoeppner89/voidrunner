@@ -2976,6 +2976,38 @@ export const voiceManifest = {
     "speaker": "paul",
     "context": "radio"
   },
+  "paul.tutorialruntime.fieldlessons.coast": {
+    "file": "assets/audio/voice/en/paul/tutorialruntime.fieldlessons.coast.mp3",
+    "hash": "2c635a2ba8af8a8e67c5b7310bad3abdef2ed39b2088d9ff8e7ef08cdf97e12c",
+    "text": "Try coasting. You can turn to check your tail and keep drifting the same way. Give it some thrust when you want to steer again.",
+    "duration": 7.706125,
+    "speaker": "paul",
+    "context": "radio"
+  },
+  "paul.tutorialruntime.fieldlessons.contact": {
+    "file": "assets/audio/voice/en/paul/tutorialruntime.fieldlessons.contact.mp3",
+    "hash": "f6224e40f3df1974a96d95f11692a7da5b93eff5bb42f21c8b88459138b3c1a5",
+    "text": "I’ve got something on radar. No ID. Coming this way.",
+    "duration": 3.526542,
+    "speaker": "paul",
+    "context": "radio"
+  },
+  "paul.tutorialruntime.fieldlessons.hidden": {
+    "file": "assets/audio/voice/en/paul/tutorialruntime.fieldlessons.hidden.mp3",
+    "hash": "46c9ca804913b51b7ac0d8bd8e3b8109eff8315e1d2f3a55feb2339878e67b0c",
+    "text": "We used to have a service buoy near this hangar. Try a radar pulse. See if it’s still there.",
+    "duration": 5.146125,
+    "speaker": "paul",
+    "context": "radio"
+  },
+  "paul.tutorialruntime.fieldlessons.slow": {
+    "file": "assets/audio/voice/en/paul/tutorialruntime.fieldlessons.slow.mp3",
+    "hash": "3180d971c3dd1aacdef2844f75b39d28dcc00adb70b3ccd97df89cea72d944b7",
+    "text": "Ease off the throttle. See that opening in the carrier? That’s our way in.",
+    "duration": 4.414708,
+    "speaker": "paul",
+    "context": "radio"
+  },
   "paul.tutorialruntime.hidingconversation.hidedebt": {
     "file": "assets/audio/voice/en/paul/tutorialruntime.hidingconversation.hidedebt.mp3",
     "hash": "9f724e642d4929b88dc00487ae485e1d5590413b1d161fbcaeef06500900d227",
@@ -3010,9 +3042,9 @@ export const voiceManifest = {
   },
   "paul.tutorialruntime.pauldrivewarning.showpilotline.1": {
     "file": "assets/audio/voice/en/paul/tutorialruntime.pauldrivewarning.showpilotline.1.mp3",
-    "hash": "7187f1c636fe19fbcd51e0c0bd319f444e5713cbcad2272a65ba41547a56aef1",
-    "text": "Hold on. Switch off your transponder before we jump. I don’t want another pack of pirates on our tail.",
-    "duration": 5.694708,
+    "hash": "e2af88af55f43558e0d75c723c5f6ef5a84b4d7e73dbf1919eda928adea7c48f",
+    "text": "Your transponder’s still on. Let’s go dark before we get any closer.",
+    "duration": 3.99675,
     "speaker": "paul",
     "context": "radio"
   },
@@ -19706,9 +19738,9 @@ export const voiceManifest = {
   },
   "rin.adventuredialogues.survey-ready.nodes.survey.text": {
     "file": "assets/audio/voice/en/rin/adventuredialogues.survey-ready.nodes.survey.text.mp3",
-    "hash": "d761f7b150cba2b6e4816b1b57d34a403d90146c155830534deb62179fe9e065",
-    "text": "Everything fitted? Good. Now for the survey: fly to Mourning Line and approach each marked waypoint within 100 km. The scan will run automatically. If the wrecks are far apart, you can also use your hyperdrive when they are more than 2,000 km away.",
-    "duration": 16.968,
+    "hash": "3981706d32a03ac1ac5a62bd1865727b125f89e69eee0bcc1eded7a0b74c6e3c",
+    "text": "All fitted? Good. Head for Mourning Line. Get within one hundred kilometres of each marker and the scanner takes over. Between the wrecks you’ll have to fly on your main engines.",
+    "duration": 9.848167,
     "speaker": "rin",
     "context": "station"
   },
@@ -20138,9 +20170,9 @@ export const voiceManifest = {
   },
   "rin.tutorialruntime.applytutorialtransition.showpilotline.0": {
     "file": "assets/audio/voice/en/rin/tutorialruntime.applytutorialtransition.showpilotline.0.mp3",
-    "hash": "90c616139d9b1432191c0252caf5779c2c130fb6b31bf12130f0a72f9662046a",
-    "text": "That covers the contract. We can return to Vesper whenever you are ready.",
-    "duration": 3.99675,
+    "hash": "db6371b74436ef5bac7b0ae903b6a896f6fe1eb7abf94091be8b791ce1b390e0",
+    "text": "That’s enough ore. Set a course for Vesper and use the hyperdrive to find our way back to the buoy.",
+    "duration": 5.511833,
     "speaker": "rin",
     "context": "radio"
   },
@@ -20149,6 +20181,30 @@ export const voiceManifest = {
     "hash": "61a70c821e31ebef43e121c49d83be3494793c09fed18752bc120b2cf911ad17",
     "text": "I will scout ahead. Keep your eyes open too; we will compare notes when Mara has decoded the recorder.",
     "duration": 5.799208,
+    "speaker": "rin",
+    "context": "radio"
+  },
+  "rin.tutorialruntime.fieldlessons.buoy": {
+    "file": "assets/audio/voice/en/rin/tutorialruntime.fieldlessons.buoy.mp3",
+    "hash": "a684e24d94b11913414bd5b85c8022b26dc752b741d9501d83f0726fedd17aa6",
+    "text": "All this rock throws off the hyperdrive. The buoy can plot us a way out. Give it a signal with your drive.",
+    "duration": 6.034292,
+    "speaker": "rin",
+    "context": "radio"
+  },
+  "rin.tutorialruntime.fieldlessons.charge": {
+    "file": "assets/audio/voice/en/rin/tutorialruntime.fieldlessons.charge.mp3",
+    "hash": "c654e23e7c51f47d009206bd1e1c27eac3b06d982305b471511d275680cc4bd7",
+    "text": "Watch the lights. Once they turn blue, we’ve got twenty seconds to jump.",
+    "duration": 4.362458,
+    "speaker": "rin",
+    "context": "radio"
+  },
+  "rin.tutorialruntime.fieldlessons.seam": {
+    "file": "assets/audio/voice/en/rin/tutorialruntime.fieldlessons.seam.mp3",
+    "hash": "28b12b1166204c12c652fc6247bad20dc4e257b808e51c9f7ea9e2e9fccaa5b6",
+    "text": "There’s gold deeper in the Crown. Trouble is, the pirates know it too.",
+    "duration": 4.729958,
     "speaker": "rin",
     "context": "radio"
   },

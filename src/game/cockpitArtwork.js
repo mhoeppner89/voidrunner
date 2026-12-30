@@ -400,7 +400,9 @@ export class PaintedCockpit {
             this.style(this.root.querySelector(SCREENS[id]),{transform:hardware.screens?.[id]??'',left:`${q.x-bleed}px`,top:`${q.y-bleed}px`,width:`${q.width+bleed*2}px`,height:`${q.height+bleed*2}px`,padding:`${bleed+py}px ${bleed+px}px ${bleed+bottom}px`,'min-height':'0','min-width':'0'});
         }
         this.style(this.root.querySelector('#hyperdrive-card'),{left:`${hyper.x}px`,top:`${hyper.y}px`,bottom:'auto',width:`${hyper.width}px`,transform:'none',translate:'none'});
-        this.style(stick,{width:`${stickSize}px`,height:`${stickSize}px`,translate:`${stickTranslate}px 0`});
+        const inset=Math.max(0,-stickTranslate);
+        const activeWidth=Math.max(58,stickSize-inset);
+        this.style(stick,{width:`${activeWidth}px`,height:`${stickSize}px`,translate:`${stickTranslate+inset}px 0`});
         const touch=this.touchOverride?.()??(navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches);this.root.dataset.cockpitTouch=String(touch);
         for(const el of this.root.querySelectorAll('.touch-right,[data-touch-throttle]'))el.inert=!touch;
         this.style(this.root,{'--painted-top':`${corners.y}px`,'--painted-top-height':`${corners.height}px`});
@@ -411,8 +413,8 @@ export class PaintedCockpit {
             '--radio-inset':`${wing.width?W-rightLimit:0}px`,
         });
         this.style(this.root,{'--throttle-clearance':Math.max(0,W-monitors.target.x-monitors.target.width-bleed-4)+'px'});
-        const area=rect('[data-touch-stick]'),vw=area.width*.92,vh=vw*.75;
-        const hand={x:area.x+area.width*.5-vw*.5+(this.definition.handOffsetX??0)/this.definition.width*W,y:H-vh*.96,width:vw,height:vh};
+        const area=rect('[data-touch-stick]'),vw=stickSize*.92,vh=vw*.75;
+        const hand={x:area.x-inset+stickSize*.5-vw*.5+(this.definition.handOffsetX??0)/this.definition.width*W,y:H-vh*.96,width:vw,height:vh};
         const handTop=Math.max(0,Math.floor(hand.y-6)),handWidth=Math.ceil(monitors.own.x),handHeight=H-handTop;
         Object.assign(this.handLayer.style,{left:'0px',top:`${handTop}px`,width:`${handWidth}px`,height:`${handHeight}px`});
         Object.assign(this.hand.style,{left:`${hand.x}px`,top:`${hand.y-handTop}px`,width:`${vw}px`,height:`${vh}px`});

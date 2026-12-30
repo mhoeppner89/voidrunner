@@ -9630,6 +9630,98 @@
       }
     },
     {
+      "id": "paul.tutorialruntime.fieldlessons.coast",
+      "speaker": "paul",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/tutorialRuntime.js",
+        "key": "fieldLessons.coast"
+      },
+      "text": {
+        "en": "Try coasting. You can turn to check your tail and keep drifting the same way. Give it some thrust when you want to steer again.",
+        "de": "Lass dich mal treiben. Dann kannst du dich umdrehen und nach hinten schauen, ohne vom Kurs abzukommen. Gib wieder Schub, wenn du den Kurs ändern willst."
+      },
+      "hash": {
+        "en": "2c635a2ba8af8a8e67c5b7310bad3abdef2ed39b2088d9ff8e7ef08cdf97e12c",
+        "de": "bff4ba20e8a67301857b5bee4cff31da339e7077f56b80c2a904c869d4e48c02"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Lass dich mal treiben. Dann kannst du dich umdrehen und nach hinten schauen, ohne vom Kurs abzukommen. Gib wieder Schub, wenn du den Kurs ändern willst.",
+        "en": "Try coasting. You can turn to check your tail and keep drifting the same way. Give it some thrust when you want to steer again."
+      }
+    },
+    {
+      "id": "paul.tutorialruntime.fieldlessons.contact",
+      "speaker": "paul",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/tutorialRuntime.js",
+        "key": "fieldLessons.contact"
+      },
+      "text": {
+        "en": "I’ve got something on radar. No ID. Coming this way.",
+        "de": "Ich hab da was auf dem Radar. Keine Kennung. Kommt auf uns zu."
+      },
+      "hash": {
+        "en": "f6224e40f3df1974a96d95f11692a7da5b93eff5bb42f21c8b88459138b3c1a5",
+        "de": "6e54faec0b68f618433dd8cb17fc76c20a968eca09396617b9cfc41428335a30"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Ich hab da was auf dem Radar. Keine Kennung. Kommt auf uns zu.",
+        "en": "I’ve got something on radar. No ID. Coming this way."
+      }
+    },
+    {
+      "id": "paul.tutorialruntime.fieldlessons.hidden",
+      "speaker": "paul",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/tutorialRuntime.js",
+        "key": "fieldLessons.hidden"
+      },
+      "text": {
+        "en": "We used to have a service buoy near this hangar. Try a radar pulse. See if it’s still there.",
+        "de": "Früher hatten wir hier beim Hangar eine Wartungsboje. Schick mal einen Radarimpuls raus. Vielleicht ist sie noch da."
+      },
+      "hash": {
+        "en": "46c9ca804913b51b7ac0d8bd8e3b8109eff8315e1d2f3a55feb2339878e67b0c",
+        "de": "6d8f803ea567abbe19af86bae469361d4207eb3a725b03adbc84bb0729d69894"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Früher hatten wir hier beim Hangar eine Wartungsboje. Schick mal einen Radarimpuls raus. Vielleicht ist sie noch da.",
+        "en": "We used to have a service buoy near this hangar. Try a radar pulse. See if it’s still there."
+      }
+    },
+    {
+      "id": "paul.tutorialruntime.fieldlessons.slow",
+      "speaker": "paul",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/tutorialRuntime.js",
+        "key": "fieldLessons.slow"
+      },
+      "text": {
+        "en": "Ease off the throttle. See that opening in the carrier? That’s our way in.",
+        "de": "Nimm etwas Schub raus. Siehst du die Öffnung im Träger? Das ist der alte Hangar."
+      },
+      "hash": {
+        "en": "3180d971c3dd1aacdef2844f75b39d28dcc00adb70b3ccd97df89cea72d944b7",
+        "de": "a3071d85eecaf8b1c3a05c3c6e60788fc285cd812e6a9e614b3d9c4dce02153f"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Nimm etwas Schub raus. Siehst du die Öffnung im Träger? Das ist der alte Hangar.",
+        "en": "Ease off the throttle. See that opening in the carrier? That’s our way in."
+      }
+    },
+    {
       "id": "paul.tutorialruntime.hidingconversation.hidedebt",
       "speaker": "paul",
       "context": "radio",
@@ -9731,17 +9823,17 @@
         "key": "paulDriveWarning.showPilotLine.1"
       },
       "text": {
-        "en": "Hold on. Switch off your transponder before we jump. I don’t want another pack of pirates on our tail.",
-        "de": "Warte. Schalt vor dem Sprung den Transponder aus. Ich will nicht schon wieder Piraten am Heck haben."
+        "en": "Your transponder’s still on. Let’s go dark before we get any closer.",
+        "de": "Dein Transponder ist noch an. Schalt ihn lieber aus, bevor wir näher ranfliegen."
       },
       "hash": {
-        "en": "7187f1c636fe19fbcd51e0c0bd319f444e5713cbcad2272a65ba41547a56aef1",
-        "de": "2c765ee31a40a81e7636d07a386f2ee1abdbd250f6fef7da4bbc38f2349bae83"
+        "en": "e2af88af55f43558e0d75c723c5f6ef5a84b4d7e73dbf1919eda928adea7c48f",
+        "de": "3366801f42de515b48695c5b31e8dd2ec12369516a1c5a3ddf23f2ff83c93a1a"
       },
       "flags": [],
       "spoken": {
-        "de": "Warte. Schalt vor dem Sprung den Transponder aus. Ich will nicht schon wieder Piraten am Heck haben.",
-        "en": "Hold on. Switch off your transponder before we jump. I don’t want another pack of pirates on our tail."
+        "de": "Dein Transponder ist noch an. Schalt ihn lieber aus, bevor wir näher ranfliegen.",
+        "en": "Your transponder’s still on. Let’s go dark before we get any closer."
       }
     },
     {
@@ -94598,19 +94690,17 @@
         "key": "survey-ready.nodes.survey.text"
       },
       "text": {
-        "de": "Alles eingebaut? Gut. Jetzt zur Kartierung: Flieg zur Mourning Line und flieg bis auf unter 100 km an jeden markierten Wegpunkt heran. Der Scan läuft dann automatisch. Wenn die Wracks weit auseinander sind, kannst du bei mehr als 2000 km Abstand auch deinen Hyperdrive nutzen.",
-        "en": "Everything fitted? Good. Now for the survey: fly to Mourning Line and approach each marked waypoint within 100 km. The scan will run automatically. If the wrecks are far apart, you can also use your hyperdrive when they are more than 2,000 km away."
+        "de": "Alles eingebaut? Gut. Flieg zur Mourning Line. Sobald du bis auf einhundert Kilometer an eine Markierung ran bist, läuft der Scan von allein. Zwischen den Wracks musst du mit normalem Antrieb fliegen.",
+        "en": "All fitted? Good. Head for Mourning Line. Get within one hundred kilometres of each marker and the scanner takes over. Between the wrecks you’ll have to fly on your main engines."
       },
       "hash": {
-        "de": "a7e3940e5d76a0b7f956e95c28bd4c8a42bcab7f5f14687f860325ed51c8cc2c",
-        "en": "d761f7b150cba2b6e4816b1b57d34a403d90146c155830534deb62179fe9e065"
+        "de": "07e9d9f9a4c4cb4825cb1d6d67b208291ae22218ddf9ee030686188d16dc5865",
+        "en": "3981706d32a03ac1ac5a62bd1865727b125f89e69eee0bcc1eded7a0b74c6e3c"
       },
-      "flags": [
-        "long-tutorial"
-      ],
+      "flags": [],
       "spoken": {
-        "de": "Alles eingebaut? Gut. Jetzt zur Kartierung: Flieg zur Mourning Line und flieg bis auf unter einhundert Kilometer an jeden markierten Wegpunkt heran. Der Scan läuft dann automatisch. Wenn die Wracks weit auseinander sind, kannst du bei mehr als zweitausend Kilometer Abstand auch deinen Hyperdrive nutzen.",
-        "en": "Everything fitted? Good. Now for the survey: fly to Mourning Line and approach each marked waypoint within one hundred kilometres. The scan will run automatically. If the wrecks are far apart, you can also use your hyperdrive when they are more than two thousand kilometres away."
+        "de": "Alles eingebaut? Gut. Flieg zur Mourning Line. Sobald du bis auf einhundert Kilometer an eine Markierung ran bist, läuft der Scan von allein. Zwischen den Wracks musst du mit normalem Antrieb fliegen.",
+        "en": "All fitted? Good. Head for Mourning Line. Get within one hundred kilometres of each marker and the scanner takes over. Between the wrecks you’ll have to fly on your main engines."
       }
     },
     {
@@ -95884,17 +95974,17 @@
         "key": "applyTutorialTransition.showPilotLine.0"
       },
       "text": {
-        "en": "That covers the contract. We can return to Vesper whenever you are ready.",
-        "de": "Das reicht für den Auftrag. Wir können nach Vesper zurück, sobald du bereit bist."
+        "en": "That’s enough ore. Set a course for Vesper and use the hyperdrive to find our way back to the buoy.",
+        "de": "Das reicht an Erz. Nimm Kurs auf Vesper. Mit dem Hyperantrieb findest du den Weg zurück zur Boje."
       },
       "hash": {
-        "en": "90c616139d9b1432191c0252caf5779c2c130fb6b31bf12130f0a72f9662046a",
-        "de": "eabda5592f4be45750ecc19e9907891dd5384d863042f558e565d525b1da73a4"
+        "en": "db6371b74436ef5bac7b0ae903b6a896f6fe1eb7abf94091be8b791ce1b390e0",
+        "de": "06ba93b043eb3d97e06c2303c541525932999be15ad36aedefdd26dfa4846c81"
       },
       "flags": [],
       "spoken": {
-        "de": "Das reicht für den Auftrag. Wir können nach Vesper zurück, sobald du bereit bist.",
-        "en": "That covers the contract. We can return to Vesper whenever you are ready."
+        "de": "Das reicht an Erz. Nimm Kurs auf Vesper. Mit dem Hyperantrieb findest du den Weg zurück zur Boje.",
+        "en": "That’s enough ore. Set a course for Vesper and use the hyperdrive to find our way back to the buoy."
       }
     },
     {
@@ -95918,6 +96008,75 @@
       "spoken": {
         "de": "Ich sehe mir die nächste Spur an. Halte auch die Augen offen; wir vergleichen unsere Notizen, wenn Mara den Rekorder entschlüsselt hat.",
         "en": "I will scout ahead. Keep your eyes open too; we will compare notes when Mara has decoded the recorder."
+      }
+    },
+    {
+      "id": "rin.tutorialruntime.fieldlessons.buoy",
+      "speaker": "rin",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/tutorialRuntime.js",
+        "key": "fieldLessons.buoy"
+      },
+      "text": {
+        "en": "All this rock throws off the hyperdrive. The buoy can plot us a way out. Give it a signal with your drive.",
+        "de": "Bei all den Felsen hier findet der Hyperantrieb keinen sicheren Kurs. Dafür ist die Boje da. Schick ihr mit dem Antrieb ein Signal."
+      },
+      "hash": {
+        "en": "a684e24d94b11913414bd5b85c8022b26dc752b741d9501d83f0726fedd17aa6",
+        "de": "a230f08b3b1c22334bda7292a5f9a23b9df048f961a1b516677c64d4ff3c3c6c"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Bei all den Felsen hier findet der Hyperantrieb keinen sicheren Kurs. Dafür ist die Boje da. Schick ihr mit dem Antrieb ein Signal.",
+        "en": "All this rock throws off the hyperdrive. The buoy can plot us a way out. Give it a signal with your drive."
+      }
+    },
+    {
+      "id": "rin.tutorialruntime.fieldlessons.charge",
+      "speaker": "rin",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/tutorialRuntime.js",
+        "key": "fieldLessons.charge"
+      },
+      "text": {
+        "en": "Watch the lights. Once they turn blue, we’ve got twenty seconds to jump.",
+        "de": "Achte auf die Lichter. Sobald sie blau leuchten, haben wir zwanzig Sekunden für den Sprung."
+      },
+      "hash": {
+        "en": "c654e23e7c51f47d009206bd1e1c27eac3b06d982305b471511d275680cc4bd7",
+        "de": "c146641445b2aeab5455d99938cd0fe048d626e83760b6cb77ec6301034f4472"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Achte auf die Lichter. Sobald sie blau leuchten, haben wir zwanzig Sekunden für den Sprung.",
+        "en": "Watch the lights. Once they turn blue, we’ve got twenty seconds to jump."
+      }
+    },
+    {
+      "id": "rin.tutorialruntime.fieldlessons.seam",
+      "speaker": "rin",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/tutorialRuntime.js",
+        "key": "fieldLessons.seam"
+      },
+      "text": {
+        "en": "There’s gold deeper in the Crown. Trouble is, the pirates know it too.",
+        "de": "Weiter drin in der Krone findest du Gold. Dummerweise wissen das die Piraten auch."
+      },
+      "hash": {
+        "en": "28b12b1166204c12c652fc6247bad20dc4e257b808e51c9f7ea9e2e9fccaa5b6",
+        "de": "793bb4e6a5f738289f350bf940715796c8adbfd7b443ebe79d0c87d3ce6ddbb3"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Weiter drin in der Krone findest du Gold. Dummerweise wissen das die Piraten auch.",
+        "en": "There’s gold deeper in the Crown. Trouble is, the pirates know it too."
       }
     },
     {

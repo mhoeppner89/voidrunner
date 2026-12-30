@@ -59,6 +59,7 @@ export function projectMarks(pool, contacts, radius, radialScale) {
         mark.contact = contact;
         mark.layer = layer(contact);
         mark.folded = false;
+        mark.acquiring = false;
         if (contact.type === 'formation') formations = true;
     }
     pool.length = count;
@@ -195,10 +196,43 @@ function glyph(ctx,mark,echoLife) {
     }
 }
 
-export function drawRadarMarks(ctx,pool,contacts,radius,ratio,radialScale,combat,echoLife) {
+// A local iris on the new blip. The gaps leave the altitude tick clear
+// and distinguish it from the continuous pulse and exposure rings.
+export function drawAcquisitions(ctx,pool,radius,reduced) {
+    let count=0;
+    const compact=radius<62;
+    for (let i=0;i<pool.length && count<3;i++) {
+        const mark=pool[i],age=mark.contact.arrivalAge;
+        if (age==null || age >= (reduced?1.2:1.6)) continue;
+        let nearby=false;
+        for (let j=0;j<i;j++) {
+            const other=pool[j];
+            if (other.acquiring && Math.abs(age-other.contact.arrivalAge)<.4 &&
+                (mark.x-other.x)**2+(mark.y-other.y)**2<144) {nearby=true;break;}
+        }
+        if (nearby) continue;
+        mark.acquiring=true;
+        count++;
+        const step=reduced?0:Math.max(0,6-Math.floor(age*6/.45));
+        const r=6+step*(compact?5:8)/6;
+        ctx.globalAlpha=reduced?1:age>.75 && age<.88 ? .38 : Math.min(1,(1.6-age)/.4);
+        ctx.beginPath();
+        for (let q=0;q<4;q++) {
+            const a=q*Math.PI/2+.24;
+            ctx.moveTo(mark.x+r*Math.cos(a),mark.y+r*Math.sin(a));
+            ctx.arc(mark.x,mark.y,r,a,a+Math.PI/2-.48);
+        }
+        ctx.lineWidth=3.5;ctx.strokeStyle=glass;ctx.stroke();
+        ctx.lineWidth=1.65;ctx.strokeStyle=amber;ctx.stroke();
+    }
+    return count;
+}
+
+export function drawRadarMarks(ctx,pool,contacts,radius,ratio,radialScale,combat,echoLife,reduced=false) {
     ctx.save();
     ctx.scale(ratio,ratio);
     projectMarks(pool,contacts,radius/ratio,radialScale);
+    drawAcquisitions(ctx,pool,radius/ratio,reduced);
     for (const mark of pool) {
         const {contact:c,x,y}=mark;
         if (c.type==='echo' && (mark.folded || echoLife<=0)) continue;

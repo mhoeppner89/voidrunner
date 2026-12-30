@@ -148,3 +148,83 @@ test('a failed cleanup cannot strand the pilot or charge twice', t => {
     assert.equal(p.credits, credits - Math.max(500, Math.floor(credits * .15)));
     assert.ok(log.mock.calls.some(call => call.arguments.includes(error)));
 });
+
+test('a tow restarts the survey at the first fix, even for pilots who skipped flight lessons',()=>{
+    for(const freeStart of [false,true]){
+        const save=createNewSave(42,{tutorial:true}),q=getTutorialQuest(save),p=save.player;
+        q.stepId='hide-patrol';
+        Object.assign(q.flags,{freeStart,pdcProvided:true,rinDeparted:true,surveyIndex:5,paulCalled:true,paulRescued:true,
+            'defeated-rescue-0':true,'defeated-screen-1':true,'actor-paul':[1,0,1],'briefingRead-paul-rescue':true,
+            fleetRunIn:8500,fleetAlertAt:12,hiddenSince:10,hideDebt:true,carrierRemark:true,paulWarnedCruiser:2});
+        save.world.surveyScreen=[{}];
+        const s=career(save);
+        delete p.dockedAt;
+        p.lastDockedAt='vesper';
+        s.rescueFix={id:'tutorial-rescue-cruiser'};
+        s.pendingTutorialBriefings=new Set(['paul-rescue']);
+        p.hull=0;
+        s.recoverPlayer();
+        assert.equal(q.stepId,'survey-graveyard');
+        assert.equal(q.flags.surveyIndex,0);
+        assert.equal(s.tutorialFieldTarget().id,'tutorial-survey-0');
+        assert.equal(p.dockedAt,'vesper');
+        assert.equal(p.navTargetId,'mourning-line');
+        assert.equal(save.world.surveyScreen,undefined);
+        for(const flag of ['actor-paul','defeated-rescue-0','defeated-screen-1','briefingRead-paul-rescue','paulCalled','fleetAlertAt','hideDebt','carrierRemark'])
+            assert.ok(!(flag in q.flags),flag);
+        assert.equal(q.flags.pdcProvided,true);
+        assert.equal(q.flags.freeStart,freeStart);
+        assert.equal(s.rescueFix,undefined);
+        assert.equal(s.pendingTutorialBriefings.size,0);
+        delete p.dockedAt;
+        s.activeInstanceId='mourning-line';
+        p.position=[...s.tutorialFieldTarget().position];
+        assert.ok(s.updateTutorialSurveyProgress());
+        assert.equal(s.tutorialFieldTarget().id,'tutorial-survey-1');
+    }
+});
+
+test('retrying the mining flight resets claim progress and both Balors without removing unrelated ore',()=>{
+    const save=createNewSave(42,{tutorial:true}),q=getTutorialQuest(save),p=save.player;
+    q.stepId='defeat-raider';
+    Object.assign(q.flags,{oreRecovered:6,'defeated-mining-0':true,secondRaiderEjected:true,oreTargetId:'training',tutorialLootWreckId:'ash'});
+    const s=career(save);
+    save.activeMissions.push({id:'tutorial-vesper-mining',tutorial:true,quantity:6,mined:6});
+    s.asteroids=[{id:'training',remaining:0}];
+    p.cargo.ore=9;
+    const bay=p.outfitting.loadouts[p.shipId].droneBays[0];
+    const lost=bay.unitIds[0];
+    s.loseMiningDrone(lost,'ship-destroyed');
+    delete p.dockedAt;
+    p.lastDockedAt='vesper';
+    p.hull=0;
+    s.recoverPlayer();
+    assert.equal(q.stepId,'mine-shardbelt');
+    assert.equal(p.cargo.ore,3);
+    const replacement=p.outfitting.loadouts[p.shipId].droneBays[0].unitIds[0];
+    assert.notEqual(replacement,lost);
+    assert.equal(p.droneFleet.unitsById[replacement].type,'mining');
+    assert.equal(p.droneFleet.unitsById[replacement].state,'stowed');
+    assert.equal(save.activeMissions[0].mined,0);
+    assert.equal(q.flags.oreRecovered,0);
+    assert.equal(s.asteroids[0].remaining,6);
+    assert.equal(q.flags.launcherRecovered,true);
+    assert.ok(!q.flags['defeated-mining-0']&&!q.flags.secondRaiderEjected);
+});
+
+test('recorder recovery restarts on Cairn with the same crew choice and no duplicate sealed recorder',()=>{
+    const save=createNewSave(42,{tutorial:true}),q=getTutorialQuest(save),p=save.player;
+    q.stepId='deliver-black-box';
+    Object.assign(q.flags,{paulInvited:true,paulDeparted:true,blackBoxRecovered:true,blackBoxTargetId:'vault','defeated-black-box-0':true});
+    const s=career(save);
+    s.wreckNodes=[{id:'vault',remaining:0}];
+    p.sealedCargo=[{missionId:'tutorial-black-box'},{missionId:'other'}];
+    delete p.dockedAt;
+    p.lastDockedAt='cairn';
+    p.hull=0;
+    s.recoverPlayer();
+    assert.equal(q.stepId,'launch-black-box');
+    assert.ok(q.flags.paulInvited&&!q.flags.paulDeparted&&!q.flags.blackBoxRecovered&&!q.flags['defeated-black-box-0']);
+    assert.deepEqual(p.sealedCargo,[{missionId:'other'}]);
+    assert.equal(s.wreckNodes[0].remaining,1);
+});

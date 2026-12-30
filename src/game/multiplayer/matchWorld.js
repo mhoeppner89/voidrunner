@@ -290,7 +290,7 @@ export class MatchWorld {
             const command = this.bots.get(actor.id)?.actions(this.botEnvironment, time, MATCH_STEP) ?? takePilotActions(input, this.tick);
             if (command.afterburner && this.box?.state.carrier === actor.id) command.afterburner = false;
             actions.set(actor.id, command);
-            stepPilotFlight(actor, actor.stats, command, MATCH_STEP);
+            stepPilotFlight(actor, actor.stats, command, MATCH_STEP, !!this.drift);
             this.resolveTerrain(actor, time);
         }
         this.resolveShipContacts(actors, time);

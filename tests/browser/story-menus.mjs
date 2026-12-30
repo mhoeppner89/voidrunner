@@ -40,7 +40,7 @@ for(const [name,engine,device]of [['desktop',chromium,{viewport:{width:1440,heig
    assert.match(await quote.textContent(),/\d/);
    assert.equal(await quote.isVisible(),!compact);
   };
-  await bar();assert.deepEqual(await page.locator('[data-person-id]').evaluateAll(es=>es.map(e=>e.dataset.personId)),['mara-vek','rin-vek']);await page.locator('[data-person-id="mara-vek"]').click();await finish('mara',/Protein.*Vesper/s);await page.locator('[data-person-id="rin-vek"]').click();await finish('rin-buying',/MARKTPLATZ.*Handel.*MAXIMAL KAUFEN/s);
+  await bar();assert.deepEqual(await page.locator('[data-person-id]').evaluateAll(es=>es.map(e=>e.dataset.personId)),['mara-vek','rin-vek']);await page.locator('[data-person-id="mara-vek"]').click();await finish('family',/Protein.*Vesper.*MARKTPLATZ.*Handel.*MAXIMAL KAUFEN/s);
   await concourse();await page.locator('[data-dock-hotspot="market"]').click();await page.locator('[data-market-point="commodities"]').click();await page.locator('[data-commodity-id="food"]').click();
   await checkBulkTrade('buy');await page.screenshot({path:`${out}/${name}-normal-buy.png`});
   await page.locator('[data-trade="buy:food:1"]').click();assert.ok(await page.locator('#adventure-panel').isHidden());await page.locator('[data-trade="buy:food:999"]').click();await finish('cargo-ready',/Schiff.*Dockhalle/s);

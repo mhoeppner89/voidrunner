@@ -1,6 +1,6 @@
 // These are physical places. The course computer, local chart, beacons
 // and collision grid all use the same positions, including on a reload.
-import {Vector3, Quaternion, Euler} from 'three';
+import {Vector3, Quaternion, Euler} from '../../vendor/three.module.min.js';
 import {LOCATIONS} from './data.js';
 import {beaconBoxes} from './beaconLayout.js';
 import {REGIONAL_MINING_EXITS} from './deepMining.js';
@@ -11,6 +11,7 @@ import {MOURNING_EXITS} from './mourningCorridors.js';
 export const FIELD_FRINGE = 20_400;
 export const BUOY_CHARGE = 8, BUOY_WINDOW = 20;
 const named = {
+    service: ['Flight Deck Service','Hangarwartung'],
     north: ['North Crossing','Nordpassage'],
     southeast: ['South Cut','Südrinne'],
     hollow: ['Cruiser Hollow','Kreuzermulde'],

@@ -140,6 +140,45 @@ const setHudAttribute = (element, name, value) => {
 const setHudTitle = (element, value) => {
     if (element && element.title !== value) element.title = value;
 };
+// A claim counts cuts. Rin waits for the cargo to reach the ship. Only
+// shade the portion of a load that belongs to the selected deposit.
+export function miningInstrument(model,drones) {
+    const target=model.target,rock=target?.mining;
+    // On approach the meaningful number is distance. Only show extraction
+    // controls and yield once the deposit is resolved and the drive is off.
+    const action=drones.action??{},code=action.code;
+    const driving=model.autopilot || code==='hyperdrive';
+    if (rock && (!target.scanned || driving)) {
+        const status=target.distance>rock.scanRange && !target.scanned
+            ? t('SCAN AT {range} km',{range:rock.scanRange}) : driving?t('HYPERDRIVE'):t('SCANNING…');
+        return {approach:true,title:rock.marker || (target.scanned ? t(rock.gold?'GOLD VEIN':'ORE') : t('MINERAL SCAN')),
+            value:formatNumber(target.distance)+' km',status,hold:'',total:0,complete:false,full:false};
+    }
+    const inbound=rock && drones.targetId!==rock.id ? 0 : drones.inboundCargo??0;
+    const total=rock?.total??0;
+    const delivered=total ? Math.min(total,rock.delivered??Math.max(0,rock.cut-inbound)) : 0;
+    const pending=total ? Math.min(inbound,total-delivered) : 0;
+    const cargo=Math.round(model.cargo??0),capacity=model.cargoCapacity??0;
+    const full=code==='cargo-full'||capacity>0 && cargo>=capacity;
+    const low=capacity>0 && (cargo>=capacity*.9 || capacity-cargo<total-delivered);
+    const complete=total>0 && delivered>=total;
+    const running=drones.phase==='running';
+    let status;
+    if(drones.phase==='recalling')status=t('RETURNING');
+    else if(full)status=t('CARGO FULL');
+    else if(complete)status=t('QUOTA MET');
+    else if(!running && ['no-stock','no-miners','no-bay','no-mining-bay'].includes(code))status=t('NO MINERS');
+    else if(code==='out-of-range')status=t('CLOSE TO {range} km',{range:action.range});
+    else if(inbound && !drones.running)status=t('IN TRANSIT');
+    else if(running)status=t('MINING');
+    else if(action.ok)status=t('START MINING');
+    else status=action.label??'';
+    return {total,delivered,pending,status,full,complete,
+        title:!rock?t('IN TRANSIT'):rock.gold?t('GOLD VEIN'):t(total?'ORE':'ORE LEFT'),
+        value:String(total?delivered:rock?.remaining??inbound),
+        hold:low&&!full&&status.length<=11?cargo+'/'+capacity:''};
+}
+
 const sortieImpactMarkup = (item, before = {}, after = {}) => {
     if (!item || item.category === 'gun' || item.category === 'launcher' || item.category === 'turret')
         return '';
@@ -1287,7 +1326,7 @@ export const commsSenderLabel = (callsign) => {
     return handles.length>1?`${short} +${handles.length-1}`:short;
 };
 const livePort=id=>!!LOCATIONS[id]?.services?.market;
-const GAME_VERSION = '0.8.2vx';
+const GAME_VERSION = '0.8.2vy';
 const shipRoleLabel = role => ({allrounder:'All-rounder',industrial:'Industrial freighter',interceptor:'Interceptor',fighter:'Fighter',bomber:'Bomber',transport:'Transport'}[role] ?? role);
 // Local art review flags. `dev-dock` opens any concourse directly and
 // `dev-ship` selects the initial hull, so visual checks do not require a
@@ -2199,7 +2238,12 @@ export class GameUI {
             <button type="button" id="capital-subtarget" class="is-hidden" aria-label="Cycle capital ship component"><span class="capital-cycle-arrow" aria-hidden="true">‹</span><span id="capital-subtarget-label"></span><span id="capital-subtarget-health"></span><span class="capital-cycle-arrow" aria-hidden="true">›</span></button>
             <div id="screen-target-distance" class="screen-target-distance">—</div><div id="screen-target-readout" class="screen-target-readout">—</div>
             <div id="screen-target-contents" class="screen-target-contents is-hidden"><b></b><span></span></div>
-            <div id="screen-drone-telemetry" class="screen-drone-telemetry is-hidden"><div id="screen-drone-bays"></div><div id="screen-drone-state"></div><div id="screen-drone-cargo"></div><div id="screen-drone-losses"></div></div>
+            <div id="screen-drone-telemetry" class="screen-drone-telemetry is-hidden">
+              <div class="ore-heading"><b id="ore-title"></b><span id="ore-distance"></span></div>
+              <div class="ore-quantity"><span id="ore-sample" aria-hidden="true"></span><strong id="ore-amount"></strong><span id="ore-total"></span></div>
+              <div class="ore-meter" aria-hidden="true"><i id="ore-pending"></i><i id="ore-stowed"></i></div>
+              <div class="ore-footer"><span id="screen-drone-state"></span><b id="screen-drone-cargo"></b></div>
+            </div>
             <div class="screen-target-layout"><canvas class="hull-outline" id="target-hull-outline" aria-hidden="true"></canvas><div class="screen-bars"><div><span data-short="S">${t('SHIELDS')}</span><i><b id="screen-target-shield"></b></i></div><div><span data-short="H">${t('HULL')}</span><i><b id="screen-target-hull"></b></i></div></div></div>
           </div>
           <button type="button" id="hyperdrive-card" class="cockpit-identity" data-touch-action="autopilot" aria-label="${t('Hyperdrive: engage jump to nav point')}"><b>HYPERDRIVE</b></button>
@@ -4441,10 +4485,21 @@ export class GameUI {
             this.adventure.greetingPending = false;
             return;
         }
-        const firstMeeting = !(this.save.world.npcMemory?.[person.id]?.topics?.greeting > 0);
         const conversation=tutorialConversation(this.save,person.id,this.dockLocation);
-        const authored=ADVENTURE_DIALOGUES[conversation];
-        this.startAdventure(person, authored);
+        if (conversation==='mara' || conversation==='rin') {
+            // Both seats open the same introduction. A completed greeting is a
+            // checkpoint, including for older saves that spoke to Rin first.
+            const {metMara,metRin}=getTutorialQuest(this.save).flags;
+            const family=LOCATIONS.helix.people;
+            const rin=family.find(p=>p.id==='rin-vek');
+            if (metMara) this.startAdventure(rin,ADVENTURE_DIALOGUES.rin);
+            else {
+                this.startAdventure(family.find(p=>p.id==='mara-vek'),ADVENTURE_DIALOGUES.mara);
+                if (!metRin) this.adventure.introduceRin=rin;
+            }
+            return;
+        }
+        this.startAdventure(person, ADVENTURE_DIALOGUES[conversation]);
     }
     localGuildIds(locationId = this.dockLocation) {
         return (LOCATIONS[locationId]?.guilds ?? []).filter((id) => GUILD_NAMES[id]);
@@ -4833,6 +4888,16 @@ export class GameUI {
             return;
         } else if (choice.complete || choice.next === '@end') {
             this.recordAdventureTopic();
+            if (state.introduceRin) {
+                state.person=state.introduceRin;
+                state.introduceRin=undefined;
+                state.script=ADVENTURE_DIALOGUES.rin;
+                state.nodeId=state.script.start;
+                state.greetingPending=true;
+                state.asked.clear();
+                this.renderAdventure();
+                return;
+            }
             this.closeAdventure(true, true);
             return;
         } else if (choice.next === '@topics') {
@@ -7018,20 +7083,40 @@ export class GameUI {
     updateDroneTelemetry(model) {
         const drones = this.droneHud ?? {};
         const bays = Array.isArray(drones.bays) ? drones.bays : [];
-        // The resource schematic yields its own monitor space to the fleet.
-        // A hostile lock keeps its health bars; alerts keep the readout above.
-        const visible = this.hasMiningDroneBay(drones) && (model.target?.kind === 'asteroid'
-            || (!model.target && (drones.phase === 'running' || drones.phase === 'recalling')));
-        this.el('.cockpit-screen-target')?.classList.toggle('has-drone-telemetry', visible);
-        this.el('#screen-drone-telemetry')?.classList.toggle('is-hidden', !visible);
+        const visible = !!model.target?.mining || (!model.target &&
+            (drones.phase==='running'||drones.phase==='recalling') && this.hasMiningDroneBay(drones));
+        const screen=this.el('.cockpit-screen-target'),panel=this.el('#screen-drone-telemetry');
+        screen?.classList.toggle('has-drone-telemetry',visible);
+        panel?.classList.toggle('is-hidden',!visible);
         const setText = (selector, text) => setHudText(this.el(selector), text);
-        if (visible) {
-            setText('#screen-drone-bays', t(drones.operational===1 ? '1 DRONE · +{inbound} ORE' : '{count} DRONES · +{inbound} ORE', { count: drones.operational ?? 0, inbound: drones.inboundCargo ?? 0 }));
-            const request = drones.action?.code === 'out-of-range' ? t('CLOSE TO {range} km', {range:drones.action.range}) : drones.action?.label;
-            setText('#screen-drone-state', drones.phase === 'idle' && !drones.action?.ok ? request || t('READY TO MINE') : t(drones.phase === 'running' ? 'MINING' : drones.phase === 'recalling' ? 'RETURNING TO BAY' : 'READY TO MINE'));
-            setText('#screen-drone-cargo', t('HOLD {cargo}/{capacity}', { cargo: Math.round(model.cargo ?? 0), capacity: model.cargoCapacity ?? '—' }));
-            setText('#screen-drone-losses', '');
-            setHudTitle(this.el('#screen-drone-telemetry'), `${t('DRONE BAYS')} · M: ${t('MINING')} · P: PDC\n${drones.readout ?? ''}\n${t('Inbound cargo reserves hold space until delivery.')}`);
+        if (visible && panel) {
+            const m=miningInstrument(model,drones),target=model.target;
+            const notice=model.monitorStatus||model.hyperdriveStatus||model.dockPrompt;
+            setText('#ore-title',m.title);
+            setText('#ore-distance',target&&!m.approach?formatNumber(target.distance)+' km':'');
+            const sample=this.el('#ore-sample'),commodity=target?.mining?.gold?'gold':'ore';
+            if(!m.approach && sample.dataset.ore!==commodity){
+                sample.dataset.ore=commodity;
+                sample.innerHTML=commodityIcon(commodity);
+            }
+            setText('#ore-amount',m.value);
+            setText('#ore-total',m.total?'/'+m.total:'');
+            panel.classList.toggle('is-approaching',!!m.approach);
+            panel.classList.toggle('has-quota',!!m.total);
+            panel.classList.toggle('is-complete',m.complete);
+            panel.classList.toggle('is-full',m.full);
+            panel.classList.toggle('has-notice',!!notice);
+            if(m.total){
+                if(panel.quota!==m.total){
+                    panel.quota=m.total;
+                    panel.style.setProperty('--ore-step',100/Math.min(12,m.total)+'%');
+                }
+                setHudBar(this.el('#ore-stowed'),100*m.delivered/m.total);
+                setHudBar(this.el('#ore-pending'),100*(m.delivered+m.pending)/m.total);
+            }
+            setText('#screen-drone-state',notice||m.status);
+            setText('#screen-drone-cargo',notice?'':m.hold);
+            setHudTitle(panel,[target?.readout,drones.readout,t('HOLD {cargo}/{capacity}',{cargo:Math.round(model.cargo??0),capacity:model.cargoCapacity??'—'})].filter(Boolean).join(' · '));
         }
         let operational = 0, pdcBays = 0;
         for (const bay of bays) {
@@ -7731,9 +7816,10 @@ export class GameUI {
             ctx.globalAlpha = .1; ctx.fill();
             ctx.globalAlpha = .5; ctx.stroke();
         }
-        if (contacts.length)
-            drawRadarMarks(ctx,dial.marks,contacts,radius,ratio,radialScale,inCombat,echoRemaining);
-        else dial.marks.length = 0;
+        if (contacts.length) {
+            this.radarMotion ??= window.matchMedia('(prefers-reduced-motion: reduce)');
+            drawRadarMarks(ctx,dial.marks,contacts,radius,ratio,radialScale,inCombat,echoRemaining,this.radarMotion.matches);
+        } else dial.marks.length = 0;
         ctx.restore();
     }
     clearStatusMessages() {

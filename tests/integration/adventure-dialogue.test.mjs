@@ -435,3 +435,43 @@ test('a distress reply returns control and plays on the radio with the original 
         }
     }
 });
+
+test('either Helix seat opens the full family introduction and resumes the unfinished speaker',async()=>{
+    const {createNewSave}=await import('../../src/game/save.js');
+    const {advanceTutorialCampaign,getTutorialQuest}=await import('../../src/game/tutorialCampaign.js');
+    for(const seat of ['mara-vek','rin-vek']){
+        const {ui,calls}=fixture(ADVENTURE_DIALOGUES.mara);
+        ui.closeAdventure(false);
+        ui.save=createNewSave(42,{tutorial:true});
+        const q=getTutorialQuest(ui.save);
+        ui.actions.talkToNpc=(personId,topicId)=>{
+            calls.push(personId);
+            advanceTutorialCampaign(ui.save,{type:'talked',personId,topicId,locationId:'helix'});
+        };
+        ui.talkToPerson(seat);
+        const state=ui.adventure;
+        for(const node of ['welcome','work','rin']){
+            assert.equal(state.person.id,'mara-vek');
+            assert.equal(state.nodeId,node);
+            ui.advanceAdventure(0);
+        }
+        assert.equal(ui.adventure,state);
+        assert.equal(state.person.id,'rin-vek');
+        assert.equal(state.nodeId,'ready');
+        assert.deepEqual(calls,['mara-vek']);
+        assert.equal(q.stepId,'meet-family');
+        if(seat==='rin-vek'){
+            ui.closeAdventure();
+            ui.talkToPerson('mara-vek');
+            assert.equal(ui.adventure.person.id,'rin-vek');
+            assert.equal(ui.adventure.nodeId,'ready');
+        }
+        for(const node of ['ready','trade','parents','legal']){
+            assert.equal(ui.adventure.nodeId,node);
+            ui.advanceAdventure(0);
+        }
+        assert.equal(ui.adventure,undefined);
+        assert.deepEqual(calls,['mara-vek','rin-vek']);
+        assert.equal(q.stepId,'buy-supplies');
+    }
+});

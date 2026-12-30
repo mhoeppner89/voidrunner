@@ -38,3 +38,39 @@ test('height stems ignore shallow pitch and stay short across pixel densities',(
         assert.equal(cue(1).length,7*ratio);
     }
 });
+
+test('only new anonymous ships get a cue and a sweep cannot retrigger it',async()=>{
+    const {sampleAcquisitions:sample}=await import('../../src/game/radarScope.js');
+    const scope={},ship=(trackId,type='unknown')=>({type,trackId});
+    const old=ship('already-here'),first=ship('a','unresolved'),second=ship('b');
+    assert.equal(sample(scope,[old],1),false);
+    assert.equal(old.arrivalAge,undefined);
+    assert.equal(sample(scope,[ship('already-here'),{type:'echo'},{type:'unresolved'},ship('trader','neutral')],2),false);
+    assert.ok(sample(scope,[first,second],3));assert.equal(first.arrivalAge,0);
+    const tracked=ship('a');
+    assert.equal(sample(scope,[tracked,ship('other')],3.5),false);
+    assert.equal(tracked.arrivalAge,.5);
+    sample(scope,[ship('a','hostile')],3.6);
+    const resolved=ship('a');
+    assert.equal(sample(scope,[resolved],3.8),false);assert.equal(resolved.arrivalAge,undefined);
+    assert.equal(sample(scope,[{...ship('ghost'),ghost:true}],15),false);
+    assert.equal(sample(scope,[ship('a')],34),false);
+    assert.equal(sample(scope,[ship('a')],80),true);
+    assert.equal(sample(scope,[ship('a')],1),false,'silent baseline after clock reset');
+});
+
+test('nearby simultaneous blips share one iris and reduced motion stays still',async()=>{
+    const {drawAcquisitions}=await import('../../src/game/radarMarks.js');
+    const pool=[],radii=[],ctx={beginPath(){},moveTo(){},arc(x,y,r){radii.push(r);},stroke(){}};
+    function draw(age,reduced=false){
+        radii.length=0;
+        projectMarks(pool,[-.6,-.58].map(x=>({x,y:0,type:'unknown',arrivalAge:age})),50,()=>1);
+        return drawAcquisitions(ctx,pool,50,reduced);
+    }
+    assert.equal(draw(0),1);assert.equal(radii[0],11);
+    assert.equal(draw(.45),1);assert.equal(radii[0],6);
+    assert.equal(draw(0,true),1);assert.equal(radii[0],6);
+    assert.equal(draw(1.21,true),0);assert.equal(draw(1.61),0);
+    projectMarks(pool,[-.9,-.5,0,.4,.8].map(x=>({x,y:0,type:'unknown',arrivalAge:.3})),50,()=>1);
+    assert.equal(drawAcquisitions(ctx,pool,50,false),3);
+});

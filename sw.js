@@ -2,12 +2,16 @@
 // and any future code-split modules enter this cache when the app requests
 // them, instead of blocking the first service-worker install on every asset
 // in the game.
-const CACHE = 'voidrunner-v878-expeditions';
+const CACHE = 'voidrunner-v879-field-training';
 // The build fingerprints optional media and lists the current lazy modules.
 // Retain those bytes without copying a player's library on every update.
 const MEDIA_REVISIONS = {};
 const VOICE_REVISIONS = {};
 const CORE_REVISIONS = {};
+// Checkout edits reuse the release ID. Revalidate source on loopback while
+// retaining offline fallback. Packaged games have a stamped core manifest.
+const localCheckout = ['127.0.0.1', 'localhost', '[::1]'].includes(self.location.hostname)
+  && !Object.keys(CORE_REVISIONS).length;
 const MEDIA_CACHE = 'wws-media-v1:' + new URL('.', self.location.href).pathname;
 const mediaKeys = new Map(Object.entries(MEDIA_REVISIONS).map(([file, revision]) => {
   const url = new URL(file, self.location.href);
@@ -495,16 +499,18 @@ self.addEventListener('fetch', (event) => {
   // A manual probe must never be served from, or added to, offline storage.
   if (request.cache === 'no-store' && new URL(request.url).pathname === self.location.pathname) return;
   saveDataRequested = request.headers?.get('Save-Data') === 'on';
-  // The worker and module cache are release-versioned together.
+  // Only release builds can safely assume the same source URL means the
+  // same bytes. Keep large media and vendor libraries local in either case.
   const pathname = new URL(request.url).pathname;
-  if (isArtAsset(request) || /\/(?:src|vendor)\/.*\.(?:js|css)$/.test(pathname)) {
+  const liveSource = localCheckout && /\/src\//.test(pathname);
+  if (isArtAsset(request) || (!liveSource && /\/(?:src|vendor)\/.*\.(?:js|css)$/.test(pathname))) {
     const cache = cacheFirst(request);
     event.waitUntil(cache.lifetime);
     event.respondWith(cache.response);
     return;
   }
 
-  // Navigations discover updates and retain a readable offline fallback.
+  // Navigations and local edits retain a readable offline fallback.
   const network = fetchAndCache(request);
   event.waitUntil(network.lifetime);
   event.respondWith(network.response.then(response => response ?? offlineFallback(request)));

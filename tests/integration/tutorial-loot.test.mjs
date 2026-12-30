@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {tutorialFixture} from '../helpers/tutorial.mjs';
-import {makeCareerWreck,combatWreckNode,recoverWreckEntry,equipCareerItems} from '../../src/game/careerLoot.js';
+import {stepWreckDrift,makeCareerWreck,combatWreckNode,recoverWreckEntry,equipCareerItems} from '../../src/game/careerLoot.js';
 import {OUTFIT_ITEMS} from '../../src/game/outfitting.js';
 import {hydrateSave} from '../../src/game/save.js';
 import {GameSession} from '../../src/game/game.js';
@@ -12,15 +12,15 @@ function pirate(seed){
  save.world.seed=seed;save.player.dockedAt=undefined;
  const first=s.ensureTutorialEnemy();
  assert.equal(first.tutorialIndex,0);
- assert.equal(first.guaranteedLootId,undefined);
+ assert.ok(first.guaranteedLootId);f.first=first;
  const now=save.world.time;
- s.damageShip(first,100000,'player',first.position);
+ s.damageShip(first,100000,seed%2?'player':'rin',first.position);
  assert.equal(first.hull,0);
  assert.equal(quest.flags['defeated-mining-0'],true);
  assert.equal(s.pickups.some(p=>p.tutorialLoot),false);
- assert.equal(quest.flags.tutorialLootWreckId,undefined);
+ f.wreck=save.world.combatWrecks[quest.flags.tutorialLootWreckId];assert.ok(f.wreck);
  f.enemy=s.ships.find(h=>h.tutorialEncounter==='mining'&&h.tutorialIndex===1);
- assert.ok(f.enemy && f.enemy.hull>0);
+ assert.ok(f.enemy && f.enemy.hull>0);assert.equal(f.enemy.guaranteedLootId,undefined);
  assert.equal(save.world.time,now);
  assert.equal(s.ensureTutorialEnemy(),f.enemy);
  assert.equal(lines.filter(l=>l[0]==='Rin Vek'&&l[1]==='Another one!').length,1);
@@ -28,24 +28,24 @@ function pirate(seed){
  assert.equal(s.tutorialFlightGuidance(),undefined);
  return f;
 }
-test('the second Balor arrives immediately and carries a real green tier I missile launcher that always survives, independent of kill credit',()=>{
+test('the first Balor drops a real green tier I missile launcher that always survives, independent of kill credit',()=>{
  for(let seed=1;seed<=12;seed++){
-  const {session,enemy,save,quest}=pirate(seed),record=enemy.equipmentRecords.find(e=>e.item.id===enemy.guaranteedLootId);
+  const {session,first:enemy,save,quest,wreck}=pirate(seed),record=enemy.equipmentRecords.find(e=>e.item.id===enemy.guaranteedLootId);
   assert.ok(record);assert.equal(record.key,'launchers');assert.equal(record.item.baseId,'seeker-launcher');assert.equal(enemy.combatFit.launchers[record.index],record.item.id);
   assert.equal(record.item.tier,1);assert.equal(record.item.rarity,'uncommon');assert.deepEqual(record.item.affixes,['quickLock']);
   assert.equal(OUTFIT_ITEMS[record.item.id].rarity,'uncommon');
-  const wreck=makeCareerWreck(session,enemy),entry=wreck.contents.find(e=>e.id===record.item.id);assert.ok(entry);assert.equal(entry.item.factory,false);assert.equal(wreck.contents.length,1,'only the launcher survives this tutorial encounter');
+  const entry=wreck.contents.find(e=>e.id===record.item.id);assert.ok(entry);assert.equal(entry.item.factory,false);assert.equal(wreck.contents.length,1,'only the launcher survives this tutorial encounter');
   assert.equal(makeCareerWreck(session,enemy),null,'destruction resolves only once');enemy.hull=0;
-  const briefings=[];session.playTutorialBriefing=id=>briefings.push(id);
-  session.handleTutorialEvent('ship-defeated',{tutorialEncounter:'mining',tutorialIndex:1,attackerId:seed%2?'player':'rin',wreckId:wreck.id});
-  assert.equal(quest.stepId,'land-mining');assert.equal(quest.flags.tutorialLootWreckId,wreck.id);assert.deepEqual(briefings,['loot']);
+  assert.equal(quest.stepId,'defeat-raider');assert.equal(quest.flags.tutorialLootWreckId,wreck.id);
   const restored=hydrateSave(JSON.parse(JSON.stringify(save))),saved=restored.world.combatWrecks[wreck.id].contents.find(e=>e.id===entry.id);
   assert.deepEqual(saved.item,entry.item);assert.equal(restored.quests.find(q=>q.id===quest.id).flags['defeated-mining-0'],true);
  }
 });
 test('guaranteed loot uses unscanned, capacity-limited, one-time wreck recovery',()=>{
- const {session,enemy,save}=pirate(91),wreck=makeCareerWreck(session,enemy),entry=wreck.contents.find(e=>e.id===enemy.guaranteedLootId),node=combatWreckNode(wreck);
- session.wreckNodes.push(node);save.player.position.splice(0,3,...wreck.position);
+ const {session,first:enemy,save,wreck}=pirate(91),entry=wreck.contents.find(e=>e.id===enemy.guaranteedLootId),node=combatWreckNode(wreck);
+ assert.equal(recoverWreckEntry(session,wreck.id,entry.id).ok,false,'wait for the launcher to leave the blast');
+ stepWreckDrift(wreck,wreck.blast.clearAt+.1);
+ save.player.position.splice(0,3,...wreck.position);
  assert.equal(node.scanned,false,'fly-over recovery does not require selection or scanning');
  const briefing=ADVENTURE_DIALOGUES['mining-return'];
  save.player.cargo.ore=1000;assert.equal(recoverWreckEntry(session,wreck.id,entry.id).ok,false);assert.ok(wreck.contents.includes(entry));
@@ -66,8 +66,8 @@ test('non-career modes cannot receive the tutorial guarantee',()=>{
  }
 });
 test('Rin’s loot lesson restores while its wreck exists and does not repeat once read',()=>{
- const {session,enemy,save,quest}=pirate(31),wreck=makeCareerWreck(session,enemy),calls=[];enemy.hull=0;
- session.handleTutorialEvent('ship-defeated',{tutorialEncounter:'mining',tutorialIndex:1,wreckId:wreck.id});
+ const {session,enemy,save,quest,wreck}=pirate(31),calls=[];enemy.hull=0;
+ session.handleTutorialEvent('ship-defeated',{tutorialEncounter:'mining',tutorialIndex:1});
 
  session.playTutorialBriefing=GameSession.prototype.playTutorialBriefing;session.ui.showStoryLine=(...a)=>calls.push(a);
  session.restoreTutorialRuntime();session.restoreTutorialRuntime();assert.equal(calls.length,1);assert.equal(calls[0][3],'tutorial-loot');
@@ -75,7 +75,7 @@ test('Rin’s loot lesson restores while its wreck exists and does not repeat on
  assert.ok(save.world.combatWrecks[wreck.id]);
 });
 test('the second pilot ejects on a lethal hit and recovery finishes the encounter',()=>{
- const {session:s,enemy,save,quest}=pirate(42),briefings=[];
+ const {session:s,enemy,first,save,quest}=pirate(42),briefings=[];
  s.playTutorialBriefing=id=>briefings.push(id);enemy.shield=0;
  const bounty=enemy.bountyValue,before=save.player.credits;
  s.damageShip(enemy,enemy.maxHull*.7,'player',enemy.position);
@@ -99,7 +99,7 @@ test('the second pilot ejects on a lethal hit and recovery finishes the encounte
  assert.equal(quest.stepId,'land-mining');
  const wreck=save.world.combatWrecks[quest.flags.tutorialLootWreckId];
  assert.equal(wreck.contents.length,1);
- assert.equal(wreck.contents[0].item.id,enemy.guaranteedLootId);
+ assert.equal(wreck.contents[0].item.id,first.guaranteedLootId);assert.deepEqual(Object.keys(save.world.combatWrecks),[wreck.id]);
  assert.deepEqual(briefings,['ejection','loot']);
 });
 test('the ejection lesson restores after a checkpoint or a legacy surrender',()=>{
@@ -150,6 +150,6 @@ test('a busy arrival retries without a phantom warning and a reload does not ann
  resumed.session.restoreTutorialRuntime();
  const live=resumed.session.ships.filter(h=>h.tutorialEnemy && h.hull>0);
  assert.deepEqual(live.map(h=>h.tutorialIndex),[1]);
- assert.ok(live[0].guaranteedLootId);
+ assert.equal(live[0].guaranteedLootId,undefined);assert.ok(resumed.save.world.combatWrecks[resumed.quest.flags.tutorialLootWreckId]);
  assert.equal(resumed.lines.some(l=>l[1]==='Another one!'),false);
 });

@@ -3582,3 +3582,33 @@ Follow-up: Career expeditions, Mourning Line, Shattered Crown and regional field
 - Whole groups of secondary wreckage can shift on return to port after a Mourning Line visit. Both positions respect protected approaches, story locations and saved cargo. The collision grid and batched rendering refresh together. Reloads keep the same layout.
 - The final full run passed 3,801 tests. A follow-up check also confirmed that Helix still permits ordinary departures inside the larger band. Desktop Chrome, Android Chrome and iPhone WebKit browser profiles passed inbound travel, charging, departure, target switching and early release on Quiet Marta. No physical device testing in this pass.
 - Built the production runtime. The first-flight download was 11.18 MB, with 12.90 MB after pending transfers finished and zero bytes on offline replay. Review artifacts include output/expeditions/review.html, Career-expeditions.mp4 and Outer-crossing.mp4. The comparison plays at four times normal speed.
+
+### Career field tutorials and phone controls · 2026-12-30
+- Rin teaches the richer inner Crown and timed buoy departure. Paul teaches coasting and the hidden service buoy. Both missions use normal field interference. Added English and German recordings.
+- The Vesper approach and survey legs measure 1,648 / 1,836 / 1,000 / 1,945 / 1,718 km. Paul calls at the second fix. His attackers close from the far side under power, and the eight-ship column passes the carrier at 125 km/s. The last fix aims the player through the hangar above the instrument panel.
+- Moved touch starts away from Home and Back, shortened the steering and throttle strokes, and kept horizontal flicks in both directions. Browser checks cover both missions, held steering on the return jump, the campaign handoff, cockpit masks and touch controls. Physical OS gesture handling still needs a device check.
+- Review files live under output/tutorial-survey, output/tutorial-mining and output/phone-joystick.
+
+### Tutorial convoy and mining rewards
+- Paul uses a Speed Booster on the Freya and crosses behind the player before the carrier plating. The patrol flies a continuous course at the frigate's cruise speed. Slowdown, unknown radar contact, identification and cover instructions use live radio. New English and German calls are packaged.
+- The first Balor leaves the uncommon launcher in its wreck. The second pilot ejects. Existing pod saves keep their reward.
+- Checked the full-speed approach, the formation through seeded wreckage, stealth and pursuit, and first-wreck recovery. Muted desktop, Android Chrome and iPhone WebKit browser captures are in output/tutorial-survey and output/tutorial-mining.
+
+### Cockpit instruments and carrier handoff
+- Paul redirects the final survey approach to the carrier hangar when the convoy resolves. The old fix can no longer delay the cover call or retake the lock.
+- New unidentified ships and the survey convoy get a short, local amber cue. Reacquisition, traffic filtering, reduced motion and crowded returns are covered by radar-marks tests.
+- The mining monitor separates deliveries from incoming loads and preserves alerts. Checked the full mining run, carrier encounter, and English/German warning states at 667 × 375 in mobile browser profiles. Review captures include tutorial-survey/*-acquisition.png and tutorial-mining/*-ore-inbound.png under output/.
+
+### Helix introduction and mining approach
+- Either family member starts Mara's introduction followed by Rin's in the same conversation. Each greeting is recorded at its own final reply. Leaving during Rin's part preserves Mara's completion. Existing voice IDs and Rin's optional question are unchanged.
+- The mining monitor shows a single large distance and scan range on approach. The quota and drone controls on the monitor wait for a resolved deposit and disengaged drive. The long German heading clipped at 667 × 375, so the monitor uses “Rins Markierung”. Checked the 87.556 km case in WebKit. Approach captures are under output/instruments/.
+- Verified both opening choices, the optional question and interruption recovery. Muted desktop Chrome and Android Chrome / iPhone WebKit emulation passed the purchase and departure checks. The browser test now follows the ship's live hit area after a cancelled departure. Build and whitespace checks passed.
+
+### Boost into coast
+- Career and The Drift retain the existing velocity vector when coasting, even above cruise speed. Entering coast silences the drive immediately. Transponder, hull damage, emissions and active pulses remain independent. A held boost is cut until released and pressed again.
+- Fixed the local match worker's Three.js import through fieldLanes. Verified actual worker flight and radar, 41 targeted checks, and phone control gestures in Android Chrome and iPhone WebKit emulation. Logs under output/coast/.
+
+### Story retries and carrier wreckage
+- A failed guided flight now restarts after the tow. The survey starts at fix one, the mining claim and recorder get fresh objectives, and an empty starter mining bay receives a replacement if the pilot owns no surviving miner. Chapter One retries active encounters, including the courier until the pilot gets clear with the key. Completed stages and story choices persist.
+- The death camera now checks the intact hull, every separated section and all 36 small plates against flight collision surfaces. Tested a high-speed impact inside the Mourning Line carrier and an unobstructed path along its hangar. The six-second shot and return to flight passed in muted desktop Chrome.
+- Targeted Node checks in death-tow, story-chapter-one, tutorial-loot and ship-wrecks passed, including focused retry tests after follow-up fixes. Review logs under output/retry/.

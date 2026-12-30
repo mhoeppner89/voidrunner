@@ -47,7 +47,7 @@ for(const [name,type,device] of [['desktop',chromium,{viewport:{width:1440,heigh
         await page.evaluate(async()=>{
             const r=__VOID_PRIVATEER__.getRuntime(),u=r.ui;
             const finish=()=>{for(let i=0;u.adventure&&i<12;i++)u.advanceAdventure(Math.max(0,(u.adventureNode().choices?.length??1)-1));};
-            finish();u.talkToPerson('rin-vek');finish();r.trade('buy','food',999);finish();await r.launch();
+            finish();r.trade('buy','food',999);finish();await r.launch();
             r.voice.step('defeat-raider');
         });
         await page.waitForFunction(()=>document.querySelector('#loading-screen').classList.contains('is-hidden') &&

@@ -39,9 +39,9 @@ export function tutorialFlightSteps() {
     };
     window.finishMiningFight = (r,first) => {
         const second=r.ships.find(h=>h.tutorialEncounter==='mining' && h.tutorialIndex===1 && h.hull>0);
-        if(first.hull>0 || first.guaranteedLootId || !second?.guaranteedLootId || r.pickups.some(p=>p.tutorialLoot))
-            throw Error('Second Balor must arrive with the launcher on the kill tick '+JSON.stringify({
-                first:first.hull,second:second?.hull,launcher:second?.guaranteedLootId,retry:r.waveRetry,time:r.save.world.time
+        if(first.hull>0 || !first.guaranteedLootId || !second || second.guaranteedLootId || r.pickups.some(p=>p.tutorialLoot))
+            throw Error('First Balor must drop the launcher as the second arrives '+JSON.stringify({
+                first:first.hull,second:second?.hull,launcher:first.guaranteedLootId,retry:r.waveRetry,time:r.save.world.time
             }));
         if(!['Another one!','Noch einer!'].includes(r.ui.commsMessage?.line))
             throw Error('Missing arrival call: '+r.ui.commsMessage?.line);

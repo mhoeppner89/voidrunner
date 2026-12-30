@@ -192,7 +192,7 @@ test('the ungated Keelward passage leaves the surrounding graveyard solid and ca
     assert.equal(s.readyJumpPoint()?.id,gate.id);
 });
 
-test('story, training, racing and other modes retain their own drops and route rules',()=>{
+test('survey fixes require main engines while races and chapter encounters retain their own routes',()=>{
     const s=flight(), site=LOCATIONS[line];
     for (const step of [5,6,7]) {
         s.save.story.ch1.step=step;
@@ -209,11 +209,11 @@ test('story, training, racing and other modes retain their own drops and route r
         assert.ok(!fieldEnabled(s));
         delete s[key];
     }
-    assert.equal(fieldBlock(s,{kind:'waypoint',id:'tutorial-survey',position:site.position}),undefined);
+    assert.equal(fieldBlock(s,{kind:'waypoint',id:'tutorial-survey',chartFix:true,position:site.position})?.kind,'debris');
     assert.equal(fieldBlock(s,{kind:'waypoint',id:'distress',position:LOCATIONS.helix.position})?.kind,'debris');
     const guided=career(createNewSave(718,{tutorial:true}));
     delete guided.save.player.dockedAt;
-    assert.equal(fieldEnabled(guided,crown),false);
+    assert.equal(fieldEnabled(guided,crown),true);
 });
 
 test('pulsing highlights one reachable anomaly without identifying or mining it, and respects a deliberate lock',()=>{
@@ -462,7 +462,7 @@ test('the guided mining lock is usable en route to the Crown and after leaving i
         s.selectTarget(marker.kind,marker.id);
         assert.equal(s.getTargetRef().id,marker.id);
         assert.ok(s.buildHudModel().target);
-        assert.equal(localField(s),undefined);
+        assert.equal(localField(s),offset[2]===2200?crown:undefined);
     }
 });
 

@@ -186,6 +186,8 @@ export function flightGuidance(add) {
     }
     for (const [key,v] of Object.entries(literal(declaration('tutorialRuntime','oneTask'))))
         add('tutorialRuntime','oneTask.'+key,guide(key,key),v);
+    for (const [key,text] of Object.entries(literal(declaration('tutorialRuntime','fieldLessons'))))
+        add('tutorialRuntime','fieldLessons.'+key,['coast','hidden','slow','contact'].includes(key)?'paul':'rin',text);
     for (const [who,text] of Object.entries(literal(declaration('tutorialRuntime','praise'))))
         add('tutorialRuntime','praise',who,text,{urgent:true});
     for (const [key,,v] of literal(declaration('tutorialRuntime','hidingConversation')))
