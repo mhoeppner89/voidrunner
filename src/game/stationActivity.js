@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { addStationRadar } from './stationRadar.js';
 import { STATION_TEMPLATES } from './stationTemplates.js';
 import { STATION_OCCUPANTS } from './stationOccupants.js';
+import { addStationWorksites } from './stationWorksites.js';
 
 // Dock lanes use the same author coordinates and export radius as station builders.
 import { STATION_DOCKS as DOCKS } from './stationDocks.js';
@@ -123,7 +124,8 @@ export function addStationActivity(station, id) {
         }
     }
     station.add(root);
-    const activity = {root,lanes,lifts,welds,phase,color,matrix,radar:addStationRadar(root,id)};
+    const activity = {root,lanes,lifts,welds,phase,color,matrix,radar:addStationRadar(root,id),
+        works:addStationWorksites(station,id,phase)};
     station.userData.stationActivity = activity;
     updateStationActivity(activity, 0);
     return activity;
@@ -132,6 +134,8 @@ export function addStationActivity(station, id) {
 export function updateStationActivity(activity, time, ships, portId) {
     const {root,lanes,lifts,welds,phase,color} = activity;
     const lights = root.userData.laneLights;
+    // The batches evaluate their poses only when one of them is drawn.
+    if (activity.works) activity.works.time = time;
     if (activity.radar) {
         const {rotor,speed} = activity.radar;
         rotor.rotation.y = phase + time*speed;

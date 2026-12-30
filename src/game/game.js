@@ -15819,7 +15819,7 @@ export class GameSession extends FieldCollision {
             ship.hull > 0 && ship.stationDock?.id === id && ship.stationDock.phase === 'docked').map(ship => ({
             variant: ship.variant, faction: ship.faction, position: [...ship.position], rotation: [...ship.rotation],
         }));
-        return {berth,height,extents,worldSeed:this.save.world.seed,traffic};
+        return {berth,height,extents,worldSeed:this.save.world.seed,traffic,stationTime:this.renderer?.skyTime};
     }
     updateStationLandingGuidance() {
         const player=this.save.player,id=player.currentTargetId,location=LOCATIONS[id];

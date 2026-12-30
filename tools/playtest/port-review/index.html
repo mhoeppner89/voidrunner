@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><base href="../../../">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wild Wild Space · Port approaches</title><link rel="icon" href="favicon.svg">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+<style>
+@font-face{font-family:VGA;src:url('assets/fonts/void-vga-text.ttf')}
+*{box-sizing:border-box}
+body{background:#050e1d;color:#ddf0ff;margin:0;font:16px VGA,monospace}
+main{position:fixed;inset:0;overflow:hidden}
+canvas{display:block;position:absolute;top:0;left:0;image-rendering:pixelated}
+nav{position:fixed;bottom:max(6px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(94%,770px);padding:4px 10px 8px;background:#041020ed;border:1px solid #496178;box-shadow:0 6px 16px #020d1e82}
+section{display:flex;align-items:center;gap:4px}
+button{color:#bcdeea;font:inherit;min-height:36px;min-width:38px;padding:4px 8px;border:0;background:#142b40;cursor:pointer}
+button:hover,button:focus-visible{color:white;background:#31516a}
+button[aria-pressed=true],#run{color:#ffd172;background:#392b1b}
+button:disabled{opacity:.42}
+#place{flex:1;text-align:center;color:#fff4d6;line-height:1.1}
+input{display:block;width:100%;margin:0;height:22px;accent-color:#ffc35c;cursor:pointer;touch-action:none}
+output{position:fixed;inset:0;display:grid;place-items:center;background:#050e1d;color:#ffda8a}
+[hidden]{display:none}
+.portrait main{top:calc(50% - var(--frame) / 2 - 60px);height:var(--frame)}
+.portrait nav{bottom:auto;top:calc(50% + var(--frame) / 2 - 57px)}
+.portrait section{flex-wrap:wrap}
+.portrait #place{flex-basis:60%}
+.portrait button[data-phase]{flex:auto}
+@media(max-height:520px){nav{width:min(94%,700px);padding:0 6px 5px}button{padding:3px 6px}}
+</style></head>
+<body><main class="helix-preparing"></main>
+<nav aria-label="Port review">
+<input type="range" min="0" max="1000" value="0" aria-label="Film position">
+<section>
+<button id="prev" aria-label="Previous port">&lt;</button>
+<span id="place"></span>
+<button id="next" aria-label="Next port">&gt;</button>
+<button data-phase="entry">Arrival</button><button data-phase="exit">Departure</button>
+<button data-phase="launch">Shuttle</button><button data-phase="yard">Yard</button>
+<button id="run">Pause</button></section>
+</nav><output>Preparing approach…</output>
+<script type="module" src="tools/playtest/port-review/ports.js"></script></body></html>

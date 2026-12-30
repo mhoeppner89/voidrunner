@@ -123,6 +123,8 @@ uniform float uPixel;
 vec4 landAt(vec2 p,float t){return textureLod(uLand,p/${TILE.toFixed(1)}+.5,log2(max(1.,t*uPixel*uLandShape.z)));}
 float hash(vec2 p){p=fract(p*vec2(.1031,.1137));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
 
+// How much of a pixel a ring or a neighbouring world covers.
+float hung=0.;
 vec3 space(vec3 d){
     float turn=atan(d.x,-d.z);vec2 q=vec2(turn*.92,d.y);
     float dust=grain(vec2(turn*.31831,q.y*.6)+.13,0.),mist=grain(vec2(turn*.79577,q.y*.93)+dust*.17,0.),belt=exp(-abs(q.y-.42*sin(turn+.6)+dust*.34-.22)*5.);
@@ -144,6 +146,7 @@ vec3 space(vec3 d){
             float across=dot(at,uSun);vec3 off=at-uSun*across;
             float shade=across<0.?smoothstep(.97,1.04,length(off)):1.;
             sky=mix(sky,uRingColour*(.25+.75*shade)*(.55+.6*bands),clamp(bands,0.,1.)*.86*(.12+.88*shade));
+            hung=clamp(bands,0.,1.)*shade;
         }
     }
     #endif
@@ -160,7 +163,7 @@ vec3 space(vec3 d){
                 mark=.62*grain(n.xy*.19+.37,0.)+.38*grain(n.xy*.83+.11,0.);mark=smoothstep(.32,.68,mark);
             }
             vec3 disc=mix(uOrbShade,uOrbLit,mark)*(.012+1.25*lit)*(.62+.38*sqrt(n.z));
-            sky=mix(sky,disc,smoothstep(1.,.965,r));
+            sky=mix(sky,disc,smoothstep(1.,.965,r));hung=max(hung,smoothstep(1.,.965,r)*lit);
         }else sky+=uOrbLit*.05*exp(-(sqrt(r)-1.)*9.)*step(0.,dot(d,uOrb.xyz));
     }
     float star=acos(clamp(mu,-1.,1.));
@@ -297,8 +300,9 @@ void main(){
     #endif
     if(far>near&&near>=0.){
         vec3 through,light=airlight(ro.y,d,near,far,jitter,through);
-        // A bright sky drowns the stars behind it.
-        if(t<0.)colour*=1.-smoothstep(.03,.22,dot(light,vec3(.25,.62,.13)));
+        // A bright sky drowns the stars behind it. Sunlit rings and moons
+        // still show through it by day.
+        if(t<0.)colour*=1.-(1.-.62*hung)*smoothstep(.03,.22,dot(light,vec3(.25,.62,.13)));
         colour=colour*through+light;
     }
     #ifdef DECK
@@ -396,10 +400,17 @@ export class DescentScenery{
             u.uShade.value.copy(tone).multiply(u.uGroundSky.value).multiplyScalar(.85).addScaledVector(u.uCloud.value,.10);
         }
         const ring=world.ring;
-        if(ring){u.uRingNormal.value.fromArray(ring.normal).normalize();u.uRingSpan.value.set(ring.inner,ring.outer);u.uRingColour.value.copy(vec(ring.colour,.80));}
+        if(ring){u.uRingSpan.value.set(ring.inner,ring.outer);u.uRingColour.value.copy(vec(ring.colour,.80));}
         this.define(this.ground,'DECK',cloud);this.define(this.ground,'RINGED',ring);
         this.foreground.visible=Boolean(cloud);
         return this;
+    }
+    // Stand the ring over the port. at: bearing left of the arrival course,
+    // tilt: how far the planet's equator lies from the port.
+    turnRing(course,hand){
+        const ring=this.world.ring;if(!ring)return;
+        const yaw=course+hand*ring.at,flat=Math.cos(ring.tilt);
+        this.uniforms.uRingNormal.value.set(Math.sin(yaw)*flat,Math.sin(ring.tilt),Math.cos(yaw)*flat);
     }
     define(material,name,on){
         if(Boolean(on)===(name in material.defines))return;

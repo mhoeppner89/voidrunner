@@ -22,12 +22,18 @@ export function bakePortShadow({position,index},sun,ground,uniforms){
         if(Math.abs(area)<.001)continue;
         const x0=Math.max(0,Math.ceil(x+Math.min(0,bx,cx))),x1=Math.min(SIDE-1,Math.floor(x+Math.max(0,bx,cx)));
         const y0=Math.max(0,Math.ceil(y+Math.min(0,by,cy))),y1=Math.min(SIDE-1,Math.floor(y+Math.max(0,by,cy)));
-        for(let v=y0;v<=y1;v++)for(let u=x0;u<=x1;u++){
-            const l=((u-x)*cy-(v-y)*cx)/area,m=(bx*(v-y)-by*(u-x))/area;
-            if(l<0||m<0||l+m>1)continue;
-            const h=z+(points[b+2]-z)*l+(points[c+2]-z)*m;
-            const k=v*SIDE+u;
-            if(h>pixels[k])pixels[k]=Math.round(h);
+        // Solve each row for the pixels inside. A long, slanted shadow fills only
+        // a sliver of its bounds.
+        const lu=cy/area,mu=-by/area,hu=(points[b+2]-z)*lu+(points[c+2]-z)*mu;
+        for(let v=y0;v<=y1;v++){
+            const l0=(-x*cy-(v-y)*cx)/area,m0=(bx*(v-y)+by*x)/area;let from=x0,to=x1;
+            for(const [k,base] of [[lu,l0],[mu,m0],[-lu-mu,1-l0-m0]]){
+                if(k>1e-9)from=Math.max(from,Math.ceil(-base/k-1e-6));
+                else if(k<-1e-9)to=Math.min(to,Math.floor(-base/k+1e-6));
+                else if(base<-1e-6)to=-1;
+            }
+            const h0=z+(points[b+2]-z)*l0+(points[c+2]-z)*m0;
+            for(let u=from,i=v*SIDE+from;u<=to;u++,i++){const h=h0+hu*u;if(h>pixels[i])pixels[i]=Math.round(h);}
         }
     }
     const texture=new THREE.DataTexture(pixels,SIDE,SIDE,THREE.RedFormat);

@@ -1,3 +1,10 @@
+## 0.8.2vw — Station traffic and planetary approaches
+
+- All 80 stations now have working machinery. At 25 stations, passenger ferries shuttle between boarding bridges, braking as they approach the platform.
+- Docking and launch cameras follow each station’s berth. Approach lights and engine exhaust reflect on the deck.
+- All nine surface ports have local landmarks, traffic and approach routes.
+- Close passes bring out engine light on nearby hulls. Dust gives a sense of speed around stations and debris fields.
+
 ## 0.8.2vv — After the Tone and Career combat
 
 - Investigate a lost courier, restore power to Larkspur Observatory and search a carrier wreck. Decide who receives the 46 messages you recover.

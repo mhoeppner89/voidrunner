@@ -12,6 +12,7 @@ import {systemStarProfile,companionSunPosition,SPACE_EXPOSURE,applySpaceLighting
 import {HullFlashes,lightHullPaint} from './flightArt.js';
 import {canopySeat, vacateCanopy} from './canopyInterior.js';
 import {LocalFlight} from './localFlight.js';
+import {FlightMotes,closePass} from './flightProximity.js';
 import {FlightLighting,fighterLight} from './flightLighting.js';
 import {LocalOptics} from './localOptics.js';
 import {finishFlightHull as finishHull,carryScars,exposeSocket} from './battleScars.js';
@@ -109,6 +110,7 @@ import {lightWorld, lightRogueWorld, prepareCloudDeck, preparedGround, WorldSurf
 import { stationModelId, stationModelPath } from './stationTemplates.js';
 import {loadStationSystem} from './stationArchives.js';
 import {createStationView,attachStationLod,prepareStationGeometry,placeStation,installStationDrawRanges,prepareStationSides,coverStationDetail,updateStationLod} from './stationLod.js';
+import {addPortLaunch, updatePortLaunch} from './portLaunch.js';
 import { addStationActivity, updateStationActivity } from './stationActivity.js';
 import { playerBerth } from './playerDocking.js';
 import { buildStationColliderAsync } from './stationCollision.js';
@@ -359,8 +361,9 @@ function syncEngineFlares(mesh, entity, camera, coverage, drive, exhaustTime) {
     const clarity = data.readability ?? 0;
     stretchExhaust(mesh,camera,drive);
     const aft=THREE.MathUtils.smoothstep(data.jetFacing,-.24,.78);
-    const portLight=1+clarity*(aft*.65-.23);
-    data.jetLength*=1+.34*clarity+.58*(data.turnThrust??0);
+    const wash=data.closeWash??0;
+    const portLight=1+clarity*(aft*.65-.23)+wash*(.38+.28*aft);
+    data.jetLength*=1+.34*clarity+.58*(data.turnThrust??0)+.72*wash;
     const variant = data.variant;
     const glow = ENGINE_GLOW_TUNING[variant];
     const boost=entity.race?1.65:entity.hostile&&entity.targetId?ENGINE_FLARE_HOSTILE_BOOST:1;
@@ -380,7 +383,7 @@ function syncEngineFlares(mesh, entity, camera, coverage, drive, exhaustTime) {
         flare.material.opacity = entity.stationDock?.phase === "docked" ? 0 : baseOpacity * boost * intensity * output * response;
         flare.material.opacity *= coverage*portLight;
         flare.material.visible = flare.material.opacity !== 0;
-        const size=baseSize*(.76+.54*drive)*(1+.24*clarity*aft);
+        const size=baseSize*(.76+.54*drive)*(1+.24*clarity*aft+.15*wash);
         flare.material.color.setRGB(.62+1.65*hot,.77+.69*drive,1+.35*hot);
         flare.material.rotation=data.jetAngle;
         flare.center.x=.5/(1+data.jetLength);
@@ -2005,6 +2008,7 @@ export class SpaceRenderer {
                 model.rotation.y=stationYaw(id);
                 model.position.fromArray(stationRotatePoint(id,[0,0,stationModelOffsetZ(id)]));
                 const activity=addStationActivity(model, stationModelId(location));
+                activity.launch=addPortLaunch(model,stationModelId(location),model.scale.x);
                 freezeStaticTransforms(model,new Set(activity.lifts.map(entry=>entry.lift)));
                 model.name = `station-${id}`;
                 model.userData.stationAsset = id;
@@ -3408,7 +3412,8 @@ export class SpaceRenderer {
         this.reducedHyperdriveMotion = Boolean(this.motionPreference?.matches);
         this.warpLens = createWarpLens();
         this.warpStreaks = createWarpStreaks(this.touchDevice);
-        this.scene.add(this.warpStreaks);
+        this.flightMotes=new FlightMotes(this.touchDevice || this.isIOS);
+        this.scene.add(this.warpStreaks,this.flightMotes);
         this.gateSkies = new GateSkies(this, SYSTEM_RENDER_STYLE);
     }
     hyperdriveFxSnapshot() {
@@ -4440,8 +4445,11 @@ export class SpaceRenderer {
             const fighter=NPC_FIGHTER_VARIANTS.has(variant) || variant==='blade' || Boolean(FIGHTER_PAINTS[variant]);
             if(fighter && this.flightLighting)
                 fighterLight(mesh,entity,this.camera.position,this.flightLighting,dt,!this.reducedHyperdriveMotion && !this.reducedDamageEffects);
-            const clarity=data.readability??0;
-            if(data.capitalExhaust)updateCapitalEngineExhaust(data.capitalExhaust,entity,exhaustTime,coverage,drive);
+            closePass(mesh,entity,this.camera?.position,dt,!this.reducedHyperdriveMotion && !this.reducedDamageEffects &&
+                !data.jumpReveal && this.hyperdriveFxState==='none' && field?.local?.active);
+            const clarity=(data.readability??0)+.42*data.passLight;
+            if(data.capitalExhaust)updateCapitalEngineExhaust(data.capitalExhaust,entity,exhaustTime,coverage,
+                drive+.42*data.closeWash*(1-drive));
             if(damageFx&&damageFx.syncShip(mesh,entity,coverage)&&mesh.visible)this.driveBlowout(mesh,entity);
             const emissiveIntensity = entity.race ? 0.24 + damage * 0.12 : entity.hostile ? 0.18 + damage * 0.28 : damage * 0.12;
             const emissiveMaterials = mesh.userData.emissiveMaterials;
@@ -7244,6 +7252,7 @@ export class SpaceRenderer {
             if (!activity || !model.parent?.visible) continue;
             if (this.camera.position.distanceToSquared(model.parent.position) > (LOCATIONS[lod.id].radius * 8) ** 2) continue;
             updateStationActivity(activity, this.skyTime, this.shipMeshes, lod.id);
+            updatePortLaunch(activity.launch,this.skyTime);
         }
         const mourningVisible = Boolean(this.instanceRoots.get('mourning-line')?.visible);
         // Pulse the projection without moving the scoring line.
@@ -8593,6 +8602,7 @@ export class SpaceRenderer {
         if (!this.renderer.render || this.disposed || this.contextLost) return;
         const renderer = this.renderer, previous = renderer.getRenderTarget();
         const regions = [...(this.instanceRoots?.values() ?? [])].map(root => [root, root.visible]);
+        if(this.flightMotes)regions.push([this.flightMotes,this.flightMotes.visible]);
         const wrecks = (this.graveyardModelMeshes ?? []).map(root => [root, root.visible]);
         const culled = [];
         const uploaded=[];
@@ -8659,6 +8669,7 @@ export class SpaceRenderer {
         this.camera.updateWorldMatrix(true, false);
         this.hullFlashes.update(this.camera.matrixWorldInverse);
         this.localOptics?.update(this);
+        this.flightMotes?.update(this,flightSession);
         const view=this.camera.matrixWorldInverse.elements,focalHeight=this.viewportHeight*this.camera.projectionMatrix.elements[5];
         if(this.stationLights)this.stationLights.material.uniforms.drawHeight.value=
             this.bloomSceneTarget?.height??this.pixelSceneTarget?.height??this.viewportHeight;

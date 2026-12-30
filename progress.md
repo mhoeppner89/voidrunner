@@ -3560,3 +3560,14 @@ Fullscreen phone performance and first flight, 2026-12-28 to 2026-12-29
 - Retired Rin’s misleading left-slider recording. The correct right-glove and R instructions are an on-screen control hint in both languages.
 - Fixed two timing issues found in play. The Drift accepts the first action as the deployment countdown ends. At Breakwater the courier encounter can place its escort flight clear of the gate on the first attempt.
 - Verified 3,673 automated tests, 16 packaged combat starts and the Career and Drift flows in browser profiles. The final package measured 2,471,386 bytes for offline installation, 11,105,625 bytes through first flight and 12,821,217 bytes once loading settled. The offline replay transferred zero bytes. Physical phones were not tested.
+
+## 2026-12-30 · Pass C · Station exteriors and arrivals
+
+- All 80 stations use fitted machinery across 50 layouts. The freight cranes, carriers, rotating equipment, repair and inspection drones and floodlights share the station animation clock. Passenger shuttles link pressure bridges at 25 stations on 20 layouts. These are visual details with no new flight colliders or targets.
+- Station films follow the real berth with a different camera path for each station design. The approach lights and exhaust reflect on the deck. Blackglass uses rock on the cliff and moon. All nine surface ports have local landmarks, industry, traffic and approach paths.
+- Local dust draws once around stations and debris, with fewer grains on phones and none in empty space. Close ship crossings strengthen hull light and exhaust without camera shake.
+- Open /tools/playtest/port-review/?id=helix on the local source server. Select Yard or Shuttle for inspection cameras. The previous and next controls visit all 89 ports without touching a career save.
+- Checked swept paths against station meshes, equipment clearances, camera framing, flight effects and planetary traffic. Desktop Chrome passed Helix and Rook docking, launch, recovery and reuse. Planet transitions passed desktop, Android and iPhone browser profiles. The review player passed WebKit playback and phone rotation. No physical phone measurements.
+- Packaged install 2,471,387 bytes. Cold first flight 11,142,682 bytes, settled 12,858,274 bytes, offline replay zero bytes. Review captures and movie are under ignored output/pass-c-ports/.
+- Rebuilt the shared passenger ferry with twin glazed cabs, inset windows, landing shoes, a pressure seal and directional braking jets. The ferry and its two platforms still use two draws total. No external model or textures are needed.
+- The ferry integration tests passed for both directions and swept clearance on all 20 station designs. Checked Helix and Rook in Chrome and phone-sized WebKit. Production build passed. The new comparison and clip are in output/ferry/.

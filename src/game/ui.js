@@ -1287,7 +1287,7 @@ export const commsSenderLabel = (callsign) => {
     return handles.length>1?`${short} +${handles.length-1}`:short;
 };
 const livePort=id=>!!LOCATIONS[id]?.services?.market;
-const GAME_VERSION = '0.8.2vv';
+const GAME_VERSION = '0.8.2vw';
 const shipRoleLabel = role => ({allrounder:'All-rounder',industrial:'Industrial freighter',interceptor:'Interceptor',fighter:'Fighter',bomber:'Bomber',transport:'Transport'}[role] ?? role);
 // Local art review flags. `dev-dock` opens any concourse directly and
 // `dev-ship` selects the initial hull, so visual checks do not require a

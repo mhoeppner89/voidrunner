@@ -8,6 +8,7 @@ import {DescentScenery} from './descentScenery.js';
 import {DescentEffects} from './descentEffects.js';
 import {DescentPort} from './descentPort.js';
 import {descentWorld} from './descentWorlds.js';
+import {approachOf} from './descentApproach.js';
 
 // The exterior film between flight and a surface port. It borrows the painted
 // hull and the dock renderer. The planet, its weather and its port are made
@@ -68,9 +69,10 @@ export class PlanetTransit{
   const sun=this.sun=this.key.position.clone().sub(this.key.target.position).normalize();
   sun.y=Math.max(.10,sun.y);sun.normalize();
   this.scenery.configure(world,palette,sun,this.key.color,chartPosition(id,this.chart),surface);
-  const bearing=Math.atan2(-sun.x,-sun.z),[inbound,outbound]=world.sun,arrival=bearing-inbound;
-  this.port.configure(world,arrival);
-  this.path.configure(direction,world.air,direction==='entry'?arrival:bearing-outbound,this.port.deck);
+  const bearing=Math.atan2(-sun.x,-sun.z),[inbound,outbound]=world.sun,plan=approachOf(id),hand=this.hand=plan.side,arrival=bearing-hand*inbound;
+  this.scenery.turnRing(arrival,hand);
+  this.port.configure(world,arrival,hand);
+  this.path.configure(direction,world.air,direction==='entry'?arrival:bearing-hand*outbound,this.port.deck,plan);
   this.scenery.placeOrb(...this.orbPlace(world,arrival));
   this.effects.attach(pivot);this.effects.configure(world,this.scenery);
   // Long and broad hulls get the camera distance they need.
@@ -88,9 +90,9 @@ export class PlanetTransit{
  // from behind the limb as the horizon falls away.
  orbPlace(world,arrival){
   if(!world.orb)return [0,0];
-  if(this.direction==='entry')return [arrival+world.orb.at[0],world.orb.at[1]];
+  if(this.direction==='entry')return [arrival+this.hand*world.orb.at[0],world.orb.at[1]];
   const last=this.path.sample(1,this.flight),view=last.heading+Math.PI-Math.atan2(last.side-last.aimSide,last.aimBack-last.back);
-  return [view+.20,-.235+world.orb.size*.35];
+  return [view+this.hand*.20,-.235+world.orb.size*.35];
  }
  resize(aspect){this.camera.aspect=aspect;this.camera.zoom=Math.min(1,aspect/1.35);this.camera.updateProjectionMatrix();}
  update(t){

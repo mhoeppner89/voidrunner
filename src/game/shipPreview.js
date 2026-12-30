@@ -426,7 +426,7 @@ export const disposeObject = (root) => {
     const geometries = new Set(), materials = new Set(), textures = new Set();
     root.traverse((object) => {
         if(object.paintSources)for(const original of object.paintSources.values())for(const m of Array.isArray(original)?original:[original])if(m&&!m.userData.shared)materials.add(m);
-        if (!(object instanceof THREE.Mesh))
+        if (!(object instanceof THREE.Mesh) && !object.isPoints)
             return;
         if (object.isInstancedMesh) object.dispose();
         if (object.geometry && !object.geometry.userData.shared) geometries.add(object.geometry);

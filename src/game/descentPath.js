@@ -118,17 +118,27 @@ const FLIGHT={
             heat:()=>0,vapour:()=>0,jets:t=>pulse(t,.80,.035)*.8+pulse(t,.90,.03)*.5},
     },
 };
+// One compiled set per plan. A port is usually entered and left once.
+const compiled=new WeakMap();
+function planned(flight,keys){
+    if(!keys)return flight;
+    let set=compiled.get(keys);
+    if(!set)compiled.set(keys,set={...flight,...tracks(keys)});
+    return set;
+}
 const STEPS=240;
 // course: scene yaw of the final approach, or of the first seconds of a launch.
 // floor: datum height of the pad's deck.
 export class DescentPath{
     constructor(){this.x=new Float32Array(STEPS+1);this.z=new Float32Array(STEPS+1);}
-    configure(direction,air,course,floor){
-        this.direction=direction;this.flight=FLIGHT[direction][air];this.course=course;this.floor=floor;
+    // plan: the port's own tracks and the side it is passed on.
+    configure(direction,air,course,floor,plan){
+        this.direction=direction;this.flight=planned(FLIGHT[direction][air],plan?.[direction]);this.course=course;this.floor=floor;
+        const hand=this.hand=plan?.side??1;
         this.seconds=DESCENT_DURATION[direction]/1000;
         const {speed,turn}=this.flight,dt=this.seconds/STEPS,{x,z}=this;x[0]=z[0]=0;
         for(let i=1;i<=STEPS;i++){
-            const t=(i-.5)/STEPS,yaw=course+turn(t),s=speed(t)*dt;
+            const t=(i-.5)/STEPS,yaw=course+hand*turn(t),s=speed(t)*dt;
             x[i]=x[i-1]-Math.sin(yaw)*s;z[i]=z[i-1]-Math.cos(yaw)*s;
         }
         // Arrivals stop short of the pad. Departures begin straight above it.
@@ -143,8 +153,8 @@ export class DescentPath{
         out.t=t;out.x=this.x[i]+(this.x[i+1]-this.x[i])*w;out.z=this.z[i]+(this.z[i+1]-this.z[i])*w;
         out.height=f.height(t);out.altitude=this.floor+out.height;
         out.speed=f.speed(t);out.climb=(f.height(b)-f.height(a))/span;
-        out.heading=this.course+f.turn(t);
-        const rate=(f.turn(b)-f.turn(a))/span;
+        out.heading=this.course+this.hand*f.turn(t);
+        const rate=this.hand*(f.turn(b)-f.turn(a))/span;
         out.slope=Math.atan2(out.climb,out.speed);
         // Slow, level hulls hang on their lift jets. Above that they fly their nose.
         const attack=f.attack(t);
@@ -154,8 +164,8 @@ export class DescentPath{
         const upright=Math.cos(Math.min(Math.PI,Math.abs(out.nose)));
         out.bank=Math.max(-.78,Math.min(.78,rate*2.5))*Math.max(0,upright);
         out.thrust=f.thrust(t);out.heat=f.heat(t);out.vapour=f.vapour(t);out.jets=f.jets?.(t)??0;
-        out.side=f.side(t);out.rise=f.rise(t);out.back=f.back(t);
-        out.aimSide=f.aimSide(t);out.aimRise=f.aimRise(t);out.aimBack=f.aimBack(t);
+        out.side=this.hand*f.side(t);out.rise=f.rise(t);out.back=f.back(t);
+        out.aimSide=this.hand*f.aimSide(t);out.aimRise=f.aimRise(t);out.aimBack=f.aimBack(t);
         out.fade=Math.min(1,t/.055,(1-t)/.075);
         return out;
     }

@@ -4,6 +4,8 @@
 import * as THREE from 'three';
 import {AIR_GLSL,CLOUD_GLSL,NOISE_GLSL,CURVE} from './descentScenery.js';
 
+import {buildLandmarks} from './descentLandmarks.js';
+import {DescentPlumes} from './descentPlumes.js';
 import {bakePortShadow,PORT_SHADOW,PORT_FINISH} from './descentMaterials.js';
 
 const TAU=Math.PI*2;
@@ -11,25 +13,50 @@ const TAU=Math.PI*2;
 // panels. The last component selects bare metal, a wall, a vault or a pad.
 const BARE=0,WALL=1,VAULT=2,PAD=3,MIRROR=4;
 class Solids{
-    constructor(){this.position=[];this.normal=[];this.paint=[];this.surface=[];this.index=[];this.boxes=[];}
-    vertex(p,n,c,glow,u=0,v=0,kind=BARE){this.surface.push(u,v,kind);this.position.push(...p);this.normal.push(...n);this.paint.push(c.r,c.g,c.b,glow);return this.position.length/3-1;}
+    // A mirrored settlement winds its faces the other way round.
+    constructor(mirrored){this.mirrored=mirrored;this.motion=[];this.way=[0,0,0,0];this.position=[];this.normal=[];this.paint=[];this.surface=[];this.index=[];this.boxes=[];}
+    vertex(p,n,c,glow,u=0,v=0,kind=BARE){this.surface.push(u,v,kind);this.position.push(...p);this.normal.push(...n);this.paint.push(c.r,c.g,c.b,glow);this.motion.push(...this.way);return this.position.length/3-1;}
     quad(a,b,c,d,colour,glow=0,kind=BARE){
         const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=d[0]-a[0],vy=d[1]-a[1],vz=d[2]-a[2];
-        let n=[uy*vz-uz*vy,uz*vx-ux*vz,ux*vy-uy*vx];const l=Math.hypot(...n)||1;n=n.map(k=>k/l);
+        let n=[uy*vz-uz*vy,uz*vx-ux*vz,ux*vy-uy*vx];const l=(Math.hypot(...n)||1)*(this.mirrored?-1:1);n=n.map(k=>k/l);
         const i=this.vertex(a,n,colour,glow,0,0,kind);
         this.vertex(b,n,colour,glow,1,0,kind);this.vertex(c,n,colour,glow,1,1,kind);this.vertex(d,n,colour,glow,0,1,kind);
-        this.index.push(i,i+1,i+2,i,i+2,i+3);
+        this.tri(i,i+1,i+2);this.tri(i,i+2,i+3);
     }
+    tri(a,b,c){if(this.mirrored)this.index.push(a,c,b);else this.index.push(a,b,c);}
 }
 // Builder in course space: a runs ahead of the pad, s to the right, y up from
 // the ground beneath each part.
 class Port{
-    constructor(course,height){
-        this.fx=-Math.sin(course);this.fz=-Math.cos(course);this.rx=Math.cos(course);this.rz=-Math.sin(course);
-        this.height=height;this.solids=new Solids();this.lamps=[];this.parts=[];let s=5381;
+    // hand: -1 lays the port out to the left of the course instead.
+    constructor(course,height,hand=1){
+        this.fx=-Math.sin(course);this.fz=-Math.cos(course);this.rx=hand*Math.cos(course);this.rz=-hand*Math.sin(course);
+        this.height=height;this.solids=new Solids(hand<0);this.frame=null;this.plumes=[];this.lamps=[];this.parts=[];let s=5381;
         this.random=(a=0,b=1)=>{s=Math.imul(s,1664525)+1013904223>>>0;return a+(b-a)*s/4294967296;};
     }
-    at(a,s,y){return [this.fx*a+this.rx*s,y,this.fz*a+this.rz*s];}
+    // Inside a frame, parts are placed around a craft's own middle and turn
+    // with its heading. Outside one, a and s are course coordinates.
+    at(a,s,y){
+        const f=this.frame;
+        if(f){const u=a*f.c-s*f.n;s=f.s+a*f.n+s*f.c;a=f.a+u;y+=f.y;}
+        return this.point(a,s,y);
+    }
+    // Everything built inside moves in a straight line. way: [ahead, right, up]
+    // in units a second. The nose always follows it.
+    moving(a,s,y,way,build){
+        const flat=Math.hypot(way[0],way[1])||1,o=this.solids;
+        this.frame={a,s,y,c:way[0]/flat,n:way[1]/flat};
+        const v=this.fly=[this.fx*way[0]+this.rx*way[1],way[2]??0,this.fz*way[0]+this.rz*way[1]];
+        o.way=[...v,0];build(this);o.way=[0,0,0,0];this.frame=this.fly=null;
+    }
+    // Everything built inside turns about a level axle that points along the
+    // course, through the given hub. rate: radians a second.
+    turning(a,s,y,rate,build){
+        const o=this.solids;o.way=[...this.point(a,s,y),rate];build(this);o.way=[0,0,0,0];
+    }
+    // rise, wind and size are in units, rate in puffs a second for one slot.
+    plume(a,s,y,options){this.plumes.push({at:this.at(a,s,y),...options});}
+    point(a,s,y){return [this.fx*a+this.rx*s,y,this.fz*a+this.rz*s];}
     ground(a,s){return this.height(this.fx*a+this.rx*s,this.fz*a+this.rz*s);}
     note(a,s,r,top){this.parts.push({a,s,r,top});}
     box(a,s,w,d,h,hex,{base,glow=0,turn=0,sink=2,taper=1}={}){
@@ -55,7 +82,7 @@ class Port{
         for(let i=0;i<sides;i++){
             const j=(i+1)%sides;
             o.quad(low[i],low[j],high[j],high[i],c,glow,WALL);
-            o.index.push(center+i+1,center+j+1,center);
+            o.tri(center+i+1,center+j+1,center);
         }
         this.note(a,s,r,y0+h);return y0+h;
     }
@@ -64,7 +91,7 @@ class Port{
         for(let k=0;k<=rings;k++){const e=k/rings*Math.PI/2;rows.push(Array.from({length:sides+1},(_,i)=>{
             const w=i/sides*TAU,flat=Math.cos(e),n=[Math.sin(w)*flat,Math.sin(e),Math.cos(w)*flat],p=this.at(a+n[0]*r,s+n[2]*r,y0+n[1]*r*squash),q=this.at(n[0],n[2],n[1]/squash),l=Math.hypot(...q);
             return o.vertex(p,q.map(v=>v/l),c,glow,i,k,VAULT);}));}
-        for(let k=0;k<rings;k++)for(let i=0;i<sides;i++){const j=i+1;o.index.push(rows[k][i],rows[k][j],rows[k+1][j],rows[k][i],rows[k+1][j],rows[k+1][i]);}
+        for(let k=0;k<rings;k++)for(let i=0;i<sides;i++){const j=i+1;o.tri(rows[k][i],rows[k][j],rows[k+1][j]);o.tri(rows[k][i],rows[k+1][j],rows[k+1][i]);}
         this.note(a,s,r,y0+r*squash);return y0+r*squash;
     }
     // A square strut between two points given as [ahead, side, height].
@@ -76,9 +103,17 @@ class Port{
         this.solids.quad(m[0],m[1],m[2],m[3],c);
         this.solids.quad(n[3],n[2],n[1],n[0],c);
     }
+    // A silvered panel with a dark back. facing is its outward normal in course
+    // coordinates. The corners may run either way round.
+    mirror(p,q,r,s,hex,back,facing){
+        const n=new THREE.Vector3(...this.at(...facing)),[e,f,g,h]=[p,q,r,s].map(v=>this.at(...v));
+        const across=new THREE.Vector3(f[0]-e[0],f[1]-e[1],f[2]-e[2]),up=new THREE.Vector3(h[0]-e[0],h[1]-e[1],h[2]-e[2]);
+        const flip=(across.cross(up).dot(n)<0)!==this.solids.mirrored,front=new THREE.Color(hex),dark=new THREE.Color(back),o=this.solids;
+        if(flip){o.quad(f,e,h,g,front,0,MIRROR);o.quad(e,f,g,h,dark);}else{o.quad(e,f,g,h,front,0,MIRROR);o.quad(f,e,h,g,dark);}
+    }
     // blink: 0 steady, 1 slow beacon, 2 running approach strobe with a phase.
     lamp(a,s,y,hex,size=.16,{blink=0,phase=0,velocity=[0,0,0],power=1}={}){
-        const c=new THREE.Color(hex),p=this.at(a,s,y),v=[this.fx*velocity[0]+this.rx*velocity[1],velocity[2],this.fz*velocity[0]+this.rz*velocity[1]];
+        const c=new THREE.Color(hex),p=this.at(a,s,y),v=this.fly??[this.fx*velocity[0]+this.rx*velocity[1],velocity[2],this.fz*velocity[0]+this.rz*velocity[1]];
         this.lamps.push({p,c:[c.r*power,c.g*power,c.b*power],size,blink,phase,v});
     }
 }
@@ -377,22 +412,39 @@ function stage(b,world,course){
         }
     }
     for(let i=0;i<12;i++){const a=-8.5-i*4.4,y=Math.max(b.ground(a,-1.5),b.ground(a,1.5))+(tall>3?0:.45);for(const s of [-1.5,1.5])b.lamp(a,s,y+.1,0xf4fbff,.17,{blink:2,phase:i/12,power:1.6});if(i%4===3)b.lamp(a,0,y+.1,0xff5a40,.15);}
-    // Two other hulls working their own lanes, well clear of this one.
+    // Two distant hulls working their own lanes, well clear of this one.
     b.lamp(-60,-58,top+17,0xffe0b0,.24,{velocity:[17,2.5,.6],power:1.6});b.lamp(118,-46,top+30,0xbfe0ff,.22,{velocity:[-9,-5,3.4],power:1.4});
 }
 
+// Only what stands still belongs in the baked shadow.
+const still=({index,motion})=>index.filter((_,i)=>{const v=index[i-i%3]*4;return !(motion[v]||motion[v+1]||motion[v+2]||motion[v+3]);});
 const MESH_VERTEX=`
-attribute vec4 paint;attribute vec3 surface;varying vec3 vSurface;uniform vec3 uShip;varying vec3 vNormal,vAt;varying vec4 vPaint;varying vec3 vPlace;
+attribute vec4 paint,motion;attribute vec3 surface;varying vec3 vSurface;uniform vec3 uShip,uAxle;uniform float uTime;varying vec3 vNormal,vAt;varying vec4 vPaint;varying vec3 vPlace;
 void main(){
-    vSurface=surface;vPaint=paint;vNormal=normal;vPlace=position;vec3 p=position-uShip,q=p-cameraPosition;p.y-=.5*${CURVE.toFixed(8)}*dot(q.xz,q.xz);vAt=p;
+    vSurface=surface;vPaint=paint;vNormal=normal;vPlace=position;
+    // The same rule as movedPoint: travel in a line, or turn about a hub.
+    if(motion.w!=0.){
+        float turn=motion.w*uTime,c=cos(turn),s=sin(turn);vec3 r=position-motion.xyz;
+        vPlace=motion.xyz+r*c+cross(uAxle,r)*s+uAxle*dot(uAxle,r)*(1.-c);
+        vNormal=normal*c+cross(uAxle,normal)*s+uAxle*dot(uAxle,normal)*(1.-c);
+    }else vPlace+=motion.xyz*uTime;
+    vec3 p=vPlace-uShip,q=p-cameraPosition;p.y-=.5*${CURVE.toFixed(8)}*dot(q.xz,q.xz);vAt=p;
     gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
 }`;
+// Where a vertex stands after some seconds. Tools and tests share it.
+export function movedPoint(position,motion,axle,i,seconds,out){
+    out.fromBufferAttribute(position,i);
+    const x=motion.getX(i),y=motion.getY(i),z=motion.getZ(i),w=motion.getW(i);
+    if(!w)return out.set(out.x+x*seconds,out.y+y*seconds,out.z+z*seconds);
+    out.x-=x;out.y-=y;out.z-=z;out.applyAxisAngle(axle,w*seconds);
+    out.x+=x;out.y+=y;out.z+=z;return out;
+}
 export class DescentPort{
     constructor(scenery){
         this.scenery=scenery;const s=scenery.uniforms;
-        const shared={uPortShadow:s.uPortShadow,uPortLight:s.uPortLight,uSun:s.uSun,uSunColour:s.uSunColour,uRayleigh:s.uRayleigh,uDust:s.uDust,uAir:s.uAir,uShip:s.uShip,uGroundSun:s.uGroundSun,uGroundSky:s.uGroundSky,uLampColour:s.uLampColour,uWash:s.uWash,uNoise:s.uNoise,uDeck:s.uDeck,uGrain:s.uGrain,uCloud:s.uCloud,uShade:s.uShade,uClock:s.uClock,uPixel:s.uPixel};
+        const shared={uPortShadow:s.uPortShadow,uPortLight:s.uPortLight,uSun:s.uSun,uSunColour:s.uSunColour,uRayleigh:s.uRayleigh,uDust:s.uDust,uAir:s.uAir,uShip:s.uShip,uGroundSun:s.uGroundSun,uGroundSky:s.uGroundSky,uLampColour:s.uLampColour,uWash:s.uWash,uNoise:s.uNoise,uDeck:s.uDeck,uGrain:s.uGrain,uCloud:s.uCloud,uShade:s.uShade,uClock:s.uClock,uPixel:s.uPixel,uInk:s.uInk,uTime:{value:0},uAxle:{value:new THREE.Vector3()}};this.shared=shared;
         this.material=new THREE.ShaderMaterial({uniforms:shared,defines:{AIR_STEPS:3,DECK_STEPS:5},toneMapped:false,fog:false,vertexShader:MESH_VERTEX,fragmentShader:`
-            precision highp float;varying vec3 vSurface,vNormal,vAt,vPlace;varying vec4 vPaint;uniform vec3 uShip,uGroundSun,uGroundSky,uLampColour;uniform mat4 projectionMatrix;uniform vec4 uWash;${NOISE_GLSL}${AIR_GLSL}${CLOUD_GLSL}${PORT_SHADOW}
+            precision highp float;uniform float uInk;varying vec3 vSurface,vNormal,vAt,vPlace;varying vec4 vPaint;uniform vec3 uShip,uGroundSun,uGroundSky,uLampColour;uniform mat4 projectionMatrix;uniform vec4 uWash;${NOISE_GLSL}${AIR_GLSL}${CLOUD_GLSL}${PORT_SHADOW}
             float hash(vec2 p){p=fract(p*vec2(.1031,.1137));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
             ${PORT_FINISH}
             void main(){
@@ -409,18 +461,20 @@ export class DescentPort{
                 }
                 vec3 through,light=airlight(uShip.y+cameraPosition.y,v/t,0.,t,.5,through);
                 colour=colour*through+light;
-                // Weather between the camera and the port covers it.
+                // Weather between the camera and the port covers it. Its outline
+                // goes with it, or the resolve would ink a building in fog.
+                float reach=1./gl_FragCoord.w;
                 vec3 ro=vec3(uShip.x,uShip.y,uShip.z)+cameraPosition,d=v/t;
                 float over=uDeck.x+uDeck.y,under=uDeck.x-uDeck.y,at=vPlace.y;
                 if(uDeck.w>0.&&max(ro.y,at)>under&&min(ro.y,at)<over){
                     float rise=(at-ro.y)/t,a=0.,b=t;
                     if(abs(rise)>.001){float k=(over-ro.y)/rise,l=(under-ro.y)/rise;a=max(0.,min(k,l));b=min(t,max(k,l));}
-                    float middle;vec4 cloud=deck(ro,d,a,b,.5,middle);colour=colour*(1.-cloud.a)+cloud.rgb;
+                    float middle;vec4 cloud=deck(ro,d,a,b,.5,middle);colour=colour*(1.-cloud.a)+cloud.rgb;reach=mix(reach,max(reach,uInk),smoothstep(.78,.95,cloud.a));
                 }
                 gl_FragColor=vec4(colour,1.);
-                gl_FragDepth=.5*(projectionMatrix[3][2]/filmDepth(1./gl_FragCoord.w)-projectionMatrix[2][2])+.5;
+                gl_FragDepth=.5*(projectionMatrix[3][2]/filmDepth(reach)-projectionMatrix[2][2])+.5;
             }`});
-        this.lampMaterial=new THREE.ShaderMaterial({uniforms:{...shared,uTime:{value:0},uDark:{value:1}},defines:{AIR_STEPS:2},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false,fog:false,vertexShader:`
+        this.lampMaterial=new THREE.ShaderMaterial({uniforms:{...shared,uDark:{value:1}},defines:{AIR_STEPS:2},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false,fog:false,vertexShader:`
             attribute vec3 at,way;attribute vec4 tone;attribute vec3 beat;uniform vec3 uShip;uniform float uTime;varying vec2 vLane;varying vec3 vTone;varying float vCore;
             uniform vec3 uRayleigh,uDust,uAir;${NOISE_GLSL}${CLOUD_GLSL.slice(0,CLOUD_GLSL.indexOf('vec4 deck('))}float filmDepth(float z){return z<60.?z:60.*(1.+.13*log(z/60.));}
             void main(){
@@ -436,18 +490,20 @@ export class DescentPort{
                 float z=filmDepth(max(.2,-view.z-.4-seen));gl_Position.z=(projectionMatrix[3][2]/z-projectionMatrix[2][2])*gl_Position.w;
             }`,fragmentShader:`uniform float uDark;varying vec2 vLane;varying vec3 vTone;varying float vCore;
             void main(){float r=length(vLane);if(r>1.)discard;float core=1.-smoothstep(.22,.36,r),bloom=(1.-r)*(1.-r);gl_FragColor=vec4(vTone*(core*2.6+bloom*.55*uDark),1.);}`});
-        this.group=new THREE.Group();this.group.name='Descent port';
+        this.group=new THREE.Group();this.group.name='Descent port';this.plumes=new DescentPlumes(shared);
     }
-    configure(world,course){
+    configure(world,course,hand=1){
         if(this.key===world.id)return;this.key=world.id;this.course=course;this.clear();
-        const scenery=this.scenery,ground=scenery.height(0,0),port=new Port(course,(x,z)=>scenery.height(x,z));
+        const scenery=this.scenery,ground=scenery.height(0,0),port=new Port(course,(x,z)=>scenery.height(x,z),hand);
         port.deck=this.deck=ground+world.base+.35;
         scenery.uniforms.uPortAxis.value.set(port.fx,port.fz);
         STYLES[world.style]?.(port,port.random);stage(port,world,course);this.parts=port.parts;
+        this.shared.uAxle.value.set(port.fx,0,port.fz);
+        buildLandmarks(port,world);
         const o=port.solids,g=new THREE.BufferGeometry();
-        bakePortShadow(o,scenery.uniforms.uSun.value,ground,scenery.uniforms);
+        bakePortShadow({position:o.position,index:still(o)},scenery.uniforms.uSun.value,ground,scenery.uniforms);
         g.setAttribute('surface',new THREE.Float32BufferAttribute(o.surface,3));
-        g.setAttribute('position',new THREE.Float32BufferAttribute(o.position,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(o.normal,3));g.setAttribute('paint',new THREE.Float32BufferAttribute(o.paint,4));g.setIndex(o.index);
+        g.setAttribute('position',new THREE.Float32BufferAttribute(o.position,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(o.normal,3));g.setAttribute('motion',new THREE.Float32BufferAttribute(o.motion,4));g.setAttribute('paint',new THREE.Float32BufferAttribute(o.paint,4));g.setIndex(o.index);
         this.mesh=new THREE.Mesh(g,this.material);this.mesh.name='Descent port buildings';
         const l=new THREE.InstancedBufferGeometry(),n=port.lamps.length,at=new Float32Array(n*3),way=new Float32Array(n*3),tone=new Float32Array(n*4),beat=new Float32Array(n*3);
         port.lamps.forEach((lamp,i)=>{at.set(lamp.p,i*3);way.set(lamp.v,i*3);tone.set([...lamp.c,lamp.size],i*4);beat.set([lamp.blink,lamp.phase,0],i*3);});
@@ -455,8 +511,9 @@ export class DescentPort{
         for(const [name,data,size] of [['at',at,3],['way',way,3],['tone',tone,4],['beat',beat,3]])l.setAttribute(name,new THREE.InstancedBufferAttribute(data,size));
         l.instanceCount=n;this.lamps=new THREE.Mesh(l,this.lampMaterial);this.lamps.name='Descent port lamps';this.lamps.renderOrder=2;
         this.mesh.renderOrder=1;this.mesh.frustumCulled=this.lamps.frustumCulled=false;this.group.add(this.mesh,this.lamps);
+        const plumes=this.plumes.configure(port.plumes);if(plumes)this.group.add(plumes);
     }
-    update(seconds){this.lampMaterial.uniforms.uTime.value=seconds;}
-    clear(){const map=this.scenery.uniforms.uPortShadow;map.value?.dispose();map.value=null;for(const mesh of [this.mesh,this.lamps])if(mesh){mesh.removeFromParent();mesh.geometry.dispose();}this.mesh=this.lamps=undefined;}
-    dispose(){this.clear();this.key=undefined;this.material.dispose();this.lampMaterial.dispose();}
+    update(seconds){this.shared.uTime.value=seconds;}
+    clear(){const map=this.scenery.uniforms.uPortShadow;map.value?.dispose();map.value=null;for(const mesh of [this.mesh,this.lamps])if(mesh){mesh.removeFromParent();mesh.geometry.dispose();}this.mesh=this.lamps=undefined;this.plumes.clear();}
+    dispose(){this.clear();this.key=undefined;this.material.dispose();this.lampMaterial.dispose();this.plumes.dispose();}
 }

@@ -130,7 +130,7 @@ const WORLD={
         cloud:{at:52,half:4,cover:.565,grain:.0030,stretch:3.2,solid:.55},plasma:[0xffd2a0,0xff6a2c,0x9a5cff],lamp:0xffb868,sun:[.80,-1.30],base:.5,style:'domes'},
     azure:{air:'aero',recipe:'azure',relief:19,sea:.36,ground:[0xcdbd8a,0x4d7d4b,0x86936a],mark:0x3fb8ac,scatter:[.80,.12,23],
         cloud:{at:47,half:6.5,cover:.550,grain:.0036,stretch:1.25,solid:.9},plasma:[0xffe6c8,0xff7a4a,0xff5fb0],lamp:0xd8fff0,sun:[-1.55,-1.45],base:.8,style:'terraces',
-        ring:{normal:[.52,.40,-.75],inner:1.34,outer:2.62,colour:0xd8e4da}},
+        ring:{at:.75,tilt:.70,inner:1.34,outer:2.62,colour:0xd8e4da}},
     'meridian-prime':{air:'aero',recipe:'meridian-prime',relief:34,sea:.352,ground:[0x4f5a50,0x6d7a5c,0x9a9a86],mark:0x47505c,scatter:[.74,.18,22],
         cloud:{at:66,half:4.5,cover:.555,grain:.0030,stretch:2.1,solid:.8},plasma:[0xffe2c0,0xff7038,0xc060ff],lamp:0xffa24a,sun:[.62,-1.15],base:17,style:'towers',city:1,
         orb:{at:[.30,.115],size:.052,colour:0xc9b8a4,shade:0x6f6a72,kind:0}},
@@ -146,9 +146,9 @@ const WORLD={
     'tideglass-cooperative':{air:'vacuum',recipe:'tideglass-cooperative',relief:46,ground:[0x22343f,0x6a9db2,0xbfe2ee],mark:0xbfe4ee,scatter:[0,.045,6],pall:0x5d8f9c,
         lamp:0x9feeff,sun:[-2.30,-1.85],glare:.72,base:.5,style:'mirrors',orb:{at:[.40,.10],size:.30,colour:0xe0a870,shade:0x8a4428,kind:1}},
     'siltbank-colony':{air:'vacuum',recipe:'siltbank-colony',relief:31,ground:[0x262325,0x4d4746,0x8a7d73],mark:0xb8a694,scatter:[0,.22,4.6],pall:0xd08a5c,
-        lamp:0xffb068,sun:[.92,-1.95],base:.5,style:'frames',orb:{at:[.36,.14],size:.075,colour:0x9cc4d8,shade:0x47748e,kind:1}},
+        lamp:0xffb068,sun:[.92,-2.1],base:.5,style:'frames',orb:{at:[.36,.14],size:.075,colour:0x9cc4d8,shade:0x47748e,kind:1}},
     'netloft-workshop':{air:'vacuum',recipe:'netloft-workshop',relief:36,ground:[0x3a3130,0x7d6a5c,0xb7a28c],mark:0xe0a878,scatter:[0,.20,4.2],pall:0xe8b080,
-        lamp:0xffc27a,sun:[.80,-1.80],base:15,style:'spans',orb:{at:[.30,.15],size:.075,colour:0x9cc4d8,shade:0x47748e,kind:1}},
+        lamp:0xffc27a,sun:[.80,-.95],base:15,style:'spans',orb:{at:[.30,.15],size:.075,colour:0x9cc4d8,shade:0x47748e,kind:1}},
 };
 export const DESCENT_PORTS=Object.freeze(Object.keys(WORLD));
 
