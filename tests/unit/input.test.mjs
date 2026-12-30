@@ -365,7 +365,7 @@ test('simultaneous painted stick and throttle drags measure once, then follow a 
     drag(stick,'pointermove',1,41,31);
     drag(throttle,'pointermove',2,0,185);
     assert.equal(reads,4);
-    assert.equal(input.throttleSet,.75);
+    assert.equal(input.throttleSet,.9); // 15 px back on the resized 37.5 px throw
     assert.equal(input.joystickX,1);
     drag(throttle,'lostpointercapture',2,0,200);
     drag(stick,'pointercancel',1,41,31);

@@ -1,3 +1,4 @@
+import {COMPANION_CALLS} from '../../src/game/companionRadio.js';
 import {join} from 'node:path';
 import {STORY_LINES} from '../../src/game/storyCampaign.js';
 import {BAR_MESSAGES} from '../../src/game/localContracts.js';
@@ -172,16 +173,17 @@ function deedScript(add) {
     }
 }
 export function flightGuidance(add) {
+    for(const [key,[actor,en,de]] of Object.entries(COMPANION_CALLS))
+        add('companionRadio',key,actor,{en,de},{urgent:['draw','dark','help'].includes(key)});
     const guide=(step,key)=>{const name=tutorialGuide(step,key);return aliases[name]??name.toLowerCase();};
     const rescue=new Set(['incoming','regroup','search']);
-    const all=['rin','paul','wanderer'];
     const hide=new Set(['cover','escape']);
     for (const {node} of walk(source('tutorialRuntime'))) {
         if (node.type!=='CallExpression'||callName(node)!=='say') continue;
         const key=node.arguments[0]?.value, value=node.arguments[1]?.value;
         if (!key||!value) continue;
-        const who=key==='drive'?all:key==='station-dock'?['rin','paul']:
-            rescue.has(key)?guide('rescue-paul',key):hide.has(key)?'paul':'rin';
+        const who=key==='station-dock'?['rin','paul']:
+            rescue.has(key)?guide('rescue-paul',key):hide.has(key)?'paul':guide('flight-checks',key);
         add('tutorialRuntime','tutorialFlightGuidance.'+key,who,value,{urgent:hide.has(key)||['pod','select-raider'].includes(key)});
     }
     for (const [key,v] of Object.entries(literal(declaration('tutorialRuntime','oneTask'))))
@@ -195,7 +197,7 @@ export function flightGuidance(add) {
     // Input-specific instructions are silent. No cockpit recording should
     // direct a player to controls that are absent on their device.
     for (const l of TUTORIAL_FLIGHT_LESSONS.filter(l=>l.id!=='ship-monitor'))
-        add('tutorialCampaign','flightLesson.'+l.id+(l.id==='thrust'?'.hint':''),'rin',l.detail);
+        add('tutorialCampaign','flightLesson.'+l.id+(l.id==='thrust'?'.hint':''),guide('flight-checks',l.id),l.detail);
     const station = {context:'station'};
     add('tutorialCampaign','fit-pdc.detail','rin',TUTORIAL_STEPS['fit-pdc'].detail,station);
     for (const {node} of walk(declaration('tutorialCampaign','tutorialDialogue'))) {

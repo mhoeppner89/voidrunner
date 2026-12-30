@@ -1325,8 +1325,10 @@ export const commsSenderLabel = (callsign) => {
     const chars=Array.from(name),short=chars.length>12?chars.slice(0,11).join('')+'…':name;
     return handles.length>1?`${short} +${handles.length-1}`:short;
 };
+// The ship's silent instructions share the display, without a radio callsign.
+const commsPrefix=callsign=>callsign==='Wanderer'?'':commsSenderLabel(callsign)+': ';
 const livePort=id=>!!LOCATIONS[id]?.services?.market;
-const GAME_VERSION = '0.8.2vy';
+const GAME_VERSION = '0.8.2vz';
 const shipRoleLabel = role => ({allrounder:'All-rounder',industrial:'Industrial freighter',interceptor:'Interceptor',fighter:'Fighter',bomber:'Bomber',transport:'Transport'}[role] ?? role);
 // Local art review flags. `dev-dock` opens any concourse directly and
 // `dev-ship` selects the initial hull, so visual checks do not require a
@@ -3345,7 +3347,7 @@ export class GameUI {
                 if (this.lastHud?.canCoast) cue('horizontal', t('COAST'));
             } else label.textContent = text;
             label.className = 'guide-' + anchor;
-            label.style.left = (anchor === 'thrust' ? box.right - 4 : box.left + box.width / 2) + 'px';
+            label.style.left = (box.left + box.width / 2) + 'px';
             label.style.top = (anchor === 'thrust' ? box.top + 2 : anchor === 'stick'
                 ? box.bottom - box.height * .8 : box.top - 10) + 'px';
             guide.append(label);
@@ -7942,7 +7944,7 @@ export class GameUI {
         const source=this.commsPortrait(portraitIdentity,faction,portraitIndex);
         bar.classList.toggle('has-portrait',Boolean(source));
         if(source){const img=document.createElement('img');img.className='comms-portrait';img.draggable=false;img.src=source;img.alt=callsign;img.addEventListener('error',()=>{img.remove();bar.classList.remove('has-portrait');this.scheduleCommsFit();},{once:true});bar.append(img);}
-        const text=document.createElement('span');text.className='talker-text';text.textContent=`${commsSenderLabel(callsign)}: ${line}`;bar.append(text);
+        const text=document.createElement('span');text.className='talker-text';text.textContent=commsPrefix(callsign)+line;bar.append(text);
         this.scheduleCommsFit();
     }
     speakTransmission(name,story,speaker) {
@@ -7979,7 +7981,7 @@ export class GameUI {
     }
     fitCommsMessage() {
         const message=this.commsMessage,bar=this.el('#comms-bar'),text=bar?.querySelector('.talker-text');
-        if(message&&text)text.textContent=`${commsSenderLabel(message.callsign)}: ${message.line}`;
+        if(message&&text)text.textContent=commsPrefix(message.callsign)+message.line;
         // Reserve the wing-order buttons only when they share this hull's
         // comms area. This runs on message/layout changes, never per frame.
         const channel=bar?.parentElement,wing=this.el('#hud-wing-tactics');
@@ -7995,7 +7997,7 @@ export class GameUI {
         window.clearTimeout(this.commsPageTimer);
         // Let ordinary transmissions grow to their full height inside the
         // hull's clear area. Exceptionally long text still uses bounded pages.
-        const prefix=`${commsSenderLabel(message.callsign)}: `,pages=[];
+        const prefix=commsPrefix(message.callsign),pages=[];
         const fits=()=>text.scrollHeight<=text.clientHeight+1&&text.scrollWidth<=text.clientWidth+1;
         text.textContent=prefix+message.line;
         if(fits())pages.push(text.textContent);
@@ -8074,7 +8076,7 @@ export class GameUI {
         const message=this.commsMessage;
         this.commsBarTimer = window.setTimeout(() => this.afterCommsVoice(message,()=>this.clearPilotLine()), duration);
     }
-    setTutorialHint(speaker,text,key) {
+    setTutorialHint(speaker,text,key,transient=false) {
         if(!text){
             const hint=this.tutorialHint;
             this.tutorialHint=undefined;
@@ -8088,8 +8090,19 @@ export class GameUI {
             this.guidanceStep=step;
             this.spokenGuidance=new Set();
         }
+        // Combat coaching gets one pass through the radio. A pinned reminder
+        // would reserve the channel indefinitely and suppress tail warnings.
         this.tutorialHint={speaker,text,key};
-        this.showPilotLine(speaker,text,'ally',12000,true);
+        // Ship instructions belong to the objective. Keep them out of
+        // both the pilots' radio log and the saved story dialogue.
+        if(speaker==='Wanderer' && !transient){
+            if(!this.commsMessage)this.clearPilotLine();
+            return;
+        }
+        if(transient){
+            this.showPilotLine(speaker,text,'ally',5500,false,undefined,undefined,speaker,undefined,true);
+            this.tutorialHint=undefined;
+        }else this.showPilotLine(speaker,text,'ally',12000,true);
     }
     clearPilotLine() {
         this.updateSpeakerBracket();

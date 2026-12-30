@@ -106,6 +106,7 @@ export function normalizeStory(raw,world={}) {
             ch1.patrol=input.patrol;
     }
     if(step===6){
+        for(const key of ['heard-range','heard-help','heard-saved'])if(input[key]===true)ch1[key]=true;
         const raid=restoreRaid(input,world);
         if(raid){
             ch1.raid=raid;

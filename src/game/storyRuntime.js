@@ -1,3 +1,4 @@
+import {approaching,companionCall} from './companionRadio.js';
 import {FLAGSHIP_GROUP} from './flagshipFleet.js';
 import {retirePaulContracts} from './localContracts.js';
 import {nearestWingThreat} from './wingOrders.js';
@@ -141,6 +142,7 @@ function paul(s,position,state){
     }
     if(c.enginesOut)crippleDrive(ship);
     s.storyPaul=ship;
+    s.voice?.step?.('cairn-escort');
 }
 
 
@@ -202,12 +204,37 @@ function meetingRadio(s,c,range){
     return false;
 }
 
+// The escort uses the same radio and cooldown as tutorial flights. Only
+// credit a diversion when a raider actually switches targets after a hit.
+export function escortRadio(s,c,range){
+    const now=s.save.world.time, ship=s.storyPaul;
+    if(now<(s.escortAdviceAt??0))return;
+    s.escortAdviceAt=now+.2;
+    let key;
+    if(ship && !c.paulDead && now>=(c.radioAt??0) && !c.clearedRaid){
+        if(!c.raid && c.meeting>=CONTACT_CALL && range>REPAIR_DRONE_RANGE &&
+            !approaching(s.save.player,ship.position))key='range';
+        if(c.enginesOut && c.raid && c.demandUntil==null){
+            let attackers=0,diverted=false;
+            for(const h of s.ships){
+                if(h.encounterId!=='last-call'||h.hull<=0||h.holdFire||h.poweredDown||h.surrendered||h.derelict)continue;
+                if(h.targetId===ship.id)attackers++;
+                if(h.targetId==='player' && h.storyRetaliateUntil>now)diverted=true;
+            }
+            if(attackers && (ship.hull<=ship.maxHull*.4 || attackers>=2 && ship.shield<=0) &&
+                !diverted && !(now-s.lastPlayerGunAt<5))key='help';
+            if(!attackers && diverted && c['heard-help'])key='saved';
+        }
+    }
+    companionCall(s,c,key,ship,getLanguage(),key==='range'?12:key==='saved'?2:0);
+}
 function tickAmbush(s,c,dt){
     const {player,world}=s.save;
     if(player.systemId!==HOME || s.waveRestore)return;
     const now=world.time;
     const site=storySite(s.save);
     const range=a.fromArray(player.position).distanceTo(b.fromArray(s.storyPaul?.position??site));
+    escortRadio(s,c,range);
     if(!c.raid && !c.clearedRaid && !c.paulDead){
         c.meeting??=0;
         if(!s.storyPaul && !s.autopilot && range<=900)paul(s,site,c.paul);
@@ -720,6 +747,7 @@ export const StoryRuntimeMethods={
             if(this.storyPaul)this.storyPaul.hull=-1;
             this.storyPaul=undefined;
             for(const key of ['raid','demandUntil','paul','warned','radioAt','clearSeconds','escortDistance','relocate'])delete c[key];
+            delete c['heard-help'];delete c['heard-saved'];
             c.clearedRaid=c.enginesOut=false;
             c.meeting=c.paulDead?MEETING_CALLS.length:0;
         }else return this.leaveStorySite();
@@ -792,6 +820,7 @@ export const StoryRuntimeMethods={
             else this.changeNavTarget(YARD);
         }
         transmit(this,'engines','Paul','story-friend',ship);
+        c.radioAt=this.save.world.time+8;
         this.persistSave();
     },
     flyStoryRetreat(ship,dt){

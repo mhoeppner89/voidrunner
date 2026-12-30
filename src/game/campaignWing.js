@@ -77,6 +77,7 @@ export const CampaignWingMethods={
         // aggressive order started.
         if(next!==current)for(const ship of this.ships??[])if(ship.tutorialCompanion){ship.wingTargetId=undefined;ship.wingOrder=undefined;}
         this.save.wingOrder=next;
+        if(next==='drawfire' && isTutorialActive(this.save))getTutorialQuest(this.save).flags.usedDrawFire=true;
         if(next!==current)acknowledgeWing(this,this.campaignWingCompanion(),next);
         this.publishCampaignWing();
         return true;

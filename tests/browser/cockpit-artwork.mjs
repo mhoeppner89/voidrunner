@@ -53,7 +53,8 @@ for(const [name,engine,device]of profiles){
     assert.equal(p.throttle,Math.max(original.throttle,insets.right));
     assert.equal(p.boost,Math.max(original.boost,insets.right));
     assert.equal(p.fire,Math.max(original.fire,insets.right));
-    for(const part of ['stick','base','screen'])assert.equal(p[part],original[part],part);
+    assert.equal(p.stick,insets.left);
+    for(const part of ['base','screen'])assert.equal(p[part],original[part],part);
    }
    await cdp.send('Emulation.setSafeAreaInsetsOverride',{insets:{}});
    await cdp.detach();

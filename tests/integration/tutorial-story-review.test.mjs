@@ -56,7 +56,7 @@ test('mining coaching respects the real drone deployment range before asking for
  for(const code of ['can-recall','recalling','no-stock']){
   session.miningDroneActionState=()=>({code});assert.equal(session.tutorialFlightGuidance(),undefined);
  }
- session.miningDroneActionState=()=>({code:'can-start',range:100});assert.match(session.tutorialFlightGuidance().text,/same button as launching a missile/);
+ session.miningDroneActionState=()=>({code:'can-start',range:100});assert.equal(session.tutorialFlightGuidance().text,'Deploy your miners.');
 });
 test('Equipment always reopens in Fitting with the lesson mount ready and no part selected',()=>{
  for(const step of ['meet-family','fit-upgrade','fit-pdc']){

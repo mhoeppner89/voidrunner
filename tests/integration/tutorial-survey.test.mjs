@@ -429,6 +429,10 @@ test('rescue guidance distinguishes distant reinforcements, a masked survivor an
  save.player.position=wave[0].position.map((x,i)=>x+(i===0?400:0));
  save.world.time+=5;s.updateTutorialCampaignRuntime();
  s.lineBlocked=()=>true;
+ assert.equal(s.tutorialFlightGuidance(),undefined,'a brief occlusion is not a lost flight');
+ s.updateRescueSearch(quest,save.world.time);
+ save.world.time+=10;s.updateRescueSearch(quest,save.world.time);
+ save.player.position=[...s.rescueFix.position];
  assert.equal(s.tutorialFlightGuidance().key,'rescue-paul:search');
  assert.equal(quest.stepId,'rescue-paul');
  s.lineBlocked=()=>false;

@@ -3612,3 +3612,24 @@ Follow-up: Career expeditions, Mourning Line, Shattered Crown and regional field
 - A failed guided flight now restarts after the tow. The survey starts at fix one, the mining claim and recorder get fresh objectives, and an empty starter mining bay receives a replacement if the pilot owns no surviving miner. Chapter One retries active encounters, including the courier until the pilot gets clear with the key. Completed stages and story choices persist.
 - The death camera now checks the intact hull, every separated section and all 36 small plates against flight collision surfaces. Tested a high-speed impact inside the Mourning Line carrier and an unobstructed path along its hangar. The six-second shot and return to flight passed in muted desktop Chrome.
 - Targeted Node checks in death-tow, story-chapter-one, tutorial-loot and ship-wrecks passed, including focused retry tests after follow-up fixes. Review logs under output/retry/.
+
+### Rin's flight guidance
+- Solo route and docking prompts come from Wanderer silently. Rin's tutorial calls check for an active wingmate. Dock dialogue and story calls are unchanged.
+- Shortened both mining deployment recordings at the sentence break and updated the English and German script, subtitles and manifests. Original takes are backed up in output/rin-guidance/masters-4faq7g/.
+- 30 tutorial integration checks and the voice editorial test passed. Muted Playwright checks in desktop Chrome (EN) and emulated Android Chrome (DE) verified the mining prompt, decoded both clips, and confirmed silent Cairn navigation. Results in output/rin-guidance/.
+
+### Situational companion radio
+- Rin checks approach, mining, buoy charge, recorder recovery and draw-fire conditions. Paul watches pursuit, hangar speed, repair availability and the Cairn escort. Short calls recheck the active ship and task, yield to danger and mission dialogue, and remember delivery. The ship displays controls silently without a radio sender or log entry.
+- Added 18 bilingual calls and replaced Paul's rescue search line. All 38 English and German takes passed automatic voice checks and decoded in muted Chrome. The first thrust lesson has no added spoken line.
+- 87 focused integration checks and 33 voice tooling checks passed. Desktop English and emulated Android German confirmed silent thrust guidance and Rin's live blue-buoy reminder. Build passed with standard gzip. Checks and cropped comms captures are in output/companion-radio/.
+
+### Phone control reach
+- The height limit previously cancelled touch-size changes on phones. Right-hand tap areas now grow horizontally even when browser chrome limits the height. Transparent padding keeps the switch artwork compact. Chrome and WebKit phone tests check the same painted dimensions at 100% and 130% and exercise taps in the padding. The gesture pads start at least 44 CSS pixels from the sides and 40–48 pixels above the bottom in landscape, respecting larger safe insets.
+- Reduced steering travel and throttle travel on phones. A 20-pixel horizontal flick in either direction engages coast. No additional buttons. System-owned Home and Back gestures remain outside the page's control.
+- All 24 input groups passed. Muted Android Chrome and iPhone WebKit emulation passed at 130% with corner hit tests, two-way coasting, steering, braking, fire-to-boost and missile taps. Chromium also covered simultaneous fire and missile, plus a short viewport with a 46-pixel cutout. Captures under output/phone-joystick/.
+- Moved the weapon bank to the right safe edge, leaving both swipe pads inset. The former 130% button dimensions are now 100%. The missile target ends at the edge instead of extending 3px beyond it. Chrome and WebKit phone checks passed for both scales, including a missile tap one pixel from the screen edge.
+
+### Flight gestures at the edges
+- Removed the extra dead strips for steering and thrust. Both areas now extend to the device's safe edges while the hidden bottom extensions preserve the existing throttle throw. The guide points to the centre of each control. Button positions and hand art stay fixed.
+- Touch browsers with CloseWatcher send one flight Back request through the usual Escape path. Menus and docks keep normal navigation. No history changes. The OS may still take Home or Back before the page receives the gesture.
+- All 24 input groups and the Android painted cockpit check passed. Muted Chrome and WebKit phone checks covered the lower corners, short strokes, coast, cutout clearance (Chrome), and weapon controls. Chrome requestClose opened Pause once and rearmed after resume. The tested WebKit had no CloseWatcher. No physical device testing. Measured captures under output/phone-joystick/.

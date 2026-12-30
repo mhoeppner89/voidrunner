@@ -35,6 +35,44 @@ test('the solo survey and Paul’s rescue never credit Rin in comms or on the St
  assert.match(GameUI.prototype.renderTutorialNotice.call(ui),/portrait-rin-vek/);
 });
 
+test('the solo trip to Cairn uses ship instructions even with a leftover Rin ship',()=>{
+ const {session:s,save,quest}=tutorialFixture('fly-vesper'),p=save.player;
+ p.dockedAt=undefined;
+ s.ensureTutorialCompanion();
+ quest.stepId='meet-cairn';
+ p.navTargetId=p.currentTargetId='cairn';
+ p.position=[...LOCATIONS.cairn.position];p.position[2]+=50000;
+ p.rotation=[0,0,0,1];
+ const drive=s.tutorialFlightGuidance();
+ assert.equal(drive.key,'meet-cairn:drive');
+ assert.equal(drive.speaker,'Wanderer');
+ s.ensureTutorialCompanion();
+ s.activeInstanceId='cairn';s.stationLandingClearanceGranted=true;p.throttle=.6;
+ const dock=s.tutorialFlightGuidance();
+ assert.equal(dock.key,'meet-cairn:station-dock');
+ assert.equal(dock.speaker,'Wanderer');
+ const card=GameUI.prototype.renderTutorialNotice.call({save,tutorialHint:dock,portraitImage:id=>'portrait-'+id});
+ assert.doesNotMatch(card,/portrait-rin-vek/);
+});
+
+test('Rin needs a working ship for personal calls and mining lessons',()=>{
+ const {session:s,save,quest,lines}=tutorialFixture('fly-vesper');
+ save.player.dockedAt=undefined;
+ s.flightCase={source:'practice'};
+ assert.equal(s.tutorialFlightGuidance(),undefined);
+ const rin=s.ensureTutorialCompanion();
+ assert.equal(s.tutorialFlightGuidance().speaker,'Rin Vek');
+ rin.poweredDown=true;
+ assert.equal(s.tutorialFlightGuidance(),undefined);
+ quest.stepId='mine-shardbelt';quest.flags.oreRecovered=1;s.activeInstanceId='shardbelt';
+ s.fieldLesson(quest,1);
+ assert.equal(lines.length,0);
+ rin.poweredDown=false;
+ s.fieldLesson(quest,2);
+ assert.equal(lines[0][0],'Rin Vek');
+ assert.match(lines[0][1],/gold/);
+});
+
 test('Vesper coaching waits for arrival and the 5,000 km boundary before asking the player to brake',()=>{
  const {session,save}=tutorialFixture('fly-vesper'),p=save.player,vesper=LOCATIONS.vesper;p.dockedAt=undefined;p.navTargetId=p.currentTargetId='vesper';p.rotation=[0,0,0,1];p.position=[vesper.position[0],vesper.position[1],vesper.position[2]+vesper.radius+70000];
  assert.match(session.tutorialFlightGuidance().text,/HYPERDRIVE/);session.autopilot=true;assert.equal(session.tutorialFlightGuidance(),undefined);

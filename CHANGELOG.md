@@ -1,3 +1,10 @@
+## 0.8.2vz — Companion radio and phone controls
+
+- Rin and Paul give short English and German radio calls when you need help with mining, buoy departures, salvage or combat. They wait while you’re already acting on the advice.
+- Steering and throttle now reach the lower corners. Short swipes adjust thrust and a quick flick in either direction engages coast.
+- The previous 130% weapon tap areas are now the default. The switches stay compact as you increase the touch size.
+- On supported touch browsers, Back opens the flight menu during play.
+
 ## 0.8.2vy — Flight training and story retries
 
 - Meet Mara and Rin in one conversation at Helix. Rin explains mining deeper in Shattered Crown and charging a buoy for the trip home. The first Balor drops the launcher and the second pilot ejects.

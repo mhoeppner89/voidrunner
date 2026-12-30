@@ -1,4 +1,6 @@
 export const TUTORIAL_TRANSLATIONS = {
+    'Lost them behind the wrecks. Try a radar pulse.':'Ich seh sie hinter den Wracks nicht mehr. Versuch’s mit einem Radarimpuls.',
+
     "Ease off the throttle. See that opening in the carrier? That’s our way in.":"Nimm etwas Schub raus. Siehst du die Öffnung im Träger? Das ist der alte Hangar.",
     "I’ve got something on radar. No ID. Coming this way.":"Ich hab da was auf dem Radar. Keine Kennung. Kommt auf uns zu.",
     'SWIPE THROTTLE ↔':'SCHUB ↔ WISCHEN',
@@ -278,7 +280,7 @@ Object.assign(TUTORIAL_TRANSLATIONS, {
 Object.assign(TUTORIAL_TRANSLATIONS, {
     "Mara is calling.": "Mara ruft dich.",
     "Move within {range} km of the deposit to deploy your miners.": "Nähere dich der Lagerstätte auf {range} km, damit die Abbaudrohnen starten können.",
-    "Deploy your miners. It's the same button as launching a missile.": "Starte die Abbaudrohnen. Geht genauso wie eine Rakete abfeuern.",
+    "Deploy your miners.": "Starte die Abbaudrohnen.",
     "Hold SALVAGE to recover the black box; on desktop, hold M.": "Halte BERGEN gedrückt, um die Blackbox zu holen; am Computer halte M gedrückt.",
     "Turn the transponder OFF in the left monitor, hold and release the green XPDR switch, or press B.": "Schalte den Transponder im linken Monitor AUS, halte den grünen XPDR-Schalter kurz gedrückt und lass los oder drücke B.",
     "Fire as the pirate crosses your sights: hold Space on desktop or FIRE on phone.": "Feuere, wenn der Pirat durch dein Visier fliegt: Leertaste am Computer halten oder FEUER auf dem Handy."

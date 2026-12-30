@@ -400,10 +400,12 @@ export class PaintedCockpit {
             this.style(this.root.querySelector(SCREENS[id]),{transform:hardware.screens?.[id]??'',left:`${q.x-bleed}px`,top:`${q.y-bleed}px`,width:`${q.width+bleed*2}px`,height:`${q.height+bleed*2}px`,padding:`${bleed+py}px ${bleed+px}px ${bleed+bottom}px`,'min-height':'0','min-width':'0'});
         }
         this.style(this.root.querySelector('#hyperdrive-card'),{left:`${hyper.x}px`,top:`${hyper.y}px`,bottom:'auto',width:`${hyper.width}px`,transform:'none',translate:'none'});
-        const inset=Math.max(0,-stickTranslate);
-        const activeWidth=Math.max(58,stickSize-inset);
-        this.style(stick,{width:`${activeWidth}px`,height:`${stickSize}px`,translate:`${stickTranslate+inset}px 0`});
         const touch=this.touchOverride?.()??(navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches);this.root.dataset.cockpitTouch=String(touch);
+        // Fill the touch area from the safe edge to the original inner edge.
+        // The hand and its socket stay centred on the physical stick.
+        const offset=touch?0:Math.max(0,stickTranslate);
+        const activeWidth=Math.max(58,stickSize+stickTranslate-offset);
+        this.style(stick,{width:`${activeWidth}px`,height:`${stickSize}px`,translate:`${offset}px 0`});
         for(const el of this.root.querySelectorAll('.touch-right,[data-touch-throttle]'))el.inert=!touch;
         this.style(this.root,{'--painted-top':`${corners.y}px`,'--painted-top-height':`${corners.height}px`});
         const wing=rect('#hud-wing-tactics'),rightLimit=wing.width?wing.x-12:W-84;
@@ -414,7 +416,7 @@ export class PaintedCockpit {
         });
         this.style(this.root,{'--throttle-clearance':Math.max(0,W-monitors.target.x-monitors.target.width-bleed-4)+'px'});
         const area=rect('[data-touch-stick]'),vw=stickSize*.92,vh=vw*.75;
-        const hand={x:area.x-inset+stickSize*.5-vw*.5+(this.definition.handOffsetX??0)/this.definition.width*W,y:H-vh*.96,width:vw,height:vh};
+        const hand={x:baseline.x+stickTranslate+stickSize*.5-vw*.5+(this.definition.handOffsetX??0)/this.definition.width*W,y:H-vh*.96,width:vw,height:vh};
         const handTop=Math.max(0,Math.floor(hand.y-6)),handWidth=Math.ceil(monitors.own.x),handHeight=H-handTop;
         Object.assign(this.handLayer.style,{left:'0px',top:`${handTop}px`,width:`${handWidth}px`,height:`${handHeight}px`});
         Object.assign(this.hand.style,{left:`${hand.x}px`,top:`${hand.y-handTop}px`,width:`${vw}px`,height:`${vh}px`});

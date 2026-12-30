@@ -54,16 +54,19 @@ const definitions = [
     ['complete',6,'The Black Box','Explore on your own terms.','Mara is decoding the black box. Rin is following the next lead. Trade, explore and take contracts across the open jump gate.','helix'],
 ];
 export const TUTORIAL_STEPS = Object.freeze(Object.fromEntries(definitions.map(([id,chapter,chapterTitle,objective,detail,destinationId])=>[id,Object.freeze({id,chapter,chapterTitle,objective,detail,destinationId})])));
+const rinSteps=new Set(['plot-vesper','flight-checks','fly-vesper','mine-shardbelt','return-mining','raider-standoff','defeat-raider','land-mining','salvage-black-box','black-box-fight','deliver-black-box']);
+export const isRinFlightStep = step => rinSteps.has(step);
 const paulSurveySteps = new Set(['paul-sos','rescue-paul','talk-paul','survey-carrier','carrier-wait','hide-patrol','return-helix']);
 export const isPaulSurveyStep = step => paulSurveySteps.has(step);
 // The ship gives instructions about Paul. His own calls and the mission
 // portrait belong to Paul from the distress call through the return flight.
-const shipPrompts = new Set(['talk-paul','rescue-paul','carrier-wait']);
+const shipPrompts = new Set(['talk-paul','carrier-wait','map','select-vesper','drive','thrust','target-monitor','ship-monitor']);
 export function tutorialGuide(step, prompt) {
-    if (step === 'survey-graveyard') return 'Wanderer';
-    if (isPaulSurveyStep(step)) return shipPrompts.has(prompt) ? 'Wanderer' : 'Paul';
+    if (shipPrompts.has(prompt) || step === 'survey-graveyard' || step === 'meet-cairn' || step === 'earn-standing') return 'Wanderer';
+    if (isPaulSurveyStep(step)) return 'Paul';
     if (step === 'mara-debrief') return 'Mara Vek';
-    return 'Rin Vek';
+    // A dock portrait can belong to Rin even when the pilot flies alone.
+    return prompt && !isRinFlightStep(step) ? 'Wanderer' : 'Rin Vek';
 }
 export const TUTORIAL_FLIGHT_LESSONS = [
     {id:'thrust',objective:'Raise thrust and get moving.',detail:'Swipe up over the right glove or press R to increase thrust.'},

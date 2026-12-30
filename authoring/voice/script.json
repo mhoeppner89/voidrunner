@@ -8664,6 +8664,167 @@
       }
     },
     {
+      "id": "paul.companionradio.brake",
+      "speaker": "paul",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/companionRadio.js",
+        "key": "brake"
+      },
+      "text": {
+        "de": "Bremse ab! Sonst schießt du auf der anderen Seite wieder raus.",
+        "en": "Easy. You’re still drifting. Slow down before you reach the far end."
+      },
+      "hash": {
+        "de": "cad0987b0ebbbba00589ca6822794df3174decdd87e3e9aedfc42c523c7ac6f8",
+        "en": "1d681c9ddc71baae7be3cc6cdcfdbb49c8951d788fc22e7b8d4a55f8a350ebcd"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Bremse ab! Sonst schießt du auf der anderen Seite wieder raus.",
+        "en": "Easy. You’re still drifting. Slow down before you reach the far end."
+      }
+    },
+    {
+      "id": "paul.companionradio.dark",
+      "speaker": "paul",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/companionRadio.js",
+        "key": "dark"
+      },
+      "text": {
+        "de": "Die können deinen Transponder orten. Schalt ihn aus!",
+        "en": "They can track your transponder. Switch it off!"
+      },
+      "hash": {
+        "de": "afab976be6e7e80eeffa8f8d69eb85fa114e4b2e3a409305e78b465ad99c52ee",
+        "en": "4c166af2707b7990fcc22699c1c58dc8e124c16bcc356660f238620cef25c9d8"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Die können deinen Transponder orten. Schalt ihn aus!",
+        "en": "They can track your transponder. Switch it off!"
+      }
+    },
+    {
+      "id": "paul.companionradio.help",
+      "speaker": "paul",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/companionRadio.js",
+        "key": "help"
+      },
+      "text": {
+        "de": "Ich werd die nicht los! Schieß einen an, zieh sie von mir weg!",
+        "en": "I can’t shake these guys. Hit one of them and draw them off me."
+      },
+      "hash": {
+        "de": "a2bc95cbac3f1480085adbf9e117e901faf54acece86655ff502782902a30c86",
+        "en": "5ffb653b9d5d3ea8de7c0017db2f5516b258040573e1a819ab37eb9d1fefa166"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Ich werd die nicht los! Schieß einen an, zieh sie von mir weg!",
+        "en": "I can’t shake these guys. Hit one of them and draw them off me."
+      }
+    },
+    {
+      "id": "paul.companionradio.lost",
+      "speaker": "paul",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/companionRadio.js",
+        "key": "lost"
+      },
+      "text": {
+        "de": "Die suchen uns noch. Kein Nachbrenner, keine Waffen, kein Radarimpuls.",
+        "en": "They’re still searching. Stay quiet. No boost, no guns, no radar pulse."
+      },
+      "hash": {
+        "de": "b49f63fd44df69feb3155428ffe5478db0657d246c75754e982b96a437df6ec3",
+        "en": "0a82862d1c7c4cc933b78fa88146ec4002b936b5957b3b265657588af99a38d1"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Die suchen uns noch. Kein Nachbrenner, keine Waffen, kein Radarimpuls.",
+        "en": "They’re still searching. Stay quiet. No boost, no guns, no radar pulse."
+      }
+    },
+    {
+      "id": "paul.companionradio.range",
+      "speaker": "paul",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/companionRadio.js",
+        "key": "range"
+      },
+      "text": {
+        "de": "Komm auf zweihundert Kilometer ran, sonst werde ich hier nicht fertig.",
+        "en": "I need you within two hundred kilometres to finish up here."
+      },
+      "hash": {
+        "de": "98d055f3434598ad5c8ae1964e28a9dfb4bf626d6dafb499c79eb6374efa324e",
+        "en": "f235359a3b1373ee7bd47646e6aac0ffc74e9f6346171f9f2d6e3b10c9fd7d54"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Komm auf zweihundert Kilometer ran, sonst werde ich hier nicht fertig.",
+        "en": "I need you within two hundred kilometres to finish up here."
+      }
+    },
+    {
+      "id": "paul.companionradio.repair",
+      "speaker": "paul",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/companionRadio.js",
+        "key": "repair"
+      },
+      "text": {
+        "de": "Komm näher ran. Meine Drohnen können deinen Rumpf reparieren.",
+        "en": "Come in close. My drones can patch your hull."
+      },
+      "hash": {
+        "de": "6ec853f245909341d1ee079b47831ed816586f82f311a4752d56dae0ed27668a",
+        "en": "8504ce31a6c22c64ca60aa45a52fe745dabdac58fc824e06dce35c9832b2c806"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Komm näher ran. Meine Drohnen können deinen Rumpf reparieren.",
+        "en": "Come in close. My drones can patch your hull."
+      }
+    },
+    {
+      "id": "paul.companionradio.saved",
+      "speaker": "paul",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/companionRadio.js",
+        "key": "saved"
+      },
+      "text": {
+        "de": "Die bin ich erst mal los. Danke dir.",
+        "en": "That got them off me. Thanks for that."
+      },
+      "hash": {
+        "de": "a7fd7e590321468c948fc8853c4fc0f2730e5c5c4b0cbeba68c83742116c610e",
+        "en": "e1de3c8b5123904a591772edba3181ec5fa5b532c81efee90b79d8b460c0cef8"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Die bin ich erst mal los. Danke dir.",
+        "en": "That got them off me. Thanks for that."
+      }
+    },
+    {
       "id": "paul.game.damageship.playstoryline.0",
       "speaker": "paul",
       "context": "radio",
@@ -9906,54 +10067,6 @@
       }
     },
     {
-      "id": "paul.tutorialruntime.tutorialflightguidance.drive.destination-10506a073fae",
-      "speaker": "paul",
-      "context": "radio",
-      "register": "calm",
-      "source": {
-        "file": "src/game/tutorialRuntime.js",
-        "key": "tutorialFlightGuidance.drive"
-      },
-      "text": {
-        "en": "Tap HYPERDRIVE to travel to HELIX.",
-        "de": "Tippe auf HYPERDRIVE, um nach HELIX zu fliegen."
-      },
-      "hash": {
-        "en": "0535caec8de2da3f566a55eeeb7885fe23639f4c7e82948fe1a95bf7761df9d0",
-        "de": "b53dfc0928d94a36b089e7c97eb9ed493d278f316d9ced59bfd0569d26024cc9"
-      },
-      "flags": [],
-      "templateId": "paul.tutorialruntime.tutorialflightguidance.drive",
-      "spoken": {
-        "de": "Tippe auf Hyperdrive, um nach Helix zu fliegen.",
-        "en": "Tap Hyperdrive to travel to Helix."
-      }
-    },
-    {
-      "id": "paul.tutorialruntime.tutorialflightguidance.drive.destination-37c70064fe60",
-      "speaker": "paul",
-      "context": "radio",
-      "register": "calm",
-      "source": {
-        "file": "src/game/tutorialRuntime.js",
-        "key": "tutorialFlightGuidance.drive"
-      },
-      "text": {
-        "en": "Tap HYPERDRIVE to travel to MOURNING.",
-        "de": "Tippe auf HYPERDRIVE, um nach MOURNING zu fliegen."
-      },
-      "hash": {
-        "en": "54b60bff75fe13428d25a64860fdfdc48fc67971466f42b7d8ac1c55b7b270db",
-        "de": "04617c8b4ff803dc1e176d5f9a4899ac6bc63ef3f60b2b021c7d5f2d7ba722a6"
-      },
-      "flags": [],
-      "templateId": "paul.tutorialruntime.tutorialflightguidance.drive",
-      "spoken": {
-        "de": "Tippe auf Hyperdrive, um nach Mourning zu fliegen.",
-        "en": "Tap Hyperdrive to travel to Mourning."
-      }
-    },
-    {
       "id": "paul.tutorialruntime.tutorialflightguidance.escape",
       "speaker": "paul",
       "context": "radio",
@@ -10032,17 +10145,17 @@
         "key": "tutorialFlightGuidance.search"
       },
       "text": {
-        "en": "Move clear of the wreckage. Hold the radar or press C to send a pulse.",
-        "de": "Flieg aus der Deckung. Halte das Radar gedrückt oder drücke C für einen Radarimpuls."
+        "en": "Lost them behind the wrecks. Try a radar pulse.",
+        "de": "Ich seh sie hinter den Wracks nicht mehr. Versuch’s mit einem Radarimpuls."
       },
       "hash": {
-        "en": "2c5b988873274648df740541debd745d84303ea529fe13f02d8f38ff6e001736",
-        "de": "0c7c8826665ec2ab488964c1b686d176e441ee92d0ea3e6366f8e1530a9636a0"
+        "en": "6ddc0ffcf2bc4bdb2e50c94b8f78f5268c2bb83595efd5411fdaee24943ad0dd",
+        "de": "fe1fd0204bb2f3bdc6d46ae9c668e6a5e1f7ff9192e89de1969f178e6fcca377"
       },
       "flags": [],
       "spoken": {
-        "de": "Flieg aus der Deckung. Halte das Radar gedrückt oder drücke C für einen Radarimpuls.",
-        "en": "Move clear of the wreckage. Hold the radar or press C to send a pulse."
+        "de": "Ich seh sie hinter den Wracks nicht mehr. Versuch’s mit einem Radarimpuls.",
+        "en": "Lost them behind the wrecks. Try a radar pulse."
       }
     },
     {
@@ -94842,6 +94955,259 @@
       }
     },
     {
+      "id": "rin.companionradio.align",
+      "speaker": "rin",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/companionRadio.js",
+        "key": "align"
+      },
+      "text": {
+        "de": "Dreh erst auf Vesper zu. Dann kannst du den Hyperantrieb einschalten.",
+        "en": "Turn toward Vesper first. Then you can engage the hyperdrive."
+      },
+      "hash": {
+        "de": "e2a2680b95d56ae54aac1140eb7a09d9e95b9e9d84f62431421bb2edd5a71928",
+        "en": "1cf2f608c90fb8b1dabb1567076953e44ea623f579d939c320d2b66260377ba7"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Dreh erst auf Vesper zu. Dann kannst du den Hyperantrieb einschalten.",
+        "en": "Turn toward Vesper first. Then you can engage the hyperdrive."
+      }
+    },
+    {
+      "id": "rin.companionradio.blue",
+      "speaker": "rin",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/companionRadio.js",
+        "key": "blue"
+      },
+      "text": {
+        "de": "Die Boje ist bereit. Dreh auf Vesper zu.",
+        "en": "The lights are blue. Turn toward Vesper."
+      },
+      "hash": {
+        "de": "a86a93a4586c61d4270659aa02831df8eadb5e2b40a12199395405a6685e7ec5",
+        "en": "345367967ebff8604ac49cf084a9da010709fbc4805132dee87be51cb4efd557"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Die Boje ist bereit. Dreh auf Vesper zu.",
+        "en": "The lights are blue. Turn toward Vesper."
+      }
+    },
+    {
+      "id": "rin.companionradio.course",
+      "speaker": "rin",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/companionRadio.js",
+        "key": "course"
+      },
+      "text": {
+        "de": "Leg erst den Kurs nach Vesper fest. Dann findet der Antrieb eine Boje für uns.",
+        "en": "Set a course for Vesper first. Then the drive can find us a buoy."
+      },
+      "hash": {
+        "de": "50365899caf599fb55483e9cd60760b93432ca6172461486815c3f09143d1d8c",
+        "en": "fc47b04c7e7bdd2163b2c59b478631c7db9e4aeb7f4c9163bbaa10216cdc2e78"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Leg erst den Kurs nach Vesper fest. Dann findet der Antrieb eine Boje für uns.",
+        "en": "Set a course for Vesper first. Then the drive can find us a buoy."
+      }
+    },
+    {
+      "id": "rin.companionradio.draw",
+      "speaker": "rin",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/companionRadio.js",
+        "key": "draw"
+      },
+      "text": {
+        "de": "Du hast zwei am Heck. Soll ich das Feuer auf mich ziehen?",
+        "en": "You’ve got two on your tail. Want me to draw their fire?"
+      },
+      "hash": {
+        "de": "630972280c3ded4caa80373a900ac98f22a3ff5fb3fcb4568a0b56041580edf7",
+        "en": "3cca522fd71d66d87adb5a7cf13eda14991673eacc597b8f9b41ad093d877f87"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Du hast zwei am Heck. Soll ich das Feuer auf mich ziehen?",
+        "en": "You’ve got two on your tail. Want me to draw their fire?"
+      }
+    },
+    {
+      "id": "rin.companionradio.full",
+      "speaker": "rin",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/companionRadio.js",
+        "key": "full"
+      },
+      "text": {
+        "de": "Dein Frachtraum ist voll. Mach Platz für den Rekorder.",
+        "en": "Your hold’s full. Make room for the recorder."
+      },
+      "hash": {
+        "de": "62aab7cb7c16ca54f9010e03f1428ae6fab5be3a2abfe6fcb693e3e796e1fbd5",
+        "en": "85a8fcfbd22a51f34c20b96efb65be93f04500fba6627ffd16c7e8ac83485607"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Dein Frachtraum ist voll. Mach Platz für den Rekorder.",
+        "en": "Your hold’s full. Make room for the recorder."
+      }
+    },
+    {
+      "id": "rin.companionradio.jump",
+      "speaker": "rin",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/companionRadio.js",
+        "key": "jump"
+      },
+      "text": {
+        "de": "Der Kurs stimmt. Schalt den Hyperantrieb noch mal ein.",
+        "en": "We’re lined up. Engage the hyperdrive again."
+      },
+      "hash": {
+        "de": "d8ab6711f6aa35aae04ed2de596ff428ba4390ffb32d5066b418d9668806f741",
+        "en": "cc8e4fedfdc3f1ea13e9097d33c5cdbac4e692dfa8f1ad0ce0e47766662b7deb"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Der Kurs stimmt. Schalt den Hyperantrieb noch mal ein.",
+        "en": "We’re lined up. Engage the hyperdrive again."
+      }
+    },
+    {
+      "id": "rin.companionradio.mining",
+      "speaker": "rin",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/companionRadio.js",
+        "key": "mining"
+      },
+      "text": {
+        "de": "Direkt in den Frachtraum. Du hast den Dreh raus.",
+        "en": "Straight into the hold. You’ve got the hang of it."
+      },
+      "hash": {
+        "de": "463cbc2a1a43f7588c8dd82b75ecea1d5e527e46cfb8554f5c2a708b5e0f22b0",
+        "en": "5dad48b278907cd818ae0eae4c008b6c7775e81158292d57118eb430faa4e81a"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Direkt in den Frachtraum. Du hast den Dreh raus.",
+        "en": "Straight into the hold. You’ve got the hang of it."
+      }
+    },
+    {
+      "id": "rin.companionradio.rock",
+      "speaker": "rin",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/companionRadio.js",
+        "key": "rock"
+      },
+      "text": {
+        "de": "Ich hab dir einen Asteroiden markiert. Flieg zum Scannen näher ran.",
+        "en": "I marked a rock for you. Get close enough to scan it."
+      },
+      "hash": {
+        "de": "6e1dc36c3c7b672bdf451b07a23a12016e0b056dbf5c4c3c0c84a77fcbf6efbd",
+        "en": "4b1d4373bf168c7f3700303904009e632745d84ee212a82e4b41f5e0e0e71864"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Ich hab dir einen Asteroiden markiert. Flieg zum Scannen näher ran.",
+        "en": "I marked a rock for you. Get close enough to scan it."
+      }
+    },
+    {
+      "id": "rin.companionradio.scan",
+      "speaker": "rin",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/companionRadio.js",
+        "key": "scan"
+      },
+      "text": {
+        "de": "Erst scannen. Danach kannst du den Rekorder freischießen.",
+        "en": "Hold your fire until the scan is done. Then shoot the recorder loose."
+      },
+      "hash": {
+        "de": "b02f9e41d3674943dd31448749fdae051f5d5243fa10448aea810b3d515c36d2",
+        "en": "9461f4a011ffcc1dadac4f74926346ac244b164f25800f59c14ae9abaf3f7244"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Erst scannen. Danach kannst du den Rekorder freischießen.",
+        "en": "Hold your fire until the scan is done. Then shoot the recorder loose."
+      }
+    },
+    {
+      "id": "rin.companionradio.scoop",
+      "speaker": "rin",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/companionRadio.js",
+        "key": "scoop"
+      },
+      "text": {
+        "de": "Da ist er! Du musst nur noch direkt über den Rekorder fliegen.",
+        "en": "There it is! Fly right over the recorder to pick it up."
+      },
+      "hash": {
+        "de": "8315ead751bfaae4c3f331a946d0487d5829dd0c07b516cd77db88a951098905",
+        "en": "cdb9ee194a34c7ec029df3070250a1275267fa9ecf3ed7371502a5df12316611"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Da ist er! Du musst nur noch direkt über den Rekorder fliegen.",
+        "en": "There it is! Fly right over the recorder to pick it up."
+      }
+    },
+    {
+      "id": "rin.companionradio.signal",
+      "speaker": "rin",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/companionRadio.js",
+        "key": "signal"
+      },
+      "text": {
+        "de": "Jetzt sind wir nah genug. Gib der Boje mit dem Hyperantrieb ein Signal.",
+        "en": "We’re close enough now. Use the hyperdrive to signal the buoy."
+      },
+      "hash": {
+        "de": "df1f28657f95d9e794c0f6d54b98b2ed2f7dcdad564fb7d0c1b953f71ca4049c",
+        "en": "f0ac1ff6e146ec302ff2d7c91ff9bff15c96dae6d408b2e8e06127a0a63acd6d"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Jetzt sind wir nah genug. Gib der Boje mit dem Hyperantrieb ein Signal.",
+        "en": "We’re close enough now. Use the hyperdrive to signal the buoy."
+      }
+    },
+    {
       "id": "rin.data.rin-vek.lines.0",
       "speaker": "rin",
       "context": "station",
@@ -95852,50 +96218,6 @@
       "reason": "objective or step hint"
     },
     {
-      "id": "rin.tutorialcampaign.flightlesson.target-monitor",
-      "speaker": "rin",
-      "context": "radio",
-      "register": "calm",
-      "source": {
-        "file": "src/game/tutorialCampaign.js",
-        "key": "flightLesson.target-monitor"
-      },
-      "text": {
-        "en": "Tap the right monitor to cycle contacts. It shows your target and its distance.",
-        "de": "Tippe den rechten Monitor an, um Kontakte zu wechseln. Er zeigt Ziel und Entfernung."
-      },
-      "hash": {
-        "en": "dbc99853bf352eec668487ce47ae153c4f2d0ea4c72a370016db96e464bccb53",
-        "de": "9a56325dd6448a51ace2075fb02d08814a3cd3a05d0ed4f32a043995c12c47ca"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Tippe den rechten Monitor an, um Kontakte zu wechseln. Er zeigt Ziel und Entfernung.",
-        "en": "Tap the right monitor to cycle contacts. It shows your target and its distance."
-      }
-    },
-    {
-      "id": "rin.tutorialcampaign.flightlesson.thrust.hint",
-      "speaker": "rin",
-      "context": "radio",
-      "register": "calm",
-      "source": {
-        "file": "src/game/tutorialCampaign.js",
-        "key": "flightLesson.thrust.hint"
-      },
-      "text": {
-        "en": "Swipe up over the right glove or press R to increase thrust.",
-        "de": "Wische über dem rechten Handschuh nach oben oder drücke R, um mehr Schub zu geben."
-      },
-      "hash": {
-        "en": "e35c6013c8a901faebd5e96da1f1ac16b1198dbe4def6b0495026349780af3be",
-        "de": "0879e4817ad2267a3016cf34bbad347c0a76d8a8871742dacccfbdc9f03536d2"
-      },
-      "flags": [],
-      "silent": true,
-      "reason": "objective or step hint"
-    },
-    {
       "id": "rin.tutorialcampaign.tutorialdialogue.rin-vek.launch-black-box",
       "speaker": "rin",
       "context": "station",
@@ -96204,160 +96526,17 @@
         "key": "tutorialFlightGuidance.deploy"
       },
       "text": {
-        "en": "Deploy your miners. It's the same button as launching a missile.",
-        "de": "Starte die Abbaudrohnen. Geht genauso wie eine Rakete abfeuern."
+        "en": "Deploy your miners.",
+        "de": "Starte die Abbaudrohnen."
       },
       "hash": {
-        "en": "5fbd7fd6316299f2c71ae89e6c6b6863576714122461671013b413d48344dfe8",
-        "de": "52c24bc31e2a52181951a3f7367f3004037e763e93216e2652b8d0b6bc931567"
+        "en": "f8710fcec8f0a4ca7b0100a82be8d850e74f864ba0307a338ba5367978c8d4ac",
+        "de": "7c9625273f612dcad383c1c2d3550162a10e7a3f5933465edf5388b837ed6e7b"
       },
       "flags": [],
       "spoken": {
-        "de": "Starte die Abbaudrohnen. Geht genauso wie eine Rakete abfeuern.",
-        "en": "Deploy your miners. It's the same button as launching a missile."
-      }
-    },
-    {
-      "id": "rin.tutorialruntime.tutorialflightguidance.drive.destination-c90eee318972",
-      "speaker": "rin",
-      "context": "radio",
-      "register": "calm",
-      "source": {
-        "file": "src/game/tutorialRuntime.js",
-        "key": "tutorialFlightGuidance.drive"
-      },
-      "text": {
-        "en": "Tap HYPERDRIVE to travel to VESPER.",
-        "de": "Tippe auf HYPERDRIVE, um nach VESPER zu fliegen."
-      },
-      "hash": {
-        "en": "fd7ecd2aed0bf55e11d7d278a5dfbf96dc2ac8e4cab1251a5100280d0a63cbce",
-        "de": "2cf302f875e1c5ab3c0e223297b46b2e1c3f20d63c1b157b33f9d99c82115a43"
-      },
-      "flags": [],
-      "templateId": "rin.tutorialruntime.tutorialflightguidance.drive",
-      "spoken": {
-        "de": "Tippe auf Hyperdrive, um nach Vesper zu fliegen.",
-        "en": "Tap Hyperdrive to travel to Vesper."
-      }
-    },
-    {
-      "id": "rin.tutorialruntime.tutorialflightguidance.drive.destination-f38c7be4fe20",
-      "speaker": "rin",
-      "context": "radio",
-      "register": "calm",
-      "source": {
-        "file": "src/game/tutorialRuntime.js",
-        "key": "tutorialFlightGuidance.drive"
-      },
-      "text": {
-        "en": "Tap HYPERDRIVE to travel to CAIRN.",
-        "de": "Tippe auf HYPERDRIVE, um nach CAIRN zu fliegen."
-      },
-      "hash": {
-        "en": "e40b4f93988c1bab1888cadc02378eb7484f90d5026f01328c529c6c3b2a8238",
-        "de": "5a1adc9edc823a72b1fe6212fae9736983dbdfd1a05f158e910ccccd39f1cfbf"
-      },
-      "flags": [],
-      "templateId": "rin.tutorialruntime.tutorialflightguidance.drive",
-      "spoken": {
-        "de": "Tippe auf Hyperdrive, um nach Cairn zu fliegen.",
-        "en": "Tap Hyperdrive to travel to Cairn."
-      }
-    },
-    {
-      "id": "rin.tutorialruntime.tutorialflightguidance.drive.destination-10506a073fae",
-      "speaker": "rin",
-      "context": "radio",
-      "register": "calm",
-      "source": {
-        "file": "src/game/tutorialRuntime.js",
-        "key": "tutorialFlightGuidance.drive"
-      },
-      "text": {
-        "en": "Tap HYPERDRIVE to travel to HELIX.",
-        "de": "Tippe auf HYPERDRIVE, um nach HELIX zu fliegen."
-      },
-      "hash": {
-        "en": "0535caec8de2da3f566a55eeeb7885fe23639f4c7e82948fe1a95bf7761df9d0",
-        "de": "b53dfc0928d94a36b089e7c97eb9ed493d278f316d9ced59bfd0569d26024cc9"
-      },
-      "flags": [],
-      "templateId": "rin.tutorialruntime.tutorialflightguidance.drive",
-      "spoken": {
-        "de": "Tippe auf Hyperdrive, um nach Helix zu fliegen.",
-        "en": "Tap Hyperdrive to travel to Helix."
-      }
-    },
-    {
-      "id": "rin.tutorialruntime.tutorialflightguidance.drive.destination-08bb962ac96b",
-      "speaker": "rin",
-      "context": "radio",
-      "register": "calm",
-      "source": {
-        "file": "src/game/tutorialRuntime.js",
-        "key": "tutorialFlightGuidance.drive"
-      },
-      "text": {
-        "en": "Tap HYPERDRIVE to travel to CROWN.",
-        "de": "Tippe auf HYPERDRIVE, um nach CROWN zu fliegen."
-      },
-      "hash": {
-        "en": "1bd9807787e8a071e59b86bc8b1e4017ac2dc20b2aad5fc01ec94cf1ed0c75d2",
-        "de": "1e9c22d5e83cf3eb6808a85a4750e5516f6dd46411ec754dfe5124224e513817"
-      },
-      "flags": [],
-      "templateId": "rin.tutorialruntime.tutorialflightguidance.drive",
-      "spoken": {
-        "de": "Tippe auf Hyperdrive, um nach Crown zu fliegen.",
-        "en": "Tap Hyperdrive to travel to Crown."
-      }
-    },
-    {
-      "id": "rin.tutorialruntime.tutorialflightguidance.drive.destination-37c70064fe60",
-      "speaker": "rin",
-      "context": "radio",
-      "register": "calm",
-      "source": {
-        "file": "src/game/tutorialRuntime.js",
-        "key": "tutorialFlightGuidance.drive"
-      },
-      "text": {
-        "en": "Tap HYPERDRIVE to travel to MOURNING.",
-        "de": "Tippe auf HYPERDRIVE, um nach MOURNING zu fliegen."
-      },
-      "hash": {
-        "en": "54b60bff75fe13428d25a64860fdfdc48fc67971466f42b7d8ac1c55b7b270db",
-        "de": "04617c8b4ff803dc1e176d5f9a4899ac6bc63ef3f60b2b021c7d5f2d7ba722a6"
-      },
-      "flags": [],
-      "templateId": "rin.tutorialruntime.tutorialflightguidance.drive",
-      "spoken": {
-        "de": "Tippe auf Hyperdrive, um nach Mourning zu fliegen.",
-        "en": "Tap Hyperdrive to travel to Mourning."
-      }
-    },
-    {
-      "id": "rin.tutorialruntime.tutorialflightguidance.map",
-      "speaker": "rin",
-      "context": "radio",
-      "register": "calm",
-      "source": {
-        "file": "src/game/tutorialRuntime.js",
-        "key": "tutorialFlightGuidance.map"
-      },
-      "text": {
-        "en": "Tap the centre radar to open the navigation map.",
-        "de": "Tippe auf das mittlere Radar, um die Navigationskarte zu öffnen."
-      },
-      "hash": {
-        "en": "5255b1cf4d695320f1971d24edbae8b89a7e20d88e26298c2a2ee7c6bdf470bd",
-        "de": "e95e23c2647cf0d360f6074e575919e50cf987151dfbe41273dcbfc252b06809"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Tippe auf das mittlere Radar, um die Navigationskarte zu öffnen.",
-        "en": "Tap the centre radar to open the navigation map."
+        "de": "Starte die Abbaudrohnen.",
+        "en": "Deploy your miners."
       }
     },
     {
@@ -96497,52 +96676,6 @@
       "spoken": {
         "de": "Wähle den Piraten als Ziel.",
         "en": "Select the raider as your target."
-      }
-    },
-    {
-      "id": "rin.tutorialruntime.tutorialflightguidance.select-vesper",
-      "speaker": "rin",
-      "context": "radio",
-      "register": "calm",
-      "source": {
-        "file": "src/game/tutorialRuntime.js",
-        "key": "tutorialFlightGuidance.select-vesper"
-      },
-      "text": {
-        "en": "Select Vesper on the navigation map.",
-        "de": "Wähle Vesper auf der Navigationskarte."
-      },
-      "hash": {
-        "en": "ac11eeaeb1e1b170fc7a1462628c226ec4d95cc8a37faffb7ce5d98203867884",
-        "de": "c666ebb44fb8522322230e188dee4b9bdf451a541bb2589e159340d04d9a63bd"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Wähle Vesper auf der Navigationskarte.",
-        "en": "Select Vesper on the navigation map."
-      }
-    },
-    {
-      "id": "rin.tutorialruntime.tutorialflightguidance.ship-monitor",
-      "speaker": "rin",
-      "context": "radio",
-      "register": "calm",
-      "source": {
-        "file": "src/game/tutorialRuntime.js",
-        "key": "tutorialFlightGuidance.ship-monitor"
-      },
-      "text": {
-        "en": "Tap the left monitor to open your ship status.",
-        "de": "Tippe auf den linken Monitor, um deinen Schiffsstatus zu öffnen."
-      },
-      "hash": {
-        "en": "ddce8f725c651add47d0a78ea6cecbc5190627c08f7f01ed9c397194aeca4712",
-        "de": "74fbacdc5e389697ecaa02308e35231fa46e773473de7a3aa5c62643cfeeb52e"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Tippe auf den linken Monitor, um deinen Schiffsstatus zu öffnen.",
-        "en": "Tap the left monitor to open your ship status."
       }
     },
     {
@@ -114248,6 +114381,48 @@
       }
     },
     {
+      "id": "wanderer.tutorialcampaign.flightlesson.target-monitor",
+      "speaker": "wanderer",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/tutorialCampaign.js",
+        "key": "flightLesson.target-monitor"
+      },
+      "text": {
+        "en": "Tap the right monitor to cycle contacts. It shows your target and its distance.",
+        "de": "Tippe den rechten Monitor an, um Kontakte zu wechseln. Er zeigt Ziel und Entfernung."
+      },
+      "hash": {
+        "en": "dbc99853bf352eec668487ce47ae153c4f2d0ea4c72a370016db96e464bccb53",
+        "de": "9a56325dd6448a51ace2075fb02d08814a3cd3a05d0ed4f32a043995c12c47ca"
+      },
+      "flags": [],
+      "silent": true,
+      "reason": "objective or step hint"
+    },
+    {
+      "id": "wanderer.tutorialcampaign.flightlesson.thrust.hint",
+      "speaker": "wanderer",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/tutorialCampaign.js",
+        "key": "flightLesson.thrust.hint"
+      },
+      "text": {
+        "en": "Swipe up over the right glove or press R to increase thrust.",
+        "de": "Wische über dem rechten Handschuh nach oben oder drücke R, um mehr Schub zu geben."
+      },
+      "hash": {
+        "en": "e35c6013c8a901faebd5e96da1f1ac16b1198dbe4def6b0495026349780af3be",
+        "de": "0879e4817ad2267a3016cf34bbad347c0a76d8a8871742dacccfbdc9f03536d2"
+      },
+      "flags": [],
+      "silent": true,
+      "reason": "objective or step hint"
+    },
+    {
       "id": "wanderer.tutorialruntime.onetask.carrier-wait",
       "speaker": "wanderer",
       "context": "radio",
@@ -114309,6 +114484,69 @@
       "flags": [
         "placeholder"
       ],
+      "silent": true,
+      "reason": "objective or step hint"
+    },
+    {
+      "id": "wanderer.tutorialruntime.tutorialflightguidance.map",
+      "speaker": "wanderer",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/tutorialRuntime.js",
+        "key": "tutorialFlightGuidance.map"
+      },
+      "text": {
+        "en": "Tap the centre radar to open the navigation map.",
+        "de": "Tippe auf das mittlere Radar, um die Navigationskarte zu öffnen."
+      },
+      "hash": {
+        "en": "5255b1cf4d695320f1971d24edbae8b89a7e20d88e26298c2a2ee7c6bdf470bd",
+        "de": "e95e23c2647cf0d360f6074e575919e50cf987151dfbe41273dcbfc252b06809"
+      },
+      "flags": [],
+      "silent": true,
+      "reason": "objective or step hint"
+    },
+    {
+      "id": "wanderer.tutorialruntime.tutorialflightguidance.select-vesper",
+      "speaker": "wanderer",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/tutorialRuntime.js",
+        "key": "tutorialFlightGuidance.select-vesper"
+      },
+      "text": {
+        "en": "Select Vesper on the navigation map.",
+        "de": "Wähle Vesper auf der Navigationskarte."
+      },
+      "hash": {
+        "en": "ac11eeaeb1e1b170fc7a1462628c226ec4d95cc8a37faffb7ce5d98203867884",
+        "de": "c666ebb44fb8522322230e188dee4b9bdf451a541bb2589e159340d04d9a63bd"
+      },
+      "flags": [],
+      "silent": true,
+      "reason": "objective or step hint"
+    },
+    {
+      "id": "wanderer.tutorialruntime.tutorialflightguidance.ship-monitor",
+      "speaker": "wanderer",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/tutorialRuntime.js",
+        "key": "tutorialFlightGuidance.ship-monitor"
+      },
+      "text": {
+        "en": "Tap the left monitor to open your ship status.",
+        "de": "Tippe auf den linken Monitor, um deinen Schiffsstatus zu öffnen."
+      },
+      "hash": {
+        "en": "ddce8f725c651add47d0a78ea6cecbc5190627c08f7f01ed9c397194aeca4712",
+        "de": "74fbacdc5e389697ecaa02308e35231fa46e773473de7a3aa5c62643cfeeb52e"
+      },
+      "flags": [],
       "silent": true,
       "reason": "objective or step hint"
     },

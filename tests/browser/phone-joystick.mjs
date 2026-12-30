@@ -19,6 +19,34 @@ for(const [name,engine,device] of [['android',chromium,devices['Pixel 7 landscap
   const stick=page.locator('[data-touch-stick]'),throttle=page.locator('[data-touch-throttle]');assert.ok(await stick.isVisible());assert.ok(await throttle.isVisible());
   const initial=await page.evaluate(()=>{const r=__VOID_PRIVATEER__.getRuntime();window.dispatchEvent(new Event('deviceorientation'));return{settings:r.save.settings.steering,active:r.input.tiltActive,permission:window.motionPermissionsRequested};});
   assert.deepEqual(initial,{settings:'stick',active:false,permission:0});
+  // The previous 130% targets are now the default. Only the gesture pads
+  // need space between the touch surface and the edge of the display.
+  await page.screenshot({path:out+'/'+name+'-default.png',scale:'css'});
+  const keySizes=await page.evaluate(()=>{
+    const ui=__VOID_PRIVATEER__.getRuntime().ui;
+    return [1,1.3].map(scale=>{
+      ui.setTouchScale(scale);ui.cockpitArtwork.relayout();
+      return ['.touch-boost-right','#touch-fire','#touch-missile','#touch-launcher-cycle'].map(sel=>{
+        const el=document.querySelector(sel),b=el.getBoundingClientRect();
+        const hit=[5,b.width-5].every(dx=>[5,b.height-5].every(dy=>el.contains(document.elementFromPoint(b.x+dx,b.y+dy))));
+        const style=getComputedStyle(el);
+        const faceWidth=b.width-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight);
+        const faceHeight=b.height-parseFloat(style.paddingTop)-parseFloat(style.paddingBottom);
+        return {sel,width:b.width,height:b.height,inset:innerWidth-b.right,hit,faceWidth,faceHeight,clip:style.backgroundClip};
+      });
+    });
+  });
+  for(const [i,b] of keySizes[1].entries()){
+    assert.ok(b.width>keySizes[0][i].width && b.height>=keySizes[0][i].height,JSON.stringify(keySizes));
+    const base=keySizes[0][i],keyWidth=Math.min(78,page.viewportSize().width*.0925);
+    assert.ok(Math.abs(base.width-(base.sel==='#touch-fire'?2*keyWidth+4:keyWidth))<.1 && base.height>=52,JSON.stringify(base));
+    for(const size of [base,b]){
+      assert.ok(size.hit,JSON.stringify(size));
+      if(size.sel!=='#touch-launcher-cycle')assert.ok(Math.abs(size.inset)<1,JSON.stringify(size));
+    }
+    assert.ok(b.clip==='content-box' && b.width-b.faceWidth>=12,JSON.stringify(b));
+    for(const dim of ['faceWidth','faceHeight'])assert.ok(Math.abs(b[dim]-keySizes[0][i][dim])<.1,JSON.stringify(keySizes));
+  }
   const box=await stick.boundingBox(),screen=page.viewportSize();assert.ok(box.x>=0&&box.y>=0&&box.x+box.width<=screen.width&&box.y+box.height<=screen.height,JSON.stringify(box));
   const x=box.x+box.width/2,y=box.y+box.height/2;
   const cdp=engine===chromium?await context.newCDPSession(page):undefined;
@@ -33,8 +61,12 @@ for(const [name,engine,device] of [['android',chromium,devices['Pixel 7 landscap
   const boost=await page.locator('.touch-boost-right').boundingBox();
   const monitor=await page.locator('.cockpit-screen-target').boundingBox();
   assert.ok(pad.x>=monitor.x+monitor.width && pad.width>64 && pad.y+pad.height<=screen.height,JSON.stringify({pad,monitor}));
-  assert.ok(box.x>=21 && screen.width-pad.x-pad.width>=21,JSON.stringify({box,pad,screen}));
-  for(const area of [box,pad])assert.ok(screen.height-area.y-area.height>=31,JSON.stringify({area,screen}));
+  assert.ok(box.x<1 && Math.abs(screen.width-pad.x-pad.width)<1,JSON.stringify({box,pad,screen}));
+  const corners=await page.evaluate(()=>[...document.querySelectorAll('[data-touch-stick],[data-touch-throttle]')].map(el=>{
+    const b=el.getBoundingClientRect();
+    return [b.left+2,b.right-2].every(x=>[b.top+2,innerHeight-2].every(y=>el.contains(document.elementFromPoint(x,y))));
+  }));
+  assert.deepEqual(corners,[true,true]);
   assert.ok(fire.y+fire.height<pad.y && boost.y>0);
   assert.equal(await page.locator('#touch-coast,.painted-throttle-rail').count(),0);
   await page.evaluate(()=>{
@@ -55,21 +87,36 @@ for(const [name,engine,device] of [['android',chromium,devices['Pixel 7 landscap
     const result=await page.evaluate(()=>{
       const r=__VOID_PRIVATEER__.getRuntime(),a=r.input.getActions();
       r.handleActions(a);
-      return {thrust:r.save.player.throttle,coast:r.coasting,fire:a.fire,boost:a.afterburner,missile:a.missile};
+      return {thrust:r.save.player.throttle,coast:r.coasting,fire:a.fire,boost:a.afterburner,missile:a.missile,yaw:a.yaw};
     });
     if(cdp)await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
     else await page.mouse.up();
     return result;
   };
+  const travel=Math.max(32,Math.min(70,pad.height*.5));
+  // Start inside the strips that used to ignore the pilot's thumbs.
+  const turn=await gesture(6,screen.height-7,38,screen.height-7);
+  assert.ok(turn.yaw>.98 && !turn.fire,JSON.stringify(turn));
+  await page.evaluate(()=>{__VOID_PRIVATEER__.getRuntime().save.player.throttle=0;});
+  const accelerate=await gesture(screen.width-7,screen.height-7,screen.width-7,screen.height-8-Math.ceil(travel));
+  assert.ok(accelerate.thrust===1 && !accelerate.coast && !accelerate.missile,JSON.stringify(accelerate));
   await page.evaluate(()=>{__VOID_PRIVATEER__.getRuntime().save.player.throttle=.25;});
-  const mid=await gesture(tx,ty,tx,ty-Math.min(70,pad.height*.8)*.5);
+  const mid=await gesture(tx,ty,tx,ty-travel*.5);
   assert.ok(Math.abs(mid.thrust-.75)<.025,JSON.stringify(mid));
   const full=await gesture(tx,ty,tx,fire.y+fire.height/2);
   assert.ok(full.thrust===1 && !full.fire && !full.boost && !full.missile,JSON.stringify(full));
+  const center=pad.y+pad.height/2;
+  const idle=await gesture(tx,center,tx,center+Math.ceil(travel));
+  assert.ok(idle.thrust===0 && center+Math.ceil(travel)<=screen.height-39,JSON.stringify(idle));
+  const restore=await gesture(tx,center,tx,center-Math.ceil(travel));
+  assert.equal(restore.thrust,1);
+  // Start in transparent padding, well outside the painted FIRE switch.
+  const outer=await gesture(fire.x+5,fire.y+fire.height/2,fire.x+6,fire.y+fire.height/2);
+  assert.ok(outer.fire && !outer.boost && !outer.missile,JSON.stringify(outer));
   const power=await gesture(boost.x+boost.width/2,fire.y+fire.height/2,boost.x+boost.width/2,boost.y+boost.height/2);
   assert.ok(power.fire && power.boost,JSON.stringify(power));
   for(const sign of [-1,1]){
-    const coast=await gesture(tx,ty,tx+32*sign,ty);
+    const coast=await gesture(tx,ty,tx+22*sign,ty);
     assert.ok(coast.coast && coast.thrust===0 && !coast.fire,JSON.stringify(coast));
     const resume=await gesture(tx,ty,tx,ty-35);
     assert.ok(!resume.coast && resume.thrust>0,JSON.stringify(resume));
@@ -83,7 +130,7 @@ for(const [name,engine,device] of [['android',chromium,devices['Pixel 7 landscap
     return [a.touchMissile,a.missile,input.getActions().missile,a.fire];
   });
   await sampleMissile();
-  for(const [tx,ty] of [[mx,my],[key.x+key.width+1,my],[mx,key.y+key.height+4],[mx,key.y-3]]){
+  for(const [tx,ty] of [[mx,my],[key.x+4,my],[screen.width-1,my],[mx,key.y+key.height+4],[mx,key.y-3]]){
     await page.touchscreen.tap(tx,ty);
     assert.deepEqual(await sampleMissile(),[true,true,false,false],name+' missile tap at '+[tx,ty]);
   }
@@ -121,6 +168,20 @@ for(const [name,engine,device] of [['android',chromium,devices['Pixel 7 landscap
     return {readable,spent,fits};
   });
   assert.deepEqual(switches,{readable:true,spent:true,fits:true});
+  const back=await page.evaluate(()=>{
+    const r=__VOID_PRIVATEER__.getRuntime(),input=r.input;
+    if(typeof window.CloseWatcher!=='function')return 'unsupported';
+    const historySize=history.length;
+    input.flightBack.requestClose();
+    r.updateFrame(r.lastFrame);
+    r.updateFrame(r.lastFrame);
+    if(!r.ui.isModalOpen||input.flightBack||input.getActions().pause)throw Error('Back did not pause exactly once');
+    r.ui.hidePause();
+    r.updateFrame(r.lastFrame);
+    if(!input.flightBack||history.length!==historySize)throw Error('Resume did not restore flight Back handling');
+    return 'paused';
+  });
+  console.log(name,'browser close request:',back);
   if(cdp){
     // Browser bars and a camera cutout can leave little space beside the monitor.
     const inset=46;

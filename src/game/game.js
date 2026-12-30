@@ -2005,6 +2005,7 @@ export class GameSession extends FieldCollision {
         const result = advanceTutorialCampaign(this.save, { type, ...payload });
         if (!result.changed)
             return { ...result, summary: this.tutorialSummary() };
+        if(type==='extracted' && payload.source==='mining')this.tutorialOreAt=this.save.world.time;
         // Progress within a step must not repeat its arrival effects (cargo
         // replacement, briefings, rewards or target changes).
         if (result.fromStepId !== result.stepId)
@@ -6760,6 +6761,7 @@ export class GameSession extends FieldCollision {
     }
     toggleMiningDrones() {
         const action = this.miningDroneActionState();
+        if(action.code==='out-of-range')this.tutorialDroneMiss=this.save.world.time;
         let result = action;
         if (action.code === 'can-recall') result = this.recallMiningDrones('stopped');
         else if (action.ok) {
@@ -6941,7 +6943,10 @@ export class GameSession extends FieldCollision {
         if(!node || node.remaining<=0 || !locker && this.activeInstanceId!==(node.instanceId ?? 'mourning-line') || !(damage>0))return;
         if(locker)node.scanned=this.save.world.scannedNodes.includes(nodeId);
         if(!node.scanned){
-            if(this.save.player.currentTargetId===node.id)this.setMonitorStatus(t('Scan this wreck first.'));
+            if(this.save.player.currentTargetId===node.id){
+                this.setMonitorStatus(t('Scan this wreck first.'));
+                if(getTutorialQuest(this.save)?.flags.blackBoxTargetId===node.id)this.tutorialUnscannedShot=this.save.world.time;
+            }
             return;
         }
         node.salvageScorched=true;

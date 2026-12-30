@@ -2,7 +2,7 @@
 // and any future code-split modules enter this cache when the app requests
 // them, instead of blocking the first service-worker install on every asset
 // in the game.
-const CACHE = 'voidrunner-v879-field-training';
+const CACHE = 'voidrunner-v880-companion-radio';
 // The build fingerprints optional media and lists the current lazy modules.
 // Retain those bytes without copying a player's library on every update.
 const MEDIA_REVISIONS = {};

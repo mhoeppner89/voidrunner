@@ -1,10 +1,12 @@
 # Wild Wild Space
 
-A browser spaceflight game with career missions, equipment loot, Arena Run, co-op Squadron Run and spectator battles. The current build is **0.8.2vy**.
+A browser spaceflight game with career missions, equipment loot, Arena Run, co-op Squadron Run and spectator battles. The current build is **0.8.2vz**.
 
 Select **Check for updates** beside the version number on the main menu. When the download finishes, choose **Restart** to load the new build. Saved careers and settings stay on the device.
 
 On first launch the game follows your browser’s language preferences. You can switch between English and German on the title screen, even before rotating your phone. The first touchscreen flight briefly labels the stick, throttle and target monitor.
+
+Drag over the left glove to steer. Slide over the right glove to adjust thrust, or flick left or right to coast. The touch areas extend into the lower corners. Increasing the touch size gives the weapon switches more room to register taps while keeping the artwork compact.
 
 Resume Career shows your ship and location. Arena Run resumes at the start of the saved wave. If a save fails, keep the page open, free up browser storage and choose **Retry save**. A graphics interruption pauses solo flight. Online matches stay live.
 

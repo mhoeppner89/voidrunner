@@ -2648,6 +2648,62 @@ export const voiceManifest = {
     "speaker": "paul",
     "context": "radio"
   },
+  "paul.companionradio.brake": {
+    "file": "assets/audio/voice/de/paul/companionradio.brake.mp3",
+    "hash": "cad0987b0ebbbba00589ca6822794df3174decdd87e3e9aedfc42c523c7ac6f8",
+    "text": "Bremse ab! Sonst schießt du auf der anderen Seite wieder raus.",
+    "duration": 3.422042,
+    "speaker": "paul",
+    "context": "radio"
+  },
+  "paul.companionradio.dark": {
+    "file": "assets/audio/voice/de/paul/companionradio.dark.mp3",
+    "hash": "afab976be6e7e80eeffa8f8d69eb85fa114e4b2e3a409305e78b465ad99c52ee",
+    "text": "Die können deinen Transponder orten. Schalt ihn aus!",
+    "duration": 2.925708,
+    "speaker": "paul",
+    "context": "radio"
+  },
+  "paul.companionradio.help": {
+    "file": "assets/audio/voice/de/paul/companionradio.help.mp3",
+    "hash": "a2bc95cbac3f1480085adbf9e117e901faf54acece86655ff502782902a30c86",
+    "text": "Ich werd die nicht los! Schieß einen an, zieh sie von mir weg!",
+    "duration": 3.761625,
+    "speaker": "paul",
+    "context": "radio"
+  },
+  "paul.companionradio.lost": {
+    "file": "assets/audio/voice/de/paul/companionradio.lost.mp3",
+    "hash": "b49f63fd44df69feb3155428ffe5478db0657d246c75754e982b96a437df6ec3",
+    "text": "Die suchen uns noch. Kein Nachbrenner, keine Waffen, kein Radarimpuls.",
+    "duration": 4.623667,
+    "speaker": "paul",
+    "context": "radio"
+  },
+  "paul.companionradio.range": {
+    "file": "assets/audio/voice/de/paul/companionradio.range.mp3",
+    "hash": "98d055f3434598ad5c8ae1964e28a9dfb4bf626d6dafb499c79eb6374efa324e",
+    "text": "Komm auf zweihundert Kilometer ran, sonst werde ich hier nicht fertig.",
+    "duration": 3.578792,
+    "speaker": "paul",
+    "context": "radio"
+  },
+  "paul.companionradio.repair": {
+    "file": "assets/audio/voice/de/paul/companionradio.repair.mp3",
+    "hash": "6ec853f245909341d1ee079b47831ed816586f82f311a4752d56dae0ed27668a",
+    "text": "Komm näher ran. Meine Drohnen können deinen Rumpf reparieren.",
+    "duration": 3.291458,
+    "speaker": "paul",
+    "context": "radio"
+  },
+  "paul.companionradio.saved": {
+    "file": "assets/audio/voice/de/paul/companionradio.saved.mp3",
+    "hash": "a7fd7e590321468c948fc8853c4fc0f2730e5c5c4b0cbeba68c83742116c610e",
+    "text": "Die bin ich erst mal los. Danke dir.",
+    "duration": 2.115917,
+    "speaker": "paul",
+    "context": "radio"
+  },
   "paul.game.damageship.playstoryline.0": {
     "file": "assets/audio/voice/de/paul/game.damageship.playstoryline.0.mp3",
     "hash": "ba6010ba7ae18fa05ec56dd5bb435d822fbf78223fc4afe4815a12dd3ceb44cd",
@@ -3122,9 +3178,9 @@ export const voiceManifest = {
   },
   "paul.tutorialruntime.tutorialflightguidance.search": {
     "file": "assets/audio/voice/de/paul/tutorialruntime.tutorialflightguidance.search.mp3",
-    "hash": "0c7c8826665ec2ab488964c1b686d176e441ee92d0ea3e6366f8e1530a9636a0",
-    "text": "Flieg aus der Deckung. Halte das Radar gedrückt oder drücke C für einen Radarimpuls.",
-    "duration": 5.093875,
+    "hash": "fe1fd0204bb2f3bdc6d46ae9c668e6a5e1f7ff9192e89de1969f178e6fcca377",
+    "text": "Ich seh sie hinter den Wracks nicht mehr. Versuch’s mit einem Radarimpuls.",
+    "duration": 3.84,
     "speaker": "paul",
     "context": "radio"
   },
@@ -22816,6 +22872,94 @@ export const voiceManifest = {
     "speaker": "rin",
     "context": "radio"
   },
+  "rin.companionradio.align": {
+    "file": "assets/audio/voice/de/rin/companionradio.align.mp3",
+    "hash": "e2a2680b95d56ae54aac1140eb7a09d9e95b9e9d84f62431421bb2edd5a71928",
+    "text": "Dreh erst auf Vesper zu. Dann kannst du den Hyperantrieb einschalten.",
+    "duration": 3.84,
+    "speaker": "rin",
+    "context": "radio"
+  },
+  "rin.companionradio.blue": {
+    "file": "assets/audio/voice/de/rin/companionradio.blue.mp3",
+    "hash": "a86a93a4586c61d4270659aa02831df8eadb5e2b40a12199395405a6685e7ec5",
+    "text": "Die Boje ist bereit. Dreh auf Vesper zu.",
+    "duration": 2.638375,
+    "speaker": "rin",
+    "context": "radio"
+  },
+  "rin.companionradio.course": {
+    "file": "assets/audio/voice/de/rin/companionradio.course.mp3",
+    "hash": "50365899caf599fb55483e9cd60760b93432ca6172461486815c3f09143d1d8c",
+    "text": "Leg erst den Kurs nach Vesper fest. Dann findet der Antrieb eine Boje für uns.",
+    "duration": 4.729958,
+    "speaker": "rin",
+    "context": "radio"
+  },
+  "rin.companionradio.draw": {
+    "file": "assets/audio/voice/de/rin/companionradio.draw.mp3",
+    "hash": "630972280c3ded4caa80373a900ac98f22a3ff5fb3fcb4568a0b56041580edf7",
+    "text": "Du hast zwei am Heck. Soll ich das Feuer auf mich ziehen?",
+    "duration": 3.108583,
+    "speaker": "rin",
+    "context": "radio"
+  },
+  "rin.companionradio.full": {
+    "file": "assets/audio/voice/de/rin/companionradio.full.mp3",
+    "hash": "62aab7cb7c16ca54f9010e03f1428ae6fab5be3a2abfe6fcb693e3e796e1fbd5",
+    "text": "Dein Frachtraum ist voll. Mach Platz für den Rekorder.",
+    "duration": 3.056333,
+    "speaker": "rin",
+    "context": "radio"
+  },
+  "rin.companionradio.jump": {
+    "file": "assets/audio/voice/de/rin/companionradio.jump.mp3",
+    "hash": "d8ab6711f6aa35aae04ed2de596ff428ba4390ffb32d5066b418d9668806f741",
+    "text": "Der Kurs stimmt. Schalt den Hyperantrieb noch mal ein.",
+    "duration": 3.056333,
+    "speaker": "rin",
+    "context": "radio"
+  },
+  "rin.companionradio.mining": {
+    "file": "assets/audio/voice/de/rin/companionradio.mining.mp3",
+    "hash": "463cbc2a1a43f7588c8dd82b75ecea1d5e527e46cfb8554f5c2a708b5e0f22b0",
+    "text": "Direkt in den Frachtraum. Du hast den Dreh raus.",
+    "duration": 2.8735,
+    "speaker": "rin",
+    "context": "radio"
+  },
+  "rin.companionradio.rock": {
+    "file": "assets/audio/voice/de/rin/companionradio.rock.mp3",
+    "hash": "6e1dc36c3c7b672bdf451b07a23a12016e0b056dbf5c4c3c0c84a77fcbf6efbd",
+    "text": "Ich hab dir einen Asteroiden markiert. Flieg zum Scannen näher ran.",
+    "duration": 3.709417,
+    "speaker": "rin",
+    "context": "radio"
+  },
+  "rin.companionradio.scan": {
+    "file": "assets/audio/voice/de/rin/companionradio.scan.mp3",
+    "hash": "b02f9e41d3674943dd31448749fdae051f5d5243fa10448aea810b3d515c36d2",
+    "text": "Erst scannen. Danach kannst du den Rekorder freischießen.",
+    "duration": 3.291458,
+    "speaker": "rin",
+    "context": "radio"
+  },
+  "rin.companionradio.scoop": {
+    "file": "assets/audio/voice/de/rin/companionradio.scoop.mp3",
+    "hash": "8315ead751bfaae4c3f331a946d0487d5829dd0c07b516cd77db88a951098905",
+    "text": "Da ist er! Du musst nur noch direkt über den Rekorder fliegen.",
+    "duration": 3.474292,
+    "speaker": "rin",
+    "context": "radio"
+  },
+  "rin.companionradio.signal": {
+    "file": "assets/audio/voice/de/rin/companionradio.signal.mp3",
+    "hash": "df1f28657f95d9e794c0f6d54b98b2ed2f7dcdad564fb7d0c1b953f71ca4049c",
+    "text": "Jetzt sind wir nah genug. Gib der Boje mit dem Hyperantrieb ein Signal.",
+    "duration": 3.9445,
+    "speaker": "rin",
+    "context": "radio"
+  },
   "rin.data.rin-vek.lines.0": {
     "file": "assets/audio/voice/de/rin/data.rin-vek.lines.0.mp3",
     "hash": "122f9b34d02991e6615a1f0ef3206f017d411b817453b6e1cb0494a665c93fe1",
@@ -23266,9 +23410,9 @@ export const voiceManifest = {
   },
   "rin.tutorialruntime.tutorialflightguidance.deploy": {
     "file": "assets/audio/voice/de/rin/tutorialruntime.tutorialflightguidance.deploy.mp3",
-    "hash": "52c24bc31e2a52181951a3f7367f3004037e763e93216e2652b8d0b6bc931567",
-    "text": "Starte die Abbaudrohnen. Geht genauso wie eine Rakete abfeuern.",
-    "duration": 3.84,
+    "hash": "7c9625273f612dcad383c1c2d3550162a10e7a3f5933465edf5388b837ed6e7b",
+    "text": "Starte die Abbaudrohnen.",
+    "duration": 1.503125,
     "speaker": "rin",
     "context": "radio"
   },

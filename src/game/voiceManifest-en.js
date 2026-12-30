@@ -2640,6 +2640,62 @@ export const voiceManifest = {
     "speaker": "paul",
     "context": "radio"
   },
+  "paul.companionradio.brake": {
+    "file": "assets/audio/voice/en/paul/companionradio.brake.mp3",
+    "hash": "1d681c9ddc71baae7be3cc6cdcfdbb49c8951d788fc22e7b8d4a55f8a350ebcd",
+    "text": "Easy. You’re still drifting. Slow down before you reach the far end.",
+    "duration": 4.441958,
+    "speaker": "paul",
+    "context": "radio"
+  },
+  "paul.companionradio.dark": {
+    "file": "assets/audio/voice/en/paul/companionradio.dark.mp3",
+    "hash": "4c166af2707b7990fcc22699c1c58dc8e124c16bcc356660f238620cef25c9d8",
+    "text": "They can track your transponder. Switch it off!",
+    "duration": 3.108583,
+    "speaker": "paul",
+    "context": "radio"
+  },
+  "paul.companionradio.help": {
+    "file": "assets/audio/voice/en/paul/companionradio.help.mp3",
+    "hash": "5ffb653b9d5d3ea8de7c0017db2f5516b258040573e1a819ab37eb9d1fefa166",
+    "text": "I can’t shake these guys. Hit one of them and draw them off me.",
+    "duration": 3.89225,
+    "speaker": "paul",
+    "context": "radio"
+  },
+  "paul.companionradio.lost": {
+    "file": "assets/audio/voice/en/paul/companionradio.lost.mp3",
+    "hash": "0a82862d1c7c4cc933b78fa88146ec4002b936b5957b3b265657588af99a38d1",
+    "text": "They’re still searching. Stay quiet. No boost, no guns, no radar pulse.",
+    "duration": 5.851458,
+    "speaker": "paul",
+    "context": "radio"
+  },
+  "paul.companionradio.range": {
+    "file": "assets/audio/voice/en/paul/companionradio.range.mp3",
+    "hash": "f235359a3b1373ee7bd47646e6aac0ffc74e9f6346171f9f2d6e3b10c9fd7d54",
+    "text": "I need you within two hundred kilometres to finish up here.",
+    "duration": 3.160833,
+    "speaker": "paul",
+    "context": "radio"
+  },
+  "paul.companionradio.repair": {
+    "file": "assets/audio/voice/en/paul/companionradio.repair.mp3",
+    "hash": "8504ce31a6c22c64ca60aa45a52fe745dabdac58fc824e06dce35c9832b2c806",
+    "text": "Come in close. My drones can patch your hull.",
+    "duration": 2.951833,
+    "speaker": "paul",
+    "context": "radio"
+  },
+  "paul.companionradio.saved": {
+    "file": "assets/audio/voice/en/paul/companionradio.saved.mp3",
+    "hash": "e1de3c8b5123904a591772edba3181ec5fa5b532c81efee90b79d8b460c0cef8",
+    "text": "That got them off me. Thanks for that.",
+    "duration": 2.351042,
+    "speaker": "paul",
+    "context": "radio"
+  },
   "paul.game.damageship.playstoryline.0": {
     "file": "assets/audio/voice/en/paul/game.damageship.playstoryline.0.mp3",
     "hash": "1d374f5accfa8f4a88c262250231dbfd471d8e7f2956e907a22ac49f9e9d694c",
@@ -3114,9 +3170,9 @@ export const voiceManifest = {
   },
   "paul.tutorialruntime.tutorialflightguidance.search": {
     "file": "assets/audio/voice/en/paul/tutorialruntime.tutorialflightguidance.search.mp3",
-    "hash": "2c5b988873274648df740541debd745d84303ea529fe13f02d8f38ff6e001736",
-    "text": "Move clear of the wreckage. Hold the radar or press C to send a pulse.",
-    "duration": 4.623667,
+    "hash": "6ddc0ffcf2bc4bdb2e50c94b8f78f5268c2bb83595efd5411fdaee24943ad0dd",
+    "text": "Lost them behind the wrecks. Try a radar pulse.",
+    "duration": 3.291458,
     "speaker": "paul",
     "context": "radio"
   },
@@ -19792,6 +19848,94 @@ export const voiceManifest = {
     "speaker": "rin",
     "context": "radio"
   },
+  "rin.companionradio.align": {
+    "file": "assets/audio/voice/en/rin/companionradio.align.mp3",
+    "hash": "1cf2f608c90fb8b1dabb1567076953e44ea623f579d939c320d2b66260377ba7",
+    "text": "Turn toward Vesper first. Then you can engage the hyperdrive.",
+    "duration": 3.761625,
+    "speaker": "rin",
+    "context": "radio"
+  },
+  "rin.companionradio.blue": {
+    "file": "assets/audio/voice/en/rin/companionradio.blue.mp3",
+    "hash": "345367967ebff8604ac49cf084a9da010709fbc4805132dee87be51cb4efd557",
+    "text": "The lights are blue. Turn toward Vesper.",
+    "duration": 2.586125,
+    "speaker": "rin",
+    "context": "radio"
+  },
+  "rin.companionradio.course": {
+    "file": "assets/audio/voice/en/rin/companionradio.course.mp3",
+    "hash": "fc47b04c7e7bdd2163b2c59b478631c7db9e4aeb7f4c9163bbaa10216cdc2e78",
+    "text": "Set a course for Vesper first. Then the drive can find us a buoy.",
+    "duration": 3.99675,
+    "speaker": "rin",
+    "context": "radio"
+  },
+  "rin.companionradio.draw": {
+    "file": "assets/audio/voice/en/rin/companionradio.draw.mp3",
+    "hash": "3cca522fd71d66d87adb5a7cf13eda14991673eacc597b8f9b41ad093d877f87",
+    "text": "You’ve got two on your tail. Want me to draw their fire?",
+    "duration": 3.056333,
+    "speaker": "rin",
+    "context": "radio"
+  },
+  "rin.companionradio.full": {
+    "file": "assets/audio/voice/en/rin/companionradio.full.mp3",
+    "hash": "85a8fcfbd22a51f34c20b96efb65be93f04500fba6627ffd16c7e8ac83485607",
+    "text": "Your hold’s full. Make room for the recorder.",
+    "duration": 2.586125,
+    "speaker": "rin",
+    "context": "radio"
+  },
+  "rin.companionradio.jump": {
+    "file": "assets/audio/voice/en/rin/companionradio.jump.mp3",
+    "hash": "cc8e4fedfdc3f1ea13e9097d33c5cdbac4e692dfa8f1ad0ce0e47766662b7deb",
+    "text": "We’re lined up. Engage the hyperdrive again.",
+    "duration": 2.82125,
+    "speaker": "rin",
+    "context": "radio"
+  },
+  "rin.companionradio.mining": {
+    "file": "assets/audio/voice/en/rin/companionradio.mining.mp3",
+    "hash": "5dad48b278907cd818ae0eae4c008b6c7775e81158292d57118eb430faa4e81a",
+    "text": "Straight into the hold. You’ve got the hang of it.",
+    "duration": 2.690625,
+    "speaker": "rin",
+    "context": "radio"
+  },
+  "rin.companionradio.rock": {
+    "file": "assets/audio/voice/en/rin/companionradio.rock.mp3",
+    "hash": "4b1d4373bf168c7f3700303904009e632745d84ee212a82e4b41f5e0e0e71864",
+    "text": "I marked a rock for you. Get close enough to scan it.",
+    "duration": 3.056333,
+    "speaker": "rin",
+    "context": "radio"
+  },
+  "rin.companionradio.scan": {
+    "file": "assets/audio/voice/en/rin/companionradio.scan.mp3",
+    "hash": "9461f4a011ffcc1dadac4f74926346ac244b164f25800f59c14ae9abaf3f7244",
+    "text": "Hold your fire until the scan is done. Then shoot the recorder loose.",
+    "duration": 3.84,
+    "speaker": "rin",
+    "context": "radio"
+  },
+  "rin.companionradio.scoop": {
+    "file": "assets/audio/voice/en/rin/companionradio.scoop.mp3",
+    "hash": "cdb9ee194a34c7ec029df3070250a1275267fa9ecf3ed7371502a5df12316611",
+    "text": "There it is! Fly right over the recorder to pick it up.",
+    "duration": 3.186958,
+    "speaker": "rin",
+    "context": "radio"
+  },
+  "rin.companionradio.signal": {
+    "file": "assets/audio/voice/en/rin/companionradio.signal.mp3",
+    "hash": "f0ac1ff6e146ec302ff2d7c91ff9bff15c96dae6d408b2e8e06127a0a63acd6d",
+    "text": "We’re close enough now. Use the hyperdrive to signal the buoy.",
+    "duration": 3.526542,
+    "speaker": "rin",
+    "context": "radio"
+  },
   "rin.data.rin-vek.lines.0": {
     "file": "assets/audio/voice/en/rin/data.rin-vek.lines.0.mp3",
     "hash": "9aeb5a7a6566e8a8522fe2228d3be7c3c3f11ef99d387ec4474d6b8f04004d65",
@@ -20250,9 +20394,9 @@ export const voiceManifest = {
   },
   "rin.tutorialruntime.tutorialflightguidance.deploy": {
     "file": "assets/audio/voice/en/rin/tutorialruntime.tutorialflightguidance.deploy.mp3",
-    "hash": "5fbd7fd6316299f2c71ae89e6c6b6863576714122461671013b413d48344dfe8",
-    "text": "Deploy your miners. It's the same button as launching a missile.",
-    "duration": 3.761625,
+    "hash": "f8710fcec8f0a4ca7b0100a82be8d850e74f864ba0307a338ba5367978c8d4ac",
+    "text": "Deploy your miners.",
+    "duration": 1.346375,
     "speaker": "rin",
     "context": "radio"
   },

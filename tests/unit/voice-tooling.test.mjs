@@ -346,14 +346,20 @@ test('editorial rules keep hardware in hints and resolve labels before hashing a
     assert.ok(get('paul.tutorialruntime.tutorialflightguidance.incoming')?.spoken.de);
     assert.ok(!get('rin.tutorialruntime.tutorialflightguidance.incoming'));
     assert.equal(get('rin.tutorialruntime.onetask.defeat-raider'),undefined);
-    assert.ok(get('rin.tutorialruntime.tutorialflightguidance.deploy').spoken.en.includes('same button'));
+    assert.deepEqual(get('rin.tutorialruntime.tutorialflightguidance.deploy').spoken,{en:'Deploy your miners.',de:'Starte die Abbaudrohnen.'});
     const guidance=lines.filter(l=>/^(oneTask|tutorialFlightGuidance|flightLesson)\./.test(l.source.key));
     assert.equal(new Set(guidance.map(l=>l.source.key)).size,25);
-    const throttle=get('rin.tutorialcampaign.flightlesson.thrust.hint');
+    const throttle=get('wanderer.tutorialcampaign.flightlesson.thrust.hint');
     assert.equal(throttle.silent,true);
     assert.match(throttle.text.en,/right glove/);
     assert.match(throttle.text.de,/rechten Handschuh/);
-    assert.equal(guidance.filter(l=>!l.silent).length,29);
+    assert.equal(guidance.filter(l=>!l.silent).length,18);
+    const companion=lines.filter(l=>l.source.file==='src/game/companionRadio.js');
+    assert.equal(companion.length,18);
+    for(const l of [...companion,...guidance]){
+        if(l.silent)continue;
+        for(const text of Object.values(l.spoken))assert.doesNotMatch(text,/\b(tap|click|swipe|button|press|key|tippe|klick|wisch|taste|knopf|drück)\w*/i);
+    }
     assert.deepEqual(guidance.filter(l=>l.source.key==='tutorialFlightGuidance.select-raider').map(l=>l.speaker),['rin']);
     assert.equal(get('rin.adventuredialogues.combat.nodes.targeting.text'),undefined);
     assert.equal(get('rin.tutorialruntime.announceminingreserve.showpilotline.0').spoken.en,'Another one!');
