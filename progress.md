@@ -3582,3 +3582,45 @@ Follow-up: Career expeditions, Mourning Line, Shattered Crown and regional field
 - Whole groups of secondary wreckage can shift on return to port after a Mourning Line visit. Both positions respect protected approaches, story locations and saved cargo. The collision grid and batched rendering refresh together. Reloads keep the same layout.
 - The final full run passed 3,801 tests. A follow-up check also confirmed that Helix still permits ordinary departures inside the larger band. Desktop Chrome, Android Chrome and iPhone WebKit browser profiles passed inbound travel, charging, departure, target switching and early release on Quiet Marta. No physical device testing in this pass.
 - Built the production runtime. The first-flight download was 11.18 MB, with 12.90 MB after pending transfers finished and zero bytes on offline replay. Review artifacts include output/expeditions/review.html, Career-expeditions.mp4 and Outer-crossing.mp4. The comparison plays at four times normal speed.
+
+Helix Bar character slice, isolated on feat/helix-bar-characters.
+- MPFB measurements are baked offline with tools/assets/helix-tailor.py. Helix retains its native procedural heads, clothing, IK and room shader. Handcraft contributes two resampled finger curves, credited in THIRD_PARTY_NOTICES.md.
+- Use tools/playtest/helix-review/index.html?room=bar on shift 0. On a busy visit, the relief pilot walks to the right end of the bar and signals Mara. Hover Rin before or during the sip to see the two responses. The review clip uses separate close-up cameras and replays the opening wager at the end.
+- Six focused helix-motion checks passed, including low-power contact and clearance assertions. Desktop and touch Chromium renders checked. Phone hardware untested. Review clip in output/bar/Helix-Bar.mp4.
+
+Helix Bar rebuilt cast study
+- The Helix bar review opens with six MakeHuman profiles. Use New cast to switch, or set cast=original for the preceding slice. The fitter runs offline. The review player requests the 306,800-byte cast only for the rebuilt Helix bar. No external editor or runtime is required.
+- To regenerate the data, follow the pinned source instructions in tools/assets/helix-rider.mjs. Humanoit shapes the cheeks, smile and rider jacket. The bar supplies the room shader, hand targets and movement. Background customers share face profiles.
+- Eight focused helix-motion tests passed, including lower lip, tumbler, support hand, card grips, moving chips and the arrival on the low-power path. Captured desktop and emulated touch Chromium. Physical phones remain untested. In the 844×390 comparison frame, submitted triangles fell from 350,810 to 340,188 and calls increased from 194 to 201. This is a geometry check, not a frame-time benchmark.
+- output/human/Helix-Cast.mp4 is a silent 21.5-second motion study including the wide camera, a drink, Mara and a replay of the wager. The 516-frame capture and two-thread encode took 7.65 and 1.34 seconds at low priority.
+
+Helix Bar hands
+- The review cast now includes seven hand poses fitted offline from the MPFB hand mesh. The cast download is 399,338 bytes in total, an increase of 92,538 bytes. The regular game does not load it.
+- Reworked wrist roll and elbow stability during the sip, cloth and glass contact, the opening wager and tablet taps. Twelve focused motion checks passed. Reviewed desktop and 844×390 touch Chromium captures. Physical phones remain untested.
+- output/human/Helix-Hands.mp4 contains 18 seconds of silent close-ups at 24 fps. Capture took 6.04 seconds and the two-thread encode took 1.07 seconds. The cloth follows the hand and can still intersect fingers at close range.
+
+Helix portrait matching
+- Fitted Rin and Mara to their active simplified dialogue portraits. Rebuilt their facial contours, undercuts, brow shapes and flight jackets. Mara's low amber lenses travel with the head. Rin keeps the glass contact at vertex 494.
+- Reused the six story regulars' signature costumes and headgear. The Helix review now seats the regulars according to their normal four-stop schedule. Kit only appears in the lineup because Kit's route skips Helix. To inspect them all use tools/playtest/helix-review/cast.html?cast=rebuilt.
+- Eight relevant tests passed with the offline imports hook. Checked desktop and emulated 844×390 touch Chromium. The fitted cast binary is 399,170 bytes. The 18-second silent review is output/human/Helix-Veks.mp4. Capture took 6.15 seconds, two-thread encoding 0.97 seconds. No stock portraits were replaced.
+
+Helix Bar independent cast comparison
+- Keep the current fitted cast as the review default. The cast switch cycles between Astra, Opus and the original using the same room and shift. The room version controls remain independent of the cast.
+- Compare tools/playtest/helix-review/index.html?room=bar&cast=rebuilt with ?room=bar&cast=opus. Use cast.html?cast=opus for the six regulars. Each review loads only its chosen wardrobe.
+- Matched stills and a silent 16-second, 24 fps comparison are in output/cast-review/Helix-Cast-Comparison.mp4 and its directory. Used the same camera and animation times for both casts. Verified both review pages, the phone layout and switching to the original and rebuilt casts in Chromium. Kept the shared hands and movement rig. Corrected excess brightness on the regulars' eyes by limiting skin tint to the face portion of the atlas.
+- Seven motion and portrait checks passed for Opus via output/cast-review/opus-motion.test.mjs with the remapped lower lip and stubbed texture loader. The browser checks loaded real textures. At 844×390 the same shift used 204 calls and 448,322 triangles for Opus vs 201 and 395,649 for Astra. The Opus heads and skins add 547,266 bytes before compression. No physical phone benchmark. Jacket intersections remain visible in close-ups.
+
+Helix Bar portrait and jacket refinement
+- The Helix bar review and regulars viewer now default to the revised Opus cast. Select cast=rebuilt or cast=original for the other versions. No production cast change.
+- Reworked both hairlines and swept locks, relaxed Rin's brow and resting smile, lightened Mara's lenses, and fitted shoulder panels, collars and lapels to the torso with continuous trim.
+- Seven Opus motion and portrait checks passed. Chromium verified the unqualified bar URL, cast switching, portrait close-ups and emulated 844×390 view (204 draws and 440,041 triangles). Final 16 s comparison with the first Opus version in output/cast-review/Helix-Bar-Refinement.mp4. Capture and encoding took about 6.5 seconds at low priority.
+
+Port cast and dialogue portraits
+- Rolled the approved Helix cast out to the shared port renderer. Fitted faces, clothing, grips and contact animation load on demand, with the original procedural figures available when artwork is missing. Stock workers vary by location and slot. The apron crowd still uses four instanced batches.
+- Added 39 image-generated WebP portraits based on the 3D cast and the existing Vek and Paul artwork. The six rescued captain looks use the saved portrait index. The bar and cast viewer use the same portrait resolver. The character comparison and room viewer are under tools/playtest/helix-review/.
+- Checked 267 room builds at 89 ports, including the coarse-pointer geometry path. All 43 targeted integration tests passed. Chromium at 844×390 rendered six rooms, cycled all 24 viewer pages, decoded all 39 portraits and matched their paths to GameUI.portraitImage. A production bundler smoke test verified the lazy cast chunk and both archive URLs. Review gallery in output/location-cast/review.html. No physical phone benchmark. Small clothing and finger intersections can still show in close-up.
+
+Bar cast portrait fitting
+- Fitted the 39 speaking guests to their existing dialogue portraits. Reworked the hair, beards, eye and brow shading, headgear, earrings and clothing. The scalp sampler now fills empty cells left by the ear exclusion. Braid tips follow the shoulders in the existing head update, including the ties. Kit keeps the respirator on and skips drinking.
+- Checked all 39 before and after from two angles. Sampled extreme turns at reduced detail and animated Helix, Vesper, Serein and Crosswind in Chromium at 844×390. All 21 port-cast and Helix motion checks passed, including temple coverage and braid stability. No physical device testing. Some incidental intersections in untested poses remain possible.
+- Review in output/portrait-fit/review.html. Use the side view and the room samples for the collar and headgear changes.

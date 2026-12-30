@@ -5,6 +5,8 @@ import {porterTrip,samplePerson,progress} from './helixMotion.js';
 import {Build,Glows,Mirror,finishBuild,K,A,paint,tint,random,smooth,contacts} from './opusHelixKit.js';
 import {P,lettering,span,bottle,tumbler,lantern,pendant,stool,pipe,gauge,seal,longhorn,crate,filterBank} from './opusHelixProps.js';
 import {barFigure,barRoster} from './barCustomers.js';
+import {pilot as pilotFit,keeper,traveller} from './helixTailoring.js';
+import {arrivingPilot} from './helixArrival.js';
 import {SIT,PERCH,LEAN} from './opusHelixPeople.js';
 import {orbitSky,crown,sighted,cream,sage} from './stationOrbit.js';
 
@@ -35,7 +37,8 @@ function playingCard(b,i){
 // The hand and its fan share a wrist frame. Fingers fold under the
 // short edge onto the blue backs. The thumb presses against the faces.
 const fanOffset=side=>new THREE.Vector3(-side*.026,.045,.073);
-function cardGrip(b,side,{skin,glove,tipless}){
+function cardGrip(b,side,{skin,glove,tipless,fitted},ranges){
+    if(fitted)return fitted(b,side,{skin,glove,tipless},'cards',ranges);
     const p=glove??skin,tip=tipless?skin:p,offset=fanOffset(side);
     b.ball(0,0,0,.028,.026,.027,p,10);
     b.at(...offset.toArray(),()=>{
@@ -47,6 +50,7 @@ function cardGrip(b,side,{skin,glove,tipless}){
                 tint(p,1-.23*smooth(.52,1,v)+.08*cos(a))];
         },p);
         for(let i=0;i<4;i++){
+            const first=b.count;
             const x=side*(i-1.5)*.0205,h=[.035,.041,.032,.019][i];
             const pad=.015+.075*x;
             const joints=[[x,-.029,.009],[x,-.018,.031],[x+.003*side,h*.28,.033],
@@ -54,10 +58,78 @@ function cardGrip(b,side,{skin,glove,tipless}){
             b.tube(joints,.01,7,tip,[.011,.010,.0105,.0085,.007],1,2);
             if(tipless)b.tube(joints.slice(0,2),.012,7,p);
             b.ball(x*.84,h,pad,.007,.007,.007,tint(tip,1.08),6);
+            if(ranges&&i>=2)ranges.push([first,b.count]);
         }
         b.tube([[-side*.009,-.039,-.055],[-side*.027,-.02,-.04],
             [-side*.029,.008,-.022],[-side*.010,.024,-.011]],.014,8,tip,[.018,.016,.013,.010],1,3);
     });
+}
+
+// Sculpt the grip around the glass. The thumb opposes the curled fingers
+// at the back. Both hands use the same local axes as the tumbler.
+function glassGrip(b,side,{skin,fitted}){
+    if(fitted)return fitted(b,side,{skin},'glass');
+    b.at(-side*.087,.036,.042,()=>{
+        b.tube([[side*.087,-.036,-.042],[side*.067,-.018,-.02],[side*.059,-.003,.009]],
+            .025,10,skin,[.027,.027,.02],1,3);
+        b.ball(side*.058,-.004,.003,.017,.041,.028,skin,12);
+        b.tube([[side*.068,-.006,-.013],[side*.054,.019,-.027],
+            [side*.033,.028,-.041],[side*.011,.031,-.049]],.012,8,skin,[.018,.015,.011,.009],1,3);
+        for(let i=0;i<4;i++){
+            const y=.027-.018*i,arc=[1.83,2.03,1.87,1.55][i];
+            const points=Array.from({length:6},(_,j)=>{
+                const angle=.29+(arc-.29)*j/5,r=.054-.005*j/5-.0007*i;
+                const flex=.004*sin(angle*1.7)-.002*i*j/5+.002*cos(i*2.7+j*.55);
+                return [side*r*cos(angle),y+flex,r*sin(angle)];
+            });
+            b.tube(points,.009,8,skin,[.011,.009,.010,.008,.0085,.0067],1,2);
+            b.ball(...points[5],.0068,.0068,.0068,tint(skin,1.06),7);
+            const [x,h,z]=points[5];
+            const nail=tint(skin,1.14);
+            b.at(x+side*.006*cos(arc),h,z+.006*sin(arc),()=>{
+                b.ball(side*.003,0,0,.006,.0044,.0016,nail,8);
+            },side*(PI/2-arc));
+        }
+    });
+}
+function holdGlass(arm,glass,fitted){
+    const w=arm.W;
+    // Keep the wrist frame coincident with the glass even as it tips.
+    if(fitted)w.set(arm.side*.078,-.021,-.073);
+    else w.set(arm.side*.087,-.036,-.042);
+    w.applyQuaternion(glass.quaternion).add(glass.position);
+    arm.reach(w.x,w.y,w.z);
+    arm.hand.quaternion.copy(glass.quaternion);
+}
+
+// Two proximal finger tracks sampled every eight frames from Handcraft's
+// Card_r (ring_02 and pinky_02, milliradians from full flexion). The index,
+// middle finger and thumb maintain the pinch on our four-card fan.
+const release=[
+    [99,125,144,152,152,152,107,23,4,43,91,110,92,58,22,1,11,45,92,148,152,152,152,150,138,119,99],
+    [191,200,206,208,208,208,139,30,4,43,91,110,92,58,22,1,11,50,121,206,208,208,208,207,203,197,191]
+];
+function cardFingers(hand,joints){
+    const attr=hand.geometry.attributes.position;
+    attr.setUsage(THREE.DynamicDrawUsage);
+    const start=joints[0][0],end=joints[1][1],rest=attr.array.slice(start*3,end*3);
+    let previous=-1;
+    return time=>{
+        const frame=min(26,max(0,time*7.5));
+        if(frame===previous)return;
+        previous=frame;
+        const i=min(25,Math.floor(frame)),u=frame-i;
+        for(let k=0;k<2;k++){
+            const row=release[k],a=(row[i]*(1-u)+row[i+1]*u)*.001;
+            const c=cos(a),s=sin(a);
+            for(let j=joints[k][0];j<joints[k][1];j++){
+                const index=(j-start)*3,y=rest[index+1]-.027,z=rest[index+2]-.104;
+                if(y>0)attr.setXYZ(j,rest[index],.027+c*y-s*z,.104+s*y+c*z);
+            }
+        }
+        attr.addUpdateRange(start*3,(end-start)*3);
+        attr.needsUpdate=true;
+    };
 }
 
 function shell(b,g){
@@ -265,7 +337,7 @@ function outside(b,r){
 }
 
 export function buildBar(params){return finishBuild(buildBarSteps(params));}
-export function* buildBarSteps({scene,camera,people,look,seats=barRoster('helix',people,0,2),life}){
+export function* buildBarSteps({wardrobe,scene,camera,people,look,seats=barRoster('helix',people,0,2),life}){
     const path=life?.memory?.path;
     const b=new Build(21),glow=new Glows(),r=random(4);
     shell(b,glow);counter(b);
@@ -346,42 +418,67 @@ export function* buildBarSteps({scene,camera,people,look,seats=barRoster('helix'
     const porter=servant(look,scene);scene.add(porter.root);
 
     const anchors={},cast=[],put=(id,x,z,yaw,options,y=0)=>{
-        const f=barFigure(look,id,options);f.root.position.set(x,y,z);f.root.rotation.y=yaw;scene.add(f.root);cast.push(f);return f;
+        const f=barFigure(look,id,wardrobe&&!look.wardrobe?{...options,model:wardrobe(id)}:options);f.root.position.set(x,y,z);f.root.rotation.y=yaw;scene.add(f.root);cast.push(f);return f;
     };
     yield;
     const has=id=>people.includes(id);
+    // The relief pilot comes off shift once, on a busy visit only.
+    const arrival=seats.third?arrivingPilot(put):null;
+    yield;
     if(has('mara-vek')){
         let glass,towel;
         const f=put('mara-vek',.43,-1.36,.26,{
-            spine:{slouch:.115,twist:-.12,tilt:.04},lean:[.025,-.03,.024],
-            gaze:{meet:.09},hands:[.78,1.03],
+            fit:keeper,bulk:.97,head:1.02,roll:.63,spine:{slouch:.105,twist:-.09,tilt:.035},lean:[.025,-.03,.024],
+            gaze:{meet:.09},hands:[.78,glassGrip],
             attention(g,t,p){
                 // Pause mid-polish at the sound of the wager. Inspect the
                 // rim against the lamp, then turn and answer a customer.
                 const listen=(beat(t,3.54,4.03,5.6,6.12)+beat(t,14.4,15.2,17.4,18.1))*(1-g.look);
-                const inspect=beat(t,6.7,7.43,8.8,9.43)*(1-g.look);
-                g.pitch=.29-.29*listen-.22*inspect;
-                g.yaw=g.yaw*.4-.15-.56*listen+.34*inspect;
+                const greet=arrival?beat(t,5.74,6.22,7.35,8.32)*(1-g.look):0;
+                const nod=greet*beat(t,6.28,6.52,6.59,6.98);
+                const inspect=beat(t,9.2,10.15,11.46,12.41)*(1-g.look);
+                g.torso.rotation.x+=.084*(1-listen)*(1-inspect)-.059*greet-.095*inspect;
+                g.torso.position.x+=.041*greet-.027*listen;
+                g.torso.rotation.z+=.044*listen-.037*greet;
+                g.torso.rotation.y+=.36*greet-.12*inspect;
+                g.greet=greet;
+                g.pitch=.42-.41*listen-.21*inspect-.44*greet+.165*nod;
+                g.yaw=g.yaw*.4-.15-.59*listen+.55*inspect+.65*greet;
                 g.tilt+=.085*listen-.1*inspect;
                 g.torso.rotation.y-=.17*listen;
-                g.smile=.84*listen;g.brow+=.54*listen+.22*inspect;
+                g.smile=.84*listen+.72*greet;g.brow+=.54*listen+.22*inspect;
                 g.raise=inspect;
-                g.rub=(1-listen)*(1-inspect)*(1-g.look)*smooth(-.8,.24,sin(p*.8)+.24*sin(p*1.57));
+                g.rub=(1-greet)*(1-listen)*(1-inspect)*(1-g.look)*smooth(-.8,.24,sin(p*.8)+.24*sin(p*1.57));
             },
             move(g,t,p,k){
                 const s=p*4.4,rub=g.rub,a=sin(s)*rub,c=cos(s)*rub,u=g.raise;
-                const y=1.225+sin(p*.8)*.006+k*.02+.272*u;
+                const y=1.237+sin(p*.8)*.006+k*.02+.266*u-.044*g.greet;
                 glass.position.set(.045+.107*u,y,.30+.038*u);
-                glass.rotation.set(-.35+sin(p*.5)*.11+.32*u,0,-.38+.58*u);
-                g.left.reach(.105+.12*u,y-.03,.262+.055*u,[-.75,.35,.45],[-.55,-.1,.6]);
+                glass.rotation.set(-.35+sin(p*.5)*.11+.32*u,.29*a+.45*u,-.38+.58*u+.08*c);
+                if(wardrobe)glass.rotateY(-.83*u);
+                holdGlass(g.left,glass,wardrobe);
                 const x=-.073+.024*a-.106*u,h=y+.084+c*.015-.381*u;
-                g.right.reach(x,h,.257,[.7,.05-.46*u,.6],[.6,-.35,-.1]);
-                towel.position.set(x+.08,h-.012*u,.294);
+                g.right.reach(x,h,.257,[.66,.35-.32*u,.65],[.6,-.35,-.1]);
+                if(wardrobe){
+                    // Anchor the cloth between finger pads and thumb. Keep
+                    // the hanging end vertical when she raises the glass.
+                    towel.position.set(.007,.103,.049).multiplyScalar(g.right.hand.scale.x)
+                        .applyQuaternion(g.right.hand.quaternion).add(g.right.hand.position);
+                }else towel.position.set(x+.08,h-.012*u,.294);
                 towel.rotation.set(.14+c*.12,a*.22,-.36-.55*u);
             }
         });
-        glass=f.hold(q=>{q.lathe(0,-.06,0,[[0,0],[.032,0],[.037,.012],[.043,.12],[.039,.12],[.034,.02]],14,paint(0xb9d2dc,K.glass,.98,.55));},look.surface);
-        towel=f.hold(q=>{const c=paint(0x7794a1,K.cloth,.08);q.sheet(14,10,(u,v)=>[(u-.5)*.089+sin(v*9)*.004,.037-v*.136-.02*abs(u-.5),sin(u*11+v*3)*.009+.053*smooth(.11,.54,v)],c,true,1);},look.surface);
+        f.left.hand.scale.setScalar(1);
+        glass=f.hold(q=>{q.lathe(0,-.06,0,[[0,0],[.032,0],[.037,.012],[.043,.12],[.039,.12],[.034,.02]],14,paint(0x86a9bc,K.glass,.92,.19));},look.surface);
+        towel=f.hold(q=>{
+            const c=paint(0x7794a1,K.cloth,.08);
+            q.sheet(18,16,(u,v)=>{
+                const fold=sin(u*14+v*3);
+                if(!wardrobe)return [(u-.5)*.089+sin(v*9)*.004,.037-v*.136-.02*abs(u-.5),sin(u*11+v*3)*.009+.053*smooth(.11,.54,v)];
+                return [(u-.5)*(.074+.037*v)+sin(v*9)*.004,.035-v*.147-.018*abs(u-.5),
+                    fold*.008+.031*smooth(.17,.61,v),tint(c,(.89+.12*fold)*(v>.87&&v<.96?.63:1))];
+            },c,true);
+        },look.surface);
         anchors['mara-vek']=f.mark;
     }
     yield;
@@ -415,20 +512,35 @@ export function* buildBarSteps({scene,camera,people,look,seats=barRoster('helix'
     }
     if(has('rin-vek')){
         let cup;
-        const rim=new THREE.Vector3(),wrist=new THREE.Vector3(),axis=new THREE.Vector3();
-        const fingers=[],palm=[];
+        const rim=new THREE.Vector3(),wrist=new THREE.Vector3();
         const f=put('rin-vek',-.42,.06,.933,{
-            legs:LEAN,lean:[-.091,-.08,-.077],spine:{slouch:.04,tilt:-.115,twist:.10},
-            gaze:{meet:-.28},hands:[.98,.16],
+            fit:pilotFit,fixedSupport:true,bulk:.935,girth:1.01,head:1.008,
+            legs:LEAN,lean:[-.055,-.11,-.061],spine:{slouch:.052,tilt:-.065,twist:.08},
+            gaze:{meet:-.28},hands:[glassGrip,.16],
+            // A look after the glass has started up waits for the swallow.
+            // If already in conversation, don't start drinking halfway through.
+            respond(g,t,engaged){
+                if(t<8.16)g.skipSip=engaged||g.look>.12;
+                return engaged&&(g.skipSip||t<8.16||t>=12.08);
+            },
             attention(g,t,p){
                 // Follow the game, tip the cup and take a sip. Give the
                 // gesture time to settle before looking across the room.
-                const lift=beat(t,8.16,9.47,11.44,12.76)*(1-g.look);
+                const lift=g.skipSip?0:beat(t,8.16,9.47,11.44,12.76);
+                const ready=g.skipSip?0:beat(t,7.55,8.27,8.75,9.26);
+                const shift=beat(t,.55,1.63,4.52,5.91)-.6*beat(t,6.13,7.44,11.61,13.43);
+                const swallow=g.skipSip?0:beat(t,10.64,10.89,10.99,11.34);
                 const watch=beat(t,1.08,1.84,4.28,5.28)*(1-g.look);
-                g.sip=lift;g.tip=beat(t,9.47,10.43,10.94,11.45)*(1-g.look);
-                g.torso.rotation.y-=.23*watch;
+                g.sip=lift;g.tip=g.skipSip?0:beat(t,9.47,10.43,10.94,11.45);
+                g.torso.rotation.y-=.265*watch+.19*g.look-.125*lift;
+                g.torso.rotation.x+=.075*watch-.066*g.tip+.032*ready;
+                g.torso.position.x+=.033*shift-.017*g.look;
+                g.torso.rotation.z+=.053*shift+.048*lift;
+                g.ready=ready;
+                g.closeEyes=.89*swallow+.27*g.tip;
+                g.settle=beat(t,12.32,12.91,13.14,13.84);
                 g.yaw=g.yaw*(1-lift)-.39-.41*watch+.42*lift;
-                g.pitch+=.14*lift-.205*g.tip+.13*watch;
+                g.pitch+=.14*lift-.255*g.tip+.27*watch+.37*ready+.065*swallow+.071*g.settle;
                 g.tilt+=.075-.08*lift-.1*watch;
                 g.smile=(.26+.54*beat(t,3.25,4.04,5.83,6.5))*(1-lift);
                 g.brow+=.12+.48*watch;
@@ -442,19 +554,22 @@ export function* buildBarSteps({scene,camera,people,look,seats=barRoster('helix'
                     .applyQuaternion(g.neck.quaternion).add(g.neck.position);
                 wrist.set(0,.051,-.041).applyQuaternion(cup.quaternion);
                 rim.sub(wrist);
-                cup.position.set(-.115,1.16,.258).lerp(rim,g.sip);
+                // The wrist turns as the arm rises. Spin around the glass
+                // axis after finding the rim, so the drinking edge stays put.
+                if(wardrobe)cup.rotateY(.97*g.sip);
+                cup.position.set(-.142+.022*g.ready,1.17+.024*g.ready-.026*g.settle,.275).lerp(rim,g.sip);
                 cup.position.z+=.105*sin(PI*g.sip);
-                wrist.set(-.099,-.051,-.017).applyQuaternion(cup.quaternion).add(cup.position);
                 // As the wrist rises, guide the elbow out and forward on
                 // the drinking side. Keep the glass on the same lip target.
                 g.right.bend.set(-.32-.56*g.sip,-1,-.55+.73*g.sip);
-                axis.set(.55,.34,.72).applyQuaternion(cup.quaternion).toArray(fingers);
-                axis.set(.8,0,-.55).applyQuaternion(cup.quaternion).toArray(palm);
-                g.right.reach(wrist.x,wrist.y,wrist.z,fingers,palm);
-                g.restHand(g.left,.322,1.145,-.212,[.92,-.08,-.24],[0,-1,.1]);
+                holdGlass(g.right,cup,wardrobe);
+                g.restHand(g.left,.322,wardrobe?1.117:1.129,-.212,[.92,-.098,-.24],[0,-1,.1]);
             }
         });
-        f.left.bend.set(.24,-.78,-1.1);
+        f.right.hand.scale.setScalar(1);
+        // Keep the elbow behind the planted hand throughout the turn.
+        // A pole parallel to the reach would flip the elbow across the wrist.
+        f.left.bend.set(wardrobe?-.48:.24,-.78,-1.1);
         cup=f.hold(q=>{tumbler(q,0,-.045,0,1.05);},look.surface);
         cup.name='rin-glass';
         anchors['rin-vek']=f.mark;
@@ -462,8 +577,13 @@ export function* buildBarSteps({scene,camera,people,look,seats=barRoster('helix'
     yield;
     if(has('crew')){
         let slate;
+        const place=(arm,x,y,z)=>{
+            const w=arm.W.set(x,y,z).applyQuaternion(slate.quaternion).add(slate.position);
+            arm.reach(w.x,w.y,w.z);
+            arm.hand.quaternion.copy(slate.quaternion);
+        };
         const f=put('crew',-3.02,.42,.82,{
-            spine:{slouch:.135,twist:-.12,tilt:.06},gaze:{yaw:-.05,pitch:.43,meet:.02},hands:[.38,.75],
+            spine:{slouch:.135,twist:-.12,tilt:.06},gaze:{yaw:-.05,pitch:.43,meet:.02},hands:wardrobe?[(b,s,p)=>p.fitted(b,s,p,'point'),(b,s,p)=>p.fitted(b,s,p,'tablet')]:[.38,.75],
             attention(g,t){
                 // Watch the porter draw alongside. Tilt the screen away
                 // from the moving tray before looking back down to sign.
@@ -477,11 +597,26 @@ export function* buildBarSteps({scene,camera,people,look,seats=barRoster('helix'
                 const tap=beat(t,.53,.73,.86,1.15)+beat(t,1.48,1.64,1.72,1.96)+sign;
                 const y=1.15+g.turn*.055+.031*k;
                 slate.position.set(.03,y,.33);
+                if(wardrobe){
+                    slate.rotation.set(-2.01-.18*g.turn,-.12,.05);
+                    place(g.left,.120,.087,-.02715);
+                    // The index pad is 138 mm ahead of the wrist. The taps
+                    // land on two rows, then sign below the raised band.
+                    const second=beat(t,1.16,1.51,2,2.4);
+                    const row=.052-.026*second-.104*sign;
+                    place(g.right,-.194+.071*smooth(8.95,10,t),.06173+row,.0825+.034*(1-tap));
+                    return;
+                }
                 slate.rotation.set(-.91+.24*g.turn,.12,.05);
                 g.left.reach(.135,y-.05,.27,[-.45,.35,.75],[-.6,.55,.1]);
                 g.right.reach(-.158+.06*tap+.066*sign,y+.101-.029*tap,.208+.017*tap,
                     [.63,-.27-.13*tap,.75],[.25,-1,.2]);
             }});
+        if(wardrobe){
+            f.left.hand.scale.setScalar(1);
+            f.right.hand.scale.setScalar(1);
+            f.right.bend.set(-.95,-.31,-.42);
+        }
         slate=f.hold(q=>{
             q.box(0,0,0,.25,.18,.016,P.black,.008);
             q.box(0,0,.008,.27,.03,.012,P.bronze,.004);
@@ -491,6 +626,7 @@ export function* buildBarSteps({scene,camera,people,look,seats=barRoster('helix'
                 q.box(.078,.052-i*.026,.015,.026,.008,.002,P.ice);
             }
         },look.surface);
+        slate.name='crew-slate';
         anchors.crew=f.mark;
     }
     yield;
@@ -511,7 +647,7 @@ export function* buildBarSteps({scene,camera,people,look,seats=barRoster('helix'
         let mug;
         const f=put(guest?'lane-patron':seats.counter,patronX,.2,-1.89,{
             legs:PERCH,spine:{slouch:.235,tilt:.095,twist:.14},lean:[.048,.09,-.03],
-            gaze:{yaw:.41,pitch:.08,meet:1.2},hands:[.24,1.04],
+            gaze:{yaw:.41,pitch:.08,meet:1.2},hands:[.24,wardrobe?glassGrip:1.04],
             attention(g,t){
                 const watch=beat(t,3.8,4.43,7.65,8.42);
                 g.yaw+=.34*watch;
@@ -521,11 +657,13 @@ export function* buildBarSteps({scene,camera,people,look,seats=barRoster('helix'
             move(g,t,p){
                 const y=1.14+.012*sin(.7*p);
                 mug.position.set(.142,y,.34);
-                g.left.reach(.193,y-.034,.26,[-.34,.12,.87],[-1,0,-.19]);
+                if(wardrobe)holdGlass(g.left,mug,true);
+                else g.left.reach(.193,y-.034,.26,[-.34,.12,.87],[-1,0,-.19]);
                 g.restHand(g.right,-.413,1.285,.44,[.13,-.09,.92],[0,-1,.1]);
             }
         },-.13);
         mug=f.hold(q=>tumbler(q,0,-.045,0,1.08,0xa54a26),look.surface);
+        if(wardrobe)f.left.hand.scale.setScalar(1);
         if(guest)anchors['lane-patron']=f.mark;
     }
     if(seats.dealer){
@@ -535,9 +673,13 @@ export function* buildBarSteps({scene,camera,people,look,seats=barRoster('helix'
         for(let i=0;i<4;i++)chips.lathe(0,.009*i,0,
             [[0,0],[.022,0],[.022,.008],[0,.008]],10,i===2?P.bone:cardRed);
         const bet=chips.mesh(look.surface,scene);
+        bet.name='dealer-stake';
+        const joints=[];
+        let flex;
         const seated=(id,i,o)=>{
             const [x,z,yaw]=SEATS[i];
-            const player=put(id,x,z,yaw,{legs:SIT,...o},-.4);
+            const fit=['docker','drifter'].includes(id.rig)?traveller:pilotFit;
+            const player=put(id,x,z,yaw,{legs:SIT,fit,fixedSupport:!!wardrobe,...o},-.4);
             const cards=player.hold(q=>{
                 for(let j=0;j<4;j++)q.at((j-1.5)*.021,.043,j*.0026,()=>playingCard(q,j),0,0,(1.5-j)*.24);
             },look.surface);
@@ -548,6 +690,7 @@ export function* buildBarSteps({scene,camera,people,look,seats=barRoster('helix'
             // Parent the fan to the wrist so even a reach limited by arm
             // length keeps both sides of the pinch in contact.
             grip.hand.add(cards);
+            if(i===0)flex=cardFingers(grip.hand,joints);
             cards.name='held-cards';
             cards.position.copy(offset);
             cards.scale.setScalar(1/grip.hand.scale.x);
@@ -560,21 +703,39 @@ export function* buildBarSteps({scene,camera,people,look,seats=barRoster('helix'
             };
         };
         yield;
+        // The felt sits at .746 m and the seated rig starts .4 m below
+        // the deck. Account for the palm thickness at this wrist angle.
+        const felt=arm=>1.146+.0363*arm.hand.scale.x;
         const hat=seated(seats.dealer,0,{
-            phase:3,spine:{slouch:.25,twist:.11,tilt:.045},lean:[.05,0,0],hands:[cardGrip,.20],
+            phase:3,spine:{slouch:.25,twist:.11,tilt:.045},lean:[.05,0,0],hands:[(b,side,skin)=>cardGrip(b,side,skin,joints),.20],
             attention(g,t,p){
                 const decide=beat(t,.55,1.08,1.84,2.44),challenge=beat(t,3.54,4.14,7.36,8.52);
-                g.pitch+=.14+.15*decide-.17*challenge;
+                const read=beat(t,8.35,9.03,10.81,11.51);
+                const settle=beat(t,4.17,5.43,7.11,8.92);
+                g.torso.rotation.y+=.193*decide-.17*challenge+.13*read;
+                g.torso.rotation.x-=.132*settle;
+                g.torso.position.x+=.024*read-.019*settle;
+                g.tilt+=.105*read;
+                g.read=read;
+                g.pitch+=.19+.23*decide-.165*challenge+.34*read;
                 g.yaw+=.34*decide-.33*challenge;
                 g.smile=.82*challenge;g.brow+=decide*.54;
                 g.torso.rotation.x+=.056*beat(t,2.2,2.92,3.53,4.32);
-                g.check=decide+.44*smooth(.58,.93,sin(p*.69)*cos(p*.15));
+                g.check=decide+read+.44*smooth(.58,.93,sin(p*.69)*cos(p*.15));
             },
             move(g,t){
+                flex(t<6?t-.04:t-7.64);
                 const push=smooth(2.42,3.16,t),reach=push*(1-smooth(3.35,4.15,t));
-                hat(-.094+.04*g.check,1.288+.086*g.check,.375,-.24-.24*g.check);
-                g.restHand(g.left,.164-.088*reach,1.214+.010*reach,.445+.068*reach,[-.37,-.08,.91],[0,-1,.1]);
-                bet.position.set(-1.796+.054*push,.746,2.876+.106*push);
+                hat(-.094+.063*g.check,1.288+.097*g.check,.375-.05*g.read,-.24-.27*g.check);
+                g.restHand(g.left,.164-.088*reach,wardrobe?felt(g.left):1.214+.010*reach,.445+.068*reach,[-.37,-.08,.91],[0,-1,.1]);
+                bet.position.set(-1.829+.034*push,.746,2.868+.104*push);
+                if(wardrobe){
+                    // Slide along the middle fingertip, including the small
+                    // difference in reach between the two dealer rigs.
+                    const size=g.left.hand.scale.x-1.06;
+                    bet.position.x+=-.002+.123*size;
+                    bet.position.z+=-.002+.002*push+.108*size;
+                }
             }
         });
         yield;
@@ -590,7 +751,7 @@ export function* buildBarSteps({scene,camera,people,look,seats=barRoster('helix'
             },
             move(g){
                 mechanic(.144-.074*g.check,1.28+.095*g.check,.382,-.27-.18*g.check);
-                g.restHand(g.right,-.17,1.211,.484,[.37,-.08,.91],[0,-1,.1]);
+                g.restHand(g.right,-.17,wardrobe?felt(g.right):1.211,.484,[.37,-.08,.91],[0,-1,.1]);
             }
         });
         yield;
@@ -604,12 +765,13 @@ export function* buildBarSteps({scene,camera,people,look,seats=barRoster('helix'
                 },
                 move(g){
                     pilot(-.086,1.29+.047*g.check,.376,-.38-.12*g.check);
-                    g.restHand(g.left,.16,1.211,.484,[-.37,-.08,.91],[0,-1,.1]);
+                    g.restHand(g.left,.16,wardrobe?felt(g.left):1.211,.484,[-.37,-.08,.91],[0,-1,.1]);
                 }
             });
             yield;
         }
     }
+    const arrivalIndex=cast.indexOf(arrival);
     const spots=cast.map(f=>{const q=f.root.position;return [q.x+sin(f.root.rotation.y)*.05,0,q.z+cos(f.root.rotation.y)*.05,.34,.34,.72];});
     for(const [x,z] of [[-1.49,.18],[.62,.2],[1.95,.18],[1.25,.22],[2.55,.2],[-4.35,-1.3],[-5.42,-2.05],[-4.35,1.3]])spots.push([x,0,z,.3,.3,.7]);
     for(const [x,z] of [CARDS,[1.55,2.75],[-3.75,.52],[-4.95,-1.72],[-4.9,1.7]])spots.push([x,0,z,.55,.55,.72]);for(const [x,z] of [[.72,2.5],[1.95,3.6],[2.35,2.15]])spots.push([x,0,z,.32,.32,.6]);
@@ -639,8 +801,9 @@ export function* buildBarSteps({scene,camera,people,look,seats=barRoster('helix'
             const dx=sin(t*.11)*.045,dy=sin(t*.083+1)*.014;camera.position.set(eye.x+dx+pan*.3,eye.y+dy,eye.z);camera.up.set(0,1,0);camera.lookAt(aim.x,aim.y,aim.z);
             fans[0].rotation.y=t*1.9;fans[1].rotation.y=t*1.7+1;porter.update(t);
             shadows.at.setXYZ(robotIndex,porter.root.position.x,0,porter.root.position.z);
-            shadows.at.needsUpdate=true;
             for(const f of cast)f.update(t,f.id===hovered);
+            if(arrival)shadows.at.setXYZ(arrivalIndex,arrival.root.position.x,0,arrival.root.position.z);
+            shadows.at.needsUpdate=true;
         }};
 }
 // A squat house robot ferrying drinks across the deck.

@@ -3,12 +3,12 @@
 import {K,paint} from './opusHelixKit.js';
 import {P,stool} from './opusHelixProps.js';
 import {barFigure} from './barCustomers.js';
-import {TASKS,STANCES,castMember} from './planetPortPeople.js';
+import {TASKS,STANCES,castMember,taskHands} from './planetPortPeople.js';
 
 export function placeFigure(stage,cast,who,x,z,yaw,job='talk',{stance,y=0,dress,phase,tag,table,bench,...o}={}){
     const task=TASKS[job],[legs,sink]=STANCES[stance??(job==='work'||job==='marshal'||job==='wrench'?'plant':'stand')];
     const hue=dress?.coat;
-    const f=barFigure(stage.look,castMember(who),{phase:phase??cast.length*2.7+1,legs,hands:task.hands,lean:task.lean,
+    const f=barFigure(stage.look,castMember(who),{phase:phase??cast.length*2.7+1,legs,hands:taskHands(task,!!stage.look.wardrobe),lean:task.lean,
         spine:{slouch:.08+.03*(cast.length%3)},attention:task.attention,move:task.move,...o,
         dress:dress?{...dress,...(typeof hue==='number'?{coat:paint(hue,K.cloth,.16),sleeve:dress.sleeve??hue}:{}),
             ...(typeof dress.vest==='number'?{vest:paint(dress.vest,K.cloth,.2)}:{})}:undefined});

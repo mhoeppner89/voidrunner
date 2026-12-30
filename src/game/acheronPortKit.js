@@ -1,3 +1,4 @@
+import {propPose} from './portPropPose.js';
 // Shared sky, relativistic Acheron black-hole shader, Shattered Crown belt
 // landmarks, Alliance banners, hull lighting, berth choreography, showroom
 // cradles and bar cast helpers for the three Acheron ports.
@@ -546,7 +547,7 @@ export function* buildBarCast({
         const poseKind=slot.pose??(id==='crew'?'pad':id==='rin-vek'?'sip':'drink');
         let prop;
         const f=put(rig,slot,{
-            legs:slot.legs??STAND_OR_LEAN(slot),
+            contact:id,legs:slot.legs??STAND_OR_LEAN(slot),
             phase:1.4+cast.length*2.37,
             spine:slot.spine??{slouch:.13,twist:.06,tilt:-.03},
             gaze:{yaw:slot.gazeYaw??0,pitch:poseKind==='pad'?.32:.08,meet:slot.meet??.15},
@@ -581,6 +582,7 @@ export function* buildBarCast({
                     g.left.reach(.18,.99,.24,[-.52,-.28,.74],[-.3,-.88,.16]);
                 }
             },
+            ...propPose(look,poseKind==='pad'?'read':slot.legs===SIT?null:'sip')
         });
         if(poseKind==='pad'){
             prop=f.hold(q=>{
@@ -627,6 +629,7 @@ export function* buildBarCast({
                     g.left.reach(.17,1.02,.34,[-.36,-.22,.88],[-.2,-1,.2]);
                 }
             },
+            ...propPose(look,!seated&&!guest.masked?'sip':null)
         });
         if(!seated&&!guest.masked){
             mug=f.hold(q=>tumbler(q,0,-.045,0,1.02,0xb86420),look.surface);

@@ -12,6 +12,17 @@ import {HelixTraffic,displayHull} from './helixTraffic.js';
 import {loadPortBuilder} from './portRooms.js';
 import {limitModelPrefetch} from './modelDelivery.js';
 
+// Share decoded heads and tailoring across visits. If a ship lands while
+// offline and art isn't cached, keep the original procedural cast available.
+let castPromise;
+function portWardrobe(){
+    return castPromise??=import('./portCast/opus/rider.js').then(m=>m.loadCast()).catch(error=>{
+        castPromise=undefined;
+        console.warn('Using standard port cast',error);
+        return null;
+    });
+}
+
 async function loadSets(port){
     if(port==='helix')return import('./opusHelix.js');
     const [{buildRoom},buildSetSteps]=await Promise.all([import('./dockRoom.js'),loadPortBuilder(port)]);
@@ -111,7 +122,7 @@ export class HelixRoom {
             length=Math.max(size.x,size.y,size.z);
             origin=hull.position.clone();
         }
-        const params={port:this.port,scene:stage,camera,room:key,marketSteps:market?.buildMarketSteps,
+        const params={wardrobe:this.wardrobe,port:this.port,scene:stage,camera,room:key,marketSteps:market?.buildMarketSteps,
             people,ship,THREE:T,roomLights:this.roomLights,roomTextures:this.roomTextures,
             visit:this.visit,barLevel:this.barLevel,worldSeed:this.worldSeed,life:this.life};
         const room=opus?yield* sets.roomSteps(params):sets.createHelix(params);
@@ -293,12 +304,13 @@ export class HelixRoom {
             let steps=opus&&pending?.people===people.join(',')?pending.steps:null;
             if(!steps){
                 this.loading=key;
-                const [sets,market]=await Promise.all([
+                const [sets,market,wardrobe]=await Promise.all([
                     opus?loadSets(this.port):import('./helixSets.js'),
-                    isMarket&&this.port==='helix'?import('./opusHelixMarket.js'):null
+                    isMarket&&this.port==='helix'?import('./opusHelixMarket.js'):null,
+                    opus&&this.wardrobe===undefined?portWardrobe():this.wardrobe
                 ]);
                 if(this.scene!==scene || !scene.isConnected)return;
-                if(opus)this.builders=sets;
+                if(opus){this.builders=sets;this.wardrobe=wardrobe;}
                 steps=this.createRoom(key,scene.clientWidth/(scene.clientHeight||1),people,model,opus,sets,market);
             }
             const sliced=cover&&(matchMedia('(pointer:coarse)').matches||isAppleTouchDevice());

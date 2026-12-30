@@ -1,3 +1,4 @@
+import {propPose} from './portPropPose.js';
 // The Lantern House: a round canteen on stilts over the tide. Divers and
 // growers eat on the open side, and the counter wraps a living kelp column.
 import {flyAlong} from './dockHulls.js';
@@ -328,13 +329,13 @@ export function* buildCanteenSteps({scene,camera,people=[],look,seats:guests,lif
     if(has('stock-traffic')||guests.counter){
         const traderHere=has('stock-traffic'),sp=bar(-.78,2.60),drinker=put(traderHere?'stock-traffic':guests.counter,sp[0],sp[2],PI-.78+.75,{legs:PERCH,phase:5,spine:{slouch:.18,tilt:.05},gaze:{yaw:.10,pitch:.10,meet:1.05},hands:[1.0,.3],
             attention(q,t){const c=t%12;q.sip=pulse(c,7,8,9.4,10.4)*(1-q.look);q.pitch+=.10*q.sip;q.yaw+=.25*pulse(c,2,2.8,5.4,6.2);},
-            move(q){const s=q.sip,y=1.19+.22*s,z=.36-.10*s;mug.position.set(-.08+.06*s,y,z);mug.rotation.x=-.6*s;q.right.reach(-.155+.06*s,y,z-.03,[.55,.1,.75],[.8,0,-.4]);q.left.reach(.20,.98,.30,[-.4,-.35,.8],[-.2,-1,.2]);}},-.13);
+            move(q){const s=q.sip,y=1.19+.22*s,z=.36-.10*s;mug.position.set(-.08+.06*s,y,z);mug.rotation.x=-.6*s;q.right.reach(-.155+.06*s,y,z-.03,[.55,.1,.75],[.8,0,-.4]);q.left.reach(.20,.98,.30,[-.4,-.35,.8],[-.2,-1,.2]);},...propPose(look,'mug')},-.13);
         mug=drinker.hold(q=>{q.lathe(0,-.055,0,[[0,0],[.042,0],[.046,.02],[.044,.105],[.038,.105],[.037,.09],[0,.09]],14,C.teal);q.tube([[.042,.035,0],[.078,.03,0],[.078,-.025,0],[.042,-.03,0]],.006,6,C.teal,undefined,1,4);},look.surface);if(traderHere)anchors['stock-traffic']=drinker.mark;
         yield;
     }
     if(has('crew')){
         const f=put('crew',-3.72,-2.55,.95,{phase:2,spine:{slouch:.10,twist:-.10},gaze:{pitch:.38,meet:0},hands:[.4,.85],attention(q,t){const n=pulse(t%10,5,5.7,8,8.8);q.nod=n;q.yaw-=.6*n;q.pitch-=.36*n;},
-            move(q,t){slate.position.set(.02,1.13+.02*q.nod,.33);slate.rotation.set(-1,.06,.05);q.left.reach(.14,1.08,.28,[-.45,.3,.8],[-.6,.5,.1]);q.right.reach(-.15+.05*sin(t*3.1)*(1-q.nod),1.20,.24,[.6,-.4,.7],[.25,-1,.2]);}});
+            move(q,t){slate.position.set(.02,1.13+.02*q.nod,.33);slate.rotation.set(-1,.06,.05);q.left.reach(.14,1.08,.28,[-.45,.3,.8],[-.6,.5,.1]);q.right.reach(-.15+.05*sin(t*3.1)*(1-q.nod),1.20,.24,[.6,-.4,.7],[.25,-1,.2]);},...propPose(look,'read')});
         slate=f.hold(q=>{q.box(0,0,0,.25,.18,.016,C.teak,.006);q.box(0,0,.010,.22,.15,.004,C.lime);for(let i=0;i<5;i++)q.box(-.02,.05-i*.025,.014,.15-i*.013,.007,.002,i%2?C.teal:P.black);},look.surface);anchors.crew=f.mark;yield;
     }
     // The old pilot leans at the rail and counts the boats home.
@@ -348,9 +349,9 @@ export function* buildCanteenSteps({scene,camera,people=[],look,seats:guests,lif
     const coats=[0x2f5d74,0x8a5a34,0x586b43,0x7a3f3a,0x51507a,0xa58a4a];let k=0,rin;
     for(const id of people){
         if(anchors[id])continue;const [x,z,yaw,legs]=places[k%places.length],i=k++,shift=floor(i/places.length)*.55,look2=own.has(id)?id:['drifter','docker','crew','lane-patron'][i%4],coat=coats[i%6];let drink;
-        const f=put(look2,x+shift,z+shift*.4,yaw,{phase:2+i*2.7,legs,spine:{slouch:.08+.03*(i%3),tilt:.03*(i%2?1:-1)},gaze:{yaw:i%2?-.3:.25,meet:0},hands:[1,.45],dress:own.has(id)?{}:{coat:paint(coat,K.cloth,.18),sleeve:coat},
+        const f=put(look2,x+shift,z+shift*.4,yaw,{contact:id,phase:2+i*2.7,legs,spine:{slouch:.08+.03*(i%3),tilt:.03*(i%2?1:-1)},gaze:{yaw:i%2?-.3:.25,meet:0},hands:[1,.45],dress:own.has(id)?{}:{coat:paint(coat,K.cloth,.18),sleeve:coat},
             attention(q,t){q.sip=pulse((t+i*3)%13,6,7,8.2,9.2)*(1-q.look);q.pitch+=.08*q.sip;},
-            move(q){const s=q.sip,y=1.13+.29*s,z2=.30-.05*s;drink.position.set(-.13+.10*s,y,z2);drink.rotation.x=-.6*s;q.right.reach(-.205+.10*s,y,z2-.03,[.55,.1,.75],[.8,0,-.4]);q.left.reach(.21,.92,.13,[-.35,-.75,.5],[-.85,.1,-.3]);}});
+            move(q){const s=q.sip,y=1.13+.29*s,z2=.30-.05*s;drink.position.set(-.13+.10*s,y,z2);drink.rotation.x=-.6*s;q.right.reach(-.205+.10*s,y,z2-.03,[.55,.1,.75],[.8,0,-.4]);q.left.reach(.21,.92,.13,[-.35,-.75,.5],[-.85,.1,-.3]);},...propPose(look,'sip')});
         drink=f.hold(q=>tumbler(q,0,-.05,0,1.05,i%2?0xd99a30:0x4fae90),look.surface);f.id=id;anchors[id]=f.mark;if(id==='rin-vek')rin=f;yield;
     }
     for(const m of [set,green])day.cast(m);for(const f of cast)f.root.traverse(o=>{if(o.isMesh)day.cast(o);});day.cover(scene,[-.5,.8,.4],8.6,60);

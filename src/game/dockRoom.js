@@ -4,7 +4,7 @@ import {barRoster} from './barCustomers.js';
 import {Look} from './opusHelixKit.js';
 import {CraftLight} from './roomCraftLight.js';
 
-export function* buildRoom({scene,camera,room,people=[],ship=null,roomLights,roomTextures,port,visit,barLevel,worldSeed,life},steps){
+export function* buildRoom({wardrobe,scene,camera,room,people=[],ship=null,roomLights,roomTextures,port,visit,barLevel,worldSeed,life},steps){
     const lowPower=typeof matchMedia==='function'&&matchMedia('(pointer: coarse)').matches;
     const seats=room==='bar'?barRoster(port,people,visit,barLevel):undefined;
     const customers=seats?Object.values(seats):[];
@@ -14,7 +14,9 @@ export function* buildRoom({scene,camera,room,people=[],ship=null,roomLights,roo
     // The occupied stool is the one change to the bar's baked geometry.
     const lightKey=room+':'+lowPower+':'+(room==='bar'&&people.includes('lane-patron'));
     const look=new Look({lowPower,roomLights,roomTextures,lightKey});
-    const params={scene,camera,room,people,ship,look,port,seats,worldSeed,life};
+    look.crowdHead=wardrobe?.crowdHead;
+    look.wardrobe=wardrobe?.forRoom?.(port,room,people);
+    const params={wardrobe,scene,camera,room,people,ship,look,port,seats,worldSeed,life};
     yield;
     const set=yield* steps(params);
     yield;

@@ -82,6 +82,12 @@ export function customerPortrait(b,skin,{rig,style,hair:colour,trim:accent,id}){
         beard:older?(style==='crest'?.008:.031):!female&&style==='turban'?.017:0,
         wide:style==='shaved'?1.09:style==='bun'?.95:1};
     const patches=buildFace(b,profile,skin,hair,style==='officer'?.36:0,traits);
+    customerHair(b,style,hair,trim);
+    return patches;
+}
+
+// The fitted review heads share each regular's signature headgear.
+export function customerHair(b,style,hair,trim){
     if(style==='shaved')implant(b);
     else if(style==='crest'){
         // A narrow strip of swept blades over clipped temples.
@@ -119,5 +125,4 @@ export function customerPortrait(b,skin,{rig,style,hair:colour,trim:accent,id}){
             b.rod([-.096,.142,-.071],[.102,.097,-.071],.005,brass,6);
         }
     }
-    return patches;
 }

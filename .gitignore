@@ -34,6 +34,8 @@ obj_models/
 !art/portraits/v2/*.webp
 !art/portraits/v3/*.webp
 !art/portraits/regulars/*.webp
+!art/portraits/bar/*.webp
+!src/game/portCast/opus/*.webp
 !art/sky/*.webp
 !art/commodities/simplified/
 !art/commodities/simplified/*.webp

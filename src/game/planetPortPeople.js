@@ -3,6 +3,7 @@
 import {K,paint,smooth} from './opusHelixKit.js';
 import {P,tumbler} from './opusHelixProps.js';
 import {STAND,PLANT,SIT,PERCH,LEAN} from './opusHelixPeople.js';
+import {FITTED} from './portHandwork.js';
 
 const {sin,PI}=Math,mix=(a,b,t)=>a+(b-a)*t;
 export const pulse=(c,a,b,d,e)=>smooth(a,b,c)*(1-smooth(d,e,c));
@@ -78,6 +79,17 @@ export const TASKS={
         attention(q,t){const e=pulse((t+q.phase)%11,1,1.8,5,6);q.busy=e;q.yaw+=.3*(1-e)*sin(t*.6);},
         move(q){const e=q.busy;q.right.reach(mix(-.21,-.20,e),mix(.9,1.40,e),mix(.09,.54,e),[.05,mix(-.95,.08,e),mix(.3,1,e)],[mix(.8,.2,e),mix(0,-.9,e),-.2]);down(q,'l');}},
 };
+// Portrait-fitted figures have sculpted hands. Their grips and contacts are in
+// portHandwork.js, everybody else keeps the poses above.
+for(const [job,fitted] of Object.entries(FITTED)){
+    const task=TASKS[job],{attention,move}=task;
+    task.grips=fitted.grips;
+    task.attention=(q,t,p)=>(q.fittedCast&&fitted.attention||attention)?.(q,t,p);
+    task.move=(q,t,p,k)=>(q.fittedCast?fitted.move:move)(q,t,p,k);
+}
+// Hands are built with the figure, so choose them before constructing it.
+export const taskHands=(task,fitted)=>fitted?task.grips.map(name=>(b,side,o)=>o.fitted(b,side,o,name)):task.hands;
+
 const RIGS=['stock-traffic','drifter','crew','docker','lane-patron'],OWN=new Set(['mara-vek','rin-vek','crew','drifter','docker','stock-traffic','lane-patron']);
 const NAMED={
     // The cold-chain dispatcher at Serein wears the clinic's coral piping.

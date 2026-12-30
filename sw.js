@@ -164,6 +164,7 @@ const CORE_ASSETS = [
   './src/game/portLife.js',
   './src/game/portWire.js',
   './src/game/patrolRecords.js',
+  './src/game/barPortraitArt.js',
   './src/game/barRegulars.js',
   './src/game/barTales.js',
   './src/game/barWager.js',

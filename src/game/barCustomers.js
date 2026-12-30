@@ -136,7 +136,7 @@ export function barFigure(look,person,pose){
     if(outfit==='rigging')dress.roll=.59;
     if(outfit==='flight')dress.pant=dress.coat;
     if(skin) dress.skin=paint(skin,K.skin,.22);
-    const actor=new Figure(look,rig,{...pose,dress});
+    const actor=new Figure(look,rig,{...pose,dress,person});
     actor.id=id;
     // Named crew can also use a custom rig. Only roster customers
     // should count as additional, currently non-speaking visitors.

@@ -1,3 +1,4 @@
+import {propPose} from './portPropPose.js';
 // The Bastion's enclosed patrol dock and the open salvage deck at Cairn.
 // Metres, facing down the departure lane (-Z). Build static fittings into
 // one surface per room and animate only machinery with a job to do.
@@ -505,7 +506,7 @@ function person(set,id,x,z,yaw,task,contact){
     let pad;
     const colour=rook?0x233d68:id==='docker'?0x82421f:0x326064;
     const f=barFigure(look,id,{
-        legs:PLANT,phase:1.72+figures.length*3.13,
+        contact,legs:PLANT,phase:1.72+figures.length*3.13,
         dress:{coat:paint(colour,K.cloth),sleeve:colour,vest:paint(rook?0x98a0a9:0xbe6423,K.cloth)},
         gaze:{meet:-yaw*.72,yaw:-yaw*.29,pitch:task==='read'?.33:.035},
         attention(g,t,p){
@@ -531,13 +532,15 @@ function person(set,id,x,z,yaw,task,contact){
                 g.right.reach(-.22-.08*gesture,.9+.31*gesture,.105+.22*gesture,[.13,gesture-1,.38],[.9,.55*gesture,-.28]);
                 g.left.reach(.19+.014*beat,1.016+.018*beat,.205,[-.83,-.44,.05],[-.2,0,-1]);
             }
-        }
+        },
+        ...propPose(look,task==='read'?'read':null)
     });
     if(task==='read')pad=f.hold(q=>{
         q.box(0,0,0,.29,.184,.023,P.iron);
         q.box(0,0,.013,.254,.155,.01,P.black);
         for(let i=0;i<5;i++)q.box(-.02,i*.026-.055,.02,.17-i*.019,.01,.004,i===0?P.lamp:line,0);
     },look.surface);
+    if(pad&&f.fittedCast)pad.scale.set(.25/.29,.18/.184,.014/.023);
     f.root.position.set(x,0,z);f.root.rotation.y=yaw;
     scene.add(f.root);figures.push(f);shadows.push([x,0,z,.47,.42,.71]);
     if(contact){set.anchors[contact]=f.mark;f.contact=contact;}
