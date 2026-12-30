@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {tutorialFixture} from '../helpers/tutorial.mjs';
 import {LOCATIONS} from '../../src/game/data.js';
 import {fieldLanes,BUOY_WINDOW} from '../../src/game/fieldLanes.js';
-import {tutorialWreckPoint} from '../../src/game/tutorialRuntime.js';
+import {SURVEY_LOOKOUT} from '../../src/game/flagshipFleet.js';
 import {companionText} from '../../src/game/companionRadio.js';
 import {updateCompanionCoaching} from '../../src/game/tutorialCoaching.js';
 import {escortRadio} from '../../src/game/storyRuntime.js';
@@ -82,7 +82,7 @@ test('the buoy hint matches the current window, heading and jump clearance',()=>
 test('Paul distinguishes a fast coast from active braking and a search from a pursuit',()=>{
     const {s,p,f,w,run,calls}=flight('hide-patrol');
     f.fleetIdentified=true;
-    p.position=tutorialWreckPoint('concord-carrier-wreck',true);
+    p.position=[...SURVEY_LOOKOUT];
     p.transponder=false;s.coasting=true;
     for(let i=0;i<8;i++){p.velocity[2]=130-i*5;run(.25);}
     assert.deepEqual(calls(),[]);

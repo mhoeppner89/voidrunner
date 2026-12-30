@@ -16,17 +16,30 @@ Current authoring sources, reference meshes/artwork, private notes, saved career
 
 ## Regular housekeeping
 
+### Automatic capture retention
+
+After a successful local `npm run build`, the cleaner removes recognized captures at least 14 days old. If the remaining captures exceed 1 GiB, it removes the oldest first. Files from the last 48 hours always survive, so this is a soft limit. The limit covers eligible captures only. Set `VR_KEEP_OUTPUT=1` to skip this step. It also skips CI and copies without Git metadata.
+
+- Keep generated screenshots and recordings in `output/playtest/` or add an empty `.captures` file to a capture folder. Other recognized folder names include `review`, `audit`, `tests`, `probes`, `perf` and `frames` as separate words. Device prefixes such as `desktop-`, `iphone-` and `android-` also identify captures.
+- Retention applies to PNG, JPEG, WebP, GIF, MP4 and WebM captures, logs and CPU profiles. It excludes media in art, asset, source and reference paths. It never removes drafts, audio files, symlinks, builds or archives.
+- Put a `.keep` file in a directory to exclude its entire subtree from both cleanup modes. This takes precedence over `.captures`. Store original art in `authoring/`. Keep reviewed work outside disposable capture directories.
+- Both modes skip tracked files, nested repositories, installed tool environments and the top-level sound, voice, audio, music and instrument folders under `output/`, including their hyphenated variants.
+
 ```sh
-npm run clean:generated                 # dry run; changes nothing
-npm run clean:generated -- --apply      # archive retained output, then remove generated files
+npm run clean:retention                # preview the next retention run
+npm run clean:retention -- --apply     # run the policy now
+npm run clean:generated                # preview full cleanup
+npm run clean:generated -- --apply      # archive other output and remove generated files
 npm run build                          # recreate dist
 ```
 
-The cleaner handles only `output/`, `dist/` and `tools/**/__pycache__`. It refuses tracked output, linked roots and linked archive destinations. Raster captures, logs and CPU profiles are disposable; other output is archived first. No deletion occurs unless archive creation and listing succeed.
+### Full cleanup and recovery
 
-Retained output is under `.workbench/generated-archives/`. To recover an edited export or model draft, list the archive with `tar -tzf <archive>` and extract it into a separate temporary directory with `tar -xzf <archive> -C <empty-directory>`. A local file/branch audit is under `.workbench/cleanup-2026-11-16/`. Review archives manually before deleting them.
+Full cleanup removes recognized captures of any age, untracked build files under `dist/` and Python bytecode in `tools/**/__pycache__/`. It archives remaining unprotected output, including text exports, model drafts, unrecognized images, source snapshots and links. It refuses linked roots and linked archive destinations. The cleaner verifies the archive listing before deleting any files and skips files that changed during archiving.
 
-The cleaner intentionally leaves Git history, unmerged branches, `authoring/`, `assets/`, `art/`, dependencies and browser storage alone. Ordinary cleanup must not rewrite published history or delete a test merely because it fails.
+Archives stay local in `.workbench/generated-archives/`. To recover an export, list the archive with `tar -tzf <archive>` and extract into a separate empty directory with `tar -xzf <archive> -C <empty-directory>`. Review archives manually before deleting them.
+
+The December 30 cleanup kept worktree reports and drafts under `.workbench/worktree-archives/2026-12-30/retired/` and duplicate manifests under `.workbench/cleanup-2026-12-30/`. The earlier audit is under `.workbench/cleanup-2026-11-16/`. Ordinary cleanup leaves Git history, branches, authoring sources, dependencies and browser storage alone.
 
 ## Verification
 

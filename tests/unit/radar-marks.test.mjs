@@ -30,12 +30,13 @@ test('only multiple nearby, overlapping pulse returns share the formation mark',
     assert.equal(pool[0].folded,false);
 });
 
-test('height stems ignore shallow pitch and stay short across pixel densities',()=>{
+test('height chevrons show the shallow carrier approach and stay short across pixel densities',()=>{
     for(const ratio of [1,2])for(const direction of [-1,1]){
         const cue=magnitude=>radarAltitudeTick({y:0,ratio,direction,magnitude,canvasHeight:78*ratio});
-        assert.equal(cue(.20),undefined);
+        assert.equal(cue(.05),undefined);
+        assert.ok(cue(.08));
         assert.ok(cue(.5).startY*direction>0);
-        assert.equal(cue(1).length,7*ratio);
+        assert.equal(cue(1).length,3.6*ratio);
     }
 });
 
@@ -73,4 +74,19 @@ test('nearby simultaneous blips share one iris and reduced motion stays still',a
     assert.equal(draw(1.21,true),0);assert.equal(draw(1.61),0);
     projectMarks(pool,[-.9,-.5,0,.4,.8].map(x=>({x,y:0,type:'unknown',arrivalAge:.3})),50,()=>1);
     assert.equal(drawAcquisitions(ctx,pool,50,false),3);
+});
+
+test('course dots clear the rear escort and a rim contact keeps its elevation on a phone',async()=>{
+    const {drawRadarMarks}=await import('../../src/game/radarMarks.js');
+    const dots=[],tips=[];
+    const ctx={canvas:{height:76},save(){},restore(){},scale(){},beginPath(){},moveTo(){},closePath(){},
+        arc(x,y,r){if(r<1.5)dots.push([x,y]);},lineTo(x,y){tips.push([x,y]);},fill(){},stroke(){}};
+    const group={type:'hostile',surveyFlyby:true,surveyPass:true,bearingGroup:0};
+    drawRadarMarks(ctx,[],[
+        {...group,x:0,y:0,groupLeader:true,trailX:-1,trailY:0},
+        {...group,x:-.5,y:0,groupMember:true},
+        {type:'unresolved',x:0,y:-1,altitude:.3},
+    ],34,1,()=>1,false,0);
+    assert.deepEqual(dots,[[-22,0],[-26,0]]);
+    assert.ok(tips.some(([x,y])=>x===9 && y< -34 && y> -38));
 });

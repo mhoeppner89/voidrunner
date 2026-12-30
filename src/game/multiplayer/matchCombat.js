@@ -270,7 +270,13 @@ export function stepMatchCombat(combat, actors, actions, time, dt) {
         if (updateSelection(actor, life, input)) life.switchAt = time + .12;
         const target = actors.find(other => other.id === actor.targetId && other !== actor
             && other.hull > 0 && (!actor.receiver || actor.receiver.tracks.has(other.id)) && combat.canHit(actor, other));
-        if (!target) actor.targetId = null;
+        // Preserve the pilot's selection through a short gap. Lock and gun
+        // assists below still require a live receiver track.
+        if (!target && actor.targetId) {
+            const memory=actor.receiver?.levels?.get(actor.targetId);
+            if(!memory?.fix || !actors.some(other=>other.id===actor.targetId && other.hull>0 && other.life===memory.life))
+                actor.targetId=null;
+        }
         if (combat.aimAssist && actor.stats.fireControlTier && !combat.isBot(actor.id)) {
             observeFireControl(life, target, actor.stats.fireControlTier, time);
         }

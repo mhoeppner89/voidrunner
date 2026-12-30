@@ -86,6 +86,7 @@ export class ShipEngineAudio {
         else if (!afterburner && this.wasBurning && now - this.burnStartedAt > 0.35 && !manager.stationMode) manager.play('afterburnerOff', 0.28);
         this.wasBurning = Boolean(afterburner);
         this.updateTunnel(Boolean(flight?.hyper) && !manager.stationMode, now);
+        this.updatePass(manager.stationMode ? 0 : flight?.passLevel,flight?.passPan,now);
         if (manager.stationMode) return;
         if (!this.voices && !this.build()) return;
 
@@ -114,6 +115,30 @@ export class ShipEngineAudio {
         this.turnLevel = Math.max(clamp(change * 0.35, 0, 1), this.turnLevel - dt * 3.5);
         manager.setEngineTarget(this.hissGain.gain, quantize(this.turnLevel * 0.045), now, 0.03);
         manager.setEngineTarget(this.hissPan.pan, quantize(clamp(-(Number.isFinite(flight?.yaw) ? flight.yaw : 0) * 0.7, -0.7, 0.7)), now, 0.05);
+    }
+
+    updatePass(level,pan,now) {
+        if(level>0){
+            if(!this.pass){
+                const {bank,context}=this.manager, source=bank.loopSource('engine-thrust');
+                if(!source)return;
+                const gain=context.createGain(),panner=context.createStereoPanner();
+                gain.gain.value=0;
+                source.playbackRate.value=.56;
+                source.connect(gain);gain.connect(panner);panner.connect(this.filter);
+                source.onended=()=>{source.disconnect();gain.disconnect();panner.disconnect();};
+                source.start(now,source.loopStart);
+                this.pass={source,gain,panner};
+            }
+            this.manager.setEngineTarget(this.pass.gain.gain,quantize(level*.72),now,.35);
+            this.manager.setEngineTarget(this.pass.panner.pan,quantize(pan),now,.14);
+        }else if(this.pass){
+            const {source,gain}=this.pass;
+            gain.gain.cancelScheduledValues(now);
+            gain.gain.setTargetAtTime(0,now,.08);
+            source.stop(now+.5);
+            this.pass=undefined;
+        }
     }
 
     setLayer(index, level, rate, now) {
@@ -157,11 +182,13 @@ export class ShipEngineAudio {
             parameter.setTargetAtTime(0, now, 0.035);
             manager.engineTargets?.delete(parameter);
         }
+        this.updatePass(0,0,now);
         this.updateTunnel(false, now);
         this.wasBurning = false; this.burn = 0; this.turnLevel = 0;
     }
 
     dispose() {
+        if(this.pass){this.pass.source.stop();this.pass=undefined;}
         for (const voice of this.voices ?? []) { try { voice.source.stop(); } catch { /* already stopped */ } }
         try { this.noise.stop(); } catch { /* already stopped */ }
         if (this.tunnel) { try { this.tunnel.source.stop(); } catch { /* already stopped */ } this.tunnel = undefined; }

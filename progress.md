@@ -3675,3 +3675,14 @@ Bar cast portrait fitting
 - Fitted the 39 speaking guests to their existing dialogue portraits. Reworked the hair, beards, eye and brow shading, headgear, earrings and clothing. The scalp sampler now fills empty cells left by the ear exclusion. Braid tips follow the shoulders in the existing head update, including the ties. Kit keeps the respirator on and skips drinking.
 - Checked all 39 before and after from two angles. Sampled extreme turns at reduced detail and animated Helix, Vesper, Serein and Crosswind in Chromium at 844×390. All 21 port-cast and Helix motion checks passed, including temple coverage and braid stability. No physical device testing. Some incidental intersections in untested poses remain possible.
 - Review in output/portrait-fit/review.html. Use the side view and the room samples for the collar and headgear changes.
+
+Fleet bearings (0.8.2wb)
+- Paul’s incoming fleet and other significant groups use an amber or orange canopy arc from the final radar list. Keep the hangar lock independent. Course dots use past world positions, with elevation chevrons for groups and separate nearby fighters. Capital hulls enter the field haze earlier.
+- Checked the tutorial in desktop Chrome, emulated Android and iPhone WebKit, plus the same profiles in The Drift. The Pixel radar assertions passed but its Node process hung during teardown. Stopped the idle process and completed the iPhone run separately. Arena’s downward cue cleared the drive panel in a staged landscape phone check. The visibility probe recorded no discontinuities in 4,562 frames.
+- Follow-up on physical phones when available: assess contrast over bright cockpit glass and check readability while rolling. No sensor ranges, targeting or network messages changed.
+
+In the carrier’s shadow (0.8.2wc)
+- Quiet hulls use the local obstacle grid and modeled wreck interiors to reduce their passive signature. The standard dark Hestia reads 500 km in open space, 420 in ordinary field clutter, 325 in dense debris and 200 inside the hangar. The same sampler handles NPCs and multiplayer actors, including relocated Drift wrecks.
+- Hold the last fix for three seconds through a break in sight. Fire control needs a live target. Brief cover no longer starts a lost-contact exchange. Squadron pilots keep separate fixes.
+- Paul settles at his own berth. The steady flyby crosses the approach heading. All eight hulls cleared the flight path in three seeds, sampled every second through 210 s. Distant debris briefly eclipsed the Lancer at 826 km. The close pass stayed visible.
+- Targeted sensor, story, combat, audio and multiplayer checks passed, including the independent guest fix. The survey browser test passed on desktop Chrome, emulated Android Chrome and iPhone WebKit. Review output/playtest/lookout/lookout.mp4 (muted) and the three fleet captures. Physical-device checks and listening to the pass in game remain useful.

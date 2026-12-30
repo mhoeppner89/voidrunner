@@ -465,6 +465,7 @@ export class DriftTraffic {
         const {returns,warning}=actor.receiver;
         const reach={cautious:1500,steady:1150,greedy:750}[this.temper.id];
         for(const echo of returns){
+            if(echo.ghost)continue;
             const range=Math.sqrt(dist2(echo.position,actor.position));
             if(range>reach || dist2(echo.position,actor.position)<1)continue;
             this.danger(actor,delta.fromArray(echo.position));

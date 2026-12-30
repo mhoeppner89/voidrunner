@@ -151,6 +151,10 @@ export function fieldControl(s,nav,press=false) {
     if (!nav) return;
     const id=localField(s);
     if (!id || localException(s,nav,id)) return;
+    // The carrier marker remains selected during the pass. Do not invite
+    // a pilot holding position to start hunting for the departure buoy.
+    if(!press && s.save.player.currentTargetId==='tutorial-hide' && s.tutorialFleet?.flags.hiddenSince!=null)
+        return tr('BUOY NAV','BOJEN-NAV');
     if (nav.chartFix) return press ? undefined : tr('MAIN ENGINES','NORMALER ANTRIEB');
     if (id===WRECKS && nav.id===KEELWARD) return press ? undefined : tr('FLY TO PASSAGE','ZUM DURCHGANG');
     const p=s.save.player, q=liveCharge(s), now=s.save.world.time;

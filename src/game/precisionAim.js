@@ -29,7 +29,7 @@ export class PrecisionAim {
             if (candidate.id === p.currentTargetId) { ship = candidate; break; }
         }
         if (!ship?.hostile || ship.hull <= 0 || ship.surrendered || ship.derelict ||
-            ship.poweredDown || ship.jumpPursuit) return;
+            ship.poweredDown || ship.jumpPursuit || ship.playerLockOccludedUntil!==undefined) return;
         const gun = session.aimGun(true);
         if (!gun && !tracking) return;
         const origin = this.origin.fromArray(p.position);

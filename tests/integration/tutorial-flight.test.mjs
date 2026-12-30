@@ -226,15 +226,18 @@ test('the approach and crossing clear the physical wreck and seeded debris',asyn
   assert.ok(session.tutorialHidingPositionClear(eye));assert.ok(!session.lineBlocked(start,eye));
   save.player.position=hiding;session.updateTutorialCampaignRuntime();
   const obstacles=session.activeFieldObstacles(),forward=eye.clone().sub(start).normalize();
-  for(const elapsed of [0,20,45,65,80,95,115,140]){
+  for(let elapsed=0;elapsed<=210;elapsed++){
    save.world.time=quest.flags.hiddenSince+elapsed;advanceSurveyFleet(session);
    for(const ship of session.tutorialFleet.ships){
     const pos=new T.Vector3(...ship.position);
     assert.ok(session.entryPositionClear(pos,obstacles,ship.capitalClass?52:12),ship.variant);
-    assert.ok(!session.lineBlocked(eye,pos),ship.variant);
+    // Far out, debris can briefly cross the sightline. The whole close
+    // pass should be visible, and the flight path must be clear throughout.
+    if(eye.distanceTo(pos)<=750)assert.ok(!session.lineBlocked(eye,pos),ship.variant);
     assert.ok(Math.abs(Math.hypot(...ship.velocity)-20)<.001);
+    if(elapsed===65 && !ship.capitalClass && ship.variant!=='kestrel')assert.ok(eye.distanceTo(pos)>300 && eye.distanceTo(pos)<400);
     if(elapsed===80 && ship.capitalClass){
-     assert.ok(eye.distanceTo(pos)>500 && eye.distanceTo(pos)<900);
+     assert.ok(eye.distanceTo(pos)>350 && eye.distanceTo(pos)<465);
      assert.ok(forward.angleTo(pos.sub(eye))<Math.PI/8,'visible on the approach heading');
     }
    }
@@ -246,4 +249,19 @@ test('a resumed departure waiting only for the old boost lesson can continue',()
  const {save,quest,session}=tutorialFixture('flight-checks');save.player.dockedAt=undefined;
  for(const id of ['thrust','steering','target-monitor','ship-monitor'])quest.flags['learned-'+id]=true;
  session.updateTutorialFlightChecks(1/60,{});assert.equal(quest.stepId,'fly-vesper');assert.ok(!quest.flags['learned-boost']);
+});
+
+test('the observation point conceals a cold hull, but only solid cover blocks a visible emission',()=>{
+ const {session:s,save}=hideFixture();
+ s.updateTutorialCampaignRuntime();
+ save.world.time+=80;
+ s.playerExposureRange=()=>450;
+ s.lineBlocked=()=>true;
+ s.lastPlayerGunAt=save.world.time;
+ advanceSurveyFleet(s);
+ assert.equal(s.tutorialFleet.guards.length,0);
+ s.lineBlocked=()=>false;
+ save.world.time+=.3;
+ advanceSurveyFleet(s);
+ assert.equal(s.tutorialFleet.guards.length,6);
 });

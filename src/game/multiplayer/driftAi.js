@@ -588,7 +588,7 @@ export class ScavengerBrief{
     watch(actor){
         const {tick,match}=this.raid.world;
         for(const gate of this.raid.sector.gates){
-            let seen=actor.receiver.returns.some(r=>dist2(r.position,gate.position)<900**2);
+            let seen=actor.receiver.returns.some(r=>!r.ghost && dist2(r.position,gate.position)<900**2);
             for(const id of actor.receiver.tracks){
                 const p=match.players.get(id);
                 if(p?.team==='talons' && p.actor && !this.pact(id) && dist2(p.actor.position,gate.position)<900**2)seen=true;

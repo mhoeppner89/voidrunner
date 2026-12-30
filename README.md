@@ -1,6 +1,6 @@
 # Wild Wild Space
 
-A browser spaceflight game with career missions, equipment loot, Arena Run, co-op Squadron Run and spectator battles. The current build is **0.8.2wa**.
+A browser spaceflight game with career missions, equipment loot, Arena Run, co-op Squadron Run and spectator battles. The current build is **0.8.2wc**.
 
 Select **Check for updates** beside the version number on the main menu. When the download finishes, choose **Restart** to load the new build. Saved careers and settings stay on the device.
 
@@ -143,6 +143,8 @@ Ship, turret and wreck materials now share the landing renderer’s safe fallbac
 Rin opens the first combat briefing after four seconds and starts with defensive covering fire. In that first duel she fires occasional forward-gun shots, holding turrets and missiles; later story battles retain her normal weapons. Equipment stored elsewhere appears under “Andere Stationen” with its station on each card, and the section is hidden when empty.
 
 Temporary turret meshes preserve the hull textures they borrow, including damaged mounts. Their expiry follows the last simulation refresh rather than the entire time accumulated before a draw. This prevents slow frames from repeatedly retiring mounts and uploading nearby ships' unchanged hull maps when turning away from a mining target.
+
+A short arc on the canopy shows where to look for an approaching formation. Amber means an unidentified signal. Orange means the ships have been identified as hostile. The navigation arrow still points to your destination. On radar, small chevrons above or below a contact show whether to pitch up or down. Two fading dots trail a moving group. Roll and turn freely while coasting to watch it cross.
 
 Selected destinations remain on the radar rim beyond sensor range. Target arrows stay visible when the cockpit frame or instruments hide the target, using the actual cockpit artwork's transparency. Run `npm run test:browser:navigation` for muted desktop, Android and iPhone checks of all cockpit plates, distant bearings and selecting a destination while mining drones continue working.
 
@@ -440,7 +442,9 @@ Fitting equipment above the hull tier draws heavily on energy regeneration: each
 
 ## Local cleanup
 
-`npm run clean:generated` previews disposable output. Add `-- --apply` to archive text exports, model drafts and source snapshots locally before deleting generated captures/builds and Python caches. Retained files go to ignored `.workbench/generated-archives/`; they are not uploaded to GitHub. Rebuild the game with `npm run build` and review pages with their `tools/playtest` builders.
+After each local `npm run build`, the cleaner removes recognized captures older than 14 days and trims older captures toward 1 GiB. It always keeps the latest 48 hours. Use `npm run clean:retention` to preview this policy. Put a `.keep` file inside an output folder to protect the entire folder.
+
+`npm run clean:generated` previews a full cleanup. Add `-- --apply` to remove disposable captures of any age, `dist/` and Python bytecode under `tools/`. Drafts and other unrecognized output go into a verified local archive under `.workbench/generated-archives/`. The cleaner leaves tracked files and audio authoring folders in place.
 
 See [repository cleanup](docs/REPOSITORY_CLEANUP.md) for the latest audit and [test guide](tests/README.md) for current checks. The illustrated shader review is `npm run review:finish`; rejected palette and whole-screen grid prototypes have been retired.
 

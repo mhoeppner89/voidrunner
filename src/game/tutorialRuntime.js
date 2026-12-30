@@ -1,6 +1,6 @@
 import {approaching,companionReady} from './companionRadio.js';
 import {updateCompanionCoaching} from './tutorialCoaching.js';
-import {ensureSurveyFleet,finishSurveyPatrol,surveyFleetDefeated,insideSurveyHangar,surveyHidden,SURVEY_LOOKOUT} from './flagshipFleet.js';
+import {ensureSurveyFleet,finishSurveyPatrol,surveyFleetDefeated,insideSurveyHangar,surveyHidden,SURVEY_LOOKOUT,PAUL_BERTH,atSurveyLookout} from './flagshipFleet.js';
 import {SURVEY_FIXES,RESCUE_ENTRY} from './mourningCorridors.js';
 import {buoyApproach,entryBuoy,liveCharge,localField,nearbyBuoy} from './fieldBuoys.js';
 import {crownTrainingDeposit} from './deepMining.js';
@@ -50,6 +50,10 @@ const point=a=>new THREE.Vector3().fromArray(a);
 const surveyPoint=(flags,i)=>flags['survey-position-'+i]??=[...SURVEY_FIXES[i]];
 // The port slot runs into plating on the last survey leg. Slide across
 // behind the pilot while the route is still open, well before the bay.
+function parkPaul(q,p){
+    return q?.stepId==='hide-patrol' && q.flags.fleetAlertAt==null &&
+        distance(p.position,q.flags.hidingPosition??SURVEY_LOOKOUT)<170;
+}
 function paulWingOffset(q,p){
     if(q?.flags.surveyIndex>=4 && (q.stepId==='survey-carrier'||q.stepId==='carrier-wait'||q.stepId==='hide-patrol')){
         const km=distance(p.position,surveyPoint(q.flags,4));
@@ -240,7 +244,11 @@ export const TutorialRuntimeMethods={
         let first;
         for(const person of people){
             let ship=this.ships.find(s=>s.tutorialCompanion&&s.storyPersonId===person&&s.hull>0);
-            const goal=this.tutorialFormationGoal();if(person==='paul')goal.addScaledVector(this.tmpTutorialRight,paulWingOffset(q,this.save.player));
+            const goal=this.tutorialFormationGoal();
+            if(person==='paul'){
+                if(parkPaul(q,this.save.player))goal.fromArray(PAUL_BERTH);
+                else goal.addScaledVector(this.tmpTutorialRight,paulWingOffset(q,this.save.player));
+            }
             if(!ship){
                 ship=this.spawnCampaignCompanion(person,waiting?surveyPoint(q.flags,2):goal.toArray());
                 if(waiting){
@@ -358,11 +366,13 @@ export const TutorialRuntimeMethods={
         else{
             ship.holdFire=true;ship.pursuitHoldFire=true;ship.targetId=undefined;
             const goal=order.order==='breakoff'?this.campaignBreakGoal(ship,this.tmpTutorialGoal):this.tutorialFormationGoal(this.tmpTutorialGoal,!peaceful && ship.storyPersonId==='rin' && order.order==='defensive' ? .5 : 1);
-            if(ship.storyPersonId==='paul')goal.addScaledVector(this.tmpTutorialRight,paulWingOffset(q,this.save.player));
+            const berth=ship.storyPersonId==='paul' && parkPaul(q,this.save.player);
+            if(berth)goal.fromArray(PAUL_BERTH);
+            else if(ship.storyPersonId==='paul')goal.addScaledVector(this.tmpTutorialRight,paulWingOffset(q,this.save.player));
             // Fly the rendezvous under power, including on a resumed rescue.
             const joining=q?.stepId==='rescue-paul'||q?.stepId==='talk-paul'||
                 q?.stepId==='survey-carrier'&&q.flags.surveyIndex===3;
-            this.flyTutorialWingTo(ship,goal,dt,!joining&&!localField(this));
+            this.flyTutorialWingTo(ship,goal,dt,!joining&&!localField(this),berth);
         }
         this.publishCampaignWing();
     },
@@ -908,7 +918,7 @@ export const TutorialRuntimeMethods={
         }
         if(s==='hide-patrol'){
             if(q.flags.fleetCovered||now<(q.flags.fleetRadioAfter??0))return;
-            if(!insideSurveyHangar(p.position) && !closingOn(this.tutorialFieldTarget()?.position))return say('cover','Fly into the marked carrier hangar. No weapons, boost or radar pulse.');
+            if(!atSurveyLookout(p.position,q.flags.hidingPosition) && !closingOn(this.tutorialFieldTarget()?.position))return say('cover','Fly into the marked carrier hangar. No weapons, boost or radar pulse.');
         }
         if(s==='defeat-raider'){
             if(miningPodIndex(q.flags)!=null){

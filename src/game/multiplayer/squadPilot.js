@@ -127,7 +127,7 @@ function createFlight(session, ship, save, stats) {
         gunCooldown: 0, collisionMessageCooldown: 0, gunFairStart: 0, gunFairNext: 0, mountFireAt: {}, launcherReadyAt: {},
         groupFireAt: undefined, groupFireHull: undefined, firedGunSounds: [], scatterSeed: undefined, scatterRandom: undefined,
         rackLocks: new Map(), rackProgress: 0, rackReady: false, capitalSubtarget: undefined, fireControlTrack: undefined,
-        precisionAim: { projectileTarget: undefined }, miningMissileHeld: false, lockOccludedUntil: undefined,
+        precisionAim: { projectileTarget: undefined }, miningMissileHeld: false, lockOccludedUntil: undefined, guestLockFix: [0,0,0],
         lostTargetId: undefined, lostTargetWasHostile: false, targetReacquireAfter: 0, targetCycle: undefined, targetClipUntil: 0,
         monitorStatus: '', monitorStatusTone: undefined, monitorStatusUntil: 0, ownMonitorStatus: '', ownMonitorSummary: '',
         ownMonitorStatusUntil: 0, capacitorFeedbackAt: -Infinity, activeGroupEmpty: false, utilityActive: false, utilityReadout: '',
@@ -539,7 +539,7 @@ export function stepSquadPilot(session, pilot, actions, dt) {
             flight.maintainTargetLock();
             flight.updateFireControl();
         });
-        const target = shipById(session, p.currentTargetId), hostile = enemy(target) && combatTargetEligible(target);
+        const target = shipById(session, p.currentTargetId), hostile = flight.lockOccludedUntil===undefined && enemy(target) && combatTargetEligible(target);
         flight.precisionAim.projectileTarget = hostile && settings.aimAssist === 'enhanced' ? target.id : undefined;
         const lag = actions.fire && flight.gunCooldown <= 0 ? Math.min(MAX_LAG_STEPS, Math.round((actions.lagSeconds || 0) / dt)) : 0;
         if (lag > 0) fireWithLag(flight, session, actions, dt, lag);

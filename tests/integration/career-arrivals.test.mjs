@@ -355,7 +355,7 @@ test('the survey frigate detects a broadcasting pilot as soon as the carrier sto
     assert.equal(s.tutorialFlightGuidance().key,'hide-patrol:escape');
 });
 
-test('a tow after detection restarts the carrier approach without repeating the rescue',()=>{
+test('a tow after detection resets the survey and clears the pursuing fleet',()=>{
     const s=flight(true),{player,world}=s.save,q=getTutorialQuest(s.save);
     s.activeInstanceId='mourning-line';
     q.stepId='hide-patrol';
@@ -369,18 +369,18 @@ test('a tow after detection restarts the carrier approach without repeating the 
     q.flags['defeated-screen-0']=true;
     s.recoverPlayer();
     assert.ok(player.dockedAt);
-    assert.equal(q.stepId,'survey-carrier');
-    assert.equal(q.flags.surveyIndex,4);
-    assert.equal(q.flags['defeated-rescue-0'],true);
+    assert.equal(q.stepId,'survey-graveyard');
+    assert.equal(q.flags.surveyIndex,0);
+    assert.equal(q.flags['defeated-rescue-0'],undefined);
     for(const key of ['fleetAlertAt','fleetPassAt','fleetArrivedAt','briefingRead-paul-hide','defeated-screen-0'])
         assert.equal(q.flags[key],undefined,key);
     assert.equal(s.tutorialFleet,undefined);
     assert.equal(world.surveyScreen,undefined);
-    assert.equal(s.tutorialFieldTarget().id,'tutorial-survey-4');
+    assert.equal(s.tutorialFieldTarget().id,'tutorial-survey-0');
 });
 
-test('the pass is visible on passive radar and a single mistake gives the lookout away',()=>{
-    for(const action of ['boost','pulse','transponder','throttle','quiet']){
+test('the pass is visible on passive radar and a clear view of a flash gives the lookout away',()=>{
+    for(const action of ['boost','pulse','transponder','throttle','quiet','blocked']){
         const s=flight(true),{player,world}=s.save,q=getTutorialQuest(s.save);
         s.activeInstanceId='mourning-line';
         q.stepId='hide-patrol';
@@ -397,7 +397,8 @@ test('the pass is visible on passive radar and a single mistake gives the lookou
         assert.equal(before.length,8);
         assert.equal(before.filter(m=>m.capitalClass).length,3);
         assert.ok(before.every(m=>m.type==='hostile'&&!m.selected));
-        if(action==='boost')s.afterburning=true;
+        s.lineBlocked=()=>action==='blocked';
+        if(action==='boost'||action==='blocked')s.afterburning=true;
         if(action==='pulse')assert.equal(pingRadar(s),true);
         if(action==='transponder')player.transponder=true;
         if(action==='throttle')player.throttle=.2;
@@ -409,7 +410,7 @@ test('the pass is visible on passive radar and a single mistake gives the lookou
         world.time+=1/60;
         advanceSurveyFleet(s);
         s.updateTutorialCampaignRuntime();
-        if(action==='quiet'){
+        if(['quiet','blocked','throttle'].includes(action)){
             assert.equal(q.stepId,'return-helix');
             assert.equal(s.tutorialFleet.guards.length,0);
             continue;

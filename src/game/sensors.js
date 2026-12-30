@@ -2,6 +2,7 @@
 // All helpers are scalar-only so the per-ship AI can use them without
 // allocating vectors or temporary objects in its hot path.
 
+export const CONTACT_MEMORY_SECONDS = 3;
 export const SENSOR_HORIZON = 2000;
 export const SENSOR_CONTACT_THRESHOLD = 0.16;
 export const SENSOR_TRACK_THRESHOLD = 0.52;

@@ -107,13 +107,60 @@ function brackets(ctx,x,y) {
     ctx.lineWidth=1.35; ctx.strokeStyle='#fff4ce'; ctx.stroke();
 }
 
-// The gap in the top and bottom brackets leaves the stem unobstructed.
+// Keep the tip on the correct side even when the dial is only 70 px wide.
+// A four-degree dead band avoids toggling at level flight.
 export function radarAltitudeTick({y,ratio=1,direction,magnitude,size=3,canvasHeight,radius}) {
-    if (magnitude <= .22) return;
-    const startY = y + direction * (size+1.3)*ratio;
+    if (magnitude < .07) return;
+    const startY = y + direction * (size+1.6)*ratio;
     const room = (canvasHeight ?? radius*2)/2 - direction*startY - ratio;
-    const length = Math.min(room, (2+5*magnitude)*ratio);
+    const length = Math.min(room, (2.1+1.5*magnitude)*ratio);
     if (length >= 1.5*ratio) return {startY,length};
+}
+
+function drawCourse(ctx,mark,pool) {
+    const {x,y,contact:c}=mark;
+    if (c.trailX==null) return;
+    // Show course, not speed. Separate the two past samples visually even
+    // on the compressed outer part of the dial.
+    ctx.fillStyle=ink(c);
+    let start=c.type==='formation'?8:6;
+    if (c.groupLeader) {
+        // Put both dots behind the last blip on the measured course. A
+        // close crossing can spread escorts well beyond the lead hull.
+        for (const other of pool) {
+            if (other.contact.bearingGroup!==c.bearingGroup) continue;
+            const dx=other.x-x,dy=other.y-y;
+            if (Math.abs(dx*c.trailY-dy*c.trailX)<5)
+                start=Math.max(start,dx*c.trailX+dy*c.trailY+5);
+        }
+    }
+    for(let i=0;i<2;i++){
+        const d=start+i*4,px=x+c.trailX*d,py=y+c.trailY*d;
+        ctx.globalAlpha=i ? .39 : .76;
+        circle(ctx,px,py,i?1.05:1.35,true);
+    }
+}
+
+function elevation(ctx,mark,ratio) {
+    const {x,y,contact:c}=mark;
+    if (c.ghost || c.groupMember || !(Math.abs(c.altitude)>=.07)) return;
+    if (c.surveyFlyby && !c.groupLeader && !c.surveyPass) return;
+    if (!(c.selected || c.raceGate || c.waypoint || c.objective || c.type==='missile' ||
+          c.type==='hostile' || c.type==='friendly' || c.type==='unknown' ||
+          c.type==='unresolved' || c.type==='formation')) return;
+    const direction=c.altitude>0?-1:1;
+    const tick=radarAltitudeTick({y,direction,magnitude:Math.abs(c.altitude),
+        size:c.type==='formation'?3.5+.55*c.strength:3,canvasHeight:ctx.canvas.height/ratio});
+    // At twelve or six o'clock there may be no room outside the
+    // contact. Keep the arrow pointing up/down alongside it instead.
+    const cx=tick ? x : x+(x>0?-9:9);
+    const base=tick?.startY ?? y-direction*1.4;
+    ctx.beginPath();
+    ctx.moveTo(cx-2.6,base);
+    ctx.lineTo(cx,base+direction*(tick?.length ?? 2.8));
+    ctx.lineTo(cx+2.6,base);
+    ctx.lineWidth=3.4;ctx.strokeStyle=glass;ctx.stroke();
+    ctx.lineWidth=1.6;ctx.strokeStyle=ink(c);ctx.stroke();
 }
 
 function glyph(ctx,mark,echoLife) {
@@ -232,12 +279,13 @@ export function drawRadarMarks(ctx,pool,contacts,radius,ratio,radialScale,combat
     ctx.save();
     ctx.scale(ratio,ratio);
     projectMarks(pool,contacts,radius/ratio,radialScale);
+    for (const mark of pool) drawCourse(ctx,mark,pool);
     drawAcquisitions(ctx,pool,radius/ratio,reduced);
     for (const mark of pool) {
         const {contact:c,x,y}=mark;
         if (c.type==='echo' && (mark.folded || echoLife<=0)) continue;
         ctx.globalAlpha=opacity(c,combat,echoLife);
-        if (c.selected || c.type==='hostile' && !c.surveyFlyby) {
+        if (c.selected || c.type==='hostile' && (!c.surveyFlyby || c.capitalClass)) {
             ctx.fillStyle=glass;
             circle(ctx,x,y,c.selected?5:3.65,true);
         }
@@ -248,18 +296,9 @@ export function drawRadarMarks(ctx,pool,contacts,radius,ratio,radialScale,combat
             ctx.beginPath();
             ctx.moveTo(x*(1-4/r),y*(1-4/r));ctx.lineTo(x*(1-8/r),y*(1-8/r));ctx.stroke();
         }
-        if (!c.ghost && !c.surveyFlyby && Math.abs(c.altitude)>.22 &&
-            (c.selected || c.raceGate || c.waypoint || c.objective || c.type==='missile' ||
-             c.type==='hostile' || c.type==='friendly' || c.type==='unknown')) {
-            const direction=c.altitude>0?-1:1;
-            const tick=radarAltitudeTick({y,direction,magnitude:Math.abs(c.altitude),canvasHeight:ctx.canvas.height/ratio});
-            if (tick) {
-                ctx.beginPath();
-                ctx.moveTo(x,tick.startY); ctx.lineTo(x,tick.startY+direction*tick.length);ctx.stroke();
-            }
-        }
         glyph(ctx,mark,echoLife);
         if (c.selected) brackets(ctx,x,y);
+        elevation(ctx,mark,ratio);
     }
     ctx.restore();
 }

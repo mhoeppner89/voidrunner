@@ -220,7 +220,7 @@ test('resuming an unread patrol briefing restores it once, then respects complet
  }
 });
 test('hidden Paul chatter is spaced, one-off, and the post-patrol briefing opens despite nearby pirates',()=>{
- const {session:s,save,quest,lines}=tutorialFixture('hide-patrol'),p=save.player;p.dockedAt=undefined;p.position=tutorialWreckPoint('concord-carrier-wreck',true);p.velocity.fill(0);p.transponder=false;s.playerEmissionHeat=0;
+ const {session:s,save,quest,lines}=tutorialFixture('hide-patrol'),p=save.player;p.dockedAt=undefined;p.position=[...SURVEY_LOOKOUT];p.velocity.fill(0);p.transponder=false;s.playerEmissionHeat=0;
  s.ensureTutorialCompanion=()=>{};s.queueTutorialMaraCall=()=>{};s.lineBlocked=()=>true;s.ships=[{id:'patrol',tutorialPatrol:true,tutorialEncounter:'patrol',hull:100,position:[...p.position],holdFire:true}];quest.flags['briefingRead-paul-hide']=true;
  const shown=[];s.ui.showStoryLine=(...args)=>shown.push(args);s.hostilesVisibleNear=()=>true;s.playTutorialBriefing=GameSession.prototype.playTutorialBriefing;const start=save.world.time;
  assert.equal(s.tutorialMusicContext(),'stealth');

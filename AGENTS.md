@@ -323,7 +323,8 @@
   - Write generated files only under `output/` and delete scratch files when the task ends.
 - Open the [career system atlas](tools/playtest/system-atlas/README.md) to review gates, scan unlocks, service timetables, clearance checks and measured radar traffic across all systems.
 
-- `npm run clean:generated` previews cleanup; `npm run clean:generated -- --apply` archives non-raster output (including dialogue exports, native drafts and source snapshots) locally before removing `output/`, `dist/` and Python caches under `tools/`. The archive is ignored under `.workbench/generated-archives/`; keep it until its retained files are no longer needed.
+- Use `output/playtest/` for disposable captures or mark a capture directory with `.captures`. Local builds expire recognized captures after 14 days and trim to 1 GiB while keeping the newest 48 hours. Pin work with `.keep`. Preview with `npm run clean:retention`.
+- `npm run clean:generated` previews full cleanup. Adding `-- --apply` archives other output in `.workbench/generated-archives/` before deleting disposable captures, archived files, generated builds and tools’ Python bytecode. Keep the archives until their contents are no longer needed. Tracked files, pinned folders and audio authoring inputs stay in place.
 - Preserve current `authoring/models`, `authoring/references`, private lore and unique branch commits. Remove local branches only after verifying their tips are ancestors of main; never rewrite published history for routine cleanup.
 - Keep `DE_CATALOG` as one table; do not append translation assignment blocks. The catalog test checks duplicates and placeholder preservation.
 - Station tests: assertions in authored/source coordinates load `stationModel(id, {authored: true})` (runtime models carry the system yaw from `stationOrientation.js`). Route clearance walks `stationDockRoute(berth)` with the gate→throat heading `updateStationDock` uses, not a straight gate→pad line.

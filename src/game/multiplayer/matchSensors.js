@@ -1,8 +1,8 @@
-import {addEmissionHeat,bearingAt,distanceSq,echoAt,formationReturns,interceptReach,physicalSignatureRangeValues,
+import {CONTACT_MEMORY_SECONDS,addEmissionHeat,bearingAt,distanceSq,echoAt,formationReturns,interceptReach,physicalSignatureRangeValues,
     pulseReach,radarGain,stepDriveHeat,stepEmissionHeat,stepSensorAwareness,
     PULSE_COOLDOWN,ECHO_SECONDS,SENSOR_TRACK_THRESHOLD,SENSOR_CONTACT_THRESHOLD,SENSOR_IDENTIFY_THRESHOLD} from '../sensors.js';
 import {radarOffline} from '../locations/thunderheadWeather.js';
-import {clearSignal,pulseExposureAt} from '../sensorFlight.js';
+import {localSignatureMask,clearSignal,pulseExposureAt} from '../sensorFlight.js';
 import {driftCoasting} from './pilotFlight.js';
 
 const sameWing=(a,b)=>a.team && a.team===b.team;
@@ -20,7 +20,7 @@ export function botSenses(actor,target){
         distanceSq(actor.position,target.position)<=(signature(target)*radarGain(actor.stats))**2;
 }
 function signature(a){
-    return physicalSignatureRangeValues(a.variant,a.driveHeat,a.emissionHeat,false,false,1-a.hull/a.maxHull,1,a.dark);
+    return physicalSignatureRangeValues(a.variant,a.driveHeat,a.emissionHeat,false,false,1-a.hull/a.maxHull,a.receiver?.mask??1,a.dark);
 }
 function ping(world,actor,actors,now){
     const rx=actor.receiver,gain=radarGain(actor.stats)*(world.drift?.radarFactor(actor)??1);
@@ -58,19 +58,33 @@ function sample(world,actor,actors,now){
         const sig=signature(other),d=Math.sqrt(distanceSq(actor.position,other.position));
         // A distant solo contact cannot form an aggregate return. Avoid the
         // long mesh ray unless another hull is inside the grouping radius.
-        if(world.drift && d>sig*gain && !other.raidGroup || !clearSignal(world.session,actor,other,Math.max(8000,sig)*gain)){
-            rx.levels.delete(other.id);
-            continue;
-        }
-        if(d>sig*gain){
-            rx.levels.delete(other.id);
-            candidates.push({id:other.id,position:other.position,signature:sig});
-            continue;
-        }
         const previous=rx.levels.get(other.id);
-        const level=stepSensorAwareness(previous?.life===other.life?previous.level:0,d,sig*gain,false,!other.dark,dt);
-        rx.levels.set(other.id,{life:other.life,level});
-        if(level>=SENSOR_TRACK_THRESHOLD || d<=70)rx.tracks.add(other.id);
+        const same=previous && previous.life===other.life;
+        const range=Math.max(70,sig*gain);
+        const clear=!(world.drift && d>range && !other.raidGroup) &&
+            clearSignal(world.session,actor,other,Math.max(8000*gain,range));
+        if(!clear || d>range){
+            // Remember only the observed fix. Never send live poses or grant
+            // weapon tracks while the target is behind cover.
+            if(same && previous.fix && now-previous.seenAt<CONTACT_MEMORY_SECONDS){
+                faint.push({position:previous.fix.slice(),ghost:true});
+            }else{
+                rx.levels.delete(other.id);
+                if(clear)candidates.push({id:other.id,position:other.position,signature:sig});
+            }
+            continue;
+        }
+        const retain=same && (!previous.fix || now-previous.seenAt<CONTACT_MEMORY_SECONDS);
+        const level=stepSensorAwareness(retain?previous.level:0,d,range,false,!other.dark,dt);
+        const record=retain?previous:{life:other.life};
+        record.level=d<=70 ? Math.max(SENSOR_TRACK_THRESHOLD,level) : level;
+        rx.levels.set(other.id,record);
+        if(level>=SENSOR_TRACK_THRESHOLD || d<=70){
+            rx.tracks.add(other.id);
+            record.seenAt=now;
+            const fix=record.fix??=[0,0,0];
+            for(let i=0;i<3;i++)fix[i]=other.position[i];
+        }
         else if(level>=SENSOR_CONTACT_THRESHOLD)faint.push({position:other.position.map(x=>Math.round(x/50)*50)});
     }
     rx.returns=formationReturns(candidates,rx.groups,gain)
@@ -101,6 +115,7 @@ export function stepReceivers(world,actors,actions,now,dt){
         a.emissionHeat=stepEmissionHeat(a.emissionHeat,dt);
         if(!a.receiver.sampled)sampleDue=true;
     }
+    if(sampleDue)for(const a of actors)a.receiver.mask=localSignatureMask(world.session,a);
     if(sampleDue && world.drift){
         for(const a of actors){
             a.raidGroup=false;

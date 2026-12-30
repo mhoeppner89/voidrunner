@@ -35,6 +35,8 @@ test('sight projects the slowest selected round from the rendered pose into reus
  fit.fireGroups.assignments[mounts[0].id]='A';fit.fireGroups.assignments[mounts[1].id]='B';
  fit.fireGroups.activeGroup='A';assert.equal(s.leadSolution(),undefined);
  fit.fireGroups.activeGroup='B';assert.ok(s.leadSolution());
+ ship.playerLockOccludedUntil=s.save.world.time+3;
+ assert.equal(s.leadSolution(),undefined,'a remembered fix offers no ballistic lead');
 });
 test('gun reach follows active mounts, including beams, independently of firing readiness',()=>{
  const {s,p,ship,fit}=sight(),mounts=HULL_HARDPOINTS[p.shipId].guns;

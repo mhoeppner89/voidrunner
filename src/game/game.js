@@ -5,7 +5,7 @@ import {checkpointCaptain} from './captainFlight.js';
 import {independentFlight, logFlight, noteSupply, localThanks} from './pilotLog.js';
 import {confirmImpact, recordImpact, shieldCollapse} from './combatFeedback.js';
 import { saveFailed } from './saveStatus.js';
-import {advanceSurveyFleet,checkpointSurveyFleet,clearSurveyFleet,insideSurveyHangar,surveyStopped} from './flagshipFleet.js';
+import {advanceSurveyFleet,checkpointSurveyFleet,clearSurveyFleet,atSurveyLookout,surveyStopped} from './flagshipFleet.js';
 import {locationCharted, locationTargetable, resolveLocationId, targetIdsForSystem} from './locationTargets.js';
 import {beginLootStep, placePickup, placeWreck} from './lootSeparation.js';
 import {launchCargo, pickupReady, stepLaunch} from './pickupLaunch.js';
@@ -186,8 +186,9 @@ import { paletteForFaction, playerShipVariant, shipVariantForRole } from './voxe
 import {advanceSilentPatrol, checkpointSilentPatrol, hearDistantPulse, planFringePatrol, planSilentPatrol} from './silentPatrol.js';
 import { PATROL_INSPECTION_RANGE, PATROL_INSPECTION_SPEED, PATROL_INSPECTION_SCAN_SECONDS, patrolInspectionSeconds, checkpointPatrolInspection, applyPatrolSmuggleBust, buildPatrolInspectionScript, canNegotiatePatrolInspection, clearActivePatrolInspectionSnapshot, closeInspectionAdventureIfOpen, completePatrolScan, createPatrolInspection, evaluateRoutineInspection, executePatrolNegotiation, inspectionHailSensorMessage, patrolCanInspect, patrolInspectionBriefing, resolvePatrolRefusal, restorePatrolInspection, selectInspectionHailLine, syncActivePatrolInspection } from './patrolNegotiation.js';
 import { advanceScope, CRUISE_SCALE, sampleAcquisitions } from './radarScope.js';
-import { npcGain, pingRadar, updateFormationSensors } from './sensorFlight.js';
-import { isWing, radarGain, fieldSignatureMask, PULSE_COOLDOWN, SENSOR_CLOSE_VISUAL_RANGE, SENSOR_CONTACT_THRESHOLD, SENSOR_HORIZON, SENSOR_IDENTIFY_THRESHOLD, SENSOR_TRACK_THRESHOLD, addEmissionHeat, awarenessState, npcPhysicalSignatureRangeValues, physicalSignatureRangeValues, signatureBand, stepDriveHeat, stepEmissionHeat, stepSensorAwareness } from './sensors.js';
+import {updateBearing} from './radarBearing.js';
+import { localSignatureMask, npcGain, pingRadar, updateFormationSensors } from './sensorFlight.js';
+import { isWing, radarGain, CONTACT_MEMORY_SECONDS, PULSE_COOLDOWN, SENSOR_CLOSE_VISUAL_RANGE, SENSOR_CONTACT_THRESHOLD, SENSOR_HORIZON, SENSOR_IDENTIFY_THRESHOLD, SENSOR_TRACK_THRESHOLD, addEmissionHeat, awarenessState, npcPhysicalSignatureRangeValues, physicalSignatureRangeValues, signatureBand, stepDriveHeat, stepEmissionHeat, stepSensorAwareness } from './sensors.js';
 // Location kinds that carry their own music when you fly near them.
 const MUSIC_REGION_CONTEXT = Object.freeze({ planet: 'planet', field: 'field', rings: 'field', graveyard: 'graveyard' });
 const DEFAULT_GUN_ANCHOR = [0, -.6, -2.8];
@@ -697,12 +698,7 @@ const VISUAL_LOCK_RANGE = 1000;
 const LOST_CONTACT_HOLD_SECONDS = 5;
 const LOST_CONTACT_FADE_SECONDS = 10;
 const LOST_CONTACT_LIFETIME = LOST_CONTACT_HOLD_SECONDS + LOST_CONTACT_FADE_SECONDS;
-// How long a ship that just had the pilot resolved keeps the resolve when the
-// pilot slips behind a rock while still inside sensor range — breaking visual
-// contact is a tracked maneuver (hold the line for a couple of seconds), not
-// a one-frame flicker, Star-Sector style. Only occlusion earns the grace; a
-// signature that simply vanishes (range) opens the search immediately.
-const OCCLUSION_TRACK_SECONDS = 2.5;
+// Keep the selection at the last clear fix during a short line-of-sight break.
 const TARGET_REACQUIRE_INTERVAL = 1; // Simulation seconds between automatic selection cues.
 // The syndicate berth: a participating port admits an unlicensed dark ship for
 // a flat handling fee plus a cut of the hold. Concord ports deny clearance;
@@ -1886,7 +1882,7 @@ export class GameSession extends FieldCollision {
     // Formation-keeping for the companion: a teleport when she is left far
     // behind (the player crossed a gate or cut away), a velocity blend once she
     // is already on station, and the ordinary travel AI in between.
-    flyTutorialWingTo(ship, goal, dt, allowCatchUp = true) {
+    flyTutorialWingTo(ship, goal, dt, allowCatchUp = true, berth = false) {
         const dx = goal.x - ship.position[0];
         const dy = goal.y - ship.position[1];
         const dz = goal.z - ship.position[2];
@@ -1902,6 +1898,16 @@ export class GameSession extends FieldCollision {
                 this.save.player.rotation[2],
                 this.save.player.rotation[3],
             ));
+            return;
+        }
+        if(berth && distanceSq<45*45){
+            // Damped final approach to a fixed berth, independent of the pilot's yaw.
+            const blend=1-Math.exp(-5*dt);
+            for(let i=0;i<3;i++){
+                const error=goal.getComponent(i)-ship.position[i];
+                ship.velocity[i]+=(error*1.25-ship.velocity[i])*blend;
+                ship.position[i]+=ship.velocity[i]*dt;
+            }
             return;
         }
         if (distanceSq < 30 * 30) {
@@ -3435,6 +3441,19 @@ export class GameSession extends FieldCollision {
         const throttle = flying && Number.isFinite(this.save.player.throttle) ? this.save.player.throttle : 0;
         const flight = (this.audioFlight ??= {});
         resetScoreContacts(flight);
+        flight.passLevel=flight.passPan=0;
+        // One moving bed for the formation. Use the actual bearing and
+        // distance of the frigate, including while looking out to the side.
+        const pass=flying && this.tutorialFleet?.ships.find(h=>h.capitalClass==='frigate');
+        if(pass){
+            const offset=this.tmpRadarRel.fromArray(pass.position).sub(this.tmpRadarPos.fromArray(this.save.player.position));
+            const km=offset.length();
+            if(km<820){
+                offset.applyQuaternion(this.tmpRadarInv.fromArray(this.save.player.rotation).invert());
+                flight.passPan=clamp(offset.x/Math.max(1,km),-1,1);
+                flight.passLevel=clamp((820-km)/440,0,1)**2;
+            }
+        }
         let nearbyEnemies = 0;
         let hostileContact = false;
         if (!this.save.player.dockedAt && this.ships) {
@@ -5545,7 +5564,7 @@ export class GameSession extends FieldCollision {
     weaponAimDirection(position, velocity, weapon, target, baseDirection, out, muzzle = position, lockedShip, relativeMotion) {
         out.copy(baseDirection);
         const assist = this.playerStats().assistMultiplier ?? 1;
-        if ((aimAssistMode(this.save.settings.aimAssist) === 'off' && assist <= 1) || target?.kind !== 'ship')
+        if ((aimAssistMode(this.save.settings.aimAssist) === 'off' && assist <= 1) || target?.kind !== 'ship' || target.memory)
             return out;
         const ship = lockedShip ?? this.ships.find((entry) => entry.id === target.id);
         if (!ship)
@@ -5706,7 +5725,7 @@ export class GameSession extends FieldCollision {
         const right = this.tmpP5.copy(RIGHT).applyQuaternion(orientation).normalize();
         const velocity = player.velocity;
         const target = this.getTargetRef();
-        const targetId = target?.kind === 'ship' || target?.kind === 'drone' ? target.id : undefined;
+        const targetId = target?.kind === 'ship' && !target.memory || target?.kind === 'drone' ? target.id : undefined;
         player.ammo ??= {};
         if (!loadout || !spec) {
             // Compatibility path for hand-built combat probes. Career saves
@@ -5908,7 +5927,7 @@ export class GameSession extends FieldCollision {
         const locks=this.rackLocks??=new Map(),previous=this.rackProgress??0;
         this.rackProgress=0;
         this.rackReady=false;
-        if(!target || target.jumpPursuit || p.dockedAt || p.hull<=0 || this.hyperdriveFx==='spooling' || this.hyperdriveFx==='active' || this.hyperdriveFx==='gate'){locks.clear();return;}
+        if(!target || target.playerLockOccludedUntil!==undefined || target.jumpPursuit || p.dockedAt || p.hull<=0 || this.hyperdriveFx==='spooling' || this.hyperdriveFx==='active' || this.hyperdriveFx==='gate'){locks.clear();return;}
         const mounts=HULL_HARDPOINTS[p.shipId]?.launchers,items=p.outfitting?.loadouts?.[p.shipId]?.launchers;
         if(!items || !mounts || p.launcherMagazines?.[p.activeLauncherMountId]?.launcherId==='prox'){locks.clear();return;}
         if(this.lineBlocked(this.tmpP1.fromArray(p.position),this.tmpP0.fromArray(target.position),target.id)){locks.clear();return;}
@@ -7900,6 +7919,10 @@ export class GameSession extends FieldCollision {
             if (ship) {
                 this.save.player.mode = 'combat';
                 ship.playerLockOccludedUntil = undefined;
+                // A squad guest shares ships with the host, never radar memory.
+                const fix=this.guestLockFix ?? (ship.lastSeenPosition??=[0,0,0]);
+                for(let i=0;i<3;i++)fix[i]=ship.position[i];
+                if(!this.guestLockFix)ship.lastSeenAt=this.save.world.time;
                 if (ship.tutorialEncounter === 'mining' && ship.tutorialIndex === 0) {
                     const quest = getTutorialQuest(this.save);
                     if (quest) quest.flags.targetLessonDone = true;
@@ -7965,14 +7988,15 @@ export class GameSession extends FieldCollision {
                 this.dropTargetLock(ship);
                 return;
             }
-            if (this.lineBlocked(player, shipPosition, ship.id)) {
+            if (this.planetBlocksSignal(player,shipPosition) || this.lineBlocked(player, shipPosition, ship.id)) {
                 if (ship.playerLockOccludedUntil === undefined)
-                    ship.playerLockOccludedUntil = this.save.world.time + OCCLUSION_TRACK_SECONDS;
-                if (this.save.world.time >= ship.playerLockOccludedUntil)
+                    ship.playerLockOccludedUntil = this.save.world.time + CONTACT_MEMORY_SECONDS;
+                if (this.save.world.time + 1e-8 >= ship.playerLockOccludedUntil)
                     this.dropTargetLock(ship);
             }
             else {
                 ship.playerLockOccludedUntil = undefined;
+                if(this.guestLockFix)for(let i=0;i<3;i++)this.guestLockFix[i]=ship.position[i];
             }
             return;
         }
@@ -8040,6 +8064,10 @@ export class GameSession extends FieldCollision {
         }
         const ship = this.ships.find((entry) => entry.id === id && entry.hull > 0);
         if (ship) {
+            const obscuredUntil=this.guestLockFix ? this.lockOccludedUntil : ship.playerLockOccludedUntil;
+            const fix=this.guestLockFix ?? ship.lastSeenPosition;
+            if(obscuredUntil!==undefined && fix)
+                return {kind:'ship',id,position:fix,name:ship.name,memory:true};
             const mount=this.capitalSubtarget?.id===id?this.capitalSubtarget.index:undefined;
             if(Number.isInteger(mount)&&selectableMount(ship,capitalHull(ship)?.mounts[mount])){
                 this.capitalTargetPoint??=new THREE.Vector3();this.capitalTargetTuple??=[];
@@ -9819,7 +9847,7 @@ export class GameSession extends FieldCollision {
     shipSignature(ship) {
         const heat=ship.driveHeat ?? stepDriveHeat(0,(ship.velocity?npcSpeed(ship.velocity):0)/Math.max(1,ship.speed||1),ship.burning,0);
         const damage=ship.maxHull ? 1-ship.hull/ship.maxHull : 0;
-        const mask=fieldSignatureMask(LOCATIONS[this.activeInstanceId],ship.position);
+        const mask=localSignatureMask(this,ship);
         return physicalSignatureRangeValues(ship.variant,heat,ship.emissionHeat,!!ship.burn,false,damage,mask,ship.dark===true);
     }
     npcSignatureRange(ship) {
@@ -9884,6 +9912,11 @@ export class GameSession extends FieldCollision {
         ship.playerTrackOccluded = storm && (radarOffline(this,ship)||distance>playerExposureRange) || inGas(this,ship.position) && distance>radarLimit || occluded || playerLight<0 && distance>closeInShadow;
         const shipHidden = occluded || storm && radarOffline(this,this.save.player) || shipLight<0 && distance>closeInShadow;
 
+        // Preserve acquisition through a brief obstruction, never a firing
+        // solution or an update to the last observed position behind cover.
+        if (!ship.playerTrackOccluded && distance<=Math.max(playerExposureRange,SENSOR_CLOSE_VISUAL_RANGE)
+            && ship.lastClearTrackAt!=null && this.save.world.time-ship.lastClearTrackAt<CONTACT_MEMORY_SECONDS)
+            ship.playerAwareness=Math.max(SENSOR_TRACK_THRESHOLD,ship.playerAwareness??0);
         ship.playerAwareness = stepSensorAwareness(
             ship.playerAwareness ?? 0,
             distance,
@@ -9913,12 +9946,17 @@ export class GameSession extends FieldCollision {
         // Ordinary fading contacts never refresh the last sighting.
         if ((ship.entryIntelUntil>this.save.world.time || distance<=Math.max(playerExposureRange,SENSOR_CLOSE_VISUAL_RANGE))
             && this.shipTracksPlayer(ship)) {
+            if(!ship.playerTrackOccluded && distance<=Math.max(playerExposureRange,SENSOR_CLOSE_VISUAL_RANGE))
+                ship.lastClearTrackAt=this.save.world.time;
             const last = ship.lastResolvedPlayer ?? (ship.lastResolvedPlayer = [0, 0, 0]);
             last[0] = player.x;
             last[1] = player.y;
             last[2] = player.z;
         }
 
+        if (!shipHidden && distance<=playerSensorRange && ship.lastSeenAt!=null &&
+            this.save.world.time-ship.lastSeenAt<CONTACT_MEMORY_SECONDS)
+            ship.playerSensorAwareness=Math.max(SENSOR_TRACK_THRESHOLD,ship.playerSensorAwareness??0);
         ship.playerSensorAwareness = stepSensorAwareness(
             ship.playerSensorAwareness ?? 0,
             distance,
@@ -10011,14 +10049,14 @@ export class GameSession extends FieldCollision {
             // position. Unchallenged clean traffic is left alone.
             if (!ship.search && wasResolved && !resolvedNow && ship.inspection && this.save.world.time >= (ship.searchCooldownUntil ?? 0)) {
                 this.beginSearch(ship, ship.lastResolvedPlayer ?? player, 'patrol');
-                this.announceSearchStart(ship, 'patrol');
+                ship.search.reportAt=this.save.world.time+CONTACT_MEMORY_SECONDS;
             }
         }
         else if (!ship.search && wasResolved && !resolvedNow && this.save.world.time >= (ship.searchCooldownUntil ?? 0)) {
             // A hostile actually targeting the player that lost the resolve
             // sweeps the last-known spot instead of flying at the live chase.
             this.beginSearch(ship, ship.lastResolvedPlayer ?? player, 'hostile');
-            this.announceSearchStart(ship, 'hostile');
+            ship.search.reportAt=this.save.world.time+CONTACT_MEMORY_SECONDS;
         }
         if(huntingPlayer && !resolvedNow && inGas(this,ship.position)
             && this.save.world.time >= (ship.searchCooldownUntil??0)){
@@ -10043,6 +10081,17 @@ export class GameSession extends FieldCollision {
     }
     followSearch(ship,position) {
         const search=ship.search;
+        // Fly toward the last fix immediately, without announcing a loss or
+        // fanning out until the track has been missing for three full seconds.
+        if (search.reportAt!=null) {
+            if (this.save.world.time+1e-8<search.reportAt) {
+                ship.destination=search.anchor;
+                ship.searchHold=true;
+                return true;
+            }
+            search.reportAt=undefined;
+            this.announceSearchStart(ship,search.kind);
+        }
         const anchor = this.tmpC.set(search.anchor[0], search.anchor[1], search.anchor[2]);
         if (search.phase === 'approach') {
             // Last-known-position waypoint: fly to the anchor, then sweep. If
@@ -10370,6 +10419,13 @@ export class GameSession extends FieldCollision {
     // Close a search. Every outcome sets the give-up cooldown so a fresh
     // trigger cannot re-open on the same spot immediately.
     endSearch(ship, outcome) {
+        // A brief obstruction never became a search. Resume without a
+        // reacquisition call or a cooldown that would ignore the next break.
+        if(outcome==='found' && ship.search?.reportAt!=null){
+            this.clearSearch(ship);
+            ship.resolvedPlayerLast=true;
+            return;
+        }
         const kind = ship.search?.kind;
         // A battery that recovered contact on range-control intel has a new
         // firing position. Returning to the old one would cross the curtain again.
@@ -15399,7 +15455,7 @@ export class GameSession extends FieldCollision {
             prevPosition:undefined, prevRotation:undefined, flightAngularVelocity:undefined, burning:undefined, driveHeat:undefined,
             combatFit:undefined, energy:undefined, task:undefined, destination:undefined, noSurrender:undefined, holdFire:undefined,
             targetId:undefined, prevTargetId:undefined, resolvedTarget:undefined, npcTargetReason:undefined,
-            lastSeenAt:undefined, lastSeenPosition:undefined, playerTrackOccluded:undefined, inSensorGroup:undefined,
+            lastClearTrackAt:undefined, lastSeenAt:undefined, lastSeenPosition:undefined, playerTrackOccluded:undefined, inSensorGroup:undefined,
             nextThreatScan:undefined, threatScan:undefined, combatAwareness:undefined, recoveryTargetHidden:undefined,
             tailCheckAt:undefined, warnedTailId:undefined, wingmanTargetId:undefined, wingOrder:undefined,
             // Fire control.
@@ -15764,9 +15820,7 @@ export class GameSession extends FieldCollision {
     playerPhysicalSignatureRange() {
         const stats = this.playerStats();
         const hullDamage = stats.hull > 0 ? 1 - clamp(this.save.player.hull / stats.hull, 0, 1) : 0;
-        const active = LOCATIONS[this.activeInstanceId];
-        const player = this.save.player.position;
-        const environmentMask=fieldSignatureMask(active,player);
+        const environmentMask=localSignatureMask(this,this.save.player,!this.playerIdentityBroadcasting());
         return physicalSignatureRangeValues(
             playerShipVariant(shipModel(this.save.player.shipId)),
             this.playerDriveHeat,
@@ -15900,7 +15954,7 @@ export class GameSession extends FieldCollision {
         if (distance > range)
             return false;
         if (locked)
-            return this.save.world.time < (ship.playerLockOccludedUntil ?? Infinity);
+            return ship.playerLockOccludedUntil===undefined;
         return this.playerTracksShip(ship) && !this.planetBlocksSignal(player,shipPos) && !this.lineBlocked(player, shipPos, ship.id);
     }
     clearStationLandingGuidance() {
@@ -18093,7 +18147,7 @@ export class GameSession extends FieldCollision {
                 break;
             }
         }
-        if (!ship || ship.hull <= 0 || ship.surrendered) return;
+        if (!ship || ship.playerLockOccludedUntil!==undefined || ship.hull <= 0 || ship.surrendered) return;
         const fit = p.outfitting?.loadouts?.[p.shipId];
         const group = this.activeFireGroup();
         const gun = this.aimGun();
@@ -18210,6 +18264,16 @@ export class GameSession extends FieldCollision {
                 this.renderer.systemId!=='acheron' && SYSTEMS[this.renderer.systemId]?.stellar?.topology!=='starless');
             const model = this.buildHudModel();
             this.arena?.multiplayer?.decorateHud(model);
+            if (this.radarScope && !this.arena?.observer && !this.combatSightBlocked()) {
+                const p=this.save.player;
+                model.bearing=updateBearing(this.radarScope,model.contacts,p,this.save.world.time,
+                    this.renderer.camera,!!this.tutorialFleet && atSurveyLookout(p.position,this.tutorialFleet.flags.hidingPosition),
+                    (eye,fix,id,survey)=>{
+                        // A radar fix can precede the hull emerging from the haze.
+                        const mesh=this.renderer.shipMeshes?.get(id);
+                        return mesh?.visible && (!survey || !this.lineBlocked(eye,fix));
+                    });
+            }
             if (this.radarScope && sampleAcquisitions(this.radarScope,model.contacts,this.save.world.time)
                 && !model.radarCombat && this.audio.currentContext!=='combat' && !this.audioFlight?.missileThreat && !this.audioFlight?.missileBreak
                 && (!this.audioFlight?.lockState || this.audioFlight.lockState==='off') && !this.ui.isModalOpen
@@ -18320,7 +18384,8 @@ export class GameSession extends FieldCollision {
             // Project the exact rendered transform. Moving contacts are drawn
             // between sim steps; using their newer raw state made the bracket
             // lead and wiggle around the visible target while steering.
-            const projection = this.renderer.projectTargetToScreen(target.kind, target.id, target.position, target.mount);
+            const projection = target.memory ? this.renderer.projectToScreen(target.position)
+                : this.renderer.projectTargetToScreen(target.kind, target.id, target.position, target.mount);
             const edge = this.targetEdge(projection, true);
             const distance = this.surfaceDistance(player, target);
             const onScreen = projection.visible && !projection.behind&&!edge;
@@ -18335,7 +18400,7 @@ export class GameSession extends FieldCollision {
                 const identified = Boolean(ship.identifiedByPlayer || ship.scanned || missionShip(this,ship));
                 hudTarget = {
                     kind: 'ship',
-                    gunRange: onScreen ? this.gunRangeState(target.position,ship,distance) : undefined,
+                    gunRange: onScreen && !target.memory ? this.gunRangeState(target.position,ship,distance) : undefined,
                     name: identified ? ship.name : t('UNRESOLVED CONTACT'),
                     capitalClass: ship.capitalClass,
                     capitalSubtarget: !!ship.capitalMountHull,
@@ -18364,7 +18429,7 @@ export class GameSession extends FieldCollision {
                     // pilot remembers the player (spared or escaped). Temperament
                     // stays off the HUD: it reads through behavior and comms.
                     trafficCapital: Boolean(TRAFFIC_HULLS[ship.variant]),
-                    readout: lockJammed(this,this.save.player,ship)?t('JAMMED'):ship.derelict ? t('ABANDONED HULL') : ship.surrendered ? t('SURRENDERED · RUNNING')
+                    readout: target.memory?t('LAST KNOWN POSITION'):lockJammed(this,this.save.player,ship)?t('JAMMED'):ship.derelict ? t('ABANDONED HULL') : ship.surrendered ? t('SURRENDERED · RUNNING')
                         : courierBay(ship) ? t('Destroy cargo bay')
                         : ship.capitalMountHull && identified ? capitalReadout(ship)
                         : ship.gunsDamaged && (!ship.crippled || Math.floor(this.save.world.time / 2) % 2) ? t('GUNS DAMAGED') : ship.crippled ? t('DRIVE DAMAGED') : radarDamaged(ship) ? t('RADAR DAMAGED') : !identified
@@ -18478,7 +18543,7 @@ export class GameSession extends FieldCollision {
                 }
                 else {
                     const hide=target.id==='tutorial-hide';
-                    const inside=hide && insideSurveyHangar(this.save.player.position);
+                    const inside=hide && atSurveyLookout(this.save.player.position,target.position);
                     if(inside){
                         // No bearing arrow back to a point we've already reached.
                         screen.edge=undefined;
@@ -18486,7 +18551,8 @@ export class GameSession extends FieldCollision {
                     }
                     const readout=target.id==='tutorial-rescue-cruiser'?'SEARCH FOR RAIDERS':hide
                         ? (this.save.player.transponder!==false?'SWITCH OFF XPDR'
-                            : !inside?'ENTER HANGAR'
+                            : !inside && distance>speed*speed/(2.5*Math.max(1,stats.acceleration))+speed*.25?'APPROACH MARKER'
+                            : this.coasting && speed>=3?'BRAKE'
                             : !surveyStopped(this.save.player)?'CUT THRUST':'HOLD POSITION')
                         : target.charted?'HOLD POSITION'
                         : distance>SURVEY_JUMP_MIN_DISTANCE && this.activeInstanceId!=='mourning-line'?'ACTIVATE HYPERDRIVE':'WITHIN 100 KM';
@@ -18784,6 +18850,7 @@ export class GameSession extends FieldCollision {
         }
         for(const [index,group] of (this.formationReturns??[]).entries()){
             const c=buildContact('signal','return-'+index,t('UNRESOLVED CONTACT'),t('FAINT SENSOR RETURN'),group.position,shipRange,false,false,true);
+            if(group.ghost){c.ghost=true;c.lostAlpha=.85;}
             c.faint=true; c.distance=Math.round(c.distance/250)*250;
             contacts.push(c);
         }
@@ -18801,7 +18868,7 @@ export class GameSession extends FieldCollision {
             const awareness = ship.playerSensorAwareness ?? 0;
             const seen = !occluded && awareness >= SENSOR_CONTACT_THRESHOLD;
             const selected = ship.id === this.save.player.currentTargetId;
-            const tracked = selected && distance <= this.lockTrackedRange(ship)
+            const tracked = selected && !occluded && distance <= this.lockTrackedRange(ship)
                 && this.save.world.time < (ship.playerLockOccludedUntil ?? Infinity);
             const ghost = !seen && !tracked && !!ship.lastSeenPosition && distance <= shipRange * 2.2 && this.save.world.time < (ship.lastSeenAt ?? 0) + LOST_CONTACT_LIFETIME;
             // A distress beacon surfaces the source even beyond the normal
@@ -18828,7 +18895,7 @@ export class GameSession extends FieldCollision {
                 : `${identified ? this.shipRoleLabel(ship) : t('UNKNOWN VESSEL')} · ${identified ? (ship.hostile ? t('HOSTILE') : ship.unmarked ? t('NO ID') : t(FACTION_LABEL(ship.faction))) : t('NO ID')}${ghost ? ` · ${t('CONTACT LOST')}` : ''}${distressActive ? ` · ${t('DISTRESS CALL')}` : ''}`;
             const contact = buildContact('ship', ship.id, name, subtitle, ghost ? (ship.lastSeenPosition ?? ship.position) : ship.position, shipRange, identified && ship.hostile, false, true);
             if (contact) {
-                if (identified && !ghost && ship.search) {
+                if (identified && !ghost && ship.search && ship.search.reportAt==null) {
                     const relative = vec(ship.search.anchor).sub(player).applyQuaternion(inverse);
                     searchRings.push({
                         x: clamp(relative.x / shipRange, -1, 1),
@@ -19063,14 +19130,26 @@ export class GameSession extends FieldCollision {
         // before it appears as a targetable combat ship below.
         const convoy=this.tutorialFleet;
         if(convoy?.approaching){
-            if(convoy.contact)add(convoy.contact,'unresolved',false).trackId='survey-convoy';
+            if(convoy.contact){
+                const mark=add(convoy.contact,'unresolved',false);
+                mark.trackId='survey-convoy';
+                mark.surveySignal=true;
+                mark.fix=convoy.contact;
+            }
         }else for(const ship of convoy?.ships??[]){
             if(tupleDistanceSq(this.save.player.position,ship.position)>sensorRange*sensorRange)continue;
             const mark=add(ship.position,'hostile',false);
-            if(mark){mark.surveyFlyby=true;mark.capitalClass=ship.capitalClass;}
+            if(mark){
+                mark.surveyFlyby=true;
+                mark.capitalClass=ship.capitalClass;
+                mark.fix=ship.position;
+                mark.bearingId=ship.id;
+                mark.surveyPass=convoy.flags.fleetAlertAt==null && !convoy.departing && convoy.along<=820;
+            }
         }
         for(const group of this.formationReturns??[]){
             // Lone, coarse sweep returns carry no formation information.
+            if(group.ghost){add(group.position,'unknown',false,0,false,true,.85);continue;}
             const mark=add(group.position,group.strength?'formation':'unresolved',false);
             if(mark && group.strength){mark.strength=group.strength;mark.fix=group.position;}
         }
@@ -19109,10 +19188,10 @@ export class GameSession extends FieldCollision {
             // sustained exposure resolves it into the normal solid blip.
             const selected = ship.id === this.save.player.currentTargetId;
             const awareness = ship.playerSensorAwareness ?? 0;
-            const tracked = selected && this.save.world.time < (ship.playerLockOccludedUntil ?? Infinity)
+            const tracked = selected && ship.playerLockOccludedUntil===undefined
                 && player.distanceTo(this.tmpRadarPos.fromArray(ship.position)) <= this.lockTrackedRange(ship);
-            // An unresolved return cannot be seen, and a tracked lock survives
-            // occlusion. Only a resolved, untracked contact needs a terrain ray.
+            // An obscured selection falls back to the last observed fix.
+            // Never move it across the scope using a hidden ship's live pose.
             const seen = awareness >= SENSOR_CONTACT_THRESHOLD && !tracked
                 && !dockConceals(this,this.tmpRadarPos.fromArray(ship.position),player)
                 && !this.planetBlocksSignal(player,this.tmpRadarPos.fromArray(ship.position))
@@ -19136,9 +19215,13 @@ export class GameSession extends FieldCollision {
                 const mark = add(ship.position, type, selected, 0, false, false, 0, Boolean(ship.race));
                 if (mark) {
                     mark.trackId = ship.id;
+                    if(type==='hostile'){
+                        mark.fix=ship.position;
+                        mark.capitalClass=ship.capitalClass;
+                    }
                     mark.wing = wing;
                     mark.missionShip = !!missionShip(this,ship);
-                    if (ship.search && ship.identifiedByPlayer && type !== 'unknown')
+                    if (ship.search && ship.search.reportAt==null && ship.identifiedByPlayer && type !== 'unknown')
                         mark.search = {anchor: ship.search.anchor, kind: ship.search.kind};
                 }
             }

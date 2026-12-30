@@ -1,11 +1,47 @@
 import {Vector3} from '../../vendor/three.module.min.js';
-import {PULSE_COOLDOWN, bearingAt, combinedRange, distanceSq, echoAt, formationReturns,
+import {PULSE_COOLDOWN, fieldSignatureMask, bearingAt, combinedRange, distanceSq, echoAt, formationReturns,
     interceptReach, isWing, pulseReach, radarGain, SENSOR_CONTACT_THRESHOLD,SENSOR_TRACK_THRESHOLD} from './sensors.js';
 import {inGas,radarLimit} from './locations/veil.js';
 import {radarOffline,hiddenByCloud,sensorFactor} from './locations/thunderheadWeather.js';
 import {dockConceals} from './locations/drydockLayout.js';
 import {t} from './i18n.js';
 import {radarDamaged,receiverSweep} from './fighterWear.js';
+
+import {LOCATIONS} from './data.js';
+import {graveyardWreckInteriorAt} from './worldData.js';
+
+// Sample only the local obstacle grid. Count separate substantial pieces,
+// never impact particles, fighter fragments or several faces of one wreck.
+const masking = new WeakMap(), local = [0,0,0];
+let x,y,z,density;
+function countCover(o) {
+    if (o.fringe || o.modelWreckId || o.cover || !(o.radius>=12) ||
+        (o.shape!=='asteroid' && o.shape!=='debris-mesh' && o.shape!=='ring' && o.shape!=='engine')) return;
+    const d = Math.sqrt((o.x-x)**2+(o.y-y)**2+(o.z-z)**2)-Math.min(90,o.radius);
+    density += Math.max(0,Math.min(1,(240-d)/110));
+    return density>=3;
+}
+export function localSignatureMask(s,actor,dark=actor.dark) {
+    const field=LOCATIONS[s.activeInstanceId], p=actor.position;
+    const base=fieldSignatureMask(field,p);
+    // A transponder actively sends the ID. Only a quiet hull can blend
+    // into the local clutter. Solid geometry always blocks either signal.
+    if(!dark || base===1 || field.id==='keelworks:outer-ice-belt' || s.arenaLandscape?.replacesField)return base;
+    const now=s.save.world.time;
+    let sample=masking.get(actor);
+    if(sample && sample.field===field && sample.layout===s.driftField && now>=sample.at && now-sample.at<.2 &&
+        (sample.x-p[0])**2+(sample.y-p[1])**2+(sample.z-p[2])**2<12**2)return sample.mask;
+    if(!sample){sample={};masking.set(actor,sample);}
+    sample.field=field;sample.layout=s.driftField;sample.at=now;
+    x=sample.x=p[0];y=sample.y=p[1];z=sample.z=p[2];
+    if(field.id==='mourning-line'){
+        for(let i=0;i<3;i++)local[i]=p[i]-field.position[i];
+        if(graveyardWreckInteriorAt(local,0,s.driftField?.wrecks))return sample.mask=.4;
+    }
+    density=0;
+    s.forEachObstacleInBox?.(x-330,y-330,z-330,x+330,y+330,z+330,countCover);
+    return sample.mask=base-.19*Math.min(1,Math.max(0,(density-1)/2));
+}
 
 const eye=new Vector3(), point=new Vector3();
 export function clearSignal(session,observer,source,range) {

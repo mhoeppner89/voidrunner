@@ -1,6 +1,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {session} from '../helpers/session.mjs';
+import {FakeAudioContext} from '../helpers/fake-audio.mjs';
+import {ShipEngineAudio} from '../../src/game/audioEngine.js';
 import {AudioManager} from '../../src/game/audio.js';
 import {SOUND_EVENTS} from '../../src/game/soundEvents.js';
 import {loadoutFor} from '../../src/game/outfitting.js';
@@ -123,4 +125,23 @@ test('launcher energy refusal uses the same own-monitor cue and preserves ammuni
  const before=launcherMagazineEntries(p)[0].rounds;const target=s.spawnShip('pirate',[0,0,-100]);s.getTargetRef=()=>({kind:'ship',id:target.id});
  p.currentTargetId=target.id;s.updatePlayerRackLocks(3);calls.length=0;
  s.fireMissile();s.fireMissile();assert.deepEqual(calls.map(c=>c[0]),['capacitorEmpty']);assert.ok(s.ownMonitorStatus);assert.equal(s.projectiles.length,0);assert.equal(launcherMagazineEntries(p)[0].rounds,before);
+});
+
+test('the passing fleet shares one panned engine layer that fades on departure',()=>{
+ const context=new FakeAudioContext(),manager=Object.create(AudioManager.prototype);
+ Object.assign(manager,{context,bank:{loopSource(name){
+  assert.equal(name,'engine-thrust');return context.createBufferSource();
+ }}});
+ const engine=Object.assign(Object.create(ShipEngineAudio.prototype),{manager,filter:context.createBiquadFilter()});
+ engine.updatePass(0,0,0);
+ assert.equal(context.starts.length,0);
+ engine.updatePass(.8,-.4,1);
+ const {source,panner}=engine.pass;
+ assert.ok(manager.engineTargets.get(panner.pan)<0);
+ engine.updatePass(.8,.4,2);
+ assert.ok(manager.engineTargets.get(panner.pan)>0);
+ assert.equal(context.starts.length,1);
+ engine.updatePass(0,0,3);
+ assert.equal(source.stopped,3.5);
+ assert.equal(engine.pass,undefined);
 });

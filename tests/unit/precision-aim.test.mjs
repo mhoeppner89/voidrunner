@@ -39,7 +39,7 @@ test('small corrections settle without taking control or latching the stick', ()
 
 test('only visible, selected enemies inside gun reach enable assistance', () => {
     for (const change of [
-        s => s.ship.hostile = false, s => s.ship.surrendered = true, s => s.ship.hull = 0,
+        s => s.ship.playerLockOccludedUntil = 3, s => s.ship.hostile = false, s => s.ship.surrendered = true, s => s.ship.hull = 0,
         s => s.player.currentTargetId = undefined, s => s.ship.position[2] = -800,
         s => s.ship.position[0] = 45, s => s.ship.position[2] = 150,
         s => s.session.renderer.shipMeshes.get('enemy').visible = false,

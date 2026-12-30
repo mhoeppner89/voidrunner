@@ -3,7 +3,7 @@ import {LOCATIONS,COMMODITIES} from './data.js';
 import {REPAIR_DRONE_RANGE} from './droneData.js';
 import {cargoFree} from './economy.js';
 import {localField,chargedBuoy,liveCharge,nearbyBuoy} from './fieldBuoys.js';
-import {insideSurveyHangar,surveyStopped} from './flagshipFleet.js';
+import {atSurveyLookout,surveyStopped} from './flagshipFleet.js';
 import {SURVEY_HIDE_SECONDS} from './tutorialCampaign.js';
 import {getLanguage} from './i18n.js';
 
@@ -50,7 +50,7 @@ function convoyCue(s,f,now){
     const speed=Math.hypot(...p.velocity),slowing=speed<s.tutorialBaySpeed-.05;
     s.tutorialBaySpeed=speed;
     if(slowing || speed<3)return;
-    if(insideSurveyHangar(p.position))return 'brake';
+    if(atSurveyLookout(p.position,f.hidingPosition))return 'brake';
     const bay=s.tutorialFieldTarget()?.position;
     if(bay && s.coasting && speed>50 && approaching(p,bay) && distance(p.position,bay)<speed*4)return 'brake';
 }

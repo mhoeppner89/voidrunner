@@ -1,3 +1,6 @@
+import {LOCATIONS} from '../../src/game/data.js';
+import {SURVEY_LOOKOUT,PAUL_BERTH} from '../../src/game/flagshipFleet.js';
+import {GRAVEYARD_MODEL_WRECKS} from '../../src/game/graveyardLayout.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {advanceScope, radarWarpFraction} from '../../src/game/radarScope.js';
@@ -342,4 +345,52 @@ test('both multiplayer HUD filters retain live incoming missiles and torpedoes',
     s.projectiles[0].lostTrack=true;
     s.projectiles[1].life=0;
     assert.equal(s.radarContacts([]).filter(c=>c.type==='missile').length,0);
+});
+
+test('quiet pilots, NPCs and moved Drift wrecks share the same local cover',()=>{
+    const s=flight(),p=s.save.player;
+    p.transponder=false;
+    s.playerDriveHeat=s.playerEmissionHeat=0;
+    assert.equal(s.playerPhysicalSignatureRange(),500);
+    s.activeInstanceId='mourning-line';
+    p.position=[...SURVEY_LOOKOUT];
+    assert.equal(s.playerPhysicalSignatureRange(),200);
+    const h={variant:'talon',dark:true,position:[...PAUL_BERTH],hull:100,maxHull:100};
+    assert.equal(s.shipSignature(h),200);
+    const carrier=GRAVEYARD_MODEL_WRECKS.find(w=>w.id==='concord-carrier-wreck');
+    s.driftField={wrecks:[{...carrier,local:carrier.local.map((v,i)=>i===0?v+800:v)}]};
+    h.position[0]+=800;
+    assert.equal(s.shipSignature(h),200);
+    s.activeInstanceId='shardbelt';
+    p.position=[...LOCATIONS.shardbelt.position];
+    const [x,y,z]=p.position;
+    const cover=[];
+    s.forEachObstacleInBox=(...args)=>cover.some(args.at(-1));
+    assert.equal(s.playerPhysicalSignatureRange(),420);
+    for(const dx of [-100,50,100])cover.push({x:x+dx,y,z,radius:20,shape:'asteroid'});
+    s.save.world.time+=.25;
+    assert.ok(Math.abs(s.playerPhysicalSignatureRange()-325)<1e-6);
+    p.transponder=true;
+    assert.equal(s.playerPhysicalSignatureRange(),1680);
+});
+
+test('host keeps a frozen return for three seconds without streaming a hidden opponent',()=>{
+    const actors=['a','b'].map((id,i)=>{
+        const a={id,life:1,variant:'talon',position:[50*i,0,0],velocity:[0,0,0],speed:50,hull:100,maxHull:100};
+        resetReceiver(a,true);return a;
+    });
+    const [a,b]=actors,session=flight();
+    const world={tick:6,bots:new Map(),session,match:{players:new Map(actors.map(a=>[a.id,{alive:true,actor:a}]))}};
+    const step=now=>stepReceivers(world,actors,new Map(),now,1/60);
+    step(1);
+    assert.ok(a.receiver.tracks.has('b'));
+    session.lineBlocked=()=>true;
+    b.position[0]=200;
+    step(3.99);
+    assert.equal(a.receiver.tracks.has('b'),false);
+    const view=receiverView(world,{actors:actors.map(({id})=>({id}))},'a');
+    assert.deepEqual(view.actors,[{id:'a'}]);
+    assert.deepEqual(view.sensor.returns,[{position:[50,0,0],ghost:true}]);
+    step(4);
+    assert.deepEqual(a.receiver.returns,[]);
 });

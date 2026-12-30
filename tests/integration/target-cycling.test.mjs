@@ -203,3 +203,23 @@ for (const change of ['surrender','neutral','power-down']) test('losing contact 
     assert.equal(s.save.player.currentTargetId,undefined);
     assert.equal(s.lostTargetId,undefined);
 });
+
+test('cover freezes the selected fix for exactly three seconds', t=>{
+    const {s}=fixture(t);
+    delete s.playerSeesShip;
+    delete s.getTargetRef;
+    s.tmpRadarPlayer=s.tmpA;
+    s.tmpRadarPos=s.tmpB;
+    s.selectTarget('ship','a');
+    s.obstacles.push({id:'rock',x:50,y:0,z:0,losRadius:10});
+    s.maintainTargetLock();
+    s.ships[0].position[0]=110;
+    s.save.world.time+=2.99;
+    s.maintainTargetLock();
+    assert.equal(s.save.player.currentTargetId,'a');
+    assert.deepEqual(s.getTargetRef().position,[100,0,0]);
+    assert.ok(s.getTargetRef().memory);
+    s.save.world.time+=.01;
+    s.maintainTargetLock();
+    assert.equal(s.save.player.currentTargetId,undefined);
+});

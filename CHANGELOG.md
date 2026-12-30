@@ -1,3 +1,15 @@
+## 0.8.2wc — In the carrier’s shadow
+
+- With the transponder off, dense debris and wreck interiors reduce your radar signature. Other pilots can use the same cover.
+- A brief break in sight keeps the last known position for three seconds. Weapons still need a clear line. Opponents wait before calling out a lost contact.
+- Paul parks alongside the observation point. The escort, frigate, corvettes and tugs pass the hangar opening at a steady speed.
+
+## 0.8.2wb — Fleet bearings
+
+- A quiet arc on the canopy points toward significant incoming contacts in Career, Arena and The Drift. It leaves the navigation target and weapon lock alone.
+- During Paul’s flyby the arc brightens inside the hangar and fades when the passing ships are in clear view. Large ships emerge earlier from debris haze.
+- Radar chevrons show elevation, and fading dots show which way a formation is moving.
+
 ## 0.8.2wa — Faces at the bar
 
 - Meet 39 regulars, local contacts, visitors and rescued captains with new dialogue portraits and matching 3D models. Look for Kit’s brass goggles, Cass’s headband and Amos’s peaked cap.

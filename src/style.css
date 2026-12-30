@@ -8058,6 +8058,15 @@ dealer's tabs, or its two-column showroom) used to stretch the whole dock to
 
 /* Arena entry marker: a hollow diamond where the next contact appears, or a
    chevron pinned to the screen edge. No filled box: it sits over the fight. */
+/* A bearing on the inner glass, separate from the navigation arrows.
+   Only the short illuminated section is painted, never the whole ring. */
+#fleet-bearing{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none;z-index:13;color:#ffc15c}
+#fleet-bearing svg{position:absolute;width:14vmin;height:3.5vmin;left:-7vmin;top:max(-28vmin,calc(-.5 * var(--sight-clearance,21vmin) / var(--bearing-down) - 1.4vmin));overflow:visible;fill:none;stroke-linecap:round}
+#fleet-bearing path{vector-effect:non-scaling-stroke}
+#fleet-bearing .bearing-rim{stroke:#071421;stroke-width:4px;stroke-opacity:.9}
+#fleet-bearing .bearing-light{stroke:currentColor;stroke-width:2px}
+#fleet-bearing.resolved{color:#ff9157}
+#fleet-bearing.resolved svg{width:9vmin;left:-4.5vmin}
 .run-inbound{position:absolute;left:0;top:0;z-index:15;width:0;height:0;pointer-events:none;color:#ffdb8e;opacity:.85}
 .run-inbound i{position:absolute;left:-9px;top:-9px;width:18px;height:18px;box-sizing:border-box;border:2px solid currentColor;transform:rotate(45deg);filter:drop-shadow(0 0 2px #000)}
 .run-inbound b{position:absolute;left:12px;top:-20px;font-size:12px;font-weight:700;line-height:1;text-shadow:0 0 3px #000,0 1px 1px #000}

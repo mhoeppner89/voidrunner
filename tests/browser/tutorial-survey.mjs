@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {isolateBrowserProfiles} from '../helpers/browser-profiles.mjs';
 await isolateBrowserProfiles(import.meta.url,['desktop','android','iphone']);
-const out='output/tutorial-survey';await mkdir(out,{recursive:true});
+const out=process.env.VR_OUTPUT_DIR??'output/tutorial-survey';await mkdir(out,{recursive:true});
 for(const [name,engine,device]of [['desktop',chromium,{viewport:{width:1440,height:900}}],['android',chromium,devices['Pixel 7 landscape']],['iphone',webkit,devices['iPhone 13 landscape']]]){
  if(!process.env.VR_PROFILES?.split(',').includes(name))continue;
  const press=locator=>name==='desktop'?locator.click():locator.tap();
@@ -126,6 +126,7 @@ for(const [name,engine,device]of [['desktop',chromium,{viewport:{width:1440,heig
   await page.evaluate(()=>{const r=__VOID_PRIVATEER__.getRuntime();r.save.player.velocity.fill(0);r.save.player.throttle=0;
    const fleet=r.tutorialFleet;
    if(!fleet?.approaching)throw Error('Convoy should start beyond radar');
+   if(document.querySelector('#fleet-bearing:not(.is-hidden)'))throw Error('Premature fleet bearing');
    for(let i=0;i<70&&!fleet.contact;i++)survey.tick(1);
    if(!['HOLD POSITION','POSITION HALTEN'].includes(r.buildHudModel().target?.readout))throw Error('Survey marker still requests an approach after arrival');
    if(!r.ui.radarDial.marks.some(m=>m.acquiring&&m.contact.type==='unresolved'))throw Error('Missing acquisition cue');
@@ -134,6 +135,7 @@ for(const [name,engine,device]of [['desktop',chromium,{viewport:{width:1440,heig
   await page.evaluate(()=>{
    const r=__VOID_PRIVATEER__.getRuntime(),fleet=r.tutorialFleet;
    for(let i=0;i<10&&!fleet.flags.fleetContact;i++)survey.tick(1);
+   if(!document.querySelector('#fleet-bearing:not(.is-hidden):not(.resolved)'))throw Error('Missing anonymous arc');
    if(!fleet.contact||r.ui.isModalOpen||!fleet.flags.fleetContact||r.radarContacts([]).some(m=>m.surveyFlyby))throw Error('Missing unknown return '+JSON.stringify([fleet.along,fleet.contact,r.ui.commsMessage?.line]));
   });
   await page.screenshot({path:`${out}/${name}-unknown.png`});
@@ -141,6 +143,7 @@ for(const [name,engine,device]of [['desktop',chromium,{viewport:{width:1440,heig
    const r=__VOID_PRIVATEER__.getRuntime(),fleet=r.tutorialFleet;
    for(let i=0;i<55&&!fleet.flags.fleetIdentified;i++)survey.tick(1);
    if(r.save.player.currentTargetId!=='tutorial-hide'||r.ui.radarDial.marks.some(m=>m.contact.trackId==='survey-convoy'))throw Error('Identification must switch immediately to the hangar');
+   if(!document.querySelector('#fleet-bearing.resolved:not(.is-hidden)'))throw Error('Missing identified arc');
    if(!fleet.flags.fleetIdentified||r.ui.isModalOpen)throw Error('Fleet was not identified in live chatter');
   });
   await page.screenshot({path:`${out}/${name}-identified.png`});
@@ -178,17 +181,22 @@ for(const [name,engine,device]of [['desktop',chromium,{viewport:{width:1440,heig
    // model swaps and arrival fades finish before checking the actual view.
    for(let i=0;i<13;i++)r.syncRender(.1,performance.now());
    survey.frame();
+   // Sample at normal HUD cadence as the fleet crosses the open sight line.
+   for(let i=0;i<32;i++)survey.tick(1/20);
+   if(document.querySelector('#fleet-bearing:not(.is-hidden)'))throw Error('Fleet bearing obscures a clear flyby');
    const fleet=r.tutorialFleet.ships,eye=new surveyT.Vector3(...r.save.player.position);
    const capitals=fleet.filter(s=>s.capitalClass).map(s=>{
     const mesh=v.shipMeshes.get(s.id),point=new surveyT.Vector3(...s.position);
     return{variant:s.variant,distance:eye.distanceTo(point),rendered:!!mesh?.visible&&!!mesh.userData.glb&&mesh.userData.entryCoverage===1&&v.projectToScreen(mesh.position).visible,clear:!r.lineBlocked(eye,point)};
    });
-   return{count:fleet.length,guards:r.tutorialFleet.guards.length,capitals};
+   const paul=r.ships.find(h=>h.tutorialCompanion && h.storyPersonId==='paul');
+   return{count:fleet.length,guards:r.tutorialFleet.guards.length,capitals,paulDistance:eye.distanceTo(new surveyT.Vector3(...paul.position)),paulSpeed:Math.hypot(...paul.velocity),signature:r.playerExposureRange()};
   });
   report.push(crossing);await page.screenshot({path:`${out}/${name}-fleet.png`});
+  assert.ok(crossing.paulDistance<95 && crossing.paulSpeed<3,JSON.stringify(crossing));
   assert.equal(crossing.count,8);assert.equal(crossing.guards,0);
   assert.deepEqual(crossing.capitals.map(c=>c.variant).sort(),['barge','ironjaw','rookery']);
-  assert.ok(crossing.capitals.filter(c=>c.distance>500&&c.rendered&&c.clear).length>=2,JSON.stringify(crossing));
+  assert.ok(crossing.capitals.filter(c=>c.distance>330&&c.distance<500&&c.rendered&&c.clear).length===3,JSON.stringify(crossing));
   await page.evaluate(()=>survey.tick(42));assert.equal(await page.evaluate(()=>__VOID_PRIVATEER__.getRuntime().tutorialSummary().stepId),'return-helix');await lesson('paul-clear');
   await page.evaluate(()=>{
    const r=__VOID_PRIVATEER__.getRuntime(),helix=surveyData.LOCATIONS.helix;

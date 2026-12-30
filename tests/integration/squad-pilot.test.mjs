@@ -4,7 +4,7 @@ import { Quaternion, Vector3 } from '../../vendor/three.module.min.js';
 import { SHIP_MOUNT_ANCHORS } from '../../src/game/shipMounts.js';
 import { LAUNCHERS, WEAPONS } from '../../src/game/weapons.js';
 import { npcShipScaleForVariant } from '../../src/game/render.js';
-import { syncSquadPilot as pilotApiSync, releaseSquadPilot } from '../../src/game/multiplayer/squadPilot.js';
+import { syncSquadPilot as pilotApiSync, releaseSquadPilot, stepSquadPilot } from '../../src/game/multiplayer/squadPilot.js';
 import { squadFriendly } from '../../src/game/multiplayer/squadSide.js';
 import { facing, shots, squad } from '../helpers/squad.mjs';
 
@@ -416,4 +416,24 @@ test('opponents choose a guest like any other pilot', () => {
     let least = vitals;
     for (let i = 0; i < 60 * 40 && least === vitals; i++) { step({ throttleSet: .3 }); least = Math.min(least, ship.hull + ship.shield); }
     assert.ok(least < vitals, 'the opponent fired on the guest');
+});
+
+test('a guest remembers their own last fix independently of the host',()=>{
+    const {s,pilot,at,opponent}=squad();
+    const step=actions=>stepSquadPilot(s,pilot,actions,1/60);
+    const foe=opponent(at(0,0,-200)), flight=pilot.flight;
+    const hostFix=[100,200,300];
+    foe.lastSeenPosition=[...hostFix];
+    foe.playerLockOccludedUntil=5;
+    step({targetId:foe.id});
+    assert.deepEqual(foe.lastSeenPosition,hostFix);
+    assert.equal(foe.playerLockOccludedUntil,5);
+    assert.ok(!flight.getTargetRef().memory);
+    const seen=[...foe.position];
+    flight.lineBlocked=()=>true;
+    foe.position[0]+=10;
+    step({});
+    assert.ok(flight.getTargetRef().memory);
+    assert.deepEqual(flight.getTargetRef().position,seen);
+    assert.deepEqual(foe.lastSeenPosition,hostFix);
 });

@@ -1328,7 +1328,7 @@ export const commsSenderLabel = (callsign) => {
 // The ship's silent instructions share the display, without a radio callsign.
 const commsPrefix=callsign=>callsign==='Wanderer'?'':commsSenderLabel(callsign)+': ';
 const livePort=id=>!!LOCATIONS[id]?.services?.market;
-const GAME_VERSION = '0.8.2wa';
+const GAME_VERSION = '0.8.2wc';
 const shipRoleLabel = role => ({allrounder:'All-rounder',industrial:'Industrial freighter',interceptor:'Interceptor',fighter:'Fighter',bomber:'Bomber',transport:'Transport'}[role] ?? role);
 // Local art review flags. `dev-dock` opens any concourse directly and
 // `dev-ship` selects the initial hull, so visual checks do not require a
@@ -2251,6 +2251,7 @@ export class GameUI {
           <button type="button" id="hyperdrive-card" class="cockpit-identity" data-touch-action="autopilot" aria-label="${t('Hyperdrive: engage jump to nav point')}"><b>HYPERDRIVE</b></button>
           </div>
           <div class="hud-wing-tactics" id="hud-wing-tactics"></div>
+          <div id="fleet-bearing" class="is-hidden" aria-hidden="true"><svg viewBox="0 0 64 16"><path class="bearing-rim" d="M3 10 Q32 2 61 10"/><path class="bearing-light" d="M3 10 Q32 2 61 10"/></svg></div>
           <div id="race-flight-vector" class="race-flight-vector is-hidden" aria-hidden="true"><svg viewBox="0 0 32 32"><g class="flight-vector-ring"><circle cx="16" cy="16" r="6"/><path d="M2 16h8M22 16h8M16 2v8"/></g><path class="flight-vector-arrow" d="M8 20l8-10 8 10"/></svg></div>
           <div id="capital-markers" aria-hidden="true">${'<i hidden></i>'.repeat(CAPITAL_MARKER_COUNT)}</div>
           <div id="ordnance-markers" aria-hidden="true">${'<i hidden></i>'.repeat(ORDNANCE_MARKER_LIMIT)}${'<s hidden></s>'.repeat(ORDNANCE_MARKER_LIMIT)}</div>
@@ -6865,6 +6866,7 @@ export class GameUI {
             else
                 setHudTitle(standoff, '');
         }
+        this.drawBearing(model.bearing);
         this.drawRadar(model.contacts, model.radarRings, model.searchRings, model.radarWarp, model.pulseRemaining, model.radarScale, model.pulseExposure, model.radarCombat);
         setBar('#screen-own-shield', percent(model.shield, model.maxShield));
         setBar('#screen-own-energy', percent(model.energy, model.maxEnergy));
@@ -7613,6 +7615,27 @@ export class GameUI {
         key.missiles = missiles; key.capacity = missileCapacity; key.ratio = ratio;
         key.zone = fault?.kind; key.side = fault?.side; key.bypass = bypass;
         if (!previous) outlines.set(canvas, key);
+    }
+    drawBearing(bearing) {
+        const marker=this.el('#fleet-bearing');
+        if(!marker)return;
+        if(!bearing){
+            if(marker.dataset.pose){marker.classList.add('is-hidden');delete marker.dataset.pose;}
+            return;
+        }
+        const degrees=Math.round(bearing.angle*180/Math.PI+90);
+        const opacity=Math.round(bearing.opacity*40)/40;
+        const key=degrees+','+opacity+','+bearing.resolved;
+        if(marker.dataset.pose===key)return;
+        marker.dataset.pose=key;
+        marker.classList.remove('is-hidden');
+        marker.classList.toggle('resolved',bearing.resolved);
+        // Below the nose the glass ends just above the drive annunciator.
+        // Pull the arc inward along its bearing instead of covering the radar.
+        const down=Math.sin(bearing.angle);
+        marker.style.setProperty('--bearing-down',Math.max(.01,down).toFixed(2));
+        marker.style.transform='rotate('+degrees+'deg)';
+        marker.style.opacity=opacity;
     }
     drawRadarDial(ctx, radius, ratio, ringFractions, combat, paths) {
         ctx.lineWidth = Math.max(1, ratio);

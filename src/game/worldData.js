@@ -184,7 +184,9 @@ const pointInWreckInterior = (wreck, local, reach = 0) => {
         && Math.abs(interiorPoint.z - bay.center[2]) <= bay.halfWidth - padding
         && Math.abs(interiorPoint.y - bay.center[1]) <= bay.halfHeight - padding;
 };
-export const graveyardWreckInteriorAt = (local, reach = 0) => GRAVEYARD_MODEL_WRECKS.find((wreck) => pointInWreckInterior(wreck, local, reach))?.id;
+export function graveyardWreckInteriorAt(local, reach = 0, wrecks = GRAVEYARD_MODEL_WRECKS) {
+    for (const wreck of wrecks) if (pointInWreckInterior(wreck, local, reach)) return wreck.id;
+}
 
 const modelColliderMeshCache = new Map();
 const scaledColliderMesh = (profileName, sectionIndex, profile, scale) => {

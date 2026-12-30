@@ -4458,8 +4458,11 @@ export class SpaceRenderer {
             if(entity.surveyFlyby || entity.fieldApproach){
                 const range=this.camera.position.distanceTo(mesh.position);
                 if(range<=1100)data.enteredField=true;
-                const limit=data.enteredField?2700:1500;
-                hullCoverage*=Math.min(1,Math.max(0,(limit-range)/400));
+                // Large hulls emerge sooner in haze, still reaching full coverage
+                // at the same distance. Preserve the departure fade on every hull.
+                const limit=data.enteredField?2700:entity.capitalClass?1850:1500;
+                const span=data.enteredField?400:limit-1100;
+                hullCoverage*=Math.min(1,Math.max(0,(limit-range)/span));
             }
             const coverage = hullCoverage * (data.cloudCoverage ?? 1);
             mesh.visible = hullCoverage > .01;

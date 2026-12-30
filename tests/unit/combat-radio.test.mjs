@@ -344,3 +344,33 @@ test('neutral flight radio shares fifteen minutes and exhausts greetings across 
     patrolGreeting(s,next);
     assert.ok(!s.patrolReplyActive(),'no reply to a suppressed greeting');
 });
+
+test('a brief obstruction never triggers a lost or found call, three continuous seconds allow one',()=>{
+    const s=flight(), h=s.pilot();
+    s.save.world.time=10;
+    Object.assign(h,{hostile:true,lastResolvedPlayer:[0,0,0],resolvedPlayerLast:true,playerAwareness:1});
+    const loseSight=()=>{
+        sampleContact(h,true,5);
+        sampleContact(h,false,1/60);
+        h.playerTrackOccluded=true;
+        s.updateSearchAI(h,1/60);
+    };
+    loseSight();
+    s.save.player.position[0]=100;
+    s.save.world.time=12.99;
+    s.updateSearchAI(h,1/60);
+    assert.deepEqual(h.search.anchor,[0,0,0]);
+    h.playerTrackOccluded=false;
+    s.updateSearchAI(h,1/60);
+    assert.equal(h.search,undefined);
+    assert.deepEqual(s.lines,[]);
+    s.save.world.time=15;
+    loseSight();
+    s.save.world.time=17.99;
+    s.updateSearchAI(h,1/60);
+    assert.deepEqual(s.lines,[]);
+    s.save.world.time=18;
+    s.updateSearchAI(h,1/60);
+    s.updateSearchAI(h,1/60);
+    assert.equal(s.lines.length,1);
+});
