@@ -2640,6 +2640,14 @@ export const voiceManifest = {
     "speaker": "paul",
     "context": "radio"
   },
+  "paul.companionradio.beacon": {
+    "file": "assets/audio/voice/en/paul/companionradio.beacon.mp3",
+    "hash": "b848e02b73590b80c0444a5126ef1a20c35467261bcf88043cf90de965b560b4",
+    "text": "I like these old service buoys. Their signal barely carries. The big ones can bring pirates right to you.",
+    "duration": 7.000833,
+    "speaker": "paul",
+    "context": "radio"
+  },
   "paul.companionradio.brake": {
     "file": "assets/audio/voice/en/paul/companionradio.brake.mp3",
     "hash": "1d681c9ddc71baae7be3cc6cdcfdbb49c8951d788fc22e7b8d4a55f8a350ebcd",
@@ -2648,11 +2656,27 @@ export const voiceManifest = {
     "speaker": "paul",
     "context": "radio"
   },
+  "paul.companionradio.cover": {
+    "file": "assets/audio/voice/en/paul/companionradio.cover.mp3",
+    "hash": "628ed98b7770489c827d28a8b8fb95a1b19237d5d384dd1d8b8e71ebc1a11e1f",
+    "text": "I’ve got your back. Take your time with that wreck.",
+    "duration": 2.769,
+    "speaker": "paul",
+    "context": "radio"
+  },
   "paul.companionradio.dark": {
     "file": "assets/audio/voice/en/paul/companionradio.dark.mp3",
     "hash": "4c166af2707b7990fcc22699c1c58dc8e124c16bcc356660f238620cef25c9d8",
     "text": "They can track your transponder. Switch it off!",
     "duration": 3.108583,
+    "speaker": "paul",
+    "context": "radio"
+  },
+  "paul.companionradio.escort": {
+    "file": "assets/audio/voice/en/paul/companionradio.escort.mp3",
+    "hash": "f35c74397ab3555889489cbe3921164d0672736a264d797cf815fa893c165a98",
+    "text": "I’ve still got my turret. Bring them past me if you need a hand.",
+    "duration": 3.526542,
     "speaker": "paul",
     "context": "radio"
   },
@@ -3034,9 +3058,9 @@ export const voiceManifest = {
   },
   "paul.tutorialruntime.fieldlessons.coast": {
     "file": "assets/audio/voice/en/paul/tutorialruntime.fieldlessons.coast.mp3",
-    "hash": "2c635a2ba8af8a8e67c5b7310bad3abdef2ed39b2088d9ff8e7ef08cdf97e12c",
-    "text": "Try coasting. You can turn to check your tail and keep drifting the same way. Give it some thrust when you want to steer again.",
-    "duration": 7.706125,
+    "hash": "93d8dd0a3339674e8a3508348e4f10b78a507936c76e11037ca5b5d1c2dfa444",
+    "text": "Coasting keeps your speed up. With the engines cut, you’re much harder to spot on radar.",
+    "duration": 5.511833,
     "speaker": "paul",
     "context": "radio"
   },
@@ -3082,9 +3106,9 @@ export const voiceManifest = {
   },
   "paul.tutorialruntime.hidingconversation.hideremark": {
     "file": "assets/audio/voice/en/paul/tutorialruntime.hidingconversation.hideremark.mp3",
-    "hash": "e8dbdebd899b65b59c6685ae270000bb727c68c4407cacb0ef30b310602acbba",
-    "text": "Good. Their sensors cannot see us through this hull.",
-    "duration": 3.186958,
+    "hash": "a2e0bd63d51fb124e41d1fb4e411b878a6ab6e8bb73f78ac240366e2b3814ed2",
+    "text": "We’re in cover. If we have to move, keep it below half speed. Cold engines are harder to pick up.",
+    "duration": 6.164917,
     "speaker": "paul",
     "context": "radio"
   },
@@ -19856,6 +19880,14 @@ export const voiceManifest = {
     "speaker": "rin",
     "context": "radio"
   },
+  "rin.companionradio.approach": {
+    "file": "assets/audio/voice/en/rin/companionradio.approach.mp3",
+    "hash": "18a376b091011d6f67b5da6d7cb02391ae4fabf097b527f63524b7bfc97195a3",
+    "text": "There’s Vesper. A short burn will get us closer. Leave yourself room to brake.",
+    "duration": 4.729958,
+    "speaker": "rin",
+    "context": "radio"
+  },
   "rin.companionradio.blue": {
     "file": "assets/audio/voice/en/rin/companionradio.blue.mp3",
     "hash": "345367967ebff8604ac49cf084a9da010709fbc4805132dee87be51cb4efd557",
@@ -19885,6 +19917,14 @@ export const voiceManifest = {
     "hash": "85a8fcfbd22a51f34c20b96efb65be93f04500fba6627ffd16c7e8ac83485607",
     "text": "Your hold’s full. Make room for the recorder.",
     "duration": 2.586125,
+    "speaker": "rin",
+    "context": "radio"
+  },
+  "rin.companionradio.glide": {
+    "file": "assets/audio/voice/en/rin/companionradio.glide.mp3",
+    "hash": "e01bea472bca00353e7e1a8fd507cb6c781122d74b3a91ddb5dd6c3076a65a22",
+    "text": "Nice and easy. Let her slow down. I’ll come in behind you.",
+    "duration": 3.709417,
     "speaker": "rin",
     "context": "radio"
   },
@@ -19933,6 +19973,22 @@ export const voiceManifest = {
     "hash": "f0ac1ff6e146ec302ff2d7c91ff9bff15c96dae6d408b2e8e06127a0a63acd6d",
     "text": "We’re close enough now. Use the hyperdrive to signal the buoy.",
     "duration": 3.526542,
+    "speaker": "rin",
+    "context": "radio"
+  },
+  "rin.companionradio.steady": {
+    "file": "assets/audio/voice/en/rin/companionradio.steady.mp3",
+    "hash": "9aae8e0837883fc92c114a7145add23b64525cd137f6b59bf900acb4151cb444",
+    "text": "There you go. Hold that course and engage the hyperdrive.",
+    "duration": 3.578792,
+    "speaker": "rin",
+    "context": "radio"
+  },
+  "rin.companionradio.wing": {
+    "file": "assets/audio/voice/en/rin/companionradio.wing.mp3",
+    "hash": "8dc66fafd30d8bd4a39acd0976d19450bfbc7710745e739dbbcf9ed0539bc7a9",
+    "text": "I’m on your wing. Give her a little thrust. Let’s see how she handles.",
+    "duration": 4.075125,
     "speaker": "rin",
     "context": "radio"
   },
@@ -20378,17 +20434,17 @@ export const voiceManifest = {
   },
   "rin.tutorialruntime.tutorialflightguidance.boost-thrust": {
     "file": "assets/audio/voice/en/rin/tutorialruntime.tutorialflightguidance.boost-thrust.mp3",
-    "hash": "5fc29fc8e67a98386dd0130d6b9554f1054961a7da31d4e8f77a8a4c4794246b",
-    "text": "Raise thrust to maximum.",
-    "duration": 1.906958,
+    "hash": "67fc4cbf1910e05e765bd3f0f0132fd876af076e4aae9f1e40b0b2ac00c80d73",
+    "text": "Give her full thrust first. You need some speed before the afterburner kicks in.",
+    "duration": 4.675917,
     "speaker": "rin",
     "context": "radio"
   },
   "rin.tutorialruntime.tutorialflightguidance.brake": {
     "file": "assets/audio/voice/en/rin/tutorialruntime.tutorialflightguidance.brake.mp3",
-    "hash": "698bc75efe9d04d9147846c36eebedd1494d18fe755276bd3a55a81712e48049",
-    "text": "Set thrust to zero to slow down for landing.",
-    "duration": 2.82125,
+    "hash": "f229f345c1046115b8f5f1438c73c2e8d647bc35123315d1c1590b39305fbcaa",
+    "text": "Ease all the way off the throttle. Let the landing computer take over.",
+    "duration": 3.99675,
     "speaker": "rin",
     "context": "radio"
   },

@@ -6,14 +6,14 @@ import {fileURLToPath} from 'node:url';
 
 const path = relative => new URL(relative, import.meta.url);
 const groups = [
-    ['First flight', 'map select-vesper thrust target-monitor ship-monitor practice beat-rin rin-won'],
+    ['First flight', 'map select-vesper thrust practice beat-rin rin-won'],
     ['Navigation', 'drive station-dock'],
     ['Vesper approach', 'boost-thrust boost-approach brake'],
-    ['Mining', 'mining-range deploy mining'],
+    ['Mining', 'mining-range deploy'],
     ['Combat', 'select-raider pod'],
-    ['Paul’s rescue', 'incoming regroup search rescue-paul talk-paul'],
+    ['Paul’s rescue', 'incoming regroup search talk-paul'],
     ['Carrier flyby', 'carrier-wait cover escape'],
-    ['Black box', 'salvage black-box-fight'],
+    ['Black box', 'salvage'],
 ];
 const lines=[];
 flightGuidance((file,key,speakers,text)=>{

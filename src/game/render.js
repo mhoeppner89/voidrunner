@@ -4140,9 +4140,9 @@ export class SpaceRenderer {
             wrapper.userData.capitalExhaust=createCapitalEngineExhaust(variant,this.exhaustResources??=capitalExhaustResources());
             wrapper.add(wrapper.userData.capitalExhaust);
         }
-        // Racing hulls cannot be destroyed: clipping their detailed hull into
-        // explosion sections is wasted background work during a timed race.
-        if (!entity.race) (this.wreckFactory??=new ShipWreckFactory()).schedule(wrapper);
+        // The flyby uses presentation hulls until the convoy engages.
+        // Leave the large geometry cuts out of the peaceful pass.
+        if (!entity.race && !entity.surveyFlyby) (this.wreckFactory??=new ShipWreckFactory()).schedule(wrapper);
         return wrapper;
     }
     markVisibleShipsPresented() {
@@ -4406,6 +4406,10 @@ export class SpaceRenderer {
             // Rigid hulls keep a fixed scale. Engine effects carry the animation.
             mesh.scale.setScalar(entity.matchPilot ? baseScale / npcShipScaleForVariant(variant) : baseScale);
             const data = mesh.userData;
+            // The pursuit reuses the visible mesh and id. Warm breakup
+            // exactly once when that same hull becomes a combatant.
+            if(entity.tutorialPatrol && mesh.presentationActor?.surveyFlyby && data.glb)
+                (this.wreckFactory??=new ShipWreckFactory()).schedule(mesh);
             mesh.presentationActor = entity;
             const first = !data.presented && (dt > 0 || arrivalTime !== undefined);
             if (first) data.presented = true;

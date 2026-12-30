@@ -78,23 +78,21 @@ test('Vesper coaching waits for arrival and the 5,000 km boundary before asking 
  assert.match(session.tutorialFlightGuidance().text,/HYPERDRIVE/);session.autopilot=true;assert.equal(session.tutorialFlightGuidance(),undefined);
  save.world.time+=500;assert.equal(session.tutorialFlightGuidance(),undefined,'no premature arrival advice during cruise');
  session.autopilot=false;p.position[2]=vesper.position[2]+hyperdriveArrivalRadius(vesper);p.throttle=1;assert.equal(session.tutorialFlightGuidance().text,'Use the afterburner to get there quicker.');assert.doesNotMatch(session.tutorialFlightGuidance().text,/zero|slow down/);
- p.position[2]=vesper.position[2]+vesper.radius+4990;p.throttle=.5;p.velocity=[0,0,-30];assert.match(session.tutorialFlightGuidance().text,/thrust to zero/);
+ p.position[2]=vesper.position[2]+vesper.radius+4990;p.throttle=.5;p.velocity=[0,0,-30];assert.match(session.tutorialFlightGuidance().text,/off the throttle/);
  p.throttle=0;assert.equal(session.tutorialFlightGuidance(),undefined,'already braking');p.velocity.fill(0);assert.equal(session.tutorialFlightGuidance(),undefined);
 });
 
 test('the first flight never blocks on a retired prompt and braking supersedes afterburner advice',()=>{
  const {session,save,quest}=tutorialFixture('flight-checks'),p=save.player;
  p.dockedAt=undefined;
- for(const id of ['thrust','target-monitor','ship-monitor']){
-  assert.equal(session.tutorialFlightGuidance().key,'flight-checks:'+id);
-  session.handleTutorialEvent('flight-lesson',{id});
- }
+ assert.equal(session.tutorialFlightGuidance().key,'flight-checks:thrust');
+ session.handleTutorialEvent('flight-lesson',{id:'thrust'});
  assert.equal(quest.stepId,'fly-vesper');
  const v=LOCATIONS.vesper;
  p.navTargetId=p.currentTargetId='vesper';
  p.position=[v.position[0],v.position[1],v.position[2]+hyperdriveArrivalRadius(v)];
  p.throttle=.5;
- assert.match(session.tutorialFlightGuidance().text,/thrust to maximum/);
+ assert.match(session.tutorialFlightGuidance().text,/full thrust/);
  p.throttle=1;
  assert.match(session.tutorialFlightGuidance().text,/afterburner to get there quicker/);
  session.afterburning=true;

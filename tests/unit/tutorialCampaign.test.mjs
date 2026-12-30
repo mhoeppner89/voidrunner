@@ -3,11 +3,18 @@ import {test} from 'node:test';
 import {createNewSave,hydrateSave} from '../../src/game/save.js';
 import {advanceTutorialCampaign,getTutorialQuest,tutorialContentUnlocked,tutorialGateOpen,tutorialLaunchBlock,TUTORIAL_FLIGHT_LESSONS,TUTORIAL_STEPS,skipTutorialCampaign,migrateTutorialCampaign} from '../../src/game/tutorialCampaign.js';
 const fixture=()=>{const save=createNewSave(91,{tutorial:true});return {save,q:getTutorialQuest(save),go:event=>advanceTutorialCampaign(save,event)};};
+test('a saved map lesson resumes with Vesper as the destination and no menu requirement',()=>{
+ const {q,go}=fixture();
+ q.stepId='plot-vesper';
+ go({type:'flight-lesson',id:'thrust'});
+ assert.equal(q.stepId,'fly-vesper');
+ assert.equal(TUTORIAL_STEPS[q.stepId].destinationId,'vesper');
+});
 for(const invite of [false,true])test(`complete campaign follows the agreed sequence (Paul invited: ${invite})`,()=>{
  const {save,q,go}=fixture();const step=expected=>assert.equal(q.stepId,expected);
  go({type:'talked',personId:'rin-vek',locationId:'helix'});step('meet-family');go({type:'talked',personId:'mara-vek',locationId:'helix'});step('buy-supplies');
  go({type:'traded',kind:'buy',commodityId:'food',locationId:'helix',cargoAfter:16});step('launch-helix');
- go({type:'launched',fromLocationId:'helix',foodCargo:16});go({type:'map-selected',kind:'location',id:'vesper'});step('flight-checks');
+ go({type:'launched',fromLocationId:'helix',foodCargo:16});step('flight-checks');
  for(const lesson of TUTORIAL_FLIGHT_LESSONS)go({type:'flight-lesson',id:lesson.id});step('fly-vesper');go({type:'docked',locationId:'vesper'});
  go({type:'traded',kind:'sell',commodityId:'food',locationId:'vesper',quantity:16});step('fit-upgrade');go({type:'outfitted',locationId:'vesper',reactorInstalled:true});step('mining-contract');
  assert.equal(go({type:'mission-accepted',missionId:'tutorial-vesper-mining'}).changed,false);go({type:'talked',personId:'rin-vek',locationId:'vesper'});go({type:'mission-accepted',missionId:'tutorial-vesper-mining'});step('mine-shardbelt');

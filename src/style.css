@@ -9226,7 +9226,6 @@ dealer's tabs, or its two-column showroom) used to stretch the whole dock to
 .comms-portrait { width:36px; height:36px; flex:0 0 36px; object-fit:cover; border:1px solid currentColor; border-radius:3px; }
 #game-shell .comms-channel #comms-bar.has-portrait .talker-text { flex:1; }
 .tutorial-notice-copy .tutorial-equipment-explainer { max-width:780px; font:14px/1.4 var(--ui-font); white-space:normal; overflow:visible; text-overflow:clip; }
-.map-tutorial-instruction { margin:0 0 8px; color:var(--void-gold); font:14px/1.35 var(--ui-font); }
 
 @media(max-height:520px) and (orientation:landscape) {
  .comms-portrait { width:28px; height:28px; flex-basis:28px; }
@@ -9348,7 +9347,6 @@ dealer's tabs, or its two-column showroom) used to stretch the whole dock to
 /* Compact maps hide the tactical plot: use two rows, without its old reserved
    grid track. Let the chart and contact list share the actual available height. */
 #map-panel .sector-system-map .map-node { grid-template-columns:11px minmax(0,1fr); }
-#map-panel .map-tutorial-instruction { padding:6px 12px; margin:0; flex:0 0 auto; }
 @media (pointer:coarse), (max-width:900px), (max-height:520px) {
  #map-panel .map-card { display:flex; flex-direction:column; width:100%; height:min(760px,calc(100dvh - 16px)); max-height:100%; min-height:0; overflow:hidden; }
  #map-panel .map-card > header { flex:0 0 auto; min-height:0; }

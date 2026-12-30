@@ -29,14 +29,53 @@ test('a turn, a missing wingmate or a missile warning cancels the Vesper reminde
     p.navTargetId='vesper';
     p.position=[...LOCATIONS.vesper.position];p.position[2]+=100000;
     p.rotation=[0,1,0,0];
-    run(9);
-    p.rotation=[0,0,0,1];run(2);
+    run(2);
+    p.rotation=[0,0,0,1];run(.5);
     p.rotation=[0,1,0,0];wing.poweredDown=true;run(12);
     wing.poweredDown=false;s.audioFlight={missileThreat:true};run(12);
-    s.audioFlight.missileThreat=false;run(9);
+    s.audioFlight.missileThreat=false;run(2);
     assert.deepEqual(calls(),[]);
     run(20);
     assert.deepEqual(calls(),words('align'));
+});
+
+test('the flight radio can finish a reminder across one-second frame deadlines',()=>{
+    const {p,s,q,w,calls}=flight('flight-checks');
+    p.throttle=.18;
+    s.updateTutorialRadio();
+    w.time+=62/60;
+    s.updateTutorialRadio();
+    assert.deepEqual(calls(),words('wing'));
+    assert.ok(q.flags['heard-wing']);
+});
+
+test('Rin coaches the first flight on a live bearing and leaves a blocked drive alone',()=>{
+    const {p,s,q,run,calls}=flight('flight-checks');
+    p.throttle=0;
+    run(1.5);
+    assert.deepEqual(calls(),words('wing'));
+    q.stepId='fly-vesper';
+    p.navTargetId=p.currentTargetId='vesper';
+    p.position=[...LOCATIONS.vesper.position];p.position[2]+=100000;
+    p.rotation=[0,0,0,1];p.throttle=1;
+    s.hyperdriveBlockReason=()=>({kind:'warning'});
+    run(12);assert.deepEqual(calls(),words('wing'));
+    s.hyperdriveBlockReason=()=>null;
+    run(3);assert.deepEqual(calls(),words('wing','steady'));
+    s.autopilot=true;run(12);
+    s.autopilot=false;p.position[2]=LOCATIONS.vesper.position[2]+LOCATIONS.vesper.dockRadius+900;
+    p.velocity=[0,0,-36];run(1);
+    assert.deepEqual(calls(),words('wing','steady','approach'));
+    p.position[2]-=960;p.throttle=0;run(12);
+    assert.deepEqual(calls(),words('wing','steady','approach','glide'));
+});
+test('a pilot already under way hears no launch or afterburner prompt',()=>{
+    const {p,s,q,run,calls}=flight('flight-checks');
+    p.throttle=1;run(6);
+    q.stepId='fly-vesper';p.currentTargetId=p.navTargetId='vesper';
+    p.position=[...LOCATIONS.vesper.position];p.position[2]+=LOCATIONS.vesper.dockRadius+900;
+    s.afterburning=true;p.velocity=[0,0,-100];run(5);
+    assert.deepEqual(calls(),[]);
 });
 
 test('Rin waits for an idle pilot at the Crown and acknowledges actual ore delivery once',()=>{
@@ -141,4 +180,22 @@ test('Cairn escort asks for help only under pressure and thanks the pilot after 
     run(2,tick);assert.deepEqual(calls(),words('range','help'));
     for(const h of raiders){h.targetId='player';h.storyRetaliateUntil=w.time+30;}
     run(12,tick);assert.deepEqual(calls(),words('range','help','saved'));
+});
+
+test('Paul offers turret cover on the way to Cairn even without a distress call',()=>{
+    const {s,wing,run,calls}=flight('rescue-paul');
+    s.storyPaul=wing;wing.shield=50;wing.holdFire=false;
+    const c={raid:{battle:{}},enginesOut:true,escortDistance:1200};
+    run(1,()=>escortRadio(s,c,1100));assert.deepEqual(calls(),[]);
+    run(14,()=>escortRadio(s,c,400));assert.deepEqual(calls(),words('escort'));
+});
+
+test('the short-range beacon tip belongs to the hidden course, before charging',()=>{
+    const {s,p,run,calls}=flight('return-helix');
+    s.activeInstanceId='mourning-line';p.position=[...SURVEY_LOOKOUT];
+    const lanes=fieldLanes('mourning-line');
+    s.fieldCourse={lane:lanes.find(l=>!l.secluded)};
+    run();assert.deepEqual(calls(),[]);
+    s.fieldCourse.lane=lanes.find(l=>l.secluded);
+    run(12);assert.deepEqual(calls(),words('beacon'));
 });

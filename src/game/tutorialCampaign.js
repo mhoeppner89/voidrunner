@@ -21,7 +21,6 @@ const definitions = [
     ['meet-family',1,'The Family Ship','Meet Mara and Rin in the Helix bar.','Select Mara or Rin to start the conversation.','helix'],
     ['buy-supplies',1,'The Family Ship','Buy the maximum Protein at Helix.','Select Protein in {ui.trade}, then choose {ui.buyMax}.','helix'],
     ['launch-helix',1,'The Family Ship','Launch from Helix.','The cargo is aboard. Rin will meet you outside.','vesper'],
-    ['plot-vesper',2,'First Flight','Select Vesper on the navigation map.','Open the centre radar, select VESPER and close the map.','vesper'],
     ['flight-checks',2,'First Flight','Try the flight controls with Rin.','Follow Rin’s instructions on the comms display.','vesper'],
     ['fly-vesper',2,'First Flight','Fly to Vesper and land.','Follow Rin’s approach instructions after hyperdrive ends at Vesper.','vesper'],
     ['sell-supplies',2,'First Flight','Sell all Protein at Vesper.','Open {ui.trade}, select the Protein from Helix and tap {ui.sellAll}.','vesper'],
@@ -41,7 +40,7 @@ const definitions = [
     ['survey-carrier',4,'The Wrecks Remember','Chart the remaining wrecks with Paul.','Switch off your transponder and follow the survey markers to the carrier.','mourning-line'],
     ['carrier-wait',4,'The Wrecks Remember','Stay near the carrier with Paul.','Keep close to the carrier while Paul checks the old flight deck.','mourning-line'],
     ['hide-patrol',4,'The Wrecks Remember','Switch off your transponder and hide inside the carrier.','Switch off your transponder. Stay still inside the marked hangar until the convoy passes. Firing, boosting or sending a radar pulse will give you away.','mourning-line'],
-    ['return-helix',4,'The Wrecks Remember','Return to Helix and dock.','Switch your transponder ON, select Helix and slow down near the station.','helix'],
+    ['return-helix',4,'The Wrecks Remember','Return to Helix and dock.','Select Helix and use a navigation buoy to leave the wrecks.','helix'],
     ['mara-debrief',4,'The Wrecks Remember','Talk to Mara at Helix.','Mara is waiting in the bar.','helix'],
     ['earn-standing',5,'Your Own Course','Earn and equip your ship.','Trade, mine and take contracts in the starting system. Mara will call when your ship and equipment are ready. The jump gate is closed for repairs.','helix'],
     ['meet-cairn',5,'Your Own Course','Meet Rin at Cairn Yard.','Mara has news from Rin. Fly to Cairn and land.','cairn'],
@@ -54,13 +53,13 @@ const definitions = [
     ['complete',6,'The Black Box','Explore on your own terms.','Mara is decoding the black box. Rin is following the next lead. Trade, explore and take contracts across the open jump gate.','helix'],
 ];
 export const TUTORIAL_STEPS = Object.freeze(Object.fromEntries(definitions.map(([id,chapter,chapterTitle,objective,detail,destinationId])=>[id,Object.freeze({id,chapter,chapterTitle,objective,detail,destinationId})])));
-const rinSteps=new Set(['plot-vesper','flight-checks','fly-vesper','mine-shardbelt','return-mining','raider-standoff','defeat-raider','land-mining','salvage-black-box','black-box-fight','deliver-black-box']);
+const rinSteps=new Set(['flight-checks','fly-vesper','mine-shardbelt','return-mining','raider-standoff','defeat-raider','land-mining','salvage-black-box','black-box-fight','deliver-black-box']);
 export const isRinFlightStep = step => rinSteps.has(step);
 const paulSurveySteps = new Set(['paul-sos','rescue-paul','talk-paul','survey-carrier','carrier-wait','hide-patrol','return-helix']);
 export const isPaulSurveyStep = step => paulSurveySteps.has(step);
 // The ship gives instructions about Paul. His own calls and the mission
 // portrait belong to Paul from the distress call through the return flight.
-const shipPrompts = new Set(['talk-paul','carrier-wait','map','select-vesper','drive','thrust','target-monitor','ship-monitor']);
+const shipPrompts = new Set(['talk-paul','carrier-wait','map','select-vesper','drive','thrust','boost-approach']);
 export function tutorialGuide(step, prompt) {
     if (shipPrompts.has(prompt) || step === 'survey-graveyard' || step === 'meet-cairn' || step === 'earn-standing') return 'Wanderer';
     if (isPaulSurveyStep(step)) return 'Paul';
@@ -70,8 +69,6 @@ export function tutorialGuide(step, prompt) {
 }
 export const TUTORIAL_FLIGHT_LESSONS = [
     {id:'thrust',objective:'Raise thrust and get moving.',detail:'Swipe up over the right glove or press R to increase thrust.'},
-    {id:'target-monitor',objective:'Try the target monitor.',detail:'Tap the right monitor to cycle contacts. It shows your target and its distance.'},
-    {id:'ship-monitor',objective:'Open your ship monitor.',detail:'Tap the left monitor to see your equipment, cargo and mission. Close it to return to flight.'},
 ];
 const integer=value=>Math.max(0,Math.floor(Number(value)||0));
 export const getTutorialQuest = save => Array.isArray(save?.quests) ? getQuest(save,TUTORIAL_QUEST_ID) : undefined;
@@ -132,6 +129,7 @@ const transition=(save,q,next)=>{const fromStepId=q.stepId;setStep(save,TUTORIAL
 export const migrateTutorialCampaign = save => {
     const q=getTutorialQuest(save);if(!q)return;
     q.flags??={};
+    if(q.stepId==='plot-vesper')q.stepId='flight-checks';
     // Older campaigns persisted the tutorial's automatic combat selections.
     delete q.flags['focused-mining'];delete q.flags['focused-rescue'];delete q.flags['focused-black-box'];
     // Older saves between the frigate and the cruiser have not heard Paul yet.
@@ -180,8 +178,7 @@ export const advanceTutorialCampaign=(save,event={})=>{
     if(s==='buy-supplies'&&type==='traded'&&event.locationId==='helix'&&event.kind==='buy'&&event.commodityId==='food'){f.suppliesBought=integer(event.cargoAfter);if(f.suppliesBought>=required){f.deliveryRequired=f.suppliesBought;return next('launch-helix');}return {changed:true,quest:q,fromStepId:s,stepId:s};}
     if(s==='launch-helix'&&type==='traded'&&event.locationId==='helix'&&event.kind==='buy'&&event.commodityId==='food'){f.suppliesBought=integer(event.cargoAfter);f.deliveryRequired=Math.max(required,f.suppliesBought);return {changed:true,quest:q,fromStepId:s,stepId:s};}
     if(s==='launch-helix'&&type==='traded'&&event.locationId==='helix'&&event.commodityId==='food'&&integer(event.cargoAfter)<required)return next('buy-supplies');
-    if(s==='launch-helix'&&type==='launched'&&event.fromLocationId==='helix'&&integer(event.foodCargo)>=required)return next('plot-vesper');
-    if(s==='plot-vesper'&&type==='map-selected'&&event.kind==='location'&&event.id==='vesper')return next('flight-checks');
+    if(s==='launch-helix'&&type==='launched'&&event.fromLocationId==='helix'&&integer(event.foodCargo)>=required)return next('flight-checks');
     if(s==='flight-checks'&&type==='flight-lesson'&&TUTORIAL_FLIGHT_LESSONS.some(l=>l.id===event.id)){f['learned-'+event.id]=true;if(TUTORIAL_FLIGHT_LESSONS.every(l=>f['learned-'+l.id]))return next('fly-vesper');return {changed:true,quest:q,fromStepId:s,stepId:s};}
     if(s==='fly-vesper'&&type==='flight-lesson'&&event.id==='boost'){f['learned-boost']=true;return {changed:true,quest:q,fromStepId:s,stepId:s};}
     if(s==='fly-vesper'&&dock('vesper'))return next('sell-supplies');
@@ -284,7 +281,6 @@ const CARD_COPY = Object.freeze({
     "meet-family": ["Meet Mara and Rin in the bar.", "Select Story to see these hints."],
     "buy-supplies": ["Buy Protein on Helix.", "{ui.trade} → Protein → {ui.buyMax}."],
     "launch-helix": ["Launch from Helix.", "Tap or click your ship in the dock hall."],
-    "plot-vesper": ["Select Vesper on the map.", "Open the centre radar."],
     "flight-checks": ["Follow Rin’s flight instructions.", ""],
     "fly-vesper": ["Fly to Vesper.", "Follow the instructions on the comms display."],
     "sell-supplies": ["Sell your Protein at Vesper.", "{ui.trade} → Protein → {ui.sellAll}."],

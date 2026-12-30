@@ -3686,3 +3686,15 @@ In the carrier’s shadow (0.8.2wc)
 - Hold the last fix for three seconds through a break in sight. Fire control needs a live target. Brief cover no longer starts a lost-contact exchange. Squadron pilots keep separate fixes.
 - Paul settles at his own berth. The steady flyby crosses the approach heading. All eight hulls cleared the flight path in three seeds, sampled every second through 210 s. Distant debris briefly eclipsed the Lancer at 826 km. The close pass stayed visible.
 - Targeted sensor, story, combat, audio and multiplayer checks passed, including the independent guest fix. The survey browser test passed on desktop Chrome, emulated Android Chrome and iPhone WebKit. Review output/playtest/lookout/lookout.mp4 (muted) and the three fleet captures. Physical-device checks and listening to the pass in game remain useful.
+
+Follow-up: First flight and station controls (0.8.2wd).
+- Vesper is plotted on launch. Applying thrust advances the lesson without opening the map or either monitor. Migrated old map and monitor checkpoints. The practice pod waits for a pause in radio traffic.
+- Silent controls stay on the Story card. Fixed the reminder clock resetting on normal frame overshoot. Recorded four new and two revised Rin cues in English and German using the existing cast. All twelve recordings passed automatic QA.
+- Moved full station stock into Inventory → For sale and left slot purchases in Fitting. Receipt acknowledgement removes only the receipt, preserving the live landing.
+- Focused tests passed, including companion timing and voice coverage. tests/browser/flight-school.mjs exercised the receipt during landing, equipment navigation and actual first-lesson radio on desktop Chromium, Android Chromium and iPhone WebKit profiles. The browser checks were muted. Screenshots are under output/playtest/flight-school/.
+
+Follow-up: Running dark with Paul (0.8.2we).
+- Paul talks through coasting, half speed and the service buoy, then offers support during recovery and escort. Five new or revised lines in both languages passed voice QA. The return warning waits for a valid dark jump attempt to Helix.
+- A quiet berth anywhere inside the hangar works. Running Without Lights peaks at the frigate crossing, with a gap in Paul's remarks for the pass.
+- Deferred convoy wreck work, retired obsolete jobs and silent engine loops, and moved the continuous drive reflections to the cockpit reverb.
+- Focused tests and the desktop survey route through the Helix inspection passed. In the last 79.5 s muted Chrome/Metal flyby with Web Audio active, Chrome reported zero underruns and 8 of 4,754 frames over 35 ms. Earlier runs had intermittent skips. Physical listening and device checks remain open.

@@ -119,7 +119,7 @@ test('guided launch leaves Rin in charge of the lesson, not a freight offer or a
     p.cargo.food = 16;
     s.save.activeMissions.push({ ...offer('ignored', 'rook', 500), status: 'active' });
     assert.ok(await s.launch());
-    assert.equal(getTutorialQuest(s.save).stepId, 'plot-vesper');
+    assert.equal(getTutorialQuest(s.save).stepId, 'flight-checks');
     assert.equal(p.navTargetId, 'vesper');
     assert.equal(p.currentTargetId, 'vesper');
 });

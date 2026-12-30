@@ -5,7 +5,7 @@ import { clamp } from './random.js';
 // layers add what a cockpit should feel like: a reactor sub that follows
 // power, a turbine whine that audibly spools, a wide afterburner roar, a
 // slipstream rush tied to real speed and thruster hiss on hard manoeuvres.
-// Every layer is a persistent looping voice — steady state allocates nothing.
+// Keep the mixer strips. Run a loop only while its layer can be heard.
 //
 //            id                  pan   through tone filter
 const LAYERS = [
@@ -31,9 +31,10 @@ export class ShipEngineAudio {
         // 0.25 (was 0.62): the drive sits well under weapons, comms and music.
         this.bus.gain.value = 0.25;
         this.bus.connect(manager.engineBus);
-        // A little of the drive reaches the long tail so it sits in a space.
-        const tail = context.createGain(); tail.gain.value = 0.05;
-        this.bus.connect(tail); tail.connect(manager.effectsReverbGain);
+        // Reflect the steady engine bed off the canopy. Keep the 2.8 s
+        // space reverb free to sleep between transients and drive jumps.
+        const reflections = context.createGain(); reflections.gain.value = 0.036;
+        this.bus.connect(reflections); reflections.connect(manager.roomSend);
         this.filter = context.createBiquadFilter();
         this.filter.type = 'lowpass'; this.filter.frequency.value = 1400; this.filter.Q.value = 0.4;
         this.filter.connect(this.bus);
@@ -58,18 +59,15 @@ export class ShipEngineAudio {
         const { manager } = this, { bank, context } = manager;
         if (LAYERS.some(([id]) => !bank.has(id))) return false;
         this.voices = LAYERS.map(([id, pan, filtered]) => {
-            const source = bank.loopSource(id), gain = context.createGain();
+            const gain = context.createGain();
             gain.gain.value = 0;
-            source.connect(gain);
             let tail = gain;
             if (pan !== 0) {
                 const panner = context.createStereoPanner();
                 panner.pan.value = pan; gain.connect(panner); tail = panner;
             }
             tail.connect(filtered ? this.filter : this.bus);
-            // Paired left/right copies start out of phase: one mono recording, a wide engine.
-            source.start(0, source.loopStart + Math.random() * (source.loopEnd - source.loopStart));
-            return { source, gain };
+            return { id, gain, source: null, quietAt: 0 };
         });
         return true;
     }
@@ -143,8 +141,32 @@ export class ShipEngineAudio {
 
     setLayer(index, level, rate, now) {
         const voice = this.voices[index], manager = this.manager;
-        manager.setEngineTarget(voice.gain.gain, quantize(level), now, 0.12);
-        manager.setEngineTarget(voice.source.playbackRate, quantize(rate), now, 0.18);
+        const volume = quantize(level);
+        if (!volume) {
+            if (!voice.source) return;
+            // Keep the tail through ten gain time constants. Short throttle
+            // changes and repeated burns reuse the exact same running loop.
+            if (!voice.quietAt) voice.quietAt = now + 1.2;
+            if (now >= voice.quietAt) {
+                voice.source.stop();
+                voice.source.disconnect();
+                voice.source = null;
+                return;
+            }
+        } else {
+            voice.quietAt = 0;
+            if (!voice.source) {
+                const source = manager.bank.loopSource(voice.id);
+                if (!source) return;
+                source.playbackRate.value = quantize(rate);
+                source.connect(voice.gain);
+                // Paired mono layers start out of phase for stereo width.
+                source.start(now, source.loopStart + Math.random() * (source.loopEnd - source.loopStart));
+                voice.source = source;
+            }
+        }
+        manager.setEngineTarget(voice.gain.gain, volume, now, 0.12);
+        if (volume) manager.setEngineTarget(voice.source.playbackRate, quantize(rate), now, 0.18);
     }
 
     // Hyperspace transit bed: fades in while the drive is engaged.
@@ -189,7 +211,7 @@ export class ShipEngineAudio {
 
     dispose() {
         if(this.pass){this.pass.source.stop();this.pass=undefined;}
-        for (const voice of this.voices ?? []) { try { voice.source.stop(); } catch { /* already stopped */ } }
+        for (const voice of this.voices ?? []) { try { voice.source?.stop(); } catch { /* already stopped */ } }
         try { this.noise.stop(); } catch { /* already stopped */ }
         if (this.tunnel) { try { this.tunnel.source.stop(); } catch { /* already stopped */ } this.tunnel = undefined; }
         this.voices = undefined;

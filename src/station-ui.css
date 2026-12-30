@@ -607,7 +607,6 @@
 :is(#dock-screen, #ship-panel) .inventory-layout .inventory-sort-menu > div { display: grid; align-content: start; min-width: 111px; }
 :is(#dock-screen, #ship-panel) .inventory-layout .inventory-sort-menu strong { padding: 6px; color: var(--sx-cyan); font: 600 13px/1 var(--ui-text-font); }
 :is(#dock-screen, #ship-panel) .inventory-layout .inventory-sort-menu button { padding: 0 6px; }
-:is(#dock-screen, #ship-panel) .inventory-tab-buttons > strong { font: 400 17px/1 var(--pixel-font); color: var(--sx-gold); align-self: center; }
 :is(#dock-screen, #ship-panel) .inventory-actions .sx-btn[data-inventory-action="jettison"] { margin-left: auto; flex: none; background: transparent; color: #ff9988; border: 0; box-shadow: none; padding: 4px 12px; }
 :is(#dock-screen, #ship-panel) .inventory-actions .sx-btn[data-inventory-action="jettison"]:hover { background: #86271e55; }
 #dock-screen .bay-nav > button { text-transform: none; min-width: 0; font-size: 16px; }

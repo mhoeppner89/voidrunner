@@ -10,7 +10,7 @@ export const TUTORIAL_TRANSLATIONS = {
     "There’s gold deeper in the Crown. Trouble is, the pirates know it too.": "Weiter drin in der Krone findest du Gold. Dummerweise wissen das die Piraten auch.",
     "All this rock throws off the hyperdrive. The buoy can plot us a way out. Give it a signal with your drive.": "Bei all den Felsen hier findet der Hyperantrieb keinen sicheren Kurs. Dafür ist die Boje da. Schick ihr mit dem Antrieb ein Signal.",
     "Watch the lights. Once they turn blue, we’ve got twenty seconds to jump.": "Achte auf die Lichter. Sobald sie blau leuchten, haben wir zwanzig Sekunden für den Sprung.",
-    "Try coasting. You can turn to check your tail and keep drifting the same way. Give it some thrust when you want to steer again.": "Lass dich mal treiben. Dann kannst du dich umdrehen und nach hinten schauen, ohne vom Kurs abzukommen. Gib wieder Schub, wenn du den Kurs ändern willst.",
+    "Coasting keeps your speed up. With the engines cut, you’re much harder to spot on radar.": "Wenn du dich treiben lässt, behältst du dein Tempo. Ohne Schub bist du auf dem Radar viel schwerer zu sehen.",
     "We used to have a service buoy near this hangar. Try a radar pulse. See if it’s still there.": "Früher hatten wir hier beim Hangar eine Wartungsboje. Schick mal einen Radarimpuls raus. Vielleicht ist sie noch da.",
 
     'Net worth: {current} / {goal}': 'Gesamtvermögen: {current} / {goal}',
@@ -92,7 +92,7 @@ export const TUTORIAL_TRANSLATIONS = {
     "Switch off your transponder and hide inside the carrier.": "Schalte den Transponder aus und verstecke dich im Träger.",
     "Open the left ship monitor to switch the transponder OFF. Enter the marked carrier hangar, lower thrust and do not fire.": "Öffne den linken Schiffsmonitor und schalte den Transponder AUS. Fliege in den markierten Trägerhangar, reduziere den Schub und halte das Feuer zurück.",
     "Return to Helix and dock.": "Kehre nach Helix zurück und docke an.",
-    "Switch your transponder ON, select Helix and slow down near the station.": "Schalte den Transponder EIN, wähle Helix und bremse nahe der Station ab.",
+    "Select Helix and use a navigation buoy to leave the wrecks.": "Wähle Helix als Ziel und nutze eine Navigationsboje, um das Wrackfeld zu verlassen.",
     "Talk to Mara at Helix.": "Sprich mit Mara auf Helix.",
     "Mara is waiting in the bar.": "Mara wartet in der Bar.",
     "Earn and equip your ship.": "Verdiene Geld und rüste dein Schiff auf.",
@@ -181,7 +181,7 @@ Object.assign(TUTORIAL_TRANSLATIONS, {
     "The fleet has passed. Turn the transponder ON in the left monitor, hold and release the dark XPDR switch, or press B.": "Die Flotte ist vorbei. Schalte im linken Monitor den Transponder EIN, halte den dunklen XPDR-Schalter kurz gedrückt und lass los oder drücke B.",
     "Select {destination} as your target.": "Wähle {destination} als Ziel.",
     "Approach to 5,000 km above the surface. Watch the distance on your target monitor.": "Fliege bis auf 5.000 km über die Oberfläche heran. Die Entfernung steht im Zielmonitor.",
-    "Set thrust to zero to slow down for landing.": "Setze den Schub auf null, um für die Landung abzubremsen.",
+    "Ease all the way off the throttle. Let the landing computer take over.": "Nimm den Schub ganz raus. Den Rest übernimmt die Landeautomatik.",
     "Hold position. Landing starts automatically below 5,000 km.": "Halte die Position. Unter 5.000 km beginnt die Landung automatisch.",
     "Approach the highlighted landing beacon.": "Fliege zur hervorgehobenen Landebake.",
     "Fly slowly along the landing guide into the marked hangar.": "Fliege langsam entlang der Landehilfe in den markierten Hangar.",
@@ -210,7 +210,7 @@ Object.assign(TUTORIAL_TRANSLATIONS, {
 });
 
 Object.assign(TUTORIAL_TRANSLATIONS, {
-    "Raise thrust to maximum.": "Stelle den Schub auf Maximum.",
+    "Give her full thrust first. You need some speed before the afterburner kicks in.": "Gib erst mal vollen Schub. Der Nachbrenner braucht ein bisschen Anlauf.",
     "Hold the afterburner for two seconds: Shift on desktop, the gold button on phone.": "Halte den Nachbrenner zwei Sekunden lang: Shift am Desktop, die goldene Taste am Smartphone.",
     "Tap the left monitor to open your ship status.": "Tippe auf den linken Monitor, um deinen Schiffsstatus zu öffnen.",
     "Talk to Rin in Vesper’s bar.": "Sprich mit Rin in Vespers Bar.",
@@ -311,7 +311,7 @@ Object.assign(TUTORIAL_TRANSLATIONS, {
  'WITHIN 100 KM':'AUF UNTER 100 KM NÄHERN',
     'Switch off your transponder. Stay still inside the marked hangar until the convoy passes. Firing, boosting or sending a radar pulse will give you away.': 'Schalte den Transponder aus. Bleib im markierten Hangar stehen, bis der Konvoi vorbei ist. Schüsse, Nachbrenner oder ein Radarimpuls verraten dich.',
  'A Concord carrier. Still huge, even as a wreck.':'Ein Concord-Träger. Selbst als Wrack ist er noch riesig.',
- 'Good. Their sensors cannot see us through this hull.':'Gut. Durch diese Hülle können ihre Sensoren uns nicht sehen.',
+ 'We’re in cover. If we have to move, keep it below half speed. Cold engines are harder to pick up.':'Hier sind wir in Deckung. Falls wir hier rausmüssen, bleib unter halber Fahrt. Dann bleibt der Antrieb kühl und wir fallen weniger auf.',
  'They brought two tugs. What are they here to haul away?':'Die haben zwei Schlepper dabei. Was wollen die hier wegschaffen?',
  'Thanks for coming back for me. Most pilots would have kept flying.':'Danke, dass du für mich umgedreht bist. Die meisten wären einfach weitergeflogen.',
 });

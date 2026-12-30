@@ -197,10 +197,10 @@ for(const [name,engine,device]of [['desktop',chromium,{viewport:{width:1440,heig
   assert.equal(crossing.count,8);assert.equal(crossing.guards,0);
   assert.deepEqual(crossing.capitals.map(c=>c.variant).sort(),['barge','ironjaw','rookery']);
   assert.ok(crossing.capitals.filter(c=>c.distance>330&&c.distance<500&&c.rendered&&c.clear).length===3,JSON.stringify(crossing));
-  await page.evaluate(()=>survey.tick(42));assert.equal(await page.evaluate(()=>__VOID_PRIVATEER__.getRuntime().tutorialSummary().stepId),'return-helix');await lesson('paul-clear');
+  await page.evaluate(()=>survey.tick(42));assert.equal(await page.evaluate(()=>__VOID_PRIVATEER__.getRuntime().tutorialSummary().stepId),'return-helix');assert.ok(await page.evaluate(()=>!__VOID_PRIVATEER__.getRuntime().ui.adventure));
   await page.evaluate(()=>{
    const r=__VOID_PRIVATEER__.getRuntime(),helix=surveyData.LOCATIONS.helix;
-   survey.tick(1.3);
+   survey.tick(3);
    if(!r.save.quests.find(q=>q.id==='the-spare-key').flags['lesson-hidden'])throw Error('Missing service buoy lesson');
    r.handleActions({radarPulse:true});survey.tick(.5);
    if(!r.save.world.scannedNodes.includes('field-exit-service'))throw Error('Missed hidden buoy');

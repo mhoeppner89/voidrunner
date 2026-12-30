@@ -5,7 +5,7 @@ import {checkpointCaptain} from './captainFlight.js';
 import {independentFlight, logFlight, noteSupply, localThanks} from './pilotLog.js';
 import {confirmImpact, recordImpact, shieldCollapse} from './combatFeedback.js';
 import { saveFailed } from './saveStatus.js';
-import {advanceSurveyFleet,checkpointSurveyFleet,clearSurveyFleet,atSurveyLookout,surveyStopped} from './flagshipFleet.js';
+import {advanceSurveyFleet,checkpointSurveyFleet,clearSurveyFleet,settledInHangar,surveyStopped} from './flagshipFleet.js';
 import {locationCharted, locationTargetable, resolveLocationId, targetIdsForSystem} from './locationTargets.js';
 import {beginLootStep, placePickup, placeWreck} from './lootSeparation.js';
 import {launchCargo, pickupReady, stepLaunch} from './pickupLaunch.js';
@@ -152,7 +152,7 @@ import { PrecisionAim } from './precisionAim.js';
 import { aimAssistMode, saveGame } from './save.js';
 import { beginSortie, finishSortie, markSortieDocked, recordSortieCredit, recordSortieEncounter, recordSortieUpgrade } from './careerMetrics.js';
 import { getQuest, setFlag, setStep, startQuest } from './quests.js';
-import { advanceTutorialCampaign, beginCareerSurvey, SURVEY_MIN_NET_WORTH, tutorialStep, getTutorialQuest, isTutorialActive, skipTutorialCampaign, surveyEscapeSeconds, tutorialCampaignSummary, tutorialLaunchBlock, tutorialContentUnlocked, tutorialPeople, isTutorialGuided, tutorialGateOpen, TUTORIAL_FLIGHT_LESSONS, TUTORIAL_REQUIRED_SUPPLIES, TUTORIAL_MINING_CONTRACT_ID } from './tutorialCampaign.js';
+import { advanceTutorialCampaign, beginCareerSurvey, SURVEY_MIN_NET_WORTH, tutorialStep, getTutorialQuest, isTutorialActive, skipTutorialCampaign, surveyEscapeSeconds, tutorialCampaignSummary, tutorialLaunchBlock, tutorialContentUnlocked, tutorialPeople, isTutorialGuided, tutorialGateOpen, TUTORIAL_REQUIRED_SUPPLIES, TUTORIAL_MINING_CONTRACT_ID } from './tutorialCampaign.js';
 import { TutorialRuntimeMethods, SURVEY_JUMP_MIN_DISTANCE } from './tutorialRuntime.js';
 import { MOURNING_LANDMARK } from './graveyardLayout.js';
 import { TRAVEL_RADIO } from './tutorialRadio.js';
@@ -1950,10 +1950,8 @@ export class GameSession extends FieldCollision {
         if (!isTutorialActive(this.save) || player.dockedAt || this.autopilot
             || quest.stepId!=='flight-checks'&&quest.stepId!=='fly-vesper') return;
         if(quest.stepId==='flight-checks'){
-            let complete=true;
-            for(const lesson of TUTORIAL_FLIGHT_LESSONS)if(!quest.flags['learned-'+lesson.id]){complete=false;break;}
-            if(complete){this.handleTutorialEvent('flight-lesson',{id:'ship-monitor'});return;}
-            if (!quest.flags['learned-thrust'] && player.throttle>=.3 && Math.hypot(...player.velocity)>8)
+            // Older saves can be waiting on either of the retired monitor prompts.
+            if (quest.flags['learned-thrust'] || player.throttle>=.3 && Math.hypot(...player.velocity)>8)
                 this.handleTutorialEvent('flight-lesson',{id:'thrust'});
         }
         if(quest.stepId==='fly-vesper'&&!quest.flags.rinChallenge)startPractice(this,quest);
@@ -2018,10 +2016,6 @@ export class GameSession extends FieldCollision {
             this.applyTutorialTransition(result);
         else if (result.stepId === 'defeat-raider' && type === 'ship-defeated' && payload.tutorialEncounter === 'mining' && payload.tutorialIndex === 0)
             this.ensureTutorialEnemy();
-        else if (result.stepId === 'flight-checks') {
-            this.lastTutorialHint = undefined;
-            this.nextChatterAt = this.save.world.time + 0.5;
-        }
         if (this.save.player.dockedAt)
             this.ui.refreshDock(this.save);
         this.persistSave();
@@ -3442,10 +3436,13 @@ export class GameSession extends FieldCollision {
         const flight = (this.audioFlight ??= {});
         resetScoreContacts(flight);
         flight.passLevel=flight.passPan=0;
+        flight.surveyEta=undefined;
         // One moving bed for the formation. Use the actual bearing and
         // distance of the frigate, including while looking out to the side.
         const pass=flying && this.tutorialFleet?.ships.find(h=>h.capitalClass==='frigate');
         if(pass){
+            if(!this.tutorialFleet.departing && this.tutorialFleet.phase==='pass')
+                flight.surveyEta=-this.tutorialFleet.along/TRAFFIC_HULLS.rookery.speed;
             const offset=this.tmpRadarRel.fromArray(pass.position).sub(this.tmpRadarPos.fromArray(this.save.player.position));
             const km=offset.length();
             if(km<820){
@@ -7615,7 +7612,6 @@ export class GameSession extends FieldCollision {
         // short obstruction grace just because the pilot checked it again.
         if (next.id !== this.save.player.currentTargetId) this.applyTarget(next);
         this.targetCycle = cycle;
-        this.handleTutorialEvent('flight-lesson',{id:'target-monitor'});
     }
     targetNearestHostile() {
         // Nearest-hostile selection uses the same track as cycling and reacquisition.
@@ -8660,7 +8656,7 @@ export class GameSession extends FieldCollision {
             return;
         }
         const lesson = this.tutorialSummary();
-        if (lesson?.active && (lesson.stepId === 'plot-vesper' || lesson.stepId === 'flight-checks')) {
+        if (lesson?.active && lesson.stepId === 'flight-checks') {
             this.setHyperdriveStatus(t(lesson.objective),5000, t('TRAINING LOCK'));
             return;
         }
@@ -13703,7 +13699,7 @@ export class GameSession extends FieldCollision {
         if(commodityId===COPY)return this.surrenderCopy();
         if (this.arena || this.save.player.dockedAt || !Object.hasOwn(COMMODITIES,commodityId)) return false;
         const tutorial = this.tutorialSummary();
-        if (commodityId === 'food' && tutorial?.active && ['meet-family','buy-supplies','launch-helix','plot-vesper','flight-checks','fly-vesper','sell-supplies'].includes(tutorial.stepId)) {
+        if (commodityId === 'food' && tutorial?.active && ['meet-family','buy-supplies','launch-helix','flight-checks','fly-vesper','sell-supplies'].includes(tutorial.stepId)) {
             this.ui.showToast(t('Keep the delivery cargo aboard until you sell it at Vesper.'), 'info', 4200, t('KEEP CARGO'));
             return false;
         }
@@ -16963,7 +16959,7 @@ export class GameSession extends FieldCollision {
             return;
         }
         const tutorial = this.tutorialSummary();
-        if (tutorial?.active && ['meet-family','buy-supplies','launch-helix','plot-vesper','flight-checks','fly-vesper'].includes(tutorial.stepId)
+        if (tutorial?.active && ['meet-family','buy-supplies','launch-helix','flight-checks','fly-vesper'].includes(tutorial.stepId)
             && (kind === 'sell' || kind === 'den-sell') && commodityId === 'food'
             && (this.save.player.cargo.food ?? 0) - quantity < (getTutorialQuest(this.save)?.flags.deliveryRequired??TUTORIAL_REQUIRED_SUPPLIES)) {
             const message = t('Keep the delivery cargo aboard until you sell it at Vesper.');
@@ -17824,7 +17820,8 @@ export class GameSession extends FieldCollision {
         if (!Array.isArray(this.save.world.missionSettlements) || this.save.world.missionSettlements.length === 0)
             return false;
         this.save.world.missionSettlements = [];
-        this.ui.refreshDock(this.save);
+        // Rebuilding the dock here would restart a landing still in progress.
+        this.ui.dismissMissionSettlements?.();
         this.persistSave();
         return true;
     }
@@ -17885,7 +17882,6 @@ export class GameSession extends FieldCollision {
         if(this.save.player.raceReturn)return;
         if (this.save.player.dockedAt)
             return;
-        this.handleTutorialEvent('flight-lesson',{id:'ship-monitor'});
         this.ui.showShipMenu();
     }
     saveBeforeLeaving() {
@@ -18267,7 +18263,7 @@ export class GameSession extends FieldCollision {
             if (this.radarScope && !this.arena?.observer && !this.combatSightBlocked()) {
                 const p=this.save.player;
                 model.bearing=updateBearing(this.radarScope,model.contacts,p,this.save.world.time,
-                    this.renderer.camera,!!this.tutorialFleet && atSurveyLookout(p.position,this.tutorialFleet.flags.hidingPosition),
+                    this.renderer.camera,!!this.tutorialFleet && settledInHangar(p,this.tutorialFleet.flags.hidingPosition),
                     (eye,fix,id,survey)=>{
                         // A radar fix can precede the hull emerging from the haze.
                         const mesh=this.renderer.shipMeshes?.get(id);
@@ -18543,7 +18539,7 @@ export class GameSession extends FieldCollision {
                 }
                 else {
                     const hide=target.id==='tutorial-hide';
-                    const inside=hide && atSurveyLookout(this.save.player.position,target.position);
+                    const inside=hide && settledInHangar(this.save.player,target.position);
                     if(inside){
                         // No bearing arrow back to a point we've already reached.
                         screen.edge=undefined;

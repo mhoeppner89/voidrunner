@@ -75,7 +75,7 @@ function rivalTransmission(manifest,speaker,text) {
     if(!rest)return cues;
 }
 const stepCues={
-    'fly-vesper':['companionradio.align','tutorialflightguidance.practice','tutorialflightguidance.beat-rin','tutorialflightguidance.rin-won',
+    'fly-vesper':['companionradio.steady','companionradio.approach','companionradio.glide','companionradio.align','tutorialflightguidance.practice','tutorialflightguidance.beat-rin','tutorialflightguidance.rin-won',
         'tutorialflightguidance.boost-','tutorialflightguidance.brake'],
     'mine-shardbelt':['companionradio.rock','companionradio.mining','fieldlessons.seam','tutorialflightguidance.mining-range','tutorialflightguidance.deploy'],
     'return-mining':['companionradio.course','companionradio.signal','companionradio.blue','companionradio.jump','fieldlessons.charge','fieldlessons.buoy','applytutorialtransition.showpilotline.0'],
@@ -86,13 +86,13 @@ const stepCues={
     'rescue-paul':['companionradio.repair','tutorialflightguidance.incoming','tutorialflightguidance.regroup',
         'tutorialflightguidance.search','tutorialruntime.praise'],
     'talk-paul':['adventuredialogues.paul-rescue.'],
-    'salvage-black-box':['companionradio.scan','companionradio.scoop','companionradio.full','tutorialflightguidance.salvage'],
-    'cairn-escort':['companionradio.range','companionradio.help','companionradio.saved'],
+    'salvage-black-box':['companionradio.cover','companionradio.scan','companionradio.scoop','companionradio.full','tutorialflightguidance.salvage'],
+    'cairn-escort':['companionradio.escort','companionradio.range','companionradio.help','companionradio.saved'],
     'black-box-fight':['companionradio.draw','tutorialruntime.praise'],
     'survey-carrier':['companionradio.dark','companionradio.brake','fieldlessons.coast','fieldlessons.slow','fieldlessons.contact','adventuredialogues.paul-hide.','updatetutorialcampaignruntime.showpilotline.0','pauldrivewarning.showpilotline.0','pauldrivewarning.showpilotline.1'],
     'carrier-wait':['fieldlessons.contact','adventuredialogues.paul-hide.'],
     'hide-patrol':['companionradio.dark','companionradio.brake','companionradio.lost','adventuredialogues.paul-hide.','hidingconversation.','warnsurveyfleet.','tutorialflightguidance.cover','tutorialflightguidance.escape'],
-    'return-helix':['fieldlessons.hidden','adventuredialogues.paul-clear.','pauldrivewarning.showpilotline.0','pauldrivewarning.showpilotline.2'],
+    'return-helix':['fieldlessons.hidden','companionradio.beacon','pauldrivewarning.showpilotline.0','pauldrivewarning.showpilotline.2'],
     'helix-patrol':['adventuredialogues.helix-patrol.'],
     'deliver-black-box':['adventuredialogues.paul-farewell.'],'meet-cairn':['adventuredialogues.mara-cairn.'],
     'complete':['applytutorialtransition.showpilotline.3'],

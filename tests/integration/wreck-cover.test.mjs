@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import * as T from 'three';
 import {session} from '../helpers/session.mjs';
 import {SpaceRenderer,npcShipScaleForVariant} from '../../src/game/render.js';
-import {advanceCover,spawnCover} from '../../src/game/wreckCover.js';
+import {advanceCover,spawnCover,advanceCapitalSections} from '../../src/game/wreckCover.js';
 import {capitalCollisionVariant} from '../../src/game/shipCollision.js';
 import {fieldCombatSteering} from '../../src/game/fieldCombatNav.js';
 import {corridorClear} from '../../src/game/fieldRoadmap.js';
@@ -288,4 +288,15 @@ test('even a small corvette plate and an equally small static wreck still force 
         const nav=fieldCombatSteering(s,ship,goal,heading,1/60,new T.Vector3());
         assert.ok(nav.active&&nav.speedLimit<ship.speed,kind);
     }
+});
+
+test('leaving an instance drops unfinished cuts only for departed hulls',()=>{
+    let slices=0;
+    const job=collision=>({collision,work:{next(){slices++;return {done:false};}}});
+    const s={ships:[{hull:50,variant:'drover'}],activeInstanceId:'helix',sectionJobs:[job('drover')]};
+    advanceCapitalSections(s);assert.equal(slices,1);
+    s.activeInstanceId=undefined;s.ships=[];
+    advanceCapitalSections(s);assert.equal(slices,1);assert.equal(s.sectionJobs.length,0);
+    s.sectionJobs.push(job('drover'));s.arena={};
+    advanceCapitalSections(s);assert.equal(slices,2);
 });

@@ -1328,7 +1328,7 @@ export const commsSenderLabel = (callsign) => {
 // The ship's silent instructions share the display, without a radio callsign.
 const commsPrefix=callsign=>callsign==='Wanderer'?'':commsSenderLabel(callsign)+': ';
 const livePort=id=>!!LOCATIONS[id]?.services?.market;
-const GAME_VERSION = '0.8.2wc';
+const GAME_VERSION = '0.8.2we';
 const shipRoleLabel = role => ({allrounder:'All-rounder',industrial:'Industrial freighter',interceptor:'Interceptor',fighter:'Fighter',bomber:'Bomber',transport:'Transport'}[role] ?? role);
 // Local art review flags. `dev-dock` opens any concourse directly and
 // `dev-ship` selects the initial hull, so visual checks do not require a
@@ -3626,7 +3626,11 @@ export class GameUI {
                 if(!this.concourseShip.contextLost&&!this.skipDockArrival){
                     const skip=document.createElement('button');skip.type='button';skip.className='planet-transit-skip concourse-landing-skip';skip.textContent='»';skip.setAttribute('aria-label',t('Skip cinematic'));scene.append(skip);
                     const skipLanding=()=>this.concourseShip?.skipLanding();skip.addEventListener('click',skipLanding);
-                    const onKey=e=>{if(['Escape','Enter',' '].includes(e.key)){e.preventDefault();skipLanding();}};document.addEventListener('keydown',onKey,true);
+                    const onKey=e=>{
+                        if(e.key==='Escape'||(['Enter',' '].includes(e.key)&&!e.target.closest?.('.mission-settlement'))){
+                            e.preventDefault();skipLanding();
+                        }
+                    };document.addEventListener('keydown',onKey,true);
                     const landing=this.concourseShip.animate('landing',canStart);
                     this.el('#dock-screen').classList.remove('is-arrival-covered');
                     try{await landing;}finally{document.removeEventListener('keydown',onKey,true);skip.remove();}
@@ -4029,6 +4033,9 @@ export class GameUI {
         const ledger = entry.id === 'paul-tag-1' && save.world.offers.cairn?.some(m => m.id === 'mourning-ledger-1');
         const line = t(job.receipt);
         return `<p class="contract-note">${ledger ? escapeHtml(t(CAIRN_LEAD)) + '<br>' : ''}${escapeHtml(line)}</p>`;
+    }
+    dismissMissionSettlements() {
+        this.el('#dock-screen').querySelector('.mission-settlement:not(.recovery-receipt)')?.remove();
     }
     renderMissionSettlements() {
         if (this.save?.world?.syndicatePending || (this.deferTowSettlements && this.dockTerminal === 'services'))
@@ -8118,10 +8125,7 @@ export class GameUI {
         this.tutorialHint={speaker,text,key};
         // Ship instructions belong to the objective. Keep them out of
         // both the pilots' radio log and the saved story dialogue.
-        if(speaker==='Wanderer' && !transient){
-            if(!this.commsMessage)this.clearPilotLine();
-            return;
-        }
+        if(speaker==='Wanderer' && !transient)return;
         if(transient){
             this.showPilotLine(speaker,text,'ally',5500,false,undefined,undefined,speaker,undefined,true);
             this.tutorialHint=undefined;
@@ -8141,7 +8145,7 @@ export class GameUI {
             bar.style.borderColor = '';
         }
         window.clearTimeout(this.commsBarTimer);
-        if(bar&&this.tutorialHint&&!this.dockLocation){
+        if(bar&&this.tutorialHint&&this.tutorialHint.speaker!=='Wanderer'&&!this.dockLocation){
             bar.classList.add('active');
             this.renderCommsMessage(bar,this.tutorialHint.speaker,this.tutorialHint.text,true);
             this.commsMessage.hint=this.tutorialHint;
@@ -8333,7 +8337,6 @@ export class GameUI {
           </div>
         </header>
         <div id="map-sector-view" class="map-view map-view-sector" role="tabpanel" aria-labelledby="map-sector-tab" data-map-view-panel="sector">
-          ${tutorialCampaignSummary(this.save)?.stepId==='plot-vesper'?`<p class="map-tutorial-instruction">${t('Select Vesper on the navigation map.')}</p>`:''}
           <div class="navigation-map-layout sector-map-layout">
             <section class="map-section system-map-section">
               <div class="map-section-heading"><span>${t('SYSTEM POINTS')} <em class="system-star-key star-${escapeHtml(system.id)}"><i aria-hidden="true"></i>${t(stellarLabel(system))}</em></span><b>${escapeHtml(signals.get(headingTarget.id)?.name ?? mapLocationLabel(headingTarget))} · ${t('DANGER')}: ${t(liveRegion(this.save.world, system.id, headingTarget?.id).label)}</b></div>

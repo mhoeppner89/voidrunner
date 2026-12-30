@@ -33,6 +33,9 @@ const LOOKAHEAD = 0.22;
 // A calm place must hold this long before the score follows it, so skirting
 // a field edge or a planet's range does not swap pieces back and forth.
 const SETTLE_SECONDS = 6;
+const convoyTheme = PIECE_BY_ID['stealth-running-without-lights'];
+// The trumpet peaks at 76s and recedes into a quiet passage for the tugs.
+const CONVOY_PEAK = 76;
 // Calm flight shares one score: passing a planet, a belt or the graveyard
 // never cuts the piece that plays. The place only chooses the next piece,
 // after the current one has closed and the silence has passed (owner: the
@@ -362,13 +365,18 @@ export class MusicDirector {
             this.slotDockId = this.dockId;
             this.stationSlot = `station:${this.dockId ?? ''}`;
         }
-        const slot = context === 'station' ? this.stationSlot : CALM.has(context) ? 'calm' : context;
+        const convoy = context==='stealth' && Number.isFinite(place?.surveyEta) && !this.audition && isApproved(convoyTheme);
+        this.surveyEta = convoy ? place.surveyEta : undefined;
+        const slot = convoy ? 'survey-pass' : context === 'station' ? this.stationSlot : CALM.has(context) ? 'calm' : context;
         if (slot !== this.slot) {
             // Combat, docking and undocking change at once; calm places settle first.
             // An emptied slot is a forced restart (death, the review page).
             const urgent = context === 'race' || this.current === 'race' || !this.current || !this.slot || context === 'combat' || context === 'station' || this.current === 'combat' || this.current === 'station';
             if (this.pendingSlot !== slot) { this.pendingSlot = slot; this.pendingSince = now; }
-            if (urgent || now - this.pendingSince >= SETTLE_SECONDS) { this.pendingSlot = ''; this.enter(context, slot, now); }
+            if (convoy || urgent || now - this.pendingSince >= SETTLE_SECONDS) {
+                this.pendingSlot = '';
+                this.enter(context, slot, now, convoy ? convoyTheme : undefined);
+            }
         }
         else {
             this.pendingSlot = '';
@@ -397,7 +405,7 @@ export class MusicDirector {
     // A new place: fade out whatever plays and start that place's music.
     enter(context, slot, now, selection) {
         const previous = this.current, outgoing = this.piece;
-        let handover = transition(previous, context);
+        let handover = slot==='survey-pass' ? {fadeOut:4,delay:.35,swell:4} : transition(previous, context);
         // A forced restart (review page auditions) switches briskly.
         if (!this.slot) handover = { fadeOut: 1.2, delay: Math.min(0.3, handover.delay), swell: Math.min(1.5, handover.swell) };
         // A fight that ends is remembered twice: briefly, so a re-engagement
@@ -699,7 +707,8 @@ export class MusicDirector {
     startTrack(piece, group, at) {
         const track = group.track = { piece, sources: [], buffer: null }, turning = this.turning;
         const resume = this.lastCombat?.piece === piece && this.trackResume?.file === piece.track ? this.trackResume.offset : undefined;
-        const load = this.manager.loadTrack?.(piece.track, piece.context === 'combat');
+        const flyby = this.slot==='survey-pass';
+        const load = this.manager.loadTrack?.(piece.track, flyby || piece.context === 'combat');
         if (!load) { if (piece.once) this.finish(this.context.currentTime); return; }
         const play = (buffer) => {
             if (!buffer || group.deadAt || this.group !== group) return;
@@ -708,7 +717,18 @@ export class MusicDirector {
             track.loop = [loopStart, Math.min(loopEnd, buffer.duration)];
             const offset = resume !== undefined && resume >= (piece.start ?? 0) && resume < track.loop[1] ? resume : piece.start ?? 0;
             const fadeIn = turning ? 2.5 : resume !== undefined ? 0.6 : 0.02;
-            this.trackSegment(track, group, Math.max(at, this.context.currentTime + 0.03), offset, fadeIn);
+            const start = Math.max(at, this.context.currentTime + 0.03);
+            if(flyby && Number.isFinite(this.surveyEta)){
+                // Align once, after download and decode. No seeks during flight.
+                const eta=this.surveyEta-(start-this.context.currentTime);
+                const from=clamp(CONVOY_PEAK-eta, piece.start, Math.max(piece.start,track.loop[1]-10));
+                this.trackSegment(track,group,start,from,1.4);
+                const gain=track.current.gain.gain;
+                const peak=start+Math.max(1.5,eta);
+                if(eta>15)gain.setValueAtTime(1,peak-13);
+                gain.linearRampToValueAtTime(1+0.5*clamp(1+eta/12,0,1),peak);
+                gain.linearRampToValueAtTime(1,peak+10);
+            }else this.trackSegment(track, group, start, offset, fadeIn);
             track.startedAt = track.current.at;
         };
         // An already decoded buffer (the offline mix) starts at once.

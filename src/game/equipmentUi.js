@@ -28,7 +28,7 @@ const rarityStyle=d=>`data-rarity="${quality(d)}" style="--item-color:var(--loot
 const itemName=d=>equipmentName(d);
 const itemLabel=d=>equipmentName(d,{affixes:false});
 const flight=d=>!d?undefined:d.category==='turret'?modifiedWeapon(d.turretKind==='pdc'?PDC_TURRET:TRACKING_LASER,d):weaponForOutfit(d.id)??launcherForOutfit(d.id);
-const tabLabels={cargo:'Aboard',storage:'Station storage',shop:'SHOP',remote:'Other stations',loot:'Loot'};
+const tabLabels={cargo:'Aboard',storage:'Storage',shop:'For sale',remote:'Other stations',loot:'Loot'};
 const SORT_LABELS={name:'Name',tier:'Tier',mass:'Mass',rating:'Rating ↓',price:'Price ↑'};
 function compareItems(a,b,sort){
  const left=OUTFIT_ITEMS[a.id],right=OUTFIT_ITEMS[b.id];
@@ -238,7 +238,6 @@ function renderFittingBay(ui,player,fit,mounts,owned,shop){
   <section class="sx-panel fit-rail">
    <nav class="bay-nav" aria-label="${t('Inventory section')}">
     <span aria-current="page">${uiIcon('repair',19)}${t('Fitting')}</span>
-    <button data-inventory-action="tab" data-tab="shop">${t('SHOP')}</button>
     <button data-inventory-action="locker">${uiIcon('cargo',19)}${t('Inventory')}</button>
    </nav>
    <div class="fit-stock sx-scroll">${stockHtml}</div>
@@ -397,7 +396,7 @@ export function renderEquipmentInventory(ui,{embedded=false}={}){
    const pendingDrone=item.category==='drone'&&selectedMount&&fit.droneBays[selectedMount.index]?.pendingInventoryDrone;
    if(record.location.kind==='installed'){
     actions=button('remove','Remove',`data-item-id="${html(record.id)}"`,Boolean(pendingDrone),'sx-btn sx-btn-secondary');
-    if(docked&&!embedded)actions+=button('tab','SHOP','data-tab="shop"',false,'sx-btn sx-btn-ghost');
+    if(docked&&!embedded)actions+=button('tab','Compatible parts','data-tab="shop"',false,'sx-btn sx-btn-ghost');
    }
 
    else if(record.location.kind==='cargo'||record.location.kind==='station'&&record.location.stationId===player.dockedAt){
@@ -486,7 +485,7 @@ export function renderEquipmentInventory(ui,{embedded=false}={}){
   +(category!=='all'?button('category',t(GROUPS.find(([g])=>g===category)[1])+' ×','data-category="all"',false,'sx-filter'):'');
  const shipName=html(ship.name+shipNumber(player.shipId));
  const showBay=docked&&!embedded;
- const stockTabs=tabs.filter(v=>v!=='shop'&&v!=='remote');
+ const stockTabs=tabs.filter(v=>v!=='remote'&&(showBay||v!=='shop'));
  const tabKey=v=>button('tab',tabLabels[v],`data-tab="${v}" aria-pressed="${v===view}"`);
  const back=showBay?button('bay','‹ '+t('Fitting')):'';
  const remoteKey=remote.length&&docked&&view!=='shop'?tabKey('remote'):'';
@@ -502,11 +501,11 @@ export function renderEquipmentInventory(ui,{embedded=false}={}){
  </div>`:`<div class="inventory-items">${cargoSummary}${visible.map(card).join('')}</div>`;
  const blank=!visible.length&&!cargoSummary&&!lootRows&&!orphanRows&&!(wreck&&!wreck.scanned);
  const footer=showBay?`<footer class="rack-footer">
-  ${back}${view==='shop'?button('locker','Inventory'):remoteKey}
+  ${back}${remoteKey}
   ${view==='shop'?'':renderJunkKey(owner)}
  </footer>`:'';
  const emptyLabel=view==='cargo'?t('Cargo hold empty.'):t('No equipment here.');
- const context=view==='loot'?t('Loot'):view==='storage'?t('Station storage'):view==='shop'?t('SHOP'):shipName;
+ const context=view==='loot'?t('Loot'):view==='storage'?t('Station storage'):view==='shop'?t('For sale'):shipName;
  const overview=`<aside class="inventory-comparison inventory-overview sx-panel">
    <div class="inventory-detail-scroll">
     ${inspection('',context,'','',wreck&&!wreck.scanned&&view==='loot'?t('Scan this wreck first.'):blank&&!installed?emptyLabel:t('Select an item to compare it with your equipment.'))}
@@ -518,7 +517,7 @@ export function renderEquipmentInventory(ui,{embedded=false}={}){
   <div class="inventory-layout" data-selection="${html(item?.id??lot?.key)}">
    <section class="inventory-stock sx-panel">
     ${selector?`<div class="inventory-ship">${selector}</div>`:''}
-    <nav class="inventory-tabs"><div class="inventory-tab-buttons">${view==='shop'?`<strong>${t('SHOP')}</strong>`:stockTabs.map(tabKey).join('')}</div>${sortMenu}</nav>
+    <nav class="inventory-tabs"><div class="inventory-tab-buttons">${stockTabs.map(tabKey).join('')}</div>${sortMenu}</nav>
     ${cargoUsage}${chips?`<div class="inventory-filters sx-chips">${chips}</div>`:''}
     <div class="inventory-stock-body sx-scroll">
      ${stock}${blank&&installed?`<p class="inventory-hint">${emptyLabel}</p>`:''}${installed}
@@ -653,7 +652,7 @@ export function bindEquipmentInventory(ui){
    ui.fittingBay=false;
    ui.inventoryTab=b.dataset.tab;
    ui.inventoryItemId=ui.inventoryFreight=ui.inventoryCategory=ui.inventoryNotice=undefined;
-   if(fitting||ui.inventoryTab!=='shop')ui.inventoryMountId=undefined;
+   if(b.closest('.inventory-tabs')||ui.inventoryTab!=='shop')ui.inventoryMountId=undefined;
    ui.inventoryFitExplicit=false;
    redraw();return;
   }

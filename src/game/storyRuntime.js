@@ -224,6 +224,8 @@ export function escortRadio(s,c,range){
             if(attackers && (ship.hull<=ship.maxHull*.4 || attackers>=2 && ship.shield<=0) &&
                 !diverted && !(now-s.lastPlayerGunAt<5))key='help';
             if(!attackers && diverted && c['heard-help'])key='saved';
+            if(!key && !c['heard-help'] && range<=900 && ship.shield>0 && !ship.holdFire &&
+                c.escortDistance && !c.relocate && c.raid.battle?.suspendedAt==null)key='escort';
         }
     }
     companionCall(s,c,key,ship,getLanguage(),key==='range'?12:key==='saved'?2:0);

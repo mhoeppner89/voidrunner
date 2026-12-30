@@ -133,7 +133,9 @@ export class AudioManager {
         if (this.context) return waitForAudio(this.context.resume(), this.mixReady);
         const AudioContextCtor = window.AudioContext ?? window.webkitAudioContext;
         if (!AudioContextCtor) return;
-        const context = this.context = new AudioContextCtor({ latencyHint: 'interactive' });
+        // The shortest device buffer can underrun during hull uploads. Ask
+        // for one frame of headroom. Missile cues use the actual latency.
+        const context = this.context = new AudioContextCtor({ latencyHint: 0.02 });
         // iOS needs resume in the input gesture. Preparing the noise, music
         // tables and two reverbs can continue after the loading cover paints.
         const resumed = context.resume();

@@ -15,7 +15,7 @@ import {LOCATIONS,hyperdriveArrivalRadius} from '../../src/game/data.js';
 import {SURVEY_FIXES,RESCUE_ENTRY} from '../../src/game/mourningCorridors.js';
 import {fieldLanes} from '../../src/game/fieldLanes.js';
 import {corridorClear} from '../../src/game/fieldRoadmap.js';
-import {advanceSurveyFleet,SURVEY_LOOKOUT} from '../../src/game/flagshipFleet.js';
+import {advanceSurveyFleet,SURVEY_LOOKOUT,PAUL_BERTH,atSurveyLookout,surveyHidden,settledInHangar} from '../../src/game/flagshipFleet.js';
 import {tutorialWreckPoint} from '../../src/game/tutorialRuntime.js';
 import {DE_CATALOG} from '../../src/game/i18n-de.js';
 import {ADVENTURE_DIALOGUES,dialogueText} from '../../src/game/adventureDialogues.js';
@@ -70,16 +70,16 @@ test('Paul warns once under power, then teaches coasting without requiring it',(
  const r=surveyFlight(1200,'survey-carrier',hydrateSave(JSON.parse(JSON.stringify(save))));
  r.save.player.velocity[0]=100;
  r.session.fieldLesson(r.quest,11);r.session.fieldLesson(r.quest,22);
- assert.equal(r.lines.length,1);assert.match(r.lines[0][1],/coasting/);
+ assert.equal(r.lines.length,1);assert.match(r.lines[0][1],/Coasting.*radar/);
  assert.equal(r.save.player.transponder,true);
  const dark=surveyFlight(1200,'survey-carrier');
  dark.save.player.transponder=false;dark.save.player.velocity[0]=100;dark.session.coasting=true;
  dark.session.fieldLesson(dark.quest,1);dark.session.fieldLesson(dark.quest,5);
- assert.equal(dark.lines.length,0);
+ assert.equal(dark.lines.length,1);assert.match(dark.lines[0][1],/Coasting keeps/);
 });
 function homeFlight(){
  const f=surveyFlight(5000,'survey-carrier'),{session:s,quest,save}=f;
- quest.stepId='return-helix';quest.flags['briefingRead-paul-clear']=quest.flags['briefingShown-paul-clear']=true;
+ quest.stepId='return-helix';
  quest.flags.paulWarnedCruiser=2;
  s.activeInstanceId=undefined;
  Object.assign(save.player,{navTargetId:'helix',currentTargetId:'helix',position:LOCATIONS.helix.position.map((n,i)=>n+(i===2?6000:0)),transponder:false});
@@ -211,23 +211,21 @@ test('the convoy enters as a single unknown, resolves, then Paul gives live cove
  const radio=lines.filter(l=>l[0]==='Paul').map(l=>l[1]);
  assert.equal(radio.length,3);assert.match(radio[0],/No ID/);assert.match(radio[1],/frigate/);assert.match(radio[2],/hangar/);
 });
-test('resuming an unread patrol briefing restores it once, then respects completion',()=>{
- for(const [step,id]of [['return-helix','paul-clear']]){
-  const {session:s,quest,save}=tutorialFixture(step),shown=[];save.player.dockedAt=undefined;s.activeInstanceId='mourning-line';quest.flags['briefingShown-'+id]=true;
-  s.ensureTutorialHidePosition=()=>tutorialWreckPoint('concord-carrier-wreck',true);s.hostilesVisibleNear=()=>true;s.playTutorialBriefing=GameSession.prototype.playTutorialBriefing;s.ui.showStoryLine=(...args)=>shown.push(args);
-  s.restoreTutorialRuntime();s.restoreTutorialRuntime();assert.equal(shown.length,1);assert.equal(shown[0][3],'tutorial-'+id);
-  s.finishTutorialBriefing('tutorial-'+id,true);s.restoreTutorialRuntime();assert.equal(shown.length,1);
- }
+test('returning to an old post-patrol save leaves the cockpit open',()=>{
+ const {session:s,quest,calls}=homeFlight();
+ quest.flags['briefingShown-paul-clear']=true;
+ s.restoreTutorialRuntime();s.restoreTutorialRuntime();
+ assert.equal(calls.length,0);
 });
-test('hidden Paul chatter is spaced, one-off, and the post-patrol briefing opens despite nearby pirates',()=>{
+test('hidden Paul chatter is spaced, one-off, and the cockpit stays clear after the pass',()=>{
  const {session:s,save,quest,lines}=tutorialFixture('hide-patrol'),p=save.player;p.dockedAt=undefined;p.position=[...SURVEY_LOOKOUT];p.velocity.fill(0);p.transponder=false;s.playerEmissionHeat=0;
  s.ensureTutorialCompanion=()=>{};s.queueTutorialMaraCall=()=>{};s.lineBlocked=()=>true;s.ships=[{id:'patrol',tutorialPatrol:true,tutorialEncounter:'patrol',hull:100,position:[...p.position],holdFire:true}];quest.flags['briefingRead-paul-hide']=true;
  const shown=[];s.ui.showStoryLine=(...args)=>shown.push(args);s.hostilesVisibleNear=()=>true;s.playTutorialBriefing=GameSession.prototype.playTutorialBriefing;const start=save.world.time;
  assert.equal(s.tutorialMusicContext(),'stealth');
  s.ensureTutorialEnemy();
- for(const elapsed of [0,1,6,7,8,13,14,15,19,60,67,86,118]){save.world.time=start+elapsed;advanceSurveyFleet(s);s.updateTutorialCampaignRuntime();}
- const chatter=lines.filter(l=>l[0]==='Paul');assert.equal(chatter.length,3);assert.match(chatter[1][1],/two tugs/);assert.match(chatter[2][1],/Thanks/);
- save.world.time=start+122;advanceSurveyFleet(s);s.updateTutorialCampaignRuntime();assert.equal(quest.stepId,'return-helix');assert.equal(s.tutorialMusicContext(),undefined);assert.equal(shown.at(-1)[3],'tutorial-paul-clear');assert.ok(quest.flags['briefingShown-paul-clear']);
+ for(const elapsed of [0,1,6,7,8,13,14,15,19,60,67,80,86,92,103,118]){save.world.time=start+elapsed;advanceSurveyFleet(s);s.updateTutorialCampaignRuntime();}
+ const chatter=lines.filter(l=>l[0]==='Paul');assert.equal(chatter.length,3);assert.match(chatter[0][1],/half speed/);assert.match(chatter[1][1],/two tugs/);assert.match(chatter[2][1],/Thanks/);
+ save.world.time=start+122;advanceSurveyFleet(s);s.updateTutorialCampaignRuntime();assert.equal(quest.stepId,'return-helix');assert.equal(s.tutorialMusicContext(),undefined);assert.equal(shown.length,0);assert.equal(quest.flags.paulWarnedHelix,undefined);
  const count=shown.length;s.updateTutorialCampaignRuntime();assert.equal(shown.length,count);
 });
 test('Paul resumes formation after a real scenery contact clears his route',()=>{
@@ -468,4 +466,13 @@ test('a lost last raider searches the charted cruiser without getting a lock or 
  let saved=0;s.persistSave=()=>saved++;
  h.hull=0;s.handleTutorialEvent('ship-defeated',{tutorialEncounter:'rescue',tutorialIndex:8});
  assert.equal(saved,1);s.updateTutorialCampaignRuntime();assert.equal(quest.stepId,'talk-paul');
+});
+
+test('quiet pilots off the precise marker still hear Paul in the carrier',()=>{
+ const player={transponder:false,position:[...PAUL_BERTH],throttle:0,velocity:[0,0,0]};
+ const s={save:{player}};
+ assert.equal(atSurveyLookout(player.position),false);
+ assert.ok(surveyHidden(s));assert.ok(settledInHangar(player));
+ player.transponder=true;assert.equal(surveyHidden(s),false);
+ player.velocity[2]=30;assert.equal(settledInHangar(player),false);
 });

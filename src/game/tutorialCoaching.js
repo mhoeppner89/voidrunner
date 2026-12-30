@@ -8,7 +8,7 @@ import {SURVEY_HIDE_SECONDS} from './tutorialCampaign.js';
 import {getLanguage} from './i18n.js';
 
 const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
-const delays={align:10,rock:12,course:12,signal:9,blue:4,jump:5,scoop:6,draw:2,repair:4,brake:.4};
+const delays={wing:1,align:2.5,steady:1,glide:.5,rock:12,course:12,signal:9,blue:4,jump:5,scoop:6,draw:2,repair:4,brake:.4};
 const liveEnemy=h=>h.hull>0 && !h.derelict && !h.poweredDown && !h.surrendered && !h.breakOffAt;
 
 // The flight model can keep a ship moving at boost speed with zero throttle.
@@ -23,6 +23,19 @@ function turningTowardVesper(s){
     const dot=bearing(s.save.player,LOCATIONS.vesper.position),previous=s.tutorialBearing;
     s.tutorialBearing=dot;
     return dot>previous+.0001;
+}
+
+function firstFlightCue(s,f,now){
+    const p=s.save.player,v=LOCATIONS.vesper;
+    if(p.navTargetId!=='vesper'||s.flightCase||now<s.practiceReplyUntil)return;
+    if(!s.tutorialVesperApproach()){
+        if(!s.driveAligned(v))return turningTowardVesper(s)?undefined:'align';
+        return 'steady';
+    }
+    if(p.currentTargetId!==v.id||s.afterburning||s.coasting||!approaching(p,v.position))return;
+    const clearance=distance(p.position,v.position)-v.dockRadius;
+    if(clearance>500&&!f['learned-boost']&&p.throttle>=.99&&Math.hypot(...p.velocity)<=s.playerStats().maxSpeed)return 'approach';
+    if(clearance<250&&p.throttle<=.01)return 'glide';
 }
 
 function returnCue(s,f,now){
@@ -91,14 +104,14 @@ function combatCue(s,q,wing){
 export function updateCompanionCoaching(s,q,now){
     const step=q.stepId,f=q.flags,p=s.save.player;
     let key,ship;
-    const paul=step==='rescue-paul'||step==='survey-carrier'||step==='carrier-wait'||step==='hide-patrol';
+    const paul=step==='rescue-paul'||step==='survey-carrier'||step==='carrier-wait'||step==='hide-patrol'||step==='return-helix';
     if(!s.autopilot&&!s.ui.isModalOpen&&!s.playerDocking&&!s.galaxyJump&&!s.storyLineActive()){
         ship=s.ships.find(h=>h.tutorialCompanion && h.storyPersonId===(paul?'paul':'rin') && companionReady(h));
         if(ship)switch(step){
-            case 'fly-vesper':
-                if(p.navTargetId==='vesper' && !s.tutorialVesperApproach() && !s.flightCase && !(now<s.practiceReplyUntil) &&
-                    !s.driveAligned(LOCATIONS.vesper) && !turningTowardVesper(s))key='align';
+            case 'flight-checks':
+                if(!s.departureHandoff && p.throttle<.3 && !s.afterburning && !s.coasting)key='wing';
                 break;
+            case 'fly-vesper': key=firstFlightCue(s,f,now);break;
             case 'mine-shardbelt': {
                 if(s.activeInstanceId!=='shardbelt')break;
                 if(f.oreRecovered>=3 && f['lesson-seam'] && now-s.tutorialOreAt<4)key='mining';
@@ -109,13 +122,24 @@ export function updateCompanionCoaching(s,q,now){
                 break;
             }
             case 'return-mining': key=returnCue(s,f,now);break;
+            case 'return-helix':
+                if(!f.helixPatrolPending && localField(s)==='mourning-line' && !liveCharge(s) &&
+                    s.fieldCourse?.lane?.secluded && !nearbyBuoy(s))key='beacon';
+                break;
             case 'salvage-black-box': key=recorderCue(s,f,now);break;
             case 'rescue-paul': case 'black-box-fight': key=combatCue(s,q,ship);break;
             case 'survey-carrier': case 'carrier-wait': case 'hide-patrol': key=convoyCue(s,f,now);break;
         }
     }
+    // Rin has priority for the recorder itself. Paul only offers cover
+    // on the approach if the player invited him and he's actually there.
+    if(step==='salvage-black-box' && f.paulInvited && !key && s.activeInstanceId==='mourning-line' &&
+        !f.blackBoxDropId && !s.storyLineActive() && !s.autopilot){
+        ship=s.ships.find(h=>h.tutorialCompanion && h.storyPersonId==='paul' && companionReady(h));
+        if(ship && distance(ship.position,p.position)<800)key='cover';
+    }
     // Trace the route only once the pilot has actually hesitated.
-    if(key==='jump' && s.companionWait?.key==='jump' && now-s.companionWait.since>=delays.jump &&
-        s.hyperdriveBlockReason(LOCATIONS.vesper))key=undefined;
+    if((key==='steady'||key==='jump') && !f['heard-'+key] && s.companionWait?.key===key &&
+        now-s.companionWait.since>=delays[key] && s.hyperdriveBlockReason(LOCATIONS.vesper))key=undefined;
     companionCall(s,f,key,ship,getLanguage(),delays[key]);
 }

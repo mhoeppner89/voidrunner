@@ -1,3 +1,17 @@
+## 0.8.2we — Running dark with Paul
+
+- Paul explains coasting, engine heat and short-range service buoys. He offers cover during recorder recovery and calls out his turret during the escort to Cairn.
+- The convoy passes to Running Without Lights. Paul leaves room for the music as the frigate crosses the opening. Any quiet berth inside the hangar works.
+- The return journey stays in flight. Paul warns about a dark transponder when you try to jump to Helix.
+- Flight audio has more buffer headroom. Passing ships wait until combat to prepare their wrecks.
+
+## 0.8.2wd — Flying with Rin
+
+- Rin sets the course for Vesper. Fly when ready, or explore the map and cockpit monitors at your own pace. New English and German radio calls cover thrust, alignment, the approach and landing.
+- Silent control hints stay on the Story card. Small delays between radio checks no longer silence companion advice.
+- Equipment opens with Fitting and Inventory. Browse everything the station sells under Inventory → For sale.
+- Acknowledging a contract receipt now leaves the landing animation running.
+
 ## 0.8.2wc — In the carrier’s shadow
 
 - With the transponder off, dense debris and wreck interiors reduce your radar signature. Other pilots can use the same cover.

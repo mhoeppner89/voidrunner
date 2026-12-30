@@ -224,9 +224,15 @@ export function insideSurveyHangar(position){
     return graveyardWreckInteriorAt(bayPosition,5)===carrier.id;
 }
 
+// The marker guides a moving pilot to the best view. Once stopped,
+// any berth inside the hangar is good enough for Paul's conversation.
+export function settledInHangar(p,goal){
+    return surveyStopped(p) ? insideSurveyHangar(p.position) : atSurveyLookout(p.position,goal);
+}
+
 export function surveyHidden(s){
     if(!quiet(s) || s.tutorialFleet?.flags.fleetAlertAt!=null)return false;
-    return atSurveyLookout(s.save.player.position,s.tutorialFleet?.flags.hidingPosition);
+    return insideSurveyHangar(s.save.player.position);
 }
 
 export function advanceSurveyFleet(s){

@@ -8664,6 +8664,29 @@
       }
     },
     {
+      "id": "paul.companionradio.beacon",
+      "speaker": "paul",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/companionRadio.js",
+        "key": "beacon"
+      },
+      "text": {
+        "de": "Mir sind die alten Wartungsbojen lieber. Die senden nicht so weit. Mit den großen lockst du dir schnell Piraten an.",
+        "en": "I like these old service buoys. Their signal barely carries. The big ones can bring pirates right to you."
+      },
+      "hash": {
+        "de": "968732da7209fd10c131d4d2472240966e6c9b6d5609d98ba63acafbaf7ee565",
+        "en": "b848e02b73590b80c0444a5126ef1a20c35467261bcf88043cf90de965b560b4"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Mir sind die alten Wartungsbojen lieber. Die senden nicht so weit. Mit den großen lockst du dir schnell Piraten an.",
+        "en": "I like these old service buoys. Their signal barely carries. The big ones can bring pirates right to you."
+      }
+    },
+    {
       "id": "paul.companionradio.brake",
       "speaker": "paul",
       "context": "radio",
@@ -8687,6 +8710,29 @@
       }
     },
     {
+      "id": "paul.companionradio.cover",
+      "speaker": "paul",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/companionRadio.js",
+        "key": "cover"
+      },
+      "text": {
+        "de": "Ich halt dir den Rücken frei. Lass dir Zeit mit dem Wrack.",
+        "en": "I’ve got your back. Take your time with that wreck."
+      },
+      "hash": {
+        "de": "dabfa3579332cefd19d67fce1e120a87762d90669b7e5d0062754145ba6ada96",
+        "en": "628ed98b7770489c827d28a8b8fb95a1b19237d5d384dd1d8b8e71ebc1a11e1f"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Ich halt dir den Rücken frei. Lass dir Zeit mit dem Wrack.",
+        "en": "I’ve got your back. Take your time with that wreck."
+      }
+    },
+    {
       "id": "paul.companionradio.dark",
       "speaker": "paul",
       "context": "radio",
@@ -8707,6 +8753,29 @@
       "spoken": {
         "de": "Die können deinen Transponder orten. Schalt ihn aus!",
         "en": "They can track your transponder. Switch it off!"
+      }
+    },
+    {
+      "id": "paul.companionradio.escort",
+      "speaker": "paul",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/companionRadio.js",
+        "key": "escort"
+      },
+      "text": {
+        "de": "Mein Geschütz funktioniert noch. Wenn du Hilfe brauchst, zieh sie an mir vorbei.",
+        "en": "I’ve still got my turret. Bring them past me if you need a hand."
+      },
+      "hash": {
+        "de": "eb2f739936c58d9b640cf27cb0007f53e5696eaec9b19831f2548191eefe4ddc",
+        "en": "f35c74397ab3555889489cbe3921164d0672736a264d797cf815fa893c165a98"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Mein Geschütz funktioniert noch. Wenn du Hilfe brauchst, zieh sie an mir vorbei.",
+        "en": "I’ve still got my turret. Bring them past me if you need a hand."
       }
     },
     {
@@ -9800,17 +9869,17 @@
         "key": "fieldLessons.coast"
       },
       "text": {
-        "en": "Try coasting. You can turn to check your tail and keep drifting the same way. Give it some thrust when you want to steer again.",
-        "de": "Lass dich mal treiben. Dann kannst du dich umdrehen und nach hinten schauen, ohne vom Kurs abzukommen. Gib wieder Schub, wenn du den Kurs ändern willst."
+        "en": "Coasting keeps your speed up. With the engines cut, you’re much harder to spot on radar.",
+        "de": "Wenn du dich treiben lässt, behältst du dein Tempo. Ohne Schub bist du auf dem Radar viel schwerer zu sehen."
       },
       "hash": {
-        "en": "2c635a2ba8af8a8e67c5b7310bad3abdef2ed39b2088d9ff8e7ef08cdf97e12c",
-        "de": "bff4ba20e8a67301857b5bee4cff31da339e7077f56b80c2a904c869d4e48c02"
+        "en": "93d8dd0a3339674e8a3508348e4f10b78a507936c76e11037ca5b5d1c2dfa444",
+        "de": "bc817f071c67a3c0c5691ea4d52b6c19418ee14f6bd8869309aecb02f4959f90"
       },
       "flags": [],
       "spoken": {
-        "de": "Lass dich mal treiben. Dann kannst du dich umdrehen und nach hinten schauen, ohne vom Kurs abzukommen. Gib wieder Schub, wenn du den Kurs ändern willst.",
-        "en": "Try coasting. You can turn to check your tail and keep drifting the same way. Give it some thrust when you want to steer again."
+        "de": "Wenn du dich treiben lässt, behältst du dein Tempo. Ohne Schub bist du auf dem Radar viel schwerer zu sehen.",
+        "en": "Coasting keeps your speed up. With the engines cut, you’re much harder to spot on radar."
       }
     },
     {
@@ -9938,17 +10007,17 @@
         "key": "hidingConversation.hideRemark"
       },
       "text": {
-        "en": "Good. Their sensors cannot see us through this hull.",
-        "de": "Gut. Durch diese Hülle können ihre Sensoren uns nicht sehen."
+        "en": "We’re in cover. If we have to move, keep it below half speed. Cold engines are harder to pick up.",
+        "de": "Hier sind wir in Deckung. Falls wir hier rausmüssen, bleib unter halber Fahrt. Dann bleibt der Antrieb kühl und wir fallen weniger auf."
       },
       "hash": {
-        "en": "e8dbdebd899b65b59c6685ae270000bb727c68c4407cacb0ef30b310602acbba",
-        "de": "5b785bc3d0428273a8171d372795dc2f5467513c38b37bd3104bbfcc444f9e73"
+        "en": "a2e0bd63d51fb124e41d1fb4e411b878a6ab6e8bb73f78ac240366e2b3814ed2",
+        "de": "6c8adc8ee787024dfd1e2d978a0f27938ca2cb620b00996743d961a6e5ebb79a"
       },
       "flags": [],
       "spoken": {
-        "de": "Gut. Durch diese Hülle können ihre Sensoren uns nicht sehen.",
-        "en": "Good. Their sensors cannot see us through this hull."
+        "de": "Hier sind wir in Deckung. Falls wir hier rausmüssen, bleib unter halber Fahrt. Dann bleibt der Antrieb kühl und wir fallen weniger auf.",
+        "en": "We’re in cover. If we have to move, keep it below half speed. Cold engines are harder to pick up."
       }
     },
     {
@@ -94978,6 +95047,29 @@
       }
     },
     {
+      "id": "rin.companionradio.approach",
+      "speaker": "rin",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/companionRadio.js",
+        "key": "approach"
+      },
+      "text": {
+        "de": "Da ist Vesper. Mit dem Nachbrenner sind wir gleich da. Lass dir Platz zum Bremsen.",
+        "en": "There’s Vesper. A short burn will get us closer. Leave yourself room to brake."
+      },
+      "hash": {
+        "de": "3272f4e1fb6a7b460b178633214775f612bcb61fa708b98bc8aea55a1c4a945f",
+        "en": "18a376b091011d6f67b5da6d7cb02391ae4fabf097b527f63524b7bfc97195a3"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Da ist Vesper. Mit dem Nachbrenner sind wir gleich da. Lass dir Platz zum Bremsen.",
+        "en": "There’s Vesper. A short burn will get us closer. Leave yourself room to brake."
+      }
+    },
+    {
       "id": "rin.companionradio.blue",
       "speaker": "rin",
       "context": "radio",
@@ -95067,6 +95159,29 @@
       "spoken": {
         "de": "Dein Frachtraum ist voll. Mach Platz für den Rekorder.",
         "en": "Your hold’s full. Make room for the recorder."
+      }
+    },
+    {
+      "id": "rin.companionradio.glide",
+      "speaker": "rin",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/companionRadio.js",
+        "key": "glide"
+      },
+      "text": {
+        "de": "Schön ruhig. Lass sie langsamer werden. Ich lande gleich hinter dir.",
+        "en": "Nice and easy. Let her slow down. I’ll come in behind you."
+      },
+      "hash": {
+        "de": "cb25cb37137987dad432020a90ae41c56bec9706c2ee5b7fecfcb03f4858423e",
+        "en": "e01bea472bca00353e7e1a8fd507cb6c781122d74b3a91ddb5dd6c3076a65a22"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Schön ruhig. Lass sie langsamer werden. Ich lande gleich hinter dir.",
+        "en": "Nice and easy. Let her slow down. I’ll come in behind you."
       }
     },
     {
@@ -95205,6 +95320,52 @@
       "spoken": {
         "de": "Jetzt sind wir nah genug. Gib der Boje mit dem Hyperantrieb ein Signal.",
         "en": "We’re close enough now. Use the hyperdrive to signal the buoy."
+      }
+    },
+    {
+      "id": "rin.companionradio.steady",
+      "speaker": "rin",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/companionRadio.js",
+        "key": "steady"
+      },
+      "text": {
+        "de": "Genau so. Halt den Kurs und schalt den Hyperantrieb ein.",
+        "en": "There you go. Hold that course and engage the hyperdrive."
+      },
+      "hash": {
+        "de": "02481ce57de9eea54ba438439082e01642188c9cdf7ef1c83d5e81e5eaca5f44",
+        "en": "9aae8e0837883fc92c114a7145add23b64525cd137f6b59bf900acb4151cb444"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Genau so. Halt den Kurs und schalt den Hyperantrieb ein.",
+        "en": "There you go. Hold that course and engage the hyperdrive."
+      }
+    },
+    {
+      "id": "rin.companionradio.wing",
+      "speaker": "rin",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/companionRadio.js",
+        "key": "wing"
+      },
+      "text": {
+        "de": "Ich bleib neben dir. Gib ein bisschen Schub. Mal sehen, wie sie sich fliegt.",
+        "en": "I’m on your wing. Give her a little thrust. Let’s see how she handles."
+      },
+      "hash": {
+        "de": "ce9c403d56dc205e86987f00414344e42ab61e90c95e79fed3e4729a73629355",
+        "en": "8dc66fafd30d8bd4a39acd0976d19450bfbc7710745e739dbbcf9ed0539bc7a9"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Ich bleib neben dir. Gib ein bisschen Schub. Mal sehen, wie sie sich fliegt.",
+        "en": "I’m on your wing. Give her a little thrust. Let’s see how she handles."
       }
     },
     {
@@ -96448,29 +96609,6 @@
       }
     },
     {
-      "id": "rin.tutorialruntime.tutorialflightguidance.boost-approach",
-      "speaker": "rin",
-      "context": "radio",
-      "register": "calm",
-      "source": {
-        "file": "src/game/tutorialRuntime.js",
-        "key": "tutorialFlightGuidance.boost-approach"
-      },
-      "text": {
-        "en": "Use the afterburner to get there quicker.",
-        "de": "Nutze den Nachbrenner, um schneller anzukommen."
-      },
-      "hash": {
-        "en": "e13808e624346795ba87f04549f0a514a34f3ecb138bc61d5aed6b4d05b2297f",
-        "de": "0b6805cc542dacf87629bf3140a399e4cd9d6e97350295eebb48bb5fc1c080ed"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Nutze den Nachbrenner, um schneller anzukommen.",
-        "en": "Use the afterburner to get there quicker."
-      }
-    },
-    {
       "id": "rin.tutorialruntime.tutorialflightguidance.boost-thrust",
       "speaker": "rin",
       "context": "radio",
@@ -96480,17 +96618,17 @@
         "key": "tutorialFlightGuidance.boost-thrust"
       },
       "text": {
-        "en": "Raise thrust to maximum.",
-        "de": "Stelle den Schub auf Maximum."
+        "en": "Give her full thrust first. You need some speed before the afterburner kicks in.",
+        "de": "Gib erst mal vollen Schub. Der Nachbrenner braucht ein bisschen Anlauf."
       },
       "hash": {
-        "en": "5fc29fc8e67a98386dd0130d6b9554f1054961a7da31d4e8f77a8a4c4794246b",
-        "de": "1b34a00ffe1b8a68dbe795b5315295b41f3e786b6130381c69f02835a95bf97d"
+        "en": "67fc4cbf1910e05e765bd3f0f0132fd876af076e4aae9f1e40b0b2ac00c80d73",
+        "de": "e6c0ce63871fc0402f56e576be4f1c68a93f8aad40f32cc0bae877a8b571e3cb"
       },
       "flags": [],
       "spoken": {
-        "de": "Stelle den Schub auf Maximum.",
-        "en": "Raise thrust to maximum."
+        "de": "Gib erst mal vollen Schub. Der Nachbrenner braucht ein bisschen Anlauf.",
+        "en": "Give her full thrust first. You need some speed before the afterburner kicks in."
       }
     },
     {
@@ -96503,17 +96641,19 @@
         "key": "tutorialFlightGuidance.brake"
       },
       "text": {
-        "en": "Set thrust to zero to slow down for landing.",
-        "de": "Setze den Schub auf null, um für die Landung abzubremsen."
+        "en": "Ease all the way off the throttle. Let the landing computer take over.",
+        "de": "Nimm den Schub ganz raus. Den Rest übernimmt die Landeautomatik."
       },
       "hash": {
-        "en": "698bc75efe9d04d9147846c36eebedd1494d18fe755276bd3a55a81712e48049",
-        "de": "0fd02eee1ed28c2487baeb713ff34fbb3c7ce255698bd29c3c28d41da378b8ae"
+        "en": "f229f345c1046115b8f5f1438c73c2e8d647bc35123315d1c1590b39305fbcaa",
+        "de": "cbe5d352f0a430a2f4b145cfee0e2c57bf00f076fa1cf3d658a4e2e0981bfa6d"
       },
-      "flags": [],
+      "flags": [
+        "device"
+      ],
       "spoken": {
-        "de": "Setze den Schub auf null, um für die Landung abzubremsen.",
-        "en": "Set thrust to zero to slow down for landing."
+        "de": "Nimm den Schub ganz raus. Den Rest übernimmt die Landeautomatik.",
+        "en": "Ease all the way off the throttle. Let the landing computer take over."
       }
     },
     {
@@ -114381,27 +114521,6 @@
       }
     },
     {
-      "id": "wanderer.tutorialcampaign.flightlesson.target-monitor",
-      "speaker": "wanderer",
-      "context": "radio",
-      "register": "calm",
-      "source": {
-        "file": "src/game/tutorialCampaign.js",
-        "key": "flightLesson.target-monitor"
-      },
-      "text": {
-        "en": "Tap the right monitor to cycle contacts. It shows your target and its distance.",
-        "de": "Tippe den rechten Monitor an, um Kontakte zu wechseln. Er zeigt Ziel und Entfernung."
-      },
-      "hash": {
-        "en": "dbc99853bf352eec668487ce47ae153c4f2d0ea4c72a370016db96e464bccb53",
-        "de": "9a56325dd6448a51ace2075fb02d08814a3cd3a05d0ed4f32a043995c12c47ca"
-      },
-      "flags": [],
-      "silent": true,
-      "reason": "objective or step hint"
-    },
-    {
       "id": "wanderer.tutorialcampaign.flightlesson.thrust.hint",
       "speaker": "wanderer",
       "context": "radio",
@@ -114459,6 +114578,27 @@
       "hash": {
         "en": "b7db6b7b3e34d116a28c81098e445ce5c0585b89adfe6167af625e81f41af74c",
         "de": "46201d6bb14579d134c2c682411b9da86672fefb1378e4285e70dc022caa4766"
+      },
+      "flags": [],
+      "silent": true,
+      "reason": "objective or step hint"
+    },
+    {
+      "id": "wanderer.tutorialruntime.tutorialflightguidance.boost-approach",
+      "speaker": "wanderer",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/tutorialRuntime.js",
+        "key": "tutorialFlightGuidance.boost-approach"
+      },
+      "text": {
+        "en": "Use the afterburner to get there quicker.",
+        "de": "Nutze den Nachbrenner, um schneller anzukommen."
+      },
+      "hash": {
+        "en": "e13808e624346795ba87f04549f0a514a34f3ecb138bc61d5aed6b4d05b2297f",
+        "de": "0b6805cc542dacf87629bf3140a399e4cd9d6e97350295eebb48bb5fc1c080ed"
       },
       "flags": [],
       "silent": true,
@@ -114524,27 +114664,6 @@
       "hash": {
         "en": "ac11eeaeb1e1b170fc7a1462628c226ec4d95cc8a37faffb7ce5d98203867884",
         "de": "c666ebb44fb8522322230e188dee4b9bdf451a541bb2589e159340d04d9a63bd"
-      },
-      "flags": [],
-      "silent": true,
-      "reason": "objective or step hint"
-    },
-    {
-      "id": "wanderer.tutorialruntime.tutorialflightguidance.ship-monitor",
-      "speaker": "wanderer",
-      "context": "radio",
-      "register": "calm",
-      "source": {
-        "file": "src/game/tutorialRuntime.js",
-        "key": "tutorialFlightGuidance.ship-monitor"
-      },
-      "text": {
-        "en": "Tap the left monitor to open your ship status.",
-        "de": "Tippe auf den linken Monitor, um deinen Schiffsstatus zu öffnen."
-      },
-      "hash": {
-        "en": "ddce8f725c651add47d0a78ea6cecbc5190627c08f7f01ed9c397194aeca4712",
-        "de": "74fbacdc5e389697ecaa02308e35231fa46e773473de7a3aa5c62643cfeeb52e"
       },
       "flags": [],
       "silent": true,

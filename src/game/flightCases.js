@@ -1,5 +1,6 @@
 import {Vector3,Quaternion} from '../../vendor/three.module.min.js';
 import {segmentSphereHit} from './fieldCollision.js';
+import {companionReady} from './companionRadio.js';
 import {getTutorialQuest} from './tutorialCampaign.js';
 import {evidenceLabel,evidenceJobs} from './sideStories.js';
 import {t} from './i18n.js';
@@ -74,9 +75,9 @@ export function finishCase(s,outcome){
 }
 export function startPractice(s,quest){
     if(quest.flags.rinChallenge||s.flightCase||s.ui.isModalOpen||s.storyLineActive()||s.tutorialVesperApproach())return;
-    if(s.save.world.time<(s.practiceRetryAt??0))return;
+    if(s.save.world.time<(s.practiceRetryAt??0)||s.save.world.time<s.nextChatterAt||s.voice?.current||s.missionCommsActive?.())return;
     s.practiceRetryAt=s.save.world.time+.5;
-    const rin=s.ships.find(h=>h.tutorialCompanion&&h.storyPersonId==='rin'&&h.hull>0);
+    const rin=s.ships.find(h=>h.tutorialCompanion&&h.storyPersonId==='rin'&&companionReady(h));
     if(!rin)return;
     const player=s.save.player,orientation=new Quaternion(...player.rotation);
     const origin=new Vector3(...player.position);
@@ -97,7 +98,7 @@ export function movePractice(s,p,position,dt){
     const u=Math.min(1,14-p.life);
     position.lerpVectors(p.throwFrom,p.throwTo,u*(2-u));
     if(p.life>0)return;
-    const rin=s.ships.find(h=>h.tutorialCompanion&&h.storyPersonId==='rin'&&h.hull>0);
+    const rin=s.ships.find(h=>h.tutorialCompanion&&h.storyPersonId==='rin'&&companionReady(h));
     if(!rin||s.lineBlocked(center.fromArray(rin.position),position)){finishCase(s,'skip');return;}
     s.renderer.showPdcTracer?.(center,position,0x7affff);
     s.renderer.spawnImpact(position.toArray(),0xffb84a,true);

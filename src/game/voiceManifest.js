@@ -2648,6 +2648,14 @@ export const voiceManifest = {
     "speaker": "paul",
     "context": "radio"
   },
+  "paul.companionradio.beacon": {
+    "file": "assets/audio/voice/de/paul/companionradio.beacon.mp3",
+    "hash": "968732da7209fd10c131d4d2472240966e6c9b6d5609d98ba63acafbaf7ee565",
+    "text": "Mir sind die alten Wartungsbojen lieber. Die senden nicht so weit. Mit den großen lockst du dir schnell Piraten an.",
+    "duration": 6.34775,
+    "speaker": "paul",
+    "context": "radio"
+  },
   "paul.companionradio.brake": {
     "file": "assets/audio/voice/de/paul/companionradio.brake.mp3",
     "hash": "cad0987b0ebbbba00589ca6822794df3174decdd87e3e9aedfc42c523c7ac6f8",
@@ -2656,11 +2664,27 @@ export const voiceManifest = {
     "speaker": "paul",
     "context": "radio"
   },
+  "paul.companionradio.cover": {
+    "file": "assets/audio/voice/de/paul/companionradio.cover.mp3",
+    "hash": "dabfa3579332cefd19d67fce1e120a87762d90669b7e5d0062754145ba6ada96",
+    "text": "Ich halt dir den Rücken frei. Lass dir Zeit mit dem Wrack.",
+    "duration": 2.925708,
+    "speaker": "paul",
+    "context": "radio"
+  },
   "paul.companionradio.dark": {
     "file": "assets/audio/voice/de/paul/companionradio.dark.mp3",
     "hash": "afab976be6e7e80eeffa8f8d69eb85fa114e4b2e3a409305e78b465ad99c52ee",
     "text": "Die können deinen Transponder orten. Schalt ihn aus!",
     "duration": 2.925708,
+    "speaker": "paul",
+    "context": "radio"
+  },
+  "paul.companionradio.escort": {
+    "file": "assets/audio/voice/de/paul/companionradio.escort.mp3",
+    "hash": "eb2f739936c58d9b640cf27cb0007f53e5696eaec9b19831f2548191eefe4ddc",
+    "text": "Mein Geschütz funktioniert noch. Wenn du Hilfe brauchst, zieh sie an mir vorbei.",
+    "duration": 3.99675,
     "speaker": "paul",
     "context": "radio"
   },
@@ -3042,9 +3066,9 @@ export const voiceManifest = {
   },
   "paul.tutorialruntime.fieldlessons.coast": {
     "file": "assets/audio/voice/de/paul/tutorialruntime.fieldlessons.coast.mp3",
-    "hash": "bff4ba20e8a67301857b5bee4cff31da339e7077f56b80c2a904c869d4e48c02",
-    "text": "Lass dich mal treiben. Dann kannst du dich umdrehen und nach hinten schauen, ohne vom Kurs abzukommen. Gib wieder Schub, wenn du den Kurs ändern willst.",
-    "duration": 8.019583,
+    "hash": "bc817f071c67a3c0c5691ea4d52b6c19418ee14f6bd8869309aecb02f4959f90",
+    "text": "Wenn du dich treiben lässt, behältst du dein Tempo. Ohne Schub bist du auf dem Radar viel schwerer zu sehen.",
+    "duration": 5.982042,
     "speaker": "paul",
     "context": "radio"
   },
@@ -3090,9 +3114,9 @@ export const voiceManifest = {
   },
   "paul.tutorialruntime.hidingconversation.hideremark": {
     "file": "assets/audio/voice/de/paul/tutorialruntime.hidingconversation.hideremark.mp3",
-    "hash": "5b785bc3d0428273a8171d372795dc2f5467513c38b37bd3104bbfcc444f9e73",
-    "text": "Gut. Durch diese Hülle können ihre Sensoren uns nicht sehen.",
-    "duration": 3.709417,
+    "hash": "6c8adc8ee787024dfd1e2d978a0f27938ca2cb620b00996743d961a6e5ebb79a",
+    "text": "Hier sind wir in Deckung. Falls wir hier rausmüssen, bleib unter halber Fahrt. Dann bleibt der Antrieb kühl und wir fallen weniger auf.",
+    "duration": 7.288167,
     "speaker": "paul",
     "context": "radio"
   },
@@ -22880,6 +22904,14 @@ export const voiceManifest = {
     "speaker": "rin",
     "context": "radio"
   },
+  "rin.companionradio.approach": {
+    "file": "assets/audio/voice/de/rin/companionradio.approach.mp3",
+    "hash": "3272f4e1fb6a7b460b178633214775f612bcb61fa708b98bc8aea55a1c4a945f",
+    "text": "Da ist Vesper. Mit dem Nachbrenner sind wir gleich da. Lass dir Platz zum Bremsen.",
+    "duration": 4.597542,
+    "speaker": "rin",
+    "context": "radio"
+  },
   "rin.companionradio.blue": {
     "file": "assets/audio/voice/de/rin/companionradio.blue.mp3",
     "hash": "a86a93a4586c61d4270659aa02831df8eadb5e2b40a12199395405a6685e7ec5",
@@ -22909,6 +22941,14 @@ export const voiceManifest = {
     "hash": "62aab7cb7c16ca54f9010e03f1428ae6fab5be3a2abfe6fcb693e3e796e1fbd5",
     "text": "Dein Frachtraum ist voll. Mach Platz für den Rekorder.",
     "duration": 3.056333,
+    "speaker": "rin",
+    "context": "radio"
+  },
+  "rin.companionradio.glide": {
+    "file": "assets/audio/voice/de/rin/companionradio.glide.mp3",
+    "hash": "cb25cb37137987dad432020a90ae41c56bec9706c2ee5b7fecfcb03f4858423e",
+    "text": "Schön ruhig. Lass sie langsamer werden. Ich lande gleich hinter dir.",
+    "duration": 4.075125,
     "speaker": "rin",
     "context": "radio"
   },
@@ -22957,6 +22997,22 @@ export const voiceManifest = {
     "hash": "df1f28657f95d9e794c0f6d54b98b2ed2f7dcdad564fb7d0c1b953f71ca4049c",
     "text": "Jetzt sind wir nah genug. Gib der Boje mit dem Hyperantrieb ein Signal.",
     "duration": 3.9445,
+    "speaker": "rin",
+    "context": "radio"
+  },
+  "rin.companionradio.steady": {
+    "file": "assets/audio/voice/de/rin/companionradio.steady.mp3",
+    "hash": "02481ce57de9eea54ba438439082e01642188c9cdf7ef1c83d5e81e5eaca5f44",
+    "text": "Genau so. Halt den Kurs und schalt den Hyperantrieb ein.",
+    "duration": 3.657167,
+    "speaker": "rin",
+    "context": "radio"
+  },
+  "rin.companionradio.wing": {
+    "file": "assets/audio/voice/de/rin/companionradio.wing.mp3",
+    "hash": "ce9c403d56dc205e86987f00414344e42ab61e90c95e79fed3e4729a73629355",
+    "text": "Ich bleib neben dir. Gib ein bisschen Schub. Mal sehen, wie sie sich fliegt.",
+    "duration": 3.89225,
     "speaker": "rin",
     "context": "radio"
   },
@@ -23394,17 +23450,17 @@ export const voiceManifest = {
   },
   "rin.tutorialruntime.tutorialflightguidance.boost-thrust": {
     "file": "assets/audio/voice/de/rin/tutorialruntime.tutorialflightguidance.boost-thrust.mp3",
-    "hash": "1b34a00ffe1b8a68dbe795b5315295b41f3e786b6130381c69f02835a95bf97d",
-    "text": "Stelle den Schub auf Maximum.",
-    "duration": 1.985333,
+    "hash": "e6c0ce63871fc0402f56e576be4f1c68a93f8aad40f32cc0bae877a8b571e3cb",
+    "text": "Gib erst mal vollen Schub. Der Nachbrenner braucht ein bisschen Anlauf.",
+    "duration": 3.78775,
     "speaker": "rin",
     "context": "radio"
   },
   "rin.tutorialruntime.tutorialflightguidance.brake": {
     "file": "assets/audio/voice/de/rin/tutorialruntime.tutorialflightguidance.brake.mp3",
-    "hash": "0fd02eee1ed28c2487baeb713ff34fbb3c7ce255698bd29c3c28d41da378b8ae",
-    "text": "Setze den Schub auf null, um für die Landung abzubremsen.",
-    "duration": 3.422042,
+    "hash": "cbe5d352f0a430a2f4b145cfee0e2c57bf00f076fa1cf3d658a4e2e0981bfa6d",
+    "text": "Nimm den Schub ganz raus. Den Rest übernimmt die Landeautomatik.",
+    "duration": 3.78775,
     "speaker": "rin",
     "context": "radio"
   },

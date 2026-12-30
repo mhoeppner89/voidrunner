@@ -372,3 +372,18 @@ test('a session that starts docked at Helix opens with Freewheeling to Vesper, t
   assert.notEqual(vesper.piece.id,'open-freewheeling-to-vesper','only Helix has an opener');
  });
 });
+
+test('the carrier pass cues the trumpet at closest approach without restarting on each frame',()=>{
+ const manager=fakeMusicManager(),loads=[];
+ manager.loadTrack=(file,urgent)=>{loads.push([file,urgent]);return {duration:168};};
+ const director=new MusicDirector(manager),place={surveyEta:24};
+ director.update(1/60,'stealth',0,place);
+ const segment=director.group.track.current;
+ assert.deepEqual(loads,[['score/running-without-lights.mp3',true]]);
+ assert.ok(Math.abs(segment.offset+24-segment.at-76)<.01);
+ place.surveyEta=21;
+ run(director,3,'stealth',place);
+ assert.equal(director.group.track.current,segment);
+ run(director,.1,'combat',place,.8);
+ assert.equal(director.current,'combat');
+});

@@ -19,7 +19,8 @@ for(const [name,engine,device] of [['desktop',chromium,{viewport:{width:1440,hei
   await page.waitForFunction(()=>{const r=__VOID_PRIVATEER__.getRuntime();return r?.flightPrepared&&!r.ui.concourseArrivalPending&&r.ui.concourseShip?.model&&document.querySelector('#loading-screen').classList.contains('is-hidden');});
   await page.evaluate(()=>{const r=__VOID_PRIVATEER__.getRuntime();r.audio.setVolumes(0,0);r.ui.switchToTerminal('market');r.ui.openMarketPoint('equipment');});
   if(!await page.locator('.fitting-bay').isVisible())await page.locator('[data-inventory-action="bay"]').click();
-  await page.locator('.fitting-bay [data-tab="shop"]').click();
+  await page.locator('.fitting-bay [data-inventory-action="locker"]').click();
+  await page.locator('.inventory-tabs [data-tab="shop"]').click();
   assert.equal(await page.locator('.equipment-inventory').getAttribute('data-inventory-view'),'shop');
   assert.equal(await page.locator('.equipment-inventory select').count(),0);
   assert.equal(await page.locator('select[data-inventory-sort]').count(),0);

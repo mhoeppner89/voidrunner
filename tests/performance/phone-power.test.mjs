@@ -333,20 +333,23 @@ test('Apple fades the distant sheet into its depth-clipped volume and culls out-
 });
 test('steady engine settings stop adding audio automation, changes still apply',()=>{
     let calls=0;const parameter=()=>({setTargetAtTime(){calls++;},cancelScheduledValues(){}});
-    const manager=Object.create(AudioManager.prototype);Object.assign(manager,{context:{currentTime:0},stationMode:false,play(){},bank:{loopSource(){}}});
+    const loopSource=()=>({playbackRate:parameter(),loopStart:0,loopEnd:2,start(){},stop(){},connect(){},disconnect(){}});
+    const manager=Object.create(AudioManager.prototype);Object.assign(manager,{context:{currentTime:0},stationMode:false,play(){},bank:{loopSource}});
     const engine=Object.create(ShipEngineAudio.prototype);
-    Object.assign(engine,{manager,spool:0,burn:0,turnLevel:0,lastTurn:0,voices:Array.from({length:8},()=>({gain:{gain:parameter()},source:{playbackRate:parameter()}})),
+    Object.assign(engine,{manager,spool:0,burn:0,turnLevel:0,lastTurn:0,voices:Array.from({length:8},()=>({gain:{gain:parameter()},source:loopSource()})),
         filter:{frequency:parameter()},rushGain:{gain:parameter()},rushFilter:{frequency:parameter()},hissGain:{gain:parameter()},hissPan:{pan:parameter()}});
     const flight={speed:0.5,turn:0,yaw:0,hyper:false};
     const run=(frames,throttle,burn)=>{for(let i=0;i<frames;i++){manager.context.currentTime+=1/60;engine.update(1/60,throttle,burn,0,0,flight);}};
     // The reactor spools up, then every layer holds its level: no further scheduling.
     run(900,0.5,false);const settled=calls;assert.ok(settled>0&&settled<900,'spool-up schedules a bounded number of targets');
     run(600,0.5,false);assert.equal(calls,settled,'steady flight adds no audio automation');
-    run(1,0.9,true);assert.ok(calls>settled,'throttle and afterburner changes still reach the graph');
+    assert.equal(engine.voices.filter(v=>v.source).length,6);
+    run(1,0.9,true);assert.equal(engine.voices.filter(v=>v.source).length,8);assert.ok(calls>settled,'throttle and afterburner changes still reach the graph');
     // Hostile input (negative or NaN steps, NaN flight state) never reaches an AudioParam.
     const seen=[];for(const voice of engine.voices)voice.gain.gain.setTargetAtTime=value=>{calls++;seen.push(value);};
     engine.update(-0.02,NaN,true,NaN,NaN,{speed:NaN,turn:NaN,yaw:NaN});engine.update(NaN,2,false,5,-3,undefined);
     assert.ok(seen.every(Number.isFinite));assert.ok(engine.spool>=0&&engine.spool<=1&&engine.burn>=0&&engine.burn<=1);
+    run(600,0,false);assert.equal(engine.voices.filter(v=>v.source).length,3,'only idle stereo and reactor play in cover');
     // Docking silences every continuous layer at once.
     const before=calls;manager.stationMode=true;engine.silence();assert.ok(calls>=before+10);
 });

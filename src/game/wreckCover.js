@@ -72,10 +72,20 @@ export function queueCapitalSections(session,ship,variant,scale){
     const collision=ship.collisionVariant??variant,key=collision+':'+scale;
     if(profiles.has(key)||!SHIP_COLLIDERS[collision])return;
     const queue=session.sectionJobs??=[];
-    if(!queue.some(job=>job.key===key))queue.push({key,work:buildSections(variant,collision,scale,key,true)});
+    if(!queue.some(job=>job.key===key))queue.push({key,collision,work:buildSections(variant,collision,scale,key,true)});
 }
 export function advanceCapitalSections(session){
     const job=session.sectionJobs[0];
+    // Traffic may have left the instance while another hull was being cut.
+    // Keep explicit preflight and arena forecasts, which can precede spawning.
+    const area=session.activeInstanceId??null;
+    if(!session.arena && !session.save?.arenaRun && session.ships && job.checkedIn!==area){
+        job.checkedIn=area;
+        if(!session.ships.some(h=>h.hull>0 && (h.collisionVariant??h.variant)===job.collision)){
+            session.sectionJobs.shift();
+            return;
+        }
+    }
     if(profiles.has(job.key)||job.work.next(true).done)session.sectionJobs.shift();
 }
 export function* prepareBreakup(session, canContinue) {

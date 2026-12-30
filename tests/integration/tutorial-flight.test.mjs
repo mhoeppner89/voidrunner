@@ -8,9 +8,9 @@ import {tutorialWreckPoint} from '../../src/game/tutorialRuntime.js';
 import {LOCATIONS,hyperdriveArrivalRadius} from '../../src/game/data.js';
 import {graveyardWreckInteriorAt} from '../../src/game/worldData.js';
 
-test('flight inputs and both cockpit monitor actions complete the flight lesson',()=>{
+test('thrust alone completes the flight lesson with both monitors untouched',()=>{
  const {save,quest,session}=tutorialFixture('flight-checks');save.player.dockedAt=undefined;save.player.velocity=[0,0,-session.playerStats().maxSpeed];save.player.throttle=1;
- session.updateTutorialFlightChecks(1,{yaw:.4});session.afterburning=true;session.updateTutorialFlightChecks(2,{});assert.ok(!quest.flags['learned-boost']);session.handleTutorialEvent('flight-lesson',{id:'target-monitor'});session.handleTutorialEvent('flight-lesson',{id:'ship-monitor'});assert.equal(quest.stepId,'fly-vesper');
+ session.updateTutorialFlightChecks(1,{yaw:.4});session.afterburning=true;session.updateTutorialFlightChecks(2,{});assert.ok(!quest.flags['learned-boost']);assert.equal(quest.stepId,'fly-vesper');
 });
 test('afterburner learning starts only during the Vesper approach, and does not block landing',()=>{
  const {save,quest,session}=tutorialFixture('fly-vesper'),p=save.player,v=LOCATIONS.vesper;p.dockedAt=undefined;p.navTargetId=p.currentTargetId='vesper';p.position=[v.position[0],v.position[1],v.position[2]+v.radius+70000];p.velocity=[0,0,-session.playerStats().maxSpeed];session.afterburning=true;
