@@ -4,7 +4,7 @@ import {STORY_LINES} from '../../src/game/storyCampaign.js';
 import {BAR_MESSAGES} from '../../src/game/localContracts.js';
 import {ADVENTURE_DIALOGUES} from '../../src/game/adventureDialogues.js';
 import {TRAVEL_RADIO} from '../../src/game/tutorialRadio.js';
-import {TUTORIAL_FLIGHT_LESSONS, TUTORIAL_STEPS, tutorialGuide} from '../../src/game/tutorialCampaign.js';
+import {TUTORIAL_STEPS, tutorialGuide} from '../../src/game/tutorialCampaign.js';
 import {LOCATIONS, MARKET_LOCATION_IDS} from '../../src/game/data.js';
 import {goodsAt, marketLine, MARKET_RADIO, MARKET_RUMOURS} from '../../src/game/marketEvents.js';
 import {DE_CATALOG} from '../../src/game/i18n-de.js';
@@ -183,7 +183,7 @@ export function flightGuidance(add) {
         const key=node.arguments[0]?.value, value=node.arguments[1]?.value;
         if (!key||!value) continue;
         const who=key==='station-dock'?['rin','paul']:
-            rescue.has(key)?guide('rescue-paul',key):hide.has(key)?'paul':guide('flight-checks',key);
+            rescue.has(key)?guide('rescue-paul',key):hide.has(key)?'paul':guide('fly-vesper',key);
         add('tutorialRuntime','tutorialFlightGuidance.'+key,who,value,{urgent:hide.has(key)||['pod','select-raider'].includes(key)});
     }
     for (const [key,v] of Object.entries(literal(declaration('tutorialRuntime','oneTask'))))
@@ -194,10 +194,6 @@ export function flightGuidance(add) {
         add('tutorialRuntime','praise',who,text,{urgent:true});
     for (const [key,,v] of literal(declaration('tutorialRuntime','hidingConversation')))
         add('tutorialRuntime','hidingConversation.'+key,'paul',v);
-    // Input-specific instructions are silent. No cockpit recording should
-    // direct a player to controls that are absent on their device.
-    for (const l of TUTORIAL_FLIGHT_LESSONS)
-        add('tutorialCampaign','flightLesson.'+l.id+(l.id==='thrust'?'.hint':''),guide('flight-checks',l.id),l.detail);
     const station = {context:'station'};
     add('tutorialCampaign','fit-pdc.detail','rin',TUTORIAL_STEPS['fit-pdc'].detail,station);
     for (const {node} of walk(declaration('tutorialCampaign','tutorialDialogue'))) {

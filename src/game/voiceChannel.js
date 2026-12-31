@@ -75,9 +75,8 @@ function rivalTransmission(manifest,speaker,text) {
     if(!rest)return cues;
 }
 const stepCues={
-    'fly-vesper':['companionradio.steady','companionradio.approach','companionradio.glide','companionradio.align','tutorialflightguidance.practice','tutorialflightguidance.beat-rin','tutorialflightguidance.rin-won',
-        'tutorialflightguidance.boost-','tutorialflightguidance.brake'],
-    'mine-shardbelt':['companionradio.rock','companionradio.mining','fieldlessons.seam','tutorialflightguidance.mining-range','tutorialflightguidance.deploy'],
+    'fly-vesper':['companionradio.throttle','companionradio.targeting','companionradio.steer','tutorialruntime.praise','tutorialflightguidance.rin-won'],
+    'mine-shardbelt':['companionradio.burn','companionradio.rock','companionradio.mining','fieldlessons.seam','tutorialflightguidance.mining-range','tutorialflightguidance.deploy'],
     'return-mining':['companionradio.course','companionradio.signal','companionradio.blue','companionradio.jump','fieldlessons.charge','fieldlessons.buoy','applytutorialtransition.showpilotline.0'],
     'raider-standoff':['applytutorialtransition.showpilotline.1'],
     'defeat-raider':['announceminingreserve.','adventuredialogues.combat.','adventuredialogues.ejection.','tutorialflightguidance.pod','tutorialflightguidance.select-raider'],

@@ -1,3 +1,4 @@
+import {finishCase} from '../../src/game/flightCases.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {tutorialFixture} from '../helpers/tutorial.mjs';
@@ -24,58 +25,101 @@ function flight(step){
 }
 const words=(...keys)=>keys.map(k=>companionText(k,'en'));
 
-test('a turn, a missing wingmate or a missile warning cancels the Vesper reminder',()=>{
-    const {p,s,wing,run,calls}=flight('fly-vesper');
-    p.navTargetId='vesper';
-    p.position=[...LOCATIONS.vesper.position];p.position[2]+=100000;
-    p.rotation=[0,1,0,0];
-    run(2);
-    p.rotation=[0,0,0,1];run(.5);
-    p.rotation=[0,1,0,0];wing.poweredDown=true;run(12);
-    wing.poweredDown=false;s.audioFlight={missileThreat:true};run(12);
-    s.audioFlight.missileThreat=false;run(2);
-    assert.deepEqual(calls(),[]);
-    run(20);
-    assert.deepEqual(calls(),words('align'));
+function firstTrip(gap=70000){
+    const trip=flight('fly-vesper'),{p}=trip;
+    p.navTargetId=p.currentTargetId='vesper';p.position=[...LOCATIONS.vesper.position];
+    p.position[2]+=LOCATIONS.vesper.dockRadius+gap;p.rotation=[0,0,0,1];p.throttle=.18;
+    return trip;
+}
+function departure(){
+    const t=firstTrip(),{p,s,wing}=t;
+    s.activeInstanceId='helix';p.rotation=[0,1,0,0];
+    wing.position=[p.position[0]+32,p.position[1],p.position[2]+104];
+    return t;
+}
+test('Rin teaches one action at a time, from power through the practice shot and chart',()=>{
+    const {p,s,wing,run,calls,q,w}=departure();
+    function check(key,panel){
+        run(.5);assert.equal(s.flightCue?.key,key);assert.equal(s.flightPanel,panel);
+        assert.equal(calls().at(-1),companionText(key,'en'));
+    }
+    check('throttle','instruments');run(10);assert.equal(s.flightCue.key,'throttle');
+    p.throttle=1;check('targeting','targeting');
+    s.cycleTarget();assert.equal(p.currentTargetId,wing.id);check('steer','bearings');
+    const v=s.tmpA.fromArray(wing.position).sub(s.tmpB.fromArray(p.position)).normalize();
+    s.tmpQ.setFromUnitVectors(s.tmpB.set(0,0,-1),v).toArray(p.rotation);
+    check('pod');s.updateTutorialFlightChecks();assert.ok(s.flightCase);
+    run(.5);assert.equal(s.flightCue.key,'pod');
+    check('priority','priority');s.targetNearestHostile();assert.equal(p.currentTargetId,s.flightCase.id);
+    check('shoot');assert.equal(s.flightCue.control,'fire');
+    finishCase(s,'hit');assert.equal(q.flags.rinChallenge,'hit');run(3);
+    check('chart','chart');s.selectTarget('location','vesper','map');
+    check('align','bearings');p.rotation=[0,0,0,1];check('steady');
+    assert.deepEqual(calls(),words('throttle','targeting','steer','pod','priority','shoot','chart','align','steady'));
+    assert.equal(q.stepId,'fly-vesper');
 });
-
-test('the flight radio can finish a reminder across one-second frame deadlines',()=>{
-    const {p,s,q,w,calls}=flight('flight-checks');
-    p.throttle=.18;
-    s.updateTutorialRadio();
-    w.time+=62/60;
-    s.updateTutorialRadio();
-    assert.deepEqual(calls(),words('wing'));
-    assert.ok(q.flags['heard-wing']);
+test('a live voice never runs over the next instruction',()=>{
+    const {p,s,run,calls}=departure(),ticket={};
+    const show=s.ui.showPilotLine;
+    s.ui.showPilotLine=(...args)=>{show(...args);s.ui.commsMessage={voice:ticket};};
+    run(.5);p.throttle=1;s.voice={current:ticket};run(1);
+    assert.equal(s.flightCue,undefined);assert.equal(s.flightPanel,undefined);
+    assert.deepEqual(calls(),words('throttle'));
+    s.voice.current=undefined;run(.5);assert.equal(s.flightCue.key,'targeting');
+    assert.deepEqual(calls(),words('throttle','targeting'));
 });
-
-test('Rin coaches the first flight on a live bearing and leaves a blocked drive alone',()=>{
-    const {p,s,q,run,calls}=flight('flight-checks');
-    p.throttle=0;
-    run(1.5);
-    assert.deepEqual(calls(),words('wing'));
-    q.stepId='fly-vesper';
-    p.navTargetId=p.currentTargetId='vesper';
-    p.position=[...LOCATIONS.vesper.position];p.position[2]+=100000;
-    p.rotation=[0,0,0,1];p.throttle=1;
+test('a pilot who aligns early can jump immediately without opening any monitor',()=>{
+    const {p,s,run,calls}=departure();p.rotation=[0,0,0,1];
     s.hyperdriveBlockReason=()=>({kind:'warning'});
-    run(12);assert.deepEqual(calls(),words('wing'));
-    s.hyperdriveBlockReason=()=>null;
-    run(3);assert.deepEqual(calls(),words('wing','steady'));
-    s.autopilot=true;run(12);
-    s.autopilot=false;p.position[2]=LOCATIONS.vesper.position[2]+LOCATIONS.vesper.dockRadius+900;
-    p.velocity=[0,0,-36];run(1);
-    assert.deepEqual(calls(),words('wing','steady','approach'));
-    p.position[2]-=960;p.throttle=0;run(12);
-    assert.deepEqual(calls(),words('wing','steady','approach','glide'));
+    run(1);assert.equal(s.flightCue,undefined);
+    s.hyperdriveBlockReason=()=>null;run(.5);
+    assert.equal(s.flightCue.control,'drive');assert.deepEqual(calls(),words('steady'));
+    s.autopilot=true;run(1);assert.equal(s.flightCue,undefined);
 });
-test('a pilot already under way hears no launch or afterburner prompt',()=>{
-    const {p,s,q,run,calls}=flight('flight-checks');
-    p.throttle=1;run(6);
-    q.stepId='fly-vesper';p.currentTargetId=p.navTargetId='vesper';
-    p.position=[...LOCATIONS.vesper.position];p.position[2]+=LOCATIONS.vesper.dockRadius+900;
-    s.afterburning=true;p.velocity=[0,0,-100];run(5);
-    assert.deepEqual(calls(),[]);
+test('the approach teaches full throttle and a powered burn, then withdraws before landing',()=>{
+    const {p,s,f,w,run,calls}=firstTrip(900);
+    s.activeInstanceId='vesper';f.vesperDropAt=w.time;p.velocity=[0,0,-10];
+    run(1);assert.equal(s.flightCue.key,'full');assert.deepEqual(calls(),words('burn'));
+    p.throttle=1;run(.5);assert.equal(s.flightCue,undefined);
+    p.velocity[2]=-s.playerStats().maxSpeed;run(.5);assert.equal(s.flightCue.control,'boost');
+    s.afterburning=true;run(1);assert.equal(s.flightCue,undefined);assert.equal(f['learned-boost'],true);
+    s.afterburning=false;p.position[2]-=950;run(.5);assert.equal(s.flightCue.key,'slow');
+    p.throttle=0;run(1);assert.equal(s.flightCue,undefined);
+});
+test('a deliberate Vesper selection skips the exercises and keeps the course',()=>{
+    const {s,p,run,wing,f}=departure();
+    run(1);p.currentTargetId=wing.id;run(.5);
+    s.selectTarget('location','vesper','map');run(.5);
+    assert.ok(f['used-chart']);assert.equal(p.currentTargetId,'vesper');assert.equal(s.flightCue.control,'stick');
+    run(30);assert.ok(!f['heard-pod']&&!f['heard-priority']&&!f['heard-targeting']);
+});
+test('two failed alignments accelerate guidance but a threat or absent wingmate silences Rin',()=>{
+    const {p,s,w,wing,run,calls}=firstTrip();p.rotation=[0,1,0,0];
+    wing.poweredDown=true;
+    for(const level of [2,3]){
+        s.flightMiss={control:'stick',time:w.time};run(.25);assert.equal(s.flightCue.level,level);
+    }
+    wing.poweredDown=false;s.audioFlight={missileThreat:true};run(12);
+    assert.equal(s.flightCue,undefined);assert.deepEqual(calls(),[]);
+    s.audioFlight.missileThreat=false;run(1);assert.deepEqual(calls(),words('align'));
+});
+test('recovery distinguishes stopped short, lost lock, coasting, excess thrust and braking',()=>{
+    const {p,s,run}=firstTrip(200);p.throttle=0;
+    run(14);assert.equal(s.flightCue.key,'glide');
+    p.currentTargetId=undefined;run(7);assert.equal(s.flightCue.key,'reacquire');
+    p.currentTargetId='vesper';p.position[2]-=300;p.velocity[2]=-40;s.coasting=true;
+    run(4);assert.equal(s.flightCue.key,'drift');
+    s.coasting=false;p.throttle=.7;run(4);assert.equal(s.flightCue.key,'slow');
+    p.throttle=0;run(.5);assert.equal(s.flightCue,undefined);
+});
+
+test('the first boost suggestion needs a clear outbound mining run',()=>{
+    const {p,s,f,run,calls}=flight('mine-shardbelt');
+    s.activeInstanceId='shardbelt';
+    const rock=s.asteroids[0];f.oreTargetId=rock.id;p.currentTargetId=rock.id;
+    p.position=[...rock.position];p.position[2]+=2200;p.velocity[2]=-35;p.throttle=.6;
+    s.lineBlocked=()=>true;run(3);assert.deepEqual(calls(),[]);
+    s.lineBlocked=()=>false;run(1);assert.deepEqual(calls(),words('burn'));
 });
 
 test('Rin waits for an idle pilot at the Crown and acknowledges actual ore delivery once',()=>{

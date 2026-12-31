@@ -1328,7 +1328,7 @@ export const commsSenderLabel = (callsign) => {
 // The ship's silent instructions share the display, without a radio callsign.
 const commsPrefix=callsign=>callsign==='Wanderer'?'':commsSenderLabel(callsign)+': ';
 const livePort=id=>!!LOCATIONS[id]?.services?.market;
-const GAME_VERSION = '0.8.2we';
+const GAME_VERSION = '0.8.2wi';
 const shipRoleLabel = role => ({allrounder:'All-rounder',industrial:'Industrial freighter',interceptor:'Interceptor',fighter:'Fighter',bomber:'Bomber',transport:'Transport'}[role] ?? role);
 // Local art review flags. `dev-dock` opens any concourse directly and
 // `dev-ship` selects the initial hull, so visual checks do not require a
@@ -3364,8 +3364,88 @@ export class GameUI {
         const timer = setTimeout(close, 5500);
         window.addEventListener('resize', close);
     }
+    updateFlightPanel(panel,pad) {
+        const touch=!pad && this.root.dataset.cockpitTouch==='true';
+        if(this.lessonPanel===panel && this.lessonPad===pad && this.lessonTouch===touch)return;
+        this.lessonPanel=panel;this.lessonPad=pad;this.lessonTouch=touch;
+        this.lessonLegend?.remove();
+        if(!panel)return;
+        const own=panel==='instruments',radar=panel==='bearings'||panel==='chart',hold=panel==='priority';
+        const screen=this.el('.cockpit-screen-'+(own?'own':radar?'radar':'target'));
+        const legend=this.lessonLegend??=document.createElement('span');
+        legend.className='lesson-legend';
+        const label=(de,en)=>this.adventureLabel(de,en);
+        const binding=pad && (radar?pad.map:hold?pad.targetNearestHostile:pad.targetNext);
+        let key;
+        if(pad)key=binding!=null?this.controllerButtonLabel(binding):'';
+        else if(hold)key=touch?label('HALTEN','HOLD'):label('HALTEN/H','HOLD/H');
+        else if(touch)key=label('TIPP','TAP');
+        else key=label('KLICK','CLICK')+(radar?'/K':'/T');
+        const action=radar?label('SYSTEMKARTE','SYSTEM MAP'):
+            hold?label('NÄCHSTER GEGNER','NEAREST HOSTILE'):label('ZIEL WECHSELN','NEXT TARGET');
+        legend.textContent=own?label('SPD · TEMPO','SPD · SPEED'):
+            panel==='bearings'?label('OBEN · VORAUS','TOP · AHEAD'):
+            key?key+(hold?'›':' · ')+action:action;
+        screen.append(legend);
+    }
+    updateFlightCue(cue,pad) {
+        const {key,control,level,angle}=cue??{};
+        const touch=!pad && this.root.dataset.cockpitTouch==='true';
+        const instrument=control==='stick'?key:control==='throttle'?'thrust':control;
+        if(this.flightInstrument!==instrument){
+            this.flightInstrument=instrument;
+            if(instrument)this.root.dataset.lesson=instrument;
+            else delete this.root.dataset.lesson;
+        }
+        const turn=control==='stick',up=key==='glide'||key==='throttle'||key==='full';
+        const drag=touch && level===3 && (turn||control==='throttle')?control:undefined;
+        if(drag){
+            const deg=turn?angle:up?-90:90;
+            this.root.style.setProperty('--lesson-angle',deg+'deg');
+            if(this.root.dataset.lessonDrag!==drag)this.root.dataset.lessonDrag=drag;
+        }else if(this.root.dataset.lessonDrag)delete this.root.dataset.lessonDrag;
+        this.flightPrompt=undefined;
+        if(!cue)return;
+        const label=(de,en)=>this.adventureLabel(de,en);
+        if(control==='target'||control==='pod'){
+            this.flightPrompt=key==='targeting'?label('RIN ANWÄHLEN','SELECT RIN'):
+                key==='priority'?label('KAPSEL ERFASSEN','LOCK ONTO POD'):label('KAPSELSTART','POD LAUNCH');
+            return;
+        }
+        const action=key==='steer'?label('AUF RIN DREHEN','FACE RIN'):
+            control==='fire'?label('KAPSEL TREFFEN','SHOOT POD'):
+            turn?label('AUF VESPER DREHEN','FACE VESPER'):
+            control==='radar'?label('ZIEL VESPER','SELECT VESPER'):
+            control==='drive'?label('HYPERANTRIEB EIN','ENGAGE DRIVE'):
+            control==='boost'?label('NACHBRENNER','AFTERBURNER'):
+            key==='throttle'||key==='full'?label('VOLLER SCHUB','FULL THROTTLE'):
+            key==='drift'?label('GLEITFLUG AUS','END COAST'):
+            up?label('SCHUB ERHÖHEN','ADD THRUST'):label('SCHUB AUF NULL','CUT THRUST');
+        this.flightPrompt=action;
+        if(touch){
+            if(level===3)this.flightPrompt=key==='steer'?action:turn?label('KNÜPPEL ZIEHEN','DRAG STICK'):
+                control==='fire'?label('KAPSEL TREFFEN','SHOOT POD'):
+                control==='radar'?'RADAR → VESPER':
+                control==='drive'?label('HYPERDRIVE ANTIPPEN','TAP HYPERDRIVE'):
+                control==='boost'?label('NACHBRENNER HALTEN','HOLD AFTERBURNER'):
+                key==='drift'?label('NACH UNTEN ZIEHEN','DRAG DOWN'):action;
+            return;
+        }
+        const vertical=Math.abs(angle)>45 && Math.abs(angle)<135;
+        const direction=vertical?(angle>0?'S':'W'):(Math.abs(angle)>90?'A':'D');
+        let button=turn?direction:control==='drive'?'J':control==='radar'?'K':
+            control==='fire'?label('LEER','SPACE'):control==='boost'?'SHIFT':key==='drift'?'I':up?'R':'F';
+        if(pad){
+            const binding=control==='drive'?pad.autopilot:control==='radar'?pad.map:
+                control==='fire'?pad.fire:control==='boost'?pad.afterburner:key==='drift'?pad.coast:null;
+            button=turn?'L':binding!=null?this.controllerButtonLabel(binding):control==='throttle'?(up?'R ↑':'R ↓'):'';
+        }
+        if(button)this.flightPrompt=button+' · '+action;
+    }
     showHud() {
-        if (!this.touchGuideShown && globalThis.matchMedia?.('(pointer: coarse)').matches && !this.save?.arena?.observer) {
+        const guided=isTutorialActive(this.save) && !this.save.arena && !getTutorialQuest(this.save).flags?.openWorld;
+        if(guided)this.touchGuidePending=false;
+        if (!guided && !this.touchGuideShown && globalThis.matchMedia?.('(pointer: coarse)').matches && !this.save?.arena?.observer) {
             try { this.touchGuideShown = localStorage.getItem('wws-touch-guide-v2') === '1'; } catch {}
             this.touchGuidePending = !this.touchGuideShown;
         }
@@ -6647,6 +6727,8 @@ export class GameUI {
         this.updateSpeakerBracket(model.speaker);
         this.droneHud = this.droneHudSnapshot(model);
         this.setCockpitShip(model.shipId);
+        if(model.flightPanel || this.lessonPanel)this.updateFlightPanel(model.flightPanel,model.flightPad);
+        if(model.flightCue || this.flightInstrument)this.updateFlightCue(model.flightCue,model.flightPad);
         this.updateSpacePickup();
         const setText = (selector, value) => setHudText(this.el(selector), value);
         const setBar = (selector, value) => setHudBar(this.el(selector), value);
@@ -6924,7 +7006,9 @@ export class GameUI {
         readout.classList.toggle('is-dock-prompt', Boolean(model?.dockPrompt && !model.monitorStatus && !driveNotice));
         // Choose the visible readout before publishing it. An alert or race
         // clock can own this line for many frames while the target moves.
-        let line = model?.monitorStatus || driveNotice || model?.dockPrompt;
+        const help=!model?.monitorStatus && !driveNotice && this.flightPrompt;
+        readout.classList.toggle('is-flight-help',Boolean(help));
+        let line = model?.monitorStatus || driveNotice || help || model?.dockPrompt;
         const raceClock = model?.race?.phase === 'running' && !model.monitorStatus && !driveNotice;
         if (raceClock) {
             const seconds = Math.floor(model.race.time), delta = model.race.sectorDelta;
@@ -6991,7 +7075,11 @@ export class GameUI {
             return;
         }
         const hostile = Boolean(target.hostile);
-        if(bracket){if(target.kind==='ship'||target.kind==='drone')bracket.style.setProperty('--target-relation-color',relationColor(target.relation));else bracket.style.removeProperty('--target-relation-color');}
+        if(bracket){
+            if(target.kind==='ship'||target.kind==='drone')bracket.style.setProperty('--target-relation-color',relationColor(target.relation));
+            else if(target.kind==='pickup' && hostile)bracket.style.setProperty('--target-relation-color',relationColor('hostile'));
+            else bracket.style.removeProperty('--target-relation-color');
+        }
         const surrendered = target.kind === 'ship' && target.surrendered;
         bracket?.classList.toggle('is-hostile', hostile);
         bracket?.classList.toggle('is-surrendered', surrendered && !hostile);
@@ -8277,7 +8365,9 @@ export class GameUI {
         const focus = LOCATIONS[destinationId];
         const system = SYSTEMS[focus?.systemId ?? model.systemId] ?? SYSTEMS['helios-verge'];
         const here = system.id === model.systemId;
-        if (focus) this.mapView = 'sector';
+        const teachVesper = !focus && model.tutorial?.stepId==='fly-vesper' && !this.save.player.dockedAt &&
+            system.id===LOCATIONS.vesper.systemId && !getTutorialQuest(this.save)?.flags?.['used-chart'];
+        if (focus || teachVesper) this.mapView = 'sector';
         const chartedRoutes = JUMP_ROUTES.filter(route => routeAvailable(route, this.save.world.discoveredRouteIds));
         const chartIds = navLocationIdsForSystem(system.id).filter(id => locationCharted(LOCATIONS[id], this.save));
         const localIds = chartIds.filter(id => locationTargetable(LOCATIONS[id], this.save));
@@ -8339,7 +8429,7 @@ export class GameUI {
         <div id="map-sector-view" class="map-view map-view-sector" role="tabpanel" aria-labelledby="map-sector-tab" data-map-view-panel="sector">
           <div class="navigation-map-layout sector-map-layout">
             <section class="map-section system-map-section">
-              <div class="map-section-heading"><span>${t('SYSTEM POINTS')} <em class="system-star-key star-${escapeHtml(system.id)}"><i aria-hidden="true"></i>${t(stellarLabel(system))}</em></span><b>${escapeHtml(signals.get(headingTarget.id)?.name ?? mapLocationLabel(headingTarget))} · ${t('DANGER')}: ${t(liveRegion(this.save.world, system.id, headingTarget?.id).label)}</b></div>
+              <div class="map-section-heading"><span>${teachVesper?this.adventureLabel('VESPER WÄHLEN','SELECT VESPER'):t('SYSTEM POINTS')} <em class="system-star-key star-${escapeHtml(system.id)}"><i aria-hidden="true"></i>${t(stellarLabel(system))}</em></span><b>${escapeHtml(signals.get(headingTarget.id)?.name ?? mapLocationLabel(headingTarget))} · ${t('DANGER')}: ${t(liveRegion(this.save.world, system.id, headingTarget?.id).label)}</b></div>
               <div class="system-map sector-system-map map-stage" aria-label="${escapeHtml(system.name)} ${t('Sector chart')}">
                 <svg class="chart-leaders" aria-hidden="true"></svg>
                 <div class="map-orbit orbit-a" aria-hidden="true"></div><div class="map-orbit orbit-b" aria-hidden="true"></div><div class="map-orbit orbit-c" aria-hidden="true"></div>
@@ -8362,7 +8452,7 @@ export class GameUI {
             const longWord = label.split(/\s+/).some(word => word.length >= 9);
             const objective = locations.get(id);
             const kind = this.save.player.discovered.includes(id) ? t(location.kind) : t('UNSURVEYED');
-            return `<button class="map-node kind-${location.kind} ${longWord ? 'long-label' : ''} ${signal ? `passage-signal signal-${signal.state}` : ''} ${selected ? 'selected' : ''} ${objective ? 'mission-objective' : ''}" style="left:${point.left.toFixed(2)}%;top:${point.top.toFixed(2)}%" data-x="${point.left}" data-y="${point.top}" data-map-layout="spatial" data-map-target-kind="location" data-map-target-id="${id}" title="${escapeHtml(signal?.progress ? signal.progress + ' · ' + signal.detail : signal?.detail ?? label)}" aria-label="${escapeHtml(label)} · ${escapeHtml(kind)} · ${t('DANGER')}: ${t(liveRegion(this.save.world, system.id, id).label)}${objective ? ` · ${mapObjectiveCount(objective)}` : ''}"><i aria-hidden="true">${signal?.mark ?? ''}</i><b>${escapeHtml(label)}</b></button>`;
+            return `<button class="map-node ${teachVesper && id==='vesper'?'lesson-destination':''} kind-${location.kind} ${longWord ? 'long-label' : ''} ${signal ? `passage-signal signal-${signal.state}` : ''} ${selected ? 'selected' : ''} ${objective ? 'mission-objective' : ''}" style="left:${point.left.toFixed(2)}%;top:${point.top.toFixed(2)}%" data-x="${point.left}" data-y="${point.top}" data-map-layout="spatial" data-map-target-kind="location" data-map-target-id="${id}" title="${escapeHtml(signal?.progress ? signal.progress + ' · ' + signal.detail : signal?.detail ?? label)}" aria-label="${escapeHtml(label)} · ${escapeHtml(kind)} · ${t('DANGER')}: ${t(liveRegion(this.save.world, system.id, id).label)}${objective ? ` · ${mapObjectiveCount(objective)}` : ''}"><i aria-hidden="true">${signal?.mark ?? ''}</i><b>${escapeHtml(label)}</b></button>`;
         }).join('')}
               </div>
             </section>

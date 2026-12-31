@@ -348,14 +348,11 @@ test('editorial rules keep hardware in hints and resolve labels before hashing a
     assert.equal(get('rin.tutorialruntime.onetask.defeat-raider'),undefined);
     assert.deepEqual(get('rin.tutorialruntime.tutorialflightguidance.deploy').spoken,{en:'Deploy your miners.',de:'Starte die Abbaudrohnen.'});
     const guidance=lines.filter(l=>/^(oneTask|tutorialFlightGuidance|flightLesson)\./.test(l.source.key));
-    assert.equal(new Set(guidance.map(l=>l.source.key)).size,23);
-    const throttle=get('wanderer.tutorialcampaign.flightlesson.thrust.hint');
-    assert.equal(throttle.silent,true);
-    assert.match(throttle.text.en,/right glove/);
-    assert.match(throttle.text.de,/rechten Handschuh/);
-    assert.equal(guidance.filter(l=>!l.silent).length,17);
+    assert.equal(new Set(guidance.map(l=>l.source.key)).size,16);
+    assert.ok(!get('wanderer.tutorialcampaign.flightlesson.thrust.hint'));
+    assert.equal(guidance.filter(l=>!l.silent).length,14);
     const companion=lines.filter(l=>l.source.file==='src/game/companionRadio.js');
-    assert.equal(companion.length,25);
+    assert.equal(companion.length,40);
     for(const l of [...companion,...guidance]){
         if(l.silent)continue;
         for(const text of Object.values(l.spoken))assert.doesNotMatch(text,/\b(tap|click|swipe|button|press|key|tippe|klick|wisch|taste|knopf|drück)\w*/i);

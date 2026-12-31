@@ -8,18 +8,14 @@ import {tutorialWreckPoint} from '../../src/game/tutorialRuntime.js';
 import {LOCATIONS,hyperdriveArrivalRadius} from '../../src/game/data.js';
 import {graveyardWreckInteriorAt} from '../../src/game/worldData.js';
 
-test('thrust alone completes the flight lesson with both monitors untouched',()=>{
- const {save,quest,session}=tutorialFixture('flight-checks');save.player.dockedAt=undefined;save.player.velocity=[0,0,-session.playerStats().maxSpeed];save.player.throttle=1;
- session.updateTutorialFlightChecks(1,{yaw:.4});session.afterburning=true;session.updateTutorialFlightChecks(2,{});assert.ok(!quest.flags['learned-boost']);assert.equal(quest.stepId,'fly-vesper');
-});
-test('afterburner learning starts only during the Vesper approach, and does not block landing',()=>{
- const {save,quest,session}=tutorialFixture('fly-vesper'),p=save.player,v=LOCATIONS.vesper;p.dockedAt=undefined;p.navTargetId=p.currentTargetId='vesper';p.position=[v.position[0],v.position[1],v.position[2]+v.radius+70000];p.velocity=[0,0,-session.playerStats().maxSpeed];session.afterburning=true;
- session.updateTutorialFlightChecks(3,{});assert.ok(!quest.flags['learned-boost']);p.position[2]=v.position[2]+hyperdriveArrivalRadius(v);session.autopilot=true;session.updateTutorialFlightChecks(3,{});assert.ok(!quest.flags['learned-boost']);session.autopilot=false;
- session.updateTutorialFlightChecks(1,{});session.afterburning=false;session.updateTutorialFlightChecks(1,{});assert.ok(!quest.flags['learned-boost'],'two seconds must be continuous');session.afterburning=true;session.updateTutorialFlightChecks(2,{});assert.ok(quest.flags['learned-boost']);assert.equal(quest.stepId,'fly-vesper');
+test('Vesper accepts a pilot who never practised boost, combat or monitor controls',()=>{
+ const {save,quest,session}=tutorialFixture('fly-vesper');
+ save.player.dockedAt=undefined;session.activeInstanceId='helix';
+ session.playStoryLine=()=>assert.fail('flight instruction must not open a conversation');
+ session.updateTutorialFlightChecks(10,{});session.updateTutorialCampaignRuntime();
+ assert.equal(session.ui.isModalOpen,false);
+ assert.equal(session.flightCase,undefined);
  session.handleTutorialEvent('docked',{locationId:'vesper'});assert.equal(quest.stepId,'sell-supplies');
-});
-test('flight lessons remain in the ordinary comms field and never open a modal',()=>{
- const {save,session,lines}=tutorialFixture('flight-checks');save.player.dockedAt=undefined;session.playStoryLine=()=>assert.fail('flight instruction must not open a conversation');session.updateTutorialCampaignRuntime();assert.ok(lines.some(l=>/Swipe up over the right glove/.test(l[1])));assert.equal(session.ui.isModalOpen,false);
 });
 test('Paul calls at the frigate, waits at the next cruiser during the approach and joins there exactly once',()=>{
  const {save,quest,session:s,lines}=tutorialFixture('survey-graveyard'),p=save.player;
@@ -248,7 +244,7 @@ test('the approach and crossing clear the physical wreck and seeded debris',asyn
 test('a resumed departure waiting only for the old boost lesson can continue',()=>{
  const {save,quest,session}=tutorialFixture('flight-checks');save.player.dockedAt=undefined;
  for(const id of ['thrust','steering','target-monitor','ship-monitor'])quest.flags['learned-'+id]=true;
- session.updateTutorialFlightChecks(1/60,{});assert.equal(quest.stepId,'fly-vesper');assert.ok(!quest.flags['learned-boost']);
+ assert.equal(hydrateSave(JSON.parse(JSON.stringify(save))).quests.find(q=>q.id===quest.id).stepId,'fly-vesper');assert.ok(!quest.flags['learned-boost']);
 });
 
 test('the observation point conceals a cold hull, but only solid cover blocks a visible emission',()=>{

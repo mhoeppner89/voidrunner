@@ -8,7 +8,7 @@ import {SURVEY_HIDE_SECONDS} from './tutorialCampaign.js';
 import {getLanguage} from './i18n.js';
 
 const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
-const delays={wing:1,align:2.5,steady:1,glide:.5,rock:12,course:12,signal:9,blue:4,jump:5,scoop:6,draw:2,repair:4,brake:.4};
+const delays={rock:12,course:12,signal:9,blue:4,jump:5,scoop:6,draw:2,repair:4,brake:.4};
 const liveEnemy=h=>h.hull>0 && !h.derelict && !h.poweredDown && !h.surrendered && !h.breakOffAt;
 
 // The flight model can keep a ship moving at boost speed with zero throttle.
@@ -25,17 +25,150 @@ function turningTowardVesper(s){
     return dot>previous+.0001;
 }
 
-function firstFlightCue(s,f,now){
-    const p=s.save.player,v=LOCATIONS.vesper;
-    if(p.navTargetId!=='vesper'||s.flightCase||now<s.practiceReplyUntil)return;
-    if(!s.tutorialVesperApproach()){
-        if(!s.driveAligned(v))return turningTowardVesper(s)?undefined:'align';
-        return 'steady';
+const VESPER=LOCATIONS.vesper;
+
+// Only the destination advances the quest. The instructor watches the actual
+// controls and lock, so practising out of order or plotting early is fine.
+function departure(s,a,f,ship,now){
+    const p=s.save.player;
+    if(f['used-chart'] || s.flightMiss?.jump ||
+       p.currentTargetId==='vesper' && s.driveAligned(VESPER))a.navigating=true;
+    if(a.navigating || !ship)return;
+    const pod=s.flightCase;
+    if(pod?.source==='practice'){
+        if(now<pod.safeUntil)return 'pod';
+        return p.currentTargetId===pod.id?'shoot':'priority';
     }
-    if(p.currentTargetId!==v.id||s.afterburning||s.coasting||!approaching(p,v.position))return;
-    const clearance=distance(p.position,v.position)-v.dockRadius;
-    if(clearance>500&&!f['learned-boost']&&p.throttle>=.99&&Math.hypot(...p.velocity)<=s.playerStats().maxSpeed)return 'approach';
-    if(clearance<250&&p.throttle<=.01)return 'glide';
+    if(f.rinChallenge)return 'chart';
+    if(p.currentTargetId===ship.id)a.foundRin=true;
+    if(!a.foundRin){
+        if(!f['learned-thrust'] && !f['used-targeting'])return 'throttle';
+        return 'targeting';
+    }
+    if(p.currentTargetId!==ship.id)return 'targeting';
+    // Hold the launch once lined up. A small correction during Rin's call
+    // must not send the lesson back to steering.
+    if(a.key==='pod'||bearing(p,ship.position)>.994)return 'pod';
+    return 'steer';
+}
+
+function flightProblem(s,a,speed,now,f){
+    const p=s.save.player;
+    if(p.navTargetId!=='vesper' || p.currentTargetId!=='vesper')
+        return a.local?'reacquire':'courseVesper';
+    if(a.local){
+        if(a.range<=0){
+            if(speed<=s.landingSpeedLimit())return;
+            if(s.coasting)return 'drift';
+            if(p.throttle>.01||s.afterburning)return 'slow';
+            return;
+        }
+        const closing=approaching(p,VESPER.position);
+        if(!s.driveAligned(VESPER) && !closing)return 'nose';
+        if(!closing && (speed<2 || p.throttle<=.01 && !s.coasting))return 'glide';
+        // At the normal drop there are about 900 km left. Stop offering
+        // acceleration before a successful burn could carry us into landing.
+        const ready=speed>=s.playerStats().maxSpeed*.9;
+        if(s.afterburning && ready && p.energy>0)f['learned-boost']=true;
+        if(!f['learned-boost'] && !s.coasting && p.energy>0 && closing &&
+           a.range>Math.max(300,speed*6) && now-a.arrived<12){
+            if(p.throttle<.99)return 'full';
+            if(ready)return 'burn';
+        }
+        return;
+    }
+    return s.driveAligned(VESPER)?'steady':'align';
+}
+
+function clearLessonCall(s,a){
+    if(a?.message && s.ui.commsMessage===a.message)s.ui.clearPilotLine();
+    if(a)a.message=undefined;
+}
+
+function firstFlight(s,q,now,ship){
+    const p=s.save.player,f=q.flags;
+    s.flightCue=s.flightPanel=undefined;
+    if(s.playerDocking || s.galaxyJump || p.dockedAt || s.departureHandoff || p.hull<=0){
+        clearLessonCall(s,s.firstFlight);s.firstFlight=undefined;s.flightMiss=undefined;return;
+    }
+    if(s.ui.isModalOpen||s.ui.adventure||s.storyLineActive()||s.audioFlight?.missileThreat||s.audioFlight?.missileBreak)return;
+    const a=s.firstFlight??={last:now,departing:s.activeInstanceId==='helix'};
+    if(s.autopilot){
+        clearLessonCall(s,a);
+        a.key=undefined;a.departing=false;s.flightMiss=undefined;return;
+    }
+    const elapsed=Math.max(0,Math.min(.4,now-a.last));a.last=now;
+    const speed=Math.hypot(...p.velocity);
+    a.range=distance(p.position,VESPER.position)-VESPER.dockRadius;
+    a.local=s.tutorialVesperApproach();
+    if(a.local)a.arrived??=f.vesperDropAt??now;
+    const steering=Math.hypot(...(p.angularVelocity??[]))>.05;
+    if(p.throttle>=.99)f['learned-thrust']=true;
+    const exercise=a.departing && !a.local ? departure(s,a,f,ship,now) : undefined;
+    const key=exercise??flightProblem(s,a,speed,now,f);
+    const turning=key==='align'||key==='nose'||key==='steer';
+    const landing=a.local && a.range<=0;
+    const aim=key==='steer'?ship.position:VESPER.position;
+    if(turning)a.dot=bearing(p,aim);
+    const control=turning?'stick':key==='steady'?'drive':
+        key==='chart'||key==='courseVesper'||key==='reacquire'?'radar':
+        key==='targeting'||key==='priority'?'target':key==='shoot'?'fire':
+        key==='pod'?'pod':key==='burn'?'boost':'throttle';
+    if(a.key!==key && a.message && a.message===s.ui.commsMessage){
+        // Finish the sentence before displaying another task. A jump, an
+        // explicit course change or an urgent landing overrides the lesson.
+        const skipLesson=a.navigating && ['throttle','targeting','steer','pod','priority','shoot','chart'].includes(a.key);
+        if(!landing && !skipLesson && s.voice?.current && a.message.voice===s.voice.current)return;
+        clearLessonCall(s,a);
+    }
+    if(now<s.practiceReplyUntil && !a.local && !a.navigating)return;
+    const miss=s.flightMiss;s.flightMiss=undefined;
+    const failed=miss?.control===control && now-miss.time<1;
+    if(key!==a.key){
+        a.key=key;a.stall=0;a.best=a.dot;a.speed=speed;a.attempts=0;a.direct=false;
+        a.throttle=p.throttle;a.lastProgress=now;
+    }
+    const progress=turning && a.dot>a.best+.001 || landing && key==='slow' && speed<a.speed-.45 ||
+        control==='throttle' && Math.abs(p.throttle-a.throttle)>.04;
+    if(progress){
+        a.best=a.dot;a.speed=speed;a.throttle=p.throttle;a.stall=0;a.lastProgress=now;
+        a.direct=false;a.attempts=0;
+    }else if(failed){
+        a.attempts++;
+        a.direct=miss.explicit||a.attempts>=2;
+    }else a.stall+=elapsed;
+    const correcting=progress && !failed || turning && steering && now-a.lastProgress<.8;
+    const blocked=key==='steady' && s.hyperdriveBlockReason(VESPER);
+    let call=key,angle=0;
+    if(turning){
+        const point=s.renderer?.projectToScreen?.(aim,{},true);
+        if(point){
+            if(key!=='steer')call=s.markerPointVisible(point,true)?'nose':'align';
+            // Pulling back pitches up with the default flight controls.
+            const side=point.behind?-1:1;
+            const x=(point.x-s.renderer.viewportWidth/2)*side*(s.input?.tiltInvertYaw?-1:1);
+            const y=(point.y-s.renderer.viewportHeight/2)*side*(s.input?.tiltInvertPitch?1:-1);
+            angle=Math.round(Math.atan2(y,x)*180/Math.PI);
+        }
+    }
+    if(!key || blocked || correcting && !exercise)return;
+    const direct=a.direct || a.stall>=(landing?2:4) || !turning || key==='steer';
+    s.flightCue={key:call,control,level:direct?3:2,angle};
+    if(control==='target')s.flightPanel=key;
+    else if(control==='radar')s.flightPanel='chart';
+    else if(key==='throttle')s.flightPanel='instruments';
+    else if(key==='align'||key==='steer')s.flightPanel='bearings';
+    const voice=key==='full'?'burn':call;
+    if(!ship || f['heard-'+voice] || (key==='align'||key==='nose') && (f['heard-align']||f['heard-nose']))return;
+    if(a.warming!==voice){
+        a.warming=voice;
+        const id='rin.companionradio.'+voice.toLowerCase();
+        void s.voice?.warm?.(candidate=>candidate===id);
+    }
+    if((exercise || a.stall>=.4 || failed) && companionCall(s,f,voice,ship,getLanguage())){
+        a.lastCall=now;
+        a.message=s.ui.commsMessage;
+    }
 }
 
 function returnCue(s,f,now){
@@ -103,17 +236,25 @@ function combatCue(s,q,wing){
 
 export function updateCompanionCoaching(s,q,now){
     const step=q.stepId,f=q.flags,p=s.save.player;
+    if(step==='fly-vesper'){
+        firstFlight(s,q,now,s.ships.find(h=>h.tutorialCompanion && h.storyPersonId==='rin' && companionReady(h)));
+        return;
+    }
+    s.flightCue=s.flightPanel=s.firstFlight=undefined;
     let key,ship;
     const paul=step==='rescue-paul'||step==='survey-carrier'||step==='carrier-wait'||step==='hide-patrol'||step==='return-helix';
     if(!s.autopilot&&!s.ui.isModalOpen&&!s.playerDocking&&!s.galaxyJump&&!s.storyLineActive()){
         ship=s.ships.find(h=>h.tutorialCompanion && h.storyPersonId===(paul?'paul':'rin') && companionReady(h));
         if(ship)switch(step){
-            case 'flight-checks':
-                if(!s.departureHandoff && p.throttle<.3 && !s.afterburning && !s.coasting)key='wing';
-                break;
-            case 'fly-vesper': key=firstFlightCue(s,f,now);break;
             case 'mine-shardbelt': {
+                if(s.flightCase?.source==='practice'||now<s.practiceReplyUntil)break;
                 if(s.activeInstanceId!=='shardbelt')break;
+                const target=s.tutorialFieldTarget();
+                if(!f['learned-boost']&&target&&!f.oreRecovered&&!s.afterburning&&!s.coasting&&p.throttle>.3&&
+                   p.currentTargetId===target.id&&distance(p.position,target.position)>1600&&approaching(p,target.position)&&
+                   !s.lineBlocked(s.tmpTutorialGoal.fromArray(p.position),s.tmpTutorialForward.fromArray(target.position).lerp(s.tmpTutorialGoal,600/distance(p.position,target.position)))){
+                    key='burn';break;
+                }
                 if(f.oreRecovered>=3 && f['lesson-seam'] && now-s.tutorialOreAt<4)key='mining';
                 if(f.oreRecovered || p.droneFleet?.controller?.phase==='running' || s.save.world.scannedNodes.includes(f.oreTargetId))break;
                 const marker=s.tutorialFieldTarget();
@@ -139,7 +280,7 @@ export function updateCompanionCoaching(s,q,now){
         if(ship && distance(ship.position,p.position)<800)key='cover';
     }
     // Trace the route only once the pilot has actually hesitated.
-    if((key==='steady'||key==='jump') && !f['heard-'+key] && s.companionWait?.key===key &&
+    if(key==='jump' && !f['heard-'+key] && s.companionWait?.key===key &&
         now-s.companionWait.since>=delays[key] && s.hyperdriveBlockReason(LOCATIONS.vesper))key=undefined;
     companionCall(s,f,key,ship,getLanguage(),delays[key]);
 }

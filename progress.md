@@ -3698,3 +3698,25 @@ Follow-up: Running dark with Paul (0.8.2we).
 - A quiet berth anywhere inside the hangar works. Running Without Lights peaks at the frigate crossing, with a gap in Paul's remarks for the pass.
 - Deferred convoy wreck work, retired obsolete jobs and silent engine loops, and moved the continuous drive reflections to the cockpit reverb.
 - Focused tests and the desktop survey route through the Helix inspection passed. In the last 79.5 s muted Chrome/Metal flyby with Web Audio active, Chrome reported zero underruns and 8 of 4,754 frames over 35 ms. Earlier runs had intermittent skips. Physical listening and device checks remain open.
+
+Follow-up: First flight with Rin (0.8.2wf).
+- Helix departure goes straight to fly-vesper. Legacy flight-checks saves resume there. Rin banks toward Vesper and shares the pilot's jump displacement. Optional target practice and boost advice move to the mining sortie.
+- First-flight help uses flight time and current control input. At 7, 14 and 23 seconds without progress, light the instrument, pair Rin's advice with a monitor prompt, then show a control or gesture. Landing uses shorter delays. The pilot can interrupt any cue by making progress.
+- English and German radio text matches the delivered takes. Only the two ambient recordings warm on departure. Recovery audio warms when the relevant instrument lights.
+- Targeted campaign, input and radio tests passed. Desktop Chrome, emulated Android Chrome and iPhone WebKit passed the flight-school checks through the physical Vesper jump, stalled approach, coasting and lost target. Production build passed. Local review in output/playtest/flight-lesson/review.html.
+
+First flight revision (0.8.2wg).
+- Supersedes the delayed introduction in 0.8.2wf. On departure Rin asks for half throttle and teaches steering toward Vesper. A clear course is enough to jump, even if the pilot skips every lesson.
+- Each cockpit monitor briefly shows its control. When the radio is free Rin explains how to read it. Skip displays the pilot already used. Four new lines have English and German takes.
+- The approach now teaches full throttle and a short burn with room to brake. Landing at Vesper is the sole flight objective.
+- 120 targeted tests passed. Desktop Chrome, emulated Android Chrome and iPhone WebKit passed the updated flight-school check. Production build passed. Local review in output/playtest/flight-lesson/school/review.html.
+
+Target practice on the first flight (0.8.2wh).
+- Rin invites the pilot to find her on the right display, explains the nearest-hostile shortcut and shows how to set a course for Vesper from the radar. Each has a recorded English and German line. Device-specific instructions stay on the instruments.
+- A quick tap advances the lesson to hold. A hold with no hostile keeps the lock. The sector map highlights Vesper until the pilot actually selects it. No exercise is mandatory.
+- Verified the actual monitor, radar, map selection, jump and approach in desktop Chrome, emulated Android Chrome and iPhone WebKit. Voice, companion and hostile selection tests passed. Review in output/playtest/flight-lesson/targeting/review.html.
+
+First flight sequence (0.8.2wi).
+- Rin starts ahead at Helix. Full thrust, a tap to find her, steering onto her ship, a live pod launch, nearest-hostile lock and gunnery now precede the course to Vesper. The pod follows the firing line and its transponder changes the radar and lock without starting combat.
+- One lesson state drives the spoken call, monitor text and control lighting. An active sentence finishes before the next task. The map can skip the exercises, and a direct flight still works. Rin teaches the afterburner on approach.
+- Added five English and German radio calls. 121 focused tests passed. Desktop Chrome and emulated Android Chrome and iPhone WebKit completed the flight exercise, including a real shot, map selection, hyperdrive, boost guidance and braking. The Android check also verified the red practice lock. Review in output/playtest/flight-lesson/sequence/review.html.

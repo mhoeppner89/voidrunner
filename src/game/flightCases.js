@@ -74,28 +74,33 @@ export function finishCase(s,outcome){
         outcome==='saved'?'success':'warning',5100,evidenceLabel(p.caseKind));
 }
 export function startPractice(s,quest){
-    if(quest.flags.rinChallenge||s.flightCase||s.ui.isModalOpen||s.storyLineActive()||s.tutorialVesperApproach())return;
-    if(s.save.world.time<(s.practiceRetryAt??0)||s.save.world.time<s.nextChatterAt||s.voice?.current||s.missionCommsActive?.())return;
+    if(quest.stepId!=='fly-vesper'||quest.flags.rinChallenge||s.flightCase||s.ui.isModalOpen||s.storyLineActive()||s.autopilot||s.tutorialVesperApproach())return;
+    if(s.save.world.time<(s.practiceRetryAt??0)||s.missionCommsActive?.())return;
     s.practiceRetryAt=s.save.world.time+.5;
     const rin=s.ships.find(h=>h.tutorialCompanion&&h.storyPersonId==='rin'&&companionReady(h));
     if(!rin)return;
     const player=s.save.player,orientation=new Quaternion(...player.rotation);
     const origin=new Vector3(...player.position);
-    const point=new Vector3(-12,5,-205).applyQuaternion(orientation).add(origin);
+    const point=new Vector3(22,4,-185).applyQuaternion(orientation).add(origin);
     const start=new Vector3(...rin.position);
     if(s.lineBlocked(origin,point)||s.lineBlocked(start,point))return;
-    const p=caseAt(s,'practice',rin.position,14);
+    const p=caseAt(s,'practice',rin.position,40);
+    p.thrownAt=s.save.world.time;
+    // Rin peels off to port as the pod clears her rack. Keep the shot clear.
+    s.rinLeadOffset=new Vector3(-52,10,-96).applyQuaternion(orientation);
     p.throwFrom=start;p.throwTo=point;
-    p.drift=new Vector3(2,-.4,0).applyQuaternion(orientation).add(new Vector3(...player.velocity));
+    // Match the pilot's speed along the firing line, without inheriting
+    // the sideways slide from the turn onto Rin.
+    p.drift=new Vector3(.35,-.1,-Math.hypot(...player.velocity)).applyQuaternion(orientation);
     p.safeUntil=s.save.world.time+.9;
     quest.flags.rinChallenge='thrown';
 }
 export function movePractice(s,p,position,dt){
-    if(s.autopilot||s.save.player.dockedAt||getTutorialQuest(s.save)?.stepId!=='fly-vesper'){
+    if(s.autopilot||s.save.player.dockedAt||getTutorialQuest(s.save)?.stepId!=='fly-vesper'||s.tutorialVesperApproach()){
         finishCase(s,'skip');return;
     }
     p.throwTo.addScaledVector(p.drift,dt);
-    const u=Math.min(1,14-p.life);
+    const u=Math.min(1,s.save.world.time-p.thrownAt);
     position.lerpVectors(p.throwFrom,p.throwTo,u*(2-u));
     if(p.life>0)return;
     const rin=s.ships.find(h=>h.tutorialCompanion&&h.storyPersonId==='rin'&&companionReady(h));

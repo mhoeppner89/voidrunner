@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {tutorialFixture} from '../helpers/tutorial.mjs';
-import {TUTORIAL_STEPS,TUTORIAL_FLIGHT_LESSONS,tutorialPeople,tutorialConversation,tutorialCardContent} from '../../src/game/tutorialCampaign.js';
+import {TUTORIAL_STEPS,tutorialPeople,tutorialConversation,tutorialCardContent} from '../../src/game/tutorialCampaign.js';
 import {DE_CATALOG} from '../../src/game/i18n-de.js';
 import {GameUI} from '../../src/game/ui.js';
 import {hydrateSave} from '../../src/game/save.js';
 import {acceptMission,generateMissionOffers,missionAvailableThroughGate} from '../../src/game/missions.js';
 import {LOCATIONS,MISSION_LOCATION_IDS} from '../../src/game/data.js';
 
-test('every campaign objective, chapter and control lesson has German copy',()=>{for(const step of Object.values(TUTORIAL_STEPS))for(const key of ['objective','detail','chapterTitle'])assert.ok(DE_CATALOG[step[key]],step[key]);for(const lesson of TUTORIAL_FLIGHT_LESSONS)for(const key of ['objective','detail'])assert.ok(DE_CATALOG[lesson[key]],lesson[key]);});
+test('every campaign objective, and chapter has German copy',()=>{for(const step of Object.values(TUTORIAL_STEPS))for(const key of ['objective','detail','chapterTitle'])assert.ok(DE_CATALOG[step[key]],step[key]);});
 test('story contacts are present at their actual teaching ports, including optional Paul at Cairn',()=>{const {save,quest}=tutorialFixture('mining-contract');assert.deepEqual(tutorialPeople(save,'vesper').map(p=>p.id),['rin-vek']);assert.equal(tutorialConversation(save,'rin-vek','vesper'),'mining');quest.stepId='rin-cairn';assert.deepEqual(tutorialPeople(save,'cairn').map(p=>p.id),['rin-vek','paul']);assert.equal(tutorialConversation(save,'paul','cairn'),'paul-reunion');quest.stepId='earn-standing';assert.equal(tutorialPeople(save,'vesper').length,0);});
 test('the black-box marker is beside the frigate, remains selectable outside sensor range and survives reload',()=>{
  const {save,quest,session}=tutorialFixture('salvage-black-box');save.player.dockedAt=undefined;const node=session.ensureTutorialFieldTarget();assert.ok(node);assert.equal(node.zone,'frigate-alpha');assert.equal(node.insideWreckId,undefined);assert.equal(save.player.currentTargetId,node.id);

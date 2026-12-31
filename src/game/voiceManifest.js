@@ -22898,17 +22898,25 @@ export const voiceManifest = {
   },
   "rin.companionradio.align": {
     "file": "assets/audio/voice/de/rin/companionradio.align.mp3",
-    "hash": "e2a2680b95d56ae54aac1140eb7a09d9e95b9e9d84f62431421bb2edd5a71928",
-    "text": "Dreh erst auf Vesper zu. Dann kannst du den Hyperantrieb einschalten.",
-    "duration": 3.84,
+    "hash": "6a742de3faeb5d877079f88e5613ce8fdc17c5afba834ebf4d39390411f52e55",
+    "text": "Siehst du den gelben Pfeil? Der zeigt nach Vesper. Dreh die Nase in die Richtung.",
+    "duration": 4.597542,
     "speaker": "rin",
     "context": "radio"
   },
   "rin.companionradio.approach": {
     "file": "assets/audio/voice/de/rin/companionradio.approach.mp3",
-    "hash": "3272f4e1fb6a7b460b178633214775f612bcb61fa708b98bc8aea55a1c4a945f",
-    "text": "Da ist Vesper. Mit dem Nachbrenner sind wir gleich da. Lass dir Platz zum Bremsen.",
-    "duration": 4.597542,
+    "hash": "16186f68d2324d2392120e9f2f78f2f82d05b5acf04553e5a1f9f0635911d8d1",
+    "text": "Der rote Staub auf Vesper kommt überall rein. Den hab ich immer noch in den Stiefeln.",
+    "duration": 4.832667,
+    "speaker": "rin",
+    "context": "radio"
+  },
+  "rin.companionradio.bearings": {
+    "file": "assets/audio/voice/de/rin/companionradio.bearings.mp3",
+    "hash": "87b5e2267f44fa03da09b0996747fc4b3bcb283acc816be2321315129181001b",
+    "text": "Das Dreieck in der Mitte vom Radar bist du. Was vor dir liegt, siehst du oben.",
+    "duration": 4.729958,
     "speaker": "rin",
     "context": "radio"
   },
@@ -22920,6 +22928,22 @@ export const voiceManifest = {
     "speaker": "rin",
     "context": "radio"
   },
+  "rin.companionradio.burn": {
+    "file": "assets/audio/voice/de/rin/companionradio.burn.mp3",
+    "hash": "b79ad0950a0680f1332077afea3179e9899c8ebdc50d87e563c0b8ea679b1723",
+    "text": "Hier ist Platz für einen kurzen Sprint. Erst Vollgas, dann den Nachbrenner dazu.",
+    "duration": 4.911042,
+    "speaker": "rin",
+    "context": "radio"
+  },
+  "rin.companionradio.chart": {
+    "file": "assets/audio/voice/de/rin/companionradio.chart.mp3",
+    "hash": "422e4262e4834af4bbd701b93e89d94e338946e383ee80c60a174e86ee3f7bcc",
+    "text": "Über das Radar kommst du zur Systemkarte. Wähl da Vesper aus, dann steht dein Kurs.",
+    "duration": 5.250625,
+    "speaker": "rin",
+    "context": "radio"
+  },
   "rin.companionradio.course": {
     "file": "assets/audio/voice/de/rin/companionradio.course.mp3",
     "hash": "50365899caf599fb55483e9cd60760b93432ca6172461486815c3f09143d1d8c",
@@ -22928,11 +22952,27 @@ export const voiceManifest = {
     "speaker": "rin",
     "context": "radio"
   },
+  "rin.companionradio.coursevesper": {
+    "file": "assets/audio/voice/de/rin/companionradio.coursevesper.mp3",
+    "hash": "9cb2780f6214403103094d16d9a6a5b9f15bf0016d5942a88ee03819a06e258d",
+    "text": "Wir müssen nach Vesper. Leg einen Kurs zur Kolonie fest.",
+    "duration": 3.291458,
+    "speaker": "rin",
+    "context": "radio"
+  },
   "rin.companionradio.draw": {
     "file": "assets/audio/voice/de/rin/companionradio.draw.mp3",
     "hash": "630972280c3ded4caa80373a900ac98f22a3ff5fb3fcb4568a0b56041580edf7",
     "text": "Du hast zwei am Heck. Soll ich das Feuer auf mich ziehen?",
     "duration": 3.108583,
+    "speaker": "rin",
+    "context": "radio"
+  },
+  "rin.companionradio.drift": {
+    "file": "assets/audio/voice/de/rin/companionradio.drift.mp3",
+    "hash": "538d4e0a3769c8cb43887372abba3e512b24a45d83cc8f87df909107f1d9faa4",
+    "text": "Du treibst noch. Schalt den Antrieb wieder ein, damit du bremsen kannst.",
+    "duration": 3.761625,
     "speaker": "rin",
     "context": "radio"
   },
@@ -22946,9 +22986,17 @@ export const voiceManifest = {
   },
   "rin.companionradio.glide": {
     "file": "assets/audio/voice/de/rin/companionradio.glide.mp3",
-    "hash": "cb25cb37137987dad432020a90ae41c56bec9706c2ee5b7fecfcb03f4858423e",
-    "text": "Schön ruhig. Lass sie langsamer werden. Ich lande gleich hinter dir.",
-    "duration": 4.075125,
+    "hash": "cf6a48f5e2dfe72d6a7ef0dc7e72bc8105ac358a902662d1ef0948eeb2e11d01",
+    "text": "Wir sind noch ein Stück zu weit draußen. Gib ein bisschen Schub, bis wir im Landebereich sind.",
+    "duration": 4.623667,
+    "speaker": "rin",
+    "context": "radio"
+  },
+  "rin.companionradio.instruments": {
+    "file": "assets/audio/voice/de/rin/companionradio.instruments.mp3",
+    "hash": "f08ca6f7fab56500b93c0f94b25bbfdad30cb572647d834656020b71198c8b89",
+    "text": "Siehst du die drei Balken links? Schilde, Energie und Hülle. Behalt die im Auge.",
+    "duration": 5.250625,
     "speaker": "rin",
     "context": "radio"
   },
@@ -22965,6 +23013,38 @@ export const voiceManifest = {
     "hash": "463cbc2a1a43f7588c8dd82b75ecea1d5e527e46cfb8554f5c2a708b5e0f22b0",
     "text": "Direkt in den Frachtraum. Du hast den Dreh raus.",
     "duration": 2.8735,
+    "speaker": "rin",
+    "context": "radio"
+  },
+  "rin.companionradio.nose": {
+    "file": "assets/audio/voice/de/rin/companionradio.nose.mp3",
+    "hash": "8e8f1fc9b2c4d48247172fb836c9ce2c0f820d76a10e8e61955132a865648745",
+    "text": "Siehst du Vesper? Dreh bei, bis du die Kolonie direkt vor dir hast.",
+    "duration": 3.99675,
+    "speaker": "rin",
+    "context": "radio"
+  },
+  "rin.companionradio.pod": {
+    "file": "assets/audio/voice/de/rin/companionradio.pod.mp3",
+    "hash": "f716b6b76b51e894079000ed1dbb542176409598b11845d292960f1ac6955b10",
+    "text": "Ich setz mal eine leere Kapsel aus. Mal sehen, wie gut du triffst.",
+    "duration": 3.709417,
+    "speaker": "rin",
+    "context": "radio"
+  },
+  "rin.companionradio.priority": {
+    "file": "assets/audio/voice/de/rin/companionradio.priority.mp3",
+    "hash": "a79d6271c3234197bb7c93fc8b7e75ad8ce0848429e21df6f71046da61da2013",
+    "text": "Die Kapsel ist jetzt als feindlich markiert. Lass den Zielcomputer den nächsten Gegner suchen.",
+    "duration": 5.093875,
+    "speaker": "rin",
+    "context": "radio"
+  },
+  "rin.companionradio.reacquire": {
+    "file": "assets/audio/voice/de/rin/companionradio.reacquire.mp3",
+    "hash": "372a9c6940c997ff9a7478de1a939fb8667b934295cf461a8d11b54658ddf048",
+    "text": "Peil Vesper noch mal an. Die Landeautomatik braucht die Kolonie als Ziel.",
+    "duration": 4.205708,
     "speaker": "rin",
     "context": "radio"
   },
@@ -22992,11 +23072,27 @@ export const voiceManifest = {
     "speaker": "rin",
     "context": "radio"
   },
+  "rin.companionradio.shoot": {
+    "file": "assets/audio/voice/de/rin/companionradio.shoot.mp3",
+    "hash": "93d5fa10473fe67a5c2175d69fcc3590e6de518e753379bb32a279e01e58b915",
+    "text": "Genau die. Nimm die Kapsel ins Visier und feuer!",
+    "duration": 3.422042,
+    "speaker": "rin",
+    "context": "radio"
+  },
   "rin.companionradio.signal": {
     "file": "assets/audio/voice/de/rin/companionradio.signal.mp3",
     "hash": "df1f28657f95d9e794c0f6d54b98b2ed2f7dcdad564fb7d0c1b953f71ca4049c",
     "text": "Jetzt sind wir nah genug. Gib der Boje mit dem Hyperantrieb ein Signal.",
     "duration": 3.9445,
+    "speaker": "rin",
+    "context": "radio"
+  },
+  "rin.companionradio.slow": {
+    "file": "assets/audio/voice/de/rin/companionradio.slow.mp3",
+    "hash": "293521fc70cc65a4efc9c6e30a7985bc9b00aec374794d699f67936ae737f81d",
+    "text": "Wir sind im Landebereich. Nimm den Schub ganz raus. Den Rest übernimmt die Landeautomatik.",
+    "duration": 5.198375,
     "speaker": "rin",
     "context": "radio"
   },
@@ -23008,11 +23104,35 @@ export const voiceManifest = {
     "speaker": "rin",
     "context": "radio"
   },
+  "rin.companionradio.steer": {
+    "file": "assets/audio/voice/de/rin/companionradio.steer.mp3",
+    "hash": "e205e1d34dc2f4c0a73cd5024d539614a99587e5ccb7fc689c7dd65d54451f8a",
+    "text": "Dreh mal auf mich zu. Versuch, mich genau in die Mitte vom Fadenkreuz zu kriegen.",
+    "duration": 4.597542,
+    "speaker": "rin",
+    "context": "radio"
+  },
+  "rin.companionradio.targeting": {
+    "file": "assets/audio/voice/de/rin/companionradio.targeting.mp3",
+    "hash": "e70feafa14417ec72e9e92d0520b8a3f007051f44a00b6f46573fbc5ceae271f",
+    "text": "Geh rechts mal die Kontakte durch, bis du mich findest. Siehst du, wie weit wir auseinander sind?",
+    "duration": 4.911042,
+    "speaker": "rin",
+    "context": "radio"
+  },
+  "rin.companionradio.throttle": {
+    "file": "assets/audio/voice/de/rin/companionradio.throttle.mp3",
+    "hash": "ab57aeedebf1d515dc4cc7845d1c39d2344777179627c38b24fc6aa24992ea98",
+    "text": "Ich bin direkt vor dir. Gib mal Vollgas. Links siehst du, wie du schneller wirst.",
+    "duration": 4.362458,
+    "speaker": "rin",
+    "context": "radio"
+  },
   "rin.companionradio.wing": {
     "file": "assets/audio/voice/de/rin/companionradio.wing.mp3",
-    "hash": "ce9c403d56dc205e86987f00414344e42ab61e90c95e79fed3e4729a73629355",
-    "text": "Ich bleib neben dir. Gib ein bisschen Schub. Mal sehen, wie sie sich fliegt.",
-    "duration": 3.89225,
+    "hash": "d047c3e7e095d8d9dc60f83b1ca32f28462fd55d52338d43da5aaa00e8d6f51e",
+    "text": "Da fliegt sie wieder. Ich hab die alte Kiste ewig nicht mehr in der Luft gesehen.",
+    "duration": 4.414708,
     "speaker": "rin",
     "context": "radio"
   },

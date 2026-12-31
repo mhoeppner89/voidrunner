@@ -1,3 +1,10 @@
+## 0.8.2wi — First flight to Vesper
+
+- Rin starts ahead of you at Helix. Give the ship full thrust, select Rin on the right monitor and turn toward her. The cockpit highlights each control as Rin explains it in English or German.
+- Rin launches an empty practice pod and marks it as hostile. Hold the target monitor to lock the nearest enemy, then line up the pod and fire.
+- Open the system map from the radar, select Vesper and turn onto course for hyperdrive. Rin saves the afterburner lesson for the approach to Vesper.
+- You can fly straight to Vesper at any time. Only landing there is required.
+
 ## 0.8.2we — Running dark with Paul
 
 - Paul explains coasting, engine heat and short-range service buoys. He offers cover during recorder recovery and calls out his turret during the escort to Cairn.

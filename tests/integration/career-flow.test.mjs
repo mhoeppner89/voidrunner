@@ -119,9 +119,29 @@ test('guided launch leaves Rin in charge of the lesson, not a freight offer or a
     p.cargo.food = 16;
     s.save.activeMissions.push({ ...offer('ignored', 'rook', 500), status: 'active' });
     assert.ok(await s.launch());
-    assert.equal(getTutorialQuest(s.save).stepId, 'flight-checks');
+    assert.equal(getTutorialQuest(s.save).stepId, 'fly-vesper');
     assert.equal(p.navTargetId, 'vesper');
     assert.equal(p.currentTargetId, 'vesper');
+});
+
+test('Rin stays on the wing through an immediate Vesper jump at launch thrust',async()=>{
+    const s=docked(true), p=s.save.player;
+    getTutorialQuest(s.save).stepId='launch-helix';
+    p.cargo.food=16;
+    await s.launch();
+    const wing=s.ships.find(h=>h.tutorialCompanion);
+    assert.ok(wing);
+    const tick=s.updateSimulation.bind(s);
+    let farthest=0;
+    s.updateSimulation=(dt,actions)=>{
+        tick(dt,actions);
+        farthest=Math.max(farthest,Math.hypot(...wing.position.map((x,i)=>x-p.position[i])));
+        assert.equal(s.flightCue,undefined);
+    };
+    flyToDrop(s);
+    assert.ok(farthest<240,'Rin fell behind by '+farthest);
+    assert.ok(s.ships.includes(wing));
+    assert.ok(getTutorialQuest(s.save).flags.vesperDropAt>0);
 });
 
 const step = 1 / 60;

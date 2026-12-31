@@ -427,7 +427,8 @@ export class PaintedCockpit {
         for(const [key,value]of Object.entries({x:cx-base.socket[0]*baseScale,y:cy-base.socket[1]*baseScale,width:base.width*baseScale,height:base.height*baseScale}))this.mountImage.setAttribute(key,value);
         const blockers=[...Object.values(monitors).map(q=>({x:q.x-bleed,y:q.y-bleed,width:q.width+bleed*2,height:q.height+bleed*2})),hyper];
         if(touch)for(const sel of ['#touch-fire','#touch-missile','#touch-launcher-cycle','.touch-boost-right','#touch-device'])blockers.push(rect(sel));
-        this.layout={width:W,height:H,left:origin.left,top:origin.top,monitors,hardware,hyper,hand,mount,stick:area,touch,blockers};
+        const bankInset=touch?W-rect('.touch-right').x+44:0;
+        this.layout={bankInset,width:W,height:H,left:origin.left,top:origin.top,monitors,hardware,hyper,hand,mount,stick:area,touch,blockers};
         this.dirty=false;return true;
     }
     showPose(yaw,pitch){

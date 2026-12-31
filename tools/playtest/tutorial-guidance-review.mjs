@@ -6,9 +6,9 @@ import {fileURLToPath} from 'node:url';
 
 const path = relative => new URL(relative, import.meta.url);
 const groups = [
-    ['First flight', 'map select-vesper thrust practice beat-rin rin-won'],
     ['Navigation', 'drive station-dock'],
-    ['Vesper approach', 'boost-thrust boost-approach brake'],
+    ['Vesper approach', 'brake'],
+    ['First flight', 'rin-won'],
     ['Mining', 'mining-range deploy'],
     ['Combat', 'select-raider pod'],
     ['Paul’s rescue', 'incoming regroup search talk-paul'],

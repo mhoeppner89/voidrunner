@@ -21,8 +21,7 @@ const definitions = [
     ['meet-family',1,'The Family Ship','Meet Mara and Rin in the Helix bar.','Select Mara or Rin to start the conversation.','helix'],
     ['buy-supplies',1,'The Family Ship','Buy the maximum Protein at Helix.','Select Protein in {ui.trade}, then choose {ui.buyMax}.','helix'],
     ['launch-helix',1,'The Family Ship','Launch from Helix.','The cargo is aboard. Rin will meet you outside.','vesper'],
-    ['flight-checks',2,'First Flight','Try the flight controls with Rin.','Follow Rin’s instructions on the comms display.','vesper'],
-    ['fly-vesper',2,'First Flight','Fly to Vesper and land.','Follow Rin’s approach instructions after hyperdrive ends at Vesper.','vesper'],
+    ['fly-vesper',2,'First Flight','Fly to Vesper and land.','Rin will fly with you. Keep Vesper selected for landing.','vesper'],
     ['sell-supplies',2,'First Flight','Sell all Protein at Vesper.','Open {ui.trade}, select the Protein from Helix and tap {ui.sellAll}.','vesper'],
     ['fit-upgrade',2,'First Flight','Install the gifted reactor.','Open {ui.equipment}, select the Reactor Upgrade and tap {ui.install} to fit it in a free utility mount.','vesper'],
     ['mining-contract',3,'Blood in the Belt','Talk to Rin, then accept the mining contract.','Talk to Rin, then accept the marked mining contract on the bar’s mission board.','vesper'],
@@ -53,13 +52,13 @@ const definitions = [
     ['complete',6,'The Black Box','Explore on your own terms.','Mara is decoding the black box. Rin is following the next lead. Trade, explore and take contracts across the open jump gate.','helix'],
 ];
 export const TUTORIAL_STEPS = Object.freeze(Object.fromEntries(definitions.map(([id,chapter,chapterTitle,objective,detail,destinationId])=>[id,Object.freeze({id,chapter,chapterTitle,objective,detail,destinationId})])));
-const rinSteps=new Set(['flight-checks','fly-vesper','mine-shardbelt','return-mining','raider-standoff','defeat-raider','land-mining','salvage-black-box','black-box-fight','deliver-black-box']);
+const rinSteps=new Set(['fly-vesper','mine-shardbelt','return-mining','raider-standoff','defeat-raider','land-mining','salvage-black-box','black-box-fight','deliver-black-box']);
 export const isRinFlightStep = step => rinSteps.has(step);
 const paulSurveySteps = new Set(['paul-sos','rescue-paul','talk-paul','survey-carrier','carrier-wait','hide-patrol','return-helix']);
 export const isPaulSurveyStep = step => paulSurveySteps.has(step);
 // The ship gives instructions about Paul. His own calls and the mission
 // portrait belong to Paul from the distress call through the return flight.
-const shipPrompts = new Set(['talk-paul','carrier-wait','map','select-vesper','drive','thrust','boost-approach']);
+const shipPrompts = new Set(['talk-paul','carrier-wait','drive']);
 export function tutorialGuide(step, prompt) {
     if (shipPrompts.has(prompt) || step === 'survey-graveyard' || step === 'meet-cairn' || step === 'earn-standing') return 'Wanderer';
     if (isPaulSurveyStep(step)) return 'Paul';
@@ -67,9 +66,6 @@ export function tutorialGuide(step, prompt) {
     // A dock portrait can belong to Rin even when the pilot flies alone.
     return prompt && !isRinFlightStep(step) ? 'Wanderer' : 'Rin Vek';
 }
-export const TUTORIAL_FLIGHT_LESSONS = [
-    {id:'thrust',objective:'Raise thrust and get moving.',detail:'Swipe up over the right glove or press R to increase thrust.'},
-];
 const integer=value=>Math.max(0,Math.floor(Number(value)||0));
 export const getTutorialQuest = save => Array.isArray(save?.quests) ? getQuest(save,TUTORIAL_QUEST_ID) : undefined;
 export const isTutorialActive = save => {const q=getTutorialQuest(save);return Boolean(q&&q.completedAt===undefined&&!q.flags?.skipped);};
@@ -129,7 +125,7 @@ const transition=(save,q,next)=>{const fromStepId=q.stepId;setStep(save,TUTORIAL
 export const migrateTutorialCampaign = save => {
     const q=getTutorialQuest(save);if(!q)return;
     q.flags??={};
-    if(q.stepId==='plot-vesper')q.stepId='flight-checks';
+    if(q.stepId==='plot-vesper'||q.stepId==='flight-checks')q.stepId='fly-vesper';
     // Older campaigns persisted the tutorial's automatic combat selections.
     delete q.flags['focused-mining'];delete q.flags['focused-rescue'];delete q.flags['focused-black-box'];
     // Older saves between the frigate and the cruiser have not heard Paul yet.
@@ -178,9 +174,7 @@ export const advanceTutorialCampaign=(save,event={})=>{
     if(s==='buy-supplies'&&type==='traded'&&event.locationId==='helix'&&event.kind==='buy'&&event.commodityId==='food'){f.suppliesBought=integer(event.cargoAfter);if(f.suppliesBought>=required){f.deliveryRequired=f.suppliesBought;return next('launch-helix');}return {changed:true,quest:q,fromStepId:s,stepId:s};}
     if(s==='launch-helix'&&type==='traded'&&event.locationId==='helix'&&event.kind==='buy'&&event.commodityId==='food'){f.suppliesBought=integer(event.cargoAfter);f.deliveryRequired=Math.max(required,f.suppliesBought);return {changed:true,quest:q,fromStepId:s,stepId:s};}
     if(s==='launch-helix'&&type==='traded'&&event.locationId==='helix'&&event.commodityId==='food'&&integer(event.cargoAfter)<required)return next('buy-supplies');
-    if(s==='launch-helix'&&type==='launched'&&event.fromLocationId==='helix'&&integer(event.foodCargo)>=required)return next('flight-checks');
-    if(s==='flight-checks'&&type==='flight-lesson'&&TUTORIAL_FLIGHT_LESSONS.some(l=>l.id===event.id)){f['learned-'+event.id]=true;if(TUTORIAL_FLIGHT_LESSONS.every(l=>f['learned-'+l.id]))return next('fly-vesper');return {changed:true,quest:q,fromStepId:s,stepId:s};}
-    if(s==='fly-vesper'&&type==='flight-lesson'&&event.id==='boost'){f['learned-boost']=true;return {changed:true,quest:q,fromStepId:s,stepId:s};}
+    if(s==='launch-helix'&&type==='launched'&&event.fromLocationId==='helix'&&integer(event.foodCargo)>=required)return next('fly-vesper');
     if(s==='fly-vesper'&&dock('vesper'))return next('sell-supplies');
     if(s==='sell-supplies'&&type==='traded'&&event.locationId==='vesper'&&event.kind==='sell'&&event.commodityId==='food'){f.suppliesSold=integer(f.suppliesSold)+integer(event.quantity);if(f.suppliesSold>=required)return next('fit-upgrade');return {changed:true,quest:q,fromStepId:s,stepId:s};}
     if(s==='fit-upgrade'&&type==='outfitted'&&event.reactorInstalled&&event.locationId==='vesper')return next('mining-contract');
@@ -232,14 +226,13 @@ export const advanceTutorialCampaign=(save,event={})=>{
 };
 export const tutorialCampaignSummary=save=>{
     const q=getTutorialQuest(save);if(!q)return;const step=TUTORIAL_STEPS[q.stepId]??TUTORIAL_STEPS['meet-family'];
-    const lesson=q.stepId==='flight-checks'?TUTORIAL_FLIGHT_LESSONS.find(l=>!q.flags['learned-'+l.id]):undefined;
     let progress;if(q.stepId==='sell-supplies')progress=`${Math.min(q.flags.suppliesSold??0,q.flags.deliveryRequired??16)}/${q.flags.deliveryRequired??16}`;if(q.stepId==='mine-shardbelt')progress=`${q.flags.oreRecovered??0}/${tutorialMiningQuantity(save)}`;
     if(q.stepId==='rescue-paul'){
         let defeated=0;
         for(let i=0;i<RESCUE_RAIDERS.length;i++)if(q.flags['defeated-rescue-'+i])defeated++;
         progress=defeated+'/'+RESCUE_RAIDERS.length;
     }
-    let objective=lesson?.objective??step.objective,detail=lesson?.detail??step.detail;
+    let objective=step.objective,detail=step.detail;
     if(q.stepId==='mine-shardbelt')objective=`Mine ${tutorialMiningQuantity(save)} units of ore from the marked deposit.`;
     if(q.stepId==='defeat-raider' && q.flags['defeated-mining-0']){
         objective='Defeat the remaining raider.';
@@ -255,7 +248,7 @@ export const tutorialCampaignSummary=save=>{
         detail=lost==null?'Outrun them or switch off your transponder and stay out of sight for 20 seconds.':'Stay dark. Don’t fire, boost or send a radar pulse.';
         if(lost!=null)progress=surveyEscapeSeconds(q.flags,save.world.time)+' s';
     }
-    return {...step,id:q.id,title:'The Family Ship',label:'FAMILY PROLOGUE',active:isTutorialActive(save),guided:isTutorialGuided(save),completed:q.completedAt!==undefined,skipped:Boolean(q.flags.skipped),stepId:q.stepId,chapterCount:TUTORIAL_CHAPTER_COUNT,objective,detail,lessonId:lesson?.id,progress};
+    return {...step,id:q.id,title:'The Family Ship',label:'FAMILY PROLOGUE',active:isTutorialActive(save),guided:isTutorialGuided(save),completed:q.completedAt!==undefined,skipped:Boolean(q.flags.skipped),stepId:q.stepId,chapterCount:TUTORIAL_CHAPTER_COUNT,objective,detail,progress};
 };
 export const tutorialDialogue=(save,personId)=>{
     const q=getTutorialQuest(save);if(!q||q.flags?.skipped)return;
@@ -281,8 +274,7 @@ const CARD_COPY = Object.freeze({
     "meet-family": ["Meet Mara and Rin in the bar.", "Select Story to see these hints."],
     "buy-supplies": ["Buy Protein on Helix.", "{ui.trade} → Protein → {ui.buyMax}."],
     "launch-helix": ["Launch from Helix.", "Tap or click your ship in the dock hall."],
-    "flight-checks": ["Follow Rin’s flight instructions.", ""],
-    "fly-vesper": ["Fly to Vesper.", "Follow the instructions on the comms display."],
+    "fly-vesper": ["Fly to Vesper and land.", "Rin will fly with you. Keep Vesper selected for landing."],
     "sell-supplies": ["Sell your Protein at Vesper.", "{ui.trade} → Protein → {ui.sellAll}."],
     "fit-upgrade": ["Install the gifted reactor.", "{ui.equipment} → Reactor Upgrade → {ui.install}."],
     "mining-contract": ["Talk to Rin in the bar.", ""],

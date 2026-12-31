@@ -1,4 +1,5 @@
 export const TUTORIAL_TRANSLATIONS = {
+    'Rin will fly with you. Keep Vesper selected for landing.':'Rin begleitet dich. Lass Vesper für die Landung als Ziel erfasst.',
     'Lost them behind the wrecks. Try a radar pulse.':'Ich seh sie hinter den Wracks nicht mehr. Versuch’s mit einem Radarimpuls.',
 
     "Ease off the throttle. See that opening in the carrier? That’s our way in.":"Nimm etwas Schub raus. Siehst du die Öffnung im Träger? Das ist der alte Hangar.",

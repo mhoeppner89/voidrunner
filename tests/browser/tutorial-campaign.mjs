@@ -45,7 +45,7 @@ for(const [name,engine,device,invitePaul] of profiles){
   });await page.screenshot({path:`${output}/${name}-helix-dialogue.png`});
   const opening=await page.evaluate(async()=>{
    const r=__VOID_PRIVATEER__.getRuntime(),c=tutorialCheck;c.finish();c.step('buy-supplies');const credits=r.save.player.credits;
-   const bought=r.trade('buy','food',999);window.tutorialPurchased=bought.quantity;if(!bought.ok||bought.total!==bought.quantity*80)throw Error('First purchase failed');c.step('launch-helix');c.finish();await window.launchTutorialFlight(r);c.step('flight-checks');
+   const bought=r.trade('buy','food',999);window.tutorialPurchased=bought.quantity;if(!bought.ok||bought.total!==bought.quantity*80)throw Error('First purchase failed');c.step('launch-helix');c.finish();await window.launchTutorialFlight(r);c.step('fly-vesper');
    if(r.save.player.navTargetId!=='vesper')throw Error('Missing Vesper course');r.save.player.position.splice(0,3,...r.save.player.position.map((v,i)=>v+(i===1?1500:0)));r.save.player.throttle=1;r.save.player.velocity.splice(0,3,0,0,-r.playerStats().maxSpeed);r.updateTutorialFlightChecks(1,{yaw:.4});r.afterburning=true;r.updateTutorialFlightChecks(2,{});r.afterburning=false;c.step('fly-vesper');r.save.world.time+=2;r.updateTutorialCampaignRuntime();c.paint();return {credits,purchase:bought.total,step:r.tutorialSummary().stepId};
   });await page.screenshot({path:`${output}/${name}-flight-instructions.png`});
   const reactorCredits=await page.evaluate(()=>{

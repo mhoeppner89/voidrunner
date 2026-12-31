@@ -49,11 +49,11 @@ for(const [name,engine,device] of profiles){
   await page.screenshot({path:`${out}/${name}-replacement.png`});
   // Deterministic live-state checks: elapsed time alone cannot advance a flight task.
   const coaching=await page.evaluate(async()=>{const r=__VOID_PRIVATEER__.getRuntime(),q=r.save.quests.find(q=>q.id==='the-spare-key'),{LOCATIONS,hyperdriveArrivalRadius}=await import('/src/game/data.js'),v=LOCATIONS.vesper,p=r.save.player;
-   await r.launch();cancelAnimationFrame(r.frameId);q.stepId='fly-vesper';p.dockedAt=undefined;p.navTargetId=p.currentTargetId='vesper';p.rotation=[0,0,0,1];p.position.splice(0,3,v.position[0],v.position[1],v.position[2]+v.radius+70000);p.velocity.fill(0);r.activeInstanceId=undefined;r.autopilot=false;r.ui.hideDock();r.selectTarget('location','vesper');
+   await r.launch();cancelAnimationFrame(r.frameId);q.stepId='land-mining';p.dockedAt=undefined;p.navTargetId=p.currentTargetId='vesper';p.rotation=[0,0,0,1];p.position.splice(0,3,v.position[0],v.position[1],v.position[2]+v.radius+70000);p.velocity.fill(0);r.activeInstanceId=undefined;r.autopilot=false;r.ui.hideDock();r.selectTarget('location','vesper');
    const messages=[],show=()=>{const g=r.tutorialFlightGuidance();messages.push(g??null);r.ui.setTutorialHint(g?.speaker,g?.text,g?.key);};show();r.autopilot=true;show();r.save.world.time+=500;show();r.autopilot=false;p.position[2]=v.position[2]+hyperdriveArrivalRadius(v);show();p.position[2]=v.position[2]+v.radius+4990;p.throttle=.5;p.velocity[2]=-30;show();
    r.resetPlayerInterpolation(true);r.syncRender(0,performance.now());r.ui.updateHud(r.buildHudModel());r.renderer.render();return messages;
   });
-  assert.match(coaching[0].key,/:drive$/);assert.equal(coaching[1],null);assert.equal(coaching[2],null);assert.match(coaching[3].key,/:boost-thrust$/);assert.match(coaching[4].key,/:brake$/);
+  assert.match(coaching[0].key,/:drive$/);assert.equal(coaching[1],null);assert.equal(coaching[2],null);assert.equal(coaching[3],null);assert.match(coaching[4].key,/:brake$/);
   await page.waitForFunction(()=>{const i=document.querySelector('#comms-bar .comms-portrait');return i?.complete&&i.naturalWidth>0;});
   await page.screenshot({path:`${out}/${name}-flight-portrait.png`});
   await page.evaluate(()=>{const r=__VOID_PRIVATEER__.getRuntime();r.ui.clearPilotLine();});

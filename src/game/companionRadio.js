@@ -1,10 +1,25 @@
 // Named cues keep the recording IDs stable when a lesson moves to a different step.
 export const COMPANION_CALLS = {
-    wing: ['rin', 'I’m on your wing. Give her a little thrust. Let’s see how she handles.', 'Ich bleib neben dir. Gib ein bisschen Schub. Mal sehen, wie sie sich fliegt.'],
+    throttle: ['rin', 'I’m just ahead of you. Give her full throttle. Watch your speed climb on the left.', 'Ich bin direkt vor dir. Gib mal Vollgas. Links siehst du, wie du schneller wirst.'],
+    steer: ['rin', 'Turn toward me. Try to get my ship right in the middle of your sights.', 'Dreh mal auf mich zu. Versuch, mich genau in die Mitte vom Fadenkreuz zu kriegen.'],
+    pod: ['rin', 'I’m launching an empty pod. Let’s see how well you shoot.', 'Ich setz mal eine leere Kapsel aus. Mal sehen, wie gut du triffst.'],
+    shoot: ['rin', 'There you go. Line up the pod and fire!', 'Genau die. Nimm die Kapsel ins Visier und feuer!'],
+    instruments: ['rin', 'See those three bars on the left? Shields, power and hull. Keep an eye on them.', 'Siehst du die drei Balken links? Schilde, Energie und Hülle. Behalt die im Auge.'],
+    bearings: ['rin', 'You’re the triangle in the middle of the radar. Straight ahead is always at the top.', 'Das Dreieck in der Mitte vom Radar bist du. Was vor dir liegt, siehst du oben.'],
+    targeting: ['rin', 'Try cycling through the contacts on the right until you find me. See how far apart we are?', 'Geh rechts mal die Kontakte durch, bis du mich findest. Siehst du, wie weit wir auseinander sind?'],
+    priority: ['rin', 'I’ve marked the pod as hostile. Tell your targeting computer to find the nearest enemy.', 'Die Kapsel ist jetzt als feindlich markiert. Lass den Zielcomputer den nächsten Gegner suchen.'],
+    chart: ['rin', 'The radar brings up the system map. Pick Vesper there and you’ve got your course.', 'Über das Radar kommst du zur Systemkarte. Wähl da Vesper aus, dann steht dein Kurs.'],
+    wing: ['rin', 'Look at her go. It’s been a while since I’ve seen that old ship fly.', 'Da fliegt sie wieder. Ich hab die alte Kiste ewig nicht mehr in der Luft gesehen.'],
     steady: ['rin', 'There you go. Hold that course and engage the hyperdrive.', 'Genau so. Halt den Kurs und schalt den Hyperantrieb ein.'],
-    approach: ['rin', 'There’s Vesper. A short burn will get us closer. Leave yourself room to brake.', 'Da ist Vesper. Mit dem Nachbrenner sind wir gleich da. Lass dir Platz zum Bremsen.'],
-    glide: ['rin', 'Nice and easy. Let her slow down. I’ll come in behind you.', 'Schön ruhig. Lass sie langsamer werden. Ich lande gleich hinter dir.'],
-    align: ['rin', 'Turn toward Vesper first. Then you can engage the hyperdrive.', 'Dreh erst auf Vesper zu. Dann kannst du den Hyperantrieb einschalten.'],
+    approach: ['rin', 'That red dust on Vesper gets everywhere. I’m still shaking it out of my boots.', 'Der rote Staub auf Vesper kommt überall rein. Den hab ich immer noch in den Stiefeln.'],
+    glide: ['rin', 'We’re still a little too far out. Give her some thrust until we’re in landing range.', 'Wir sind noch ein Stück zu weit draußen. Gib ein bisschen Schub, bis wir im Landebereich sind.'],
+    align: ['rin', 'See the yellow arrow? It points to Vesper. Turn the nose that way.', 'Siehst du den gelben Pfeil? Der zeigt nach Vesper. Dreh die Nase in die Richtung.'],
+    nose: ['rin', 'See Vesper there? Bring her around until the colony is straight ahead.', 'Siehst du Vesper? Dreh bei, bis du die Kolonie direkt vor dir hast.'],
+    courseVesper: ['rin', 'We’re bound for Vesper. Set a course for the colony.', 'Wir müssen nach Vesper. Leg einen Kurs zur Kolonie fest.'],
+    reacquire: ['rin', 'Pick up Vesper again. The landing computer needs a fix on the colony.', 'Peil Vesper noch mal an. Die Landeautomatik braucht die Kolonie als Ziel.'],
+    drift: ['rin', 'You’re still coasting. Bring the engines back online so you can brake.', 'Du treibst noch. Schalt den Antrieb wieder ein, damit du bremsen kannst.'],
+    slow: ['rin', 'We’re in landing range. Throttle all the way back and let the landing computer take over.', 'Wir sind im Landebereich. Nimm den Schub ganz raus. Den Rest übernimmt die Landeautomatik.'],
+    burn: ['rin', 'There’s room for a short burn here. Full throttle first, then light the afterburner.', 'Hier ist Platz für einen kurzen Sprint. Erst Vollgas, dann den Nachbrenner dazu.'],
     rock: ['rin', 'I marked a rock for you. Get close enough to scan it.', 'Ich hab dir einen Asteroiden markiert. Flieg zum Scannen näher ran.'],
     course: ['rin', 'Set a course for Vesper first. Then the drive can find us a buoy.', 'Leg erst den Kurs nach Vesper fest. Dann findet der Antrieb eine Boje für uns.'],
     signal: ['rin', 'We’re close enough now. Use the hyperdrive to signal the buoy.', 'Jetzt sind wir nah genug. Gib der Boje mit dem Hyperantrieb ein Signal.'],
@@ -59,7 +74,10 @@ export function companionCall(s,flags,key,ship,language,delay=0){
     s.companionWait.last=now;
     if(now-s.companionWait.since<delay || s.voice?.current || now<(s.tutorialRadioUntil??0))return false;
     const urgent=key==='dark'||key==='brake'||key==='help';
-    if(now<(s.nextChatterAt??0) && (!urgent || s.ui.commsMessage))return false;
+    // The adjoining instructions of one flight lesson are a conversation.
+    // Keep the normal radio gap for other traffic, including other missions.
+    const continuing=s.firstFlight?.lastCall===s.lastChatterAt && s.lastChatterAt!=null;
+    if(now<(s.nextChatterAt??0) && !continuing && (!urgent || s.ui.commsMessage))return false;
     const actor=COMPANION_CALLS[key][0],name=actor==='rin'?'Rin Vek':'Paul',line=companionText(key,language);
     s.ui.showPilotLine(name,line,'ally',5500,false,undefined,undefined,name,ship.id,true,actor);
     s.noteChatter(line,now);

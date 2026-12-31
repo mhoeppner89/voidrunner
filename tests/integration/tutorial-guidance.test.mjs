@@ -58,7 +58,7 @@ test('the solo trip to Cairn uses ship instructions even with a leftover Rin shi
 test('Rin needs a working ship for personal calls and mining lessons',()=>{
  const {session:s,save,quest,lines}=tutorialFixture('fly-vesper');
  save.player.dockedAt=undefined;
- s.flightCase={source:'practice'};
+ s.practiceReplyUntil=save.world.time+3;quest.flags.rinChallenge='hit';
  assert.equal(s.tutorialFlightGuidance(),undefined);
  const rin=s.ensureTutorialCompanion();
  assert.equal(s.tutorialFlightGuidance().speaker,'Rin Vek');
@@ -73,32 +73,13 @@ test('Rin needs a working ship for personal calls and mining lessons',()=>{
  assert.match(lines[0][1],/gold/);
 });
 
-test('Vesper coaching waits for arrival and the 5,000 km boundary before asking the player to brake',()=>{
- const {session,save}=tutorialFixture('fly-vesper'),p=save.player,vesper=LOCATIONS.vesper;p.dockedAt=undefined;p.navTargetId=p.currentTargetId='vesper';p.rotation=[0,0,0,1];p.position=[vesper.position[0],vesper.position[1],vesper.position[2]+vesper.radius+70000];
- assert.match(session.tutorialFlightGuidance().text,/HYPERDRIVE/);session.autopilot=true;assert.equal(session.tutorialFlightGuidance(),undefined);
- save.world.time+=500;assert.equal(session.tutorialFlightGuidance(),undefined,'no premature arrival advice during cruise');
- session.autopilot=false;p.position[2]=vesper.position[2]+hyperdriveArrivalRadius(vesper);p.throttle=1;assert.equal(session.tutorialFlightGuidance().text,'Use the afterburner to get there quicker.');assert.doesNotMatch(session.tutorialFlightGuidance().text,/zero|slow down/);
- p.position[2]=vesper.position[2]+vesper.radius+4990;p.throttle=.5;p.velocity=[0,0,-30];assert.match(session.tutorialFlightGuidance().text,/off the throttle/);
- p.throttle=0;assert.equal(session.tutorialFlightGuidance(),undefined,'already braking');p.velocity.fill(0);assert.equal(session.tutorialFlightGuidance(),undefined);
-});
-
-test('the first flight never blocks on a retired prompt and braking supersedes afterburner advice',()=>{
- const {session,save,quest}=tutorialFixture('flight-checks'),p=save.player;
- p.dockedAt=undefined;
- assert.equal(session.tutorialFlightGuidance().key,'flight-checks:thrust');
- session.handleTutorialEvent('flight-lesson',{id:'thrust'});
- assert.equal(quest.stepId,'fly-vesper');
- const v=LOCATIONS.vesper;
- p.navTargetId=p.currentTargetId='vesper';
- p.position=[v.position[0],v.position[1],v.position[2]+hyperdriveArrivalRadius(v)];
- p.throttle=.5;
- assert.match(session.tutorialFlightGuidance().text,/full thrust/);
- p.throttle=1;
- assert.match(session.tutorialFlightGuidance().text,/afterburner to get there quicker/);
- session.afterburning=true;
- assert.equal(session.tutorialFlightGuidance(),undefined);
- p.position[2]=v.position[2]+v.radius+5000;
- assert.equal(session.tutorialFlightGuidance().key,'fly-vesper:brake');
+test('first flight has a single coach and never competes with the generic transit hints',()=>{
+ const {session,save}=tutorialFixture('fly-vesper'),p=save.player,v=LOCATIONS.vesper;
+ p.dockedAt=undefined;p.navTargetId=p.currentTargetId='vesper';p.rotation=[0,0,0,1];
+ for(const d of [70000,hyperdriveArrivalRadius(v),v.dockRadius-10]){
+   p.position=[...v.position];p.position[2]+=d;
+   assert.equal(session.tutorialFlightGuidance(),undefined);
+ }
 });
 
 test('hint speech plays once per step, leaves ship notices silent and cannot dismiss a mission transmission',async()=>{
@@ -117,8 +98,9 @@ test('hint speech plays once per step, leaves ship notices silent and cannot dis
 });
 
 test('an active call delays advice without losing the next lesson',()=>{
- const {session,save}=tutorialFixture('flight-checks');
+ const {session,save}=tutorialFixture('fly-vesper');
  save.player.dockedAt=undefined;
+ session.ensureTutorialCompanion();session.practiceReplyUntil=save.world.time+3;
  const hint=session.tutorialFlightGuidance(),ui=session.ui;
  let attempts=0;
  ui.setTutorialHint=()=>++attempts>1;

@@ -1433,6 +1433,15 @@ export class GameSession extends FieldCollision {
         this.haptics = this.squad?.haptics ?? new Haptics(() => this.save.settings.vibration, () => this.input.usingGamepad ? connectedGamepad(this.input.gamepadIndex) : undefined);
         this.input.haptics = this.haptics;
         this.input.readThrottle = () => this.save.player.throttle;
+        this.input.onPadTap = control => {
+            if(getTutorialQuest(this.save)?.stepId!=='fly-vesper')return;
+            const time=this.save.world.time, prev=this.lastPadTap;
+            if(prev?.control===control && time-prev.time<3){
+                this.flightMiss={control,time,explicit:true};
+                this.nextTutorialRadioCheck=0;
+                this.lastPadTap=undefined;
+            }else this.lastPadTap={control,time};
+        };
         this.input.configureTilt(save.settings);
         this.input.configureGamepad(save.settings);
         this.input.setGamepadBlocked(true);
@@ -1863,12 +1872,23 @@ export class GameSession extends FieldCollision {
         }
         return true;
     }
-    tutorialFormationGoal(out = this.tmpTutorialGoal, spacing = 1) {
+    tutorialFormationGoal(out = this.tmpTutorialGoal, spacing = 1, lead = false) {
         const player = this.save.player;
         const orientation = this.tmpQ2.set(player.rotation[0], player.rotation[1], player.rotation[2], player.rotation[3]);
         const forward = this.tmpTutorialForward.copy(FORWARD).applyQuaternion(orientation).normalize();
         const right = this.tmpTutorialRight.copy(RIGHT).applyQuaternion(orientation).normalize();
         const up = this.tmpTutorialUp.copy(UP).applyQuaternion(orientation).normalize();
+        if(lead){
+            // Hold an inertial offset until the pilot turns onto Rin. A
+            // camera-relative wing position would turn away with every input.
+            if(!this.autopilot && !this.tutorialVesperApproach() && !this.firstFlight?.navigating){
+                const offset=this.rinLeadOffset??=right.clone().multiplyScalar(-32)
+                    .addScaledVector(up,7).addScaledVector(forward,104);
+                return out.fromArray(player.position).add(offset);
+            }
+            return out.fromArray(player.position).addScaledVector(right,-39)
+                .addScaledVector(up,7).addScaledVector(forward,90);
+        }
         return out.set(player.position[0], player.position[1], player.position[2])
             .addScaledVector(right, 48 * spacing)
             .addScaledVector(forward, -30 * spacing)
@@ -1876,9 +1896,42 @@ export class GameSession extends FieldCollision {
     }
 
 
-
-
-
+    // During spool-up keep flying. In cruise both ships share the drive
+    // displacement, including the final partial step at Vesper.
+    flyFirstWing(ship,goal,dt){
+        const p=this.save.player, active=this.autopilot&&this.hyperdriveFx==='active';
+        const prev=ship.rinAnchor??=p.position.slice();
+        if(active||ship.rinInDrive){
+            for(let i=0;i<3;i++)ship.position[i]+=p.position[i]-prev[i];
+        }
+        for(let i=0;i<3;i++)prev[i]=p.position[i];
+        ship.rinInDrive=active;
+        const pos=this.rinPosition??=new THREE.Vector3();
+        const delta=this.rinCorrection??=new THREE.Vector3();
+        pos.fromArray(ship.position);
+        delta.copy(goal).sub(pos);
+        if(!active && (delta.lengthSq()>150*150 || this.lineBlocked(pos,goal,ship.id))){
+            this.flyTutorialWingTo(ship,goal,dt,false);
+            return;
+        }
+        // Damped pursuit keeps the ship moving continuously on rapid turns.
+        const velocity=this.rinVelocity??=new THREE.Vector3();
+        velocity.fromArray(ship.velocity);
+        if(active){
+            pos.lerp(goal,1-Math.exp(-1.5*dt));
+            velocity.set(0,0,0);
+        }else{
+            delta.multiplyScalar(1.65).clampLength(0,60);
+            delta.x+=p.velocity[0];delta.y+=p.velocity[1];delta.z+=p.velocity[2];
+            velocity.lerp(delta,1-Math.exp(-4*dt));
+            pos.addScaledVector(velocity,dt);
+        }
+        tupleInto(ship.position,pos);tupleInto(ship.velocity,velocity);
+        const facing=this.rinFacing??=new THREE.Quaternion();
+        if(!active&&velocity.lengthSq()>36)facing.setFromUnitVectors(FORWARD,velocity.normalize());
+        else facing.fromArray(p.rotation);
+        quatTupleInto(ship.rotation,this.tmpQ2.fromArray(ship.rotation).slerp(facing,1-Math.exp(-4*dt)));
+    }
     // Formation-keeping for the companion: a teleport when she is left far
     // behind (the player crossed a gate or cut away), a velocity blend once she
     // is already on station, and the ordinary travel AI in between.
@@ -1945,22 +1998,11 @@ export class GameSession extends FieldCollision {
 
 
 
-    updateTutorialFlightChecks(dt, actions) {
-        const quest = getTutorialQuest(this.save),player=this.save.player;
-        if (!isTutorialActive(this.save) || player.dockedAt || this.autopilot
-            || quest.stepId!=='flight-checks'&&quest.stepId!=='fly-vesper') return;
-        if(quest.stepId==='flight-checks'){
-            // Older saves can be waiting on either of the retired monitor prompts.
-            if (quest.flags['learned-thrust'] || player.throttle>=.3 && Math.hypot(...player.velocity)>8)
-                this.handleTutorialEvent('flight-lesson',{id:'thrust'});
-        }
-        if(quest.stepId==='fly-vesper'&&!quest.flags.rinChallenge)startPractice(this,quest);
-        if(quest.flags['learned-boost'])return;
-        const aboveLanding=Math.hypot(player.position[0]-LOCATIONS.vesper.position[0],player.position[1]-LOCATIONS.vesper.position[1],player.position[2]-LOCATIONS.vesper.position[2])-LOCATIONS.vesper.radius>5000;
-        const burning=this.tutorialVesperApproach()&&aboveLanding&&this.afterburning
-            &&Math.hypot(...player.velocity)>=this.playerStats().maxSpeed*.9;
-        this.tutorialBoostTime=burning?(this.tutorialBoostTime??0)+dt:0;
-        if(this.tutorialBoostTime>=2)this.handleTutorialEvent('flight-lesson',{id:'boost'});
+    updateTutorialFlightChecks() {
+        if(this.firstFlight?.key!=='pod'||this.flightCase||this.autopilot||this.departureHandoff)return;
+        const q=getTutorialQuest(this.save);
+        if(q?.stepId==='fly-vesper' && !q.flags.rinChallenge && !q.flags['used-chart'] &&
+           !this.save.player.dockedAt && !this.tutorialVesperApproach())startPractice(this,q);
     }
     playTutorialBriefing(id) {
         const quest = getTutorialQuest(this.save);
@@ -3222,6 +3264,7 @@ export class GameSession extends FieldCollision {
         this.renderer?.canvas.removeEventListener('click', this.onObserverCanvasClick);
         this.renderer?.canvas.removeEventListener('wheel', this.onObserverWheel);
         this.renderer?.canvas.removeEventListener('contextmenu', this.onObserverContextMenu);
+        if(this.input)this.input.onPadTap=undefined;
         this.input?.dispose();
         this.renderer?.dispose();
         // Browser work (especially a pending audio gesture) can still hold
@@ -3856,7 +3899,7 @@ export class GameSession extends FieldCollision {
         this.updatePlayerRackLocks(dt);
         if (!this.arena) {
             this.updateTutorialSurveyProgress();
-            this.updateTutorialFlightChecks(dt, actions);
+            this.updateTutorialFlightChecks();
             if(this.sideBeacon)updateLead(this,dt);
         }
         this.updatePlayerSignature(dt);
@@ -5092,6 +5135,8 @@ export class GameSession extends FieldCollision {
                 delete this.save.world.fieldVoyage;
             this.hyperdriveEncounterAt = null;
             this.approachGrid = undefined;
+            const lesson=getTutorialQuest(this.save);
+            if(nav.id==='vesper'&&lesson?.stepId==='fly-vesper')lesson.flags.vesperDropAt=this.save.world.time;
             this.hyperdriveFx = 'drop';
             this.hyperdriveFxUntil = this.save.world.time + HYPERDRIVE_FX_DURATION;
             this.playerDriveHeat = 450;
@@ -7555,8 +7600,17 @@ export class GameSession extends FieldCollision {
         this.audio.play('scan');
         this.renderer.setTarget(target.kind === 'ship' ? target.id : undefined, target.kind === 'asteroid' ? target.id : undefined, target.kind === 'wreck' ? target.id : undefined);
     }
+    noteFlightInstrument(id) {
+        const q=getTutorialQuest(this.save);
+        if(q?.stepId==='fly-vesper' && !this.save.player.dockedAt)q.flags['used-'+id]=true;
+    }
     cycleTarget() {
+        this.noteFlightInstrument('targeting');
         const candidates = this.targetCandidates();
+        if(this.firstFlight?.key==='targeting'){
+            const index=candidates.findIndex(c=>c.kind==='ship' && this.ships.some(h=>h.id===c.id && h.tutorialCompanion && h.storyPersonId==='rin'));
+            if(index>0)candidates.unshift(...candidates.splice(index,1));
+        }
         if (!candidates.length) {
             this.clearTarget();
             this.setMonitorStatus(t('NO TARGETS IN SENSOR RANGE'));
@@ -7614,12 +7668,24 @@ export class GameSession extends FieldCollision {
         this.targetCycle = cycle;
     }
     targetNearestHostile() {
+        this.noteFlightInstrument('priority');
         // Nearest-hostile selection uses the same track as cycling and reacquisition.
         const nearest = this.ships
             .filter((entry) => entry.hostile && entry.hull > 0 && this.canTargetShip(entry))
             .sort((a, b) => vec(a.position).distanceToSquared(vec(this.save.player.position)) - vec(b.position).distanceToSquared(vec(this.save.player.position)))[0];
+        // The training transponder is a selectable return only. It never
+        // puts the player in combat or makes Rin a legitimate target.
+        const pod=this.flightCase;
+        if(pod?.source==='practice' && pod.life>0 && this.save.world.time>=pod.safeUntil){
+            const pos=this.pickupStore.getPos(pod.slot,this.tmpP1);
+            const d=pos.distanceToSquared(vec(this.save.player.position));
+            if(d<=this.playerStats().radarRange**2 && (!nearest || d<tupleDistanceSq(nearest.position,this.save.player.position))){
+                this.selectTarget('pickup',pod.id,'training');
+                return;
+            }
+        }
         if (!nearest) {
-            this.setMonitorStatus(t('NO HOSTILE IN SENSOR RANGE'));
+            this.setMonitorStatus(t('NO HOSTILES ON RADAR'));
             return;
         }
         this.save.player.mode = 'combat';
@@ -7898,7 +7964,10 @@ export class GameSession extends FieldCollision {
             return;
         }
         this.applyTarget(target);
-        if (source === 'map' && kind === 'location') this.primeChartCourse();
+        if (source === 'map' && kind === 'location') {
+            if (id === 'vesper') this.noteFlightInstrument('chart');
+            this.primeChartCourse();
+        }
         if (source === 'map') this.handleTutorialEvent('map-selected',{kind,id});
         // Locked contacts resolve automatically on the next sim step via
         // autoScanTarget, so selection needs no manual scan gate here.
@@ -8655,11 +8724,6 @@ export class GameSession extends FieldCollision {
             this.setHyperdriveStatus(t('GATE LIVE · FLY THROUGH THE APERTURE'), 3200, t('GATE READY'));
             return;
         }
-        const lesson = this.tutorialSummary();
-        if (lesson?.active && lesson.stepId === 'flight-checks') {
-            this.setHyperdriveStatus(t(lesson.objective),5000, t('TRAINING LOCK'));
-            return;
-        }
         const jumpPoint = nav.kind === 'jump-point' && this.readyJumpPoint(undefined, nav.id);
         if (jumpPoint) {
             if (!this.requestDroneDeparture('hyperdrive')) return;
@@ -8672,6 +8736,10 @@ export class GameSession extends FieldCollision {
             const exit=block.kind!=='interference' && block.kind!=='debris' && this.activeInstanceId && (leavingWrecks || this.ships.some(h=>h.hostile && h.hull>0)) &&
                 this.fieldExit(vec(nav.position).sub(vec(this.save.player.position)).normalize());
             const message=exit && exit.id!==nav.id ? t('Clear exit toward {name}.',{name:exit.shortName}) : block.message;
+            if(nav.id==='vesper'&&!this.driveAligned(nav)&&getTutorialQuest(this.save)?.stepId==='fly-vesper'){
+                this.flightMiss={control:'stick',time:this.save.world.time,jump:true};
+                this.nextTutorialRadioCheck=0;
+            }
             this.setHyperdriveStatus(message, block.duration ?? 3000, t('DRIVE BLOCKED'));
             if (block.kind !== 'info')
                 this.audio.play('deny');
@@ -8846,6 +8914,10 @@ export class GameSession extends FieldCollision {
                 this.hyperdriveFx = 'active';
                 if(!this.save.settings.reducedDamageEffects&&!this.renderer?.reducedHyperdriveMotion)
                     this.ui.cockpitArtwork?.flashLight('jump');
+                if(getTutorialQuest(this.save)?.stepId==='fly-vesper'&&!this.save.settings.reducedDamageEffects){
+                    const rin=this.ships.find(h=>h.tutorialCompanion&&h.storyPersonId==='rin'&&h.hull>0&&!h.poweredDown);
+                    if(rin)this.renderer.spawnHyperdriveStreak?.(rin.position,rin.velocity,undefined,rin.id);
+                }
                 this.audio.play('hyperActive');
             }
         } else if ((this.hyperdriveFx === 'drop' || this.hyperdriveFx === 'interrupt') && now >= this.hyperdriveFxUntil) {
@@ -9273,8 +9345,11 @@ export class GameSession extends FieldCollision {
     }
     commsSpeakerHud() {
         const ship=this.commsSpeakerShip();if(!ship)return;
+        // Don't put a second yellow bracket around Rin as she points out Vesper.
+        if(this.flightCue?.control==='stick' && ship.storyPersonId==='rin')return;
         const screen=this.renderer.projectTargetToScreen('ship',ship.id,ship.position);
         if(!screen.visible||screen.behind||this.targetEdge(screen))return;
+        if(this.ui?.cockpitArtwork?.layout?.touch&&screen.x>this.renderer.viewportWidth-(this.ui.cockpitArtwork.layout.bankInset??146)+18)return;
         return {id:ship.id,x:screen.x,y:screen.y,targeted:this.save.player.currentTargetId===ship.id};
     }
     // A pilot who recognizes the player and was captured (not escaped) defers:
@@ -9531,7 +9606,7 @@ export class GameSession extends FieldCollision {
 
     updateTutorialRadio() {
         if(this.save.world.time < (this.nextTutorialRadioCheck ?? 0)) return;
-        this.nextTutorialRadioCheck=this.save.world.time+1;
+        this.nextTutorialRadioCheck=this.save.world.time+(getTutorialQuest(this.save)?.stepId==='fly-vesper' ? .21 : 1);
         this.updateTutorialCampaignRuntime();
         if(tutorialContentUnlocked(this.save)&&!this.save.player.dockedAt&&!this.ui.isModalOpen&&!this.storyLineActive()&&this.save.world.time>=(this.flightDialogueAfter??0)) this.updateTravelRadio();
     }
@@ -13699,7 +13774,7 @@ export class GameSession extends FieldCollision {
         if(commodityId===COPY)return this.surrenderCopy();
         if (this.arena || this.save.player.dockedAt || !Object.hasOwn(COMMODITIES,commodityId)) return false;
         const tutorial = this.tutorialSummary();
-        if (commodityId === 'food' && tutorial?.active && ['meet-family','buy-supplies','launch-helix','flight-checks','fly-vesper','sell-supplies'].includes(tutorial.stepId)) {
+        if (commodityId === 'food' && tutorial?.active && ['meet-family','buy-supplies','launch-helix','fly-vesper','sell-supplies'].includes(tutorial.stepId)) {
             this.ui.showToast(t('Keep the delivery cargo aboard until you sell it at Vesper.'), 'info', 4200, t('KEEP CARGO'));
             return false;
         }
@@ -16030,6 +16105,7 @@ export class GameSession extends FieldCollision {
         if (isTutorialGuided(this.save)) return 0;
         return 0.3 + 0.7 * this.combatCalmFactor();
     }
+    landingSpeedLimit(){return AUTO_DOCK_SPEED;}
     autoDockCheck() {
         if(this.save.player.raceReturn)return;
         if(this.arena)return;
@@ -16959,7 +17035,7 @@ export class GameSession extends FieldCollision {
             return;
         }
         const tutorial = this.tutorialSummary();
-        if (tutorial?.active && ['meet-family','buy-supplies','launch-helix','flight-checks','fly-vesper'].includes(tutorial.stepId)
+        if (tutorial?.active && ['meet-family','buy-supplies','launch-helix','fly-vesper'].includes(tutorial.stepId)
             && (kind === 'sell' || kind === 'den-sell') && commodityId === 'food'
             && (this.save.player.cargo.food ?? 0) - quantity < (getTutorialQuest(this.save)?.flags.deliveryRequired??TUTORIAL_REQUIRED_SUPPLIES)) {
             const message = t('Keep the delivery cargo aboard until you sell it at Vesper.');
@@ -17826,6 +17902,7 @@ export class GameSession extends FieldCollision {
         return true;
     }
     openMap(destinationId) {
+        this.noteFlightInstrument('bearings');
         this.ui.showMap(this.buildNavigationMapModel(), destinationId);
     }
     toggleTransponder() {
@@ -17882,6 +17959,7 @@ export class GameSession extends FieldCollision {
         if(this.save.player.raceReturn)return;
         if (this.save.player.dockedAt)
             return;
+        this.noteFlightInstrument('instruments');
         this.ui.showShipMenu();
     }
     saveBeforeLeaving() {
@@ -18337,7 +18415,8 @@ export class GameSession extends FieldCollision {
             vy = -vy;
         }
         // The default inset fits the full 84px target pointer and its halo.
-        const halfW = Math.max(1, width / 2 - sideMargin);
+        const rightInset=vx>0 && this.ui?.cockpitArtwork?.layout?.touch ? this.ui.cockpitArtwork.layout.bankInset??146 : 0;
+        const halfW = Math.max(1, width / 2 - Math.max(sideMargin,rightInset));
         const halfH = Math.max(1, height / 2 - margin);
         let t = Number.POSITIVE_INFINITY;
         if (vx > 0.0001)
@@ -18511,6 +18590,7 @@ export class GameSession extends FieldCollision {
                     name: key ? t('Key') : target.name,
                     description: key ? target.name : undefined,
                     sideLead: pickup?.lead,
+                    hostile: pickup?.source==='practice' && this.save.world.time>=pickup.safeUntil,
                     subtitle: pickup?.lead || pickup?.caseKind ? this.pickupDetail(pickup) : pickup?.source==='escapePod' ? pickup.name : t('EJECTED CARGO'),
                     distance,
                     readout: pickup?.lead ? leadReadout(pickup) : pickup?.source==='practice'?t('FIRE') : stats.lootRange>0?t('AUTO COLLECTION · {range} km',{range:stats.lootRange}):t('FLY OVER TO COLLECT'),
@@ -18742,6 +18822,9 @@ export class GameSession extends FieldCollision {
             target: hudTarget,
             missionMarkers: missionMarkers(this, goals),
             speaker: this.commsSpeakerHud(),
+            flightPanel: this.playerDocking||this.arena?undefined:this.flightPanel,
+            flightPad: (this.flightCue||this.flightPanel) && this.input?.usingGamepad ? this.input.gamepadBindings : undefined,
+            flightCue: this.autopilot||this.playerDocking||this.arena?undefined:this.flightCue,
             dockPrompt,
             rackProgress: this.rackProgress??0,
             monitorStatus: tooFast ? t('TOO FAST') : showMonitorStatus ? this.monitorStatus : undefined,
@@ -19296,7 +19379,8 @@ export class GameSession extends FieldCollision {
         }
         for (const pickup of this.pickups)
             if (pickup.life > 0 && !(pickup.launch?.age<0) && pickup.id !== tutorialTarget?.id) {
-                const contact = add(this.pickupStore.pos, 'pickup', pickup.id === this.save.player.currentTargetId, 0, false, false, 0, false, false, pickup.slot * 3);
+                const trainingTarget=pickup.source==='practice' && now>=pickup.safeUntil;
+                const contact = add(this.pickupStore.pos, trainingTarget?'hostile':'pickup', pickup.id === this.save.player.currentTargetId, 0, false, false, 0, false, false, pickup.slot * 3);
                 if (contact) contact.objective = !!missionPickup(pickup);
             }
         if (tutorialTarget) {

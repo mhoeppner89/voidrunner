@@ -372,7 +372,10 @@ export class InputManager {
             const release = event => {
                 if (event.pointerId !== this.activeThrottlePointer) return;
                 // A very quick swipe can arrive without a pointermove.
-                if (event.type === 'pointerup') update(event);
+                if (event.type === 'pointerup') {
+                    update(event);
+                    if(!axis)this.onPadTap?.('throttle');
+                }
                 this.activeThrottlePointer = undefined;
             };
             this.addTouchListener(throttle, 'pointerup', release);
@@ -551,8 +554,11 @@ export class InputManager {
                     moveStick(event);
             });
             const releaseStick = (event) => {
-                if (event.pointerId === stickPointer)
+                if (event.pointerId === stickPointer){
+                    if(event.type==='pointerup'&&origin&&Math.hypot(event.clientX-origin[0],event.clientY-origin[1])<6 && !this.joystickX&&!this.joystickY)
+                        this.onPadTap?.('stick');
                     centerStick();
+                }
             };
             this.addTouchListener(stick, 'pointerup', releaseStick);
             this.addTouchListener(stick, 'pointercancel', releaseStick);

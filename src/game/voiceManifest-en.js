@@ -19874,17 +19874,25 @@ export const voiceManifest = {
   },
   "rin.companionradio.align": {
     "file": "assets/audio/voice/en/rin/companionradio.align.mp3",
-    "hash": "1cf2f608c90fb8b1dabb1567076953e44ea623f579d939c320d2b66260377ba7",
-    "text": "Turn toward Vesper first. Then you can engage the hyperdrive.",
-    "duration": 3.761625,
+    "hash": "11ede66c43b6a2f763fd7f183a51c0051efbaaf308bc13c9f53c1ef92dd83312",
+    "text": "See the yellow arrow? It points to Vesper. Turn the nose that way.",
+    "duration": 4.257958,
     "speaker": "rin",
     "context": "radio"
   },
   "rin.companionradio.approach": {
     "file": "assets/audio/voice/en/rin/companionradio.approach.mp3",
-    "hash": "18a376b091011d6f67b5da6d7cb02391ae4fabf097b527f63524b7bfc97195a3",
-    "text": "There’s Vesper. A short burn will get us closer. Leave yourself room to brake.",
-    "duration": 4.729958,
+    "hash": "1342b56b84832e3db2e2cc5f481d55a05066bb5ba0c2e5355504b5293e5f5126",
+    "text": "That red dust on Vesper gets everywhere. I’m still shaking it out of my boots.",
+    "duration": 5.198375,
+    "speaker": "rin",
+    "context": "radio"
+  },
+  "rin.companionradio.bearings": {
+    "file": "assets/audio/voice/en/rin/companionradio.bearings.mp3",
+    "hash": "1c1292a3641f95f3181c89a16409b97cf98acf4ca7ea30a65b910e75aa615da5",
+    "text": "You’re the triangle in the middle of the radar. Straight ahead is always at the top.",
+    "duration": 4.832667,
     "speaker": "rin",
     "context": "radio"
   },
@@ -19896,6 +19904,22 @@ export const voiceManifest = {
     "speaker": "rin",
     "context": "radio"
   },
+  "rin.companionradio.burn": {
+    "file": "assets/audio/voice/en/rin/companionradio.burn.mp3",
+    "hash": "766587ac36919420df0954ad6d57968c863850b39e3a956cf8f7558ce92509ad",
+    "text": "There’s room for a short burn here. Full throttle first, then light the afterburner.",
+    "duration": 5.146125,
+    "speaker": "rin",
+    "context": "radio"
+  },
+  "rin.companionradio.chart": {
+    "file": "assets/audio/voice/en/rin/companionradio.chart.mp3",
+    "hash": "9ec198a1c608ae0f075e0d90fb84ff7d4657c671bf2bbeea54dc17593a1eeaa7",
+    "text": "The radar brings up the system map. Pick Vesper there and you’ve got your course.",
+    "duration": 4.441958,
+    "speaker": "rin",
+    "context": "radio"
+  },
   "rin.companionradio.course": {
     "file": "assets/audio/voice/en/rin/companionradio.course.mp3",
     "hash": "fc47b04c7e7bdd2163b2c59b478631c7db9e4aeb7f4c9163bbaa10216cdc2e78",
@@ -19904,11 +19928,27 @@ export const voiceManifest = {
     "speaker": "rin",
     "context": "radio"
   },
+  "rin.companionradio.coursevesper": {
+    "file": "assets/audio/voice/en/rin/companionradio.coursevesper.mp3",
+    "hash": "01ab32abec88def506c4c09c9d8cb4039840cf50c5ee1da73ae2d67c34d4712c",
+    "text": "We’re bound for Vesper. Set a course for the colony.",
+    "duration": 3.056333,
+    "speaker": "rin",
+    "context": "radio"
+  },
   "rin.companionradio.draw": {
     "file": "assets/audio/voice/en/rin/companionradio.draw.mp3",
     "hash": "3cca522fd71d66d87adb5a7cf13eda14991673eacc597b8f9b41ad093d877f87",
     "text": "You’ve got two on your tail. Want me to draw their fire?",
     "duration": 3.056333,
+    "speaker": "rin",
+    "context": "radio"
+  },
+  "rin.companionradio.drift": {
+    "file": "assets/audio/voice/en/rin/companionradio.drift.mp3",
+    "hash": "020a15725a20e267dd63e0dcab78d20b1e724020551136e837869d951e0177af",
+    "text": "You’re still coasting. Bring the engines back online so you can brake.",
+    "duration": 3.9445,
     "speaker": "rin",
     "context": "radio"
   },
@@ -19922,9 +19962,17 @@ export const voiceManifest = {
   },
   "rin.companionradio.glide": {
     "file": "assets/audio/voice/en/rin/companionradio.glide.mp3",
-    "hash": "e01bea472bca00353e7e1a8fd507cb6c781122d74b3a91ddb5dd6c3076a65a22",
-    "text": "Nice and easy. Let her slow down. I’ll come in behind you.",
-    "duration": 3.709417,
+    "hash": "4caf1f4478612e5d0546f32e0d34992c33980bfbedb25f7eb5bee9953d79eba5",
+    "text": "We’re still a little too far out. Give her some thrust until we’re in landing range.",
+    "duration": 4.362458,
+    "speaker": "rin",
+    "context": "radio"
+  },
+  "rin.companionradio.instruments": {
+    "file": "assets/audio/voice/en/rin/companionradio.instruments.mp3",
+    "hash": "fb0623ee797faa1e7f356c5e0c77fc9e366bb8e24b0ad1c8e208e9c0be8b8735",
+    "text": "See those three bars on the left? Shields, power and hull. Keep an eye on them.",
+    "duration": 5.198375,
     "speaker": "rin",
     "context": "radio"
   },
@@ -19941,6 +19989,38 @@ export const voiceManifest = {
     "hash": "5dad48b278907cd818ae0eae4c008b6c7775e81158292d57118eb430faa4e81a",
     "text": "Straight into the hold. You’ve got the hang of it.",
     "duration": 2.690625,
+    "speaker": "rin",
+    "context": "radio"
+  },
+  "rin.companionradio.nose": {
+    "file": "assets/audio/voice/en/rin/companionradio.nose.mp3",
+    "hash": "bb0714667891f9f356cc7b7ffc078fa5d3f2c90dd2cee85340e6198045fd4afd",
+    "text": "See Vesper there? Bring her around until the colony is straight ahead.",
+    "duration": 3.89225,
+    "speaker": "rin",
+    "context": "radio"
+  },
+  "rin.companionradio.pod": {
+    "file": "assets/audio/voice/en/rin/companionradio.pod.mp3",
+    "hash": "651a925d680265f8a76ca1bac6735f8b9d3edf941f87ab8456c57470dd7bdc8a",
+    "text": "I’m launching an empty pod. Let’s see how well you shoot.",
+    "duration": 3.343667,
+    "speaker": "rin",
+    "context": "radio"
+  },
+  "rin.companionradio.priority": {
+    "file": "assets/audio/voice/en/rin/companionradio.priority.mp3",
+    "hash": "dd1360c6245ef46cbc380292bfd719f6cc92d6dec397d8fd35a51c21e2c131ce",
+    "text": "I’ve marked the pod as hostile. Tell your targeting computer to find the nearest enemy.",
+    "duration": 4.832667,
+    "speaker": "rin",
+    "context": "radio"
+  },
+  "rin.companionradio.reacquire": {
+    "file": "assets/audio/voice/en/rin/companionradio.reacquire.mp3",
+    "hash": "c342b04bfc097b5c4920b995984821c10f516dc8b8e4ae456a3296d6a460eb1f",
+    "text": "Pick up Vesper again. The landing computer needs a fix on the colony.",
+    "duration": 3.78775,
     "speaker": "rin",
     "context": "radio"
   },
@@ -19968,11 +20048,27 @@ export const voiceManifest = {
     "speaker": "rin",
     "context": "radio"
   },
+  "rin.companionradio.shoot": {
+    "file": "assets/audio/voice/en/rin/companionradio.shoot.mp3",
+    "hash": "4c94faba68b26dc98f18c5ab83d762a44430ab22d58fc652033b6f9cde7ada4d",
+    "text": "There you go. Line up the pod and fire!",
+    "duration": 2.82125,
+    "speaker": "rin",
+    "context": "radio"
+  },
   "rin.companionradio.signal": {
     "file": "assets/audio/voice/en/rin/companionradio.signal.mp3",
     "hash": "f0ac1ff6e146ec302ff2d7c91ff9bff15c96dae6d408b2e8e06127a0a63acd6d",
     "text": "We’re close enough now. Use the hyperdrive to signal the buoy.",
     "duration": 3.526542,
+    "speaker": "rin",
+    "context": "radio"
+  },
+  "rin.companionradio.slow": {
+    "file": "assets/audio/voice/en/rin/companionradio.slow.mp3",
+    "hash": "1e67aa5cf98964a8c3a5e4f4ba1367cb68ab97495206d1ab90e8bb17f54335db",
+    "text": "We’re in landing range. Throttle all the way back and let the landing computer take over.",
+    "duration": 4.729958,
     "speaker": "rin",
     "context": "radio"
   },
@@ -19984,11 +20080,35 @@ export const voiceManifest = {
     "speaker": "rin",
     "context": "radio"
   },
+  "rin.companionradio.steer": {
+    "file": "assets/audio/voice/en/rin/companionradio.steer.mp3",
+    "hash": "8e81fef6a223672846acb6a67e4deb981f96ac87b543901979588af33fca58a8",
+    "text": "Turn toward me. Try to get my ship right in the middle of your sights.",
+    "duration": 4.022875,
+    "speaker": "rin",
+    "context": "radio"
+  },
+  "rin.companionradio.targeting": {
+    "file": "assets/audio/voice/en/rin/companionradio.targeting.mp3",
+    "hash": "7b201951cd394daf9947d33bc0bd2a9de90c4356f4033a122c221e74d7638911",
+    "text": "Try cycling through the contacts on the right until you find me. See how far apart we are?",
+    "duration": 4.963292,
+    "speaker": "rin",
+    "context": "radio"
+  },
+  "rin.companionradio.throttle": {
+    "file": "assets/audio/voice/en/rin/companionradio.throttle.mp3",
+    "hash": "ccf40228795a69a8e124ff453b2344109a31ce3e75be6f91c1e43174d41a9d13",
+    "text": "I’m just ahead of you. Give her full throttle. Watch your speed climb on the left.",
+    "duration": 4.729958,
+    "speaker": "rin",
+    "context": "radio"
+  },
   "rin.companionradio.wing": {
     "file": "assets/audio/voice/en/rin/companionradio.wing.mp3",
-    "hash": "8dc66fafd30d8bd4a39acd0976d19450bfbc7710745e739dbbcf9ed0539bc7a9",
-    "text": "I’m on your wing. Give her a little thrust. Let’s see how she handles.",
-    "duration": 4.075125,
+    "hash": "1e16deb25515aff4d699d0748640b4d7a1b3e84fe0b025595abd9088ed7de7df",
+    "text": "Look at her go. It’s been a while since I’ve seen that old ship fly.",
+    "duration": 4.179583,
     "speaker": "rin",
     "context": "radio"
   },

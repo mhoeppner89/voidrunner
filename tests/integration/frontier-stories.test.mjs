@@ -130,9 +130,12 @@ for(const choice of ['union','bidder','ashes'])test('Vigil-Actual case, '+choice
 test('Rin’s discarded pod cannot be collected or farmed and practice never gates travel',()=>{
     const s=flight();
     const q=getTutorialQuest(createNewSave(171,{tutorial:true}));
-    s.save.quests=[q];q.stepId='fly-vesper';
+    s.save.quests=[q];q.stepId='mine-shardbelt';
     s.storyLineActive=s.tutorialVesperApproach=()=>false;
     s.ships=[{tutorialCompanion:true,storyPersonId:'rin',position:[20,0,-10],hull:1}];
+    startPractice(s,q);
+    assert.equal(s.flightCase,undefined);
+    q.stepId='fly-vesper';
     startPractice(s,q);
     const cargo=JSON.stringify(s.save.player.cargo);
     s.collectPickup(s.flightCase);

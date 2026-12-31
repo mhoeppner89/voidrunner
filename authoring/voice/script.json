@@ -95033,17 +95033,17 @@
         "key": "align"
       },
       "text": {
-        "de": "Dreh erst auf Vesper zu. Dann kannst du den Hyperantrieb einschalten.",
-        "en": "Turn toward Vesper first. Then you can engage the hyperdrive."
+        "de": "Siehst du den gelben Pfeil? Der zeigt nach Vesper. Dreh die Nase in die Richtung.",
+        "en": "See the yellow arrow? It points to Vesper. Turn the nose that way."
       },
       "hash": {
-        "de": "e2a2680b95d56ae54aac1140eb7a09d9e95b9e9d84f62431421bb2edd5a71928",
-        "en": "1cf2f608c90fb8b1dabb1567076953e44ea623f579d939c320d2b66260377ba7"
+        "de": "6a742de3faeb5d877079f88e5613ce8fdc17c5afba834ebf4d39390411f52e55",
+        "en": "11ede66c43b6a2f763fd7f183a51c0051efbaaf308bc13c9f53c1ef92dd83312"
       },
       "flags": [],
       "spoken": {
-        "de": "Dreh erst auf Vesper zu. Dann kannst du den Hyperantrieb einschalten.",
-        "en": "Turn toward Vesper first. Then you can engage the hyperdrive."
+        "de": "Siehst du den gelben Pfeil? Der zeigt nach Vesper. Dreh die Nase in die Richtung.",
+        "en": "See the yellow arrow? It points to Vesper. Turn the nose that way."
       }
     },
     {
@@ -95056,17 +95056,40 @@
         "key": "approach"
       },
       "text": {
-        "de": "Da ist Vesper. Mit dem Nachbrenner sind wir gleich da. Lass dir Platz zum Bremsen.",
-        "en": "There’s Vesper. A short burn will get us closer. Leave yourself room to brake."
+        "de": "Der rote Staub auf Vesper kommt überall rein. Den hab ich immer noch in den Stiefeln.",
+        "en": "That red dust on Vesper gets everywhere. I’m still shaking it out of my boots."
       },
       "hash": {
-        "de": "3272f4e1fb6a7b460b178633214775f612bcb61fa708b98bc8aea55a1c4a945f",
-        "en": "18a376b091011d6f67b5da6d7cb02391ae4fabf097b527f63524b7bfc97195a3"
+        "de": "16186f68d2324d2392120e9f2f78f2f82d05b5acf04553e5a1f9f0635911d8d1",
+        "en": "1342b56b84832e3db2e2cc5f481d55a05066bb5ba0c2e5355504b5293e5f5126"
       },
       "flags": [],
       "spoken": {
-        "de": "Da ist Vesper. Mit dem Nachbrenner sind wir gleich da. Lass dir Platz zum Bremsen.",
-        "en": "There’s Vesper. A short burn will get us closer. Leave yourself room to brake."
+        "de": "Der rote Staub auf Vesper kommt überall rein. Den hab ich immer noch in den Stiefeln.",
+        "en": "That red dust on Vesper gets everywhere. I’m still shaking it out of my boots."
+      }
+    },
+    {
+      "id": "rin.companionradio.bearings",
+      "speaker": "rin",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/companionRadio.js",
+        "key": "bearings"
+      },
+      "text": {
+        "de": "Das Dreieck in der Mitte vom Radar bist du. Was vor dir liegt, siehst du oben.",
+        "en": "You’re the triangle in the middle of the radar. Straight ahead is always at the top."
+      },
+      "hash": {
+        "de": "87b5e2267f44fa03da09b0996747fc4b3bcb283acc816be2321315129181001b",
+        "en": "1c1292a3641f95f3181c89a16409b97cf98acf4ca7ea30a65b910e75aa615da5"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Das Dreieck in der Mitte vom Radar bist du. Was vor dir liegt, siehst du oben.",
+        "en": "You’re the triangle in the middle of the radar. Straight ahead is always at the top."
       }
     },
     {
@@ -95093,6 +95116,52 @@
       }
     },
     {
+      "id": "rin.companionradio.burn",
+      "speaker": "rin",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/companionRadio.js",
+        "key": "burn"
+      },
+      "text": {
+        "de": "Hier ist Platz für einen kurzen Sprint. Erst Vollgas, dann den Nachbrenner dazu.",
+        "en": "There’s room for a short burn here. Full throttle first, then light the afterburner."
+      },
+      "hash": {
+        "de": "b79ad0950a0680f1332077afea3179e9899c8ebdc50d87e563c0b8ea679b1723",
+        "en": "766587ac36919420df0954ad6d57968c863850b39e3a956cf8f7558ce92509ad"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Hier ist Platz für einen kurzen Sprint. Erst Vollgas, dann den Nachbrenner dazu.",
+        "en": "There’s room for a short burn here. Full throttle first, then light the afterburner."
+      }
+    },
+    {
+      "id": "rin.companionradio.chart",
+      "speaker": "rin",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/companionRadio.js",
+        "key": "chart"
+      },
+      "text": {
+        "de": "Über das Radar kommst du zur Systemkarte. Wähl da Vesper aus, dann steht dein Kurs.",
+        "en": "The radar brings up the system map. Pick Vesper there and you’ve got your course."
+      },
+      "hash": {
+        "de": "422e4262e4834af4bbd701b93e89d94e338946e383ee80c60a174e86ee3f7bcc",
+        "en": "9ec198a1c608ae0f075e0d90fb84ff7d4657c671bf2bbeea54dc17593a1eeaa7"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Über das Radar kommst du zur Systemkarte. Wähl da Vesper aus, dann steht dein Kurs.",
+        "en": "The radar brings up the system map. Pick Vesper there and you’ve got your course."
+      }
+    },
+    {
       "id": "rin.companionradio.course",
       "speaker": "rin",
       "context": "radio",
@@ -95116,6 +95185,29 @@
       }
     },
     {
+      "id": "rin.companionradio.coursevesper",
+      "speaker": "rin",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/companionRadio.js",
+        "key": "courseVesper"
+      },
+      "text": {
+        "de": "Wir müssen nach Vesper. Leg einen Kurs zur Kolonie fest.",
+        "en": "We’re bound for Vesper. Set a course for the colony."
+      },
+      "hash": {
+        "de": "9cb2780f6214403103094d16d9a6a5b9f15bf0016d5942a88ee03819a06e258d",
+        "en": "01ab32abec88def506c4c09c9d8cb4039840cf50c5ee1da73ae2d67c34d4712c"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Wir müssen nach Vesper. Leg einen Kurs zur Kolonie fest.",
+        "en": "We’re bound for Vesper. Set a course for the colony."
+      }
+    },
+    {
       "id": "rin.companionradio.draw",
       "speaker": "rin",
       "context": "radio",
@@ -95136,6 +95228,29 @@
       "spoken": {
         "de": "Du hast zwei am Heck. Soll ich das Feuer auf mich ziehen?",
         "en": "You’ve got two on your tail. Want me to draw their fire?"
+      }
+    },
+    {
+      "id": "rin.companionradio.drift",
+      "speaker": "rin",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/companionRadio.js",
+        "key": "drift"
+      },
+      "text": {
+        "de": "Du treibst noch. Schalt den Antrieb wieder ein, damit du bremsen kannst.",
+        "en": "You’re still coasting. Bring the engines back online so you can brake."
+      },
+      "hash": {
+        "de": "538d4e0a3769c8cb43887372abba3e512b24a45d83cc8f87df909107f1d9faa4",
+        "en": "020a15725a20e267dd63e0dcab78d20b1e724020551136e837869d951e0177af"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Du treibst noch. Schalt den Antrieb wieder ein, damit du bremsen kannst.",
+        "en": "You’re still coasting. Bring the engines back online so you can brake."
       }
     },
     {
@@ -95171,17 +95286,40 @@
         "key": "glide"
       },
       "text": {
-        "de": "Schön ruhig. Lass sie langsamer werden. Ich lande gleich hinter dir.",
-        "en": "Nice and easy. Let her slow down. I’ll come in behind you."
+        "de": "Wir sind noch ein Stück zu weit draußen. Gib ein bisschen Schub, bis wir im Landebereich sind.",
+        "en": "We’re still a little too far out. Give her some thrust until we’re in landing range."
       },
       "hash": {
-        "de": "cb25cb37137987dad432020a90ae41c56bec9706c2ee5b7fecfcb03f4858423e",
-        "en": "e01bea472bca00353e7e1a8fd507cb6c781122d74b3a91ddb5dd6c3076a65a22"
+        "de": "cf6a48f5e2dfe72d6a7ef0dc7e72bc8105ac358a902662d1ef0948eeb2e11d01",
+        "en": "4caf1f4478612e5d0546f32e0d34992c33980bfbedb25f7eb5bee9953d79eba5"
       },
       "flags": [],
       "spoken": {
-        "de": "Schön ruhig. Lass sie langsamer werden. Ich lande gleich hinter dir.",
-        "en": "Nice and easy. Let her slow down. I’ll come in behind you."
+        "de": "Wir sind noch ein Stück zu weit draußen. Gib ein bisschen Schub, bis wir im Landebereich sind.",
+        "en": "We’re still a little too far out. Give her some thrust until we’re in landing range."
+      }
+    },
+    {
+      "id": "rin.companionradio.instruments",
+      "speaker": "rin",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/companionRadio.js",
+        "key": "instruments"
+      },
+      "text": {
+        "de": "Siehst du die drei Balken links? Schilde, Energie und Hülle. Behalt die im Auge.",
+        "en": "See those three bars on the left? Shields, power and hull. Keep an eye on them."
+      },
+      "hash": {
+        "de": "f08ca6f7fab56500b93c0f94b25bbfdad30cb572647d834656020b71198c8b89",
+        "en": "fb0623ee797faa1e7f356c5e0c77fc9e366bb8e24b0ad1c8e208e9c0be8b8735"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Siehst du die drei Balken links? Schilde, Energie und Hülle. Behalt die im Auge.",
+        "en": "See those three bars on the left? Shields, power and hull. Keep an eye on them."
       }
     },
     {
@@ -95228,6 +95366,102 @@
       "spoken": {
         "de": "Direkt in den Frachtraum. Du hast den Dreh raus.",
         "en": "Straight into the hold. You’ve got the hang of it."
+      }
+    },
+    {
+      "id": "rin.companionradio.nose",
+      "speaker": "rin",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/companionRadio.js",
+        "key": "nose"
+      },
+      "text": {
+        "de": "Siehst du Vesper? Dreh bei, bis du die Kolonie direkt vor dir hast.",
+        "en": "See Vesper there? Bring her around until the colony is straight ahead."
+      },
+      "hash": {
+        "de": "8e8f1fc9b2c4d48247172fb836c9ce2c0f820d76a10e8e61955132a865648745",
+        "en": "bb0714667891f9f356cc7b7ffc078fa5d3f2c90dd2cee85340e6198045fd4afd"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Siehst du Vesper? Dreh bei, bis du die Kolonie direkt vor dir hast.",
+        "en": "See Vesper there? Bring her around until the colony is straight ahead."
+      }
+    },
+    {
+      "id": "rin.companionradio.pod",
+      "speaker": "rin",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/companionRadio.js",
+        "key": "pod"
+      },
+      "text": {
+        "de": "Ich setz mal eine leere Kapsel aus. Mal sehen, wie gut du triffst.",
+        "en": "I’m launching an empty pod. Let’s see how well you shoot."
+      },
+      "hash": {
+        "de": "f716b6b76b51e894079000ed1dbb542176409598b11845d292960f1ac6955b10",
+        "en": "651a925d680265f8a76ca1bac6735f8b9d3edf941f87ab8456c57470dd7bdc8a"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Ich setz mal eine leere Kapsel aus. Mal sehen, wie gut du triffst.",
+        "en": "I’m launching an empty pod. Let’s see how well you shoot."
+      }
+    },
+    {
+      "id": "rin.companionradio.priority",
+      "speaker": "rin",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/companionRadio.js",
+        "key": "priority"
+      },
+      "text": {
+        "de": "Die Kapsel ist jetzt als feindlich markiert. Lass den Zielcomputer den nächsten Gegner suchen.",
+        "en": "I’ve marked the pod as hostile. Tell your targeting computer to find the nearest enemy."
+      },
+      "hash": {
+        "de": "a79d6271c3234197bb7c93fc8b7e75ad8ce0848429e21df6f71046da61da2013",
+        "en": "dd1360c6245ef46cbc380292bfd719f6cc92d6dec397d8fd35a51c21e2c131ce"
+      },
+      "flags": [
+        "device"
+      ],
+      "spoken": {
+        "de": "Die Kapsel ist jetzt als feindlich markiert. Lass den Zielcomputer den nächsten Gegner suchen.",
+        "en": "I’ve marked the pod as hostile. Tell your targeting computer to find the nearest enemy."
+      }
+    },
+    {
+      "id": "rin.companionradio.reacquire",
+      "speaker": "rin",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/companionRadio.js",
+        "key": "reacquire"
+      },
+      "text": {
+        "de": "Peil Vesper noch mal an. Die Landeautomatik braucht die Kolonie als Ziel.",
+        "en": "Pick up Vesper again. The landing computer needs a fix on the colony."
+      },
+      "hash": {
+        "de": "372a9c6940c997ff9a7478de1a939fb8667b934295cf461a8d11b54658ddf048",
+        "en": "c342b04bfc097b5c4920b995984821c10f516dc8b8e4ae456a3296d6a460eb1f"
+      },
+      "flags": [
+        "device"
+      ],
+      "spoken": {
+        "de": "Peil Vesper noch mal an. Die Landeautomatik braucht die Kolonie als Ziel.",
+        "en": "Pick up Vesper again. The landing computer needs a fix on the colony."
       }
     },
     {
@@ -95300,6 +95534,29 @@
       }
     },
     {
+      "id": "rin.companionradio.shoot",
+      "speaker": "rin",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/companionRadio.js",
+        "key": "shoot"
+      },
+      "text": {
+        "de": "Genau die. Nimm die Kapsel ins Visier und feuer!",
+        "en": "There you go. Line up the pod and fire!"
+      },
+      "hash": {
+        "de": "93d5fa10473fe67a5c2175d69fcc3590e6de518e753379bb32a279e01e58b915",
+        "en": "4c94faba68b26dc98f18c5ab83d762a44430ab22d58fc652033b6f9cde7ada4d"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Genau die. Nimm die Kapsel ins Visier und feuer!",
+        "en": "There you go. Line up the pod and fire!"
+      }
+    },
+    {
       "id": "rin.companionradio.signal",
       "speaker": "rin",
       "context": "radio",
@@ -95320,6 +95577,31 @@
       "spoken": {
         "de": "Jetzt sind wir nah genug. Gib der Boje mit dem Hyperantrieb ein Signal.",
         "en": "We’re close enough now. Use the hyperdrive to signal the buoy."
+      }
+    },
+    {
+      "id": "rin.companionradio.slow",
+      "speaker": "rin",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/companionRadio.js",
+        "key": "slow"
+      },
+      "text": {
+        "de": "Wir sind im Landebereich. Nimm den Schub ganz raus. Den Rest übernimmt die Landeautomatik.",
+        "en": "We’re in landing range. Throttle all the way back and let the landing computer take over."
+      },
+      "hash": {
+        "de": "293521fc70cc65a4efc9c6e30a7985bc9b00aec374794d699f67936ae737f81d",
+        "en": "1e67aa5cf98964a8c3a5e4f4ba1367cb68ab97495206d1ab90e8bb17f54335db"
+      },
+      "flags": [
+        "device"
+      ],
+      "spoken": {
+        "de": "Wir sind im Landebereich. Nimm den Schub ganz raus. Den Rest übernimmt die Landeautomatik.",
+        "en": "We’re in landing range. Throttle all the way back and let the landing computer take over."
       }
     },
     {
@@ -95346,6 +95628,75 @@
       }
     },
     {
+      "id": "rin.companionradio.steer",
+      "speaker": "rin",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/companionRadio.js",
+        "key": "steer"
+      },
+      "text": {
+        "de": "Dreh mal auf mich zu. Versuch, mich genau in die Mitte vom Fadenkreuz zu kriegen.",
+        "en": "Turn toward me. Try to get my ship right in the middle of your sights."
+      },
+      "hash": {
+        "de": "e205e1d34dc2f4c0a73cd5024d539614a99587e5ccb7fc689c7dd65d54451f8a",
+        "en": "8e81fef6a223672846acb6a67e4deb981f96ac87b543901979588af33fca58a8"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Dreh mal auf mich zu. Versuch, mich genau in die Mitte vom Fadenkreuz zu kriegen.",
+        "en": "Turn toward me. Try to get my ship right in the middle of your sights."
+      }
+    },
+    {
+      "id": "rin.companionradio.targeting",
+      "speaker": "rin",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/companionRadio.js",
+        "key": "targeting"
+      },
+      "text": {
+        "de": "Geh rechts mal die Kontakte durch, bis du mich findest. Siehst du, wie weit wir auseinander sind?",
+        "en": "Try cycling through the contacts on the right until you find me. See how far apart we are?"
+      },
+      "hash": {
+        "de": "e70feafa14417ec72e9e92d0520b8a3f007051f44a00b6f46573fbc5ceae271f",
+        "en": "7b201951cd394daf9947d33bc0bd2a9de90c4356f4033a122c221e74d7638911"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Geh rechts mal die Kontakte durch, bis du mich findest. Siehst du, wie weit wir auseinander sind?",
+        "en": "Try cycling through the contacts on the right until you find me. See how far apart we are?"
+      }
+    },
+    {
+      "id": "rin.companionradio.throttle",
+      "speaker": "rin",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/companionRadio.js",
+        "key": "throttle"
+      },
+      "text": {
+        "de": "Ich bin direkt vor dir. Gib mal Vollgas. Links siehst du, wie du schneller wirst.",
+        "en": "I’m just ahead of you. Give her full throttle. Watch your speed climb on the left."
+      },
+      "hash": {
+        "de": "ab57aeedebf1d515dc4cc7845d1c39d2344777179627c38b24fc6aa24992ea98",
+        "en": "ccf40228795a69a8e124ff453b2344109a31ce3e75be6f91c1e43174d41a9d13"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Ich bin direkt vor dir. Gib mal Vollgas. Links siehst du, wie du schneller wirst.",
+        "en": "I’m just ahead of you. Give her full throttle. Watch your speed climb on the left."
+      }
+    },
+    {
       "id": "rin.companionradio.wing",
       "speaker": "rin",
       "context": "radio",
@@ -95355,17 +95706,17 @@
         "key": "wing"
       },
       "text": {
-        "de": "Ich bleib neben dir. Gib ein bisschen Schub. Mal sehen, wie sie sich fliegt.",
-        "en": "I’m on your wing. Give her a little thrust. Let’s see how she handles."
+        "de": "Da fliegt sie wieder. Ich hab die alte Kiste ewig nicht mehr in der Luft gesehen.",
+        "en": "Look at her go. It’s been a while since I’ve seen that old ship fly."
       },
       "hash": {
-        "de": "ce9c403d56dc205e86987f00414344e42ab61e90c95e79fed3e4729a73629355",
-        "en": "8dc66fafd30d8bd4a39acd0976d19450bfbc7710745e739dbbcf9ed0539bc7a9"
+        "de": "d047c3e7e095d8d9dc60f83b1ca32f28462fd55d52338d43da5aaa00e8d6f51e",
+        "en": "1e16deb25515aff4d699d0748640b4d7a1b3e84fe0b025595abd9088ed7de7df"
       },
       "flags": [],
       "spoken": {
-        "de": "Ich bleib neben dir. Gib ein bisschen Schub. Mal sehen, wie sie sich fliegt.",
-        "en": "I’m on your wing. Give her a little thrust. Let’s see how she handles."
+        "de": "Da fliegt sie wieder. Ich hab die alte Kiste ewig nicht mehr in der Luft gesehen.",
+        "en": "Look at her go. It’s been a while since I’ve seen that old ship fly."
       }
     },
     {
@@ -96586,52 +96937,6 @@
       }
     },
     {
-      "id": "rin.tutorialruntime.tutorialflightguidance.beat-rin",
-      "speaker": "rin",
-      "context": "radio",
-      "register": "calm",
-      "source": {
-        "file": "src/game/tutorialRuntime.js",
-        "key": "tutorialFlightGuidance.beat-rin"
-      },
-      "text": {
-        "en": "Hey! I was still lining up.",
-        "de": "He! Ich hab noch gezielt."
-      },
-      "hash": {
-        "en": "bf05b18e4c7f3b9069e68087d9036c3f8459fac47d3ae27312a37f1ed395f5cd",
-        "de": "c628a12f0513b21741af2e0a105825821315f4e1583e0f308bee7651da61afb4"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "He! Ich hab noch gezielt.",
-        "en": "Hey! I was still lining up."
-      }
-    },
-    {
-      "id": "rin.tutorialruntime.tutorialflightguidance.boost-thrust",
-      "speaker": "rin",
-      "context": "radio",
-      "register": "calm",
-      "source": {
-        "file": "src/game/tutorialRuntime.js",
-        "key": "tutorialFlightGuidance.boost-thrust"
-      },
-      "text": {
-        "en": "Give her full thrust first. You need some speed before the afterburner kicks in.",
-        "de": "Gib erst mal vollen Schub. Der Nachbrenner braucht ein bisschen Anlauf."
-      },
-      "hash": {
-        "en": "67fc4cbf1910e05e765bd3f0f0132fd876af076e4aae9f1e40b0b2ac00c80d73",
-        "de": "e6c0ce63871fc0402f56e576be4f1c68a93f8aad40f32cc0bae877a8b571e3cb"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Gib erst mal vollen Schub. Der Nachbrenner braucht ein bisschen Anlauf.",
-        "en": "Give her full thrust first. You need some speed before the afterburner kicks in."
-      }
-    },
-    {
       "id": "rin.tutorialruntime.tutorialflightguidance.brake",
       "speaker": "rin",
       "context": "radio",
@@ -96724,29 +97029,6 @@
       "spoken": {
         "de": "Flieg zur Rettungskapsel und berühre sie oder nutze einen Traktorstrahl.",
         "en": "Fly into the escape pod or use a tractor beam."
-      }
-    },
-    {
-      "id": "rin.tutorialruntime.tutorialflightguidance.practice",
-      "speaker": "rin",
-      "context": "radio",
-      "register": "calm",
-      "source": {
-        "file": "src/game/tutorialRuntime.js",
-        "key": "tutorialFlightGuidance.practice"
-      },
-      "text": {
-        "en": "Empty pod off my wing. Bet I can hit it before you do.",
-        "de": "Leere Kapsel neben meinem Flügel. Wetten, ich treffe sie vor dir?"
-      },
-      "hash": {
-        "en": "8f727899186ac10135745554e4eaed1583379cc8dc410dc221ebc7bc29dbba22",
-        "de": "65d08024658f49a7e85bfca1b3e5fdee14a4130b94fc7f437fc613efbe0e9865"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Leere Kapsel neben meinem Flügel. Wetten, ich treffe sie vor dir?",
-        "en": "Empty pod off my wing. Bet I can hit it before you do."
       }
     },
     {
@@ -114521,27 +114803,6 @@
       }
     },
     {
-      "id": "wanderer.tutorialcampaign.flightlesson.thrust.hint",
-      "speaker": "wanderer",
-      "context": "radio",
-      "register": "calm",
-      "source": {
-        "file": "src/game/tutorialCampaign.js",
-        "key": "flightLesson.thrust.hint"
-      },
-      "text": {
-        "en": "Swipe up over the right glove or press R to increase thrust.",
-        "de": "Wische über dem rechten Handschuh nach oben oder drücke R, um mehr Schub zu geben."
-      },
-      "hash": {
-        "en": "e35c6013c8a901faebd5e96da1f1ac16b1198dbe4def6b0495026349780af3be",
-        "de": "0879e4817ad2267a3016cf34bbad347c0a76d8a8871742dacccfbdc9f03536d2"
-      },
-      "flags": [],
-      "silent": true,
-      "reason": "objective or step hint"
-    },
-    {
       "id": "wanderer.tutorialruntime.onetask.carrier-wait",
       "speaker": "wanderer",
       "context": "radio",
@@ -114584,27 +114845,6 @@
       "reason": "objective or step hint"
     },
     {
-      "id": "wanderer.tutorialruntime.tutorialflightguidance.boost-approach",
-      "speaker": "wanderer",
-      "context": "radio",
-      "register": "calm",
-      "source": {
-        "file": "src/game/tutorialRuntime.js",
-        "key": "tutorialFlightGuidance.boost-approach"
-      },
-      "text": {
-        "en": "Use the afterburner to get there quicker.",
-        "de": "Nutze den Nachbrenner, um schneller anzukommen."
-      },
-      "hash": {
-        "en": "e13808e624346795ba87f04549f0a514a34f3ecb138bc61d5aed6b4d05b2297f",
-        "de": "0b6805cc542dacf87629bf3140a399e4cd9d6e97350295eebb48bb5fc1c080ed"
-      },
-      "flags": [],
-      "silent": true,
-      "reason": "objective or step hint"
-    },
-    {
       "id": "wanderer.tutorialruntime.tutorialflightguidance.drive",
       "speaker": "wanderer",
       "context": "radio",
@@ -114624,48 +114864,6 @@
       "flags": [
         "placeholder"
       ],
-      "silent": true,
-      "reason": "objective or step hint"
-    },
-    {
-      "id": "wanderer.tutorialruntime.tutorialflightguidance.map",
-      "speaker": "wanderer",
-      "context": "radio",
-      "register": "calm",
-      "source": {
-        "file": "src/game/tutorialRuntime.js",
-        "key": "tutorialFlightGuidance.map"
-      },
-      "text": {
-        "en": "Tap the centre radar to open the navigation map.",
-        "de": "Tippe auf das mittlere Radar, um die Navigationskarte zu öffnen."
-      },
-      "hash": {
-        "en": "5255b1cf4d695320f1971d24edbae8b89a7e20d88e26298c2a2ee7c6bdf470bd",
-        "de": "e95e23c2647cf0d360f6074e575919e50cf987151dfbe41273dcbfc252b06809"
-      },
-      "flags": [],
-      "silent": true,
-      "reason": "objective or step hint"
-    },
-    {
-      "id": "wanderer.tutorialruntime.tutorialflightguidance.select-vesper",
-      "speaker": "wanderer",
-      "context": "radio",
-      "register": "calm",
-      "source": {
-        "file": "src/game/tutorialRuntime.js",
-        "key": "tutorialFlightGuidance.select-vesper"
-      },
-      "text": {
-        "en": "Select Vesper on the navigation map.",
-        "de": "Wähle Vesper auf der Navigationskarte."
-      },
-      "hash": {
-        "en": "ac11eeaeb1e1b170fc7a1462628c226ec4d95cc8a37faffb7ce5d98203867884",
-        "de": "c666ebb44fb8522322230e188dee4b9bdf451a541bb2589e159340d04d9a63bd"
-      },
-      "flags": [],
       "silent": true,
       "reason": "objective or step hint"
     },

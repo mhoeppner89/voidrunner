@@ -10295,3 +10295,58 @@ dealer's tabs, or its two-column showroom) used to stretch the whole dock to
   .screen-drone-telemetry .ore-heading { font-size:clamp(9px,7.7cqw,11px); gap:1cqw; }
   .screen-drone-telemetry .ore-footer { font-size:clamp(9px,7.3cqw,11px); gap:1cqw; }
 }
+
+/* Only the instrument for the current difficulty lights up. No extra hit areas. */
+#game-shell .system-map .lesson-destination,
+#game-shell[data-lesson=align] #target-edge-pointer i,
+#game-shell[data-lesson=steer] #target-bracket,
+#game-shell[data-lesson=target] .cockpit-screen-target .lesson-legend,
+#game-shell[data-lesson=fire] #touch-fire,
+#game-shell[data-lesson=nose] #target-bracket,
+#game-shell[data-lesson=drive] #hyperdrive-card,
+#game-shell[data-lesson=boost] .touch-boost-right,
+#game-shell[data-lesson=radar] #radar,
+#game-shell[data-lesson=thrust] #screen-own-drive {
+  animation:lesson-light 1.65s ease-in-out infinite;
+}
+@keyframes lesson-light {
+  0%,100% { filter:brightness(1.05) }
+  46% { filter:brightness(1.65) drop-shadow(0 0 4px #ffbd41) }
+}
+#game-shell .cockpit-screen-target #screen-target-readout.is-flight-help {
+  color:#ffe19b; background:linear-gradient(90deg,#d993262b,transparent);
+  box-shadow:inset 2px 0 #ffc356; font:bold clamp(10px,1.22vw,16px)/1.16 var(--pixel-font);
+  height:30%; padding:0 4px; justify-content:center; text-align:center;
+  white-space:normal; text-wrap:balance;
+}
+#game-shell[data-lesson-drag=stick] .touch-stick::before,
+#game-shell[data-lesson-drag=throttle] .touch-throttle::before {
+  content:""; position:absolute; pointer-events:none; left:50%; top:50%;
+  width:36px; height:18px; margin:-9px 0 0 -18px; background:#ffdf89;
+  clip-path:polygon(0 38%,68% 38%,56% 0,74% 0,100% 50%,74% 100%,56% 100%,68% 62%,0 62%);
+  animation:lesson-drag 1.6s ease-in-out infinite;
+}
+@keyframes lesson-drag {
+  0%,100% {opacity:.55; transform:rotate(var(--lesson-angle)) translateX(-14px)}
+  15% {opacity:1}
+  70% {opacity:1; transform:rotate(var(--lesson-angle)) translateX(18px)}
+  89% {opacity:.4; transform:rotate(var(--lesson-angle)) translateX(18px)}
+}
+
+.cockpit-screen > .lesson-legend {
+  position:absolute; z-index:5; bottom:0; left:0; right:0; pointer-events:none;
+  font:bold clamp(9px,1.08vw,15px)/1.3 var(--pixel-font); text-align:center;
+  color:#a0f4ee; background:#061c29; border-top:1px solid #65dfd7;
+  padding:1px 2px; letter-spacing:0; text-shadow:none;
+}
+/* A selected ship needs space for its range and shield bars above the lesson. */
+#game-shell .cockpit-screen-target > .lesson-legend {
+  position:relative; flex:none; margin-top:auto; letter-spacing:-.035em;
+}
+#game-shell .cockpit-screen-target:has(.lesson-legend) .screen-target-layout,
+#game-shell:is([data-lesson=radar],[data-lesson=target],[data-lesson=steer],[data-lesson=pod]) .cockpit-screen-target .screen-target-layout {
+  flex:1 1 0; min-height:0;
+}
+#game-shell:is([data-lesson=radar],[data-lesson=target],[data-lesson=steer],[data-lesson=pod]) .cockpit-screen-target #screen-target-readout.is-flight-help {
+  height:19%;
+}

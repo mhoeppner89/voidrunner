@@ -244,7 +244,8 @@ export const TutorialRuntimeMethods={
         let first;
         for(const person of people){
             let ship=this.ships.find(s=>s.tutorialCompanion&&s.storyPersonId===person&&s.hull>0);
-            const goal=this.tutorialFormationGoal();
+            const lead=person==='rin'&&q.stepId==='fly-vesper';
+            const goal=this.tutorialFormationGoal(this.tmpTutorialGoal,1,lead);
             if(person==='paul'){
                 if(parkPaul(q,this.save.player))goal.fromArray(PAUL_BERTH);
                 else goal.addScaledVector(this.tmpTutorialRight,paulWingOffset(q,this.save.player));
@@ -365,6 +366,10 @@ export const TutorialRuntimeMethods={
         }
         else{
             ship.holdFire=true;ship.pursuitHoldFire=true;ship.targetId=undefined;
+            if(q?.stepId==='fly-vesper'&&ship.storyPersonId==='rin'&&order.order!=='breakoff'){
+                this.flyFirstWing(ship,this.tutorialFormationGoal(this.tmpTutorialGoal,1,true),dt);
+                this.publishCampaignWing();return;
+            }
             const goal=order.order==='breakoff'?this.campaignBreakGoal(ship,this.tmpTutorialGoal):this.tutorialFormationGoal(this.tmpTutorialGoal,!peaceful && ship.storyPersonId==='rin' && order.order==='defensive' ? .5 : 1);
             const berth=ship.storyPersonId==='paul' && parkPaul(q,this.save.player);
             if(berth)goal.fromArray(PAUL_BERTH);
@@ -684,8 +689,11 @@ export const TutorialRuntimeMethods={
         }else if(s!=='raider-standoff'&&s!=='defeat-raider'&&s!=='earn-standing'&&s!=='return-mining'){
             const destination=this.tutorialSummary()?.destinationId;if(destination)this.setTutorialDestination(destination);
         }
-        // Give the pilot time to hear Rin and line up before she offers target practice.
-        if(s==='fly-vesper')this.practiceRetryAt=this.save.world.time+14;
+        this.flightCue=this.flightPanel=this.firstFlight=this.flightMiss=this.lastPadTap=undefined;
+        if(s==='fly-vesper'){
+            delete q.flags.vesperDropAt;
+            this.rinLeadOffset=this.practiceRetryAt=this.practiceReplyUntil=undefined;
+        }
         if(s==='return-mining'&&rinOnWing(this))this.ui.showPilotLine?.('Rin Vek',t('That’s enough ore. Set a course for Vesper and use the hyperdrive to find our way back to the buoy.'),'ally',12000,true);
         if(s==='raider-standoff'){
             this.save.player.mode='combat';
@@ -751,7 +759,7 @@ export const TutorialRuntimeMethods={
             this.renderer.removeCombatLootNode?.(id);
         };
         if(['flight-checks','fly-vesper'].includes(s)){
-            q.stepId=dock==='helix'?'launch-helix':'flight-checks';
+            q.stepId=dock==='helix'?'launch-helix':'fly-vesper';
             for(const key of Object.keys(f))if(key.startsWith('learned-'))delete f[key];
             forget('rinChallenge');
         }else if(['mine-shardbelt','return-mining','raider-standoff','defeat-raider','land-mining'].includes(s)){
@@ -843,7 +851,7 @@ export const TutorialRuntimeMethods={
     tutorialVesperApproach(){
         const p=this.save.player,location=LOCATIONS.vesper;
         return getTutorialQuest(this.save)?.stepId==='fly-vesper'&&!p.dockedAt&&!this.autopilot
-            &&p.navTargetId==='vesper'&&(this.activeInstanceId==='vesper'||distance(p.position,location.position)<=hyperdriveArrivalRadius(location)+160);
+            &&(this.activeInstanceId==='vesper'||distance(p.position,location.position)<=hyperdriveArrivalRadius(location)+160);
     },
     tutorialFlightGuidance(){
         const q=getTutorialQuest(this.save),summary=this.tutorialSummary();if(!summary?.active)return;
@@ -856,7 +864,7 @@ export const TutorialRuntimeMethods={
             let speaker=tutorialGuide(s,stage);
             if(speaker==='Rin Vek'&&!rinOnWing(this)){
                 // Keep instructions readable without attributing personal radio lines to the ship.
-                if(stage==='practice'||stage==='beat-rin'||stage==='rin-won')return;
+                if(stage==='beat-rin'||stage==='rin-won')return;
                 speaker='Wanderer';
             }
             return {key:`${s}:${stage}`,speaker,text:t(text,vars)};
@@ -872,24 +880,15 @@ export const TutorialRuntimeMethods={
             return say('drive','Tap HYPERDRIVE to travel to {destination}.',{destination:name});
         };
         if(s==='fly-vesper'&&!this.autopilot){
-            if(this.flightCase?.source==='practice')return say('practice','Empty pod off my wing. Bet I can hit it before you do.');
             if(this.save.world.time<this.practiceReplyUntil)return q.flags.rinChallenge==='hit'
-                ?say('beat-rin','Hey! I was still lining up.')
+                ?say('beat-rin',praise.rin)
                 :say('rin-won','That one was mine. Next one’s yours.');
         }
-        if(s==='fly-vesper'&&p.navTargetId!=='vesper'&&!this.autopilot)return this.ui.root?.querySelector('#map-panel:not(.is-hidden)')?say('select-vesper','Select Vesper on the navigation map.'):say('map','Tap the centre radar to open the navigation map.');
-        if(s==='flight-checks'){
-            if(summary.lessonId==='thrust' && p.throttle>=.3)return;
-            return say(summary.lessonId,summary.detail);
-        }
-        if(['fly-vesper','return-mining','land-mining','return-helix','meet-cairn','deliver-black-box'].includes(s)){
+        if(['return-mining','land-mining','return-helix','meet-cairn','deliver-black-box'].includes(s)){
             const id=summary.destinationId,travel=transit(id);if(travel!==undefined)return travel??undefined;
             const location=LOCATIONS[id],surface=distance(p.position,location.position)-location.radius;
             if(p.currentTargetId!==id)return;
             if(location.kind==='planet'){
-                if(s==='fly-vesper'&&this.tutorialVesperApproach()&&!this.afterburning&&!q.flags['learned-boost']){
-                    if(surface>5500&&!this.coasting)return p.throttle<.99?say('boost-thrust','Give her full thrust first. You need some speed before the afterburner kicks in.'):say('boost-approach',"Use the afterburner to get there quicker.");
-                }
                 if(surface>5000)return;
                 if(p.throttle>.01)return say('brake','Ease all the way off the throttle. Let the landing computer take over.');
                 return;
@@ -979,7 +978,7 @@ export const TutorialRuntimeMethods={
             if(guidance.key==='defeat-raider:select-raider')q.flags.targetLessonDone=true;
             return true;
         };
-        if(immediateHint(guidance.key)||['flight-checks','fly-vesper'].includes(q.stepId)){
+        if(immediateHint(guidance.key)||/:(beat-rin|rin-won)$/.test(guidance.key)){
             if(this.lastTutorialHint!==guidance.key&&(!this.ui.commsMessage?.story||this.ui.commsMessage.hint))show();
             return;
         }
